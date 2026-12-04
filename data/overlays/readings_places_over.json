@@ -10,19 +10,19 @@
  "areas": {},
  "spaces": {},
  "rooms": {
-  "fp:038f4b5f83d5": {
+  "mm:60818": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P3): dunland-7103648, pr-1 Chasm Trail: under_rock, hewn; implied \"the southeast corner of the trail\"; walls hewn; over the Pandora layer's hand entry (the user, 2026-10-08: rock instead of a hewn vault over the Chasm Trail), which is what hewn now draws: cut rock, no vault; the coordinator, 2026-10-09"
   },
-  "fp:298657fa1c91": {
+  "mm:60817": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P3): dunland-7103648, pr-1 Chasm Trail: under_rock, hewn; stated \"wall of the chasm, the trail slopes\"; walls hewn; over the Pandora layer's hand entry (the user, 2026-10-08: rock instead of a hewn vault over the Chasm Trail), which is what hewn now draws: cut rock, no vault; the coordinator, 2026-10-09"
   },
-  "fp:872ed4cebab5": {
+  "mm:60815": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P3): dunland-7103648, pr-1 Chasm Trail: under_rock, hewn; implied \"the caverns on the northern and eastern walls\"; walls hewn; over the Pandora layer's hand entry (the user, 2026-10-08: rock instead of a hewn vault over the Chasm Trail), which is what hewn now draws: cut rock, no vault; the coordinator, 2026-10-09"
   },
-  "fp:a65c72b30db3": {
+  "mm:60816": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P3): dunland-7103648, pr-1 Chasm Trail: under_rock, hewn; implied \"The northern wall is silky smooth\"; walls hewn; over the Pandora layer's hand entry (the user, 2026-10-08: rock instead of a hewn vault over the Chasm Trail), which is what hewn now draws: cut rock, no vault; the coordinator, 2026-10-09"
   },

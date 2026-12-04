@@ -27,7 +27,7 @@
    "quote": "Potato tendrils run all over the field"
   },
   {
-   "key": "fp:c5d19c4126fb",
+   "key": "mm:2536",
    "name": "Turnip Field",
    "setting": "outdoor_level",
    "made": "natural",
@@ -36,7 +36,7 @@
    "quote": "neat rows of turnip shoots"
   },
   {
-   "key": "fp:761129bc86f6",
+   "key": "mm:2532",
    "name": "Wheat Field",
    "setting": "outdoor_level",
    "made": "natural",
@@ -45,7 +45,7 @@
    "quote": "the field is bare save for stray stalks"
   },
   {
-   "key": "fp:a0c3bda09e8e",
+   "key": "mm:2529",
    "name": "Mushroom Field",
    "setting": "outdoor_level",
    "made": "natural",
@@ -54,7 +54,7 @@
    "quote": "You are at one end of a mushroom field."
   },
   {
-   "key": "fp:cccba19a3db4",
+   "key": "mm:2530",
    "name": "Wheat Field",
    "setting": "outdoor_level",
    "made": "natural",
@@ -63,7 +63,7 @@
    "quote": "the field is bare save for stray stalks"
   },
   {
-   "key": "fp:ac712b428697",
+   "key": "mm:2528",
    "name": "Mushroom Field",
    "setting": "outdoor_level",
    "made": "natural",
@@ -72,7 +72,7 @@
    "quote": "You are at one end of a mushroom field."
   },
   {
-   "key": "fp:c56d5eccc0ad",
+   "key": "mm:2531",
    "name": "A Toolshed",
    "setting": "indoors",
    "made": "built",
@@ -81,7 +81,7 @@
    "quote": "a small window"
   },
   {
-   "key": "fp:d847c0c4f562",
+   "key": "mm:2527",
    "name": "A Small Barn",
    "setting": "indoors",
    "made": "built",

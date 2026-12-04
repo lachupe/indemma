@@ -906,10 +906,9 @@ def selftest():
           'a check at medium fails; with accept and its reason it passes; no reason, another Pandora room or an anchor: it fails')
     check(data['areas']['river']['mask'] == ['mume:1500', 'mume:1501', 'mume:1502', 'mume:1503'] and data['areas']['river']['draft'],
           'a hand list is a mask')
-    check(keys[200] == 'mume:1200' and keys[201].startswith('fp:') and len(keys[201]) == 15 and len(set(keys.values())) == len(keys),
-          'rooms are keyed as the overlay keys them')
-    check('fp:' + hashlib.sha256(fingerprint_text(mm, 201).encode()).hexdigest()[:12] == keys[201]
-          and fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
+    check(keys[200] == 'mume:1200' and keys[201] == 'mm:201' and len(set(keys.values())) == len(keys),
+          'rooms are keyed as the overlay keys them (FIX.915: a map id, never the room\'s content)')
+    check(fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
     check(set(data['rooms']) >= set(cellar['mask']) - set(cellar['unmatched']) and 'mume:1100' in data['rooms']
           and data['rooms']['mume:1200'] == {'pd': 200, 'conf': 'high', 'method': 'seed', 'score': 9.0, 'votes': 3, 'agree': 'neu',
                                              'offset': [-110, -60], 'pd_at': [10, 20, -26]}, 'the output holds the areas\' rooms and their border')

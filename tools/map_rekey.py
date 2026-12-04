@@ -2,8 +2,8 @@
 """Rewrite the repository's room keys for a new export of the same map (taking in a new MMapper map).
 
 Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/keys.py): `mume:<server id>`, else
-`fp:<fingerprint>`, else `id:<map id>` (FIX.915). A new export of the same rooms can change a room's key: a room MUME
-gave an id since is `mume:` now, a room whose look-alike gained an id is keyed by its own fingerprint (an `id:` key still
+`fp:<fingerprint>`, else `mm:<map id>` (FIX.915). A new export of the same rooms can change a room's key: a room MUME
+gave an id since is `mume:` now, a room whose look-alike gained an id is keyed by its own fingerprint (an `mm:` key still
 names its room, MapCatalogue.room_of_key(), but is rewritten to the room's key here). This works out each room's key in both exports with the bake's own
 rules and rewrites every stored key that changed, in the git-tracked text files of data/, src/, tests/ and tools/.
 
@@ -31,10 +31,10 @@ if ROOT not in sys.path:
 
 from bake import keys  # noqa: E402
 
-# A stored key: a server id, a fingerprint (12 hex) or a map id within the lineage (`id:`), not part of a
+# A stored key: a server id, a fingerprint (12 hex) or a map id within the lineage (`mm:`), not part of a
 # longer token. Only keys in the table change, so a `mume:` key is rewritten only where the new export moved that id
 # to another room (a server id fixed from the official map): the line follows its room, in one pass, so swaps hold.
-KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|fp:[0-9a-f]{12}|id:\d+)(?![0-9a-zA-Z])')
+KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|fp:[0-9a-f]{12}|mm:\d+)(?![0-9a-zA-Z])')
 FOLDERS = ('data/', 'src/', 'tests/', 'tools/')
 SUFFIXES = ('.json', '.jsonl', '.tsv', '.gd', '.py', '.txt', '.cfg', '.tres', '.tscn')   # (.tsv, .jsonl: the place-apply tables and the cloud
 # readings, missed by the rekey of 2026-11-25: their keys no longer met the accept list's)

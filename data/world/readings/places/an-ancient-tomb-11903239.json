@@ -18,7 +18,7 @@
    "quote": "inside is more richly decorated"
   },
   {
-   "key": "fp:bd59a4946171",
+   "key": "mm:99003",
    "name": "A Cold Crypt",
    "setting": "under_rock",
    "made": "built",
@@ -29,7 +29,7 @@
  ],
  "ways": [
   {
-   "from": "fp:bd59a4946171",
+   "from": "mm:99003",
    "exit": "up",
    "to": "mume:14193883",
    "run": "over",

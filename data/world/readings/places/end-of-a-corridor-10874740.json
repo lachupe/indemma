@@ -72,7 +72,7 @@
    "quote": "small chamber far below the ground"
   },
   {
-   "key": "fp:9a72be68ff2f",
+   "key": "mm:797",
    "name": "An Earth Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -81,7 +81,7 @@
    "quote": "Water is dripping from the walls"
   },
   {
-   "key": "fp:c5d13f4c6e37",
+   "key": "mm:807",
    "name": "A Watery Pit",
    "setting": "under_rock",
    "made": "built",
@@ -184,7 +184,7 @@
    "quote": "down through a rectangular opening in the floor"
   },
   {
-   "from": "fp:c5d13f4c6e37",
+   "from": "mm:807",
    "exit": "up",
    "to": "mume:15900535",
    "run": "over",
@@ -224,7 +224,7 @@
    "what": "a door from the stone ring in the cliff-walled valley into the dark corridor"
   },
   {
-   "room": "fp:9a72be68ff2f",
+   "room": "mm:797",
    "exit": "north",
    "to": "At the Bottom of a Lake",
    "what": "the earth tunnel runs into a dark pool, out onto the lake bottom"

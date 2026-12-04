@@ -9,7 +9,7 @@
  "kind": "cave",
  "rooms": [
   {
-   "key": "fp:36a1d7d0ff76",
+   "key": "mm:119890",
    "name": "Deep beneath the Earth",
    "setting": "under_rock",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "Far beneath the earth, this damp cave"
   },
   {
-   "key": "fp:f9ba42c754f9",
+   "key": "mm:119884",
    "name": "An Open Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -29,9 +29,9 @@
  ],
  "ways": [
   {
-   "from": "fp:36a1d7d0ff76",
+   "from": "mm:119890",
    "exit": "up",
-   "to": "fp:f9ba42c754f9",
+   "to": "mm:119884",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -50,7 +50,7 @@
  },
  "openings": [
   {
-   "room": "fp:36a1d7d0ff76",
+   "room": "mm:119890",
    "exit": "down",
    "to": "The Silverlode",
    "what": "a hidden way down through tumbled stones into the rushing Silverlode, one way and damaging"

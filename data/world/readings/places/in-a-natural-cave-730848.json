@@ -18,7 +18,7 @@
    "quote": "this cave appears to be a natural one"
   },
   {
-   "key": "fp:a0262bd7a09e",
+   "key": "mm:16176",
    "name": "A Rough-hewn Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -27,7 +27,7 @@
    "quote": "A Rough-hewn Chamber"
   },
   {
-   "key": "fp:90b478e28158",
+   "key": "mm:16177",
    "name": "The Treasure Cave",
    "setting": "under_rock",
    "made": "hewn",
@@ -36,7 +36,7 @@
    "quote": "Cold stone walls close in around you"
   },
   {
-   "key": "fp:c0731b5a7c75",
+   "key": "mm:16178",
    "name": "A Large and Gloomy Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -62,7 +62,7 @@
    "what": "a wide cave mouth in the cliff face, half blocked by shattered slabs"
   },
   {
-   "room": "fp:c0731b5a7c75",
+   "room": "mm:16178",
    "exit": "up",
    "to": "Climbing along a Ridge",
    "what": "a door up to the open ridge above the hills"

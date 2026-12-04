@@ -18,7 +18,7 @@
    "quote": "the ceiling beams are covered with spider webs"
   },
   {
-   "key": "fp:cd996577aa98",
+   "key": "mm:9201",
    "name": "An Escape Route",
    "setting": "under_rock",
    "made": "hewn",
@@ -36,7 +36,7 @@
    "quote": "There appear to be walls in every direction"
   },
   {
-   "key": "fp:50c3f8833873",
+   "key": "mm:9199",
    "name": "Battered Escape Route",
    "setting": "under_rock",
    "made": "hewn",
@@ -54,7 +54,7 @@
    "quote": "formed of stone\nblocks with tangles of roots"
   },
   {
-   "key": "fp:3423f568a029",
+   "key": "mm:9200",
    "name": "The Storage Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -63,7 +63,7 @@
    "quote": "The ceiling is low;"
   },
   {
-   "key": "fp:d09c005547cf",
+   "key": "mm:9198",
    "name": "Collapsed Escape Route",
    "setting": "under_rock",
    "made": "hewn",
@@ -98,7 +98,7 @@
   {
    "from": "mume:15235399",
    "exit": "north",
-   "to": "fp:cd996577aa98",
+   "to": "mm:9201",
    "run": "along",
    "bearing": "north",
    "bearing_by": "text",

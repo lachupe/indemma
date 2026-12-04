@@ -9,7 +9,7 @@
  "kind": "house",
  "rooms": [
   {
-   "key": "fp:d3b929475673",
+   "key": "mm:119463",
    "name": "Grand Hall of Eriador",
    "setting": "indoors",
    "made": "built",
@@ -18,7 +18,7 @@
    "quote": "A majestic lush carpet covers the stone"
   },
   {
-   "key": "fp:88e955f89e76",
+   "key": "mm:119464",
    "name": "Palatial Bedchamber",
    "setting": "indoors",
    "made": "built",
@@ -35,7 +35,7 @@
  },
  "openings": [
   {
-   "room": "fp:d3b929475673",
+   "room": "mm:119463",
    "exit": "south",
    "to": "Entrance to the Westhill",
    "what": "the way out to Westhill"

@@ -9,7 +9,7 @@
  "kind": "shaft and grotto",
  "rooms": [
   {
-   "key": "fp:fdc5283f338b",
+   "key": "mm:112629",
    "name": "A Smoothly-walled Chute",
    "setting": "under_rock",
    "made": "hewn",
@@ -18,7 +18,7 @@
    "quote": "This narrow tunnel slides down into the darkness"
   },
   {
-   "key": "fp:bff6309782a7",
+   "key": "mm:119883",
    "name": "An Open Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -29,9 +29,9 @@
  ],
  "ways": [
   {
-   "from": "fp:bff6309782a7",
+   "from": "mm:119883",
    "exit": "up",
-   "to": "fp:fdc5283f338b",
+   "to": "mm:112629",
    "run": "along",
    "bearing": "",
    "bearing_by": "",
@@ -50,7 +50,7 @@
  },
  "openings": [
   {
-   "room": "fp:fdc5283f338b",
+   "room": "mm:112629",
    "exit": "up",
    "to": "Rock-strewn Flats",
    "what": "a hidden opening under the scree and detritus of the flats"

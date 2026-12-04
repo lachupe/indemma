@@ -735,7 +735,7 @@
  },
  "regions": {},
  "rooms": {
-  "fp:000d49d78415": {
+  "mm:120165": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -744,7 +744,7 @@
     "roof": "stone"
    }
   },
-  "fp:00cacfcdf3f0": {
+  "mm:102814": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (stated) \"no torch has touched them\"; roof stone (building, the rooms of its building)",
     "how": {
@@ -755,7 +755,7 @@
     "state": "abandoned"
    }
   },
-  "fp:00f4a291a0e6": {
+  "mm:18157": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (implied) ground rock: \"cold, hard rock of the hills\"",
     "floor": "rock",
@@ -764,7 +764,7 @@
     }
    }
   },
-  "fp:0113404c1aab": {
+  "mm:120112": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"children of Aule\"; worn (implied) \"loose here\"; roof timber (desc, its own words)",
@@ -777,7 +777,7 @@
     "state": "worn"
    }
   },
-  "fp:01317cafed10": {
+  "mm:119839": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) ground boards: \"mahogany floor and mirror ceiling\"",
     "floor": "planks",
@@ -786,7 +786,7 @@
     }
    }
   },
-  "fp:014cbbd4534b": {
+  "mm:102809": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as Guard House, 1 step away, rotten timber between stone walls: \"The wooden walls of this\"; defiled (stated) \"graffiti painted in blood on\"",
     "how": {
@@ -797,7 +797,7 @@
     "walls": "timber"
    }
   },
-  "fp:01ed7554b3f7": {
+  "mm:97253": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Sleeping Cave, 1 step away, niches hewn crudely: \"small, dark niches hewn crudely\"; defiled (stated) \"A huge pit, reeking with rotting matter\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -812,7 +812,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:023549f54960": {
+  "mm:117718": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) dark stained wood: \"Dark, stained wood lines the wall\"; floor planks (stated) ground boards: \"Dark, stained wood lines the wall\"; worn (stated) \"Dark, stained wood lines the wall\"; roof timber (implied, its walls)",
     "floor": "planks",
@@ -827,7 +827,7 @@
     "walls": "timber"
    }
   },
-  "fp:029766928f5c": {
+  "mm:37865": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"decorated with false columns\"; ruined (stated) \"choked with large stones, some of\"; roof stone (building, the rooms of its building)",
@@ -841,7 +841,7 @@
     "state": "ruined"
    }
   },
-  "fp:02a738cf983e": {
+  "mm:113250": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"ground has been dug up by\"",
     "floor": "earth",
@@ -850,7 +850,7 @@
     }
    }
   },
-  "fp:038f4b5f83d5": {
+  "mm:60818": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Chasm Trail, 2 steps away, smooth: \"The northern wall is silky\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -862,7 +862,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:04c66fd8ff70": {
+  "mm:98947": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Simple Livingroom, 2 steps away, timber: \"colour of the wood that was\"; floor carpet (stated) ground carpet: \"A nice little carpet lies\"; roof timber (building, the rooms of its building)",
     "floor": "carpet",
@@ -876,7 +876,7 @@
     "walls": "timber"
    }
   },
-  "fp:04f05d710b96": {
+  "mm:112316": {
    "materials": {
     "culture": "trollish",
     "evidence": "reading (Y.21): walls hewn_rock (stated) black granite: \"hewn out of the black granite\"; built by trollish (implied) \"roughly hewn out of the black granite\"; worn (stated) \"the floor is dusty from frequent use\"; roof stone (desc, its own words)",
@@ -893,7 +893,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:05497b766467": {
+  "mm:96185": {
    "materials": {
     "evidence": "reading (Y.21): defiled (stated) \"Refuse lies in piles everywhere\"",
     "how": {
@@ -902,7 +902,7 @@
     "state": "defiled"
    }
   },
-  "fp:06472aa18493": {
+  "mm:13171": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"paintings depicting battles\"",
@@ -912,7 +912,7 @@
     }
    }
   },
-  "fp:06f434f32f73": {
+  "mm:102810": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (stated) crude metal implements: \"A few crude metal implements\"; floor flagstones (stated) ground flagstones: \"the stone walls all around\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -926,7 +926,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:079dbe731d3d": {
+  "mm:8063": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) wool carpets: \"large carpets woven of wool\"",
     "floor": "carpet",
@@ -936,7 +936,7 @@
     "rug": "large carpets woven of wool"
    }
   },
-  "fp:07a5ef23bc09": {
+  "mm:119386": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"Arched Tunnel\"; floor marble (stated) ground marble: \"The stairs are made of marble\"",
     "family": "natural",
@@ -948,7 +948,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:07ede9a9b3d8": {
+  "mm:120133": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -957,7 +957,7 @@
     "roof": "stone"
    }
   },
-  "fp:08d549e2309b": {
+  "mm:13184": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"craftsmanship involved hasn't been seen\"",
@@ -966,7 +966,7 @@
     }
    }
   },
-  "fp:0908ad03bbde": {
+  "mm:13169": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"could never have been achieved\"",
@@ -976,7 +976,7 @@
     }
    }
   },
-  "fp:0961eaf486d5": {
+  "mm:38949": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (building) as A Wet Intersection, 1 step away, hardened mud and limestone: \"cut from hardened mud and limestone\"",
     "how": {
@@ -985,7 +985,7 @@
     "walls": "earth"
    }
   },
-  "fp:097e6fac5c09": {
+  "mm:111023": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
@@ -994,7 +994,7 @@
     "roof": "timber"
    }
   },
-  "fp:0a11e5bbb989": {
+  "mm:96192": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"broken glass is littered everywhere\"; roof stone (building, the rooms of its building)",
     "how": {
@@ -1005,7 +1005,7 @@
     "state": "neglected"
    }
   },
-  "fp:0a918dfcb28f": {
+  "mm:103075": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"Dark coloured carpeting serves\"; neglected (stated) \"unmade bed sits in the\"",
     "floor": "carpet",
@@ -1017,7 +1017,7 @@
     "state": "neglected"
    }
   },
-  "fp:0ac2220b2bb6": {
+  "mm:17671": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"a flat bed of mud\"; roof stone (building, the rooms of its building)",
     "floor": "earth",
@@ -1028,7 +1028,7 @@
     "roof": "stone"
    }
   },
-  "fp:0afedd48b7e0": {
+  "mm:4017": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (desc) \"rushes\"",
     "floor": "rushes",
@@ -1037,7 +1037,7 @@
     }
    }
   },
-  "fp:0b22bd34fa45": {
+  "mm:120077": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"precision only the Dwarves possess\"; roof stone (building, the rooms of its building)",
@@ -1049,7 +1049,7 @@
     "roof": "stone"
    }
   },
-  "fp:0be448dcdc0f": {
+  "mm:104245": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (implied) ground dirt: \"embedded in the earthen sides\"",
     "floor": "earth",
@@ -1058,7 +1058,7 @@
     }
    }
   },
-  "fp:0c4e6da0e5b1": {
+  "mm:1704": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Vaulted Chamber of Stone, 2 steps away, \"and irregular stone walls\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -1070,7 +1070,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:0c55d904c175": {
+  "mm:115092": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) earth and rubble: \"rubble, packed hard in\"; floor earth (implied) ground dirt: \"packed hard in\"; worn (implied) \"marked with deep\"",
     "floor": "earth",
@@ -1083,7 +1083,7 @@
     "walls": "earth"
    }
   },
-  "fp:0cc7e93bd76e": {
+  "mm:113276": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"; floor flagstones (region) ground \"flagstones\"",
     "family": "natural",
@@ -1095,7 +1095,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:0d3b8aee7926": {
+  "mm:11137": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (implied) \"Some broken\"",
     "how": {
@@ -1104,7 +1104,7 @@
     "state": "abandoned"
    }
   },
-  "fp:0d755f2be6d0": {
+  "mm:120084": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -1113,7 +1113,7 @@
     "roof": "timber"
    }
   },
-  "fp:0d8fa12e3ce6": {
+  "mm:113781": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) bedrock reinforced with square stone bricks: \"skilfully reinforced where needed with\"; floor rock (implied) ground rock: \"carved from the bedrock of the\"; abandoned (implied) \"an old armoury\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -1129,7 +1129,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:0e31ea61f3ab": {
+  "mm:119448": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"Piles of discarded stone\"; roof stone (desc, its own words)",
     "floor": "rock",
@@ -1140,7 +1140,7 @@
     "roof": "stone"
    }
   },
-  "fp:0e4c3bdf019b": {
+  "mm:116037": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"The fine, soft dirt that\"",
     "floor": "earth",
@@ -1149,7 +1149,7 @@
     }
    }
   },
-  "fp:0ea02f982e54": {
+  "mm:120099": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the black rock walls\"",
     "family": "natural",
@@ -1160,7 +1160,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:0eaf25f820e2": {
+  "mm:17668": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as On a Dark Underground Lake, 3 steps away, fissured, cracked rock: \"torn with deep fissures and long cracks\"; floor rock (stated) ground rock: \"a floor of sharp rocks\"",
     "family": "natural",
@@ -1172,7 +1172,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:0eb05c121687": {
+  "mm:120020": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -1181,7 +1181,7 @@
     "roof": "stone"
    }
   },
-  "fp:0ec2563edc8b": {
+  "mm:119849": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"gathers dust to\"; roof timber (building, the rooms of its building)",
     "how": {
@@ -1192,7 +1192,7 @@
     "state": "neglected"
    }
   },
-  "fp:0f2b3829887f": {
+  "mm:751": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1201,7 +1201,7 @@
     "roof": "stone"
    }
   },
-  "fp:0f4b63f6cae1": {
+  "mm:119837": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (desc, its own words)",
     "how": {
@@ -1210,7 +1210,7 @@
     "roof": "timber"
    }
   },
-  "fp:0f8bb5574f32": {
+  "mm:115963": {
    "materials": {
     "evidence": "reading (Y.21): defiled (stated) \"The floor is littered with empty\"",
     "how": {
@@ -1219,7 +1219,7 @@
     "state": "defiled"
    }
   },
-  "fp:0fa0ee90e211": {
+  "mm:119853": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (stated) ground flagstones: \"carpet covers the stone floor\"; roof stone (desc, its own words)",
     "floor": "flagstones",
@@ -1230,7 +1230,7 @@
     "roof": "stone"
    }
   },
-  "fp:0fdd7c1c13a0": {
+  "mm:17859": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"rich plush carpeting\"; roof stone (desc, its own words)",
     "floor": "carpet",
@@ -1242,7 +1242,7 @@
     "rug": "rich plush carpeting"
    }
   },
-  "fp:0ffd316b2a96": {
+  "mm:21948": {
    "materials": {
     "culture": "silvan",
     "evidence": "reading (Y.21): built by silvan (stated) \"maintained with care and affection\"",
@@ -1251,7 +1251,7 @@
     }
    }
   },
-  "fp:1181b77a0b20": {
+  "mm:1763": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls marble (building) as The Crystal Chamber, 3 steps away, crystal and marble: \"Thick crystal walls surround the\"; floor marble (stated) marble: \"paved with huge, flat slabs\"; built by elven (implied) \"home of Galadriel, Lorien\"; roof stone (desc, its own words)",
@@ -1267,7 +1267,7 @@
     "walls": "marble"
    }
   },
-  "fp:11e99c131637": {
+  "mm:750": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"its granite walls\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -1280,7 +1280,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:11fff08e6698": {
+  "mm:8070": {
    "materials": {
     "evidence": "reading (Y.21): worn (stated) \"it is ragged from many years\"",
     "how": {
@@ -1289,7 +1289,7 @@
     "state": "worn"
    }
   },
-  "fp:135889b1a620": {
+  "mm:101454": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) place tunnel \"abruptly ends with a chasm\"; floor rock (stated) place tunnel \"abruptly ends with a chasm\"",
     "family": "natural",
@@ -1301,7 +1301,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:136a7254e515": {
+  "mm:116555": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Sunken, Buried Wreck, 1 step away, timber: \"blackened planks crumble softly at\"; floor earth (stated) ground mud: \"like swimming in thin mud.\"; ruined (stated) \"between two rotting hulls,\"; roof timber (building, the rooms of its building)",
     "floor": "earth",
@@ -1316,7 +1316,7 @@
     "walls": "timber"
    }
   },
-  "fp:1376803e4e6e": {
+  "mm:120169": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (stated) \"The bats seem to be\"",
     "how": {
@@ -1325,7 +1325,7 @@
     "state": "abandoned"
    }
   },
-  "fp:13a95dfc1ebf": {
+  "mm:20790": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish (implied) \"appears to have been mined\"; neglected (stated) \"disarrayed piles of broken cups\"",
@@ -1336,7 +1336,7 @@
     "state": "neglected"
    }
   },
-  "fp:13ec924502f8": {
+  "mm:18072": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): walls earth (stated) earth, hidden by closets: \"The earthen walls are hidden\"; built by hobbit (implied) \"small, round door flanked with\"",
@@ -1347,7 +1347,7 @@
     "walls": "earth"
    }
   },
-  "fp:1412929b1154": {
+  "mm:108348": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"soft spiderweb covers many of the bottles\"; roof timber (implied, its own words)",
     "how": {
@@ -1358,7 +1358,7 @@
     "state": "neglected"
    }
   },
-  "fp:152d88494f3e": {
+  "mm:17684": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"armoury is set up in\"",
@@ -1368,7 +1368,7 @@
     }
    }
   },
-  "fp:156915299b44": {
+  "mm:17667": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as On a Dark Underground Lake, 2 steps away, fissured, cracked rock: \"torn with deep fissures and long cracks\"",
     "family": "natural",
@@ -1378,7 +1378,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:15bd64bafd80": {
+  "mm:101452": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The End of the Tunnel\"; floor rock (desc) name \"The End of the Tunnel\"",
     "family": "natural",
@@ -1390,7 +1390,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:15c65a976dbe": {
+  "mm:119725": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (stated) green marble floor, black onyx ceiling: \"dark green marble as if\"; floor marble (stated) ground marble: \"dark green marble\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -1405,7 +1405,7 @@
     "walls": "marble"
    }
   },
-  "fp:16143e9f0319": {
+  "mm:116557": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) crumbling earth: \"are made of crumbling earth;\"; floor earth (stated) ground earth: \"are made of crumbling earth;\"",
     "floor": "earth",
@@ -1416,7 +1416,7 @@
     "walls": "earth"
    }
   },
-  "fp:1664874babef": {
+  "mm:13365": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"by a granite wall\"; floor flagstones (stated) ground granite: \"bordered by a granite\"; built by elven (stated) \"teams of elves\"; roof stone (desc, its own words)",
@@ -1433,7 +1433,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:166fb5b9983e": {
+  "mm:17843": {
    "materials": {
     "evidence": "reading (Y.21): defiled (implied) \"vertical stripes of black\"",
     "how": {
@@ -1442,7 +1442,7 @@
     "state": "defiled"
    }
   },
-  "fp:16fcccf9096f": {
+  "mm:120125": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the cold stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -1454,7 +1454,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:17036b09f1d8": {
+  "mm:119385": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden\"; floor planks (implied) ground boards: \"The wooden\"; neglected (implied) \"small and dank room\"; roof timber (implied, its own words)",
     "floor": "planks",
@@ -1469,7 +1469,7 @@
     "walls": "timber"
    }
   },
-  "fp:1733da095d1d": {
+  "mm:101339": {
    "materials": {
     "evidence": "reading (Y.21): floor tiles (stated) ground tiles: \"Below the dust, the floor\"; forgotten (stated) \"looks truly ancient\"; roof timber (building, the rooms of its building)",
     "floor": "tiles",
@@ -1482,7 +1482,7 @@
     "state": "forgotten"
    }
   },
-  "fp:1754627df411": {
+  "mm:119485": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"Some mining tools\"; abandoned (implied) \"decayed beyond any use\"; roof timber (building, the rooms of its building)",
@@ -1495,7 +1495,7 @@
     "state": "abandoned"
    }
   },
-  "fp:17bb3ee41d0d": {
+  "mm:1386": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"Solid rock forms the ground\"; roof timber (building, the rooms of its building)",
     "floor": "rock",
@@ -1506,7 +1506,7 @@
     "roof": "timber"
    }
   },
-  "fp:17d6e5df6cf3": {
+  "mm:120072": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"mined by dwarven craftsmen\"; abandoned (stated) \"the tunnel has been abandoned\"; roof timber (desc, its own words)",
@@ -1519,7 +1519,7 @@
     "state": "abandoned"
    }
   },
-  "fp:17edd1eb04d0": {
+  "mm:1842": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls timber (building) as Upon the White Ship, 1 step away, white timber: \"mainmast of white timber dominates the\"; built by elven (lore) \"src:The Silmarillion ch. 5\"; roof timber (implied, its own words)",
@@ -1532,7 +1532,7 @@
     "walls": "timber"
    }
   },
-  "fp:1848f529c4c0": {
+  "mm:112303": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the granite walls\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -1545,7 +1545,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:18a59f824c83": {
+  "mm:120058": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"covered by many layers of dirt\"; roof stone (building, the rooms of its building)",
     "floor": "earth",
@@ -1556,7 +1556,7 @@
     "roof": "stone"
    }
   },
-  "fp:18b9ca46437a": {
+  "mm:113525": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (desc) \"carpet\"",
     "floor": "carpet",
@@ -1565,7 +1565,7 @@
     }
    }
   },
-  "fp:18bddadd8cfa": {
+  "mm:120167": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"cavern of dwarven make\"; abandoned (stated) \"used for a long time\"; roof stone (building, the rooms of its building)",
@@ -1579,7 +1579,7 @@
     "state": "abandoned"
    }
   },
-  "fp:1923c55db902": {
+  "mm:108330": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) white stone: \"built of white stone\"; built by elven (implied) \"looks ancient everything is in good shape\"; roof stone (implied, its own words)",
@@ -1594,7 +1594,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:19334920d6ce": {
+  "mm:1843": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls timber (building) as Upon the White Ship, 1 step away, white timber: \"mainmast of white timber dominates the\"; built by elven (lore) \"src:The Silmarillion ch. 5\"; roof timber (building, the rooms of its building)",
@@ -1607,7 +1607,7 @@
     "walls": "timber"
    }
   },
-  "fp:1936006956f5": {
+  "mm:38006": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Durin's Tower, 2 steps away, living rock, fine stonework: \"Carved from the living rock\"",
     "family": "worked",
@@ -1617,7 +1617,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:197897a75ab6": {
+  "mm:116245": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) hardened mud and limestone: \"cut from hardened mud and limestone\"; floor earth (stated) ground mud: \"cut from hardened mud and limestone\"; neglected (implied) \"seem fragile enough to break\"",
     "floor": "earth",
@@ -1630,7 +1630,7 @@
     "walls": "earth"
    }
   },
-  "fp:198ddc28b08f": {
+  "mm:113316": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Breezy Treehouse, 1 step away, wood: \"entire structure is made of wood\"",
     "how": {
@@ -1639,7 +1639,7 @@
     "walls": "timber"
    }
   },
-  "fp:19928da367ca": {
+  "mm:8146": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (desc) \"rushes\"",
     "floor": "rushes",
@@ -1648,7 +1648,7 @@
     }
    }
   },
-  "fp:19c122134f93": {
+  "mm:102664": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Obsidian Corridor, 1 step away, obsidian: \"obsidian walls glisten in the\"; floor rock (implied) a dwarven work room (data/vocab/dwarven_floor_words.json); built by dwarven (stated) \"smithy of Durin's Army\"",
@@ -1663,7 +1663,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:19ef8986d82f": {
+  "mm:60836": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1672,7 +1672,7 @@
     "roof": "stone"
    }
   },
-  "fp:1a3b8140b824": {
+  "mm:119754": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls timber (stated) several woods interrupted by oak beams: \"different types of wood make up\"; floor planks (stated) ground boards: \"made from solid wood\"; built by mannish (implied) \"made from solid wood\"; roof timber (desc, its own words)",
@@ -1687,7 +1687,7 @@
     "walls": "timber"
    }
   },
-  "fp:1a596f394e01": {
+  "mm:120083": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"the dwarves mine with\"; worn (stated) \"mined dry without much gain\"; roof timber (desc, its own words)",
@@ -1700,7 +1700,7 @@
     "state": "worn"
    }
   },
-  "fp:1aa683d4b241": {
+  "mm:13375": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -1709,7 +1709,7 @@
     "roof": "stone"
    }
   },
-  "fp:1ab3b8523373": {
+  "mm:60825": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1718,7 +1718,7 @@
     "roof": "stone"
    }
   },
-  "fp:1b0c75b81f09": {
+  "mm:120095": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (desc) \"of the rocky walls\"; built by dwarven (implied) \"wiry passage suddenly changes its route\"; roof stone (building, the rooms of its building)",
@@ -1733,7 +1733,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:1b2bbdd73e15": {
+  "mm:17678": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as An Inner Chamber, 1 step away, smooth stone walls, polished marble floor: \"The walls of this chamber\"; built by dwarven (lore) \"src:MUME\"; roof stone (building, the rooms of its building)",
@@ -1748,7 +1748,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:1d024c650bad": {
+  "mm:16343": {
    "materials": {
     "evidence": "reading (Y.21): ruined (stated) \"has been broken in many\"",
     "how": {
@@ -1757,7 +1757,7 @@
     "state": "ruined"
    }
   },
-  "fp:1e5344f4d6e2": {
+  "mm:108333": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) earth with muddy granite patches: \"patches of muddy granite\"; floor earth (stated) ground dirt: \"earthen walls and floor\"; roof stone (desc, its own words)",
     "floor": "earth",
@@ -1770,7 +1770,7 @@
     "walls": "earth"
    }
   },
-  "fp:1e61606fca22": {
+  "mm:120181": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (implied) \"reminiscent of Elven\"",
@@ -1779,7 +1779,7 @@
     }
    }
   },
-  "fp:1e7270312f9a": {
+  "mm:38148": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"used by the Moria dwarves\"; defiled (implied) \"pain-inflicting tools used by\"; roof stone (implied, its own words)",
@@ -1793,7 +1793,7 @@
     "state": "defiled"
    }
   },
-  "fp:1ead4b9eca28": {
+  "mm:13172": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"murals continue depicting battles\"",
@@ -1803,7 +1803,7 @@
     }
    }
   },
-  "fp:1f04c2e2701e": {
+  "mm:16334": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the stone mountain wall\"; floor rock (implied) ground rock: \"cover the ground\"; worn (implied) \"remnants of fires that were probably\"",
     "family": "natural",
@@ -1817,7 +1817,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:1f5aaba53b5a": {
+  "mm:112295": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) clawed and torn rock: \"Clawed, ripped, and torn, the hard rock\"; worn (stated) \"Clawed, ripped, and torn, the hard rock\"",
     "family": "natural",
@@ -1829,7 +1829,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:1f5dc9a29ef1": {
+  "mm:37775": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Obsidian Stairs, 2 steps away, obsidian: \"carved from a single block of\"; floor rock (stated) ground rock: \"hard, highly polished material\"; built by dwarven (implied) \"hard, highly polished material\"; neglected (implied) \"Moss and lichen cling to\"",
@@ -1847,7 +1847,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:1f85bf0d7b9d": {
+  "mm:11139": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"haul heavy loads up\"; abandoned (implied) \"rotten logs and the ropes\"",
@@ -1859,7 +1859,7 @@
     "state": "abandoned"
    }
   },
-  "fp:1fa54027d324": {
+  "mm:60809": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1868,7 +1868,7 @@
     "roof": "stone"
    }
   },
-  "fp:1fb527c3066a": {
+  "mm:17262": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls marble (stated) marble: \"archway, made entirely of marble\"; floor marble (implied) ground marble: \"archway, made entirely of marble\"; built by dwarven (stated) \"finest Dwarven craftsmanship\"; roof stone (desc, its own words)",
@@ -1885,7 +1885,7 @@
     "walls": "marble"
    }
   },
-  "fp:1fb637a9056e": {
+  "mm:119443": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (stated) \"the Elf who built it\"",
@@ -1894,7 +1894,7 @@
     }
    }
   },
-  "fp:1fbce660c853": {
+  "mm:18073": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): walls earth (stated) earth hung with gobelins: \"covered with several gobelins\"; built by hobbit (stated) \"everyday life in the Shire\"",
@@ -1905,7 +1905,7 @@
     "walls": "earth"
    }
   },
-  "fp:203341e62c54": {
+  "mm:98613": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"dull, grey mud\"",
     "floor": "earth",
@@ -1914,7 +1914,7 @@
     }
    }
   },
-  "fp:219b548e1bfc": {
+  "mm:14644": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"beautifully ornamented with elaborate carvings\"; roof stone (implied, its own words)",
@@ -1926,7 +1926,7 @@
     "roof": "stone"
    }
   },
-  "fp:21bc42fb5250": {
+  "mm:120166": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1935,7 +1935,7 @@
     "roof": "stone"
    }
   },
-  "fp:22269543aa96": {
+  "mm:120135": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1944,7 +1944,7 @@
     "roof": "stone"
    }
   },
-  "fp:22ddc9afae43": {
+  "mm:38546": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"most likely dwarves\"; defiled (stated) \"violently shoved aside\"; roof stone (implied, its own words)",
@@ -1958,7 +1958,7 @@
     "state": "defiled"
    }
   },
-  "fp:22e5dd7a37d1": {
+  "mm:101455": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) rough but soft, wet: \"walls are rough but soft, and\"; floor rock (stated) ground gravel: \"Small stones litters\"",
     "family": "natural",
@@ -1970,7 +1970,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:24f629cae048": {
+  "mm:119416": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Stone Altar, 1 step away, rock: \"solid\"; built by dwarven (implied) \"stone bed where the master\"; roof stone (implied, its own words)",
@@ -1985,7 +1985,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:26412c546f1b": {
+  "mm:120131": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -1994,7 +1994,7 @@
     "roof": "stone"
    }
   },
-  "fp:265b067e9b8f": {
+  "mm:13424": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (stated) rough hewn: \"walls are all that is here\"; abandoned (implied) \"old torch brackets, now empty\"",
     "family": "worked",
@@ -2006,7 +2006,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:2660ea1c10d3": {
+  "mm:119844": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"Clearly no one has\"; roof timber (implied, its own words)",
     "how": {
@@ -2017,7 +2017,7 @@
     "state": "neglected"
    }
   },
-  "fp:27013cc6a1a8": {
+  "mm:103153": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls timber (building) as Beorn's Hall, 1 step away, timber: \"support the roof that, like\"; floor planks (implied) ground planks: \"This extensive porch, propped on\"; built by mannish (lore) \"src:The Hobbit ch. 7\"; roof timber (building, the rooms of its building)",
@@ -2032,7 +2032,7 @@
     "walls": "timber"
    }
   },
-  "fp:2723c158f0f9": {
+  "mm:119447": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls rough_stone (stated) granite: \"rough cut granite\"; floor carpet (stated) ground fur over stone: \"black bear fur covering\"; built by dwarven (implied) \"rough cut granite\"; roof stone (desc, its own words)",
@@ -2051,7 +2051,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:2743d6db0ee5": {
+  "mm:119721": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"unintelligable scribbles\"",
     "how": {
@@ -2060,7 +2060,7 @@
     "state": "neglected"
    }
   },
-  "fp:277c6e67e5d5": {
+  "mm:113240": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (building) as Staer's Private Lab, 1 step away, rough stone: \"wet, rock hardened walls\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -2072,7 +2072,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:27cdc8374cb6": {
+  "mm:13168": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"how skilled the Dwarves really\"; forgotten (implied) \"murals of events long ago\"",
@@ -2084,7 +2084,7 @@
     "state": "forgotten"
    }
   },
-  "fp:27efe0cb40aa": {
+  "mm:13170": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"The halls\"; neglected (implied) \"The corpse of a black\"",
@@ -2096,7 +2096,7 @@
     "state": "neglected"
    }
   },
-  "fp:2838ad8f0d4e": {
+  "mm:17669": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as On a Dark Underground Lake, 2 steps away, fissured, cracked rock: \"torn with deep fissures and long cracks\"; floor earth (stated) ground mud: \"A springy bed of mud\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -2110,7 +2110,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:28a3b2fc3141": {
+  "mm:17732": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): walls hewn_rock (stated) rock and wood: \"Made partly of rock partly\"; floor rock (stated) ground rock: \"Made partly of rock partly\"; built by numenorean (implied) \"away from the castle should\"; forgotten (implied) \"Well hidden beyond the Storage\"; roof stone (implied, its own words)",
@@ -2128,7 +2128,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:28b4735502d8": {
+  "mm:114940": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"pegs to\"; roof stone (implied, its own words)",
@@ -2139,7 +2139,7 @@
     "roof": "stone"
    }
   },
-  "fp:291963559a37": {
+  "mm:13229": {
    "materials": {
     "culture": "dunlending",
     "evidence": "reading (Y.21): walls hide (stated) leather skins: \"Leather skins line the walls\"; built by dunlending (stated) \"Dunlending Hut\"; roof timber (desc, its own words)",
@@ -2152,7 +2152,7 @@
     "walls": "hide"
    }
   },
-  "fp:295d985943de": {
+  "mm:108329": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (lore) \"src:LotR VI.9\"; roof stone (building, the rooms of its building)",
@@ -2163,7 +2163,7 @@
     "roof": "stone"
    }
   },
-  "fp:298657fa1c91": {
+  "mm:60817": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Chasm Trail, 1 step away, smooth: \"The northern wall is silky\"; floor flagstones (desc) \"the granite floor\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -2177,7 +2177,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:2a398c3430c9": {
+  "mm:120162": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"ringing sound of metal forcing\"; roof timber (implied, its own words)",
@@ -2189,7 +2189,7 @@
     "roof": "timber"
    }
   },
-  "fp:2a9b4e8e55c9": {
+  "mm:120134": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the cold stone walls\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -2201,7 +2201,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:2bccc22095d8": {
+  "mm:116552": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) reinforced oak: \"made of reinforced oak.\"; ruined (stated) \"collapsed or got\"; roof timber (implied, its own words)",
     "how": {
@@ -2214,7 +2214,7 @@
     "walls": "timber"
    }
   },
-  "fp:2bfbb20e54d4": {
+  "mm:120097": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (implied) \"many cobwebs hanging from the ceiling\"",
     "how": {
@@ -2223,7 +2223,7 @@
     "state": "abandoned"
    }
   },
-  "fp:2bfbd6fb9211": {
+  "mm:101461": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) place cave \"seems to be a natural cavity\"; floor earth (stated) ground dirt: \"litered with dirt and old\"",
     "family": "natural",
@@ -2235,7 +2235,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:2c17ef714ccc": {
+  "mm:96191": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"a recent cave-in is evident\"",
     "how": {
@@ -2244,7 +2244,7 @@
     "state": "neglected"
    }
   },
-  "fp:2cc7a1008945": {
+  "mm:17858": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): built by numenorean (implied) \"defence of the Fornost gates\"; neglected (stated) \"fallen into disrepair from lack\"; roof stone (building, the rooms of its building)",
@@ -2257,7 +2257,7 @@
     "state": "neglected"
    }
   },
-  "fp:2d01d42efd9a": {
+  "mm:120119": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2266,7 +2266,7 @@
     "roof": "stone"
    }
   },
-  "fp:2d27026b04ee": {
+  "mm:17": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Felak Baruk, 1 step away, \"from the stone walls\"; built by dwarven (lore) \"src:MUME\"; roof stone (building, the rooms of its building)",
@@ -2281,7 +2281,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:2dcb79c9e56a": {
+  "mm:120096": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2290,7 +2290,7 @@
     "roof": "stone"
    }
   },
-  "fp:2e0e622891e9": {
+  "mm:101453": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"puddles inbetween the huge stones\"",
     "floor": "rock",
@@ -2299,7 +2299,7 @@
     }
    }
   },
-  "fp:2e1d0fdd891a": {
+  "mm:3783": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) polished fitted stone: \"polished with great care\"; floor flagstones (stated) ground stone: \"built from sturdy dark stone\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -2313,7 +2313,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:2e496a8b39e6": {
+  "mm:119889": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"damp, mould-infested limestone walls\"",
     "family": "natural",
@@ -2324,7 +2324,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:2e902953f51f": {
+  "mm:120141": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2333,7 +2333,7 @@
     "roof": "stone"
    }
   },
-  "fp:2eecd7971175": {
+  "mm:13178": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"well crafted out of some\"",
@@ -2343,7 +2343,7 @@
     }
    }
   },
-  "fp:2f3e647a4037": {
+  "mm:116565": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls timber (stated) timber: \"blackened planks crumble softly at\"; floor planks (stated) ground boards: \"The blackened planks crumble softly at\"; built by mannish (stated) \"small cargo vessel\"; ruined (stated) \"blackened planks crumble softly at\"; roof timber (desc, its own words)",
@@ -2360,7 +2360,7 @@
     "walls": "timber"
    }
   },
-  "fp:3056a8a64daa": {
+  "mm:112304": {
    "materials": {
     "culture": "trollish",
     "evidence": "reading (Y.21): walls living_rock (stated) rough uneven claw-dug walls: \"excavated with claws rather than tools\"; built by trollish (implied) \"excavated with claws rather than tools\"; neglected (stated) \"Rank droppings and bits of\"",
@@ -2374,7 +2374,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:30d02d2bd4f3": {
+  "mm:114376": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (stated) natural river stone: \"made of natural river stone\"",
     "family": "worked",
@@ -2384,7 +2384,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:31008ee238e9": {
+  "mm:103421": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"carved into the rock\"",
     "floor": "rock",
@@ -2393,7 +2393,7 @@
     }
    }
   },
-  "fp:318300b04da4": {
+  "mm:17836": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (stated) crystal and marble: \"Thick crystal walls surround the\"; floor flagstones (stated) ground flagstones: \"polished white marble\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -2407,7 +2407,7 @@
     "walls": "marble"
    }
   },
-  "fp:31a090a5d819": {
+  "mm:120025": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2416,7 +2416,7 @@
     "roof": "stone"
    }
   },
-  "fp:3351fe3391ec": {
+  "mm:17813": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"tin lanterns fixed on\"; built by dwarven (implied) \"iron bars are stacked\"; roof stone (implied, its own words)",
@@ -2431,7 +2431,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:3385b96e314d": {
+  "mm:112306": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the hard-edged rock walls\"; defiled (stated) \"a large smear of dried blood\"",
     "family": "natural",
@@ -2443,7 +2443,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:33be5cd23c28": {
+  "mm:38541": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) place tunnel \"climbed a natural shaft from\"; floor rock (stated) place tunnel \"climbed a natural shaft from\"",
     "family": "natural",
@@ -2455,7 +2455,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:3423f568a029": {
+  "mm:9200": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (stated) \"must once have been\"",
     "how": {
@@ -2464,7 +2464,7 @@
     "state": "abandoned"
    }
   },
-  "fp:34c8f56fc1f5": {
+  "mm:119486": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"followed an ore vein\"; abandoned (implied) \"dry and rotten\"",
@@ -2476,7 +2476,7 @@
     "state": "abandoned"
    }
   },
-  "fp:350a6e3816e1": {
+  "mm:120054": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2485,7 +2485,7 @@
     "roof": "stone"
    }
   },
-  "fp:352ce1dd97f7": {
+  "mm:97471": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) hard black rock: \"hard\"",
     "family": "natural",
@@ -2496,7 +2496,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:35690c4b845d": {
+  "mm:17683": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"unused anvils occupy\"; abandoned (implied) \"Dusty piles of coal\"",
@@ -2508,7 +2508,7 @@
     "state": "abandoned"
    }
   },
-  "fp:35761716f470": {
+  "mm:20787": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): walls living_rock (stated) darkened rock plates in jagged formations: \"darkened\"; built by orcish (implied) \"parts of the mines\"; worn (implied) \"Claw marks riddle the\"",
@@ -2522,7 +2522,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:3602ce717836": {
+  "mm:120108": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"skill bestowed in the Dwarves\"; worn (implied) \"loose rock and rubble\"; roof timber (desc, its own words)",
@@ -2535,7 +2535,7 @@
     "state": "worn"
    }
   },
-  "fp:361ddd7ce47a": {
+  "mm:15002": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"made of simple stone blocks\"; built by elven (stated) \"refuge for the Noldor Elves\"; abandoned (implied) \"once was a place used by\"; roof stone (implied, its own words)",
@@ -2551,7 +2551,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:3628be153339": {
+  "mm:98607": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (desc, its own words)",
     "how": {
@@ -2560,7 +2560,7 @@
     "roof": "timber"
    }
   },
-  "fp:362a409dd228": {
+  "mm:102661": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Obsidian Corridor, 1 step away, obsidian: \"almost pitch-black, yet strangely reflective\"; built by dwarven (stated) \"Dwarven historical artefacts\"",
@@ -2574,7 +2574,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:3676c4fbdd49": {
+  "mm:60840": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) silky smooth: \"they would be silky\"; floor rock (implied) ground rock: \"silky smooth\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -2588,7 +2588,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:36a1d7d0ff76": {
+  "mm:119890": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"has smooth limestone walls\"",
     "family": "worked",
@@ -2599,7 +2599,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:36e65fdc4524": {
+  "mm:37360": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor flagstones (stated) ground stone: \"floor is caked with blood\"; built by dwarven (lore) \"src:LotR II.4\"; defiled (stated) \"reeks of death and decay\"; roof stone (building, the rooms of its building)",
@@ -2615,7 +2615,7 @@
     "state": "defiled"
    }
   },
-  "fp:37e625eb294e": {
+  "mm:120082": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (desc) \"dark walls of hard mountain rock\"; built by dwarven (stated) \"work of Dwarves\"; roof timber (building, the rooms of its building)",
@@ -2630,7 +2630,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:37ec7b331922": {
+  "mm:119855": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (stated) rough stone slabs: \"Thick slabs of stone make\"; roof timber (building, the rooms of its building)",
     "family": "worked",
@@ -2642,7 +2642,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:38190124d9ab": {
+  "mm:1764": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls marble (building) as The Crystal Chamber, 2 steps away, crystal and marble: \"Thick crystal walls surround the\"; floor planks (stated) ground planks: \"this redwood bridge\"; built by elven (implied) \"elves longing to sail west\"; roof stone (building, the rooms of its building)",
@@ -2658,7 +2658,7 @@
     "walls": "marble"
    }
   },
-  "fp:384a0c7f03b1": {
+  "mm:17670": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as On a Dark Underground Lake, 1 step away, fissured, cracked rock: \"torn with deep fissures and long cracks\"; floor earth (stated) ground mud: \"A bed of mud and\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -2672,7 +2672,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:3acafbed5ef0": {
+  "mm:103176": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls timber (building) as Private Hallway, 1 step away, fragrant wood panelling: \"fragrant woods that panel\"; built by elven (stated) \"art objects of elvish\"",
@@ -2683,7 +2683,7 @@
     "walls": "timber"
    }
   },
-  "fp:3ad8e5039082": {
+  "mm:17815": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"rooms in this home\"; neglected (stated) \"this place is a mess\"; roof stone (building, the rooms of its building)",
@@ -2697,7 +2697,7 @@
     "state": "neglected"
    }
   },
-  "fp:3b5d4d72ed13": {
+  "mm:37548": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls brick (stated) simple brick: \"lined with simple bricks\"; built by dwarven (stated) \"when the dwarves inhabited Moria\"; neglected (stated) \"masonry seems to have suffered damage\"; roof stone (implied, its own words)",
@@ -2714,7 +2714,7 @@
     "walls": "brick"
    }
   },
-  "fp:3bc864af88cd": {
+  "mm:120105": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (desc) \"at the rocky walls\"; floor flagstones (stated) ground flagstones: \"paved with huge stone flags\"; built by dwarven (stated) \"crafted this way to support\"; abandoned (stated) \"mining of these caves has long\"; roof stone (building, the rooms of its building)",
@@ -2732,7 +2732,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:3c6bea3a9f47": {
+  "mm:112302": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2741,7 +2741,7 @@
     "roof": "stone"
    }
   },
-  "fp:3d8e025b8c01": {
+  "mm:20792": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): walls hewn_rock (stated) a deep hole cut into the west wall: \"deep hole has been cut\"; floor earth (stated) ground earth: \"patted down earth and rubble\"; built by orcish (implied) \"extra mining that has taken\"; worn (implied) \"old set of rusted rails\"",
@@ -2757,7 +2757,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:3dd521dd04f1": {
+  "mm:13181": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"an old tattered carpet\"; built by dwarven (stated) \"dwarves who are working in\"; worn (implied) \"an old tattered carpet\"",
@@ -2771,7 +2771,7 @@
     "state": "worn"
    }
   },
-  "fp:3e42a21536db": {
+  "mm:96481": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor rock (implied) a dwarven work room (data/vocab/dwarven_floor_words.json); built by dwarven (implied) \"masterfully\"; worn (implied) \"deeply discoloured\"",
@@ -2784,7 +2784,7 @@
     "state": "worn"
    }
   },
-  "fp:3ea0b6b8057c": {
+  "mm:17691": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Underground River, 1 step away, \"the rock walls are mostly black\"; floor rock (stated) ground rock: \"keeps the rocks completely bare\"",
     "family": "worked",
@@ -2797,7 +2797,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:3efd2a18e394": {
+  "mm:17720": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -2806,7 +2806,7 @@
     "roof": "stone"
    }
   },
-  "fp:3f31db09d529": {
+  "mm:754": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Forgotten Tunnel, 2 steps away, \"its granite walls\"",
     "family": "natural",
@@ -2817,7 +2817,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:3f9785bf27d4": {
+  "mm:107223": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): walls earth (stated) earth: \"made of the soil itself\"; floor earth (stated) ground dirt: \"made of the soil itself\"; built by orcish (implied) \"Next to the door is\"",
@@ -2830,7 +2830,7 @@
     "walls": "earth"
    }
   },
-  "fp:3f98d1fd59a3": {
+  "mm:17842": {
    "materials": {
     "evidence": "reading (Y.21): defiled (implied) \"vertical stripes of black\"",
     "how": {
@@ -2839,7 +2839,7 @@
     "state": "defiled"
    }
   },
-  "fp:3ff9b442be58": {
+  "mm:785": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (desc) \"rushes\"",
     "floor": "rushes",
@@ -2848,7 +2848,7 @@
     }
    }
   },
-  "fp:400353ec0a56": {
+  "mm:110654": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) jagged rock walls and ceiling: \"Jagged rocks form the walls\"; floor sand (stated) ground sand: \"sand, dirt, and leaves cover the floor\"",
     "family": "natural",
@@ -2860,7 +2860,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:40783487f004": {
+  "mm:102846": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -2869,7 +2869,7 @@
     "roof": "stone"
    }
   },
-  "fp:411a316c79d2": {
+  "mm:18849": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): built by numenorean (implied) \"soldier of the Arthedain\"; roof stone (desc, its own words)",
@@ -2880,7 +2880,7 @@
     "roof": "stone"
    }
   },
-  "fp:418a2c5a516a": {
+  "mm:96849": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Small Wooden Building, 2 steps away, timber: \"small wooden building\"; floor earth (stated) ground dirt: \"The earthen floor is a\"; abandoned (stated) \"abandoned cellar room is filled\"",
     "floor": "earth",
@@ -2893,7 +2893,7 @@
     "walls": "timber"
    }
   },
-  "fp:42299699fff3": {
+  "mm:103007": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Passage, 2 steps away, dark porous stone: \"The dark porous stone of the walls\"; abandoned (implied) \"the lack of furnish in\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -2908,7 +2908,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4267a799d50c": {
+  "mm:13177": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) smooth, well mined: \"walls of the passage are smooth\"; built by dwarven (implied) \"have been well mined\"",
@@ -2920,7 +2920,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:44571116d93d": {
+  "mm:119698": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (implied) place cave \"dark underground waters\"; floor rock (implied) place cave \"dark underground waters\"",
     "family": "natural",
@@ -2932,7 +2932,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:44b049aa52a6": {
+  "mm:113265": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"",
     "family": "natural",
@@ -2942,7 +2942,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:45ffc75cf49c": {
+  "mm:3131": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) light brown wood panelling that seems to glow: \"walls are paneled with a very\"; roof timber (implied, its own words)",
     "how": {
@@ -2953,7 +2953,7 @@
     "walls": "timber"
    }
   },
-  "fp:462aafbb018a": {
+  "mm:116164": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"The stone walls look carefully\"; built by mannish (implied) \"carefully\"; roof stone (implied, its own words)",
@@ -2967,7 +2967,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4682f1665567": {
+  "mm:13183": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) rougher, less smooth: \"aren't as smooth\"; built by dwarven (implied) \"looks newer than the rest\"",
@@ -2979,7 +2979,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:473aa8c8e83e": {
+  "mm:2735": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): floor planks (implied) ground planks: \"platform nestled cozily among the\"; built by elven (implied) \"who built the flet\"; abandoned (stated) \"elf has been here for ages\"",
@@ -2992,7 +2992,7 @@
     "state": "abandoned"
    }
   },
-  "fp:489006986fac": {
+  "mm:17808": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Arched Assembly Hall, 1 step away, carved stone: \"made of carved stone\"; floor tiles (stated) ground tiles: \"carved tiles possess elaborate designs\"; built by dwarven (stated) \"marble statue standing in\"; roof stone (desc, its own words)",
@@ -3009,7 +3009,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:48ac621d0ebf": {
+  "mm:20793": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish (stated) \"the orkish tunnels\"; worn (implied) \"rusted set of mine cart rails\"",
@@ -3020,7 +3020,7 @@
     "state": "worn"
    }
   },
-  "fp:48ff019652d0": {
+  "mm:116113": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the rock walls are mostly black\"; floor rock (stated) ground rock: \"The rock walls are\"",
     "family": "worked",
@@ -3033,7 +3033,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:49142058e834": {
+  "mm:755": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Forgotten Tunnel, 2 steps away, \"its granite walls\"",
     "family": "natural",
@@ -3044,7 +3044,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:4964ac7f95d5": {
+  "mm:120130": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3053,7 +3053,7 @@
     "roof": "stone"
    }
   },
-  "fp:498c66f939ab": {
+  "mm:38007": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Durin's Tower, 2 steps away, living rock, fine stonework: \"Carved from the living rock\"",
     "family": "worked",
@@ -3063,7 +3063,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4997ef6b2228": {
+  "mm:60844": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3072,7 +3072,7 @@
     "roof": "stone"
    }
   },
-  "fp:4a59d6ac3893": {
+  "mm:116553": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as In the Wreck, 1 step away, reinforced oak: \"made of reinforced oak.\"; ruined (stated) \"Not much has survived staying\"; roof timber (implied, its own words)",
     "how": {
@@ -3085,7 +3085,7 @@
     "walls": "timber"
    }
   },
-  "fp:4a6e95fd9bb1": {
+  "mm:15001": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (stated) \"no signs of life are\"; roof stone (implied, its own words)",
     "how": {
@@ -3096,7 +3096,7 @@
     "state": "abandoned"
    }
   },
-  "fp:4a943a22d07a": {
+  "mm:96480": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (lore) \"src:LotR II.4\"; neglected (implied) \"stained black and dark grey\"",
@@ -3108,7 +3108,7 @@
     "state": "neglected"
    }
   },
-  "fp:4bc808ac43b7": {
+  "mm:1705": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (lore) \"src:LotR App. B\"; roof stone (building, the rooms of its building)",
@@ -3119,7 +3119,7 @@
     "roof": "stone"
    }
   },
-  "fp:4c2bce919527": {
+  "mm:120146": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3128,7 +3128,7 @@
     "roof": "stone"
    }
   },
-  "fp:4c7604485757": {
+  "mm:120170": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground gravel: \"An old gravel path\"",
     "floor": "sand",
@@ -3137,7 +3137,7 @@
     }
    }
   },
-  "fp:4d583ad99c89": {
+  "mm:17888": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) smooth stone walls: \"around the smooth,\"; floor carpet (stated) ground carpet: \"large, soft carpets efficiently reduce the\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -3152,7 +3152,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4d6a3c099a97": {
+  "mm:18074": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"Torque retires to this small\"",
@@ -3161,7 +3161,7 @@
     }
    }
   },
-  "fp:4d77dbf08787": {
+  "mm:113536": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls earth (building) as Excavated Tunnel, 1 step away, dirt: \"Roughly dug dirt walls\"; built by dwarven (stated) \"dwarven training equipment which\"; roof timber (building, the rooms of its building)",
@@ -3175,7 +3175,7 @@
     "walls": "earth"
    }
   },
-  "fp:4db45060c4c1": {
+  "mm:101459": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The End of the Tunnel\"; floor rock (desc) name \"The End of the Tunnel\"",
     "family": "natural",
@@ -3187,7 +3187,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:4e8f6f3d2405": {
+  "mm:102656": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Curving Passageway, 3 steps away, polished smooth stone with veins of ore: \"polished walls are completely smooth\"; built by dwarven (stated) \"great Dwarf-lord\"",
@@ -3200,7 +3200,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4ee2e96f8984": {
+  "mm:13": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Felak Baruk, 2 steps away, \"from the stone walls\"; built by dwarven (lore) \"src:MUME\"; roof stone (building, the rooms of its building)",
@@ -3215,7 +3215,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:4f41c3183080": {
+  "mm:37758": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) black rock: \"same black rock that lines\"; floor rock (implied) ground rock: \"black rock that lines\"; built by dwarven (implied) \"fabled treasures of Moria\"; ruined (stated) \"Several shattered chests indicate that\"",
@@ -3233,7 +3233,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:4f7467503c1d": {
+  "mm:113418": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"Beorning captain of the guard\"; ruined (stated) \"the bricks pulled out\"; roof stone (implied, its own words)",
@@ -3246,7 +3246,7 @@
     "state": "ruined"
    }
   },
-  "fp:4f9bda299237": {
+  "mm:119744": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground sand: \"covered in course sand, mixed\"",
     "floor": "sand",
@@ -3255,7 +3255,7 @@
     }
    }
   },
-  "fp:50c3f8833873": {
+  "mm:9199": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rubble: \"debris and rocks\"; ruined (stated) \"ceiling caved in at\"; roof timber (building, the rooms of its building)",
     "floor": "rock",
@@ -3268,7 +3268,7 @@
     "state": "ruined"
    }
   },
-  "fp:53a785a2448a": {
+  "mm:38944": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls earth (building) as A Wet Intersection, 2 steps away, hardened mud and limestone: \"cut from hardened mud and limestone\"; built by dwarven (lore) \"src:LotR II.4\"; defiled (stated) \"Slime covers the walls\"",
@@ -3281,7 +3281,7 @@
     "walls": "earth"
    }
   },
-  "fp:546e5ccfb88c": {
+  "mm:120164": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3290,7 +3290,7 @@
     "roof": "stone"
    }
   },
-  "fp:55ca786e1c66": {
+  "mm:18863": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
@@ -3299,7 +3299,7 @@
     "roof": "timber"
    }
   },
-  "fp:55dbf8949e57": {
+  "mm:119462": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"Sapo's Smial\"",
@@ -3308,7 +3308,7 @@
     }
    }
   },
-  "fp:56255a5e0eb9": {
+  "mm:97411": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Felak Barazinkheled, 2 steps away, \"the hewn rock walls\"; built by dwarven (stated) \"achievements of modern masonry\"; roof stone (implied, its own words)",
@@ -3323,7 +3323,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:569fe5d51ea9": {
+  "mm:120145": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"A low passage hews its way\"; neglected (implied) \"Cobwebs are plentiful in every\"",
@@ -3335,7 +3335,7 @@
     "state": "neglected"
    }
   },
-  "fp:578881b4363e": {
+  "mm:13165": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"corpse of a crazed dwarf\"; neglected (stated) \"plaster is crumbling and the paint peeling\"",
@@ -3347,7 +3347,7 @@
     "state": "neglected"
    }
   },
-  "fp:5893cd136719": {
+  "mm:119745": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"without a care about tidying\"",
     "how": {
@@ -3356,7 +3356,7 @@
     "state": "neglected"
    }
   },
-  "fp:58a1d3df66e9": {
+  "mm:2176": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): floor planks (stated) ground planks: \"made out of several wooden planks\"; built by hobbit (implied) \"small, round windows\"; worn (stated) \"It is covered with dirt\"; roof timber (desc, its own words)",
@@ -3371,7 +3371,7 @@
     "state": "worn"
    }
   },
-  "fp:58a5d1b53945": {
+  "mm:119957": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (implied) place cave \"slag-filled pit. It is no\"; floor earth (stated) ground ash: \"slag-filled pit. It is no\"",
     "family": "natural",
@@ -3383,7 +3383,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:58be3d26012b": {
+  "mm:114375": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"relatively clear of debris\"",
     "how": {
@@ -3392,7 +3392,7 @@
     "state": "neglected"
    }
   },
-  "fp:58e8e589d70e": {
+  "mm:60827": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground sand: \"clean sand are dispersed across\"; roof stone (building, the rooms of its building)",
     "floor": "sand",
@@ -3403,7 +3403,7 @@
     "roof": "stone"
    }
   },
-  "fp:5927348263bf": {
+  "mm:1398": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) hard rock: \"made out of hard rock\"",
     "family": "natural",
@@ -3413,7 +3413,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:5948a4b8ac92": {
+  "mm:113421": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"the village that way\"; ruined (stated) \"Not much remains of what\"",
@@ -3424,7 +3424,7 @@
     "state": "ruined"
    }
   },
-  "fp:598797731b86": {
+  "mm:60832": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Sacrificial Chambers, 2 steps away, marble: \"constructed of black marble with inlaid\"; abandoned (implied) \"remains of items once owned\"",
     "family": "worked",
@@ -3437,7 +3437,7 @@
     "walls": "marble"
    }
   },
-  "fp:59a5e6c58550": {
+  "mm:114377": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) living roots and timber: \"fresh timbers that were lightly\"; floor planks (implied) ground boards: \"older wood, natural\"; roof timber (desc, its own words)",
     "floor": "planks",
@@ -3450,7 +3450,7 @@
     "walls": "timber"
    }
   },
-  "fp:59ac6274ef53": {
+  "mm:102811": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (building) as Dark Chamber, 2 steps away, crude metal implements: \"A few crude metal implements\"; worn (implied) \"hastily cobbled together\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -3464,7 +3464,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:59b184964a3f": {
+  "mm:37525": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Silver Lace Alley, 1 step away, obsidian: \"deep-black walls of this alley\"; built by dwarven (implied) \"The intricate silver\"; ruined (stated) \"will no longer close properly\"",
@@ -3480,7 +3480,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:59e86e070d91": {
+  "mm:1691": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (lore) \"src:LotR VI.9\"",
@@ -3489,7 +3489,7 @@
     }
    }
   },
-  "fp:5c035317e94d": {
+  "mm:102798": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber against black stone wall: \"Propped against a black stone wall\"; floor earth (stated) ground mud: \"the dirty mud floor is\"; roof stone (implied, its own words)",
     "floor": "earth",
@@ -3502,7 +3502,7 @@
     "walls": "timber"
    }
   },
-  "fp:5c3dcbc1f714": {
+  "mm:17656": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"cut straight from solid rock\"",
@@ -3512,7 +3512,7 @@
     }
    }
   },
-  "fp:5cb53098208b": {
+  "mm:119422": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"It looks ramshackle and run down\"",
     "how": {
@@ -3521,7 +3521,7 @@
     "state": "neglected"
    }
   },
-  "fp:5d7b2b80b022": {
+  "mm:120155": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (stated) scarred rock: \"Scars and chips bulge out\"; built by dwarven (implied) \"heavy mining over the long years\"; abandoned (stated) \"judging by its abandoned look\"",
@@ -3535,7 +3535,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:5d9d40fa1bc4": {
+  "mm:113277": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"; floor flagstones (region) ground \"flagstones\"",
     "family": "natural",
@@ -3547,7 +3547,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:5dddd590a96d": {
+  "mm:119394": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) stones in light colours forming a pattern: \"forming a matching pattern on each\"; floor flagstones (implied) ground flagstones: \"chamber made of\"",
     "family": "worked",
@@ -3559,7 +3559,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:5de611efb4b7": {
+  "mm:8022": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"brightly coloured carpet\"; built by elven (implied) \"house of the Elven wizard\"; roof stone (building, the rooms of its building)",
@@ -3573,7 +3573,7 @@
     "rug": "brightly coloured carpet"
    }
   },
-  "fp:5df4adb3ca43": {
+  "mm:38192": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground fur: \"tattered fur\"; defiled (stated) \"Stacks of skulls and weapons line\"",
     "floor": "carpet",
@@ -3585,7 +3585,7 @@
     "state": "defiled"
    }
   },
-  "fp:5e6f6b64ca5a": {
+  "mm:119966": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"The mud is slippery and littered\"",
     "floor": "earth",
@@ -3594,7 +3594,7 @@
     }
    }
   },
-  "fp:5ebc040ececd": {
+  "mm:120068": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"built by dwarven hands\"; roof timber (building, the rooms of its building)",
@@ -3606,7 +3606,7 @@
     "roof": "timber"
    }
   },
-  "fp:5ee5294a6d32": {
+  "mm:119852": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"an old carpet covering the floor\"; roof timber (implied, its own words)",
     "floor": "carpet",
@@ -3618,7 +3618,7 @@
     "rug": "an old carpet covering the floor"
    }
   },
-  "fp:5efb4aa95036": {
+  "mm:102663": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Obsidian Corridor, 1 step away, obsidian: \"obsidian walls glisten in the\"; built by dwarven (implied) \"Bodyguard of Durin's Army\"; roof stone (implied, its own words)",
@@ -3634,7 +3634,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:5f73d2661829": {
+  "mm:784": {
    "materials": {
     "evidence": "reading (Y.21): forgotten (implied) \"completely rusted\"",
     "how": {
@@ -3643,7 +3643,7 @@
     "state": "forgotten"
    }
   },
-  "fp:5ffd52653467": {
+  "mm:103420": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"Large Smooth Cavern\"; floor rock (implied) ground rock: \"walls are smooth\\nand flat\"",
     "family": "natural",
@@ -3655,7 +3655,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:6156b6a0e901": {
+  "mm:706": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -3664,7 +3664,7 @@
     "roof": "timber"
    }
   },
-  "fp:61e4e82f2511": {
+  "mm:108549": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"This cozy smial has\"",
@@ -3673,7 +3673,7 @@
     }
    }
   },
-  "fp:61f05ffd58e6": {
+  "mm:103485": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -3682,7 +3682,7 @@
     "roof": "stone"
    }
   },
-  "fp:61ff775f50d6": {
+  "mm:8071": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) shimmering white stone of unknown origin: \"covered in a shimmering white stone\"; built by elven (implied) \"ancient events of Elven lore\"",
@@ -3695,7 +3695,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:62ce18ee309e": {
+  "mm:98948": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Simple Livingroom, 3 steps away, timber: \"colour of the wood that was\"; roof timber (desc, its own words)",
     "how": {
@@ -3706,7 +3706,7 @@
     "walls": "timber"
    }
   },
-  "fp:6313e9c026b2": {
+  "mm:101457": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (implied) \"completely and utterly unfurnished\"",
     "how": {
@@ -3715,7 +3715,7 @@
     "state": "abandoned"
    }
   },
-  "fp:6370b18f128b": {
+  "mm:98065": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (desc) \"carpet\"",
     "floor": "carpet",
@@ -3724,7 +3724,7 @@
     }
    }
   },
-  "fp:640c00c157f3": {
+  "mm:18860": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) granite and oak: \"next to a granite wall\"; floor flagstones (stated) ground stone: \"on the stone floor\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -3739,7 +3739,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:64818435f690": {
+  "mm:116183": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Ascending Stairway, 1 step away, grey stone: \"narrow set of grey stone\"; floor flagstones (stated) ground paving: \"paved with black marble stones\"; built by numenorean (implied) \"fallen kings of Gondor\"; neglected (implied) \"large gnarled trees\"; roof stone (desc, its own words)",
@@ -3758,7 +3758,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:655d0766baaa": {
+  "mm:119720": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"Dark coloured carpeting serves the purpose\"; neglected (stated) \"numerous stains which\"",
     "floor": "carpet",
@@ -3770,7 +3770,7 @@
     "state": "neglected"
    }
   },
-  "fp:659271a8c610": {
+  "mm:113334": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) wood: \"entire structure is made of wood\"; floor planks (implied) ground boards: \"entire structure is made of wood\"; roof timber (implied, its walls)",
     "floor": "planks",
@@ -3783,7 +3783,7 @@
     "walls": "timber"
    }
   },
-  "fp:65b359130570": {
+  "mm:11605": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"appears cramped due to the sheer\"; roof timber (desc, its own words)",
     "how": {
@@ -3794,7 +3794,7 @@
     "state": "neglected"
    }
   },
-  "fp:65f598592e9b": {
+  "mm:17810": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) limestone: \"Carved from the dense limestone\"; floor flagstones (stated) ground flagstones: \"well-worn floor\"; built by dwarven (stated) \"Carved from the dense limestone\"; roof stone (building, the rooms of its building)",
@@ -3812,7 +3812,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:66e4864eaaf3": {
+  "mm:119850": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -3821,7 +3821,7 @@
     "roof": "stone"
    }
   },
-  "fp:66f9e93a919e": {
+  "mm:121323": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"dirt ramp spirals around the walls\"; worn (stated) \"indicating where something has been dragged\"",
     "floor": "earth",
@@ -3832,7 +3832,7 @@
     "state": "worn"
    }
   },
-  "fp:67542fa90a2c": {
+  "mm:37821": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) polished marbled quartz: \"vein of marbled quartz\"; built by dwarven (implied) \"Dwarvish place of contemplation\"; defiled (stated) \"stinks of ash and burned fat\"; roof stone (desc, its own words)",
@@ -3849,7 +3849,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:677eb5f23360": {
+  "mm:103005": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3858,7 +3858,7 @@
     "roof": "stone"
    }
   },
-  "fp:68ac27077366": {
+  "mm:120102": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -3867,7 +3867,7 @@
     "roof": "timber"
    }
   },
-  "fp:6938d4614104": {
+  "mm:6169": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as At a Caravanserai, 3 steps away, \"lining the walls are oaken panels limned\"",
     "how": {
@@ -3876,7 +3876,7 @@
     "walls": "timber"
    }
   },
-  "fp:695e87a4a0ce": {
+  "mm:119770": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -3885,7 +3885,7 @@
     "roof": "timber"
    }
   },
-  "fp:695f4b85f6a3": {
+  "mm:37607": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (lore) \"src:LotR II.4\"; abandoned (stated) \"so rusty that they would\"",
@@ -3897,7 +3897,7 @@
     "state": "abandoned"
    }
   },
-  "fp:6965e9de1b8b": {
+  "mm:119477": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (implied) ground rock: \"polished rock sides of the waterway\"",
     "floor": "rock",
@@ -3906,7 +3906,7 @@
     }
    }
   },
-  "fp:6aa026ecd712": {
+  "mm:120070": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"dwarves extracted the iron ore\"; abandoned (stated) \"the mine is abandoned\"",
@@ -3917,7 +3917,7 @@
     "state": "abandoned"
    }
   },
-  "fp:6ac3a62a34b3": {
+  "mm:102852": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls living_rock (stated) unsmoothed rock with sharp edges: \"No care was\"; floor earth (stated) ground dust: \"except the dusty floor\"; built by mannish (stated) \"part of the castle made by men\"; neglected (stated) \"its dark corners belie its origin\"; roof stone (implied, its own words)",
@@ -3935,7 +3935,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:6add1eae0e59": {
+  "mm:96433": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground sand: \"fine sand mixed with gravel\"",
     "floor": "sand",
@@ -3944,7 +3944,7 @@
     }
    }
   },
-  "fp:6b6db867f296": {
+  "mm:122733": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"The earthen roof hangs low\"; built by numenorean (lore) \"src:LotR App. A\"; forgotten (implied) \"tunnel ends in a wall of masonry\"; roof stone (implied, its own words)",
@@ -3959,7 +3959,7 @@
     "state": "forgotten"
    }
   },
-  "fp:6c0a63a2f595": {
+  "mm:38113": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"craftsmanship is clearly Dwarven\"",
@@ -3969,7 +3969,7 @@
     }
    }
   },
-  "fp:6c7263d27cbe": {
+  "mm:120147": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -3978,7 +3978,7 @@
     "roof": "stone"
    }
   },
-  "fp:6ca780115675": {
+  "mm:119845": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"just dropped in the middle\"; roof timber (building, the rooms of its building)",
     "how": {
@@ -3989,7 +3989,7 @@
     "state": "neglected"
    }
   },
-  "fp:6cd067a8f117": {
+  "mm:18151": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) ground boards: \"floor is made of pine boards\"; roof timber (desc, its own words)",
     "floor": "planks",
@@ -4000,7 +4000,7 @@
     "roof": "timber"
    }
   },
-  "fp:6d76e29f6f94": {
+  "mm:119963": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -4009,7 +4009,7 @@
     "roof": "timber"
    }
   },
-  "fp:6dcc0f414da6": {
+  "mm:120149": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"the dwarves dug their way\"; roof timber (desc, its own words)",
@@ -4021,7 +4021,7 @@
     "roof": "timber"
    }
   },
-  "fp:6e690eb7a390": {
+  "mm:116028": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"covers the limestone walls\"; floor sand (stated) ground sand: \"A sandy shore in the\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -4036,7 +4036,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:6edc7b6dbdfa": {
+  "mm:120144": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the surrounding stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -4048,7 +4048,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:6ee04cd3e5ce": {
+  "mm:8074": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as White Hall, 1 step away, shimmering white stone of unknown origin: \"covered in a shimmering white stone\"; floor carpet (stated) red carpet: \"a red carpet lies across the floor\"",
     "family": "worked",
@@ -4062,7 +4062,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:6f2dd9ef9556": {
+  "mm:120163": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor planks (stated) ground planks: \"Strong oak planks span across\"; built by dwarven (implied) \"chiselled with the utmost care\"; roof timber (desc, its own words)",
@@ -4076,7 +4076,7 @@
     "roof": "timber"
    }
   },
-  "fp:6f4075f4037f": {
+  "mm:123189": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Spacious Bedroom, 1 step away, polished metal sheet as mirror: \"polished sheet of metal\"; neglected (stated) \"has not been opened recently\"",
     "family": "worked",
@@ -4088,7 +4088,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:6f515430b98a": {
+  "mm:2389": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): floor rushes (implied) ground straw: \"rafters hold much hay\"; built by hobbit (implied) \"a large dairy\"; roof timber (desc, its own words)",
@@ -4101,7 +4101,7 @@
     "roof": "timber"
    }
   },
-  "fp:702b4ee25645": {
+  "mm:120075": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (desc) \"straight walls of hard rock stand\"; built by dwarven (stated) \"dwarves first began mining\"",
@@ -4114,7 +4114,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:706d0fd56edc": {
+  "mm:17952": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4123,7 +4123,7 @@
     "roof": "stone"
    }
   },
-  "fp:7074a690db29": {
+  "mm:120080": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"polished by skilful hands\"; roof stone (desc, its own words)",
@@ -4135,7 +4135,7 @@
     "roof": "stone"
    }
   },
-  "fp:70c7080ce175": {
+  "mm:120073": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -4144,7 +4144,7 @@
     "roof": "timber"
    }
   },
-  "fp:71abab076e06": {
+  "mm:119366": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground pebbles: \"Crushed pebbles form a path\"; roof timber (implied, its own words)",
     "floor": "sand",
@@ -4155,7 +4155,7 @@
     "roof": "timber"
    }
   },
-  "fp:7331e70acf7f": {
+  "mm:20788": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish (stated) \"orkish mine of the Urughash\"; worn (implied) \"debris that covers\"",
@@ -4166,7 +4166,7 @@
     "state": "worn"
    }
   },
-  "fp:733b5679b7e5": {
+  "mm:121324": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"ramp of smooth dirt and mud\"; worn (implied) \"dragging some sledge through the damp\"",
     "floor": "earth",
@@ -4177,7 +4177,7 @@
     "state": "worn"
    }
   },
-  "fp:734d7869929e": {
+  "mm:96478": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor flagstones (stated) ground stone: \"the floor is smooth and\"; built by dwarven (implied) \"created for function, not form.\"; worn (stated) \"the floor is smooth and\"",
@@ -4191,7 +4191,7 @@
     "state": "worn"
    }
   },
-  "fp:73df117f8639": {
+  "mm:748": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4200,7 +4200,7 @@
     "roof": "stone"
    }
   },
-  "fp:74d2b14c3265": {
+  "mm:119723": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"Several large paintings depicting great battles\"; roof stone (building, the rooms of its building)",
@@ -4211,7 +4211,7 @@
     "roof": "stone"
    }
   },
-  "fp:752b690a8d99": {
+  "mm:117473": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) ground planks: \"rough wooden planks\"; neglected (stated) \"old clothing, unused toys\"; roof timber (desc, its own words)",
     "floor": "planks",
@@ -4224,7 +4224,7 @@
     "state": "neglected"
    }
   },
-  "fp:75957f1e5217": {
+  "mm:116031": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) blackened limestone: \"blackened, limestone walls\"",
     "family": "natural",
@@ -4235,7 +4235,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:75d38f83ff28": {
+  "mm:20786": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"A deep layer of muck\"; built by orcish (implied) \"mine cart rails has been\"; neglected (stated) \"broken bones and tools\"",
@@ -4248,7 +4248,7 @@
     "state": "neglected"
    }
   },
-  "fp:761129bc86f6": {
+  "mm:2532": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"used for cultivating wheat\"",
@@ -4257,7 +4257,7 @@
     }
    }
   },
-  "fp:7657537916b3": {
+  "mm:120150": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"extensive labour that has enabled\"; abandoned (implied) \"empty and dusty tunnels\"; roof timber (building, the rooms of its building)",
@@ -4271,7 +4271,7 @@
     "state": "abandoned"
    }
   },
-  "fp:772f1256c0e8": {
+  "mm:108367": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"A fine red carpet covers\"; built by hobbit (stated) \"step into this hobbit hole\"",
@@ -4283,7 +4283,7 @@
     "rug": "A fine red carpet covers"
    }
   },
-  "fp:77cf3d350812": {
+  "mm:119841": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) maps; granite roof: \"handful of maps\"; floor planks (stated) ground boards: \"small areas of pine appearing among\"; worn (stated) \"heavy usage\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -4300,7 +4300,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:788af46c801d": {
+  "mm:120067": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -4309,7 +4309,7 @@
     "roof": "timber"
    }
   },
-  "fp:78c8abaf462e": {
+  "mm:120114": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (stated) rough walls with deep holes: \"deep holes dug by\"; built by dwarven (stated) \"deep holes dug by\"",
@@ -4321,7 +4321,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:78d8dcc278b4": {
+  "mm:120158": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"eastern part of the dwarven mines\"; roof timber (building, the rooms of its building)",
@@ -4332,7 +4332,7 @@
     "roof": "timber"
    }
   },
-  "fp:7908eb08f688": {
+  "mm:109117": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"Rocky Walls of the Bottomless Crevice\"; floor rock (stated) ground rock: \"rock-filled bottom of the\"",
     "family": "natural",
@@ -4344,7 +4344,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:7918b7a04e4e": {
+  "mm:120074": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -4353,7 +4353,7 @@
     "roof": "timber"
    }
   },
-  "fp:793559287780": {
+  "mm:112050": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4362,7 +4362,7 @@
     "roof": "stone"
    }
   },
-  "fp:79b648a649e3": {
+  "mm:119479": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"The wooden walls have been\"; roof timber (implied, its own words)",
     "how": {
@@ -4373,7 +4373,7 @@
     "walls": "timber"
    }
   },
-  "fp:7a3871d1953b": {
+  "mm:37547": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4382,7 +4382,7 @@
     "roof": "stone"
    }
   },
-  "fp:7aadcb5a49a4": {
+  "mm:119961": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (implied) \"An Elven maiden is here,\"; roof stone (implied, its own words)",
@@ -4393,7 +4393,7 @@
     "roof": "stone"
    }
   },
-  "fp:7ab88eeaa684": {
+  "mm:117491": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"fenced off to form a pig\"; roof timber (building, the rooms of its building)",
@@ -4404,7 +4404,7 @@
     "roof": "timber"
    }
   },
-  "fp:7b08775094a8": {
+  "mm:120081": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) dressed stone: \"smooth surface of the\"; built by dwarven (stated) \"craftsmanship of the Dwarves\"; roof stone (building, the rooms of its building)",
@@ -4419,7 +4419,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:7b4d66208353": {
+  "mm:102658": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Obsidian Corridor, 1 step away, obsidian: \"almost pitch-black, yet strangely reflective\"; floor flagstones (stated) ground stone: \"Stairs carved directly into\"; built by dwarven (implied) \"Stairs carved directly into\"",
@@ -4435,7 +4435,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:7b6536c1e049": {
+  "mm:119764": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls rough_stone (stated) rough hewn stone with carved lineage: \"family lineage map is carved\"; floor rock (implied) ground rock: \"chipped haphazardly out of the\"; built by elven (implied) \"guarding the line of Feanor\"; roof stone (implied, its own words)",
@@ -4451,7 +4451,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:7bc15d9e83e9": {
+  "mm:110126": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Asclepius' Refuge, 1 step away, white marble: \"white marble house has been built\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -4464,7 +4464,7 @@
     "walls": "marble"
    }
   },
-  "fp:7bfdc4a773a3": {
+  "mm:105919": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls hewn_rock (stated) stone: \"large carvings in the\"; built by mannish (stated) \"mighty Beornings stand on the both\"",
@@ -4476,7 +4476,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:7c3fa32487a9": {
+  "mm:17201": {
    "materials": {
     "culture": "silvan",
     "evidence": "reading (Y.21): floor planks (implied) ground planks: \"A platform has been built\"; built by silvan (stated) \"true spirit of the elven-folk\"",
@@ -4487,7 +4487,7 @@
     }
    }
   },
-  "fp:7c944c3e4999": {
+  "mm:18912": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4496,7 +4496,7 @@
     "roof": "stone"
    }
   },
-  "fp:7cc32e0fe505": {
+  "mm:38111": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4505,7 +4505,7 @@
     "roof": "stone"
    }
   },
-  "fp:7f8bc5389a83": {
+  "mm:119959": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (implied) place passage \"natural walkway\"; floor rock (implied) place passage \"natural walkway\"",
     "family": "natural",
@@ -4517,7 +4517,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8047e2dde2b9": {
+  "mm:17809": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) carved stone: \"made of carved stone\"; built by dwarven (implied) \"carved stone dominates the centre\"; roof stone (desc, its own words)",
@@ -4532,7 +4532,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:807c55edb9b9": {
+  "mm:98603": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"Dirt covers the stony ground\"; forgotten (stated) \"layers upon layers of old\"; roof timber (desc, its own words)",
     "floor": "earth",
@@ -4545,7 +4545,7 @@
     "state": "forgotten"
    }
   },
-  "fp:8085cb182ded": {
+  "mm:112048": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) granite: \"the hard granite mountainside has\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -4558,7 +4558,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8097f50bff74": {
+  "mm:119729": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Inside a Large Throne Room, 2 steps away, green marble floor, black onyx ceiling: \"dark green marble as if\"; floor carpet (stated) ground carpet: \"A thick rug covers the floor\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -4574,7 +4574,7 @@
     "walls": "marble"
    }
   },
-  "fp:81bf37cb7fa6": {
+  "mm:120026": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) fissured, cracked rock: \"torn with deep fissures and long cracks\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -4586,7 +4586,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:81d1a97ff323": {
+  "mm:119384": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"distinctly dwarven architecture\"",
@@ -4596,7 +4596,7 @@
     }
    }
   },
-  "fp:8225d95c5f41": {
+  "mm:12": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Felak Baruk, 2 steps away, \"from the stone walls\"; built by dwarven (lore) \"src:MUME\"; roof stone (building, the rooms of its building)",
@@ -4611,7 +4611,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:822e186d7420": {
+  "mm:21943": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) ground boards: \"lined with wooden beams\"; neglected (stated) \"their surface dusty and spotted\"; roof timber (desc, its own words)",
     "floor": "planks",
@@ -4624,7 +4624,7 @@
     "state": "neglected"
    }
   },
-  "fp:827c546ec473": {
+  "mm:96181": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4633,7 +4633,7 @@
     "roof": "stone"
    }
   },
-  "fp:82cb31880d49": {
+  "mm:113780": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (desc) \"a grey rock wall\"; floor rock (stated) ground rock: \"floor is made out of smooth\"; ruined (stated) \"barely-recognisable remains lie scattered\"",
     "family": "worked",
@@ -4648,7 +4648,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:82f8ad5a8fe1": {
+  "mm:113419": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"the village is in\"; ruined (stated) \"has been razed\"; roof timber (implied, its own words)",
@@ -4661,7 +4661,7 @@
     "state": "ruined"
    }
   },
-  "fp:834fa5ea1f5d": {
+  "mm:98604": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (stated) ground flagstones: \"made of large flagstones\"; forgotten (stated) \"layers of webs, dust and dirt\"; roof stone (implied, its own words)",
     "floor": "flagstones",
@@ -4674,7 +4674,7 @@
     "state": "forgotten"
    }
   },
-  "fp:840a659c6270": {
+  "mm:120056": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the rocky cavern walls\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -4686,7 +4686,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8410e8d87552": {
+  "mm:102659": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) obsidian: \"almost pitch-black, yet strangely reflective\"; built by dwarven (implied) \"Dwarven halls\"",
@@ -4700,7 +4700,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:84cd65ddf8d6": {
+  "mm:96479": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (lore) \"src:LotR II.4\"; neglected (implied) \"greyish footprints\"",
@@ -4712,7 +4712,7 @@
     "state": "neglected"
    }
   },
-  "fp:853877b6c510": {
+  "mm:112307": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"squeeze between rock walls\"",
     "family": "natural",
@@ -4722,7 +4722,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:85a62ffa5678": {
+  "mm:119446": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"smooth stone walls\"; floor flagstones (implied) ground stone: \"polished to a shine\"; built by dwarven (stated) \"nameless six Dwarven fathers\"; roof stone (implied, its own words)",
@@ -4739,7 +4739,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:86ad42871057": {
+  "mm:120139": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the rugged stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -4751,7 +4751,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:872ed4cebab5": {
+  "mm:60815": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Chasm Trail, 1 step away, granite: \"narrow opening in the granite wall\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -4764,7 +4764,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:879a00f8b55e": {
+  "mm:102665": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Curving Passageway, 3 steps away, polished smooth stone with veins of ore: \"polished walls are completely smooth\"; built by dwarven (implied) \"feast at\"",
@@ -4777,7 +4777,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:88d1c215e518": {
+  "mm:1390": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (stated) ground straw: \"floor is covered with straw\"; roof timber (implied, its own words)",
     "floor": "rushes",
@@ -4788,7 +4788,7 @@
     "roof": "timber"
    }
   },
-  "fp:88fe33f9d5dd": {
+  "mm:17653": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Stone Altar, 1 step away, rock: \"solid\"; built by dwarven (implied) \"carved right into the side\"; roof stone (building, the rooms of its building)",
@@ -4803,7 +4803,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:894e14082c68": {
+  "mm:103074": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"owner of this cozy\"; neglected (stated) \"broken up pieces of old food\"",
@@ -4814,7 +4814,7 @@
     "state": "neglected"
    }
   },
-  "fp:89588e396f29": {
+  "mm:119727": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Inside a Large Throne Room, 1 step away, green marble floor, black onyx ceiling: \"dark green marble as if\"; worn (implied) \"well used\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -4829,7 +4829,7 @@
     "walls": "marble"
    }
   },
-  "fp:89e6f115badb": {
+  "mm:101451": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The Cave Crossing\"; floor rock (desc) name \"The Cave Crossing\"",
     "family": "natural",
@@ -4841,7 +4841,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8a904f141917": {
+  "mm:3932": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) granite: \"Along the smooth granite walls\"; floor carpet (implied) ground carpet: \"A large cavebear-fur covers\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -4857,7 +4857,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:8a97a96ad54d": {
+  "mm:112290": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) jagged claw marks, gashed tall ceiling: \"jagged claw-marks while even the tall ceiling\"; worn (stated) \"scraped smooth by the frequent shuffling\"",
     "family": "natural",
@@ -4869,7 +4869,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8bd2505b5c49": {
+  "mm:3776": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The Cave of History\"; floor rock (implied) ground stone: \"nothing covers the floor\"",
     "family": "natural",
@@ -4881,7 +4881,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8bd96b44e114": {
+  "mm:119960": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) chalk: \"Chalk rock cut from the\"",
     "family": "worked",
@@ -4892,7 +4892,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:8c6de1bd4fe9": {
+  "mm:17814": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) igneous bedrock: \"Carved from dense igneous bedrock\"; floor rock (implied) ground rock: \"Carved from dense igneous bedrock\"; built by dwarven (implied) \"Carved from dense igneous bedrock\"; roof stone (implied, its own words)",
@@ -4909,7 +4909,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:8c8f0494a1d5": {
+  "mm:17345": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit, the High Hay (lore) \"src:LotR I.5\"",
@@ -4918,7 +4918,7 @@
     }
    }
   },
-  "fp:8ca711aeed1c": {
+  "mm:13182": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"names, in a\"; worn (implied) \"Most of the traffic travels\"",
@@ -4929,7 +4929,7 @@
     "state": "worn"
    }
   },
-  "fp:8d33ffb91331": {
+  "mm:1814": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls timber (stated) white timber: \"mainmast of white timber dominates the\"; floor planks (stated) ground planks: \"of a pale grey wood\"; built by elven (lore) \"src:The Silmarillion ch. 5\"; roof timber (desc, its own words)",
@@ -4944,7 +4944,7 @@
     "walls": "timber"
    }
   },
-  "fp:8d50a7000be2": {
+  "mm:113274": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"",
     "family": "natural",
@@ -4954,7 +4954,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8d9be40e98c0": {
+  "mm:112294": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) jagged claw marks, gashed tall ceiling: \"jagged claw-marks while even the tall ceiling\"; worn (stated) \"scraped smooth by the frequent shuffling\"",
     "family": "natural",
@@ -4966,7 +4966,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:8d9c5ebabb76": {
+  "mm:60835": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -4975,7 +4975,7 @@
     "roof": "stone"
    }
   },
-  "fp:8db6fb27a87f": {
+  "mm:120037": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -4984,7 +4984,7 @@
     "roof": "stone"
    }
   },
-  "fp:8ddc4bfc601c": {
+  "mm:120148": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"of curving stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -4996,7 +4996,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:8e8b3edc35d8": {
+  "mm:96971": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Black Hold, 1 step away, black stone: \"black and monotonous\"; built by dwarven (lore) \"src:LotR II.4\"; abandoned (implied) \"otherwise barren\"",
@@ -5012,7 +5012,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:8eb36416f8f9": {
+  "mm:18858": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) oak timbers and granite: \"Massive oak timbers frame the\"; roof timber (desc, its own words)",
     "how": {
@@ -5023,7 +5023,7 @@
     "walls": "timber"
    }
   },
-  "fp:8f3e4c5831a4": {
+  "mm:599": {
    "materials": {
     "evidence": "reading (Y.21): defiled (implied) \"Broken skulls and bones litter\"",
     "how": {
@@ -5032,7 +5032,7 @@
     "state": "defiled"
    }
   },
-  "fp:8f4fc88e2baf": {
+  "mm:120076": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"many intricate carvings\"; worn (stated) \"worn down by busy feet\"; roof stone (implied, its own words)",
@@ -5046,7 +5046,7 @@
     "state": "worn"
    }
   },
-  "fp:8f79b2c4947b": {
+  "mm:120157": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"Busy are the dwarves\"",
@@ -5055,7 +5055,7 @@
     }
    }
   },
-  "fp:8fbe1fb4c822": {
+  "mm:38248": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish (stated) \"attempted to shape a rough rift\"; roof timber (desc, its own words)",
@@ -5066,7 +5066,7 @@
     "roof": "timber"
    }
   },
-  "fp:90760170f1fe": {
+  "mm:18850": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"long carpets of battle insignias\"; built by numenorean (implied) \"Knights of Arthedain\"; roof stone (building, the rooms of its building)",
@@ -5079,7 +5079,7 @@
     "roof": "stone"
    }
   },
-  "fp:90b478e28158": {
+  "mm:16177": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"cold stone walls\"; neglected (implied) \"worthless garbage, testimony to the\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -5093,7 +5093,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:90ed519d93fc": {
+  "mm:119847": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (stated) \"a compulsive elf\"; roof timber (building, the rooms of its building)",
@@ -5104,7 +5104,7 @@
     "roof": "timber"
    }
   },
-  "fp:91305b2ef01c": {
+  "mm:102662": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as Obsidian Corridor, 1 step away, obsidian: \"almost pitch-black, yet strangely reflective\"; built by dwarven (implied) \"The inhabitant of this room\"",
@@ -5118,7 +5118,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:91a6d60171b7": {
+  "mm:17673": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"a thick layer of mud\"; roof stone (building, the rooms of its building)",
     "floor": "earth",
@@ -5129,7 +5129,7 @@
     "roof": "stone"
    }
   },
-  "fp:91b15f623662": {
+  "mm:14222": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish (implied) \"A small dugout lies nestled deep\"",
@@ -5138,7 +5138,7 @@
     }
    }
   },
-  "fp:91c1b316a068": {
+  "mm:119367": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): floor planks (implied) ground boards: \"dark hardwood furniture\"; built by mannish (implied) \"dark hardwood furniture\"; roof stone (desc, its own words)",
@@ -5151,7 +5151,7 @@
     "roof": "stone"
    }
   },
-  "fp:9271ac69bea1": {
+  "mm:17880": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"rocky walls\"; floor rock (implied) place cave \"Rocky walls can be seen\"",
     "family": "natural",
@@ -5163,7 +5163,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:92b2e7901493": {
+  "mm:19": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -5172,7 +5172,7 @@
     "roof": "stone"
    }
   },
-  "fp:92e416130fcb": {
+  "mm:119848": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"covered in the dust of disuse\"; roof timber (desc, its own words)",
     "how": {
@@ -5183,7 +5183,7 @@
     "state": "neglected"
    }
   },
-  "fp:932de53a1dc1": {
+  "mm:120137": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -5192,7 +5192,7 @@
     "roof": "stone"
    }
   },
-  "fp:945184ecd674": {
+  "mm:113329": {
    "materials": {
     "evidence": "reading (Y.21): defiled (implied) \"charred bones, no doubt from uninvited\"; roof stone (desc, its own words)",
     "how": {
@@ -5203,7 +5203,7 @@
     "state": "defiled"
    }
   },
-  "fp:94925ccf42e2": {
+  "mm:112288": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) jagged claw marks, gashed tall ceiling: \"jagged claw-marks while even the tall ceiling\"; worn (stated) \"scraped smooth by the frequent shuffling\"",
     "family": "natural",
@@ -5215,7 +5215,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:94c83e8ed808": {
+  "mm:119962": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as Rock-covered Corridor, 1 step away, chalk: \"Chalk rock cut from the\"",
     "family": "worked",
@@ -5226,7 +5226,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:950fc5bb35b0": {
+  "mm:8163": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (stated) pick-scarred rock: \"scarred as if by picks\"; built by dwarven (stated) \"a more Dwarven stature\"",
@@ -5239,7 +5239,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:964da2f3fa8b": {
+  "mm:18859": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Hunting Lodge, 1 step away, oak timbers and granite: \"Massive oak timbers frame the\"",
     "how": {
@@ -5248,7 +5248,7 @@
     "walls": "timber"
    }
   },
-  "fp:96ae34e10c00": {
+  "mm:116027": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -5257,7 +5257,7 @@
     "roof": "stone"
    }
   },
-  "fp:96c66547e17b": {
+  "mm:17731": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) black stone: \"The black stone\"; floor flagstones (stated) ground stone: \"The black stone\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -5272,7 +5272,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) place cave \"very deep caverns, hundreds of meters\"; floor rock (implied) ground rock: \"gnaw at the rock, digging\"",
     "family": "natural",
@@ -5284,7 +5284,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:9883b0d7b36b": {
+  "mm:113474": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"relatively clear of debris\"",
     "how": {
@@ -5293,7 +5293,7 @@
     "state": "neglected"
    }
   },
-  "fp:9892959ad211": {
+  "mm:17654": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) rock: \"solid\"; floor tiles (stated) ground tile: \"A large circle of green tiles\"; built by dwarven (implied) \"mystical signs and symbols\"; roof stone (desc, its own words)",
@@ -5310,7 +5310,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:98c23a2725ca": {
+  "mm:17870": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"and irregular stone walls\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -5322,7 +5322,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:98d90a2d6b23": {
+  "mm:116030": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): floor rushes (desc) \"rushes\"; built by mannish, the boards and iron cover above (stated) \"boarded off\"; neglected (implied) \"heavily rusted, iron cover\"; roof timber (desc, its own words)",
@@ -5337,7 +5337,7 @@
     "state": "neglected"
    }
   },
-  "fp:99105dc6192e": {
+  "mm:16000": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -5346,7 +5346,7 @@
     "roof": "stone"
    }
   },
-  "fp:99a3bfdfcb75": {
+  "mm:97407": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls rough_stone (stated) rough stone: \"rough cut walls\"; built by dwarven (implied) \"mining equipment\"; roof stone (building, the rooms of its building)",
@@ -5361,7 +5361,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:9a72be68ff2f": {
+  "mm:797": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"An Earth Tunnel\"; floor earth (stated) earth: \"in the damp earth floor\"; neglected (implied) \"algae are growing on\"",
     "family": "natural",
@@ -5375,7 +5375,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:9b541d6d4a57": {
+  "mm:8157": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) rock streaked red and orange: \"reflecting the deep reds\"; abandoned (implied) \"Mined-Out Vein\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -5390,7 +5390,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:9b7b3407d170": {
+  "mm:116029": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -5399,7 +5399,7 @@
     "roof": "stone"
    }
   },
-  "fp:9c0d44972c58": {
+  "mm:120101": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"planks and thick beams\"; ruined (implied) \"recent collapse\"; roof timber (desc, its own words)",
@@ -5412,7 +5412,7 @@
     "state": "ruined"
    }
   },
-  "fp:9c5ca803d132": {
+  "mm:113423": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"The corpse of a Beorning\"; ruined (stated) \"this destroyed\"",
@@ -5423,7 +5423,7 @@
     "state": "ruined"
    }
   },
-  "fp:9c754dc1ac19": {
+  "mm:113335": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground sand: \"Wonderful, sandy beaches at the\"",
     "floor": "sand",
@@ -5432,7 +5432,7 @@
     }
    }
   },
-  "fp:9cde8b6e2b50": {
+  "mm:18069": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (stated) marble statue: \"made of marble\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -5444,7 +5444,7 @@
     "walls": "marble"
    }
   },
-  "fp:9d58611a34b5": {
+  "mm:15000": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) cold stone: \"the walls are the same cold stone\"; floor earth (stated) ground dirt: \"The floor is hard dirt\"; built by elven (lore) \"src:LotR II.4\"; roof stone (desc, its own words)",
@@ -5460,7 +5460,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:9d5e16a2560a": {
+  "mm:120151": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"excavated recently and is just beginning\"; roof timber (building, the rooms of its building)",
@@ -5472,7 +5472,7 @@
     "roof": "timber"
    }
   },
-  "fp:9d78fb876448": {
+  "mm:120091": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the torn stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -5484,7 +5484,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:9d95194c331d": {
+  "mm:107233": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (implied) ground boards: \"forming a natural platform\"",
     "floor": "planks",
@@ -5493,7 +5493,7 @@
     }
    }
   },
-  "fp:9dae4ada6b39": {
+  "mm:120143": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -5502,7 +5502,7 @@
     "roof": "stone"
    }
   },
-  "fp:9f1624b1c82c": {
+  "mm:120089": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"steep walls of flint\"",
     "family": "natural",
@@ -5512,7 +5512,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:9fed4e5068bd": {
+  "mm:17847": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) rough rock: \"The walls are rough as\"; floor rock (stated) ground rock: \"rough as well as\"; abandoned (implied) \"broken wooden creates\"",
     "family": "natural",
@@ -5526,7 +5526,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:a0262bd7a09e": {
+  "mm:16176": {
    "materials": {
     "evidence": "reading (Y.21): neglected (stated) \"varying states of decay\"; roof stone (building, the rooms of its building)",
     "how": {
@@ -5537,7 +5537,7 @@
     "state": "neglected"
    }
   },
-  "fp:a027fd2fa7b0": {
+  "mm:120161": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (building) as Dwarven Mine, 3 steps away, scarred rock: \"Scars and chips bulge out\"; built by dwarven (implied) \"signs of recent digging\"; roof timber (building, the rooms of its building)",
@@ -5552,7 +5552,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:a0c3bda09e8e": {
+  "mm:2529": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"end of a mushroom field\"",
@@ -5561,7 +5561,7 @@
     }
    }
   },
-  "fp:a0e46e15cfd3": {
+  "mm:123190": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) earth and stone: \"bare earth in most places\"; floor earth (stated) ground earth: \"The floor is solid\"",
     "floor": "earth",
@@ -5572,7 +5572,7 @@
     "walls": "earth"
    }
   },
-  "fp:a11c69ab61c4": {
+  "mm:37546": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"supplies for the\"; ruined (stated) \"roof in the northern end of\"",
@@ -5584,7 +5584,7 @@
     "state": "ruined"
    }
   },
-  "fp:a1e69f398f23": {
+  "mm:113426": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"smooth walls\"; built by dwarven (stated) \"perfected the hard rock\"; roof stone (building, the rooms of its building)",
@@ -5599,7 +5599,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:a20515aedb23": {
+  "mm:109783": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) basalt: \"with basalt\"; floor rock (stated) ground rock: \"basalt columns interspersed\"",
     "family": "natural",
@@ -5612,7 +5612,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:a2069413f461": {
+  "mm:12859": {
    "materials": {
     "culture": "dunlending",
     "evidence": "reading (Y.21): walls hide (building) as Inside a Rough Shelter, 1 step away, animal hides: \"walls of the shelter are\"; built by dunlending (implied) \"folk who inhabit this\"; neglected (stated) \"covered with dust\"",
@@ -5625,7 +5625,7 @@
     "walls": "hide"
    }
   },
-  "fp:a21d1a312f7e": {
+  "mm:102651": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Stuffed Food Storage, 2 steps away, oak shelves on all four walls: \"Oak shelves line all four walls\"; floor carpet (stated) ground carpet: \"thick wool carpet is covering most\"",
     "floor": "carpet",
@@ -5637,7 +5637,7 @@
     "walls": "timber"
    }
   },
-  "fp:a336f53938ff": {
+  "mm:13180": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"large and sturdy looking door\"",
@@ -5647,7 +5647,7 @@
     }
    }
   },
-  "fp:a34275cbdcc5": {
+  "mm:17840": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (region) ground \"stone\"; defiled (implied) \"painted with vertical stripes of black\"",
     "floor": "flagstones",
@@ -5658,7 +5658,7 @@
     "state": "defiled"
    }
   },
-  "fp:a42ef1396951": {
+  "mm:4": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Kizdin Crafts, 2 steps away, stone: \"pattern of stonework\"; built by dwarven (lore) \"src:MUME\"",
@@ -5671,7 +5671,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:a437ed78200c": {
+  "mm:10345": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground dirt: \"mixed with the clay\"",
     "floor": "earth",
@@ -5680,7 +5680,7 @@
     }
    }
   },
-  "fp:a48508c3587e": {
+  "mm:102808": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) rotten timber between stone walls: \"The wooden walls of this\"; floor earth (stated) ground dirt: \"The dirt floor has been\"; ruined (stated) \"have rotten through in places\"; roof timber (implied, its walls)",
     "floor": "earth",
@@ -5695,7 +5695,7 @@
     "walls": "timber"
    }
   },
-  "fp:a4acf387f558": {
+  "mm:18071": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"A small round\"",
@@ -5704,7 +5704,7 @@
     }
    }
   },
-  "fp:a4cf6d4c733c": {
+  "mm:120098": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (lore) \"src:LotR App. A\"; roof timber (building, the rooms of its building)",
@@ -5716,7 +5716,7 @@
     "roof": "timber"
    }
   },
-  "fp:a501ce8b666d": {
+  "mm:16258": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"stone of the walls\"; ruined (stated) \"inherent instability in the\"",
     "family": "worked",
@@ -5728,7 +5728,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:a5ef13ecf576": {
+  "mm:103031": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"as hobbit home doors\"; roof stone (implied, its own words)",
@@ -5739,7 +5739,7 @@
     "roof": "stone"
    }
   },
-  "fp:a60b30882f04": {
+  "mm:113317": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground stones: \"Some small white stones are to\"",
     "floor": "rock",
@@ -5748,7 +5748,7 @@
     }
    }
   },
-  "fp:a657e7935861": {
+  "mm:101435": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (desc, its own words)",
     "how": {
@@ -5757,7 +5757,7 @@
     "roof": "timber"
    }
   },
-  "fp:a65c72b30db3": {
+  "mm:60816": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) smooth: \"The northern wall is silky\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -5769,7 +5769,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:a67643176899": {
+  "mm:20794": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (implied) ground dirt: \"pile of rubble and dirt\"",
     "floor": "earth",
@@ -5778,7 +5778,7 @@
     }
    }
   },
-  "fp:a67f0be534a6": {
+  "mm:115436": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): walls living_rock (stated) crude boulders: \"crude\"; floor flagstones (stated) ground flagstones: \"square stone tiles\"; built by orcish (implied) \"crude boulders\"; abandoned (stated) \"small, abandoned room has\"; roof stone (implied, its own words)",
@@ -5796,7 +5796,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:a6809d56f526": {
+  "mm:13179": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"stout wooden ladder\"",
@@ -5806,7 +5806,7 @@
     }
    }
   },
-  "fp:a69c5895534d": {
+  "mm:98606": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (implied) ground flagstones: \"broken and cracked\"; ruined (stated) \"has collapsed as have most\"; roof timber (desc, its own words)",
     "floor": "flagstones",
@@ -5819,7 +5819,7 @@
     "state": "ruined"
    }
   },
-  "fp:a6af08cf972b": {
+  "mm:113521": {
    "materials": {
     "evidence": "reading (Y.21): floor marble (stated) ground marble: \"Rings of marble in different\"; roof stone (desc, its own words)",
     "floor": "marble",
@@ -5830,7 +5830,7 @@
     "roof": "stone"
    }
   },
-  "fp:a710d5ccc542": {
+  "mm:119732": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls marble (stated) black marble, mithril inlay: \"covered in a glossy smooth black marble\"; floor marble (stated) ground marble: \"covered in a glossy smooth\"; built by dwarven (implied) \"crafted by a master mason\"; roof stone (desc, its own words)",
@@ -5848,7 +5848,7 @@
     "walls": "marble"
    }
   },
-  "fp:a7bb7236ab6f": {
+  "mm:97415": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Stone Altar, 3 steps away, rock: \"solid\"; floor rock (implied) a dwarven work room (data/vocab/dwarven_floor_words.json); built by dwarven (implied) \"furnace cut into the western\"",
@@ -5862,7 +5862,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:a80970f8e7d6": {
+  "mm:112301": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -5871,7 +5871,7 @@
     "roof": "stone"
    }
   },
-  "fp:a83eb64ee106": {
+  "mm:18829": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -5880,7 +5880,7 @@
     "roof": "timber"
    }
   },
-  "fp:a96575296dc9": {
+  "mm:96837": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Small Wooden Building, 1 step away, timber: \"small wooden building\"; floor earth (stated) ground dirt: \"scattered on the earthen floor\"; abandoned (stated) \"old and disused cellar\"; roof timber (building, the rooms of its building)",
     "floor": "earth",
@@ -5895,7 +5895,7 @@
     "walls": "timber"
    }
   },
-  "fp:a99239455eda": {
+  "mm:123221": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (stated) ground flagstones: \"uneven stone\"; ruined (stated) \"pieces of rotten crates\"; roof stone (implied, its own words)",
     "floor": "flagstones",
@@ -5908,7 +5908,7 @@
     "state": "ruined"
    }
   },
-  "fp:a9e7b872fe06": {
+  "mm:120093": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"Dwarven tunnel system\"; neglected (implied) \"supplies litter the shelves on\"; roof stone (building, the rooms of its building)",
@@ -5921,7 +5921,7 @@
     "state": "neglected"
    }
   },
-  "fp:a9eebab25cec": {
+  "mm:112341": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -5930,7 +5930,7 @@
     "roof": "stone"
    }
   },
-  "fp:a9f5d4447455": {
+  "mm:102650": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as A Stuffed Food Storage, 1 step away, oak shelves on all four walls: \"Oak shelves line all four walls\"",
     "how": {
@@ -5939,7 +5939,7 @@
     "walls": "timber"
    }
   },
-  "fp:aa322dbde746": {
+  "mm:119843": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -5948,7 +5948,7 @@
     "roof": "stone"
    }
   },
-  "fp:aa7ae1174f8c": {
+  "mm:17157": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) sharp-edged rock projections: \"sharp-edged projections\"",
     "family": "natural",
@@ -5958,7 +5958,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:aa8d1e5c4e0e": {
+  "mm:120132": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -5967,7 +5967,7 @@
     "roof": "stone"
    }
   },
-  "fp:aadcd5cfe0f9": {
+  "mm:102653": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) polished smooth stone with veins of ore: \"polished walls are completely smooth\"; built by dwarven (implied) \"polished walls are completely smooth\"; roof stone (building, the rooms of its building)",
@@ -5982,7 +5982,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:aadd661b464a": {
+  "mm:119444": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (implied) \"fine work of a true master\"",
@@ -5991,7 +5991,7 @@
     }
    }
   },
-  "fp:ac0f39dffde7": {
+  "mm:38198": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"Trolls' Storage Cave\"; floor rock (implied) ground rock: \"smashed into the hard stone\"",
     "family": "natural",
@@ -6003,7 +6003,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:ac12809a3281": {
+  "mm:120055": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the broken stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -6015,7 +6015,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:ac712b428697": {
+  "mm:2528": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"a small wooden building on your\"; roof timber (implied, its own words)",
     "how": {
@@ -6026,7 +6026,7 @@
     "walls": "timber"
    }
   },
-  "fp:acc1830461fd": {
+  "mm:3777": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"ten times thirty meters in size\"; floor flagstones (implied) ground stone: \"made of\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -6040,7 +6040,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:ad444b4c1e17": {
+  "mm:119401": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"smooth, sky-blue carpet\"",
     "floor": "carpet",
@@ -6050,7 +6050,7 @@
     "rug": "smooth, sky-blue carpet"
    }
   },
-  "fp:adf106d4a2a5": {
+  "mm:60822": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): floor earth (stated) ground earth: \"Pulverized earth has been dropped\"; built by orcish (implied) \"makeshift sewer of some sort.\"; defiled (stated) \"fetid stench emanates from deposits\"; roof stone (desc, its own words)",
@@ -6065,7 +6065,7 @@
     "state": "defiled"
    }
   },
-  "fp:ae533eda49b6": {
+  "mm:38193": {
    "materials": {
     "evidence": "reading (Y.21): worn (stated) \"years of very rough use\"; roof stone (building, the rooms of its building)",
     "how": {
@@ -6076,7 +6076,7 @@
     "state": "worn"
    }
   },
-  "fp:af0f901e3452": {
+  "mm:119728": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls marble (building) as Inside a Large Throne Room, 1 step away, green marble floor, black onyx ceiling: \"dark green marble as if\"; built by dwarven (stated) \"Seven Fathers of the\"; roof stone (implied, its own words)",
@@ -6092,7 +6092,7 @@
     "walls": "marble"
    }
   },
-  "fp:af9aa46d1e73": {
+  "mm:120038": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -6101,7 +6101,7 @@
     "roof": "stone"
    }
   },
-  "fp:afc5b79107cf": {
+  "mm:17672": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -6110,7 +6110,7 @@
     "roof": "stone"
    }
   },
-  "fp:affa9db2ed0a": {
+  "mm:17330": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) rotted wood: \"has rotted out and left\"; forgotten (implied) \"of a time long ago\"; roof timber (implied, its walls)",
     "how": {
@@ -6123,7 +6123,7 @@
     "walls": "timber"
    }
   },
-  "fp:b061d0844f4d": {
+  "mm:120123": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -6132,7 +6132,7 @@
     "roof": "stone"
    }
   },
-  "fp:b0bb53971387": {
+  "mm:103425": {
    "materials": {
     "culture": "silvan",
     "evidence": "reading (Y.21): walls timber (building) as The Oak Hall, 1 step away, oak wood: \"Perfectly carved branches of wood make\"; floor carpet (stated) a carpet of green leaves: \"a large green carpet of leaves\"; built by silvan (implied) \"the tree house remains quiet\"; roof timber (building, the rooms of its building)",
@@ -6147,7 +6147,7 @@
     "walls": "timber"
    }
   },
-  "fp:b14e857ba4f0": {
+  "mm:17925": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls timber (stated) oak: \"finest oak\"; built by mannish (implied) \"bedroom of the owner\"; roof timber (implied, its walls)",
@@ -6160,7 +6160,7 @@
     "walls": "timber"
    }
   },
-  "fp:b1753a934845": {
+  "mm:3": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Kizdin Crafts, 1 step away, stone: \"pattern of stonework\"; built by dwarven (lore) \"src:MUME\"",
@@ -6173,7 +6173,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:b1f96eae17a5": {
+  "mm:119365": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Mieldor's Sanctuary, 1 step away, stones in light colours forming a pattern: \"forming a matching pattern on each\"; floor planks (stated) ground boards: \"smooth red oak floor\"",
     "family": "worked",
@@ -6185,7 +6185,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:b2502ddc3fab": {
+  "mm:753": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Forgotten Tunnel, 2 steps away, \"its granite walls\"",
     "family": "natural",
@@ -6196,7 +6196,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:b2925680b7d4": {
+  "mm:120160": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"mauled from the rock of the\"; roof timber (desc, its own words)",
@@ -6208,7 +6208,7 @@
     "roof": "timber"
    }
   },
-  "fp:b39e26e044d1": {
+  "mm:113779": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"made of stone, supported by\"; abandoned (implied) \"two musty loaves of bread\"; roof timber (desc, its own words)",
     "family": "worked",
@@ -6222,7 +6222,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:b3a1183b891a": {
+  "mm:122734": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): floor earth (implied) ground dirt: \"skeletal remains of humans\"; built by numenorean (lore) \"src:LotR App. A\"; roof stone (building, the rooms of its building)",
@@ -6235,7 +6235,7 @@
     "roof": "stone"
    }
   },
-  "fp:b3c692f5f593": {
+  "mm:22105": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"concoction of rocks and mud\"; built by orcish (stated) \"the orcs were trying\"; worn (implied) \"old set of rusted iron rails\"",
@@ -6248,7 +6248,7 @@
     "state": "worn"
    }
   },
-  "fp:b3df300201d9": {
+  "mm:110062": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (desc) \"the cold earthen walls\"; floor earth (stated) ground earth: \"puddles\"",
     "floor": "earth",
@@ -6259,7 +6259,7 @@
     "walls": "earth"
    }
   },
-  "fp:b4293eb39828": {
+  "mm:120152": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (stated) cracked rock: \"The cracked walls leave\"; built by dwarven (implied) \"the busy workmen who\"",
@@ -6271,7 +6271,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:b508a46fe2d6": {
+  "mm:101458": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"fragments of stone covers\"",
     "floor": "rock",
@@ -6280,7 +6280,7 @@
     }
    }
   },
-  "fp:b50a7d30239d": {
+  "mm:116554": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as In the Wreck, 1 step away, reinforced oak: \"made of reinforced oak.\"; ruined (stated) \"All wood and timber has rotted\"; roof timber (desc, its own words)",
     "how": {
@@ -6293,7 +6293,7 @@
     "walls": "timber"
    }
   },
-  "fp:b5a4995db54a": {
+  "mm:13977": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -6302,7 +6302,7 @@
     "roof": "stone"
    }
   },
-  "fp:b5bd8293d813": {
+  "mm:120069": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -6311,7 +6311,7 @@
     "roof": "timber"
    }
   },
-  "fp:b5c71f3c5d88": {
+  "mm:120106": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the barren stone walls\"; built by dwarven (stated) \"Dwarven excavation of the Blue\"; abandoned (stated) \"has been partially\"; roof stone (implied, its own words)",
@@ -6327,7 +6327,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:b6a1c9f919fd": {
+  "mm:116488": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (implied) ground carpet: \"thick blankets covering the floor\"",
     "floor": "carpet",
@@ -6336,7 +6336,7 @@
     }
    }
   },
-  "fp:b735ba9e6590": {
+  "mm:120171": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"A soft wooly carpet has\"; neglected (stated) \"under a layer of random equipment\"",
     "floor": "carpet",
@@ -6348,7 +6348,7 @@
     "state": "neglected"
    }
   },
-  "fp:b77211622f67": {
+  "mm:17889": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as The Living Chamber, 1 step away, smooth stone walls: \"around the smooth,\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -6360,7 +6360,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:b962271decb5": {
+  "mm:18913": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls marble (stated) polished black marble: \"marble walls are jet black\"; floor marble (implied) ground marble: \"marble walls are jet black\"; built by dwarven (implied) \"depict a scene of battle\"; roof stone (desc, its own words)",
@@ -6378,7 +6378,7 @@
     "walls": "marble"
    }
   },
-  "fp:baf92a95c597": {
+  "mm:60826": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"near the granite wall\"; defiled (stated) \"the remains of several broken orc\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -6393,7 +6393,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:bb0bab544a75": {
+  "mm:3767": {
    "materials": {
     "evidence": "reading (Y.21): walls brick (stated) brick-like stone: \"brick like stones\"; floor planks (stated) ground boards: \"the wooden floor\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -6407,7 +6407,7 @@
     "walls": "brick"
    }
   },
-  "fp:bb42ede7c050": {
+  "mm:113273": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"; floor flagstones (region) ground \"flagstones\"",
     "family": "natural",
@@ -6419,7 +6419,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:bb95bca377da": {
+  "mm:60233": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Sacrificial Chambers, 1 step away, marble: \"constructed of black marble with inlaid\"; defiled (stated) \"many of the victims' bodies were placed\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -6434,7 +6434,7 @@
     "walls": "marble"
    }
   },
-  "fp:bbb4ec1d53ca": {
+  "mm:2459": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"This smial is almost comparable\"; worn (stated) \"in disrepair, and the place seems\"",
@@ -6445,7 +6445,7 @@
     "state": "worn"
    }
   },
-  "fp:bbef63ca1e2f": {
+  "mm:119842": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) chalky-white textured wood: \"rare, chalky-white finish\"; roof timber (desc, its own words)",
     "floor": "planks",
@@ -6456,7 +6456,7 @@
     "roof": "timber"
    }
   },
-  "fp:bc2e68d4b4ca": {
+  "mm:105885": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"dock was built at this\"; ruined (stated) \"ragged and rotten\"",
@@ -6467,7 +6467,7 @@
     "state": "ruined"
    }
   },
-  "fp:bc728ad45815": {
+  "mm:60820": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (implied) ground rock: \"the sides of the\"; roof stone (building, the rooms of its building)",
     "floor": "rock",
@@ -6478,7 +6478,7 @@
     "roof": "stone"
    }
   },
-  "fp:bc94434ee766": {
+  "mm:119421": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) pine and cedar: \"cottage made of pine and cedar\"; roof timber (implied, its walls)",
     "how": {
@@ -6489,7 +6489,7 @@
     "walls": "timber"
    }
   },
-  "fp:bd59a4946171": {
+  "mm:99003": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as An Ancient Tomb, 1 step away, brown travertine slates: \"panelled with slates of fine\"; forgotten (implied) \"covered by a fine film\"; roof stone (implied, its own words)",
     "how": {
@@ -6502,7 +6502,7 @@
     "walls": "timber"
    }
   },
-  "fp:bdcadf11335e": {
+  "mm:113243": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (stated) rough stone: \"wet, rock hardened walls\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -6514,7 +6514,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:be0f75581435": {
+  "mm:13166": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"great skill of the\"; forgotten (stated) \"long been forgotten along\"",
@@ -6526,7 +6526,7 @@
     "state": "forgotten"
    }
   },
-  "fp:be8b0c0af917": {
+  "mm:119956": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (implied) place cave \"this black and desolate pit somehow\"; floor rock (implied) place cave \"this black and desolate pit somehow\"",
     "family": "natural",
@@ -6538,7 +6538,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:bf0c846d1807": {
+  "mm:2473": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"hobbits who live in the Shire\"",
@@ -6547,7 +6547,7 @@
     }
    }
   },
-  "fp:bf75e690aeb0": {
+  "mm:102813": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -6556,7 +6556,7 @@
     "roof": "stone"
    }
   },
-  "fp:bf7d4da7309b": {
+  "mm:116577": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) solid stone: \"crafted from solid stone\"; floor carpet (stated) ground carpet: \"soft, cosy-looking mats\"",
     "family": "worked",
@@ -6569,7 +6569,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:bf81129c4ab0": {
+  "mm:120090": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) flint: \"walls of flint rise high\"; ruined (implied) \"the crumbling surroundings\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -6583,7 +6583,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:c0064dc00b09": {
+  "mm:116184": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) grey stone: \"narrow set of grey stone\"; floor flagstones (stated) ground stone: \"narrow set of grey stone\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -6598,7 +6598,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:c098355113e6": {
+  "mm:98631": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls earth (stated) clay-straightened, painted as a forest: \"painted with lively colours\"; floor sand (stated) ground sand: \"with sand, and the walls\"; built by elven (stated) \"but by Elves\"; abandoned (implied) \"An Ancient Elven Hideout\"",
@@ -6613,7 +6613,7 @@
     "walls": "earth"
    }
   },
-  "fp:c104146ddb95": {
+  "mm:119753": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone with gold lettering: \"Dwarven runes, written in gold\"; built by dwarven (stated) \"Dwarven runes, written in gold\"; roof stone (implied, its own words)",
@@ -6628,7 +6628,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:c1f1e0ff882a": {
+  "mm:102660": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) obsidian: \"obsidian walls glisten in the\"; built by dwarven (implied) \"the Dwarves must keep busy\"; roof stone (building, the rooms of its building)",
@@ -6644,7 +6644,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:c38ff3165fac": {
+  "mm:113535": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls earth (building) as Excavated Tunnel, 1 step away, coarse dirt: \"coarse dirt walls and wooden\"; floor rock (stated) ground rock: \"left on the rocky floor\"; built by dwarven (implied) \"poorly written in Khuzdul\"; neglected (stated) \"extremely messy to the point\"; roof timber (building, the rooms of its building)",
@@ -6662,7 +6662,7 @@
     "walls": "earth"
    }
   },
-  "fp:c459f296061e": {
+  "mm:11588": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -6671,7 +6671,7 @@
     "roof": "stone"
    }
   },
-  "fp:c47c5f09f86c": {
+  "mm:101460": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) soft earth: \"rough and composed of soft earth\"",
     "how": {
@@ -6680,7 +6680,7 @@
     "walls": "earth"
    }
   },
-  "fp:c56d5eccc0ad": {
+  "mm:2531": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
@@ -6689,7 +6689,7 @@
     "roof": "timber"
    }
   },
-  "fp:c5d13f4c6e37": {
+  "mm:807": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) stone: \"Walls of stone surround you\"; neglected (stated) \"hardly been used very often\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -6703,7 +6703,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:c5d19c4126fb": {
+  "mm:2536": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"neat rows of turnip shoots\"",
@@ -6712,7 +6712,7 @@
     }
    }
   },
-  "fp:c6a77cf7622b": {
+  "mm:22085": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground soil: \"rich composted soil\"",
     "floor": "earth",
@@ -6721,7 +6721,7 @@
     }
    }
   },
-  "fp:c79058b12ab6": {
+  "mm:120107": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the rugged stone walls\"; built by dwarven (implied) \"easy access between various parts\"; worn (implied) \"loose rocks just waiting\"; roof stone (implied, its own words)",
@@ -6737,7 +6737,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:c84a98c84d76": {
+  "mm:98949": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -6746,7 +6746,7 @@
     "roof": "timber"
    }
   },
-  "fp:c86b2b3ca061": {
+  "mm:96180": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"little meaning to it\"; roof stone (desc, its own words)",
     "how": {
@@ -6757,7 +6757,7 @@
     "state": "neglected"
    }
   },
-  "fp:c89cf01876ff": {
+  "mm:13167": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"how skilled the Dwarves really\"; forgotten (implied) \"murals of events long ago\"",
@@ -6769,7 +6769,7 @@
     "state": "forgotten"
    }
   },
-  "fp:c8a8c8c9e0aa": {
+  "mm:120017": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -6778,7 +6778,7 @@
     "roof": "stone"
    }
   },
-  "fp:c93745175bec": {
+  "mm:17686": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"hidden armoury nearby\"; abandoned (stated) \"covered with a thick layer\"",
@@ -6790,7 +6790,7 @@
     "state": "abandoned"
    }
   },
-  "fp:caa46f0971cc": {
+  "mm:103020": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) blackened stone: \"Blackened stone walls loom above\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -6802,7 +6802,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:cac621ac45d4": {
+  "mm:117490": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"A heap of dung and food\"",
@@ -6811,7 +6811,7 @@
     }
    }
   },
-  "fp:cbeb244a6b07": {
+  "mm:17951": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (implied) \"mixture between a library, a laboratory\"; roof stone (desc, its own words)",
@@ -6822,7 +6822,7 @@
     "roof": "stone"
    }
   },
-  "fp:cc7b2a607928": {
+  "mm:1389": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (stated) ground straw: \"filled with loose hay\"; roof timber (implied, its own words)",
     "floor": "rushes",
@@ -6833,7 +6833,7 @@
     "roof": "timber"
    }
   },
-  "fp:ccc33e1c75a7": {
+  "mm:110063": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (building) as The Hatch in the Tunnel, 1 step away, \"the cold earthen walls\"",
     "how": {
@@ -6842,7 +6842,7 @@
     "walls": "earth"
    }
   },
-  "fp:cccba19a3db4": {
+  "mm:2530": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"used for cultivating wheat\"; roof timber (implied, its own words)",
@@ -6853,7 +6853,7 @@
     "roof": "timber"
    }
   },
-  "fp:cd012d789e49": {
+  "mm:8072": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as White Hall, 1 step away, shimmering white stone of unknown origin: \"covered in a shimmering white stone\"; worn (implied) \"ancient and dirty making it\"; roof timber (building, the rooms of its building)",
     "family": "worked",
@@ -6868,7 +6868,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:cd4ab32b42f9": {
+  "mm:102652": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) oak shelves on all four walls: \"Oak shelves line all four walls\"; roof timber (implied, its walls)",
     "how": {
@@ -6879,7 +6879,7 @@
     "walls": "timber"
    }
   },
-  "fp:cd6ba2c3cf3b": {
+  "mm:97414": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"cut into the floor\"; neglected (implied) \"seldom used firepit with a spit\"",
@@ -6891,7 +6891,7 @@
     "state": "neglected"
    }
   },
-  "fp:cd996577aa98": {
+  "mm:9201": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"dark wood\"; floor earth (implied) ground dirt: \"dug through the earth\"; neglected (stated) \"seem to have rotted\"; roof timber (desc, its own words)",
     "floor": "earth",
@@ -6906,7 +6906,7 @@
     "walls": "timber"
    }
   },
-  "fp:ce1b0c0b66af": {
+  "mm:1649": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Vaulted Chamber of Stone, 1 step away, \"and irregular stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -6918,7 +6918,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:ce69f00c6728": {
+  "mm:96179": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -6927,7 +6927,7 @@
     "roof": "stone"
    }
   },
-  "fp:ce88a4b8e4eb": {
+  "mm:109745": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) brittle grey rock: \"but brittle grey rock\"; roof stone (building, the rooms of its building)",
     "family": "natural",
@@ -6940,7 +6940,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:ceb7da870f1b": {
+  "mm:38194": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"remains of an enormous\"; ruined (stated) \"smashed to bits\"; roof stone (desc, its own words)",
@@ -6954,7 +6954,7 @@
     "state": "ruined"
    }
   },
-  "fp:cee318771554": {
+  "mm:120156": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls living_rock (stated) ore-streaked rock: \"Glinting in the dark with a pale\"; built by dwarven (implied) \"tools that will set it free\"",
@@ -6967,7 +6967,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:cf04d5e50fca": {
+  "mm:96166": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"fit the hobbit physique\"",
@@ -6976,7 +6976,7 @@
     }
    }
   },
-  "fp:cf32749d290d": {
+  "mm:119451": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls brick (desc) \"resembles a brick wall\"; built by dwarven (implied) \"seven well-formed dwarves\"; roof stone (implied, its own words)",
@@ -6991,7 +6991,7 @@
     "walls": "brick"
    }
   },
-  "fp:cf56350066b6": {
+  "mm:120140": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the tattered stone walls\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -7003,7 +7003,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:cf897ab7fd9d": {
+  "mm:1584": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (stated) \"the elves smoke the meat\"; roof timber (building, the rooms of its building)",
@@ -7014,7 +7014,7 @@
     "roof": "timber"
    }
   },
-  "fp:d09c005547cf": {
+  "mm:9198": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rubble: \"pile of rubble\"; roof timber (desc, its own words)",
     "floor": "rock",
@@ -7025,7 +7025,7 @@
     "roof": "timber"
    }
   },
-  "fp:d0f869521a25": {
+  "mm:37528": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Silver Lace Alley, 2 steps away, obsidian: \"carved from a single block of\"; built by dwarven (stated) \"used by the dwarves to\"; ruined (stated) \"scattered remnants of tools lying\"",
@@ -7041,7 +7041,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:d16ff54ea449": {
+  "mm:37527": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Silver Lace Alley, 1 step away, obsidian: \"carved from a single block of\"; built by dwarven (implied) \"carving of Aule crafting the first\"; ruined (stated) \"remains of a shattered door\"; roof stone (building, the rooms of its building)",
@@ -7059,7 +7059,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:d1d1126e4326": {
+  "mm:119731": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls marble (stated) white marble: \"purest of white marble\"; floor marble (stated) ground marble: \"purest of white marble\"; built by dwarven (stated) \"apparently is of dwarven make\"; roof stone (desc, its own words)",
@@ -7077,7 +7077,7 @@
     "walls": "marble"
    }
   },
-  "fp:d20aa9dd0f11": {
+  "mm:2454": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): floor planks (stated) wooden boards under thick carpet: \"thick carpet\"; built by hobbit (stated) \"this smial seems to be\"; abandoned (implied) \"thick dust and the cobwebs\"",
@@ -7090,7 +7090,7 @@
     "state": "abandoned"
    }
   },
-  "fp:d3920483e349": {
+  "mm:8068": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) a striped carpet over worn boards: \"stripes in different colour\"; worn (stated) \"tatterd from many years of hard\"",
     "floor": "carpet",
@@ -7101,7 +7101,7 @@
     "state": "worn"
    }
   },
-  "fp:d39bb8586e62": {
+  "mm:17812": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) polished granite: \"solid granite, they were carved\"; built by dwarven (stated) \"polished brilliantly by master craftsmen\"; roof stone (desc, its own words)",
@@ -7117,7 +7117,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:d3aec580e6c9": {
+  "mm:756": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Forgotten Tunnel, 2 steps away, \"its granite walls\"",
     "family": "natural",
@@ -7128,7 +7128,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:d3b929475673": {
+  "mm:119463": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): floor flagstones (stated) ground stone: \"the stone cold floor\"; built by mannish (implied) \"huge pillars made of mahogany\"",
@@ -7139,7 +7139,7 @@
     }
    }
   },
-  "fp:d3e8d44ade7d": {
+  "mm:20789": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) black rock walls that gleam: \"tunnel walls of black rock\"; floor earth (stated) ground earth: \"in the trampled ground\"; worn (implied) \"broken tools and bones\"",
     "family": "natural",
@@ -7154,7 +7154,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:d4dfa5fb5259": {
+  "mm:38540": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) place cave \"very deep caverns, hundreds of meters\"; floor rock (implied) ground rock: \"gnaw at the rock, digging\"",
     "family": "natural",
@@ -7166,7 +7166,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:d51427605566": {
+  "mm:120078": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -7175,7 +7175,7 @@
     "roof": "timber"
    }
   },
-  "fp:d53a198b9505": {
+  "mm:747": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7184,7 +7184,7 @@
     "roof": "stone"
    }
   },
-  "fp:d5845c9ad07f": {
+  "mm:120113": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) bluish rock: \"Carved out of bluish rock\"; built by dwarven (stated) \"skills that are commonly found\"; worn (implied) \"clearly emptied of all valuable\"; roof timber (building, the rooms of its building)",
@@ -7201,7 +7201,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:d58b4d2a8021": {
+  "mm:120142": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7210,7 +7210,7 @@
     "roof": "stone"
    }
   },
-  "fp:d598f124bb36": {
+  "mm:17860": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): built by numenorean (implied) \"Like everything else in Fornost\"; worn (stated) \"old, crumbling tower\"; roof stone (implied, its own words)",
@@ -7223,7 +7223,7 @@
     "state": "worn"
    }
   },
-  "fp:d5becb603761": {
+  "mm:102834": {
    "materials": {
     "evidence": "reading (Y.21): walls brick (stated) brick: \"The darkened brick walls of\"; abandoned (implied) \"collecting dust in the corner\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -7237,7 +7237,7 @@
     "walls": "brick"
    }
   },
-  "fp:d5dc5322be60": {
+  "mm:17674": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"a soft layer of mud\"; roof stone (desc, its own words)",
     "floor": "earth",
@@ -7248,7 +7248,7 @@
     "roof": "stone"
    }
   },
-  "fp:d612ea89e2cc": {
+  "mm:11587": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -7257,7 +7257,7 @@
     "roof": "stone"
    }
   },
-  "fp:d63d8aa63c94": {
+  "mm:96483": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"raw ore and ingots\"",
@@ -7267,7 +7267,7 @@
     }
    }
   },
-  "fp:d71269a5abd5": {
+  "mm:102655": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Curving Passageway, 2 steps away, polished smooth stone with veins of ore: \"polished walls are completely smooth\"; built by dwarven (implied) \"Durin's Hall\"",
@@ -7280,7 +7280,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:d75d9db5152a": {
+  "mm:119967": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish, the camp furnishings (stated) \"A makeshift table covered with cooking\"; roof timber (implied, its own words)",
@@ -7291,7 +7291,7 @@
     "roof": "timber"
    }
   },
-  "fp:d79e4943e5d5": {
+  "mm:114374": {
    "materials": {
     "evidence": "reading (Y.21): floor sand (stated) ground pebbles: \"Crushed pebbles form a path\"; roof timber (implied, its own words)",
     "floor": "sand",
@@ -7302,7 +7302,7 @@
     "roof": "timber"
    }
   },
-  "fp:d7e0f8d6bcc6": {
+  "mm:17811": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor marble (stated) marble and jade: \"polished marble floors and beautiful jade\"; built by dwarven (implied) \"complex carvings picture mostly battle\"; roof stone (desc, its own words)",
@@ -7316,7 +7316,7 @@
     "roof": "stone"
    }
   },
-  "fp:d847c0c4f562": {
+  "mm:2527": {
    "materials": {
     "evidence": "reading (Y.21): floor rushes (implied) ground straw: \"dry hay is piled against another\"; roof timber (implied, its own words)",
     "floor": "rushes",
@@ -7327,7 +7327,7 @@
     "roof": "timber"
    }
   },
-  "fp:d86aa20affeb": {
+  "mm:101467": {
    "materials": {
     "evidence": "reading (Y.21): floor rock (stated) ground rock: \"Fragments of stone covers the floor\"",
     "floor": "rock",
@@ -7336,7 +7336,7 @@
     }
    }
   },
-  "fp:d8c51b869bbd": {
+  "mm:37776": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Dark Hall, 1 step away, black stone: \"its black surfaces seeming to eat\"; built by dwarven (implied) \"A large basalt block has\"; neglected (implied) \"fungi of various colours\"",
@@ -7352,7 +7352,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:da7b82e421af": {
+  "mm:120111": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"many pickaxes carved and mined\"; abandoned (stated) \"the mine is empty\"; roof timber (building, the rooms of its building)",
@@ -7365,7 +7365,7 @@
     "state": "abandoned"
    }
   },
-  "fp:dae6c9dd02e1": {
+  "mm:120129": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7374,7 +7374,7 @@
     "roof": "stone"
    }
   },
-  "fp:dccf022baca4": {
+  "mm:103423": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (building, the rooms of its building)",
     "how": {
@@ -7383,7 +7383,7 @@
     "roof": "timber"
    }
   },
-  "fp:dd9e823abea1": {
+  "mm:116489": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) \"polished brown oak\"; roof stone (desc, its own words)",
     "how": {
@@ -7394,7 +7394,7 @@
     "walls": "timber"
    }
   },
-  "fp:de55d3076490": {
+  "mm:116246": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) resonating crystal: \"cut from a strange resonating crystal\"",
     "family": "worked",
@@ -7404,7 +7404,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:de5cc9760e37": {
+  "mm:117319": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"heavy wooden beams\"; neglected (stated) \"not to have been well-maintained\"; roof timber (desc, its own words)",
     "how": {
@@ -7417,7 +7417,7 @@
     "walls": "timber"
    }
   },
-  "fp:e046ee459eb4": {
+  "mm:1706": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Inside the Lighthouse, 1 step away, solid stone: \"walls are of solid stone\"; built by elven (lore) \"src:LotR App. B\"; roof stone (desc, its own words)",
@@ -7431,7 +7431,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:e06a769d6870": {
+  "mm:37557": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) smooth, banded in bright colour: \"Resplendent swaths of bright colour\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -7443,7 +7443,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:e0889a1ab2ef": {
+  "mm:104157": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) soft polished oak, no windows: \"soft, polished oak\"; roof timber (implied, its walls)",
     "how": {
@@ -7454,7 +7454,7 @@
     "walls": "timber"
    }
   },
-  "fp:e091d84ef879": {
+  "mm:20791": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): walls hewn_rock (stated) dark rock picked, chiselled and broken: \"picked, chiselled, and broken\"; built by orcish (stated) \"progress deeper into the mines\"; worn (implied) \"broken tools and rocks\"",
@@ -7469,7 +7469,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:e1093a36545b": {
+  "mm:17841": {
    "materials": {
     "evidence": "reading (Y.21): floor flagstones (region) ground \"stone\"; defiled (implied) \"vertical stripes of black\"",
     "floor": "flagstones",
@@ -7480,7 +7480,7 @@
     "state": "defiled"
    }
   },
-  "fp:e11ed6b14853": {
+  "mm:13363": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7489,7 +7489,7 @@
     "roof": "stone"
    }
   },
-  "fp:e17476c553df": {
+  "mm:34446": {
    "materials": {
     "evidence": "reading (Y.21): walls rough_stone (desc) \"a jagged rock wall\"",
     "family": "worked",
@@ -7499,7 +7499,7 @@
     "walls": "rough_stone"
    }
   },
-  "fp:e277f0dfb065": {
+  "mm:38166": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7508,7 +7508,7 @@
     "roof": "stone"
    }
   },
-  "fp:e2d262239014": {
+  "mm:110156": {
    "materials": {
     "evidence": "reading (Y.21): floor carpet (stated) ground carpet: \"resting on a red carpet\"; roof stone (implied, its own words)",
     "floor": "carpet",
@@ -7520,7 +7520,7 @@
     "rug": "resting on a red carpet"
    }
   },
-  "fp:e31857810923": {
+  "mm:752": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (implied) ground planks: \"a frail-looking platform suspended above\"; roof stone (building, the rooms of its building)",
     "floor": "planks",
@@ -7531,7 +7531,7 @@
     "roof": "stone"
    }
   },
-  "fp:e3267e56c879": {
+  "mm:11585": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (implied, its own words)",
     "how": {
@@ -7540,7 +7540,7 @@
     "roof": "stone"
    }
   },
-  "fp:e35b25f812c9": {
+  "mm:112361": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): built by orcish, the makeshift ladder (implied) \"ladder built into it\"",
@@ -7549,7 +7549,7 @@
     }
    }
   },
-  "fp:e3d10d953eaa": {
+  "mm:102654": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Curving Passageway, 1 step away, polished smooth stone with veins of ore: \"polished walls are completely smooth\"",
     "family": "worked",
@@ -7559,7 +7559,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:e3dbe83fb37b": {
+  "mm:120103": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7568,7 +7568,7 @@
     "roof": "stone"
    }
   },
-  "fp:e42dd3297349": {
+  "mm:116467": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) lightly stained timber: \"Lightly stained timber forms\"; roof timber (desc, its own words)",
     "how": {
@@ -7579,7 +7579,7 @@
     "walls": "timber"
    }
   },
-  "fp:e44b115d2bbf": {
+  "mm:6168": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as At a Caravanserai, 2 steps away, \"lining the walls are oaken panels limned\"; floor carpet (stated) ground carpet: \"Woven rugs cover the floor\"",
     "floor": "carpet",
@@ -7591,7 +7591,7 @@
     "walls": "timber"
    }
   },
-  "fp:e4c20b62599b": {
+  "mm:120071": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"the unfinished stone walls\"; built by dwarven (implied) \"old mining tools scattered about\"; abandoned (stated) \"abandoned in a hurry\"; roof stone (implied, its own words)",
@@ -7607,7 +7607,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:e4cca61016a7": {
+  "mm:6": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Kizdin Crafts, 2 steps away, stone: \"pattern of stonework\"; built by dwarven (lore) \"src:MUME\"",
@@ -7620,7 +7620,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:e5a456b36e0d": {
+  "mm:120109": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"wooden structure of strong beams\"; worn (implied) \"nearby cave-in\"; roof timber (desc, its own words)",
@@ -7633,7 +7633,7 @@
     "state": "worn"
    }
   },
-  "fp:e6737b64fbe7": {
+  "mm:120104": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor flagstones (stated) ground flagstones: \"heavy flags of the stone\"; built by dwarven (implied) \"energetic horde of dwarven\"; abandoned (stated) \"mountain are long gone\"; roof stone (implied, its own words)",
@@ -7648,7 +7648,7 @@
     "state": "abandoned"
    }
   },
-  "fp:e6b0179f43ec": {
+  "mm:13366": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (implied) \"art of glassblowing\"; ruined (stated) \"splintered remains of workbenches\"; roof stone (building, the rooms of its building)",
@@ -7661,7 +7661,7 @@
     "state": "ruined"
    }
   },
-  "fp:e75e9c380f4a": {
+  "mm:120180": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) weathered timber: \"weathered timber walls\"; worn (stated) \"weathered timber walls\"; roof timber (desc, its own words)",
     "how": {
@@ -7674,7 +7674,7 @@
     "walls": "timber"
    }
   },
-  "fp:e7b295cf6401": {
+  "mm:112051": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7683,7 +7683,7 @@
     "roof": "stone"
    }
   },
-  "fp:e82937ab610d": {
+  "mm:1765": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls marble (building) as The Crystal Chamber, 1 step away, crystal and marble: \"Thick crystal walls surround the\"; built by elven (implied) \"Towering shelves of books\"; roof stone (building, the rooms of its building)",
@@ -7697,7 +7697,7 @@
     "walls": "marble"
    }
   },
-  "fp:e832c2fe1bd6": {
+  "mm:3771": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (stated) lighter stone: \"not as dark as in\"; floor flagstones (stated) ground stone: \"floor which is made of stone\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -7712,7 +7712,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:e84c31b8b83d": {
+  "mm:120079": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"on the stone walls\"; built by dwarven (stated) \"skills and determination given the Dwarves\"; neglected (implied) \"In a dusty recess\"; roof stone (implied, its own words)",
@@ -7729,7 +7729,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:e87179eca040": {
+  "mm:120110": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (stated) \"dwarven determination\"; abandoned (implied) \"emptied of ore long ago\"; roof timber (building, the rooms of its building)",
@@ -7743,7 +7743,7 @@
     "state": "abandoned"
    }
   },
-  "fp:e8937175f43b": {
+  "mm:112292": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) jagged claw marks, gashed tall ceiling: \"jagged claw-marks while even the tall ceiling\"; worn (stated) \"scraped smooth by the frequent shuffling\"",
     "family": "natural",
@@ -7755,7 +7755,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:e8986cad92a2": {
+  "mm:109183": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"Rocky Walls of the Bottomless Crevice\"; floor rock (stated) ground rock: \"rock-filled bottom of the\"",
     "family": "natural",
@@ -7767,7 +7767,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:ea0a4f7cbfef": {
+  "mm:102657": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls dressed_stone (building) as Curving Passageway, 3 steps away, polished smooth stone with veins of ore: \"polished walls are completely smooth\"; built by dwarven (stated) \"a hardy Dwarf to sleep\"",
@@ -7780,7 +7780,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:eb1df35dc27b": {
+  "mm:113321": {
    "materials": {
     "evidence": "reading (Y.21): defiled (implied) \"half-rotten hobbit corpses that have\"",
     "how": {
@@ -7789,7 +7789,7 @@
     "state": "defiled"
    }
   },
-  "fp:eb809cd66840": {
+  "mm:17807": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor flagstones (stated) ground flagstones: \"gem-laden floor, walls and ceilings\"; built by dwarven (stated) \"legendary dwarves\"; roof stone (building, the rooms of its building)",
@@ -7803,7 +7803,7 @@
     "roof": "stone"
    }
   },
-  "fp:eb9ec70c77f8": {
+  "mm:60829": {
    "materials": {
     "culture": "orcish",
     "evidence": "reading (Y.21): floor earth (stated) ground mud: \"partially filled with dirty mud\"; built by orcish (implied) \"even orcs would find offensive\"; defiled (stated) \"remains of excrement\"; roof stone (building, the rooms of its building)",
@@ -7818,7 +7818,7 @@
     "state": "defiled"
    }
   },
-  "fp:ebaf6dfb482c": {
+  "mm:60823": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -7827,7 +7827,7 @@
     "roof": "stone"
    }
   },
-  "fp:ec2f2c05957a": {
+  "mm:108331": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls marble (stated) marble: \"This white marble house's small and\"; floor carpet (stated) ground carpet: \"furs and carpets lining the floor\"; built by elven (implied) \"ancient sword of Elven make\"; roof stone (desc, its own words)",
@@ -7845,7 +7845,7 @@
     "walls": "marble"
    }
   },
-  "fp:ec8c5815154d": {
+  "mm:119414": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Stone Altar, 3 steps away, rock: \"solid\"; built by dwarven (implied) \"Dwarven steward stands here\"; worn (implied) \"blood stains along the walls\"",
@@ -7860,7 +7860,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:ec940310ad69": {
+  "mm:120138": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -7869,7 +7869,7 @@
     "roof": "stone"
    }
   },
-  "fp:ececc47a746e": {
+  "mm:117717": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (building) as The Taphouse, 1 step away, dark stained wood: \"Dark, stained wood lines the wall\"; floor cobbles (stated) ground cobbles: \"Small and cracked cobblestones\"; worn (stated) \"Small and cracked cobblestones\"",
     "floor": "cobbles",
@@ -7882,7 +7882,7 @@
     "walls": "timber"
    }
   },
-  "fp:edb125a422d2": {
+  "mm:113262": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (building) as Halls of the Uruk-Tarkhnarb, 3 steps away, crudely cut, uneven: \"are crudely cut and\"; floor flagstones (region) ground \"flagstones\"",
     "family": "natural",
@@ -7894,7 +7894,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:edc8861b9231": {
+  "mm:119840": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) black pine wood: \"wood from some black pine\"; floor planks (implied) ground boards: \"wood from some black pine\"; roof stone (desc, its own words)",
     "floor": "planks",
@@ -7907,7 +7907,7 @@
     "walls": "timber"
    }
   },
-  "fp:ee2e8788bc45": {
+  "mm:9579": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (stated) \"a hunter has stashed\"; neglected (implied) \"used animal traps cover\"; roof timber (implied, its own words)",
@@ -7920,7 +7920,7 @@
     "state": "neglected"
    }
   },
-  "fp:ee3c949c12bf": {
+  "mm:19847": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (implied) \"Torque's place of relaxation\"",
@@ -7929,7 +7929,7 @@
     }
    }
   },
-  "fp:ee5b20b9ed4c": {
+  "mm:18120": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"a story of a hobbit\"; roof timber (implied, its own words)",
@@ -7940,7 +7940,7 @@
     "roof": "timber"
    }
   },
-  "fp:ee85b0d4fbb3": {
+  "mm:97215": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) iron: \"smooth and unbroken iron\"; defiled (implied) \"pile of ghastly skulls\"",
     "family": "worked",
@@ -7952,7 +7952,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:eeb3146c8639": {
+  "mm:113422": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"wooden palisade\"; ruined (stated) \"fire has raged without mercy here\"",
@@ -7963,7 +7963,7 @@
     "state": "ruined"
    }
   },
-  "fp:ef1d3f84db63": {
+  "mm:116556": {
    "materials": {
     "evidence": "reading (Y.21): walls earth (stated) earthen walls ready to fall in: \"water-filled vertical shaft whose earthen walls\"; neglected (stated) \"ready to\"; roof timber (building, the rooms of its building)",
     "how": {
@@ -7976,7 +7976,7 @@
     "walls": "earth"
    }
   },
-  "fp:ef2dbc006f81": {
+  "mm:96482": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"Racks and tables fill\"; neglected (implied) \"have been disturbed very recently\"",
@@ -7988,7 +7988,7 @@
     "state": "neglected"
    }
   },
-  "fp:ef5a67d61a61": {
+  "mm:101450": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The End of the Tunnel\"; floor rock (desc) name \"The End of the Tunnel\"",
     "family": "natural",
@@ -8000,7 +8000,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:efec54a48598": {
+  "mm:113336": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Vestige of Numenor, 1 step away, white marble: \"made of white marble\"; floor carpet (stated) ground carpet: \"soft and comfortable red carpet invites\"",
     "family": "worked",
@@ -8014,7 +8014,7 @@
     "walls": "marble"
    }
   },
-  "fp:f0eabdcabe72": {
+  "mm:17155": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (stated) angular, scarred rock: \"angular walls that look like scarred faces\"",
     "family": "natural",
@@ -8024,7 +8024,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:f100a272ebd6": {
+  "mm:120100": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (desc) \"bleak walls of smooth rock leap\"; built by dwarven (stated) \"carved with much determination\"; roof stone (stated, its reading)",
@@ -8038,7 +8038,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:f15c01bdc390": {
+  "mm:119393": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Mieldor's Sanctuary, 2 steps away, stones in light colours forming a pattern: \"forming a matching pattern on each\"; floor planks (stated) ground boards: \"polished red oak flooring signifies\"",
     "family": "worked",
@@ -8050,7 +8050,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:f197ac164df1": {
+  "mm:95685": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (implied) ground earth: \"fungi that grow on the floor\"",
     "floor": "earth",
@@ -8059,7 +8059,7 @@
     }
    }
   },
-  "fp:f1a8f4888977": {
+  "mm:2087": {
    "materials": {
     "evidence": "reading (Y.21): abandoned (implied) \"remains of old books\"; roof stone (building, the rooms of its building)",
     "how": {
@@ -8070,7 +8070,7 @@
     "state": "abandoned"
    }
   },
-  "fp:f20a503c2797": {
+  "mm:37549": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor earth (stated) ground dust: \"A thick layer of powdery dust\"; built by dwarven (lore) \"src:LotR II.4\"; ruined (stated) \"collapsed many years ago\"; roof stone (building, the rooms of its building)",
@@ -8086,7 +8086,7 @@
     "state": "ruined"
    }
   },
-  "fp:f217a225b4d3": {
+  "mm:13188": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"remnants of the dwarves' wealth\"; abandoned (implied) \"empty chests line the walls\"",
@@ -8098,7 +8098,7 @@
     "state": "abandoned"
    }
   },
-  "fp:f2a566dca43f": {
+  "mm:111024": {
    "materials": {
     "evidence": "reading (Y.21): roof timber (implied, its own words)",
     "how": {
@@ -8107,7 +8107,7 @@
     "roof": "timber"
    }
   },
-  "fp:f2f2ba4880b2": {
+  "mm:113420": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): built by mannish (implied) \"what was once a barn\"; ruined (stated) \"ashes are still smouldering in what\"; roof timber (implied, its own words)",
@@ -8120,7 +8120,7 @@
     "state": "ruined"
    }
   },
-  "fp:f348d5557f21": {
+  "mm:119726": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) \"carved panels of grey wood\"; floor carpet (implied) ground carpet: \"soft green velvet\"; roof timber (implied, its walls)",
     "floor": "carpet",
@@ -8133,7 +8133,7 @@
     "walls": "timber"
    }
   },
-  "fp:f59e9a2af48f": {
+  "mm:97416": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (building) as A Stone Altar, 2 steps away, rock: \"solid\"; built by dwarven (implied) \"oakdoor leading to the south\"; neglected (stated) \"gathering dust\"",
@@ -8148,7 +8148,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:f5da552c6ed6": {
+  "mm:116026": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -8157,7 +8157,7 @@
     "roof": "stone"
    }
   },
-  "fp:f62fa731d676": {
+  "mm:38945": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): built by dwarven (implied) \"once an entryway\"; ruined (stated) \"filled with rubble\"",
@@ -8168,7 +8168,7 @@
     "state": "ruined"
    }
   },
-  "fp:f69e69e60030": {
+  "mm:13187": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) smooth and polished: \"walls are all very smooth and polished\"; built by dwarven (implied) \"This part of the mine\"; worn (implied) \"very old\"",
@@ -8183,7 +8183,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:f6d034636a11": {
+  "mm:103424": {
    "materials": {
     "culture": "silvan",
     "evidence": "reading (Y.21): walls timber (stated) oak wood: \"Perfectly carved branches of wood make\"; built by silvan (implied) \"a camp house of\"; roof timber (implied, its own words)",
@@ -8196,7 +8196,7 @@
     "walls": "timber"
    }
   },
-  "fp:f77b87ae4528": {
+  "mm:123209": {
    "materials": {
     "evidence": "reading (Y.21): neglected (implied) \"bushes have grown large\"",
     "how": {
@@ -8205,7 +8205,7 @@
     "state": "neglected"
    }
   },
-  "fp:f7b5ab51fdb1": {
+  "mm:1648": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls dressed_stone (stated) solid stone: \"walls are of solid stone\"; built by elven (stated) \"first elven settlers of Grey Havens\"; roof stone (implied, its own words)",
@@ -8219,7 +8219,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:f828f400975c": {
+  "mm:101456": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) name \"The End of the Tunnel\"; floor rock (stated) ground rock: \"floor is rough\"",
     "family": "natural",
@@ -8231,7 +8231,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:f8b339c56d5a": {
+  "mm:113327": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8240,7 +8240,7 @@
     "roof": "stone"
    }
   },
-  "fp:f8ee0295b0f6": {
+  "mm:112049": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (desc, its own words)",
     "how": {
@@ -8249,7 +8249,7 @@
     "roof": "stone"
    }
   },
-  "fp:f90b7cf7930f": {
+  "mm:120115": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8258,7 +8258,7 @@
     "roof": "stone"
    }
   },
-  "fp:f93e18c3f309": {
+  "mm:119730": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Inside a Large Throne Room, 2 steps away, green marble floor, black onyx ceiling: \"dark green marble as if\"; roof stone (building, the rooms of its building)",
     "family": "worked",
@@ -8271,7 +8271,7 @@
     "walls": "marble"
    }
   },
-  "fp:f98dffd8cdf3": {
+  "mm:103032": {
    "materials": {
     "culture": "hobbit",
     "evidence": "reading (Y.21): built by hobbit (stated) \"typical hobbit home with tunnel-like corridors\"",
@@ -8280,7 +8280,7 @@
     }
    }
   },
-  "fp:fa4e5537bd1b": {
+  "mm:116492": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) oak: \"each crafted from solid oak\"; floor rushes (stated) ground straw: \"fresh straw covers the floor\"; roof timber (implied, its own words)",
     "floor": "rushes",
@@ -8293,7 +8293,7 @@
     "walls": "timber"
    }
   },
-  "fp:fb27ba0370bd": {
+  "mm:749": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"its granite walls\"; roof stone (desc, its own words)",
     "family": "natural",
@@ -8306,7 +8306,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:fbb5385addcd": {
+  "mm:119887": {
    "materials": {
     "evidence": "reading (Y.21): walls living_rock (desc) \"the rough limestone walls\"",
     "family": "natural",
@@ -8317,7 +8317,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:fbb6114ffa8a": {
+  "mm:8067": {
    "materials": {
     "evidence": "reading (Y.21): floor earth (stated) dirt floor: \"floor is made of dirt\"",
     "floor": "earth",
@@ -8326,7 +8326,7 @@
     }
    }
   },
-  "fp:fbd3e3338a45": {
+  "mm:1776": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8335,7 +8335,7 @@
     "roof": "stone"
    }
   },
-  "fp:fbd9311d2ea2": {
+  "mm:18150": {
    "materials": {
     "evidence": "reading (Y.21): floor planks (stated) dark oak painted black: \"painted black\"",
     "floor": "planks",
@@ -8344,7 +8344,7 @@
     }
    }
   },
-  "fp:fc221f4299a1": {
+  "mm:105920": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls living_rock (desc) \"in the rocky wall\"; built by mannish (implied) \"a huge bear, the river\"; ruined (stated) \"eastern side has caved in\"",
@@ -8358,7 +8358,7 @@
     "walls": "living_rock"
    }
   },
-  "fp:fc547aba3724": {
+  "mm:97252": {
    "materials": {
     "evidence": "reading (Y.21): walls hewn_rock (stated) niches hewn crudely: \"small, dark niches hewn crudely\"; floor rock (stated) ground gravel: \"The gravelly floor is strewn with\"; neglected (stated) \"The gravelly floor is strewn with\"; roof stone (implied, its own words)",
     "family": "worked",
@@ -8375,7 +8375,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:fcd5ebd6962c": {
+  "mm:38195": {
    "materials": {
     "evidence": "reading (Y.21): ruined (stated) \"a severe cave-in to the east\"; roof timber (implied, its own words)",
     "how": {
@@ -8386,7 +8386,7 @@
     "state": "ruined"
    }
   },
-  "fp:fcdb64a28dcd": {
+  "mm:113248": {
    "materials": {
     "evidence": "reading (Y.21): walls timber (stated) timber: \"The walls are made of huge\"; roof timber (implied, its own words)",
     "how": {
@@ -8397,7 +8397,7 @@
     "walls": "timber"
    }
   },
-  "fp:fdc5283f338b": {
+  "mm:112629": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): walls hewn_rock (stated) smooth, lightly grooved: \"sides slick and smooth as\"; built by dwarven (implied) \"a master mason had spent\"",
@@ -8410,7 +8410,7 @@
     "walls": "hewn_rock"
    }
   },
-  "fp:fe07d9fa9fb4": {
+  "mm:120092": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8419,7 +8419,7 @@
     "roof": "stone"
    }
   },
-  "fp:fe40c7804f3b": {
+  "mm:38189": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8428,7 +8428,7 @@
     "roof": "stone"
    }
   },
-  "fp:fe7cc2c1a861": {
+  "mm:112300": {
    "materials": {
     "evidence": "reading (Y.21): roof stone (building, the rooms of its building)",
     "how": {
@@ -8437,7 +8437,7 @@
     "roof": "stone"
    }
   },
-  "fp:feacd7fb5387": {
+  "mm:17758": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): walls dressed_stone (desc) \"stones of the walls\"; built by numenorean (stated) \"craftsmanship is still plainly\"; ruined (stated) \"great breach in the\"; roof stone (implied, its own words)",
@@ -8453,7 +8453,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:feb3dd697542": {
+  "mm:18762": {
    "materials": {
     "culture": "mannish",
     "evidence": "reading (Y.21): walls timber (building) as Decaying Barn, 1 step away, timber: \"The wooden walls are barely\"; floor rock (stated) ground rock: \"and debris from the cave in\"; built by mannish (implied) \"from the barn above\"; ruined (stated) \"debris from the cave in\"; roof timber (implied, its own words)",
@@ -8470,7 +8470,7 @@
     "walls": "timber"
    }
   },
-  "fp:ff88421ae27e": {
+  "mm:110068": {
    "materials": {
     "evidence": "reading (Y.21): walls dressed_stone (building) as Northern Entrance of the Last Homely Home, 2 steps away, stone resembling brown hardwood: \"made from stone, but the brown\"; roof stone (desc, its own words)",
     "family": "worked",
@@ -8483,7 +8483,7 @@
     "walls": "dressed_stone"
    }
   },
-  "fp:ffd049e2e354": {
+  "mm:119452": {
    "materials": {
     "culture": "dwarven",
     "evidence": "reading (Y.21): floor rock (implied) ground stone: \"hard grey stone\"; built by dwarven (implied) \"Duergar Coat of Arms\"; roof stone (building, the rooms of its building)",
@@ -8497,7 +8497,7 @@
     "roof": "stone"
    }
   },
-  "local:reading:113304": {
+  "mm:113304": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): walls marble (stated) white marble: \"made of white marble\"; built by numenorean (implied) \"sculpture of Nimloth the White Tree\"; roof timber (desc, its own words)",
@@ -8512,7 +8512,7 @@
     "walls": "marble"
    }
   },
-  "local:reading:113305": {
+  "mm:113305": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Vestige of Numenor, 1 step away, white marble: \"made of white marble\"",
     "family": "worked",
@@ -8523,7 +8523,7 @@
     "walls": "marble"
    }
   },
-  "local:reading:113338": {
+  "mm:113338": {
    "materials": {
     "culture": "numenorean",
     "evidence": "reading (Y.21): walls marble (stated) white marble: \"made of white marble\"; built by numenorean (implied) \"sculpture of Nimloth the White Tree\"; roof timber (desc, its own words)",
@@ -8538,7 +8538,7 @@
     "walls": "marble"
    }
   },
-  "local:reading:113339": {
+  "mm:113339": {
    "materials": {
     "evidence": "reading (Y.21): walls marble (building) as Vestige of Numenor, 1 step away, white marble: \"made of white marble\"",
     "family": "worked",
@@ -8549,7 +8549,7 @@
     "walls": "marble"
    }
   },
-  "local:reading:95615": {
+  "mm:95615": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): built by elven (lore) \"src:The Silmarillion ch. 5\"; roof timber (desc, its own words)",
@@ -8560,7 +8560,7 @@
     "roof": "timber"
    }
   },
-  "local:reading:95624": {
+  "mm:95624": {
    "materials": {
     "culture": "elven",
     "evidence": "reading (Y.21): walls timber (building) as Upon the White Ship, 2 steps away, white timber: \"mainmast of white timber dominates the\"; built by elven (lore) \"src:The Silmarillion ch. 5\"; roof timber (desc, its own words)",

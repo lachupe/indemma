@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FIX.915, run once: the overlay's old room keys (by content, `fp:`, or by a map file's hash, `local:`) become `id:<map id>`.
+"""FIX.915, run once: the overlay's old room keys (by content, `fp:`, or by a map file's hash, `local:`) become `mm:<map id>`.
 
 Kept beside tools/map_rekey.py as the record of the migration and for a checkout that still holds the old form (an ignored,
 generated file such as data/world/reading_targets.json, or a branch made before FIX.915): run it again there, it is idempotent.
@@ -8,7 +8,7 @@ The old forms: `fp:<fingerprint>`, a room's content (its words, its exits, its n
 the few rooms alike to another even so `local:<sha256 of the map file>:<map id>` (or a salt in place of the hash,
 `local:reading:<map id>`, made by the readings' tools): any edit of the map file changed its hash and turned every such line off. MMapper keeps a room's map id across saves and exports of one map (its ExternalRoomId), so
 each old key is rewritten to the key the current key maker gives its room in the current map (bake/keys.py overlay_keys():
-`id:<map id>`, or `mume:` for a room that gained a server id since); an `fp:` key is found by the fallback matcher
+`mm:<map id>`, or `mume:` for a room that gained a server id since); an `fp:` key is found by the fallback matcher
 (bake/keys.py resolver()) and one that names no room today already is left and counted. A map id the current map lacks stops the
 run. Only stores of keys are rewritten (json, jsonl, tsv, their .gz), never code. `--lineage` writes data/world/map_lineage.json: anchors {map id: server id} the client and the bake check a map against
 (MapCatalogue.check_lineage(), bake/keys.py lineage()).
@@ -48,10 +48,10 @@ def lineage_record(mm, name, map_path):
     served = sorted(i for i, room in mm.items() if room.get('server'))
     step = max(1, len(served) // ANCHORS)
     anchors = {str(i): mm[i]['server'] for i in served[::step][:ANCHORS]}
-    return {"about": ["FIX.915: the map lineage the `id:<map id>` room keys of data/ are of. MMapper keeps a room's map id across saves "
+    return {"about": ["FIX.915: the map lineage the `mm:<map id>` room keys of data/ are of. MMapper keeps a room's map id across saves "
                       "and exports of one map (renumbered only by its explicit `_map compact`), so such a key names its room in every "
                       "export of this lineage. A map whose rooms at these map ids carry other server ids (or none) is of another "
-                      "lineage: its `id:` keys name nothing, loudly (MapCatalogue.check_lineage(), bake/keys.py lineage()).",
+                      "lineage: its `mm:` keys name nothing, loudly (MapCatalogue.check_lineage(), bake/keys.py lineage()).",
                       "Made by tools/fix915_rekey.py --lineage from the export named in `made_from`; anchors {map id: server id}."],
             "lineage": name, "made_from": os.path.basename(map_path), "anchors": anchors}
 

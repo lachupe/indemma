@@ -27,7 +27,7 @@
    "quote": "took advantage of a crystal formation in the hill"
   },
   {
-   "key": "fp:840e4e0ba537",
+   "key": "mm:19823",
    "name": "Glimli's Private Room",
    "setting": "under_rock",
    "made": "hewn",
@@ -38,7 +38,7 @@
  ],
  "ways": [
   {
-   "from": "fp:840e4e0ba537",
+   "from": "mm:19823",
    "exit": "up",
    "to": "mume:241808",
    "run": "over",

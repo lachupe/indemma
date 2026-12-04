@@ -735,7 +735,7 @@
  },
  "regions": {},
  "rooms": {
-  "fp:01317cafed10": {
+  "mm:119839": {
    "lamp": {
     "evidence": "stated \"emit a soft blue glow\" (fireplace, blue glow)",
     "kind": "fire"
@@ -743,7 +743,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), stated \"emit a soft blue glow\" (fireplace, blue glow); reading (tools/readings_light.py, Y.5): a blue tint, stated \"emit a soft blue glow\"",
    "palette": "b3b1a1"
   },
-  "fp:05497b766467": {
+  "mm:96185": {
    "lamp": {
     "evidence": "stated \"Some liquids are luminescent while\" (luminescent liquids)",
     "kind": "fungus"
@@ -751,7 +751,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fungus), stated \"Some liquids are luminescent while\" (luminescent liquids); reading (tools/readings_light.py, Y.5): a bright look, stated \"Some liquids are luminescent while\"",
    "palette": "b5b19d"
   },
-  "fp:06f434f32f73": {
+  "mm:102810": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"burning with fierce white fire\" (torch)",
@@ -760,19 +760,19 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"burning with fierce white fire\" (torch); reading (tools/readings_light.py, Y.5): a white tint, stated \"burning with fierce white fire\"",
    "palette": "b5b19f"
   },
-  "fp:079dbe731d3d": {
+  "mm:8063": {
    "lamp": {
     "evidence": "stated \"provided by lanterns positioned in several\" (lanterns)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"provided by lanterns positioned in several\" (lanterns)"
   },
-  "fp:081362c678bc": {
+  "mm:3279": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 2 rooms, stated \"in the darkness you catch\"",
    "saturation": 0.19
   },
-  "fp:0a11e5bbb989": {
+  "mm:96192": {
    "lamp": {
     "evidence": "stated \"several torches embedded in the walls\" (torches)",
     "kind": "torch"
@@ -780,29 +780,29 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"several torches embedded in the walls\" (torches); reading (tools/readings_light.py, Y.5): a bright look, stated \"several torches embedded in the walls\"",
    "palette": "b7b39e"
   },
-  "fp:0f4b63f6cae1": {
+  "mm:119837": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"golden beam\"",
    "palette": "bbb297"
   },
-  "fp:0fa0ee90e211": {
+  "mm:119853": {
    "lamp": {
     "evidence": "stated \"lanterns have been set in small\" (lanterns)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"lanterns have been set in small\" (lanterns)"
   },
-  "fp:0fdd7c1c13a0": {
+  "mm:17859": {
    "lamp": {
     "evidence": "stated \"Dim light is supplied from\" (candles)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"Dim light is supplied from\" (candles)"
   },
-  "fp:10ccc79233c7": {
+  "mm:120159": {
    "note": "reading (tools/readings_light.py, Y.5): a silver tint, stated \"pale silvery glow\"",
    "palette": "b4b1a0"
   },
-  "fp:13a95dfc1ebf": {
+  "mm:20790": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"campfire blazes\" (campfire)",
@@ -810,15 +810,15 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (campfire, DARK: drawn, the room keeps no daylight), stated \"campfire blazes\" (campfire)"
   },
-  "fp:15c65a976dbe": {
+  "mm:119725": {
    "note": "reading (tools/readings_light.py, Y.5): a white tint, stated \"softly glowing diamonds as if they\"",
    "palette": "b5b19f"
   },
-  "fp:17e9b7d581f6": {
+  "mm:112299": {
    "note": "reading (tools/readings_light.py, Y.5): a red tint, stated \"A subtle but deep red glow\"",
    "palette": "b8aa95"
   },
-  "fp:19334920d6ce": {
+  "mm:1843": {
    "lamp": {
     "evidence": "stated \"lamps which constantly illuminate the aft\" (lamps)",
     "kind": "lamp"
@@ -826,21 +826,21 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"lamps which constantly illuminate the aft\" (lamps); reading (tools/readings_light.py, Y.5): a bright look, stated \"lamps which constantly illuminate the aft\"",
    "palette": "b7b39e"
   },
-  "fp:19610b33a647": {
+  "mm:3289": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 3 rooms, implied \"to close in\"",
    "saturation": 0.19
   },
-  "fp:19cd3e7d4fcd": {
+  "mm:3290": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 3 rooms, implied \"to close in\"",
    "saturation": 0.19
   },
-  "fp:1e61606fca22": {
+  "mm:120181": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"Ethereal light bathes\"",
    "palette": "b5b19d"
   },
-  "fp:1e7270312f9a": {
+  "mm:38148": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"large firepit in the cave's\" (firepit)",
@@ -848,30 +848,30 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (campfire, DARK: drawn, the room keeps no daylight), stated \"large firepit in the cave's\" (firepit)"
   },
-  "fp:22269543aa96": {
+  "mm:120135": {
    "lamp": {
     "evidence": "stated \"its low flames giving off only\" (campfire)",
     "kind": "campfire"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (campfire), stated \"its low flames giving off only\" (campfire)"
   },
-  "fp:23a3080fd02e": {
+  "mm:3280": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 2 rooms, stated \"in the darkness you catch\"",
    "saturation": 0.19
   },
-  "fp:26e075b7b0a4": {
+  "mm:103422": {
    "lamp": {
     "evidence": "stated \"casting a faint glow\" (candle and gold)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"casting a faint glow\" (candle and gold)"
   },
-  "fp:27013cc6a1a8": {
+  "mm:103153": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"last golden rays fall slanting\"",
    "palette": "bbb297"
   },
-  "fp:2eecd7971175": {
+  "mm:13178": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"lit by torches\" (torches)",
@@ -879,21 +879,21 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"lit by torches\" (torches)"
   },
-  "fp:30c2719dedd0": {
+  "mm:8069": {
    "lamp": {
     "evidence": "stated \"a small lamp stands giving\" (lamp)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"a small lamp stands giving\" (lamp)"
   },
-  "fp:31008ee238e9": {
+  "mm:103421": {
    "lamp": {
     "evidence": "stated \"torches burning along the walls\" (torches)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"torches burning along the walls\" (torches)"
   },
-  "fp:3351fe3391ec": {
+  "mm:17813": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"Lit by tin lanterns fixed on\" (lanterns)",
@@ -901,12 +901,12 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp, DARK: drawn, the room keeps no daylight), stated \"Lit by tin lanterns fixed on\" (lanterns)"
   },
-  "fp:38dc61bb108a": {
+  "mm:3293": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:3d8e025b8c01": {
+  "mm:20792": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"multitude of torches have been\" (torches)",
@@ -914,7 +914,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"multitude of torches have been\" (torches)"
   },
-  "fp:3e42a21536db": {
+  "mm:96481": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"a burning furnace\" (furnace)",
@@ -923,7 +923,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"a burning furnace\" (furnace)"
   },
-  "fp:4a943a22d07a": {
+  "mm:96480": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"Smoke curls from the torches\" (torches)",
@@ -931,11 +931,11 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"Smoke curls from the torches\" (torches)"
   },
-  "fp:4bc808ac43b7": {
+  "mm:1705": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"bright beacon for approaching ships\"",
    "palette": "b5b19d"
   },
-  "fp:55dbf8949e57": {
+  "mm:119462": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"nice calm pale glow\" (fireplace)",
@@ -944,7 +944,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"nice calm pale glow\" (fireplace); reading (tools/readings_light.py, Y.5): a pale tint, stated \"nice calm pale glow\"",
    "palette": "b4b09d"
   },
-  "fp:59ac6274ef53": {
+  "mm:102811": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"multitude of candles casts its\" (candles)",
@@ -952,7 +952,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp, DARK: drawn, the room keeps no daylight), stated \"multitude of candles casts its\" (candles)"
   },
-  "fp:5dddd590a96d": {
+  "mm:119394": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"Torches in silver sconces are fastened\" (torches)",
@@ -960,7 +960,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"Torches in silver sconces are fastened\" (torches)"
   },
-  "fp:5df4adb3ca43": {
+  "mm:38192": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"small and well-kept fire lights and warms\" (fire)",
@@ -968,27 +968,27 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"small and well-kept fire lights and warms\" (fire)"
   },
-  "fp:5f73d2661829": {
+  "mm:784": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"Several of the glowing crystals\"",
    "palette": "b5b19d"
   },
-  "fp:5fcc05f5a8c8": {
+  "mm:3291": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:613e4e8421e0": {
+  "mm:3217": {
    "gloom": 0.1,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"; its rim"
   },
-  "fp:66f9e93a919e": {
+  "mm:121323": {
    "lamp": {
     "evidence": "stated \"couple of brass lanterns hang from\" (brass lanterns)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"couple of brass lanterns hang from\" (brass lanterns)"
   },
-  "fp:6e690eb7a390": {
+  "mm:116028": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"bathed in a gentle, green\" (glowing_moss)",
@@ -997,19 +997,19 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fungus, DARK: drawn, the room keeps no daylight), stated \"bathed in a gentle, green\" (glowing_moss); reading (tools/readings_light.py, Y.5): a green tint, stated \"bathed in a gentle, green\"",
    "palette": "adad96"
   },
-  "fp:6ee04cd3e5ce": {
+  "mm:8074": {
    "lamp": {
     "evidence": "stated \"small fireplace emitting a\" (fireplace)",
     "kind": "fire"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), stated \"small fireplace emitting a\" (fireplace)"
   },
-  "fp:716ac9c0bdbd": {
+  "mm:3296": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:7331e70acf7f": {
+  "mm:20788": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"light sending dancing shadows\" (torches)",
@@ -1017,14 +1017,14 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"light sending dancing shadows\" (torches)"
   },
-  "fp:733b5679b7e5": {
+  "mm:121324": {
    "lamp": {
     "evidence": "stated \"bathing the room in shadows\" (torches)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"bathing the room in shadows\" (torches)"
   },
-  "fp:734d7869929e": {
+  "mm:96478": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"Burning embers hang in bowls\" (embers)",
@@ -1032,15 +1032,15 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"Burning embers hang in bowls\" (embers)"
   },
-  "fp:73df117f8639": {
+  "mm:748": {
    "note": "reading (tools/readings_light.py, Y.5): a red tint, stated \"bathed in a reddish glow\"",
    "palette": "b8aa95"
   },
-  "fp:74d2b14c3265": {
+  "mm:119723": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"seems to fade in and out\"",
    "palette": "b5b19d"
   },
-  "fp:772f1256c0e8": {
+  "mm:108367": {
    "lamp": {
     "evidence": "stated \"A roaring fire\" (fire)",
     "kind": "fire"
@@ -1048,25 +1048,25 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), stated \"A roaring fire\" (fire); reading (tools/readings_light.py, Y.5): a bright look, stated \"A roaring fire\"",
    "palette": "b5b19d"
   },
-  "fp:7b08775094a8": {
+  "mm:120081": {
    "lamp": {
     "evidence": "stated \"faint light from oil\" (oil lanterns)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"faint light from oil\" (oil lanterns)"
   },
-  "fp:7b4d66208353": {
+  "mm:102658": {
    "lamp": {
     "evidence": "stated \"An abundance of torches light\" (torches)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"An abundance of torches light\" (torches)"
   },
-  "fp:7b6536c1e049": {
+  "mm:119764": {
    "note": "reading (tools/readings_light.py, Y.5): a green tint, stated \"soft, green glow\"",
    "palette": "b2b29a"
   },
-  "fp:8047e2dde2b9": {
+  "mm:17809": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"Torches in the wall provide\" (torches)",
@@ -1074,14 +1074,14 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"Torches in the wall provide\" (torches)"
   },
-  "fp:8410e8d87552": {
+  "mm:102659": {
    "lamp": {
     "evidence": "stated \"torches ensconced on the walls\" (torches)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"torches ensconced on the walls\" (torches)"
   },
-  "fp:88e955f89e76": {
+  "mm:119464": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"handful of scented, black candles\" (black candles)",
@@ -1089,7 +1089,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp, DARK: drawn, the room keeps no daylight), stated \"handful of scented, black candles\" (black candles)"
   },
-  "fp:89588e396f29": {
+  "mm:119727": {
    "lamp": {
     "evidence": "implied \"fires appear to be constantly stoked\" (forge fire)",
     "kind": "fire"
@@ -1097,14 +1097,14 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), implied \"fires appear to be constantly stoked\" (forge fire); reading (tools/readings_light.py, Y.5): a bright look, implied \"fires appear to be constantly stoked\"",
    "palette": "b5b19d"
   },
-  "fp:8bd2505b5c49": {
+  "mm:3776": {
    "lamp": {
     "evidence": "stated \"giving out a dim light\" (lanterns)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"giving out a dim light\" (lanterns)"
   },
-  "fp:8d33ffb91331": {
+  "mm:1814": {
    "lamp": {
     "evidence": "stated \"pale brilliance upon the deck\" (mast lamp)",
     "kind": "lamp"
@@ -1112,7 +1112,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"pale brilliance upon the deck\" (mast lamp); reading (tools/readings_light.py, Y.5): a bright look, stated \"pale brilliance upon the deck\"",
    "palette": "b5b19d"
   },
-  "fp:8e7b3303d013": {
+  "mm:1483": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"roaring fire warms the room\" (fire)",
@@ -1121,11 +1121,11 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"roaring fire warms the room\" (fire)"
   },
-  "fp:92e416130fcb": {
+  "mm:119848": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"prismatic crystal lanterns beams\"",
    "palette": "b7b39e"
   },
-  "fp:945184ecd674": {
+  "mm:113329": {
    "lamp": {
     "evidence": "implied \"flames engulf you from all\" (fire)",
     "kind": "fire"
@@ -1133,7 +1133,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), implied \"flames engulf you from all\" (fire); reading (tools/readings_light.py, Y.5): a red tint, implied \"flames engulf you from all\"",
    "palette": "bdaf99"
   },
-  "fp:98c23a2725ca": {
+  "mm:17870": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"poorly lit by several sconces\" (sconces)",
@@ -1141,7 +1141,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"poorly lit by several sconces\" (sconces)"
   },
-  "fp:9b7b3407d170": {
+  "mm:116029": {
    "lamp": {
     "evidence": "stated \"A dim, yellow glow\" (glowing moss)",
     "from": "north",
@@ -1150,7 +1150,7 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fungus), stated \"A dim, yellow glow\" (glowing moss); reading (tools/readings_light.py, Y.5): a golden tint, stated \"A dim, yellow glow\"",
    "palette": "b4ac91"
   },
-  "fp:a336f53938ff": {
+  "mm:13180": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"illuminating the whole passage\" (torches)",
@@ -1158,16 +1158,16 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"illuminating the whole passage\" (torches)"
   },
-  "fp:a5103a155a5a": {
+  "mm:3288": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 3 rooms, implied \"to close in\"",
    "saturation": 0.19
   },
-  "fp:a60b30882f04": {
+  "mm:113317": {
    "note": "reading (tools/readings_light.py, Y.5): a blue tint, stated \"Some strange blue stones are\"",
    "palette": "b3b1a1"
   },
-  "fp:a67643176899": {
+  "mm:20794": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"dim torchlight\" (torches)",
@@ -1175,7 +1175,7 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"dim torchlight\" (torches)"
   },
-  "fp:a6809d56f526": {
+  "mm:13179": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"surrounded by lit torches\" (torches)",
@@ -1183,33 +1183,33 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"surrounded by lit torches\" (torches)"
   },
-  "fp:a9e7b872fe06": {
+  "mm:120093": {
    "lamp": {
     "evidence": "stated \"is a simple torch\" (torch)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"is a simple torch\" (torch)"
   },
-  "fp:aa322dbde746": {
+  "mm:119843": {
    "lamp": {
     "evidence": "stated \"lit with torches that lead\" (torches)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"lit with torches that lead\" (torches)"
   },
-  "fp:aadcd5cfe0f9": {
+  "mm:102653": {
    "lamp": {
     "evidence": "stated \"Lit torches make shadows dance\" (torches and glowing ore)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"Lit torches make shadows dance\" (torches and glowing ore)"
   },
-  "fp:abc3c04640b9": {
+  "mm:3216": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:acc1830461fd": {
+  "mm:3777": {
    "lamp": {
     "evidence": "stated \"a fireplace gives\" (fireplace and lanterns)",
     "kind": "fire"
@@ -1217,16 +1217,16 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), stated \"a fireplace gives\" (fireplace and lanterns); reading (tools/readings_light.py, Y.5): a bright look, stated \"a fireplace gives\"",
    "palette": "b7b39e"
   },
-  "fp:ae8b4e322232": {
+  "mm:3297": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:b213e6b90a57": {
+  "mm:3278": {
    "gloom": 0.1,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 2 rooms, stated \"in the darkness you catch\"; its rim"
   },
-  "fp:b3c692f5f593": {
+  "mm:22105": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"pair of flickering torches\" (torches)",
@@ -1234,22 +1234,22 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch, DARK: drawn, the room keeps no daylight), stated \"pair of flickering torches\" (torches)"
   },
-  "fp:b4293eb39828": {
+  "mm:120152": {
    "note": "reading (tools/readings_light.py, Y.5): a blue tint, stated \"strange deep blue colour\"",
    "palette": "aeac9d"
   },
-  "fp:b6a1c9f919fd": {
+  "mm:116488": {
    "lamp": {
     "evidence": "stated \"Several lamps of various colours are lit\" (lamps)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"Several lamps of various colours are lit\" (lamps)"
   },
-  "fp:bdcadf11335e": {
+  "mm:113243": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"zips of blue and yellow\"",
    "palette": "b9b195"
   },
-  "fp:c104146ddb95": {
+  "mm:119753": {
    "lamp": {
     "evidence": "stated \"stone fireplace with a roaring fire\" (fire)",
     "kind": "fire"
@@ -1257,35 +1257,35 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire), stated \"stone fireplace with a roaring fire\" (fire); reading (tools/readings_light.py, Y.5): a golden tint, stated \"stone fireplace with a roaring fire\"",
    "palette": "b9b195"
   },
-  "fp:c38ff3165fac": {
+  "mm:113535": {
    "lamp": {
     "evidence": "stated \"Dim light is shining in\" (hanging lantern)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"Dim light is shining in\" (hanging lantern)"
   },
-  "fp:cee318771554": {
+  "mm:120156": {
    "note": "reading (tools/readings_light.py, Y.5): a silver tint, stated \"Glinting in the dark with a pale\"",
    "palette": "b4b1a0"
   },
-  "fp:d53a198b9505": {
+  "mm:747": {
    "note": "reading (tools/readings_light.py, Y.5): a red tint, stated \"pale reddish glow\"",
    "palette": "b8aa95"
   },
-  "fp:e02c6a318a44": {
+  "mm:3295": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "fp:e0889a1ab2ef": {
+  "mm:104157": {
    "note": "reading (tools/readings_light.py, Y.5): a blue tint, stated \"blue glow is very bright\"",
    "palette": "b4b3a4"
   },
-  "fp:e2940c3d9a8d": {
+  "mm:120121": {
    "note": "reading (tools/readings_light.py, Y.5): a blue tint, stated \"blurs lightly with a deep\"",
    "palette": "aeac9d"
   },
-  "fp:e31857810923": {
+  "mm:752": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"red glow of the lava\" (lava)",
@@ -1294,14 +1294,14 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lava, DARK: drawn, the room keeps no daylight), stated \"red glow of the lava\" (lava); reading (tools/readings_light.py, Y.5): a red tint, stated \"red glow of the lava\"",
    "palette": "b8aa95"
   },
-  "fp:e3d10d953eaa": {
+  "mm:102654": {
    "lamp": {
     "evidence": "stated \"barely lit by the\" (torches and glowing ore)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"barely lit by the\" (torches and glowing ore)"
   },
-  "fp:e6b0179f43ec": {
+  "mm:13366": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"soft white light\" (glass globes)",
@@ -1310,28 +1310,28 @@
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp, DARK: drawn, the room keeps no daylight), stated \"soft white light\" (glass globes); reading (tools/readings_light.py, Y.5): a white tint, stated \"soft white light\"",
    "palette": "b5b19f"
   },
-  "fp:e75e9c380f4a": {
+  "mm:120180": {
    "lamp": {
     "evidence": "stated \"Flickering candles illuminate\" (candles)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"Flickering candles illuminate\" (candles)"
   },
-  "fp:e9ea2400a872": {
+  "mm:96188": {
    "lamp": {
     "evidence": "stated \"low flames giving off only a little\" (campfire)",
     "kind": "campfire"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (campfire), stated \"low flames giving off only a little\" (campfire)"
   },
-  "fp:ea0a4f7cbfef": {
+  "mm:102657": {
    "lamp": {
     "evidence": "stated \"lit by only one torch\" (one torch)",
     "kind": "torch"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (torch), stated \"lit by only one torch\" (one torch)"
   },
-  "fp:f15c01bdc390": {
+  "mm:119393": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"of the room that is burning\" (hearth)",
@@ -1339,29 +1339,29 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fire, DARK: drawn, the room keeps no daylight), stated \"of the room that is burning\" (hearth)"
   },
-  "fp:f197ac164df1": {
+  "mm:95685": {
    "lamp": {
     "evidence": "stated \"Barely lit by phosphorescent fungi\" (glowing_fungus)",
     "kind": "fungus"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (fungus), stated \"Barely lit by phosphorescent fungi\" (glowing_fungus)"
   },
-  "fp:f217a225b4d3": {
+  "mm:13188": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"walls take on a golden hue\"",
    "palette": "b4ac91"
   },
-  "fp:f2b8358e5f23": {
+  "mm:107232": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"glow a dull amber colour.\"",
    "palette": "b4ac91"
   },
-  "fp:f93e18c3f309": {
+  "mm:119730": {
    "lamp": {
     "evidence": "stated \"dancing shadows\" (candles)",
     "kind": "lamp"
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp), stated \"dancing shadows\" (candles)"
   },
-  "fp:fb6dab6fee0c": {
+  "mm:96167": {
    "lamp": {
     "dark": true,
     "evidence": "stated \"several glimmering candles burning warmly\" (candles)",
@@ -1369,33 +1369,33 @@
    },
    "note": "reading (tools/readings_light.py, Y.5): a lamp (lamp, DARK: drawn, the room keeps no daylight), stated \"several glimmering candles burning warmly\" (candles)"
   },
-  "fp:fbd9311d2ea2": {
+  "mm:18150": {
    "note": "reading (tools/readings_light.py, Y.5): a bright look, stated \"painting glows faintly\"",
    "palette": "b5b19d"
   },
-  "fp:ff838ba48e30": {
+  "mm:120208": {
    "note": "reading (tools/readings_light.py, Y.5): a golden tint, stated \"magical glow\"",
    "palette": "b9b195"
   },
-  "local:reading:113304": {
+  "mm:113304": {
    "note": "reading (tools/readings_light.py, Y.5): a silver tint, stated \"blazing light enters the room\"",
    "palette": "b6b3a1"
   },
-  "local:reading:113338": {
+  "mm:113338": {
    "note": "reading (tools/readings_light.py, Y.5): a silver tint, stated \"blazing light enters the room\"",
    "palette": "b6b3a1"
   },
-  "local:reading:3218": {
+  "mm:3218": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "local:reading:3292": {
+  "mm:3292": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18
   },
-  "local:reading:3294": {
+  "mm:3294": {
    "gloom": 0.2,
    "note": "reading (tools/readings_light.py, Y.5): a dim place of 11 rooms, implied \"to close in\"",
    "saturation": 0.18

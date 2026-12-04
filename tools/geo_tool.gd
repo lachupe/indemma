@@ -835,7 +835,7 @@ func verify(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 # rewritten wherever a file holds one: the rooms section; a space's rooms, add, remove, seed and anchor; and a
 # space's own id and the frame of a room's position or size, where they embed a room's key. A map id is read as
 # the room with that id in the map named, which must be the export the file was written against; an entry that
-# recorded its `server_id` is keyed by that id; `id:<map id>` as that room within the map's lineage.
+# recorded its `server_id` is keyed by that id; `mm:<map id>` as that room within the map's lineage.
 # A key the map cannot resolve is kept and said. Two keys that come to name one room are merged as the game
 # merges them (MapOverlay.bind_rooms()). A file that needs nothing is not written; one that does is written whole
 # in the editor's layout and read back through the overlay's own checks before it replaces the file.
@@ -1037,7 +1037,7 @@ static func member_key(value: Variant, map: MapCatalogue, where: String, changes
 	return rekeyed["key"]
 
 ## A space's id, or a frame, with the room keys it embeds rewritten (MapOverlay.map_space_id()): a room
-## without a MUME id by its map id (`id:`; an old `fp:` read and rewritten so). A map id of a room with a MUME id is left, and said.
+## without a MUME id by its map id (`mm:`; an old `fp:` read and rewritten so). A map id of a room with a MUME id is left, and said.
 static func space_id(id: String, map: MapCatalogue, kept: Array, where: String) -> String:
 	return SpaceIds.map_space_id(id, func(part: String) -> String:
 		if not (part.is_valid_int() or SpaceIds.stored_key(part)):

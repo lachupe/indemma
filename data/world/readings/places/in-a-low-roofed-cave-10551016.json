@@ -9,7 +9,7 @@
  "kind": "cave",
  "rooms": [
   {
-   "key": "fp:81a31e0fbde6",
+   "key": "mm:16256",
    "name": "In a Low-Roofed Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "the walls and roof describe a low"
   },
   {
-   "key": "fp:e2462fbe0925",
+   "key": "mm:16257",
    "name": "Deep in a Low-Roofed Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "The roof, however, remains fairly low"
   },
   {
-   "key": "fp:a501ce8b666d",
+   "key": "mm:16258",
    "name": "In a Low-Roofed Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -36,7 +36,7 @@
    "quote": "A wide, round hole punctures the low roof"
   },
   {
-   "key": "fp:2c9ee822d55a",
+   "key": "mm:16259",
    "name": "In a Secluded Mountain Meadow",
    "setting": "outdoor_level",
    "made": "natural",
@@ -47,9 +47,9 @@
  ],
  "ways": [
   {
-   "from": "fp:a501ce8b666d",
+   "from": "mm:16258",
    "exit": "up",
-   "to": "fp:2c9ee822d55a",
+   "to": "mm:16259",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -68,7 +68,7 @@
  },
  "openings": [
   {
-   "room": "fp:81a31e0fbde6",
+   "room": "mm:16256",
    "exit": "west",
    "to": "Precipitous Gathering of Moraine",
    "what": "a hidden door behind a rockslide into the scree hollow"

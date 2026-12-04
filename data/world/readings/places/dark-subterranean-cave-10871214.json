@@ -18,7 +18,7 @@
    "quote": "In this dark cave the damp walls"
   },
   {
-   "key": "fp:3276772fce88",
+   "key": "mm:117164",
    "name": "Subterranean Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "A large cavern is filled with stagnant murky water."
   },
   {
-   "key": "fp:6428c039845e",
+   "key": "mm:117165",
    "name": "Dark Underwater Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:6428c039845e",
+   "from": "mm:117165",
    "exit": "up",
-   "to": "fp:3276772fce88",
+   "to": "mm:117164",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

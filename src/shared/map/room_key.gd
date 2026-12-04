@@ -2,9 +2,9 @@ class_name RoomKey
 extends RefCounted
 
 # The one place that says how a room is named by a key, and which key serves which purpose (ARCH.12). The keys
-# are `mume:<server id>`, `id:<map id>` (the overlay's for a room MUME gave no id: the map id within the map's lineage,
-# FIX.915), `fp:<fingerprint>` (written before FIX.915; read only, by the fallback matcher), `local:<map id>` (the
-# profile's and the knowledge's: see profile_id()), and the map's own id. The overlay's old `local:<export's hash>:<map id>` is gone (FIX.915): it named a room
+# are `mume:<server id>` and `mm:<MMapper id>` (the overlay's for a room MUME gave no id, MapCatalogue.unserved_key(),
+# FIX.915), `fp:<fingerprint>` (written before FIX.915, read by the fallback matcher only), `local:<map id>` (the profile's and the knowledge's: see profile_id()), and the
+# map's own id. The overlay's old `local:<export's hash>:<map id>` is gone (FIX.915): it named a room
 # only in one file, so any edit of any room turned its lines off; MapCatalogue.room_of_key() answers it with nothing, loudly. A reader asks here for the kind of a key, makes a room's key for a purpose, and
 # resolves a key against a map; it writes no prefix and parses no key itself (tests/architecture_smoke.gd, `room_id`
 # and the cross-checks of tests/overlay_keys_smoke.gd). The same rules in Python are bake/keys.py; the fixture
@@ -18,14 +18,14 @@ enum Kind {
 	MAP_ID,
 	## `mume:<server id>`: MUME's own id, which outlasts every export.
 	SERVER,
-	## `fp:<fingerprint>`: what the room shows; no longer written (FIX.915), read by the fallback matcher.
+	## `fp:<fingerprint>`: what the room shows; written before FIX.915, read by the fallback matcher only.
 	FINGERPRINT,
 	## `local:<id>`: the profile's (profile_id()).
 	LOCAL,
 	## `map:<id>`: the geometry editor's word for a map id, typed by hand and never stored.
 	MAP_WORD,
-	## `id:<map id>`: the overlay's key of a room MUME gave no id, by its map id within the map's lineage
-	## (MapCatalogue.check_lineage(), data/world/map_lineage.json).
+	## `mm:<MMapper id>`: the overlay's key of a room MUME gave no id, good within the map's lineage
+	## (MapCatalogue.unserved_key(), check_lineage(), data/world/map_lineage.json).
 	LINEAGE,
 }
 
@@ -33,7 +33,7 @@ enum Kind {
 enum Purpose {
 	## Held in memory by the layout and the overlay once read: the game's id where there is one, else the map id.
 	MEMORY,
-	## Written in a file that has to outlast an export of the map (`mume:`, else `id:<map id>`).
+	## Written in a file that has to outlast an export of the map (`mume:`, else MapCatalogue.unserved_key()).
 	PORTABLE,
 	## The profile's and the knowledge's: `mume:<id>` where there is one, else `local:<map id>`, without the hash.
 	PROFILE,
@@ -44,7 +44,7 @@ const SERVER_PREFIX: String = "mume:"
 const FINGERPRINT_PREFIX: String = "fp:"
 const LOCAL_PREFIX: String = "local:"
 const MAP_PREFIX: String = "map:"
-const LINEAGE_PREFIX: String = "id:"
+const LINEAGE_PREFIX: String = "mm:"
 
 static func kind_of(key: String) -> Kind:
 	if key.begins_with(SERVER_PREFIX):
@@ -73,7 +73,7 @@ static func memory(server_id: String, id: String) -> String:
 
 ## The key of room `id` of `catalogue` for `purpose` (the Purpose values above). PORTABLE is what a file keys the
 ## room by and what its procedural appearance is seeded from (OverlayKeys.stable_key()): `mume:<server id>`, else
-## `id:<map id>` (MapCatalogue.stable_key(), the one maker of the key; FIX.915: an identity, never the room's content).
+## MapCatalogue.unserved_key() (MapCatalogue.stable_key() is the one maker; FIX.915: never the map file's hash).
 static func of(catalogue: MapCatalogue, id: String, purpose: Purpose) -> String:
 	var server_id: String = str(catalogue.rooms[id].get("server_id", "")) if catalogue.rooms.has(id) else ""
 	match purpose:
@@ -92,7 +92,7 @@ static func profile_id(key: String) -> String:
 
 ## The map id `key` names in `catalogue`, or "". `local:` is the profile's (`local:<map id>`) for PROFILE; for PORTABLE and
 ## MEMORY it is the overlay's old `local:<hash>:<id>`, which names nothing now (MapCatalogue.room_of_key() says so).
-## `id:<map id>` is the overlay's, resolved by the catalogue within its lineage. A bare key is a map id for MEMORY and
+## `mm:<map id>` is the overlay's, resolved by the catalogue within its lineage. A bare key is a map id for MEMORY and
 ## PORTABLE, and names nothing for PROFILE.
 static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Purpose.PORTABLE) -> String:
 	if catalogue == null:

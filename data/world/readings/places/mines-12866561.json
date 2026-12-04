@@ -27,7 +27,7 @@
    "quote": "reaches a small underground lake"
   },
   {
-   "key": "fp:a67643176899",
+   "key": "mm:20794",
    "name": "Dangerous Cave-in",
    "setting": "under_rock",
    "made": "hewn",
@@ -36,7 +36,7 @@
    "quote": "The orkish tunnel has entirely collapsed here"
   },
   {
-   "key": "fp:b3c692f5f593",
+   "key": "mm:22105",
    "name": "Crude Bend in the Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -45,7 +45,7 @@
    "quote": "The ceiling consists of dark roughened rock"
   },
   {
-   "key": "fp:48ac621d0ebf",
+   "key": "mm:20793",
    "name": "Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -54,7 +54,7 @@
    "quote": "the dusty air of the orkish tunnels"
   },
   {
-   "key": "fp:3d8e025b8c01",
+   "key": "mm:20792",
    "name": "Lit Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -63,7 +63,7 @@
    "quote": "A deep hole has been cut"
   },
   {
-   "key": "fp:e091d84ef879",
+   "key": "mm:20791",
    "name": "Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -72,7 +72,7 @@
    "quote": "broken from the solid rock walls"
   },
   {
-   "key": "fp:13a95dfc1ebf",
+   "key": "mm:20790",
    "name": "Enlarged Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -81,7 +81,7 @@
    "quote": "The tunnel here has been enlarged greatly"
   },
   {
-   "key": "fp:d3e8d44ade7d",
+   "key": "mm:20789",
    "name": "Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -90,7 +90,7 @@
    "quote": "The tunnel walls of black rock gleam"
   },
   {
-   "key": "fp:7331e70acf7f",
+   "key": "mm:20788",
    "name": "Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -99,7 +99,7 @@
    "quote": "the orkish mine of the Urughash"
   },
   {
-   "key": "fp:35761716f470",
+   "key": "mm:20787",
    "name": "Dim Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -108,7 +108,7 @@
    "quote": "The tunnel has dimmed considerably"
   },
   {
-   "key": "fp:75d38f83ff28",
+   "key": "mm:20786",
    "name": "Exit from the Mines",
    "setting": "under_rock",
    "made": "hewn",

@@ -9,7 +9,7 @@
  "kind": "hobbit house",
  "rooms": [
   {
-   "key": "fp:a9f5d4447455",
+   "key": "mm:102650",
    "name": "An Elegant Kitchen",
    "setting": "indoors",
    "made": "built",
@@ -18,7 +18,7 @@
    "quote": "this tidy kitchen"
   },
   {
-   "key": "fp:a21d1a312f7e",
+   "key": "mm:102651",
    "name": "A Cosy Bedroom",
    "setting": "indoors",
    "made": "built",
@@ -27,7 +27,7 @@
    "quote": "this pretty small bedroom"
   },
   {
-   "key": "fp:cd4ab32b42f9",
+   "key": "mm:102652",
    "name": "A Stuffed Food Storage",
    "setting": "under_rock",
    "made": "built",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:cd4ab32b42f9",
+   "from": "mm:102652",
    "exit": "up",
-   "to": "fp:a9f5d4447455",
+   "to": "mm:102650",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -58,7 +58,7 @@
  },
  "openings": [
   {
-   "room": "fp:a9f5d4447455",
+   "room": "mm:102650",
    "exit": "north",
    "to": "In a Farm",
    "what": "a door from the farm building into the kitchen"

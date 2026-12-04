@@ -66,27 +66,25 @@ var maze: MazeRule
 ## its word.
 const FINGERPRINT_LETTERS: Dictionary[String, String] = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}
 const FINGERPRINT_LENGTH: int = 12
-## How a room without a MUME id is keyed where a key has to outlast an export (stable_key()): "id:" and its map id,
-## which MMapper keeps across saves and exports of one map (FIX.915: its `ExternalRoomId`, written as the XML's `id` and
-## the .mm2's room id, renumbered only by MMapper's explicit `_map compact`), good within the map's lineage
-## (check_lineage()). A key is the room's identity: never its content (the old `fp:<fingerprint>` keys changed with an
-## edit of the room's words, a neighbour's name or an exit, and are read now only by the fallback matcher,
-## fingerprint_key()), and never the file (the old `local:<sha256>:<id>` named a room only in one file).
+## How a room without a MUME id is keyed where a key has to outlast an export (stable_key(), unserved_key()): never by the map
+## file (the old `local:<sha256>:<id>` named a room only in one file, so any edit of any room turned its lines off; FIX.915).
+## "mm:" and the map id is MMapper's `ExternalRoomId`, written as the XML's `id` and the .mm2's room id, kept across saves and
+## exports of one map and renumbered only by MMapper's explicit `_map compact`; good within the map's lineage (check_lineage()).
 const FINGERPRINT_PREFIX: String = RoomKey.FINGERPRINT_PREFIX
 const LINEAGE_PREFIX: String = RoomKey.LINEAGE_PREFIX
-## The lineage the `id:` keys of data/ are of: {"lineage", "anchors": {map id: server id}} (bake/keys.py LINEAGE_FILE).
+## The lineage the `mm:` keys of data/ are of: {"lineage", "anchors": {map id: server id}} (bake/keys.py LINEAGE_FILE).
 const LINEAGE_FILE: String = "res://data/world/map_lineage.json"
 ## check_lineage(): a map holding fewer anchors than this is too small to judge (a test's made-up map: "unchecked"); of
 ## those it holds, at least LINEAGE_SHARE must carry the anchor's server id, else the map is of another lineage.
 const LINEAGE_MIN_ANCHORS: int = 8
 const LINEAGE_SHARE: float = 0.75
-## How this map stands against LINEAGE_FILE (check_lineage()): "same", "other" (its `id:` keys name nothing, loudly) or
+## How this map stands against LINEAGE_FILE (check_lineage()): "same", "other" (its `mm:` keys name nothing, loudly) or
 ## "unchecked" (no record, a map built room by room, or too few anchors in it); and why.
 var lineage_state: String = "unchecked"
 var lineage_why: String = ""
 ## Every stored key room_of_key() was asked and could not resolve here, with why: a hand line on it applies to nothing.
 ## The first UNRESOLVED_TOLD are also pushed as warnings (FIX.915: never silent); tests/hand_edits_hold_smoke.gd fails
-## on an `id:` or `local:` one.
+## on an `mm:` or `local:` one.
 var unresolved_keys: Dictionary[String, String] = {}
 const UNRESOLVED_TOLD: int = 8
 ## How many of the export's rooms carried MMapper's own `fingerprint`, and how the keys of the rooms
@@ -762,8 +760,8 @@ func room_fingerprint(id: String) -> String:
 
 ## Gives every room without a MUME id its fallback matcher's name (fingerprint_key()): its own fingerprint where no other
 ## such room has the same; for the rooms that share one, the fingerprint with their neighbours' descriptions counted too,
-## where that is theirs alone; where even that is shared, none (they are counted "ambiguous" in the census). A file names
-## every such room by its map id (stable_key()); this index only reads an `fp:` key an older file still holds. Done once at the end of load_xml(), and again for a map built room by room once rooms
+## where that is theirs alone; where even that is shared, none (counted "ambiguous" in the census). Files key every such
+## room by its MMapper id (unserved_key()); this index only reads an old `fp:` key. Done once at the end of load_xml(), and again for a map built room by room once rooms
 ## were added since.
 func index_fingerprints() -> void:
 	_fingerprint_lock.lock()
@@ -815,20 +813,28 @@ func index_fingerprints() -> void:
 	_keys_for = rooms.size()
 	_fingerprint_lock.unlock()
 
-## The key a file names room `id` by (fact `room.key`, docs/contracts/facts.json; FIX.915): its identity, never its content and
-## never the file. "mume:<server id>" where MUME gave one, else "id:<map id>", the map id MMapper keeps across saves and exports
-## of one map (good within the map's lineage, check_lineage()). The one maker: RoomKey.of() (PORTABLE) and every writer ask it;
-## bake/keys.py overlay_keys() mirrors it under tests/test_room_keys.py. "" for a room this map lacks.
+## The key a file names room `id` by (fact `room.key`, docs/contracts/facts.json; FIX.915). The user (2026-12-05): "We should
+## never reference the map hash", the game's server id is the key: "mume:<server id>" where MUME gave one, else unserved_key().
+## The one maker: RoomKey.of() (PORTABLE) and every writer ask it; bake/keys.py overlay_keys() mirrors it under
+## tests/test_room_keys.py. "" for a room this map lacks.
 func stable_key(id: String) -> String:
 	if not rooms.has(id):
 		return ""
 	var server: String = str(rooms[id].get("server_id", ""))
-	return RoomKey.SERVER_PREFIX + server if not server.is_empty() else LINEAGE_PREFIX + id
+	return RoomKey.SERVER_PREFIX + server if not server.is_empty() else unserved_key(id)
 
-## The fallback matcher's name for a room without a MUME id (no longer a key a file is written with, FIX.915): "fp:" and its
-## own fingerprint where no other such room has the same, else the one with its neighbours' descriptions counted where that is
-## its alone (index_fingerprints()); room_of_key() reads such a key an older file still holds, and DiscoveryPolicy takes its
-## fingerprint. "" for a room with a MUME id, a room alike to another even so, and a room this map lacks.
+## The key of a room MUME gave no id (958 of the map): "mm:<MMapper id>". The user (2026-12-05): "For them we write down
+## current mmapper ID, if that works. It will break if someone will load another map, but alas." MMapper keeps a room's id
+## across saves and exports of one map (XmlMapStorage writes and reads each room's own id); its `map compact-ids` and
+## File > Merge (merged-in rooms) give new ids: then such keys name nothing, and are reported unplaced (check_lineage(),
+## unresolved_keys). Never the map file's hash, never the room's content. bake/keys.py unserved_key() is the same.
+func unserved_key(id: String) -> String:
+	return LINEAGE_PREFIX + id
+
+## The fallback matcher's name for a room without a MUME id (no key a file is written with since FIX.915): "fp:" and its own
+## fingerprint where no other such room has the same, else the one with its neighbours' descriptions counted where that is
+## its alone (index_fingerprints()); room_of_key() reads such a key an old file holds, and DiscoveryPolicy takes its fingerprint. "" for a room with a MUME
+## id, a room alike to another even so, and a room this map lacks.
 func fingerprint_key(id: String) -> String:
 	if not rooms.has(id) or not str(rooms[id].get("server_id", "")).is_empty():
 		return ""
@@ -837,9 +843,9 @@ func fingerprint_key(id: String) -> String:
 	return _keys.get(id, "")
 
 ## The room a stored key names in this map, for the keys only a map can resolve: "fp:<fingerprint>", and
-## "id:<map id>", the room of that map id wherever this map is of the keys' lineage (check_lineage()), whatever its key
+## "mm:<map id>", the room of that map id wherever this map is of the keys' lineage (check_lineage()), whatever its key
 ## here now (a room that gained a MUME id since is still the room). "" where this map has no such room, and for any other
-## key; a "fp:", "id:" or old "local:<hash>:<id>" key that names no room is kept in `unresolved_keys` and said
+## key; a "fp:", "mm:" or old "local:<hash>:<id>" key that names no room is kept in `unresolved_keys` and said
 ## (FIX.915: a hand line that applies to nothing is never silent).
 func room_of_key(key: String) -> String:
 	if key.begins_with(FINGERPRINT_PREFIX):
@@ -861,7 +867,7 @@ func room_of_key(key: String) -> String:
 			return unresolved(key, "the map is of another lineage: " + lineage_why)
 		return id if rooms.has(id) else unresolved(key, "no room has this map id")
 	if key.begins_with(RoomKey.LOCAL_PREFIX) and key.trim_prefix(RoomKey.LOCAL_PREFIX).contains(":"):
-		return unresolved(key, "an old key by a map file's hash (FIX.915): rewrite it as id:<map id> (tools/fix915_rekey.py)")
+		return unresolved(key, "an old key by a map file's hash (FIX.915): rewrite it as mm:<map id> (tools/fix915_rekey.py)")
 	return ""
 
 ## Keeps `key` in `unresolved_keys` with `why`, said as a warning for the first UNRESOLVED_TOLD; "", for room_of_key().
@@ -876,10 +882,10 @@ func unresolved(key: String, why: String) -> String:
 			" (more go to MapCatalogue.unresolved_keys)" if count == UNRESOLVED_TOLD else ""])
 	return ""
 
-## How this map stands against the lineage the `id:` keys of data/ are of (`record` as LINEAGE_FILE holds it; read from
+## How this map stands against the lineage the `mm:` keys of data/ are of (`record` as LINEAGE_FILE holds it; read from
 ## there where not given): sets `lineage_state` and `lineage_why`, the same verdict as bake/keys.py lineage(). A map of
 ## another lineage -- another player's map, or one MMapper renumbered (`_map compact`) -- is said in `warnings` and pushed
-## as a warning, and its `id:` keys name nothing. Called by load_xml(); a map built room by room stays "unchecked".
+## as a warning, and its `mm:` keys name nothing. Called by load_xml(); a map built room by room stays "unchecked".
 func check_lineage(record: Dictionary = {}) -> String:
 	if record.is_empty() and FileAccess.file_exists(LINEAGE_FILE):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LINEAGE_FILE))

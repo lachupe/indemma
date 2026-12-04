@@ -925,7 +925,7 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 	return false
 
 ## Whether a value names a room as the overlay keys rooms: `mume:<server id>`, `fp:<fingerprint>`, a map
-## id, or `id:<map id>` (a room alike to another even in its neighbours' descriptions, within the map's lineage). The old
+## id, or `mm:<map id>` (a room alike to another even in its neighbours' descriptions, within the map's lineage). The old
 ## `local:<export's hash>:<map id>` is no room key (FIX.915).
 static func valid_room_key(value: Variant) -> bool:
 	if not value is String:

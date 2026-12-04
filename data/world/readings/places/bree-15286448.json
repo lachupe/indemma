@@ -837,7 +837,7 @@
    "quote": "composed of grayish white gravel"
   },
   {
-   "key": "fp:8c52a8196135",
+   "key": "mm:117716",
    "name": "Curlybraid's Beauty Salon",
    "setting": "indoors",
    "made": "built",
@@ -918,7 +918,7 @@
    "quote": "The cobblestone street worn smooth"
   },
   {
-   "key": "fp:81d1a97ff323",
+   "key": "mm:119384",
    "name": "Sonlayr's Hall",
    "setting": "indoors",
    "made": "built",
@@ -963,7 +963,7 @@
    "quote": "The manicured stone ground is free"
   },
   {
-   "key": "fp:79b648a649e3",
+   "key": "mm:119479",
    "name": "Scylhiun's Shelter",
    "setting": "indoors",
    "made": "built",
@@ -981,7 +981,7 @@
    "quote": "Sludge-like mud has been splashed"
   },
   {
-   "key": "fp:71abab076e06",
+   "key": "mm:119366",
    "name": "Mahadewi's Garden",
    "setting": "outdoor_level",
    "made": "built",
@@ -990,7 +990,7 @@
    "quote": "Crushed pebbles form a path in the garden"
   },
   {
-   "key": "fp:17036b09f1d8",
+   "key": "mm:119385",
    "name": "Cebol's Shelter",
    "setting": "indoors",
    "made": "built",
@@ -999,7 +999,7 @@
    "quote": "this small and dank room"
   },
   {
-   "key": "fp:ececc47a746e",
+   "key": "mm:117717",
    "name": "Small Courtyard",
    "setting": "indoors",
    "made": "built",
@@ -1017,7 +1017,7 @@
    "quote": "The cobblestone streets are worn"
   },
   {
-   "key": "fp:4c7604485757",
+   "key": "mm:120170",
    "name": "An Old Garden",
    "setting": "outdoor_level",
    "made": "built",
@@ -1044,7 +1044,7 @@
    "quote": "The road itself is made up of a red"
   },
   {
-   "key": "fp:55dbf8949e57",
+   "key": "mm:119462",
    "name": "Sapo's Smial",
    "setting": "under_rock",
    "made": "built",
@@ -1053,7 +1053,7 @@
    "quote": "built into the bottom of the northern slope"
   },
   {
-   "key": "fp:655d0766baaa",
+   "key": "mm:119720",
    "name": "Simple Bedroom",
    "setting": "indoors",
    "made": "built",
@@ -1062,7 +1062,7 @@
    "quote": "here in this master chamber"
   },
   {
-   "key": "fp:023549f54960",
+   "key": "mm:117718",
    "name": "The Taphouse",
    "setting": "indoors",
    "made": "built",
@@ -1080,7 +1080,7 @@
    "quote": "a large, muddy pothole that mars"
   },
   {
-   "key": "fp:b735ba9e6590",
+   "key": "mm:120171",
    "name": "A Cluttered House",
    "setting": "indoors",
    "made": "built",
@@ -1134,7 +1134,7 @@
    "quote": "A few houses cover the hillside"
   },
   {
-   "key": "fp:c104146ddb95",
+   "key": "mm:119753",
    "name": "Dark Council Chamber of Dwarves",
    "setting": "indoors",
    "made": "built",
@@ -1143,7 +1143,7 @@
    "quote": "cover most of the stonework in the room"
   },
   {
-   "key": "fp:8475f8f60de9",
+   "key": "mm:119755",
    "name": "Theilthol's House",
    "setting": "indoors",
    "made": "built",
@@ -1152,7 +1152,7 @@
    "quote": "Other than that the house is empty."
   },
   {
-   "key": "fp:1a3b8140b824",
+   "key": "mm:119754",
    "name": "Wrong-looking House",
    "setting": "indoors",
    "made": "built",
@@ -1161,7 +1161,7 @@
    "quote": "The floors, ceiling, and walls of this room"
   },
   {
-   "key": "fp:ad444b4c1e17",
+   "key": "mm:119401",
    "name": "Gilgamel's Sanctuary",
    "setting": "indoors",
    "made": "built",
@@ -1465,7 +1465,7 @@
    "what": "a house door off the lane"
   },
   {
-   "room": "fp:71abab076e06",
+   "room": "mm:119366",
    "exit": "up",
    "to": "Ashep's Study Room",
    "what": "a way up from the garden into a study room"
@@ -1492,6 +1492,6 @@
   "Quartermaster's Corner has two walls and a tarped roof but the sun reaches it, so it is drawn as open ground under a lean-to.",
   "The found layer calls this a gate, but it is a whole town of 143 rooms; the outside Old East Road west of the hedge is also recorded entering the West Gate of Bree directly, a long crossing that should be checked on the map.",
   "The down exit at Outside the East Gate of Bree and many house doors along South Mason Road, Hummock Lane, Westhill Way, Oak Hill Road and Hilly Glade are unmapped, so rooms beyond them are missing from the place.",
-  "Edited by hand 2026-10-15 (not a new reading): found.json's refresh after FIX.131 (a02afd2d6) split the Grand Hall of Eriador (fp:d3b929475673) and the Palatial Bedchamber (fp:88e955f89e76) from Bree's patch as a 2-room house, so their rows went and the way north out of Entrance to the Westhill became an opening; their rows now stand in grand-hall-of-eriador-7258631."
+  "Edited by hand 2026-10-15 (not a new reading): found.json's refresh after FIX.131 (a02afd2d6) split the Grand Hall of Eriador (mm:119463) and the Palatial Bedchamber (mm:119464) from Bree's patch as a 2-room house, so their rows went and the way north out of Entrance to the Westhill became an opening; their rows now stand in grand-hall-of-eriador-7258631."
  ]
 }

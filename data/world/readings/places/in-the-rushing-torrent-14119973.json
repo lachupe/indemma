@@ -9,7 +9,7 @@
  "kind": "underwater passage",
  "rooms": [
   {
-   "key": "fp:223b4f6cbcd7",
+   "key": "mm:119476",
    "name": "In the Rushing Torrent",
    "setting": "water",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "falling water vibrates down from the surface"
   },
   {
-   "key": "fp:6965e9de1b8b",
+   "key": "mm:119477",
    "name": "In an Underground Spring",
    "setting": "under_rock",
    "made": "natural",
@@ -38,13 +38,13 @@
  },
  "openings": [
   {
-   "room": "fp:223b4f6cbcd7",
+   "room": "mm:119476",
    "exit": "west",
    "to": "At the Bottom of the Falls",
    "what": "up out of the plunge pool at the foot of the waterfall"
   },
   {
-   "room": "fp:6965e9de1b8b",
+   "room": "mm:119477",
    "exit": "up",
    "to": "A Subterranean Alcove",
    "what": "a break at the top of the spring's rock wall, a round opening in the alcove floor"

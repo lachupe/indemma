@@ -9,7 +9,7 @@
  "kind": "hobbit-hole",
  "rooms": [
   {
-   "key": "fp:894e14082c68",
+   "key": "mm:103074",
    "name": "Inside a Dim Hobbit Hole",
    "setting": "under_rock",
    "made": "hewn",
@@ -18,7 +18,7 @@
    "quote": "Inside a Dim Hobbit Hole"
   },
   {
-   "key": "fp:0a918dfcb28f",
+   "key": "mm:103075",
    "name": "A Simple Bedroom",
    "setting": "under_rock",
    "made": "hewn",
@@ -27,7 +27,7 @@
    "quote": "near:Inside a Dim Hobbit Hole"
   },
   {
-   "key": "fp:16e6078f1e56",
+   "key": "mm:103076",
    "name": "A Secret Shelter",
    "setting": "under_rock",
    "made": "built",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:16e6078f1e56",
+   "from": "mm:103076",
    "exit": "up",
-   "to": "fp:0a918dfcb28f",
+   "to": "mm:103075",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -59,7 +59,7 @@
  },
  "openings": [
   {
-   "room": "fp:894e14082c68",
+   "room": "mm:103074",
    "exit": "south",
    "to": "An Ant-hill",
    "what": "a door into the hole from the field by the old ant-hill"

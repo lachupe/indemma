@@ -176,8 +176,8 @@ func format_checks() -> void:
 	dir = test_path("found_ids_smoke")
 	DirAccess.make_dir_recursive_absolute(dir)
 	var map: MapCatalogue = make_map()
-	var cellar: String = map.fingerprint_key("4")
-	check(cellar.begins_with("fp:"), "the cellar is keyed by its fingerprint: %s" % cellar)
+	var cellar: String = map.stable_key("4")
+	check(cellar == "mm:4", "the cellar, with no MUME id, is keyed by its map id (FIX.915): %s" % cellar)
 	var file: Dictionary = FoundLayer.empty(FoundLayer.header(map, {"tool": 1, "rules": "abc", "steps": "1-4"}))
 	file["spaces"] = {
 		"keep:mume:101": {"origin": "rule", "rule": "keep", "rule_id": "S-7", "rules": ["keep"], "rooms": ["mume:102", "mume:103", cellar],

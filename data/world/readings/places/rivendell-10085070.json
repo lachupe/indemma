@@ -711,7 +711,7 @@
    "quote": "the path hugs the cliff walls"
   },
   {
-   "key": "fp:dccf022baca4",
+   "key": "mm:103423",
    "name": "Watery Path among the Trees",
    "setting": "water",
    "made": "natural",
@@ -792,7 +792,7 @@
    "quote": "on a large balcony made of marble"
   },
   {
-   "key": "fp:1fb637a9056e",
+   "key": "mm:119443",
    "name": "A Terrace",
    "setting": "outdoor_level",
    "made": "built",
@@ -801,7 +801,7 @@
    "quote": "the western part is open"
   },
   {
-   "key": "fp:aadd661b464a",
+   "key": "mm:119444",
    "name": "Gray's Dwelling",
    "setting": "indoors",
    "made": "built",
@@ -977,7 +977,7 @@
    "quote": "a spiral staircase cut in the cliff"
   },
   {
-   "from": "fp:1fb637a9056e",
+   "from": "mm:119443",
    "exit": "west",
    "to": "mume:1457434",
    "run": "fall",
@@ -1132,7 +1132,7 @@
    "what": "a hidden cliffside door through the mist of the fall"
   },
   {
-   "room": "fp:dccf022baca4",
+   "room": "mm:103423",
    "exit": "south",
    "to": "The Oak Hall",
    "what": "the path leading inside a wood elf's home"
@@ -1168,7 +1168,7 @@
    "what": "the room the balcony opens from"
   },
   {
-   "room": "fp:1fb637a9056e",
+   "room": "mm:119443",
    "exit": "down",
    "to": "Guards' Office",
    "what": "a round hatch down into the office"

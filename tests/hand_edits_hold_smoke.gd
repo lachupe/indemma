@@ -9,6 +9,7 @@ extends "res://tests/test_support.gd"
 #
 # - a hand `position` puts the room where it says (centre, storey, frame), a hand `size` gives it that size, unless
 #   the layout reports the line dead (MapLayout.places.stale: its frame was rejected or the map moved the room);
+# - every room key the layers name resolves: the map is of their lineage and no `mm:` key names nothing (FIX.915);
 # - a hand space (origin hand) is laid out as it says: a `rejected` one is no space, a `display` one is drawn so, a room it `add`s is a member, a portal's `anchor` is its anchor;
 # - no hand position or size leaves two rooms standing in the same place (a Clash, FEAT.78: rough moves leave them
 #   only while an Edit pack is open, and it closes with none; OpsClashes.find());
@@ -52,6 +53,7 @@ func run() -> void:
 	for line: Dictionary in layout.places.stale:
 		stale[str(line.get("room", ""))] = true
 	read_massifs()
+	keys_resolve()
 	placements()
 	spaces()
 	sides_and_props()
@@ -59,6 +61,23 @@ func run() -> void:
 	none_lost()
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
+
+## Every room key the shipped layers name resolves to a room of the map (FIX.915, fact `room.key`'s drawn check): the map is of
+## the keys' lineage (MapCatalogue.check_lineage()), and no `mm:` key, nor an old `local:<hash>:<id>`, named nothing while the
+## layers were read and laid out (MapCatalogue.unresolved_keys). An old `fp:` key that names nothing is said, not failed: the
+## layers hold none since tools/fix915_rekey.py, and the user's own overlay is never read here.
+func keys_resolve() -> void:
+	check(catalogue.lineage_state == "same", "the map is of the hand layers' lineage: %s (%s)" % [catalogue.lineage_state, catalogue.lineage_why])
+	var dead: PackedStringArray = []
+	var old: PackedStringArray = []
+	for key: String in catalogue.unresolved_keys:
+		if key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
+			old.append(key)
+		else:
+			dead.append("%s (%s)" % [key, catalogue.unresolved_keys[key]])
+	check(dead.is_empty(), "every id: key of the shipped layers names a room of the map: %d dead, %s" % [dead.size(), ", ".join(dead.slice(0, 10))])
+	if not old.is_empty():
+		print("  WARNING: %d old fp: keys name no room: %s" % [old.size(), ", ".join(old.slice(0, 10))])
 
 ## No clash on the shipped layers: every one is resolved before a pack closes (OpsClashes, tools/geo.gd clashes).
 func no_clashes() -> void:

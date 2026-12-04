@@ -27,7 +27,7 @@
    "quote": "standing in a nice and homey shop"
   },
   {
-   "key": "fp:35314975bd21",
+   "key": "mm:17712",
    "name": "Garden in front of the Church of Stock",
    "setting": "outdoor_level",
    "made": "natural",
@@ -62,7 +62,7 @@
    "what": "the village street running on north to the crossroads by the Golden Perch"
   },
   {
-   "room": "fp:35314975bd21",
+   "room": "mm:17712",
    "exit": "south",
    "to": "Inside the Church of Stock",
    "what": "the church's double doors"

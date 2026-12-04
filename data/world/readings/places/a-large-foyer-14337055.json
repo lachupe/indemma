@@ -45,7 +45,7 @@
    "quote": "surrounded on all sides by the cool"
   },
   {
-   "key": "fp:361ddd7ce47a",
+   "key": "mm:15002",
    "name": "A Concealed Tunnel",
    "setting": "under_rock",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "an underground refuge for the Noldor Elves"
   },
   {
-   "key": "fp:4a6e95fd9bb1",
+   "key": "mm:15001",
    "name": "A Concealed Passage",
    "setting": "under_rock",
    "made": "built",
@@ -63,7 +63,7 @@
    "quote": "Walking further along the dim passage"
   },
   {
-   "key": "fp:9d58611a34b5",
+   "key": "mm:15000",
    "name": "A Secret Vault",
    "setting": "under_rock",
    "made": "built",
@@ -102,7 +102,7 @@
    "what": "a hidden door in the log hall's wall facing the forest"
   },
   {
-   "room": "fp:4a6e95fd9bb1",
+   "room": "mm:15001",
    "exit": "up",
    "to": "A Thick Clump of Trees",
    "what": "a hidden stone slab overhead, coming up in dense forest by the Redhorn Way"

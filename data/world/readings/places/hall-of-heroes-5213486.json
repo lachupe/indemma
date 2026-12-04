@@ -36,7 +36,7 @@
    "quote": "near:Dwarven Guard Tower"
   },
   {
-   "key": "fp:eb809cd66840",
+   "key": "mm:17807",
    "name": "Hall of Heroes",
    "setting": "under_rock",
    "made": "hewn",
@@ -45,7 +45,7 @@
    "quote": "near:Stone Hallway"
   },
   {
-   "key": "fp:489006986fac",
+   "key": "mm:17808",
    "name": "Hall of Heroes",
    "setting": "under_rock",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "near:Stone Hallway"
   },
   {
-   "key": "fp:3ad8e5039082",
+   "key": "mm:17815",
    "name": "Tror's Barracks",
    "setting": "under_rock",
    "made": "hewn",
@@ -63,7 +63,7 @@
    "quote": "near:Hall of Heroes"
   },
   {
-   "key": "fp:d39bb8586e62",
+   "key": "mm:17812",
    "name": "Hall of Heroes",
    "setting": "under_rock",
    "made": "hewn",
@@ -72,7 +72,7 @@
    "quote": "the walls are solid granite"
   },
   {
-   "key": "fp:8047e2dde2b9",
+   "key": "mm:17809",
    "name": "Arched Assembly Hall",
    "setting": "under_rock",
    "made": "hewn",
@@ -81,7 +81,7 @@
    "quote": "near:Hall of Heroes"
   },
   {
-   "key": "fp:d7e0f8d6bcc6",
+   "key": "mm:17811",
    "name": "Hall of Heroes",
    "setting": "under_rock",
    "made": "hewn",
@@ -90,7 +90,7 @@
    "quote": "near:Hall of Heroes"
   },
   {
-   "key": "fp:b962271decb5",
+   "key": "mm:18913",
    "name": "Slidar's Barracks",
    "setting": "under_rock",
    "made": "hewn",
@@ -99,7 +99,7 @@
    "quote": "veins of precious ores can be seen"
   },
   {
-   "key": "fp:7c944c3e4999",
+   "key": "mm:18912",
    "name": "The Battalion Tavern",
    "setting": "under_rock",
    "made": "hewn",
@@ -108,7 +108,7 @@
    "quote": "near:Hall of Heroes"
   },
   {
-   "key": "fp:65f598592e9b",
+   "key": "mm:17810",
    "name": "The Quarters of Mathias",
    "setting": "under_rock",
    "made": "hewn",
@@ -117,7 +117,7 @@
    "quote": "Carved from the dense limestone prevalent"
   },
   {
-   "key": "fp:8c6de1bd4fe9",
+   "key": "mm:17814",
    "name": "Shigalanka's Barracks",
    "setting": "under_rock",
    "made": "hewn",
@@ -126,7 +126,7 @@
    "quote": "Carved from dense igneous bedrock"
   },
   {
-   "key": "fp:3351fe3391ec",
+   "key": "mm:17813",
    "name": "Battalion Armoury",
    "setting": "under_rock",
    "made": "hewn",
@@ -159,9 +159,9 @@
    "quote": ""
   },
   {
-   "from": "fp:d39bb8586e62",
+   "from": "mm:17812",
    "exit": "up",
-   "to": "fp:eb809cd66840",
+   "to": "mm:17807",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -170,9 +170,9 @@
    "quote": "This magnificent stone hall extends from above"
   },
   {
-   "from": "fp:d7e0f8d6bcc6",
+   "from": "mm:17811",
    "exit": "up",
-   "to": "fp:489006986fac",
+   "to": "mm:17808",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

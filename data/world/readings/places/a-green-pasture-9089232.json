@@ -27,7 +27,7 @@
    "quote": "The grass here is short"
   },
   {
-   "key": "fp:f77b87ae4528",
+   "key": "mm:123209",
    "name": "A Wild Bush behind a Shelter",
    "setting": "outdoor_level",
    "made": "natural",
@@ -45,7 +45,7 @@
    "quote": "Grass grows in a variety of shades"
   },
   {
-   "key": "fp:e4e5dcc13c41",
+   "key": "mm:123210",
    "name": "Thorny Bushes",
    "setting": "outdoor_level",
    "made": "natural",
@@ -79,7 +79,7 @@
    "what": "a hidden gap in the livestock fence beside the barn"
   },
   {
-   "room": "fp:e4e5dcc13c41",
+   "room": "mm:123210",
    "exit": "west",
    "to": "Dense Bushes behind a House",
    "what": "a hidden way through the rose bushes"

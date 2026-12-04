@@ -27,7 +27,7 @@
    "quote": "near:Wooden Foyer"
   },
   {
-   "key": "fp:a657e7935861",
+   "key": "mm:101435",
    "name": "A Cozy Loft",
    "setting": "indoors",
    "made": "hewn",
@@ -51,7 +51,7 @@
   {
    "from": "mume:4977996",
    "exit": "up",
-   "to": "fp:a657e7935861",
+   "to": "mm:101435",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

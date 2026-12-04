@@ -36,7 +36,7 @@
    "quote": "A broad smoke-filled cavern"
   },
   {
-   "key": "fp:91b15f623662",
+   "key": "mm:14222",
    "name": "Secluded Dwelling",
    "setting": "under_rock",
    "made": "hewn",
@@ -54,7 +54,7 @@
    "quote": "A seemingly unfinished tunnel"
   },
   {
-   "key": "fp:cb7c1abfaae1",
+   "key": "mm:14224",
    "name": "Smoke-filled Mountain-Chamber",
    "setting": "under_rock",
    "made": "natural",
@@ -67,7 +67,7 @@
   {
    "from": "mume:4803292",
    "exit": "up",
-   "to": "fp:cb7c1abfaae1",
+   "to": "mm:14224",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

@@ -43,24 +43,39 @@
   },
   {
    "id": "room.key",
-   "sees": "which room a row, a door or a find belongs to",
+   "sees": "which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<map id> within the map's lineage; FIX.915: an identity, never the room's content nor the map file)",
    "stage": "2 found layer",
-   "owner": "src/shared/map/room_key.gd:of",
+   "owner": "src/shared/map/map_catalogue.gd:stable_key",
    "record": "",
-   "readers": [],
+   "readers": [
+    "src/shared/map/room_key.gd",
+    "src/shared/map/overlay_keys.gd",
+    "src/shared/rooms/door_reads.gd",
+    "tools/geo_tool.gd"
+   ],
    "mirrors": [
     {
      "file": "bake/keys.py",
-     "of": "src/shared/map/room_key.gd",
+     "of": "src/shared/map/map_catalogue.gd",
      "parity": "tests/test_room_keys.py"
     }
    ],
-   "forbid": [],
-   "guards": [
-    "tests/overlay_keys_smoke.gd"
+   "forbid": [
+    {
+     "pattern": "local:%s:|LOCAL_PREFIX\\s*\\+\\s*[\\w.]*source_hash|['\"]local:['\"]\\s*\\+\\s*\\w*(hash|salt)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.915"
+    }
    ],
-   "drawn_check": "",
-   "ticket": "",
+   "guards": [
+    "tests/overlay_keys_smoke.gd",
+    "tests/test_room_key_stable.py",
+    "tests/test_hand_room_keys.py",
+    "tests/test_room_keys.py"
+   ],
+   "drawn_check": "tests/hand_edits_hold_smoke.gd keys_resolve() (on the shipped map with every shipped layer laid out: the map is of the layers' lineage, and no id: key named nothing while they were read, MapCatalogue.unresolved_keys; then every hand position, on 95615, 95624, 60845, 120221 as on every room, holds)",
+   "ticket": "FIX.915",
    "state": "settled"
   },
   {
@@ -3876,5 +3891,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 28
+ "unchecked_ceiling": 27
 }

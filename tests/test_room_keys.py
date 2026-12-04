@@ -46,6 +46,16 @@ class RoomKeys(unittest.TestCase):
     def test_keys_are_the_fixtures(self):
         got = keys.overlay_keys(self.mm, self.fixture["source_hash"])
         self.assertEqual({room["id"]: room["key"] for room in self.fixture["rooms"]}, got)
+        self.assertEqual(keys.overlay_keys(self.mm), got, "the file's hash keys nothing (FIX.915)")
+
+    def test_the_fallback_matcher_is_the_fixtures(self):
+        # FIX.915: `fp:` is no key a file is written with, only the matcher that reads one an older file holds.
+        self.assertEqual({room["id"]: room["match"] for room in self.fixture["rooms"] if room["match"]}, keys.fingerprint_keys(self.mm))
+        resolve = keys.resolver(self.mm, {})
+        for room in self.fixture["rooms"]:
+            self.assertEqual(resolve(room["key"]), room["id"], room["key"])
+            if room["match"]:
+                self.assertEqual(resolve(room["match"]), room["id"], room["match"])
 
     def test_own_fingerprints_are_the_fixtures(self):
         for room in self.fixture["rooms"]:
@@ -54,7 +64,7 @@ class RoomKeys(unittest.TestCase):
 
     def test_the_fixture_holds_each_kind_of_key(self):
         kinds = {room["key"].split(":")[0] for room in self.fixture["rooms"]}
-        self.assertEqual({"mume", "fp", "local"}, kinds)
+        self.assertEqual({"mume", "mm"}, kinds)
 
     def test_an_exit_the_fingerprint_does_not_see(self):
         # NO_EXIT, and an exit to no room, stay out of the letters or leave the target's name empty.

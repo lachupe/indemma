@@ -2,7 +2,7 @@ class_name OverlayKeys
 extends RefCounted
 
 # How an overlay names rooms and spaces: in a file by keys that outlast an export of the map (`mume:<server
-# id>`, else `id:<map id>`; an older `fp:<fingerprint>` still read), in memory by the map file's ids, and
+# id>`, else `mm:<MMapper id>`, MapCatalogue.unserved_key(); an old `fp:` still read), in memory by the map file's ids, and
 # the translation between the two when a file is read (bind_*()) and when one is written (portable_*()).
 # Also the checks of what a file's keys still mean in this map (revalidate()) and the re-pointing of the
 # frames a hand's lines name (repoint_frame()). These were MapOverlay's own functions; they moved here as
@@ -16,7 +16,7 @@ extends RefCounted
 const SERVER_PREFIX: String = RoomKey.SERVER_PREFIX
 
 ## Turns the room keys of a file just read into the map file's ids, which is what everything
-## downstream looks rooms up by: `mume:<server id>`, `id:<map id>` and an older `fp:<fingerprint>`
+## downstream looks rooms up by: `mume:<server id>`, `mm:<map id>` and an older `fp:<fingerprint>`
 ## (MapCatalogue.room_of_key(), which says a key that names no room). A key this map cannot resolve stays as it is. The same room named
 ## twice in one file is merged field by field: the entry under the game's id is the more deliberate one
 ## and wins over one under the map id, and that wins over one under the fingerprint, since a line under
@@ -87,14 +87,14 @@ static func bind_spaces(candidate: Dictionary, catalogue: MapCatalogue) -> void:
 	candidate["spaces"] = bound
 
 ## The key a room held in memory as `key` is written under: a room of `catalogue` without a MUME id by its map id
-## (MapCatalogue.stable_key(): `id:<map id>`); anything else as it is -- a `mume:` key, the map id of a room with a MUME id
+## (MapCatalogue.stable_key(), unserved_key()); anything else as it is -- a `mume:` key, the map id of a room with a MUME id
 ## (which the layout names so in memory), a key this map lacks.
 static func portable_key(key: String, catalogue: MapCatalogue) -> String:
 	if catalogue == null or not catalogue.rooms.has(key) or not str(catalogue.rooms[key].get("server_id", "")).is_empty():
 		return key
 	return catalogue.stable_key(key)
 
-## A space's id as written: `house:2447` is `house:id:2447` where room 2447 has no MUME id.
+## A space's id as written: `house:2447` is `house:mm:2447` where room 2447 has no MUME id.
 static func portable_space_id(id: String, catalogue: MapCatalogue) -> String:
 	return SpaceIds.map_space_id(id, func(part: String) -> String: return portable_key(part, catalogue))
 
@@ -220,9 +220,7 @@ static func repoint_frame(overlay: MapOverlay, old_id: String, new_id: String) -
 	return changed
 
 ## The key of a room that outlasts an export of the map: `mume:<server id>` where the game supplied
-## one, else `id:<map id>` (MapCatalogue.stable_key(); FIX.915). What a file keys a room by, and what its
-## procedural appearance is seeded from. MMapper keeps a room's map id across saves and exports of one map
-## (its lineage, MapCatalogue.check_lineage()); a room's words are not its identity, so an edit of them no
-## longer renames it (the `fp:` keys before FIX.915 did).
+## one, else `mm:<MMapper id>` (MapCatalogue.unserved_key(), FIX.915); never the map file's hash nor the room's words. What a
+## file keys a room by, and what its procedural appearance is seeded from.
 static func stable_key(catalogue: MapCatalogue, id: String) -> String:
 	return RoomKey.of(catalogue, id, RoomKey.Purpose.PORTABLE)

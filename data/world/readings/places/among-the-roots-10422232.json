@@ -9,7 +9,7 @@
  "kind": "root hollow",
  "rooms": [
   {
-   "key": "fp:b2f5d3d84aab",
+   "key": "mm:95684",
    "name": "Among the Roots",
    "setting": "under_rock",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "Leading down into the depths of earth"
   },
   {
-   "key": "fp:f197ac164df1",
+   "key": "mm:95685",
    "name": "Dark Hollow",
    "setting": "under_rock",
    "made": "natural",
@@ -29,9 +29,9 @@
  ],
  "ways": [
   {
-   "from": "fp:f197ac164df1",
+   "from": "mm:95685",
    "exit": "up",
-   "to": "fp:b2f5d3d84aab",
+   "to": "mm:95684",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -50,7 +50,7 @@
  },
  "openings": [
   {
-   "room": "fp:b2f5d3d84aab",
+   "room": "mm:95684",
    "exit": "up",
    "to": "Vine-covered Arbour",
    "what": "the roots of two mellyrn at the arbour, climbed down like a ladder"

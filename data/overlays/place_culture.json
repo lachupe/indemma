@@ -19,7 +19,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:00cacfcdf3f0": {
+  "mm:102814": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -38,7 +38,7 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:01317cafed10": {
+  "mm:119839": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -51,11 +51,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:014cbbd4534b": {
+  "mm:102809": {
    "culture": "mannish",
    "note": "space:angmar, 13 of 98 rooms read mannish: mannish 13"
   },
-  "fp:016f48465179": {
+  "mm:116491": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -77,11 +77,11 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:1fa54027d324": {
+  "mm:60809": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:01ed7554b3f7": {
+  "mm:97253": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -126,11 +126,11 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:023549f54960": {
+  "mm:117718": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
-  "fp:7d87e84b123e": {
+  "mm:60234": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -138,7 +138,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:032cec912d96": {
+  "mm:41093": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -164,11 +164,11 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:038f4b5f83d5": {
+  "mm:60818": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:04c66fd8ff70": {
+  "mm:98947": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -184,7 +184,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:06ab0f5b0e66": {
+  "mm:120085": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -197,7 +197,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:06f434f32f73": {
+  "mm:102810": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -215,7 +215,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:079dbe731d3d": {
+  "mm:8063": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -229,7 +229,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:07a5ef23bc09": {
+  "mm:119386": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -282,11 +282,11 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:0961eaf486d5": {
+  "mm:38949": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:09e9fb0d7ef9": {
+  "mm:119846": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -327,7 +327,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:0be448dcdc0f": {
+  "mm:104245": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -368,11 +368,11 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:0c4e6da0e5b1": {
+  "mm:1704": {
    "culture": "elven",
    "note": "space:the-grey-havens, 155 of 194 rooms read elven: elven 155"
   },
-  "fp:0d755f2be6d0": {
+  "mm:120084": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -400,7 +400,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:0e31ea61f3ab": {
+  "mm:119448": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -413,7 +413,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:0ec2563edc8b": {
+  "mm:119849": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -428,7 +428,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:0ed6088b41e9": {
+  "mm:17891": {
    "culture": "numenorean",
    "materials": {
     "culture": "numenorean",
@@ -439,7 +439,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:0f4b63f6cae1": {
+  "mm:119837": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -465,7 +465,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:0fa0ee90e211": {
+  "mm:119853": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -480,7 +480,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:0fdd7c1c13a0": {
+  "mm:17859": {
    "culture": "numenorean",
    "materials": {
     "culture": "numenorean",
@@ -527,7 +527,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:11fff08e6698": {
+  "mm:8070": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -540,7 +540,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:135889b1a620": {
+  "mm:101454": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -548,7 +548,7 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:1412929b1154": {
+  "mm:108348": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -600,11 +600,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:15bd64bafd80": {
+  "mm:101452": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:15c65a976dbe": {
+  "mm:119725": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -623,11 +623,11 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:166fb5b9983e": {
+  "mm:17843": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:17036b09f1d8": {
+  "mm:119385": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
@@ -642,7 +642,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:17bb3ee41d0d": {
+  "mm:1386": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -657,7 +657,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:18b9ca46437a": {
+  "mm:113525": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -696,7 +696,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:19928da367ca": {
+  "mm:8146": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -750,7 +750,7 @@
    "culture": "elven",
    "note": "space:northern-entrance-of-the-last-homely-home, 5 of 26 rooms read elven: elven 5, silvan 3"
   },
-  "fp:1f5dc9a29ef1": {
+  "mm:37775": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -816,11 +816,11 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:22e5dd7a37d1": {
+  "mm:101455": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:23c19acbd381": {
+  "mm:101439": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -831,7 +831,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:2465449bd62e": {
+  "mm:116490": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -853,11 +853,11 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:265b067e9b8f": {
+  "mm:13424": {
    "culture": "elven",
    "note": "space:hall-of-celebration, 10 of 26 rooms read elven: dwarven 2, elven 10"
   },
-  "fp:2660ea1c10d3": {
+  "mm:119844": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -874,7 +874,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:26e075b7b0a4": {
+  "mm:103422": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -885,7 +885,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:2743d6db0ee5": {
+  "mm:119721": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -920,7 +920,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:298657fa1c91": {
+  "mm:60817": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -946,7 +946,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:2bfbd6fb9211": {
+  "mm:101461": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -998,7 +998,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:2e060221689c": {
+  "mm:120154": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -1009,11 +1009,11 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:2e0e622891e9": {
+  "mm:101453": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:2e1d0fdd891a": {
+  "mm:3783": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1123,7 +1123,7 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:30c2719dedd0": {
+  "mm:8069": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1134,7 +1134,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:30d02d2bd4f3": {
+  "mm:114376": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1148,7 +1148,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:31008ee238e9": {
+  "mm:103421": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1159,7 +1159,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:318300b04da4": {
+  "mm:17836": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1177,7 +1177,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:33be5cd23c28": {
+  "mm:38541": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -1209,7 +1209,7 @@
    "culture": "numenorean",
    "note": "space:utgbald-s-home, 1 of 3 rooms read numenorean: numenorean 1"
   },
-  "fp:367f57203d8e": {
+  "mm:120086": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -1280,7 +1280,7 @@
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:388999eb4cc7": {
+  "mm:8054": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1392,7 +1392,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:3f98d1fd59a3": {
+  "mm:17842": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -1407,7 +1407,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:40783487f004": {
+  "mm:102846": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1420,11 +1420,11 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:418a2c5a516a": {
+  "mm:96849": {
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:42299699fff3": {
+  "mm:103007": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1450,7 +1450,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:44571116d93d": {
+  "mm:119698": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -1484,7 +1484,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:46288033276b": {
+  "mm:3866": {
    "culture": "numenorean",
    "note": "space:the-corridor, 1 of 9 rooms read numenorean: numenorean 1"
   },
@@ -1507,7 +1507,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:48c71003cbb9": {
+  "mm:11496": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
@@ -1529,7 +1529,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:4a28f71de03c": {
+  "mm:115200": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1540,7 +1540,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:4acd7a8912a7": {
+  "mm:119836": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1551,11 +1551,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:49142058e834": {
+  "mm:755": {
    "culture": "dwarven",
    "note": "space:abandoned-dwarven-mine-deep, 2 of 13 rooms read dwarven: dwarven 2"
   },
-  "fp:4c7604485757": {
+  "mm:120170": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1568,11 +1568,11 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:4d583ad99c89": {
+  "mm:17888": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:4db45060c4c1": {
+  "mm:101459": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -1591,7 +1591,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:4f9bda299237": {
+  "mm:119744": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1632,7 +1632,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:55afd865b0b7": {
+  "mm:786": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -1663,7 +1663,7 @@
    "culture": "elven",
    "note": "space:northern-entrance-of-the-last-homely-home, 5 of 26 rooms read elven: elven 5, silvan 3"
   },
-  "fp:8d9c5ebabb76": {
+  "mm:60835": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -1671,7 +1671,7 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:5893cd136719": {
+  "mm:119745": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1714,15 +1714,15 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:598797731b86": {
+  "mm:60832": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:59a5e6c58550": {
+  "mm:114377": {
    "culture": "elven",
    "note": "space:high-up-in-a-massive-oak-tree, 12 of 36 rooms read elven: elven 12"
   },
-  "fp:59ac6274ef53": {
+  "mm:102811": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1759,7 +1759,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:5c035317e94d": {
+  "mm:102798": {
    "culture": "mannish",
    "note": "space:angmar, 13 of 98 rooms read mannish: mannish 13"
   },
@@ -1767,7 +1767,7 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:5cb53098208b": {
+  "mm:119422": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1784,7 +1784,7 @@
    "culture": "elven",
    "note": "space:northern-entrance-of-the-last-homely-home, 5 of 26 rooms read elven: elven 5, silvan 3"
   },
-  "fp:5dddd590a96d": {
+  "mm:119394": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1815,7 +1815,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:5ee5294a6d32": {
+  "mm:119852": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1848,7 +1848,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:5ffd52653467": {
+  "mm:103420": {
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
@@ -1874,7 +1874,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:62ce18ee309e": {
+  "mm:98948": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1887,7 +1887,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:6313e9c026b2": {
+  "mm:101457": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -1902,11 +1902,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:640c00c157f3": {
+  "mm:18860": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:641585316394": {
+  "mm:116465": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1921,7 +1921,7 @@
    "culture": "dwarven",
    "note": "space:dum-khazdul, 141 of 148 rooms read dwarven: dwarven 141"
   },
-  "fp:655d0766baaa": {
+  "mm:119720": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1952,7 +1952,7 @@
    },
    "note": "reading: the room's own words name the people (\"bree\")"
   },
-  "fp:65b359130570": {
+  "mm:11605": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
@@ -1960,7 +1960,7 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:66e4864eaaf3": {
+  "mm:119850": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -1973,7 +1973,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:677eb5f23360": {
+  "mm:103005": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -1986,7 +1986,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:68ac27077366": {
+  "mm:120102": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2001,7 +2001,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:6938d4614104": {
+  "mm:6169": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2016,7 +2016,7 @@
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:6afe46382d6b": {
+  "mm:102666": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2068,7 +2068,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:6ca780115675": {
+  "mm:119845": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2083,7 +2083,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:6cd067a8f117": {
+  "mm:18151": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2098,7 +2098,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:6ee04cd3e5ce": {
+  "mm:8074": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2116,7 +2116,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:6f187b7e65eb": {
+  "mm:38948": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -2131,7 +2131,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:706d0fd56edc": {
+  "mm:17952": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2144,7 +2144,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:70c7080ce175": {
+  "mm:120073": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2163,7 +2163,7 @@
    "culture": "mannish",
    "note": "space:path-to-the-bandit-camp, 8 of 20 rooms read mannish: mannish 8, numenorean 1"
   },
-  "fp:71abab076e06": {
+  "mm:119366": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2189,7 +2189,7 @@
    },
    "note": "reading: the room's own words name the people (\"rohirrim\")"
   },
-  "fp:752b690a8d99": {
+  "mm:117473": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2206,7 +2206,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:753efece87a6": {
+  "mm:1690": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2228,7 +2228,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:77cf3d350812": {
+  "mm:119841": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2253,7 +2253,7 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:788af46c801d": {
+  "mm:120067": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2288,7 +2288,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:7918b7a04e4e": {
+  "mm:120074": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2303,11 +2303,11 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:79b648a649e3": {
+  "mm:119479": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
-  "fp:7b9ebbe7d3f2": {
+  "mm:116121": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2320,7 +2320,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:7bc15d9e83e9": {
+  "mm:110126": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2337,7 +2337,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:7c3309d8a8aa": {
+  "mm:112391": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2350,7 +2350,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:7cc32e0fe505": {
+  "mm:38111": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2365,11 +2365,11 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:7f8bc5389a83": {
+  "mm:119959": {
    "culture": "elven",
    "note": "space:entranceway-home, 1 of 4 rooms read elven: elven 1"
   },
-  "fp:801064d88ebb": {
+  "mm:101438": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2380,7 +2380,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:8097f50bff74": {
+  "mm:119729": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2417,7 +2417,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:840e4e0ba537": {
+  "mm:19823": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2428,7 +2428,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:8475f8f60de9": {
+  "mm:119755": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2473,11 +2473,11 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:872ed4cebab5": {
+  "mm:60815": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:87622ac682e2": {
+  "mm:18851": {
    "culture": "numenorean",
    "materials": {
     "culture": "numenorean",
@@ -2488,7 +2488,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:88e955f89e76": {
+  "mm:119464": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2499,15 +2499,15 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:89588e396f29": {
+  "mm:119727": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
-  "fp:89e6f115badb": {
+  "mm:101451": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:8a904f141917": {
+  "mm:3932": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
@@ -2526,11 +2526,11 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:8bd96b44e114": {
+  "mm:119960": {
    "culture": "elven",
    "note": "space:entranceway-home, 1 of 4 rooms read elven: elven 1"
   },
-  "fp:8c52a8196135": {
+  "mm:117716": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2581,7 +2581,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:8e7b3303d013": {
+  "mm:1483": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2592,11 +2592,11 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:19ef8986d82f": {
+  "mm:60836": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:8eb36416f8f9": {
+  "mm:18858": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
@@ -2604,11 +2604,11 @@
    "culture": "numenorean",
    "note": "space:utgbald-s-home, 1 of 3 rooms read numenorean: numenorean 1"
   },
-  "fp:929a730f8aa2": {
+  "mm:37097": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:92b2e7901493": {
+  "mm:19": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2621,7 +2621,7 @@
    },
    "note": "reading: the room's own words name the people (\"khazad\")"
   },
-  "fp:92e416130fcb": {
+  "mm:119848": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2636,7 +2636,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:d3aec580e6c9": {
+  "mm:756": {
    "culture": "dwarven",
    "note": "space:abandoned-dwarven-mine-deep, 2 of 13 rooms read dwarven: dwarven 2"
   },
@@ -2666,7 +2666,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:94c83e8ed808": {
+  "mm:119962": {
    "culture": "elven",
    "note": "space:entranceway-home, 1 of 4 rooms read elven: elven 1"
   },
@@ -2695,11 +2695,11 @@
    },
    "note": "reading: the room's own words name the people (\"elf\")"
   },
-  "fp:964da2f3fa8b": {
+  "mm:18859": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:96c66547e17b": {
+  "mm:17731": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -2718,11 +2718,11 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:9883b0d7b36b": {
+  "mm:113474": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2735,11 +2735,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:98c23a2725ca": {
+  "mm:17870": {
    "culture": "elven",
    "note": "space:the-grey-havens, 155 of 194 rooms read elven: elven 155"
   },
-  "fp:9a72be68ff2f": {
+  "mm:797": {
    "culture": "dwarven",
    "note": "space:end-of-a-corridor-halls, 6 of 18 rooms read dwarven: dwarven 6"
   },
@@ -2782,7 +2782,7 @@
    "culture": "dwarven",
    "note": "space:the-dwarven-halls-of-the-blue-mountains, 106 of 110 rooms read dwarven: dwarven 106"
   },
-  "fp:9fed4e5068bd": {
+  "mm:17847": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -2790,11 +2790,11 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:3676c4fbdd49": {
+  "mm:60840": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:a1e53707eb56": {
+  "mm:60814": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -2820,7 +2820,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:a27ac977c94d": {
+  "mm:13185": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -2846,11 +2846,11 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:a34275cbdcc5": {
+  "mm:17840": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:a48508c3587e": {
+  "mm:102808": {
    "culture": "mannish",
    "note": "space:angmar, 13 of 98 rooms read mannish: mannish 13"
   },
@@ -2858,7 +2858,7 @@
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:a657e7935861": {
+  "mm:101435": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2871,7 +2871,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:a65c72b30db3": {
+  "mm:60816": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -2888,7 +2888,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:a83eb64ee106": {
+  "mm:18829": {
    "culture": "mannish",
    "note": "space:mustering-grounds, 6 of 8 rooms read mannish: mannish 6"
   },
@@ -2903,7 +2903,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:a96575296dc9": {
+  "mm:96837": {
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
@@ -2911,7 +2911,7 @@
    "culture": "elven",
    "note": "space:the-path-over-the-bruinen, 18 of 45 rooms read elven: elven 18, silvan 1"
   },
-  "fp:aa322dbde746": {
+  "mm:119843": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -2946,7 +2946,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:ac0f39dffde7": {
+  "mm:38198": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -2974,7 +2974,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:ad444b4c1e17": {
+  "mm:119401": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
@@ -2989,7 +2989,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:af9aa46d1e73": {
+  "mm:120038": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3028,7 +3028,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:b1f96eae17a5": {
+  "mm:119365": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -3080,15 +3080,15 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:b3df300201d9": {
+  "mm:110062": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:b508a46fe2d6": {
+  "mm:101458": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:b5bd8293d813": {
+  "mm:120069": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3103,7 +3103,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:b6a1c9f919fd": {
+  "mm:116488": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3132,7 +3132,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:b72c9d906ecd": {
+  "mm:119419": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3143,7 +3143,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:b735ba9e6590": {
+  "mm:120171": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -3159,7 +3159,7 @@
    },
    "note": "reading: the room's own words name the people (\"bree\")"
   },
-  "fp:b77211622f67": {
+  "mm:17889": {
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
@@ -3180,7 +3180,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:b7fb6e1610e7": {
+  "mm:1695": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3191,7 +3191,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:b8d89ab8d7ff": {
+  "mm:120153": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3206,7 +3206,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:b9b94454a113": {
+  "mm:119415": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3234,11 +3234,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:bb95bca377da": {
+  "mm:60233": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:bbef63ca1e2f": {
+  "mm:119842": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3264,7 +3264,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:bc728ad45815": {
+  "mm:60820": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
@@ -3272,7 +3272,7 @@
    "culture": "dwarven",
    "note": "space:front-entrance-of-a-tower, 3 of 19 rooms read dwarven: dwarven 3, mannish 1, numenorean 2"
   },
-  "fp:bc94434ee766": {
+  "mm:119421": {
    "culture": "elven",
    "note": "space:the-grey-havens, 155 of 194 rooms read elven: elven 155"
   },
@@ -3295,7 +3295,7 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:be9b2fe81f3d": {
+  "mm:101436": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3322,7 +3322,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:bf75e690aeb0": {
+  "mm:102813": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -3335,7 +3335,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:bf7c0b1b468f": {
+  "mm:37545": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3348,7 +3348,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:bf7d4da7309b": {
+  "mm:116577": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3365,7 +3365,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:c0064dc00b09": {
+  "mm:116184": {
    "culture": "numenorean",
    "materials": {
     "culture": "numenorean",
@@ -3420,7 +3420,7 @@
    "culture": "elven",
    "note": "space:rivendell-2, 97 of 202 rooms read elven: elven 97, numenorean 1, silvan 3"
   },
-  "fp:c11c5760dab3": {
+  "mm:38168": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -3439,7 +3439,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:c34d5561b317": {
+  "mm:98654": {
    "culture": "numenorean",
    "materials": {
     "culture": "numenorean",
@@ -3450,11 +3450,11 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:c459f296061e": {
+  "mm:11588": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:c47c5f09f86c": {
+  "mm:101460": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
@@ -3475,7 +3475,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:c5656f73f425": {
+  "mm:8066": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3486,7 +3486,7 @@
    },
    "note": "reading: the room's own words name the people (\"elves\")"
   },
-  "fp:c5d13f4c6e37": {
+  "mm:807": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3543,7 +3543,7 @@
    },
    "note": "reading: the room's own words name the people (\"elven\")"
   },
-  "fp:c84a98c84d76": {
+  "mm:98949": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3574,7 +3574,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:ca3cc1ee7d21": {
+  "mm:8064": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3585,7 +3585,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:caa46f0971cc": {
+  "mm:103020": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -3612,11 +3612,11 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:ccc33e1c75a7": {
+  "mm:110063": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:cd012d789e49": {
+  "mm:8072": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3650,7 +3650,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:cd8ea9ea59c6": {
+  "mm:101437": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3674,7 +3674,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:ce1b0c0b66af": {
+  "mm:1649": {
    "culture": "elven",
    "note": "space:the-grey-havens, 155 of 194 rooms read elven: elven 155"
   },
@@ -3704,7 +3704,7 @@
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:d0c70c270ace": {
+  "mm:8065": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3749,7 +3749,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:d3920483e349": {
+  "mm:8068": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3779,11 +3779,11 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:d4dfa5fb5259": {
+  "mm:38540": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:d51427605566": {
+  "mm:120078": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3800,7 +3800,7 @@
    "culture": "elven",
    "note": "space:the-path-over-the-bruinen, 18 of 45 rooms read elven: elven 18, silvan 1"
   },
-  "fp:d5becb603761": {
+  "mm:102834": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -3818,7 +3818,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:d612ea89e2cc": {
+  "mm:11587": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
@@ -3857,11 +3857,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:d86aa20affeb": {
+  "mm:101467": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:d8c51b869bbd": {
+  "mm:37776": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -3933,7 +3933,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:dd9e823abea1": {
+  "mm:116489": {
    "culture": "elven",
    "note": "space:high-up-in-a-massive-oak-tree, 12 of 36 rooms read elven: elven 12"
   },
@@ -3954,15 +3954,15 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:3f31db09d529": {
+  "mm:754": {
    "culture": "dwarven",
    "note": "space:abandoned-dwarven-mine-deep, 2 of 13 rooms read dwarven: dwarven 2"
   },
-  "fp:e0889a1ab2ef": {
+  "mm:104157": {
    "culture": "elven",
    "note": "space:the-path-over-the-bruinen, 18 of 45 rooms read elven: elven 18, silvan 1"
   },
-  "fp:e0bdc5391255": {
+  "mm:119743": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -3973,15 +3973,15 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:e1093a36545b": {
+  "mm:17841": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:e17476c553df": {
+  "mm:34446": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:b2502ddc3fab": {
+  "mm:753": {
    "culture": "dwarven",
    "note": "space:abandoned-dwarven-mine-deep, 2 of 13 rooms read dwarven: dwarven 2"
   },
@@ -4007,15 +4007,15 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:e2a7df02ded1": {
+  "mm:79": {
    "culture": "dwarven",
    "note": "space:the-dwarven-halls-of-the-blue-mountains, 106 of 110 rooms read dwarven: dwarven 106"
   },
-  "fp:e3267e56c879": {
+  "mm:11585": {
    "culture": "numenorean",
    "note": "space:tharbad, 20 of 231 rooms read numenorean: mannish 17, numenorean 20"
   },
-  "fp:e3d10d953eaa": {
+  "mm:102654": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4029,7 +4029,7 @@
    },
    "note": "reading: its place reads dwarven"
   },
-  "fp:e3dbe83fb37b": {
+  "mm:120103": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4044,11 +4044,11 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:e42dd3297349": {
+  "mm:116467": {
    "culture": "elven",
    "note": "space:high-up-in-a-massive-oak-tree, 12 of 36 rooms read elven: elven 12"
   },
-  "fp:e44b115d2bbf": {
+  "mm:6168": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -4077,7 +4077,7 @@
    },
    "note": "reading: its place reads numenorean"
   },
-  "fp:e6bd558f40db": {
+  "mm:108332": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4109,11 +4109,11 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:e75e9c380f4a": {
+  "mm:120180": {
    "culture": "elven",
    "note": "space:high-up-in-a-massive-oak-tree, 12 of 36 rooms read elven: elven 12"
   },
-  "fp:e832c2fe1bd6": {
+  "mm:3771": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -4186,19 +4186,19 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:ececc47a746e": {
+  "mm:117717": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
-  "fp:edc8861b9231": {
+  "mm:119840": {
    "culture": "elven",
    "note": "space:high-up-in-a-massive-oak-tree, 12 of 36 rooms read elven: elven 12"
   },
-  "fp:ee85b0d4fbb3": {
+  "mm:97215": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:ef384fd318ea": {
+  "mm:13176": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4209,11 +4209,11 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:ef5a67d61a61": {
+  "mm:101450": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:a67e9d821b6e": {
+  "mm:13186": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4224,7 +4224,7 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:f15c01bdc390": {
+  "mm:119393": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -4240,7 +4240,7 @@
    },
    "note": "reading: its place reads mannish"
   },
-  "fp:f1a8f4888977": {
+  "mm:2087": {
    "culture": "mannish",
    "note": "space:black-forest, 2 of 22 rooms read mannish: mannish 2"
   },
@@ -4258,11 +4258,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:c373e9b01fb4": {
+  "mm:60831": {
    "culture": "dwarven",
    "note": "space:dunland, 1 of 108 rooms read dwarven: dwarven 1, orcish 1"
   },
-  "fp:f348d5557f21": {
+  "mm:119726": {
    "culture": "mannish",
    "note": "space:bree, 109 of 191 rooms read mannish: dwarven 7, hobbit 7, mannish 109, numenorean 1"
   },
@@ -4296,7 +4296,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:f572afdf0246": {
+  "mm:120066": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4311,7 +4311,7 @@
    "culture": "mannish",
    "note": "space:path-to-the-bandit-camp, 8 of 20 rooms read mannish: mannish 8, numenorean 1"
   },
-  "fp:f79ce676200f": {
+  "mm:120117": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4324,15 +4324,15 @@
    },
    "note": "reading: basis stated (confidence 0.9)"
   },
-  "fp:f828f400975c": {
+  "mm:101456": {
    "culture": "mannish",
    "note": "space:the-catacombs, 2 of 64 rooms read mannish: mannish 2, numenorean 1"
   },
-  "fp:f8be1a0aac47": {
+  "mm:37098": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
-  "fp:f90b7cf7930f": {
+  "mm:120115": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4347,7 +4347,7 @@
    },
    "note": "reading: basis implied (confidence 0.7)"
   },
-  "fp:f93e18c3f309": {
+  "mm:119730": {
    "culture": "mannish",
    "materials": {
     "culture": "mannish",
@@ -4407,7 +4407,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:fbb6114ffa8a": {
+  "mm:8067": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4420,7 +4420,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:fbd3e3338a45": {
+  "mm:1776": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4433,7 +4433,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:fbd9311d2ea2": {
+  "mm:18150": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4446,7 +4446,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:fc547aba3724": {
+  "mm:97252": {
    "culture": "dwarven",
    "note": "space:moria, 900 of 1367 rooms read dwarven: dwarven 900, orcish 29, trollish 5"
   },
@@ -4488,7 +4488,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:fe935156e66f": {
+  "mm:120116": {
    "culture": "dwarven",
    "materials": {
     "culture": "dwarven",
@@ -4505,7 +4505,7 @@
    "culture": "numenorean",
    "note": "space:fornost-erain, 43 of 181 rooms read numenorean: dwarven 13, mannish 11, numenorean 43"
   },
-  "fp:ff838ba48e30": {
+  "mm:120208": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4516,7 +4516,7 @@
    },
    "note": "reading: its place reads elven"
   },
-  "fp:ff88421ae27e": {
+  "mm:110068": {
    "culture": "elven",
    "materials": {
     "culture": "elven",
@@ -4544,11 +4544,11 @@
    },
    "note": "reading: its place reads elven"
   },
-  "local:reading:113305": {
+  "mm:113305": {
    "culture": "numenorean",
    "note": "run of 2 built rooms round Vestige of Numenor, 1 of 2 rooms read numenorean: numenorean 1"
   },
-  "local:reading:113339": {
+  "mm:113339": {
    "culture": "numenorean",
    "note": "run of 2 built rooms round Vestige of Numenor, 1 of 2 rooms read numenorean: numenorean 1"
   },

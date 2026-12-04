@@ -18,7 +18,7 @@
    "quote": "This is the home of the farmers"
   },
   {
-   "key": "fp:1412929b1154",
+   "key": "mm:108348",
    "name": "In a Moldy Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -29,7 +29,7 @@
  ],
  "ways": [
   {
-   "from": "fp:1412929b1154",
+   "from": "mm:108348",
    "exit": "up",
    "to": "mume:829777",
    "run": "over",

@@ -1,5 +1,5 @@
 {
- "about": "ARCH.12: made-up rooms with every exit shape the fingerprint reads (an exit as the XML export writes it: `flags` are its exitflag words, NO_EXIT among them; `to` its targets in the export's order) and the room keys and own fingerprints expected of them. Checked by tests/test_room_keys.py (bake/keys.py), tests/overlay_keys_smoke.gd (RoomKey, MapCatalogue) and MMapper's TestMapStorage (RoomFingerprint.cpp, from its own copy at tests/golden/room_keys.json: copy this file there when it changes). `key` is mume:<server> for a room with a server id, else fp:<fingerprint>, else for rooms alike even in their neighbours' descriptions local:<source_hash>:<id>; `fingerprint` is the room's own.",
+ "about": "ARCH.12: made-up rooms with every exit shape the fingerprint reads (an exit as the XML export writes it: `flags` are its exitflag words, NO_EXIT among them; `to` its targets in the export's order) and the room keys and own fingerprints expected of them. Checked by tests/test_room_keys.py (bake/keys.py), tests/overlay_keys_smoke.gd (RoomKey, MapCatalogue) and MMapper's TestMapStorage (RoomFingerprint.cpp, from its own copy at tests/golden/room_keys.json: copy this file there when it changes). `key` is mume:<server> for a room with a server id, else mm:<MMapper id> (FIX.915: the server id, else the MMapper id; never the file's hash, never content); `match` is the fallback matcher's fp:<fingerprint> (read only) for a room without a server id whose fingerprint (own, else with the neighbours' descriptions) is its alone, else \"\"; `fingerprint` is the room's own. `source_hash` keys nothing since FIX.915.",
  "source_hash": "ab12cd34",
  "rooms": [
   {
@@ -23,7 +23,8 @@
     }
    },
    "fingerprint": "01bb55b21ec3",
-   "key": "mume:9001"
+   "key": "mume:9001",
+   "match": ""
   },
   {
    "id": 2,
@@ -46,7 +47,8 @@
     }
    },
    "fingerprint": "7a49c6c14974",
-   "key": "fp:7a49c6c14974"
+   "key": "mm:2",
+   "match": "fp:7a49c6c14974"
   },
   {
    "id": 3,
@@ -71,7 +73,8 @@
     }
    },
    "fingerprint": "82942e19f7d3",
-   "key": "fp:82942e19f7d3"
+   "key": "mm:3",
+   "match": "fp:82942e19f7d3"
   },
   {
    "id": 4,
@@ -94,7 +97,8 @@
     }
    },
    "fingerprint": "c4e3176d49f6",
-   "key": "mume:9004"
+   "key": "mume:9004",
+   "match": ""
   },
   {
    "id": 5,
@@ -133,7 +137,8 @@
     }
    },
    "fingerprint": "bf9d562070c5",
-   "key": "fp:bf9d562070c5"
+   "key": "mm:5",
+   "match": "fp:bf9d562070c5"
   },
   {
    "id": 6,
@@ -150,7 +155,8 @@
     }
    },
    "fingerprint": "1d203f550527",
-   "key": "fp:1d203f550527"
+   "key": "mm:6",
+   "match": "fp:1d203f550527"
   },
   {
    "id": 7,
@@ -167,7 +173,8 @@
     }
    },
    "fingerprint": "8e64c2f3b5c3",
-   "key": "fp:8e64c2f3b5c3"
+   "key": "mm:7",
+   "match": "fp:8e64c2f3b5c3"
   },
   {
    "id": 8,
@@ -184,7 +191,8 @@
     }
    },
    "fingerprint": "9337f7e76347",
-   "key": "fp:0cb6a92f9c53"
+   "key": "mm:8",
+   "match": "fp:0cb6a92f9c53"
   },
   {
    "id": 9,
@@ -201,7 +209,8 @@
     }
    },
    "fingerprint": "9337f7e76347",
-   "key": "fp:0f7561b64032"
+   "key": "mm:9",
+   "match": "fp:0f7561b64032"
   },
   {
    "id": 10,
@@ -218,7 +227,8 @@
     }
    },
    "fingerprint": "bf8c23de75c8",
-   "key": "fp:bf8c23de75c8"
+   "key": "mm:10",
+   "match": "fp:bf8c23de75c8"
   },
   {
    "id": 11,
@@ -235,7 +245,8 @@
     }
    },
    "fingerprint": "c3e24426a0fa",
-   "key": "fp:c3e24426a0fa"
+   "key": "mm:11",
+   "match": "fp:c3e24426a0fa"
   },
   {
    "id": 12,
@@ -252,7 +263,8 @@
     }
    },
    "fingerprint": "436c26b99d78",
-   "key": "local:ab12cd34:12"
+   "key": "mm:12",
+   "match": ""
   },
   {
    "id": 13,
@@ -269,7 +281,8 @@
     }
    },
    "fingerprint": "436c26b99d78",
-   "key": "local:ab12cd34:13"
+   "key": "mm:13",
+   "match": ""
   },
   {
    "id": 14,
@@ -287,7 +300,8 @@
     }
    },
    "fingerprint": "c1cd28fcc6a9",
-   "key": "fp:c1cd28fcc6a9"
+   "key": "mm:14",
+   "match": "fp:c1cd28fcc6a9"
   },
   {
    "id": 15,
@@ -297,7 +311,8 @@
    "terrain": "",
    "exits": {},
    "fingerprint": "6db0772f4a1b",
-   "key": "fp:6db0772f4a1b"
+   "key": "mm:15",
+   "match": "fp:6db0772f4a1b"
   }
  ]
 }

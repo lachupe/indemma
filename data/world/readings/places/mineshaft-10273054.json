@@ -18,7 +18,7 @@
    "quote": "this was once a natural cave"
   },
   {
-   "key": "fp:1754627df411",
+   "key": "mm:119485",
    "name": "Forge",
    "setting": "under_rock",
    "made": "hewn",
@@ -36,7 +36,7 @@
    "quote": "holes can be seen in the walls"
   },
   {
-   "key": "fp:34c8f56fc1f5",
+   "key": "mm:119486",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -45,7 +45,7 @@
    "quote": "The mine-shaft is barely six feet"
   },
   {
-   "key": "fp:1f85bf0d7b9d",
+   "key": "mm:11139",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -54,7 +54,7 @@
    "quote": "The shaft takes a sudden stop here."
   },
   {
-   "key": "fp:c70a2bb0626e",
+   "key": "mm:11138",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -63,7 +63,7 @@
    "quote": "The shaft leads north, its ceiling hanging"
   },
   {
-   "key": "fp:0d3b8aee7926",
+   "key": "mm:11137",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -72,7 +72,7 @@
    "quote": "the ceiling is still where it ought"
   },
   {
-   "key": "fp:c3b7bddb713c",
+   "key": "mm:11136",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -101,9 +101,9 @@
  ],
  "ways": [
   {
-   "from": "fp:1f85bf0d7b9d",
+   "from": "mm:11139",
    "exit": "down",
-   "to": "fp:c70a2bb0626e",
+   "to": "mm:11138",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
