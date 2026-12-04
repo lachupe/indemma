@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 82, gate 18, package 0, baking 0, shots 30, live 0, user 16 (146 in flight).
+Counts: fixing 82, gate 8, package 0, baking 0, shots 42, live 0, user 16 (148 in flight).
 
 ## fixing (82) — a worker is on it
 
@@ -91,26 +91,16 @@ Counts: fixing 82, gate 18, package 0, baking 0, shots 30, live 0, user 16 (146 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (18) — branch pushed, waiting for or in the quick gate
+## gate (8) — branch pushed, waiting for or in the quick gate
 
-- [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (open, P0) — fix/native-guards-823 — no note
-- [FIX.741](../../docs/tasks/backlog/fixes/FIX.741.md) log_off_smoke red on main: the innkeeper ask waits for FIX.714 gate t… (open, P1) — fix/lane1-small — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
 - [FIX.802](../../docs/tasks/backlog/fixes/FIX.802.md) Release builds are not reproducible: rebuilt DLLs and unchanged packs… (open, P1) — fix/repro-builds-802 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
-- [FIX.384](../../docs/tasks/backlog/fixes/FIX.384.md) Tests: check worktree prerequisites once at the start of a run (nativ… (open, P2) — fix/test-infra-wide — no note
-- [FIX.385](../../docs/tasks/backlog/fixes/FIX.385.md) Tests: one compile pass first, and stop the run when it fails (open, P2) — fix/test-infra-wide — no note
-- [FIX.464](../../docs/tasks/backlog/fixes/FIX.464.md) mgoto view-only travel keeps the current room's panel and draws its p… (open, P2) — fix/lane1-small — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
-- [FIX.529](../../docs/tasks/backlog/fixes/FIX.529.md) palette_fade shader needs tangents; code-built meshes have none (rend… (open, P2) — fix/lane1-small — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
-- [FIX.815](../../docs/tasks/backlog/fixes/FIX.815.md) collector_perf_smoke red on main: Collector.new() without a classifie… (open, P2) — fix/lane1-small — no note
-- [FIX.855](../../docs/tasks/backlog/fixes/FIX.855.md) found_equivalence_smoke crashes now and then (signal 11 in map_catalo… (open, P2) — fix/test-infra-wide — no note
-- [FIX.867](../../docs/tasks/backlog/fixes/FIX.867.md) Moves spammed on a mount: the figure reaches the last room in ~300 ms… (open, P2) — fix/run-in-place — no note
-- [FIX.868](../../docs/tasks/backlog/fixes/FIX.868.md) After ZBLAM the player's figure stays behind on the ground while the… (open, P2) — fix/remount-868 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
@@ -120,14 +110,16 @@ none
 
 none
 
-## shots (30) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (42) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (needs-verification, P0) — fix/native-guards-823 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.470](../../docs/tasks/backlog/features/FEAT.470.md) ADR 0223 slice 5: a GDScript fuzz of the package decoder and the read… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.478](../../docs/tasks/backlog/features/FEAT.478.md) Press and release bindings (+cmd / -cmd), combos that fire on the sec… (needs-verification, P1) — feat/bindings-478-s2 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.480](../../docs/tasks/backlog/features/FEAT.480.md) Fight line reads like MUME's prompt: your HP, the target and its cond… (needs-verification, P1) — feat/fight-line-prompt-480 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.741](../../docs/tasks/backlog/fixes/FIX.741.md) log_off_smoke red on main: the innkeeper ask waits for FIX.714 gate t… (needs-verification, P1) — fix/lane1-small — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.814](../../docs/tasks/backlog/fixes/FIX.814.md) test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whe… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.816](../../docs/tasks/backlog/fixes/FIX.816.md) Hewn rooms drawn as the owner says: straight lines, rough flat floor,… (needs-verification, P1) — fix/hewn-816-s3 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.819](../../docs/tasks/backlog/fixes/FIX.819.md) Looting did not work (live, 2026-12-03) (needs-verification, P1) — fix/loot-819 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -147,11 +139,21 @@ none
 - [FEAT.465](../../docs/tasks/backlog/features/FEAT.465.md) Link mark: with the built-in MMapper show MUME's link quality (ping,… (needs-verification, P2) — feat/link-quality-465 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.477](../../docs/tasks/backlog/features/FEAT.477.md) Avatar state first in each status row: standing, fighting (red), rest… (needs-verification, P2) — feat/avatar-state — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.485](../../docs/tasks/backlog/features/FEAT.485.md) Timestamps on a key in the Transcript and the Log (needs-verification, P2) — feat/timestamps-485 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.384](../../docs/tasks/backlog/fixes/FIX.384.md) Tests: check worktree prerequisites once at the start of a run (nativ… (needs-verification, P2) — fix/test-infra-wide — landed 2026-12-04, test-only: python3 tools/verify_tickets.py prove FIX.384 (no pictures)
+- [FIX.464](../../docs/tasks/backlog/fixes/FIX.464.md) mgoto view-only travel keeps the current room's panel and draws its p… (needs-verification, P2) — fix/lane1-small — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.529](../../docs/tasks/backlog/fixes/FIX.529.md) palette_fade shader needs tangents; code-built meshes have none (rend… (needs-verification, P2) — fix/lane1-small — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.786](../../docs/tasks/backlog/fixes/FIX.786.md) props_smoke red on main: a lamp hung in a cave room read against the… (needs-verification, P2) — fix/cave-lamp-116785 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.799](../../docs/tasks/backlog/fixes/FIX.799.md) Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.815](../../docs/tasks/backlog/fixes/FIX.815.md) collector_perf_smoke red on main: Collector.new() without a classifie… (needs-verification, P2) — fix/lane1-small — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.817](../../docs/tasks/backlog/fixes/FIX.817.md) Character select: the loading panel covers it (wider, shorter); the w… (needs-verification, P2) — feat/ux-b-startup — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.836](../../docs/tasks/backlog/fixes/FIX.836.md) facts.py merge: two merge bases give a virtual base with conflict mar… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.837](../../docs/tasks/backlog/fixes/FIX.837.md) A pattern that does not compile prints a Godot ERROR beside its own n… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.863](../../docs/tasks/backlog/fixes/FIX.863.md) Start-up Details window jumps in size and place as its step words cha… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.864](../../docs/tasks/backlog/fixes/FIX.864.md) Before login the start windows stand right of the middle: the hidden… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.865](../../docs/tasks/backlog/fixes/FIX.865.md) Ride (R) cannot be clicked right after leading a horse: it waits for… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.866](../../docs/tasks/backlog/fixes/FIX.866.md) After ZBLAM (thrown by the mount) the figure stays down about 15 s wh… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.867](../../docs/tasks/backlog/fixes/FIX.867.md) Moves spammed on a mount: the figure reaches the last room in ~300 ms… (needs-verification, P2) — fix/run-in-place — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.868](../../docs/tasks/backlog/fixes/FIX.868.md) After ZBLAM the player's figure stays behind on the ground while the… (needs-verification, P2) — fix/remount-868 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 

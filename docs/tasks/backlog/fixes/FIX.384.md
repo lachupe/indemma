@@ -1,13 +1,16 @@
 ---
 id: "FIX.384"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "a0d136938a9b 2026-12-04"
+stage: "shots"
 branch: "fix/test-infra-wide"
+stage_note: "landed 2026-12-04, test-only: python3 tools/verify_tickets.py prove FIX.384 (no pictures)"
+prove_by: "test_native_ready.py,water_flume_smoke,water_sheet_smoke"
 ---
 
 # FIX.384 — Tests: check worktree prerequisites once at the start of a run (native build, store pull, water bins) instead of 15 smokes going red

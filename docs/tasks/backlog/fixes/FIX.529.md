@@ -1,13 +1,15 @@
 ---
 id: "FIX.529"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "7a69e032b429 2026-12-04"
+stage: "shots"
 branch: "fix/lane1-small"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)

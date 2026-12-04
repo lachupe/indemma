@@ -1,13 +1,15 @@
 ---
 id: "FIX.868"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "75d088fcb7fe 2026-12-04"
+stage: "shots"
 branch: "fix/remount-868"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.868 — After ZBLAM the player's figure stays behind on the ground while the remounted pony walks on; 'You find and remount a pony' is not understood

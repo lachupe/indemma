@@ -1,13 +1,13 @@
 ---
 id: "FIX.385"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/test-infra-wide"
+landed: "a0d136938a9b 2026-12-04"
+proven: "a0fb20a58b6f 2026-12-04 scripts_compile_smoke"
 ---
 
 # FIX.385 — Tests: one compile pass first, and stop the run when it fails

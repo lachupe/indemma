@@ -1,13 +1,15 @@
 ---
 id: "FIX.815"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "d83d0bf61b9b 2026-12-04"
+stage: "shots"
 branch: "fix/lane1-small"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.815 — collector_perf_smoke red on main: Collector.new() without a classifier calls noun() on null

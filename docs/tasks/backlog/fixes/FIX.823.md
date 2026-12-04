@@ -1,13 +1,15 @@
 ---
 id: "FIX.823"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "1b2807aedcd8 2026-12-04"
+stage: "shots"
 branch: "fix/native-guards-823"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.823 — ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and the TTABLE-IS abort made safe in the libs

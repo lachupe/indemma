@@ -1,11 +1,14 @@
 ---
 id: "FIX.865"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "c1d92c8de33b 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.865 — Ride (R) cannot be clicked right after leading a horse: it waits for a mount the client already knows

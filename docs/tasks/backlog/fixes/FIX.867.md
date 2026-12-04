@@ -1,13 +1,15 @@
 ---
 id: "FIX.867"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
-stage: "gate"
+owner: "unassigned"
+landed: "e9fbad634eac 2026-12-04"
+stage: "shots"
 branch: "fix/run-in-place"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.867 — Moves spammed on a mount: the figure reaches the last room in ~300 ms, then the horse keeps running on the spot

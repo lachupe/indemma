@@ -1,13 +1,13 @@
 ---
 id: "FIX.855"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/test-infra-wide"
+landed: "a0d136938a9b 2026-12-04"
+proven: "a0fb20a58b6f 2026-12-04 found_equivalence_smoke,parse_stress_smoke"
 ---
 
 # FIX.855 — found_equivalence_smoke crashes now and then (signal 11 in map_catalogue read_nodes), passes alone
