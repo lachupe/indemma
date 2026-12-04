@@ -199,7 +199,9 @@ func check_waterfronts(map: MapCatalogue, overlay: MapOverlay) -> void:
 	on_water.sort()
 	check(decks >= 14, "Piers, jetties, docks and landings are drawn as decks (%d rooms)" % decks)
 	check(wrong.is_empty(), "No deck indoors, under rock or under water (%s)" % ", ".join(wrong))
-	check(on_water == ["105885", "113467", "118302", "17143"], "The four rooms of water have their deck (%s)" % [on_water])
+	# The user's four (FIX.73's second step: "Yes, a deck over the water") keep theirs; a reading may make more (1732 Windblown Jetty, FIX.807).
+	check(["105885", "113467", "118302", "17143"].all(func(r: String) -> bool: return r in on_water),
+		"The four rooms of water the user named have their deck, among %s" % [on_water])
 	if map.rooms.has("5615"):
 		check(MapPresentation.waterfront(map, overlay, "5615").is_empty(), "A stair's landing (5615) is no waterfront")
 	for id: String in ["4015", "11653"]:

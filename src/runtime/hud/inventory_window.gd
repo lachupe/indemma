@@ -315,7 +315,7 @@ func commit_amount() -> void:
 	var said: String = amount_field.text.strip_edges()
 	var amount: int = said.to_int() if said.is_valid_int() else count if said.is_empty() else 0
 	if amount < 1 or amount > count:
-		say("How many? A number from 1 to %d." % count, HudStyle.WARNING)
+		say("How many? A number from 1 to %d." % count, HudStyle.ink(null, &"warning"))
 		return
 	var move: Dictionary = _amount_move
 	cancel_amount()
@@ -644,7 +644,7 @@ func show_person(cell: Control) -> void:
 	if controller != null and controller.has_method("person_lines"):
 		lines = controller.call("person_lines", id)
 	if lines.is_empty():
-		lines = [{"text": HoverCard.first_up(str(cell.item.get("name", ""))), "size": HudStyle.BODY_SIZE, "colour": HudStyle.TITLE}]
+		lines = [{"text": HoverCard.first_up(str(cell.item.get("name", ""))), "size": HudStyle.BODY_SIZE, "colour": HudStyle.ink(null, &"title")}]
 	for child: Node in _person_column.get_children():
 		_person_column.remove_child(child)
 		child.queue_free()
@@ -908,7 +908,7 @@ func show_operation(active: bool, left: int) -> void:
 	cancel_button.visible = active
 	cancel_button.text = "Cancel remaining %d" % left if left > 0 else "Stop waiting"
 
-func say(text: String, colour: Color = HudStyle.DIM) -> void:
+func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 	status.text = text
 	status.add_theme_color_override("font_color", colour)
 
@@ -1011,7 +1011,7 @@ func move_copies(source: Dictionary, target: Dictionary, amount: int) -> void:
 				return
 			var commands: Array = controller.call("commands_for", moved, target, moved["members"], amount)
 			if commands.is_empty():
-				say("Cannot tell which ones to move; use the command line.", HudStyle.WARNING)
+				say("Cannot tell which ones to move; use the command line.", HudStyle.ink(null, &"warning"))
 			else:
 				controller.call("perform_all", commands, source, target)
 
@@ -1188,7 +1188,7 @@ func build_actions() -> void:
 	bulk_dialog.confirmed.connect(func() -> void:
 		var tab: Dictionary = model.tab_of(_bulk_tab)
 		if tab.is_empty() or model.item_at({"role": tab.get("source"), "index": tab.get("index", -1)}) != _bulk_container:
-			say("Container changed. Reopen Get to choose its current contents.", HudStyle.WARNING)
+			say("Container changed. Reopen Get to choose its current contents.", HudStyle.ink(null, &"warning"))
 			return
 		controller.call("get_all", _bulk_tab, bulk_keyword.text))
 	fill_menu.name = "FillChooser"
@@ -1452,7 +1452,7 @@ func run_quick_action(index: int) -> void:
 	elif can_transfer(_menu_source, action.target):
 		transfer(_menu_source, action.target)
 	else:
-		say("Wait for the current operation to finish, or select the item again if it changed.", HudStyle.WARNING)
+		say("Wait for the current operation to finish, or select the item again if it changed.", HudStyle.ink(null, &"warning"))
 
 func browse_container(cell: Control) -> void:
 	var id: String = model.tab_for(cell.role, cell.index)
@@ -1571,5 +1571,5 @@ func commit_destination() -> void:
 	elif can_transfer(_menu_source, target):
 		transfer(_menu_source, target)
 	else:
-		say("The item or destination changed. Select it again.", HudStyle.WARNING)
+		say("The item or destination changed. Select it again.", HudStyle.ink(null, &"warning"))
 	destination_dialog.hide()

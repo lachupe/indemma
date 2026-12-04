@@ -1559,9 +1559,11 @@ void fragment() {
 		* (1.0 - smoothstep(3.0, 7.0, h));
 	// The low band by height is the sea coast's, not every valley's (FIX.368: the Lhun's valley past the mapped rooms lies at
 	// 0..1.4 units, under the sea's level in places, and its sand read as a dried-out white river): it needs the sea near.
-	// The mask's coarse mip (8 texels square, a few cells) says how much sea lies round the point; with none there the low
-	// land is the land's own ground. No mask (all white) is all sea near, as before.
-	float sea_near = smoothstep(0.0, 0.12, textureLod(world_sea_mask, uv, 3.0).r);
+	// The mask's mip 1 (2 texels square, about a cell) says how much sea lies round the point; with less than a quarter there the low
+	// land is the land's own ground. No mask (all white) is all sea near, as before. FIX.368 (2026-12-04): mip 3 (a 4-cell block, filtered
+	// between blocks) with sand from 12 % sea laid the band four to eight cells up the Lhun's valley from its mouth (104303); the sea's own
+	// beach is the classes' coast (`coast`, above), which this never narrows.
+	float sea_near = smoothstep(0.25, 0.6, textureLod(world_sea_mask, uv, 1.0).r);
 	float shore_share = max(smoothstep(1.4, 0.3, h) * sea_near, coast);
 	// The mountain surface is worked out first (it reads none of the ground's), so the ground's pictures are not read where
 	// its rock covers them whole (the review of 2026-10-23; at 7014 most of the view is mountain land). The face is read

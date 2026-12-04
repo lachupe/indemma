@@ -76,8 +76,11 @@ const NEUTRAL: String = "neutral"
 ## The palette's token of each side (FIX.453: a friend is `good`, as the status line's "on").
 const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", FRIEND: &"good", NEUTRAL: &"text"}
 ## A state after a name, and what is known of a container: dim. Only "fighting you" has the danger colour.
-const STATE_COLOUR := HudStyle.DIM
-const THING_STATE_COLOUR := Color(HudStyle.DIM, 0.8)
+static func state_colour_of() -> Color:
+	return HudStyle.ink(null, &"text_dim")
+
+static func thing_state_colour() -> Color:
+	return Color(HudStyle.ink(null, &"text_dim"), 0.8)
 ## What the lists say where no one can be seen: the body is in another room, or its room is too dark to see.
 const NOT_OBSERVED: String = "Nothing observed here: your body is elsewhere."
 const TOO_DARK: String = "Too dark to see who is here."
@@ -117,7 +120,7 @@ var column := VBoxContainer.new()
 var cover := Rect2()
 ## On the name's line, before its icons: the map's room number ("#3769"), with the copy icon after it (FEAT.27; it
 ## stood under the exits before).
-var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.DIM, 0.7))
+var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.7))
 ## A press puts the map's number, digits only ("99114"), on the clipboard and says so in the notice (the user,
 ## 2026-10-07: the number is read off the card and typed). An icon since FEAT.27, where it was the word "Copy".
 var copy_id := Button.new()
@@ -243,6 +246,7 @@ func _init() -> void:
 	name_line.add_child(details_button)
 	# The room's number and the copy icon, on the name's line before Details (FEAT.27).
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	HudStyle.shadowed(room_id_label)
 	name_line.add_child(room_id_label)
@@ -280,7 +284,7 @@ func _init() -> void:
 	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	description.add_theme_font_override("normal_font", mono)
 	description.add_theme_font_size_override("normal_font_size", PROSE_SIZE)
-	description.add_theme_color_override("default_color", HudStyle.DIM)
+	HudStyle.follow(description, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"text_dim"))
 	HudStyle.shadowed(description)
 	HudStyle.keep_keys_away(description)
 	description.visible = false
@@ -309,7 +313,10 @@ func _init() -> void:
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.add_theme_font_override("normal_font", mono)
 		line.add_theme_font_size_override("normal_font_size", EXITS_SIZE if line == exits else DOORS_SIZE)
-		line.add_theme_color_override("default_color", HudStyle.TITLE if line == exits else Color(HudStyle.DIM, 0.85))
+		if line == exits:
+			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"title"))
+		else:
+			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
 		HudStyle.shadowed(line)
 		HudStyle.keep_keys_away(line)
 		column.add_child(line)
@@ -343,12 +350,13 @@ func _build_details() -> void:
 	exit_flags.scroll_active = false
 	exit_flags.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	exit_flags.add_theme_font_size_override("normal_font_size", HudStyle.SMALL_SIZE)
-	exit_flags.add_theme_color_override("default_color", HudStyle.DIM)
+	HudStyle.follow(exit_flags, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"text_dim"))
 	exit_flags.visible = false
 	place_column.add_theme_constant_override("separation", 0)
 	place_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for index: int in range(6):
-		var line := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.DIM, 0.85))
+		var line := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.85))
+		HudStyle.follow(line, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		place_column.add_child(line)
 		place_labels.append(line)
@@ -484,7 +492,7 @@ func show_place_verbs(roles: Array[String]) -> void:
 	for role: String in wanted:
 		var button := Button.new()
 		HudStyle.bare_button(button, str(SubjectVerbs.ROLE_WINDOWS[role][1]), HudStyle.TINY_SIZE)
-		button.add_theme_color_override("font_color", HudStyle.TITLE)
+		HudStyle.tint(button, &"title")
 		button.name = "Place" + str(SubjectVerbs.ROLE_WINDOWS[role][1])
 		button.pressed.connect(func() -> void: place_verb_pressed.emit(role))
 		place_verbs.add_child(button)
@@ -864,25 +872,25 @@ static func person_side(mob: Dictionary) -> String:
 ## someone; its role; your mount.
 static func person_state(mob: Dictionary) -> Array:
 	if RoomChars.fights_you(mob):
-		return ["fighting you", HudStyle.DANGER]
+		return ["fighting you", HudStyle.ink(null, &"danger")]
 	var position: String = str(mob.get("position", "")).strip_edges().to_lower()
 	if RoomChars.in_combat(mob) or position == "fighting":
 		var foe: Variant = mob.get("fighting")
 		var named: String = RoomChars.bare_name({"name": foe}) if foe is String else str(mob.get("fighting_name", ""))
-		return ["fighting" if named.is_empty() else "fighting " + named, STATE_COLOUR]
+		return ["fighting" if named.is_empty() else "fighting " + named, state_colour_of()]
 	if not position.is_empty() and position != "standing" and position != "riding":
-		return [position, STATE_COLOUR]
+		return [position, state_colour_of()]
 	var mount: String = str(mob.get("mount_name", ""))
 	if not mount.is_empty() or position == "riding":
-		return ["riding" if mount.is_empty() else "riding " + mount, STATE_COLOUR]
+		return ["riding" if mount.is_empty() else "riding " + mount, state_colour_of()]
 	var rider: String = str(mob.get("rider_name", ""))
 	if not rider.is_empty() and not GroupState.names_you(rider):
-		return ["ridden by " + rider, STATE_COLOUR]
+		return ["ridden by " + rider, state_colour_of()]
 	if not str(mob.get("role", "")).is_empty():
-		return [str(mob["role"]), STATE_COLOUR]
+		return [str(mob["role"]), state_colour_of()]
 	if GroupState.names_you(rider):
-		return ["your mount", STATE_COLOUR]
-	return ["", STATE_COLOUR]
+		return ["your mount", state_colour_of()]
+	return ["", state_colour_of()]
 
 ## The things' rows (RoomList), in MUME's order, dim: alike ones as one row with how many it stands for
 ## ("torch ×3", its key the first one's index: any one will do); a container never merged, with what is known
@@ -899,7 +907,7 @@ static func thing_rows(objects: Array[Dictionary]) -> Array[Dictionary]:
 		var index: Variant = object.get("index")
 		var line: Variant = object.get("line")
 		var row: Dictionary = {"kind": THING, "key": int(index) if index is int or index is float else place, "name": named,
-			"colour": HudStyle.DIM, "tail": "", "state": "", "state_colour": THING_STATE_COLOUR, "word": "",
+			"colour": HudStyle.ink(null, &"text_dim"), "tail": "", "state": "", "state_colour": thing_state_colour(), "word": "",
 			"sentence": AnsiText.strip(str(line)).strip_edges() if line is String else ""}
 		if object.get("container") == true:
 			row["state"] = GroundItems.state_words(object.get("state", {})).trim_prefix(" (").trim_suffix(")")
@@ -972,15 +980,15 @@ static func exit_line(entries: Array[Dictionary]) -> String:
 	for entry: Dictionary in entries:
 		var word: String = AnsiText.escape(str(entry["direction"]).to_lower())
 		var flags: PackedStringArray = entry.get("flags", PackedStringArray())
-		var colour: Color = HudStyle.TEXT
+		var colour: Color = HudStyle.ink(null, &"text")
 		var opened: bool = bool(entry.get("open", false))
 		# MUME's own way of writing a door on the exits line: in square brackets while it is shut, in parentheses while
 		# it is open. A door is shut until the game says otherwise.
 		if bool(entry.get("door", false)):
 			word = ("(%s)" if opened else "[lb]%s[rb]") % word
 		if "deathtrap" in flags:
-			colour = HudStyle.DANGER
-		parts.append(word if colour == HudStyle.TEXT else "[color=#%s]%s[/color]" % [colour.to_html(false), word])
+			colour = HudStyle.ink(null, &"danger")
+		parts.append(word if colour == HudStyle.ink(null, &"text") else "[color=#%s]%s[/color]" % [colour.to_html(false), word])
 	return ", ".join(parts)
 
 ## The secret doors by name, each after the way it is in, "n: slab, u: door"; "" where no way out has one. Only
@@ -1017,7 +1025,7 @@ static func flag_line(entries: Array[Dictionary]) -> String:
 		return flag_rank(a, seen) < flag_rank(b, seen))
 	var parts: PackedStringArray = []
 	for flag: String in ordered:
-		var colour: Color = HudStyle.DANGER if flag == "deathtrap" else HudStyle.WARNING if flag in WARNING_FLAGS else HudStyle.DIM
+		var colour: Color = HudStyle.ink(null, &"danger") if flag == "deathtrap" else HudStyle.ink(null, &"warning") if flag in WARNING_FLAGS else HudStyle.ink(null, &"text_dim")
 		parts.append("[color=#%s]%s:%s[/color]" % [colour.to_html(false), AnsiText.escape(flag), ",".join(ways[flag])])
 	return "Flags: " + " · ".join(parts)
 

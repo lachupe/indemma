@@ -251,8 +251,7 @@ func run() -> void:
 ##   console_panel, discovery_section, door_row, info_bar, stats_bar: a label coloured from a constant;
 ##   target_bar: its pill's ground made once from ink() and kept;
 ##   effects_strip: its cells painted once from ModeLetters.colour() (ink) and kept, no constant.
-const STALE_KNOWN: Array[String] = ["console_panel.gd", "discovery_section.gd", "door_row.gd", "effects_strip.gd",
-	"info_bar.gd", "stats_bar.gd", "target_bar.gd"]
+const STALE_KNOWN: Array[String] = []
 
 ## What the swap reads on a control: its style boxes' grounds and edges, and its words' colours, as resolved.
 const SWAP_BOXES: Array[StringName] = [&"panel", &"normal", &"hover", &"pressed", &"disabled", &"background", &"fill"]

@@ -106,6 +106,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0217 — Releases come from the release branch and v tags; main builds nothing](0217-releases-come-from-the-release-branch-and-v-tags-main-builds-nothing.md) · accepted · release, tooling
 - [0239 — The bake builds only what a change reaches, kept by everything it reads](0239-the-bake-builds-only-what-a-change-reaches-kept-by-everything-it-reads.md) · accepted · bake, architecture, process
+- [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
+- [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted · start-up, render, perf
+- [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted · memory, perf, streaming
 
 ## Land, layout and sides
 
@@ -333,6 +336,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **log**: 0001, 0125, 0156, 0213, 0214
 - **lore**: 0124
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
+- **memory**: 0244
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
@@ -345,6 +349,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
+- **perf**: 0242, 0243, 0244
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -356,6 +361,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221
+- **render**: 0242, 0243
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -369,8 +375,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209
+- **start-up**: 0209, 0242, 0243
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198
+- **streaming**: 0244
 - **studies**: 0204
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223
 - **tickets**: 0222

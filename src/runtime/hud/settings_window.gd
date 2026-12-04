@@ -61,7 +61,8 @@ const REFRESH_SECONDS: float = 0.5
 const ROWS_PAGE: StringName = &"settings_rows_page"
 
 ## One settings row (ST2): `words` left, the control right-aligned in `cell`, the key at the far right, the note under
-## the words; `extra` holds a submenu's other entries, under the line. Made by row().
+## the words; `extra` holds a submenu's other entries, under the line in the control column (`under`: never in the
+## words' column, the picture verdict of 2026-12-03 found "Reset palette" alone there, FIX.857). Made by row().
 class Row extends VBoxContainer:
 	var line := HBoxContainer.new()
 	var words: Label
@@ -69,6 +70,12 @@ class Row extends VBoxContainer:
 	var key: Label
 	var note: Label
 	var extra := HFlowContainer.new()
+	var under := HBoxContainer.new()
+
+	## Shows the submenu's other entries under the line, or hides them with their line.
+	func show_extra(on: bool) -> void:
+		extra.visible = on
+		under.visible = on
 
 	## The words greyed with the control (a row that cannot be chosen now: guide 5.1, Disabled).
 	func set_enabled(on: bool) -> void:
@@ -229,8 +236,19 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.extra.name = "More"
 	made.extra.add_theme_constant_override("h_separation", HudStyle.GAP)
 	made.extra.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	made.extra.visible = false
-	made.add_child(made.extra)
+	# Under the line, in the control column: as wide as it, the key column's room kept at the right.
+	made.under.name = "Under"
+	made.under.add_theme_constant_override("separation", HudStyle.GAP)
+	var words_room := Control.new()
+	words_room.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.under.add_child(words_room)
+	made.extra.custom_minimum_size.x = CONTROL_WIDTH
+	made.under.add_child(made.extra)
+	var key_room := Control.new()
+	key_room.custom_minimum_size.x = KEY_WIDTH
+	made.under.add_child(key_room)
+	made.add_child(made.under)
+	made.show_extra(false)
 	made.note = HudStyle.text(note_shown, HudStyle.TINY_SIZE, &"text_dim")
 	made.note.name = "Note"
 	made.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -506,7 +524,7 @@ func group_row(group: MenuRegistry.Entry) -> void:
 	for entry: MenuRegistry.Entry in others:
 		made.extra.add_child(check_box(entry, true) if entry.kind == MenuRegistry.Kind.CHECK else button_of(entry))
 		rows[entry.id] = made
-	made.extra.visible = not others.is_empty()
+	made.show_extra(not others.is_empty())
 	for entry: MenuRegistry.Entry in choices:
 		rows[entry.id] = made
 	add_row(group, made)

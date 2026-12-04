@@ -12,8 +12,9 @@ extends "res://tests/test_support.gd"
 # and `unknown` show a notice; that "Create character" sends `create <name>` and refuses a name with
 # digits; that Escape closes it and a letter pressed outside it is not taken; that it hides when
 # `game` becomes "playing"; and that a new MUME connection forgets the account, so `list` goes once
-# more. It also pins FIX.145: that MMapper's `game` staying "rented" or "quit" after a rent or a quit
-# -- MUME is at its account menu then, as session_controller.gd knows -- still brings the window up,
+# more; that Play waits, off and saying how far, while the world is being prepared (ADR 0209 item 3). It
+# also pins FIX.145: that MMapper's `game` staying "rented" or "quit" after a rent or a quit -- MUME is at
+# its account menu then, as session_controller.gd knows -- still brings the window up,
 # that Escape still puts it away, and that a rent after a dismissal brings it back.
 #
 #   ./run.sh --headless --script tests/account_screen_smoke.gd
@@ -238,6 +239,23 @@ func run() -> void:
 		"the column heads sort where the menu names the sort (A4)")
 	head.sort.emit(&"level")
 	check(link.sent.back() == "list level", "a column head sends `list level`: %s" % [link.sent])
+
+	# -- Play waits for the world (ADR 0209 item 3): wired to MapContext.world_ready(), off while the world is prepared --
+	var wired: Callable = screen.get("world_ready")
+	check(wired.is_valid() and bool(wired.call()), "Play is wired to the world's readiness, ready with no start run in progress")
+	var ready: Array[bool] = [false]
+	screen.set("world_ready", func() -> bool: return ready[0])
+	screen.set("world_progress", func() -> float: return 0.62)
+	screen.call("paint_play")
+	var sent_before: int = link.sent.size()
+	check(play.disabled and play.text == "Preparing the world · 62 %", "while the world is prepared Play is off and says how far: %s" % play.text)
+	screen.call("play_character", "Azazello")
+	check(link.sent.size() == sent_before, "and nothing plays a character meanwhile (a double click, Enter): %s" % [link.sent])
+	ready[0] = true
+	await process_frame
+	check(not play.disabled and play.text == "Play Azazello", "once ready, Play names the character again: %s" % play.text)
+	screen.set("world_ready", wired)
+	screen.set("world_progress", Callable())
 
 	# -- Play --
 	play.pressed.emit()

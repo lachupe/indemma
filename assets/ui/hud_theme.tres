@@ -1624,6 +1624,7 @@ PopupMenu/styles/labeled_separator_left = SubResource("StyleBoxLine_dg8fa")
 PopupMenu/styles/labeled_separator_right = SubResource("StyleBoxLine_7t0tt")
 PopupMenu/styles/panel = SubResource("StyleBoxFlat_ga4xp")
 PopupMenu/styles/separator = SubResource("StyleBoxLine_7cn4a")
+ScrollContainer/constants/scrollbar_h_separation = 6
 SpinBox/colors/down_disabled_icon_modulate = Color(0.651, 0.616, 0.557, 0.5)
 SpinBox/colors/down_hover_icon_modulate = Color(0.788, 0.651, 0.42, 1)
 SpinBox/colors/down_icon_modulate = Color(0.914, 0.875, 0.78, 1)

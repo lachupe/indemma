@@ -166,13 +166,16 @@ each subsystem `stash(state)` their own when the frame is put away and `restore(
 
 - **the ceiling**, 8 GB: `INDEMMA_ROOM_BUDGET_GB` (`run.sh --room-budget-gb=N`). It is only lowered by
   `indemma/memory/cache_max_mb` or `--cache-max=MB`;
-- **the share**, half the physical RAM: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
-  `user://renderer.cfg`) or `--cache-ram=`;
+- **the share**, half the physical RAM for the whole game: `indemma/memory/cache_ram_mb` (megabytes or `"50%"`, also in
+  `user://renderer.cfg`) or `--cache-ram=`. A share in percent is the game's (ADR 0244): what the game holds beside its
+  kept rooms (`ProcessMemory`, resident + swapped) comes off it, never under `FLOOR_ROOMS` rooms ("the game's share");
+  a share in megabytes stays the cache's own;
 - **half of what is available**, read from `/proc/meminfo` MemAvailable on Linux, counting what the kept rooms hold.
 
 One more bound keeps the plan above the mark it reacts to: the bytes planned never exceed what the kept rooms hold plus
 what is available above the low-water mark (`BY_LOW_WATER`, "low water"), so a full cache does not push the machine
-under the mark and get evicted whole. It does not apply where available RAM is unknown.
+under the mark and get evicted whole. It does not apply where available RAM is unknown. The game's own pages in swap over
+the low-water mark count as low water too (MemAvailable does not see them; ADR 0244).
 
 Rooms follow at `ROOM_BYTES` (1.1 MiB a room, static and video memory together). Entries follow at one per 58 rooms,
 between 12 and 48. With no RAM figure (the web) the budget is `ROOMS_UNKNOWN` = 450 rooms. Under the low-water mark
@@ -289,7 +292,15 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 
 - The pass shows each *kind* on a hidden stage. A kind is a material or shader on a surface format and primitive.
   The kinds are `data/render/warm_kinds.json` plus `user://warm_kinds.json`, the kinds this machine met (up to
-  `RECORD_MOST` = 256). The pass waits for the worker threads to go idle, then shows the batch.
+  `RECORD_MOST` = 256; no shader made in code; a recorded kind that cannot be made is forgotten). The pass waits for
+  the worker threads to go idle, then shows the batch.
+- Only the shipped kinds hold the load (`held_and_later()`, ADR 0243); the twins, then the recorded kinds (newest
+  first), compile in the tail after the first view.
+- A pass gone through uncapped writes a stamp (`user://warm_up_stamp.json`, by device: Godot, build and shipped kinds,
+  device, view settings, shader cache files, pipeline cache present). A start whose stamp matches (`warm_by()`) holds
+  nothing: every kind goes to the tail and the world is built at once (ADR 0242). A tail that grows the shader cache
+  deletes the stamp. Online Play waits for `ShaderWarmup.done()` through `MapContext.world_ready()` (ADR 0209 item 3);
+  offline never waits.
 - `wanted()`: never headless or on Compatibility. `--warm-up=on|off` wins, then Game > Graphics…, then
   `default_on()`, which is on for Mobile and Forward+ on every adapter.
 - An Intel adapter defaults to `--warm-hold=hidden` and a pipeline-cache chunk of `INTEL_CHUNK_MB` = 64. Other
@@ -302,8 +313,8 @@ and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/
 - The sentinel: `user://warm_up.pending` is left during the pass, and a start that died leaves it behind.
   `DEATHS_MOST` = 2 deaths in a row for one renderer, adapter and driver (`user://warm_up.json`) switch the pass off
   there.
-- Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold at
-  40 ms a pipeline or more.
+- Caps: the load is held at most `SET_CAP_MS` = 300 s and the first view `VIEW_CAP_MS` = 120 s. A pass is cold with no
+  stamp for its device or where the shader cache gained a file during the set; a pipeline's time is no verdict.
 
 **Compatibility** keeps `MapLighting.warm_up()`: pieces drawn in the load's frames, capped at `WARM_CAP_MS` = 20 s.
 It is needed because GL builds a program per light and fog combination. For the same reason `MapLighting` never

@@ -65,7 +65,7 @@ func _init() -> void:
 	close_button.name = "Close"
 	# The one "×", a HIT x HIT target round a small glyph (FIX.452; a card keeps its TITLE head, decided by Fable 2026-11-12).
 	HudStyle.close_button(close_button)
-	close_button.add_theme_color_override("font_color", HudStyle.DIM)
+	close_button.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	close_button.focus_mode = Control.FOCUS_NONE
 	close_button.pressed.connect(close)
 	header.add_child(close_button)

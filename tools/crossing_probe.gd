@@ -268,15 +268,9 @@ func kept_cost() -> void:
 		before_nodes - node_count(), before_objects - int(Performance.get_monitor(Performance.OBJECT_COUNT)), float(taken["request"]),
 		int(taken["settle"]), most(taken["frames"]), float(taken["base"])])
 
-## The process's resident memory in MB (/proc/self/status, VmRSS), 0 where it is not told.
+## The process's resident memory in MB (ProcessMemory), 0 where it is not told.
 func rss_mb() -> float:
-	var file := FileAccess.open("/proc/self/status", FileAccess.READ)
-	if file == null:
-		return 0.0
-	for line: String in file.get_buffer(8192).get_string_from_utf8().split("\n"):
-		if line.begins_with("VmRSS:"):
-			return line.split(" ", false)[1].to_float() / 1024.0
-	return 0.0
+	return float(maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0))
 
 func room_name(id: String) -> String:
 	return str(app.catalogue.rooms[id].get("name", "")).replace(" ", "_") if app.catalogue.rooms.has(id) else "?"

@@ -288,10 +288,7 @@ static func stat_fields(path: String) -> PackedStringArray:
 	return text.substr(close + 2).split(" ", false) if close >= 0 else PackedStringArray()
 
 func swap_mb() -> float:
-	for line: String in read_text("/proc/self/status").split("\n"):
-		if line.begins_with("VmSwap:"):
-			return float(line.split(" ", false)[1]) / 1024.0
-	return -1.0
+	return float(TypedRead.int_of(ProcessMemory.read(), "swap_mb", -1))
 
 ## /proc/pressure/io "some" total (usec): the time some task of the machine waited on the disk.
 static func io_total_usec() -> int:

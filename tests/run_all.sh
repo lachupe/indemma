@@ -357,8 +357,14 @@ group() {
     GODOT_SLOT_TIMEOUT=0 tools/godot_slot.sh bash -c 'date +%s.%N > "$0"; exec "$@"' "$list.started" \
       env -u WAYLAND_DISPLAY INDEMMA_TIMEOUT="$(( TEST_TIMEOUT * 4 ))" \
       TEST_DEADLINE="$TEST_TIMEOUT" ./run.sh --headless --script tests/shared_runner.gd -- "--tests=$list" "--map=$map" \
-      > "$log" 2>&1
-    code=$?
+      2>&1 | head -c "$(( ${TEST_LOG_CAP_MB:-512} * 1024 * 1024 ))" > "$log"
+    code=${PIPESTATUS[0]}
+    if (( $(stat -c %s "$log") >= ${TEST_LOG_CAP_MB:-512} * 1024 * 1024 )); then
+      # FIX.894: a spewing test (an endless recursion's backtraces wrote 24.8 GB) is stopped at the cap: head closed the
+      # pipe, the runner died on it; the test it was in fails as RUNAWAY (shared_split.py).
+      echo "run_all.sh: the run's output passed ${TEST_LOG_CAP_MB:-512} MB; stopped as runaway" >> "$log"
+      code=141
+    fi
     at=$(date +%s.%N)
     if [[ -f "$list.started" ]]; then
       at=$(cat "$list.started")

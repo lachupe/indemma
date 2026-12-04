@@ -204,6 +204,22 @@ var _shown: String = ""
 var _ground: StyleBox
 var _fight_ground: StyleBoxFlat
 
+## A palette switch repaints the two grounds in place (they are built once). Written only where a colour differs: a
+## StyleBox's change is a theme change once more, and writing it unconditionally recursed without end (a 24.8 GB gate
+## log, 2026-12-04).
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_THEME_CHANGED or not _ground is StyleBoxFlat or _fight_ground == null:
+		return
+	var ground := Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA)
+	var edge := Color(HudStyle.ink(self, &"danger"), 0.7)
+	var flat := _ground as StyleBoxFlat
+	if flat.bg_color != ground:
+		flat.bg_color = ground
+	if _fight_ground.bg_color != ground:
+		_fight_ground.bg_color = ground
+	if _fight_ground.border_color != edge:
+		_fight_ground.border_color = edge
+
 func _init() -> void:
 	name = "TargetBar"
 	_ground = HudStyle.soft_panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.FIGHT_PILL_ALPHA), HudStyle.ROUND, 4.0, 2.0)
@@ -242,7 +258,7 @@ func _init() -> void:
 	HudStyle.soft_button(save, SAVE_TEXT)
 	save.name = "Save"
 	save.visible = false
-	save.add_theme_color_override("font_color", HudStyle.DANGER)
+	HudStyle.tint(save, &"danger")
 	save.pressed.connect(press_save)
 	for word: String in [ModeBadges.BOLD_MOOD, ModeBadges.CAREFUL_MOOD]:
 		var pill := Button.new()
@@ -809,7 +825,7 @@ func refresh() -> void:
 	label_it.disabled = labelling
 	label_it.modulate.a = WAITING_ALPHA if labelling else 1.0
 	# Beside a friend of the same keyword the label is the safe way: the button is lit.
-	label_it.add_theme_color_override("font_color", HudStyle.WARNING if beside else HudStyle.TEXT)
+	HudStyle.tint(label_it, &"warning" if beside else &"text")
 	var number: int = 0
 	for label: String in label_buttons:
 		number += 1
@@ -817,7 +833,7 @@ func refresh() -> void:
 		KeyHints.set_hint(label_buttons[label], label_keys[number])
 	for which: String in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
 		if friendly:
-			hit.add_theme_color_override(which, HudStyle.WARNING)
+			hit.add_theme_color_override(which, HudStyle.ink(hit, &"warning"))
 		else:
 			hit.remove_theme_color_override(which)
 	# The keys, as hints (KeyHints): each only where the key would do something.
@@ -855,14 +871,14 @@ func refresh() -> void:
 	buffer.add_theme_stylebox_override("disabled", _buffer_pill if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("hover", _buffer_hover if rescuable else _buffer_plain)
 	buffer.add_theme_stylebox_override("pressed", _buffer_pressed if rescuable else _buffer_plain)
-	var held_colour: Color = HudStyle.ink(buffer, &"danger") if held_self else HudStyle.TEXT
+	var held_colour: Color = HudStyle.ink(buffer, &"danger") if held_self else HudStyle.ink(buffer, &"text")
 	for which: String in ["font_color", "font_disabled_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
 		buffer.add_theme_color_override(which, held_colour)
 	target.text = name_text
 	target.visible = not name_text.is_empty()
 	word.text = sends
 	word.visible = not sends.is_empty()
-	word.add_theme_color_override("font_color", HudStyle.WARNING if lost or beside else HudStyle.DIM)
+	HudStyle.tint(word, &"warning" if lost or beside else &"text_dim")
 	health.visible = not name_text.is_empty()
 	# In steps, one segment for each of MUME's words from Awful to Healthy, always in the hit points' red (FIX.137).
 	var share: float = TargetMarker.fill_of(condition, maxf(health.size.x, HEALTH_SIZE.x) - 2.0) if not condition.is_empty() else -1.0
@@ -876,7 +892,7 @@ func refresh() -> void:
 	fight.text = pinned
 	fight.visible = not pinned.is_empty() and not is_folded(fight)
 	# Warm while the player is pinned: that is the state in which moving does not work.
-	fight.add_theme_color_override("font_color", HudStyle.WARNING if on_you > 0 else HudStyle.DIM)
+	HudStyle.tint(fight, &"warning" if on_you > 0 else &"text_dim")
 	pose.text = own
 	pose.visible = not own.is_empty() and not is_folded(pose)
 	# Lit while the player's own pick is gone, so that a click says "No target: Tab or click".

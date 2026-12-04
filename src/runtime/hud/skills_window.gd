@@ -123,7 +123,7 @@ func open() -> void:
 ## Asks MUME for its table again, quietly; the summary says when it could not go.
 func refresh() -> void:
 	if skills == null or not skills.request():
-		say("Not sent: no character in the game, or a request is still out.", HudStyle.WARNING)
+		say("Not sent: no character in the game, or a request is still out.", HudStyle.ink(null, &"warning"))
 	else:
 		say("Asked MUME for the list…")
 

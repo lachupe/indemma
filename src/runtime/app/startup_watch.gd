@@ -96,6 +96,9 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		ports.start.set_worker(null)
 		ports.ui.tell("Could not start map loader")
 		startup.fail("map", ports.ui.notice())
+		# No view is coming: the warm-up is told so, and ends (its rest in the tail), else online Play waits on it
+		# for the whole session (MapContext.world_ready()).
+		warmup.view_opening(null)
 
 ## Starts the shader warm-up with the first load (ShaderWarmup.begin(): where it is wanted, once per run), beside the
 ## loader thread. On Forward+ and Mobile this is the only pass: MapLighting's own, which draws each piece in the frame
@@ -128,6 +131,8 @@ func finish_load(result: Dictionary) -> void:
 	if result.has("error"):
 		ports.ui.tell(str(result["error"]))
 		ports.ui.update_status()
+		# As where the loader could not start: the warm-up ends without a view, so Play is not held behind it.
+		warmup.view_opening(null)
 		return
 	startup.begin("view")
 	# On a cold start the view opens with the root's 3D off, until what its rooms are drawn in is compiled.

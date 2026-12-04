@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.346"]
 owner: "unassigned"
+stage: "gate"
+branch: "fix/821-start-round1"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps

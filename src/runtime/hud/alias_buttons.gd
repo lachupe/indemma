@@ -67,7 +67,7 @@ class Rule extends Control:
 
 	func _draw() -> void:
 		var x: float = round(size.x * 0.5)
-		draw_line(Vector2(x, RULE_INSET), Vector2(x, maxf(size.y - RULE_INSET, RULE_INSET)), Color(HudStyle.EDGE, 0.5), 1.0)
+		draw_line(Vector2(x, RULE_INSET), Vector2(x, maxf(size.y - RULE_INSET, RULE_INSET)), Color(HudStyle.ink(null, &"outline"), 0.5), 1.0)
 
 ## Where the buttons come from: CommandEngine.effective_buttons(), and its two profiles for the moves.
 var engine: CommandEngine = null

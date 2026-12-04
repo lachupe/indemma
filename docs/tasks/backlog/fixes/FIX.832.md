@@ -74,3 +74,15 @@ Blockers / unverified: <explicit, or none>
   The after-bake test passes on that output.
 - Left for later slices: the Godot layout's own receipt for the 594 `waiting` elevation lines of rooms in spaces (found.gd's `hand`
   section, merged by this module), and slices b and c.
+
+### Slice c, side lines (Cities, 2026-12-04)
+
+- The side stage's hand lines answer in the one receipt book: bake/side_hand.py note_fates() notes each side of each sides_hand.json
+  line (row "<line> <room> <side>", field `side_line`) through hand_receipts.note(): `taken`, `moved` (why: the family's kind and the
+  reason) or `waiting` (why: unlaid, nothing of its family fits (FIX.843); city; another rule's kind; laid nothing; held; no record).
+- Deleted: side_hand.fates()/unapplied() and side_pieces.bin's header `hand_lines` (no reader in the game, tools or tests); the
+  `hand_unlaid` hold's proof (side_frames.unproven_holds(), side_hand.refused()) and the stage report read the book. The facts row
+  hand.receipt forbids `"hand_lines"` in bake/, tools/ and src/.
+- The book reaches the side stage from the story: world_bake.planes_stage() passes ctx.finished's receipts to side_pieces.after_planes()
+  and writes hand_receipts.json again after it (lean stage 1 keeps the story's write). A trial (side_pieces main()) uses a fresh book.
+- Drawn check: tests/test_hand_receipts_baked.py test_every_hand_side_line_is_answered (skips until the next bake: NEEDS BAKE).
