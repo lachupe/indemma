@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 15, package 0, baking 0, shots 82, live 0, user 16 (193 in flight).
+Counts: fixing 80, gate 15, package 0, baking 0, shots 83, live 0, user 16 (194 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -115,7 +115,7 @@ none
 
 none
 
-## shots (82) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (83) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -199,6 +199,7 @@ none
 - [FIX.871](../../docs/tasks/backlog/fixes/FIX.871.md) Seated mouths: other readers still list mouths_of(SEATED), verify add… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.878](../../docs/tasks/backlog/fixes/FIX.878.md) A built town room loses half its flat core to a neighbour's overlappi… (needs-verification, P2) — fix/town-core-878 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.890](../../docs/tasks/backlog/fixes/FIX.890.md) Quarter-cell town rooms share a core point with their neighbour, so t… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.900](../../docs/tasks/backlog/fixes/FIX.900.md) Landing tools round 2: land.sh refuses a fresh world with world-pendi… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 
