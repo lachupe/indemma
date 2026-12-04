@@ -1,0 +1,46 @@
+---
+id: "FIX.896"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.896 — A lone stone arch at Bree 117667 north (a portal into the Grand Hall of Eriador): a way's frame drawn where its side does not close
+## Goal and scope
+
+The laptop's view of 117667 (Bree, 117667 N | 119463 S; storage/dev-1204/fix833/) shows a lone stone arch where no wall closes the side.
+Cities found that the side stage lays nothing there: no pieces and no entrance row, on main and on wide2/cities. The rule wanted is "a way's
+frame stands only where its side closes". Cities applied it in the side stage; the client needs the same rule at its one owner.
+
+What the records say (main 570a0b780): the edge is a portal (way_kind portal) into space:grand-hall-of-eriador, entrance_model "inn",
+piece "window", portal.front "". It carries `doorway` {piece "gate", kit mannish}, and both faces' `wall` is "kit". The sides row has
+frame kit_gate (WaySides.frame_of(), from edge.doorway) and drawer "model:space:grand-hall-of-eriador", so WayObject should draw nothing there.
+Not the client's PlaceFronts (portal.front is empty) and not RoomArches (edge.arch is null). Still to name: the client code that stands the
+kit's gate piece on this side (a kit wall's doorway in the room's wall build, from face wall "kit"), or the entrance model's own frame.
+
+Fact and owner: way.side (WaySides.frame_of / drawer_of); the side's closing is the side stage's (Cities)
+
+## Acceptance
+
+- A way's frame (kit gate, arch) stands only where the side closes (a wall or face the side stage laid); an open side shows none.
+- One owner reads "the side closes" for the client's frame; a contract check forbids a frame on an open side.
+
+## Validation
+
+A headless probe of 117667's view: no gate piece under its north side; town_sides_smoke or a new check.
+
+## Decisions and evidence
+
+Coordinator relay from Cities, 2026-12-04. Caves read the records; filed for round 3 (not in wide2/caves: the drawing owner is not yet named).
+
+## Handoff / resume
+
+Updated: 2026-12-04 (Europe)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: probe 117667's built view (one Godot) for the node that holds the arch and its builder; then put the closing rule at that owner
+Blockers / unverified: which code draws the arch
