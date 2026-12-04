@@ -150,7 +150,7 @@ class MadeUpLayer(unittest.TestCase):
         # the stairwell (the catacomb at 4574), which the spec never named.
         layer = layer_of(self.path)
         layer["spaces"]["space:s2"] = {"rooms": ["map:1"], "display": "miniature", "front": "mume:9 west",
-                                       "stairwell_model": "res://x.glb", "origin": "hand", "evidence": "arrows (other tool)"}
+                                       "stairwell_model": "res://x.glb", "origin": "hand", "evidence": "MAPEDIT.593 arrows (other tool)"}
         with open(self.path, "w") as handle:
             json.dump(layer, handle)
         spec = copy.deepcopy(SPEC)

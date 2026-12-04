@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/chooser-types"
 ---
 
 # FIX.797 — One model record per place: what a hand or the words say is drawn; nothing dropped or swapped silently (root cause 2026-12-02)
@@ -298,6 +300,51 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+Slice 3a (2026-12-03, houses session): fix/one-chooser-fronts @ 65d29862d. house_spaces writes no way-in `model`; 111 rule rows migrated
+(restore <storage>/houses-sides-1202/chooser-3a/deleted-space-models.json). The chooser (DoorLook.entrance_model()) picks every rule front.
+Slice 3 (far law, ADR 0215 section 3): fix/far-law @ 2fdc2b4f1: buildings follow the trees' size_far, no hold.
+Slices 2 + 4 (near rule): fix/near-size @ 00c62e465 (contains 3a): bake/building_size.py near_size() (0.8 of the plot, storeys measured
+as the model's height over its door, the folk's door); 116 rule portal sizes migrated (restore <storage>/houses-sides-1202/near-size/);
+the hobbit door row 1.4 - 2.3.
+Slice 3b (parked until 2 + 4 land): fix/one-chooser-in-place: a room's `house_in_place` {icon, with}; Settlements.building_model() picks
+with DoorLook.in_place_model(); 251 room models migrated (restore <storage>/houses-sides-1202/chooser-3b/).
+The Shire rule (the Coordinator for the user, 2026-12-03: "not every hobbit house is a smial ... pick by the words (hole, burrow, bank,
+smial -> smial; house, cottage, inn -> the hobbit house family)"): in SHIRE_REGIONS, DoorLook.house_look() gives `smial` where the words
+match smial.HOLE_WORDS (the one list Settlements.is_smial() reads, "bank" added), `hobbit_house` for the house, cottage, inn and cabin
+families and for a house with no word of its own; mill, barn, farm, tent and the rest keep their families. The pieces of `hobbit_house`:
+Hobbit_Stone_Cottage, Hobbit_Thatched_Cottage, Hobbit_Low_Thatch (retagged from smial).
+Still to price and do: step 3 "whole" (Fable's 2026-12-03 review): 3c building_fronts TOWER/HOUSE/GATE_PICKS and side_houses into the
+one pool; 3d entrance_fronts.pick_piece() to the game's pick through found.json, house_waves VARIANTS/type_of() deleted.
+Look questions for the user: the tree ways drawn as miniatures (1891 N and 7 more) show no tree model.
+Slice 2 fix (w7 verify, 2026-12-03, 3a1fd3821): a rule's portal size is the layout's claim (`claim`: true), never the drawn box; the
+116 sizes are back as claims (the layout had laid whole cells and pushed 118427 W and 13420 N off their floors). FIX.835: a slid front's doorway.
+Slice 3b, H1 (Fable's night plan 2026-12-03): every model line of the hand layer says who chose it (21 traced to their tickets and specs
+and noted); only place_by_hand.py, hand_move.py, geo_tool.gd and mapedit_batch.py write the layer, the rest through
+place_by_hand.write_layer() (tests/test_fact_owners.py HandModels; facts row hand.model). The building chooser moved to the rooms layer
+(DoorLook.building_model(); the map layer marks an in-place room IN_PLACE for the bake's pads).
+Night plan order next: H2b (hand model receipts, ADR 0216 widened), then 3c with props_bake.frontage_look()/stable_pick() and
+town_houses.TOWN_HOUSES added, one hash (`pool_pick(pool, key)`), then 3d.
+Slice 3c-1 (fix/one-pool-3c): bake/model_pool.py pool_pick(pool, key), the one hash (the game's String.hash over the sorted pool),
+owner of facts row building.pool_pick; building_fronts' TOWER/HOUSE/GATE/BURNED tables name looks (tower_<people>, ruined_tower_<people>,
+city_gate_<people>, front_ruined_house, front_burned_house) whose models are the catalogue's (imported_pieces `entrance.looks`); crc32 and
+md5 picks gone from building_fronts, side_houses and props_bake (forbid; house_waves known until 3d). Visible: 13 frontage houses swap
+between their two looks, 4 Shire town rows start on another hobbit house; towers, gates, ruined houses none
+(<storage>/houses-sides-1202/pool-3c/variant-changes.json). Left for 3c-2: side_houses' 6 town-kit files and props_bake's rules looks
+into the one catalogue pool; town_houses.TOWN_HOUSES (empty, its models requested) to a look.
+3c-2: option A (the Coordinator, 2026-12-03): props_bake.frontage_look reads building.pool_pick; one catalogue is FEAT.474.
+Slice 3d-1 (fix/one-pick-3d): a way in's piece is picked once, in the edge bake: DoorLook.portal_of() writes the portal's
+`entrance_piece` (DoorLook.pick_piece(): the look's pool, String.hash of the place's stored seed, SpaceSchema.seed_of()); in_place_model()
+uses the same pick. bake/entrance_fronts.py reads it (piece_of_way()) and lost pick_piece(), numbers() and seed_of() (forbid). The real-edges
+tests wait for the bake (the shipped edges have no entrance_piece yet). 3d-2, priced apart: house_waves' census without models
+(type_of(), VARIANTS, ELVEN_VARIANTS, HOBBIT_HOMES and their crc32; the census types decide icon, size and refusals).
+
+Slice step 2 (2026-12-03, branch fix/chooser-types): the census's types into the one chooser. Huts take house looks, a house is read by
+its own rooms' names (EdgeWays `own_names`), the census's ruin words (HOUSE_RUIN_WORDS), Treehouse / larger hobbit holes / temple tagged;
+a building in place always takes a model (3b had drawn none for 233 of 258: the descriptions' "road", "path" read as no building).
+Migration rule (approved by the Coordinator, 2026-12-03, following ADR 0216 "never drop hand crafted models"): a line drops its model only
+where the one chooser picks that same model; every other keeps it with a note of who chose it (rooms: 35 dropped, 223 kept; the 111
+space lines: 23 drop, 88 keep once fix/restore-house-models merges). Waits on the trial bake's 30 before/after views
+(<storage>/houses-sides-1202/step2/views.md); then 3d-2 deletes type_of, VARIANTS and their crc32.
 Regression on w7 (the laptop's after views, 2026-12-03): step 3a deleted the 111 space `model` lines the waves wrote, and the one
 chooser (DoorLook.entrance_model()/house_look()) then drew generic huts and sheds: 972 W Small_Cabin, 1896 N Hobbit_Two_Wing, 580 S
 Village_Timber, 2840 N Hobbit_Stone_Cottage, 17882 W the Treehouse (gone). fix/restore-house-models puts the 111 back (their FEAT.271
@@ -305,6 +352,22 @@ evidence kept; the waves still write none) and drops 3a's OneChooser ratchet unt
 types (type_of(): Treehouse, Hobbit_Two_Wing, Village_Timber, Farmhouse...) move INTO the one chooser with their pools; only then do
 lines lose their model, with before/after views first. 3b, H2b and 3c-1 are held (the Coordinator).
 Lesson (the Coordinator, 2026-12-03): a migration that deletes hand or hand-layer lines needs its before/after views BEFORE it lands.
+Slice H1 (2026-12-03, branch fix/chooser-types, ADR 0232; Fable's review, the Coordinator's decision): a rule's model lives in the house
+census, data/overlays/house_census.json (OverlaySchema.HOUSE_CENSUS_LAYER, right under the hand layer in MapOverlay.DEFAULTS), written only
+by tools/house_waves.py write_census(). `house_waves.py --census-move` moved 223 room `house_model` lines (the step-2 223, mume:3790258's
+house_inside words staying on its hand line) and 102 space `model` lines (the restore's 88 and the 14 legend homes write_apart() had put
+under the user's "legendhome" words) out of layout_hand.json, dropped the 23 the chooser draws alike, and took the 111 `model` keys out of
+tools/place_by_hand/houses.json. Pictures do not move (<storage>/houses-sides-1202/h1/: probe_models before/after identical for 223 rooms,
+102 spaces and the whole map's house_models; the 23 dropped: the chooser's fresh pick is their own file, 23/23; space_dump --all identical;
+room_fingerprint 0 of 339 rooms differ). place_by_hand.who_chose() is the closed list (a MAPEDIT or FIX id, the user's words, `by`; a rule's
+words never) and write_layer() refuses the rest; FIX.736's wave_written()/waves_model() deleted; write_apart() writes the census. Model pick:
+a declared mirror, DoorLook.pool_pick() and model_pool.pool_pick() held to tests/fixtures/pool_pick.json on both sides; building.in_place_model
+moved to stage 4 (the game reading the record: FIX.849). entrance_models_smoke (now tier map) reads the drawn nodes: 12 lines drawn nowhere
+before and after (FIX.851, tests/drawn_models_ratchet.json). The rest of the rule output in the hand layer: FIX.850. The 16 moved room lines
+whose census row is no longer `in place` (their model kept as moved): 9 refused rows (A Small Garden fp:13ec924502f8, fp:1fbce660c853,
+fp:a4acf387f558; Josie's Smial fp:28b4735502d8; Earthen Cottage mume:11999839, mume:16086090, mume:5079313; Old Pantry mume:12950900,
+mume:2273859) and 7 rooms of `apart` legend homes (Entranceway fp:7aadcb5a49a4, fp:7f8bc5389a83, fp:8bd96b44e114, fp:94c83e8ed808;
+Colourful Study fp:b362b1a6fa8f, fp:cf04d5e50fca, fp:fb6dab6fee0c) (<storage>/houses-sides-1202/h1/refused-rows.txt).
 Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
 INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
 beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:

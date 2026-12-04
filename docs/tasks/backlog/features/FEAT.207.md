@@ -6,6 +6,8 @@ priority: "P2"
 area: "bake"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/bake-reach-1203"
 ---
 
 # FEAT.207 — The land bake re-bakes only what an edit reaches: a hand edit's impact assessed per place, not the whole map
@@ -106,6 +108,49 @@ instead of `full`; stale.py says the reach in one line. Expected for one hand ed
 touched tiles = 1-2 minutes, not "well under a minute" (that would need the story passes' shifts reused). Faithful by construction
 within the verify's tolerances; byte-equal outside the touched tiles. Validation as in the ticket (one hand height, one layout room
 line; incremental against full on the same tree, between packages, the exclusive lane).
+
+
+### Slice 2026-12-03 (branch perf/bake-reach-1203, ADR 0239): measured, and two parts that were baked for nothing
+
+The user, 2026-12-03: "It feels like whatever we do, bake takes like an hour". Measured on the kept releases of that day (their step logs).
+
+Stage 7 (stage 2), 743 s quiet / 875 s busy: fine_field 100-137 (stamp 14, surface 65-83: all 283 tiles solved again; coarse bodies 6, side
+plan 14), write 20, planes 207 (join 100-113 on one core: mouth_land 30, settle_courses 27, decks 15; tiles 49-52: 44 of 62 solved again for 54
+notches; room planes 18-20), paint 24, ways 3, cover 11, side pieces with the cave shell 322-340. The "untimed 7 minutes" are that last part:
+it is clocked on the stage's closing line, which a failed run never prints. Inside it (a copy of the world, busy machine): the land's pass
+`side_pieces.run()` 167 s on one core, its verify 35 s, the frames 78 s, and the cave shell 150-260 s of wall time, about 1,700 task seconds
+(hidden ways 745, tiles 470, rooms 275 of which Goblin-town's one task 135-227 s, plans 155, prep 55).
+Stage 5 (stage 1), 690-774 s: two story passes 195 (solve 35 each, fine_field 42-68, the mountains a cache miss in each), the real pass 228
+(solve + land 44, stamp 34, surface 99, side plan 14, write 9), planes 289 (all 62 tiles 97, join 130, room planes 19).
+Stage 4, edges: 192-204 s, one Godot thread.
+
+Built:
+- F1, stage 2 reads stage 1's surface back again. FEAT.107's resume missed in every release (`surface: no state kept ...: value ridges`): the
+  coarse bodies read the desolation record from OUT/cover.json, stage 1's OUT (the keep folder's land) never has one and stage 2's (data/world)
+  holds the release before's: 1255 against 1245 land records, other ridges, another key. Stage 1's real pass now names stage 2's folder
+  (`world_bake.py --desolation-of`, `recipe.py` `world`, release.sh); the story passes plan as before. The plans' call cache names the record's
+  file. Changed on purpose: stage 1's land now has stage 2's ridges, so the ledges and the way records are planned on the land stage 2 notches.
+  Proof on copies of the kept release (stage 2's fine_field and write, from the kept land snapshot): solved again against stage 1 with
+  the record then stage 2 reading back: every file the same bytes but the `timing` seconds in surface.json and world.json (and the gzip
+  header of room_land.json.gz, its content the same); the fine stage 148-185 s solved, 23 s read back on a busy machine (a release: about
+  115 s to 20 s).
+- F2, the cave shell's tasks kept (`bake/call_cache.py` TaskStore, `bake/cave_shell/step.py`): each storey's plan, tiles, rooms and hidden-way
+  task by the step's code, the files its modules read when imported, its arguments' bytes and the files it opened. Proof on a copy of the
+  world: cold 227 s, warm 23 s (3057 tasks read back, 0 baked), cave_shell.bin, play_zones_cave.json and the way records the same bytes as
+  main's in both. The store: about 74 MB a generation, 1 GB kept.
+
+Not built, ranked by what a release would save (each needs its own slice):
+1. The desolation record made before the coarse bodies in the same bake (today both stages read the bake before's cover.json: the land depends
+   on what the last bake left in the folder). Changes bytes (cover.json holds 19,067 of the 20,597 records `desolation.run()` makes): a design call.
+2. The cave shell's key is the step's whole import graph (201 files: any bake code edit bakes every cave again). Cut the imports of
+   bake/cave_shell down to what it runs; and split rooms_task by rooms (one task is the cold bake's whole wall time).
+3. `side_pieces.run()`, 167 s on one core, and its verify 35 s: per side with shared tables; a store by side needs the tables it reads named first.
+4. The planes' join, 100-130 s on one core in BOTH stages: stage 2 differs from stage 1 only at 54 notches (526 points). A window of the join
+   about the notches, or the notch laid after stage 1's planes with no second planes stage (changes bytes: a design call), saves up to 200 s.
+5. The story passes, 195 s: their cache's key is the code of 103 files, so a side-pieces edit runs them again. Narrow the key to what the passes run.
+6. Stage 2's tiles: 44 of 62 solved again for 54 notches (10 cells about each, tiles of 35 cells): smaller tiles or a tighter reach.
+7. Edges, 192 s in one Godot thread: the rooms mode (3d above) run in shards and merged.
+8. Call cache across stages: the coarse bodies and the side plan (20 s) never hit in stage 2, their keys hold OUT's land files by path.
 
 Next action: the area bake (FEAT.223's jobs), the record stays open for it
 bake/touched.py, bake/release.sh, tools/world_bake.py (land_stage window), bake/fine_stage.py (stamp window).
