@@ -38,6 +38,7 @@ stands, a gate, laid]) against the pieces:
 and prints the towns' rings by kind and the exceptions by reason.
 
     python3 tools/place_walls_census.py [--world=DIR] [--map=MAP] [--out=DIR] [--examples=N] [--rooms=ID,...] [--json]
+    python3 tools/place_walls_census.py --stretches [--world=DIR] [--pieces=BIN] [--json]     FIX.793 T3: positions with two keys' pieces, by rule (two_key_census())
     python3 tools/place_walls_census.py --miniatures [--rooms=ID,...] [--out=DIR] [--json]     the miniatures' four fault classes (FEAT.360; see below);
         their unnamed counts are report-only bands of data/count_bands.json (miniature_land_sides, ...; FEAT.361): a line each, never a failure
 
@@ -1154,6 +1155,170 @@ def run_miniatures(world, found_path, map_path=""):
     return miniature_census(table, found, head, rec, cells, read_ways(world))
 
 
+TWO_KEY_CLASSES = ("double", "one_floor", "end_meet", "corner", "own_corner", "apart", "inside_apart", "pseudo")
+# FIX.793 T3, the census of positions with two keys' pieces (`--stretches`). Two closing pieces of two keys, in one frame and storey, whose
+# heights meet and whose centres stand within half the narrower one's footprint, are one position. Its class, by rule (the first that fits;
+# a position's class is its worst pair's):
+#   pseudo        a key that names no face of a room (a ring, a dress, a lip, steps: bake/side_stretches.faces_of()): no side's course
+#   inside_apart  a building's inside walls (the header's `inside_only`) not shown to the other key's rooms: never drawn together
+#   own_corner    the two keys name two sides of one room meeting at its corner (one room's own two lines)
+#   corner        two lines across each other (a north or south side against an east or west one): two courses meeting at a corner
+#   end_meet      two keys on one line whose stretches (side_stretches.line_of(), else their pieces' centres) overlap by no more than
+#                 side_stretches.LEAST: two stretches' end pieces meeting where the stretches meet (owners()'s rule)
+#   apart         two keys the bake never draws together (two storeys of the map; two decks of one cell, side_frames.storey_decks();
+#                 side_stretches.drawn_together():
+#                 one room over the other on one rectangle,
+#                 another storey of one miniature drawn one at a time): two storeys' walls, never one course laid twice
+#   one_floor     two keys the bake draws apart by their floors (one room over the other, not storeys shown one at a time) whose pieces stand on one floor (their bases' medians within FLOOR_AGREE): a
+#                 storey's course laid on another storey's floor (a watchtower's top railed on the ground under it): a fault of where the
+#                 course stands, not of who owns the stretch
+#   double        two keys' courses on one line (or two parallel lines one footprint apart) drawn together: a stretch laid twice (T3: 0)
+AXIS = {"north": "x", "south": "x", "east": "y", "west": "y"}
+
+
+def key_faces(key):
+    """[(room, side)] of a side's key, None for a key that names no room's face (bake/side_stretches.faces_of())."""
+    from bake import side_stretches  # noqa: PLC0415
+    return side_stretches.faces_of(key)
+
+
+FLOOR_AGREE = 0.3       # units: bake/side_stand.FLOOR_AGREE
+
+
+def pair_class(k1, k2, inside, reach=None, world=None, together=None, base=None):
+    """The class (TWO_KEY_CLASSES) of a position two keys' pieces share (two_key_census()). `reach(key, axis)`: (lo, hi) of the key's piece
+    centres along a line of `axis` (world units) in the position's frame and storey; `world`: the bake's world (load_census_world()) whose
+    rooms give each key its stretch (side_stretches.line_of()); `together`: side_stretches.drawn_together(world)."""
+    from bake import side_stretches as ss  # noqa: PLC0415
+    f1, f2 = key_faces(k1), key_faces(k2)
+    if not f1 or not f2:
+        return "pseudo"
+    r1, r2 = {r for r, _ in f1}, {r for r, _ in f2}
+    if (k1 in inside and not r2 <= set(inside[k1])) or (k2 in inside and not r1 <= set(inside[k2])):
+        return "inside_apart"
+    a1, a2 = {AXIS[s] for _, s in f1}, {AXIS[s] for _, s in f2}
+    if not a1 & a2:
+        return "own_corner" if r1 & r2 else "corner"
+    e1, e2 = (ss.edges_of((world or {}).get("census_edges") or {}, {k: ()})[k] for k in (k1, k2))
+    rooms = (world or {}).get("rooms") or {}
+    l1, l2 = ss.line_of(rooms, e1), ss.line_of(rooms, e2)
+    if l1 is not None and l2 is not None and l1[0][:2] == l2[0][:2]:
+        if min(l1[2], l2[2]) - max(l1[1], l2[1]) <= ss.LEAST:
+            return "end_meet"
+    elif reach is not None:
+        axis = next(iter(a1 & a2))
+        (lo1, hi1), (lo2, hi2) = reach(k1, axis), reach(k2, axis)
+        if min(hi1, hi2) - max(lo1, lo2) <= ss.LEAST * ss.cb.CELL:
+            return "end_meet"
+    from bake import side_small as sm  # noqa: PLC0415
+    storeys = (world or {}).get("mini_storeys")
+    if sm.twin_unseen(storeys, e1, e2) or sm.twin_unseen(storeys, e2, e1):
+        return "apart"          # two storeys of one miniature, drawn one at a time
+    deck = [max([int((rooms.get(r) or {}).get("deck") or 0) for r in rs] or [0]) for rs in (r1, r2)]
+    storey = l1 is not None and l2 is not None and l1[0][2] != l2[0][2]       # two storeys of the map: two lines (side_stretches.line_of())
+    if deck[0] != deck[1] or storey:      # two decks of one cell and storey: laid by two passes, each on its own floor (side_frames.storey_decks())
+        return "one_floor" if base is not None and abs(base(k1) - base(k2)) <= FLOOR_AGREE else "apart"
+    if together is not None and not together(e1, e2):
+        return "one_floor" if base is not None and abs(base(k1) - base(k2)) <= FLOOR_AGREE else "apart"
+    return "double"
+
+
+def load_census_world(world_dir_, map_path, overlays_dir):
+    """The bake's world for the census (bake/side_pieces.stage()'s first steps): the rooms where the game draws them, their floors and the
+    miniatures' storeys, so the census reads a key's stretch and "drawn together" by the bake's own rules."""
+    from bake import coarse_bodies as cb, side_miniature as smi_, side_pieces as sp  # noqa: PLC0415
+    with open(os.path.join(world_dir_, "heights.json"), encoding="utf-8") as handle:
+        heights = json.load(handle)
+    floors = sp.drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
+    table = cb.read_edges(os.path.join(world_dir_, "edges.json.gz"))
+    world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), world_dir_)
+    smi_.load(world, table, overlays_dir)
+    world["census_edges"] = {e["key"]: e for e in table["edges"]}
+    world["frame_worlds"] = {fid: frame_world(world, frame) for fid, frame in (table.get("frames") or {}).items()}
+    return world
+
+
+def frame_world(world, frame):
+    """The census world of a local frame: its rooms where its rows draw them (bake/side_frames.storey_rooms()'s rule: the row's rectangle,
+    floor and scale), the miniatures' storeys of the whole world."""
+    from bake import side_frames as sf  # noqa: PLC0415
+    rooms = {}
+    for rid, row in (frame.get("rooms") or {}).items():
+        rect = sf.rect_of(row)
+        rooms[rid] = {"x": int(math.floor((rect[0] + rect[2]) / 2.0)), "y": int(math.floor((rect[1] + rect[3]) / 2.0)), "z": 0,
+                      "floor": float(row[5]), "rect": rect}
+        if min(float(row[2]), float(row[3]), float(row[6])) < sf.FULL:
+            rooms[rid]["scale"] = min(float(row[6]), 1.0)
+    from bake import coarse_bodies as cb  # noqa: PLC0415
+    cb.decks_of(rooms)
+    return {"rooms": rooms, "mini_storeys": world.get("mini_storeys"), "plates": {}, "census_edges": world.get("census_edges")}
+
+
+def two_key_census(path, examples=12, world=None):
+    """{"counts": {class: positions}, "examples": {class: [(key, key, frame, storey, x, y)]}} of side_pieces.bin at `path`: every position
+    where closing pieces of two keys stand (TWO_KEY_CLASSES). A way's furniture (OPENING_ROLES) is its door's, never a course. `world`:
+    load_census_world()'s, for the bake's own stretches and drawn-together rule (without it, every pair on one line drawn together)."""
+    from bake import side_stretches as ss  # noqa: PLC0415
+    import numpy as np
+    head, rec = read_pieces(path)
+    frames = head["frames"]
+    worlds = {0: world} if world is not None else {}
+    if world is not None:
+        worlds.update({i: (world.get("frame_worlds") or {}).get(fid) for i, fid in enumerate(frames) if i})
+    togethers = {i: ss.drawn_together(w) for i, w in worlds.items() if w is not None}
+    tile = float(head["tile"])
+    n = len(rec)
+    x, y = np.zeros(n), np.zeros(n)
+    frame, storey = np.zeros(n, int), np.zeros(n, int)
+    for tx, ty, first, count, fr, st in head["tiles"]:
+        x[first:first + count], y[first:first + count] = tx * tile, ty * tile
+        frame[first:first + count], storey[first:first + count] = fr, st
+    x += rec["x"] / 65535.0 * tile
+    y += rec["y"] / 65535.0 * tile
+    z0 = rec["z"] / 100.0
+    z1 = z0 + rec["h"] / 100.0
+    w = rec["w"] / 100.0
+    roles = head["roles"]
+    way = np.array([r in OPENING_ROLES for r in roles], bool)[rec["role"] & 0x7F]
+    kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
+    keep = np.nonzero((((rec["role"] & 0x80) != 0) | kit) & ~way)[0]
+    keys, inside = head["edges"], head.get("inside_only") or {}
+    cells = collections.defaultdict(list)
+    for i in keep:
+        cells[(int(frame[i]), int(storey[i]), int(math.floor(x[i])), int(math.floor(y[i])))].append(int(i))
+    seen = {}
+    for (fr, st, cx, cy), ids in cells.items():
+        near = [j for dx in (-2, -1, 0, 1, 2) for dy in (-2, -1, 0, 1, 2) for j in cells.get((fr, st, cx + dx, cy + dy), ())]
+        for i in ids:
+            for j in near:
+                if j <= i or rec["edge"][i] == rec["edge"][j]:
+                    continue
+                if math.hypot(x[i] - x[j], y[i] - y[j]) >= min(w[i], w[j]) / 2.0 or min(z1[i], z1[j]) - max(z0[i], z0[j]) <= 0.0:
+                    continue
+                k1, k2 = sorted((keys[rec["edge"][i]], keys[rec["edge"][j]]))
+                at = (fr, st, round((x[i] + x[j]) / 2.0), round((y[i] + y[j]) / 2.0))
+                seen.setdefault(at, set()).add((k1, k2))
+    spans = {}
+    for i in keep:
+        for axis, t in (("x", x[i]), ("y", y[i])):
+            lo, hi = spans.get((int(frame[i]), int(storey[i]), int(rec["edge"][i]), axis), (t, t))
+            spans[(int(frame[i]), int(storey[i]), int(rec["edge"][i]), axis)] = (min(lo, t), max(hi, t))
+    index = {k: i for i, k in enumerate(keys)}
+    bases = collections.defaultdict(list)
+    for i in keep:
+        bases[(int(frame[i]), int(storey[i]), int(rec["edge"][i]))].append(float(z0[i]))
+    medians = {k: float(np.median(v)) for k, v in bases.items()}
+    counts, out, pairs_of = collections.Counter(), collections.defaultdict(list), collections.defaultdict(collections.Counter)
+    for at, pairs in sorted(seen.items()):
+        classes = {pair_class(k1, k2, inside, lambda k, axis, at=at: spans[(at[0], at[1], index[k], axis)], worlds.get(at[0]), togethers.get(at[0]), lambda k, at=at: medians[(at[0], at[1], index[k])]): (k1, k2) for k1, k2 in sorted(pairs)}
+        cls = next(c for c in TWO_KEY_CLASSES if c in classes)        # a position's worst class: a double anywhere in it is a double
+        counts[cls] += 1
+        pairs_of[cls][classes[cls] + (head["frames"][at[0]], at[1])] += 1
+        if len(out[cls]) < examples:
+            out[cls].append(classes[cls] + (head["frames"][at[0]], at[1], at[2], at[3]))
+    return {"positions": len(seen), "counts": {c: counts[c] for c in TWO_KEY_CLASSES}, "examples": dict(out), "pairs": pairs_of}
+
+
 def run(world, map_path, found_path, ring=False, buildings=False):
     from bake import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
@@ -1185,8 +1350,22 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--miniatures", action="store_true", help="the miniatures' wall detectors (FEAT.360): four classes of fault at a miniature")
     ap.add_argument("--buildings", action="store_true", help="the buildings' census (FIX.616): every building room's sides with no exit")
+    ap.add_argument("--stretches", action="store_true", help="FIX.793 T3: the positions with two keys' pieces, by class (TWO_KEY_CLASSES)")
+    ap.add_argument("--overlays", default=os.path.join(store_paths.ROOT, "data", "overlays"))
+    ap.add_argument("--pieces", default="", help="with --stretches: a side_pieces.bin other than the world folder's (a trial's)")
     args = ap.parse_args(argv)
     world = world_dir(args.world)
+    if args.stretches:
+        got = two_key_census(args.pieces or os.path.join(world, "side_pieces.bin"), args.examples, load_census_world(world, args.map or mapxml.default_map(), args.overlays))
+        if args.json:
+            print(json.dumps({"positions": got["positions"], "counts": got["counts"],
+                              "pairs": {c: sorted([list(k) + [n] for k, n in v.items()], key=lambda r: -r[-1]) for c, v in got["pairs"].items()}}, indent=1))
+            return 0
+        print("two keys' pieces at one position (FIX.793 T3): %d positions; %s" % (got["positions"], ", ".join("%s %d" % kv for kv in got["counts"].items())))
+        for c in ("double", "one_floor"):
+            for k, n in got["pairs"].get(c, collections.Counter()).most_common(args.examples):
+                print("   %-9s %3d  %s + %s  [%s storey %s]" % ((c, n) + k))
+        return 0
     if args.miniatures:
         minis, mrows = run_miniatures(world, args.found, args.map)
         if args.rooms:

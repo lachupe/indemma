@@ -470,7 +470,8 @@
    "record": "data/world/side_pieces.bin#held",
    "readers": [
     "bake/city_ring.py",
-    "bake/side_pieces.py"
+    "bake/side_pieces.py",
+    "tools/place_walls_census.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -479,6 +480,12 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 S4b"
+    },
+    {
+     "pattern": "\\{k: \"twin\" for k",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S3: a twin's hold is one rule, side_stretches.twin_holds() (TWIN where its twin lays, HELD where another key's course does)"
     },
     {
      "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
