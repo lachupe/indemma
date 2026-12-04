@@ -276,6 +276,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0235 — Windows take the area up to the player's frame; the inventory fills most of it](0235-windows-take-the-area-up-to-the-player-frame.md) · accepted · ui, hud
 - [0236 — A key runs on press unless a bound combo names it; every key is a rebindable binding](0236-a-key-runs-on-press-unless-a-bound-combo-names-it-every-key-is-a-rebin.md) · accepted · ui, input
 - [0238 — A key cycles a list its setting owns; a held key peeks through one owner](0238-a-key-cycles-a-list-its-setting-owns-a-held-key-peeks-through-one-owne.md) · accepted · ui, input
+- [0250 — Bug tickets carry engine errors and system information; change requests do not](0250-bug-tickets-carry-engine-errors-and-system-information-change-requests.md) · accepted · privacy, ui
 
 ## By tag
 
@@ -353,6 +354,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
+- **privacy**: 0250
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210
@@ -384,7 +386,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234

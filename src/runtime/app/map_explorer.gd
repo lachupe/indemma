@@ -153,7 +153,7 @@ var ground_cover := GroundCover.new(readers.map_match)
 var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts) # src/runtime/app/session_controller.gd: callers use it directly (FEAT.88)
 ## The engine's errors and warnings of this run with their script backtraces (FEAT.505 slice 5b): a logger only in the
-## game itself (_ready() adds it, _exit_tree() removes it); a #createticket carries them (ExplorerRoot wires it).
+## game itself (_enter_tree() adds it, _exit_tree() removes it); a #createticket carries them (ExplorerRoot wires it).
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
 ## What is known about MUME's creatures, and the body a hand gave each one. F7 shows it.
@@ -275,14 +275,18 @@ var game_away: String = ""
 # -- Walker (src/runtime/app/walker.gd): callers use it directly (FEAT.88).
 var walker: Walker = Walker.new(contexts)
 
+## The engine's errors with their backtraces kept from the earliest moment this node knows it is the game (its children's
+## _ready() come before its own): ErrorRing, FEAT.505 5b.
+func _enter_tree() -> void:
+	if not _error_ring_added and get_tree().current_scene == self:
+		OS.add_logger(error_ring)
+		_error_ring_added = true
+
 func _ready() -> void:
 	# The game's one writer of files in play (IoQueue, TODO P.18), first, so that nothing below writes on the main
 	# thread. Its quiet moments, when the databases may save sooner: resting, sleeping or not connected. Only for the
 	# game itself (the main scene): a test that builds this node keeps writing at once, and reads what it wrote.
 	if get_tree().current_scene == self:
-		# The engine's errors with their backtraces, kept for a #createticket from here on (ErrorRing, FEAT.505 5b).
-		OS.add_logger(error_ring)
-		_error_ring_added = true
 		# The user folder under the project's old name moved over, once, before anything reads it (FEAT.441).
 		var migrated: String = UserDataMigration.at_start(GraphicsSettings.SECTION)
 		if not migrated.is_empty():
