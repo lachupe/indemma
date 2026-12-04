@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane7-figures"
 ---
 
 # FIX.805 — How big a figure is: one size table, not two size-word tables and five height literals
@@ -69,3 +71,12 @@ Implemented: nothing yet; the registry row figure.size lists the copies.
 Validation: none
 Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
 Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
+
+Slice 1 (2026-12-04, branch fix/lane7-figures, Lane 7 group B worker):
+- RoomMobs SIZE_WORDS, SIZE_BOUNDS and size_factor() deleted (the catalogue is never null there; size_of() is the one table);
+  its 1.7 literals read EntityView.HEIGHT. SocialBillboard.DEFAULT_HEIGHT deleted (EntityView.HEIGHT, also in
+  social_director.gd). RoomOccupants.FIGURE_HEIGHT 1.8 deleted: a click measures the figure's drawn height
+  (FigurePick.drawn_height(): EntityView.figure_height()). EquipmentDoll.FIGURE_HEIGHT reads EntityView.MANNEQUIN_HEIGHT.
+- Row figure.size: both forbid `known` lists empty, settled, drawn_check room_mobs_smoke check_sizes (each figure as drawn
+  is built and picked at the catalogue's height, its meshes about that tall).
+- Unverified: pictures.

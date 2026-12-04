@@ -36,12 +36,6 @@ const ROLES: Array[String] = ["notable", "guildmaster", "shopkeeper", "innkeeper
 ## What an entry names to find its NPC; never inherited through `like`, with the entry's own name
 ## for the plate and its evidence.
 const MATCH_FIELDS: Array[String] = ["names", "lines", "local_names", "rooms", "title", "evidence", "verified", "marks", "like"]
-## The pieces of a room a keeper stands in front of, best first, by role.
-const KEEPER_ANCHORS: Dictionary = {
-	"shopkeeper": ["counter", "stall"],
-	"innkeeper": ["counter"],
-	"guildmaster": ["altar", "shelf", "weapon_rack", "table", "guild_banner", "banner_small", "target"],
-}
 ## A room that sells but lets no rooms still has its bartender behind the counter, and an inn its
 ## shopkeeper: where a room's flags give one of these roles and not the other, the other shares its
 ## spot.
@@ -435,96 +429,35 @@ func default_spots(room: String, hand: Dictionary) -> Dictionary:
 			continue
 		var lateral: float = KEEPER_LATERAL[index % KEEPER_LATERAL.size()] if roles.size() > 1 else 0.0
 		spots[role] = RoomLayout.keeper_spot(occupants.viewer, occupants.look, occupants.room_rect, anchors_for(room, role),
-			lateral, taken_in(room) + ctx.ui.objects_view.taken(), RoomOccupantsFloor.keeper_seer(occupants))
+			lateral, taken_in(room) + ctx.ui.objects_view.taken(), RoomOccupantsFloor.keeper_seer(occupants), keeper_stands(room))
 	for role: String in roles:
 		var shared: String = str(SHARED_ROLES.get(role, ""))
 		if not shared.is_empty() and not shared in roles and not spots.has(shared):
 			spots[shared] = spots[role]
 	return spots
 
-## The room's built pieces a role belongs at, best first, as RoomLayout.keeper_spot takes them:
-## where each stands, the way it faces, and how far in front of it a person stands.
+## The room's built pieces a role belongs at, best first, in the world, as RoomLayout.keeper_spot takes them
+## (FigureFloor.anchors(), the one reading of them: figure.spot).
 func anchors_for(room: String, role: String) -> Array:
-	var anchors: Array = []
-	var view: Node = ctx.map.window().views.get(room)
-	var props: Node = view.get_node_or_null("Props") if view != null else null
-	if props == null:
-		return anchors
-	for kind: String in KEEPER_ANCHORS.get(role, []):
-		for holder: Node in props.get_children():
-			if not holder is Node3D or str(holder.get_meta("kind", "")) != kind:
-				continue
-			var placed := holder as Node3D
-			var extent: AABB = placed.get_meta("extent", AABB())
-			var front: Vector3 = placed.global_transform.basis.z
-			anchors.append({"at": placed.global_position, "front": front,
-				"reach": maxf(extent.end.z, 0.3) * placed.scale.z + 0.8})
-	return anchors
+	return FigureFloor.anchors(ctx.map.window().views.get(room) as MapRoomView, role)
 
-## What stands on the room's floor, in the world, as RoomLayout.keeper_spot takes it: the scatter
-## and the town's pieces MapProps keeps props out of, and the props themselves.
+## What stands on the room's floor, in the world, as RoomLayout.keeper_spot and the crowd take it (FigureFloor.taken(),
+## the one reading of it: figure.spot).
 func taken_in(room: String) -> Array[Vector3]:
-	var taken: Array[Vector3] = []
-	var view: MapRoomView = ctx.map.window().views.get(room)
-	if view == null:
-		return taken
-	# Through the room's whole transform, and as much smaller as it is drawn: the view's position alone put a miniature's
-	# pieces -- the Prancing Pony's tables -- where they would stand at full size, and the crowd stood in them
-	# (tools/figures_ground_probe.gd, docs/current/props-and-figures.md, "The room's people").
-	for spot: Vector3 in PropSlots.occupied(view):
-		taken.append(placed_circle(view, spot))
-	taken.append_array(band_pieces(view))
-	var props := view.get_node_or_null("Props") as Node3D
-	if props == null:
-		return taken
-	for holder: Node in props.get_children():
-		var placed := holder as Node3D
-		if placed == null:
-			continue
-		var spec: Dictionary = RoomProps.kinds().get(str(placed.get_meta("kind", "")), {})
-		if spec.is_empty() or str(spec.get("place", "")) == "span":
-			continue
-		for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
-			taken.append(placed_circle(props, spot))
-	return taken
+	return FigureFloor.taken(ctx.map.window().views.get(room) as MapRoomView)
 
-## How high over its foot a band's piece must stand to keep the crowd off, and how wide: lower or narrower pieces --
-## a cobble, a tuft -- are stepped among.
-const BAND_PIECE_HEIGHT: float = 0.35
-const BAND_PIECE_RADIUS: float = 0.2
-## The widest a band's piece keeps the crowd off: a tree's crown spreads far wider than its trunk.
-const BAND_PIECE_WIDEST: float = 1.5
-
-## The pieces RoomBands lays along a room's sides -- rocks, boulders, hedges, trees, cobbles -- as circles in the world
-## (x, z, radius), each its own mesh's footprint as it is placed. PropSlots.occupied() reads the room's own scatter
-## only, and 15 of 160 places of a crowd in steep and field rooms stood in a band's piece
-## (tools/figures_ground_probe.gd, docs/current/props-and-figures.md, "The room's people"); the first block of the walkable record proposed there.
-static func band_pieces(view: MapRoomView) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	# Its own sides' and the edges' it laid or claimed in the window's layer (EdgeLayer.held_by(), FEAT.132).
-	var found_all: Array[Node] = []
-	for root: Node in EdgeLayer.held_by(view):
-		found_all.append_array(root.find_children("Band*", "MultiMeshInstance3D", true, false))
-	for found: Node in found_all:
-		var batch := found as MultiMeshInstance3D
-		if not batch.has_meta("band") or batch.multimesh == null or batch.multimesh.mesh == null:
-			continue
-		var box: AABB = batch.multimesh.mesh.get_aabb()
-		for pose: Transform3D in BatchPoses.of(batch):
-			var placed: AABB = (batch.global_transform * pose) * box
-			var foot: Vector3 = batch.global_transform * pose.origin
-			var radius: float = minf(maxf(placed.size.x, placed.size.z) * 0.5, BAND_PIECE_WIDEST)
-			if placed.end.y - foot.y < BAND_PIECE_HEIGHT or radius < BAND_PIECE_RADIUS:
-				continue
-			var middle: Vector3 = placed.get_center()
-			result.append(Vector3(middle.x, middle.z, radius))
-	return result
-
-## A circle on the floor of `frame` (x, z, radius, MapProps' form) in the world, in the same form.
-static func placed_circle(frame: Node3D, spot: Vector3) -> Vector3:
-	var at: Vector3 = frame.global_transform * Vector3(spot.x, 0.0, spot.y)
-	var across: Vector3 = frame.global_transform.basis * Vector3(spot.z, 0.0, 0.0)
-	return Vector3(at.x, at.z, Vector2(across.x, across.z).length())
+## The room's floor rule for a keeper's spot, in the world (FigureFloor.allows(): off the ways in and the wells, not held to
+## the active area; FIX.364: the armourer stood in the only doorway).
+func keeper_stands(room: String) -> Callable:
+	var view := ctx.map.window().views.get(room) as MapRoomView
+	if view == null or not view.is_inside_tree():
+		return Callable()
+	var doors: Array[Vector3] = []
+	for door: Vector3 in FigureFloor.doorways(view):
+		doors.append(view.to_global(door))
+	var to_view: Transform3D = view.global_transform.affine_inverse()
+	return func(point: Vector3) -> bool:
+		return FigureFloor.allows(view, point, RoomLayout.KEEPER_RADIUS, [], doors, to_view, false)
 
 # -- Keepers: who keeps what ----------------------------------------------------------------------
 #

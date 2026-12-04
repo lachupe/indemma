@@ -1681,9 +1681,9 @@
    "record": "data/creature_catalogue.json (size_words, height), data/races.json",
    "readers": [
     "src/runtime/world/room_mobs.gd",
-    "src/runtime/world/room_occupants.gd",
     "src/runtime/world/figure_pick.gd",
-    "src/runtime/bodies/social_billboard.gd"
+    "src/runtime/bodies/social_billboard.gd",
+    "src/runtime/hud/equipment_doll.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -1693,28 +1693,25 @@
       "src/**/*.gd"
      ],
      "allow": [],
-     "known": [
-      "src/runtime/world/room_mobs.gd"
-     ],
-     "removed_by": "FIX.800 step 9 (the catalogue-null fallback of size_factor() and its table)"
+     "known": [],
+     "removed_by": "FIX.805 (RoomMobs' size words and size_factor deleted; the catalogue is the one table)"
     },
     {
      "pattern": "(FIGURE_HEIGHT|DEFAULT_HEIGHT)\\s*(:\\s*\\w+)?\\s*=\\s*1\\.[78]",
      "allow": [
       "src/runtime/bodies/entity_view.gd"
      ],
-     "known": [
-      "src/runtime/bodies/social_billboard.gd",
-      "src/runtime/hud/equipment_doll.gd",
-      "src/runtime/world/room_occupants.gd"
-     ],
-     "removed_by": "FIX.805 (EntityView.HEIGHT the one person height; picking reads the drawn AABB)"
+     "known": [],
+     "removed_by": "FIX.805 (EntityView.HEIGHT the one person height; picking reads the drawn height, FigurePick.drawn_height)"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/room_mobs_smoke.gd",
+    "tests/creatures_smoke.gd"
+   ],
+   "drawn_check": "tests/room_mobs_smoke.gd check_sizes (each figure as drawn: built and picked at the catalogue's height, its meshes about that tall)",
    "ticket": "FIX.805",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "room.water",
@@ -1821,9 +1818,10 @@
    "id": "figure.spot",
    "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
    "stage": "game runtime",
-   "owner": "src/runtime/world/room_occupants_floor.gd:clear_floor",
+   "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
    "readers": [
+    "src/runtime/world/room_occupants_floor.gd",
     "src/runtime/world/room_mobs.gd",
     "src/runtime/features/notable_mobs.gd",
     "src/shared/map/room_layout.gd"
@@ -1831,31 +1829,32 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN)\\b",
+     "pattern": "const (BAND_PIECE_HEIGHT|BAND_PIECE_RADIUS|BAND_PIECE_WIDEST|COUNTER_GAP|WALL_MARGIN|DOOR_CLEARANCE|STAIRWELL_CLEARANCE|KEEPER_ANCHORS)\\b",
      "allow": [
-      "src/runtime/features/notable_mobs.gd",
+      "src/runtime/world/figure_floor.gd",
       "src/runtime/world/room_occupants.gd"
      ],
-     "known": [
-      "src/runtime/world/room_mobs.gd"
-     ],
-     "removed_by": "FIX.806 (RoomMobs uses the live placer's floor rule and keeper_spot)"
+     "known": [],
+     "removed_by": "FIX.806 (RoomMobs and NotableMobs read FigureFloor; the keeper at its counter is RoomLayout.counter_spot)"
     },
     {
-     "pattern": "func taken_in\\(",
+     "pattern": "func (taken_in|counters_in|band_pieces_in|band_pieces|placed_circle)\\(",
      "allow": [
-      "src/runtime/features/notable_mobs.gd"
+      "src/runtime/features/notable_mobs.gd",
+      "src/runtime/world/figure_floor.gd"
      ],
-     "known": [
-      "src/runtime/world/room_mobs.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.806"
     }
    ],
-   "guards": [],
-   "drawn_check": "",
+   "guards": [
+    "tests/room_mobs_smoke.gd",
+    "tests/keeper_in_view_smoke.gd",
+    "tests/notables_smoke.gd"
+   ],
+   "drawn_check": "tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
-   "state": "open"
+   "state": "settled"
   },
   {
    "id": "sight.in_the_way",
@@ -3143,5 +3142,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 32
+ "unchecked_ceiling": 30
 }

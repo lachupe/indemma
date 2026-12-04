@@ -168,7 +168,7 @@ func raise(spec: Dictionary, combat: bool) -> SocialBillboard:
 	var target: EntityView = spec.get("target")
 	if target != null and is_instance_valid(target):
 		aim["target"] = target
-		aim["target_height"] = float(spec.get("target_height", SocialBillboard.DEFAULT_HEIGHT))
+		aim["target_height"] = float(spec.get("target_height", EntityView.HEIGHT))
 	elif bool(spec.get("you", false)):
 		aim["you"] = landing_point
 	var board: SocialBillboard
@@ -180,7 +180,7 @@ func raise(spec: Dictionary, combat: bool) -> SocialBillboard:
 		aim["actor"] = null
 		aim["start_screen"] = _free_rect().get_center() + Vector2(0.0, _free_rect().size.y * 0.4)
 		board = SocialBillboard.raise(stage, str(spec["social"]), str(spec["race"]), str(spec["category"]),
-			float(spec.get("height", SocialBillboard.DEFAULT_HEIGHT)), aim)
+			float(spec.get("height", EntityView.HEIGHT)), aim)
 	else:
 		board = view.show_social(str(spec["social"]), str(spec["race"]), str(spec["category"]), aim)
 	_last_raised[view.get_instance_id()] = clock
