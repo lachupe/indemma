@@ -11,7 +11,7 @@ disable:
 - max-returns
 # Our comments and doc lines run long (p90 116, p99 150 columns); 200 catches only the runaway lines.
 max-line-length: 200
-# The longest scripts are near 2500 lines; a new one past that is worth a look.
+# The longest scripts are near 2500 lines; past that gdlint_check.py only WARNS (size findings never fail, the user 2026-12-03).
 max-file-lines: 2500
 function-arguments-number: 10
 # Names: a trailing underscore that dodges a keyword or a member (floor_, range_, diff_) is our style; UPPER_CASE
