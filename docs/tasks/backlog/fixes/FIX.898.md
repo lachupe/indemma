@@ -48,3 +48,9 @@ Validation: none
 Next action: find how Godot reports the window as hidden here (Wayland/Hyprland occlusion may not be reported: then use focus or a
 frame-time heuristic: frames over 500 ms in draw for N frames switch to low-processor and a sleep), then build the probe.
 Blockers / unverified: whether the engine can know the window is covered on Hyprland.
+
+### 2026-12-04: slice of PERF.50
+
+A hidden-window present block is one of the blocked frames PERF.50 must see and cut (its slice 7). The link thread there (part e) is
+optional and awaits the user; the native key readers and C++ client engine are on hold.
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
