@@ -1,7 +1,7 @@
 ---
 id: "FIX.648"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
+landed: "62b5b10ea82d 2026-12-04"
 ---
 
 # FIX.648 — Entranceway (space:entranceway-home): its portal model floats 1.1 over its ground (rules_build_smoke)

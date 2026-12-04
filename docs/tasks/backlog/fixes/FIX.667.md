@@ -1,13 +1,15 @@
 ---
 id: "FIX.667"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "bbbdc294121d 2026-12-04"
+stage: "shots"
 branch: "fix/cave-hand-ways-wide"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)

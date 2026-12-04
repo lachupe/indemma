@@ -1,13 +1,15 @@
 ---
 id: "FIX.806"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "fd895d71ed7d 2026-12-04"
+stage: "shots"
 branch: "fix/lane7-figures"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.806 — Where a mob or keeper stands: one floor rule and one keeper spot, not two placers

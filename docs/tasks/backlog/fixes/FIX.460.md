@@ -1,11 +1,14 @@
 ---
 id: "FIX.460"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "beac4fdbf781 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.460 — Mounted room objects (a board mounted here, a fireplace) are drawn where the words put them, not as rows in the ground's heap

@@ -1,11 +1,14 @@
 ---
 id: "FIX.205"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 legacy_id: "FIX.205"
 owner: "unassigned"
+landed: "95ac6ad77094 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.205 — Caves placed by rule on steep land stand under the land's surface (Dark Cave +16, cave 13034223 +14, Troll Cave +8)

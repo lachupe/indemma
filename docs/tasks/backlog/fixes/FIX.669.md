@@ -1,11 +1,14 @@
 ---
 id: "FIX.669"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b1114585f423 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389

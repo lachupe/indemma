@@ -1,11 +1,14 @@
 ---
 id: "FIX.724"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b1114585f423 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.724 — An instance's way-out ground plate is laid on every storey (instance_surround way_out ignores the entrance's storey)

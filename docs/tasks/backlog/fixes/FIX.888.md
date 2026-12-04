@@ -1,13 +1,16 @@
 ---
 id: "FIX.888"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "39221c39696c 2026-12-04"
+stage: "shots"
 branch: "fix/climb-clip-race"
+stage_note: "landed 2026-12-04, test-only: python3 tools/verify_tickets.py prove FIX.888 (no pictures)"
+prove_by: "animation_people_smoke,riding_smoke,spammed_moves_gait_smoke,stairs_smoke"
 ---
 
 # FIX.888 — stairs_smoke ladder climb read a frame late: a long headless frame outlasts the 0.13 s climb

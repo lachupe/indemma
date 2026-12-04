@@ -1,11 +1,14 @@
 ---
 id: "FIX.366"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "15cf0003580f 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.366 — Miniature rooms stand off the land: five spaces over 0.25 (small-street +0.26, chieftain's lodge, east gate of Moria, log jam, below the cliff wall)
