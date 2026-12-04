@@ -88,11 +88,11 @@ Blockers / unverified: none
   (arm64) and under Rosetta 2 (`arch -x86_64`), `tools/release/macos/loadcheck.sh`.
 - Runs: 47387915735 (cold libraries, builder from the store 7 s, libraries 5 min 18 s, load check 60 s; job 7 min);
   the first, 47385766277, built Qt Core cold in 6 min 29 s (builder.sh incl. godot-cpp/glm/immer) and stored it, then
-  failed the build-folder check on Qt's own "/tmp/" string; 47390667529 (store hit: macOS job 1 min 15 s, of it the
+  failed the build-folder check on Qt's own temp-folder string; 47390667529 (store hit: macOS job 1 min 15 s, of it the
   load check 44 s; linux 19 s, windows 35 s); 47390686061 (`-f rebuild=true`: builder from actions/cache 3 s,
   libraries 4 min 30 s, the same bytes as the stored build for all three, on another runner).
   SHA-256: band_body 5fd61219, gag_index 36f53d33, mumecore_godot 08fdf3d0 (indemma-libs c1952498ac78).
-- Fixed on the way: the build-folder pattern held /tmp/ (Qt Core keeps "/tmp/"); actions/cache refused the builder's
+- Fixed on the way: the build-folder pattern held the temp folder (Qt Core keeps it as a string); actions/cache refused the builder's
   path ("..": only a warning, so nothing was ever cached); a store fetch died when SCRATCH was not made yet (every run
   built again). Each in its commit.
 - Left for a macOS release: the Godot export for macOS (a preset, the 4.7.2 macOS template, the dylibs into
