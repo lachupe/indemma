@@ -176,3 +176,10 @@ excused a side with no exit of its own only by a room ACROSS with an exit in (re
 from a room not beside it. One rule now: tests/town_edges.gd walked() reads the stage's corridors (every face of every corridor key) and a
 side a way is walked through is never a side left open; town_sides_smoke fails where no corridors are read (a bake before FIX.833 d).
 Not FIX.908 (frame land) nor FIX.907 slice 1. Notes: <storage>/wide-1203/tharbad-11541-STATE.md.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 7049 7063 11701 (the Goal's walls over real exits: east, north, east)
+Capture set-up: #hour 12.5

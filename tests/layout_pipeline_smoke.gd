@@ -110,7 +110,8 @@ func check_chunks() -> void:
 	var cuts: PackedInt64Array = MapCatalogue.chunk_cuts(plain.to_utf8_buffer(), 8)
 	check(cuts.size() >= 8, "a plain export of %d bytes is cut into %d chunks" % [plain.length(), cuts.size() >> 1])
 
-## An export of 2,000 rooms in a row with a way east and west each, a marker per hundred, past CHUNKED_FROM.
+## An export of 2,000 rooms in a row with a way east and west each, a marker per hundred (every other one turned) and an
+## arrow with its far end per three hundred, past CHUNKED_FROM.
 static func synthetic_map(line: String, indent: String) -> String:
 	var parts: PackedStringArray = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<map type=\"mmapper2xml\" version=\"1.0.0\">"]
 	for n: int in range(2000):
@@ -123,8 +124,11 @@ static func synthetic_map(line: String, indent: String) -> String:
 		parts.append("%s%s<description>Room %d lies %s.</description>" % [indent, indent, n, "far and wide ".repeat(40)])
 		parts.append("%s</room>" % indent)
 		if n % 100 == 0:
-			parts.append("%s<marker type=\"TEXT\" class=\"MOB\">%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/><text>Mob %d</text></marker>" %
-				[indent, line, (n % 50) * 100, floori(n / 50.0) * 100, n])
+			parts.append("%s<marker type=\"TEXT\" class=\"MOB\"%s>%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/><text>Mob %d</text></marker>" %
+				[indent, " angle=\"30\"" if n % 200 == 0 else "", line, (n % 50) * 100, floori(n / 50.0) * 100, n])
+		if n % 300 == 0:
+			parts.append("%s<marker type=\"ARROW\" class=\"GENERIC\">%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/>%s<pos2 x=\"%d\" y=\"%d\" z=\"0\"/></marker>" %
+				[indent, line, (n % 50) * 100, floori(n / 50.0) * 100, line, (n % 50) * 100 + 250, floori(n / 50.0) * 100 + 50])
 	parts.append("</map>")
 	# One line break after the map: a CRLF there is a gap of 2 bytes, which XMLParser reads as </map> again.
 	return line.join(parts) + "\n"
@@ -137,6 +141,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	visuals.seeding = RoomSeeding.seeded_items
 	if not map_data.load_xml(path):
 		return {"error": map_data.error}
+	WayRecords.mark_laid(map_data)      # as LayoutPipeline.load() does once the map is read: the ways are the bake's records (one list, WayRecords.LAID_METAS)
 	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	map_data.open_skies = visuals.open_skies()      # as LayoutPipeline.load() does once the overlay is read (FIX.266)
@@ -235,6 +240,13 @@ func check_parity(map_path: String) -> void:
 	var expected: MapCatalogue = ref["catalogue"]
 	var got: MapCatalogue = first.catalogue
 	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
+	# The reference copy of the loader's order must set every catalogue meta the loader sets (2026-12-04: it did not, after
+	# way-records-795, and the ways came from the rules in one path and from the records in the other).
+	var got_metas: Array = got.get_meta_list()
+	var expected_metas: Array = expected.get_meta_list()
+	got_metas.sort()
+	expected_metas.sort()
+	check(got_metas == expected_metas, "the loader and the reference copy set the same catalogue metas: %s vs %s" % [got_metas, expected_metas])
 	check(got.rooms.size() == expected.rooms.size(), "the same rooms (%d)" % got.rooms.size())
 	check(got.layout.version == expected.layout.version,
 		"the same layout version (%d, %d)" % [got.layout.version, expected.layout.version])

@@ -1,11 +1,12 @@
 ---
 id: "FIX.789"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "fa86f0f1d26a 2026-12-04 test_godot_slot.py,test_landing.py,test_landing_queue.py"
 ---
 
 # FIX.789 — Landing tools: the queue does not start a line added after a package ended; queued landings fill the disk with worktrees

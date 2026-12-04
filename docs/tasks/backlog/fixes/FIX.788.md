@@ -1,11 +1,12 @@
 ---
 id: "FIX.788"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "fa86f0f1d26a 2026-12-04 test_store_check.py,test_store_pack_push.py"
 ---
 
 # FIX.788 — store.sh push says done when the world pack never reached the store: verify origin holds what was sent

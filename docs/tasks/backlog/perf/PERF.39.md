@@ -41,3 +41,8 @@ iGPU, short runs only); `tools/quick_gate.sh`. NO SLOT is incomplete, never a pa
 Study: docs/perf/godot-features-study-2026-11-27.md section 3; raw logs `storage/gf5/lf_*` on arch.
 The baker does not remove the driver's pipeline builds; ubershaders and the pipeline cache cover those.
 It helps only exported builds, not `run.sh` runs.
+
+### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
+
+Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. Follows its parent in PERF.50's order.
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

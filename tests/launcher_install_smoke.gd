@@ -194,6 +194,13 @@ func reads_urls() -> void:
 	check(not LauncherHttpSource.redirect_allowed("https://a.example/x", "http://b.example/x"),
 		"a redirect from https to http is refused")
 	check(LauncherHttpSource.redirect_allowed("https://a.example/x", "https://b.example/x"), "https to https is not")
+	OS.set_environment(LauncherConfig.TEST_HTTP_ENV, "1")
+	for url: String in ["http://127.0.0.1:8/r", "http://10.77.0.1:8770/base", "http://192.168.0.5/r", "http://172.20.1.1/r"]:
+		check(LauncherConfig.plain_http_allowed(url), "with the test switch, plain http to %s" % url)
+	for url: String in ["http://example.com/r", "http://8.8.8.8/r", "http://172.32.0.1/r", "http://10.1.1/r"]:
+		check(not LauncherConfig.plain_http_allowed(url), "never plain http to %s" % url)
+	OS.unset_environment(LauncherConfig.TEST_HTTP_ENV)
+	check(not LauncherConfig.plain_http_allowed("http://10.77.0.1:8770/base"), "nor without the switch")
 
 
 ## Writes a release folder: the files flat, its manifest and the manifest's signature. "engine" is this platform's

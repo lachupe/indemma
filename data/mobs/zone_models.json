@@ -1562,12 +1562,13 @@
   "Fangorn": {
    "models": {
     "res://assets/creatures/meshy/Ent_Bark_Meshy.glb": {
-     "count": 4,
+     "count": 16,
      "mobs": [
       "Ent",
       "Leaflock",
       "Treebeard",
-      "a tall figure"
+      "a tall figure",
+      "a tall and haughty elm"
      ]
     },
     "res://assets/creatures/meshy/Fungus_Meshy.glb": {
@@ -1582,12 +1583,6 @@
      "count": 15,
      "mobs": [
       "a broomrape plant"
-     ]
-    },
-    "res://assets/creatures/treant/Tree02_FBX.fbx": {
-     "count": 12,
-     "mobs": [
-      "a tall and haughty elm"
      ]
     },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
@@ -7836,12 +7831,6 @@
       "a whimbrel"
      ]
     },
-    "res://assets/creatures/treant/Tree02_FBX.fbx": {
-     "count": 1,
-     "mobs": [
-      "Eblees"
-     ]
-    },
     "res://assets/creatures/tripo/Bat_Great_Tripo.glb": {
      "count": 1,
      "mobs": [
@@ -8341,6 +8330,12 @@
      "mobs": [
       "a young troll",
       "an infant troll"
+     ]
+    },
+    "res://assets/creatures/meshy/Ent_Bark_Meshy.glb": {
+     "count": 1,
+     "mobs": [
+      "Eblees"
      ]
     }
    }

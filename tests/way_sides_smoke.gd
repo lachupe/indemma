@@ -4,7 +4,9 @@ extends "res://tests/test_support.gd"
 # The ways through a side (FIX.794 step 1, WaySides: the "sides" section of ways.json.gz). Rules any map satisfies, on made-up edge records:
 # one row per way through a side, none for a side without an exit or a way up or down; the user's "The cover of the secret should go away
 # as soon as its discovered" needs a secret face to carry its cover and every other face none (a door its words describe openly is no
-# secret, ADR 0145); MUME's door gives the states; one drawer, never both or neither; every window has a size, a walled face a depth.
+# secret, ADR 0145); MUME's door gives the states; one drawer, never both or neither; every window has a size. FIX.907 (fact face.wall): a face's wall, its window's depth and the leaf's
+# seat are the side stage's (bake/way_records.py set_walls()), so the edge step's row carries none of them; the details bound to the face a
+# leaf hangs on are written for each face.
 
 var failed: bool = false
 
@@ -37,8 +39,11 @@ func run() -> void:
 			"A palisade gate of ring %d: frame %s" % [ring, frame])
 	for face: Dictionary in [a, b]:
 		var window: Dictionary = face["window"]
-		check(float(window["width"]) > 0.0 and float(window["height"]) > 0.0 and float(window["depth"]) > 0.0 and (window["at"] as Array).size() == 2,
-			"A walled face's window has a size and a depth: %s" % [window])
+		check(float(window["width"]) > 0.0 and float(window["height"]) > 0.0 and (window["at"] as Array).size() == 2,
+			"A face's window has a size: %s" % [window])
+		check(not face.has("wall") and not window.has("depth"), "The edge step decides no face's wall nor its depth (the side stage's): %s" % [face])
+	check(not (row["leaf"] as Dictionary).has("hinge") and str(row["leaf"].get("face", "")) == "a",
+		"The leaf names no seat (the side stage's), only the door's own face word: %s" % [row["leaf"]])
 	# Sweep S1: a door is as tall and wide as its folk's least door (data/folk_sizes.json), by the kit of the face it hangs on.
 	var sizes: Dictionary = {}
 	for kit: String in ["mannish", "trollish", "hobbit", "numenorean"]:
@@ -62,7 +67,14 @@ func run() -> void:
 	statuary["door"]["leaf"] = "furniture"
 	statuary["door"]["model"] = "res://assets/doors/x.glb"
 	check((WaySides.row(layout, statuary)["leaf"].get("carved", {}) as Dictionary).get("file", "") == "res://assets/doors/x.glb", "A furniture door with a model is carved as it")
-	check(own.get("model") is Dictionary and str(own["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path, "A kit leaf carries the kit's own model: %s" % [own.get("model")])
+	var per_face: Dictionary = own.get("per_face", {}) if own.get("per_face") is Dictionary else {}
+	check(per_face.size() == 2 and not own.has("model"), "A kit leaf's model is written for each face it may hang on: %s" % [own])
+	for f: String in per_face:
+		check(per_face[f].get("model") is Dictionary and str(per_face[f]["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path,
+			"A kit leaf carries the kit's own model on face %s: %s" % [f, per_face[f]])
+	var seated: Dictionary = row.duplicate(true)
+	seated["leaf"]["hinge"] = "b"
+	check(WayObject.seated_leaf(seated).get("model") == per_face.get("b", {}).get("model"), "The drawer reads its seat's details")
 	for case: Array in [["furniture", "a heavy bookcase", "furniture"], ["cloth", "a tapestry", "cloth"], ["thicket", "", "growth"]]:
 		var dressed: Dictionary = secret.duplicate(true)
 		dressed["door"]["leaf"] = case[0]
@@ -79,8 +91,7 @@ func run() -> void:
 	check(not open_row["faces"]["a"]["secret"] and open_row["faces"]["a"]["cover"] == null, "A secret its words describe openly is laid as the door it is (ADR 0145)")
 	var gap: Dictionary = {"key": "5:east|6:west", "a": "5", "b": "6", "dir_a": "east", "dir_b": "west", "exit_a": true, "exit_b": true, "way_kind": "open"}
 	var plain: Dictionary = WaySides.row(layout, gap)
-	check(plain["states"] == ["open"] and plain["leaf"]["kind"] == "none" and plain["faces"]["a"]["window"]["depth"] == 0.0,
-		"A way with no door: open only, no leaf, nothing to pass through")
+	check(plain["states"] == ["open"] and plain["leaf"]["kind"] == "none", "A way with no door: open only, no leaf")
 	var shut: Dictionary = gap.duplicate()
 	shut["exit_a"] = false
 	shut["exit_b"] = false

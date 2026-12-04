@@ -258,11 +258,12 @@ func installed_checks() -> void:
 	# its own kind's silhouette, sized to its height, never a person.
 	# (Willows, golems, swarms and goats were silhouettes until the treants, the Standout 7 golems,
 	# the Easy Enemy wasp and the Farm Animals sheep were installed; they are checked below.)
-	# A dragon and a balrog without bodies of their own were silhouettes until 2026-10-09: now Mithnaur's and Durin's
-	# Bane's Tripo bodies stand in (data/creature_catalogue.json, dragon and demon).
+	# A dragon and a balrog without bodies of their own were silhouettes until 2026-10-09: now Mithnaur's and the
+	# Balrog's (Flame_Of_Udun since 2026-12-04; the older Durins_Bane left the release) Tripo bodies stand in
+	# (data/creature_catalogue.json, dragon and demon).
 	check(str(catalogue.resolve("a green dragon")["model"]).get_file() == "Mithnaur_Tripo.glb"
 		and bool(catalogue.resolve("a green dragon").get("stand_in", false)), "a green dragon is Mithnaur's body, standing in")
-	check(str(catalogue.resolve("a balrog")["model"]).get_file() == "Durins_Bane_Tripo.glb", "a balrog is Durin's Bane's body")
+	check(str(catalogue.resolve("a balrog")["model"]).get_file() == "Flame_Of_Udun_Tripo.glb", "a balrog is the Balrog's body")
 	for pair: Array in [["a thick mist", "cloud"]]:
 		var shaped: Dictionary = catalogue.resolve(str(pair[0]))
 		check(bool(shaped.get("silhouette", false)) and str(shaped["model"]).get_file() == str(pair[1]) + ".tscn",
@@ -282,7 +283,7 @@ func installed_checks() -> void:
 	# rest space; before that the treant was measured a hundred times its height.
 	# An ent is the ent body its own word names (Ent_Bark_Meshy, a Meshy community model, 2026-10-07); a willow, whose
 	# An elven guard is the fantasy-heroes Elf_Archer since the mobs layer's creatures catalogue (2026-10-09; no all-red elves).
-	# name says no model's word, is one of the plant pool: a treant or that ent.
+	# name says no model's word, is one of the plant pool: that ent (the treants left the release, 2026-12-04).
 	for row: Array in [["an ent", "/meshy/Ent_"], ["a mosquito swarm", "/tripo/"],
 			["a bullfrog", "/tripo/Bullfrog_Tripo.glb"], ["a black wraith", "Wraith_"],
 			["a fire wizard", "Wizard"], ["a goat", "/tripo/Sheep_Tripo.glb"], ["an elven guard", "/meshy/Elf_Soldier_Guard_"],
@@ -291,12 +292,11 @@ func installed_checks() -> void:
 		check(str(found["model"]).contains(str(row[1])) and not bool(found.get("stand_in", false))
 			and not bool(found.get("silhouette", false)), "%s is drawn from %s, not %s" % [row[0], row[1], found["model"]])
 	var willow: Dictionary = catalogue.resolve("a willow")
-	check((str(willow["model"]).contains("/treant/") or str(willow["model"]).contains("/meshy/Ent_")) and not bool(willow.get("stand_in", false))
+	check(str(willow["model"]).contains("/meshy/Ent_") and not bool(willow.get("stand_in", false))
 		and not bool(willow.get("silhouette", false)), "a willow is drawn from the plant pool, not %s" % willow["model"])
-	check(catalogue.pool_of(["treant", "ent", "huorn"]).size() >= 3, "the plant pool holds the two treants and the ent: %d"
-		% catalogue.pool_of(["treant", "ent", "huorn"]).size())
-	for path: String in ["res://assets/creatures/treant/Tree01_FBX.fbx", "res://assets/creatures/treant/Tree02_FBX.fbx",
-			"res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb", "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb",
+	check(catalogue.pool_of(["ent", "huorn"]).size() >= 1, "the plant pool holds the ent: %d"
+		% catalogue.pool_of(["ent", "huorn"]).size())
+	for path: String in ["res://assets/creatures/meshy/Wraith_Ghost_Hooded_Meshy.glb", "res://assets/creatures/meshy/Azure_Crest_Knight_Meshy.glb",
 			"res://assets/creatures/meshy/Skeleton_Warrior_Meshy.glb", "res://assets/creatures/quaternius/animals-vol2/Eagle.fbx"]:
 		var sized := EntityView.new()
 		root.add_child(sized)
@@ -305,11 +305,6 @@ func installed_checks() -> void:
 		var tall: float = BodyModel.measure(sized_body).size.y * sized_body.scale.y
 		check(absf(tall - 2.0) < 0.05, "%s stands 2.00 tall as asked, not %.2f" % [path.get_file(), tall])
 		sized.free()
-	var treant: Resource = load("res://assets/creatures/treant/Tree01_FBX.fbx")
-	var treant_body: Node = (treant as PackedScene).instantiate()
-	var bark := (treant_body.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0) as BaseMaterial3D
-	check(bark != null and bark.albedo_texture != null, "the treant wears its bark, put on at import")
-	treant_body.free()
 
 	# Birds of prey: the Tripo eagle (2026-11-19), standing on its own feet, idling in its own clip.
 	var eagle: Dictionary = catalogue.resolve("an eagle")

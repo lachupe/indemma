@@ -22,6 +22,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	made_up()
 	plates_before_the_back()
+	abutment_opening_rule()
 	if argument("map").is_empty():
 		print("Cave mouths: made-up checks done; no --map, so the real map's are skipped")
 		end_test(1 if failed else 0)
@@ -224,6 +225,33 @@ func made_up() -> void:
 ## family the bake gives its side, whatever frame model, rock body or earth, MouthFrame.tone_of() stays within MouthFrame.MUTED_MOST
 ## saturation, and so does any region's rock it takes (muted(): every region rock of the overlay, and an orange one a region might name).
 ## A raising mouth the bake laid as a small hill (mouth_seats.json `hill`) is drawn as the hump it is, never the edge's outcrop rock.
+## FIX.904 (the user, 2026-12-04: "Dark opening in the abutment"): a way into a cave from a room of water under a bridge's deck (the
+## bake's `abutment_opening`) is the dark opening set into the abutment's face: its dark stands on the face of the abutment's stone
+## (BridgeAbutment.DEPTH before the side line, the icon's back on it), never out in the water before it; its sill goes under the water
+## and its top stays under the stone's top; it is stood at the water (CaveMouth.WATER, KNOB) and draws no rock at the waterline.
+func abutment_opening_rule() -> void:
+	check(CaveMouth.LOOK_OF_WORD.get("abutment_opening") == CaveMouth.ABUTMENT and CaveMouth.ABUTMENT in CaveMouth.LOOKS,
+		"The bake's abutment_opening is drawn as the abutment's opening")
+	var icon := PortalIcon.new()
+	root.add_child(icon)
+	CaveMouth.build_abutment_opening(icon)
+	var stones: Array[MeshInstance3D] = labelled(icon, "Abutment")
+	var darks: Array[MeshInstance3D] = labelled(icon, "Opening")
+	check(stones.size() == 1 and darks.size() == 1, "The abutment's opening has its stone and its dark: %d, %d" % [stones.size(), darks.size()])
+	if stones.size() == 1 and darks.size() == 1:
+		var stone: AABB = stones[0].transform * stones[0].mesh.get_aabb()
+		var dark: AABB = darks[0].transform * darks[0].mesh.get_aabb()
+		var front: float = float(icon.get_meta("mouth_front", NAN))
+		check(is_equal_approx(front, BridgeAbutment.DEPTH) and absf(stone.end.z - front) < 0.01,
+			"The opening's stone reaches back to the side line (mouth_front %.2f, its back %.2f)" % [front, stone.end.z])
+		check(dark.end.z <= stone.position.z and dark.position.z >= stone.position.z - 0.1 and absf(front - dark.position.z - BridgeAbutment.DEPTH) < 0.1,
+			"The dark stands on the abutment's face, never out in the water: %s on %s" % [dark, stone])
+		check(dark.position.y < 0.0 and dark.end.y < stone.end.y and dark.position.x > stone.position.x and dark.end.x < stone.end.x,
+			"The dark goes under the water and stays inside the stone: %s in %s" % [dark, stone])
+	check(icon.has_meta(CaveMouth.WATER) and icon.has_meta(CaveMouth.KNOB) and labelled(icon, BankMouth.LEDGE).is_empty() \
+		and labelled(icon, "Knob").is_empty(), "The abutment's opening is stood at the water (knob_on_land()) and draws no rock at the waterline")
+	icon.free()
+
 func hill_is_hump() -> void:
 	var seats: Dictionary = {"hill": ["1:north"]}
 	for got: Array in [[CaveMouth.laid_value("outcrop", seats, "1:north"), "hump"], [CaveMouth.laid_value("rock_face", seats, "1:north"), "hump"],
@@ -297,6 +325,10 @@ func real_map() -> void:
 			continue
 		# behind a waterfall the waterfall draws the way in; `none` stands nothing, by the bake's reason (every_cave_way_draws_a_mouth())
 		if icon == null or str(icon.get_meta(CaveMouth.LOOK, "")) in [CaveMouth.FALLS, CaveMouth.NONE]:
+			continue
+		if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
+			if labelled(icon, "Opening").is_empty():
+				bad.append("%s under a bridge: no opening in the abutment" % id)
 			continue
 		var pits: int = labelled(icon, "Pit").size()
 		var model: bool = icon.has_meta("entrance_look") or not str(icon.get_meta("model", "")).is_empty()
@@ -480,6 +512,7 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				var marked: bool = (drawn == CaveMouth.HOLE and not labelled(icon, "Pit").is_empty()) \
 					or (drawn == CaveMouth.KNOB_LOOK and icon.has_meta(CaveMouth.KNOB)) \
 					or (drawn == CaveMouth.BANK and icon.has_meta(CaveMouth.WATER)) \
+					or (drawn == CaveMouth.ABUTMENT and icon.has_meta(CaveMouth.WATER) and not labelled(icon, "Opening").is_empty()) \
 					or (drawn == CaveMouth.INSET and (icon.has_meta("frame_model") or not labelled(icon, "Mouth").is_empty()))
 				if drawn != look or not marked:
 					bad.append("%s: %s decided, %s drawn (its mark %s)" % [key, look, drawn, marked])

@@ -144,6 +144,8 @@ func look_checks() -> void:
 	var house_facts: Dictionary = {"front_way": true, "icon": "house", "kind": "house", "name": "A House", "region": "eriador"}
 	check(DoorLook.entrance_model_of(house_facts) == "cabin", "a house out of a town and a city: a Mannish cabin, never the town cottage")
 	check(DoorLook.entrance_model_of(house_facts.merged({"city": true})).is_empty(), "a house in a city: its own shape, no cottage")
+	# FIX.872: a hobbit's house (Settlements.hobbit_house(): a Shire smial, named or not, or a home outside it) keeps its own shape, no Meshy entrance
+	check(DoorLook.entrance_model_of(house_facts.merged({"hobbit_house": true})).is_empty(), "a hobbit's house: its own hill or small model, no entrance")
 	check(DoorLook.entrance_model_of(house_facts.merged({"city": true, "name": "An Old House", "inside_name": "Ruins of a House"})) == "ruined_house", "a ruin in a city keeps its ruin: a ruined house")
 	# A city's streets: CITY rooms joined by exits, CITY_MIN of them or more; a smaller village is none.
 	var map := MapCatalogue.new()

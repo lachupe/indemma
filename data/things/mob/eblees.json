@@ -42,7 +42,7 @@
       "archetype": "plant",
       "height": 3.0,
       "models": [
-       "res://assets/creatures/treant/Tree02_FBX.fbx"
+       "res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
       ],
       "role": "notable",
       "title": "Eblees"

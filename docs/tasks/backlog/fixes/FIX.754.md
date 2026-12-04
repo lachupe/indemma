@@ -62,3 +62,10 @@ not scatter (scatter_max <= 1, arranged) stand one piece whatever the amount.
 
 Confirmed by the user, 2026-12-04 (relayed by the Coordinator), of Fable's taste calls in the lane 7 review: many/littered props show every copy near and a half or a third far (PiecePlacer.thinning()); the cover follows in FIX.873. The user's words:
 "Agree, i thought second was already done".
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 17755 (A Scorched Trail: bones near and far)
+Capture views: far

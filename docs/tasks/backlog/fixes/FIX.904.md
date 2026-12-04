@@ -1,0 +1,56 @@
+---
+id: "FIX.904"
+kind: "fix"
+status: "needs-verification"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+landed: "2c7f3677f828 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+---
+
+# FIX.904 — A mouth under a bridge or behind water: a dark opening in the abutment (the user: "Dark opening in the abutment")
+## Goal and scope
+
+A mouth under a bridge or behind water (the night plan's Tharbad 11595 N, the crack into A Dark Tunnel). The user, 2026-12-04 (taste calls of the 12-03 night plan, relayed by the coordinator; storage/coordinator/DECISIONS.md): "Dark opening in the abutment". This overturns Fable's water_rock default: a dark opening is cut into the bridge's stone abutment.
+
+Fact and owner: wayin.drawn (bake/mouth_choice.py drawn_table) and the mouth's seat (wayin.seat, bake/mouth_land.py)
+
+## Acceptance
+
+- A way in under a bridge or behind water draws a dark opening in the abutment, not water_rock.
+- The decisions record says the user overturned Fable's water_rock default.
+
+## Validation
+
+test_wayin_drawn; one look at 11595 N after the bake.
+
+## Decisions and evidence
+
+Night plan 12-03 Q4; the user's words above. The user overturned Fable's `water_rock` default for this case (a way under a bridge only;
+a way at water with no bridge keeps `water_rock`): ADR 0249.
+
+## Handoff / resume
+
+Updated: 2026-12-04 (Europe)
+Commit: see the branch wide3/caves (the commit carrying `Fixes: FIX.904`)
+Implemented: the word `abutment_opening` (bake/mouth_choice.py drawn_table() via under_decks(): the river a world bridge spans,
+heights.json `fixed`, or a framed room of water with a dry room of its frame straight over it, or the land stage's reason "under a
+bridge"); the game draws it (CaveMouth.build_abutment_opening(): OpeningDark.arch_fan(), the upright dark fan moved out of
+Waterfalls.opening_mesh() so both use one drawer, on a block of the abutment's stone from BridgeAbutment.DEPTH back to the side line).
+The user overturned Fable's water_rock default for this case (ADR 0249). Census (2026-12-04 world): 12 water_rock rows, 2 under a deck:
+11595 N (Tharbad) and 7349 S; both become abutment_opening at the next bake.
+Validation: test_wayin_drawn, test_mouth_relief, facts check; cave_mouths_smoke (made-up abutment_opening_rule) alone; with the two rows
+patched by hand into the world's mouth_seats.json (restored after): cave_mouths_smoke and rules_build_smoke.
+Next action: land with a bake; one look at 11595 N and 7349 S after it.
+Blockers / unverified: no picture; where BridgeAbutment draws its wall too, the block's face stands ABUT_RECESS behind it; a deck lower
+than the opening (ABUT_OPENING 1.9 high) is not read.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 11595 7349 (Tharbad's north side and the other's south side: the opening in the abutment)
+Capture set-up: #hour 12.5

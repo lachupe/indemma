@@ -459,6 +459,24 @@ func lid_fit_checks(map_path: String) -> void:
 	var box: AABB = slab.transform * slab.mesh.get_aabb()
 	check(absf(box.position.y + 0.45) < 0.01 and absf(box.end.y - RoomPlinths.TERRACE_TOP) < 0.01,
 		"The slab runs from the walls' top to just under the floor: %s" % box)
+	# A way down through the floor goes through the slab too (FIX.879, RoomPlinths.open_over()): nothing of it over the opening, all of it
+	# round it.
+	var hole := Rect2(1.0, -2.0, 2.4, 3.4)
+	RoomPlinths.open_over(slab, hole)
+	var faces: PackedVector3Array = slab.mesh.get_faces()
+	var over: int = 0
+	var round_it: int = 0
+	for at: Vector2 in [hole.get_center(), hole.position + Vector2(0.1, 0.1), hole.end - Vector2(0.1, 0.1), Vector2(-6.0, 5.0), Vector2(6.5, -6.5)]:
+		var met: bool = false
+		for i: int in range(0, faces.size(), 3):
+			met = met or Geometry3D.ray_intersects_triangle(Vector3(at.x, 1.0, at.y), Vector3.DOWN, slab.transform * faces[i],
+				slab.transform * faces[i + 1], slab.transform * faces[i + 2]) != null
+		if hole.has_point(at):
+			over += int(met)
+		else:
+			round_it += int(met)
+	check(over == 0 and round_it == 2, "The slab under a floor leaves a way down's opening open and stands round it: %d over it, %d of 2 round it" % [
+		over, round_it])
 	slab.free()
 	print("FIX.75: %d lids, %d fitted to rooms drawn off their cells" % [lids, fitted])
 	check(lids > 500, "FIX.75: the map's lids are measured: %d" % lids)
