@@ -444,3 +444,9 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 		"stood":
 			dir._knocked_at = -1.0
 			dir.actor.set_pose("standing")
+		"remounted":
+			# "You find and remount a pony, and begin to ride again." (after a ZBLAM): up, and back in the saddle of
+			# the mount Room.Chars pairs the player with (EntityView.saddle_wanted, RoomOccupants.seat_own()).
+			if not dir._own_dead:
+				dir._knocked_at = -1.0
+				dir.actor.set_pose("riding")

@@ -718,10 +718,21 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	else:
 		actions.resume()
 
+## MUME's word says this figure rides (the `riding` pose) and it sits no mount: whoever knows which mount is its
+## own seats it (RoomOccupants.seat_player(), from Room.Chars; FIX.868: after a ZBLAM the figure gets up to ride
+## again, and it is put back in the saddle rather than left standing while its mount walks on).
+signal saddle_wanted
+
 ## Takes MUME's position word. Applied once the figure stops if it is walking, and through the
 ## transition between the two where the model has one: sitting down, standing up, getting off
 ## the floor.
 func set_pose(position_name: String) -> void:
+	apply_pose(position_name)
+	if _want == "ride" and saddle.mount == null:
+		saddle_wanted.emit()
+
+## set_pose()'s work: the pose, without the saddle's question.
+func apply_pose(position_name: String) -> void:
 	var word: String = position_name.to_lower()
 	var next: String = POSES.get(word, "idle")
 	var was_floored: bool = floored
