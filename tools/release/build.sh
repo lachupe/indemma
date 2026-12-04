@@ -29,7 +29,9 @@
 # The native libraries are the release builder's (tools/release/native.sh: Linux glibc 2.35, Windows MinGW, Qt Core
 # inside), never the checkout's native/bin: --native names a folder native.sh already filled for the same platform,
 # else it runs into a scratch folder. The code and data packs are the same for both platforms.
-# With --previous a pack whose bytes did not change keeps its version, so an update would fetch only the changed ones.
+# With --previous a pack whose content did not change keeps its version and the previous build's bytes (packer.py:
+# Godot's random node ids left out, FIX.802), so an update fetches only the changed ones. Two builds of one commit
+# give the same bytes; tools/release/same_build.py A B checks it.
 # Both platforms' manifests become the base release's one manifest with tools/release/merge.py (then sign.py sign).
 # The export runs in a Godot slot, at NICE, under INDEMMA_TIMEOUT seconds (2400 unless set); the map is the store's
 # current one (tools/store_paths.py map) and ships inside the world pack. Nothing in the checkout is written.
