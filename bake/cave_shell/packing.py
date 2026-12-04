@@ -26,6 +26,11 @@ POINT_BYTES_OF = {MAGIC: POINT_BYTES, b"CSH6": 6 + 2 + 3 + 7, b"CSH5": 6 + 2 + 3
 FLOOR_BATCHES = (0, 5)  # the floor and the bed under water: they take the rooms' floor surfaces
 # Which batch a part is drawn in. 3 and 4 are seen only from inside, the others from the map camera too.
 BATCHES = {"floor": 0, "walls": 1, "cap": 2, "rim": 2, "walls_high": 3, "ceiling": 3, "dark": 4, "lid": 4, "bed": 5}     # lid: a way's lining's far end (ways.lining())
+# Which part a way's lining joins (ways.lined()): a way down's the walls, seen from the map camera; a way up's walls_high, over the rock's top,
+# seen only from inside (FIX.795 B1: a half tube stood over every cave's way up in the map view). The one place a shell part is routed to a
+# batch by name (facts.json shell.batches).
+LINING_PARTS = {"down": "walls", "up": "walls_high"}
+INSIDE_ONLY = (3, 4)    # the batches the map camera does not draw (CaveShellDraw HIGH, DARK): what stands over the rock's top
 
 
 def octahedral(n):

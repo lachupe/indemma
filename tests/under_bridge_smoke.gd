@@ -81,8 +81,8 @@ static func opacity_of(piece: MeshInstance3D) -> float:
 
 ## The way between the river and the bridge: the stairs the words put "On the east bank of the river ... leading up
 ## to a side of the bridge" stand beside the deck on the east bank, not through it; its head on the deck is drawn in
-## the cell, over the flight going down beside the deck, not out over the bank. A way down with no way back up
-## (On the Mighty Tree Bridge, 116166, to the Washed-Out River Crossing, 12034) goes through its deck, and a bank of
+## the cell, over the flight going down beside the deck, not out over the bank. A way down whose words name no hatch
+## (On the Mighty Tree Bridge, 116166, to the Washed-Out River Crossing, 12034) is a ladder beside its deck, and a bank of
 ## scenery words (The Last Bridge, 5549: "On the eastern side of the river, the decaying remains of a small cluster
 ## of buildings") names no bank for its way.
 func ways_checks() -> void:
@@ -112,8 +112,10 @@ func ways_checks() -> void:
 		"Its head's posts and rails stay inside the flight's width and run down it, not out past its back: %s" % box)
 	if catalogue.rooms.has("116166") and catalogue.rooms.has("12034"):
 		var drop: Dictionary = RoomLayout.placed_ways(catalogue, app.overlay, "116166", []).get("down", {})
-		check(not drop.is_empty() and not bool(drop.get("beside_deck", true)) and bool(drop.get("beneath", false)),
-			"A way down from a bridge with no way back up goes through the deck: %s" % [drop])
+		# FEAT.272 S4 (ADR 0228): through the deck only where the words name a hatch or a hole; else a ladder beside the deck.
+		check(not drop.is_empty() and bool(drop.get("beside_deck", false)) and not bool(drop.get("beneath", true))
+			and str((drop.get("support", {}) as Dictionary).get("kind", "")) == "deck",
+			"A way down from a bridge whose words name no hatch is a ladder beside the deck: %s" % [drop])
 	if catalogue.rooms.has("5549") and LayoutLand.under_bridge(layout, "5774") == "5549":
 		check(LayoutLand.bank_side(layout, "5774") == 0, "Scenery words name no bank: The Last Bridge's way stands on side %d" % LayoutLand.bank_side(layout, "5774"))
 

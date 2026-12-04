@@ -1,7 +1,7 @@
 """The cover codecs (FEAT.288, bake/cover_codecs.py): the generated GDScript and shader include are what the module makes, and carry the same
 numbers (parsed back from their text); the bytes pack and split back; the kinds fit their bit fields; every layer a table names exists.
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_cover_codecs
+    python3 -m unittest tests.test_cover_codecs
 """
 import os
 import re

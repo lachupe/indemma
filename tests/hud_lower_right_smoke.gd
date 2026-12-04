@@ -162,7 +162,7 @@ func run() -> void:
 		and absf(hud.mode_row.get_rect().end.x - edge) < 0.5, "system strip, modes and figures share the right edge")
 	check(hud.system.position.y > hud.mode_row.position.y and hud.mode_row.position.y > hud.stats.position.y,
 		"bottom up: system strip, modes, OB/DB/PB")
-	check(hud.mode_row.get_parent() == hud.status_corner and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
+	check(hud.mode_row.get_parent() == hud.status_corner.rows and hud.mode_row.visible, "the modes stand on their own row, shown with the figures")
 	# ADR 0191: the troubles' column reaches from the minimap's foot down to the figures, its used rows at the foot; the
 	# notices stand over those rows (FIX.750).
 	var troubles_top: float = hud.effects.get_rect().end.y - (hud.effects.column_height() if hud.effects.visible and hud.effects.rows_used > 0 else 0.0)
@@ -170,8 +170,8 @@ func run() -> void:
 	# StatusCorner (guide 13.2): one container owns the rows; the column takes the whole height to the minimap (the notices
 	# lie over its top rather than reserving rows); the corner reports where it begins, and the action block keeps clear.
 	var corner: StatusCorner = hud.status_corner
-	check(hud.system.get_parent() == corner and hud.stats.get_parent() == corner and hud.effects.get_parent() == corner
-		and hud.notices.get_parent() == corner
+	check(hud.system.get_parent() == corner.rows and hud.stats.get_parent() == corner.rows and hud.effects.get_parent() == corner.rows
+		and hud.notices.get_parent() == corner.rows
 		and hud.effects.max_rows == maxi(1, int((hud.effects.size.y + EffectsStrip.ROW_GAP) / (HudStyle.HIT + EffectsStrip.ROW_GAP)))
 		and hud.effects.get_rect().position.y >= hud.map_corner.end.y - 0.5
 		and is_equal_approx(corner.top(), hud.notices.position.y) and corner.left() <= hud.stats.position.x + 0.5

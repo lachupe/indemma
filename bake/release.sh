@@ -412,6 +412,9 @@ if (( verify )); then
   step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}"
   if (( run && from <= 10 )); then python3 tools/store_check.py verified "$world" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
+# the preflight's side probe keeps this verified release's bake-only files (sides.json, ...) by its key: the keep below is rewritten by the
+# next bake, so the first package after a release must not depend on it (ADR 0241). A warning only: the probe then says it did not run.
+if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$world" || echo "release: warning: the side probe's copy was not kept"; fi
 # the keep folder now names this bake (its manifest key) and the runs it was made of; the newest two keep folders stay
 if (( run && keep )); then
   if (( from == 1 )) && [[ -d "$landrun" && -d "$worldrun" ]]; then

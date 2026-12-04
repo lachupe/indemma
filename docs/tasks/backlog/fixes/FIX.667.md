@@ -1,11 +1,15 @@
 ---
 id: "FIX.667"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "bbbdc294121d 2026-12-04"
+stage: "shots"
+branch: "fix/cave-hand-ways-wide"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.667 — Wall lamps of shell room 113517 Excavated Tunnel hang off the rock (props_smoke)
@@ -37,11 +41,11 @@ Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
+Updated: 2026-12-03 (CET)
+Commit: branch fix/cave-hand-ways-wide (its FIX.667 commit)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Implemented: Cause: MapProps.arrange_along() (the words' "lamps" set along the walls) built its slots at the cell's wall and never seated them on the shell's rock; CaveRoomField.on_wall() also returned the cell-wall slot unchanged where its line found no hollow. The tunnel is ~6 units wide, so the cell's wall lies 2-4 units in the rock. Fix: PropSlots.wall_slot() the one wall-slot builder (wall_slots, toward_slots, arrange_along, on_nearest_wall), on_wall() returns {} where the rock fills the line. Facts row prop.wall_seat.
+Validation: props_smoke (KNOWN line removed; check_sets_on_map() reads the rock in a shell room) in the branch's quick_gate.
+Next action: land with the package; no bake needed.
+Blockers / unverified: none

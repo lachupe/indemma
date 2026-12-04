@@ -5,7 +5,7 @@ wanders off the cell line, the upper room's land runs on at its plane to the lin
 the solved land. The same pair walked by a compass exit, or with water across, is not cut; two rooms touching at a corner cut the
 upper room's two sides toward the lower. The table: 5 by default, 8 for cliffs, 6 for ledges and rocks, 3 for a slope.
 
-    PYTHONHASHSEED=0 python3 -m unittest tests/test_updown_steps.py
+    python3 -m unittest tests/test_updown_steps.py
 """
 import os
 import sys
@@ -142,8 +142,6 @@ class CornerPair(unittest.TestCase):
 
 class Table(unittest.TestCase):
     def test_neighbour_steps(self):
-        if os.environ.get("PYTHONHASHSEED") != "0":
-            self.skipTest("planes_faces needs PYTHONHASHSEED=0")
         from bake import planes_faces as pf
         self.assertEqual(pf.step_of("", "", neighbour=True), 5.0)
         self.assertEqual(pf.step_of("a sheer cliff", "", neighbour=True), 8.0)

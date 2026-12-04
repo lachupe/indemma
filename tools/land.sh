@@ -565,15 +565,13 @@ for round in 1 2 3; do
   if (( round == 1 || replan )) && [[ -f bake/stale.py ]]; then
     # the map the release bakes from (the store's): held too, so an MMapper map change asks for a bake (review 2026-11-10 item 2)
     stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -f "$held_map" ]] && stale_map=(--map "$held_map")
-    stale="$(python3 bake/stale.py "${stale_map[@]}" 2>&1)"; fresh=$?
-    # with --bake-from no probe (its fallback is a trial bake): OUT's own freshness, checked below, decides
-    if (( fresh == 3 )) && [[ -n "$bake_from" ]]; then fresh=1
-    elif (( fresh == 3 )); then
-      bake/release.sh --probe > "${TMPDIR:-/tmp}/land-probe.$$.log" 2>&1; probed=$?
-      case "$probed" in 0) fresh=0 ;; 3) fresh=1 stale="the probe says a Godot step's output changed" ;; *) fresh=1 stale="the probe failed (exit $probed)" ;; esac
-      # FIX.574: remembered, so the next landing on the same bake and Godot code asks no probe again (each one was a trial bake)
-      (( fresh == 0 )) && python3 bake/stale.py probed-ok >/dev/null 2>&1
-    fi
+    # with --bake-from no probe (its fallback is a trial bake): OUT's own freshness, checked below, decides; else stale.py --decide runs the
+    # probe where only the Godot code changed (and remembers a passed one, FIX.574): the one place that does (quick_gate.sh asks it too)
+    if [[ -n "$bake_from" ]]; then stale="$(python3 bake/stale.py "${stale_map[@]}" 2>&1)"; fresh=$?
+    else stale="$(python3 bake/stale.py --decide "${stale_map[@]}" 2>&1)"; fresh=$?; fi
+    # 4: the probe FAILED, a Godot step of the bake fails with this code: the bake would stop at the same step, so the landing stops here
+    if (( fresh == 4 )); then note "${stale%%$'\n'*}; nothing baked, nothing pushed" >&2; exit 1; fi
+    (( fresh == 3 )) && fresh=1   # unknown (no kept release, a package runs, or --bake-from): a bake answers it
     if (( fresh == 0 )); then
       note "no bake needed: data/world is fresh against the merge result${bake_from:+ ($bake_from not used)}"
     elif (( ! bake )); then

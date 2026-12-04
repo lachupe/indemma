@@ -57,6 +57,14 @@ Next action: take the capture when no package runs; the coordinator's look. Side
 comes off separately from the taller part's when the character stands inside only one of them.
 Blockers / unverified: the captures.
 
+### Slice 2026-12-03 (lane 5B, fix/lane5b-minis): stale, already fixed on main
+
+Evidence: tests/lid_height_map_smoke.gd (map tier, ratchet 0) on main 859f3b20c with the shipped bake: "lids: 1133; rooms drawn lower
+than full size under them: 272; floating over a room's walls: 0" (log <storage>/wide-1203/l5b-measure/lid_height_map_smoke.log).
+The cause and fix are the 2026-11-29 ones above (MapBuildings.by_height(), src/shared/map/map_buildings.gd), landed. No code change in
+this slice; map_roof.gd eave_height()/fit() untouched. Blue Mountains (FIX.797 size slices) said no overlap. Pictures still owed: the
+views named above (2217, 1776, 13234 `orbit:30:35:34`) for the verifier.
+
 ## Unstaged 2026-12-02 (FIX.791)
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).

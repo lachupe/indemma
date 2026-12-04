@@ -28,6 +28,13 @@ func run() -> void:
 	check(hidden is Dictionary and hidden["of"] == "leaf" and hidden["leaf"] == "thicket", "With no wall, the door's own concealing leaf is the cover: %s" % [hidden])
 	check(row["states"] == ["open", "closed"] and row["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
 	check(row["drawer"] == "way_object", "No model: WayObject draws it")
+	# A palisade's gate the town names or its ring's (door.palisade 2, 3) has its towers as its frame; a field's gate has none (FIX.861).
+	for ring: int in [0, 1, 2, 3]:
+		var gate: Dictionary = {"key": "5:west|6:east", "a": "5", "b": "6", "dir_a": "west", "dir_b": "east", "exit_a": true, "exit_b": true,
+			"way_kind": "door", "door": {"leaf": "palisade_gate", "material": "timber", "face": "a", "size": 1.0, "palisade": ring}}
+		var frame: Dictionary = WaySides.row(layout, gate)["frame"]
+		check((str(frame["kind"]) == "gate_towers") == (ring >= WaySides.GATE_TOWERS_FROM),
+			"A palisade gate of ring %d: frame %s" % [ring, frame])
 	for face: Dictionary in [a, b]:
 		var window: Dictionary = face["window"]
 		check(float(window["width"]) > 0.0 and float(window["height"]) > 0.0 and float(window["depth"]) > 0.0 and (window["at"] as Array).size() == 2,

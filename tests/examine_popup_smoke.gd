@@ -508,7 +508,7 @@ func run() -> void:
 	var room_camera: Camera3D = app.get_viewport().get_camera_3d()
 	var orc_view: Node3D = app.occupants.view_of(ORC)
 	var orc_foot: Vector2 = room_camera.unproject_position(orc_view.global_position)
-	var orc_head: Vector2 = room_camera.unproject_position(orc_view.global_position + Vector3.UP * RoomOccupants.FIGURE_HEIGHT * orc_view.global_transform.basis.get_scale().y)
+	var orc_head: Vector2 = room_camera.unproject_position(orc_view.global_position + Vector3.UP * FigurePick.drawn_height(orc_view) * orc_view.global_transform.basis.get_scale().y)
 	var tall_px: float = orc_foot.distance_to(orc_head)
 	check(tall_px > 150.0, "the orc stands large on screen in Room view: %.0f px tall" % tall_px)
 	# Across the body from its middle line, between the heights the old pick measured from: more than 42 px from each.

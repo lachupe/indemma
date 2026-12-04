@@ -38,7 +38,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake import frame_land as fl  # noqa: E402
 from bake.land_codecs import DECK_THICKNESS  # noqa: E402
 from bake.paths import ROOT  # noqa: E402
-from bake.water_verdict import DOCK_WORDS  # noqa: E402
 from bake.world_io import WorldFolder, runs_labels  # noqa: E402
 
 CLASSES = ("deck_vs_land", "deck_vs_water", "deck_vs_deck", "plate_vs_deck", "plate_vs_plate", "plate_vs_land", "plate_vs_water",
@@ -307,8 +306,9 @@ def water_vs_land(hits, land, labels, levels, gap, rooms_at, lat, chunk=400):
 
 
 # --- the frames -------------------------------------------------------------------------------------------------------------------
-def frame_pass(hits, fid, land, rows, names, gap):
-    """One frame's pairs: the water sheets against the land, the rooms' floors against the sheets and against each other."""
+def frame_pass(hits, fid, land, rows, names, gap, decks=frozenset()):
+    """One frame's pairs: the water sheets against the land, the rooms' floors against the sheets and against each other. `decks`: the rooms
+    the client draws as a deck over water (water.json `deck_fronts`, FIX.807)."""
     lat = Lattice(land.west, land.north + 1, fl.PER, land.height.shape)
     levels = np.zeros(max([b["id"] for b in land.bodies] + [0]) + 1)
     for b in land.bodies:
@@ -328,7 +328,7 @@ def frame_pass(hits, fid, land, rows, names, gap):
         j0, j1, i0, i1 = lat.window(item.rect)
         if j0 >= j1 or i0 >= i1:
             continue
-        cls = "frame_deck_vs_water" if DOCK_WORDS.search(names.get(item.room, "")) or BRIDGE_WORDS.search(names.get(item.room, "")) else "frame_room_vs_water"
+        cls = "frame_deck_vs_water" if item.room in decks or BRIDGE_WORDS.search(names.get(item.room, "")) else "frame_room_vs_water"
         w = wet[j0:j1, i0:i1]
         s = sheet[j0:j1, i0:i1]
         hits.add(cls, item.room, w & (np.abs(s - item.top) < gap), np.abs(s - item.top), "frame " + fid)
@@ -366,6 +366,7 @@ def census(world_dir, map_path=None, gap=GAP, rooms=None):
     read.append("land: height_fine.bin")
     runs = world.runs
     reaches = world.load("water.json")["reaches"] if world.exists("water.json") else []
+    deck_rooms = frozenset(str(r) for r in ((world.load("water.json").get("deck_fronts") or {}) if world.exists("water.json") else ()))
     levels = np.zeros(max([r["id"] for r in reaches] + [0]) + 1, np.float32)
     for r in reaches:
         levels[r["id"]] = r["level"]
@@ -384,7 +385,7 @@ def census(world_dir, map_path=None, gap=GAP, rooms=None):
         for fid, land_of in sorted(lands.items()):
             rows = (table["frames"].get(fid) or {}).get("rooms") or {}
             if rows:
-                frame_pass(hits, fid, land_of, rows, names, gap)
+                frame_pass(hits, fid, land_of, rows, names, gap, deck_rooms)
                 frames += 1
         read.append("frames: frame_land.bin (%d lands) + edges.json.gz rows%s" % (frames, "" if names else " (no map: no deck words)"))
     else:

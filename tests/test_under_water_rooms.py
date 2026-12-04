@@ -38,7 +38,7 @@ class UnderWaterRooms(unittest.TestCase):
         self.assertNotIn("5", fine.under_water_of(self.rooms, set(), self.realised))
 
     def test_it_gets_a_row_at_its_water_and_stands_its_offset_under_it(self):
-        levels = {"1": {"space": "s", "offset": 0}, "2": {"space": "s", "offset": -4.6}}
+        levels = {"1": {"space": "s", "offset": 0, "lift": 0}, "2": {"space": "s", "offset": -4.6, "lift": -4.6}}
         held = {"1": {"floor": -0.37}}
         rows = ml.off_storey_rows({k: self.realised[k] for k in ("1", "2")}, levels, lambda east, north: 9.0, held, {"2": "1"})
         self.assertEqual(sorted(rows), ["2"])

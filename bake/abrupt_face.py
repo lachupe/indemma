@@ -134,7 +134,7 @@ def material(owner, rocks):
 
 # ------------------------------------------------------------------------------------------------------------------ the zone
 def _grid():
-    from bake import planes_faces as pf       # (here: planes_faces pins the hash seed; the stage imports this module before the bake's run)
+    from bake import planes_faces as pf       # (here: planes_faces imports this module, a cycle at the top)
     return pf
 
 

@@ -14,7 +14,7 @@ var iron: StandardMaterial3D
 var stone: StandardMaterial3D
 ## Where a bridge's parapet or rail is left open along an edge of its deck, each Vector3(from, to, edge) along
 ## the prop's X, the edge -1 or +1 across its Z: where a way down stands beside the deck and its landing is reached
-## from it (PropSlots.deck_openings(), RoomWays.beside_bridge()). Set before build().
+## from it (PropSlots.deck_openings(), RoomWays.deck_mode()). Set before build().
 var openings: Array[Vector3] = []
 ## A bridge that turns a corner in its room (FEAT.124, MAPEDIT.146: ways out on two sides that meet, Bridge over a Pool of
 ## Darkness 118677): 0 for a straight deck; +1 or -1 for an L, which comes in at the prop's -X edge and turns at the
@@ -99,7 +99,9 @@ func build(kind: String, variant: String = "") -> void:
 					box(Vector3(x, 0.4, z), Vector3(0.13, 0.8, 0.13), wood)
 		"rug":
 			box(Vector3(0, 0.025, 0), Vector3(3.3, 0.025, 2.0), material(Color(0.3, 0.23, 0.21)))
-			box(Vector3(0, 0.04, 0), Vector3(3.05, 0.005, 1.75), material(Color(0.38, 0.3, 0.25)))
+			# its field the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over the border's top (0.0375), never in its plane (FIX.571)
+			box(Vector3(0, 0.0375 + (ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN) * 0.5, 0), Vector3(3.05, ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN, 1.75),
+				material(Color(0.38, 0.3, 0.25)))
 		"lever":
 			box(Vector3.ZERO, Vector3(0.26, 0.4, 0.05), iron)
 			var handle: MeshInstance3D = cylinder(Vector3(0, 0.04, 0.16), 0.035, 0.32, wood)
@@ -747,15 +749,17 @@ func build_clock() -> void:
 	var bob: MeshInstance3D = cylinder(Vector3(0, 0.66, 0.175), 0.05, 0.015, material(Color(0.78, 0.66, 0.3)))
 	bob.rotation.x = PI / 2
 
-## A chessboard set out on a small table, ivory one side and ebony the other.
+## A chessboard set out on a small table, ivory one side and ebony the other. Its dark squares stand the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over
+## the board's top (0.78), never in its plane, where the two fought (FIX.571).
 func build_chessboard() -> void:
 	box(Vector3(0, 0.36, 0), Vector3(0.14, 0.72, 0.14), wood)
 	box(Vector3(0, 0.75, 0), Vector3(0.92, 0.06, 0.92), material(Color(0.85, 0.8, 0.7)))
 	var dark: StandardMaterial3D = material(Color(0.2, 0.18, 0.17))
+	var square: float = ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN
 	for row: int in range(8):
 		for col: int in range(8):
 			if (row + col) % 2 == 1:
-				box(Vector3(-0.35 + col * 0.1, 0.785, -0.35 + row * 0.1), Vector3(0.1, 0.008, 0.1), dark)
+				box(Vector3(-0.35 + col * 0.1, 0.78 + square * 0.5, -0.35 + row * 0.1), Vector3(0.1, square, 0.1), dark)
 	var ivory: StandardMaterial3D = material(Color(0.92, 0.9, 0.82))
 	var ebony: StandardMaterial3D = material(Color(0.12, 0.11, 0.1))
 	for i: int in range(6):
