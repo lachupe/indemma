@@ -89,5 +89,5 @@ Slice 1 (2026-12-03, branch fix/lane1-small): one figure point and one eye share
 - Left (not this slice): the four rules still differ in radius and core (SightCone 6.0/0.6, SightClear 1.6/0.75 with
   SPARE and the tilt switch, a model's triangles with PortalIcon's MARGIN, walls by plane in Chamber.fades(), the land's
   own cut in WorldTerrain); the shader twins keep SIGHT_AT_EYE/FOLIAGE_AT_EYE 0.15 written out; the row has no
-  drawn_check yet. Folding them into named classes of SightCone changes what the player sees and needs the before/after
+  drawn_check yet; ModelSight.middle() passes no room scale (older than this slice; Fable's review 2026-12-04). Folding them into named classes of SightCone changes what the player sees and needs the before/after
   pictures the acceptance asks for.

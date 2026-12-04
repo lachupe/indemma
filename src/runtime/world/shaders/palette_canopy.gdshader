@@ -84,7 +84,7 @@ void fragment() {
 	}
 	vec3 eye = INV_VIEW_MATRIX[3].xyz;
 	ALBEDO = to_output(dusting(surface_detail(palette_albedo(UV).rgb, world, face, eye), world, face));
-	NORMAL = mapped_normal(NORMAL, VERTEX, UV);
+	NORMAL = mapped_normal(NORMAL, VERTEX, UV, UV);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
 	if (crown.w > 0.0) {

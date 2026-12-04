@@ -34,24 +34,28 @@ uniform float normal_depth = 1.0;
 // have none ("requires tangents with a mesh that doesn't contain tangents", FIX.529; tests/test_tangent_free_shaders.py
 // forbids them). The map is read as Godot reads NORMAL_MAP (OpenGL's, green up) and mixed in by normal_depth as
 // NORMAL_MAP_DEPTH was. A surface with no UV change across it keeps its own normal.
-vec3 mapped_normal(vec3 normal, vec3 point, vec2 uv) {
+// The frame comes from `frame_uv`'s screen derivatives (the mesh's own UV: a parallax-shifted uv steps, and its frame
+// is noise); the map is read at `uv`, before any branch (a texture read in non-uniform control flow has no derivatives).
+// The frame is signed by the determinant, as rock_relief_uv() does: right whichever way dFdy runs on the screen.
+vec3 mapped_normal(vec3 normal, vec3 point, vec2 frame_uv, vec2 uv) {
 	if (!use_normal_map) {
 		return normal;
 	}
+	vec3 map = texture(normal_texture, uv).rgb;
 	vec3 along_x = dFdx(point);
 	vec3 along_y = dFdy(point);
-	vec2 uv_x = dFdx(uv);
-	vec2 uv_y = dFdy(uv);
+	vec2 uv_x = dFdx(frame_uv);
+	vec2 uv_y = dFdy(frame_uv);
 	vec3 across_y = cross(along_y, normal);
 	vec3 across_x = cross(normal, along_x);
-	vec3 tangent = across_y * uv_x.x + across_x * uv_y.x;
-	vec3 binormal = across_y * uv_x.y + across_x * uv_y.y;
+	float side = dot(along_x, across_y) < 0.0 ? -1.0 : 1.0;
+	vec3 tangent = (across_y * uv_x.x + across_x * uv_y.x) * side;
+	vec3 binormal = (across_y * uv_x.y + across_x * uv_y.y) * side;
 	float size = max(dot(tangent, tangent), dot(binormal, binormal));
 	if (size < 1e-20) {
 		return normal;
 	}
 	float scale = inversesqrt(size);
-	vec3 map = texture(normal_texture, uv).rgb;
 	vec2 tilt = map.xy * 2.0 - 1.0;
 	float up = sqrt(max(0.0, 1.0 - dot(tilt, tilt)));
 	// v runs down the picture and the map's green points up it: the binormal is against v.

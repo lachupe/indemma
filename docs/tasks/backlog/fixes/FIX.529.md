@@ -66,5 +66,7 @@ tests/test_tangent_free_shaders.py forbids NORMAL_MAP, BENT_NORMAL_MAP, TANGENT,
 .gdshader/.gdshaderinc (ratchet 0; red on main: palette.gdshader:30 and four more).
 Validation: test_tangent_free_shaders; shader_compile_smoke (headless, and xvfb Forward+); quick_gate.
 Next action: land; at the trial look, a normal-mapped model (a Meshy tower) shades as before.
-Blockers / unverified: the bend's sign (green up, Godot's convention) is read from the maths, not from a picture; no
-warning-count smoke (the headless renderer never prints the warning).
+Fable's review (2026-12-04): the frame is signed by the determinant (dot(along_x, across_y)), as rock_relief_uv()
+does, so it is right whichever way dFdy runs; the frame comes from the mesh UV, the map is read at the parallax uv
+before any branch. No warning-count smoke (the headless renderer never prints the warning); the trial picture of a
+normal-mapped model stays owed.
