@@ -27,7 +27,30 @@ Fact and owner: "what ships": the release set (tools/store_check.py release_set_
 "which model a mob uses": data/mobs/zone_models.json, data/things/mob/*.json (tools/facts.py who). Why the release set
 kept an unused folder (town/hi3d) is part of the answer: fix the rule at its source so an unused folder cannot ship.
 
+### The user's rule, 2026-12-04 (verbatim): "made for" binds exactly
+
+"Nothing links a newer model to the thing an older one draws. That's how the new Tripo Old Man Willow sat unused next
+to the old treant. This needs to be changed. When we drop a model, i often say - this is the model for a "demon wolf".
+This means, I 100% want this model to be used for all demon wolves. If it is not, a warning must happen. There must be a
+line somewhere demon wolf -> exactly this model. Only if file load fails (warning) it may be replaced by some generic.
+The game should not try to look for some matches, if we made a model specially for it. And we made like 100 models for
+specific mobs and mob groups"
+
+So, one owner (an ADR in the same landing):
+- One table binds a mob, or a mob group, to exactly one model made for it (e.g. "demon wolf" -> its file); the user's
+  "this is the model for X" when a model is dropped becomes a line there, with the date and the words.
+- The game uses the bound model for every such mob, before any matching (name heuristics, archetypes, zone models,
+  generic kinds); matching runs only for a mob with no binding.
+- A bound file that fails to load is replaced by the generic, with a warning (once, named).
+- A check (gate, and a warn line in play): every bound model is in the release set and drawn for its mob; a model
+  marked "made for" anything that no binding uses, or a mob whose binding is shadowed by another rule, fails or warns.
+- Seed: the ~100 models the user made for specific mobs and groups (find them: the model catalogues, data/things, the
+  intake records and the store's provenance "made for"/requests), each bound or listed for the user to confirm.
+
 ## Acceptance
+
+- The "made for" table exists with one owner; every model made for a mob is bound; a bound mob is never drawn with
+  another model but on a failed load (warning); the check above runs in the gate.
 
 - The table and the three lists in <storage>/asset-audit/ and summarised here; the user decides per list.
 - A check that a release-set file no game data or code references fails (or warns) the release build.
