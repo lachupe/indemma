@@ -54,10 +54,10 @@ class Rule(unittest.TestCase):
         self.assertEqual({(r["room"], r["dir"]) for r in fails}, {("h", "north"), ("n", "south")})
         self.assertEqual(fails[0]["across"], ["x:east|"])
 
-    def test_pieces_beside_the_window_or_that_close_nothing_pass(self):
+    def test_pieces_beside_the_window_or_under_its_clear_height_pass(self):
         beside = [(x, 16.0, 3.0, 2.0, True, "rock", "h:north|n:south") for x in (1.5, 4.5, 11.5, 14.5)]
         self.assertEqual(self.run_on(beside)[1], [])
-        self.assertEqual(self.run_on([(8.0, 16.0, 4.0, 2.0, False, "tuft", "h:north|n:south")])[1], [])
+        self.assertEqual(self.run_on([(8.0, 16.0, 1.0, 0.3, False, "tuft", "h:north|n:south")])[1], [])        # under CLEAR_H: walked over
 
     def test_a_side_with_no_flagged_exit_is_not_asked(self):
         rows, fails, count = self.run_on([(8.0, 16.0, 4.0, 2.0, True, "rock", "h:north|n:south")], exit_a=False, kind="closed")

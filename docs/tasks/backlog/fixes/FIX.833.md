@@ -109,3 +109,12 @@ over_wall (reported), 526 fail: 73 the side's own record closes its own exit (70
 with an exit; 3 drawn), 453 another key's piece across it (twin 149, neighbour 146, unlabelled 81, knob 35, others 42; 345 on the land,
 108 in frames). The shipped test is red on them: real findings of the layout and the side stage, not of this branch; list in
 <storage>/wide-1203/fix833c-STATE.md. Open: the side stage's closing rule for a flagged void (unmapped) face, and the 453 layout overlaps.
+
+Slice hole 2b WIP (2026-12-04, fix/exit-census-833c; the coordinator: fix at the source, T3 and the census one rule): side_pieces.exit_way()
+is the one window of every way (corridor_of() for a framed one, flagged_ways() for every other side with a flagged exit, city_ring.way_apart(),
+the census's way_of()); side_small.shrink_ways() deleted (the scale is exit_way()'s). The pass clears every flagged window and T3 holds them all
+but over_wall (calls A, D); a flagged unmapped void is held `open`, nothing laid. The census asks T3's own test (side_checks.corridor_hits())
+on exit_way()'s corridor, on the stage's floors. Measured on a world copy (side_compose + side_pieces): T0-T10 0 but T3 2, unproven 4 as before;
+the census 484 -> 200 (284 windows cleared, none new). Open: the 200 the census sees and T3 does not (kit walls of the world's storeys and
+frames), T3's 2 (a bent way under another room's open way's run), the synthetic stage tests, a look at kit sides left with no piece (115 -> 163).
+Notes: <storage>/wide-1203/fix833c-STATE.md.

@@ -494,16 +494,62 @@ def entrance_gap(g, rec):
     return g.uv(ent["at"][0] - PLAN_SHIFT, ent["at"][1] - PLAN_SHIFT)[0], ent["width"]
 
 
-def corridor_of(g, rec, e=None):
+def exit_way(g, uc, width, e=None, scale=1.0):
+    """The ONE window of a way through side `g` (FIX.833 hole 2): its corridor, a rectangle centred on the line at `uc`, along the side's normal
+    (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line; at a room's `scale` (FEAT.210: a room drawn smaller
+    than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
+    (flagged_ways()), a town ring's way laid apart (city_ring.way_apart()) and the census of the drawn file (tools/place_walls_census.py
+    way_of()); the pass clears its pieces out of it (clear_ways()) and verify()'s T3 holds it (side_checks.corridor_hits())."""
+    cx, cy = g.xy(uc, 0.0)
+    w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
+         "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
+    if scale < 1.0:
+        w.update(hw=w["hw"] * scale, w=w["w"] * scale, hl=w["hl"] * scale, h=chk.CLEAR_H * scale)
+    return w
+
+
+def corridor_of(g, rec, e=None, scale=1.0):
     """The exit's way as a record ({"to": the room it leads into, from edge `e`}): every way, a secret's too (FIX.793 S3: no wall runs whole
     over a way; the game draws its cover). A plate's entrance the bake lays (a frame's room, a way out of a frame laid on its face alone,
     side_portals) and a secret whose doorway or leaf shows (FIX.512: `whole` false) are ways like any (batch D4, FIX.597, decision 2): with no
     corridor a frame's ring ran across the door (Fornost 3893 north: ring:town modules over its doorway) and T0 filled the gap; the land pass
-    leaves a plate's way laid apart before it asks (run())."""
-    ent = rec["entrance"]
+    leaves a plate's way laid apart before it asks (run()). exit_way() at the entrance's gap."""
     uc, w = entrance_gap(g, rec)
-    cx, cy = g.xy(uc, 0.0)
-    return {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(w, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": w, "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
+    return exit_way(g, uc, w, e, scale)
+
+
+def window_width(way_sides, e, rid=None):
+    """The width of edge `e`'s window (WaySides, the edge step's side rows: bake/way_records.py window_of()) at room `rid`'s face, else at its
+    first face with a flagged exit; CLEAR_WAY where the row has none."""
+    row = way_sides.get(e.get("edge") or e["key"]) or {}
+    for r in [rid] if rid else [r for r, f in ((e.get("a"), "exit_a"), (e.get("b"), "exit_b")) if r and e.get(f)]:
+        win = way_records.window_of(row, r) if row else None
+        if win and win.get("width"):
+            return float(win["width"])
+    return chk.CLEAR_WAY
+
+
+def way_on(rooms, e, width, scale=1.0):
+    """exit_way() at the middle of edge `e`'s stretch (coarse_bodies.stretch_of() on `rooms`: where side_compose stands every entrance), None
+    where the edge has no line in `rooms`."""
+    g = geo_of({"rooms": rooms}, e, {}, {})
+    return exit_way(g, g.L / 2.0, width, e, scale) if g is not None else None
+
+
+def flagged_ways(world, edges, ways, skip=()):
+    """{key: corridor} of every side with a flagged exit (`exit_a` or `exit_b`, FIX.833: every exit of the map is one record's flag) that has no
+    corridor in `ways` yet: an open way, a way to no room of the map (unmapped), a twin's, a knob's or a city's way. Nothing the pass lays, and
+    nothing T3 lets stand, is in such a window but under the exceptions in `skip`: Fable's calls A and D (a way drawn as the marker of the wall
+    over it, `over_wall`)."""
+    out = {}
+    for e in edges:
+        key = e["key"]
+        if key in ways or key in skip or key in out or e.get("dir_a") not in cb.SIDES or not (e.get("exit_a") or e.get("exit_b")):
+            continue
+        w = way_on(world["rooms"], e, window_width(world.get("way_sides") or {}, e), sm.scale_of(world, e))
+        if w is not None:
+            out[key] = w
+    return out
 
 
 # =================================================================================================================================
@@ -870,6 +916,8 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     over_wall = {k: k for k, rec in sides.items() if rec.get("over_wall")}      # FIX.833 call D: a hand-closed face a one-way crosses: the way is the wall's marker        # a room beside it, whose twin side that was, lays its own (3857's wall by 116181 under its cottage)
     for key, rec in list(sides.items()):
         e = by_key.get(key)
+        if e and e.get("unmapped") and (e.get("exit_a") or e.get("exit_b")) and not rec.get("over_wall"):
+            held[key] = chk.OPEN_HELD; counts["unmapped_ways_open"] += 1; continue      # FIX.833: a way to no room of the map is still a way: nothing closes its face
         if key in city and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
             counts["city_sides_without_pieces"] += 1; continue
         if key in deck and e and not rec.get("same_as") and ("blocker" in rec or "entrance" in rec or sb.body_of(rec)):
@@ -955,11 +1003,10 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
             over_wall[key] = wall; held[key] = OVER_WALL; counts["bent_ways_over_walls"] += 1; continue      # FIX.833 call A: the wall stands, the way is its marker
         geos[key] = g
         if "entrance" in rec:
-            w = corridor_of(g, rec, e)
-            if w:
-                ways[key] = w
-                index.setdefault((int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))), []).append(w)
-    sm.shrink_ways(world, by_key, ways)                 # FEAT.210: a room drawn smaller than its cell has its ways at its scale
+            ways[key] = corridor_of(g, rec, e, sm.scale_of(world, e))          # FEAT.210: a room drawn smaller than its cell has its ways at its scale
+    ways.update(flagged_ways(world, world.get("storey_edges") or edges, ways, set(over_wall)))      # FIX.833 hole 2: every other flagged exit's window
+    for w in ways.values():
+        index.setdefault((int(math.floor(w["cx"] / CELL)), int(math.floor(w["cy"] / CELL))), []).append(w)
     counts["city_sides"] = sum(1 for k in city if by_key.get(k, {}).get("kind") in ("closed", "void", "opening"))
     # A gem's closed sides are the gem's to show (gem_keys(): its walls, hedge and gates), so held "gem", as a twin's or a model's: listed in the
     # header, the client's one drawer is the bake's. Left out of every list they were no record at all (FIX.775: 117986 north by gem.bree).
@@ -1313,7 +1360,7 @@ def verify(result, world, edges, doc, ground):
         if idx:
             idx = np.array(idx)
             hits = chk.corridor_hits(c["x"][idx], c["y"][idx], c["wr"][idx], c["h"][idx], c["z"][idx], ground.at, w["cx"], w["cy"], w["ax"], w["ay"], w["hw"],
-                                     w["hl"], w.get("h", chk.CLEAR_H))      # FEAT.210: a small room's way as low as its scale (side_small.shrink_ways())
+                                     w["hl"], w.get("h", chk.CLEAR_H))      # FEAT.210: a small room's way as low as its scale (exit_way())
             hits = [i for i in idx[hits] if ps[i].role not in NONBLOCK_ROLES and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(keys[c["edge"][i]], ()) and not sm.storey_apart(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w) and sm.in_way(world, edge_of.get(keys[c["edge"][i]]) or {"key": keys[c["edge"][i]]}, w, result["geos"].get(keys[c["edge"][i]]))]
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
