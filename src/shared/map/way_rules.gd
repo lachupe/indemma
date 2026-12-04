@@ -810,7 +810,9 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 							anchor.merge(candidate, true)
 							break
 			continue
-		if not column.is_empty() and direction == "down" and not str(column.get("way", "")) in CLIMBS:
+		if not column.is_empty() and direction == "down" and not str(column.get("way", "")) in CLIMBS and not str(anchor["way"]) in HANGING:
+			# (A rope never becomes the flight up from below: HANGING, below. 11686's words name a rope dangling from a beam; the room
+			# below's way up, worked out with no words of its own, was a flight, and the rope was drawn as its stairs.)
 			# The column is a piece walked, not climbed (a flight up from the room below): this end is that piece seen from its top.
 			anchor["climbed"] = str(anchor["way"])
 			anchor["way"] = str(column.get("way", anchor["way"]))
@@ -916,7 +918,9 @@ static func face_order(layout: MapLayout, id: String, far: String, faces: Array[
 	var toward: int = toward_side(layout, id, far)
 	if toward >= 0 and faces[toward]:
 		order.append(toward)
-	for side: int in [1, 0, 2, 3]:
+	# Never the south side unless the way leads that way (toward): the camera looks north, and a way leaned against the south wall
+	# stands where it loses it behind that wall (the rule a way placed by default keeps, way_placement_smoke; 111550, 8593 in bake1204).
+	for side: int in [1, 0, 2]:
 		if faces[side] and not side in order and not doorways[side]:
 			order.append(side)
 	return order
@@ -933,6 +937,8 @@ static func against(anchor: Dictionary, direction: String, side: int, depth: flo
 ## The face behind way `anchor` where it stands against one of `faces` (against()), {} for none.
 static func behind(anchor: Dictionary, direction: String, depths: Array[float], faces: Array[bool]) -> Dictionary:
 	for side: int in range(4):
+		if side == SOUTH and str(anchor.get("placed_by", "")) == "default":
+			continue     # a way placed by default never takes the south wall (face_order())
 		if faces[side] and against(anchor, direction, side, depths[side]):
 			return side_support(anchor, direction, side, "face", depths[side])
 	return {}
@@ -1247,6 +1253,8 @@ static func small_kind(finish: String, door: bool = false) -> Dictionary:
 ## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
 ## never a spot at the plate's middle.
 const NOWHERE: String = "nowhere"
+## Grid.SIDES' south, the side the camera looks over (face_order(), behind()).
+const SOUTH: int = 3
 ## A way down that lean() moved to its support off the spot its plate holds its opening at (the support's place wins; recorded).
 const SUPPORTED: String = "support"
 

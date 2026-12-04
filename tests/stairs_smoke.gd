@@ -368,6 +368,11 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var problems: PackedStringArray = []
 	var anchor: Dictionary = view.anchors["exit:" + direction]
 	var node: Node3D = view.get_node_or_null("Ground/" + ("Ascent" if direction == "up" else "Descent") + "/Pieces/Way")
+	# A hidden way down not yet found is built whole and hidden under its cover (RoomExits.hidden_down(), cover_until_found(); 101290's
+	# rock, 101155's slab, 105635's treebark): it is measured as it stands once found (door_ways_down_smoke holds the hiding).
+	var descent: Node3D = view.get_node_or_null("Ground/Descent")
+	if direction == "down" and descent != null and not descent.visible:
+		descent.visible = true
 	# The upper end of a facing pair, or either end of a flat one, is drawn as its arrow alone (RoomWays.arrow_only(),
 	# since the facing ways, 11487c32d): the partner's one flight is the way, here nothing is built and no hole is cut.
 	# 100835 Small Cavern's slope down is one (FIX.177).
