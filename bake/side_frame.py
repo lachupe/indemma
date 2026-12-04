@@ -75,11 +75,17 @@ PALISADE = "palisade"                        # a gate in a palisade hangs on log
 PALISADE_POST_H = 3.0
 
 
+def free_arch(rec):
+    """Whether way record `rec` is an arch standing free between two open squares (side_compose: `free`, MAPEDIT.807): no run either side
+    of its gap and nothing to close; the one test (lay_enclosure(), side_pieces.run()'s close_side, side_stretches.plan()'s reason to lay)."""
+    return ((rec.get("enclosure") or {}).get("run") or {}).get("to_corner") is False
+
+
 def lay_enclosure(sp, g, rng, rec):
     """The enclosure run of an opening: the whole side but the entrance's gap (a secret's side is whole), one kind; an arch's `flank` (R2) a wall
     run of its own kind either side of the gap, the course beyond it."""
     enc = rec["enclosure"]
-    if (enc.get("run") or {}).get("to_corner") is False:
+    if free_arch(rec):
         return []           # an arch standing free between two open squares (side_compose: `free`, MAPEDIT.807): no run either side
     kind = enc["kind"] if enc["kind"] in sp.SPEC else sp.DEFAULT_KIND
     ent = rec["entrance"]

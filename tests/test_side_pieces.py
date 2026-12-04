@@ -82,6 +82,27 @@ def border(terrain="FIELD", text="", n=6):
     return rooms, edges
 
 
+class Candidates(unittest.TestCase):
+    """FIX.793 S4b, option (A) (ADR 0234): a key's candidate stones are a pure function seeded by its key: the same inputs, the same stones,
+    and the pass's state untouched (the coordinator's condition 1)."""
+
+    def test_a_keys_candidates_twice_are_the_same_and_write_nothing(self):
+        rooms, edges = border("FIELD", "", 4)
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        c = sp.prepare(world, edges, doc, flat_ground())
+        self.assertTrue(c.geos)
+        before = (dict(c.sides), dict(c.geos), dict(c.counts), dict(c.held), dict(c.why), dict(c.pieces), dict(c.wall_extra))
+        for key in sorted(c.geos):
+            a, b = sp.candidates(c, key), sp.candidates(c, key)
+            self.assertEqual([(p.mesh, p.role, round(p.x, 6), round(p.y, 6), round(p.z, 6), round(p.h, 6)) for p in a["stones"]],
+                             [(p.mesh, p.role, round(p.x, 6), round(p.y, 6), round(p.z, 6), round(p.h, 6)) for p in b["stones"]], key)
+            self.assertEqual(a["counts"], b["counts"], key)
+        self.assertEqual(before, (dict(c.sides), dict(c.geos), dict(c.counts), dict(c.held), dict(c.why), dict(c.pieces), dict(c.wall_extra)))
+
+
 class Lip(unittest.TestCase):
     """The crags on a ridge's lip (bake/ridge_lips.py, side_bodies.lay_lip): behind the step, bulk reaching over it, T1/T3/T9 as everywhere."""
     LIP = {"id": "coarse:ridge:t:0/a#0", "room": "a", "ridge": "coarse:ridge:t:0", "a": [0.0, 0.0], "b": [30.0, 0.0], "n": [0.0, 1.0], "crest": 13.0, "step": 3.0}
@@ -1517,15 +1538,21 @@ class Listed(unittest.TestCase):
         self.assertEqual(set(result["held"].values()), {"wall"})
         self.assertEqual(set(result["held"]), {k for k in result["geos"] if not result["pieces"][k]})
 
-    def test_k2_a_kit_wall_left_for_a_way_is_named(self):
+    def test_k2_a_closed_kit_wall_that_cannot_stand_clear_of_a_way_is_its_course(self):
+        """FIX.799 E4 (the coordinator, 2026-12-03, 11314 N / 11315 S): a closed side with no exit gets a wall; no hold the room keeps."""
         rooms, edges = border("FIELD", "", 1)
         world = cb.make_world(rooms)
         world["plates"] = {}
         composed = sc.compose(world, edges)
-        doc = {"sides": {k: dict(r, blocker=sp.sk.KIT) for k, r in composed["sides"].items()}, "runs": composed["runs"]}
+        doc = {"sides": {k: dict(r, blocker=sp.sk.KIT, family="worked") for k, r in composed["sides"].items() if "entrance" not in r}, "runs": composed["runs"]}
         with mock.patch.object(sp.sk, "lay", lambda P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=None: []):
             result = sp.run(world, edges, doc, flat_ground())
-        self.assertEqual(set(result["why"].values()), {"kit_in_way"})
+        self.assertNotIn("kit_in_way", set(result["why"].values()))
+        laid = [k for k in doc["sides"] if k in result["geos"]]
+        self.assertTrue(laid)
+        for key in laid:
+            self.assertEqual(result["sides"][key]["blocker"], sp.KIT_COURSE["worked"])
+            self.assertTrue(result["pieces"][key], key)
 
     def test_k2_a_hand_side_is_the_lands_where_it_closes_else_named(self):
         rooms = {"h": room(0, 0)}
