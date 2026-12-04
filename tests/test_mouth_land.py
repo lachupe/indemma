@@ -483,6 +483,65 @@ class Bank(unittest.TestCase):
         self.assertNotIn("seat", row)
 
 
+class UpBank(unittest.TestCase):
+    """FIX.645: a way up out of a river into a cave (mouth_water.up_banks(): its bank side and sill) is a bank mouth of the land stage: its
+    pocket cut into the bank at the sill where the bank stands a face over it, else nothing laid (the game's rock at the water)."""
+    SILL = 1.5
+    WATER = dict(PLATE, water=15.0)
+
+    @staticmethod
+    def land(letter, high):
+        """A pool ending 4 units inside the side, then a bank rising to `high` over the water within 4 units."""
+        def land_at(ex, ny):
+            out = {"e": (ex - 5.0) * 16.0 - 8.0, "w": -(ex - 5.0) * 16.0 - 8.0, "n": (ny - 5.0) * 16.0 - 8.0, "s": -(ny - 5.0) * 16.0 - 8.0}[letter]
+            return np.where(out < -4.0, 14.0, 15.0 + np.clip((out + 4.0) / 4.0, 0.0, 1.0) * high)
+        return land_at
+
+    def lay_up(self, letter, high):
+        sites = {"sites": {"space:x": [{"entrances": [{"side": "u", "room": "100", "bank": letter, "sill": self.SILL}]}]}}
+        mouths = ml.up_bank_mouths(sites)
+        ex, ny = grid()
+        fine = self.land(letter, high)(ex, ny).astype(np.float32)
+        before = fine.copy()
+        wet = fine < 15.0 - 0.05
+        rows, laid = ml.lay_all(mouths, {"100": self.WATER}, fine, BOX, wet, [], [])
+        return mouths, rows, laid, fine, before, wet
+
+    def test_the_ways_up_out_of_a_river_are_bank_mouths_at_their_sill(self):
+        mouths = ml.up_bank_mouths({"sites": {"s": [{"entrances": [{"side": "u", "room": "7", "bank": "e", "sill": 1.53}, {"side": "n", "room": "8"}]}]}})
+        self.assertEqual([(m["key"], m["room"], m["side"], m["value"], m["sill"]) for m in mouths], [("7:up", "7", "e", ml.BANK, 1.53)])
+        self.assertEqual(ml.mouth_floor(mouths[0], PLATE), 15.0 + 1.53)
+        self.assertEqual(ml.up_bank_mouths(None), [])
+
+    def test_a_cliff_bank_holds_the_mouth_cut_at_the_sill(self):
+        for letter in "nesw":
+            mouths, rows, laid, fine, before, wet = self.lay_up(letter, 9.0)
+            self.assertEqual(laid, 1, (letter, rows))
+            row = rows[0]
+            self.assertIn("seat", row, (letter, row))
+            self.assertTrue((fine[wet] == before[wet]).all(), "the water is never touched (%s)" % letter)
+            seats = seats_of(row)
+            self.assertEqual(mouth_faults(mouths, {"100": self.WATER}, fine, BOX, seats), (1, []), "its pocket holds at the sill's floor")
+            win = ml.window_of(PLATE, letter, BOX, ml.BANK_IN / ml.CELL)
+            j0, j1, i0, i1 = win
+            ex, ny = grid()
+            out, along, _run = ml.frame(PLATE, letter, ex[j0:j1, i0:i1], ny[j0:j1, i0:i1])
+            seat = row["seat"][0]
+            inside = (np.abs(along) < ml.POCKET_HALF) & (out >= seat - ml.MOUTH_IN) & (out < seat + ml.POCKET_DEPTH) & ~wet[j0:j1, i0:i1]
+            self.assertTrue(inside.any())
+            self.assertLess(float(np.abs(fine[j0:j1, i0:i1][inside] - (15.0 + self.SILL)).max()), ml.LIP + ml.TOLERANCE,
+                            "the threshold and the pocket at the sill over the water, not at the waterline (%s)" % letter)
+            self.assertEqual(ml.checked_mouths(mouths, {"seats": seats}), mouths)
+
+    def test_a_low_bank_lays_nothing_and_is_no_mouth_of_the_check(self):
+        mouths, rows, laid, fine, before, _wet = self.lay_up("e", 2.0)
+        self.assertEqual(laid, 0)
+        self.assertEqual(rows[0].get("skipped"), ml.UP_LOW, rows[0])
+        self.assertNotIn("unlaid", rows[0], "never in the census of mouths with nothing laid: the rock at the water is its drawing")
+        self.assertTrue((fine == before).all(), "nothing laid")
+        self.assertEqual(ml.checked_mouths(mouths, {"seats": {}}), [], "an unseated way up is no mouth of the land's check")
+
+
 class Band(unittest.TestCase):
     """E12: the cell beyond the mouth holds another room (101, its plate in it): a lip on the side line, never the neighbour's land."""
     NEIGHBOUR = {"c": [5.0, 6.0], "f": 16.5, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}

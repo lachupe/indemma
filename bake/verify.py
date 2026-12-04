@@ -782,7 +782,7 @@ def mouth_faults(mouths, plates, fine, box, seats=None, excepted=None, excused=N
             continue
         jj, ii = np.mgrid[j0:j1, i0:i1]
         out, along, _run = ml.frame(plate, letter, east_cells(box, ii), north_cells(box, jj))
-        floor = ml.door_floor(plate)          # the room's floor at its cell's middle, as the game reads it
+        floor = ml.mouth_floor(m, plate)      # the room's floor at its cell's middle, as the game reads it (a way up out of a river: its sill over it)
         over = fine[j0:j1, i0:i1].astype(np.float64) - floor
         water = m["value"] == ml.BANK or plate.get("water") is not None   # a water room's threshold is the water (E20)
         step = float(seat[2]) if len(seat) > 2 else None
@@ -807,6 +807,7 @@ def mouth_rims(mouths, doc, fine, plates=None):
     from bake import vocab
     names = vocab.names(4)
     values = {"%s:%s" % (m["room"], names[m["side"]]): m["value"] for m in mouths}
+    sills = {"%s:%s" % (m["room"], names[m["side"]]): float(m.get("sill", 0.0)) for m in mouths}
     band, crawl = set(doc.get("band") or ()), set(doc.get("crawl") or ())
     torn = []
     for named, runs in sorted((doc.get("laid") or {}).items()):
@@ -835,8 +836,8 @@ def mouth_rims(mouths, doc, fine, plates=None):
         plate = (plates or {}).get(named.rsplit(":", 1)[0])
         bank = values.get(named) == ml.BANK and plate is not None and "f" in plate
         cut = np.s_[:fine.shape[0] - j0, :fine.shape[1] - i0]
-        canyon = ml.canyon_rim(part[cut], ml.door_floor(plate)) if part.any() and plate is not None and "f" in plate else {}
-        up, down = ml.mouth_rim(fine[j0:j1, i0:i1], mask[cut], stood[cut], ml.door_floor(plate) if bank else None, **canyon)
+        canyon = ml.canyon_rim(part[cut], ml.door_floor(plate) + sills.get(named, 0.0)) if part.any() and plate is not None and "f" in plate else {}
+        up, down = ml.mouth_rim(fine[j0:j1, i0:i1], mask[cut], stood[cut], ml.door_floor(plate) + sills.get(named, 0.0) if bank else None, **canyon)
         up_most, down_most = ml.rim_most(values.get(named, "outcrop"), named in band, named in crawl)
         if named in (doc.get("buildings") or {}):     # a building's front: its own cap (a front set into a cliff: building_fronts.rim_of())
             up_most, down_most = ml.building_fronts.rim_of(doc["buildings"][named].get("set_into"), doc["buildings"][named].get("face", 0.0))
@@ -855,7 +856,7 @@ def verify_mouth_land(folder, fine, world, expect):
     if not os.path.exists(path):
         return
     with gzip.open(path, "rb") as handle:
-        mouths = ml.mouths_of(json.loads(handle.read()).get("edges", []), ml.SEATED)
+        edges = json.loads(handle.read()).get("edges", [])
     with open(os.path.join(folder, world["surface"]["document"])) as handle:
         plates = json.load(handle)["plates"]
     doc = {}
@@ -869,6 +870,7 @@ def verify_mouth_land(folder, fine, world, expect):
     if os.path.exists(os.path.join(folder, "sites.json")):
         with open(os.path.join(folder, "sites.json")) as handle:
             sites = json.load(handle)
+    mouths = ml.seated_mouths(edges, sites, doc)      # the land stage's own list (its laid_check() holds the same)
     from bake.mouth_relief import as_laid
     mouths = as_laid(mouths, doc)           # a way laid into a small hill is checked as the hump it is (MAPEDIT.574)
     checked, faults = mouth_faults(mouths, plates, fine, world["box"], seats, excepted, set(unlaid), ml.crawl_ways(sites), doc.get("frames"))

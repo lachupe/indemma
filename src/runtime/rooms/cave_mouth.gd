@@ -32,11 +32,15 @@ const HOLD: float = 3.0
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 
 ## The baked `mouth` of the way into the cave `record` (the edge's portal, FEAT.224): "" where the bake set none or the edge is unbaked;
-## a raising mouth the land stage laid as a small hill is a hump (laid_value()).
+## a raising mouth the land stage laid as a small hill is a hump (laid_value()); a way up out of a river at its bank side (BankMouth.way_of():
+## the bake's `banks` row, no edge on that side) a bank where the land stage seated its pocket in the bank (bake/mouth_land.py
+## up_bank_mouths(), FIX.645), else none (the rock at the water, BankMouth.build()).
 static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary = {}, overlay: MapOverlay = null) -> String:
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
+	if way.has(BankMouth.SILL):
+		return BANK if not is_nan(seat_of(catalogue, record, way).x) else ""
 	var outside: String = str(way.get("room", ""))
 	if not catalogue.rooms.has(outside):
 		return ""
