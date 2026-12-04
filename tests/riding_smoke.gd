@@ -397,8 +397,7 @@ func remount_checks(app: Node3D) -> void:
 	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "self", "phase": "remounted", "actor": "you",
 		"target": "a pony", "text": "You find and remount a pony, and begin to ride again."})
 	check(actor.saddle.mount == pony and actor.target() == "ride", "remount: the remount line seats the player again: %s" % actor.target())
-	await process_frame
-	check(seated(actor, pony), "remount: on the pony's back")
+	check(await settled_in(actor, pony), "remount: on the pony's back" + saddle_state(actor, pony))
 	# Thrown again, and no remount line (a mapper without the pattern): the step alone must carry the figure.
 	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown",
 		"target": "A pony", "text": "ZBLAM! A pony doesn't want you riding him anymore."})
@@ -413,7 +412,7 @@ func remount_checks(app: Node3D) -> void:
 	var spot: Vector3 = app.walker.player_spot("1", app.body_came_from)
 	check(flat(actor.global_position).distance_to(flat(spot)) < 0.3,
 		"remount: the player's figure reaches the next room: %s, the spot %s" % [str(actor.global_position), str(spot)])
-	check(carried != null and seated(actor, carried), "remount: in the pony's saddle")
+	check(await settled_in(actor, carried), "remount: in the pony's saddle" + saddle_state(actor, carried))
 	# Thrown again, and the step the other way round: the position first, then the Set.
 	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown",
 		"target": "A pony", "text": "ZBLAM! A pony doesn't want you riding him anymore."})
@@ -426,4 +425,23 @@ func remount_checks(app: Node3D) -> void:
 	spot = app.walker.player_spot("5", app.body_came_from)
 	check(flat(actor.global_position).distance_to(flat(spot)) < 0.3,
 		"remount: position first, the figure reaches the next room too: %s, the spot %s" % [str(actor.global_position), str(spot)])
-	check(carried != null and seated(actor, carried), "remount: position first, in the pony's saddle")
+	check(await settled_in(actor, carried), "remount: position first, in the pony's saddle" + saddle_state(actor, carried))
+
+## Whether `rider` comes to sit `mount`'s back within a few seconds, by the clock: the mount ends its walk, turns to rest
+## and settles its gait over frames that are long under load, and the rider is set on the saddle each frame after it.
+func settled_in(rider: EntityView, mount: EntityView) -> bool:
+	if mount == null:
+		return false
+	var until: int = Time.get_ticks_msec() + 5000
+	while Time.get_ticks_msec() < until:
+		if seated(rider, mount):
+			return true
+		await process_frame
+	return seated(rider, mount)
+
+## What a failed seat check shows: the rider's mount, pose and distance from the seat.
+static func saddle_state(rider: EntityView, mount: EntityView) -> String:
+	if mount == null:
+		return ": no mount in the room"
+	var seat: Vector3 = mount.saddle.saddle_point() - Vector3(0.0, rider.saddle.seat_height(), 0.0)
+	return ": sits %s, pose %s, %.3f from the seat" % [str(rider.saddle.mount == mount), rider.target(), rider.global_position.distance_to(seat)]

@@ -548,6 +548,25 @@ func daze_actor() -> void:
 
 ## The bash is over: the figure takes Char.Vitals' word again, and with none, stands. A word that
 ## is not a rising one -- MUME still saying sitting -- leaves it on the floor (EntityView.RISING_WORDS).
+## The place table (MessagePlaces.PATH), read once for this director: which moments are critical, so that words
+## float beside a figure only for those (CombatStates.on_affect()).
+var _places: MessagePlaces = null
+
+func places() -> MessagePlaces:
+	if _places == null:
+		_places = MessagePlaces.new()
+		_places.load_file(MessagePlaces.PATH)
+	return _places
+
+## The player found their mount again after a throw ("You find and remount a pony, and begin to ride again."): up
+## and riding, and back in the saddle of the mount Room.Chars pairs them with (EntityView.saddle_wanted,
+## RoomOccupants.seat_own(); FIX.868).
+func remount_actor() -> void:
+	if actor == null or _own_dead:
+		return
+	_knocked_at = -1.0
+	actor.set_pose("riding")
+
 func get_actor_up() -> void:
 	if actor == null or _own_dead:
 		return

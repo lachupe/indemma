@@ -548,6 +548,10 @@ var transitions: Dictionary[String, Array] = {}
 var hurry: bool = false
 ## The gait playing while the figure moves, and the playback speed matched to its ground speed.
 var _gait: String = ""
+
+## The gait the figure walks in now (walk, jog, run), or "" while it does not walk: see move_path().
+func gait() -> String:
+	return _gait
 var gait_scale: float = 1.0
 ## How tall this figure was drawn, in room units, which scales its gaits and its props.
 var _height: float = HEIGHT

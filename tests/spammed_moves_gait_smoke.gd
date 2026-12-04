@@ -50,8 +50,8 @@ static func gait_clips(view: EntityView) -> Array[String]:
 static func gait_left(view: EntityView) -> String:
 	if view.moving():
 		return "still moving"
-	if not view._gait.is_empty() or not is_equal_approx(view.gait_scale, 1.0):
-		return "gait %s at pace %.2f" % [view._gait, view.gait_scale]
+	if not view.gait().is_empty() or not is_equal_approx(view.gait_scale, 1.0):
+		return "gait %s at pace %.2f" % [view.gait(), view.gait_scale]
 	if view.animator != null and view.animator.current_animation in gait_clips(view):
 		return "playing %s" % view.animator.current_animation
 	return ""

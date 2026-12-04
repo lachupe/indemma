@@ -412,17 +412,8 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 		"down":
 			view.marks.set_affect(effect, false)
 			view.marks.pulse(AFFECT_FADE, EntityView.PULSE_RISE, CombatDirector.AFFECT_FADE_SECONDS)
-			if places().critical(effect, MessagePlaces.LOST):
+			if dir.places().critical(effect, MessagePlaces.LOST):
 				CombatBlows.say(dir, view, "%s fades" % spoken, CombatDirector.INCOMING if view == dir.actor else CombatDirector.BYSTANDER)
-
-## The place table (MessagePlaces.PATH), read once: which moments are critical.
-static var _places: MessagePlaces = null
-
-static func places() -> MessagePlaces:
-	if _places == null:
-		_places = MessagePlaces.new()
-		_places.load_file(MessagePlaces.PATH)
-	return _places
 
 static func affect_colour(effect: String) -> Color:
 	return AFFECT_COLOURS.get(effect, AFFECT_OTHER)
@@ -447,6 +438,4 @@ static func on_self(dir: CombatDirector, event: Dictionary) -> void:
 		"remounted":
 			# "You find and remount a pony, and begin to ride again." (after a ZBLAM): up, and back in the saddle of
 			# the mount Room.Chars pairs the player with (EntityView.saddle_wanted, RoomOccupants.seat_own()).
-			if not dir._own_dead:
-				dir._knocked_at = -1.0
-				dir.actor.set_pose("riding")
+			dir.remount_actor()
