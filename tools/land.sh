@@ -502,7 +502,10 @@ rebuild_todo() {
   fi
   python3 tools/task_index.py check --landing >&2 || { note "task_index.py check refused the records above; nothing pushed" >&2; return 1; }
   # The fact registry on the merge result (FIX.900): two branches can each pass its unchecked-row ceiling and fail it together.
-  if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
+  # Only when the merge result differs from main in a registry file or in code a fact can name (the check costs ~25 s, and a
+  # text landing cannot move a row's ceiling): $base is main as fetched this round.
+  if [[ -f docs/contracts/facts.json && -f tools/facts.py ]] \
+      && git diff --name-only "${base:-HEAD}" HEAD | grep -q -E '^docs/contracts/facts\.json$|^(bake|tools|src)/.*\.(py|gd)$'; then
     python3 tools/facts.py check >&2 || { note "tools/facts.py check refused the merge result (above); nothing pushed" >&2; return 1; }
   fi
 }
@@ -580,10 +583,12 @@ for round in 1 2 3; do
     # A fresh world must also be one a release verify stamped (FIX.686, FIX.900): world-pending 4 is one unpublished world no
     # passed verify stamped, which never lands as fresh. The lander holds the invariant whoever calls it.
     if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then
-      pending_line="$(python3 tools/store_check.py world-pending 2>&1)"
-      if (( $? == 4 )); then
+      pending_line="$(python3 tools/store_check.py world-pending 2>&1)"; pending=$?
+      # 4: no passed verify stamped this world; 0: verified but data/store.json does not record it yet (FIX.671): either way main
+      # would get the new world's tracked files beside the old pack's record, so neither lands as fresh (the Fable read of FIX.900).
+      if (( pending == 4 || pending == 0 )); then
         note "REFUSED: data/world is fresh against the merge result but ${pending_line%%$'\n'*}" >&2
-        note "a world no release verify stamped never lands as fresh: verify it (bake/release.sh --run --no-found --no-push --from=10) or resume its package; nothing pushed" >&2
+        note "a world that is not verified and published never lands as fresh: tools/publish_pending.sh NAME verifies it (release step 10, --no-keep) and publishes it, or land_package.sh --resume NAME; nothing pushed" >&2
         exit 5
       fi
     fi
@@ -668,7 +673,10 @@ for round in 1 2 3; do
     overlap="$(comm -12 <(printf '%s\n' "${main_moved[@]}" | sort -u) <(printf '%s\n' "${touched[@]}" | sort -u))"
     if ! printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' || [[ -z "$overlap" ]]; then
       pre_moved_merge="$(git rev-parse HEAD)"
-      if { git merge --no-edit -q "$moved" || finish_conflicted_merge; } && rebuild_todo; then
+      if git merge --no-edit -q "$moved" || finish_conflicted_merge; then
+        # A refusal of the records or of the fact registry on the merge result (main brought rows while the tests ran) is a
+        # refusal, not a conflict: nothing is pushed and the branch goes back to what was tested.
+        rebuild_todo || { git reset -q --hard "$pre_moved_merge"; release; exit 1; }
         # Not text: what main brought may be a bake input this branch does not touch (the Codex review, 2026-11-28). The planner
         # answers on the actual merge result; stale there means the tested world is not this tree's: plan again next round.
         if printf '%s\n' "${main_moved[@]}" | grep -q -v -E '(\.md$|^docs/)' && [[ -f bake/stale.py ]] \

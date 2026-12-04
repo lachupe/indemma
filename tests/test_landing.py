@@ -504,6 +504,7 @@ class LandShTest(LandBase):
         self.assertEqual(self.land(a, "--gate").returncode, 0)
         done = self.land(b, "--gate")
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("facts.py check refused", done.stderr)
         self.assertNotIn("wall.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
 
     def test_two_landings_started_together_take_turns(self):
@@ -669,10 +670,49 @@ class AnUnverifiedFreshWorld(LandBase):
         self.assertIn("world says 4", done.stderr)
         self.assertFalse(moved)
 
+    def test_a_verified_world_the_store_does_not_record_yet_is_refused_too(self):
+        """world-pending 0 (FIX.671): verified, unpublished. Landing it as fresh puts the new world's tracked files on main beside the
+        old pack's record (the Fable read of FIX.900); the refusal names the publish tools, not a release.sh verify line."""
+        done, moved = self.land_with(0)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("publish_pending.sh", done.stderr)
+        self.assertNotIn("--no-found --no-push --from=10", done.stderr)
+        self.assertFalse(moved)
+
+    def test_not_one_world_lands_as_before(self):
+        done, moved = self.land_with(3)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(moved)
+
     def test_a_published_world_lands(self):
         done, moved = self.land_with(1)
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertTrue(moved)
+
+
+class FactsCheckScope(LandBase):
+    """The fact registry check costs ~25 s: it runs when the merge result differs from main in docs/contracts/facts.json or in a
+    *.py / *.gd under bake/, tools/, src/, not for a text landing. tools/facts.py is a stub here that always refuses."""
+
+    def setUp(self):
+        super().setUp()
+        other = self.worktree("seed-facts")
+        self.commit(other, "a registry", tools__facts_dot_py="import sys\nprint('stub refuses')\nsys.exit(1)\n",
+                    docs__contracts__facts_dot_json="{}\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    def test_a_text_landing_does_not_run_the_check(self):
+        wt = self.worktree("text")
+        self.commit(wt, "a note\n\nChangelog: Note (T.9)", note_dot_txt="n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_a_tool_script_landing_runs_it(self):
+        wt = self.worktree("script")
+        self.commit(wt, "a tool\n\nChangelog: Tool (T.10)", tools__one_dot_py="print(1)\n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("facts.py check refused", done.stderr)
 
 
 class MainMovedByABakeInput(LandBase):

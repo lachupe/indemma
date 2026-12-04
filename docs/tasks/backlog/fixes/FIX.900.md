@@ -57,3 +57,12 @@ Validation: tests.test_landing (44, new tests red on main's land.sh), tests.test
 test_facts_merge, test_package_culprit; bash -n; facts.py check. Lands alone (R3).
 Next action: land alone. On arch, from a worktree of this branch: `tools/land.sh --session="FIX.900 check" --gate --dry-run` (the world-pending check on a real data/world and its cost; the facts check after the merge).
 Blockers / unverified: land_package.sh's facts check has no end-to-end test (the package script is not run by tests); land.sh's is.
+
+Follow-up (fix/900b-landing-tools-followup, from the Fable read of 3f4879e46): the refusal now covers `world-pending` 0 as well as 4
+(verified but unrecorded: landing it puts the new world's files on main beside the old pack's record, the FIX.671 state) and names
+`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`, not a bare `release.sh --from=10` verify; the facts check runs
+only when the merge result differs from main in `docs/contracts/facts.json` or a `*.py`/`*.gd` under `bake/`, `tools/`, `src/`
+(~25 s, it ran in every round and again under the push lock); a refusal under the lock exits 1 with the branch back at the tested
+tree (it printed "merge conflicts" and exited 4 after three rounds); tests assert the refusal text, cover world-pending 0 and 3, and
+pin the check's scope. Left as nits: the check reads the worktree, not git; land_package's facts-check.log is overwritten on a
+resume. Aside for whoever owns it: the shared checkout reports `world-pending` 3 ("not one world") while `bake/stale.py` says fresh.

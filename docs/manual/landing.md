@@ -140,7 +140,7 @@ and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package sti
 
 **Exit**: 0 landed, 1 tests failed (or `tools/facts.py check` refused the merge result), 2 lock not taken, 3 merge conflict
 (resolve in the worktree and run again), 4 push refused or main kept moving, 5 usage, state, a refused gate record, CHANGELOG.md
-edited by the branch or a fresh `data/world` no release verify stamped (`world-pending` 4), 6 under the disk floor (no landing
+edited by the branch or a fresh `data/world` that is not verified and published (`world-pending` 4: no passed release verify stamped it; 0: verified but `data/store.json` does not record it yet), with the hint to publish it (`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`), never a bare verify, 6 under the disk floor (no landing
 worktree, no bake), 7 landed and pushed but the shared checkout behind (its `land.sh: RED:` lines say how to finish; a land job
 ending 7 is landed), 75 worktree not ready. **Traps**: take `--gate` when main moved under the branch; a lock without a pid is never removed by the script;
 each landing appends a line to `<git common dir>/landing.log` (with how far the verifier is behind main).
