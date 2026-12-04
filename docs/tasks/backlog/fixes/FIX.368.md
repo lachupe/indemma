@@ -1,11 +1,14 @@
 ---
 id: "FIX.368"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "runtime"
 renamed_from: []
 owner: "unassigned"
+landed: "46d28616f76b 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.368 — Inland low ground drawn as shore sand: the white dried-river band in valleys far from the sea

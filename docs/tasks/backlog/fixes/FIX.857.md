@@ -1,11 +1,14 @@
 ---
 id: "FIX.857"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "f958ba017457 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.857 — UI package polish: the 13 minor points of the picture verdict of 2026-12-03
