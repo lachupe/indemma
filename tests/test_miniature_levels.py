@@ -14,7 +14,6 @@ import sys
 import unittest
 from unittest import mock
 
-os.environ.setdefault("PYTHONHASHSEED", "0")          # room_planes imports planes_faces, which asserts the bake's pin; nothing here hashes
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from bake.miniature_levels import miniature_levels  # noqa: E402
