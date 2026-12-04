@@ -3,6 +3,8 @@ extends VBoxContainer
 signal selected(id: String)
 const Catalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const Portrait = preload("res://src/runtime/hud/avatar_portrait.gd")
+## A portrait card's size: the 76 px portrait and its margins.
+const CARD := Vector2(90, 86)
 var catalogue := Catalogue.new()
 var selected_id: String = ""
 var _profile: Dictionary = {}
@@ -30,7 +32,9 @@ func _init() -> void:
 	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	add_child(_empty)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 140
+	# One row of cards in sight (the cards are CARD tall), the rest scrolling: the creation form's height goes to its
+	# Discovery section, which the verdict of 2026-12-03 found cut at the form's foot (FIX.857 point 4).
+	scroll.custom_minimum_size.y = CARD.y + 6.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_grid.columns = 5
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -78,7 +82,7 @@ func _fill() -> void:
 		var button := Button.new()
 		# A picture card, uncaptioned: the catalogue's variation number counts within a class, so the cards read
 		# "2, 2, 1" (the picture verdict of 2026-12-03, FIX.857 point 5); the tooltip names the portrait.
-		button.custom_minimum_size = Vector2(90, 86)
+		button.custom_minimum_size = CARD
 		button.toggle_mode = true
 		button.button_group = _group
 		var highlight := StyleBoxFlat.new()

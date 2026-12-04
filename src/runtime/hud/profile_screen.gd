@@ -325,7 +325,7 @@ func build_creation() -> void:
 	grid.add_theme_constant_override("v_separation", 5)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(grid)
-	add_field(grid, "Discovery", discovery)
+	add_field(grid, "Discovery", discovery, true)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
 	start_from.item_selected.connect(func(_index: int) -> void: update_start(true))
@@ -378,8 +378,15 @@ func build_creation() -> void:
 		gap.size_flags_stretch_ratio = 0.01
 	creation.add_child(foot)
 
-func add_field(grid: GridContainer, text: String, control: Control) -> void:
-	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, &"text_dim"))
+## A row of the form: `text` dim in the words' column, `control` beside it. `tall`: a control of several lines (the
+## Discovery section) has its words at its first line, not floating at its middle (FIX.857 point 4).
+func add_field(grid: GridContainer, text: String, control: Control, tall: bool = false) -> void:
+	var words: Label = HudStyle.label(text, HudStyle.SMALL_SIZE, &"text_dim")
+	if tall:
+		words.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		words.custom_minimum_size.y = HudStyle.ROW + 4.0
+	grid.add_child(words)
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var dropdown := control as OptionButton
 	if dropdown != null:
