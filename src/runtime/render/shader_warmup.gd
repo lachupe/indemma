@@ -305,6 +305,12 @@ var tail_kinds: int = 0
 var tail_ms: int = 0
 var tail_pipelines: int = 0
 var tail_done: bool = false
+## Where the pass's time goes, for the summary (FIX.821 P2: ~150 ms a pipeline with nothing compiled), the set's and
+## the tail's apart: "batches"; "bound" the bind frames' time (the pipelines asked for, made there from the caches);
+## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
+## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
+var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
+var _marker_done_ms: int = -1
 var _tail_started_ms: int = 0
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
@@ -1513,6 +1519,8 @@ func _advance(frame_ms: float) -> void:
 		Stage.MARK:
 			if _after_mark == Stage.REVEAL:
 				_bind_ms = maxf(_bind_ms, frame_ms)
+				if _marker_wait > 0:
+					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				_marker_wait -= 1
 			elif _marker < 0 and _settle_until_ms < 0:
@@ -1520,10 +1528,15 @@ func _advance(frame_ms: float) -> void:
 				_marker_low = Workers.start(_noop, null, false, "ShaderWarmup marker (low priority)")
 			elif _marker >= 0 and WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low):
 				_finish_marker()
+				_marker_done_ms = now
+				_paced("marker", now - _wait_since_ms)
 				_settle_until_ms = now + (_settle_ms(now) if _settle and not _clock.readable() else 0)
 				_clock.restart()
 			elif _marker < 0 and now >= _settle_until_ms and (_clock.compiled() or now - _wait_since_ms > VIEW_CAP_MS):
 				_settle_until_ms = -1
+				if _marker_done_ms >= 0:
+					_paced("quiet", now - _marker_done_ms)
+					_marker_done_ms = -1
 				stage = _after_mark
 		Stage.ATTACH:
 			_since_ms = now
@@ -1533,6 +1546,9 @@ func _advance(frame_ms: float) -> void:
 			elif _bind_ms < QUICK_MS:
 				_batch_size = mini(_batch_size * 2, BATCH_MOST)
 			_bind_ms = 0.0
+			_paced("batches", 1)
+			if _batch_size == BATCH_LEAST:
+				_paced("least", 1)
 			for index: int in range(mini(_batch_size, _queue.size())):
 				var piece: Node3D = _make_piece(_queue.pop_front())
 				if piece != null:
@@ -1546,6 +1562,7 @@ func _advance(frame_ms: float) -> void:
 			if _showed and frame_ms > SLOW_MS:
 				_show = 1
 				_pause_until_ms = now + clampi(int(frame_ms * 2.0), 200, 4000)
+				_paced("paused", _pause_until_ms - now)
 			elif _showed and frame_ms < QUICK_MS:
 				_show = mini(_show * 2, STEP_MOST)
 			_showed = false
@@ -1884,9 +1901,28 @@ func summary() -> String:
 	if tail_done:
 		said += "; after it, %d kinds in play (twins and the record): %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
+	for part: String in ["set", "tail"]:
+		if int(pace[part]["batches"]) > 0:
+			said += "; %s" % pace_words(part, pace[part])
 	if not modes_default():
 		said += "; %s" % flags()
 	return said + "."
+
+## A pace with nothing counted yet.
+static func pace_zero() -> Dictionary:
+	return {"batches": 0, "least": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
+
+## Counts `amount` into the pace of the set, or of the tail while it runs.
+func _paced(key: String, amount: int) -> void:
+	var part: Dictionary = pace["tail" if tail else "set"]
+	part[key] = int(part[key]) + amount
+
+## A pace in the summary's words: "the set paced: 32 batches (30 at the least), bound 9.1 s, waits: marker 4.0 s,
+## quiet 52.3 s, paused 3.2 s".
+static func pace_words(part: String, counted: Dictionary) -> String:
+	return "the %s paced: %d batches (%d at the least), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
+		part, int(counted["batches"]), int(counted["least"]), int(counted["bound"]) / 1000.0,
+		int(counted["marker"]) / 1000.0, int(counted["quiet"]) / 1000.0, int(counted["paused"]) / 1000.0]
 
 ## What the line says of the pipelines' time: compiled, from the caches, or neither known where the window was out of
 ## sight for most of the set (out_of_sight()).

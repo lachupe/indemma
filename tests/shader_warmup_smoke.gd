@@ -328,7 +328,9 @@ func pass_spreads() -> void:
 		"after the view the tail shows the twins (%d of %d), so every kind that can be made was shown (%d)" % [
 		warmup.tail_kinds, twins, warmup.shown])
 	check(not warmup.progress()["active"] and warmup.stage == ShaderWarmup.Stage.OFF and warmup.get_node_or_null("WarmView") == null
-		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("kinds in play"),
+		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("kinds in play")
+		and warmup.summary().contains("the set paced:") and warmup.summary().contains("the tail paced:")
+		and int(warmup.pace["set"]["batches"]) > 0,
 		"and the pass is over, its view gone: %s" % warmup.summary())
 	# Cold or warm (ShaderWarmup.cold_by()): no stamp for this device is cold; with one, the shader cache's growth
 	# decides, and an unreadable cache says nothing. The time a pipeline took is no verdict (FIX.821).
