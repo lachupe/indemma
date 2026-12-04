@@ -118,4 +118,5 @@ with no row has no owner: add the row in the same branch as the code that decide
 | what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing) (`hud.peek`) | 6 game | `src/runtime/hud/peeks.gd` | none | open (FEAT.478) |
 | where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there (`minimap.cell`) | runtime view | `src/runtime/hud/minimap_source.gd:cell` | none | settled (FEAT.494) |
 | every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: "Claude" (today's look) or another theme file (`ui.look`) | 6 game | `src/runtime/hud/ui_theme.gd:write` | none | open (FEAT.493) |
+| the cut in the land under each lane of a ledge (the shelf lies in the face, not on it as a rib), and which ledges a bake ships (`ledge.notch`) | 3 bake Python | `bake/ledge_notch.py:cut` | none | settled (FEAT.207) |
 <!-- end of the facts table -->
