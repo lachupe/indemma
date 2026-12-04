@@ -383,7 +383,8 @@ def main(argv=None):
     parser.add_argument("--libs-dir", default=None)
     # intermixed: `check --platform=P DIR` (Python 3.12's parse_args leaves DIR unrecognized after an option)
     a = parser.parse_intermixed_args(argv)
-    libs_dir = a.libs_dir or libs_dir_default()
+    # only key, fetch and pack need indemma-libs (the store job has none)
+    libs_dir = a.libs_dir or (libs_dir_default() if a.command in ("key", "fetch", "pack") else "")
     if a.command == "key":
         try:
             print(key_of(key_parts(a.platform, libs_dir)))
