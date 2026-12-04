@@ -931,6 +931,24 @@
    "state": "open"
   },
   {
+   "id": "way.random_fog",
+   "sees": "the fog at a RANDOM exit (MUME's random exits, a way to a room not across its side as much as any): a thin magic mist along the side whose exit is RANDOM, at no other exit; a random way up or down has none",
+   "stage": "6 game",
+   "owner": "src/runtime/world/maze_mist.gd:random_sides",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd:way_marker"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/maze_mist_smoke.gd"
+   ],
+   "drawn_check": "tests/maze_mist_smoke.gd (the window's mist sides: on a random way's side, none on an ordinary way's, FIX.902)",
+   "ticket": "FIX.902",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
    "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",
