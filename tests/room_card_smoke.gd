@@ -267,7 +267,7 @@ func rows_alone() -> void:
 		var state: Array = InfoBar.person_state(mob)
 		check(state[0] == case[1] and (state[1] as Color).is_equal_approx(case[2]) and row(mob)["state"] == case[1],
 			"with %s the one state is \"%s\": %s" % [case[0], case[1], state])
-	check(not HudStyle.DANGER.is_equal_approx(InfoBar.state_colour_of()) and InfoBar.STATE_COLOUR.is_equal_approx(HudStyle.DIM),
+	check(not HudStyle.DANGER.is_equal_approx(InfoBar.state_colour_of()) and InfoBar.state_colour_of().is_equal_approx(HudStyle.ink(null, &"text_dim")),
 		"\"fighting you\" alone has the danger colour; every other state is dim")
 	# No bare name: MUME's sentence.
 	var nameless: Dictionary = row({"id": 9, "name": "", "desc": "Someone is standing here, wrapped in a cloak."})
