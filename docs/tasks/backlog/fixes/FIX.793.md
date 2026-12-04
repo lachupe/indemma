@@ -294,6 +294,30 @@ Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no defaul
   101674|101675 with 101676 north): where the drawer outside the pass draws the line too, a double the census (one frame at a time) cannot
   see. Under the owner rule the miniature or instance owns those stretches: these are the first lines the plan() view changes.
 
+Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in a kit way's doorway.
+- Source: two copies of "the kit's piece, else the family's pack": KitFace.doorway() took the SIDE kit's piece only (WallKitRule.side_kit()
+  is alphabetical: a mannish hall cut into cut_rock rock got cut_rock, base natural, so the worked side stood dungeonkit/gate); and
+  bake/side_kits.py doorless() read its kit table, which is empty when side_compose plans (only side_pieces.run() and side_frames.lay_all()
+  call sk.use()), so every open way through stone got "%s/gate" % PACKS[family] (1020|1021 dwarven_ruined, 117320 mannish) and S4b B11b's
+  kit arch never fired in the world's plan.
+- One resolver: KitFace.way_piece(record, family, piece): the side kit, then each face's own kit, of the side's family with the piece (a rock
+  mouth: the kit's gate where it has no rock mouth); else a face's look's doorway ("look/<look>/gate", door_mesh() draws it as before); else
+  the cave kit's where the side or a face is rock or wears a rock kit; the dungeon kit's only where a face states walls "dungeon"; else none
+  (a bare gap). KitFace.doorway() asks it for every piece and decides the doorless arches itself (B11b, the stone-closure arch; a live
+  doorway prop keeps its gap); writes the side's `arch`. doorless() is its reader: own = the doorway's `arch` where it is a wall kit's, the
+  stone branch only with an arch; its gate_rock branch and the PACKS fallback are gone.
+- Walls: file_of()/own_module() keep the same pack rule for walls in Python (cave kit for rock, dungeon only stated, else NoKit): one rule,
+  read at lay time from the kit table; not merged here.
+- Tests: tests/edge_kinds_smoke.gd kit_doorways() (every kit with a gate x every rock kit across x cave/building x door/open/mouth: never
+  the dungeon gate; stated dungeon, look and mouth cases); tests/test_side_kit_t2.py forbid of a pack-made way file in bake/ and src/
+  (ratchet 0) and doorless() never names a pack; tests/test_side_kits.py's doorless tests give the edge's `arch`.
+- Measured: edge bake + side stage on a world copy (storage scratch w6c/mine, this branch merged with wide6/cities) against S3's after3:
+  dungeonkit pieces in side_pieces.bin 161 -> 114; outside places stating dungeon 61 -> 0 (kit_door dungeonkit/gate 46 -> 0, kit_plain 3 -> 0,
+  kit_wall 12 -> 0: the 14 left all stand on faces of 118959, 119150 and 16165, which state walls "dungeon"). Edge doorways with a
+  dungeonkit file: 248 -> 1 (118959:east|119150:west, stated). T0-T10 0, failures 0, holds unproven 1 (knob). edge_kinds_smoke 753 checks ok. Left (plank_pieces()' 3 kit_plain: slice r6):
+  side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
+  doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey

@@ -366,33 +366,33 @@ def way_through(world, e, opening):
         return None
     rec = record(world, e)
     from bake import side_bodies as sb
-    rec.update({"doorway": doorless(e, rec["family"]), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
+    rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     return rec
 
 
-def doorless(e, family):
+def doorless(e):
     """The doorway of a way through kit edge `e` as the edge bake gave it (KitFace.doorway()), but an open way with no door whose closure is "stone"
     (MapPresentation.boundary(): a wall with the way as its opening, between two built rooms, or a tunnel's way into a built one: FEAT.144 T11/T12)
-    is a doorway with no leaf in it, the kit's arch, not a bare gap; read from the edge's own closures and kind. A doorless way whose words stand a
-    doorway prop in it (`doorway_prop`, an archway: FEAT.144's) is a bare gap round that prop."""
+    is a doorway with no leaf in it, the side's arch, not a bare gap; read from the edge's own closures and kind. A doorless way whose words stand a
+    doorway prop in it (`doorway_prop`, an archway: FEAT.144's) is a bare gap round that prop. FIX.793 T2: a reader of KitFace.way_piece(): the
+    arch's file is the doorway's `arch` (the side's own kit's; a pack's only where a face's answer is one), never a file of the bake's choosing
+    (it read its kit table, empty when the plan is composed, and fell back to the dungeon kit's gate). The edge bake decides these arches
+    itself now (KitFace.doorway()); this stands for an edge file baked before it."""
     way = dict(e["doorway"])
     prop = e.get("doorway_prop") or {}
-    row = TABLE.get(way.get("kit") or "") or {}
-    own = (row.get("files") or {}).get("gate") if row.get("base") == family else None
-    if way.get("piece") == "gate_rock" and own:
-        way.update(file=WALLKITS + own)     # a tunnel's mouth into a cavern (KitFace.narrows()) in a kit with its own doorway: that is the kit's mouth, not the plain cave arch
-        return way
+    arch = way.get("arch") or ""
+    own = arch if arch.startswith(WALLKITS) else ""
     if not e.get("door") and not way.get("piece") and e.get("kind") in WAY_KINDS and own:
-        way.update(piece="gate", file=WALLKITS + own)       # S4b B11b: a way through the kit's wall, a road, water or plain, with no leaf: the KIT's doorway (its arch), never a bare gap
+        way.update(piece="gate", file=own)       # S4b B11b: a way through the kit's wall, a road, water or plain, with no leaf: the KIT's doorway (its arch), never a bare gap
         return way
     if not e.get("door") and prop and not prop.get("dropped"):
         way.update(piece="", file="")       # an archway the way's words stand in the gap (its prop, FEAT.144): it is the doorway, no second arch round it (a kit with no doorway of its own)
         return way
-    if e.get("kind") == "open" and not e.get("door") and not way.get("piece") \
+    if e.get("kind") == "open" and not e.get("door") and not way.get("piece") and arch \
             and any((e.get(c) or {}).get("kind") == "stone" for c in ("closure_a", "closure_b")):
-        way.update(piece="gate", file=WALLKITS + own if own else "%s/gate" % PACKS[family])      # FIX.793 T2: the kit's own arch where it has one (1020|1021's dwarven_ruined stood the dungeon gate)
+        way.update(piece="gate", file=arch)      # the side's arch (KitFace.way_piece()); none given: the gap stays
     return way
 
 

@@ -241,7 +241,7 @@ def storeyed(kind="open", faceless=()):
     table["edges"] = [e for e in table["edges"] if e["key"] not in ("h0r1:east|", "h1r0:west|")]
     e = {"a": "h0r1", "b": "h1r0", "dir_a": "east", "dir_b": "west", "kind": kind, "key": "h0r1:east|h1r0:west", "way_kind": "open",
          "exit_a": True, "exit_b": True, "discovery": {}, "closure_a": {"kind": "stone", "opening": True}, "closure_b": {"kind": "stone", "opening": True},
-         "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven"}, "side_kit": "dwarven"}
+         "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate"}, "side_kit": "dwarven"}      # arch: the edge bake's (KitFace.way_piece(), FIX.793 T2)
     for k, rid in (("kit_a", "h0r1"), ("kit_b", "h1r0")):
         if rid not in faceless:
             e[k] = tk.stone("building", "dwarven", roofed=True)
