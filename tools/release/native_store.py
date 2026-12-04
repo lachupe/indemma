@@ -557,6 +557,15 @@ def store_assets(repo):
     return rid, {a["name"]: (a["id"], a["created_at"]) for a in assets}
 
 
+def scratch_dir():
+    """A fresh folder under SCRATCH, which is made when missing (CI names one before anything made it: a fetch then
+    died on mkdtemp and every run built again, run 47389432675)."""
+    base = os.environ.get("SCRATCH") or None
+    if base:
+        os.makedirs(base, exist_ok=True)
+    return tempfile.mkdtemp(dir=base)
+
+
 def download(repo, assets, name, scratch):
     """Downloads name and name.sha256 from the store into scratch; False (said why) when either fails."""
     for asset in (name, name + ".sha256"):
@@ -594,7 +603,7 @@ def fetch(platform, out, repo, libs_dir):
     if assets is None:
         print(f"native_store: no {platform} libraries for libs {parts['libs_commit'][:12]}: building", file=sys.stderr)
         return 1
-    scratch = tempfile.mkdtemp(dir=os.environ.get("SCRATCH") or None)
+    scratch = scratch_dir()
     try:
         if not download(repo, assets, name, scratch):
             return 1
@@ -616,7 +625,7 @@ def qt_fetch(out, repo):
     assets = stored(repo, name)
     if assets is None:
         return 1
-    scratch = tempfile.mkdtemp(dir=os.environ.get("SCRATCH") or None)
+    scratch = scratch_dir()
     try:
         if not download(repo, assets, name, scratch):
             return 1
@@ -643,7 +652,7 @@ def qt_store(folder, repo):
     if name in assets and name + ".sha256" in assets:
         print(f"native_store: {name} already stored", file=sys.stderr)
         return 0
-    scratch = tempfile.mkdtemp(dir=os.environ.get("SCRATCH") or None)
+    scratch = scratch_dir()
     try:
         tarball = os.path.join(scratch, name)
         pack_tree(folder, tarball, parts)

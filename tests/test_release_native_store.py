@@ -141,6 +141,11 @@ class PackAndCheck(unittest.TestCase):
             self.assertEqual(ns.main(["check", "--platform=windows", "--libs-dir", self.tmp.name, self.dir]), 0)
         checked.assert_called_once_with("windows", self.dir)
 
+    def test_scratch_is_made_when_missing(self):
+        missing = os.path.join(self.tmp.name, "not", "yet")
+        with mock.patch.dict(os.environ, {"SCRATCH": missing}):
+            self.assertTrue(os.path.isdir(ns.scratch_dir()))
+
     def test_asset_name_names_platform_and_key(self):
         self.assertEqual(ns.asset_name("linux", "ab" * 32), "native-linux-abababababababab.tar.gz")
 
@@ -216,7 +221,7 @@ class MacOS(unittest.TestCase):
                                    (X86_64, macho_slice(X86_64))),
             "not signed": fat((ARM64, macho_slice(ARM64)), (X86_64, macho_slice(X86_64, signed=False))),
             "rpath": fat((ARM64, macho_slice(ARM64, rpaths=("@loader_path",))), (X86_64, macho_slice(X86_64))),
-            "build folder": fat((ARM64, macho_slice(ARM64, tail=b"/Users/runner/work/x.cpp")),
+            "build folder": fat((ARM64, macho_slice(ARM64, tail=b"/" + b"Users/runner/work/x.cpp")),
                                 (X86_64, macho_slice(X86_64))),
         }
         for fault, data in cases.items():
