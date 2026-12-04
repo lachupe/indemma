@@ -1,0 +1,107 @@
+"""FEAT.426: the macOS test app's data (tools/release/macos/app_data.py): packed from a store's git objects at the
+versions data/store.json records, the same bytes each time, unpacked only into the folders it names.
+
+    python3 -m unittest tests.test_release_app_data
+"""
+import hashlib
+import io
+import json
+import os
+import subprocess
+import sys
+import tarfile
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools", "release", "macos"))
+import app_data  # noqa: E402
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+class AppData(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = self.tmp.name
+        self.store = os.path.join(base, "store")
+        os.makedirs(self.store)
+        git(self.store, "init", "-q")
+        git(self.store, "config", "user.email", "t@example.org")
+        git(self.store, "config", "user.name", "t")
+        files = {"maps/current.txt": "m-1.xml\n", "maps/m-1.xml": "<map/>",
+                 "packs/world-1/height.bin": "H", "packs/world-1.json": "{}"}
+        for pack in app_data.PACKS:
+            files[f"packs/{pack}/a.png"] = pack
+            files[f"packs/{pack}/sub/b.png.import"] = pack + "i"
+            files[f"packs/{pack}.json"] = json.dumps({"pack": pack})
+        for path, text in files.items():
+            os.makedirs(os.path.dirname(os.path.join(self.store, path)), exist_ok=True)
+            with open(os.path.join(self.store, path), "w") as f:
+                f.write(text)
+        git(self.store, "add", "-A")
+        git(self.store, "commit", "-q", "-m", "s")
+        commit = git(self.store, "rev-parse", "HEAD")
+        sha = lambda text: hashlib.sha256(text.encode()).hexdigest()  # noqa: E731
+        packs = {"world": {"folder": "data/world", "store": "packs/world-1", "sha256": sha("{}"), "commit": commit}}
+        for pack in app_data.PACKS:
+            packs[pack] = {"folder": f"assets/{pack}", "store": f"packs/{pack}", "sha256": sha(files[f"packs/{pack}.json"])}
+        self.checkout = os.path.join(base, "checkout")
+        os.makedirs(os.path.join(self.checkout, "data"))
+        with open(os.path.join(self.checkout, "data", "store.json"), "w") as f:
+            json.dump({"commit": commit, "packs": packs}, f)
+        self.parts = app_data.parts(self.checkout)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def tarball(self, name):
+        path = os.path.join(self.tmp.name, name)
+        app_data.pack(self.store, path, self.parts)
+        return path
+
+    def test_round_trip_and_same_bytes(self):
+        a, b = self.tarball("a.tar.gz"), self.tarball("b.tar.gz")
+        with open(a, "rb") as fa, open(b, "rb") as fb:
+            self.assertEqual(fa.read(), fb.read())
+        out = os.path.join(self.tmp.name, "out")
+        count = app_data.unpack(a, out, app_data.ns.key_of(self.parts), self.parts)
+        self.assertEqual(count, 2 + 2 * len(app_data.PACKS))
+        with open(os.path.join(out, app_data.MAP)) as f:
+            self.assertEqual(f.read(), "<map/>")
+        with open(os.path.join(out, "assets", "nature", "sub", "b.png.import")) as f:
+            self.assertEqual(f.read(), "naturei")
+        self.assertTrue(os.path.isfile(os.path.join(out, "data", "world", "height.bin")))
+
+    def test_another_pack_version_is_refused(self):
+        self.parts["packs"]["ground"]["sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            self.tarball("c.tar.gz")
+
+    def test_other_key_and_stray_member_are_refused(self):
+        a = self.tarball("a.tar.gz")
+        out = os.path.join(self.tmp.name, "out")
+        with self.assertRaises(ValueError):
+            app_data.unpack(a, out, "f" * 64, self.parts)
+        stray = os.path.join(self.tmp.name, "stray.tar.gz")
+        with tarfile.open(stray, "w:gz") as tar:
+            info = tarfile.TarInfo("src/evil.gd")
+            info.size = 1
+            tar.addfile(info, io.BytesIO(b"x"))
+        with open(stray + ".sha256", "w") as f:
+            f.write(app_data.ns.sha256_file(stray) + "  stray.tar.gz\n")
+        with self.assertRaises(ValueError):
+            app_data.unpack(stray, out, app_data.ns.key_of(self.parts), self.parts)
+        self.assertFalse(os.path.exists(os.path.join(out, "src")))
+
+    def test_key_follows_store_json(self):
+        other = json.loads(json.dumps(self.parts))
+        other["packs"]["nature"]["sha256"] = "1" * 64
+        self.assertNotEqual(app_data.ns.key_of(self.parts), app_data.ns.key_of(other))
+        self.assertTrue(app_data.asset_name(app_data.ns.key_of(self.parts)).startswith(app_data.PREFIX))
+
+
+if __name__ == "__main__":
+    unittest.main()
