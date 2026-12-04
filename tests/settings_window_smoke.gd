@@ -32,6 +32,12 @@ func run() -> void:
 		registry.add_radio(StringName("game.hints." + hold.replace(" ", "")), interface + "/Key hints", hold,
 			func() -> void: state["hold"] = hold, func() -> bool: return state["hold"] == hold)
 	registry.add(&"game.hints.reset", interface + "/Key hints", "Reset", func() -> void: state["hold"] = "1 s", 50)
+	# The HUD palette's submenu as the main menu registers it (MainMenu): its presets, and Reset under the line.
+	registry.add_submenu(interface, "HUD palette", 32)
+	for preset: String in ["Claude", "Classic"]:
+		registry.add_radio(StringName("game.palette." + preset.to_lower()), interface + "/HUD palette", preset,
+			func() -> void: state["palette"] = preset, func() -> bool: return state.get("palette", "Claude") == preset)
+	registry.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void: state["palette"] = "Claude", 50)
 	registry.add_separator(interface, 40, "View")
 	registry.add_check(&"view.large_map", interface, "Large map", func() -> void: pass, func() -> bool: return false, 50, "#window map")
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
