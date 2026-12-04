@@ -76,7 +76,9 @@ func _fill() -> void:
 			continue
 		var id: String = str(item["id"])
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(90, 110)
+		# A picture card, uncaptioned: the catalogue's variation number counts within a class, so the cards read
+		# "2, 2, 1" (the picture verdict of 2026-12-03, FIX.857 point 5); the tooltip names the portrait.
+		button.custom_minimum_size = Vector2(90, 86)
 		button.toggle_mode = true
 		button.button_group = _group
 		var highlight := StyleBoxFlat.new()
@@ -94,12 +96,6 @@ func _fill() -> void:
 		portrait.size = Vector2(76, 76)
 		portrait.set_avatar(id)
 		button.add_child(portrait)
-		var label := HudStyle.label("%s %d" % [str(item.get("style", "")).capitalize(), int(item.get("variation", 1))], HudStyle.TINY_SIZE)
-		label.position = Vector2(3, 85)
-		label.size = Vector2(84, 20)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(label)
 		button.pressed.connect(func() -> void: choose(id))
 		_grid.add_child(button)
 		_buttons.append(button)
