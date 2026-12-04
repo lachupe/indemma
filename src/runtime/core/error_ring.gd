@@ -28,6 +28,8 @@ const MESSAGE_LIMIT: int = 2000
 ## The most script frames written per entry, most recent first.
 const FRAMES: int = 4
 const KINDS: PackedStringArray = ["ERROR", "WARNING", "SCRIPT ERROR", "SHADER ERROR"]
+## The folders whose next folder is a person's (blank_segment_after()).
+const HOME_MARKERS: PackedStringArray = ["/home/", "/Users/", "\\Users\\"]
 
 var _mutex: Mutex = Mutex.new()
 ## SIZE slots written round; `_next` is the slot the next entry takes.
@@ -112,25 +114,41 @@ func report(budget: int) -> Dictionary:
 	return {"kept": kept, "older_dropped": left_out}
 
 ## `text` with what stands between two quotes (' or ") replaced by _: the values an error quotes (a name, a typed line,
-## a key). An unclosed quote blanks the rest.
+## a key). An apostrophe between two letters (Can't, doesn't) is a word's, not a quote. An unclosed quote blanks the rest.
 static func blank_quotes(text: String) -> String:
 	var out: String = ""
 	var at: int = 0
 	while at < text.length():
-		var single: int = text.find("'", at)
-		var double: int = text.find("\"", at)
+		var single: int = ErrorRing.quote_at(text, "'", at)
+		var double: int = ErrorRing.quote_at(text, "\"", at)
 		var open: int = single if double < 0 or (single >= 0 and single < double) else double
 		if open < 0:
 			out += text.substr(at)
 			break
 		var quote: String = text[open]
 		out += text.substr(at, open - at) + quote + "_"
-		var close: int = text.find(quote, open + 1)
+		var close: int = ErrorRing.quote_at(text, quote, open + 1)
 		if close < 0:
 			break
 		out += quote
 		at = close + 1
 	return out
+
+## The first `quote` in `text` from `from` that is a quote: for ', not one between two letters.
+static func quote_at(text: String, quote: String, from: int) -> int:
+	var at: int = text.find(quote, from)
+	while at >= 0 and quote == "'" and at > 0 and at + 1 < text.length() \
+			and ErrorRing.is_letter(text[at - 1]) and ErrorRing.is_letter(text[at + 1]):
+		at = text.find(quote, at + 1)
+	return at
+
+static func is_letter(character: String) -> bool:
+	return character.to_upper() != character.to_lower()
+
+## Whether `character` may stand inside a name (letters, digits, _ and -): a folder or a name matched just before one is
+## a longer name's start, not the folder or the name.
+static func is_name_character(character: String) -> bool:
+	return ErrorRing.is_letter(character) or (character >= "0" and character <= "9") or character == "_" or character == "-"
 
 ## The pairs redact() replaces for this machine: the project folder, the user folder, the home and data folders
 ## (HOME, USERPROFILE, XDG_DATA_HOME, XDG_CONFIG_HOME, APPDATA, LOCALAPPDATA) and the user's name as a path segment
@@ -169,8 +187,7 @@ static func redactions_from(project: String, user: String, homes: PackedStringAr
 			continue
 		for written: String in [name, name.replace(" ", "%20")]:
 			for before: String in ["/", "\\"]:
-				for after: String in ["/", "\\", " ", ")", ":", "\n"]:
-					pairs.append(PackedStringArray([before + written + after, before + "~" + after]))
+				pairs.append(PackedStringArray([before + written, before + "~"]))
 	pairs.sort_custom(func(a: PackedStringArray, b: PackedStringArray) -> bool: return a[0].length() > b[0].length())
 	var flat := PackedStringArray()
 	var seen: Dictionary[String, bool] = {}
@@ -182,9 +199,50 @@ static func redactions_from(project: String, user: String, homes: PackedStringAr
 	return flat
 
 ## `text` with every pair of `pairs` (redactions()) replaced in order, ignoring case (a Windows path is written in any
-## case); a name at the very end counts as followed by a separator.
+## case), each only where it ends at a boundary (a pair ending in a name's character never eats the start of a longer
+## name: /home/db in /home/dbus-x stays); then the folder after /home/, /Users/ or \Users\ is blanked whatever it is
+## (a short 8.3 home, JOHNSM~1, or a home no variable names). A user called src, core or data can blank a backtrace's
+## folder of that name too: acceptable, the file and line stay.
 static func redact(text: String, pairs: PackedStringArray) -> String:
-	var out: String = text + "\n"
+	var out: String = text
 	for i: int in range(0, pairs.size() - 1, 2):
-		out = out.replacen(pairs[i], pairs[i + 1])
-	return out.left(out.length() - 1)
+		out = ErrorRing.replace_at_boundary(out, pairs[i], pairs[i + 1])
+	for marker: String in HOME_MARKERS:
+		out = ErrorRing.blank_segment_after(out, marker)
+	return out
+
+## `text` with `what` (any case) replaced by `with` wherever the match is not followed by a name's character, when
+## `what` itself ends in one.
+static func replace_at_boundary(text: String, what: String, with: String) -> String:
+	if what.is_empty():
+		return text
+	var bounded: bool = ErrorRing.is_name_character(what[what.length() - 1])
+	var out: String = ""
+	var at: int = 0
+	var found: int = text.findn(what, 0)
+	while found >= 0:
+		var end: int = found + what.length()
+		if bounded and end < text.length() and ErrorRing.is_name_character(text[end]):
+			out += text.substr(at, end - at)
+		else:
+			out += text.substr(at, found - at) + with
+		at = end
+		found = text.findn(what, at)
+	return out + text.substr(at)
+
+## `text` with the folder after `marker` (any case) replaced by ~: up to the next separator, line end or quote; after
+## /home/ a space ends it too (a Windows user name may hold spaces, a Unix one does not).
+static func blank_segment_after(text: String, marker: String) -> String:
+	var stops: String = "/\\\n\r\t\"'()<>[],;:" + (" " if marker == "/home/" else "")
+	var out: String = ""
+	var at: int = 0
+	var found: int = text.findn(marker, 0)
+	while found >= 0:
+		var start: int = found + marker.length()
+		var end: int = start
+		while end < text.length() and not stops.contains(text[end]):
+			end += 1
+		out += text.substr(at, start - at) + ("~" if end > start else "")
+		at = end
+		found = text.findn(marker, at)
+	return out + text.substr(at)

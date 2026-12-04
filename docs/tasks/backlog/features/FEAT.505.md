@@ -149,3 +149,13 @@ Implemented: nothing yet
 Validation: none
 Next action: Slice 1 Step 0 (what MUME's weather carries), then the shader work; one slice per branch, one track at a time
 Blockers / unverified: Slice 2 waits on Slice 1 and FEAT.375; user decisions above
+
+Slice 5b (branch feat/505b-logger-ring, 2026-12-04): ErrorRing (src/runtime/core/error_ring.gd, facts row
+report.engine_errors), a Logger added by MapExplorer in the game only, 12 entries of at most 400 characters, SCRIPT ERROR
+words dropped, quoted values blanked, folders and user names redacted. The user, relayed by the coordinator, verbatim: "Yes,
+plus attach the game version (setup versions), useful system information, drivers version, hardware. Though. We probably need
+different buttons and different types of tickets - bugticket, which collects all this info and changerequest, which may be
+good off with just software version." So (ADR 0250): only a bug ticket (MapeditRequest kind "bug") carries `engine_errors`
+and `system` (SystemReport, row report.system_info); #createticket stays a change request; the consent text names what a
+bug ticket sends. The bug button, the list shown before sending and intake are FEAT.506. Unverified: a release export's
+backtraces (test machine), a live bug ticket (no button yet).

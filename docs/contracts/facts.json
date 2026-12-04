@@ -3547,7 +3547,20 @@
     "src/runtime/features/edit/mapedit_request.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "OS\\.get_(unique_id|model_name|processor_name|video_adapter_driver_info)",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/system_report.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (machine facts that name a person or a machine are read only by the system report)"
+    }
+   ],
    "guards": [
     "tests/error_ring_smoke.gd"
    ],

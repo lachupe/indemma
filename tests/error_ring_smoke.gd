@@ -42,6 +42,11 @@ func run() -> void:
 	check(bad_call.contains(SCRIPT_LINE), "the bad call's entry has a backtrace line of this script: %s" % bad_call)
 	check(not threaded.is_empty() and threaded.contains(SCRIPT_LINE),
 		"an error raised on another thread lands in the ring with its backtrace line: %s" % [entries])
+	var parent: String = first_with(entries, "add child")
+	check(parent.contains("Can't add child '_' to '_', already has a parent '_'.") and not parent.contains("Frodo")
+		and not parent.contains("Room") , "an apostrophe in a word is no quote; the quoted names go: %s" % parent)
+	var doesnt: String = first_with(entries, "ring smoke it doesn't")
+	check(doesnt.contains("ring smoke it doesn't fit, nothing quoted"), "a message with only an apostrophe keeps its words: %s" % doesnt)
 	var quoted: String = first_with(entries, "ring smoke quoted")
 	check(not quoted.is_empty() and not quoted.contains("Frodo") and not quoted.contains("hello there")
 		and not bad_call.contains("ring-smoke-missing"), "quoted values are blanked: %s | %s" % [quoted, bad_call])
@@ -68,7 +73,9 @@ func run() -> void:
 		and not str((system.get("versions", {}) as Dictionary).get("engine", "")).is_empty()
 		and int((system.get("system", {}) as Dictionary).get("cores", 0)) > 0 and system.has("graphics") and system.has("screen"),
 		"a bug ticket carries the versions, the system, the graphics and the screen: %s" % [system])
-	var host: String = OS.get_environment("HOSTNAME")
+	var host: String = OS.get_environment("COMPUTERNAME")
+	if host.is_empty() and FileAccess.file_exists("/etc/hostname"):
+		host = FileAccess.get_file_as_string("/etc/hostname").strip_edges()
 	check(host.length() < 4 or not JSON.stringify(system).contains(host), "the system report does not name the host")
 	var text: String = JSON.stringify(request)
 	var report: Dictionary = request.get("engine_errors", {})
@@ -119,6 +126,8 @@ func raise_errors(home: String, user_folder: String) -> void:
 		push_warning("ring smoke home %s/.config/indemma" % home)
 	push_error("ring smoke long " + "x".repeat(600))
 	push_error("ring smoke quoted 'Frodo' said \"hello there\"")
+	push_error("Can't add child 'Frodo' to 'Room', already has a parent 'X'.")
+	push_warning("ring smoke it doesn't fit, nothing quoted")
 	push_error("ring smoke links https://a.example http://b.example HTTPS://c.example https://d.example")
 	var thread := Thread.new()
 	thread.start(func() -> void:
@@ -150,6 +159,10 @@ func check_redaction() -> void:
 		"D:\\Work\\John Smith\\x.gd": "\\~\\",
 		"/media/Alice/usb/x.txt": "/media/~/usb",
 		"/run/media/Alice": "/run/media/~",
+		"/media/Alice. then": "/media/~. then",
+		"[/media/Alice]": "/media/~]",
+		"C:\\Users\\JOHNSM~1\\AppData\\Local\\Temp\\x": "\\Users\\~\\AppData",
+		"/Users/bob/Library/x": "/Users/~/Library",
 		"/data/xdg-store/godot/x": "~/godot",
 		"the folder /srv/game/indemma": "res://",
 		"\\srv\\game\\indemma\\a.gd": "res://a.gd",
@@ -162,6 +175,12 @@ func check_redaction() -> void:
 		check(out.contains(cases[raw]) and not low.contains("alice") and not low.contains("john") and not low.contains("srv")
 			and not low.contains("xdg-store"), "redacted %s -> %s (wants %s)" % [raw, out, cases[raw]])
 	check_eq(ErrorRing.blank_quotes("key 'Frodo' and \"a b\" then 'open"), "key '_' and \"_\" then '_", "quoted spans are blanked")
+	check_eq(ErrorRing.blank_quotes("Can't add child 'Frodo' to 'Room', already has a parent 'X'."),
+		"Can't add child '_' to '_', already has a parent '_'.", "an apostrophe between letters is a word's")
+	check_eq(ErrorRing.blank_quotes("it doesn't fit"), "it doesn't fit", "a lone word's apostrophe blanks nothing")
+	# A folder or name is replaced only where it ends: a longer name that starts with it stays.
+	for kept: String in ["/data/xdg-store2/x", "/media/Alicette/x"]:
+		check_eq(ErrorRing.redact(kept, pairs), kept, "a longer name is not eaten: %s" % kept)
 
 func first_with(entries: PackedStringArray, words: String) -> String:
 	for entry: String in entries:
