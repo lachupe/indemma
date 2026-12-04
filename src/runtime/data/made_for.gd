@@ -18,16 +18,14 @@ var by_mob: Dictionary = {}
 ## Notable key (data/mobs/notables.json) -> model.
 var by_notable: Dictionary = {}
 
-static var _shared: MadeFor = null
-## Models (and hand choices) already warned about, so that each is said once a run.
-static var _warned: Dictionary = {}
+## Models (and hand choices) already warned about, so that each is said once.
+var _warned: Dictionary = {}
 
-## The table the game reads, loaded once.
-static func shared() -> MadeFor:
-	if _shared == null:
-		_shared = MadeFor.new()
-		_shared.load_table(PATH)
-	return _shared
+## The table the game reads (MobDatabase and NotableMobs each hold one).
+static func load_default() -> MadeFor:
+	var table := MadeFor.new()
+	table.load_table(PATH)
+	return table
 
 func load_table(path: String) -> void:
 	by_mob.clear()
@@ -57,7 +55,7 @@ func model_of_notable(key: String) -> String:
 ## `choice` (a hand's look, or {}) drawn with `model`, the model made for `who`: its "model" is the bound one and
 ## "made_for" names it. A hand choice naming another model is overridden and warned about once. A model whose file is
 ## missing is left out (the caller's generic body) with one warning.
-static func bind(choice: Dictionary, model: String, who: String) -> Dictionary:
+func bind(choice: Dictionary, model: String, who: String) -> Dictionary:
 	if model.is_empty():
 		return choice
 	var bound: Dictionary = choice.duplicate()
@@ -76,7 +74,7 @@ static func bind(choice: Dictionary, model: String, who: String) -> Dictionary:
 static func loads(model: String) -> bool:
 	return ResourceLoader.exists(model)
 
-static func warn_once(key: String, text: String) -> void:
+func warn_once(key: String, text: String) -> void:
 	if _warned.has(key):
 		return
 	_warned[key] = true

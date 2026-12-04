@@ -67,6 +67,8 @@ const NOTE_EACH: int = 5
 const DEFAULT_PATH: String = "res://data/mobs/mobs.json"
 ## This install's own parts of the creatures (FEAT.417, ADR 0175): the only file this client writes; never mobs.json.
 const LOCAL_PATH: String = "user://play/mobs.json"
+## Which model was made for which mob (data/mobs/made_for.json, FEAT.507): asked first by assignment().
+var made_for: MadeFor = MadeFor.load_default()
 const SCHEMA: int = 2
 ## The sources this client writes. Everything else in the file belongs to the importer.
 const OWN_SOURCES: PackedStringArray = ["seen", "examined"]
@@ -634,8 +636,8 @@ func assignment(key: String, desc: String = "") -> Dictionary:
 	if not model is Dictionary and not by_line.is_empty():
 		model = (mobs.get(by_line, {}) as Dictionary).get("model")
 	var choice: Dictionary = model if model is Dictionary else {}
-	var bound: String = MadeFor.shared().model_of_mob([own, by_line])
-	return MadeFor.bind(choice, bound, own if MadeFor.shared().by_mob.has(own) else by_line)
+	var bound: String = made_for.model_of_mob([own, by_line])
+	return made_for.bind(choice, bound, own if made_for.by_mob.has(own) else by_line)
 
 ## Every creature whose name, tags or keywords contain `text`: those met first, the most widely
 ## met first, then those known only from what players have written, so that a body can be chosen

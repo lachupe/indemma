@@ -23,7 +23,7 @@ func run() -> void:
 	var notables := NotableMobs.new()
 	check(notables.load_table(), "the notable table loads: " + notables.error)
 	occupants.appearance_hooks.append(notables.appearance)
-	var table: MadeFor = MadeFor.shared()
+	var table: MadeFor = database.made_for
 	check(not table.by_mob.is_empty() and not table.by_notable.is_empty(), "the made-for table binds mobs and notables")
 	var drawn: int = 0
 	for key: String in table.by_mob:
@@ -53,10 +53,10 @@ func run() -> void:
 		check(got == model, "notable %s is drawn with the model made for it, %s (drawn: %s)" % [key, model.get_file(), got.get_file()])
 		drawn += 1
 	# A bound model that fails to load: the generic body, never a stand-in found by matching for the binding.
-	var missing: Dictionary = MadeFor.bind({"archetype": "wolf", "model": "res://x.glb"}, "res://assets/creatures/none_Tripo.glb", "test wolf")
+	var missing: Dictionary = table.bind({"archetype": "wolf", "model": "res://x.glb"}, "res://assets/creatures/none_Tripo.glb", "test wolf")
 	check(not missing.has("model") and missing.get("archetype") == "wolf", "a bound model that does not load leaves the generic body")
 	var some: String = str(table.by_mob.values()[0])
-	var hand: Dictionary = MadeFor.bind({"archetype": "wolf", "model": "res://x.glb"}, some, "test wolf")
+	var hand: Dictionary = table.bind({"archetype": "wolf", "model": "res://x.glb"}, some, "test wolf")
 	check(hand.get("model") == some, "a hand entry's other model is overridden by the binding")
 	notables.free()
 	occupants.queue_free()
