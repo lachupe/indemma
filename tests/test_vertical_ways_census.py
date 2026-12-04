@@ -37,5 +37,41 @@ class ShellTops(unittest.TestCase):
         self.assertIsNone(V.tops_over(self.view(0.9), 9.0, 0.0, 0.0))
 
 
+class Gate(unittest.TestCase):
+    """The ceilings are rules (a count above one fails, a key the ratchet lacks allows none); the baked world is held to them below."""
+    OUT = {"counts": {"opening_off_plate": 5, "arrow_buried": 2, "piece_into_neighbour": 0}, "holds_nowhere": 3}
+
+    def test_over_names_only_counts_above_their_ceiling(self):
+        held = {"opening_off_plate": 5, "arrow_buried": 1, "piece_into_neighbour": 0, "plate_nowhere": 3}
+        self.assertEqual(V.over(self.OUT, held), [("arrow_buried", 2, 1)])
+
+    def test_a_missing_key_allows_none(self):
+        import json
+        import tempfile
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"most": {"plate_nowhere": 4}}, f)
+        try:
+            held = V.ceilings(f.name)
+        finally:
+            os.unlink(f.name)
+        self.assertEqual(held, {"opening_off_plate": 0, "arrow_buried": 0, "piece_into_neighbour": 0, "plate_nowhere": 4})
+        self.assertEqual([k for k, _n, _m in V.over(self.OUT, held)], ["opening_off_plate", "arrow_buried"])
+
+    def test_the_ratchet_names_every_gated_count(self):
+        import json
+        with open(V.RATCHET, encoding="utf-8") as handle:
+            most = json.load(handle)["most"]
+        self.assertEqual(sorted(k for k in V.GATED if k not in most), [])
+
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "data", "world", "ways.json.gz"))
+                         and os.path.exists(os.path.join(ROOT, "data", "world", "cave_shell.bin")), "no baked world here")
+    def test_the_baked_world_holds_its_ceilings(self):
+        # Report only (FIX.795 step 7: setting the ceilings as failing waits for the user's word; tests guard rules, not map
+        # counts): a rise is printed, and `vertical_ways_census.py --gate` is the failing form once the user says so.
+        out = V.census(os.path.join(ROOT, "data", "world"))
+        for k, n, most in V.over(out, V.ceilings()):
+            print("WARNING: %s %d above the ceiling %d of tests/way_plate_ratchet.json" % (k, n, most))
+
+
 if __name__ == "__main__":
     unittest.main()
