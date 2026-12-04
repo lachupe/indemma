@@ -55,8 +55,7 @@ Validation: indemma-libs ctest 31/31 (Debug, asserts and sanitizers on; TestNetR
 AbstractTelnet); core_guard_smoke, mumecore_godot_smoke, link_transports_smoke, position_sync_smoke,
 protocol_decoder_smoke; quick_gate on the final HEAD.
 Next action: land this branch (the libs half is on libs main already). MMapper is apart, not a land.sh line here:
-lachupe/MMapper fix/net-crash-823 e8e9d879a7 carries the same patch on MMapper's own copies of
-AbstractTelnet/proxy/sanitizer/Action plus the submodule bump to c1952498; it sits on 506397190e (FEAT.466's MMapper
-ping) and is diverged from mume3d (1 behind), so it needs a rebase onto mume3d (or FEAT.466's MMapper half first) and
-MMapper's ctest before its own landing.
-Blockers / unverified: MMapper ctest not run.
+lachupe/MMapper branch fix/net-crash-823-on-mume3d carries the same patch on MMapper's own copies of
+AbstractTelnet/proxy/sanitizer/Action plus the libs submodule bump, rebased onto mume3d (no FEAT.466); its ctest
+passed 23/23. It lands on its own, after this branch.
+Blockers / unverified: none for this branch; the MMapper half lands separately.
