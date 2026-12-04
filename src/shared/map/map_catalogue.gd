@@ -884,12 +884,13 @@ func unresolved(key: String, why: String) -> String:
 
 ## How this map stands against the lineage the `mm:` keys of data/ are of (`record` as LINEAGE_FILE holds it; read from
 ## there where not given): sets `lineage_state` and `lineage_why`, the same verdict as bake/keys.py lineage(). A map of
-## another lineage -- another player's map, or one MMapper renumbered (`_map compact`) -- is said in `warnings` and pushed
+## another lineage -- another player's map, or one MMapper renumbered (`map compact-ids`) -- is said in `warnings` and pushed
 ## as a warning, and its `mm:` keys name nothing. Called by load_xml(); a map built room by room stays "unchecked".
 func check_lineage(record: Dictionary = {}) -> String:
 	if record.is_empty() and FileAccess.file_exists(LINEAGE_FILE):
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LINEAGE_FILE))
-		record = parsed if parsed is Dictionary else {}
+		if parsed is Dictionary:
+			record = parsed
 	var anchors: Dictionary = record.get("anchors", {}) if record.get("anchors") is Dictionary else {}
 	if anchors.is_empty():
 		lineage_state = "unchecked"
@@ -907,7 +908,7 @@ func check_lineage(record: Dictionary = {}) -> String:
 		lineage_why = "%d of %d anchors in the map" % [present, anchors.size()]
 	elif same < LINEAGE_SHARE * present:
 		lineage_state = "other"
-		lineage_why = "only %d of %d anchors carry their server id: the map is not of lineage %s, so its id: keys name nothing" % [
+		lineage_why = "only %d of %d anchors carry their server id: the map is not of lineage %s, so its mm: keys name nothing" % [
 			same, present, str(record.get("lineage", "?"))]
 		warnings.append(lineage_why)
 		push_warning("MapCatalogue: " + lineage_why)

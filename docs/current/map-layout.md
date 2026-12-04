@@ -48,18 +48,21 @@ MMapper owns the integer grid and the room graph. `Grid.SIZE` is 16 units a cell
 `MapCatalogue` reads the export on the loader thread and makes `layout` (a `MapLayout`) over its own rooms and cells.
 Every room of the map is in it, also with Discovery mode on; the views ask `DiscoveryPolicy` what they may draw.
 
-**Room keys.** In a file a room is named by a key that outlasts a re-export:
+**Room keys.** In a file a room is named by its identity (ADR 0254, FIX.915), never by the map file's hash nor by its words:
 
 - `mume:<server id>` wherever MUME gave the room an id;
-- `fp:<12 hex>`, the room's fingerprint (`MapCatalogue.room_fingerprint()`): the first twelve hex characters of the
-  SHA-256 over the room's name, its description as the XML holds it, its terrain, the initials of its exits sorted
-  (`E,N,S,U`) and, for each, the name of the room its first `<to>` leads to. MMapper computes the same for its
-  export's `fingerprint` attribute, which is taken at its word where present;
-- where two rooms share it, the fingerprint again with the neighbours' descriptions; where even that is shared,
-  `local:<export hash>:<map id>`, which only that export resolves.
+- `mm:<MMapper id>` for a room MUME gave none: the id MMapper keeps across saves and exports of one map. It holds within the
+  map's lineage (`data/world/map_lineage.json`, `MapCatalogue.check_lineage()`); another player's map, MMapper's
+  `map compact-ids` or File > Merge's merged-in rooms break it, and such a key is reported unplaced
+  (`MapCatalogue.unresolved_keys`, a load warning; `tests/hand_edits_hold_smoke.gd` fails on one).
+
+One maker, `MapCatalogue.stable_key()` (mirrored by `bake/keys.py` `overlay_keys()`). The room's fingerprint
+(`MapCatalogue.room_fingerprint()`: the first twelve hex characters of the SHA-256 over its name, its description as the XML
+holds it, its terrain, the initials of its exits sorted and, for each, the name of the room its first `<to>` leads to; MMapper
+computes the same for its export's `fingerprint` attribute) only reads an old `fp:` key, written before FIX.915.
 
 In memory everything is keyed by the map file's id. `OverlayKeys.bind_*()` translate on read and `portable_*()` on
-write, also inside a space's id or a position's frame (`house:2447` in memory is `house:fp:...` in the file). A key this
+write, also inside a space's id or a position's frame (`house:2447` in memory is `house:mm:2447` in the file). A key this
 map cannot resolve is kept for a map that can.
 
 ## The overlay
