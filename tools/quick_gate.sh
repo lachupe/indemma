@@ -164,6 +164,11 @@ needs_bake="" bake_reds=()
 if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
   python3 bake/stale.py > "$out/stale.txt" 2>&1; [[ $? == 1 ]] && needs_bake="$(tail -n 1 "$out/stale.txt")"
 fi
+# A KILLED TEST IS NEVER THE BAKE'S (Fable's lane-4 review, 2026-12-04: a test the HANG stopper ended, exit 143, was listed as
+# waiting for the bake and the gate passed). An exit of 124 (timeout) or 128+N for HUP, INT, KILL or TERM means the test was
+# stopped from outside before it could say anything: it is reported as KILLED, fails the gate (a red that is not the branch's;
+# run the gate again) and is never NEEDS BAKE. The one place a result code is read as "killed".
+killed_code() { [[ "$1" =~ ^(124|129|130|137|143)$ ]]; }
 waits_for_bake() {   # a red check NAME that the package's bake settles
   [[ "$1" == tests.test_props_layer_fresh ]] && return 0
   [[ -n "$needs_bake" ]] && reads_world "$1"
@@ -327,7 +332,10 @@ if (( ${#tests[@]} )); then
     godot_real=0 godot_bake=()
     while read -r name code rest; do
       [[ -n "$name" && "$code" =~ ^-?[0-9]+$ && "$code" != 0 && "$code" != 75 ]] || continue
-      if waits_for_bake "${name%%@*}"; then godot_bake+=("$name"); else godot_real=1; fi
+      if killed_code "$code"; then
+        godot_real=1
+        echo "quick_gate: KILLED: $name (exit $code: stopped from outside, by a timeout, the HANG stopper or a signal; not a red of the branch and not the bake's: run the gate again)"
+      elif waits_for_bake "${name%%@*}"; then godot_bake+=("$name"); else godot_real=1; fi
     done < "$out/tests/results.txt"
     # Only when every red is the bake's: a run that broke without naming a red test stays a failure.
     if (( ! godot_real && ${#godot_bake[@]} )); then bake_reds+=("${godot_bake[@]}"); godot_code=0; fi

@@ -51,6 +51,8 @@ while read -r _ verb path; do
   esac
 done < <(grep -E '^# (reads|lists|asks): ' "$script")
 [[ -z "${ENGINE_SLEEP:-}" ]] || { echo $$ > "$ENGINE_LOG.pid"; exec sleep "$ENGINE_SLEEP"; }
+killed="$(sed -n 's/^# killed: //p' "$script")"
+[[ -z "$killed" ]] || exit "$killed"
 grep -q FAIL "$script" && exit 1
 exit 0
 '''
@@ -619,6 +621,18 @@ class Gate(Scratch):
         (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: fresh')\nsys.exit(0)\n")
         code, said = self.gate()
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
+
+    def test_a_killed_test_is_killed_never_waiting_for_the_bake(self):
+        """Fable's lane-4 review (2026-12-04): a map test the HANG stopper ended (exit 143) was counted as NEEDS BAKE."""
+        self.git("checkout", "-q", "-b", "work")
+        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        for code in ("143", "124"):
+            with self.subTest(code=code):
+                (self.repo / "tests/gamma_smoke.gd").write_text(f"# killed: {code}\n")
+                said_code, said = self.gate()
+                self.assertEqual(said_code, 1, said)
+                self.assertIn(f"KILLED: gamma_smoke (exit {code}", said)
+                self.assertNotIn("NEEDS BAKE", said)
 
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
