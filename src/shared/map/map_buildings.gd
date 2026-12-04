@@ -141,6 +141,10 @@ const NATURAL_NAMES: Array[String] = ["cave", "caves", "cavern", "grotto", "lair
 static func corridor_named(catalogue_data: MapCatalogue, id: String) -> bool:
 	return last_word(catalogue_data, id) in CORRIDOR_NOUNS
 
+## Whether a name is a corridor's (CORRIDOR_NOUNS), for a caller that holds the name only (MasonryRule.way_through()).
+static func corridor_name(name: String) -> bool:
+	return last_word_of(name) in CORRIDOR_NOUNS
+
 ## Words a corridor's rooms are named by: the last word of the name (CORRIDOR_NOUNS).
 const CORRIDOR_NOUNS: Array[String] = ["corridor", "passage", "passageway", "hallway", "gallery"]
 
@@ -158,7 +162,11 @@ static func one_space(catalogue_data: MapCatalogue, id: String, other: String) -
 
 ## The last word of a room's name without case and without a bracket or a stop after it.
 static func last_word(catalogue_data: MapCatalogue, id: String) -> String:
-	var name: String = hall_name(catalogue_data, id)
+	return last_word_of(hall_name(catalogue_data, id))
+
+## The last word of a name, lower case, without a bracket or a stop after it.
+static func last_word_of(given: String) -> String:
+	var name: String = given.strip_edges().to_lower()
 	var bracket: int = name.find("(")
 	if bracket > 0:
 		name = name.substr(0, bracket).strip_edges()
