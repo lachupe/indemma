@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
 stage: "shots"
 branch: "fix/net-fuzz-470"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FEAT.470 on a main checkout with a Godot slot"
+prove_by: "net_fuzz_smoke"
 ---
 
 # FEAT.470 — ADR 0223 slice 5: a GDScript fuzz of the package decoder and the readers behind it

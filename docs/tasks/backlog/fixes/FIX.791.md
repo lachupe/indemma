@@ -299,3 +299,28 @@ request still waiting, and pull keeps a picture whose request was filed elsewher
 test_verify_tickets (unchanged room refused), test_finds_pull (the sweep). Not covered end to end: the shell around the
 prints in land_package.sh (no fixture). Before step 5's `changed` reaches the tickets of 12-01, they must land again
 through a package with a Fixes: trailer.
+
+Slice audit 2026-12-04 (wide5 coordinator, branch wide5/coordinator off main fa86f0f1d). Step by step against main's code:
+
+| step | state | where (main) |
+|---|---|---|
+| 1 Fixes: trailer is "landed" | PARTLY | done: tools/land_stages.py:43 fixes(), :104 move() (`landed:`, stage shots); not done: tools/handover_check.py refusing `Fixes: MAPEDIT.n` when none of n's rooms changed (needs a Godot print of the branch; `room_changes.py trial` gives it on a trial bake only) |
+| 2 stages gated | DONE | tools/task_index.py:522 set_stage, :462 SWEEP_NOTE, :383 check |
+| 3 text sweeps deleted, specs renamed | DONE | verify_tickets.py:62 landings() reads `landed:`; tools/place_by_hand.py:1051 changed_specs(); 946d3f845 rename; tests/test_spec_names.py |
+| 4 unstage the sweeps | PARTLY | done: tools/unstage_sweeps.py (280 unstaged), `prove`; not done: the per-ticket "fingerprint differs from the filing day's bake" check (a Godot) |
+| 5 verification proves change | DONE (this slice adds the clauses) | request picture tools/finds.py:207; `changed` tools/room_changes.py:323 + land_package.sh:187; apply refuses unchanged (verify_tickets.py apply_verdicts); NEW: clauses_of()/unanswered_clauses(), judge numbers the asks, apply refuses a pass that does not answer each "yes" |
+| 6 the page | DONE | accept.py has no --unchecked, :634 counts(); request/after pictures (d9aa61c0c); `follows:`/supersede task_index.py:579 |
+| 7 "needs the user" is a state | DONE | task_index.py:550 block(), :438 refusals; accept.py:605 |
+| 8 a move carries its ties | DONE (tool) | tools/hand_move.py, place_by_hand.py move, tests/test_hand_move.py; MAPEDIT.1119 landed 926753752 |
+| 9a world-prev pinned | DONE | tools/store_check.py send_world (main's recorded world); per-package ref not built |
+| 9b push verifies origin | DONE in code (FIX.788 record still open) | tools/store_check.py:1550 verify_sent() |
+| 9c drop the red branch | DONE | tools/package_culprit.py, landing_queue.py resume; room proof as culprit source not yet |
+| 9d worktrees at their turn | landed per FIX.789's Handoff (record still open: "Next action: land") | tools/landing_queue.py |
+| 9e bands warn | NOT DONE here (FIX.737, open: measure every row) | data/count_bands.json |
+| 10 verify keeps up | DONE | land_stages.py:284 queue_landing(), verify_tickets.py capture --queue, :657 debt() |
+
+Verification state 2026-12-04: 115 records at needs-verification; 84 at shots without `prove_by` (P0 3, P1 36, P2 45);
+26 of them have rooms the capture plan finds, 58 have none (FIX/FEAT prose without a room number: they need `prove` when
+their tests show the fix, else a `Capture rooms:` line). The room picker reads FIX.833's "649 exits" as room 649.
+Views for the 26: <storage>/coordinator/wide5-verify-views.txt (verify_capture.sh format, 4 views a ticket, P0 first).
+Not yet: step 1's handover room proof, step 4's filing-day fingerprint, step 9e; the 58 roomless tickets.

@@ -48,3 +48,9 @@ the plate past the entrance was laid on each storey at the entrance's floor heig
 Fix at the one owner: `way_out()` takes the storey and lays the plate only where it is the entrance's own
 (`RectIndex.authored_cell(entrance).z`, the storey `SpaceNesting.members_at()` gathers rooms by). Test: on the made-up
 instance of `tests/instance_surround_smoke.gd` the way out lies on the entrance's storey and on none under or over it. Left: MAPEDIT.1287's orbit over 13414 after the next bake.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 13414 13419 (the Obsidian Room: no plate over the void west of it; the shelter's way out)

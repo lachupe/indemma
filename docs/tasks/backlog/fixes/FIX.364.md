@@ -45,3 +45,9 @@ Slice 1 (2026-12-04, branch fix/lane7-figures, through FIX.806):
   (keeper_seen, Hud.free_rect; rule test keeper_in_view_smoke).
 - Rule test: keeper_in_view_smoke now gives the inn one exit (south) and checks the drawn innkeeper keeps off its doorway.
 - Unverified: the live look at the King's Armoury (no live tests by workers).
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 3887 (The King's Armoury, one exit south: the keeper off the doorway)

@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — From a river under a town's streets (Tharbad's Greyflood) the town, its bridges and banks are drawn, not the river alone in a bare plain.
+
+## 2026-12-04 — a door's wall, depth and seat are read only from the side stage's answer; the game refuses an unfinished bake's rows
+
+## 2026-12-04 — The data collection program now says what a bug ticket will send: the game's errors, versions and system information.
+
+## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat); a kit door that cannot stand gets its course
+
+## 2026-12-04 — the registry names one owner for what stands on a way's faces (face.wall)
+
+## 2026-12-04 — a door's leaf hangs on the face whose wall the side stage laid (its seat), not on face a by default
+
+## 2026-12-04 — Rivers inside instances run as one body: Tharbad's Greyflood flows through its water gates and under its bridges with no dam of land or dry hole, between banks, and on past the town in a wandering course
+
+## 2026-12-04 — the side stage gets the one writer of what stands on a way's faces (face.wall), not yet called
+
+## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
+
+## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
+
+## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
+
 ## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
 
 ## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
@@ -275,25 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — In the real game the character no longer carries a lantern it does not have: the figure shows the light it really uses (a lantern, a torch, a glowing staff, a gem such as a red ruby on the belt), or none.
 
 ## 2026-12-03 — The ground loot dialog, the room card and the inventory's Ground drawer now name and pick up things on the floor by one rule.
-
-## 2026-12-03 — Looting works from the inventory: a corpse or chest on the ground opens as a tab (Look in, Get all), its things drag to your pack or straight onto your figure, and pickups no longer stall during a fight.
-
-## 2026-12-03 — Loot and herbs lying in a cave now rest on the cave's drawn floor, as the people there do, instead of floating over it or sinking into it.
-
-## 2026-12-03 — The link from MMapper now survives any malformed message: invalid text, wrong field types, oversized names and lists are dropped and counted at the edge, proven by a fuzz test in the gate.
-
-## 2026-12-03 — The game's link to MMapper now checks every package before the game reads it and spreads floods over frames: unknown or malformed messages are counted and dropped instead of reaching the game.
-
-## 2026-12-03 — The inventory always shows the character figure beside what you carry, at every window size; drop an item on the figure to wear it, drag it off to remove it
-
-## 2026-12-03 — Gates no longer fail on test_preview_bake while a landing package waits for the bake lock.
-
-## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
-
-## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
-
-## 2026-12-03 — Riding shows: your character sits on the horse you ride, and other riders sit on their mounts
-
-## 2026-12-03 — A package resumed with new branch commits takes them even when another package is queued meanwhile (T.0)
-
-## 2026-12-03 — MAPEDIT.1314 (Tharbad river cave with no mouth) gets its cause and fix; FIX.830 merged into it.
