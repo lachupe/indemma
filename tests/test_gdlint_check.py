@@ -74,6 +74,12 @@ class GdlintCheckTest(unittest.TestCase):
         self.assertIn("a.gd: unused-argument 2 (baseline 1)", done.stdout)
         self.assertEqual(self.run_check({"a.gd": {"unused-argument": 2}}).returncode, 1)
 
+    def test_size_findings_only_warn(self):
+        (Path(self.tmp.name) / "a.gd").write_text("#lint max-file-lines\n#lint max-line-length\n", encoding="utf-8")
+        done = self.run_check({"broken.gd": {gdlint_check.PARSE_ERROR: 1}})
+        self.assertEqual(done.returncode, 0, done.stdout)
+        self.assertIn("WARN: a.gd: max-file-lines", done.stdout)
+
     def test_missing_gdlint_warns(self):
         env = dict(os.environ, GDLINT="", PATH="/nonexistent", MUME_STORAGE=self.tmp.name)
         done = subprocess.run([sys.executable, str(ROOT / "tools" / "gdlint_check.py"), "check", "x.gd"], env=env,

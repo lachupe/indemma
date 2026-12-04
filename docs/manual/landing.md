@@ -51,8 +51,8 @@ coordinator stops using "picked tests" (last used 2026-10-25): no mode (the test
 `--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
 **Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
 tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
-once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead. Gated tool and client branches ride
-the batch or land after it. Every value option takes `=` (`"--session=Release train"`);
+once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead. Client and other tool branches
+ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 
 **The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.

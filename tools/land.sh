@@ -26,8 +26,8 @@
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
 # --package-status) and runs tests or a bake (anything but `--no-tests` without --bake) is refused, exit 2, before it waits
-# in the queue and again once it holds it; `--after-package=MIN` instead waits OUTSIDE the queue for the package's end. Gated
-# tool and client branches ride the batch or land after it.
+# in the queue and again once it holds it; `--after-package=MIN` instead waits OUTSIDE the queue for the package's end. Client
+# and other tool branches ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3).
 # Older modes still work (and are the ones to delete once the coordinator stops using "picked"; see docs/manual/landing.md):
 # no mode picks the tests the changes need (tools/pick_tests.py), `--tests=a,b` adds named tests, `--full`, `--all-fast`.
 #
@@ -156,8 +156,9 @@ keep_out_beside_a_package() {
       || { echo "land.sh: the package still runs after $after_package_min min; nothing done (run again)" >&2; exit 2; }
     busy="$(tools/godot_slot.sh --package-status 2>/dev/null)" || return 0
   fi
-  echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the" >&2
-  echo "land.sh: next batch, or land after it (--after-package=MIN waits outside the landing queue). R2, docs/manual/landing.md" >&2
+  echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the next" >&2
+  echo "land.sh: batch, or land after it (--after-package=MIN waits outside the landing queue; landing-tool and bake-pipeline" >&2
+  echo "land.sh: branches land alone between packages, R3). R2, docs/manual/landing.md" >&2
   exit 2
 }
 keep_out_beside_a_package before
