@@ -79,6 +79,9 @@ func synthetic() -> void:
 	rooms[Vector2i(9, 2)] = "100"
 	add_room(map, "101", Vector3i(2, -3, 0), "ROAD")
 	rooms[Vector2i(2, -3)] = "101"
+	# FIX.582: a tree-top room of the wood on storey 1, well apart from the wood: its band stands on the land, not a storey up.
+	add_room(map, "102", Vector3i(-16, 2, 1), "FOREST")
+	overlay.set_room_entry("102", {"region": "fangorn"})
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "6")
@@ -136,6 +139,18 @@ func synthetic() -> void:
 			check(absf(at.x - cell.x) <= 0.5 and absf(at.z - cell.y) <= 0.5 and is_equal_approx(at.y, 10.0 - ForestBand.SINK),
 				"A piece stands in its cell on the land, sunk: %s in %s" % [at, cell])
 	check(pieces_seen > 300 and on_road == 0, "Pieces, none on water or road texels: %d, %d on them" % [pieces_seen, on_road])
+	# FIX.582: every piece the window draws stands on the land (none here: 0, sunk), the tree-top seed's on storey 1 too.
+	var lifted: int = 0
+	var treetop: int = 0
+	for chunk: Variant in filler.get("_by_chunk"):
+		for piece: Array in filler.pieces_of(chunk, MapFillerScript.DETAIL["normal"]):
+			var cell: Vector2i = piece[2]
+			treetop += 1 if cell.x <= -11 else 0
+			var y: float = (piece[1] as Transform3D).origin.y
+			if not is_equal_approx(y, -ForestBand.SINK):
+				lifted += 1
+	check(treetop > 0, "The tree-top room's band is drawn (%d pieces)" % treetop)
+	check_eq(lifted, 0, "No filler tree stands off the land, whatever its seed's storey")
 	# The window.
 	var normal: int = filler.piece_count()
 	check(normal > 300, "The window draws the band: %d pieces in %d chunks" % [normal, filler.chunks.size()])
