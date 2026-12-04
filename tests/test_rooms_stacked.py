@@ -1,0 +1,89 @@
+"""One rule for "these two rooms are one over the other" (fact room.stacked, FIX.793 r8c): coarse_bodies.stacked()/drawn_apart()/
+storey_apart()/above() on made rooms, and every pass that asks (decks_of(), side_stretches.drawn_together(), side_small.storey_apart(),
+same_place(), below()) answering as the rule does. Rules any correct map satisfies; no room of the real map.
+
+    python3 -m unittest tests.test_rooms_stacked
+"""
+import unittest
+
+from bake import coarse_bodies as cb
+from bake import grid
+from bake import side_small as sm
+from bake import side_stretches as st
+
+STOREY = grid.LEVEL_HEIGHT
+
+
+def at(rect, floor, **more):
+    return dict({"rect": rect, "x": int(rect[0]), "y": int(rect[1]), "z": 0, "floor": floor}, **more)
+
+
+def lone(room, side):
+    return {"key": "%s:%s|" % (room, side), "a": room, "dir_a": side}
+
+
+CASES = {   # name: (lower, upper, stacked (two storeys, own decks), drawn apart (each its own walls))
+    "one over the other": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), STOREY), True, True),
+    "side by side a storey apart": (at((0, 0, 1, 1), 0.0), at((1, 0, 2, 1), STOREY), False, False),
+    "overlapping rectangles a storey apart": (at((0, 0, 1, 1), 0.0), at((0.5, 0.5, 1.5, 1.5), STOREY), True, True),
+    "touching corners a storey apart": (at((0, 0, 1, 1), 0.0), at((1, 1, 2, 2), STOREY), False, False),
+    "same floor": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), 0.2), False, False),
+    "half a storey at full scale": (at((0, 0, 1, 1), 0.0), at((0, 0, 1, 1), STOREY / 2), False, True),
+    "half a storey at half scale": (at((0, 0, 0.5, 0.5), 0.0, scale=0.5), at((0, 0, 0.5, 0.5), 2.3, scale=0.5), True, True),
+    "floor unknown": (at((0, 0, 1, 1), None), at((0, 0, 1, 1), STOREY), False, False),
+}
+
+
+class TheRule(unittest.TestCase):
+    def test_cases(self):
+        for name, (low, high, stacked, apart) in CASES.items():
+            for r, q in ((low, high), (high, low)):          # either order
+                self.assertEqual(cb.stacked(r, q), stacked, name)
+                self.assertEqual(cb.drawn_apart(r, q), apart, name)
+
+    def test_a_storey_is_a_wall_of_the_lower_room(self):
+        self.assertTrue(cb.storey_apart({"floor": 0.0}, {"floor": cb.DECK_APART}))
+        self.assertFalse(cb.storey_apart({"floor": 0.0}, {"floor": cb.DECK_APART - 0.1}))
+        self.assertTrue(cb.storey_apart({"floor": 0.0, "scale": 0.5}, {"floor": cb.DECK_APART / 2}))   # the lower room's scale
+
+    def test_a_cell_is_the_rectangle_of_a_room_without_one(self):
+        self.assertEqual(cb.drawn_rect({"x": 3, "y": 4}), (3, 4, 4, 5))
+        self.assertIsNone(cb.drawn_rect(None))
+        self.assertTrue(cb.stacked({"x": 3, "y": 4, "floor": 0.0}, {"rect": (3.2, 4.2, 3.8, 4.8), "floor": STOREY}))
+
+
+class EveryPassAsksIt(unittest.TestCase):
+    def test_decks(self):
+        for name, (low, high, stacked, _apart) in CASES.items():
+            if low["floor"] is None:
+                continue
+            rooms = {"1": dict(low, x=0, y=0), "2": dict(high, x=0, y=0)}
+            cb.decks_of(rooms)
+            self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked), name)
+
+    def test_drawn_together(self):
+        for name, (low, high, _stacked, apart) in CASES.items():
+            together = st.drawn_together({"rooms": {"1": low, "2": high}})
+            self.assertEqual(together(lone("1", "north"), lone("2", "north")), not apart, name)
+            self.assertTrue(together(lone("1", "north"), lone("2", "south")) or not apart, name)    # opposite sides: never one over the other's
+
+    def test_a_way_on_another_storey(self):
+        for name, (low, high, _stacked, _apart) in CASES.items():
+            world = {"rooms": {"1": low, "2": high}}
+            self.assertEqual(sm.storey_apart(world, lone("1", "north"), lone("2", "south")), cb.storey_apart(low, high), name)
+
+    def test_one_place(self):
+        for name, (low, high, _stacked, _apart) in CASES.items():
+            world = {"rooms": {"1": low, "2": high}, "stands": {}}
+            share = cb.rects_share(sm.stand_of(world, "1"), sm.stand_of(world, "2"), sm.STAND_TOUCH)
+            self.assertEqual(sm.same_place(world, lone("1", "north"), lone("2", "south")), share and not cb.storey_apart(low, high), name)
+
+    def test_below(self):
+        for name, (low, high, _stacked, _apart) in CASES.items():
+            rooms = {"1": low, "2": high}
+            self.assertEqual(sm.below(rooms, lone("2", "north"), lone("1", "north")), cb.above(high, low), name)
+            self.assertFalse(sm.below(rooms, lone("1", "north"), lone("2", "north")), name)
+
+
+if __name__ == "__main__":
+    unittest.main()

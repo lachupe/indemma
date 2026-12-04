@@ -309,41 +309,26 @@ class _Pt:
 
 
 def drawn_together(world, inside=None):
-    """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one's stand under the
-    other's on one rectangle (side_small.below(), for the same side of stacked rooms, two of whose drawn rectangles overlap, FIX.793 S3:
-    107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()), the rule side_small.untwinned()
-    lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`: side_pieces.run()'s `inside`, {key: the
-    rooms it is shown to})."""
+    """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one stands over the
+    other (coarse_bodies.drawn_apart(), the one rule, for the same side of two rooms one over the other: two storeys keep their own walls, FIX.793
+    S3: 107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in
+    one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()),
+    the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
+    side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
     from bake import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
-    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle (side_small.storey_apart()'s)
+    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle
 
     def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
 
-    def stacked(a, b):      # one room over the other (the same side of rooms whose drawn rectangles overlap), not two rooms side by side on one ground
+    def stacked(a, b):      # the same side of two rooms one over the other (coarse_bodies.drawn_apart()), not two rooms side by side on one ground
         same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
-        return same and any(r != q and over(r, q) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
-
-    def over(r, q):         # the two rooms' drawn rectangles share an area (a room drawn on another's rectangle: a storey, a deck, a twin)
-        p, s = rect(every.get(r)), rect(every.get(q))
-        return p is not None and s is not None and min(p[2], s[2]) - max(p[0], s[0]) > EPS and min(p[3], s[3]) - max(p[1], s[1]) > EPS
+        return same and any(r != q and cb.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
 
     def together(a, b):
-        return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a) or sm.storey_apart(world, a, b))) \
-            and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
+        return not stacked(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
-
-
-def rect(room):
-    """A room's drawn rectangle (west, south, east, north) on the lattice: its frame row's `rect`, else its cell; None for no room."""
-    if not room:
-        return None
-    if "rect" in room:
-        return tuple(room["rect"])
-    if "x" not in room or "y" not in room:
-        return None
-    return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
 
 
 def share_of(ln, ps):
