@@ -84,6 +84,7 @@ class RegionContext:
     wet_up: np.ndarray
     kidx: list
     core_box: dict
+    grown_for_way: dict              # FIX.731: {room: {from, to}}, the cores grown to hold a way down's opening (core_holding_opening())
     today_core: dict
     owner: np.ndarray
     pvalue: np.ndarray
@@ -380,6 +381,63 @@ def side_kinds_step(ctx):
     ctx.face_pairs, ctx.prim_rooms, ctx.side_kinds = face_pairs, prim_rooms, side_kinds
 
 
+OPENING_GROW_MAX = 2      # points a core grows a side at most to hold a way down's opening (FIX.731: one row is what the short cores lack)
+
+
+def core_holding_opening(box, reach, level, within=None, faces=frozenset(), others=()):
+    """The core box (c0, c1, c2, c3, points on the whole grid, end exclusive) grown just enough that the plate made on it (planes_faces.core_rim())
+    reaches `reach` units at every bearing (WayRules.small_plate_reach(), the settle input's `way_down_reach`: the small kind's opening and its
+    margins), so that the bake's way rules find it a place (WayRules.fit_on_plate()). FIX.731, after B10a (3782d9d56) took a growth that
+    cut the land out: a side grows by one row of points at a time, only where
+      - every point of the row has its land within a step of the room's floor (`level(points)`: the largest |land - floor| over the
+        points [(i, j)], None where one lies off the window): the core is flattened to the floor, so it never cuts or fills more than a step;
+      - the row stays inside the room's own block (`within`: shape_checks.block_of()) and off another room's core box (`others`);
+      - the side carries no face (`faces`: "n", "s", "e", "w"; a drop, water or a portal's door: the 8548 ledge rule);
+    and never more than OPENING_GROW_MAX rows a side; of the sides that widen the plate's narrowest radius, the levelest row first. A box
+    that already holds, or that no such growth makes hold, is returned unchanged (the way rules then move the way or name the room)."""
+    box = tuple(int(v) for v in box)
+    if reach <= 0.0 or min(pf.core_rim(*box)) >= reach:
+        return box
+    grown = list(box)
+    rows = {"w": 0, "e": 0, "n": 0, "s": 0}
+
+    def row_of(side, b):
+        c0, c1, c2, c3 = b
+        if side == "w":
+            return (c0 - 1, c1, c2, c3), [(c0 - 1, j) for j in range(c2, c3)]
+        if side == "e":
+            return (c0, c1 + 1, c2, c3), [(c1, j) for j in range(c2, c3)]
+        if side == "n":
+            return (c0, c1, c2 - 1, c3), [(i, c2 - 1) for i in range(c0, c1)]
+        return (c0, c1, c2, c3 + 1), [(i, c3) for i in range(c0, c1)]
+
+    def inside(b):
+        return within is None or (b[0] >= within[0] and b[1] <= within[1] and b[2] >= within[2] and b[3] <= within[3])
+
+    def free(points):
+        return not any(o[0] <= i < o[1] and o[2] <= j < o[3] for o in others for i, j in points)
+
+    while min(pf.core_rim(*grown)) < reach:
+        least = min(pf.core_rim(*grown))
+        best = None
+        for side in ("w", "e", "n", "s"):
+            if side in faces or rows[side] >= OPENING_GROW_MAX:
+                continue
+            b, points = row_of(side, grown)
+            if not inside(b) or not free(points) or min(pf.core_rim(*b)) <= least:
+                continue
+            off = level(points)
+            if off is None or off > pf.STEP_MAX:
+                continue
+            if best is None or off < best[0]:
+                best = (off, side, b)
+        if best is None:
+            return box
+        grown = list(best[2])
+        rows[best[1]] += 1
+    return tuple(grown)
+
+
 def stand_areas_step(ctx):
     """The stand areas on the new planes: the plates, each room's flat core, the word-rocks' masses, at least 2 x 2 points a room."""
     B, C, H, W, i0, inputs, j0 = ctx.B, ctx.C, ctx.H, ctx.W, ctx.i0, ctx.inputs, ctx.j0
@@ -509,6 +567,40 @@ def stand_areas_step(ctx):
                     e0, e1 = (c0 - p["ci"]) * pf.UNIT, (c1 - 1 - p["ci"]) * pf.UNIT
                     n0, n1 = -(c3 - 1 - p["cj"]) * pf.UNIT, -(c2 - p["cj"]) * pf.UNIT
                     p["rects"] = p["rects"][:-1] + [(e0 - 0.5, n0 - 0.5, e1 + 0.5, n1 + 0.5)]
+    # round 6 (FIX.731): a natural or cultivated room's way down holds the small kind's opening on its plate: the core grows toward it over
+    # land already at its floor (core_holding_opening()), never cutting or filling more than a step, never past its block or over a face
+    reach = float(inputs.get("way_down_reach") or 0.0)
+    grown_for_way = {}
+    for i, (c0, c1, c2, c3) in list(core_box.items()):
+        p = plates[i]
+        e = inputs["info"].get(i)
+        if (reach <= 0.0 or klass.get(i) not in ("natural", "cultivated") or "down" not in (p.get("stair") or ()) or not e
+                or ctx.rooms[i].get("land_room") or prim_rooms.get(i) in ("boulder", "rock", "stone", "crag", "pillar")):
+            continue
+
+        def level(points, p=p):
+            off = 0.0
+            for gi, gj in points:
+                li, lj = gi - i0, gj - j0
+                if not (0 <= lj < H and 0 <= li < W):
+                    return None
+                floor = surface_plates.plate_plane(p, (gi - p["ci"]) * pf.UNIT, -(gj - p["cj"]) * pf.UNIT)
+                off = max(off, abs(float(ctx.fine_today[gj, gi]) - floor))
+            return off
+        grown = core_holding_opening((c0, c1, c2, c3), reach, level, sc.block_of(e), frozenset(face_sides.get(i, set())),
+                                     [b for o, b in core_box.items() if o != i])
+        if grown == (c0, c1, c2, c3):
+            continue
+        core_box[i] = held_box[i] = grown
+        grown_for_way[i] = {"from": [int(c0), int(c1), int(c2), int(c3)], "to": [int(v) for v in grown]}
+        if p["kind"] == "blob" and p.get("rects"):
+            g0, g1, g2, g3 = grown
+            e0, e1 = (g0 - p["ci"]) * pf.UNIT, (g1 - 1 - p["ci"]) * pf.UNIT
+            n0, n1 = -(g3 - 1 - p["cj"]) * pf.UNIT, -(g2 - p["cj"]) * pf.UNIT
+            p["rects"] = p["rects"][:-1] + [(e0 - 0.5, n0 - 0.5, e1 + 0.5, n1 + 0.5)]
+            cw, ce, cs, cn = p["clip"]
+            p["clip"] = (max(cw, -e0 + 0.6), max(ce, e1 + 0.6), max(cs, -n0 + 0.6), max(cn, n1 + 0.6))
+    ctx.grown_for_way = grown_for_way
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
@@ -1351,6 +1443,7 @@ def outputs_step(ctx):
             "win_ids": win_ids, "water": game_water, "rooms": {i: rooms[i] for i in win_ids},
             "ledge_sides": {lg["room"]: lg["side"] for lg in ledges if "side" in lg}, "core_box": core_box, "rocks": {i: {"foot": None} for i in rock_info}, "rock_foot": rock_feet}
     rj, ri = np.nonzero(region)
+    ctx.report["cores_grown_for_way"] = ctx.grown_for_way        # FIX.731: {room: {from, to}} (core_holding_opening())
     (held_faces, ctx.report["canyons"]), ctx.report["crests"] = canyon_planes.result(ctx), ctx.crest_report    # FEAT.227: the held points the join keeps
     ctx.result = {"held_faces": held_faces, "win": win, "core": (int(rj.min()), int(rj.max()) + 1, int(ri.min()), int(ri.max()) + 1), "new": (h_nostyle, wet_new, lev_new), "newstyle": (h_style, wet_new, lev_new), "game": game,
                   "debug": {"side_w": side_w, "door": door_any, "core_near": pf.dilate(core_all, 1), "land_before": land_before, "side_t": side_t, "ledge_w": ledge_w, "walk_tube": walk_tube, "band_w": band_w, "owner": owner, "cor": cor, "region": region, "near": near_cells, "B": B, "today": today_land,
