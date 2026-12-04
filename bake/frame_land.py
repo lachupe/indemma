@@ -35,7 +35,7 @@ floor, sky, terrain, water kind by the words and the world's water the room open
                  the fronts past the rooms' spread); with no mask it lies right at a front's side across the room's width and on past the
                  rooms' spread out to the land's edge, wherever the nearest room is a front facing it. A hand's land (HAND_LAND) holds
                  no sea, whatever the mask or a hand's sea says (the mask's coast on a town's own land: Harlond, the coast study's C2).
-  decks          a room whose name says dock, pier, jetty, wharf or landing (water_verdict.DOCK_WORDS, the world water's own docks) stands on
+  decks          a room the client draws as a deck (water_verdict.is_deck_room(): water.json `deck_fronts`, FIX.807) stands on
                  piles over the sea: where the sea mask holds its points (a front's, with no mask) the sea and its bed lie under its deck.
   bank           the sea's shore is a bank, not a step: the bed rises from BED under the level BANK points out to just under it at the shore,
                  and the open land past the shore falls to the level over BANK points (bank()), all under one sea sheet.
@@ -73,7 +73,7 @@ import numpy as np
 from bake import common
 from bake import face_kinds as fk
 from bake import grid
-from bake.water_verdict import DOCK_WORDS
+from bake.water_verdict import is_deck_room
 
 SCHEMA = 3                   # 2: the storey plane (FEAT.231, the land cut at the storey shown); 3: the kind SHELL and the shells (FIX.652)
 from bake.grid import LEVEL_HEIGHT  # noqa: E402  (FIX.800: the one home; Grid.LEVEL_HEIGHT: a storey's step)
@@ -300,7 +300,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
         if seas:                                      # the frame's own rooms of the sea set its level: one sea, its rooms' floor
             sea_body = min(seas, key=lambda b: (b["level"], b["id"]))
             sea_level = sea_body["level"]
-            if all(DOCK_WORDS.search(str((facts.get(rid) or {}).get("name") or "")) for b in seas for rid in b["rooms"]):
+            if all(is_deck_room(facts.get(rid)) for b in seas for rid in b["rooms"]):
                 # ... but where every room of the sea is a deck (a jetty, a pier: 1732 Forlond's jetty, the Grey Havens' one sea room at
                 # 0.0, flush with the quays and the decks over it), the sea stands SEA_DROP under the fronts as with no room of the sea,
                 # as SeaLevel.sea_level() has it (the lower of the water's level and the fronts' median floor less SEA_DROP)
@@ -422,7 +422,7 @@ def make(rows, facts=None, world_kinds=None, fronts=None, shelled=None, mouths=(
     open_ = np.isnan(height)
     height = np.where(open_, np.where(ring <= reach, seed, past) - UNDER_ROOM, height)   # open land sinks as a room's own points do: coplanar with no floor
     if sea_level is not None:
-        decks = [order.index(rid) for rid in footing if rid not in body_of and DOCK_WORDS.search(str((facts.get(rid) or {}).get("name") or ""))]
+        decks = [order.index(rid) for rid in footing if rid not in body_of and is_deck_room(facts.get(rid))]
         lay_sea(described, front_rooms, fronts, sea_level, rows, rects, order, source, ring, px, py, kind, water, height, sea_body, decks)
     lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height)
     lay_bridge_dikes(footing, body_of, rows, rects, facts, owner, order, water, height, tops)
@@ -661,12 +661,12 @@ def lay_sea(described, front_rooms, fronts, level, rows, rects, order, source, r
 
 def lay_decks(described, footing, body_of, rows, rects, facts, owner, order, water, height):
     """A deck over a river or a lake (the decks rule for every body, not the sea's alone: Tharbad's A Landing 11576 and On the Docks
-    119659 stood on dry land beside the Greyflood): a room whose name says dock, pier, jetty, wharf or landing (DOCK_WORDS), not itself a
+    119659 stood on dry land beside the Greyflood): a room the client draws as a deck (water_verdict.is_deck_room()), not itself a
     room of water, whose rectangle touches a room of a river's or a lake's body has that body's water and bed under its deck (its points
     keep the room's kind: the deck is the room's floor), the body a storey under it or on its own. Where the sea already lies under it
     (lay_sea()), the sea stays."""
     for rid in footing:
-        if rid in body_of or not DOCK_WORDS.search(str((facts.get(rid) or {}).get("name") or "")):
+        if rid in body_of or not is_deck_room(facts.get(rid)):
             continue
         a = rects[rid]
         touching = [body_of[w] for w in sorted(body_of, key=str) if described[body_of[w] - 1]["kind"] != "sea" and touches(a, rects[w])]
@@ -888,6 +888,21 @@ def faces_of(height, water, source, order, facts, rows, bodies):
     return out
 
 
+def with_decks(facts, folder):
+    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts.gd's,
+    MapPresentation.deck_over_water(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file. A water.json made
+    before the key stops the bake (ValueError): every frame's deck would vanish silently."""
+    path = os.path.join(folder, "water.json") if folder else None
+    if not path or not os.path.exists(path):
+        return facts
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    if "deck_fronts" not in doc:
+        raise ValueError("%s has no `deck_fronts` (made before FIX.807): bake the world's water again" % path)
+    fronts = doc["deck_fronts"] or {}
+    return {rid: (dict(f or {}, deck_front=fronts[str(rid)]) if str(rid) in fronts else f) for rid, f in (facts or {}).items()}
+
+
 def world_kinds(folder, world_rooms, wanted):
     """{world room: river, lake or sea} of the rooms `wanted` (the rows' `opens`) by the bake's world water in `folder`: the reach of water.json
     that holds the room (REACH_KIND), the sea where the sea mask (sea_mask.bin, texels of world.json `classes`) holds the room's cell.
@@ -1036,6 +1051,7 @@ def decode(data, shells=None):
 def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None):
     """The side pass's call (side_frames.lay(), before the frames' sides): every frame's Land on the map's `facts`, the world water's kinds read
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
+    facts = with_decks(facts, folder)
     kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
     from bake import hand_layers, side_hand
     shells = {}
