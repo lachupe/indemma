@@ -4,15 +4,14 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 83, gate 4, package 0, baking 0, shots 29, live 0, user 16 (132 in flight).
+Counts: fixing 82, gate 4, package 0, baking 0, shots 29, live 0, user 16 (131 in flight).
 
-## fixing (83) — a worker is on it
+## fixing (82) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.465](../../docs/tasks/backlog/fixes/FIX.465.md) A fixed object (well, street-lamp, fireplace) is drawn twice, its mod… (open, P1) — no branch — verification 2026-12-01: failed, see the record
-- [FIX.501](../../docs/tasks/backlog/fixes/FIX.501.md) hand_edits_hold_smoke red on main: clash 110704/110713 at 51,-87; han… (open, P1) — fix/501-hand-lines@7e2810a31 — verification 2026-12-01: failed, see the record
 - [FIX.595](../../docs/tasks/backlog/fixes/FIX.595.md) Verifier red: Portal and entrance models: three portals with no model… (open, P1) — fix/595-portals@2fa5e46c1 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.840](../../docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its plac… (open, P1) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.903](../../docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
