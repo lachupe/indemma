@@ -3149,6 +3149,37 @@
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
    "state": "settled"
+  },
+  {
+   "id": "room.card",
+   "sees": "the room card's title and its line: the room the body stands in, the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
+   "stage": "6 game",
+   "owner": "src/runtime/app/map_explorer.gd:update_room_details",
+   "record": "",
+   "readers": [
+    "src/runtime/app/away_words.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\binfo\\.show_room\\(",
+     "allow": [
+      "src/runtime/app/map_explorer.gd",
+      "tools/hud_capture.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.862 (AwayWords.show() wrote the away card beside the room card's writer: logged in during the load the card stayed at the menu, its line twice)"
+    }
+   ],
+   "guards": [
+    "tests/startup_in_game_smoke.gd",
+    "tests/input_routing_smoke.gd"
+   ],
+   "drawn_check": "tests/startup_in_game_smoke.gd (the card's title and text as drawn: logged in with no map yet, the card leaves At the menu once the character is in; the away line shows once across the card)",
+   "ticket": "FIX.862",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
