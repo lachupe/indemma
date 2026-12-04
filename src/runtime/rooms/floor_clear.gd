@@ -4,21 +4,26 @@ class_name FloorClear
 ## buffer (patches that move with the camera; the user, 2026-11-20, round 105219: "All rooms around flicker actually"): a
 ## flower bed's ground patch, a fountain's or a pool's base, laid with its foot on the floor (MapProps.kit_piece() stands a
 ## model's bounds' bottom at 0), drew its flat top in the floor's plane. lift() is how far a piece must rise so that no face
-## of it turned up lies within CLEAR of the floor's level (its holder's y 0), the clearance a deck keeps over what lies under
+## of it lying flat lies within CLEAR of the floor's level (its holder's y 0), the clearance a deck keeps over what lies under
 ## its walk (ObjectBridges.WALK_CLEAR, FIX.525). MapProps.place() applies it to every piece it stands, whichever builder
 ## made it (a pack model, a town piece, a built shape); tests/prop_floor_clear_smoke.gd holds the rule over every kind.
 
-## The clearance: no face turned up of a prop lies nearer than this to the floor under it, above or below.
+## The clearance: no face lying flat of a prop lies nearer than this to the floor under it, above or below.
 const CLEAR: float = ObjectBridges.WALK_CLEAR
-## A face whose normal's y is at least this is turned up (flat enough to fight a floor it lies on).
-const UP: float = 0.5
+## A face whose normal's y is at least this lies flat (within about 11 degrees of level): only such a face fights a floor it lies in.
+## A sloped face crossing the floor (a sunk pool's rim, a spring's stones) meets it along a line, which does not fight, and is not
+## counted: counted by its highest corner it could raise a piece sunk on purpose (`dy`) by its whole sink.
+const UP: float = 0.98
 ## What lift() keeps over CLEAR, for the rounding of a model's heights (tops()).
 const MARGIN: float = 0.002
-## The meta under which a mesh keeps the heights of its faces turned up (tops(): sorted, in its own units).
+## The meta on a piece: how far lift() raised it, at most across the band, 2 (CLEAR + MARGIN): a piece sunk on purpose keeps its
+## sink (tests/prop_floor_clear_smoke.gd).
+const LIFTED: StringName = &"floor_clear_lift"
+## The meta under which a mesh keeps the heights of its faces lying flat (tops(): sorted, in its own units).
 const META: StringName = &"floor_clear_tops"
 
 ## How far `node` (a piece under a prop's holder, turned as it stands, its origin at height `at` in the holder's frame) must rise
-## so that no face turned up of any mesh it draws has its highest point within CLEAR of the holder's y 0. Read through each mesh's
+## so that no face lying flat (UP) of any mesh it draws has its highest point within CLEAR of the holder's y 0. Read through each mesh's
 ## turned-up faces' heights (tops(), kept on the mesh), so standing a prop costs no pass over its faces after the first; a mesh
 ## turned off the level (rolled, a wrecked cart on its wheel) face by face (turned_tops()).
 static func lift(node: Node3D, at: float) -> float:
@@ -31,9 +36,11 @@ static func lift(node: Node3D, at: float) -> float:
 			continue
 		for top: float in tops(drawn.mesh):
 			heights.append(xform.origin.y + top * xform.basis.y.y)
-	return lift_of(heights)
+	var d: float = lift_of(heights)
+	node.set_meta(LIFTED, d)
+	return d
 
-## The heights of the highest point of each face turned up of `mesh` drawn through `xform`, one turned off the level (a wrecked cart
+## The heights of the highest point of each face lying flat of `mesh` drawn through `xform`, one turned off the level (a wrecked cart
 ## rolled onto its wheel): read face by face, as it is turned (rare: kept on nothing).
 static func turned_tops(mesh: Mesh, xform: Transform3D) -> PackedFloat32Array:
 	var out := PackedFloat32Array()
@@ -65,8 +72,8 @@ static func lift_of(heights: PackedFloat32Array) -> float:
 			return d
 	return tries[tries.size() - 1]
 
-## The heights (its own units) of the highest point of each face turned up of `mesh`, those within its bottom's reach of
-## a floor only (every face turned up: a piece may stand lowered into the floor, `dy`), sorted and kept on the mesh.
+## The heights (its own units) of the highest point of each face lying flat of `mesh`, those within its bottom's reach of
+## a floor only (every face lying flat: a piece may stand lowered into the floor, `dy`), sorted and kept on the mesh.
 static func tops(mesh: Mesh) -> PackedFloat32Array:
 	if mesh == null:
 		return PackedFloat32Array()

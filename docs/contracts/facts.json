@@ -2698,7 +2698,7 @@
    "guards": [],
    "drawn_check": "tests/prop_amount_dial_smoke.gd (the copies expand() makes for every kind that scatters, shown near and far through DistanceDial.faded_at(); DialRanks.size_thinned() hides a held prop far and shows it near)",
    "ticket": "FIX.754",
-   "state": "open"
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

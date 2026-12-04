@@ -4,8 +4,8 @@ extends "res://tests/test_support.gd"
 # FIX.571: a prop's flat face lying flush with the floor fights it in the depth buffer (the user, 2026-11-20, round the White
 # Platform with a Pavilion 105219: "All rooms around flicker actually"): the flower beds' ground patches, the fountain's and the
 # pool's bases, the chessboard's squares on its board. The rule, for every prop kind in every look and every model its pieces may
-# stand as, built as the game builds it (MapProps.place(), no map): no face turned up lies within FloorClear.CLEAR of the floor
-# the prop stands on (its holder's y 0), and no two faces turned up of two of its pieces lie within it of each other over the same
+# stand as, built as the game builds it (MapProps.place(), no map): no face lying flat (FloorClear.UP) lies within FloorClear.CLEAR of
+# the floor the prop stands on (its holder's y 0), and no two faces lying flat of two of its pieces lie within it of each other over the same
 # point, parallel to it and of another look (the squares on their board). Faces inside one model are the model's own and are not read against each other. Ratchet: 0 on the
 # floor; between pieces BETWEEN_MOST, falling.
 #
@@ -17,7 +17,7 @@ const STEP: float = 0.05
 ## Two faces this near parallel (the cosine of the angle between them) lie in one plane where they are near (as
 ## tests/deck_one_walk_smoke.gd): a leaf crossing another meets it along a line, which does not fight.
 const PARALLEL: float = 0.998
-## A face this near flat (its normal's y) is turned up.
+## A face this near level (its normal's y) lies flat: FloorClear's own definition.
 const UP: float = FloorClear.UP
 ## The props whose own pieces still fight each other (built shapes laid face to face: a barn's, a house's and a stable's boards at
 ## one height, a butcher's block, a fish rack, a vat, a tool rack, a hearth, a hanging rope; FIX.571 fixed the chessboard, the rug
@@ -30,6 +30,8 @@ func run() -> void:
 		return
 	var kinds: Dictionary = RoomProps.kinds()
 	var on_floor: Array[String] = []
+	var lifted_far: Array[String] = []
+	var sunk: Array[String] = []
 	var between: Array[String] = []
 	var built: int = 0
 	var names: Array = kinds.keys()
@@ -46,14 +48,27 @@ func run() -> void:
 				var holder: Node3D = MapProps.place(group, pinned(spec, variant), look, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 				built += 1
 				var name: String = "%s%s#%d" % [kind, ":" + look if not look.is_empty() else "", variant]
+				# FloorClear raises a piece across the clearance's band at most (a flat face just under the floor comes up over it): a piece sunk on purpose (`dy` under 0: a pool, a spring, an
+				# ice mound, a boat afloat) keeps its sink, never raised by it.
+				for piece: Node in holder.find_children("*", "Node3D", true, false):
+					if not piece.has_meta(FloorClear.LIFTED):
+						continue
+					var d: float = float(piece.get_meta(FloorClear.LIFTED))
+					if d > 2.0 * (FloorClear.CLEAR + FloorClear.MARGIN) + 1e-4:
+						lifted_far.append("%s/%s %.3f" % [name, piece.name, d])
+					if (piece as Node3D).position.y - d < -0.05:
+						sunk.append("%s %+.3f lifted %.3f" % [name, (piece as Node3D).position.y - d, d])
 				var found: Array = fights_of(holder)
 				if not (found[0] as Array).is_empty():
 					on_floor.append("%s: %s" % [name, ", ".join((found[0] as Array).slice(0, 3))])
 				if not (found[1] as Array).is_empty():
 					between.append("%s: %s" % [name, ", ".join(found[1])])
 				group.free()
-	check(on_floor.is_empty(), "no prop's face turned up lies within %.2f of its floor: %d props break it:\n  %s"
+	check(on_floor.is_empty(), "no prop's face lying flat lies within %.2f of its floor: %d props break it:\n  %s"
 		% [FloorClear.CLEAR, on_floor.size(), "\n  ".join(on_floor)])
+	check(lifted_far.is_empty(), "FloorClear raises no piece by more than twice its clearance (%.3f): %d pieces break it: %s"
+		% [2.0 * (FloorClear.CLEAR + FloorClear.MARGIN), lifted_far.size(), lifted_far.slice(0, 10)])
+	print("prop floor clear smoke: pieces sunk on purpose, their sink kept:\n  %s" % "\n  ".join(sunk))
 	if not between.is_empty():
 		print("prop floor clear smoke: two pieces of one prop fight in %d props (ratchet %d):\n  %s" % [between.size(), BETWEEN_MOST,
 			"\n  ".join(between)])
@@ -96,7 +111,7 @@ func pinned(spec: Variant, variant: int) -> Variant:
 		return list
 	return spec
 
-## Where `holder`'s faces turned up fight: [the floor's (y 0), another piece's].
+## Where `holder`'s faces lying flat fight: [the floor's (y 0), another piece's].
 func fights_of(holder: Node3D) -> Array:
 	var out: Array[String] = []
 	var between: Array[String] = []
