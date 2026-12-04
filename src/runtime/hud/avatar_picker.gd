@@ -3,6 +3,8 @@ extends VBoxContainer
 signal selected(id: String)
 const Catalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const Portrait = preload("res://src/runtime/hud/avatar_portrait.gd")
+## A portrait card's size: the 76 px portrait and its margins.
+const CARD := Vector2(90, 86)
 var catalogue := Catalogue.new()
 var selected_id: String = ""
 var _profile: Dictionary = {}
@@ -30,7 +32,9 @@ func _init() -> void:
 	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	add_child(_empty)
 	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 140
+	# One row of cards in sight (the cards are CARD tall), the rest scrolling: the creation form's height goes to its
+	# Discovery section, which the verdict of 2026-12-03 found cut at the form's foot (FIX.857 point 4).
+	scroll.custom_minimum_size.y = CARD.y + 6.0
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_grid.columns = 5
 	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -76,12 +80,14 @@ func _fill() -> void:
 			continue
 		var id: String = str(item["id"])
 		var button := Button.new()
-		button.custom_minimum_size = Vector2(90, 110)
+		# A picture card, uncaptioned: the catalogue's variation number counts within a class, so the cards read
+		# "2, 2, 1" (the picture verdict of 2026-12-03, FIX.857 point 5); the tooltip names the portrait.
+		button.custom_minimum_size = CARD
 		button.toggle_mode = true
 		button.button_group = _group
 		var highlight := StyleBoxFlat.new()
 		highlight.bg_color = Color("26352f")
-		highlight.border_color = HudStyle.TITLE
+		highlight.border_color = HudStyle.ink(null, &"title")
 		highlight.set_border_width_all(2)
 		highlight.set_corner_radius_all(3)
 		button.add_theme_stylebox_override("pressed", highlight)
@@ -94,12 +100,6 @@ func _fill() -> void:
 		portrait.size = Vector2(76, 76)
 		portrait.set_avatar(id)
 		button.add_child(portrait)
-		var label := HudStyle.label("%s %d" % [str(item.get("style", "")).capitalize(), int(item.get("variation", 1))], HudStyle.TINY_SIZE)
-		label.position = Vector2(3, 85)
-		label.size = Vector2(84, 20)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		button.add_child(label)
 		button.pressed.connect(func() -> void: choose(id))
 		_grid.add_child(button)
 		_buttons.append(button)

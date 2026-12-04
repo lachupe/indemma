@@ -1278,6 +1278,8 @@ const FREE_MOST: int = 24
 const FREE_USEC: int = 1500
 const FREE_FAST_USEC: int = 4000
 var _free_owed: float = 0.0
+## The most rooms the cache held this session (MemoryBudget.plan()'s `held_most`): the heap they took stays the game's.
+var rooms_held_most: int = 0
 ## The most nodes the cache freed in one frame, for the tests and the probe.
 var freed_most: int = 0
 
@@ -1292,7 +1294,9 @@ func follow_budget() -> void:
 
 func follow_budget_now() -> void:
 	_budget_wait = MemoryBudget.REFRESH_SECONDS
-	var facts: Dictionary = MemoryBudget.read(cache.rooms_held + cache.reserved_rooms)
+	var held_now: int = cache.rooms_held + cache.reserved_rooms
+	rooms_held_most = maxi(rooms_held_most, held_now)
+	var facts: Dictionary = MemoryBudget.read(held_now, {}, rooms_held_most)
 	var done: Dictionary = MemoryBudget.apply(cache, facts)
 	# Under the low-water mark everything not pinned is let go of at once, and freed over the frames after, more of
 	# it a frame than usual while the machine is short (stream()): freed in this frame, a few thousand rooms were one

@@ -106,6 +106,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0209 — The logo screen stays until a character is in; online Play waits until the world can run](0209-the-logo-screen-stays-until-a-character-is-in-online-play-waits-until.md) · accepted · start-up, release, ui, launcher
 - [0217 — Releases come from the release branch and v tags; main builds nothing](0217-releases-come-from-the-release-branch-and-v-tags-main-builds-nothing.md) · accepted · release, tooling
 - [0239 — The bake builds only what a change reaches, kept by everything it reads](0239-the-bake-builds-only-what-a-change-reaches-kept-by-everything-it-reads.md) · accepted · bake, architecture, process
+- [0242 — A start proven warm by its stamp does not hold the world for the shader warm-up](0242-a-start-proven-warm-by-its-stamp-does-not-hold-the-world-for-the-shade.md) · accepted · start-up, render, perf
+- [0243 — A first start waits for the shipped kinds and its first view; kinds from earlier play compile after the view](0243-a-first-start-waits-for-the-shipped-kinds-and-its-first-view-kinds-fro.md) · accepted · start-up, render, perf
+- [0244 — The room cache's budget is what is left of the game's share, not a share of its own](0244-the-room-cache-s-budget-is-what-is-left-of-the-game-s-share-not-a-shar.md) · accepted · memory, perf, streaming
 
 ## Land, layout and sides
 
@@ -197,7 +200,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
 - [0158 — An icon between two rooms stays out of their middle thirds](0158-an-icon-between-two-rooms-keeps-out-of-their-middles.md) · accepted · entrances, instances, icons
 - [0154 — City icons are done in order: Fornost, Tharbad, Bree, Rivendell](0154-city-icons-order-fornost-tharbad-bree-rivendell.md) · accepted · cities, instances, entrances, process
-- [0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck](0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md) · accepted · ways, bridges, layout, bake
+- [0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck](0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md) · accepted; amended 2026-12-04 (tree decks) · ways, bridges, layout, bake
+- [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
+- [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 
 ## Models, houses and kits
 
@@ -285,11 +290,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **audio**: 0213
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
-- **bridges**: 0228
+- **bridges**: 0228, 0249
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
 - **canyons**: 0054, 0168
-- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229
+- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
@@ -308,7 +313,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **elven**: 0174
-- **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158
+- **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
 - **facts**: 0231
 - **figures**: 0090, 0112, 0113
@@ -325,7 +330,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
-- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187
+- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247
 - **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241
 - **launcher**: 0209, 0221
@@ -333,6 +338,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **log**: 0001, 0125, 0156, 0213, 0214
 - **lore**: 0124
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
+- **memory**: 0244
 - **menus**: 0165
 - **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
@@ -345,6 +351,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
+- **perf**: 0242, 0243, 0244
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -356,6 +363,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221
+- **render**: 0242, 0243
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
@@ -369,8 +377,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209
+- **start-up**: 0209, 0242, 0243
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198
+- **streaming**: 0244
 - **studies**: 0204
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223
 - **tickets**: 0222
@@ -381,5 +390,5 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
-- **water**: 0033, 0050, 0099, 0108, 0171
-- **ways**: 0185, 0228
+- **water**: 0033, 0050, 0099, 0108, 0171, 0249
+- **ways**: 0185, 0228, 0247

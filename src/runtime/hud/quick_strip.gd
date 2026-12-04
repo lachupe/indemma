@@ -61,7 +61,7 @@ var _seen: String = ""
 func _init() -> void:
 	name = "QuickStrip"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var normal := HudStyle.soft_panel(HudStyle.DENSE, 5, PAD, 1.0)
+	var normal := HudStyle.soft_panel(HudStyle.ink(null, &"surface_dense"), 5, PAD, 1.0)
 	var hover: StyleBoxFlat = normal.duplicate()
 	hover.bg_color = Color(0.12, 0.14, 0.16, 0.9)
 	var armed: StyleBoxFlat = normal.duplicate()
@@ -165,8 +165,8 @@ func refresh() -> void:
 		cell.text = word_of(offer)
 		# A row that says a state and takes no click now (Helpless, Bashed while there is nothing to send) warns.
 		var says_state: bool = bool(offer.get("state", false)) or (bool(offer.get("inert", false)) and bool(offer.get("now", true)))
-		var colour: Color = SmartPanel.WARM if cell_lit else (HudStyle.WARNING if says_state
-			else (HudStyle.TITLE if index == 0 else HudStyle.DIM))
+		var colour: Color = SmartPanel.WARM if cell_lit else (HudStyle.ink(null, &"warning") if says_state
+			else (HudStyle.ink(null, &"title") if index == 0 else HudStyle.ink(null, &"text_dim")))
 		for which: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 			cell.add_theme_color_override(which, colour)
 		var style: StyleBox = _styles["lit" if cell_lit else ("armed" if armed(offer) else "normal")]

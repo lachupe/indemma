@@ -347,6 +347,11 @@ for b in "${branches[@]}"; do
 done
 (( ${#merged[@]} || resume )) || fail "no branch merged"
 [[ -z "$(git diff --name-only --diff-filter=U)" ]] || fail "unmerged paths"
+# The fact registry on the merged package (FIX.900): branches that each pass the unchecked-row ceiling can fail it together.
+# Checked here, before found, the preflight and a bake; land.sh checks again after its merge of main.
+if [[ -f docs/contracts/facts.json && -f tools/facts.py ]]; then
+  python3 tools/facts.py check > "$log_dir/facts-check.log" 2>&1 || fail "tools/facts.py check on the merged branches (facts-check.log)"
+fi
 
 # 2b. FIX.671: a failed run whose release verified but whose store push failed is published before the sync, which would put
 # the store's older world pack under the new world.json (tools/publish_pending.sh). A push that fails again stops here, and so

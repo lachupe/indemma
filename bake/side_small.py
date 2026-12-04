@@ -355,7 +355,8 @@ def inside_kit(rec):
     return rec.get("blocker") == sk.KIT or bool(rec.get("kit")) or rec.get("reason") == "kit_client"
 
 
-KNOB_DRAWN = ("knob", "free_rock", "water_rock")    # the words of a way the game draws as the rock with its hole (fact wayin.drawn,
+KNOB_DRAWN = ("knob", "free_rock", "water_rock", "abutment_opening")    # the words of a way the game draws as the rock with its hole or
+                                                    # the opening in a bridge's abutment (FIX.904) (fact wayin.drawn,
                                                     # bake/mouth_choice.py drawn_table(): mouth_seats.json `drawn`; the bake's one decision)
 
 
@@ -882,7 +883,10 @@ def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset
         gaps[g.key] = left
     if left >= P.chk.GAP_MOST:      # FIX.496: close_side() counts the land's own unwalkable spans; no exemption for a side the land only half closes
         failures["T8" if "entrance" in rec else "T0"].append((g.key, round(left * s, 2)))
-    if "entrance" in rec and not sb.under_model(g.key, counts, models):
+    framing = "entrance" in rec and not sb.under_model(g.key, counts, models)
+    if framing and not fr.frame_stands(rv, ps):
+        counts["frames_unstood"] += 1          # FIX.833: no course of its own beside the way: no frame (side_pieces.candidates() unframes its record)
+    elif framing:
         fp, tags = fr.frame_pieces(P, gv, rng, fr.as_laid(rv, e.get("door"), main), main)
         fp, _ = P.stand(land, fp)
         fp, _ = P.clear_ways(fp, [w for w in own if w["key"] != g.key], land)       # a frame post never stands in another exit's way

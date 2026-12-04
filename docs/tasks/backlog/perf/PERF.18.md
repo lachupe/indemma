@@ -2,10 +2,12 @@
 id: "PERF.18"
 kind: "perf"
 status: "open"
-priority: "P2"
+priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.346"]
 owner: "unassigned"
+stage: "gate"
+branch: "fix/821-start-round1"
 ---
 
 # PERF.18 — shader compiles in play: close the warm-up's gaps
@@ -53,3 +55,8 @@ arch, Forward+, empty caches, warm-up on (default), the long frames walk from 15
 (292 pipelines, 121 of 122 kinds, 1 not made), and still one 9.7 s frame on the approach (`kit.load`, main thread
 blocked 9.4 s): the kits' own imported materials are not among the warm kinds. Warm-up off: 27.2 s at the same place;
 warm caches: worst 1.0 s. docs/perf/godot-features-study-2026-11-27.md section 3; the shader baker trial is PERF.39.
+
+### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
+
+Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. Priority raised to P1. 
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

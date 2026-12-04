@@ -228,7 +228,7 @@ func _init() -> void:
 	health.max_value = 1.0
 	health.custom_minimum_size = Vector2(WIDTH - 20.0, 6.0)
 	health.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	health.add_theme_stylebox_override("background", HudStyle.panel(HudStyle.DENSE.darkened(0.3), 2.0, false))
+	health.add_theme_stylebox_override("background", HudStyle.panel(HudStyle.ink(null, &"surface_dense").darkened(0.3), 2.0, false))
 	stats_box.name = "Stats"
 	stats_box.add_theme_constant_override("separation", 0)
 	consider_line.name = "Consider"

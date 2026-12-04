@@ -326,7 +326,7 @@ const OFF_TIP: String = ("Developer capture is off. Click to start: MUME's text 
 func look_mark() -> void:
 	mark.text = ON_WORDS if enabled else OFF_WORDS
 	mark.tooltip_text = ON_TIP if enabled else OFF_TIP
-	var colour: Color = Color(0.86, 0.42, 0.36, 0.85) if enabled else Color(HudStyle.DIM, 0.7)
+	var colour: Color = Color(0.86, 0.42, 0.36, 0.85) if enabled else Color(HudStyle.ink(null, &"text_dim"), 0.7)
 	for which: String in ["font_color", "font_hover_color", "font_pressed_color"]:
 		mark.add_theme_color_override(which, colour)
 

@@ -32,7 +32,7 @@ from collections import Counter
 
 import numpy as np
 
-from bake import course_heights
+from bake import course_heights, hand_receipts
 from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_checks as chk, support
@@ -1047,6 +1047,7 @@ def candidates(c, key, given=()):
             laid = off_given(laid, yielded); kit_clear += yielded      # FIX.793 S4b: a small room's side laid round a stretch another key owns, as any side
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
+            out["unframed"] = bool(counts["frames_unstood"])      # FIX.833: side_small.lay_at() asked side_frame.frame_stands() on its room-unit side
             break
         if rec.get("blocker") == sk.KIT:       # the cave kit's modules (bake/side_kits.py, S3.3 B1) stand as laid: closed by themselves, on the lowest ground
             out["wall_extra"] = []
@@ -1133,7 +1134,10 @@ def candidates(c, key, given=()):
             counts["land_open_unfillable"] += 1
         if left >= chk.GAP_MOST and (not land_closed or land_part):       # raised land closes a ridge or cliff side where it is unwalkable; the rest is T0's (FIX.496)
             failures["T8" if "entrance" in rec else "T0"].append((key, round(left, 2)))
-        if "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset())):      # FIX.381: a way-in model (the openings') is the frame; the course runs either side; a course gate's own frame (FIX.569: the hut stands behind)
+        framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))      # FIX.381: a way-in model (the openings') is the frame; the course runs either side; a course gate's own frame (FIX.569: the hut stands behind)
+        if framing and not fr.frame_stands(rec, ps, land_closed):
+            out["unframed"] = True; counts["frames_unstood"] += 1      # FIX.833: no course of its own beside the way: no frame, the way is open (commit() writes its record)
+        elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
             fp, _ = stand(gnd, fp)
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], gnd)       # a frame post never stands in another exit's way
@@ -1236,7 +1240,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
 def commit(c, key, out):
     """Writes key `key`'s candidate `out` (candidates()) as laid: its stones, record, frame and side outputs into the pass's state `c`. The
     one writer of a key's pieces in run()."""
-    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], out["rec"], out["g"]
+    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], fr.unframed(out["rec"]) if out.get("unframed") else out["rec"], out["g"]      # FIX.833: a way whose side does not close stands no frame (side_frame.frame_stands())
     c.counts.update(out["counts"]); c.by_kind.update(out["by_kind"]); c.by_role.update(out["by_role"])
     for t, fs in out["failures"].items():
         c.failures[t] += fs
@@ -1568,11 +1572,12 @@ def flat_of(out_dir, edges):
     return opened_keys(edges, opened, letters)
 
 
-def stage(map_path, out_dir, overlays_dir, frames_to=None):
+def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
-    failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given)."""
+    failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
+    (bake/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))          # each room at the floor the game draws it (FIX.411)
@@ -1582,9 +1587,10 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))      # a gem the fit check failed keeps its ways' old doorway and portal pieces (FAILED_KEEPS_OLD)
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)      # every room where the game draws it in the world (FIX.411)
     world["plates"] = sc.load_plates(map_path, world)
+    world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}      # FIX.860: the cells the spaces' rooms left (FIX.442): a course facing one is laid on its land (faces_vacated())
     world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
+    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
     edges = [sc.void_way(e) for e in edges]      # FIX.833 hole 2c: a void face with an exit is a way of its face, as compose() composed it
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
@@ -1599,17 +1605,18 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     world["open_world"] = True      # FEAT.271 step 5: the world's land and storeys keep no kit wall but a model's inside (side_kits.model_inside())
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir)), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
+    result["way_through"] = through      # FIX.833: a yard's face onto a house drawn inside its cell is walked through the house's side: its corridor (ways_doc())
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))          # T0's listing (S4 K2): reported, not failing yet
-    result["hand_lines"] = hand_lines(result, framed, overlays_dir)
+    result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir):
+def extras(map_path, out_dir, overlays_dir, book=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
-    the report. Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10."""
+    the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10."""
     from bake import side_frames as sf
-    result, framed, text = stage(map_path, out_dir, overlays_dir)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1617,8 +1624,9 @@ def extras(map_path, out_dir, overlays_dir):
     return text
 
 
-def hand_lines(result, framed, overlays_dir):
-    """side_hand.fates() over the land's pass and every frame's storey: what became of each hand line's sides."""
+def hand_lines(result, framed, overlays_dir, book):
+    """side_hand.note_fates() over the land's pass and every frame's storey: each hand line's side answered in the receipt book `book`
+    (bake/hand_receipts.py, the one record; FIX.832 slice c). Returns the book."""
     from bake import side_hand
     rs = [result] + [f["result"] for f in framed]
     sides = dict(result.get("sides") or {})
@@ -1627,29 +1635,31 @@ def hand_lines(result, framed, overlays_dir):
     pieces = {k: ps for r in rs for k, ps in (r.get("pieces") or {}).items() if ps}
     held = {k: v for r in rs for k, v in (r.get("held") or {}).items()}
     city = {k for r in rs for k in list(r.get("city") or ()) + list(r.get("interface") or ())}
-    return side_hand.fates(side_hand.hand_sides(overlays_dir), sides, pieces, held, city)
+    side_hand.note_fates(book, side_hand.hand_sides(overlays_dir), sides, pieces, held, city)
+    return book
 
 
 def whole_report(result, framed, table):
     """The stage's report, the one assembly (extras() and main()): the land's pass, the frames', the holds with no proof (FIX.799 E4), the hand lines."""
     from bake import side_frames as sf
-    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["hand_lines"])
+    return report_text(result) + sf.report_text(framed, table) + sf.holds_report(result, framed, table["edges"]) + hand_report(result["receipts"])
 
 
-def hand_report(lines):
-    """The report's line of the hand lines (hand_lines()): how many sides stand as the hand says, and each that does not, with why."""
+def hand_report(book):
+    """The report's line of the hand lines, read from the receipt book (hand_lines()): how many sides are taken, moved and waiting, and each
+    one moved or waiting with its why."""
     from bake import side_hand
-    off = side_hand.unapplied(lines)
-    total = sum(len(v) for v in lines.values())
-    moved = sum(1 for sides in lines.values() for f in sides.values() if f.startswith(side_hand.MOVED + " "))
-    return "hand lines: %d sides of %d lines, %d taken, %d moved, %d not%s\n" % (total, len(lines), total - len(off) - moved, moved, len(off),
-                                                                                 "".join("\n  %s %s: %s" % row for row in off))
+    rows = side_hand.side_receipts(book)
+    by = {v: sum(1 for _, verdict, _ in rows if verdict == v) for v in hand_receipts.VERDICTS}
+    return "hand lines: %d sides, %s%s\n" % (len(rows), ", ".join("%d %s" % (by[v], v) for v in hand_receipts.VERDICTS),
+                                            "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log):
-    """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing."""
+def after_planes(map_path, out_dir, overlays_dir, log, book=None):
+    """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
+    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write())."""
     if os.path.exists(os.path.join(out_dir, "sides.json")):
-        log("  side pieces: " + extras(map_path, out_dir, overlays_dir).splitlines()[2])
+        log("  side pieces: " + extras(map_path, out_dir, overlays_dir, book).splitlines()[2])
 
 
 def main(argv=None):

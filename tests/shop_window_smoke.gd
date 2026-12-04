@@ -135,7 +135,7 @@ func sell_row(target: String) -> void:
 
 func dimmed(number: int, piece: int = -1) -> bool:
 	var item: TreeItem = shop.stock_item(number, piece)
-	return item != null and item.get_custom_color(5) == ShopWindowScript.DIMMED
+	return item != null and item.get_custom_color(5) == ShopWindowScript.dimmed_ink()
 
 func colour_of(label: Label) -> Color:
 	return label.get_theme_color("font_color")
@@ -319,6 +319,11 @@ func check_purse() -> void:
 	# Never stated: nothing is dimmed.
 	open_with(HELMS)
 	check(shop.purse_words() == "Purse —", "a purse MUME never stated is a dash: %s" % shop.purse_words())
+	# Drawn (FIX.857 point 1): the head says "Purse" before its dash, and the foot's total stands beside the count.
+	check(shop.purse_word.is_visible_in_tree() and shop.purse_word.get_parent() == shop.head_row
+		and shop.purse_word.get_index() < shop.purse_money.get_index(), "the purse is named in the head, before its coins")
+	check(shop.buy_total.is_visible_in_tree() and not shop.buy_total.text.is_empty(),
+		"the total stands in the foot on For sale, a dash until a priced row is picked: \"%s\"" % shop.buy_total.text)
 	check(not dimmed(470) and not dimmed(513) and not dimmed(636), "and then no row is dimmed")
 	# Stated while the list stands: the rows follow.
 	purse(4, 17, 0)

@@ -119,10 +119,11 @@ def rect_overlaps(a, b):
     return min(a[0] + a[2], b[0] + b[2]) - max(a[0], b[0]), min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1])
 
 
-def rects_overlap(a, b):
-    """Whether two rects share area."""
+def rects_overlap(a, b, touch=1e-6):
+    """Whether two rects share area: more than `touch` along each axis (an overlap under it is an edge or a corner they only touch; the
+    layout's float32 edges need a wider one, bake/core_claims.py TOUCH)."""
     ox, oy = rect_overlaps(a, b)
-    return ox > 1e-6 and oy > 1e-6
+    return ox > touch and oy > touch
 
 
 def rects_meet(a, b):

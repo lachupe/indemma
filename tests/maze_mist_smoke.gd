@@ -98,6 +98,19 @@ func synthetic() -> void:
 		var north: Vector3 = window.center("7") + Vector3.FORWARD * Grid.SIZE * 0.5
 		check(Vector2(middle.x, middle.z).distance_to(Vector2(north.x, north.z)) < 0.01 and bool(seven[0]["boundary"]),
 			"on its random side, the north one, on the boundary")
+	# FIX.902 (the user, 2026-12-04: "open side, arrow and random exit fog for randoms"): a way to a room not across its side
+	# keeps its open side and its arrow (RoomExits.way_marker()); a RANDOM one has this mist at its exit, and no other has.
+	# Room 7's north (RANDOM) leads to room 2, south of it; its east (not RANDOM) to room 5, west of it; room 6's north to room 1, far off.
+	var catalogue_seven: Dictionary = map.exits_of("7")
+	check("RANDOM" in (catalogue_seven["north"] as Dictionary)["flags"] and not "RANDOM" in (catalogue_seven["east"] as Dictionary)["flags"],
+		"FIX.902: room 7's north is a random way to a room not across it, its east an ordinary one")
+	var east_of_seven: Vector3 = window.center("7") + Vector3.RIGHT * Grid.SIZE * 0.5
+	var misted_east: bool = false
+	for entry: Dictionary in seven:
+		var at: Vector3 = ((entry["from"] as Vector3) + (entry["to"] as Vector3)) * 0.5
+		misted_east = misted_east or Vector2(at.x, at.z).distance_to(Vector2(east_of_seven.x, east_of_seven.z)) < 0.01
+	check(seven.size() == 1 and not misted_east and mist.sides_of("6").is_empty(),
+		"FIX.902: the random way to a room not across its side has fog at its exit; the ordinary ones (room 7's east, room 6's north) none")
 	var inner: Array[Dictionary] = []
 	for entry: Dictionary in mist.sides:
 		if not bool(entry["boundary"]):

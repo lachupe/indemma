@@ -64,3 +64,40 @@ Validation: none
 Next action: Linux and Windows builder images are in the registry (2026-12-02). macOS: the probe above, after the first
 Linux/Windows release (R2, FIX.760, the first tag)
 Blockers / unverified: none
+
+### Slice 1 (2026-12-04, branch ci/macos-native): the macOS native libraries on CI, the builder cached and stored
+
+- Runner: `macos-15` (Apple Silicon, 3 cores). macos-14, the one asked for, is retired from GitHub's images; Xcode 16.4
+  pinned (`native_store.py` XCODE, with QT 6.12.0 and MACOS_MIN 13.3, mumecore's own deployment target).
+- The builder (`tools/release/macos/builder.sh`): qtbase 6.12.0 static, ONE universal build (arm64;x86_64), Core
+  only (no GUI, network, SQL, XML, test, concurrent; the Linux image's other options), prefix /opt/qt, plus godot-cpp
+  10.0.0-stable, glm 0.9.9.8, immer 0.8.1. Key `qt-key`: Qt version, Xcode pin, deployment target, builder.sh's bytes.
+  Kept in actions/cache (`qt-macos-<key>`, 59 MB; branch-scoped) and on the draft `ci-native` as
+  `qt-macos-<key16>.tar.gz` (61 MB, newest 3) for tag runs and other branches. Order: cache, store, build.
+- The libraries: `native.sh --platform=macos` (one owner of the build) makes `libband_body.dylib`, `libgag_index.dylib`,
+  `libmumecore_godot.dylib` (905 KB, 455 KB, 9.9 MB), universal, stripped, ad-hoc signed; stored as
+  `native-macos-<key16>.tar.gz` (key: the builder key in the image digest's place, libs commit, sources, flags). On the
+  test machine (Linux) `native.sh --platform=macos` fetches and checks them in 3 s.
+- Checks: `native_store.py check --platform=macos` reads Mach-O in Python (runs anywhere): both arm64 and x86_64, only
+  /usr/lib and /System/Library loaded (libc++, libSystem, libz, libobjc; Qt Core's CoreFoundation, Foundation, IOKit,
+  DiskArbitration, AppKit, ApplicationServices, CoreServices, Security, UniformTypeIdentifiers), no rpath, the entry
+  symbol alone exported (Apple's ld has no --exclude-libs: `-exported_symbol` in each CMakeLists), signed, no build
+  folder in the bytes. On the runner also `lipo -archs`, `otool -L`, `nm -gU` per half, `codesign --verify --strict`.
+- Loads: the official Godot 4.7.2 macOS editor, headless, a throwaway project with the game's .gdextension files
+  (`macos =` lines added): NativeBands, NativeGagIndex, MumeCoreGodot and TtLanguage exist and are made, natively
+  (arm64) and under Rosetta 2 (`arch -x86_64`), `tools/release/macos/loadcheck.sh`.
+- Runs: 47387915735 (cold libraries, builder from the store 7 s, libraries 5 min 18 s, load check 60 s; job 7 min);
+  the first, 47385766277, built Qt Core cold in 6 min 29 s (builder.sh incl. godot-cpp/glm/immer) and stored it, then
+  failed the build-folder check on Qt's own temp-folder string; 47390667529 (store hit: macOS job 1 min 15 s, of it the
+  load check 44 s; linux 19 s, windows 35 s); 47390686061 (`-f rebuild=true`: builder from actions/cache 3 s,
+  libraries 4 min 30 s, the same bytes as the stored build for all three, on another runner).
+  SHA-256: band_body 5fd61219, gag_index 36f53d33, mumecore_godot 08fdf3d0 (indemma-libs c1952498ac78).
+- Fixed on the way: the build-folder pattern held the temp folder (Qt Core keeps it as a string); actions/cache refused the builder's
+  path ("..": only a warning, so nothing was ever cached); a store fetch died when SCRATCH was not made yet (every run
+  built again). Each in its commit.
+- Left for a macOS release: the Godot export for macOS (a preset, the 4.7.2 macOS template, the dylibs into
+  Contents/Frameworks; can run on this runner), the launcher for macOS (FEAT.424), build.sh/merge for a third platform,
+  a test on a real Mac (rendering: Metal/MoltenVK), pinning qtbase's sha256 in builder.sh (printed by each cold build:
+  a951bd16...). Signing: the app ad-hoc only; testers must allow it in System Settings > Privacy & Security ("Open
+  Anyway"; macOS 15 dropped right-click Open). Notarization needs an Apple Developer Program membership, which is paid
+  (99 USD a year): the user's call, nothing here needs it.

@@ -32,9 +32,16 @@ if (( pending == 4 )); then
     echo "publish: not sent: data/world is $line; an input changed since (${why%%$'\n'*}): land.sh --bake bakes the stale stages and verifies"
     exit 0
   fi
-  echo "publish: data/world is $line; its inputs unchanged: the release verify here (bake/release.sh --run --no-found --no-push --from=10)"
-  bake/release.sh --run --no-found --no-push --from=10 9>&- \
-    || { echo "publish: not sent, and the package stops: the release verify failed again on data/world (above)" >&2; exit 2; }
+  # --no-keep: the verify bakes nothing, so no keep folder is made for it (it would push a release's keep out of the newest two)
+  echo "publish: data/world is $line; its inputs unchanged: the release verify here (bake/release.sh --run --no-found --no-push --no-keep --from=10)"
+  bake/release.sh --run --no-found --no-push --no-keep --from=10 9>&-
+  verified=$?
+  if (( verified != 0 )); then
+    # 1 is the verify failing; any other code (5 usage, 75 refused beside a package) is not, and is named
+    why="the release verify failed again on data/world (above)"
+    (( verified == 1 )) || why="bake/release.sh exit $verified, not a verify result (above)"
+    echo "publish: not sent, and the package stops: $why" >&2; exit 2
+  fi
   line="$(python3 tools/store_check.py world-pending 2>&1)"; pending=$?
   (( pending != 4 )) || { echo "publish: not sent, and the package stops: data/world is $line after its verify" >&2; exit 2; }
 fi

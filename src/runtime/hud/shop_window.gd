@@ -40,7 +40,6 @@ const WEAPON_KINDS: PackedStringArray = ["slash", "pierce", "crush", "cleave"]
 const WIELDED: PackedStringArray = ["with one hand", "with two hands", "dual"]
 const MOST_AT_ONCE: int = 20
 ## A price the purse cannot pay: the palette's dim tone, a little fainter (no cool grey: the review's palette rule 5).
-const DIMMED := Color(HudStyle.DIM, 0.6)
 
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
 
@@ -99,6 +98,9 @@ var count := SpinBox.new()
 var purse := HudStyle.text("", HudStyle.SMALL_SIZE, &"partial")
 ## The purse's amount as coins (FEAT.185), right-aligned in the head (SH5).
 var purse_money := MoneyView.new()
+## The word before it: a purse MUME has not stated is a dash, and a bare dash beside the close button read as a
+## minimise button, no purse at all (the picture verdict of 2026-12-03, FIX.857 point 1).
+var purse_word := HudStyle.text("Purse", HudStyle.SMALL_SIZE, &"text_dim")
 var yours_pane := VBoxContainer.new()
 var yours_rows := VBoxContainer.new()
 ## Yours' foot (SH6): Offer asks the keeper's price of the picked row; Sell sells the ticked rows, else the picked one.
@@ -177,7 +179,8 @@ func _init() -> void:
 	purse.name = "PurseState"
 	purse.mouse_filter = Control.MOUSE_FILTER_STOP
 	purse_money.name = "Purse"
-	for part: Control in [purse, purse_money]:
+	purse_word.name = "PurseWord"
+	for part: Control in [purse_word, purse, purse_money]:
 		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head_row.add_child(part)
 		head_row.move_child(part, close_button.get_index())
@@ -522,7 +525,7 @@ func rebuild_stock() -> void:
 			rule.set_selectable(0, false)
 			for i: int in range(STOCK_COLUMNS):
 				rule.set_selectable(i, false)
-				rule.set_custom_color(i, HudStyle.DIM)
+				rule.set_custom_color(i, HudStyle.ink(null, &"text_dim"))
 		group = row["group"]
 		var item: TreeItem = stock.create_item(root)
 		fill(item, str(number), str(row["singular"]), str(row["count"]), condition_words(row), price_words(row), "", int(row.get("price_copper", -1)), bool(row.get("price_exact", false)))
@@ -603,13 +606,13 @@ func fill(item: TreeItem, number: String, name_text: String, count_text: String,
 		artwork_name: String = "", price_copper: int = -1, price_exact: bool = false) -> void:
 	for i: int in range(4):
 		item.set_text(i, [number, name_text, count_text, condition][i])
-		item.set_custom_color(i, HudStyle.DIM if i == 3 else HudStyle.TEXT)
+		item.set_custom_color(i, HudStyle.ink(null, &"text_dim") if i == 3 else HudStyle.ink(null, &"text"))
 	item.set_text_alignment(2, HORIZONTAL_ALIGNMENT_RIGHT)
 	item.set_icon(1, picture_of(name_text if artwork_name.is_empty() else artwork_name))
 	item.set_icon_max_width(1, 24)
 	# The price as words (price_of()); column 4 shows only the "≤" of a ceiling, so that the coins line up.
 	item.set_metadata(4, price)
-	item.set_custom_color(4, HudStyle.TEXT)
+	item.set_custom_color(4, HudStyle.ink(null, &"text"))
 	if narrowed:
 		item.set_text(4, price)
 		item.set_text_alignment(4, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -622,7 +625,7 @@ func fill(item: TreeItem, number: String, name_text: String, count_text: String,
 		for k: int in range(coins.size()):
 			var column: int = 5 + k
 			item.set_text_alignment(column, HORIZONTAL_ALIGNMENT_RIGHT)
-			item.set_custom_color(column, HudStyle.TEXT)
+			item.set_custom_color(column, HudStyle.ink(null, &"text"))
 			if shown.has(coins[k]):
 				item.set_text(column, str(shown[coins[k]]))
 				item.set_icon(column, MoneyView.coin_texture(coins[k]))
@@ -656,9 +659,14 @@ func item_picture(item_name: String) -> TextureRect:
 
 ## A row the purse cannot pay: only its price is dimmed, the coins with it, so that the list does not look disabled (FIX.456).
 static func dim(item: TreeItem) -> void:
+	var dimmed := dimmed_ink()
 	for i: int in range(4, STOCK_COLUMNS):
-		item.set_custom_color(i, DIMMED)
-		item.set_icon_modulate(i, DIMMED)
+		item.set_custom_color(i, dimmed)
+		item.set_icon_modulate(i, dimmed)
+
+## The colour of a price the purse cannot pay: the palette's text_dim, faded further.
+static func dimmed_ink() -> Color:
+	return Color(HudStyle.ink(null, &"text_dim"), 0.6)
 
 static func condition_words(row: Dictionary) -> String:
 	var parts: PackedStringArray = []
@@ -845,7 +853,7 @@ func rebuild_yours() -> void:
 		# keeper's line, whole (FIX.363). Nothing where no amount was read.
 		var value := MoneyView.new()
 		value.name = "OfferMoney"
-		value.tone = HudStyle.DIM
+		value.tone = HudStyle.ink(null, &"text_dim")
 		value.set_copper(offer_copper(target))
 		value.visible = offer_copper(target) >= 0
 		var row := ListRow.new([tick, item_picture(str(item["name"])), "%s%s" % [item["name"],
@@ -962,7 +970,7 @@ func rebuild_mend() -> void:
 		var target: String = item["target"]
 		var quote := MoneyView.new()
 		quote.name = "MendQuote"
-		quote.tone = HudStyle.DIM
+		quote.tone = HudStyle.ink(null, &"text_dim")
 		quote.set_copper(mend_copper(target))
 		quote.visible = mend_copper(target) >= 0
 		var row := ListRow.new([item_picture(str(item["name"])), str(item["name"]), str(item.get("condition", "")), quote],
@@ -1100,7 +1108,7 @@ func on_deal(deal: Dictionary) -> void:
 	var who: String = str(deal.get("keeper", "")) if not str(deal.get("keeper", "")).is_empty() else keeper
 	if kind == "closed":
 		keeper_said(who, said if not said.is_empty() else "Closed.", true)
-		say("The shop is closed: buying and selling wait until it opens.", HudStyle.WARNING)
+		say("The shop is closed: buying and selling wait until it opens.", HudStyle.ink(null, &"warning"))
 	elif kind in ["value", "mend", "resize"]:
 		# The keeper's answer to an item's question, whole, as MMapper matched it to the request (FIX.351, FIX.363): to an
 		# Offer the price only (the mending quote goes to the Mend tab); to Mend and Resize MUME's lines as they came.
@@ -1122,7 +1130,7 @@ func update_purse() -> void:
 	purse.text = "" if freshness in ["fresh", "never"] else "●"
 	purse.tooltip_text = {"aging": "Purse · read a while ago", "stale": "Purse · in doubt since a deal"}.get(freshness, "")
 	purse.visible = not purse.text.is_empty()
-	purse_money.tone = HudStyle.TEXT if freshness == "fresh" else HudStyle.DIM
+	purse_money.tone = HudStyle.ink(null, &"text") if freshness == "fresh" else HudStyle.ink(null, &"text_dim")
 	purse_money.tooltip_text = "Purse" + {"aging": " · read a while ago", "stale": " · in doubt since a deal"}.get(freshness, "")
 	if purse_money.copper != copper or purse_money.tone != purse_money.get_meta("shown_tone", Color()):
 		purse_money.set_copper(copper)
@@ -1149,7 +1157,9 @@ func update_buttons() -> void:
 	var each: int = int(price[0])
 	# Named for its outcome (guide 5.5): "Buy 3", the total beside it.
 	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
-	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else ""
+	# The total always stands beside the count on For sale, a dash until a row with a price is picked (FIX.857 point 1:
+	# a foot with a count and no total read as no total at all).
+	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"
 	# FIX.776 SH1: a total past the purse is said in warning.
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")
@@ -1186,7 +1196,7 @@ func show_tab_buttons() -> void:
 	# A tab's buttons always stand in its foot (off, with the reason, while they cannot ask: TradeWindow.enable()).
 	buy_button.visible = sale
 	count.visible = sale
-	buy_total.visible = sale and not buy_total.text.is_empty()
+	buy_total.visible = sale
 	confirm.visible = confirm.visible and tab == "yours"
 	offer_button.visible = yours
 	sell_ticked.visible = yours
