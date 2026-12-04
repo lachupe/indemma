@@ -55,10 +55,19 @@ The user: "Why are we removing this assertions? assert(!needsSanitizer_wordwrapp
 sanitizer's self-checks on its own output; with control characters turned into '?' they hold for any server text, so
 they stay (MMapper fix/sanitizer-asserts-823; upstream branch upstream/net-crash-guards-4).
 
+## Review of the upstream pull request (2026-12-04)
+
+The user: "Send one agent to address comments in https://github.com/MUME/MMapper/pull/575". Three review findings were
+real and are fixed in MMapper (fork: fix/pr575-review; the PR branch upstream/net-crash-guards-3): escaped IAC bytes
+bypassed the 4 MiB subnegotiation cap; a nested IAC SB left the overflow flag set and skipped the next valid
+subnegotiation; abandoning compression kept a half-read telnet command. One reset of the telnet reader now owns all
+three; telnetRobustTest proves the cap and each case. The rest were answered on the PR (control bytes do become '?',
+tabs are whitespace, no warning by the user's choice).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-MMapper: https://github.com/lachupe/MMapper.git fix/sanitizer-asserts-823 3ffa13880f29e34043027b20d5be1e977c26b9d4
+MMapper: https://github.com/lachupe/MMapper.git fix/pr575-review 6a7d09010d4d9a4e3b75225f61ab043cd8c7b937
 Commit: indemma-libs main c1952498ac78 (the libs fix, already on libs main; the sibling libs checkout the native build
 reads is there); this branch fix/native-guards-823 (merged with main 2026-12-03 evening).
 Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),

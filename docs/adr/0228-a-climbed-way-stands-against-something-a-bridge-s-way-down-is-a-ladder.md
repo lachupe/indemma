@@ -49,3 +49,12 @@ ADR supersedes 0098.
 ## Sources
 FIX.795 step 4, FEAT.272 S4, MAPEDIT.1296, REQ-13; src/shared/map/way_rules.gd (lean(), climb_at_side()), src/shared/map/height/ground_ways.gd
 (deck_ladder()), src/shared/map/room_ways.gd (deck_mode()).
+
+## Amended by the user, 2026-12-04
+A way down from a tree deck takes the bridge's rule. Asked whether ADR 0228's rule (a bridge deck's way down is a ladder beside the deck)
+extends to tree decks (106703 Creaking Boughs drew a rock scree slope from the words of the room below), the user answered:
+
+> Yes, ladder or rope (Recommended)
+
+So a way down from a room up a tree is a ladder or a rope beside its deck, never a walked slope or flight from the words of the room below
+(FIX.879).

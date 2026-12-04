@@ -1309,7 +1309,9 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 		"outside_name": str((catalogue.rooms.get(room, {}) as Dictionary).get("name", "")),
 		"mine_words": RoomWords.joined(catalogue, into) if catalogue.rooms.has(into) else "",
 		"dark_keep": front_way and DoorLook.dark_keep(record), "cave_door": front_way and DoorLook.cave_door(catalogue, record, outside, inside), "hand_icon": str(record.get("icon_by", "")) == "hand",
-		"city": catalogue.city_street(outside if front_way else room)}
+		"city": catalogue.city_street(outside if front_way else room),
+		# a hobbit's house keeps its own shape, no Meshy entrance (Settlements.hobbit_house(): the one answer, FIX.872)
+		"hobbit_house": Settlements.hobbit_house(catalogue, _overlay.get_ref() as MapOverlay, str(record.get("icon", "")), members)}
 	# Another way in: its own two rooms, the way's outside and the room it comes to (piece_of()'s side cut, FEAT.224 package 2).
 	var way_out: String = outside if front_way else room
 	model.merge(DoorLook.mouth_facts(catalogue, layout, record, room, direction, way_out, inside if front_way else into, _closure))

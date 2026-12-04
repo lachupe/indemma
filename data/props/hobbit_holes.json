@@ -197,7 +197,9 @@
 				"height": 1.9,
 				"front": 2.256
 			},
-			"pool_only": true
+			"pool_only": true,
+			"fill_least": 0.4,
+			"fill_note": "The user, 2026-12-04, of new_hobbit_hole (never drawable since the folk sizes, ADR 0215: at a hobbit's door it stands 8.7 x 6.7 on a 16-unit cell, under FILL_LEAST 0.55): \"Keep, seat it lower (Recommended)\". Its own least share of the cell, 0.4: it sits into its hill at the cell's front, the turf behind it (SmialModel.fit())."
 		},
 		"new_hobbit_stone_cottage": {
 			"path": "res://assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
