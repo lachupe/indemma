@@ -2,8 +2,8 @@
 # Lands a package of handed-over branches in one run (the user, 2026-11-07: "pack everything that needs a bake and a gate into
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
-#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
+#   tools/land_package.sh --resume NAME [--dry-run] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; the listed branches' new commits (the fixes) are merged on top, land.sh merges main if it
 #                         moved, bake/stale.py decides which bake steps that makes stale (none for a test or docs fix), the gate runs
 #                         again, then it lands. No land/NAME: exit 5. --dry-run prints the steps and changes nothing.
@@ -23,8 +23,9 @@
 #      hand layer committed;
 #   5. the found layer is refreshed (its one writer is the coordinator): run, accept with flagged entries within
 #      data/count_bands.json's band (FEAT.358: a warn line), bake-input, status;
-#   5a. the preflight (tools/preflight.sh, FEAT.357, about half a minute): the Python tests that read committed data and no baked file,
-#      every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied. A red here needs no bake to show,
+#   5a. the preflight (tools/preflight.sh, FEAT.357, about two and a half minutes): the Python tests that read committed data and no baked
+#      file, every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied, the bake's input guards and the
+#      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/band_dry_run.py);
 #   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
@@ -53,7 +54,7 @@ resume=0 dry=0
 [[ "${1:-}" != --resume ]] || { resume=1; shift; }
 [[ $# -ge $(( resume ? 1 : 2 )) ]] || { sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 bake_from="" allow_stale=0
+changelogs=() orders=() alone=0 bake_from="" allow_stale=0 sides_warn=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -62,6 +63,10 @@ for argument in "$@"; do
     --alone) alone=1 ;;
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
+    # the coordinator's recorded override of the preflight's side probe (ADR 0241): its red becomes a WARN with this reason in steps.log;
+    # for a red the kept world gives and the bake will not (a new plan or edge format, new rooms, a frame whose land the package brings)
+    --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
+    --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     --bake-from=*) bake_from="$(realpath "${argument#--bake-from=}")" alone=1 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
     *) branches+=("$argument") ;;
@@ -91,7 +96,8 @@ if (( dry )); then
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
   echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
-  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852)"
+  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852;"
+  echo "      a release that failed part way is continued from its kept stages, bake/stale.py plan: FIX.880)"
   [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then
@@ -420,9 +426,18 @@ fi
 phase=preflight
 step "preflight: tools/preflight.sh (${#specs[@]} applied spec(s) checked)"
 keep_log "$log_dir/preflight.log"
-tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
+sides_flag=()
+if [[ -n "$sides_warn" ]]; then
+  sides_flag=(--sides-probe=warn)
+  step "WARN: the side probe's red is held as a warning by the coordinator (--sides-probe=warn): $sides_warn"
+fi
+tools/preflight.sh "--out=$log_dir/preflight" "--map=$map" "${sides_flag[@]+"${sides_flag[@]}"}" "${specs[@]+"${specs[@]}"}" > "$log_dir/preflight.log" 2>&1
 code=$?
 grep '^preflight: ' "$log_dir/preflight.log" | tail -n 12 >> "$log_dir/steps.log"
+# the bake goes unprobed: said where the coordinator reads (steps.log above carries the last line; the channel too)
+if grep -q 'SIDES PROBE NOT RUN' "$log_dir/preflight.log"; then
+  say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
+fi
 (( code == 0 )) || fail "preflight (preflight.log)"
 
 # 5b. The props layer, when no world bake will renew it: a package whose world is fresh but whose props inputs changed (or whose

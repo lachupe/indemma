@@ -31,6 +31,9 @@
 # `skip` (nothing it reads changed) or --from-stage S on the kept stage-1 run; the ledges are planned again on stage 1's land; stage 2
 # `full` (from fine_field on stage 1's land snapshot, as always), `skip` (only its manifest is written again) or --from-stage S on
 # the kept stage-2 run. The same bytes as a full release (docs/current/bake-pipeline.md, "The incremental release").
+# A release that FAILED (FIX.880) is continued the same way: its keep folder holds the failed attempt's state (what it baked from,
+# stage 1's run, stage 2's run as far as it got; bake/stale.py attempt), and the next release into the same world continues there
+# (stale.py keep: the newer of that and the keep of DIR's bake), stage 2 never later than the stage the failed run stopped in.
 #
 # The probe (BAKE.10 G2). A change of the Godot code the bake runs (manifest.py godot_reach(): the client's layout and the scripts it
 # names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (settle input and census,
@@ -205,7 +208,8 @@ fi
 if (( run )); then
   if [[ -n "$kept" ]]; then
     work="$kept"
-    # a run that stops half way leaves no state: the next one starts over (stale.py save writes it back after the verify)
+    # while it runs the state is state.json.running (stale.py save writes state.json after the verify; a failure, below, the
+    # failed attempt's state)
     mv "$work/state.json" "$work/state.json.running" 2>/dev/null
   elif [[ -n "$tkeep" ]]; then
     rm -rf "$tkeep" && mkdir -p "$tkeep" && work="$tkeep"
@@ -220,6 +224,31 @@ else
   elif (( keep && ! trial )); then work="$keeps/<when>"; else work="$SCRATCH/release-bake.XXXXXX"; fi
 fi
 settle="$work/settle_input.json" census="$work/census_storyoff.json" land="$work/land" ledges="$work/ledges.json"
+# FIX.880: a release that fails keeps what it made. Failed after stage 1 (a Godot step, the world bake's own rule checks, found land,
+# the verify): the keep folder gets the failed attempt's state (bake/stale.py attempt: what it baked from, stage 1's run, stage 2's
+# run as far as it got), and the next release into the same world continues in this folder from where stale.py plan says the change
+# since starts (no later than the stage stage 2 stopped in). Failed before stage 1 ran: the state it continued from is put back.
+# Decided by `finished` (set just before the last exit 0), never by $?: a release killed by SIGTERM or SIGHUP runs this trap with
+# $? 0. Nothing once `saved` (stale.py save wrote the verified release's state: a failed store push after it keeps that state).
+current=0 finished=0 saved=0
+attempt_kept() {
+  local code=$? r1=- r2=-
+  (( finished || saved )) && return "$code"
+  if (( current >= 6 )); then
+    if [[ "${start1:-}" == skip ]]; then r1="${run1:-}"; else r1="$(run_of "$work/step5.log")"; fi
+    if (( current >= 7 )); then
+      if [[ "${start2:-}" == skip ]]; then (( current > 7 )) && r2="${run2:-}"; else r2="$(run_of "$work/step7.log")"; fi
+    fi
+    [[ -d "$r1" ]] || r1=-
+    [[ -n "$r2" && -d "$r2" ]] || r2=-
+    python3 bake/stale.py attempt "$work" "$world" "$current" "$r1" "$r2" "map=$map" "arda=$arda" "settle=$settle" "census=$census" \
+      "edges=$work/edges.json.gz" "readings=$readings_file" "ledges=$ledges" "ways=$work/ways.json.gz" >&2
+  elif (( current < 5 )) && [[ -f "$work/state.json.running" ]]; then
+    mv "$work/state.json.running" "$work/state.json"
+  fi
+  return "$code"
+}
+(( run && keep && ! trial && from == 1 )) && trap attempt_kept EXIT
 facts=() readings=() out_of=("") readings_file="data/world/reading_facts.json"
 (( trial )) && facts=(--facts-out "$work/reading_facts.json") readings=("$work/reading_facts.json") out_of=("$out") readings_file="$work/reading_facts.json"
 # The planner's file is held against the bake only when this run planned it (a rerun --from=8 has lost it with the scratch folder).
@@ -236,6 +265,7 @@ step() {
   echo "[$number] $title"
   echo "    nice -n $NICE $line"
   (( run )) || return 0
+  current="$number"
   local log="$work/step$number.log" start=$(date +%s) code
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
@@ -382,13 +412,16 @@ if (( verify )); then
   step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}"
   if (( run && from <= 10 )); then python3 tools/store_check.py verified "$world" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
+# the preflight's side probe keeps this verified release's bake-only files (sides.json, ...) by its key: the keep below is rewritten by the
+# next bake, so the first package after a release must not depend on it (ADR 0241). A warning only: the probe then says it did not run.
+if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$world" || echo "release: warning: the side probe's copy was not kept"; fi
 # the keep folder now names this bake (its manifest key) and the runs it was made of; the newest two keep folders stay
 if (( run && keep )); then
   if (( from == 1 )) && [[ -d "$landrun" && -d "$worldrun" ]]; then
     if [[ -n "$tkeep" ]]; then
       python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" && python3 bake/stale.py prune-trials && echo "release: kept for the next trial into $world in $work"
     else
-      python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" 2 && echo "release: kept for the next release in $work"
+      python3 bake/stale.py save "$work" "$world" "$landrun" "$worldrun" 2 && saved=1 && echo "release: kept for the next release in $work"
     fi
   else
     echo "release: not kept (a rerun --from=$from, or a stage's run is not known): the next release starts over"
@@ -403,4 +436,5 @@ if (( run )); then
   printf '  %s\n' "${times[@]}"
   (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
 fi
+finished=1
 exit 0

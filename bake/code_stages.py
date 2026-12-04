@@ -185,13 +185,18 @@ def _stat(path):
 def module_stages(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None):
     """{file under root: first stage that runs it}: the walk from the entry's top level and main() at `read` (and every function of the
     entry no one names), then each stage function in order. A kernel (.c/.cpp) beside native.py has native.py's stage."""
+    return dict(_walked(entry, root, stop, run_by_path)[0])
+
+
+def _walked(entry=ENTRY, root=manifest.ROOTS, stop=STOP, run_by_path=None):
+    """(module_stages()'s {file: stage}, {file: {symbol or TOP: stage}}), one walk kept while no file it read changed."""
     key = repr((entry, root, sorted(stop), sorted((RUN_BY_PATH if run_by_path is None else run_by_path).items())))
     kept = _WALKS.get(key)
     if kept is not None and all(_stat(f) == s for f, s in kept[0].items()):
-        return dict(kept[1])
+        return kept[1]
     result = _walk_stages(entry, root, stop, run_by_path)
-    read = set(result) | {manifest.module_file(entry, root)}
-    _WALKS[key] = ({f: _stat(f) for f in read if f}, dict(result))
+    read = set(result[0]) | {manifest.module_file(entry, root)}
+    _WALKS[key] = ({f: _stat(f) for f in read if f}, result)
     return result
 
 
@@ -211,22 +216,62 @@ def _walk_stages(entry, root, stop, run_by_path):
         if file:
             walk.run(stage, [(module, TOP)] + [(module, n) for n in _info(file, root)[1]])
     names = [FIRST] + [s for s, _f in order]
-    ranked = {}
+    ranked, symbols = {}, {}
     for (module, name), stage in walk.reached.items():
         file = manifest.module_file(module, root)
+        symbols.setdefault(file, {})[name] = stage
         rank = (names.index(stage) + (1000 if name == TOP else 0), stage)      # a module only imported is the stage that imports it
         if file not in ranked or rank < ranked[file]:
             ranked[file] = rank
     result = {f: rank[1] for f, rank in ranked.items()}
     for kernel in manifest._kernels(list(result)):
         result[kernel] = result[os.path.join(os.path.dirname(kernel), "native.py")]
-    return result
+    return result, symbols
 
 
 def stages(root=manifest.ROOTS, project=manifest.PROJECT):
     """{path under the project: stage} of the world bake's graph (manifest.write(): `code_stages`)."""
     files = module_stages(ENTRY, root)
     return {os.path.relpath(f, project).replace(os.sep, "/"): s for f, s in sorted(files.items())}
+
+
+def _bindings(text):
+    """{name: normal dump of the statements binding it} and the module's other top level (imports, statements binding no name, the
+    `__main__` block) as one dump under TOP, of a Python source (docstrings dropped, as the code key holds it)."""
+    tree = manifest._strip_docstrings(ast.parse(text))
+    out, top = {}, []
+    for node in tree.body:
+        names = [] if isinstance(node, (ast.Import, ast.ImportFrom)) else _stores(node)
+        dump = ast.dump(node, annotate_fields=False)
+        if not names:
+            top.append(dump)
+        for name in names:
+            out[name] = out.get(name, "") + dump
+    out[TOP] = "\n".join(top)
+    return out
+
+
+def changed_stage(rel, old_text, project=manifest.PROJECT, root=manifest.ROOTS):
+    """FIX.880: the first stage that runs what changed in module `rel` (a path under the project) since `old_text`, by symbol: the
+    earliest stage the walk reaches a changed function, class or constant in (a constant is reached by the module's top level, so at
+    `read`). None (count the whole file, stages()) when the module's other top level changed, a changed name is one the walk never
+    reaches (removed, dead, or called in a way the walk does not see), or nothing named changed. A verify() fix of the side stage
+    starts at planes, not at the read stage the module's constants put the whole file in."""
+    path = os.path.join(project, rel)
+    try:
+        with open(path) as handle:
+            old, new = _bindings(old_text), _bindings(handle.read())
+    except (OSError, SyntaxError, ValueError):
+        return None
+    if old.get(TOP) != new.get(TOP):
+        return None
+    names = [n for n in set(old) | set(new) if old.get(n) != new.get(n)]
+    reached = _walked(ENTRY, root)[1].get(os.path.realpath(path)) or _walked(ENTRY, root)[1].get(path) or {}
+    stages = [reached.get(n) for n in names]
+    if not stages or None in stages:
+        return None
+    order = [FIRST] + [s for s, _f in stage_functions(_info(manifest.module_file(ENTRY, root), root)[4])]
+    return min(stages, key=order.index)
 
 
 def counts(mapping=None):

@@ -305,6 +305,24 @@ static func of_ground(word: String) -> Array:
 	var kind: String = str((layer("amounts").get("ground_words", {}) as Dictionary).get(word, WHOLE))
 	return amount_row(kind).get("ground", [1.0, 1.0])
 
+## The dial ranks of a prop's `pieces` pieces of amount `amount_` (FIX.754; the user's amount rule, FEAT.306: "when zooming in the
+## amount should go up"): for each piece by its number (0 the item itself), the t at which it has thinned out (DistanceDial.faded_at()),
+## or INF for one that stands at every t. A scattered (many) or littered installation stands all its pieces near and 1 / its class's
+## `near` of them far (at least one): the rest thin out between the dial's starts, the last pieces first. Counted and few never thin
+## (their `near` is 1). One rule for every builder's piece of an amount: the cover's own near density is the same row's `near`.
+static func thinning(amount_: Dictionary, pieces_: int) -> PackedFloat32Array:
+	var ends := PackedFloat32Array()
+	ends.resize(maxi(pieces_, 0))
+	ends.fill(INF)
+	var kind: String = str(amount_.get("class", COUNTED))
+	if kind != MANY and kind != LITTERED or pieces_ <= 1:
+		return ends
+	var far: int = clampi(ceili(float(pieces_) / maxf(float(amount_.get("near", 1.0)), 1.0)), 1, pieces_)
+	var span: Vector2 = DistanceDial.starts(DistanceDial.numbers())
+	for k: int in range(far, pieces_):
+		ends[k] = lerpf(span.y, span.x, (float(k - far) + 0.5) / float(pieces_ - far))
+	return ends
+
 ## How many pieces a prop of amount `amount_` stands for, of a kind that scatters up to `cap` (its `scatter_max`; 1 or less: it
 ## does not scatter and stands one, unless counted) in a room of `cells` cells, by `seed` (the room's and item's hash): counted
 ## exactly n; else the class's least, plus turn for each of three turns of the seed, plus per_cell for each cell past the first,

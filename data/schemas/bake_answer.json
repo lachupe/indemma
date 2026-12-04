@@ -5,5 +5,5 @@
 	"portal": {"keys": ["key", "room", "dir", "to", "front", "look", "display", "icon", "by", "at", "size", "facing", "storey", "cells"], "optional": ["stands"]},
 	"path": {"keys": ["kind", "from", "to", "cells", "river", "steep"]},
 	"land_room": {"keys": ["space", "lift"]},
-	"level": {"keys": ["space", "offset", "storey"]}
+	"level": {"keys": ["space", "offset", "lift", "storey"]}
 }

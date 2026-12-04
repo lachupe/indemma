@@ -570,6 +570,7 @@ func drawn_checks() -> void:
 		wanted[building_key] = entry
 	var wrong: Array[String] = []
 	var drawn: Dictionary = {"hand": 0, "census": 0}
+	var reported: Array[String] = []
 	for hand_first: bool in [true, false]:
 		for building_key: String in wanted:
 			var entry: Dictionary = wanted[building_key]
@@ -581,6 +582,10 @@ func drawn_checks() -> void:
 			holder.add_child(roof)
 			roof.build(index.building(building_key), {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION, "roof": Color.GRAY, "gable": Color.GRAY})
 			var got: String = str(roof.get_meta("turf_model", "")) if roof.has_meta("turf_model") else ""
+			if roof.has_meta(MapRoof.CAPPED_BY):
+				reported.append("%s: model over a building capped by rooms not its own, cappers %s" % [entry["label"], roof.get_meta(MapRoof.CAPPED_BY)])
+			if roof.has_meta(MapRoof.FRONT_GUESSED):
+				reported.append("%s: no way out, the model faces its first open side" % entry["label"])
 			if not (entry["paths"] as Dictionary).has(got):
 				wrong.append("%s (%s): drawn %s, its lines %s" % [entry["label"], "hand" if hand_first else "census", got if not got.is_empty() else "nothing",
 					(entry["paths"] as Dictionary).keys()])
@@ -588,6 +593,7 @@ func drawn_checks() -> void:
 				drawn["hand" if hand_first else "census"] += 1
 			roof.free()
 	var ceiling: Dictionary = TypedRead.dict_of(JSON.parse_string(FileAccess.get_file_as_string(RATCHET)))
+	print("room models standing by a fallback (%d, reported, FIX.851): %s" % [reported.size(), reported])
 	print("room model lines drawn nowhere (%d): %s" % [wrong.size(), wrong])
 	check(wrong.size() <= TypedRead.int_of(ceiling, "rooms_not_drawn"), "every room model line stands drawn over its building (hand %d, census %d); drawn nowhere %d, the ceiling %d (%s): %s" % [
 		drawn["hand"], drawn["census"], wrong.size(), TypedRead.int_of(ceiling, "rooms_not_drawn"), RATCHET, wrong.slice(0, 12)])
@@ -596,6 +602,7 @@ func drawn_checks() -> void:
 	var space_wrong: Array[String] = []
 	var spaces_drawn: Dictionary = {"hand": 0, "census": 0}
 	var not_on_land: int = 0
+	var superseded: Array[String] = []
 	for hand_first: bool in [true, false]:
 		for id: String in TypedRead.dict(lines, "spaces"):
 			var line: Array = (lines["spaces"] as Dictionary)[id]
@@ -604,6 +611,26 @@ func drawn_checks() -> void:
 			var record: Dictionary = layout.space(StringName(id))
 			if record.is_empty() or str(record.get("display", "")) != "portal" or StringName(str(record.get("parent", ""))) != MapLayout.WORLD:
 				not_on_land += 1
+				continue
+			# A hand gem at the front draws the place alone, the line its fallback (Fable, 2026-12-04, FIX.851): drawn when the gem's holder
+			# stands in its carrier's view; listed where the line's file is neither the gem's piece nor one of its parts.
+			if GemStand.fronts(layout, id):
+				var gem: Dictionary = layout.ground.surface.socket_of_space(id)
+				var view := MapRoomView.new()
+				holder.add_child(view)
+				view.build_map_room(catalogue, laid.overlay, GemStand.carrier(gem))
+				var stood: Node3D = GemStand.stand(view, catalogue)
+				if stood == null:
+					space_wrong.append("%s (%s): its gem %s stands nothing" % [id, line[1], gem.get("id", "")])
+				else:
+					spaces_drawn[str(line[1])] += 1
+					# by file name: a kit piece's path may be its kit's copy of the same model (icons_castle_ruined_broken_road)
+					var files: Array[String] = [NatureKit.path_of(GemStand.piece_of(gem)).get_file().to_lower()]
+					for part: Variant in gem.get("parts", []) as Array:
+						files.append(NatureKit.path_of(str((part as Dictionary).get("piece", ""))).get_file().to_lower())
+					if not str(line[0]).get_file().to_lower() in files:
+						superseded.append("%s: %s (gem %s)" % [id, str(line[0]).get_file(), gem.get("id", "")])
+				view.free()
 				continue
 			var made := LocalSpaceRoot.new()
 			holder.add_child(made)
@@ -615,6 +642,7 @@ func drawn_checks() -> void:
 			else:
 				spaces_drawn[str(line[1])] += 1
 			made.free()
+	print("place model superseded by its hand gem (%d, a warning: the line stays the gem's fallback): %s" % [superseded.size(), superseded])
 	print("place model lines drawn nowhere (%d): %s" % [space_wrong.size(), space_wrong])
 	check(space_wrong.size() <= TypedRead.int_of(ceiling, "places_not_drawn"),
 		"every place's model line stands drawn at its world front (hand %d, census %d; %d not world fronts); drawn nowhere %d, the ceiling %d: %s" % [

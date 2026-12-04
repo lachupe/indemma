@@ -463,7 +463,7 @@ class SeaFromTheMask(Rules, unittest.TestCase):
     def setUp(self):
         self.rows = {"60": row(1, 0, 0, terrain="CITY"), "61": row(2, 0, 0, terrain="CITY"), "62": row(2, 0, 1, terrain="CITY"),
                      "63": row(-1, 0, 0, terrain="CITY")}
-        self.facts = {"63": {"name": "A Short Pier"}, "60": {"name": "Grand Quay"}}
+        self.facts = {"63": {"name": "A Short Pier", "deck_front": "pier"}, "60": {"name": "Grand Quay"}}     # the client's deck (FIX.807)
         fronts = {"sides": {"60": ["west"]}, "by": "world", "sea_at": lambda x, y: np.asarray(x) < 1.0}
         self.land = fl.make(self.rows, self.facts, fronts=fronts)
         self.sea = next(b for b in self.land.bodies if b["kind"] == "sea")
@@ -563,7 +563,7 @@ class DecksOverWater(unittest.TestCase):
         owner = np.zeros((4, 4), np.int32)            # every point the deck's (order index 0)
         water = np.zeros((4, 4), np.uint8)
         height = np.full((4, 4), deck_top)
-        fl.lay_decks(described, ["d", "w"], {"w": 1}, rows, rects, {"d": {"name": "On the Docks"}}, owner, ["d", "w"], water, height)
+        fl.lay_decks(described, ["d", "w"], {"w": 1}, rows, rects, {"d": {"name": "On the Docks", "deck_front": "dock"}}, owner, ["d", "w"], water, height)
         return water, height
 
     def test_a_deck_a_storey_over_the_river_has_it_under(self):

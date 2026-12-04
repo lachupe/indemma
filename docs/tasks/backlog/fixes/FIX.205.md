@@ -1,11 +1,14 @@
 ---
 id: "FIX.205"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 legacy_id: "FIX.205"
 owner: "unassigned"
+landed: "95ac6ad77094 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.205 — Caves placed by rule on steep land stand under the land's surface (Dark Cave +16, cave 13034223 +14, Troll Cave +8)
@@ -42,7 +45,7 @@ Updated: 2026-10-15 Europe/Berlin
 Commit: none (record only)
 Implemented: nothing
 Validation: none
-Next action: measure the four caves headless
+Next action: daylight shots of 8567, 8437, 8565, 16243 (see "Measured 2026-12-03")
 Blockers / unverified: whether it shows
 Proposed TODO / changelog text: none yet
 
@@ -79,3 +82,19 @@ Capture rooms: 406831, 8567, 8437
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): handoff says landed/fixed and names main commit 2c4b988e9; BUT stage_note: verification 2026-11-26: failed, se
+
+## Measured 2026-12-03 (Caves lane 4, fix/cave-mouths-wide): does not show; the four are instances
+
+The four caves the probe named are no longer drawn in the world: each is an instance by the user's hand (data/overlays/layout_hand.json),
+so none of their rooms stands under the land's surface and no floor can show through it:
+
+- cave:mume:8635837 Dark Cave = space:dark-cave-5, entered north from 8567 Dried Out Lake: an instance (MAPEDIT.60).
+- cave:mume:13034223 Goblin-town = space:goblin-town-2 (8438, 8439 beside 8437 Trail at a Cave): the rule's place rejected, its rooms
+  added to the instance below it (MAPEDIT.75 round 3).
+- cave:mume:14549253 Troll Cave = space:troll-cave, entered from 8565 End of Trail: an instance (no longer a miniature, 2026-10-18).
+- cave:mume:406831 = space:a-dank-grotto (16244-16246, west of 16243 A Broad Shelf): an instance (MAPEDIT.55 L7).
+
+What stands on the land is each way in's mouth, and the rule that a mouth's front is not under the land holds for every way in
+(tests/entrances_smoke.gd `buried`, `floating`): no recent gate's run lists any of these fronts. The verifier's failure (night shots,
+yellow lines at 8437) asked for daylight pictures, not a change: shots of 8567, 8437, 8565 and 16243 in daylight from the side.
+No headless numbers were taken (the probe never got a Godot slot); the verdict rests on the hand records above and entrances_smoke.

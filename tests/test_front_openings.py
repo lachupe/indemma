@@ -13,7 +13,6 @@ import unittest
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-os.environ.setdefault("PYTHONHASHSEED", "0")
 from bake import building_fronts as bf  # noqa: E402
 from bake import planes_faces as pf  # noqa: E402
 

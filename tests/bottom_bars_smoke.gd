@@ -325,7 +325,7 @@ func run() -> void:
 	check(not "Blind" in troubles and not sources.has("blind"), "a false affect has no word")
 	check("Wounds 2" in troubles and str(sources.get("wounds", "")).contains("deep wound at the leg"), "the wounds counted, each listed by the source")
 	var wounds_cell: Button = hud.effects.trouble_cells["wounds"]
-	check(hud.effects.get_parent() == hud.status_corner
+	check(hud.effects.get_parent() == hud.status_corner.rows
 		and absf(hud.effects.get_global_rect().end.y - (hud.stats.get_global_rect().position.y - StatusCorner.GROUP_GAP)) < 0.5
 		and absf(hud.effects.get_global_rect().end.x - right_edge) < 0.5
 		and absf(wounds_cell.get_global_rect().end.x - right_edge) < 1.0,

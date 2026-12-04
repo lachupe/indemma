@@ -6,7 +6,7 @@ extends RefCounted
 ## open (T0 as a report only).
 ##
 ## The file: {"schema", "rooms", "counts" (edges by kind), "edges": [EdgeWay.to_dict() without `evidence`], "doors":
-## {"room:direction": door} for every face EdgeWays.door() answers}.
+## {"room:direction": door} for every face EdgeWays.door() answers, "unplaced": the exits with no side (unplaced(), FIX.833)}.
 
 const SCHEMA: int = 1
 
@@ -25,7 +25,31 @@ static func build(owner: EdgeWays, catalogue: MapCatalogue) -> Dictionary:
 			var door: Dictionary = door_of(owner, str(id), direction)
 			if not door.is_empty():
 				doors["%s:%s" % [id, direction]] = door
-	return {"schema": SCHEMA, "rooms": catalogue.rooms.size(), "counts": counts, "edges": edges, "doors": doors}
+	return {"schema": SCHEMA, "rooms": catalogue.rooms.size(), "counts": counts, "edges": edges, "doors": doors,
+		"unplaced": unplaced(catalogue)}
+
+## FIX.833: the exits of the map with no side to stand on (MMapper's `unknown` direction, any direction outside SIDE_DIRS and VERTICAL):
+## listed, never drawn, one {"room", "dir", "to": [the rooms of the map it leads to]} each, sorted by room and direction. The table's
+## `unplaced` (`counts` stays the tally of the edges by kind) and a line of the bake's report.
+static func unplaced(catalogue: MapCatalogue) -> Array:
+	var out: Array = []
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
+	for id: Variant in ids:
+		var exits: Dictionary = catalogue.exits_of(str(id))
+		var dirs: Array = exits.keys()
+		dirs.sort()
+		for direction: Variant in dirs:
+			if str(direction) in EdgeWays.SIDE_DIRS or str(direction) in EdgeWays.VERTICAL:
+				continue
+			var entry: Dictionary = exits[direction]
+			if not MapPresentation.visible_exit(entry):
+				continue
+			var to: Array = []
+			for target: Variant in entry.get("outgoing", []):
+				to.append(str(target))
+			out.append({"room": str(id), "dir": str(direction), "to": to})
+	return out
 
 ## The patch for a hand door edit (FEAT.207 step 3, tools/door_rebake.sh): the doors and edge records of the faces that touch `rooms`,
 ## made by the same owner code as build() -- no second rule. `base` is the stamp of the kept edges.json.gz it is laid over (base_of()).
@@ -297,7 +321,7 @@ static func closed_looks_open(edges: Array[EdgeWay], samples: int = 12) -> Dicti
 	return {"closed": closed, "open_looking": looking, "by_pair": by_pair, "samples": shown}
 
 ## The report's text: edges by kind, by_how, through-ways, closed sides that read open.
-static func report(edges: Array[EdgeWay]) -> String:
+static func report(edges: Array[EdgeWay], unplaced_exits: Array = []) -> String:
 	var by_kind: Dictionary = {}
 	var by_how: Dictionary = {}
 	var through: int = 0
@@ -316,4 +340,8 @@ static func report(edges: Array[EdgeWay]) -> String:
 	lines.append("T0 (report only): %d closed edges, %d read open today (no boundary on either face)" % [looks["closed"], looks["open_looking"]])
 	lines.append("  by class pair: %s" % JSON.stringify(looks["by_pair"], "", true))
 	lines.append("  samples: %s" % ", ".join(PackedStringArray(looks["samples"])))
+	var listed := PackedStringArray()
+	for row: Dictionary in unplaced_exits:
+		listed.append("%s %s -> %s" % [row["room"], row["dir"], ",".join(PackedStringArray(row["to"]))])
+	lines.append("counts.unplaced: %d exits with no side (direction unknown), listed, not drawn: %s" % [unplaced_exits.size(), "; ".join(listed)])
 	return "\n".join(lines)
