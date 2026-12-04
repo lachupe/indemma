@@ -203,13 +203,14 @@ def main(argv=None):
     ap.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of ways.json.gz, cave_shell.bin and edges.json.gz")
     ap.add_argument("--room", action="append", help="only the ends of this room (repeatable)")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--gate", action="store_true", help="exit 1 when a count is above its ceiling (FIX.795 step 7: failing waits for the user's word; report only without it)")
     args = ap.parse_args(argv)
     started = time.time()
     out = census(args.world, set(args.room) if args.room else None)
     out["seconds"] = round(time.time() - started, 1)
     if args.json:
         print(json.dumps(out, indent=1))
-        return 1 if over(out, ceilings()) else 0
+        return 1 if args.gate and over(out, ceilings()) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
     for line in bands(out["counts"]):
         print("  " + line)
@@ -219,8 +220,8 @@ def main(argv=None):
         print("%s: %s" % (c, " ".join(ids[:400]) + (" ..." if len(ids) > 400 else "")))
     rose = over(out, ceilings())
     for k, n, most in rose:
-        print("FAIL: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % (k, n, most))
-    return 1 if rose else 0
+        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate else "WARNING", k, n, most))
+    return 1 if args.gate and rose else 0
 
 
 if __name__ == "__main__":

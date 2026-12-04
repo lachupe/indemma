@@ -66,8 +66,11 @@ class Gate(unittest.TestCase):
     @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "data", "world", "ways.json.gz"))
                          and os.path.exists(os.path.join(ROOT, "data", "world", "cave_shell.bin")), "no baked world here")
     def test_the_baked_world_holds_its_ceilings(self):
+        # Report only (FIX.795 step 7: setting the ceilings as failing waits for the user's word; tests guard rules, not map
+        # counts): a rise is printed, and `vertical_ways_census.py --gate` is the failing form once the user says so.
         out = V.census(os.path.join(ROOT, "data", "world"))
-        self.assertEqual(V.over(out, V.ceilings()), [], "a count rose above tests/way_plate_ratchet.json (it only falls)")
+        for k, n, most in V.over(out, V.ceilings()):
+            print("WARNING: %s %d above the ceiling %d of tests/way_plate_ratchet.json" % (k, n, most))
 
 
 if __name__ == "__main__":
