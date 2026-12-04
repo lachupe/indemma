@@ -1,0 +1,6 @@
+{
+ "what": "FIX.907 (Fable, 2026-12-04; fact face.wall): leaf ways (a way_object row with a leaf) whose seat face stands no wall, as bake/side_pieces.py face_walls() reads the laid pieces (a model's face counts closed). The side stage stops the bake over this ceiling (extras()) and tests/test_leaf_seat_ratchet.py reads the stamped rows. It only falls; it rises only by the user's word. 475 was the first count (main 570a0b780's world, read by the pair key only); the stage's own measure replaces it.",
+ "most": {
+  "unseated": 475
+ }
+}

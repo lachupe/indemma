@@ -178,6 +178,7 @@ def ring_gates(doc, sockets):
 WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
 DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
 HINGES = ("a", "b")
+WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
 def wall_ok(wall):
@@ -237,6 +238,8 @@ def stamp_walls(world_dir, answers, say=print):
         return 0
     doc = read(path)
     n = set_walls(doc, answers)
+    if isinstance(doc.get("sides"), dict):
+        doc["sides"]["walls_by"] = WALLS_BY      # the rows' face walls are the side stage's (a world baked before FIX.907 has none)
     write(path, doc)
     say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
     return n

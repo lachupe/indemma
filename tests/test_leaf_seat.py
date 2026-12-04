@@ -1,0 +1,188 @@
+"""FIX.907 (Fable, 2026-12-04): one owner for what stands on a way's face (fact face.wall, bake/side_pieces.py face_walls()), and the seat of a
+way with a leaf (side_stretches.seat()): the face the leaf hangs on, first that applies: (1) a model owns the face (a miniature, an instance,
+a way walked through); (2) the one face whose side closes; (3) the door's word; (4) face a. A seat whose own record closes its side and laid
+nothing is T8. Rules on made maps and made stage results, no map state.
+
+    python3 -m unittest tests.test_leaf_seat
+"""
+import gzip
+import json
+import os
+import unittest
+
+import numpy as np
+
+from bake import coarse_bodies as cb
+from bake import side_compose as sc
+from bake import side_frame as fr
+from bake import side_kits as sk
+from bake import side_pieces as sp
+from bake import side_stretches as st
+from bake import way_records
+from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
+from tests import test_side_kits as tk
+
+KEY = "a:east|b:west"
+
+
+def room(x, y):
+    return {"x": x, "y": y, "z": 0, "terrain": "FIELD", "region": "r", "floor": 10.0, "text": ""}
+
+
+def door_way(leaf="field_gate", face="a"):
+    door = {"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": leaf}
+    if face:
+        door["face"] = face
+    return {"a": "a", "b": "b", "dir_a": "east", "dir_b": "west", "kind": "opening", "key": KEY, "way_kind": "door", "passage": "level",
+            "exit_a": True, "exit_b": True, "closure_a": {"kind": "none"}, "closure_b": {"kind": "none"}, "door": door}
+
+
+def leaf_row(key=KEY, leaf="field_gate", drawer="way_object"):
+    """A way's side row as the edge step writes it (WaySides.rows()): step 4's guesses `kit` and 0.6 on both faces, hinge a."""
+    window = {"at": [0.0, 0.0], "width": 1.2, "height": 2.2, "depth": 0.6}
+    return {"key": key, "drawer": drawer, "kind": "door", "leaf": {"kind": leaf, "hinge": "a", "size": [1.2, 2.2]},
+            "faces": {"a": {"room": "a", "dir": "east", "frame": "world", "wall": "kit", "window": dict(window)},
+                      "b": {"room": "b", "dir": "west", "frame": "world", "wall": "kit", "window": dict(window)}}}
+
+
+class Piece:
+    def __init__(self, role):
+        self.role = role
+
+
+def passes(pieces=None, held=None, sides=None, land=()):
+    return {"pieces": {k: [Piece(r) for r in rs] for k, rs in (pieces or {}).items()}, "held": dict(held or {}), "sides": dict(sides or {}),
+            "land": list(land), "city": [], "interface": []}
+
+
+def walls(result, rows=None, edges=None, through=None, framed=()):
+    rows = rows or {KEY: leaf_row()}
+    return sp.face_walls(result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through)
+
+
+class Seat(unittest.TestCase):
+    def test_the_rule_in_order(self):
+        self.assertEqual(st.seat({"a": "course:fence", "b": "model:space:hut"}, "a"), "b")      # (1) the model owns its face
+        self.assertEqual(st.seat({"a": "none", "b": "kit"}, "a"), "b")                          # (2) the one face that closes
+        self.assertEqual(st.seat({"a": "kit", "b": "course:fence"}, "b"), "b")                  # (3) both close: the door's word
+        self.assertEqual(st.seat({"a": "none", "b": "none"}, None), "a")                        # (4) face a
+        self.assertEqual(st.seat({"a": "land"}, "b"), "a")                                      # a one-face row: its face
+
+
+class OpenLand(unittest.TestCase):
+    """Two open land rooms with a door between: the seat stands its course either side of the window and its frame; the row names the hinge."""
+
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def test_a_door_between_two_fields_hangs_in_its_course(self):
+        rooms = {"a": room(0, 0), "b": room(1, 0)}
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        way = door_way()
+        composed = sc.compose(world, [way])
+        doc = {"sides": composed["sides"], "runs": composed["runs"]}
+        ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
+        result = sp.verify(sp.run(world, [way], doc, ground), world, [way], doc, ground)
+        answers, unseated, unlaid = walls(result)
+        hinge = answers[KEY]["hinge"]
+        self.assertIn(hinge, ("a", "b"))
+        seat = answers[KEY]["faces"][hinge]
+        self.assertTrue(seat["wall"].startswith("course:"), seat)
+        self.assertGreater(seat["depth"], 0.0)
+        self.assertEqual((unseated, unlaid), ([], []))
+        ps, g = result["pieces"][KEY], result["geos"][KEY]
+        uc, w = sp.entrance_gap(g, result["sides"][KEY])
+        course = [p.u for p in ps if p.role not in sp.CLOSING_OFF]
+        self.assertTrue(any(u < uc - w / 2.0 for u in course) and any(u > uc + w / 2.0 for u in course), "a course either side of the window")
+        self.assertTrue(any(p.role in fr.FRAME_ROLES for p in ps), "the seat stands its frame")
+        self.assertEqual(result["failures"]["T8"], [])
+
+
+class Owner(unittest.TestCase):
+    """face_walls() on made stage results: the model, the walled face, the T8 of an unlaid seat."""
+
+    def test_a_model_owned_face_is_the_seat(self):
+        res = passes(pieces={"a:east|": ["core", "core"]}, held={"b:west|": "model"})
+        answers, unseated, _ = walls(res, edges={KEY: dict(door_way(), portal={"space": "space:hut"})})
+        self.assertEqual(answers[KEY]["hinge"], "b")
+        self.assertEqual(answers[KEY]["faces"]["b"]["wall"], "model:space:hut")
+        self.assertEqual(unseated, [])
+
+    def test_a_face_walked_through_is_its_models(self):
+        rows = {KEY: leaf_row()}
+        rows[KEY]["faces"]["b"]["frame"] = "space:house"
+        answers, _, _ = walls(passes(pieces={"b:west|": ["kit_wall", "kit_door"]}), rows=rows, through={"a:east|": "b:west|"})
+        self.assertEqual(answers[KEY]["faces"]["a"]["wall"], "model:space:house")
+        self.assertEqual(answers[KEY]["hinge"], "a")
+
+    def test_a_walled_face_b_and_a_door_naming_no_face(self):
+        res = passes(pieces={"b:west|": ["kit_wall", "kit_wall", "kit_door"]}, sides={"b:west|": {"blocker": "kit_wall", "family": "natural"}})
+        answers, unseated, _ = walls(res, edges={KEY: door_way(face=None)})
+        self.assertEqual(answers[KEY]["hinge"], "b")
+        self.assertEqual(answers[KEY]["faces"]["b"], {"wall": "kit", "depth": way_records.DEPTHS["natural"]})
+        self.assertEqual(answers[KEY]["faces"]["a"], {"wall": "none", "depth": 0.0})
+        self.assertEqual(unseated, [])
+
+    def test_two_frames_each_face_laid_in_its_own(self):
+        # 8044 E (FIX.907's probe): a way between two frames, each face laid by its own pass; the face that lays is the seat
+        res = passes(sides={"a:east|": {"blocker": "kit_wall", "family": "worked", "entrance": {}}})
+        frame = passes(pieces={"b:west|": ["kit_wall", "kit_door"]})
+        answers, unseated, unlaid = walls(res, framed=[frame])
+        self.assertEqual(answers[KEY]["hinge"], "b")
+        self.assertEqual((unseated, unlaid), ([], []))
+
+    def test_an_unlaid_seat_course_is_t8(self):
+        res = passes(sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}}, held={KEY: "open"})
+        answers, unseated, unlaid = walls(res)
+        self.assertEqual(answers[KEY]["hinge"], "a")
+        self.assertEqual(unseated, [(KEY, "a")])
+        self.assertEqual(unlaid, [(KEY, "seat unlaid")])
+
+    def test_a_doorless_way_has_no_seat_and_no_frame_without_a_course(self):
+        rows = {KEY: dict(leaf_row(), leaf={"kind": "none"})}
+        answers, unseated, unlaid = walls(passes(), rows=rows)
+        self.assertIsNone(answers[KEY]["hinge"])
+        self.assertEqual((unseated, unlaid), ([], []))
+        rec = {"entrance": {"type": "gap"}, "enclosure": {"kind": "fence", "run": {"to_corner": True}}}
+        self.assertFalse(fr.frame_stands(rec, []))      # frame_stands() unchanged: no course beside the way, no frame
+
+    def test_the_answers_fit_the_row_shape(self):
+        res = passes(pieces={KEY: ["core"]}, sides={KEY: {"enclosure": {"kind": "fence"}}})
+        answers, _, _ = walls(res)
+        doc = {"sides": {"schema": 1, "rows": {KEY: leaf_row()}}}
+        self.assertEqual(way_records.set_walls(doc, answers), 1)
+        self.assertEqual(doc["sides"]["rows"][KEY]["faces"]["a"]["wall"], "course:fence")
+
+    def test_a_kit_leaf_way_falls_back_to_its_course_with_the_gap(self):
+        rec = {"blocker": "kit_wall", "family": "worked", "seed": 3,
+               "entrance": {"type": "doorway", "width": 1.2, "at": [16.0, 8.0], "state": "closed", "frame": "kit_doorway", "leaf": "kit"}}
+        got = sp.kit_way_course(rec, {"leaf": "plank"})
+        self.assertEqual(got["enclosure"]["kind"], sp.KIT_COURSE["worked"])
+        self.assertNotEqual(got["entrance"]["frame"], "kit_doorway")
+        self.assertEqual(got["entrance"]["at"], rec["entrance"]["at"])
+
+
+class Ratchet(unittest.TestCase):
+    """The drawn check on the baked rows (data/world/ways.json.gz, stamped by the side stage): leaf ways whose seat stands no wall stay under
+    tests/leaf_seat_ratchet.json `most.unseated`. A world baked before FIX.907 carries no stamp."""
+
+    def test_unseated_leaf_ways_stay_under_the_ceiling(self):
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        path = os.path.join(root, "data", "world", way_records.NAME)
+        if not os.path.exists(path):
+            self.skipTest("no ways file")
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            doc = json.load(handle)
+        if (doc.get("sides") or {}).get("walls_by") != way_records.WALLS_BY:
+            self.skipTest("a world baked before FIX.907: the rows' face walls are not the side stage's")
+        rows = way_records.sides(doc)
+        unseated = sorted(k for k, r in rows.items() if sp.leaf_row(r) and ((r.get("faces") or {}).get((r.get("leaf") or {}).get("hinge")) or {}).get("wall", "none") == "none")
+        self.assertLessEqual(len(unseated), sp.seat_ceiling(), unseated[:10])
+
+
+if __name__ == "__main__":
+    unittest.main()
