@@ -1,13 +1,13 @@
 {
  "code": {
-  "census": "2b5511b0f6b53bb48723761d7d58f229917e46dd8037cd5295977d28693b5731",
-  "edges": "77cf11288dba2de511f51556823778c5be27b1f61535016fa4aaf250aeebb36c",
+  "census": "8ac0c32c758d08da7027932fd504239414ae2cd2b215c766014e24bb24c3388f",
+  "edges": "2bb6d96ad4aff7b56efb06c9a3afc00a31ffb870a4c71b999777cc7c65d631ff",
   "facts": "4af061f9b0387481210e6d366f65f2b3dc00ad1c891de6ddd3f4465ba9d2d5e3",
-  "ledges": "4176510561d40df3659713cc9320f88aecfe17ceb31df9c481bc006c6ec12474",
+  "ledges": "83689dc2424d6c8fbbadcaeebbfa71791b0cdd9978c48b09a6cc8a5c5ae40335",
   "people": "8fb0e5806c6c79f4077233058334ce992518444d07d632fc06de88cc88a40e9f",
   "planes": "a946e3fdcf605a9a94b8747f2615a3e29fc39d18860bf295a8d6ea191f14c42b",
-  "settle": "2b5511b0f6b53bb48723761d7d58f229917e46dd8037cd5295977d28693b5731",
-  "ways": "652aaa6127fd94734fd4b35d159fda372038a24670de7688d4bb38c00153840a",
+  "settle": "8ac0c32c758d08da7027932fd504239414ae2cd2b215c766014e24bb24c3388f",
+  "ways": "9c257417d1540c63fb3b4cda2c690c0fffd07e8870a3fa727b9d12c289974849",
   "world": "23708bb4c825b1e20188a5659a817fd64935a312914ca571697a1210df33d7e3"
  },
  "code_files": {
@@ -19,7 +19,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "d677cecdffe135b62443ef684ed6ebd05f8f107eddc467fa403b1321a8435d67",
+   "data/overlays/found.json": "16ebdaddd933852e783b89e42d534cdc30a025d81c226d07cf57ced9eb9976b4",
    "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "2c9822f58353a8a7470e5298c60d0ccc4cd722c7df74c60cbf92aedaa2d0de11",
@@ -115,11 +115,11 @@
    "src/shared/map/land_codecs.gd": "54dd0570b15e8a68567d2f4e6c8f9152127fed3ba501b10d0e9c261054981cef",
    "src/shared/map/land_state.gd": "a243152766eb615e173981d6286a76f412b873b42490068cb481e4926af09393",
    "src/shared/map/layout_frames.gd": "c491fedc69436c6f0ba580d1e4c9b45fa1f55a56d7325360203c4cb1f67f14dc",
-   "src/shared/map/layout_pipeline.gd": "f0249131e8597c57240d3177a842e064c24dca02ac9edd14eb5c0350de882923",
+   "src/shared/map/layout_pipeline.gd": "4bbe5c05b5f64247db9e472ac3c84c6737916606e899f659ec34ac0bb3425b83",
    "src/shared/map/layout_placement.gd": "81c87546779dc98e0179f8fb4c0f2dc5082180803bb152f22f6dd28e8e11208e",
    "src/shared/map/legend_home_way.gd": "bf5182d6e90b180dd4a5ecda985f7a49b757a0cb9997c7ed58dc58b435762b97",
    "src/shared/map/map_buildings.gd": "f1f4f8d22496d1b79776fb41d13d77852bd1e835f98b68be768b8f7374c009bc",
-   "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
+   "src/shared/map/map_catalogue.gd": "462159b00b156c91cc0e171811fc1f5632aa70dcff7ca701dcfe77bb08608501",
    "src/shared/map/map_layout.gd": "851ba54ad988e28d22913556881ab6d76ffb77fa873c31fba74193741c7a6210",
    "src/shared/map/map_overlay.gd": "f0021bd7d58db8299f87d3f68dccba13ee3c44701244987bde7660ccad8af48a",
    "src/shared/map/map_presentation.gd": "9ec2e2f32f489aa5e21d970aa615b3415238d58a1048bcd6fa541182c4daa960",
@@ -175,7 +175,7 @@
    "src/shared/map/wall_kit_rule.gd": "e98ba105d2d5da240374f8c869413caa2d168a2e6c7918b1a5460fa290f82165",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
-   "src/shared/map/way_records.gd": "4f28118fd2039db3d7e6f5f4ba4516c3b124b2e3b6ea7e9b094a5b6da14c5861",
+   "src/shared/map/way_records.gd": "e2c85b8a82c59a837b74a2a5ce2f5cb95fd376a07c8a8a82d74e5ab9002fd72e",
    "src/shared/map/way_rules.gd": "60e35b171fde56a4f751ce048015034510d5aa77a4e549ebede8bf357fe28f86",
    "src/shared/map/word_lists.gd": "293d76611516b24c895a2cfb264d1097cfc7795defae84630b118dc9ed1b6abf",
    "src/shared/map/world_surface.gd": "98023d2018fb017414f501ad148e10fe2f44ec70fd4a69aa5f297b4445f9a0ba",
@@ -195,7 +195,7 @@
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
    "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
-   "data/overlays/found.json": "d677cecdffe135b62443ef684ed6ebd05f8f107eddc467fa403b1321a8435d67",
+   "data/overlays/found.json": "16ebdaddd933852e783b89e42d534cdc30a025d81c226d07cf57ced9eb9976b4",
    "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "2c9822f58353a8a7470e5298c60d0ccc4cd722c7df74c60cbf92aedaa2d0de11",
@@ -291,11 +291,11 @@
    "src/shared/map/land_codecs.gd": "54dd0570b15e8a68567d2f4e6c8f9152127fed3ba501b10d0e9c261054981cef",
    "src/shared/map/land_state.gd": "a243152766eb615e173981d6286a76f412b873b42490068cb481e4926af09393",
    "src/shared/map/layout_frames.gd": "c491fedc69436c6f0ba580d1e4c9b45fa1f55a56d7325360203c4cb1f67f14dc",
-   "src/shared/map/layout_pipeline.gd": "f0249131e8597c57240d3177a842e064c24dca02ac9edd14eb5c0350de882923",
+   "src/shared/map/layout_pipeline.gd": "4bbe5c05b5f64247db9e472ac3c84c6737916606e899f659ec34ac0bb3425b83",
    "src/shared/map/layout_placement.gd": "81c87546779dc98e0179f8fb4c0f2dc5082180803bb152f22f6dd28e8e11208e",
    "src/shared/map/legend_home_way.gd": "bf5182d6e90b180dd4a5ecda985f7a49b757a0cb9997c7ed58dc58b435762b97",
    "src/shared/map/map_buildings.gd": "f1f4f8d22496d1b79776fb41d13d77852bd1e835f98b68be768b8f7374c009bc",
-   "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
+   "src/shared/map/map_catalogue.gd": "462159b00b156c91cc0e171811fc1f5632aa70dcff7ca701dcfe77bb08608501",
    "src/shared/map/map_layout.gd": "851ba54ad988e28d22913556881ab6d76ffb77fa873c31fba74193741c7a6210",
    "src/shared/map/map_overlay.gd": "f0021bd7d58db8299f87d3f68dccba13ee3c44701244987bde7660ccad8af48a",
    "src/shared/map/map_presentation.gd": "9ec2e2f32f489aa5e21d970aa615b3415238d58a1048bcd6fa541182c4daa960",
@@ -351,7 +351,7 @@
    "src/shared/map/wall_kit_rule.gd": "e98ba105d2d5da240374f8c869413caa2d168a2e6c7918b1a5460fa290f82165",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
-   "src/shared/map/way_records.gd": "4f28118fd2039db3d7e6f5f4ba4516c3b124b2e3b6ea7e9b094a5b6da14c5861",
+   "src/shared/map/way_records.gd": "e2c85b8a82c59a837b74a2a5ce2f5cb95fd376a07c8a8a82d74e5ab9002fd72e",
    "src/shared/map/way_rules.gd": "60e35b171fde56a4f751ce048015034510d5aa77a4e549ebede8bf357fe28f86",
    "src/shared/map/word_lists.gd": "293d76611516b24c895a2cfb264d1097cfc7795defae84630b118dc9ed1b6abf",
    "src/shared/map/world_surface.gd": "98023d2018fb017414f501ad148e10fe2f44ec70fd4a69aa5f297b4445f9a0ba",
@@ -408,7 +408,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "d677cecdffe135b62443ef684ed6ebd05f8f107eddc467fa403b1321a8435d67",
+   "data/overlays/found.json": "16ebdaddd933852e783b89e42d534cdc30a025d81c226d07cf57ced9eb9976b4",
    "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "2c9822f58353a8a7470e5298c60d0ccc4cd722c7df74c60cbf92aedaa2d0de11",
@@ -502,11 +502,11 @@
    "src/shared/map/land_codecs.gd": "54dd0570b15e8a68567d2f4e6c8f9152127fed3ba501b10d0e9c261054981cef",
    "src/shared/map/land_state.gd": "a243152766eb615e173981d6286a76f412b873b42490068cb481e4926af09393",
    "src/shared/map/layout_frames.gd": "c491fedc69436c6f0ba580d1e4c9b45fa1f55a56d7325360203c4cb1f67f14dc",
-   "src/shared/map/layout_pipeline.gd": "f0249131e8597c57240d3177a842e064c24dca02ac9edd14eb5c0350de882923",
+   "src/shared/map/layout_pipeline.gd": "4bbe5c05b5f64247db9e472ac3c84c6737916606e899f659ec34ac0bb3425b83",
    "src/shared/map/layout_placement.gd": "81c87546779dc98e0179f8fb4c0f2dc5082180803bb152f22f6dd28e8e11208e",
    "src/shared/map/legend_home_way.gd": "bf5182d6e90b180dd4a5ecda985f7a49b757a0cb9997c7ed58dc58b435762b97",
    "src/shared/map/map_buildings.gd": "f1f4f8d22496d1b79776fb41d13d77852bd1e835f98b68be768b8f7374c009bc",
-   "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
+   "src/shared/map/map_catalogue.gd": "462159b00b156c91cc0e171811fc1f5632aa70dcff7ca701dcfe77bb08608501",
    "src/shared/map/map_layout.gd": "851ba54ad988e28d22913556881ab6d76ffb77fa873c31fba74193741c7a6210",
    "src/shared/map/map_overlay.gd": "f0021bd7d58db8299f87d3f68dccba13ee3c44701244987bde7660ccad8af48a",
    "src/shared/map/map_presentation.gd": "9ec2e2f32f489aa5e21d970aa615b3415238d58a1048bcd6fa541182c4daa960",
@@ -561,7 +561,7 @@
    "src/shared/map/wall_kit_rule.gd": "e98ba105d2d5da240374f8c869413caa2d168a2e6c7918b1a5460fa290f82165",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
-   "src/shared/map/way_records.gd": "4f28118fd2039db3d7e6f5f4ba4516c3b124b2e3b6ea7e9b094a5b6da14c5861",
+   "src/shared/map/way_records.gd": "e2c85b8a82c59a837b74a2a5ce2f5cb95fd376a07c8a8a82d74e5ab9002fd72e",
    "src/shared/map/way_rules.gd": "60e35b171fde56a4f751ce048015034510d5aa77a4e549ebede8bf357fe28f86",
    "src/shared/map/word_lists.gd": "293d76611516b24c895a2cfb264d1097cfc7795defae84630b118dc9ed1b6abf",
    "src/shared/map/world_surface.gd": "98023d2018fb017414f501ad148e10fe2f44ec70fd4a69aa5f297b4445f9a0ba",
@@ -846,7 +846,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "d677cecdffe135b62443ef684ed6ebd05f8f107eddc467fa403b1321a8435d67",
+   "data/overlays/found.json": "16ebdaddd933852e783b89e42d534cdc30a025d81c226d07cf57ced9eb9976b4",
    "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "2c9822f58353a8a7470e5298c60d0ccc4cd722c7df74c60cbf92aedaa2d0de11",
@@ -942,11 +942,11 @@
    "src/shared/map/land_codecs.gd": "54dd0570b15e8a68567d2f4e6c8f9152127fed3ba501b10d0e9c261054981cef",
    "src/shared/map/land_state.gd": "a243152766eb615e173981d6286a76f412b873b42490068cb481e4926af09393",
    "src/shared/map/layout_frames.gd": "c491fedc69436c6f0ba580d1e4c9b45fa1f55a56d7325360203c4cb1f67f14dc",
-   "src/shared/map/layout_pipeline.gd": "f0249131e8597c57240d3177a842e064c24dca02ac9edd14eb5c0350de882923",
+   "src/shared/map/layout_pipeline.gd": "4bbe5c05b5f64247db9e472ac3c84c6737916606e899f659ec34ac0bb3425b83",
    "src/shared/map/layout_placement.gd": "81c87546779dc98e0179f8fb4c0f2dc5082180803bb152f22f6dd28e8e11208e",
    "src/shared/map/legend_home_way.gd": "bf5182d6e90b180dd4a5ecda985f7a49b757a0cb9997c7ed58dc58b435762b97",
    "src/shared/map/map_buildings.gd": "f1f4f8d22496d1b79776fb41d13d77852bd1e835f98b68be768b8f7374c009bc",
-   "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
+   "src/shared/map/map_catalogue.gd": "462159b00b156c91cc0e171811fc1f5632aa70dcff7ca701dcfe77bb08608501",
    "src/shared/map/map_layout.gd": "851ba54ad988e28d22913556881ab6d76ffb77fa873c31fba74193741c7a6210",
    "src/shared/map/map_overlay.gd": "f0021bd7d58db8299f87d3f68dccba13ee3c44701244987bde7660ccad8af48a",
    "src/shared/map/map_presentation.gd": "9ec2e2f32f489aa5e21d970aa615b3415238d58a1048bcd6fa541182c4daa960",
@@ -1002,7 +1002,7 @@
    "src/shared/map/wall_kit_rule.gd": "e98ba105d2d5da240374f8c869413caa2d168a2e6c7918b1a5460fa290f82165",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
-   "src/shared/map/way_records.gd": "4f28118fd2039db3d7e6f5f4ba4516c3b124b2e3b6ea7e9b094a5b6da14c5861",
+   "src/shared/map/way_records.gd": "e2c85b8a82c59a837b74a2a5ce2f5cb95fd376a07c8a8a82d74e5ab9002fd72e",
    "src/shared/map/way_rules.gd": "60e35b171fde56a4f751ce048015034510d5aa77a4e549ebede8bf357fe28f86",
    "src/shared/map/word_lists.gd": "293d76611516b24c895a2cfb264d1097cfc7795defae84630b118dc9ed1b6abf",
    "src/shared/map/world_surface.gd": "98023d2018fb017414f501ad148e10fe2f44ec70fd4a69aa5f297b4445f9a0ba",
@@ -1021,7 +1021,7 @@
    "data/door_models.json": "5ea7729a682763adb645fa2bef19d95536f210a8aade8805907ef1d4b63a1a33",
    "data/door_reads.json": "2ed2c66f25e404923664b117e6cb6b69058c8f0fea103915064fbd090de965ab",
    "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
-   "data/overlays/found.json": "d677cecdffe135b62443ef684ed6ebd05f8f107eddc467fa403b1321a8435d67",
+   "data/overlays/found.json": "16ebdaddd933852e783b89e42d534cdc30a025d81c226d07cf57ced9eb9976b4",
    "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
    "data/overlays/instances_hand.json": "30757ee881a341307f1a1fcd62de87b331a3cedf11845e45862c8e05c83eecbb",
    "data/overlays/layout_hand.json": "2c9822f58353a8a7470e5298c60d0ccc4cd722c7df74c60cbf92aedaa2d0de11",
@@ -1114,11 +1114,11 @@
    "src/shared/map/land_codecs.gd": "54dd0570b15e8a68567d2f4e6c8f9152127fed3ba501b10d0e9c261054981cef",
    "src/shared/map/land_state.gd": "a243152766eb615e173981d6286a76f412b873b42490068cb481e4926af09393",
    "src/shared/map/layout_frames.gd": "c491fedc69436c6f0ba580d1e4c9b45fa1f55a56d7325360203c4cb1f67f14dc",
-   "src/shared/map/layout_pipeline.gd": "f0249131e8597c57240d3177a842e064c24dca02ac9edd14eb5c0350de882923",
+   "src/shared/map/layout_pipeline.gd": "4bbe5c05b5f64247db9e472ac3c84c6737916606e899f659ec34ac0bb3425b83",
    "src/shared/map/layout_placement.gd": "81c87546779dc98e0179f8fb4c0f2dc5082180803bb152f22f6dd28e8e11208e",
    "src/shared/map/legend_home_way.gd": "bf5182d6e90b180dd4a5ecda985f7a49b757a0cb9997c7ed58dc58b435762b97",
    "src/shared/map/map_buildings.gd": "f1f4f8d22496d1b79776fb41d13d77852bd1e835f98b68be768b8f7374c009bc",
-   "src/shared/map/map_catalogue.gd": "112a12a8a02f7af62217b56604ff6394ae31ac57c6379abd16acb96e893393a8",
+   "src/shared/map/map_catalogue.gd": "462159b00b156c91cc0e171811fc1f5632aa70dcff7ca701dcfe77bb08608501",
    "src/shared/map/map_layout.gd": "851ba54ad988e28d22913556881ab6d76ffb77fa873c31fba74193741c7a6210",
    "src/shared/map/map_overlay.gd": "f0021bd7d58db8299f87d3f68dccba13ee3c44701244987bde7660ccad8af48a",
    "src/shared/map/map_presentation.gd": "9ec2e2f32f489aa5e21d970aa615b3415238d58a1048bcd6fa541182c4daa960",
@@ -1173,7 +1173,7 @@
    "src/shared/map/wall_kit_rule.gd": "e98ba105d2d5da240374f8c869413caa2d168a2e6c7918b1a5460fa290f82165",
    "src/shared/map/water_flow.gd": "f18a32faff0252ce8f6880a2ca523791bd1116d32d359f7a9c2d241816ebe27c",
    "src/shared/map/water_sheet.gd": "25fed31b47bfb03590bb117e7ff08aea72c2413db84dc30a6cf4b006c73494a1",
-   "src/shared/map/way_records.gd": "4f28118fd2039db3d7e6f5f4ba4516c3b124b2e3b6ea7e9b094a5b6da14c5861",
+   "src/shared/map/way_records.gd": "e2c85b8a82c59a837b74a2a5ce2f5cb95fd376a07c8a8a82d74e5ab9002fd72e",
    "src/shared/map/way_rules.gd": "60e35b171fde56a4f751ce048015034510d5aa77a4e549ebede8bf357fe28f86",
    "src/shared/map/word_lists.gd": "293d76611516b24c895a2cfb264d1097cfc7795defae84630b118dc9ed1b6abf",
    "src/shared/map/world_surface.gd": "98023d2018fb017414f501ad148e10fe2f44ec70fd4a69aa5f297b4445f9a0ba",
@@ -1693,23 +1693,23 @@
   "arg:edges": "59012f9d34ffdb6ac865cf33a6a4826d40e46a26f8d8f87f2016275a6c4466f9",
   "arg:facts": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "arg:facts_hand": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b",
-  "arg:found": "read:6cac7c23a5c1e259fe9c552b31c172423ec8cac09a10b3083a4559a9ba45f215",
-  "arg:ledges": "c7bd2378878a7b9e4f8d9f3ee910bc644434b30b5cf4dc01d02745f81157ef46",
+  "arg:found": "read:c5f2fc08e331c723dd160e5eceaf9ca66886aee8b9419a82b7c3f96ca825df7a",
+  "arg:ledges": "f396c71d8b3cfd34e350fcf17a26cab1eae572a200fc8bf307c591dd8ed5fe07",
   "arg:map": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
   "arg:pandora_areas": "c4c8316c2fc3cc110d1a02df78865441d238eb08271ec26e7124f76c2ae02fc1",
   "arg:pandora_match": "8563cc9622d53d0ad4906829366670c7cecca30060a8d1a3d5823e70f429ff0f",
   "arg:people": "bf63bb75af64691fa03ba03fab54e2de349a13c46d39ea53877c2ef17723355c",
   "arg:readings": "58ed00624462ae522ed129c4d6ea28ce438b483f85241217fb1cdae7db7dabe1",
   "arg:recipe": "83174f47f379dbfe1fec557d5196879df7870406dfbeee2fa131cfd8710f736c",
-  "arg:settle": "aaa95d42c18ea809688aea03526cafe64f1b5ddead02fd620cb78fbe6a0a16e4",
+  "arg:settle": "dc6495c2d76e642fb34eb987b86f73f2586ddfac98dfb89d83d3b2e2b60ceb24",
   "arg:statements": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
-  "arg:ways": "c3404e55625512bcb05b486fd15b3a396ed3e49791b6323d06445f9635732d85",
+  "arg:ways": "f64ba9a129e42ab7a0a1792b83ac2791d77b40820e05424c483eaa2a8135dd78",
   "data/cave_shell_pilot.json": "086d7efc8eb59463f639a6474e6a1211fd0f575d9129567b981419222fd7b3ea",
   "data/cave_shell_waves.json": "92ae85fcb51d3d95885ab04a03887ee33edb485ac8005e012c0a9bf95510316d",
   "data/floor_kinds.json": "ca80d43ab23174d24d55ff5ef3901d70c7524ff7f8599d6bb27337cb5aa8ae27",
   "data/folk_sizes.json": "1196541fd804d9dd6291cf3b64951de27cf5401b0bb67b637b6a46295602d8cc",
   "data/overlays/*.json": "sides:b979205ed94beef873f272e3f242ad9c8fb2d3c4a8483197214e745d752f984e",
-  "data/overlays/found.json": "read:6cac7c23a5c1e259fe9c552b31c172423ec8cac09a10b3083a4559a9ba45f215",
+  "data/overlays/found.json": "read:c5f2fc08e331c723dd160e5eceaf9ca66886aee8b9419a82b7c3f96ca825df7a",
   "data/overlays/gems_hand.json": "ebcc1d01ee72a9c1cf870825ba12d0a5e9d7c016a294131a32b5df4342febd91",
   "data/overlays/heights_hand.json": "d2f4bdc02a9f8e6defa6cf5db1330cdd02b4a0c1e2e2178112ffc8f811746912",
   "data/overlays/house_census.json": "8aa4ebce39a74fb7ad88678470997531e00706a32275393d93074059900bf580",
@@ -1750,7 +1750,7 @@
   "data/world/terrain_facts.json": "bcee67859de0e96df18ad0e15fdeb2f1bbbf9acee5fda6d5eb3862d2b61db0cc",
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b"
  },
- "key": "8e0a050f0a87e60640a89b8a55ae1d5dbb20f4d703116984b5714afa728bd589",
+ "key": "71a2dbf9c8b3d83adeacadc8d63af6d74b7ac53d5c4e40d93a9ee8efa20e48d1",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -1766,7 +1766,7 @@
   },
   "corridors.bin": {
    "bytes": 2453391,
-   "sha256": "a367d62d982672b0f53decefcde29828b16ba31e3c5b8d825ec2e2fe9791c581"
+   "sha256": "74e7469fa4e3fb993b527b1614d16672abfd04baba4c18430e28a8e206ee3abb"
   },
   "cover.bin": {
    "bytes": 196801,
@@ -1785,8 +1785,8 @@
    "sha256": "d71c80483b183f2612316ed61b829f0c3a6846da5cf6623ab7bd995123eefcf9"
   },
   "faces.bin": {
-   "bytes": 73185,
-   "sha256": "dd9542a21721b1b435ea4329e3ae7dba0a54502af9e23fdee881ea5755adfefa"
+   "bytes": 73187,
+   "sha256": "b6cb972781c6079a6fa3742c22b908941f6a33a2ad45f0b2516e22a207d7dae1"
   },
   "far_rivers.bin": {
    "bytes": 140492,
@@ -1794,7 +1794,7 @@
   },
   "found_land.json": {
    "bytes": 181461,
-   "sha256": "95f4ed86beb0e902834311c3fa6135903e438f3b923d4ea59e077ad665a736db"
+   "sha256": "334a142774701feab62d0be936b3076fd2b72a023d2f7832121de94a61eb5e0a"
   },
   "frame_land.bin": {
    "bytes": 123857,
@@ -1810,23 +1810,23 @@
   },
   "height.bin": {
    "bytes": 3711659,
-   "sha256": "f5e4b42836a1ea21ffbf1b1a0053f51193cbd23c1e0e9e898eb5086ee8957e9e"
+   "sha256": "51171d15af6a245d7151123869f89f1da3561885047721d32b20aa9e76f55f72"
   },
   "height_fine.bin": {
-   "bytes": 52447074,
-   "sha256": "fbb64abfd7e2bc185e60281c7708e8f04ac1c844ab04a39442b8009403c9d81a"
+   "bytes": 52447066,
+   "sha256": "206da80286cafaf8a0de4db9f59aa64de15e2bef11d35cc05b5fcee604bcb3b7"
   },
   "heights.json": {
-   "bytes": 4273062,
-   "sha256": "b18319b983e3173d986102828abfc7af4e0cd736613cbe7383b306f5d4ca43ca"
+   "bytes": 4273043,
+   "sha256": "5b9f8bf9108a70cd08285f4c5feb0a8dc4e1dcf2040304d53c987d8bdadc0ae4"
   },
   "landform_groups.json": {
    "bytes": 1120502,
    "sha256": "c7ab05c8c7819e4eb0047a9e7dea26965365cc46f7e4e296c8120cc23ed8c33c"
   },
   "ledges.json": {
-   "bytes": 42450,
-   "sha256": "93411152935db537ef2d8237a3d35b262523d910e1a78a1bdcd9256f30ca8566"
+   "bytes": 42476,
+   "sha256": "5b61f8acc2b90a467349b106c0eeedd8bcb625b2e087970705499526f533d1ee"
   },
   "masses.json": {
    "bytes": 557656,
@@ -1838,7 +1838,7 @@
   },
   "mouth_seats.json": {
    "bytes": 296901,
-   "sha256": "0a1cd27b3d7be3c4c625326b535ee9def9b8247cd5dfe6d952d93c99b04a075e"
+   "sha256": "a378a06ffbba6d4a46b44cd08c9291b281af2517195f22368fad75f1445a3220"
   },
   "paint.bin": {
    "bytes": 2740386,
@@ -1857,8 +1857,8 @@
    "sha256": "bf63bb75af64691fa03ba03fab54e2de349a13c46d39ea53877c2ef17723355c"
   },
   "planes_faces.json": {
-   "bytes": 642908,
-   "sha256": "92cd9d9c6e53083d4c5f5640a7d7aaf1ce30d915c214c1f073b34a68f55da99b"
+   "bytes": 642914,
+   "sha256": "6ca9b8846297f4c6fb93e34bdd9d316f0b5481dd561f9705053e6bed1a173153"
   },
   "play_zones.json": {
    "bytes": 1098494,
@@ -1869,8 +1869,8 @@
    "sha256": "f1268208745c21a374127621d6daa987cda2a0b4ee48a733459c8a7f8a6c1296"
   },
   "rock.bin": {
-   "bytes": 977839,
-   "sha256": "0f4301550e2192a2c863c09a4ef491cf55852173d744de6fbe5cf9f71fd57bb9"
+   "bytes": 977840,
+   "sha256": "4d8b26910141e47f3ffe3a0138dde19a7a605dde22a3b1258cdfc9bf72010505"
   },
   "room_floors.json": {
    "bytes": 39288,
@@ -1878,7 +1878,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248367,
-   "sha256": "cab91eeb579bd18d9711863bcff0283d1e259b4f2c66182a459a0a04afb00569"
+   "sha256": "39946a0b81e1922f61d99bd4b4d1818099ccfaa43a61fe52179ba405c0858fce"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -1897,8 +1897,8 @@
    "sha256": "dd1a321c941d8137d90edf56906e6de0d138597de9839a5c935650e73a8cb85f"
   },
   "side_pieces.bin": {
-   "bytes": 10887173,
-   "sha256": "0cb222199bf14fe252afa424a8f9981ea1bf4bb4eb17a93b87688b0cfc25ff95"
+   "bytes": 10887289,
+   "sha256": "d8375d4a51f38ec6d525c061f8369338880fb83d4031a3e5a4c8db24befa93e0"
   },
   "side_probes.json": {
    "bytes": 451062,
@@ -1906,23 +1906,23 @@
   },
   "side_ways.json.gz": {
    "bytes": 440676,
-   "sha256": "3a33399fb1ffab949bfa0cccc39faf380f8bcc43a7da92d27b930b69f3dd0f07"
+   "sha256": "8d2278f80b0f94f727ccf7b9851fe1c150d8694db0ebde2147e73bbfe575e8f1"
   },
   "sides.json": {
    "bytes": 11444523,
-   "sha256": "6d57ae8bb033097758c3e4be85a6ea4bd3311ff563b45452cf27e19baeff24cd"
+   "sha256": "f5e366e4894191989dbfea4e21a78ac0cb3f9727ab7cdf1bfad5137517ee0bd3"
   },
   "sites.json": {
    "bytes": 1402461,
    "sha256": "6d6768fc28df52f206e6b64a6d0b6d2e424f92a3833241bbb64ced2ac4622fa0"
   },
   "steps.json": {
-   "bytes": 81940,
-   "sha256": "3643da2bcae91f8e327fee156d407f8ec602717ef0f159bed1c36cec8486fdab"
+   "bytes": 81941,
+   "sha256": "7a03649dfcb348e376122b37eeea49163a7bd927b62f86145a696c36f0e412a7"
   },
   "surface.json": {
-   "bytes": 9551380,
-   "sha256": "398b64309bcc959c571d785ff5cc951ec8f137882c1b3ed9397e1d0d20be62dc"
+   "bytes": 9551382,
+   "sha256": "dfeb8d3363047465dfe976bccc375504c0bdfaed8b6efdcf116299e05b017835"
   },
   "surface_mask.bin": {
    "bytes": 3090,
@@ -1945,12 +1945,12 @@
    "sha256": "ec6613bac2569cc05dc2721915b48da71326287d7c2c9f1aea1544587b898282"
   },
   "ways.json.gz": {
-   "bytes": 2832559,
-   "sha256": "91e83240c7c10f524251e83fb17d0e8ee2b90747350c6d5e9f4e185994023d16"
+   "bytes": 2831940,
+   "sha256": "d72417f1d2c992a3603a2851ec475d4d2253661f0ab82007677eef7fc503266d"
   },
   "world.json": {
-   "bytes": 2913588,
-   "sha256": "f9edbc3e1e11a0ac3ac721761a193c3f721c49109d7d2194e8f5f362acc1c3e0"
+   "bytes": 2913590,
+   "sha256": "7d4faac86e0996876ab2d859676eb7d561088f69fa2ae691deb2385017fc25c3"
   }
  },
  "schema": 1,
