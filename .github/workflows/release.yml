@@ -252,6 +252,13 @@ jobs:
           # As build.sh's override.cfg, without the pack loader (one pack here): the embedded MMapper core, its own user
           # folder. The preset packs it; Godot reads res://override.cfg at start.
           printf '[application]\n\nconfig/use_custom_user_dir=true\nconfig/custom_user_dir_name="indemma"\n\n[indemma]\n\nlink/default="embedded"\n' > override.cfg
+          # Godot exports for arm64 (so universal) only with ETC2/ASTC textures: imported here only, beside S3TC/BPTC (a
+          # checkout imports no ASTC; the Mac runner's import takes the time)
+          python3 - <<'PY'
+          text = open("project.godot").read()
+          assert "\n[rendering]\n" in text
+          open("project.godot", "w").write(text.replace("\n[rendering]\n", "\n[rendering]\n\ntextures/vram_compression/import_etc2_astc=true\n", 1))
+          PY
           du -sh data/world assets/ground assets/mountain assets/nature native/bin
       - name: Godot ${{ env.GODOT }} (the macOS editor)
         uses: actions/cache@v4
