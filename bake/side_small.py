@@ -283,14 +283,14 @@ def model_unseen(world, e, over, rec=None):
                                                     beside=any(o in over for o in faces if o != r))]
 
 
-def whole_buildings(inside, over, edges):
-    """`inside` ({key: the side's own building rooms}, under_model()) with each list grown to its whole building: the rooms a model stands over
-    ("building" or "storey", `over`) joined by any side of `edges` between two of them, as union_rooms() joins them. The client shows such a wall
-    while the body stands in one of the listed rooms (InsideOnly.shows()), and the model is off from any room of it: listed with the side's own
-    room alone, a house's walls stood only round the room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for
-    the room the char is standing in")."""
-    joined = [[r for r in (e.get("a"), e.get("b")) if r and over.get(r) in ("building", "storey")] for e in edges]
-    return union_rooms(inside, [pair for pair in joined if len(pair) == 2])
+def whole_buildings(inside, building_of):
+    """`inside` ({key: the side's own building rooms}, under_model()) with each list grown to its whole building: every room building_of()
+    gives the id of one of the list's own rooms (union_rooms() on building_of). The client shows such a wall while the body stands in one of the listed rooms
+    (InsideOnly.shows()), and the model is off from any room of it: listed with the side's own room alone, a house's walls stood only round the
+    room the body was in (FIX.653, the user 2026-11-25 at 6165: "Miniature draws rooms only for the room the char is standing in"). A party wall
+    between two houses shows from both, but no other wall of the neighbour is pulled in (FIX.768: The Wavecrest Tavern 110566 showed every kit
+    wall of the Well-kept House 110630 round its standing model)."""
+    return union_rooms(inside, building_of)
 
 
 def seen_inside(world, inside, laid):
@@ -302,26 +302,51 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
-def union_rooms(inside, links=()):
-    """`inside` ({key: rooms}) with every list the union of all rooms joined to its own, by a list holding them together or by a pair of `links`:
-    one building's rooms, one list (whole_buildings(), side_frames.inside_only())."""
-    parent = {}
+BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a building model stands over (a way-in model's "portal" room is its own)
+
+
+def building_of(over, edges):
+    """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
+    instance of the model, MapBuildings.key_of()'s cluster that MapRoof.named_house_model() stands one model over: rooms joined by a WAY of
+    `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
+    nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
+    building.rooms; a room no model stands over has no building (None from .get())."""
+    parent = {r: r for r, kind in over.items() if kind in BUILT_KINDS}
 
     def find(room):
-        parent.setdefault(room, room)
         while parent[room] != room:
             parent[room] = parent[parent[room]]
             room = parent[room]
         return room
 
-    for rooms in list(inside.values()) + list(links):
-        rooms = [find(r) for r in rooms]
-        for other in rooms[1:]:
-            parent[find(other)] = find(rooms[0])
-    groups = defaultdict(set)
-    for room in list(parent):
-        groups[find(room)].add(room)
-    return {key: sorted(set().union(*(groups[find(r)] for r in rooms))) if rooms else list(rooms) for key, rooms in inside.items()}
+    for e in edges:
+        a, b = e.get("a"), e.get("b")
+        if a in parent and b in parent and (e.get("exit_a") or e.get("exit_b")):
+            ra, rb = find(a), find(b)
+            if ra != rb:
+                parent[max(ra, rb, key=_room_order)] = min(ra, rb, key=_room_order)
+    return {r: find(r) for r in parent}
+
+
+def _room_order(room):
+    """A room id's order: by number (the map's ids), a name after (synthetic tests)."""
+    return (0, int(room), "") if str(room).isdigit() else (1, 0, str(room))
+
+
+def table_buildings(table):
+    """building_of() of a whole edge table (table_over() and every edge): set beside `over` wherever a pass lays a building's kit walls, so a
+    storey's or a frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
+    return building_of(table_over(table), table.get("edges") or ())
+
+
+def union_rooms(inside, building_of):
+    """`inside` ({key: rooms}) with every list the union of the whole buildings of its own rooms (`building_of` {room: id}, building_of()): a
+    party wall's list holds both houses, each house's other walls its own rooms only. A room with no building stays as itself. The one join
+    rule of a building's rooms (whole_buildings()); rooms are never joined by a list naming them together, nor by an edge."""
+    rooms_of = defaultdict(set)
+    for room, owner in building_of.items():
+        rooms_of[owner].add(room)
+    return {key: sorted(set(rooms).union(*(rooms_of[building_of[r]] for r in rooms if r in building_of))) for key, rooms in inside.items()}
 
 
 def inside_kit(rec):

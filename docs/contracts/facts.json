@@ -525,6 +525,37 @@
    "state": "settled"
   },
   {
+   "id": "building.rooms",
+   "sees": "which rooms are one building under one model instance: the rooms a building model's kit walls show from with the model taken off (the header's `inside_only`); a party wall shows from both houses, every other wall from its own house only, never a neighbour's walls round its standing model",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_small.py:building_of",
+   "record": "data/world/side_pieces.bin (header inside_only)",
+   "readers": [
+    "bake/side_small.py",
+    "bake/side_pieces.py",
+    "bake/side_frames.py",
+    "bake/side_compose.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/inside_only.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "union_rooms\\((?!.*building_of)",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.768: whole_buildings()' edge join and side_frames.inside_only()'s second join deleted; union_rooms() takes building_of"
+    }
+   ],
+   "guards": [
+    "tests/test_building_rooms.py",
+    "tests/test_side_small.py"
+   ],
+   "drawn_check": "tests/test_building_rooms.py Shipped (the baked header's inside_only lists read against the edge table's buildings: none reaches into another building)",
+   "ticket": "FIX.768",
+   "state": "settled"
+  },
+  {
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
