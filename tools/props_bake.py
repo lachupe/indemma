@@ -1052,9 +1052,6 @@ def plan(mm, keys, readings, dump, reg, rules, hand=None, regions=None, sets=Non
     rooms, baked, unkeyed, unseen = {}, {}, 0, 0
     for i in sorted(keys):
         key = keys[i]
-        if key.startswith('local:'):
-            unkeyed += 1     # no stable overlay key: an entry here would never reach the game
-            continue
         if i not in dump:
             unseen += 1
             continue

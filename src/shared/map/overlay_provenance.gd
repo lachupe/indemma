@@ -147,7 +147,7 @@ static func quick_patch(overlay: MapOverlay, path: String, group: String, key: S
 		var stored: String = catalogue.fingerprint_key(key)
 		if not stored.is_empty():
 			keys.append(stored)
-		keys.append(MapCatalogue.LOCAL_PREFIX + catalogue.source_hash + ":" + key)
+		keys.append(MapCatalogue.LINEAGE_PREFIX + key)
 	var found: Dictionary = {}
 	for name: String in keys:
 		var needle: String = JSON.stringify(name)

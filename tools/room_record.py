@@ -437,7 +437,7 @@ def build_record(src, rid, key):
     return {
         'key': key, 'id': rid, 'server_id': mm['server'] or None, 'name': mm['name'], 'area': area, 'terrain': mm['terrain'],
         'flags': sorted(mm.get('load') or []), 'text_hash': (rr or {}).get('text_hash'),
-        'readings': 'none' if key.startswith('local:') or not rr else 'rr-6',
+        'readings': 'none' if not rr else 'rr-6',
         'ceiling': ({k: ceil[k] for k in ('ceiling_rise', 'ceiling_hall') if k in ceil} if ceil else None),
         'groups': out_groups,
         'notice': ({'what': top[2]['what'], 'source': top[2]['source'], 'group': top[1]} if top and top[0] > 0 else None),

@@ -97,6 +97,6 @@ def load():
 
 
 def resolve(d, k):
-    if k.startswith('local:'):
-        return k.rsplit(':', 1)[1]
+    if k.startswith('id:'):
+        return k.split(':', 1)[1]
     return d['tomap'].get(k)

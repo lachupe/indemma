@@ -13,8 +13,8 @@ extends SceneTree
 # seed and anchor; and a space's own id and the frame of a room's position or size, where they embed a
 # room's key (`house:2447` is `house:fp:...`). A map id is read as the room with that id in the map named,
 # which must be the export the file was written against. An entry that recorded the `server_id` it was
-# written against is keyed by that id. An old key by an export's hash, `local:<hash>:<map id>`, is
-# rewritten only against the export with that hash. A map id of a room with a MUME id becomes `mume:<id>`
+# written against is keyed by that id. A key by map id within the map's lineage, `id:<map id>`, is
+# read as that room (MapCatalogue.room_of_key()) and rewritten to its key in the map named. A map id of a room with a MUME id becomes `mume:<id>`
 # as a room key, and is left as it is, and said, inside a space's id, which the rules make from the MUME id
 # anyway. A key the map cannot resolve is kept and said. Two keys that come to name one room are merged
 # as the game merges them when it reads a file (MapOverlay.bind_rooms()).

@@ -1,15 +1,34 @@
-"""The overlay's room keys, in Python (ARCH.12): `mume:<server id>`, `fp:<fingerprint>`, `local:<export sha256>:<id>`.
+"""The overlay's room keys, in Python (ARCH.12): `mume:<server id>`, else `id:<map id>`; `fp:<fingerprint>` read as a fallback.
 
-One rule, mirrored by RoomKey (src/shared/map/room_key.gd; MapCatalogue.index_fingerprints() and fingerprint_text()) and, for the
-fingerprint alone, by MMapper's RoomFingerprint (src/map/RoomFingerprint.cpp). tests/fixtures/room_keys.json holds all three
-to the same rooms and the same keys: tests/test_room_keys.py here, tests/overlay_keys_smoke.gd on the client and
-MMapper's TestMapStorage. Moved verbatim from tools/pandora_match.py, which re-exports every name for one release.
+One rule, mirrored by MapCatalogue.fingerprint_key() and room_of_key() (src/shared/map/map_catalogue.gd; RoomKey,
+src/shared/map/room_key.gd, asks them) and, for the fingerprint alone, by MMapper's RoomFingerprint
+(src/map/RoomFingerprint.cpp). tests/fixtures/room_keys.json holds all three to the same rooms and the same keys:
+tests/test_room_keys.py here, tests/overlay_keys_smoke.gd on the client and MMapper's TestMapStorage. Moved verbatim
+from tools/pandora_match.py, which re-exports every name for one release.
+
+FIX.915: a room without a server id is keyed by its MMapper map id, `id:<map id>`, which MMapper keeps across saves and exports
+of one map (its lineage: data/world/map_lineage.json, checked by lineage()). Before, such rooms were keyed `fp:<fingerprint>`,
+their content (an edit of their words, a neighbour's name or an exit renamed them), and the ones alike to another even so
+`local:<sha256 of the map file>:<map id>`, which any edit of any room turned off. The fingerprint stays as the matcher that
+reads an `fp:` key still held somewhere (fingerprint_keys(), resolver()).
 """
 import collections
 import hashlib
+import json
+import os
+
 from bake import vocab
 
 LETTER = {letter: letter.upper() for letter in vocab.names()}
+SERVER_PREFIX = 'mume:'
+FINGERPRINT_PREFIX = 'fp:'
+LINEAGE_PREFIX = 'id:'
+# The map lineage the `id:` keys of data/ are of (MapCatalogue.LINEAGE_FILE): anchors {map id: server id}.
+LINEAGE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'world', 'map_lineage.json')
+# lineage(): fewer anchors than this in a map is a map too small to judge ("unchecked": a test's map); of those it has,
+# at least this share must carry the anchor's server id, or the map is of another lineage (MapCatalogue.check_lineage()).
+LINEAGE_MIN_ANCHORS = 8
+LINEAGE_SHARE = 0.75
 
 
 def file_hash(path, kind):
@@ -35,26 +54,94 @@ def fingerprint_text(mm, i, extended=False):
     return text + '\n' + '\n'.join(descs) if extended else text
 
 
-def overlay_keys(mm, source_hash=''):
-    """MMapper id -> `mume:<server id>`, else `fp:<fingerprint>`, else `local:<export sha256>:<id>`."""
-    digest = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
-    keys, groups = {}, collections.defaultdict(list)
+def _digest(text):
+    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
+
+
+def overlay_keys(mm, _unused=None):
+    """MMapper id -> the room's key: `mume:<server id>`, else `id:<map id>` (MapCatalogue.stable_key(), FIX.915). A key is the
+    room's identity, never its content and never the file: the map id is MMapper's, kept across saves and exports of one map.
+
+    `_unused` was the export's sha256 (or a salt such as 'reading') the old `local:<hash>:<id>` keys carried; it keys
+    no room since FIX.915 and is ignored, so callers that still pass it are unchanged."""
+    return {i: SERVER_PREFIX + room['server'] if room.get('server') else LINEAGE_PREFIX + str(i) for i, room in mm.items()}
+
+
+def fingerprint_keys(mm):
+    """MMapper id -> `fp:<fingerprint>` for the rooms without a server id whose fingerprint is theirs alone (own, else with the
+    neighbours' descriptions counted; MapCatalogue.index_fingerprints()). No longer a key a file is written with (FIX.915): the
+    fallback matcher that reads an `fp:` key an older file or tool still holds (resolver())."""
+    out, groups = {}, collections.defaultdict(list)
     for i, room in mm.items():
-        if room.get('server'):
-            keys[i] = 'mume:' + room['server']
-        else:
-            groups[digest(fingerprint_text(mm, i))].append(i)
+        if not room.get('server'):
+            groups[_digest(fingerprint_text(mm, i))].append(i)
     wider = collections.defaultdict(list)
     for own, ids in groups.items():
         if len(ids) == 1:
-            keys[ids[0]] = 'fp:' + own
+            out[ids[0]] = FINGERPRINT_PREFIX + own
         else:
             for i in ids:
-                wider[digest(fingerprint_text(mm, i, True))].append(i)
+                wider[_digest(fingerprint_text(mm, i, True))].append(i)
     for own, ids in wider.items():
         if len(ids) == 1 and own not in groups:
-            keys[ids[0]] = 'fp:' + own
-        else:
-            for i in ids:
-                keys[i] = 'local:%s:%d' % (source_hash, i)
-    return keys
+            out[ids[0]] = FINGERPRINT_PREFIX + own
+    return out
+
+
+def read_lineage(path=LINEAGE_FILE):
+    """{"lineage", "anchors": {map id: server id}} of data/world/map_lineage.json; {} where there is none."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def lineage(mm, record=None):
+    """How map `mm` stands against the lineage the `id:` keys are of (MapCatalogue.check_lineage()): ("same" | "other" |
+    "unchecked", why). "other" is a map numbered by another lineage (another player's map, a renumbered or compacted
+    one): its `id:` keys name nothing. "unchecked": no record, or a map holding fewer than LINEAGE_MIN_ANCHORS anchors."""
+    record = read_lineage() if record is None else record
+    anchors = record.get('anchors') or {}
+    if not anchors:
+        return 'unchecked', 'no lineage record'
+    present = [(int(i), s) for i, s in anchors.items() if int(i) in mm]
+    if len(present) < LINEAGE_MIN_ANCHORS:
+        return 'unchecked', '%d of %d anchors in the map' % (len(present), len(anchors))
+    same = sum(1 for i, s in present if str(mm[i].get('server') or '') == str(s))
+    if same < LINEAGE_SHARE * len(present):
+        return 'other', ('only %d of %d anchors carry their server id: the map is not of lineage %s, so its `id:` keys '
+                         'name nothing' % (same, len(present), record.get('lineage', '?')))
+    return 'same', '%d of %d anchors' % (same, len(present))
+
+
+def resolver(mm, record=None):
+    """A function: stored key -> the MMapper id (int) it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes
+    made once, for many keys. `id:<n>` is room n wherever the map is of the keys' lineage (lineage(); also a room that gained
+    a server id since); `mume:` the room with that server id; an old `fp:` key, the fallback matcher's: the room
+    fingerprint_keys() gives it, else the one room with that own fingerprint."""
+    index = {k: i for i, k in overlay_keys(mm).items()}
+    matched = {k: i for i, k in fingerprint_keys(mm).items()}
+    verdict = lineage(mm, record)[0]
+    own = {}
+
+    def resolve(key):
+        if key in index:
+            return index[key]
+        if key.startswith(LINEAGE_PREFIX):
+            number = key[len(LINEAGE_PREFIX):]
+            return int(number) if number.isdigit() and verdict != 'other' and int(number) in mm else None
+        if key.startswith(FINGERPRINT_PREFIX):
+            if key in matched:
+                return matched[key]
+            if not own:
+                for i in mm:
+                    own.setdefault(_digest(fingerprint_text(mm, i)), []).append(i)
+            alike = own.get(key[len(FINGERPRINT_PREFIX):], [])
+            return alike[0] if len(alike) == 1 else None
+        return None
+    return resolve
+
+
+def room_of_key(mm, key, record=None):
+    """The MMapper id stored key `key` names in `mm`, or None (one key; resolver() for many)."""
+    return resolver(mm, record)(key)

@@ -24,7 +24,7 @@ def room(name, desc, server="", exits=None):
 
 
 def old_map():
-    # 1 and 2 look alike even with their neighbours (two dead ends off 3), so they are `local:`; 4 is `fp:`.
+    # 1 and 2 look alike even with their neighbours (two dead ends off 3), so they are `id:`; 4 is `fp:`.
     return {1: room("Field", "Grass.", exits={"e": 3}), 2: room("Field", "Grass.", exits={"e": 3}),
             3: room("Crossing", "Ways.", "300", {"w": 1}), 4: room("Hill", "A hill.")}
 
@@ -38,23 +38,24 @@ class MapRekeyTest(unittest.TestCase):
         old_keys = keys.overlay_keys(old, OLD_HASH)
         self.assertEqual(table[old_keys[4]], "mume:400")
         self.assertEqual(table[old_keys[1]], "mume:100")
-        self.assertTrue(old_keys[1].startswith("local:" + OLD_HASH))
+        self.assertEqual(old_keys[1], "id:1")
         # 2 has no look-alike left without an id: its own fingerprint now names it.
         self.assertTrue(table[old_keys[2]].startswith("fp:"))
         self.assertNotIn("mume:300", table)
 
-    def test_local_keys_follow_the_new_file(self):
+    def test_id_keys_outlast_a_new_file(self):
+        # FIX.915: a room alike to another is keyed by its map id, which a new export of the same map keeps: nothing to rekey.
         table = map_rekey.key_changes(old_map(), OLD_HASH, old_map(), NEW_HASH)
-        self.assertEqual(table, {f"local:{OLD_HASH}:{i}": f"local:{NEW_HASH}:{i}" for i in (1, 2)})
+        self.assertEqual(table, {})
 
     def test_rewrite_replaces_whole_keys_only(self):
-        table = {"fp:0123456789ab": "mume:7", f"local:{OLD_HASH}:1": f"local:{NEW_HASH}:1"}
+        table = {"fp:0123456789ab": "mume:7", "id:1": "mume:9"}
         text = ('{"fp:0123456789ab": 1, "house:fp:0123456789ab": 2, "fp:0123456789abc": 3, '
-                f'"local:{OLD_HASH}:1": 4, "local:{OLD_HASH}:12": 5}}')
+                '"id:1": 4, "id:12": 5, "special:id:1": 6, "space_id:1": 7}')
         out, counts = map_rekey.rewrite_text(text, table)
         self.assertEqual(out, ('{"mume:7": 1, "house:mume:7": 2, "fp:0123456789abc": 3, '
-                               f'"local:{NEW_HASH}:1": 4, "local:{OLD_HASH}:12": 5}}'))
-        self.assertEqual(counts, {("fp", "mume"): 2, ("local", "local"): 1})
+                               '"mume:9": 4, "id:12": 5, "special:mume:9": 6, "space_id:1": 7}'))
+        self.assertEqual(counts, {("fp", "mume"): 2, ("id", "mume"): 2})
 
     def test_a_moved_server_id_follows_its_room(self):
         old = old_map()

@@ -18,7 +18,7 @@ static func of(table: Dictionary, catalogue: MapCatalogue, id: String, direction
 	if catalogue == null or not catalogue.rooms.has(id):
 		return {}
 	var server: String = str(catalogue.rooms[id].get("server_id", ""))
-	var key: String = "mume:%s" % server if not server.is_empty() else catalogue.fingerprint_key(id)
+	var key: String = catalogue.stable_key(id)
 	var row: Variant = (table.get(key, {}) as Dictionary).get(direction, null)
 	if not row is Array or (row as Array).is_empty():
 		return {}
