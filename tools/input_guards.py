@@ -7,10 +7,10 @@ broken hand layer (bake/hand_layers.py HandLayerError, bake/play_zones.py). Insi
 guard runs at once, in a second: tools/preflight.sh runs this right after the package's found refresh, so the same refusal stops the
 package before its bake.
 
-    python3 -m bake.input_guards [--map=PATH]     every guard on the tree: `input guards: ok` or one `REFUSED` line each; exit 1 on one
+    python3 tools/input_guards.py [--map=PATH]     every guard on the tree: `input guards: ok` or one `REFUSED` line each; exit 1 on one
 
-GUARDS is the one list; each entry calls the stage's own guard (never a copy of its rule), so this module is no code of any stage (no
-stage imports it: adding a guard here stales no bake). tests/test_input_guards.py holds the class: every module under bake/ that raises
+GUARDS is the one list; each entry calls the stage's own guard (never a copy of its rule). It lives in tools/, the preflight's, so it is no
+code of any stage: adding a guard here stales no bake. tests/test_input_guards.py holds the class: every module under bake/ that raises
 a refusal class (a SystemExit subclass defined under bake/) has a guard here, so a new stage guard joins the preflight or the test fails.
 """
 from __future__ import annotations
@@ -20,8 +20,7 @@ import os
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 

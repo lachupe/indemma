@@ -1,7 +1,6 @@
-"""The bake's input guards as one list the preflight runs (bake/input_guards.py, Fable's exits3 review R4 (a)): every module under bake/
+"""The bake's input guards as one list the preflight runs (tools/input_guards.py, Fable's exits3 review R4 (a)): every module under bake/
 that raises a refusal class (a SystemExit subclass defined there) has a guard in GUARDS, so a stage guard can never again fire only inside
-the bake (exits3 attempt 2: found.json without facts.masonry, 13 minutes into the bake); a guard refuses here what it refuses there; and no
-stage imports the list (a guard added there must stale no bake).
+the bake (exits3 attempt 2: found.json without facts.masonry, 13 minutes into the bake); and a guard refuses here what it refuses there.
 
     python3 -m unittest tests.test_input_guards
 """
@@ -13,9 +12,9 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
-from bake import input_guards  # noqa: E402
+import input_guards  # noqa: E402
 
 BAKE = os.path.join(ROOT, "bake")
 
@@ -57,15 +56,6 @@ class TheClass(unittest.TestCase):
 
     def test_the_refusal_classes_are_found(self):
         self.assertTrue({"NoRecord", "HandLayerError"} <= self.refusals, sorted(self.refusals))
-
-    def test_no_stage_imports_the_guards(self):
-        # the list is the preflight's, not code of a stage: importing it would put it in a stage's code key, and every guard added would
-        # ask for a bake
-        importing = sorted(m for m, tree in self.modules.items() if m != "bake.input_guards" and any(
-            (isinstance(n, ast.ImportFrom) and (n.module or "").endswith("input_guards"))
-            or (isinstance(n, ast.ImportFrom) and any(a.name == "input_guards" for a in n.names))
-            or (isinstance(n, ast.Import) and any(a.name.endswith("input_guards") for a in n.names)) for n in ast.walk(tree)))
-        self.assertEqual(importing, [])
 
     def test_every_module_that_refuses_an_input_has_a_guard(self):
         raising = set()

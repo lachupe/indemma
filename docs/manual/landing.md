@@ -109,7 +109,7 @@ committed data and no file the bake writes; `--why` gives every module's class),
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
-(`python3 -m bake.input_guards`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
+(`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
 bake-only files come from the release keep by their recorded sums). A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and

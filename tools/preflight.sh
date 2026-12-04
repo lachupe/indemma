@@ -12,7 +12,7 @@
 #   2. every map-bound file made from the map (tools/preflight.py map-bound; --map, else the store's map, as the found step uses);
 #   3. each SPEC (the hand specs the package applied) through `tools/place_by_hand.py check` (a Godot probe of the shipped layers):
 #      a STALE, LOST or CLASH line fails, the hand line did not take; exits that do not meet are counted, not failed (layout state);
-#   4. the bake's input guards (python3 -m bake.input_guards, under a second): every stage's refusal of an input it cannot trust, run on
+#   4. the bake's input guards (python3 tools/input_guards.py, under a second): every stage's refusal of an input it cannot trust, run on
 #      the tree as the found step left it (Fable's exits3 review R4 (a): attempt 2 stopped 13 minutes into its bake on found.json
 #      without facts.masonry, which this says at once);
 #   5. the side rules T0-T10 with this tree's code on the kept release's world (tools/preflight.py sides, about two and a half minutes,
@@ -42,7 +42,7 @@ if (( dry )); then
   echo "preflight:   2. tools/preflight.py map-bound --map=${map:-$(python3 tools/store_paths.py map 2>/dev/null)}"
   if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
-  echo "preflight:   4. python3 -m bake.input_guards (the bake's input guards)"
+  echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
   echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world)"
   exit 0
 fi
@@ -53,7 +53,7 @@ tools/py_tests.sh "$out/python" "${modules[@]}" > "$out/python-runner.log" 2>&1 
 python_pid=$!
 nice -n "$NICE" python3 tools/preflight.py sides ${map:+"--map=$map"} "--scratch=$out/sides" > "$out/sides.log" 2>&1 &
 sides_pid=$!
-if python3 -m bake.input_guards ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
+if python3 tools/input_guards.py ${map:+"--map=$map"} > "$out/input-guards.log" 2>&1; then
   echo "preflight: $(tail -n 1 "$out/input-guards.log")"
 else
   status=1

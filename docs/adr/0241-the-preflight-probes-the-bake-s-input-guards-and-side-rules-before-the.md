@@ -14,9 +14,9 @@ after the found refresh (seconds); (b) the side rules T0-T10 ... with the merged
 is a red before the bake."
 
 ## Decision
-- `tools/preflight.sh` (land_package step 5a, after the found refresh) runs `python3 -m bake.input_guards`: every bake stage's own
-  input guard (`bake/input_guards.py` GUARDS), at once. Every module under `bake/` that raises a refusal class (a SystemExit subclass
-  defined there) has a guard in that list (tests/test_input_guards.py); no stage imports the list, so a new guard stales no bake.
+- `tools/preflight.sh` (land_package step 5a, after the found refresh) runs `python3 tools/input_guards.py`: every bake stage's own
+  input guard (`tools/input_guards.py` GUARDS), at once. Every module under `bake/` that raises a refusal class (a SystemExit subclass
+  defined there) has a guard in that list (tests/test_input_guards.py); the list is a tool, no stage's code, so a new guard stales no bake.
 - It runs `tools/preflight.py sides` beside the Python tier: `bake/side_pieces.stage()` (the bake's one side path) with the package's
   code on the shipped world, completed from the release keep by the manifest's recorded sums. A rule failure or a crash is a red; a
   world it cannot complete (no keep) is a warning.
@@ -33,4 +33,4 @@ other rules are not probed: they read check-only files (rock.bin, corridors.bin)
 release's verify read them.
 
 ## Sources
-storage `coordinator/FABLE-REVIEW-exits3.md`; `tools/preflight.sh`, `tools/preflight.py`, `bake/input_guards.py`, `bake/stale.py`.
+storage `coordinator/FABLE-REVIEW-exits3.md`; `tools/preflight.sh`, `tools/preflight.py`, `tools/input_guards.py`, `bake/stale.py`.
