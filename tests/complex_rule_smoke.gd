@@ -5,11 +5,12 @@ extends "res://tests/test_support.gd"
 # easily. Only if the room descriptions, room type (cave, crevice maybe) strongly suggest that the change is needed."). On made-up rooms:
 #
 # - an area that says `complex: true` with a culture that has a wall kit is a complex; one without the flag, or of a people with no kit, is not;
-# - every walled room of it resolves to the complex's kit and masonry -- a hall whose reading says rough stone, one whose rough walls
+# - every walled room of it resolves to the complex's masonry -- a hall whose reading says rough stone, one whose rough walls
 #   are a neighbour's (`how.walls: building`), a tunnel of the people with no word of its walls, a cavern its words call carved, a room
-#   whose weak reading names another people -- with no wall look of its own, and a floor of rock becomes the paving;
+#   whose weak reading names another people -- with no wall look of its own, and a floor of rock becomes the paving; the kit is its
+#   people's (PlacePeople, a made-up record here: O1, the complex's culture decides no room's people or kit);
 # - its state stays its own: an abandoned mine wears the ruined kit;
-# - a room is the natural rock, with no kit, only by its own words or type: walls of living rock stated and no word of work, words
+# - a room is the natural rock (FIX.803: the dwarves' cut rock, `dwarven_cut`, unless a hand states it natural) only by its own words or type: walls of living rock stated and no word of work, words
 #   that call it natural, a fissure or a lair by name with no builder read, a passage nobody is read to have built;
 # - a word of work wins over all of those (a cavern "excavated with utmost skill" with stated rock walls is the complex's);
 # - a room's own words of timber walls, or of another people, keep its own look;
@@ -37,7 +38,7 @@ func run() -> void:
 		# id, terrain, name, description, materials, wears, kit, what
 		["1", "CITY", "Great Hall", "Though the floor is perfectly even, the walls are rough, filled with small niches.", rough, "complex", "dwarven", "a hall of rough walls"],
 		["2", "CITY", "By the Pool", "The area around you is rough.", {"walls": "rough_stone", "family": "worked", "floor": "rock", "how": {"walls": "building", "floor": "stated"}},
-			"natural", "", "rough walls taken from a neighbour and no builder read: the rock"],
+			"natural", "dwarven_cut", "rough walls taken from a neighbour and no builder read: the rock"],
 		["3", "CITY", "By the Pool", "The area around you is rough.",
 			{"walls": "rough_stone", "family": "worked", "culture": "dwarven", "floor": "rock", "how": {"walls": "building", "culture": "building"}},
 			"complex", "dwarven", "the same with its place's people"],
@@ -46,17 +47,17 @@ func run() -> void:
 		["6", "INDOORS", "Smithy", "A large cavern, excavated with utmost skill. Straight walls of hard rock.",
 			{"walls": "living_rock", "family": "natural", "culture": "dwarven", "how": {"walls": "stated"}},
 			"complex", "dwarven", "stated rock walls, but a word of work"],
-		["7", "TUNNEL", "Store", "Barrels stand here.", {"culture": "mannish", "how": {"culture": "guess"}}, "complex", "dwarven", "a weak reading of another people"],
+		["7", "TUNNEL", "Store", "Barrels stand here.", {"culture": "mannish", "how": {"culture": "guess"}}, "complex", null, "a weak reading of another people"],
 		["10", "TUNNEL", "In a Shaft", "Ladders are fastened into the rocky walls.", {"walls": "living_rock", "family": "natural", "culture": "dwarven", "how": {"walls": "desc"}},
-			"natural", "", "rock walls in its own words"],
+			"natural", "dwarven_cut", "rock walls in its own words"],
 		["11", "TUNNEL", "Broken Passage", "The tunnels here are natural and worn with the passing of time.", {"walls": "hewn_rock", "family": "worked", "how": {"walls": "desc"}},
-			"natural", "", "words that call it natural"],
-		["12", "TUNNEL", "Twisting Fissure", "The walls are very close.", null, "natural", "", "a fissure by its name"],
-		["13", "CAVERN", "Deep Place", "Webs span the dark.", null, "natural", "", "a cavern nobody built"],
+			"natural", "dwarven_cut", "words that call it natural"],
+		["12", "TUNNEL", "Twisting Fissure", "The walls are very close.", null, "natural", "dwarven_cut", "a fissure by its name"],
+		["13", "CAVERN", "Deep Place", "Webs span the dark.", null, "natural", "dwarven_cut", "a cavern nobody built"],
 		["14", "TUNNEL", "Moist Passage", "Water drips from the stone ceiling.", {"walls": "hewn_rock", "family": "worked", "how": {"walls": "desc"}},
-			"natural", "", "a passage with no builder and no word of work"],
+			"natural", "dwarven_cut", "a passage with no builder and no word of work"],
 		["15", "TUNNEL", "Damp Passage", "Deep cracks decorate the passage, yet no signs of any Dwarven activity are to be seen.", {"culture": "dwarven", "how": {"culture": "lore"}},
-			"natural", "", "words that say nobody worked there"],
+			"natural", "dwarven_cut", "words that say nobody worked there"],
 		["20", "INDOORS", "Hut", "A hut of logs.", {"walls": "timber", "how": {"walls": "stated"}}, "own", "", "timber walls in its own words"],
 		["21", "TUNNEL", "Orc Hole", "Orcs hacked this hole.", {"culture": "orcish", "how": {"culture": "stated"}}, "own", null, "another people's in its own words"],
 	]
@@ -77,6 +78,14 @@ func run() -> void:
 		{"area": "Delving", "description": "This dim tunnel is unfinished and unadorned, the walls still scarred by the picks of Dwarven miners."}, "Shop")
 	overlay.set_room_entry("41", {"materials": rough})
 	rows.append(["41", "CITY", "Shop", "", null, "complex", "dwarven_cut", "walls still scarred by the picks: the complex's cut rock"])
+	# Who built each room: the people step's record (bake/folk.py), made up as its chain would decide it from these layers -- a room's own
+	# reading, its place's spread (8), else the complex's area, which is a PLACE level: it names a people but nobody is read as the builder.
+	var rooms: Dictionary = {"7": ["mannish", "room reading"], "21": ["orc", "room reading"], "8": ["dwarven", "spread"]}
+	for id: String in ["1", "3", "4", "6", "10", "15", "40", "41"]:
+		rooms[id] = ["dwarven", "room reading"]
+	for id: String in ["2", "5", "11", "12", "13", "14", "20", "30", "31", "32"]:
+		rooms[id] = ["dwarven", "area"]
+	PlacePeople.use_record({"rooms": rooms})
 	# The same hall and the same passage in an area that is no complex.
 	LayoutOrder.add_room(map, "30", Vector3i(0, 4, 0), "CITY", {}, {"area": "Plain", "description": rows[0][3]}, "Great Hall")
 	overlay.set_room_entry("30", {"materials": rough})
@@ -87,19 +96,20 @@ func run() -> void:
 		var patch: Dictionary = overlay.resolve(map, row[0])
 		var found: Dictionary = patch.get("dressing", {})
 		check(str(found.get("wears", "")) == row[5], "%s (%s) is %s: %s" % [row[7], row[0], row[5], found])
-		# null: the room's own people's kit, whichever (not the complex's: checked below).
+		# null: the room's own people's kit, whichever (not the complex's: the complex's culture decides no room's people or kit, O1).
 		check(row[6] == null or str(patch.get("wall_kit", "")) == row[6], "%s (%s) wears \"%s\": \"%s\"" % [row[7], row[0], row[6], patch.get("wall_kit", "")])
 		if row[5] == ComplexRule.COMPLEX and bool(found.get("cut", false)):
 			check(bool(patch.get("hewn", false)) and MaterialRule.wall_look(patch.get("materials")).is_empty(),
 				"%s (%s) is cut rock with no look of its own: %s" % [row[7], row[0], patch])
 		elif row[5] == ComplexRule.COMPLEX:
 			check(MaterialRule.wall_look(patch.get("materials")).is_empty() and str(patch.get("masonry", "")) == "worked"
-				and str(patch.get("culture", "")) == "dwarven",
+				and str(patch.get("culture", "")) == PlacePeople.kit_culture(map, row[0]),
 				"%s (%s) has the complex's masonry and paving and no look of its own: %s" % [row[7], row[0], patch.get("materials")])
 		elif row[5] == ComplexRule.NATURAL:
+			# FIX.803 (ADR 0218): a proven cave of a people who cut their stone is their cut rock (hewn), unless a hand states it natural (40).
 			check(MaterialRule.wall_look(patch.get("materials")).is_empty() and str(patch.get("masonry", "")) == "natural"
-				and not bool(patch.get("hewn", false)) and str(patch.get("culture", "")).is_empty(),
-				"%s (%s) is natural rock, nobody's: %s" % [row[7], row[0], patch])
+				and bool(patch.get("hewn", false)) == (row[0] != "40") and str(patch.get("culture", "")) == PlacePeople.kit_culture(map, row[0]),
+				"%s (%s) is natural rock (the dwarves' cut rock unless stated natural), its people the record's: %s" % [row[7], row[0], patch])
 	check(MaterialRule.wall_look(overlay.resolve(map, "20").get("materials")) == MaterialRule.TIMBER, "The hut keeps its timber walls")
 	check(str(overlay.resolve(map, "21").get("wall_kit", "")) != "dwarven", "The orcs' hole is not dressed as the complex")
 	# What the readings state is not changed in the overlay itself.
@@ -110,4 +120,5 @@ func run() -> void:
 		"Outside a complex a hall of rough stone keeps its own look: %s" % [plain])
 	check(not overlay.resolve(map, "31").has("dressing") and not overlay.resolve(map, "32").has("dressing"),
 		"A passage outside a complex and a pond inside one have no verdict")
+	PlacePeople.reset()
 	end_test(0)

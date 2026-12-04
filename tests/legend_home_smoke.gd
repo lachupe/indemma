@@ -95,6 +95,8 @@ func run() -> void:
 		{"1": {"culture": "elven"}})))
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [file], map), "the layer with the legends' homes loads: %s" % overlay.error)
+	# ... and the people step's record says so (bake/folk.py, made up here: the street's people as its layer line gives them, O1).
+	PlacePeople.use_record({"rooms": {"1": ["elven", "spread"]}})
 	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
 	var layout: MapLayout = map.layout
 	var west: int = MapLayout.HORIZONTAL.find("west")
@@ -187,4 +189,5 @@ func run() -> void:
 		and "legendhome" in MapLayout.DISPLAYS, "the layers say it: an instance whose front Portal looks door")
 	for path: String in scratch:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	PlacePeople.reset()
 	end_test(1 if failed else 0)

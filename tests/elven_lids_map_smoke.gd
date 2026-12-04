@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # Every lid over rooms of an elven place is the elven lid (FEAT.407, the user 2026-11-29: "Some buildings in rivendell on the
 # screenshots rendered the usual default roofs"). A rule over the whole map, not a room list: of every building of the map (the
 # window's and a miniature's lids alike are made from these clusters), a MapRoof built as the window builds it, over any building
-# one of whose rooms lies in an elven place (MapOverlay.place_culture()), has the covering "elven" -- whichever of its rooms the
+# one of whose rooms the Elves built (PlacePeople, the people step's record), has the covering "elven" -- whichever of its rooms the
 # building's anchor is, and unless it is a hobbit's turf. Also: the lids no room stands under (a mass in a hole) take the
 # culture of the rooms flanking it.
 #

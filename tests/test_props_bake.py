@@ -476,6 +476,9 @@ class Houses(unittest.TestCase):
     DESC = 'A field of barley. To the north lies a small farmhouse.'
 
     def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
+        # the room's people is the owner's (bake/folk.py, O1): the Shire's hobbits, elsewhere Men
+        pb.PEOPLE = {key: 'hobbit' if region == 'shire' else 'mannish'}
+        self.addCleanup(setattr, pb, 'PEOPLE', None)
         mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
@@ -502,12 +505,16 @@ class Houses(unittest.TestCase):
         self.assertTrue(all(appearances[look].get('smial') for look in pb.HOUSE_SHIRE + ('shire_stone',)))
 
     def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
-        self.assertEqual(pb.frontage_look('house', 'shire', 'a small stone building', 'k'), 'shire_stone')
-        men = {'features': [['provenance', 'built_by', {'who': 'mannish', 'what': ''}, 'stated']]}
-        self.assertEqual(pb.hut_culture(men, 'eriador')[0], 'mannish')
-        self.assertEqual(pb.hut_culture(men, 'shire')[0], 'shire')
-        elves = {'features': [['provenance', 'built_by', {'who': 'elven', 'what': ''}, 'stated']]}
-        self.assertIsNone(pb.hut_culture(elves, 'shire')[0])
+        self.assertEqual(pb.frontage_look('house', 'hobbit', 'a small stone building', 'k'), 'shire_stone')
+        # the people is the room's (bake/folk.py, O1): who built it is decided once, never by the hut's own reading here
+        pb.PEOPLE = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
+        self.addCleanup(setattr, pb, 'PEOPLE', None)
+        self.assertEqual(pb.hut_culture('mume:1')[0], 'mannish')
+        self.assertEqual(pb.hut_culture('mume:2')[0], 'hobbit')
+        self.assertIsNone(pb.hut_culture('mume:3')[0])
+        self.assertEqual(pb.hut_culture('mume:4')[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
+        self.assertIsNone(pb.hut_culture('mume:5')[0])
+        self.assertEqual(pb.hut_culture('mume:9')[0], 'mannish', "none known: Men's")
         self.assertEqual(pb.frontage_look('house', 'mannish', 'a small farmhouse', 'k') in pb.HOUSE_TIMBER, True)
 
 
