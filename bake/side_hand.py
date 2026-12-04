@@ -52,6 +52,7 @@ def hand_sides(overlays_dir):
     return out
 
 
+UNLAID = "unlaid: nothing of its family fits"      # fates(): a hand line's side its family cannot stand on (side_compose.HAND_UNLAID), one of the report's "not"
 TAKEN, MOVED = "taken", "moved"      # fates(): the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
 
 
@@ -81,7 +82,7 @@ def fates(hand, sides, pieces, held, city=()):
                     fate = "laid nothing (%s)" % laid
                 break
             if rec.get("reason") == "hand_unlaid":
-                fate = "unlaid: nothing of its family fits"
+                fate = UNLAID
             elif key in city:
                 fate = "city"
             elif rec:
@@ -90,6 +91,13 @@ def fates(hand, sides, pieces, held, city=()):
                 fate = "held " + str(held[key])
         out.setdefault(name, {})["%s %s" % (rid, side)] = fate
     return out
+
+
+def refused(lines, key):
+    """Whether edge key `key` is a hand line's side whose fate (fates(), the record the report's "not" counts: unapplied()) is UNLAID: the
+    proof of side_checks' `hand_unlaid` hold, read from that one record."""
+    faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
+    return any(side in faces and fate == UNLAID for _, side, fate in unapplied(lines))
 
 
 def unapplied(lines):
