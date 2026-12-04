@@ -42,11 +42,21 @@ a second Godot, runs a gate or capture on the coordinator's machine while a pack
 
 ## Use fresh sub-sessions
 
-Keep this session small: a self-contained piece (a long views list, a sheet-and-copy step, a tool branch, a PERF
-measurement, a review of a complex fix) goes to a fresh agent with a short brief and the model the job needs (Sonnet for
-mechanical capture runs and sheets, Opus for an unknown cause, Fable as the read-only adviser before a hand-over); its
-result comes back here and is checked before it is delivered ([agent workflow, "Roles"](../../../docs/agent-workflow.md#roles)).
-The one Godot slot still serializes the renders, so agents share it, never run beside it.
+This session is a thin dispatcher: it reads the channel, acknowledges, briefs, checks and delivers
+([agent workflow, "Fresh sub-sessions"](../../../docs/agent-workflow.md#fresh-sub-sessions), ADR 0253). One sub-session at a time:
+- **A whole capture batch** (run the lists, count, sanity look, sheets, copy): one fresh Sonnet agent, so the pictures and
+  logs stay out of this context. The Godot slot serializes the renders: never one agent per view, never two capture
+  agents, never an agent beside your own Godot. A short list or a single retake: do it here.
+- **A tool or probe branch, a measurement**: a fresh Sonnet worker in its own worktree; Opus when the cause is unknown.
+- **A red test**: before anyone chases it, an A/B on a clean worktree at origin/main says whether the branch or main is at fault.
+- **A complex fix before "PLEASE LAND"**: a read-only adviser (Opus; Fable when far-reaching), given the diff and the
+  ticket, not your verdict.
+- **Kept here**: the channel and every acknowledgement, the queue, the delivery line.
+
+The brief names the commit, the views lists, the output folder, "one Godot through the slot, in the background, off screen,
+never judge", and what comes back: path, commit, `N of M`, what was retaken. Before delivering, check that count yourself
+and open a few pictures. Keep the queue and the last delivered order in a state note under `<storage>/`, so a compaction
+costs one read of it and `tools/channel.sh --as=laptop new` (then indemma-start-session).
 
 ## Rules that bite
 
@@ -57,8 +67,10 @@ The one Godot slot still serializes the renders, so agents share it, never run b
 - No absolute home or `/tmp` paths in anything committed; before a hand-over
   `git diff origin/main...HEAD | grep '^+' | grep -E '/(home|tmp)/'` is empty.
 - Code you write goes through indemma-gate-and-hand-over; an independent read (Fable) of a complex fix happens before "PLEASE LAND".
-- Keep watching the channel: the watcher expires after about half an hour; a periodic check re-arms it. Answer and
-  acknowledge every order, even "nothing to do".
+- Keep watching the channel, both directions (`channel.sh new`, never one file): the watcher expires after about half an
+  hour; a recurring check re-arms it. Answer and acknowledge every order, even "nothing to do".
+- A refused push is not retried: never force-push a branch already handed over; push the fix under a new branch name and
+  hand that over. What the classifier refuses otherwise goes to the user.
 
 ## Modes
 
