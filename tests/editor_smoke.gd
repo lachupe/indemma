@@ -731,23 +731,23 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	app.document.overlay_watch_due = 0.0
 	check(app.document.save_overlay(user_file) and not editor.dirty, "Saved, nothing is unsaved")
 	await frames(3)
-	var before: int = app.console._lines.size()
+	var before: int = app.console.all_lines().size()
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(user_file))
 	var rooms: Dictionary = data.get("rooms", {})
 	rooms["mume:1007"] = {"environment": "interior", "server_id": "1007"}
 	data["rooms"] = rooms
 	check(AtomicFile.write_text(user_file, OverlayIO.layout(data)) == OK, "Another tool writes the file")
 	await frames(4)
-	check(app.overlay.room_entry("7").get("environment") == "interior" and "Overlay reloaded from disk." in "\n".join(app.console._lines.slice(before))
+	check(app.overlay.room_entry("7").get("environment") == "interior" and "Overlay reloaded from disk." in "\n".join(app.console.all_lines().slice(before))
 		and not editor.dirty, "Changed on disk with nothing unsaved, the file is taken up: %s" % app.overlay.room_entry("7"))
 	# With changes unsaved it is told of once, and not taken up.
 	editor.place_item("4", "spot:player", {"at": [2.0, 0.0]}, "Move the player's spot")
 	check(editor.dirty, "A change leaves the overlay unsaved")
-	before = app.console._lines.size()
+	before = app.console.all_lines().size()
 	rooms["mume:1007"] = {"environment": "outdoor", "server_id": "1007"}
 	AtomicFile.write_text(user_file, OverlayIO.layout(data))
 	await frames(6)
-	var told: String = "\n".join(app.console._lines.slice(before))
+	var told: String = "\n".join(app.console.all_lines().slice(before))
 	check(not app.document.disk_changed.is_empty() and app.overlay.room_entry("7").get("environment") == "interior" and told.count("changed on disk") == 1
 		and editor.panel.disk_row.visible and editor.panel.disk_label.visible,
 		"With changes unsaved the change on disk is told of once, and the File section offers the two answers: " + told)
@@ -755,7 +755,7 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	check(app.document.disk_changed.is_empty() and not editor.panel.disk_row.visible and editor.dirty and app.overlay.room_entry("7").get("environment") == "interior",
 		"Keep mine keeps the changes here and hides the answers")
 	await frames(3)
-	check("\n".join(app.console._lines.slice(before)).count("changed on disk") == 1, "and the change it kept is not told of again")
+	check("\n".join(app.console.all_lines().slice(before)).count("changed on disk") == 1, "and the change it kept is not told of again")
 	# Reload from disk asks first, and then takes the file up in place of the changes here.
 	rooms["mume:1007"] = {"environment": "interior", "note": "written elsewhere", "server_id": "1007"}
 	AtomicFile.write_text(user_file, OverlayIO.layout(data))
@@ -769,10 +769,10 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 		"and then takes the file up as it is on disk: %s" % app.overlay.room_entry("7"))
 	# The explorer's own save is not taken for a change.
 	editor.place_item("4", "spot:player", {"at": [1.5, 0.0]}, "Move the player's spot")
-	before = app.console._lines.size()
+	before = app.console.all_lines().size()
 	check(app.document.save_overlay(user_file), "The explorer saves")
 	await frames(4)
-	var after_save: String = "\n".join(app.console._lines.slice(before))
+	var after_save: String = "\n".join(app.console.all_lines().slice(before))
 	check(not "reloaded from disk" in after_save and not "changed on disk" in after_save and app.document.disk_changed.is_empty(),
 		"and its own save is not taken for a change made elsewhere: " + after_save)
 	# A save never writes over a file changed on disk that the watch has not looked at yet (the user, 2026-09-30:
@@ -786,7 +786,7 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 	AtomicFile.write_text(user_file, OverlayIO.layout(data))
 	var newer: String = FileAccess.get_md5(user_file)
 	editor.place_item("4", "spot:player", {"at": [1.0, 0.0]}, "Move the player's spot")
-	before = app.console._lines.size()
+	before = app.console.all_lines().size()
 	var refused: bool = not app.document.save_overlay(user_file)
 	var beside_files: Array[String] = []
 	for name: String in DirAccess.get_files_at(user_file.get_base_dir()):
@@ -794,7 +794,7 @@ func check_file_watch(editor: OverlayEditor, user_file: String) -> void:
 			beside_files.append(user_file.get_base_dir().path_join(name))
 	scratch.append_array(beside_files)
 	var beside_holds: bool = beside_files.size() == 1 and "spot:player" in FileAccess.get_file_as_string(beside_files[0])
-	told = "\n".join(app.console._lines.slice(before))
+	told = "\n".join(app.console.all_lines().slice(before))
 	check(refused and FileAccess.get_md5(user_file) == newer and beside_holds and editor.dirty and not app.document.disk_changed.is_empty()
 		and told.count("changed on disk") == 1,
 		"A save over a file changed on disk keeps the file, writes the game's version beside it and says so: %s %s" % [beside_files, told])

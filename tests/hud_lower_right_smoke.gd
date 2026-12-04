@@ -81,7 +81,8 @@ func run() -> void:
 	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": true})
 	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": true})
 	needs.receive(Protocol.MMAPPER_CHAR_NEEDS, {"hungry": false})
-	check(words(notices) == ["Hunger gained", "Hunger lost"], "the needs say got and lost once each: %s" % [words(notices)])
+	# The user, 2026-12-04: "for sure not thirsty and hungry": the troubles' column shows a need, no line says it.
+	check(notices.lines.is_empty(), "a need coming and going is no notice: %s" % [words(notices)])
 	notices.lines.clear()
 	# Round 4: a notice's tooltip says what its effect is; a wound keeps MMapper's detail.
 	affects.take_package({"affects": [{"name": "armour", "since": 100.0}, {"name": "strength", "since": 102.0, "source": "line"}]})

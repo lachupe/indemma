@@ -176,6 +176,11 @@ func run() -> void:
 		panel.place()
 		var list_rect: Rect2 = start.offline_screen.get_global_rect()
 		var screen_height: float = root.get_visible_rect().size.y
+		# The user, 2026-12-04: "On login the window is not in the middle": before a character is in, the hidden
+		# player's frame leaves no room on the left (Hud.window_left()).
+		var screen_width: float = root.get_visible_rect().size.x
+		check(app.hud.window_left() == 0.0 and absf(list_rect.get_center().x - screen_width * 0.5) <= 2.0,
+			"%s: before login the window stands in the middle across: %s on %.0f" % [window, list_rect, screen_width])
 		check(panel.position.y > screen_height * 0.5, "%s: the loading panel is in the lower half: %s" % [window, panel.get_global_rect()])
 		var bar: Control = app.hud.fight_row
 		check(not bar.is_visible_in_tree(), "%s: no action bar before the character is in" % window)

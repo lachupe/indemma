@@ -175,7 +175,7 @@ func run() -> void:
 	check(screen.visible, "the character select shows at the account menu")
 	check(sent_count("list") == 1, "`list` is sent once at the menu: %s" % [link.sent])
 	var echoes: int = 0
-	for line: Variant in app.console.get("_lines"):
+	for line: Variant in app.console.all_lines():
 		if str(line).contains("&gt; list") or str(line).contains("> list"):
 			echoes += 1
 	check(echoes == 1, "and echoed once in the transcript: %d" % echoes)

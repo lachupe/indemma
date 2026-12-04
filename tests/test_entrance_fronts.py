@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
 from bake import entrance_fronts as ef  # noqa: E402
+from bake import model_pool  # noqa: E402
 
 RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height": 1.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}},
         "b_house": {"path": "res://x/b.glb", "width": 1.0, "depth": 1.0, "height": 3.0, "entrance": {"looks": ["cottage", "ruin"], "tallest": 6.0}},
@@ -21,12 +22,7 @@ RECS = {"a_house": {"path": "res://x/a.glb", "width": 2.0, "depth": 1.0, "height
         "tow": {"path": "res://x/t.glb", "width": 1.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["tower"], "tallest": 8.0}}}
 
 
-def game_pick(pool, seed):
-    """EntranceModels.pick() as the deleted GDScript read: pool[absi(seed.hash()) % pool.size()]; String.hash() djb2 over the code points (uint32)."""
-    h = 5381
-    for ch in seed:
-        h = ((h << 5) + h + ord(ch)) % (1 << 32)
-    return pool[abs(h) % len(pool)] if pool else ""
+PARITY = os.path.join(ROOT, "tests", "fixtures", "pool_pick.json")     # the mirror's rows, read by both sides (facts.json building.pool_pick)
 
 
 class Pick(unittest.TestCase):
@@ -46,33 +42,35 @@ class Pick(unittest.TestCase):
 
     def test_the_hash_is_godots_djb2(self):
         # the vectors the GDScript smoke (tests/entrance_models_smoke.gd choice_checks()) holds for String.hash()
-        self.assertEqual(ef.godot_hash("space:test:1"), 4283141494)
-        self.assertEqual(ef.godot_hash("space:a-small-stall"), 217860255)
-        self.assertEqual(ef.godot_hash("238"), 193433186)
-        self.assertEqual(ef.godot_hash(""), 5381)
+        self.assertEqual(model_pool.godot_hash("space:test:1"), 4283141494)
+        self.assertEqual(model_pool.godot_hash("space:a-small-stall"), 217860255)
+        self.assertEqual(model_pool.godot_hash("238"), 193433186)
+        self.assertEqual(model_pool.godot_hash(""), 5381)
 
     def test_pool_is_the_installed_pieces_of_the_look_sorted(self):
         self.assertEqual(ef.pieces_of("cottage", RECS, self.tmp.name), ["a_house", "b_house", "c_house"])     # `gone` is not installed
         self.assertEqual(ef.pieces_of("ruin", RECS, self.tmp.name), ["b_house"])
         self.assertEqual(ef.pieces_of("nothing", RECS, self.tmp.name), [])
 
-    def test_the_bakes_pick_is_the_games_for_many_ids(self):
+    def test_the_pool_pick_gives_the_mirrors_rows(self):
+        # bake/model_pool.py pool_pick() mirrors DoorLook.pool_pick() (FIX.797 H1): both read tests/fixtures/pool_pick.json, the game's side in
+        # tests/entrance_models_smoke.gd
+        with open(PARITY, encoding="utf-8") as handle:
+            rows = json.load(handle)["rows"]
+        self.assertTrue(rows)
+        for row in rows:
+            self.assertEqual(model_pool.pool_pick(row["pool"], row["key"]), row["pick"], row["key"])
+
+    def test_the_places_of_a_look_vary_among_its_models(self):
         pool = ef.pieces_of("cottage", RECS, self.tmp.name)
-        seen = set()
-        for n in range(200):
-            for seed in (str(n), "space:test:%d" % n, "space:a-house-%d" % n):
-                got = ef.pick_piece("cottage", seed, RECS, self.tmp.name)
-                self.assertEqual(got, game_pick(pool, seed), seed)
-                seen.add(got)
-        self.assertEqual(seen, set(pool), "the places of a look vary among its models")
+        seen = {model_pool.pick("cottage", "space:a-house-%d" % n, RECS, self.tmp.name) for n in range(200)}
+        self.assertEqual(seen, set(pool))
 
-    def test_no_look_or_no_piece_picks_nothing(self):
-        self.assertEqual(ef.pick_piece("", "1", RECS, self.tmp.name), "")
-        self.assertEqual(ef.pick_piece("fort_gate", "1", RECS, self.tmp.name), "")
-
-    def test_the_seed_is_the_stored_number_else_the_id(self):
-        self.assertEqual(ef.seed_of("space:x", {"space:x": 12}), "12")
-        self.assertEqual(ef.seed_of("space:y", {"space:x": 12}), "space:y")
+    def test_a_way_takes_the_edge_bakes_piece_only_where_it_is_an_installed_piece_of_its_look(self):
+        self.assertEqual(ef.piece_of_way({"entrance_model": "cottage", "entrance_piece": "b_house"}, RECS, self.tmp.name), "b_house")
+        self.assertEqual(ef.piece_of_way({"entrance_model": "cottage", "entrance_piece": "gone"}, RECS, self.tmp.name), "")
+        self.assertEqual(ef.piece_of_way({"entrance_model": "ruin", "entrance_piece": "a_house"}, RECS, self.tmp.name), "")
+        self.assertEqual(ef.piece_of_way({"entrance_model": "cottage"}, RECS, self.tmp.name), "", "no pick of the edge bake: none of ours")
 
     def test_a_model_is_sized_by_its_own_bounds_inside_its_kinds_box_and_height(self):
         w, d, t = ef.fit_of("a_house", "house", RECS)          # 2 x 1 x 1: the box 10 x 8 holds it at 5x, the height 8 at 8x
@@ -122,34 +120,34 @@ class Extra(unittest.TestCase):
         self.tmp.cleanup()
 
     def edges(self):
-        return [way("1:east", "1", "east", entrance_model="cottage", space="space:a", icon="house"),
+        return [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="b_house", space="space:a", icon="house"),
                 way("2:east", "2", "east", model="res://m.glb", icon="village", piece="village"),
                 way("3:east", "3", "east", entrance_model="fort_gate", space="space:b"),
-                way("4:east", "4", "east", entrance_model="cottage", model="res://m.glb", space="space:c", icon="house"),
+                way("4:east", "4", "east", entrance_model="cottage", entrance_piece="a_house", model="res://m.glb", space="space:c", icon="house"),
                 way("5:east", "5", "east", space="space:d"),
-                way("6:north", "6", "north", entrance_model="tower", space="space:t")]
+                way("6:north", "6", "north", entrance_model="tower", entrance_piece="tow", space="space:t")]
 
     def test_a_look_way_takes_its_piece_and_a_hand_model_way_nothing(self):
-        got = {f["room"]: f for f in ef.extra_fronts(self.edges(), set(), {"space:a": 7}, RECS, self.tmp.name, {"space:t": 2})}
+        got = {f["room"]: f for f in ef.extra_fronts(self.edges(), set(), RECS, self.tmp.name, {"space:t": 2})}
         self.assertEqual(sorted(got), ["1", "6"], "no piece of fort_gate, a hand's model, no look: no row")
         self.assertEqual(got["1"]["piece"], "house")
         self.assertTrue(got["1"]["only"] and not got["1"].get("space"))
         self.assertEqual(got["6"]["size"], ef.seat_size(ef.fit_of("tow", "tower", RECS, 2)))
 
     def test_the_table_names_every_look_way_rows_or_none_and_no_hand_model_way(self):
-        got = ef.table(self.edges(), {"space:a": 7}, RECS, self.tmp.name)
+        got = ef.table(self.edges(), RECS, self.tmp.name)
         self.assertEqual(sorted(got), ["1:east", "6:north"])
-        self.assertEqual(got["1:east"], game_pick(ef.pieces_of("cottage", RECS, self.tmp.name), "7"))
-        taken = ef.extra_fronts(self.edges(), {("1", "e"), ("6", "n")}, {}, RECS, self.tmp.name)
+        self.assertEqual(got["1:east"], "b_house", "the edge bake's pick")
+        taken = ef.extra_fronts(self.edges(), {("1", "e"), ("6", "n")}, RECS, self.tmp.name)
         self.assertEqual(taken, [], "a taken way (a cave mouth's, a front's) gets no second row, but stays in the table")
-        self.assertEqual(sorted(ef.table(self.edges(), {}, RECS, self.tmp.name)), ["1:east", "6:north"])
+        self.assertEqual(sorted(ef.table(self.edges(), RECS, self.tmp.name)), ["1:east", "6:north"])
 
     def test_a_hobbit_hole_or_home_gets_no_piece_and_no_row(self):
         edges = self.edges()
         homes = {"space:a"}
-        self.assertNotIn("1:east", ef.table(edges, {"space:a": 7}, RECS, self.tmp.name, homes))
-        self.assertEqual([f["room"] for f in ef.extra_fronts(edges, set(), {}, RECS, self.tmp.name, {"space:t": 2}, homes)], ["6"])
-        self.assertIn("1:east", ef.table(edges, {"space:a": 7}, RECS, self.tmp.name, set()))
+        self.assertNotIn("1:east", ef.table(edges, RECS, self.tmp.name, homes))
+        self.assertEqual([f["room"] for f in ef.extra_fronts(edges, set(), RECS, self.tmp.name, {"space:t": 2}, homes)], ["6"])
+        self.assertIn("1:east", ef.table(edges, RECS, self.tmp.name, set()))
 
     def test_a_house_front_is_seated_at_its_models_own_fit(self):
         recs = {"x/a": {"width": 4.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}}}
@@ -170,14 +168,15 @@ class Extra(unittest.TestCase):
         self.assertEqual(ef.homes(path, os.path.join(self.tmp.name, "none.json")), {"space:h", "space:s"})
 
     def test_an_extra_front_is_sized_by_size_and_a_hand_keeps_its_own(self):
-        edges = [way("1:east", "1", "east", entrance_model="cottage", space="space:a", hand_front={"along": 1.0, "width": 4.0, "depth": 3.0})]
-        m = ef.extra_fronts(edges, set(), {}, RECS, self.tmp.name)[0]
+        edges = [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="a_house", space="space:a",
+                     hand_front={"along": 1.0, "width": 4.0, "depth": 3.0})]
+        m = ef.extra_fronts(edges, set(), RECS, self.tmp.name)[0]
         self.assertEqual(bf.size_of(m), (4.0, 3.0))
         m.pop("hand")
         self.assertEqual(bf.size_of(m), tuple(m["size"]))
 
     def test_an_unlaid_row_says_why_and_no_row_carries_a_piece(self):
-        fronts = ef.extra_fronts(self.edges(), set(), {}, RECS, self.tmp.name)
+        fronts = ef.extra_fronts(self.edges(), set(), RECS, self.tmp.name)
         rows = bf.lay_all(fronts, {}, None, None, None, [], [], None)       # no plate: unlaid, with its reason
         self.assertEqual(len(rows), 2)
         doc = bf.write({}, rows)
@@ -189,7 +188,7 @@ class Extra(unittest.TestCase):
 
     def test_an_unseatable_look_way_yields_no_row_but_keeps_its_table_entry(self):
         edges = self.edges()
-        fronts = ef.extra_fronts(edges, set(), {}, RECS, self.tmp.name)
+        fronts = ef.extra_fronts(edges, set(), RECS, self.tmp.name)
         rows = bf.lay_all(fronts, {}, None, None, None, [], [], None)       # no plate: every look way unlaid
         kept, unseated = ef.split_unseated(rows + [{"key": "9:east", "room": "9", "side": "e", "piece": "house", "unlaid": "x"}])
         self.assertEqual([r["key"] for r in kept], ["9:east"], "a front that is no look way keeps its unlaid row")
@@ -200,7 +199,7 @@ class Extra(unittest.TestCase):
         self.assertEqual((kept2, list(unseated2)), ([], ["7:west"]), "a look way whose row holds no ground keeps the old path too")
         doc = bf.write({}, kept)
         self.assertNotIn("1:east", doc["buildings"])
-        self.assertEqual(sorted(ef.table(edges, {}, RECS, self.tmp.name)), ["1:east", "6:north"], "the piece stays the bake's pick")
+        self.assertEqual(sorted(ef.table(edges, RECS, self.tmp.name)), ["1:east", "6:north"], "the piece stays the bake's pick")
 
     def test_a_shallow_model_is_seated_at_least_as_deep_as_a_footprint_needs(self):
         recs = {"door": {"path": "res://x/a.glb", "width": 1.9, "depth": 0.5, "height": 2.0, "entrance": {"looks": ["cottage"], "tallest": 4.0}}}
@@ -220,31 +219,30 @@ class RealWorld(unittest.TestCase):
 
     def test_every_look_way_has_its_piece_or_no_piece_of_its_look(self):
         edges = self.edges()
-        got = ef.table(edges, ef.numbers())
+        got = ef.table(edges)
         for room, name, p in ef.ways_of(edges):
             if "%s:%s" % (room, name) not in got:
                 self.assertEqual(ef.pieces_of(p["entrance_model"]), [], "%s:%s: a %s way left to the game" % (room, name, p["entrance_model"]))
 
     def test_a_hand_model_way_is_never_in_the_table_or_the_extra_rows(self):
         edges = self.edges()
-        got, hand = ef.table(edges, ef.numbers()), set()
+        got, hand = ef.table(edges), set()
         for e in edges:
             p = e.get("portal") or {}
             if e.get("way_kind") == "portal" and p.get("model") and p.get("face") in ("a", "b"):
                 hand.add("%s:%s" % (e[p["face"]], str(e["dir_" + p["face"]]).lower()))
         self.assertTrue(hand)
         self.assertFalse(hand & set(got))
-        self.assertFalse(hand & {f["key"] for f in ef.extra_fronts(edges, set(), ef.numbers())})
+        self.assertFalse(hand & {f["key"] for f in ef.extra_fronts(edges, set())})
 
     def test_the_tables_pieces_are_installed_pieces_of_the_ways_look(self):
         edges = self.edges()
-        numbers = ef.numbers()
-        got = ef.table(edges, numbers)
+        got = ef.table(edges)
         for room, name, p in ef.ways_of(edges):
             piece = got.get("%s:%s" % (room, name))
             if piece:
                 self.assertIn(piece, ef.pieces_of(p["entrance_model"]))
-                self.assertEqual(piece, game_pick(ef.pieces_of(p["entrance_model"]), ef.seed_of(str(p.get("space") or ""), numbers)))
+                self.assertEqual(piece, p.get("entrance_piece"), "the edge bake's pick, read and never picked again")
 
 
 if __name__ == "__main__":

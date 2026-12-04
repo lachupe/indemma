@@ -1087,10 +1087,12 @@ func window_floor() -> float:
 ## region begins here.
 func window_left() -> float:
 	var left: float = 0.0
+	# What shows: before a character is in, MapGate hides the base layer and with it the frame, so the start's windows
+	# stand in the middle of the screen.
 	for panel: Control in left_side:
-		if panel.visible:
+		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
-	if frame.visible:
+	if frame.is_visible_in_tree():
 		left = maxf(left, frame.get_rect().end.x)
 	var members: Rect2 = group_rect()
 	if members.has_area() and not group.across:

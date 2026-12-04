@@ -11,12 +11,20 @@ extends RefCounted
 # 8 wide at the figure and ran on 0.5 of that past it; now 6 and no further. Looked down on, the bake's side crowns, a tree
 # room's leaves and a wood's trees stood over the room and hid it (MAPEDIT.877, 882-884).
 
+## The figure's middle over its feet, at full size: the one point every test of what stands in the way aims at (the leaves,
+## the lids, the palette-drawn things through SightClear's `sight_figure`, and a model's own triangles, ModelSight; FIX.808).
+## The figure stands about 1.8 high, and a little more, for its arms and a weapon.
+const MIDDLE: float = 0.85
 ## The cone's radius at the figure, in a room drawn at full size.
 const RADIUS: float = 6.0
-## The cone's radius at the eye, as a share of RADIUS.
+## The cone's radius at the eye, as a share of the radius at the figure: of the leaves' cone and of SightClear's alike.
 const AT_EYE: float = 0.15
 ## The share of the reach inside which a leaf is wholly left out; from there to the reach, less and less.
 const CORE: float = 0.6
+
+## The figure's middle for a figure whose feet are at `feet`, in a room drawn at `scale`.
+static func figure(feet: Vector3, scale: float = 1.0) -> Vector3:
+	return feet + Vector3.UP * MIDDLE * scale
 
 ## The cone's radius the shaders are told (`foliage_line.w`) in a room drawn at `scale`; 0 in first person, where the crowns
 ## are the roof over the eyes.

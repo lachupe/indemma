@@ -6,6 +6,52 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
+
+## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
+
+## 2026-12-04 — A horse (or any figure) no longer keeps running on the spot after quick moves: every way a walk ends now stops its gait.
+
+## 2026-12-04 — Normal-mapped models shade without tangents and without the renderer's warning; their bumps face the right way under every renderer.
+
+## 2026-12-04 — Effects no longer float words over the character, except armour, shield or sanctuary wearing off; hunger and thirst say nothing.
+
+## 2026-12-04 — After being thrown by a mount (ZBLAM) the character gets up at once instead of after about 15 seconds.
+
+## 2026-12-04 — The Ride letter (R) can be clicked right after leading a horse.
+
+## 2026-12-04 — Before login the start windows stand in the middle again, and the start-up Details window no longer jumps as its lines change.
+
+## 2026-12-04 — The embedded core's binding catches in one place, and a test forbids a method that skips it (FIX.823)
+
+## 2026-12-04 — Tests: a stale quick bake, a compile error or an unready worktree each give one clear line instead of many reds; found_equivalence_smoke no longer crashes now and then
+
+## 2026-12-04 — The console no longer fills with "requires tangents" warnings, and normal-mapped models shade with a right surface frame on walls and pieces the game builds itself.
+
+## 2026-12-04 — A broken or unknown message from MUME no longer crashes the game: the embedded core ignores it, or closes the link with the reason (FIX.823)
+
+## 2026-12-04 — A long script or line no longer fails the gate; gdlint only warns about it.
+
+## 2026-12-04 — The cave shell's kept tasks are found again whatever number of processes baked them (a busy machine baked two storeys twice).
+
+## 2026-12-04 — Cave halls get their masonry facts from a plain found run
+
+## 2026-12-04 — Bake: stage 2 reads stage 1's surface back again and the cave shell keeps its unchanged caves (about 4 minutes less a release once warm).
+
+## 2026-12-04 — Walls: each stretch of a side is laid by one owner chosen before anything is laid, a miniature or instance behind it first; no double walls and no wall taken away after laying.
+
+## 2026-12-04 — The house models a rule chose now live in their own census layer under the user's hand layer; pictures unchanged.
+
+## 2026-12-04 — A found run may record masonry and chamber facts (FIX.816).
+
+## 2026-12-04 — The cave drawer's word lists are named whole, so the word-list check sees them (FIX.816).
+
+## 2026-12-04 — Moria's passages and mines read as hewn rock are drawn as cut rock; its halls keep the dwarven kit (FIX.816).
+
+## 2026-12-04 — Who draws a cave room (the rock shell or its builder's walls) is decided once, by the masonry rule, and recorded; tunnels whose readings say hewn rock or dug are cut rock where no place states its walls
+
+## 2026-12-04 — Buildings drawn where they stand take their model from their words as every house does; in the Shire a hole only where the words say hole, burrow, bank or smial
+
 ## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
 
 ## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)
@@ -251,49 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-02 — Cave walls no longer show a straight bright band running along them at head height.
 
 ## 2026-12-02 — Tunnels inside hollow trees and through Mirkwood's webbed canopy are now drawn as wood, bark and spider web instead of rock.
-
-## 2026-12-02 — Ice caves no longer look stretched and streaked: each cave surface takes its own depth and grain.
-
-## 2026-12-01 — Ways up and down in caves open through rounded holes lined with rock, not straight-edged gaps onto nothing.
-
-## 2026-12-01 — Cave floors gather dirt toward their walls, worn off where feet go, dirtiest in lairs and troll holds; fungus and slime, mineral streaks and crusts show where the rooms' words name them.
-
-## 2026-12-01 — Caves draw several surfaces in one hollow (rock, ice, hewn, earth, mud) by their rooms' words, with wet and moss over any of them; earth-dug tunnels take a round, lumpy burrow shape; troll holds (the Warrens and troll lairs) are sized for trolls.
-
-## 2026-12-01 — Play offline's list is shorter (name, role, Discovery) with the details under it and Back beside Play.
-
-## 2026-12-01 — The cave shell bakes on all cores, big caves split by storey and hidden way: the whole step from about 9 minutes to about 2, byte for byte the same.
-
-## 2026-12-01 — The profile list keeps Continue alone at the bottom; Edit and Move aside… sit by the selected profile.
-
-## 2026-12-01 — The cave shell bakes about a third faster (goblin-town 277 to 172 s on one core), byte for byte the same.
-
-## 2026-12-01 — The cave shell has a byte-identity check (tools/cave_shell_identity.py) that proves a bake speed-up keeps every block, in minutes.
-
-## 2026-12-01 — The login names which password MUME asks for (the account's or a character's), and Remember me says what it keeps.
-
-## 2026-12-01 — The launcher starts the installed game within seconds when the update server cannot be reached
-
-## 2026-12-01 — tools/store.sh pull now takes away pack files a new pack version dropped (kept first; restore brings them back)
-
-## 2026-12-01 — The game is called Indemma everywhere: menus, the loading screen, the launcher and the release files; settings and profiles move over once at the first start.
-
-## 2026-12-01 — The ground fixture test's frozen inputs follow FIX.662 (input 9ab8bbd8 -> 07b2d865 with the paths off, 09ea25cb -> e9364bcc with the paths on; the base's bytes unchanged), and the memorial test checks the petrified troll by its look and hand scale.
-
-## 2026-12-01 — The unused Kenney and Quaternius kit files are gone (138 MB); the seven Quaternius animals stay only as animation sources for the Tripo beasts.
-
-## 2026-12-01 — The trophies window shows a short line instead of an empty table when there is nothing to list.
-
-## 2026-12-01 — The skills window's button is named Refresh skills; on a narrow screen the extra columns move to a details line for the selected skill.
-
-## 2026-12-01 — The guild window shows the sessions left and the chosen skill's before Practise once or Practise N; narrow, advice moves to a details line.
-
-## 2026-12-01 — Rooms under a hobbit-house model hide their walls as soon as the house's lid is built, not only once the camera looks.
-
-## 2026-12-01 — Fixed: a town gate over lower ground no longer stands on a copy of its own gate under its foot.
-
-## 2026-12-01 — The character select is a shorter list (name, level, availability) with the details and Info beside the selection, one Play [name], and Create character as its own step.
-
-## 2026-12-01 — Changed: the inn's main button is Offer until the price is known, then Rent; Retire's confirmation names what it costs at that inn (FEAT.435).
-
-## 2026-12-01 — Bree's houses on the hill side of the town now step up toward Bree-hill on stone terraces.

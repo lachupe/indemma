@@ -266,7 +266,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 
 func run() -> void:
 	var map_path: String = real_map_path()
-	if map_path.is_empty():
+	if map_path.is_empty() or not bake_ready():
 		return
 	var everything: bool = OS.get_cmdline_user_args().has("--all")
 	app = load("res://scenes/world.tscn").instantiate()

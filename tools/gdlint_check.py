@@ -31,6 +31,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BASELINE = ROOT / "tools" / "gdlint_baseline.json"
+# Size findings (a long file, a long line) only warn, never fail (the user, 2026-12-03: "I already sad once to remove such
+# limits. Make it a warning"): a size is not a bug.
+WARN_ONLY = frozenset({"max-file-lines", "max-line-length"})
 FINDING = re.compile(r"^(?P<path>\S+\.gd):(?P<line>\d+): Error: (?P<message>.*) \((?P<rule>[a-z-]+)\)$")
 PARSE_FAILED = re.compile(r"^(?P<path>\S+\.gd):$")
 PARSE_ERROR = "parse-error"
@@ -174,7 +177,9 @@ def main() -> int:
     for path, rules in sorted(now.items()):
         for rule, count in sorted(rules.items()):
             allowed = base.get(path, {}).get(rule, 0)
-            if count > allowed:
+            if count > allowed and rule in WARN_ONLY:
+                print(f"gdlint: WARN: {path}: {rule} {count} (baseline {allowed}; size findings never fail)")
+            elif count > allowed:
                 new.append((path, rule, count, allowed))
     known = sum(min(c, base.get(p, {}).get(r, 0)) for p, rules in now.items() for r, c in rules.items())
     if not new:

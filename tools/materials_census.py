@@ -7,7 +7,7 @@ and the proof rooms are not special cased.
 What a room STATES (never decided here a second time; the project's readers):
   ice          bake/words.py ICE_FACE (the land face's own words) and, wider, ICE_ROOM here: ice, icy, frozen, glacier, icicles, frost;
   frozen_pool  FROZEN_WATER here: a frozen pool, pond, lake, stream, or water iced over (the surface of the water, not the rock);
-  hewn_stone   bake/cave_shell/rooms.py HAND_CUT_WORDS reduced to its stone-finish words (hewn, carved, chiselled; not mines: a place) and
+  hewn_stone   HAND_CUT_WORDS reduced to its stone-finish words (hewn, carved, chiselled; not mines: a place) and
                the readings' walls `hewn_rock` (data/overlays/readings_materials.json, tools/readings_materials.py);
   pale_rock    bake/cave_shell/tone.py WORDS "pale" (limestone, chalk, marble, quartz in a sentence naming the rock);
   floor:<kind> the readings' floor kind (readings_materials.json `floor`: flagstones, cobbles, tiles, marble, planks, rushes, broken; earth
@@ -58,6 +58,7 @@ FROZEN_WATER = re.compile(r"\b(?:frozen (?:pools?|ponds?|lakes?|streams?|rivers?
                           r"|ice[- ]covered (?:pools?|ponds?|lakes?|streams?|water)|(?:pools?|ponds?|lakes?|streams?|water) (?:is |are )?(?:frozen|iced over)"
                           r"|(?:sheet|layer|skin|crust) of ice)\b", re.I)
 STONE_FINISH = ("hewn", "carved", "chisel", "chiselled", "chiselled")
+HAND_CUT_WORDS = re.compile(r"\b(hewn|carved|chisell?ed|chisel|mines?|mining|delved|excavat\w*|quarr(?:y|ies))\b", re.I)   # (the cave shell's, until FIX.816)
 CLASSES = ("stated_not_drawn", "met", "tone_without_words")
 MATERIALS = ("ice", "frozen_pool", "hewn_stone", "pale_rock", "floor")
 NO_CLASS = {   # materials the game has no class or texture for at all: a model/texture request (docs/model-requests.md), not a bake rule
@@ -83,7 +84,7 @@ def stated(name: str, desc: str, said: dict | None = None, terrain: str = "") ->
         out["ice"] = "ice_face" if W.ICE_FACE.search(text) else "ice_word"
     if FROZEN_WATER.search(text):
         out["frozen_pool"] = FROZEN_WATER.search(text).group(0).lower()
-    cut = [m.lower() for m in R.HAND_CUT_WORDS.findall(text) if m.lower() in STONE_FINISH]
+    cut = [m.lower() for m in HAND_CUT_WORDS.findall(text) if m.lower() in STONE_FINISH]
     if cut:
         out["hewn_stone"] = cut[0]
     elif said.get("walls") == "hewn_rock":
