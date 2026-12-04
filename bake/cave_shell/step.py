@@ -256,7 +256,9 @@ def _call(task):
 # changes no cave bakes none again (the step was about 1,700 task seconds a release, 150-260 s of wall time). frame_prep() reads the map, the
 # edge table and the way records, so it always runs; with a store every frame is split (a whole_task() takes paths, not what they hold).
 KEPT_TASKS = (plan_part, tiles_task, rooms_task, secret_task)
-IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json")       # tests/test_cave_shell_store.py: the step's imports open no other data file
+IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json",
+                # read once a process, on first use (bake/folk.py table(), lru_cache): only the first task of a process that needs it opens it
+                "data/folk_sizes.json")       # tests/test_cave_shell_store.py: the step's imports open no other data file
 
 
 def open_store():
@@ -339,7 +341,11 @@ class Bake:
         if jobs <= 1:
             while self.ready:
                 _rank, _n, key, task = heapq.heappop(self.ready)
-                self.done(key, *_call(task))
+                # as a pool hands it over: through a pickle. A result used as it was made shares objects with the results before it (one
+                # process made them all), so the tasks it opens pickled to other argument bytes, and other store keys, than in a pool or
+                # read back from the store: a bake whose pool was lowered to one process by free memory kept its storeys under keys no
+                # later bake asked for (the landing gate of 2026-12-04: 9 read back, 2 baked again)
+                self.done(key, *pickle.loads(pickle.dumps(_call(task), protocol=pickle.HIGHEST_PROTOCOL)))
             return
         import multiprocessing as mp
         results = queue.Queue()
