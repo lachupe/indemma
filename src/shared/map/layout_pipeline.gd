@@ -194,7 +194,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 		counter = func(read: int) -> void: progress.count("map", read)
 	var read: bool = true if parsed != null else catalogue.load_xml(map_path, counter, parallel)
 	# The map laid out as the game lays it: its ways up and down are the bake's records (WayRecords.applies()).
-	catalogue.set_meta(WayRecords.LAID_MAP, true)
+	WayRecords.mark_laid(catalogue)
 	if read and parsed == null and shared_parse():
 		_keep_parsed(map_path, catalogue)
 	if reading_land >= 0:

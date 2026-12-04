@@ -137,6 +137,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	visuals.seeding = RoomSeeding.seeded_items
 	if not map_data.load_xml(path):
 		return {"error": map_data.error}
+	WayRecords.mark_laid(map_data)      # as LayoutPipeline.load() does once the map is read: the ways are the bake's records (one list, WayRecords.LAID_METAS)
 	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
 	map_data.open_skies = visuals.open_skies()      # as LayoutPipeline.load() does once the overlay is read (FIX.266)
@@ -235,6 +236,13 @@ func check_parity(map_path: String) -> void:
 	var expected: MapCatalogue = ref["catalogue"]
 	var got: MapCatalogue = first.catalogue
 	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
+	# The reference copy of the loader's order must set every catalogue meta the loader sets (2026-12-04: it did not, after
+	# way-records-795, and the ways came from the rules in one path and from the records in the other).
+	var got_metas: Array = got.get_meta_list()
+	var expected_metas: Array = expected.get_meta_list()
+	got_metas.sort()
+	expected_metas.sort()
+	check(got_metas == expected_metas, "the loader and the reference copy set the same catalogue metas: %s vs %s" % [got_metas, expected_metas])
 	check(got.rooms.size() == expected.rooms.size(), "the same rooms (%d)" % got.rooms.size())
 	check(got.layout.version == expected.layout.version,
 		"the same layout version (%d, %d)" % [got.layout.version, expected.layout.version])
