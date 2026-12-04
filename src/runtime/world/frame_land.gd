@@ -341,8 +341,10 @@ static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, col
 	var normal: Vector3 = (c - a).cross(b - d).normalized()
 	if normal.y < 0.0:
 		normal = -normal
-	var shades: Array[Color] = [colour, colour, colour, colour] if colour.a > 0.0 else [soil_at(a, grounds, origin, noise),
-		soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise), soil_at(d, grounds, origin, noise)]
+	var shades: Array[Color] = [colour, colour, colour, colour]
+	if colour.a <= 0.0:
+		shades = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
+			soil_at(d, grounds, origin, noise)]
 	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
 	for m: int in [0, 1, 2, 0, 2, 3]:
 		norms.append(normal)

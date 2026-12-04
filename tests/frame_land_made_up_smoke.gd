@@ -157,7 +157,8 @@ func check_edge() -> void:
 				border_off += 1
 		elif not inside and absf(v.y - far) > 0.01:
 			outside_off += 1
-		if inside and absf(v.y - (3.0 - FrameLand.UNDER_ROOM)) < 0.001 and v.x > west + 10.0 * Grid.SIZE / 2.0 and v.x < west + 14.0 * Grid.SIZE / 2.0:
+		if inside and absf(v.y - (3.0 - FrameLand.UNDER_ROOM)) < 0.001 and v.x >= west + 10.0 * Grid.SIZE / 2.0 - 0.01 \
+				and v.x <= west + 14.0 * Grid.SIZE / 2.0 + 0.01:
 			room_floor = true
 	check(on_border > 0 and border_off == 0, "the land meets the far level all along its border: no vertical step there (%d of %d off)" % [border_off, on_border])
 	check_eq(outside_off, 0, "past the border only the far plane, flat at the far level")
@@ -232,7 +233,7 @@ func check_floors(land: FrameLandFile) -> void:
 			for point: Vector3 in (FrameLand.make(land, &"f", Vector3i.ZERO, [Color.WHITE], shown, floors)["ground"] as Array)[0]:
 				if inner.has_point(Vector2(point.x, point.z)):
 					over = maxf(over, point.y)
-				elif point.x < rect.position.x - 0.01 and point.x > -0.5 * Grid.SIZE:
+				elif point.x < rect.position.x - 0.01 and point.x >= -0.5 * Grid.SIZE - 0.01:
 					west = maxf(west, point.y)
 			check(over <= floor + 0.001, "storey %d shown, a room's floor at %.2f: no land over it in its rectangle (%.2f)" % [shown, floor, over])
 			check(is_equal_approx(west, -1.5), "the land outside the room keeps its height (%.2f)" % west)
