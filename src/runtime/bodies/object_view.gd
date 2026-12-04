@@ -14,7 +14,7 @@ var iron: StandardMaterial3D
 var stone: StandardMaterial3D
 ## Where a bridge's parapet or rail is left open along an edge of its deck, each Vector3(from, to, edge) along
 ## the prop's X, the edge -1 or +1 across its Z: where a way down stands beside the deck and its landing is reached
-## from it (PropSlots.deck_openings(), RoomWays.beside_bridge()). Set before build().
+## from it (PropSlots.deck_openings(), RoomWays.deck_mode()). Set before build().
 var openings: Array[Vector3] = []
 ## A bridge that turns a corner in its room (FEAT.124, MAPEDIT.146: ways out on two sides that meet, Bridge over a Pool of
 ## Darkness 118677): 0 for a straight deck; +1 or -1 for an L, which comes in at the prop's -X edge and turns at the

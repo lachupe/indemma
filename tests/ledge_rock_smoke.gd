@@ -95,7 +95,8 @@ func check_textured(course: PackedVector3Array) -> void:
 					var want: Array = [WayMaterial.TIMBER] if mesh.name == "Timber" else [WayMaterial.ROCK, WayMaterial.GRAVEL]
 					check(stuff in want, "TEXTURED: %s's %s is drawn as %s: %s" % [said, mesh.name, want, stuff])
 	var mouth: Node3D = GroundWayBuilder.mouth(holder, Vector3.ZERO)
-	var bare_mouth: Array[String] = WayMaterial.untextured_under(mouth)
+	# Its stones (WayMouth.land_mouth()); its dark is an opening's dark (OpeningDark, FIX.715), no stuff of a way.
+	var bare_mouth: Array[String] = WayMaterial.untextured_under(mouth.get_node("Stones"))
 	check(bare_mouth.is_empty(), "TEXTURED: a way down's mouth draws every mesh textured: untextured %s" % [bare_mouth])
 	print("  TEXTURED: %d meshes of ways over the ground checked" % built)
 	holder.queue_free()
