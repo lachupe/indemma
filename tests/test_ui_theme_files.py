@@ -2,11 +2,12 @@
 
 - every theme file has a label and every token of tokens.json, and no other, once its `extends` is resolved; every
   value parses as UiTheme reads it ("#rrggbb", "#rrggbbaa", [r, g, b], [r, g, b, a] in 0..1); `extends` names a
-  palette here and makes no circle; "claude" (the user's "Claude", today's values) is there;
+  palette here and makes no circle; a `line` is words and an `order` a number;
+- the game offers three palettes, Westmarch (the default), Imladris and Gondor, each with its line (the user,
+  2026-12-04: "remove claude. make westmarch default offer 3 for selection"), and none is exempt from the floors;
 - the contrast floors (tokens.json: each read token against its grounds, composited as the game draws them) and the
   colour-blind floors (its pairs, Machado 2009 at full severity, CIE76) hold for every palette that does not say
-  `"exempt_floors": true`: "Claude" keeps its values by the user's word (2026-12-03, "keep the theme and style
-  \"Claude\" with current values") and "Classic" is historical;
+  `"exempt_floors": true` (a user's own file may);
 - the floors' arithmetic is held on synthetic palettes, so it is known to bite before a palette needs it;
 - metrics.json holds numbers only, the pads as [side, upright].
 
@@ -20,7 +21,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "data", "ui")
-DEFAULT = "claude"
+DEFAULT = "westmarch"
+OFFERED = ["westmarch", "imladris", "gondor"]
 
 HEX = re.compile(r"^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$")
 CVD = {
@@ -174,10 +176,15 @@ class TheFiles(unittest.TestCase):
                 self.assertIn(pair["b"], self.tokens)
                 self.assertTrue(set(pair["under"]) <= {"normal", "protan", "deutan"}, pair)
 
-    def test_claude_is_there(self):
-        self.assertIn(DEFAULT, self.files)
-        self.assertEqual(self.files[DEFAULT]["label"], "Claude")
+    def test_three_are_offered_westmarch_first(self):
+        self.assertEqual(sorted(self.files), sorted(OFFERED), "the game's palettes are the three offered")
         self.assertNotIn("extends", self.files[DEFAULT], "the default stands alone")
+        ranked = sorted(OFFERED, key=lambda name: (self.files[name].get("order", 1000), name))
+        self.assertEqual(ranked, OFFERED, "offered in the order Westmarch, Imladris, Gondor")
+        for name in OFFERED:
+            with self.subTest(theme=name):
+                self.assertTrue(isinstance(self.files[name].get("line"), str) and self.files[name]["line"].strip())
+                self.assertFalse(self.files[name].get("exempt_floors", False), "an offered palette meets the floors")
 
     def test_every_file_has_every_token_and_no_other(self):
         for name, data in self.files.items():
@@ -194,6 +201,10 @@ class TheFiles(unittest.TestCase):
                 self.assertEqual(bad, [], "values that are no colour")
                 if "exempt_floors" in data:
                     self.assertIsInstance(data["exempt_floors"], bool)
+                if "line" in data:
+                    self.assertIsInstance(data["line"], str)
+                if "order" in data:
+                    self.assertTrue(isinstance(data["order"], (int, float)) and not isinstance(data["order"], bool))
 
     def test_the_floors_hold_unless_exempt(self):
         for name, data in self.files.items():

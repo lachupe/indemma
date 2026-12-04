@@ -545,7 +545,6 @@
 			"res://src/runtime/hud/target_bar.gd": 1,
 			"res://src/runtime/hud/target_marker.gd": 1,
 			"res://src/runtime/hud/thing_card.gd": 1,
-			"res://src/runtime/hud/unit_frame.gd": 3,
 			"res://src/runtime/hud/vital_bar.gd": 8,
 			"res://src/runtime/hud/window_place.gd": 1,
 			"res://src/runtime/hud/xp_bar.gd": 4

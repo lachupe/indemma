@@ -2859,7 +2859,7 @@
   },
   {
    "id": "ui.look",
-   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: \"Claude\" (today's look) or another theme file",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: one of the three offered (Westmarch, the default; Imladris; Gondor: ADR 0245) or a user's own theme file; the choice itself is kept by the settings store (settings.store, the HUD's section \"palette\")",
    "stage": "6 game",
    "owner": "src/runtime/hud/ui_theme.gd:write",
    "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",
@@ -2869,6 +2869,7 @@
     "src/runtime/hud/hud.gd",
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/main_menu.gd",
+    "src/runtime/hud/look_cards.gd",
     "tools/hud_theme_bake.gd"
    ],
    "mirrors": [],
@@ -2890,7 +2891,8 @@
    ],
    "guards": [
     "tests/test_ui_theme_files.py",
-    "tests/hud_palette_smoke.gd"
+    "tests/hud_palette_smoke.gd",
+    "tests/look_cards_smoke.gd"
    ],
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",

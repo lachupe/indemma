@@ -261,6 +261,21 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 			func() -> void: collector.set_kind(kind, not collector.kind_on(kind)), func() -> bool: return collector.kind_on(kind), 30 + index)
 	CollectorPill.attach(ports.ui.hud, collector)
 
+## Settings › Appearance (FEAT.493): a "Palette" group with the three cards (LookCards) bound to the HUD's palette.
+func appearance_page() -> Control:
+	var page := VBoxContainer.new()
+	page.name = "AppearancePage"
+	page.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	HudStyle.group_heading(page, "Palette")
+	var note := HudStyle.text("Every window and the HUD take the palette at once.", HudStyle.SMALL_SIZE, &"text_dim")
+	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	page.add_child(note)
+	var cards := LookCards.new()
+	cards.bind(ports.ui.hud.palette)
+	cards.chosen.connect(func(_which: StringName) -> void: ports.ui.remember_settings())
+	page.add_child(cards)
+	return page
+
 ## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
 ## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
 ## Log and Transcript tab the Log & Transcript settings (SessionController).
@@ -270,6 +285,8 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		var tab: MenuRegistry.Entry = entries.add_submenu(SettingsWindow.PATH, SettingsWindow.TABS[index], 100 + index)
 		tab.order = 100 + index
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
+	# The palette (FEAT.493): Westmarch, Imladris and Gondor as cards on their own tab (LookCards; appearance_page()).
+	entries.add(&"game.appearance", SettingsWindow.PATH, SettingsWindow.APPEARANCE, func() -> void: open_settings(SettingsWindow.APPEARANCE), 15)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
 	build_discovery_entries(entries)
 	# Spiders drawn as ladybirds, their webs as vines and mist (SpiderComfort, FEAT.10): each profile's own, off as shipped.
@@ -279,21 +296,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	# By the player's task (FEAT.432, the dialogs review page 6): Layout (what stands where), Readability (how it reads),
 	# View (the camera), then the labels over the world.
 	entries.add_separator(interface, 0, "Layout")
-	# The HUD's palette (docs/specs/hud-v1.md §3): the presets, the default first, and the reset of the user's own
-	# token overrides. The choice is kept in the HUD's section of the user settings (Hud.settings()).
-	entries.add_submenu(interface, "HUD palette", 32)
-	var order: int = 0
-	for preset: StringName in UiTheme.names():
-		var which: StringName = preset
-		entries.add_radio(StringName("game.palette." + String(which)), interface + "/HUD palette", UiTheme.label(which),
-			func() -> void:
-				ports.ui.hud.palette.set_preset(which)
-				ports.ui.remember_settings(),
-			func() -> bool: return ports.ui.hud.palette.preset == which, order)
-		order += 1
-	entries.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void:
-		ports.ui.hud.palette.reset()
-		ports.ui.remember_settings(), 50)
 	# The HUD's panels (Hud.set_panels_shown()): the log, the twelve cells, the figures, the system strip; ticked as
 	# shipped, the one way to hide them all and show them again.
 	entries.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void:
@@ -452,6 +454,8 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	# Appearance (FEAT.493): the palettes as cards, the HUD's palette chosen; a click applies at once and is kept.
+	settings.add_page(SettingsWindow.APPEARANCE, appearance_page())
 	# The Keys and aliases tab is the editor itself (FIX.458, decided by Fable 2026-11-12, user asleep).
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)

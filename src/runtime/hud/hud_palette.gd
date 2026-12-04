@@ -84,8 +84,9 @@ func to_settings() -> Dictionary:
 		kept[String(token)] = overrides[token].to_html(true)
 	return {"preset": String(preset), "overrides": kept}
 
-## Takes back what to_settings() wrote; anything unknown or unreadable is left out. A former name ("charcoal") finds
-## its palette's file ("claude").
+## Takes back what to_settings() wrote; anything unknown or unreadable is left out. A palette no longer offered
+## ("claude", "classic", "charcoal": UiTheme.FORMER_NAMES) is Westmarch, and the next save keeps that: the move happens
+## once, as the settings store reads an older name (Settings, section "hud").
 func from_settings(settings: Variant) -> void:
 	overrides.clear()
 	preset = UiTheme.DEFAULT

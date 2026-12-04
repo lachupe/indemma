@@ -85,8 +85,9 @@ scene's centre stays clear ([style guide](ui-style.md), `tests/hud_corners_smoke
 
 Three canvas layers keep the order: the HUD, then the game menu, then the minimap, so neither a menu nor the
 reader covers the minimap; popups go on `POPUP_LAYER` above it. Settings › Interface › HUD panels hides the log,
-cells, figures and system strip. The palette (`HudPalette`, palettes "Claude" (today's, data/ui/themes/claude.json) and
-"Classic (cool grey)") is [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
+cells, figures and system strip. The palette (`HudPalette`; Westmarch, the default, Imladris and Gondor, data/ui/themes/,
+ADR 0245) is chosen on cards (`LookCards`) in the first start's look step and on Settings › Appearance, a click applying
+at once; [HUD v1 §3](../specs/hud-v1.md#3-visual-system); components ask it for semantic tokens.
 MUME's prompt flags (ride, climb, swim, sneak, hidden) are `ModeLetters`, drawn in the command row left of `>`
 (`ConsolePanel.set_prompt_flags()`). The Log has two modes, compact and the full reader (Ctrl+T); its channel tabs
 exist internally but are hidden ([HUD v1 §7](../specs/hud-v1.md#7-log-full-transcript-and-prompt-input)). While the

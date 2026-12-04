@@ -2,10 +2,11 @@ class_name SettingsWindow
 extends PanelContainer
 
 # The one Settings window (FEAT.59; the user, 2026-10-17: "hide menu in settings or special menus"), opened from the
-# corner game menu (Settings…) and on its Log and Transcript tab by the prompt line's gear. Seven tabs:
+# corner game menu (Settings…) and on its Log and Transcript tab by the prompt line's gear. Eight tabs:
 #
 #   Graphics            the Graphics dialog's rows (GraphicsDialog, embedded)
-#   Interface           HUD palette, HUD panels, Quick actions, Group frames, Room description, Key hints; the views
+#   Appearance          the palettes as cards (LookCards, FEAT.493), a click applying at once
+#   Interface           HUD panels, Quick actions, Group frames, Room description, Key hints; the views
 #   Discovery           Discovery mode and the options that depend on it, greyed while it is off (FEAT.9)
 #   Keys and aliases    the keys and aliases editor
 #   Log and Transcript  the Log & Transcript settings (LogSettingsDialog, FEAT.57, embedded)
@@ -21,7 +22,7 @@ extends PanelContainer
 # and Transcript pages draw their rows with the same row() and group_heading(), so a setting looks one way in every
 # tab. Every change applies at once unless its note says when it does.
 #
-# The categories (FEAT.432, the dialogs review pages 2 and 6): a rail of the seven at a reserved width left of the page,
+# The categories (FEAT.432, the dialogs review pages 2 and 6): a rail of the eight at a reserved width left of the page,
 # a rule between them, where the region is at least RAIL_WINDOW wide, else one compact selector above it; the shown
 # category is "on" (an `accent` edge and `title` words, and a 2 px `accent` bar at its left, as a picked row has: ST4).
 # The title and × stay, and each page scrolls on its own and keeps its place when another is shown (its own
@@ -37,13 +38,14 @@ signal tab_shown(tab: String)
 
 const PATH: String = "Settings"
 const GRAPHICS: String = "Graphics"
+const APPEARANCE: String = "Appearance"
 const INTERFACE: String = "Interface"
 const DISCOVERY: String = "Discovery"
 const KEYS: String = "Keys and aliases"
 const LOG: String = "Log and Transcript"
 const COMFORT: String = "Comfort"
 const DATA: String = "Data and logs"
-const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
+const TABS: PackedStringArray = [GRAPHICS, APPEARANCE, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
 const CONTROL_WIDTH: float = 240.0

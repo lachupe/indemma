@@ -26,6 +26,7 @@ const NO_HEAD: Dictionary[String, String] = {
 const NO_CLOSE: Dictionary[String, String] = {
 	"start_screen": "a step screen: Cancel in its foot is navigation, not a close",
 	"offline_screen": "a step screen: Back in its foot is navigation",
+	"look_window": "a step screen (the first start's look, FEAT.493): Continue in its foot is the way on",
 	"login_dialog": "its dismiss has a consequence the words name: Use the terminal",
 }
 const RATCHET: String = "res://tests/hud_style_ratchet.json"

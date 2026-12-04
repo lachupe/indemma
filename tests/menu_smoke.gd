@@ -33,6 +33,8 @@ const PLAYER_TREE: PackedStringArray = [
 	"Game › Exit client",
 	# The tab openers: Game › Settings… opens the last tab, these their own.
 	"Settings › Graphics",
+	# FEAT.493: the palettes as cards on their own tab.
+	"Settings › Appearance",
 	"Settings › Keys and aliases",
 	"Settings › Log and Transcript",
 	# FEAT.432: by the player's task: Layout, Readability, View.
@@ -48,9 +50,6 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Key hints › Hold Alt for 5 s",
 	"Settings › Interface › Key hints › Always shown",
 	"Settings › Interface › Key hints › Never",
-	"Settings › Interface › HUD palette › Claude",
-	"Settings › Interface › HUD palette › Classic (cool grey)",
-	"Settings › Interface › HUD palette › Reset palette",
 	# ADR 0225: the one UI scale (UiScale), drawn in Settings by the settings row (the UX review's ST6).
 	"Settings › Interface › UI scale › Auto",
 	"Settings › Interface › UI scale › 85 %",
@@ -267,7 +266,11 @@ const MOVES: Array = [
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
 	["Game › Graphics…", "Settings › Graphics"],
-	["Game › HUD palette › ", "Settings › Interface › HUD palette › "],
+	# FEAT.493: the palettes are cards on Settings › Appearance; Claude and Classic are no longer offered (a kept one is
+	# Westmarch) and Reset is choosing Westmarch.
+	["Game › HUD palette › Claude", "Settings › Appearance"],
+	["Game › HUD palette › Classic (cool grey)", "Settings › Appearance"],
+	["Game › HUD palette › Reset palette", "Settings › Appearance"],
 	["Game › Keys and aliases…", "Settings › Keys and aliases"],
 	# FEAT.386 (ADR 0165): the rules files are the Keys and aliases tab's footer, and these commands.
 	["Game › Rules › Open the rules files' folder", "#rules"],
@@ -497,8 +500,8 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 ## the registry, or its page (Graphics, Log and Transcript); each tab opener opens its tab. Never over the room panel.
 func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var settings: SettingsWindow = app.main_menu.settings
-	check(Array(SettingsWindow.TABS) == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"the seven tabs: %s" % [SettingsWindow.TABS])
+	check(Array(SettingsWindow.TABS) == ["Graphics", "Appearance", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
+		"the eight tabs: %s" % [SettingsWindow.TABS])
 	for line: String in registry.tree(false):
 		if not line.begins_with("Settings › "):
 			continue

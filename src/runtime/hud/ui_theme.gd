@@ -6,21 +6,24 @@ extends RefCounted
 #
 #   data/ui/tokens.json         every colour token: what it colours, its contrast floor and against what
 #   data/ui/metrics.json        the type scale, gaps, radii, hit sizes, row heights, pads
-#   data/ui/themes/<name>.json  a palette: {"label", "extends"?, "exempt_floors"?, "tokens": {token: value}}
+#   data/ui/themes/<name>.json  a palette: {"label", "line"?, "order"?, "extends"?, "exempt_floors"?, "tokens": {token: value}}
 #   user://themes/<name>.json   the user's own palettes, the same form; one that fails the schema is skipped, and
 #                               problems() says why (one line each, which Hud writes in the Log)
 #
-# A palette is a file and no code: the list is the files found, "claude" first (the user's "Claude", today's values
-# kept, 2026-12-03), then the game's in name order, then the user's. `extends` takes another palette's values under
-# the file's own. A value is "#rrggbb", "#rrggbbaa", or [r, g, b] / [r, g, b, a] in 0..1.
+# A palette is a file and no code: the list is the files found, the default first, then the game's by their `order`
+# (then name), then the user's. Three are offered (the user, 2026-12-04: "remove claude. make westmarch default offer 3
+# for selection"): Westmarch, Imladris and Gondor, each with its `line` under its name on the picker's card (LookCards).
+# `extends` takes another palette's values under the file's own. A value is "#rrggbb", "#rrggbbaa", or [r, g, b] / [r, g, b, a] in 0..1.
 #
 # HudPalette (the live palette: the chosen file and the user's overrides) asks palette() for its values and write()
 # to rewrite the project theme with them. tests/test_ui_theme_files.py holds the files to the schema and the floors.
 
-## The default palette: today's look, named "Claude" by the user (FEAT.493).
-const DEFAULT: StringName = &"claude"
-## Names a palette had before it was a file: kept settings still find it.
-const FORMER_NAMES: Dictionary[StringName, StringName] = {&"charcoal": &"claude"}
+## The default palette: Westmarch, the Red Book (the user, 2026-12-04, FEAT.493).
+const DEFAULT: StringName = &"westmarch"
+## Palettes no longer offered, and the one a kept choice of them now means (HudPalette.from_settings(), the settings
+## store's section "hud" reading it once): "charcoal" (before the palettes were files), "claude" (today's look of
+## 2026-12-03, removed by the user 2026-12-04) and "classic" (historical) all move to Westmarch.
+const FORMER_NAMES: Dictionary[StringName, StringName] = {&"charcoal": DEFAULT, &"claude": DEFAULT, &"classic": DEFAULT}
 const TOKENS_PATH: String = "res://data/ui/tokens.json"
 const METRICS_PATH: String = "res://data/ui/metrics.json"
 const GAME_THEMES: String = "res://data/ui/themes"
@@ -54,7 +57,8 @@ class Files:
 	## Token -> what it colours, in tokens.json's order.
 	var tokens: Dictionary[StringName, String] = {}
 	var metrics: Dictionary = {}
-	## Palette name -> {"label": String, "tokens": Dictionary[StringName, Color]}, every token resolved.
+	## Palette name -> {"label": String, "line": String, "order": int, "tokens": Dictionary[StringName, Color]}, every token
+	## resolved.
 	var palettes: Dictionary[StringName, Dictionary] = {}
 	var order: Array[StringName] = []
 	var problems: PackedStringArray = []
@@ -76,6 +80,11 @@ static func known(name: StringName) -> StringName:
 static func label(name: StringName) -> String:
 	_load()
 	return str(_files.palettes.get(name, _files.palettes[DEFAULT])["label"])
+
+## A palette's short line under its name ("The Red Book"); "" where its file has none.
+static func line(name: StringName) -> String:
+	_load()
+	return str(_files.palettes.get(name, _files.palettes[DEFAULT])["line"])
 
 ## Every token, in tokens.json's order.
 static func token_names() -> Array[StringName]:
@@ -198,9 +207,16 @@ static func _load() -> void:
 	if not _files.palettes.has(DEFAULT):
 		push_error("UiTheme: the default palette %s is missing or broken" % DEFAULT)
 		var none: Dictionary[StringName, Color] = {}
-		_files.palettes[DEFAULT] = {"label": String(DEFAULT), "tokens": none}
+		_files.palettes[DEFAULT] = {"label": String(DEFAULT), "line": "", "order": 0, "tokens": none}
 	_files.order.append(DEFAULT)
-	for name: StringName in game + user:
+	# The game's by their order (stable: name order among equals), then the user's in name order.
+	var ranked: Array[StringName] = []
+	ranked.assign(game.filter(func(each: StringName) -> bool: return _files.palettes.has(each)))
+	ranked.sort_custom(func(a: StringName, b: StringName) -> bool:
+		var first: int = _files.palettes[a]["order"]
+		var second: int = _files.palettes[b]["order"]
+		return first < second or (first == second and String(a) < String(b)))
+	for name: StringName in ranked + user:
 		if _files.palettes.has(name) and name != DEFAULT:
 			_files.order.append(name)
 
@@ -231,7 +247,8 @@ static func _resolve(name: StringName, raw: Dictionary[StringName, Dictionary], 
 		_skip(data["_path"], "no %s" % ", ".join(missing), data["_user"])
 		raw.erase(name)
 		return false
-	_files.palettes[name] = {"label": str(data["label"]), "tokens": values}
+	_files.palettes[name] = {"label": str(data["label"]), "line": str(data.get("line", "")),
+		"order": int(data.get("order", 1000)), "tokens": values}
 	return true
 
 ## Why a file's content is not a palette, or "": the form, then every token known and every value a colour.
@@ -241,6 +258,10 @@ static func _shape_problem(data: Variant) -> String:
 	var file: Dictionary = data
 	if not file.get("label") is String or str(file["label"]).strip_edges().is_empty():
 		return "no label"
+	if file.has("line") and not file["line"] is String:
+		return "its line is not words"
+	if file.has("order") and not (file["order"] is float or file["order"] is int):
+		return "its order is not a number"
 	if file.has("extends") and not file["extends"] is String:
 		return "its extends is not a palette's name"
 	if not file.get("tokens") is Dictionary:

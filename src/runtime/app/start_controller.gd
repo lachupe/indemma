@@ -35,6 +35,10 @@ var loading_panel: LoadingPanel
 var screen: StartScreen
 ## Play offline: the stored profiles, listed as the account's characters are (step 4).
 var offline_screen: OfflineScreen
+## The first start's look step (FEAT.493): the palettes as cards, before the start window, once.
+var look_window: LookWindow
+## What the start window says when it follows the look step (open_start()'s `why`).
+var _look_why: String = ""
 var probe: MmapperProbe
 ## Character > Log off… (step 6).
 var log_off: LogOffController
@@ -97,7 +101,8 @@ func hide_link_line() -> void:
 
 ## Whether the start window stands over the game, taking the keys the world would.
 func blocking() -> bool:
-	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible)
+	return (screen != null and screen.visible) or (offline_screen != null and offline_screen.visible) \
+		or (look_window != null and look_window.visible)
 
 ## The start window with its two choices, `why` under the status where it came back for a reason. A link already
 ## open (--mmapper=, or one left from before) goes straight on to the connecting phase.
@@ -111,6 +116,11 @@ func open_start(why: String = "") -> void:
 		editor.set_enabled(false)
 	ports.ui.end_peek()
 	ports.ui.viewport().gui_release_focus()
+	# The first start (FEAT.493): the look step first, where the user's settings keep no palette yet; a run that keeps
+	# no settings (a test, a capture) never shows it.
+	if not ports.ui.hud.look_chosen and ports.persist():
+		open_look(why)
+		return
 	loading_panel.beside_of = screen
 	if ports.session.link.state != "disconnected":
 		phase = "connecting"
@@ -123,6 +133,24 @@ func open_start(why: String = "") -> void:
 	show_link()
 	screen.open(why)
 	look_for_mmapper()
+
+## The look step (LookWindow): the palettes as cards, the HUD's palette chosen; Continue keeps the choice and goes on
+## to the start window.
+func open_look(why: String) -> void:
+	if look_window == null:
+		look_window = LookWindow.new()
+		ports.ui.hud.add_popup(look_window, true)
+		look_window.cards.chosen.connect(func(_which: StringName) -> void: ports.ui.remember_settings())
+		look_window.visibility_changed.connect(hide_link_line)
+		look_window.done.connect(look_done)
+	_look_why = why
+	look_window.open(ports.ui.hud.palette)
+
+## Continue on the look step: the choice is kept, and the start window follows.
+func look_done() -> void:
+	ports.ui.hud.look_chosen = true
+	ports.ui.remember_settings()
+	open_start(_look_why)
 
 ## The start window's picker as the link stands: a separate MMapper or the built-in core (FEAT.415).
 func show_link() -> void:

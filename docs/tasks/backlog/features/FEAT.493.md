@@ -144,3 +144,23 @@ repaint in _notification), stats_bar (follow()), effects_strip (queue_redraw at 
 so the first gate's hud_palette_smoke names any part still stale. Ratchets: fixed_colour_constant 180 -> 0
 (tests/hud_style_ratchet.json), architecture allowlist hud_colour_const 418 -> {}. Left: `colour_literal` 95 (Color(...)
 literals; tokens to add); ink(null) at build in one-shot builders only follows a rebuild.
+
+Slice 4 (2026-12-04, branch wide2/release-train-2): three palettes to choose from, Westmarch by default (the user's
+answers of 2026-12-04, ADR 0245). `data/ui/themes/westmarch.json`, `imladris.json`, `gondor.json` (palettes.json's
+values, every token; each with a `line` for its card and an `order`); `ornament` and `rubric` are not added (no
+ornaments, no frame levels). `claude.json` and `classic.json` deleted. UiTheme.DEFAULT = westmarch; FORMER_NAMES moves
+a kept "claude", "classic" or "charcoal" to Westmarch as the settings store's section "hud" restores it (the next save
+writes "westmarch"); names() orders by `order` (Westmarch, Imladris, Gondor); UiTheme.line(). HudStyle's and Minimap's
+default-palette constants hold Westmarch's values; unit_frame's unused HP/MANA/MOVES_COLOUR deleted (colour_literal
+95 -> 91; architecture allowlist unit_frame removed). assets/ui/hud_theme.tres rebaked (tools/hud_theme_bake.gd).
+The picker: `LookCards` (src/runtime/hud/look_cards.gd), three cards side by side, each drawn whole: a sample window
+in its own palette (Inventory title and ×, a picked row, the three bars, standing/fighting/hasted/hungry, Wear and the
+primary Drop), its name and line under it; the chosen card ringed and ticked in the live `focus`; a click, Enter or
+Space applies at once. Where: Settings › Appearance (a new tab, second after Graphics, a page: "Palette" heading, a
+note, the cards; replaces Interface › HUD palette and its Reset) and the first start's look step (`LookWindow`,
+"Choose your look", Continue), shown by StartController.open_start() before the start window when the settings file
+keeps no palette (Hud.look_chosen) and the run keeps settings. Facts: ui.look's text and readers (look_cards), the
+choice's owner is settings.store (no new row). Tests: test_ui_theme_files (three offered, floors, line/order),
+hud_palette_smoke, look_cards_smoke (new), settings_window_smoke and menu_smoke (eight tabs, Settings › Appearance),
+window_frame_smoke (look_window in NO_CLOSE), hud_top_band_smoke, hud_smoke (dimmer = less chroma). Left: the
+Appearance polish (THEME.md's other rows: ground strength, scale, reading text, hints); a look at the cards on screen.

@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
+# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: eight tabs in their
 # order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
 # submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
 # its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
@@ -34,10 +34,10 @@ func run() -> void:
 	registry.add(&"game.hints.reset", interface + "/Key hints", "Reset", func() -> void: state["hold"] = "1 s", 50)
 	# The HUD palette's submenu as the main menu registers it (MainMenu): its presets, and Reset under the line.
 	registry.add_submenu(interface, "HUD palette", 32)
-	for preset: String in ["Claude", "Classic"]:
+	for preset: String in ["Westmarch", "Gondor"]:
 		registry.add_radio(StringName("game.palette." + preset.to_lower()), interface + "/HUD palette", preset,
-			func() -> void: state["palette"] = preset, func() -> bool: return state.get("palette", "Claude") == preset)
-	registry.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void: state["palette"] = "Claude", 50)
+			func() -> void: state["palette"] = preset, func() -> bool: return state.get("palette", "Westmarch") == preset)
+	registry.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void: state["palette"] = "Westmarch", 50)
 	registry.add_separator(interface, 40, "View")
 	registry.add_check(&"view.large_map", interface, "Large map", func() -> void: pass, func() -> bool: return false, 50, "#window map")
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
@@ -75,8 +75,8 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == ["Graphics", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"seven tabs in their order: %s" % [names])
+	check(names == ["Graphics", "Appearance", "Interface", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
+		"eight tabs in their order: %s" % [names])
 
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
@@ -231,6 +231,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: seven tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: eight tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)

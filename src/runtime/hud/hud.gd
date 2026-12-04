@@ -147,6 +147,10 @@ var minimap := Minimap.new()
 ## The palette every HUD component and the minimap take their colours from (docs/specs/hud-v1.md §3): a change
 ## rewrites the project theme's HUD variations, tells every control and drops the minimap's cached tiles.
 var palette := HudPalette.new()
+## Whether the user's settings keep a palette chosen: false on a first start (a settings file with no "palette"), when
+## the start shows the look step (LookWindow, StartController.open_start()) before the start window. True where no
+## settings were read (a test).
+var look_chosen: bool = true
 ## The generated spell, skill and effect pictures (assets/ui/generated/v1), for the action cells and the effects.
 var icons := HudIcons.new()
 ## The player's frame, top left: the pools, the name and level, the experience line.
@@ -547,6 +551,7 @@ func restore_settings(kept: Dictionary) -> void:
 	# The palette (HudPalette): the palette's name and the user's overrides; missing, the default. A palette file of the
 	# user's own that UiTheme skipped says why in the Log, one line each.
 	palette.from_settings(kept.get("palette", {}))
+	look_chosen = kept.has("palette")
 	if console != null:
 		for line: String in UiTheme.problems():
 			console.write_notice(line)

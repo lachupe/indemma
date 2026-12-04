@@ -11,28 +11,28 @@ extends RefCounted
 # theme variation or a colour that follows a palette change; panel() and soft_panel() given a token make a TokenBox,
 # which paints itself again at every palette switch; ink() is a token's colour now. A control drawing itself reads
 # ink(self, token) in _draw() and redraws on NOTIFICATION_THEME_CHANGED.
-# The constants below are the default palette's values (data/ui/themes/claude.json, the user's "Claude") for callers
+# The constants below are the default palette's values (data/ui/themes/westmarch.json, UiTheme.DEFAULT) for callers
 # not yet moved to a token (THEME.md 5.5, slice 3): no helper reads them, and tests/test_hud_style_contract.py
 # (fixed_colour_constant) counts every read outside their definitions; the ceiling only falls, then they go.
 # tests/hud_palette_smoke.gd holds them to the default palette until then.
 
 ## The ground the room panel has always had, at the same transparency, so that the world still shows through it.
-const GROUND := Color(0.090, 0.078, 0.066, 0.62)
+const GROUND := Color(0.105882353, 0.0862745098, 0.0666666667, 0.639215686)
 ## A little denser, for text that is read continuously rather than glanced at.
-const DENSE := Color(0.060, 0.052, 0.045, 0.84)
+const DENSE := Color(0.0901960784, 0.0745098039, 0.0549019608, 0.858823529)
 ## Aged metal.
-const EDGE := Color(0.420, 0.353, 0.251, 0.80)
+const EDGE := Color(0.541176471, 0.450980392, 0.31372549, 0.850980392)
 ## Parchment.
-const TEXT := Color(0.914, 0.875, 0.780)
+const TEXT := Color(0.917647059, 0.874509804, 0.776470588)
 ## Warm grey.
-const DIM := Color(0.651, 0.616, 0.557)
-const TITLE := Color(0.949, 0.910, 0.812)
+const DIM := Color(0.690196078, 0.650980392, 0.57254902)
+const TITLE := Color(0.960784314, 0.921568627, 0.823529412)
 ## Burnt orange, apart from the brass of a selection (ACCENT).
-const WARNING := Color(0.800, 0.416, 0.235)
+const WARNING := Color(0.909803922, 0.592156863, 0.309803922)
 ## Worse than a warning: a deathtrap.
-const DANGER := Color(0.820, 0.270, 0.240)
+const DANGER := Color(0.898039216, 0.349019608, 0.301960784)
 ## Aged bronze: selection, the picked target, a pressed switch.
-const ACCENT := Color(0.690, 0.553, 0.337)
+const ACCENT := Color(0.690196078, 0.541176471, 0.31372549)
 
 const TITLE_SIZE: int = 14
 const BODY_SIZE: int = 12
@@ -683,9 +683,9 @@ static func keep_keys_away(control: Control) -> void:
 # border, no separator line, a ground the world shows through.
 
 ## The ground under the fight line and the stats block: lighter than GROUND.
-const SOFT := Color(0.080, 0.070, 0.060, 0.40)
+const SOFT := Color(0.105882353, 0.0862745098, 0.0666666667, 0.4)
 ## Barely there, for a block that is only glanced at.
-const FAINT := Color(0.080, 0.070, 0.060, 0.18)
+const FAINT := Color(0.105882353, 0.0862745098, 0.0666666667, 0.180392157)
 const ROUND: int = 9
 
 ## A rounded ground with no edge, `radius` in pixels, and small margins either side. `ground` is a palette token

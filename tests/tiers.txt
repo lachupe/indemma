@@ -765,3 +765,4 @@ stat_peek_smoke fast
 spammed_moves_gait_smoke map
 prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
+look_cards_smoke fast
