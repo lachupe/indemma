@@ -3025,6 +3025,8 @@
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/way_builder.gd:throat",
     "src/runtime/rooms/room_exits.gd:stair_hole",
+    "src/runtime/rooms/room_plinths.gd:open_over",
+    "src/runtime/rooms/room_trees.gd:build_deck",
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/way_records.py:hole_box"
    ],
