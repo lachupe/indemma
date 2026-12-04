@@ -1626,9 +1626,7 @@
      ],
      "known": [
       "bake/city_ring.py",
-      "bake/reach.py",
-      "bake/side_frames.py",
-      "bake/spaces.py"
+      "bake/side_frames.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
@@ -1641,9 +1639,7 @@
      ],
      "allow": [],
      "known": [
-      "bake/ctx.py",
-      "tools/place_walls_census.py",
-      "tools/river_ends.py"
+      "tools/place_walls_census.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
