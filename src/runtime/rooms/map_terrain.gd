@@ -1082,7 +1082,7 @@ static func floor_without(holes: Array[Rect2]) -> Array[Rect2]:
 	for hole: Rect2 in holes:
 		var left: Array[Rect2] = []
 		for part: Rect2 in parts:
-			left.append_array(LocalSpaceRoot.less(part, hole))
+			left.append_array(RectCut.less(part, hole))
 		parts = left
 	var kept: Array[Rect2] = []
 	for part: Rect2 in parts:

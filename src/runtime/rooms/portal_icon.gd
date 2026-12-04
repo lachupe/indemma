@@ -170,7 +170,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 		earthen = true
 		refresh_extent()
 		return
-	# A hobbit's home outside the Shire (Smial.is_home(), or a hand's `model` naming one of the four there) is a small
+	# A hobbit's home outside the Shire (Settlements.is_home(), or a hand's `model` naming one of the four there) is a small
 	# hobbit-hole model on its square, whatever else the place might be drawn as.
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
@@ -467,7 +467,7 @@ func smial(record: Dictionary) -> bool:
 		return false
 	return Settlements.is_smial(catalogue, root.get("overlay") as MapOverlay, members)
 
-## Whether the place a space is, is a hobbit's home outside the Shire (Smial.is_home()), by its rooms as smial() reads
+## Whether the place a space is, is a hobbit's home outside the Shire (Settlements.is_home()), by its rooms as smial() reads
 ## them.
 func home(record: Dictionary) -> bool:
 	var root: Node = get_parent()
@@ -477,7 +477,7 @@ func home(record: Dictionary) -> bool:
 	var members: Array[String] = SpaceNesting.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
 		members.assign(record["smial_rooms"])
-	return Smial.is_home(catalogue, root.get("overlay") as MapOverlay, members)
+	return Settlements.is_home(catalogue, root.get("overlay") as MapOverlay, members)
 
 ## A hobbit's home outside the Shire as its model: one of the two small hobbit-hole models, by the space, or the one
 ## `hand` names, drawn small in the middle of the footprint with its round door towards -Z, the front room

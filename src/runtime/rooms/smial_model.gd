@@ -7,7 +7,7 @@ extends RefCounted
 # small thatched round houses -- in place of the hill Smial makes where a hobbit's house is drawn as its model
 # (PortalIcon), among a Shire village's houses (TownModel), and over the rooms of one drawn in place (MapRoof's
 # build_turf_model(), off while the character is inside), where Settlements.is_smial() says a hole, which is in the Shire. Outside the Shire, a
-# home named a hobbit hole or a smial (Smial.is_home(): two in Bree-land) is one of the two small ones, drawn small
+# home named a hobbit hole or a smial (Settlements.is_home(): two in Bree-land) is one of the two small ones, drawn small
 # on its square (cosy()), since 2026-10-07: "I guess we can lift my rule, but may be pick some very small very cozy
 # model for such a home and make it an instance or so?"
 #
@@ -148,7 +148,7 @@ static func choose(seed: String, ground: Rect2, hill_too: bool = false) -> Dicti
 			return placed
 	return {}
 
-## The small model that stands for a hobbit's home outside the Shire on `ground`, its square (Smial.is_home()): the
+## The small model that stands for a hobbit's home outside the Shire on `ground`, its square (Settlements.is_home()): the
 ## one of COSY a hash of `seed`, the place, falls on, so a home keeps its model, or the one `hand` names (any of the
 ## four); drawn small (fit() with `cosy`) in the middle of the ground, its round door towards -Z. {} where none of them
 ## is installed.
@@ -190,8 +190,10 @@ static func fit(name: String, ground: Rect2, hand: bool = false, small: bool = f
 	if small:
 		scale = minf(scale, minf(COSY_DOOR / door_height, COSY_ACROSS / maxf(high.x - low.x, deep)))
 	var size := Vector3(high.x - low.x, high.y - low.y, deep) * scale
-	if not hand and (scale * door_height < FolkSize.door_least(HOBBIT) or size.x < FILL_LEAST * ground.size.x
-			or size.z < FILL_LEAST * ground.size.y):
+	# a model's own least share (`fill_least`, the user of new_hobbit_hole, 2026-12-04: "Keep, seat it lower") sits into its hill
+	var fill: float = float(entry.get("fill_least", FILL_LEAST))
+	if not hand and (scale * door_height < FolkSize.door_least(HOBBIT) or size.x < fill * ground.size.x
+			or size.z < fill * ground.size.y):
 		return {}
 	# Turned half round, the file's +Z front to -Z and its +X to -X.
 	var middle: float = ground.get_center().x

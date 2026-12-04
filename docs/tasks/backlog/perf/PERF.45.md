@@ -45,3 +45,8 @@ Implemented: nothing
 Validation: perf train, see the report
 Next action: run 378205475's code on b969d08f1's world (or the reverse) once to split code from data; then find what draws palette_fade without tangents.
 Blockers / unverified: the cause.
+
+### 2026-12-04: slice of PERF.50 (blocked frame time under 15 ms)
+
+Part of PERF.50 (one frame budget, a long-frame breaker, a ratchet); the C++ client engine is on hold, so this is the route. 
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

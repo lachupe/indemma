@@ -159,3 +159,8 @@ good off with just software version." So (ADR 0250): only a bug ticket (MapeditR
 and `system` (SystemReport, row report.system_info); #createticket stays a change request; the consent text names what a
 bug ticket sends. The bug button, the list shown before sending and intake are FEAT.506. Unverified: a release export's
 backtraces (test machine), a live bug ticket (no button yet).
+
+### 2026-12-04: slice 3 is a slice of PERF.50
+
+Slice 3 (side pieces as whole MultiMesh buffers) is the means of PERF.50's first slice with PERF.14 (side_draw long frames); take it first of the performance work.
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

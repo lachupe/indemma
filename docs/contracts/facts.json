@@ -702,7 +702,8 @@
    "readers": [
     "src/shared/map/way_records.gd",
     "bake/way_records.py",
-    "bake/cave_shell/rooms.py:spot_ways"
+    "bake/cave_shell/rooms.py:spot_ways",
+    "bake/way_records.py:RoomFrame"
    ],
    "mirrors": [],
    "forbid": [
@@ -725,6 +726,15 @@
      "allow": [],
      "known": [],
      "removed_by": "fix/reload-fingerprint (2026-12-03): found_land.json's stored way spots deleted; a load, a relayout and the seat read the way records alike (Storeys.resolve_vertical())"
+    },
+    {
+     "pattern": "[\"'](footprint_off|opening_off|arrow_off)[\"']",
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/map/way_records.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.905 (a record's spot is in its room's own frame, its shape at the room's scale: Python lays a way's shape in plan only through bake/way_records.py RoomFrame; the shell's unstretched cx + x0 deleted)"
     }
    ],
    "guards": [
@@ -937,8 +947,26 @@
    "state": "open"
   },
   {
+   "id": "way.random_fog",
+   "sees": "the fog at a RANDOM exit (MUME's random exits, a way to a room not across its side as much as any): a thin magic mist along the side whose exit is RANDOM, at no other exit; a random way up or down has none",
+   "stage": "6 game",
+   "owner": "src/runtime/world/maze_mist.gd:random_sides",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd:way_marker"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/maze_mist_smoke.gd"
+   ],
+   "drawn_check": "tests/maze_mist_smoke.gd (the window's mist sides: on a random way's side, none on an ordinary way's, FIX.902)",
+   "ticket": "FIX.902",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
-   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
+   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",
    "owner": "bake/mouth_choice.py:drawn_table",
    "record": "mouth_seats.json `drawn` {\"room:side\": {\"drawn\": word, \"why\"?: reason}}",
@@ -3070,6 +3098,8 @@
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/way_builder.gd:throat",
     "src/runtime/rooms/room_exits.gd:stair_hole",
+    "src/runtime/rooms/room_plinths.gd:open_over",
+    "src/runtime/rooms/room_trees.gd:build_deck",
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/way_records.py:hole_box"
    ],
@@ -3490,6 +3520,44 @@
    "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
+  },
+  {
+   "id": "place.hobbit_house",
+   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
+   "stage": "edges (the bake's Godot step) and the game",
+   "owner": "src/shared/map/settlements.gd:hobbit_house",
+   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
+   "readers": [
+    "src/shared/rooms/edge_ways.gd",
+    "src/shared/rooms/door_look.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "tools/model_usage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Smial\\.is_home\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (moved to Settlements.is_home)"
+    },
+    {
+     "pattern": "smial\\.HOME_WORDS",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (bake/entrance_fronts.py homes(), the Python veto that knew only named homes, deleted)"
+    }
+   ],
+   "guards": [
+    "tests/test_entrance_fronts.py"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
+   "ticket": "FIX.872",
+   "state": "settled"
   },
   {
    "id": "report.engine_errors",

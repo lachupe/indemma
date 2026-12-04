@@ -156,10 +156,17 @@ class Room:
     tint: tuple = (1.0, 1.0, 1.0)  # its surface's colour over the frame's rock, in linear light (tone.tint_of(); set by step.py)
     art_sides: tuple = ()        # the sides its wall art is on (data/props/murals.json): the shell prepares a flat face there (field.py)
     sides: str = ""              # its frame row's side letters (SIDES order): KIT_LETTER where the kit stage walls that side (kit_walls())
+    scale: float = 1.0           # its frame row's scale (MapLayout.scale_of()): what its contents, its ways' shapes, are drawn at
 
     @property
     def centre(self):
         return ((self.west + self.width / 2) * CELL, (self.south + self.height / 2) * CELL)
+
+    @property
+    def way_frame(self):
+        """Its own frame as the game draws it (bake/way_records.py RoomFrame): what a way record's spot and shape are read through (FIX.905)."""
+        from bake.way_records import RoomFrame
+        return RoomFrame(self.centre, (self.width, self.height), self.scale)
 
     @property
     def half(self):
@@ -362,7 +369,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         name = names[k]["name"] if k in names else ""
         owner = finish.get(k) or forms(k)
         rooms[k] = Room(k, name, r[9], r[0], r[1], r[2], r[3], r[4], r[5], kit, owner, chambers(k), shapes.get(k, "rect"),
-                        sides=str(r[7]) if len(r) > 7 else "")
+                        sides=str(r[7]) if len(r) > 7 else "", scale=float(r[6]) if len(r) > 6 else 1.0)
     for room in rooms.values():      # two rooms laid on one spot: a built one holds it, and the cave room is drawn with it
         if room.shell and any(o.owner == "built" and o.storey == room.storey and o.west < room.centre[0] / CELL < o.west + o.width
                               and o.south < room.centre[1] / CELL < o.south + o.height for o in rooms.values()):
