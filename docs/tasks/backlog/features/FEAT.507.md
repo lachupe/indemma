@@ -47,6 +47,12 @@ So, one owner (an ADR in the same landing):
 - Seed: the ~100 models the user made for specific mobs and groups (find them: the model catalogues, data/things, the
   intake records and the store's provenance "made for"/requests), each bound or listed for the user to confirm.
 
+The user, 2026-12-04, on what to do with the unused ones: "However, do not delete the models fully, lay them back in
+the pool of our assets. We may go into new zones and get listing of like 200 new mobs soon. Just do not push the models
+into the release". So nothing is deleted from the store or keep/: an unused model leaves the release set only (it goes
+back to the asset pool, findable with tools/assets.py find for new zones' mobs); "can go" in the lists means "out of
+the release", never "delete".
+
 ## Acceptance
 
 - The "made for" table exists with one owner; every model made for a mob is bound; a bound mob is never drawn with
