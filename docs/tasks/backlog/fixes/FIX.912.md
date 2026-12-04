@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/headless-load-hang"
 ---
 
 # FIX.912 — Shipped bindings refuse a bare Alt on macOS (Godot names it Option): the FEAT.478 peeks and the ghost's way home are lost

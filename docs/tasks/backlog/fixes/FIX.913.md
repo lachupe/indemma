@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/headless-load-hang"
 ---
 
 # FIX.913 — A headless start never finishes loading (hud_capture --sheet after Built Bree; the macOS app check: no map within 600 s)
