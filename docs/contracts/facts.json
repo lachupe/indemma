@@ -421,6 +421,22 @@
    "state": "settled"
   },
   {
+   "id": "bridge.deck_end",
+   "sees": "where a bridge's or deck's end meets the room it leads to: within a walkable step (bake.json heights.step_max) of that room's floor, the bank brought to the step, for every bridge (no per-bridge statement)",
+   "stage": "3 bake Python",
+   "owner": "bake/settle.py:deck_ends",
+   "record": "settle_surface()'s `deck_ends` (bank: [was, now]) and `deck_ends_unmet` (a built bank, a deathtrap, a bank between two decks too far apart); the banks' floors go on as the specs' floors in bake/fine_stage.py",
+   "readers": [
+    "bake/fine_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/test_statement_intent.py DeckEnds (a rule test on made-up rooms; a read-back of the baked banks against their decks is still to write)",
+   "ticket": "FIX.798 step 5",
+   "state": "open"
+  },
+  {
    "id": "side.what_stands",
    "sees": "what stands on each side of a room (ADR 0041)",
    "stage": "3 bake Python",

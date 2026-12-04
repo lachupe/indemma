@@ -21,7 +21,7 @@ from bake.area_solve import area_land, texel_runs
 from bake.common import WATERY
 from bake.fine import derived_coarse, fine_field
 from bake.fineio import read_fine, write_fine
-from bake.grid import FINE, cell_texels, fine_points, rect_texels
+from bake.grid import FINE, STEP_MAX, cell_texels, fine_points, rect_texels
 from bake.hand import course_texels, keep_statements, level_hand_rivers, planned_ledges, read_ledges, stamp_hand_summits
 from bake.knowledge import LAYER_DEFAULTS, SOURCE_RANK
 from bake.readings import readings_settings
@@ -659,7 +659,9 @@ def check_settle(expect):
     expect(abs(surface["u"] - 4.0) < 1e-9 and abs(surface["v"] - 4.0) < 1e-9, "and the banks of the road stay (the ramp of their bands rises): %s %s" % (surface["u"], surface["v"]))
     land = {(0, 0): 1.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
     low = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]
-    expect(abs(low["b"] - (2.0 + BRIDGE_CLEARANCE_MIN)) < 1e-9 and low["u"] == 1.0, "over low banks the deck keeps its minimum clearance over the water: %s %s" % (low["b"], low["u"]))
+    expect(abs(low["b"] - (2.0 + BRIDGE_CLEARANCE_MIN)) < 1e-9, "over low banks the deck keeps its minimum clearance over the water: %s" % low["b"])
+    expect(low["v"] == 1.5 and abs(low["u"] - max(1.0, low["b"] - STEP_MAX)) < 1e-9,
+           "and a bank further than a step under the deck rises to the step (FIX.798 step 5, settle.deck_ends()): %s %s" % (low["u"], low["v"]))
     # A vessel afloat on the river, and a bridge over a gorge (a stream beside it, no river under it).
     facts = {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"], "afloat": ["b"]}
     afloat = settle_surface(Settling(rooms, cell, facts, lambda x, y: land.get((x, y), 0.0)))["surface"]
