@@ -70,3 +70,9 @@ The look half (pale low-poly boulders, "darker and fewer", textured rock) is a t
 Next action: a design call (Fable): (a) read "sheer" sides into side kinds as cliff faces at the side-kind stage (one owner: the words'
 side kinds), (b) dress_high_country leaves a room whose closed sides are faces without boulder groups, (c) the band's boulder pools
 darkened or swapped. Then pictures of 22650, 15257 and a mountain room before and after.
+
+## After bake1204 (UI Fixes, 2026-12-04)
+
+Cause (1) landed (bake/side_facts.py whole_sides()). On the laptop's development pictures (storage/dev-1204/fix568/): 22650 unchanged, as it
+is stacked over 9108 with no land of its own: follow-up FIX.892 (a rock's top over its foot as a tor, a question for the user). 110597's
+face is plausible, not proven; 109190 is a local space, outside the rule. Cause (2) and the look: the user's call at the acceptance.
