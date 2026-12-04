@@ -124,3 +124,8 @@ from the caches is over 100 ms). The round-1 counters showed it in the gate's ow
 Fix (branch fix/821-pacing, ADR 0242 item 7): a start proven warm waits on WorkerClock.through() (every thread broke
 off once since the marker) instead. To measure: M-batch 1's s1 runs, the tail's "quiet" before and after.
 
+M-batch 1 so far (<storage>/fix821/NOTES.md): warm start world ready 28-31 s (was 63-192 s); online Play 117-209 s on
+round 1, 93 s with through() (s1p #1). Left in the warm tail: 52 batches of 4 kinds, each a marker (~0.24 s) and the
+quiet check (~0.37 s): ADR 0242 item 8 overlaps them (one marker after the last batch). The 3 s1 runs, 1 s1p run done;
+s1p #2, m2a, m2b, m3, m3all wait for a slot.
+

@@ -274,8 +274,11 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 		frames += 1
 	check(warm.tail_done and warm.stamp_stale and not ShaderWarmup.read_stamps(stamp).has("test|device"),
 		"a warm start whose tail grew the shader cache deletes its stamp")
-	# A warm tail waits on WorkerClock.through(), not CLEAR_MS a batch (a timing: a warning, not a check).
+	# A warm tail waits on WorkerClock.through(), not CLEAR_MS a batch (a timing: a warning, not a check), and only after
+	# its last batch: the batches before it go on without a marker (ShaderWarmup._overlaps()).
 	var tail_pace: Dictionary = warm.pace["tail"]
+	check(int(tail_pace["batches"]) > 2 and int(tail_pace["marks"]) == 2,
+		"a warm tail of %d batches waits on two markers, its materials' and its last batch's (%d)" % [int(tail_pace["batches"]), int(tail_pace["marks"])])
 	if int(tail_pace["quiet"]) >= WorkerClock.CLEAR_MS * maxi(int(tail_pace["batches"]), 1):
 		push_warning("the warm tail still waited %d ms over %d batches: %s" % [int(tail_pace["quiet"]), int(tail_pace["batches"]), ShaderWarmup.pace_words("tail", tail_pace)])
 	print(ShaderWarmup.pace_words("warm tail", tail_pace))

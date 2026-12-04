@@ -39,6 +39,10 @@ whose pipelines took ~150 ms each on a large pipeline cache (FIX.821, <storage>/
    fixed quiet wait (`WorkerClock.compiled()`, CLEAR_MS = 1.5 s a batch) stays for cold starts, where a compile may
    pause in the driver. FIX.821 P2: that wait, not the pipeline cache, was most of each pipeline's 100-150 ms (a
    driver bench: the cache's size query takes 0 ms at 164 MB; the gate's smoke: 6.0 s of a 6.2 s set was the wait).
+   Measured warm (M-batch 1): the quiet wait 44-85 s -> 19 s, online Play 117-209 s -> 93 s.
+8. On a start proven warm, the batches overlap: a batch goes on to the next without the marker (its pipelines come from
+   the caches as it is bound); only the materials and the last batch wait for the marker and `through()`, which covers
+   every batch before them (`ShaderWarmup._overlaps()`). Cold starts keep a marker a batch.
 
 ## Why
 The world stays built behind the start window (the user's words above), and a warm machine should have it ready in

@@ -1523,7 +1523,12 @@ func _advance(frame_ms: float) -> void:
 					_paced("bound", int(frame_ms))
 			if _marker_wait > 0:
 				_marker_wait -= 1
+			elif _overlaps():
+				# Proven warm: the pipelines come from the caches as the batch is bound, so the next batch goes on without
+				# the marker and the threads' check; the last batch keeps both, which covers every batch before it.
+				stage = _after_mark
 			elif _marker < 0 and _settle_until_ms < 0:
+				_paced("marks", 1)
 				_marker = Workers.start(_noop, null, true, "ShaderWarmup marker")
 				_marker_low = Workers.start(_noop, null, false, "ShaderWarmup marker (low priority)")
 			elif _marker >= 0 and WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low):
@@ -1694,6 +1699,11 @@ func _settle_ms(now: int) -> int:
 		return mini(took, SETTLE_MOST_MS) if _after_mark == Stage.ATTACH else 0
 	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
 	return clampi(int(each * 3.0), 100, SETTLE_MOST_MS)
+
+## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
+## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
+func _overlaps() -> bool:
+	return warm_start and not trace and _after_mark == Stage.REVEAL and not _settle
 
 ## Whether what the last batch asked for is through: where the stamp proves the caches warm, every worker thread having
 ## broken off once since the marker (WorkerClock.through()); on a cold start, no thread in a long run for CLEAR_MS
@@ -1916,7 +1926,7 @@ func summary() -> String:
 
 ## A pace with nothing counted yet.
 static func pace_zero() -> Dictionary:
-	return {"batches": 0, "least": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
+	return {"batches": 0, "least": 0, "marks": 0, "bound": 0, "marker": 0, "quiet": 0, "paused": 0}
 
 ## Counts `amount` into the pace of the set, or of the tail while it runs.
 func _paced(key: String, amount: int) -> void:
@@ -1926,8 +1936,8 @@ func _paced(key: String, amount: int) -> void:
 ## A pace in the summary's words: "the set paced: 32 batches (30 at the least), bound 9.1 s, waits: marker 4.0 s,
 ## quiet 52.3 s, paused 3.2 s".
 static func pace_words(part: String, counted: Dictionary) -> String:
-	return "the %s paced: %d batches (%d at the least), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
-		part, int(counted["batches"]), int(counted["least"]), int(counted["bound"]) / 1000.0,
+	return "the %s paced: %d batches (%d at the least, %d markers), bound %.1f s, waits: marker %.1f s, quiet %.1f s, paused %.1f s" % [
+		part, int(counted["batches"]), int(counted["least"]), int(counted.get("marks", 0)), int(counted["bound"]) / 1000.0,
 		int(counted["marker"]) / 1000.0, int(counted["quiet"]) / 1000.0, int(counted["paused"]) / 1000.0]
 
 ## What the line says of the pipelines' time: compiled, from the caches, or neither known where the window was out of
