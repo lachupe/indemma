@@ -1603,11 +1603,15 @@
   },
   {
    "id": "room.rect_python",
-   "sees": "a room's rectangle and cell, as the bake's Python reads them",
+   "sees": "a room's rectangle and cell, as the bake's Python reads them (rect_of(), and drawn_cell(): its middle, where the room is drawn)",
    "stage": "3 bake Python",
    "owner": "bake/rect_points.py:rect_of",
    "record": "",
-   "readers": [],
+   "readers": [
+    "bake/room_heights.py",
+    "bake/water_rules.py",
+    "bake/crest_planes.py"
+   ],
    "mirrors": [],
    "forbid": [
     {
@@ -1644,7 +1648,9 @@
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     }
    ],
-   "guards": [],
+   "guards": [
+    "tests/test_drawn_cell.py"
+   ],
    "drawn_check": "",
    "ticket": "FIX.798 step 4",
    "state": "open"

@@ -353,3 +353,14 @@ kept_step 1781 (of 30330). Not the planes stage this time: replayed on the relea
 stands 1.59 apart already at the write stage (the story asked 4.6) and the planes keep it. So the face kinds break between the story's
 solve and the write (the exact pass, the fine stage's keep and water levels, the miniature seats): the next step is a solve-to-write replay of
 one such pair to name the pass, then the same rule as the hand's bounds (hold, or a row) in that pass.
+
+### Step 4: one position (UI Fixes, 2026-12-04, wide5/ui-fixes)
+
+`drawn_cell(room)` and `rect_of(room)` in bake/rect_points.py (the one rectangle accessor, FIX.800 step 8): a room's rect
+(spaces.apply_rects()) else its cell (x, y: spaces.apply_positions() already writes the hand's position there, MMapper's kept as
+`mmapper`). Readers: room_heights()'s prior and both cell indexes and its "who stands beside" reads (drawn_at(): the middle rounded half
+up), water_rules.water_banks() (the same index), crest_planes (ctx_rect()). tests/test_drawn_cell.py.
+Not done, on purpose: the "cells" median in miniature_levels.level_of() stays. With the way-in clamp (the first half of step 4, landed)
+the land rooms of a space follow its front room, so the median of their planes already sits at the front's floor within a walk step;
+replacing it by the front's floor would lay the built rooms of a square (Hobbiton Square) off their land rooms by up to WALK_CAP. The step's
+aim (no space's level from a stale median) is met by the clamp.
