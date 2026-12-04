@@ -66,7 +66,8 @@ static func slot(group: StringName) -> Vector2:
 			return Vector2(0.0, -0.31)
 	return Vector2.ZERO
 
-static var _shapes: Dictionary[StringName, Array] = {}
+## The shapes worked out once (a const Dictionary is filled in place: no static var, ARCH.27).
+const _SHAPES: Dictionary = {}
 
 ## The glyph `kind` in `style`, `size` pixels across, centred at `at`.
 static func draw(canvas: CanvasItem, kind: StringName, at: Vector2, size: float, style: Style, ink: Callable) -> void:
@@ -226,9 +227,9 @@ static func _dashed_frame(canvas: CanvasItem, box: Rect2, colour: Color, pen: fl
 ## The glyph's parts: each {"kind": &"line" (an open polyline), &"solid" (a closed shape, its body), &"dot" (a round
 ## dot, "radius"), &"hole" (a cut in the body, drawn last in the dark), "points"}.
 static func shape(kind: StringName) -> Array:
-	if _shapes.is_empty():
-		_shapes = _make_shapes()
-	return _shapes.get(kind, [])
+	if _SHAPES.is_empty():
+		_SHAPES.merge(_make_shapes())
+	return _SHAPES.get(kind, [])
 
 static func _line(points: Array) -> Dictionary:
 	return {"kind": &"line", "points": PackedVector2Array(points)}

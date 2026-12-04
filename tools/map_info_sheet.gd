@@ -303,9 +303,7 @@ func tag_3d(overlay: Node2D, backdrop: ColorRect) -> void:
 		var mesh := MeshInstance3D.new()
 		var plane := BoxMesh.new()
 		plane.size = Vector3(3.9, 0.2, 3.9)
-		var material := StandardMaterial3D.new()
-		material.albedo_color = tile[1]
-		plane.material = material
+		plane.material = MaterialLibrary.standard(tile[1])
 		mesh.mesh = plane
 		mesh.position = tile[0]
 		world.add_child(mesh)
