@@ -190,8 +190,10 @@ static func fit(name: String, ground: Rect2, hand: bool = false, small: bool = f
 	if small:
 		scale = minf(scale, minf(COSY_DOOR / door_height, COSY_ACROSS / maxf(high.x - low.x, deep)))
 	var size := Vector3(high.x - low.x, high.y - low.y, deep) * scale
-	if not hand and (scale * door_height < FolkSize.door_least(HOBBIT) or size.x < FILL_LEAST * ground.size.x
-			or size.z < FILL_LEAST * ground.size.y):
+	# a model's own least share (`fill_least`, the user of new_hobbit_hole, 2026-12-04: "Keep, seat it lower") sits into its hill
+	var fill: float = float(entry.get("fill_least", FILL_LEAST))
+	if not hand and (scale * door_height < FolkSize.door_least(HOBBIT) or size.x < fill * ground.size.x
+			or size.z < fill * ground.size.y):
 		return {}
 	# Turned half round, the file's +Z front to -Z and its +X to -X.
 	var middle: float = ground.get_center().x

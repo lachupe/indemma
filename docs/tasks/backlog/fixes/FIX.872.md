@@ -56,3 +56,8 @@ it at one storey and a hobbit's door at most 2.3 (its door 1.9: at most 1.21), s
 models that can fill a cell at their folk's size (dropping it shifts every Shire hole's hash pick: visible), (b) a smaller FILL_LEAST for
 the holes, (c) drop the model from the pool data. For Fable or the user.
 
+Decided by the user, 2026-12-04 (relayed by the Coordinator), of new_hobbit_hole after seeing it (not a remesh: its shape and its own
+reference image say a FEAT.271 generation of 11-23): "Keep, seat it lower (Recommended)". It stays in the pool; data/props/hobbit_holes.json
+gives it its own least share of the cell, `fill_least` 0.4 (SmialModel.fit()), so at a hobbit's door (8.7 x 6.7) it stands at the cell's
+front sunk into its hill, the turf behind it. portal_icons_smoke's "fits a smial's ground on a cell" holds it.
+
