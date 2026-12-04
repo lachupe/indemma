@@ -230,6 +230,11 @@ func spot_checks() -> void:
 	spot = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, crate)
 	check(RoomLayout.clear(spot, crate) and RoomLayout.in_view(viewer, Vector3(0, 0, -1), spot),
 		"a keeper is not stood inside what already stands there: %s beside %s" % [spot, free])
+	# FIX.874: the floor rule (`stands`: FigureFloor.allows()) wins over being seen. Where every spot in view is a doorway, the keeper stands
+	# at an allowed spot out of view, never on a forbidden one; the far side as it is only where the floor allows nothing.
+	var doorway_ahead: Callable = func(point: Vector3) -> bool: return not RoomLayout.in_view(viewer, Vector3(0, 0, -1), point)
+	var kept: Vector3 = RoomLayout.keeper_spot(viewer, Vector3(0, 0, -1), floor_rect, [], 0.0, [] as Array[Vector3], Callable(), doorway_ahead)
+	check(bool(doorway_ahead.call(kept)), "a keeper never stands where the floor rule forbids, even to be seen: %s" % kept)
 	# FIX.347: two names in a row never print over each other, however long they are.
 	var row: Array[Dictionary] = [{"short": "fireplace"}, {"short": "bulletin board"}, {"short": "bag"}]
 	var centres: PackedFloat32Array = GroundItemsView.icon_centres(row)

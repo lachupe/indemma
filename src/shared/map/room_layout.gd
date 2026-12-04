@@ -308,13 +308,18 @@ static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anc
 		if seen.call(spot, true) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
 			return spot
 	var first: Vector3 = far_spot(viewer, ahead, floor_rect, lateral)
-	# Along the far side, then nearer, nearest the middle first; in view, or the far side as it is.
-	for pull: float in [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0]:
-		for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
-			var spot: Vector3 = keep_inside(far_spot(viewer, ahead, floor_rect, lateral + step) - ahead * pull, floor_rect)
-			spot.y = viewer.y
-			if seen.call(spot, false) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
-				return spot
+	first.y = viewer.y
+	# Along the far side, then nearer, nearest the middle first; in view. Where no spot in view stands (the floor rule, `stands`:
+	# FigureFloor.allows(), off every doorway and well), the same spots out of view: the floor rule wins over being seen, and the far
+	# side as it is stands only where no spot of the floor passes it (FIX.874: the last fallback skipped the rule and could stand him in
+	# the room's only doorway, FIX.364's bug again).
+	for in_view: bool in [true, false]:
+		for pull: float in [0.0, 1.5, 3.0, 4.5, 6.0, 7.5, 9.0]:
+			for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
+				var spot: Vector3 = keep_inside(far_spot(viewer, ahead, floor_rect, lateral + step) - ahead * pull, floor_rect)
+				spot.y = viewer.y
+				if (not in_view or seen.call(spot, false)) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
+					return spot
 	return first
 
 ## Where a keeper stands at one of the room's pieces its role belongs at (`anchor`: {at, front, reach}, as

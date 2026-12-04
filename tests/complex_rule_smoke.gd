@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 # - every walled room of it resolves to the complex's kit and masonry -- a hall whose reading says rough stone, one whose rough walls
 #   are a neighbour's (`how.walls: building`), a tunnel of the people with no word of its walls, a cavern its words call carved, a room
 #   whose weak reading names another people -- with no wall look of its own, and a floor of rock becomes the paving;
-# - its state stays its own: an abandoned mine wears the ruined kit;
+# - its state stays its own: an abandoned hall wears the ruined kit; a mine is cut rock, abandoned or not (FIX.816 step 3);
 # - a room is the natural rock, with no kit, only by its own words or type: walls of living rock stated and no word of work, words
 #   that call it natural, a fissure or a lair by name with no builder read, a passage nobody is read to have built;
 # - a word of work wins over all of those (a cavern "excavated with utmost skill" with stated rock walls is the complex's);
@@ -41,7 +41,10 @@ func run() -> void:
 		["3", "CITY", "By the Pool", "The area around you is rough.",
 			{"walls": "rough_stone", "family": "worked", "culture": "dwarven", "floor": "rock", "how": {"walls": "building", "culture": "building"}},
 			"complex", "dwarven", "the same with its place's people"],
-		["4", "TUNNEL", "Old Mine", "Heavy mining took place here once.", {"culture": "dwarven", "state": "abandoned"}, "complex", "dwarven_ruined", "an abandoned mine"],
+		["4", "TUNNEL", "Old Mine", "Heavy mining took place here once.", {"culture": "dwarven", "state": "abandoned"}, "complex", "dwarven_cut",
+			"an abandoned mine: a mine is cut rock (FIX.816 step 3, the user: \"passages and mines become cut rock\")"],
+		["9", "TUNNEL", "Old Hall", "Dust lies thick on the floor.", {"culture": "dwarven", "state": "abandoned"}, "complex", "dwarven_ruined",
+			"an abandoned hall: its state stays its own, the ruined kit"],
 		["5", "CAVERN", "Guard Cavern", "A dome-shaped cavern has been excavated in the mountain.", null, "complex", "dwarven", "a cavern its words call excavated"],
 		["6", "INDOORS", "Smithy", "A large cavern, excavated with utmost skill. Straight walls of hard rock.",
 			{"walls": "living_rock", "family": "natural", "culture": "dwarven", "how": {"walls": "stated"}},
@@ -89,7 +92,8 @@ func run() -> void:
 		check(str(found.get("wears", "")) == row[5], "%s (%s) is %s: %s" % [row[7], row[0], row[5], found])
 		# null: the room's own people's kit, whichever (not the complex's: checked below).
 		check(row[6] == null or str(patch.get("wall_kit", "")) == row[6], "%s (%s) wears \"%s\": \"%s\"" % [row[7], row[0], row[6], patch.get("wall_kit", "")])
-		if row[5] == ComplexRule.COMPLEX and bool(found.get("cut", false)):
+		# cut rock: the complex's verdict says so, or the owner cut it as a way through the rock (MasonryRule.in_rock(), FIX.816 step 3)
+		if row[5] == ComplexRule.COMPLEX and (bool(found.get("cut", false)) or bool(patch.get("hewn", false))):
 			check(bool(patch.get("hewn", false)) and MaterialRule.wall_look(patch.get("materials")).is_empty(),
 				"%s (%s) is cut rock with no look of its own: %s" % [row[7], row[0], patch])
 		elif row[5] == ComplexRule.COMPLEX:
