@@ -82,3 +82,11 @@ release fields (version, layer names, map, rooms) and refuses to load without it
 writes that file (`tools/overlay_compile.gd --release=PATH`) and the world pack drops data/overlays/** (other readers of single
 layers in the game first: FoundLayer, SpaceRulesLoad, JsonFile.cached readers). Contract: tests/overlay_compiled_smoke.gd (map).
 Commands and open questions: storage/coordinator/PERF51-HANDOFF.md.
+
+Slice 2 (2026-12-05 night, same branch; the review and Bake reshaping, the user's ruling "We should never reference the map
+hash"; still no Godot run). The stamp no longer names the map: MERGE_VERSION, the code key (run.sh's INDEMMA_CODE_KEY, the md5 of
+all of src/ in the game), the sha256 of the layers, space_ids.json and data/props. What a compiled file holds for is its binding
+(every key the layers name, with what the map made of it), kept in its header and checked key by key against the map that loads
+it (`OverlayCompiled.holds()`); a release whose binding does not hold lists the keys and loads. Tools and bake steps merge fresh
+(no code key). The payload is groups of entries, a room under its stable key, provenance per entry (shape in the handoff file).
+pick_tests requires overlay_compiled_smoke for edits of `OverlayCompiled.MERGE_CODE`; the smoke removes a file it finds wrong.
