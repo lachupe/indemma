@@ -374,6 +374,10 @@ func _ready() -> void:
 	# Not settled yet also before the run has begun: a start that restarts into another renderer
 	# (RendererChoice.check_at_start()) quits before its load, and nothing may ask in that process (FIX.730).
 	contexts.map.host_starting = func() -> bool: return loading or not startup.is_settled()
+	contexts.map.host_world_ready = func() -> bool:
+		# No run in progress: none begun (nothing to wait for), or settled, a failed load included.
+		return not loading and not startup.is_active() and startup_watch.warmup.done()
+	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.ui.combat = combat
 	contexts.ui.host_flash = flash

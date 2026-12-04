@@ -127,21 +127,12 @@ var _seen_freed: int = 0
 func _initialize() -> void:
 	call_deferred("run")
 
-## The most the process has held (VmHWM), in megabytes.
+## The most the process has held (VmHWM), in megabytes (ProcessMemory, the one reader).
 func peak_mb() -> float:
-	var file := FileAccess.open("/proc/self/status", FileAccess.READ)
-	while file != null and not file.eof_reached():
-		var line: String = file.get_line()
-		if line.begins_with("VmHWM:"):
-			return float(line.split(" ", false)[1]) / 1024.0
-	return -1.0
+	return float(ProcessMemory.read()["peak_mb"])
 
 func rss_mb() -> float:
-	var file := FileAccess.open("/proc/self/statm", FileAccess.READ)
-	if file == null:
-		return -1.0
-	var parts: PackedStringArray = file.get_line().split(" ", false)
-	return float(parts[1]) * 4096.0 / 1048576.0 if parts.size() > 1 else -1.0
+	return float(ProcessMemory.read()["rss_mb"])
 
 ## Loads the map as the game does, opening in the room `start`, lets the start settle and prints ENV and START
 ## (tools/perf_tour.gd too). False where the map did not load (the tree is quitting).
@@ -736,6 +727,14 @@ func summary() -> void:
 		_copies_walk[2], int(GpuReadback.count()["copies"]), upload_words(), _sources_walk[0], _sources_walk[1],
 		_sources_walk[2] / 1000.0, int(GpuReadback.count()["sources"]) + int(GpuReadback.count()["source_images"]) + int(GpuReadback.count()["source_copies"])
 		+ int(GpuReadback.count()["held"]) + int(GpuReadback.count()["held_images"])])
+	# The game's own footprint at the walk's end (FIX.821): resident, swapped, peak, and the engine's pipeline counters.
+	var own: Dictionary = ProcessMemory.read()
+	var counters: Array[String] = []
+	for counter: String in ShaderWarmup.COUNTERS:
+		counters.append("%s=%d" % [counter, RenderingServer.get_rendering_info(ShaderWarmup.COUNTERS[counter])])
+	print("MEM %s rss_mb=%d swap_mb=%d peak_mb=%d static_mb=%.0f video_mb=%.0f pipelines=[%s]" % [label, int(own["rss_mb"]),
+		int(own["swap_mb"]), int(own["peak_mb"]), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0,
+		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, " ".join(counters)])
 
 	var over100: int = 0
 	for ms: float in sorted:

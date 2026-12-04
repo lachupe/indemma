@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/821-start-round1"
 ---
 
 # FIX.821 — The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine
@@ -74,3 +76,37 @@ Implemented: none
 Validation: none
 Next action: measure at start and at the character select (a headless run with the monitors logged); list the big holders
 Blockers / unverified: none
+
+## Answer 2026-12-04 (the Play gate)
+
+Asked whether ADR 0209's online Play gate (never built: nothing in src waits) is built here or under its own ticket,
+the user chose "Build it in FIX.821". It becomes a slice after S1, on S1's hook `ShaderWarmup.done()`: online Play waits
+until the world is built and the warm-up, tail included, is done; offline never waits (ADR 0209, ADR 0242).
+
+### Slice 0 (W0, 2026-12-04, branch fix/821-memory-instrument)
+
+The instrument: `ProcessMemory.read()` (src/shared/core/process_memory.gd: resident, swapped, peak from the process's
+status file; -1 without one) is the one reader of the game's own footprint (facts row `start.memory`). Every
+`startup.jsonl` line carries `rss_mb`, `swap_mb`, `static_mb`, `video_mb`; the settled line prints "Start-up memory: X GB
+(Godot's own Y, outside it Z, video V)" and a warning (never a failure) over half the RAM. `tools/startup_memory_probe.gd`
+(the measurement probe, `--trim-flag=FILE` for M2b, the five pipeline counters per sample); `tools/long_frames_probe.gd`
+reads through ProcessMemory and ends with a MEM line. Plan and measurements: <storage>/fix821/ (WORKER-PLAN.md, NOTES.md).
+The player's record (read only): 199 kinds, 112 of them `code:` ids, which is most of the "130 could not be made".
+Next: M-batch 1 (the coordinator's slot after the O1 bake), then S1 (FEAT.422, branch feat/422-warm-stamp).
+
+### Round 1 (2026-12-04, branch fix/821-start-round1: W0 + S1 + Play gate + S2 + S5, one gate)
+
+The user asked to build several slices before one test round ("tests and bake runs are expensive").
+- S1 (FEAT.422, ADR 0242): `ShaderWarmup.warm_by()` and the stamp `user://warm_up_stamp.json`; a matching start holds
+  neither the load nor the first view, every kind in the tail; a tail that grows the shader cache deletes the stamp.
+  The time rules (`COLD_MS_EACH`, `FIRM_COLD_MS_EACH`) left ShaderWarmup (facts row `start.warm_verdict`, ratchet 0).
+- Play gate (ADR 0209 item 3, the user's "Build it in FIX.821"): `MapContext.world_ready()` (map loaded, no start run
+  in progress, `ShaderWarmup.done()`); the character select's Play is off and says "Preparing the world · N %"
+  meanwhile, and nothing plays a character then (facts row `start.play_ready`). Offline never waits. Not covered: a
+  login MMapper itself puts in the game.
+- S2 (PERF.18, ADR 0243): only the shipped kinds hold a first start (`held_and_later()`); twins, then the record newest
+  first, after the view; no `code:` ids recorded; an unmakeable recorded kind is forgotten. The cap (D2's newest 64)
+  waits for M3.
+- S5 (PERF.2, ADR 0244): `MemoryBudget.plan()` takes the game's own footprint; the 50 % share covers the whole game,
+  floor FLOOR_ROOMS; own swap over the low-water mark is low water.
+Unverified until M-batch 1 and the `s1` runs: the world ready in ~25 s on a stamped start, the memory figures.

@@ -3184,6 +3184,131 @@
    "state": "settled"
   },
   {
+   "id": "start.memory",
+   "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
+   "stage": "game runtime",
+   "owner": "src/shared/core/process_memory.gd:read",
+   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
+   "readers": [
+    "src/shared/core/startup_monitor.gd",
+    "tools/long_frames_probe.gd",
+    "tools/startup_memory_probe.gd",
+    "tools/crossing_probe.gd",
+    "tools/lib/capture_looks.gd",
+    "tools/perf_tour.gd",
+    "tools/transcript_flood_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "/proc/self/status",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/shared/core/process_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.821 W0 (one reader from the start); the tools' own readers moved to it in round 1"
+    }
+   ],
+   "guards": [
+    "tests/startup_monitor_smoke.gd"
+   ],
+   "drawn_check": "tests/startup_monitor_smoke.gd (every stage line and the settled line carry the four figures; over the share the settled line warns and still settles done)",
+   "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.warm_verdict",
+   "sees": "whether a start holds the world back for the shader warm-up (a start proven warm by its stamp does not; ADR 0242)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:warm_by",
+   "record": "user://warm_up_stamp.json (stamp_now(), by device key)",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/shared/core/startup_monitor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "COLD_MS_EACH",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [
+      "src/shared/core/startup_monitor.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.422 S1 (the warm-up's time rules deleted; the monitor's own stays for the counted path without the warm-up)"
+    }
+   ],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (a pass begun on a matching stamp: holding_load() false in its first frame, all kinds in the tail; a stamp with one field changed, fewer cache files, a missing pipeline cache or no stamp: the load is held; a stale stamp deleted)",
+   "ticket": "FEAT.422",
+   "state": "settled"
+  },
+  {
+   "id": "start.play_ready",
+   "sees": "whether online Play may put a character in the game: off, saying how far, until the map is loaded, the start settled and the shader warm-up over with its tail (ADR 0209 item 3, ADR 0242); offline never waits",
+   "stage": "game runtime",
+   "owner": "src/runtime/features/contexts.gd:world_ready",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/account_screen.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/account_screen_smoke.gd",
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(); off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
+   "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.held_kinds",
+   "sees": "which shader kinds a first start waits for (the shipped ones) and which compile after the view (the twins, this machine's record newest first)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:held_and_later",
+   "record": "user://warm_kinds.json (the record; no shader made in code, unmakeable kinds forgotten)",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (no recorded kind in the held part; twins then the record newest first in the tail; all held without the tail)",
+   "ticket": "PERF.18",
+   "state": "settled"
+  },
+  {
+   "id": "memory.room_budget",
+   "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the game's own swap counts as low water (ADR 0244)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/memory_budget.gd:plan",
+   "record": "",
+   "readers": [
+    "src/runtime/world/map_window.gd",
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/frame_cache_smoke.gd (for any input the game and its rooms plan past the share only at the floor; own swap over the mark gives low)",
+   "ticket": "PERF.2",
+   "state": "settled"
+  },
+  {
    "id": "room.card",
    "sees": "the room card's title and its line: the room the body stands in, the away card (At the menu, Rented, Quit, Disconnected, In the void) with its one line, or an empty card while no room stands to be shown",
    "stage": "6 game",

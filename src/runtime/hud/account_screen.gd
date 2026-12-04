@@ -106,6 +106,13 @@ var profile_of: Callable
 ## Asked before a character is played, (character: String, row: Dictionary) -> bool: true lets the play go now;
 ## false holds it, and play_now() sends it later (the character's profile being made first).
 var before_play: Callable
+## Whether a character may be put in the game now (MapContext.world_ready(); ADR 0209 item 3: online Play waits until
+## the world is built and its shaders are ready), and how far the start is (0..1) for Play's words meanwhile. Not given
+## (the tests), Play never waits.
+var world_ready: Callable
+var world_progress: Callable
+## What Play's words last said of the wait ("" when ready), so that _process() repaints only on a change.
+var _wait_shown: String = ""
 
 ## MMapper.Session.State's `game`, "" until it says.
 var game: String = ""
@@ -711,11 +718,7 @@ func select(character: String) -> void:
 func show_selection() -> void:
 	for character: String in row_panels:
 		row_panels[character].set_picked(character == selected)
-	var playing: bool = not selected.is_empty() and bool(row_panels[selected].get_meta("playing", false))
-	play_selected.text = "Play %s" % selected if not selected.is_empty() else "Play"
-	play_selected.disabled = selected.is_empty() or playing
-	play_selected.tooltip_text = ("Choose a character" if selected.is_empty() else "%s is in the game" % selected) \
-		if play_selected.disabled else ""
+	paint_play()
 	info_selected.disabled = selected.is_empty()
 	info_selected.tooltip_text = "Choose a character" if selected.is_empty() else ""
 	show_details()
@@ -920,6 +923,9 @@ func send_waiting() -> void:
 ## Play, a double click, a row's Play: `before_play` is asked first (TODO 11.10), and may hold the play until the
 ## character's profile is made (play_now() then sends it).
 func play_character(character: String) -> void:
+	if not ready_to_play():
+		show_notice("The world is still being prepared; Play opens once the game can run.", &"warning")
+		return
 	notice.visible = false
 	_played = character
 	hide_info()
@@ -1082,6 +1088,33 @@ func tick_waits() -> void:
 func _process(_delta: float) -> void:
 	if visible:
 		tick_waits()
+		if play_wait_words() != _wait_shown:
+			paint_play()
+
+## Play in the foot: naming the selected character; off with none selected, the selected one already in the game, or
+## while the world is being prepared (its words then say how far).
+func paint_play() -> void:
+	var playing: bool = not selected.is_empty() and row_panels.has(selected) and bool(row_panels[selected].get_meta("playing", false))
+	_wait_shown = play_wait_words()
+	play_selected.text = "Play %s" % selected if not selected.is_empty() else "Play"
+	play_selected.disabled = selected.is_empty() or playing
+	play_selected.tooltip_text = ("Choose a character" if selected.is_empty() else "%s is in the game" % selected) \
+		if play_selected.disabled else ""
+	if not _wait_shown.is_empty() and not playing:
+		play_selected.text = _wait_shown
+		play_selected.disabled = true
+		play_selected.tooltip_text = "Waiting for the world and its shaders"
+
+## Whether a character may be put in the game now (world_ready), true where nothing says.
+func ready_to_play() -> bool:
+	return not world_ready.is_valid() or bool(world_ready.call())
+
+## Play's words while it waits for the world ("Preparing the world · 62 %"), "" once it may play.
+func play_wait_words() -> String:
+	if ready_to_play():
+		return ""
+	var done: float = clampf(float(world_progress.call()) if world_progress.is_valid() else 0.0, 0.0, 0.99)
+	return "Preparing the world · %d %%" % floori(done * 100.0)
 
 static func wait_words(seconds: int) -> String:
 	if seconds <= 0:
