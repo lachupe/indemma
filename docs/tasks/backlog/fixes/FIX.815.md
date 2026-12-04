@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane1-small"
 ---
 
 # FIX.815 — collector_perf_smoke red on main: Collector.new() without a classifier calls noun() on null
@@ -33,9 +35,10 @@ construction or use the default classifier, never fail later.
 
 ## Handoff / resume
 
-Updated: 2026-12-02 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: give Collector a default classifier (or require one) and run both collector smokes
+Updated: 2026-12-03 CET
+Commit: branch fix/lane1-small
+Implemented: Collector._init() takes SessionReaders.bare_classifier() when given none, as the inventory, doll and model
+windows already do: one way a classifier-less owner gets one, and no Collector can reach a null classifier.
+Validation: collector_perf_smoke (red before: "Nonexistent function 'noun' in base 'Nil'"), collector_smoke; quick_gate.
+Next action: land
 Blockers / unverified: none

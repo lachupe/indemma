@@ -105,9 +105,9 @@ func land_cut(body: Vector3, delta: float) -> float:
 	return _cut
 
 ## Where the land's cut along the line of sight starts for a body with its feet at `feet`: the feet, and in third person
-## the figure's middle (SightClear.MIDDLE), its low line's own start (ThirdPersonCamera.CUT_UNDER).
+## the figure's middle (SightCone.MIDDLE), its low line's own start (ThirdPersonCamera.CUT_UNDER).
 func cut_from(feet: Vector3) -> Vector3:
-	return feet + Vector3.UP * SightClear.MIDDLE * view_scale() if ports.body.rig.third else feet
+	return SightCone.figure(feet, view_scale()) if ports.body.rig.third else feet
 
 var _zoom_shown: float = -1.0
 ## The player's own zoom when the combat camera took the camera for a fight, which is what it

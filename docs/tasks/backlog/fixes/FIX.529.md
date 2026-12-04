@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane1-small"
 ---
 
 # FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)
@@ -53,9 +55,18 @@ Cause read from the shader and Godot's rule; the meshes that trip it not listed 
 
 ## Handoff / resume
 
-Updated: 2026-11-15
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: list which built meshes draw with palette_fade, and pick the fix
-Blockers / unverified: none
+Updated: 2026-12-03 CET
+Commit: branch fix/lane1-small
+Implemented: palette_fade already wrote no NORMAL_MAP on main; the other palette shaders (palette, palette_both,
+palette_cutout, palette_canopy) still did, and the canopy's crown_vertex wrote TANGENT/BINORMAL. Source fix: the shaders
+stop needing tangents. palette.gdshaderinc mapped_normal() lays the normal map with a frame read from the screen (the
+derivatives of VERTEX and UV, a cotangent frame) and writes NORMAL; crown_vertex bends only NORMAL. Every mesh, built in
+code or imported, draws without the warning, and a normal map shades with a right frame on code-built meshes too.
+tests/test_tangent_free_shaders.py forbids NORMAL_MAP, BENT_NORMAL_MAP, TANGENT, BINORMAL, ANISOTROPY in every
+.gdshader/.gdshaderinc (ratchet 0; red on main: palette.gdshader:30 and four more).
+Validation: test_tangent_free_shaders; shader_compile_smoke (headless, and xvfb Forward+); quick_gate.
+Next action: land; at the trial look, a normal-mapped model (a Meshy tower) shades as before.
+Fable's review (2026-12-04): the frame is signed by the determinant (dot(along_x, across_y)), as rock_relief_uv()
+does, so it is right whichever way dFdy runs; the frame comes from the mesh UV, the map is read at the parallax uv
+before any branch. No warning-count smoke (the headless renderer never prints the warning); the trial picture of a
+normal-mapped model stays owed.

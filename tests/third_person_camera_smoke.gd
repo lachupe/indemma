@@ -310,7 +310,7 @@ func wheel_rule() -> void:
 	root.remove_child(rig)
 	rig.free()
 
-## The wheel comes in to about a body length off the figure (SightClear.MIDDLE's figure is 1.8 high), and there the player
+## The wheel comes in to about a body length off the figure (SightCone.MIDDLE's figure is 1.8 high), and there the player
 ## turns it round and tilts it from under the figure's level to the steepest over level ground, the eye always out of it.
 func close_rule() -> void:
 	var level: Callable = func(_x: float, _z: float, _feet: float) -> float: return 0.0

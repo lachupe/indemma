@@ -1660,10 +1660,7 @@
      "allow": [
       "src/runtime/ground/sight_cone.gd"
      ],
-     "known": [
-      "src/runtime/rooms/model_sight.gd",
-      "src/runtime/world/sight_clear.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.808 (one cone; a deliberate difference becomes a named class in SightCone)"
     }
    ],
