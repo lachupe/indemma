@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-02
+checked: 2026-12-04
 ---
 # Releasing Indemma: base releases, updates, bug fixes, rollback
 
@@ -74,6 +74,61 @@ packs' `format`, or the next build runs once without `--previous` (else an old f
 Every publishing tool is a dry run without `--apply`. Keep each release's build folders (they are the `--previous` of
 the next build): `<storage>/releases/<version>/{linux,windows}`.
 
+## CI: the release workflow and the native store
+
+`.github/workflows/release.yml` runs on a `v*` tag and by hand (`gh workflow run release.yml --ref BRANCH
+[-f libs_ref=REF]`: a dry run, no release). Per platform (linux, windows) on a GitHub-hosted Ubuntu runner (macOS: below):
+
+1. **Key**: the builder image's registry digest (`ghcr.io/lachupe/indemma-builder:<platform>-qt6.12.0`, read without
+   pulling), indemma-libs' commit (`main` unless `libs_ref`) and the bytes of the tracked native sources and release
+   build files (`tools/release/native_store.py key`).
+2. **Store**: if the draft `ci-native` holds `native-<platform>-<key16>.tar.gz`, it is fetched and its sums and key
+   checked; nothing is pulled or built (2026-12-04: a run that builds takes about 6 minutes, a hit 37 seconds).
+3. **Build** on a miss: pull the builder, `tools/release/native.sh --no-fetch` (Windows: with wine, so `loadcheck.exe`
+   loads each DLL), then the checks (`native_store.py check`: x86_64 ELF/PE, the entry symbols the `.gdextension` files
+   load, a DLL's COFF stamp 0, no Qt/libstdc++/MinGW runtime imported).
+4. **Results**: the workflow artifact `native-<platform>` (30 days: the libraries, SHA256SUMS, key.json, the build
+   logs, the tarball); the `store` job adds a missing tarball to `ci-native` (the newest 20 per platform kept); on a tag,
+   the `draft` job attaches the libraries to the tag's draft release.
+
+Why a draft release for the store: CI, the tag run and the test machine all read it with the tokens they already have
+(`GITHUB_TOKEN` with `contents: write` reads drafts; `gh` on the test machine), a draft has no tag and never shows as a
+release to players or the launcher, and assets need no extra tool (an OCI artifact in the registry would need `oras`
+on both sides and the package-access grant below). `actions/cache` is not used for the libraries: its entries are
+scoped to a branch (a tag run cannot read a branch's) and nothing outside Actions can read them; the build itself is a
+few minutes in a fresh container by design (FIX.802: the same bytes from build to build), so there is no build tree
+worth caching — the expensive part, Qt Core, is in the builder image.
+
+`tools/release/native.sh` (and so `build.sh`) asks the store first: a checkout whose key is stored (committed native
+sources, indemma-libs clean at the same commit, the builder pulled from the registry) gets CI's libraries, checked, and
+builds nothing; else it builds as before (`--no-fetch` forces the build). CI's libraries and the test machine's are the
+same bytes for one key (checked 2026-12-04). The builders live in ONE private package, `indemma-builder`, connected to
+the game repository, which has Actions read access (package settings, "Manage Actions access"; there is no API for it:
+a new builder package needs that click again).
+`tools/release/push_builders.sh --apply` pushes a rebuilt image into it.
+
+### macOS (FEAT.426)
+
+The `native-macos` job runs on GitHub's Apple Silicon runner `macos-15` (macos-14 is retired) with Xcode pinned in
+`native_store.py` (XCODE, with QT and MACOS_MIN, the deployment target mumecore sets). A Mac has no container, so the
+**macOS builder** is a folder made by `tools/release/macos/builder.sh`: Qt 6 Core built from source, static, ONE universal
+build (`CMAKE_OSX_ARCHITECTURES=arm64;x86_64`), Core alone (no GUI, network, SQL, XML, test, concurrent), prefix
+`/opt/qt` as on Linux; with godot-cpp, glm and immer. Its key (`native_store.py qt-key`): Qt's version, the Xcode pin, the
+deployment target and builder.sh's bytes. A run takes it from `actions/cache` (this branch), else from the store
+(`qt-macos-<key16>.tar.gz` on `ci-native`, newest 3 kept: tag runs and other branches), else builds it and stores it
+at once (`qt-store`). The libraries' key uses the builder key where Linux and Windows use the image digest; every part
+of it is in the repository, so the test machine can key and fetch the macOS libraries on Linux.
+
+`native.sh --platform=macos` (on a Mac; elsewhere only the store's copy) builds `libband_body.dylib`,
+`libgag_index.dylib` and `libmumecore_godot.dylib`, each one universal file, stripped and ad-hoc signed, with
+`-ffile-prefix-map` (no build folder in the bytes), SOURCE_DATE_EPOCH, QT_RCC_SOURCE_DATE_OVERRIDE and ZERO_AR_DATE
+(FIX.802). Apple's linker has no `--exclude-libs`, so each CMakeLists exports the entry symbol alone
+(`-exported_symbol`): no Qt or godot-cpp symbol meets Godot's. `native_store.py check --platform=macos` reads Mach-O
+in Python: both halves, only `/usr/lib` and `/System/Library` loaded, no rpath, the entry symbol alone exported, signed,
+no build folder. CI then loads them in the official Godot 4.7.2 macOS editor, headless, natively and under Rosetta 2
+(`tools/release/macos/loadcheck.sh`). `gh workflow run release.yml --ref BRANCH -f rebuild=true` builds even when the
+store holds the libraries and compares the bytes.
+
 ## The six cases
 
 ### 1. First release (v1.0.0, a base)
@@ -126,9 +181,11 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new
   version needs a `--rerelease` path (the tag on the old commit's tree, a new serial).
 - **Bug fix without what else is on `main`**: a fix branch off a tag is not supported; decide whether it is needed.
-- **CI's native libraries are not used by `build.sh` yet**: the desktop builds them again with the same builder
-  images. Either `build.sh --native=` reads the draft's files, or the CI job is dropped.
-- **macOS**: not built yet (FEAT.426, a probe first).
+- **indemma-libs is not pinned**: CI builds the core from indemma-libs `main` (or `libs_ref`), the test machine from
+  its checkout; a release should name its libs commit (a pin file the landing moves) so a tag rebuilds the same core.
+- **macOS**: the native libraries are built and stored (FEAT.426); the Godot export for macOS (the .app with the
+  libraries in Contents/Frameworks), the launcher, and signing beyond ad hoc (Gatekeeper: testers right-click Open, or
+  an Apple developer account for notarization, the user's call) are not.
 - **Owed before anything public**: the CC-BY credits file and the GPL source offer (FEAT.418).
 
 ## Handing this job to someone

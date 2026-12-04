@@ -3,6 +3,7 @@
 # not use (no GUI, ICU, glib or D-Bus), so mume_core carries its Qt inside and the release ships no Qt files; godot-cpp
 # and the headers MMapper's core takes from the system (glm, immer). tools/release/native.sh builds and runs it.
 FROM ubuntu:22.04
+LABEL org.opencontainers.image.source="https://github.com/lachupe/indemma"
 ARG QT_VERSION=6.12.0
 ARG GODOT_CPP=10.0.0-stable
 ARG JOBS=4
