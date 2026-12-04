@@ -1044,14 +1044,34 @@
    "id": "ground.under_point",
    "sees": "the ground under a point: what a figure, prop or way stands on",
    "stage": "3-4 bake",
-   "owner": "planned: bake/support.py Support.at() (FIX.792)",
-   "record": "",
-   "readers": [],
+   "owner": "bake/support.py:of_folder",
+   "record": "data/world/height_fine.bin (with cuts.bin and water_sheet.bin: the drawn land)",
+   "readers": [
+    "bake/side_pieces.py",
+    "bake/side_checks.py",
+    "bake/side_small.py",
+    "tools/pieces_hang.py",
+    "tools/world_bake.py"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.792 (21 game ground functions to classify)",
+   "forbid": [
+    {
+     "pattern": "\\brooms_flat\\b",
+     "paths": [
+      "bake/*.py"
+     ],
+     "known": [
+      "bake/side_frames.py"
+     ],
+     "removed_by": "FIX.792 step 3 follow-up: side_frames.flat_ground() drops `ground.rooms_flat = True` (nothing reads it)"
+    }
+   ],
+   "guards": [
+    "tests/test_support_surface.py",
+    "tests/test_pieces_on_support.py"
+   ],
+   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (world_bake.py --verify, pieces_on_support())",
+   "ticket": "FIX.792 (bake side settled: steps 1-5; the game's ground functions, way-in seats and frame land are steps 6-8)",
    "state": "open"
   },
   {
@@ -3591,5 +3611,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 28
+ "unchecked_ceiling": 27
 }
