@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 16, package 0, baking 0, shots 76, live 0, user 16 (188 in flight).
+Counts: fixing 80, gate 15, package 0, baking 0, shots 83, live 0, user 16 (194 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -89,9 +89,8 @@ Counts: fixing 80, gate 16, package 0, baking 0, shots 76, live 0, user 16 (188 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (16) — branch pushed, waiting for or in the quick gate
+## gate (15) — branch pushed, waiting for or in the quick gate
 
-- [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
@@ -116,11 +115,12 @@ none
 
 none
 
-## shots (76) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (83) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.823](../../docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreG… (needs-verification, P0) — fix/native-guards-823 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (needs-verification, P0) — fix/exit-census-833c — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.470](../../docs/tasks/backlog/features/FEAT.470.md) ADR 0223 slice 5: a GDScript fuzz of the package decoder and the read… (needs-verification, P1) — fix/net-fuzz-470 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.475](../../docs/tasks/backlog/features/FEAT.475.md) UI foundations: UI scale, one highlight, tooltips that name, list row… (needs-verification, P1) — feat/ux-a-foundations — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.478](../../docs/tasks/backlog/features/FEAT.478.md) Press and release bindings (+cmd / -cmd), combos that fire on the sec… (needs-verification, P1) — feat/bindings-478-s2 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -187,6 +187,7 @@ none
 - [FIX.836](../../docs/tasks/backlog/fixes/FIX.836.md) facts.py merge: two merge bases give a virtual base with conflict mar… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.837](../../docs/tasks/backlog/fixes/FIX.837.md) A pattern that does not compile prints a Godot ERROR beside its own n… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.857](../../docs/tasks/backlog/fixes/FIX.857.md) UI package polish: the 13 minor points of the picture verdict of 2026… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.860](../../docs/tasks/backlog/fixes/FIX.860.md) Side pieces ignore vacated cells: the side stage's re-lay facing them… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.862](../../docs/tasks/backlog/fixes/FIX.862.md) Logged in while the game still loads: the room card stays 'At the men… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.863](../../docs/tasks/backlog/fixes/FIX.863.md) Start-up Details window jumps in size and place as its step words cha… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.864](../../docs/tasks/backlog/fixes/FIX.864.md) Before login the start windows stand right of the middle: the hidden… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -194,6 +195,11 @@ none
 - [FIX.866](../../docs/tasks/backlog/fixes/FIX.866.md) After ZBLAM (thrown by the mount) the figure stays down about 15 s wh… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.867](../../docs/tasks/backlog/fixes/FIX.867.md) Moves spammed on a mount: the figure reaches the last room in ~300 ms… (needs-verification, P2) — fix/run-in-place — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.868](../../docs/tasks/backlog/fixes/FIX.868.md) After ZBLAM the player's figure stays behind on the ground while the… (needs-verification, P2) — fix/remount-868 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.870](../../docs/tasks/backlog/fixes/FIX.870.md) One house: a modelled main front plus a plain second door splits into… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.871](../../docs/tasks/backlog/fixes/FIX.871.md) Seated mouths: other readers still list mouths_of(SEATED), verify add… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.878](../../docs/tasks/backlog/fixes/FIX.878.md) A built town room loses half its flat core to a neighbour's overlappi… (needs-verification, P2) — fix/town-core-878 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.890](../../docs/tasks/backlog/fixes/FIX.890.md) Quarter-cell town rooms share a core point with their neighbour, so t… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.900](../../docs/tasks/backlog/fixes/FIX.900.md) Landing tools round 2: land.sh refuses a fresh world with world-pendi… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 

@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Pushes the release builder images (tools/release/<platform>/Dockerfile, built by tools/release/native.sh) to GitHub's
-# package registry as PRIVATE packages, so the release workflow (.github/workflows/release.yml) pulls them instead of
-# compiling Qt Core for an hour on every run (FEAT.425, FEAT.426).
+# package registry as tags of ONE private package, ghcr.io/lachupe/indemma-builder:<platform>-qt6.12.0, so the release
+# workflow (.github/workflows/release.yml) and tools/release/native.sh pull them instead of compiling Qt Core for an hour
+# (FEAT.425, FEAT.426). The package is connected to the game repository and inherits its access, so the workflow's
+# GITHUB_TOKEN may pull it: a private package pushed by a person is readable only by that person's token unless it was
+# connected BEFORE its first push (the first indemma-<platform>-builder packages were not, and every CI pull was
+# "denied", 2026-12-04). The connection is the index annotation org.opencontainers.image.source, set on the first push of
+# the package (buildx imagetools create --annotation index:...); later pushes into it keep it.
 #
 #   tools/release/push_builders.sh [--apply] [linux] [windows]
 #
@@ -29,10 +34,11 @@ for platform in "${platforms[@]}"; do
     echo "push_builders.sh: no image $image here: run tools/release/native.sh --platform=$platform once" >&2
     exit 1
   fi
-  echo "push_builders.sh: $image -> ghcr.io/$owner/$image"
+  remote="ghcr.io/$owner/indemma-builder:$platform-qt6.12.0"
+  echo "push_builders.sh: $image -> $remote"
   [[ $apply == 1 ]] || continue
   gh auth token | docker login ghcr.io -u "$owner" --password-stdin > /dev/null
-  docker tag "$image" "ghcr.io/$owner/$image"
-  docker push "ghcr.io/$owner/$image"
+  docker tag "$image" "$remote"
+  docker push "$remote"
 done
 [[ $apply == 1 ]] || echo "push_builders.sh: dry run; --apply pushes (private packages)"

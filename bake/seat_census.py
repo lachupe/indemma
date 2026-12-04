@@ -222,7 +222,7 @@ def census(folder):
             continue
         rows += building_rows(key, brow.get("piece", "building"), b, brow)
     known = set(seats.get("seats") or {}) | set(seats.get("unlaid") or {})
-    for m in ml.mouths_of(edges, ml.SEATED):
+    for m in ml.world_mouths(world, edges, seats):
         key = "%s:%s" % (m["room"], names[m["side"]])
         if key not in known and key not in (seats.get("buildings") or {}):
             rows.append(row("unseated", key, m.get("value", ""), 1, True, "mouth %s: no seat, no frame, no reason: the game stands a stand-in" % m.get("value")))

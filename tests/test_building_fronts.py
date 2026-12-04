@@ -806,6 +806,28 @@ class Outside(unittest.TestCase):
         houses = house_faults.front_spaces(edges)
         self.assertNotEqual(houses["100:north"], houses["100:east"], "two buildings of one place: no `double`")
 
+    def test_a_plain_door_joins_its_spaces_modelled_main_front(self):
+        # FIX.870: a main front with a hand's model and a plain second door of the same space are one building, in either order of the fronts;
+        # a door whose own model differs from the house's stays a building of its own
+        main = {"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "space": "s:h", "by": "front", "model_file": "res://m.glb"}
+        plain = {"key": "100:n|2:x", "room": "100", "side": "n", "piece": "house", "space": "s:h", "by": "hand"}
+        other = {"key": "100:s|2:x", "room": "100", "side": "s", "piece": "house", "space": "s:h", "by": "hand", "model_file": "res://o.glb"}
+        for fronts in ([main, plain, other], [other, plain, main]):
+            rows = {r["key"]: r for r in self.lay_all([dict(f) for f in fronts], np.full(SHAPE, 15.0, np.float32))}
+            self.assertNotIn("with", rows["100:e|2:x"], "the main front stands its own model")
+            self.assertEqual(rows["100:n|2:x"].get("with"), "100:east", "the plain door is the modelled house's door")
+            self.assertNotIn("with", rows["100:s|2:x"], "a model of its own: a building of its own")
+            mains = bf.main_models(fronts)
+            self.assertEqual(bf.house_key(plain, mains), bf.house_key(main, mains))
+            self.assertNotEqual(bf.house_key(other, mains), bf.house_key(main, mains))
+        from bake import house_faults
+        portal = {"space": "s:h", "piece": "house", "face": "a"}
+        edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, by="hand", model="")},
+                 {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": dict(portal, by="front", model="res://m.glb")}]
+        for order in (edges, edges[::-1]):
+            houses = house_faults.front_spaces(order)
+            self.assertEqual(houses["100:north"], houses["100:east"], "one building: two drawn boxes are a real `double`")
+
     def test_a_house_of_two_floors_is_levelled_to_its_front_room_and_the_other_door_steps(self):
         ex, ny = self.grid()
         other = {"c": [6.0, 5.0], "f": 14.2, "tilt": [0.0, 0.0], "part": [16.0, 16.0]}     # room 300 east of 100, 0.8 lower

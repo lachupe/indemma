@@ -250,5 +250,36 @@ class HedgeGate(unittest.TestCase):
         self.assertEqual(fr.leaf_of({"leaf": "plank", "material": "timber"}, "none", "portal", "hedge", "secret"), ("plank", "timber"))
 
 
+class StandsOnlyWhereItsSideCloses(unittest.TestCase):
+    """FIX.833 (Cities, 2026-12-04): a way's frame stands only where its side closes; a side with no course of its own beside the way lays no
+    frame and its entrance row names none (side_frame.frame_stands(), unframed(): the one rule side_pieces and side_small ask)."""
+
+    class P:
+        def __init__(self, role):
+            self.role = role
+
+    def rec(self, etype="gate", free=False, frame="posts"):
+        return {"entrance": {"type": etype, "frame": frame, "opening": [2.0, 1.4], "leaf": "field_gate", "leaf_size": [1.8, 1.2]},
+                "enclosure": {"family": "hedge", "run": {"to_corner": not free}}}
+
+    def test_no_course_beside_the_way_no_frame(self):
+        self.assertFalse(fr.frame_stands(self.rec(), []))
+        self.assertFalse(fr.frame_stands(self.rec(), laid("wall", "gate")))          # its own posts are no course
+        self.assertTrue(laid("wall", "gate"))
+
+    def test_a_course_piece_the_land_a_free_arch_or_a_ford_keeps_it(self):
+        self.assertTrue(fr.frame_stands(self.rec(), [self.P("core")]))
+        self.assertTrue(fr.frame_stands(self.rec(), [], land_closed=True))
+        self.assertTrue(fr.frame_stands(self.rec("archway", free=True, frame="arch_open"), []))
+        self.assertTrue(fr.frame_stands(self.rec("ford", frame="none"), []))
+
+    def test_unframed_names_no_frame_and_leaves_the_record(self):
+        rec = self.rec("archway", frame="arch")
+        out = fr.unframed(rec)
+        self.assertEqual((out["entrance"]["frame"], "opening" in out["entrance"], out["entrance"]["leaf_size"], out["entrance"]["leaf"]),
+                         ("none", False, [], "field_gate"))
+        self.assertEqual(rec["entrance"]["frame"], "arch")
+
+
 if __name__ == "__main__":
     unittest.main()

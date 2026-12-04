@@ -37,6 +37,7 @@ RUN mkdir /tmp/qt-host && cd /tmp/qt-host \
     && cd / && rm -rf /tmp/qt-host
 
 FROM base
+LABEL org.opencontainers.image.source="https://github.com/lachupe/indemma"
 ARG GODOT_CPP=10.0.0-stable
 ARG JOBS=4
 ENV MINGW=/usr/x86_64-w64-mingw32
