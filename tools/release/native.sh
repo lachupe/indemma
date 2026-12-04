@@ -3,7 +3,12 @@
 # Qt 6 Core linked in statically, so the release ships no Qt file. The libraries a checkout uses (tools/build_native.sh,
 # native/bin) are the host's and stay as they are.
 #
-#   tools/release/native.sh [--platform=linux|windows] <out_dir>
+#   tools/release/native.sh [--platform=linux|windows] [--no-fetch] <out_dir>
+#
+# First it asks the store (tools/release/native_store.py, FEAT.425): the draft `ci-native` of the game repository keeps
+# CI's finished libraries under a key of the builder image's registry digest, indemma-libs' commit and the native sources;
+# when this checkout's key is stored, the tarball is fetched, its sums and key checked, and nothing is built. --no-fetch
+# (CI's build step) or no match (uncommitted sources, a builder image not pulled from the registry, no gh) builds.
 #
 # linux (the default; tools/release/linux/Dockerfile, ADR 0182): libband_body.so, libgag_index.so and libmumecore_godot.so
 #   in the Ubuntu 22.04 builder, all three with libstdc++ inside, so a player needs glibc 2.35 or newer and nothing else.
@@ -12,18 +17,20 @@
 #   are checked with objdump; a DLL that still imports Qt or a MinGW runtime is refused. loadcheck.exe, built beside
 #   them, LoadLibrary()s each DLL and looks up its entry symbol; it runs under wine when wine is installed.
 #
-# The image is built on the first run (it compiles Qt Core: half an hour or more at JOBS, 4 unless set; the Windows
+# The image is pulled from the registry (ghcr.io/lachupe/indemma-builder:<platform>-qt6.12.0, tools/release/push_builders.sh)
+# when it is not here, else built: the build (it compiles Qt Core: half an hour or more at JOBS, 4 unless set; the Windows
 # image builds a host and a MinGW Qt, about twice that). The sources are mounted read-only and copied inside, so
 # nothing in the checkout is written; MMapper's core is indemma-libs' mumecore, INDEMMA_LIBS_DIR (tools/native_libs.py libs-dir). The build
 # runs at NICE inside the container.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 source tools/machine.sh
-usage="usage: tools/release/native.sh [--platform=linux|windows] <out_dir>"
-platform=linux out=""
+usage="usage: tools/release/native.sh [--platform=linux|windows] [--no-fetch] <out_dir>"
+platform=linux out="" fetch=1
 for argument in "$@"; do
   case "$argument" in
     --platform=linux|--platform=windows) platform="${argument#--platform=}" ;;
+    --no-fetch) fetch=0 ;;
     -*) echo "$usage" >&2; exit 2 ;;
     *) [[ -z "$out" ]] || { echo "$usage" >&2; exit 2; }; out="$argument" ;;
   esac
@@ -34,6 +41,14 @@ out="$(cd "$out" && pwd)"
 image="indemma-$platform-builder:qt6.12.0"
 libs_dir="$(python3 tools/native_libs.py libs-dir)"
 [[ -f "$libs_dir/mumecore/src/core/MumeCore.h" ]] || { echo "native.sh: no indemma-libs at $libs_dir" >&2; exit 1; }
+if (( fetch )) && python3 tools/release/native_store.py fetch --platform="$platform" --libs-dir="$libs_dir" "$out"; then
+  python3 tools/release/native_store.py check --platform="$platform" "$out"
+  exit 0
+fi
+registry="ghcr.io/lachupe/indemma-builder:$platform-qt6.12.0"
+if ! docker image inspect "$image" > /dev/null 2>&1 && docker pull -q "$registry" > /dev/null 2>&1; then
+  docker tag "$registry" "$image"
+fi
 old_image="mume3d-$platform-builder:qt6.12.0"  # rename_repos: keep (the image built under the old name)
 if ! docker image inspect "$image" > /dev/null 2>&1 && [[ "$old_image" != "$image" ]] \
     && docker image inspect "$old_image" > /dev/null 2>&1; then
@@ -106,6 +121,7 @@ if [[ "$platform" == windows ]]; then
   else
     echo "native.sh: no wine here; run loadcheck.exe on Windows to check the DLLs load" >&2
   fi
+  python3 tools/release/native_store.py check --platform=windows "$out"
   exit 0
 fi
 docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
@@ -132,3 +148,4 @@ for lib in "$out"/lib*.so; do
     echo "native.sh: $(basename "$lib") still needs a shared Qt or libstdc++" >&2; exit 1
   fi
 done
+python3 tools/release/native_store.py check --platform=linux "$out"

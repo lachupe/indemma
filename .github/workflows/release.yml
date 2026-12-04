@@ -5,16 +5,25 @@
 # desktop (tools/release/build.sh + publish_base.py), never from CI: they need the private store and the bake.
 # A draft stays unpublished until the user says.
 #
-# workflow_dispatch runs the build jobs on any ref without a release (a dry run: artifacts only).
+# workflow_dispatch runs the build jobs on any ref without a release (a dry run: artifacts and the store only).
+#
+# The store (tools/release/native_store.py): finished libraries are kept on the draft `ci-native` under a key of the
+# builder image's registry digest, indemma-libs' commit and the native sources. A run whose key is stored fetches them
+# (sums checked) and neither pulls the builder nor builds; tools/release/native.sh on the test machine fetches the same.
 name: release
 
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      libs_ref:
+        description: "indemma-libs ref to build the core from"
+        required: false
+        default: main
 
 permissions:
-  contents: write   # the draft release of the tag
+  contents: write   # the draft release of the tag and the ci-native store draft
   packages: read    # the builder images
 
 concurrency:
@@ -24,40 +33,90 @@ concurrency:
 jobs:
   native:
     name: native libraries (${{ matrix.platform }})
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         platform: [linux, windows]
     env:
-      IMAGE: indemma-${{ matrix.platform }}-builder:qt6.12.0
+      BUILDER: ghcr.io/lachupe/indemma-builder:${{ matrix.platform }}-qt6.12.0
       INDEMMA_LIBS_DIR: ${{ github.workspace }}/indemma-libs
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       JOBS: "4"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: indemma-libs (the core library)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: lachupe/indemma-libs
+          ref: ${{ inputs.libs_ref || 'main' }}
           path: indemma-libs
-      - name: builder image
+      - name: key (builder digest, libs commit, sources)
+        id: key
         run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-          docker pull "ghcr.io/lachupe/indemma/${{ matrix.platform }}-builder:qt6.12.0"
-          docker tag "ghcr.io/lachupe/indemma/${{ matrix.platform }}-builder:qt6.12.0" "$IMAGE"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin > /dev/null
+          digest="$(docker buildx imagetools inspect "$BUILDER" | awk '/^Digest:/ {print $2; exit}')"
+          [[ "$digest" == sha256:* ]] || { echo "no digest for $BUILDER"; exit 1; }
+          echo "INDEMMA_BUILDER_DIGEST=$digest" >> "$GITHUB_ENV"
+          export INDEMMA_BUILDER_DIGEST="$digest"
+          key="$(python3 tools/release/native_store.py key --platform=${{ matrix.platform }})"
+          echo "builder $digest, libs $(git -C indemma-libs rev-parse HEAD), key $key"
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: stored libraries
+        id: stored
+        run: |
+          if python3 tools/release/native_store.py fetch --platform=${{ matrix.platform }} out; then
+            echo "hit=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hit=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: wine (the DLLs' load check)
+        if: steps.stored.outputs.hit != 'true' && matrix.platform == 'windows'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends wine64 > /dev/null && sudo ln -sf "$(command -v wine64 || echo /usr/lib/wine/wine64)" /usr/local/bin/wine
       - name: build
-        run: tools/release/native.sh --platform=${{ matrix.platform }} out
+        if: steps.stored.outputs.hit != 'true'
+        run: |
+          docker pull -q "$BUILDER"
+          docker tag "$BUILDER" "indemma-${{ matrix.platform }}-builder:qt6.12.0"
+          tools/release/native.sh --no-fetch --platform=${{ matrix.platform }} out
+      - name: check
+        run: |
+          python3 tools/release/native_store.py check --platform=${{ matrix.platform }} out
+          python3 tools/release/native_store.py pack --platform=${{ matrix.platform }} out \
+            "native-${{ matrix.platform }}-$(cut -c1-16 <<<"${{ steps.key.outputs.key }}").tar.gz"
+          file out/*.so out/*.dll out/*.exe 2> /dev/null || true
+          cat out/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: native-${{ matrix.platform }}
-          path: out/
+          path: |
+            out/
+            native-*.tar.gz
+            native-*.tar.gz.sha256
+          retention-days: 30
           if-no-files-found: error
+
+  store:
+    name: store the libraries by key
+    needs: native
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: tools/release
+      - uses: actions/download-artifact@v4
+        with:
+          path: native
+      - name: publish missing tarballs to the ci-native draft
+        run: python3 tools/release/native_store.py publish native/native-*/native-*.tar.gz
 
   draft:
     name: draft release
     if: startsWith(github.ref, 'refs/tags/v')
     needs: native
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -69,12 +128,13 @@ jobs:
         run: |
           mkdir -p files
           for platform in linux windows; do
-            for file in native/native-$platform/*; do
+            for file in native/native-$platform/out/*; do
               case "$file" in *.so|*.dll) cp "$file" "files/$platform-$(basename "$file")" ;; esac
             done
           done
+          ls files/*-*.so files/*-*.dll > /dev/null
           (cd files && sha256sum * > SHA256SUMS.native)
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 \
-            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Indemma $TAG" \
+            || gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag --title "Indemma $TAG" \
                  --notes "Draft. The packs and the signed manifest are attached from the desktop (tools/release/publish_base.py)."
           gh release upload "$TAG" files/* --repo "$GITHUB_REPOSITORY" --clobber
