@@ -96,8 +96,9 @@ RESOLVED_FILES = (PIECES, LOW_VARIANTS, CHARACTER_TIERS, CREATURE_TABLE)
 # Which piece a room kind may take: a piece name there is a use only through a room (the asset list).
 RULE_FILES = ("data/props/rules.json", "data/props/contents_kinds.json", "data/props/registry.json", "data/props/kit_styles.json")
 # JSON keys whose values are records of how a file was made, not uses (an item index's "record", a prompt, provenance).
+# "evidence": a hand entry's history in prose (the user's words, an undo note naming a retired model) is no use.
 RECORD_KEYS = {"record", "records", "prompt", "prompts", "reference", "references", "draft", "drafts", "provenance", "sources",
-               "about", "_comment"}
+               "about", "_comment", "evidence"}
 # ModelTextures.CHARACTER_CAPS and GraphicsSettings.CHARACTER_TEXTURE_CHOICES.
 TIER_CAPS = {"player": "high", "big": "medium"}
 TIER_ORDER = ("low", "medium", "high")

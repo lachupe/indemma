@@ -457,10 +457,6 @@ silhouettes/quadruped.tscn
 silhouettes/serpent.tscn
 silhouettes/swarm.tscn
 silhouettes/tree.tscn
-treant/Tree01_Albedo_Dark.png
-treant/Tree01_FBX.fbx
-treant/Tree02_Albedo_Dark.png
-treant/Tree02_FBX.fbx
 tripo/Aldereon_Noldo_Tripo.glb
 tripo/Aldereon_Noldo_Tripo_Image_0.jpg
 tripo/Amanrandil_Daedeltir_Tripo.glb

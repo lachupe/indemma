@@ -7,7 +7,8 @@ extends EditorScenePostImport
 #
 # - A model that ships its texture beside it rather than inside it gets it on every surface
 #   (TEXTURES), so the catalogue's tint and glow work on it as on any other model: they copy the
-#   active material. The Tennessippi treants' FBX files name no texture.
+#   active material. (The Tennessippi treants, whose FBX files named no texture, were its entries; they left the
+#   release, 2026-12-04, licence unknown.)
 # - Clips named after one animal get the plain names EntityView binds: Low World's
 #   a_bear_walk_01 becomes walk (LOW_WORLD_CLIP), and a clip left under a working name is
 #   renamed by hand (RENAMES).
@@ -23,8 +24,6 @@ extends EditorScenePostImport
 ## A model's source file, or the folder holding it, to the texture its surfaces are drawn with,
 ## and whether it is a palette to be read texel by texel (no filtering).
 const TEXTURES: Dictionary = {
-	"res://assets/creatures/treant/Tree01_FBX.fbx": ["Tree01_Albedo_Dark.png", false],
-	"res://assets/creatures/treant/Tree02_FBX.fbx": ["Tree02_Albedo_Dark.png", false],
 }
 
 ## Low World names its clips a_bear_walk_01; EntityView looks for walk.

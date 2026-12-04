@@ -599,7 +599,7 @@
     "plant": {
       "names": ["willow", "huorn", "huorns", "ent", "ents", "onodrim", "tree", "trees", "oak", "elm",
         "yew", "birch", "pine", "alder", "hornbeam", "beech", "ash-tree"],
-      "models": ["treant", "ent", "huorn"],
+      "models": ["ent", "huorn"],
       "fallback": false,
       "clips": {"die": "Death1", "attack": "Attack_1", "attack_unarmed": "Attack2"},
       "silhouette": "tree",

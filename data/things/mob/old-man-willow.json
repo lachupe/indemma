@@ -39,7 +39,7 @@
       "archetype": "plant",
       "height": 6.0,
       "models": [
-       "res://assets/creatures/treant/Tree02_FBX.fbx"
+       "res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb"
       ],
       "role": "notable",
       "title": "Old-Man Willow"
