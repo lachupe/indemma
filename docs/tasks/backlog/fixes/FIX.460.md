@@ -1,7 +1,7 @@
 ---
 id: "FIX.460"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,9 @@ Implemented: nothing
 Validation: none
 Next action: a worker reads the fixture lines MUME sends for mounted things and picks the wall place rule
 Blockers / unverified: how many fixture lines say "mounted"/"hangs"; whether MMapper marks fixtures apart
+
+Slice 2026-12-04 (fix/lane7-fixed-objects, Blue Mountains wide lane 7): the heap half is done: GroundItems keeps a fixture out of
+the loose pile (FixedObjects.is_fixed(); the curated line first since FIX.465), so the board and the fireplace are no heap
+pictures, and the fireplace is drawn once (the words' hearth). A click examines (FIX.349). The board drawn on a wall from the
+live contents had no code: split to FEAT.500 (decided by the Coordinator, 2026-12-04), per the user's 2026-11-03 rule that boards
+are live lines with one dynamic prop. Done here.
