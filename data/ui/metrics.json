@@ -6,7 +6,7 @@
   "radii": {"round": 9, "control": 4, "small": 2, "scroll": 3, "tooltip": 4},
   "hits": {"hud": 24, "window": 28, "close": 28},
   "rows": {"hud": 20, "list": 24, "list_picture": 28},
-  "margins": {"window": 12, "status": 3},
+  "margins": {"window": 12, "status": 3, "scroll_bar": 6},
   "outlines": {"glance": 4},
   "pads": {
     "_comment": "A control's content margins, [side, upright].",

@@ -546,7 +546,13 @@ func bare_explorer() -> void:
 	check(last_request().get("action") == "char.trophies", "the trophies are asked for once")
 	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
 	check(not feature.trophies.list.visible and feature.trophies.empty_line.visible and feature.trophies.search.visible
-		and feature.trophies.empty_line.text == "No trophies listed yet · Refresh", "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+		and feature.trophies.empty_line.text.begins_with("No trophies listed yet"), "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+	# The rule (FIX.857 point 13): the line names Refresh only while Refresh can be pressed.
+	feature.trophies.update_buttons()
+	feature.trophies.rebuild()
+	check(feature.trophies.empty_line.text.contains("Refresh") == (not feature.trophies.refresh_button.disabled),
+		"the empty line names Refresh only while it can be pressed: \"%s\", Refresh %s" % [feature.trophies.empty_line.text,
+		"off" if feature.trophies.refresh_button.disabled else "on"])
 	feed("MMapper.Char.Trophies", {"paged": true, "complete": true, "rows": [
 		{"name": "a hungry wolf", "kills": 12, "knowledgePct": 45},
 		{"name": "the cave troll", "kills": 3, "knowledgePct": 80},

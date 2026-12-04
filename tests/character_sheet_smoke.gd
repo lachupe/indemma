@@ -343,6 +343,14 @@ func run() -> void:
 	await settle()
 	check(is_equal_approx(bare.get_combined_minimum_size().x, empty_width),
 		"the sheet's width does not follow its data: %s filled, %s empty" % [bare.get_combined_minimum_size().x, empty_width])
+	# Drawn: the purse's last coin stands clear of the scroll bar, by the theme's gap (FIX.857 point 7).
+	var body: ScrollContainer = bare.find_child("ScrollBody", true, false) as ScrollContainer
+	body.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
+	await settle()
+	var bar: VScrollBar = body.get_v_scroll_bar()
+	var coin_end: float = bare.purse_money.get_global_rect().end.x
+	check(bar.visible and coin_end <= bar.get_global_rect().position.x - float(UiTheme.metric("margins.scroll_bar")) + 0.5,
+		"the purse ends %s, the scroll bar starts %s: clear of it by the gap" % [coin_end, bar.get_global_rect().position.x])
 	bare.queue_free()
 
 	if failed:

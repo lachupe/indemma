@@ -99,6 +99,9 @@ var count := SpinBox.new()
 var purse := HudStyle.text("", HudStyle.SMALL_SIZE, &"partial")
 ## The purse's amount as coins (FEAT.185), right-aligned in the head (SH5).
 var purse_money := MoneyView.new()
+## The word before it: a purse MUME has not stated is a dash, and a bare dash beside the close button read as a
+## minimise button, no purse at all (the picture verdict of 2026-12-03, FIX.857 point 1).
+var purse_word := HudStyle.text("Purse", HudStyle.SMALL_SIZE, &"text_dim")
 var yours_pane := VBoxContainer.new()
 var yours_rows := VBoxContainer.new()
 ## Yours' foot (SH6): Offer asks the keeper's price of the picked row; Sell sells the ticked rows, else the picked one.
@@ -177,7 +180,8 @@ func _init() -> void:
 	purse.name = "PurseState"
 	purse.mouse_filter = Control.MOUSE_FILTER_STOP
 	purse_money.name = "Purse"
-	for part: Control in [purse, purse_money]:
+	purse_word.name = "PurseWord"
+	for part: Control in [purse_word, purse, purse_money]:
 		part.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		head_row.add_child(part)
 		head_row.move_child(part, close_button.get_index())
@@ -1149,7 +1153,9 @@ func update_buttons() -> void:
 	var each: int = int(price[0])
 	# Named for its outcome (guide 5.5): "Buy 3", the total beside it.
 	buy_button.text = "Buy %d" % many if not chosen.is_empty() else "Buy"
-	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else ""
+	# The total always stands beside the count on For sale, a dash until a row with a price is picked (FIX.857 point 1:
+	# a foot with a count and no total read as no total at all).
+	buy_total.text = ("= %s" if bool(price[1]) else "≈ %s") % TradeState.money(each * many) if each >= 0 else "= —"
 	# FIX.776 SH1: a total past the purse is said in warning.
 	var past_purse: bool = each >= 0 and purse_copper() >= 0 and each * many > purse_copper()
 	HudStyle.tint(buy_total, &"warning" if past_purse else &"text_dim")
@@ -1186,7 +1192,7 @@ func show_tab_buttons() -> void:
 	# A tab's buttons always stand in its foot (off, with the reason, while they cannot ask: TradeWindow.enable()).
 	buy_button.visible = sale
 	count.visible = sale
-	buy_total.visible = sale and not buy_total.text.is_empty()
+	buy_total.visible = sale
 	confirm.visible = confirm.visible and tab == "yours"
 	offer_button.visible = yours
 	sell_ticked.visible = yours
