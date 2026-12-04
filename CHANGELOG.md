@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — Landing refuses a verified world the store does not record yet, and a text landing no longer pays the fact-registry check.
+
+## 2026-12-04 — Landing tools: an unverified fresh world is refused, the fact registry is checked after each merge (FIX.900)
+
+## 2026-12-04 — the side stage's hand lines answer in the bake's one hand receipt book (hand_receipts.json), not a second record
+
+## 2026-12-04 — Every exit of the map keeps its way open and checked, and a doorway frame no longer stands alone where nothing walls its side.
+
+## 2026-12-04 — A hand spec's check no longer fails on a hand place already on the known lost list; it names it as known
+
+## 2026-12-04 — A side facing a cell a room moved out of is laid on that cell's land when its own pieces cannot stand, in the bake as in trials.
+
+## 2026-12-04 — Hobbiton's small holes and Combe's quarter-cell rooms keep their whole flat floor beside their neighbours
+
+## 2026-12-04 — Cave mouths up out of a river are counted by the seat census and entrance report, and a torn bank pocket is the rock at the water, not an unlaid way.
+
+## 2026-12-04 — A building whose main door has a hand-made model no longer splits off its plain second door as a second building.
+
+## 2026-12-04 — A house drawn inside a field or square keeps its whole floor; a building's storeys on one plot no longer split it between them.
+
 ## 2026-12-04 — The shader warm-up's log line now says how its time splits between building and waiting.
 
 ## 2026-12-04 — A map load that fails no longer keeps online Play waiting, and the room cache no longer drops every room after the game was once pushed into swap.
@@ -277,23 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — A house's entrance model now always follows what its words say (a farm, a lodge, a shelter), never an older tool's pick
 
 ## 2026-12-03 — A package stages the tied tickets whose rooms it changed for pictures itself; weak verdicts become retakes; test-only tickets close on their gate (FEAT.468)
-
-## 2026-12-03 — With the built-in MMapper the link mark at the top shows MUME's ping and packet loss ("Connected 28ms and 3%"), with jitter, min and max in its tooltip
-
-## 2026-12-03 — A side with no exit beside a place built from parts (the ruins west of Fornost, Bree's hedge, the Old Castle of the Lone-lands)
-
-is closed by the land's hedge, fence or wall wherever the place itself stands nothing on it.
-
-## 2026-12-03 — Far off and zoomed out, houses now shrink as much as the trees around them, the house beside you too
-
-## 2026-12-03 — The automatic examining has three modes, Disabled, Developer and Careful (which stops in a fight and waits 90 s after it), switches for exits, doors, mobs and items, and a mark at the top that shows and switches it.
-
-## 2026-12-03 — The plan for cave rooms in tree crowns (silk tubes, not caves) is agreed and recorded.
-
-## 2026-12-03 — A way up in a cave no longer shows half a cylinder of rock hanging in the air in the map view.
-
-## 2026-12-03 — A door's opening is as tall and wide as its people's doors (a hobbit's lower, a troll's higher), from the folk sizes table
-
-## 2026-12-02 — A gate's fence and a town's fence stand as tall as the fence along the side (2 m, the user's MAPEDIT.901), from one table
-
-## 2026-12-02 — A door's leaf takes its size from the side record alone (part of one doorway size)

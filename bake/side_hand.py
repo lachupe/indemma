@@ -108,57 +108,65 @@ def faces_across(lines, rooms, ids):
     return sorted(out)
 
 
-UNLAID = "unlaid: nothing of its family fits"      # fates(): a hand line's side its family cannot stand on (side_compose.HAND_UNLAID), one of the report's "not"
-TAKEN, MOVED = "taken", "moved"      # fates(): the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
+UNLAID = "unlaid: nothing of its family fits"      # a hand line's side its family cannot stand on (side_compose.HAND_UNLAID): a `waiting` receipt's why
+TAKEN, MOVED = "taken", "moved"      # the hand's kind stands there, or its family's kind with the reason (Fable's call C, 2026-12-03)
+FILE = "sides_hand.json"
+FIELD = "side_line"          # the receipts' field of a hand line's side (bake/hand_receipts.py, FIX.832 slice c)
 
 
-def fates(hand, sides, pieces, held, city=()):
-    """{line name: {"<room> <side>": fate}} of every side of every hand line (hand_sides()): what the side stage made of it, never nothing.
-    `sides` {edge key: composed record} (every storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town
-    draws. A fate: "taken <kind>" (the record is the hand's and stands: its pieces, or another drawer shows the line, `held`), "moved <kind>:
-    <why>" (its family's kind in its stead: no step yet, unfit), or why not: "unlaid: nothing of its family fits", "city", "<by>: <kind>"
-    (another rule decided: a way's side), "border off" (the layout hand's, against a built kind: the one contradiction), "no record"."""
+def fate_of(rid, side, kind, keys, sides, pieces, held, city):
+    """(verdict, why) of one hand line's side (bake/hand_receipts.py VERDICTS): `taken` where the record is the hand's and stands (its pieces, or
+    another drawer shows the line, `held`), `moved` where its family's kind stands in its stead (why: that kind and the reason), else `waiting`
+    with why: UNLAID (FIX.843), "city" (a town draws it), "<by>: <kind>" (another rule decided: a way's side), "laid nothing (<kind>)", "held
+    <reason>" or "no record"."""
+    why = "no record"
+    for key in sorted(keys):
+        rec = sides.get(key) or {}
+        by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
+        if by == "hand":
+            laid = str(rec.get("blocker") or kind)
+            if not (pieces.get(key) or held.get(key)):
+                return "waiting", "laid nothing (%s)" % laid
+            if rec.get("moved"):
+                return MOVED, "%s: %s" % (laid, rec["moved"])
+            return TAKEN, ""
+        if rec.get("reason") == "hand_unlaid":
+            why = UNLAID
+        elif key in city:
+            why = "city"
+        elif rec:
+            why = "%s: %s" % (by or rec.get("reason") or "record", rec.get("blocker") or (rec.get("enclosure") or {}).get("kind") or rec.get("reason") or "")
+        elif key in held:
+            why = "held " + str(held[key])
+    return "waiting", why
+
+
+def note_fates(book, hand, sides, pieces, held, city=()):
+    """Notes into the bake's receipt book (bake/hand_receipts.py note(), the one record) what the side stage made of every side of every hand
+    line (hand_sides()): row "<line> <room> <side>" of sides_hand.json, field FIELD, never nothing. `sides` {edge key: composed record} (every
+    storey's and frame's), `pieces` {key: pieces laid}, `held` {key: reason}, `city` the keys a town draws."""
+    from bake import hand_receipts
     by_face = {}
     for key in set(sides) | set(pieces) | set(held) | set(city):
         for half in key.split("|"):
             rid, _, side = half.partition(":")
             if side in SIDES:
                 by_face.setdefault((rid, side), []).append(key)
-    out = {}
     for (rid, side), (kind, name) in sorted(hand.items()):
-        fate = "no record"
-        for key in sorted(by_face.get((rid, side), ())):
-            rec = sides.get(key) or {}
-            by = rec.get("by") or (rec.get("enclosure") or {}).get("by")
-            if by == "hand":
-                laid = str(rec.get("blocker") or kind)
-                if pieces.get(key) or held.get(key):
-                    fate = "%s %s" % (MOVED, laid) + (": " + str(rec["moved"])) if rec.get("moved") else "%s %s" % (TAKEN, laid)
-                else:
-                    fate = "laid nothing (%s)" % laid
-                break
-            if rec.get("reason") == "hand_unlaid":
-                fate = UNLAID
-            elif key in city:
-                fate = "city"
-            elif rec:
-                fate = "%s: %s" % (by or rec.get("reason") or "record", rec.get("blocker") or (rec.get("enclosure") or {}).get("kind") or rec.get("reason") or "")
-            elif key in held:
-                fate = "held " + str(held[key])
-        out.setdefault(name, {})["%s %s" % (rid, side)] = fate
-    return out
+        verdict, why = fate_of(rid, side, kind, by_face.get((rid, side), ()), sides, pieces, held, set(city))
+        hand_receipts.note(book, FILE, "%s %s %s" % (name, rid, side), FIELD, verdict, why)
 
 
-def refused(lines, key):
-    """Whether edge key `key` is a hand line's side whose fate (fates(), the record the report's "not" counts: unapplied()) is UNLAID: the
-    proof of side_checks' `hand_unlaid` hold, read from that one record."""
+def side_receipts(book):
+    """[(row, verdict, why)] of the book's hand line sides (note_fates()), sorted."""
+    return [(e["row"], e["verdict"], e["why"]) for e in book.values() if e["field"] == FIELD and e["file"] == FILE]
+
+
+def refused(book, key):
+    """Whether edge key `key` is a hand line's side the book answers `waiting` UNLAID (note_fates()): the proof of side_checks' `hand_unlaid`
+    hold, read from the one receipt book."""
     faces = {"%s %s" % tuple(half.split(":")[:2]) for half in key.split("|") if ":" in half}
-    return any(side in faces and fate == UNLAID for _, side, fate in unapplied(lines))
-
-
-def unapplied(lines):
-    """[(line, side, fate)] of fates() neither taken nor moved."""
-    return [(name, s, f) for name, sides in sorted(lines.items()) for s, f in sorted(sides.items()) if not f.startswith((TAKEN + " ", MOVED + " "))]
+    return any(" ".join(row.rsplit(" ", 2)[-2:]) in faces and verdict == "waiting" and why == UNLAID for row, verdict, why in side_receipts(book))
 
 
 def hand_of(hand, faces):

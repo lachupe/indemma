@@ -436,7 +436,7 @@ class LandShTest(LandBase):
         land one after the other with no manual merge; both rows reach main and the page holds both."""
         import facts
         def row(ident):
-            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/x.py", "state": "open", "ticket": "FIX.1"}
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
         page = "# Where\n\nprose\n\n" + facts.TABLE_BEGIN + "\nold\n" + facts.TABLE_END + "\n"
 
         def write(wt, rows):
@@ -467,19 +467,45 @@ class LandShTest(LandBase):
         import facts
         def write(wt, owner):
             data = {"rows": [{"id": "a", "sees": "x", "stage": "3", "owner": owner, "state": "open", "ticket": "FIX.1"}],
-                    "mirror_phrases": {"pattern": "m", "known": []}, "unchecked_ceiling": 5}
+                    "mirror_phrases": {"pattern": "no file says this", "known": []}, "unchecked_ceiling": 5}
             (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
             (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
             (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
             (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
         base = self.worktree("fc-base")
-        write(base, "bake/x.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        write(base, "bake/paths.py"); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
         self.assertEqual(self.land(base, "--gate").returncode, 0)
         a, b = self.worktree("fc1"), self.worktree("fc2")
-        write(a, "bake/one.py"); git(a, "commit", "-qam", "one")
-        write(b, "bake/two.py"); git(b, "commit", "-qam", "two")
+        write(a, "bake/__init__.py"); git(a, "commit", "-qam", "one")
+        write(b, "tools/land.sh"); git(b, "commit", "-qam", "two")
         self.assertEqual(self.land(a, "--gate").returncode, 0)
         self.assertEqual(self.land(b, "--gate").returncode, 3)
+
+    def test_two_branches_over_the_unchecked_ceiling_together_are_refused(self):
+        """FIX.900: each branch adds one row with no drawn_check and passes the ceiling alone; merged, the two are over it.
+        tools/facts.py check runs on the merge result, so the second landing stops and nothing of it is pushed."""
+        import facts
+        def row(ident):
+            return {"id": ident, "sees": "a thing " + ident, "stage": "3", "owner": "bake/paths.py", "state": "open", "ticket": "FIX.1"}
+
+        def write(wt, rows):
+            data = {"rows": rows, "mirror_phrases": {"pattern": "no file says this", "known": []}, "unchecked_ceiling": 2}
+            (wt / facts.REGISTRY).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.MAP_PAGE).parent.mkdir(parents=True, exist_ok=True)
+            (wt / facts.REGISTRY).write_text(json.dumps(data, indent=1) + "\n")
+            (wt / facts.MAP_PAGE).write_text(facts.page_with_table("# W\n\n" + facts.TABLE_BEGIN + "\n" + facts.TABLE_END + "\n", data))
+        base = self.worktree("ceil-base")
+        write(base, [row("a")]); git(base, "add", "-A"); git(base, "commit", "-qm", "registry")
+        self.assertEqual(self.land(base, "--gate").returncode, 0)
+        a, b = self.worktree("ceil-a"), self.worktree("ceil-b")
+        write(a, [row("a"), row("way")]); git(a, "commit", "-qam", "way row")
+        self.commit(b, "wall row\n\nChangelog: Wall (T.8)", wall_dot_txt="w")
+        write(b, [row("a"), row("wall")]); git(b, "commit", "-qam", "wall row")
+        self.assertEqual(self.land(a, "--gate").returncode, 0)
+        done = self.land(b, "--gate")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("facts.py check refused", done.stderr)
+        self.assertNotIn("wall.txt", git(self.scratch.origin, "ls-tree", "-r", "--name-only", "main").stdout)
 
     def test_two_landings_started_together_take_turns(self):
         a, b = self.worktree("h"), self.worktree("i")
@@ -623,6 +649,70 @@ class AFailedProbe(LandBase):
         self.assertIn("a Godot step of the bake fails with this code", said)
         self.assertIn("nothing baked, nothing pushed", said)
         self.assertEqual(git(self.scratch.origin, "rev-parse", "main").stdout, before)
+
+
+class AnUnverifiedFreshWorld(LandBase):
+    """FIX.900 (FIX.686 at the lander): data/world fresh against the merge result but no passed release verify stamped it
+    (tools/store_check.py world-pending 4) never lands as fresh, whoever calls land.sh. Stub planner and store check."""
+
+    def land_with(self, pending):
+        wt = self.worktree("world-%d" % pending)
+        self.commit(wt, "a change\n\nChangelog: Change (T.6)", bake__stale_dot_py="import sys\nsys.exit(0)\n",
+                    tools__store_check_dot_py="import sys\nprint('world says %d')\nsys.exit(%d)\n" % (pending, pending),
+                    change_dot_txt="c")
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(wt, "--gate")
+        return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
+
+    def test_world_pending_4_is_refused_and_nothing_pushed(self):
+        done, moved = self.land_with(4)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("world says 4", done.stderr)
+        self.assertFalse(moved)
+
+    def test_a_verified_world_the_store_does_not_record_yet_is_refused_too(self):
+        """world-pending 0 (FIX.671): verified, unpublished. Landing it as fresh puts the new world's tracked files on main beside the
+        old pack's record (the Fable read of FIX.900); the refusal names the publish tools, not a release.sh verify line."""
+        done, moved = self.land_with(0)
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertIn("publish_pending.sh", done.stderr)
+        self.assertNotIn("--no-found --no-push --from=10", done.stderr)
+        self.assertFalse(moved)
+
+    def test_not_one_world_lands_as_before(self):
+        done, moved = self.land_with(3)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(moved)
+
+    def test_a_published_world_lands(self):
+        done, moved = self.land_with(1)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(moved)
+
+
+class FactsCheckScope(LandBase):
+    """The fact registry check costs ~25 s: it runs when the merge result differs from main in docs/contracts/facts.json or in a
+    *.py / *.gd under bake/, tools/, src/, not for a text landing. tools/facts.py is a stub here that always refuses."""
+
+    def setUp(self):
+        super().setUp()
+        other = self.worktree("seed-facts")
+        self.commit(other, "a registry", tools__facts_dot_py="import sys\nprint('stub refuses')\nsys.exit(1)\n",
+                    docs__contracts__facts_dot_json="{}\n")
+        git(other, "push", "-q", "origin", "HEAD:main")
+
+    def test_a_text_landing_does_not_run_the_check(self):
+        wt = self.worktree("text")
+        self.commit(wt, "a note\n\nChangelog: Note (T.9)", note_dot_txt="n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+
+    def test_a_tool_script_landing_runs_it(self):
+        wt = self.worktree("script")
+        self.commit(wt, "a tool\n\nChangelog: Tool (T.10)", tools__one_dot_py="print(1)\n")
+        done = self.land(wt, "--gate")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("facts.py check refused", done.stderr)
 
 
 class MainMovedByABakeInput(LandBase):
