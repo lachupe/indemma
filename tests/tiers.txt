@@ -762,3 +762,5 @@ key_cycles_smoke fast
 peeks_smoke fast
 time_gutter_smoke fast
 spammed_moves_gait_smoke map
+prop_amount_dial_smoke fast
+prop_floor_clear_smoke fast

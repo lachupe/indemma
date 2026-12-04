@@ -37,6 +37,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	# Why an item of the room's list stands nowhere (item id -> reason), kept on the room as meta PropFates.META for tools/props_placed_dump.gd.
 	var fates: Dictionary = {}
 	room.set_meta(PropFates.META, fates)
+	room.remove_meta(DialRanks.THINNED)   # (built again, a room's props mark their spares again: FIX.754)
 	room.banned_styles = PropLooks.banned_styles(catalogue.layout.space_of(room.id))
 	var items: Array[Dictionary] = overlay.room_items(catalogue, room.id)
 	# An exact hand item (ADR 0210: a line with an `anchor`) is laid where its line says by lay_exact() and by nothing else: no
@@ -351,6 +352,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		records.append({"name": name, "kind": kind, "position": slot["position"], "yaw": slot["yaw"],
 			"place": place_kind, "index": index, "item": item["id"], "origin": item["origin"],
 			"pinned": bool(item.get("by_hand", false))})
+		if item.has(PropAmounts.DIAL_END) and DialRanks.on_dial(room, catalogue):   # a spare that thins out far off (FIX.754)
+			DialRanks.thin(room, holder, float(item[PropAmounts.DIAL_END]))
 		stood.append(PropAmounts.stood(holder, item))
 	DialRanks.mark_landmark(room, PiecePlacer.landmark_of(DistanceDial.numbers(catalogue), stood) if DialRanks.on_dial(room, catalogue) else null)   # its one striking thing (FEAT.328)
 	group.set_meta("records", records)
@@ -1095,16 +1098,17 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 				node = stand_in
 			if node == null:
 				continue
-		# A pack piece arrives already lifted onto the floor; keep that under the offset.
-		node.position = offset + Vector3(0.0, node.position.y, 0.0)
 		node.rotation.y = float(piece.get("yaw", 0.0)) + turn
+		# A piece may lean over sideways: a wrecked cart down on a broken wheel.
+		node.rotation.z = float(piece.get("roll", 0.0))
+		# A pack piece arrives already lifted onto the floor; keep that under the offset, and no face of it turned up in the floor's
+		# plane, where the two would fight (FloorClear, FIX.571): a flower bed's ground patch, a fountain's base rise by the clearance.
+		node.position = offset + Vector3(0.0, node.position.y + FloorClear.lift(node, offset.y + node.position.y), 0.0)
 		# A hung piece (kit_piece()) hangs in front of the wall behind the slot, its back on it (a cave's slot is `off_wall` its rock).
 		if node.has_meta("hung"):
 			node.position.z += float(node.get_meta("hung")) - float(slot.get("off_wall", 0.0))
 			PropSlots.add_mount(parent, str(piece.get("mount", "")), Vector3(node.position.x, float(node.get_meta("hung_top")) + offset.y, node.position.z))
 			holder.set_meta("hung", true)
-		# A piece may lean over sideways: a wrecked cart down on a broken wheel.
-		node.rotation.z = float(piece.get("roll", 0.0))
 		# The pack's models are not centred on their origins (MapRoomView.seated()): a pack piece that must stand where
 		# its kind's footprint is -- the town pack's hovel as a hut backed onto a side (TODO Y.13) -- is `centred` on its
 		# place, across and along, as it is turned.
