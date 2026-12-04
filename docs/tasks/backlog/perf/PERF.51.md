@@ -41,6 +41,25 @@ Later, with the per-room bake store (storage/coordinator/FABLE-per-room-bake.md,
 and the merged overlay a per-room step output; the release ships per-room compiled blocks. This ticket is the whole-map first step
 and must not block that design.
 
+## Part B: the test Godot's start-up (same ticket, the user's word)
+
+The user, 2026-12-05, on the three items below: "Erm i thought all of this was already in place!! Add to the same ticket,
+prioritize, right after wide bake". State today (2026-12-05): the fast tier shares Godots (shared_runner) and scene tests build
+their own world (`auto_load = false`), but none of the three below exists for the map tier.
+
+7. **A light load for one-room tests.** A test that looks at a few rooms does not open the view over all 30,035 rooms (6.3 s, one
+   frame) nor the distant map (5.4 s). One switch on the world's configure (window.configure / test support), the test names
+   its rooms; the full load stays in startup_monitor_smoke, the nightly tier and the verifier. Gain ~11 s per such test.
+8. **Map tests share one Godot.** extend shared_runner to the map tier: one engine start and one parsed map (and the PERF.51
+   compiled overlay) per group of tests, a fresh world per test; a test that leaks state is marked to run alone. Gain ~6-8 s and one
+   slot per test.
+9. **A new worktree reuses the imported models.** `.godot/imported` (3.5 GB, 11,027 models) is shared between worktrees of one
+   machine (keyed by the source file's hash, as Godot's import already is), so a fresh worktree or gate does not re-import; the
+   2026-12-04 Caves gate began with a full import. Gain: minutes per new worktree, and disk.
+
+Order: 7, 9, 8 (8 is the largest change). Each lands with its number: a scene test's start-up seconds, a fresh worktree's import
+minutes, a map tier's summed seconds.
+
 ## Not
 
 - Changing what the layers say or their JSON form (they stay hand-editable and diffable).
