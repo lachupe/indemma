@@ -341,7 +341,8 @@ def main(argv=None):
     parser.add_argument("--platform", choices=sorted(LIBS), default="linux")
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or REPO)
     parser.add_argument("--libs-dir", default=None)
-    a = parser.parse_args(argv)
+    # intermixed: `check --platform=P DIR` (Python 3.12's parse_args leaves DIR unrecognized after an option)
+    a = parser.parse_intermixed_args(argv)
     libs_dir = a.libs_dir or libs_dir_default()
     if a.command == "key":
         try:

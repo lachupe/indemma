@@ -109,15 +109,17 @@ if [[ "$platform" == windows ]]; then
   done
   if command -v wine > /dev/null; then
     prefix="$(mktemp -d "${SCRATCH:-/tmp}/wine-loadcheck.XXXXXX")"
-    trap 'rm -rf "$prefix"' EXIT
+    trap 'rm -rf "$prefix" "$prefix.log"' EXIT
     # A fresh prefix of its own, off the screen (no DISPLAY), without wine's Mono and Gecko installers; the prefix's
     # wineserver is stopped afterwards (its first-start setup can linger), so nothing is left running.
     status=0
     (cd "$out" && env -u DISPLAY -u WAYLAND_DISPLAY WINEPREFIX="$prefix" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
       nice -n "$NICE" wine loadcheck.exe band_body.dll band_body_init gag_index.dll gag_index_init \
-      mumecore_godot.dll mumecore_godot_init 2> /dev/null) >&2 || status=$?
+      mumecore_godot.dll mumecore_godot_init 2> "$prefix.log") >&2 || status=$?
     WINEPREFIX="$prefix" wineserver -k 2> /dev/null || true
-    (( status == 0 )) || { echo "native.sh: a DLL did not load under wine (exit $status)" >&2; exit 1; }
+    # wine's own messages go to a log, shown only when the check fails (a first-start prefix is noisy).
+    (( status == 0 )) || { tail -20 "$prefix.log" >&2; echo "native.sh: a DLL did not load under wine (exit $status)" >&2; exit 1; }
+    rm -f "$prefix.log"
   else
     echo "native.sh: no wine here; run loadcheck.exe on Windows to check the DLLs load" >&2
   fi
