@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"made": "2026-12-03",
+	"made": "2026-12-04",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -14,10 +14,10 @@
 		"sha": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
-			"layout_inputs": "a49963f5f2df",
-			"placements": "81511c0a1eff",
+			"layout_inputs": "f0b6c3ee9719",
+			"placements": "23b595919229",
 			"rule_inputs": "801015515e5a",
-			"bake": "a49963f5f2df"
+			"bake": "f0b6c3ee9719"
 		}
 	},
 	"spaces_from": "found",
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.875,
 		"max": 312.75,
-		"sha256": "d09fbdc564f3bf294d08a2b4e9a41c830e0c1f6321be40be3070a65297481d23",
-		"bytes": 52447634
+		"sha256": "bbbaf628f1c69ea2b7f72e54489bd666e349698366e49262cea99c8e539538d7",
+		"bytes": 52447320
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.2,
+			"seconds": 10.2,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7500,30 +7500,20 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"context": 0.9,
-			"plates": 1.3,
-			"features": 0.0,
-			"corridors": 1.4,
-			"cuts: side cuts": 0.8,
+			"cuts: side cuts": 0.9,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.3,
-			"cuts": 2.5,
+			"cuts: lip_cuts": 1.4,
 			"tile_index": 0.1,
-			"keep_tiles": 0.0,
-			"solve": 19.1,
-			"borders": 9.0,
-			"rivers": 2.6,
-			"water": 12.5,
-			"crags, unblade": 11.2,
-			"blades": 12.4,
+			"read_back": 2.7,
+			"blades": 0.0,
 			"notch": 0.0,
-			"outputs": 0.6,
-			"paint": 0.6,
-			"total": 67.1,
+			"outputs": 1.1,
+			"paint": 1.4,
+			"total": 5.3,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 221.2,
+			"tile_seconds_sum": 234.7,
 			"cg_iterations_mean": 511.9,
 			"cg_residual_max": 3.5717138852795877e-06
 		},
@@ -7539,7 +7529,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35247,
-			"points": 146446,
+			"points": 146445,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [
@@ -34889,8 +34879,8 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 54,
-		"planned": 54,
+		"count": 55,
+		"planned": 55,
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"
