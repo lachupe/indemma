@@ -975,10 +975,19 @@
     "bake/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
-    "src/runtime/rooms/room_exits.gd:mouth_approaches"
+    "src/runtime/rooms/room_exits.gd:mouth_approaches",
+    "bake/seat_census.py:census",
+    "tools/entrance_report.py:census"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "mouths_of\\([^)]*SEATED\\)",
+     "allow": [
+      "bake/mouth_land.py"
+     ]
+    }
+   ],
    "guards": [
     "tests/test_mouth_land.py",
     "tests/test_wayin_drawn.py"
