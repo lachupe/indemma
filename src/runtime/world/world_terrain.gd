@@ -869,8 +869,11 @@ func follow_way_holes() -> void:
 	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
 	if window == null:
 		return
-	var revision: int = window.catalogue.discovery.map_revision if window.catalogue != null and window.catalogue.discovery != null else 0
-	var key: Array = [window.views.size(), LandHoles.version, revision, window.origin]
+	# A hidden way down found shows its well at once (RoomExits.cover_until_found(), on the same signal): gathered again the frame after.
+	var policy: DiscoveryPolicy = window.catalogue.discovery if window.catalogue != null else null
+	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
+		policy.secrets_changed.connect(_secret_found)
+	var key: Array = [window.views.size(), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
 		var plan: Array[Rect2] = []
@@ -879,6 +882,9 @@ func follow_way_holes() -> void:
 		set_cuts(&"ways", plan, true)
 	else:
 		push_cuts()
+
+func _secret_found(_id: String, _direction: String) -> void:
+	_holes_key = []
 
 func map_xz(middle: Vector2) -> Vector2:
 	return Vector2((middle.x - origin.x) * MapRoomView.SIZE, -(middle.y - origin.y) * MapRoomView.SIZE)
