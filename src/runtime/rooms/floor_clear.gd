@@ -26,6 +26,13 @@ const META: StringName = &"floor_clear_tops"
 ## so that no face lying flat (UP) of any mesh it draws has its highest point within CLEAR of the holder's y 0. Read through each mesh's
 ## turned-up faces' heights (tops(), kept on the mesh), so standing a prop costs no pass over its faces after the first; a mesh
 ## turned off the level (rolled, a wrecked cart on its wheel) face by face (turned_tops()).
+## Whether a kind of `spec` (data/props/rules.json) is lifted at all: never a span (a bridge, a drawbridge), whose deck IS the walk at the
+## floor's level, held there by its own owner (ObjectBridges: the walk within WALK_CLEAR of the floor, its other pieces UNDER_WALK under it,
+## FIX.525); lifted, the drawbridge's planks stood 0.062 over the floor and its pieces over its walk (bake1204's props_smoke). MapProps.place()
+## and tests/prop_floor_clear_smoke.gd ask here.
+static func applies(spec: Dictionary) -> bool:
+	return str(spec.get("place", "")) != "span"
+
 static func lift(node: Node3D, at: float) -> float:
 	var heights: PackedFloat32Array = []
 	var own := Transform3D(node.basis, Vector3(0.0, at, 0.0))

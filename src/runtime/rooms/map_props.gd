@@ -1099,7 +1099,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		node.rotation.z = float(piece.get("roll", 0.0))
 		# A pack piece arrives already lifted onto the floor; keep that under the offset, and no face of it turned up in the floor's
 		# plane, where the two would fight (FloorClear, FIX.571): a flower bed's ground patch, a fountain's base rise by the clearance.
-		node.position = offset + Vector3(0.0, node.position.y + FloorClear.lift(node, offset.y + node.position.y), 0.0)
+		node.position = offset + Vector3(0.0, node.position.y + (FloorClear.lift(node, offset.y + node.position.y) if FloorClear.applies(spec) else 0.0), 0.0)
 		# A hung piece (kit_piece()) hangs in front of the wall behind the slot, its back on it (a cave's slot is `off_wall` its rock).
 		if node.has_meta("hung"):
 			node.position.z += float(node.get_meta("hung")) - float(slot.get("off_wall", 0.0))

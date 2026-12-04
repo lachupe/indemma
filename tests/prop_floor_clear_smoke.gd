@@ -38,6 +38,8 @@ func run() -> void:
 	names.sort()
 	for kind: String in names:
 		var spec: Dictionary = kinds[kind]
+		if not FloorClear.applies(spec):
+			continue    # a span's deck is the walk at the floor, held by ObjectBridges (FIX.525), not lifted
 		var looks: Array = [""]
 		looks.append_array((spec.get("appearances", {}) as Dictionary).keys())
 		for look: String in looks:
