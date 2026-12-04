@@ -5,6 +5,9 @@ extends "res://tests/test_support.gd"
 # The user, live, riding in a city: "If i spam east, east, east the char moves to the last room within some 300ms in the
 # city and then stands in the last room "running" on the same spot (on the horsie)".
 #
+# A one-shot under way when a walk starts (a fidget, say) is cut by it (FIX.889, BodyActions.yield_to_walk()): before,
+# the walk's end found the figure still "acting" and the gait looped on the spot until the fidget's own timer ended.
+#
 # Without a map: a walk cut each way it can be cut -- by the next walk, a snap, a zero-length move, a fall, the figure
 # seated on a mount, taken away -- leaves no gait (no gait clip, no gait pace). With a map: moves spammed through the
 # explorer's own step (Navigator.confirm_room(), Walker.walk_into()) on the player's own mount, the Room.Chars Set after
@@ -23,6 +26,7 @@ func _initialize() -> void:
 
 func run() -> void:
 	await cut_walk_checks()
+	await fidget_walk_checks()
 	var mapped: bool = false
 	for argument: String in OS.get_cmdline_user_args():
 		mapped = mapped or argument.begins_with("--map=")
@@ -113,6 +117,51 @@ func cut_walk_checks() -> void:
 		"moves in a few frames on a mount end with no gait: mount %s, rider %s" % [gait_left(mount), gait_left(walker)])
 	walker.queue_free()
 	mount.queue_free()
+	await process_frame
+
+## A figure fidgeting, and a mount fidgeting under its rider, walk off: the walk cuts the fidget, and its end leaves
+## no gait and the pose back, though the fidget's own time is not over (FIX.889). And while the mount walks, neither it
+## nor its rider fidgets.
+func fidget_walk_checks() -> void:
+	var walker: EntityView = figure(Vector3(12, 0, 0))
+	var mount: EntityView = figure(Vector3(16, 0, 0))
+	var rider: EntityView = figure(Vector3(16, 0, 0))
+	await process_frame
+	rider.saddle.set_mounted(mount)
+	await process_frame
+	# On foot, one walk; on a mount, moves spammed a few frames apart (the user's "east, east, east").
+	var cases: Array[Array] = [[walker, walker, 1], [mount, rider, 4]]
+	for entry: Array in cases:
+		var fidgeter: EntityView = entry[0]
+		var mover: EntityView = entry[1]
+		var steps: int = entry[2]
+		var label: String = "on foot" if steps == 1 else "mounted, %d quick moves" % steps
+		check(fidgeter.actions.act("fidget") and fidgeter.actions.acting == "fidget", "%s: a fidget plays" % label)
+		var fidget_until: float = fidgeter.actions.acting_until
+		await process_frame
+		var seconds: float = 0.25
+		for step: int in range(steps):
+			mover.move_to(fidgeter.position + Vector3(0, 0, -2), seconds)
+			await process_frame
+		check(fidgeter.moving() and fidgeter.actions.acting.is_empty(), "%s: the walk cuts the fidget: %s" % [label, fidgeter.actions.acting])
+		var walk_end: float = Time.get_ticks_msec() / 1000.0 + seconds
+		# Else the old code would pass by chance: the fidget would have ended before the walk did.
+		check(fidget_until > walk_end + 0.15, "%s: the fidget outlasts the walk (%.2f s after it)" % [label, fidget_until - walk_end])
+		await wait_ms(int(seconds * 1000.0) + 150)
+		check(gait_left(fidgeter).is_empty(), "%s: the walk's end leaves no gait: %s" % [label, gait_left(fidgeter)])
+		check(fidgeter.shown == fidgeter.target() and not fidgeter.animator.current_animation in gait_clips(fidgeter),
+			"%s: the rest pose shows: %s, %s" % [label, fidgeter.shown, fidgeter.animator.current_animation])
+		check(gait_left(rider).is_empty(), "%s: the rider has no gait: %s" % [label, gait_left(rider)])
+	# The reverse: nothing fidgets while the mount walks, though both are due to.
+	rider.move_to(mount.position + Vector3(0, 0, -4), 1.0)
+	for frame: int in range(10):
+		mount.fidget_at = 0.0
+		rider.fidget_at = 0.0
+		await process_frame
+		check(mount.actions.acting != "fidget" and rider.actions.acting != "fidget",
+			"no fidget while the mount walks: mount %s, rider %s" % [mount.actions.acting, rider.actions.acting])
+	for view: EntityView in [walker, mount, rider]:
+		view.queue_free()
 	await process_frame
 
 ## Four rooms in a line east, each with one way on: the first line whose rooms a street or road names, else any.
