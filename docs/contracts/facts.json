@@ -648,7 +648,7 @@
   },
   {
    "id": "way.vertical",
-   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, and the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens)",
+   "sees": "where a way up or down stands: its spot, opening, arrow and arrival, the branch its pair took (a side passage through the rock between a cave's storeys: its foot and head, which the cave shell opens; a climb at the shared side where no passage is free), and what a climbed way stands against (its support: a model, a face, a tree, a deck's side, or \"hang\" for a rope or rope ladder hanging from its opening, WayRules.HANGING; or a kind that stands free, branch \"no support\", in its own material), a bridge's ladder beside its deck",
    "stage": "4 bake Godot steps",
    "owner": "bake/steps/bake_ways.gd",
    "record": "data/world/ways.json.gz",
@@ -668,6 +668,12 @@
      "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
     },
     {
+     "pattern": "\\bTHROUGH_DECK\\b|\\boff_deck\\b",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 step 4 (a bridge's way down is GroundWays.deck_ladder()'s, in the record: no through-deck kinds, no ladder at the middle of the deck's side)"
+    },
+    {
      "pattern": "\"by\"\\s*:\\s*\"stairwell\"|seat_ways\\(|seats_text\\(|found_placed[^\\n]*\"seats\"",
      "allow": [],
      "known": [],
@@ -678,15 +684,17 @@
     "tests/test_way_records_contract.py",
     "tests/way_records_smoke.gd",
     "tests/opening_record_smoke.gd",
-    "tests/test_cave_shell_ways.py"
+    "tests/test_cave_shell_ways.py",
+    "tests/test_way_supports.py",
+    "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "tools/vertical_ways_census.py (reads the records)",
-   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); steps 4-6 open",
+   "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
    "state": "settled"
   },
   {
    "id": "way.lid",
-   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it",
+   "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
    "owner": "src/shared/map/room_ways.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
@@ -707,9 +715,11 @@
      "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
     }
    ],
-   "guards": [],
-   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way)",
-   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`)",
+   "guards": [
+    "tests/way_openings_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (the hatch's leaf drawn on the way; a way down's leaf, and a hidden one's cover until found, lie over exactly its opening, and the cover goes at once when found)",
+   "ticket": "FIX.795 round 3 (a trapdoor on a way's end belongs to the way record; a door on a side is FIX.794's, through bake_ways.gd `sides`); step 5 (a way down's lid over its whole opening, RoomExits.cover_until_found() for a hidden one)",
    "state": "settled"
   },
   {
@@ -2823,6 +2833,122 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "way.mouth",
+   "sees": "what the end of a way up or down looks like: its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones, none of the game's where the cave shell cut it), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
+   "stage": "6 game",
+   "owner": "src/runtime/rooms/way_mouth.gd:opening",
+   "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via RoomWays.mouth(), material, shell_cut)",
+   "readers": [
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/way_builder.gd",
+    "src/runtime/rooms/ground_way_builder.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(m|mesher)\\.(lining|stair_edge|holds)\\(|RoomWaysBuilder\\.lining_of\\(",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/way_mouth.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 B2 step 1 (the mouth: shape()'s own lining, kerbs and holds, lining_of()'s terrain tuple and the land mouth's circle deleted; WayMouth draws every way's end)"
+    },
+    {
+     "pattern": "RoomWays\\.material_for\\([^)]*view\\.terrain",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.795 B2 step 1 (the game reads the record's way_material; RoomWays.material_for() decides it once, in the bake's rules)"
+    }
+   ],
+   "guards": [
+    "tests/way_mouth_smoke.gd",
+    "tests/stairs_smoke.gd"
+   ],
+   "drawn_check": "tests/way_mouth_smoke.gd (builds every kind's end in the way's Mesher: a natural ring with no straight edge round the whole cut, 5-9 stones open toward the mouth, the piece over the rim and down into the dark, the arrow at the arrow point pointing at the opening, a way up with no block, no second well where the shell cut it)",
+   "ticket": "FIX.795 B2 step 1 (the mouth; the pair as one object is step 2)",
+   "state": "settled"
+  },
+  {
+   "id": "way.opening",
+   "sees": "the outline of a way down's opening: the dark throat (the well's lining, a covered way's mouth on the land), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/room_ways.gd:hole",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by RoomWays.OPENING_MARGIN, WayRecords.encode())",
+   "readers": [
+    "src/shared/map/room_layout.gd:hole_rect",
+    "src/shared/map/way_records.gd:encode",
+    "src/shared/map/way_rules.gd:opening_outline",
+    "src/shared/map/room_ways.gd:hatch",
+    "src/runtime/rooms/room_ways_builder.gd",
+    "src/runtime/rooms/way_builder.gd:throat",
+    "src/runtime/rooms/room_exits.gd:stair_hole",
+    "src/runtime/world/cave_shell_draw.gd:cut_holes",
+    "bake/way_records.py:hole_box"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Rect2\\(-0\\.55, back - 1\\.05",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/room_ways.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 step 5 (a way up's trapdoor frame reads RoomWays.hatch(), the lid's one place)"
+    }
+   ],
+   "guards": [
+    "tests/way_openings_smoke.gd",
+    "tests/opening_record_smoke.gd"
+   ],
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down shows its mouth and dark)",
+   "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
+   "state": "settled"
+  },
+  {
+   "id": "shell.batches",
+   "sees": "which parts of a cave shell the map camera draws (floor, walls, rim, cap, bed) and which only the eyes inside see (walls_high, ceiling, dark, a way's lid), a way up's lining among the inside ones",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/packing.py:BATCHES",
+   "record": "the shell's tiles (the batch byte of each run)",
+   "readers": [
+    "bake/cave_shell/ways.py",
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bname\\s*=\\s*\"(floor|walls|walls_high|cap|rim|ceiling|dark|lid|bed)\"",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/cave_shell/packing.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.795 B2 step 1 (ways.lined() routes a lining by packing.LINING_PARTS, not by renaming the part itself)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_ways.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_ways.py test_the_map_camera_draws_no_way_ups_lining (packed as the game reads it: nothing over the cap round a way up in a batch the map camera draws)",
+   "ticket": "FIX.795 B1 (a way up's lining out of the map view) and B2 step 1",
+   "state": "settled"
   },
   {
    "id": "building.one_house",

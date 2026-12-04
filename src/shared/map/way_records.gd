@@ -191,6 +191,9 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 			row[flag] = true
 	if place.has("plate_fit"):
 		row["plate_fit"] = str(place["plate_fit"])
+	# FIX.795 step 5: a way down whose plate held only the small opening (WayRules.fit_on_plate()) took WayRules.SMALL_KIND: the kind it was.
+	if place.has("small_kind"):
+		row["small_kind"] = str(place["small_kind"])
 	# The rule that placed it (RoomWays.PLACED_BY), or the branch its pair took (FIX.795 step 3: "side passage", a ramp through the rock
 	# between two storeys of a cave shell: its foot and head, `passage`, are what the shell opens; `landing`, the upper end drawing it too).
 	row["branch"] = str(place.get("branch", place.get("placed_by", "")))
@@ -198,6 +201,13 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		row["passage"] = place["passage"]
 	if bool(place.get("landing", false)):
 		row["landing"] = true
+	# FIX.795 step 4: what a climbed way stands against (WayRules.lean(), WayRules.ground_support()): {"kind": model | face | tree | deck |
+	# hand | none, "at" [east, north], "normal" [east, north], ...}; kind "none" with branch "no support" for a way that stands free, whose
+	# `climbed` is the kind it would have been. The game reads it only.
+	if place.has("support") and not (place["support"] as Dictionary).is_empty():
+		row["support"] = place["support"]
+	if place.has("climbed"):
+		row["climbed"] = str(place["climbed"])
 	row["ground"] = place.has("ground_way")
 	row["arrow"] = RoomWays.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
