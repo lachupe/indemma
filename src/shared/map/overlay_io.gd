@@ -30,47 +30,106 @@ static func stack(edited: String) -> Array[String]:
 ## Loads several files in order, each overriding the previous one field by field. The last
 ## is the file being edited: everything before it becomes `base`, which a save leaves out.
 ## With `last_is_edited` off every file is base, and edits start from nothing of their own.
+##
+## The shipped layers are merged once per change of their inputs (PERF.51, OverlayCompiled): where the stack is the
+## shipped one, its shipped part is read from the compiled overlay, or compiled by merge_layer() and kept; the rest (a
+## user's file, the edited layer) is merged over it here, by the same merge_layer().
 static func load_files(overlay: MapOverlay, paths: Array[String], catalogue: MapCatalogue, last_is_edited: bool = true) -> bool:
 	var named: Array[String] = []
 	for path: String in paths:
 		if not path.is_empty():
 			named.append(path)
+	var state := MergeState.new()
+	overlay.warnings.clear()
+	overlay.compiled = ""
+	var start: int = OverlayCompiled.covered(named, last_is_edited, catalogue, overlay)
+	if start > 0:
+		var shipped: Array[String] = named.slice(0, start)
+		var compiled: Dictionary = OverlayCompiled.take(overlay, shipped, catalogue, OverlayIO.compile_shipped.bind(overlay, shipped, catalogue))
+		if compiled.is_empty():
+			return false
+		state.take(overlay, compiled)
+	for index: int in range(start, named.size()):
+		var into_under: bool = index < named.size() - 1 or not last_is_edited
+		if not merge_layer(overlay, state, named[index], index, catalogue, into_under, not into_under):
+			return false
+	overlay.data = state.merged
+	overlay.base = state.under
+	overlay.sources = state.loaded
+	overlay.found = state.found
+	overlay.unplaced = state.unplaced
+	overlay.found_land = FoundLayer.read_land(catalogue) if not state.found.is_empty() else {}
+	overlay.bound_to = catalogue
+	overlay.forget_resolved()
+	OverlayKeys.revalidate(overlay, catalogue)
+	return true
+
+## What a load has merged so far: the layers merged (`merged`), the layers under the edited file merged (`under`), the
+## files read, the found layer, and the keys each layer could not place (OverlayCompiled.note_unplaced()).
+class MergeState:
+	extends RefCounted
 	var merged: Dictionary = OverlaySchema.empty()
 	var under: Dictionary = OverlaySchema.empty()
 	var loaded: Array[String] = []
 	var found: Dictionary = {}
-	overlay.warnings.clear()
-	for index: int in range(named.size()):
-		var candidate: Dictionary = read_file(overlay, named[index])
-		if candidate.is_empty():
-			return false
-		# The found layer is kept apart, never merged (MapOverlay.found): a rule's word and a hand's stay told apart.
-		if FoundLayer.is_found(candidate):
-			OverlayKeys.bind_found(candidate, catalogue)
-			found = candidate
-			loaded.append(named[index])
-			continue
-		OverlayKeys.bind_rooms(candidate, catalogue)
-		OverlayKeys.bind_spaces(candidate, catalogue)
-		if index < named.size() - 1 or not last_is_edited:
-			MapOverlay.layer(under, candidate)
-		else:
-			# The edited file's own notes (`_comment`) go back into it with a save (portable()).
-			for key: Variant in candidate:
-				if str(key).begins_with("_"):
-					merged[key] = candidate[key]
-		# FEAT.26: which layer names which room, so the room details window can say where each value came from.
-		overlay.note_layer(named[index], index, candidate)
-		MapOverlay.layer(merged, candidate)
-		loaded.append(named[index])
-	overlay.data = merged
-	overlay.base = under
-	overlay.sources = loaded
-	overlay.found = found
-	overlay.found_land = FoundLayer.read_land(catalogue) if not found.is_empty() else {}
-	overlay.bound_to = catalogue
-	overlay.forget_resolved()
-	OverlayKeys.revalidate(overlay, catalogue)
+	var unplaced: Dictionary = {}
+
+	## Starts from a compiled overlay (OverlayCompiled.take()): every layer of it under the edited file, so `under` and
+	## `merged` both hold it, as two copies (an edit of `data` must not reach `base`).
+	func take(overlay: MapOverlay, compiled: Dictionary) -> void:
+		under = compiled["merged"]
+		merged = under.duplicate(true)
+		found = compiled.get("found", {})
+		loaded.assign(compiled.get("loaded", []))
+		unplaced = compiled.get("unplaced", {})
+		overlay.warnings.assign(compiled.get("warnings", []))
+		# A compile in this load noted into the overlay's own index already (the same objects); a read one replaces it.
+		if not is_same(overlay.provenance_paths, compiled.get("provenance_paths")):
+			overlay.provenance_index = compiled.get("provenance_index", {})
+			overlay.provenance_paths.assign(compiled.get("provenance_paths", []))
+
+## The compile of the shipped layers (OverlayCompiled.take()'s `merge`): merge_layer() over each, into one merged copy,
+## and what the load keeps of it. {} with overlay.error where a layer cannot be read.
+static func compile_shipped(overlay: MapOverlay, layers: Array[String], catalogue: MapCatalogue) -> Dictionary:
+	var state := MergeState.new()
+	var from: int = overlay.warnings.size()
+	for index: int in range(layers.size()):
+		if not merge_layer(overlay, state, layers[index], index, catalogue, false, false):
+			return {}
+	return {"merged": state.merged, "found": state.found, "loaded": state.loaded, "warnings": overlay.warnings.slice(from),
+		"provenance_index": overlay.provenance_index, "provenance_paths": overlay.provenance_paths, "unplaced": state.unplaced}
+
+## Reads one layer (read_file()), binds its keys to the map and lays it over `state.merged`; over `state.under` too
+## where `into_under`, and where `edited` (the edited file) its own notes (`_comment`) go into `merged`, for a save. The
+## one merge of a layer (PERF.51): a load and the compile both run it. False, with overlay.error, where it cannot be read.
+static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, index: int, catalogue: MapCatalogue,
+		into_under: bool, edited: bool) -> bool:
+	var candidate: Dictionary = read_file(overlay, path)
+	if candidate.is_empty():
+		return false
+	# The found layer is kept apart, never merged (MapOverlay.found): a rule's word and a hand's stay told apart.
+	if FoundLayer.is_found(candidate):
+		OverlayKeys.bind_found(candidate, catalogue)
+		if catalogue != null:
+			OverlayCompiled.note_unplaced(state.unplaced, path, candidate)
+		state.found = candidate
+		state.loaded.append(path)
+		return true
+	OverlayKeys.bind_rooms(candidate, catalogue)
+	OverlayKeys.bind_spaces(candidate, catalogue)
+	if catalogue != null:
+		OverlayCompiled.note_unplaced(state.unplaced, path, candidate)
+	if into_under:
+		MapOverlay.layer(state.under, candidate)
+	elif edited:
+		# The edited file's own notes (`_comment`) go back into it with a save (portable()).
+		for key: Variant in candidate:
+			if str(key).begins_with("_"):
+				state.merged[key] = candidate[key]
+	# FEAT.26: which layer names which room, so the room details window can say where each value came from.
+	overlay.note_layer(path, index, candidate)
+	MapOverlay.layer(state.merged, candidate)
+	state.loaded.append(path)
 	return true
 
 ## One layer file as a load holds it, checked: {} with overlay.error where it cannot be used. A layer of schema 3 or

@@ -29,6 +29,27 @@ static func write_text(path: String, text: String) -> Error:
 	return DirAccess.rename_absolute(pending, path)
 
 
+## Writes `bytes` as write_text() writes text: beside `path` first (a name of this process's and this moment's, so two
+## Godots or two threads writing the same file at once each rename a whole one into place), renamed only when every byte
+## went through. The binary load products' writer (LoadProduct, PERF.51).
+static func write_bytes(path: String, bytes: PackedByteArray) -> Error:
+	var pending: String = "%s.%d-%d.tmp" % [path, OS.get_process_id(), Time.get_ticks_usec()]
+	var file := FileAccess.open(pending, FileAccess.WRITE)
+	if file == null:
+		return FileAccess.get_open_error()
+	var stored: bool = file.store_buffer(bytes)
+	file.flush()
+	var result: Error = file.get_error()
+	file.close()
+	if result == OK and not stored:
+		result = ERR_FILE_CANT_WRITE
+	if result == OK and FileAccess.get_size(pending) != bytes.size():
+		result = ERR_FILE_CANT_WRITE
+	if result != OK:
+		DirAccess.remove_absolute(pending)
+		return result
+	return DirAccess.rename_absolute(pending, path)
+
 ## Opens a download's `.part` file to add to it: at its end, or emptied first when `from_start` (FEAT.424, the launcher).
 ## The part is never the file in use: the caller checks it whole and renames it into place, as write_text() does.
 ## Null when it cannot be opened.
