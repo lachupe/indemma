@@ -99,3 +99,9 @@ Validation: Python as above; Godot proof not run (a package bake held the memory
 Next action: run the Godot proof above; then found_refresh.sh writes the new found.json and the branch lands with it (Fixes: FIX.914).
 Blockers / unverified: the Godot proof; whether the game's frame (LayoutPlacement.stand(), land + its own relief at the spot) and the
 bake's stands agree on the moved miniatures (FIX.792 owns making space.level one rule).
+
+Slice 1 (fix/found-echo @ 6ccf1fb8c..4ce6c304c, 2026-12-04): writer (bake_answer.gd: levels without offset, relief_at, stairwell
+front `at` at the front room's middle), schema, reader (spaces.py), relief_of() in miniature_levels.py, lift-only readers
+(off_storey_rows, drawn_floors, surface_io under_water, fall_beds), facts forbids. Python: the 14 side/house modules first failed only for
+store files missing in the fresh worktree; after tools/worktree_setup.sh all picked modules pass. Godot proof and quick_gate not run
+(the package bake held the memory). found.json is not regenerated here (its one writer is found_refresh.sh at landing).
