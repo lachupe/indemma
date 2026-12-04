@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "release-build"
+stage: "gate"
+branch: "fix/repro-builds-802"
 ---
 
 # FIX.802 — Release builds are not reproducible: rebuilt DLLs and unchanged packs (murals, emaceart) change bytes, so every update re-downloads them
@@ -42,9 +44,18 @@ Build twice from one commit and compare sums; the FIX.760 A/B pair as the first 
 
 ## Handoff / resume
 
-Updated: 2026-12-02 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: build twice from one commit and list which files differ, then find each one's source of change
-Blockers / unverified: none
+Updated: 2026-12-04 CET
+Commit: branch fix/repro-builds-802
+Implemented: causes found per file kind (evidence: <storage>/fix802/NOTES.md). DLLs: MinGW ld and strip write the
+build time into the COFF header (+ checksum, export directory): native.sh links with --no-insert-timestamp, runs with
+SOURCE_DATE_EPOCH=0 and refuses a DLL whose stamp is not 0; two Windows builds are now byte-identical (the Linux .so
+already were). Packs: two exports from one import cache are byte-identical; a reimport changes every imported model
+scene (.scn) only in Godot's random PackedScene node_ids, so packer.py's content sum zeroes them (canonical) and, with
+--previous, a pack (or the launcher) of unchanged content ships the previous build's file. Check:
+tools/release/same_build.py A B (two builds of one commit, names every differing entry and file in a pack); tests
+test_release_packer (canonical, kept bytes) and test_release_same_build.
+Validation: native.sh twice per platform (identical after the fix); --export-pack twice (identical); murals/emaceart
+reimported, exported again and packed against the first: both kept version and bytes.
+Next action: Fable review, then land.
+Blockers / unverified: a full build.sh twice (both platforms, signing, compress) not run; the first build after this
+lands sees every pack's content sum change once (the definition changed), so packs get new versions one time.
