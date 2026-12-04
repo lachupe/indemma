@@ -76,22 +76,6 @@ const SMALL_HOUSE: int = Settlements.SMALL_HOUSE
 # (the list: data/vocab/room_words.json, "smial.HOME_WORDS")
 
 
-## Whether the building of `rooms` is a hobbit's home outside the Shire: one of its rooms is named a hobbit hole or a
-## smial (HOME_WORDS: Tidy Hobbit Hole in Bree, Cosy Smial in Archet) and it does not stand in the Shire, where
-## is_smial() decides. Such a home is no hill over its rooms: it is entered through a small hobbit-hole model
-## (SmialModel.cosy(), PortalIcon) where its space is drawn as its model. The user, 2026-10-07, on the two above drawn
-## as rock: "I guess we can lift my rule, but may be pick some very small very cozy model for such a home and make it
-## an instance or so?"
-static func is_home(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
-	if catalogue == null or overlay == null or rooms.is_empty():
-		return false
-	# Compiled at each call: asked once a house's model, and no static to keep (tests/architecture_smoke.gd).
-	var home_words: RegEx = WordLists.rx("smial.HOME_WORDS")
-	var named: bool = false
-	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)) and home_words.search(str(catalogue.rooms[str(id)].get("name", ""))) != null:
-			named = true
-	return named and not Settlements.region_around(catalogue, overlay, rooms) in SMIAL_REGIONS
 
 # -- The hill ---------------------------------------------------------------------------------------
 

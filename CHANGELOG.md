@@ -6,6 +6,26 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
+
+## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
+
+## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
+
+## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
+
+## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
+
+## 2026-12-04 — Shire hobbit holes no longer wear a house's entrance, and the small turfed hobbit hole stands again, sunk into its hill.
+
+## 2026-12-04 — A way down from a room up in a tree is a ladder, never a slope or stairs taken from the words of the room below
+
+## 2026-12-04 — The cave shell cuts a way's opening where the game draws the way in rooms larger or smaller than one cell (104839's way up was cut 4.1 units off its rope).
+
+## 2026-12-04 — A way down from a room standing over a building (a tree's deck, a roof) is no longer covered by a pale slab under its floor.
+
+## 2026-12-04 — A keeper with no free spot in view no longer stands in a doorway.
+
 ## 2026-12-04 — Landing refuses a verified world the store does not record yet, and a text landing no longer pays the fact-registry check.
 
 ## 2026-12-04 — Landing tools: an unverified fresh world is refused, the fact registry is checked after each merge (FIX.900)
@@ -277,23 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
 
 ## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
-
-## 2026-12-03 — Riding shows: your character sits on the horse you ride, and other riders sit on their mounts
-
-## 2026-12-03 — A package resumed with new branch commits takes them even when another package is queued meanwhile (T.0)
-
-## 2026-12-03 — MAPEDIT.1314 (Tharbad river cave with no mouth) gets its cause and fix; FIX.830 merged into it.
-
-## 2026-12-03 — FIX.830 filed: the Tharbad river cave under the bridge draws no mouth.
-
-## 2026-12-03 — Finds and map requests no longer print "Parse JSON failed" when the project's server answers something unreadable; the log names the trouble once and the outbox waits
-
-## 2026-12-03 — Landed fixes reach the picture check and the changelog even when their commit ends with an attribution paragraph (T.0)
-
-## 2026-12-03 — Looting and then opening the inventory no longer freezes and crashes the game (the equipment doll's layout went round without end)
-
-## 2026-12-03 — Houses are drawn larger up close: as big as their plot, their storeys and their people's door allow
-
-## 2026-12-03 — A house's entrance model now always follows what its words say (a farm, a lodge, a shelter), never an older tool's pick
-
-## 2026-12-03 — A package stages the tied tickets whose rooms it changed for pictures itself; weak verdicts become retakes; test-only tickets close on their gate (FEAT.468)

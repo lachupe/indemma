@@ -149,3 +149,8 @@ Implemented: nothing yet
 Validation: none
 Next action: Slice 1 Step 0 (what MUME's weather carries), then the shader work; one slice per branch, one track at a time
 Blockers / unverified: Slice 2 waits on Slice 1 and FEAT.375; user decisions above
+
+### 2026-12-04: slice 3 is a slice of PERF.50
+
+Slice 3 (side pieces as whole MultiMesh buffers) is the means of PERF.50's first slice with PERF.14 (side_draw long frames); take it first of the performance work.
+The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."

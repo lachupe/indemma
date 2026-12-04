@@ -20,9 +20,10 @@ import cave_shell_census as C  # noqa: E402
 class Geometry(unittest.TestCase):
     def test_the_shape_follows_the_spot(self):
         a = {"at": (1.0, 2.0), "footprint_off": [-1.0, -3.0, 1.0, 3.0], "arrow_off": [0.0, 3.0]}
-        self.assertEqual(W.piece_box("down", a), (0.0, -1.0, 2.0, 5.0))
-        self.assertEqual(W.arrow_spot(a), (1.0, 5.0))
-        self.assertIsNone(W.hole_box(a))
+        cell = W.RoomFrame((0.0, 0.0))
+        self.assertEqual(W.piece_box("down", a, cell), (0.0, -1.0, 2.0, 5.0))
+        self.assertEqual(W.arrow_spot(a, cell), (1.0, 5.0))
+        self.assertIsNone(W.hole_box(a, cell))
 
 
 class ShellTops(unittest.TestCase):

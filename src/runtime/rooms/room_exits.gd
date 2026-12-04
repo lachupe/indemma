@@ -136,6 +136,8 @@ static func marker_label(view: MapRoomView, text: String, point: Vector3, color:
 ## FIX.833 (Fable's calls A, D): the marker of a way the wall stands over (the bake's `over_wall`): the room it leads to by name after an arrow
 ## that says "leads to", over the window, as every exit's words (marker_label()), kept with the view's exit labels. The one drawer of an exit's
 ## marker; WayObject decides a way is one and calls it.
+## FIX.902 (the user, 2026-12-04: "open side, arrow and random exit fog for randoms"): the fog at a RANDOM exit is not drawn
+## here: MazeMist (src/runtime/world/maze_mist.gd) is its one drawer, along every side whose exit is RANDOM, wherever it leads.
 const WAY_MARKER_COLOR: Color = Color("d0c9ae")
 
 static func way_marker(view: MapRoomView, catalogue: MapCatalogue, far: String, point: Vector3, parent: Node3D) -> Label3D:
@@ -469,7 +471,7 @@ static func mark_piece(parent: Node3D, shape: Mesh, at: Vector3, paint: Material
 ## The colours of the exit marks: deadly ways in the warning red, the rest muted, so that a climb or
 ## a fall reads as something to know rather than an alarm. A way with no way back is a violet, the one hue far
 ## from every other mark and from the ground (the user's choice of three looks, 2026-10-02): death, a fall, a
-## climb and the ochre lines of the ways (ExitLines.COLOUR) are all between red and yellow, the secret doors'
+## climb and the ochre lines of the ways (the palette's map_exit_line) are all between red and yellow, the secret doors'
 ## labels a pale blue-green, grass green and water blue. The minimap's rust for a one-way stood between the red
 ## of death and the orange of a fall. A one-way's own mark has its colours (OneWayMark.COLOURS).
 const MARK_COLORS: Dictionary = {

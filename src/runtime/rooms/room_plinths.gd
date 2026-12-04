@@ -80,13 +80,38 @@ static func build_terrace(view: MapRoomView, catalogue: MapCatalogue, overlay: M
 	var gap: float = terrace_gap(catalogue, overlay, view.id, under)
 	if gap <= 0.0:
 		return
+	var slab: MeshInstance3D
 	if under[0] == view.id and MapPresentation.earth_wall_top(catalogue, overlay, view.id):
-		var slab: MeshInstance3D = terrace_slab(gap, EARTH_WALL_TINT, Palette.DETAIL_NONE)
+		slab = terrace_slab(gap, EARTH_WALL_TINT, Palette.DETAIL_NONE)
 		fit_slab(slab, catalogue.layout, view.id, earth_slab_rect(catalogue.layout, view.id))
-		RoomGroundFrame.ground_node(view).add_child(slab)
+	else:
+		var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
+		slab = terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35))
+	# A way down through the floor goes through the slab under it too (open_over()).
+	if "down" in view.vertical_exits:
+		open_over(slab, RoomExits.stair_hole(view))
+	RoomGroundFrame.ground_node(view).add_child(slab)
+
+## The slab (terrace_slab(), fit_slab()) drawn round `hole`, the opening a way down cuts in the room's floor (RoomExits.stair_hole(), the
+## one opening the floor, a tree's deck and this slab leave): one mesh of the boxes round it, the slab's node and place kept. Left whole where
+## the hole misses it. FIX.879: 106703 Creaking Boughs, up a tree over a room inside its trunk, stood on this slab under its deck, and the
+## slab's pale top filled the deck's opening, a flat untextured square where the slope goes down.
+static func open_over(slab: MeshInstance3D, hole: Rect2) -> void:
+	var box: BoxMesh = slab.mesh as BoxMesh
+	if box == null or not hole.has_area():
 		return
-	var colours: Array = Palette.for_room(overlay.resolve(catalogue, under[0]))
-	RoomGroundFrame.ground_node(view).add_child(terrace_slab(gap, (colours[0] as Color).lerp(Color.WHITE, 0.35)))
+	var whole := Rect2(slab.position.x - box.size.x * 0.5, slab.position.z - box.size.z * 0.5, box.size.x, box.size.z)
+	if not whole.intersects(hole):
+		return
+	var surface := SurfaceTool.new()
+	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for part: Rect2 in RectCut.less(whole, hole):
+		if part.size.x < 0.01 or part.size.y < 0.01:
+			continue
+		var piece: BoxMesh = ShapeLibrary.make_box(Vector3(part.size.x, box.size.y, part.size.y))
+		var centre: Vector2 = part.get_center()
+		surface.append_from(piece, 0, Transform3D(Basis.IDENTITY, Vector3(centre.x - slab.position.x, 0.0, centre.y - slab.position.z)))
+	slab.mesh = surface.commit()
 
 ## How much of a room's rectangle another of the storey under it, or of its own, may cover and still stand beside it
 ## rather than under it (reaches_over()): a sliver across their shared side.

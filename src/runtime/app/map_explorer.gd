@@ -36,6 +36,7 @@ func read_landmarks() -> LandmarkRegistry:
 	place_labels.set_places(PlaceLabels.candidates(landmarks, catalogue) if catalogue != null and catalogue.layout != null else [])
 	return landmarks
 
+const ExitLinesScript = preload("res://src/runtime/world/exit_lines.gd")
 var window := MapWindow.new()
 var rig := OrbitRig.new()
 var lighting := MapLighting.new()
@@ -327,6 +328,10 @@ func _ready() -> void:
 	body._player_spot = walker.player_spot
 	var ui: Contexts.UiContext = contexts.ui
 	ui.hud = hud
+	# The normal view's exit lines take the palette's map_exit_line, as the minimap's do (FEAT.501): now and at each change.
+	var paint_exit_lines := func() -> void: window.exit_lines.set_colour(UiTheme.live(ExitLinesScript.COLOUR_TOKEN))
+	hud.palette.changed.connect(paint_exit_lines)
+	paint_exit_lines.call()
 	ui.features = features
 	ui.context_providers = context_providers
 	ui.flag_sources = flag_sources
@@ -387,6 +392,10 @@ func _ready() -> void:
 	add_child(window)
 	add_child(rig)
 	add_child(fps)
+	if get_tree().current_scene == self:
+		# The player's window only: no drawing while it is not seen, the link at its rate (FIX.898). Tools, probes and
+		# tests that build an explorer of their own (off-screen captures, perf probes) keep drawing every frame.
+		add_child(UnseenWindow.new())
 	add_child(horizon_view) # horizon
 	add_child(world_terrain)
 	add_child(place_labels)

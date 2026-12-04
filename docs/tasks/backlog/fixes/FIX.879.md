@@ -48,6 +48,12 @@ Not faults:
 - 105508's boulders are the FIX.878 class: a hole on a peeled built plate, plate_fit nowhere.
 - 10037: the way up ends in a hill; the eyes see the hill.
 
+### The user's decisions, 2026-12-04 (relayed by the coordinator)
+- A (stairs over a black pit): "Cut real holes (Recommended)": the land cuts holes at the near rooms' way openings as
+  CaveShellDraw.cut_holes() does, and WayBuilder.throat()'s painting is deleted; its own slice with a package bake, after FIX.905
+  (ADR 0247).
+- B, the tree deck's way down: "Yes, ladder or rope (Recommended)": ADR 0228 amended, a ladder or a rope beside the deck.
+
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)

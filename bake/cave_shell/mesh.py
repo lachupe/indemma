@@ -256,8 +256,7 @@ def stands_flat(f, X, Y):
         room = f.place.rooms[k]
         if room.storey != f.storey or anchor.get("seat_only"):
             continue
-        bx = ways.hole_box(anchor) if direction == "down" else ways.piece_box("up", anchor)
-        x0, y0, x1, y1 = room.centre[0] + bx[0], room.centre[1] + bx[1], room.centre[0] + bx[2], room.centre[1] + bx[3]
+        x0, y0, x1, y1 = ways.hole_box(anchor, room) if direction == "down" else ways.piece_box("up", anchor, room)
         past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
         out = np.minimum(out, np.clip((past - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
