@@ -231,6 +231,35 @@ its own closed spans); a way laying nothing is held `open` (WAY). Trial 16 (side
 unproven 0; frames T0 1: 1618 W / 1619 E (FIX.843's hand line mapedit1119-havens-rocky-crag: its family alone, Fable's call C, and nothing of
 it fits; no other key on its line). Miniature/instance rank: 80 stretches change owner. Views: <storage>/cities-icons/f799a-views/views.txt.
 
+Slice S3-rest (worker, 2026-12-04, fix/stretch-table-793): T3 measured by rule, the doubles left removed at their source, T2 checked.
+- T3 census: tools/place_walls_census.py --stretches (two_key_census()): every position where two keys' closing pieces stand (one frame and
+  storey, heights meeting, centres within half the narrower footprint), classed by the bake's own rules, not a list: pseudo (a key with no
+  face), inside_apart (a building's inside not shown to the other), own_corner (one room's two sides), corner (two lines across), end_meet
+  (two stretches meeting, side_stretches.LEAST), apart (two map storeys, two decks, drawn_together() false, storeys shown one at a time),
+  one_floor (apart, but both courses on one floor), double (one line, drawn together: T3's 0). On a copy of the world, side stage only:
+  before 9,431 positions, double 31 (107784/107787 26, 107789/107803 3, Bree 117700/120171 2), one_floor 56; after: double 0, one_floor 56.
+- Causes removed: drawn_together() called two edges stacked by the direction of their first faces alone, so two half-cell rooms side by side
+  (107784/107787, both on their cell's forest line) were "one over the other", floors 0.48 apart, and both laid; now two of their rooms'
+  drawn rectangles must overlap. line_of() kept a line's fixed coordinate to the thousandth, so a third-cell row's foot (-104.999) and a
+  whole cell's top (-105) were two lines; now to the hundredth.
+- Twin holds: one rule, side_stretches.twin_holds() (TWIN where the twin lays, HELD where another key's course does); side_small.twins_held()
+  and held_twins() are its two halves until side_pieces.run() and side_frames.lay_storey() call it once (side_pieces/side_frames: other worker).
+- T2 does not hold yet: dungeonkit pieces 177 -> 161, 116 of them in places stating dungeon (troll caves, Dol Guldur). Removed: 16 kit walls of
+  rock-cut kits (cut_rock, dwarven_cut, orcish: base natural) on sides laid worked (own_module() now takes the kit's base piece, the cave kit's).
+  Left: 42 kit doors `dungeonkit/gate` from the EDGE table's doorway (KitFace.doorway(), src/shared/rooms/kit_face.gd) on kits that have a gate
+  (1020|1021 dwarven_ruined); 3 kit_plain boxes from side_frames.plank_pieces() (`sk.PACKS.get(family, sk.PACKS["worked"])`).
+- Not done (S3's header lists as views of plan()): every decider left is called from side_pieces.prepare()/run() or side_frames.lay_storey():
+  `miniature` (prepare(): seated = side_miniature.held_keys(), held whole before candidates), `interface`/`city` (prepare(): side_city
+  interface_keys()/own_keys(); lay_storey(): drop_keys() and the `beside` additions), `land` (run()'s inline set), over_ways/twin_ways
+  (side_kits.lay()'s layout facts, gathered by candidates()/commit()), twin holds (two calls). Each becomes a view when prepare() hands those
+  keys to plan() as candidates with their drawer as the first-rank owner (behind_instance() for the miniature's own sides, the ring/city for
+  interface and city) and the header writes held reasons from plan()'s owners.
+- one_floor (56, a finding): two rooms on one rectangle a storey apart in ONE deck (side_frames decks split at a wall's height; storey_apart()
+  at 2.0) lay both courses on the lower floor: Grey Havens 101441 over 101440, Bree 120174/120177, Antti's cottage 113280/113281, 118069 over
+  118054 (the world's storey 1 pass). drawn_together() keeps them apart by the coordinator's rule; whether the upper course stands at its
+  floor or one owner lays the line is a design call (a precise "stacked" rule made 101441's west wall stand over 101440's door: reverted).
+- Measured: T0-T10 0, frames failures 0, holds unproven 4 before and after. NEEDS BAKE for the census on shipped data.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
