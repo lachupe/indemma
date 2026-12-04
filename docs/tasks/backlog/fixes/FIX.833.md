@@ -1,13 +1,15 @@
 ---
 id: "FIX.833"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "6062bac68dcc 2026-12-04"
+stage: "shots"
 branch: "fix/exit-census-833c"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)
@@ -144,3 +146,24 @@ miniature closed_across_way 0; flagged sides 80,900: windowed 80,768, over_wall 
 `open` that frame nothing and get no corridor, 4 `aloft`); kit sides with no piece 120 (the 115 of main plus 5 ways whose line the facing room
 now frames, T0 0 on them); land sides held open whole 122 -> 0. The header as before; side_ways.json.gz beside it. Open: the 75 flagged sides
 with no corridor (the 71 frame ways framing nothing); the shipped census test needs the package bake. Notes: <storage>/wide-1203/fix833c-STATE.md.
+
+Slice d (2026-12-04, wide2/cities; acceptance line 3 closed): every flagged exit has a corridor T3 holds, or is the marker of the wall over
+it (`over_wall`, reported). The 75 sides with no corridor were: 71 LAND ways (not frame ways) whose face side_portals.split() dropped `open`
+(FEAT.210: the room across is drawn inside this face's cell, the way is walked through the house's own side), and 4 ways of a tree room
+(113498, `aloft`) in a frame storey that lays nothing. Now: split(..., through=) names each dropped face's far face; the stage keeps it
+(result["way_through"]) and side_frames.ways_doc() writes the far face's corridor (the one T3 held) under the yard's face too; lay_storey()
+gives a storey that lays nothing its flagged ways' corridors (flagged_ways(), way_row(w, ())), and ways_doc() names such a frame after the
+header's (the census maps by name: no piece stands in it). The census fails a `no_window` row (exit_window_failures()); the sidecar carries
+`version` 2 (side_frames.WAYS_VERSION), and the shipped census test skips an older one (NEEDS BAKE).
+The frame rule (Cities): a way's frame stands only where its side closes. side_frame.frame_stands(rec, ps, land_closed) (a piece of the
+side's own course, the land closing it, a free arch by the words, or a ford) and unframed(rec) (the entrance look names frame none); asked
+by both frame_pieces() callers, side_pieces.candidates() (commit() writes the unframed record) and side_small.lay_at(); a kit doorway stands
+with its modules or not at all already (side_kits.layout()). Map-wide it removes 4 frames (7 pieces): the cleft rocks of 7971 E, 113195 E,
+18663 E and the posts of 123147 S (catacombs); 13 frame calls skipped in all (the rest laid no piece: gaps, secrets). The five rooms with
+nothing laid since 2c (113317 N, 96845 N, 95211 N, 8044 E, 117667 N|119463 S) lay no piece and have no entrance row on this branch's
+output: no frame stands there (the arch on the laptop's view is an older bake's).
+Measured (side_compose + side_pieces on a copy of data/world, the map of package w6; scratch 833d, before = 404e139b1): T0-T10 0 both,
+unproven 4 both, kit sides with no piece 120 both; pieces 785,086 -> 785,079; census corridors 42,371 -> 42,446, failures 0 -> 0 (= T3),
+flagged faces 80,900: windowed 80,768 -> 80,843, over_wall 57, no_window 75 -> 0. Tests: test_side_frame (the rule), test_exit_windows
+(a frame laying nothing, a yard's face, no_window fails). NEEDS BAKE: tests.test_exit_windows Shipped (sidecar version 2).
+Notes: <storage>/wide-1203/fix833d-STATE.md.

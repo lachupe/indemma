@@ -263,11 +263,31 @@ def hand_model_of(portal):
     return model
 
 
-def house_of(space, model_file=""):
+def house_of(space, model_file="", main_model=""):
     """The house a front stands for, by its space and its own model (hand_model_of()): the fronts of one space with no model of their own are
-    one house ("One house, both doors", ADR 0163); a front with its own model is a building of its own. One key for one_house(), lay_all()
-    and house_faults' `double`. Pure."""
-    return "%s %s" % (space, model_file) if model_file else space
+    one house ("One house, both doors", ADR 0163); a front with its own model is a building of its own. `main_model`: the own model of its
+    space's main front (main_models()): a front with none of its own is a door of that house (FIX.870: a modelled main front and a plain
+    second door are one building, never two). One key for one_house(), lay_all() and house_faults' `double` (house_key()). Pure."""
+    own = model_file or main_model
+    return "%s %s" % (space, own) if own else space
+
+
+def main_models(fronts):
+    """{space: the own model of its main front} (the portal's `by` "front" with a `model_file`; the first where several differ) of `fronts`
+    (dicts with `space`, `by`, `model_file`). Pure."""
+    out = {}
+    for m in fronts:
+        if m.get("space") and m.get("by") == "front" and m.get("model_file"):
+            out.setdefault(m["space"], m["model_file"])
+    return out
+
+
+def house_key(m, mains):
+    """The house key (house_of()) of front `m` (fronts_of()), None for a front that is no house's (no space, or a piece not in PIECES);
+    `mains` main_models() of all fronts. Pure."""
+    if not m.get("space") or m["piece"] not in PIECES:
+        return None
+    return house_of(m["space"], m.get("model_file", ""), mains.get(m["space"], ""))
 
 
 def side_small_built():
@@ -908,8 +928,9 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     rows = []
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
+    mains = main_models(fronts)
     for m in one_house(fronts):
-        space = house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
+        space = house_key(m, mains)
         if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one
             w, d = size_of(m)
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="one house: its model stands at " + drawn_at[space], **{"with": drawn_at[space]}))
@@ -1029,10 +1050,11 @@ def one_house(fronts):
     """`fronts` (fronts_of()) in the order lay_all() stands them: as they come, but the fronts of a space that has several (a building entered
     by two doorways: 107213 N and E) each where its space's first comes, its main way (the portal's `by` "front") first: the first that holds
     a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors"). A front with a model of
-    its own (house_of(): Jasper's stables at 11964 W beside the tavern's 11969 E) is a house of its own (ADR 0216).
-    Pure."""
+    its own (house_of(): Jasper's stables at 11964 W beside the tavern's 11969 E) is a house of its own (ADR 0216); a plain door of a space
+    whose main front holds a model is that house's door (FIX.870). Pure."""
     groups = {}
-    key = lambda m: house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
+    mains = main_models(fronts)
+    key = lambda m: house_key(m, mains)
     for m in fronts:
         if key(m):
             groups.setdefault(key(m), []).append(m)
