@@ -109,3 +109,16 @@ tooltip's rule follows theme_changed; thing_card's marks use `MARK_TOKEN` (&"tex
 MARK_COLOUR (thing_card_smoke reads the token's ink). Ratchet `fixed_colour_constant`: 240 before, 180 after, ceiling
 180. None of the four files was in STALE_KNOWN. Left: examine_popup's health trough, `HudStyle.DENSE.darkened(0.3)`
 (a darkened token: no exact token; not mechanical).
+
+Slice 3b (2026-12-04, branch feat/theme-493-s3b): the last fixed colour constants read tokens, and the known stale HUD
+parts follow a palette switch (THEME.md 5.5 slice 3); no visible change under Claude, Classic reaches more parts.
+Every `HudStyle.TEXT/DIM/TITLE/WARNING/DANGER/ACCENT/EDGE/DENSE/GROUND/SOFT/FAINT` read in src/runtime (147 lines, 39
+files) is `HudStyle.ink(null, &"text"...)` of the token with the same value under Claude (no new token needed); the
+four `const` users (shop_window DIMMED, room_details_window DEV_COLOUR, info_bar STATE_COLOUR/THING_STATE_COLOUR, now
+`InfoBar.state_colour_of()` / `thing_state_colour()`) became function reads. New `HudStyle.follow(control, names, pick)`:
+colours that depend on state, repainted at theme_changed. Stale parts (written without a Godot run, the package was
+running): console_panel, discovery_section, info_bar, door_row, target_bar (tint()/follow(); its two fight grounds
+repaint in _notification), stats_bar (follow()), effects_strip (queue_redraw at theme change); STALE_KNOWN is empty,
+so the first gate's hud_palette_smoke names any part still stale. Ratchets: fixed_colour_constant 180 -> 0
+(tests/hud_style_ratchet.json), architecture allowlist hud_colour_const 418 -> {}. Left: `colour_literal` 95 (Color(...)
+literals; tokens to add); ink(null) at build in one-shot builders only follows a rebuild.
