@@ -93,7 +93,7 @@ AIR_KEEP = 0.5                           # units: a seat that hangs no more than
                                          # it, BuildingFront.placed_of()) and box_air() reads the land as the game's 25 samples do (0.58-0.64 on the baked land of the
                                          # Green Street, Hideout, Rundown Entryway and Stone Cottage rows): ModelFooting.FOOT_LEAST 0.5, which rules_build_smoke lets 0.05 over
                                          # (FIX.708: at 0.65 four floated 0.6)
-CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front no wider reads classes.bin's water
+CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front laid no wider reads classes.bin's water
 CLASS_WATER = 127                        # classes.bin blue over this is water (LandClasses.is_water(): blue over READ_RIVER 0.5)
 WATER_UNDER = "water under the model"   # a front's box on water (ground_of()): no seat, and no model where none is left (FIX.659)
 NO_SPOT = "no spot outside its doorway along the side"
@@ -836,6 +836,13 @@ def box_air(land, out, along, floor, depth, width):
     return max(floor - low, 0.0)
 
 
+def reads_class_water(row):
+    """Whether the game reads classes.bin's water under the model of `row` (a laid seats row): the model it draws, at the row's width and depth,
+    is no wider than CLASS_WET_LARGEST (ModelFooting.OFF_WATER_LARGEST). The one test of the rule, by the size laid, never the hand's asked size
+    (lay_all(); bake1204: 1151 E's Shelter, its hand 12.48 drawn at 7.8). Pure."""
+    return max(float(row.get("width", 0.0)), float(row.get("depth", 0.0))) <= CLASS_WET_LARGEST
+
+
 def class_wet(classes, shape):
     """Bool on the fine grid (`shape`): the points in a classes.bin texel (CLASS_K square) the game reads as water (blue over CLASS_WATER; `classes`
     (rows, cols, 4) uint8, or None: none). ModelFooting.wet_points() reads this layer under a model, the water sheet's `wet` is another (a river
@@ -915,7 +922,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
-        if classes_wet is not None and max(size_of(m)) <= CLASS_WET_LARGEST:
+        if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
             wet_here = wet_here | classes_wet[j0:j1, i0:i1]       # the water the game reads under this model (FIX.708)
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in corridors if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
@@ -948,6 +955,13 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
                              wet_here, house_doors, own_core, houses)
+        # The game asks of the model it DRAWS (ModelFooting.OFF_WATER_LARGEST), at the row's size: a hand's box over CLASS_WET_LARGEST the seat laid
+        # no wider (its side's run, SHRINK) reads the water the game reads too, laid again (bake1204: 1151 E's Shelter, its hand 12.48 drawn at
+        # 7.8, stood on the 25 water points FIX.708 named, read by the hand's size).
+        if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+            drawn_wet = classes_wet[j0:j1, i0:i1]
+            new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
+                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses)
         if row is None:
             continue                       # a rock door whose land is the floor's already: no row
         stepped = {n: st for n, (st, at) in steps.items() if laid is not None and (at & laid).any()}
