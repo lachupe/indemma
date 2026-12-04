@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "Coordinator"
+owner: "Release build"
 ---
 
 # FIX.894 — A test spewing output fills the gate's shared log without limit (24.8 GB) and shared_split.py reads it whole into memory (20.8 GB RSS)
@@ -32,3 +32,9 @@ runner) and tests/shared_split.py.
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+Implemented (wide2/release-train): tests/shared_split.py reads the log line by line, writes each test's log as it comes
+and keeps at most KEEP_BYTES (64 MB) of it, one line saying the rest is not kept; tests/run_all.sh pipes the shared run
+through `head -c` at TEST_LOG_CAP_MB (512 MB), takes the runner's own exit code (PIPESTATUS) and, at the cap, appends a
+line and fails the test it was in as RUNAWAY (exit 141). tests/test_shared_split.py: logs and results as before, a
+spewing test kept to the cap and failed as RUNAWAY, and no whole-file read. Not done: the single-test path (one())
+still writes its log uncapped (a single test is killed by its own timeout).
