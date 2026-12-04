@@ -46,6 +46,7 @@ feeds it is made is in [map-knowledge.md](map-knowledge.md); how the client read
 | `bake/touched.py`, `bake/planes_keep.py` | The area a hand height edit touches (rooms moved 1 mm or more in the room-heights solve, their whole water reaches, grown 32 cells) and the surface and planes tiles it meets; the planes tiles' outcomes kept and replayed (FEAT.163 step 3, below) |
 | `bake/influence.py` | `influence.py A B --room=ID`: how far an edit reaches between two bakes (FEAT.163 step 3): per raster and per room floor the largest difference by distance in rings, the reach at 1 cm / 1 mm, the farthest changed points; `tests/test_bake_influence.py` |
 | `bake/surface_resume.py` | `--surface-resume DIR`: the fine grid's stamping and the surface up to the ledges' notch kept by their inputs' hash, read back by a release's stage 2 (FEAT.107); a hit hands the surface the same `solved` as a miss (`fine_stamp()` returns what it adds, `STAMP_READS` is its key's whitelist, a set keyed by its members; a miss logs the parts that changed; BAKE.4) |
+| `bake/call_cache.py` | Results kept by what they read (`MUME_BAKE_CALL_CACHE=off`: none; under the cache folder, `MUME_CACHE`). `kept()`: one bake call (the coarse bodies, the side plan), by its code, arguments and every file it opened. `TaskStore` (2026-12-03): a step's pure tasks, by the step's code, the files its modules read when imported, and each task's arguments as bytes, plus the files the task opened; the cave shell (`bake/cave_shell/step.py`) keeps each storey's plan, tiles, rooms and hidden-way tasks so, and a release that changes no cave bakes none again (about 1,700 task seconds before; `cave_shell.bin` the same bytes, `tests/test_cave_shell_store.py`). |
 | `bake/native.py`, `bake/story_sweeps.c` | The bake's C kernels, built with the machine's `cc` into the one native cache (`tools/native_cache.py`: keyed with the compiler's version, a failed build said once with its stderr), the Python loop where there is none; the story report's `kernel` (`c`/`python`, `kernel_why`) says which ran: the story solve's sweeps (FEAT.107) |
 | `tools/surface_bake.py` | The land between the rooms as one solved surface (`build()`, modes quick and release): `build_constraints()`, `solve_all()`, the stages in order; re-exports every name of its modules below |
 | `bake/ctx.py` | The surface's fork context `ctx._C` (set once, inherited by the forked workers), the tile size `CORE`/`OVERLAP`, `pt_of`/`cell_of`, the pool |
@@ -281,6 +282,11 @@ push); `--no-found`, `--no-push` and `--from=N` leave steps out.
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
    stages `--surface-resume` in the scratch folder: stage 2 reads back the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/surface_resume.py`). The same bytes as the two stages baked whole.
+   The read back needs both stages to plan the same ridges: the coarse bodies read the desolation record of a folder's `cover.json`
+   (`desolation.load_states()`), which the cover stage writes last, so stage 1's real pass names the folder stage 2 bakes into
+   (`--desolation-of`, `recipe.py`'s `world`). Until 2026-12-03 stage 1 read no record and stage 2 the release's, and every release
+   solved the surface twice (about 90 s). The record is still the bake before's: FEAT.207 has the follow-up (the record made before
+   the coarse bodies, in the same bake).
 5. `python3 tools/world_bake.py --verify data/world --ledges L.json`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/verify.py ledge_faults()`; made-up cases in `--check`).
