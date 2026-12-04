@@ -27,7 +27,7 @@ extends Node
 #
 # Where they stand (plan(); room-local, the room's cell being Grid.SIZE across): on the room's ground
 # (GroundHeight.in_room(), as the props stand), on a lattice of spots PITCH apart inside the walls
-# (RoomOccupants.WALL_MARGIN), and where the room's one floor rule lets a figure stand (FigureFloor.free(), as the live
+# (RoomOccupants.WALL_MARGIN), and where the room's one floor rule lets a figure stand (FigureFloor.allows(), as the live
 # crowd's: fact figure.spot, FIX.806): inside the room's active area (RoomArea, FEAT.303) -- a crowd too big for it
 # spills along the area's ways -- off the ways in, off the ways up and down and a space standing in the room, and off
 # what stands on the floor (FigureFloor.taken()). A keeper stands at the room's counter or stall where the live game's
@@ -334,13 +334,13 @@ static func fits(view: MapRoomView, circles: Array[Vector3], radius: float, take
 	return true
 
 ## Whether a mob of `radius` may stand at `point` of the room: inside its walls (RoomOccupants.WALL_MARGIN), and where the
-## room's one floor rule lets a figure stand (FigureFloor.free(): the active area and its ways, off the ways in and the
+## room's one floor rule lets a figure stand (FigureFloor.allows(): the active area and its ways, off the ways in and the
 ## wells, off what stands there already, `taken`: x, z, radius). Which part of the area it is taken from is plan()'s.
 static func stands(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3]) -> bool:
 	var half: float = Grid.SIZE / 2 - RoomOccupants.WALL_MARGIN
 	if absf(point.x) + radius > half + 0.001 or absf(point.z) + radius > half + 0.001:
 		return false
-	return FigureFloor.free(view, point, radius, taken, doors)
+	return FigureFloor.allows(view, point, radius, taken, doors)
 
 ## Where a room's mobs stand: [{position (room-local, on the floor's plane), yaw, radius, entry}], one for each
 ## mob of `entries` ({name, n, kind, role, ...}) that found a spot. `taken` is what stands in the room already and
@@ -396,7 +396,7 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 			# the floor rule lets it (not held to the active area, as the live keeper is not).
 			var at: Vector3 = RoomLayout.counter_spot(anchor, Vector3.ZERO)
 			if absf(at.x) + radius <= half and absf(at.z) + radius <= half \
-					and FigureFloor.free(view, at, radius, filled, doors, Transform3D.IDENTITY, false):
+					and FigureFloor.allows(view, at, radius, filled, doors, Transform3D.IDENTITY, false):
 				spot = at
 				yaw = PropSlots.facing(anchor["front"] as Vector3)
 		if spot == Vector3.INF:

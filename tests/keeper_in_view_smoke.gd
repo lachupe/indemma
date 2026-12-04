@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # ground"). Synthetic: the world scene on a small catalogue made here with one room flagged RENT, a link that says it
 # is attached, and things lying in the room. Rules, whatever the room: the innkeeper stands where no panel covers him
 # (Hud.free_rect); nobody stands on the heap or before it on the camera's side (GroundItemsView.taken()); a click on
-# him picks him; he keeps off the room's only way in (FIX.364, FigureFloor.free()); a click on each of the heap's
+# him picks him; he keeps off the room's only way in (FIX.364, FigureFloor.allows()); a click on each of the heap's
 # pictures picks it; the pictures are not over the player's own figure;
 # a click on the player's own figure picks nothing.
 #
@@ -86,7 +86,7 @@ func checks() -> void:
 	var foot: Vector2 = camera.unproject_position(keeper.global_position)
 	var head: Vector2 = camera.unproject_position(keeper.global_position + Vector3.UP * keeper.figure_height())
 	check(free.has_point(foot) and free.has_point(head), "the innkeeper stands where no panel covers him: %s..%s in %s" % [foot, head, free])
-	# The one floor rule (FigureFloor.free(), figure.spot): the keeper keeps off the room's only way in (FIX.364).
+	# The one floor rule (FigureFloor.allows(), figure.spot): the keeper keeps off the room's only way in (FIX.364).
 	var inn: MapRoomView = app.window.view_of("5")
 	var doors: Array[Vector3] = FigureFloor.doorways(inn) if inn != null else ([] as Array[Vector3])
 	check(not doors.is_empty(), "the inn has its way in")

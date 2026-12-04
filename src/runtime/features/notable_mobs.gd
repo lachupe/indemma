@@ -446,7 +446,7 @@ func anchors_for(room: String, role: String) -> Array:
 func taken_in(room: String) -> Array[Vector3]:
 	return FigureFloor.taken(ctx.map.window().views.get(room) as MapRoomView)
 
-## The room's floor rule for a keeper's spot, in the world (FigureFloor.free(): off the ways in and the wells, not held to
+## The room's floor rule for a keeper's spot, in the world (FigureFloor.allows(): off the ways in and the wells, not held to
 ## the active area; FIX.364: the armourer stood in the only doorway).
 func keeper_stands(room: String) -> Callable:
 	var view := ctx.map.window().views.get(room) as MapRoomView
@@ -457,7 +457,7 @@ func keeper_stands(room: String) -> Callable:
 		doors.append(view.to_global(door))
 	var to_view: Transform3D = view.global_transform.affine_inverse()
 	return func(point: Vector3) -> bool:
-		return FigureFloor.free(view, point, RoomLayout.KEEPER_RADIUS, [], doors, to_view, false)
+		return FigureFloor.allows(view, point, RoomLayout.KEEPER_RADIUS, [], doors, to_view, false)
 
 # -- Keepers: who keeps what ----------------------------------------------------------------------
 #

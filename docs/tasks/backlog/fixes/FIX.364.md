@@ -37,7 +37,7 @@ Next action: after the ARCH.22b folder split (src/ hold), a worker finds where r
 Blockers / unverified: the folder split
 
 Slice 1 (2026-12-04, branch fix/lane7-figures, through FIX.806):
-- The live keeper's spot passes the room's one floor rule (NotableMobs.keeper_stands() -> FigureFloor.free(): its middle
+- The live keeper's spot passes the room's one floor rule (NotableMobs.keeper_stands() -> FigureFloor.allows(): its middle
   FigureFloor.DOOR_CLEARANCE off every open side's doorway, out of the wells) at his counter and at the far side
   (RoomLayout.keeper_spot's new `stands`). The theory keeper uses the same rule. The camera band part was already FIX.347's
   (keeper_seen, Hud.free_rect; rule test keeper_in_view_smoke).

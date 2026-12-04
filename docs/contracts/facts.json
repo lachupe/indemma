@@ -1556,7 +1556,7 @@
    "id": "figure.spot",
    "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
    "stage": "game runtime",
-   "owner": "src/runtime/world/figure_floor.gd:free",
+   "owner": "src/runtime/world/figure_floor.gd:allows",
    "record": "",
    "readers": [
     "src/runtime/world/room_occupants_floor.gd",
@@ -1590,7 +1590,7 @@
     "tests/keeper_in_view_smoke.gd",
     "tests/notables_smoke.gd"
    ],
-   "drawn_check": "tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.free and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
+   "drawn_check": "tests/room_mobs_smoke.gd (each theory mob as drawn passes FigureFloor.allows and the keeper stands at RoomLayout.counter_spot, where the live keeper does); tests/keeper_in_view_smoke.gd (the live innkeeper as drawn keeps off the only way in)",
    "ticket": "FIX.806",
    "state": "settled"
   },

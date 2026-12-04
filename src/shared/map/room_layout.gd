@@ -293,7 +293,7 @@ const FOLDED: Dictionary = {
 ## {"at": Vector3, "front": Vector3 (the way it faces into the room), "reach": float (how far in front of its middle a
 ## person stands)}. `lateral` moves the far-side spot to one side, so that two keepers do not stand on one point.
 ## `taken` is what already stands on the floor, each Vector3(x, z, radius) in the world as PropSlots.occupied gives it;
-## `stands(point) -> bool`, where given, the room's floor rule (FigureFloor.free(): off the ways in and the wells, FIX.364).
+## `stands(point) -> bool`, where given, the room's floor rule (FigureFloor.allows(): off the ways in and the wells, FIX.364).
 static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anchors: Array = [], lateral: float = 0.0,
 		taken: Array[Vector3] = [], seen: Callable = Callable(), stands: Callable = Callable()) -> Vector3:
 	var ahead := Vector3(facing.x, 0.0, facing.z)

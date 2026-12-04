@@ -209,9 +209,9 @@ func check_view(view: MapRoomView, label: String) -> int:
 			if RoomExits.in_stairwell(view, circle, 0.25):
 				bad += 1
 				print("FAILED CHECK: " + "%s: mob %d stands in a way up or down at %s" % [label, index, circle])
-			# The one floor rule (FigureFloor.free(), figure.spot), the live crowd's: on the area or its ways, off the ways in,
+			# The one floor rule (FigureFloor.allows(), figure.spot), the live crowd's: on the area or its ways, off the ways in,
 			# the wells and what stands there; a keeper at its counter is not held to the area, as the live keeper is not.
-			if not FigureFloor.free(view, circle, radius, props, FigureFloor.doorways(view), Transform3D.IDENTITY, not keeper_at_counter):
+			if not FigureFloor.allows(view, circle, radius, props, FigureFloor.doorways(view), Transform3D.IDENTITY, not keeper_at_counter):
 				bad += 1
 				print("FAILED CHECK: " + "%s: mob %d stands where the floor rule refuses a figure at %s" % [label, index, circle])
 			if keeper_at_counter:

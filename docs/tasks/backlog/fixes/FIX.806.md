@@ -25,7 +25,7 @@ Fact and owner: figure.spot (new row in docs/contracts/facts.json; `python3 tool
 
 - Fact (player): where a shopkeeper, guard or animal stands in a room, whether on a road, in a doorway, behind or in front of
   its counter; the spot changes when MUME's live "who is here" replaces the theoretical mobs (RoomMobs.yields).
-- Candidate owner: one floor rule `FigureFloor.free(view, point, radius)` + one `keeper_spot()` (today the live one:
+- Candidate owner: one floor rule `FigureFloor.allows(view, point, radius)` + one `keeper_spot()` (today the live one:
   RoomOccupantsFloor.clear_floor + RoomLayout.keeper_spot via NotableMobs.anchors_for), used by both RoomMobs and
   RoomOccupants. (Ground height under the spot is FIX.792 / AUDIT F12; this is the spot on the floor.)
 - Copies:
@@ -84,9 +84,9 @@ Slice 1 (2026-12-04, branch fix/lane7-figures, Lane 7 group B worker):
 - Copies: RoomMobs WALL_MARGIN 1.6, COUNTER_GAP, COUNTERS, BAND_PIECE_*, taken_in, counters_in, band_pieces_in, the road
   test and the behind-the-counter spot deleted (walls now RoomOccupants.WALL_MARGIN); NotableMobs KEEPER_ANCHORS,
   BAND_PIECE_*, band_pieces, placed_circle deleted (taken_in/anchors_for call FigureFloor); clear_floor calls
-  FigureFloor.free (STAIRWELL_CLEARANCE and RoomOccupants.DOOR_CLEARANCE deleted; the wells keep the person's
+  FigureFloor.allows (STAIRWELL_CLEARANCE and RoomOccupants.DOOR_CLEARANCE deleted; the wells keep the person's
   PROP_CLEARANCE). Forbid entries in figure.spot: `known` empty; row settled with drawn_check.
 - Decided by the worker: the shared rule has no road test (the live crowd never had one; FEAT.303's area sits on the
   road), and theory mobs no longer spill outside the area and its ways (the live crowd never did).
-- Tests: room_mobs_smoke (each drawn theory mob passes FigureFloor.free; the keeper at counter_spot), keeper_in_view_smoke.
+- Tests: room_mobs_smoke (each drawn theory mob passes FigureFloor.allows; the keeper at counter_spot), keeper_in_view_smoke.
 - Unverified: pictures of the rooms (no captures for workers); the theory keeper now stands in front of the counter.

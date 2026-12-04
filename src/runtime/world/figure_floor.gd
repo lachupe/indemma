@@ -36,7 +36,7 @@ const DOOR_CLEARANCE: float = 1.5
 ## `taken`, `doors` and `radius` are in one frame; `to_view` takes a point of it to the view's own (the identity where
 ## that is the view's) and `scale` is how much smaller the view's units are drawn than it. With no view (a test's
 ## floor) only `taken` and `doors` count.
-static func free(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
+static func allows(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3],
 		to_view: Transform3D = Transform3D.IDENTITY, on_area: bool = true, scale: float = 1.0) -> bool:
 	if not PropSlots.unoccupied(point, radius, taken):
 		return false

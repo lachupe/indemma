@@ -271,7 +271,7 @@ static func in_map_frame(occ: RoomOccupants, towards: Vector3) -> bool:
 
 ## Whether `point` is on the room's active area or one of its ways (FEAT.303: everyone stands there), and clear of what
 ## stands on the floor, of the ways in, of the wells and of the keepers' spots: the room's one floor rule
-## (FigureFloor.free(), figure.spot) for a person PROP_CLEARANCE wide, and the keepers' spots kept ROLE_CLEARANCE free.
+## (FigureFloor.allows(), figure.spot) for a person PROP_CLEARANCE wide, and the keepers' spots kept ROLE_CLEARANCE free.
 static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 	var s: float = occ.room_scale
 	for role: Variant in occ.role_spots:
@@ -283,7 +283,7 @@ static func clear_floor(occ: RoomOccupants, point: Vector3) -> bool:
 		if occ.doors[direction] is Vector3:
 			doors.append(occ.doors[direction])
 	var view: MapRoomView = built_view(occ)
-	return FigureFloor.free(view, point, body_radius(occ), occ.obstacles, doors,
+	return FigureFloor.allows(view, point, body_radius(occ), occ.obstacles, doors,
 		view.global_transform.affine_inverse() if view != null else Transform3D.IDENTITY, true, s)
 
 ## How wide a person of the crowd stands, for the floor rule: PROP_CLEARANCE at the room's scale.
