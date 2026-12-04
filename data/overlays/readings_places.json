@@ -84,128 +84,179 @@
   }
  },
  "rooms": {
-  "mm:18157": {
+  "mm:101450": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; stated \"Deep underneath the hill this tunnel\"; walls hewn"
+  },
+  "mm:101451": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cave Crossing: under_rock, hewn; stated \"Deep under the mountain four tunnels gather\"; walls hewn"
+  },
+  "mm:101452": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"from the ceiling hangs some lichen\"; walls hewn"
+  },
+  "mm:101453": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Three-way Intersection: under_rock, hewn; implied \"with tunnels going north, east and south\"; walls hewn"
+  },
+  "mm:101455": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cave Crossing: under_rock, hewn; stated \"deep down under the hill\"; walls hewn"
+  },
+  "mm:101456": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"The roof is low\"; walls hewn"
+  },
+  "mm:101457": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavehall: under_rock, hewn; stated \"where the stars never shine\"; walls hewn"
+  },
+  "mm:101458": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; stated \"into the dark heart of the hill\"; walls hewn"
+  },
+  "mm:101459": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"The pitch-black tunnel comes to a sudden stop\"; walls hewn"
+  },
+  "mm:101460": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; implied \"rough and composed of soft earth\"; walls hewn"
+  },
+  "mm:101461": {
    "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 In the Depths of the Underground Waterway: under_rock, natural; stated \"the cold, hard rock of the hills\"; walls natural"
+   "note": "place reading (tools/readings_places.py, batch M1): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Snakepit: under_rock, natural; implied \"seems to be a natural cavity\"; walls natural"
   },
-  "mm:13171": {
+  "mm:101467": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The walls of the hall seem to stretch\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; stated \"tunneling into the dark heart of the hill\"; walls hewn"
   },
-  "mm:13184": {
+  "mm:103074": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; implied \"passage are well finished and the craftsmanship\"; walls hewn"
-  },
-  "mm:13169": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The paintings have been done by an elven hand\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P2): inside-a-dim-hobbit-hole-8789654, pr-1 Inside a Dim Hobbit Hole: under_rock, hewn; implied \"Inside a Dim Hobbit Hole\" | place reading (tools/readings_places.py, batch P2): inside-a-dim-hobbit-hole-8789654, pr-1 Inside a Dim Hobbit Hole: under_rock, hewn; implied \"Inside a Dim Hobbit Hole\"; walls hewn",
+   "sky": "underground"
   },
   "mm:103075": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch U1): inside-a-dim-hobbit-hole-8789654, pr-1 A Simple Bedroom: under_rock, hewn; context \"near:Inside a Dim Hobbit Hole\" | place reading (tools/readings_places.py, batch U1): inside-a-dim-hobbit-hole-8789654, pr-1 A Simple Bedroom: under_rock, hewn; context \"near:Inside a Dim Hobbit Hole\"; walls hewn",
    "sky": "underground"
   },
-  "mm:113276": {
+  "mm:103076": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch P1): inside-a-dim-hobbit-hole-8789654, pr-1 A Secret Shelter: under_rock, built; stated \"no doors or windows here beneath the hole\""
+  },
+  "mm:103153": {
    "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Warriors): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+   "note": "place reading (tools/readings_places.py, batch P3b-look): inside-the-farmstead-12408278, pr-1 A Veranda by the Gardens: indoors, built; implied \"This extensive porch, propped on wooden posts\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:11137": {
+  "mm:105919": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"the ceiling is still where it ought\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): entry-cave-1109989, pr-1 The Bear Gate: under_rock, hewn; stated \"this underground stronghold\"; walls hewn; FIX.738: the regenerated readings_materials.json reads the Bear Gate's carved walls as hewn rock (drawn worked); the place reading's hewn is the same thing and the room's own word"
   },
-  "mm:113781": {
+  "mm:105920": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): stone-cottage-5810410, pr-1 Hidden Armoury: under_rock, hewn; stated \"This round underground chamber\"; walls hewn"
-  },
-  "mm:116555": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 Between Two Hulls: under_rock, built; implied \"wrecked long ago and buried by debris\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:20790": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Enlarged Tunnel: under_rock, hewn; stated \"The tunnel here has been enlarged greatly\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): entry-cave-1109989, pr-1 Ruined Sanctum: under_rock, hewn; stated \"An ancient, underground riverbed has been transformed\"; walls hewn"
   },
   "mm:108348": {
    "sky": "underground",
    "building": true,
    "note": "place reading (tools/readings_places.py, batch P1): winemaker-s-hut-11788172, pr-1 In a Moldy Cellar: under_rock, built; stated \"You enter the cellar of the hut.\""
   },
-  "mm:101452": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"from the ceiling hangs some lichen\"; walls hewn"
-  },
-  "mm:13365": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Coruscate Hall: under_rock, hewn; stated \"the same curved ceiling that arches above\"; walls hewn"
-  },
-  "mm:17843": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:103076": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch P1): inside-a-dim-hobbit-hole-8789654, pr-1 A Secret Shelter: under_rock, built; stated \"no doors or windows here beneath the hole\""
-  },
-  "mm:119485": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Forge: under_rock, hewn; stated \"vanishing up through the ceiling\"; walls hewn"
-  },
-  "mm:8146": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Into the Depths: under_rock, hewn; implied \"corridors branching off from this shaft\"; walls hewn"
-  },
-  "mm:60836": {
+  "mm:109783": {
    "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+   "note": "place reading (tools/readings_places.py, batch P2): the-trollshaws-13878962, pr-1 Certain Death: under_rock, natural; stated \"this broad crack in the bedrock\"; walls natural"
   },
-  "mm:13172": {
+  "mm:110063": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 In the Well: under_rock, built; stated \"The stonewell continues up and down\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:11136": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Descending Stairs: under_rock, hewn; implied \"a large shaft drilled into the floor\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; implied \"The shaft seems to have collapsed here,\"; walls hewn"
+  },
+  "mm:11137": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"the ceiling is still where it ought\"; walls hewn"
+  },
+  "mm:11138": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"The shaft leads north, its ceiling hanging\"; walls hewn"
   },
   "mm:11139": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; implied \"The shaft takes a sudden stop here.\"; walls hewn"
   },
-  "mm:60809": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
-  },
-  "mm:101455": {
+  "mm:112629": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cave Crossing: under_rock, hewn; stated \"deep down under the hill\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-smoothly-walled-chute-14643916, pr-1 A Smoothly-walled Chute: under_rock, hewn; stated \"This narrow tunnel slides down into the darkness\"; walls hewn"
   },
-  "mm:13424": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): hall-of-celebration-11017434, pr-1 Well-Hewn Tunnel: under_rock, hewn; implied \"the stone passage makes a corner\"; walls hewn"
+  "mm:113243": {
+   "sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch A1): antti-s-summer-cottage-near-warrens-874222, pr-1 Staer's Private Lab: under_rock, hewn; implied \"these wet, rock hardened walls\" | place reading (tools/readings_places.py, batch P2): antti-s-summer-cottage-near-warrens-874222, pr-1 Staer's Private Lab: under_rock, hewn; implied \"these wet, rock hardened walls\"; walls hewn",
+   "masonry": "hewn"
   },
-  "mm:103153": {
+  "mm:113273": {
    "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): inside-the-farmstead-12408278, pr-1 A Veranda by the Gardens: indoors, built; implied \"This extensive porch, propped on wooden posts\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Mages): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:13168": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The walls are covered with cracked\"; walls hewn"
+  "mm:113274": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Thieves): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:13170": {
+  "mm:113275": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Tharbad Thieves: indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:113276": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Warriors): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:113277": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Clerics): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:113779": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch P1): stone-cottage-5810410, pr-1 Dusty Cellar: under_rock, built; stated \"low-hanging roof of this small cellar\""
+  },
+  "mm:113781": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hallway: under_rock, hewn; implied \"The hallway continues its way, sparsely lit\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P2): stone-cottage-5810410, pr-1 Hidden Armoury: under_rock, hewn; stated \"This round underground chamber\"; walls hewn"
+  },
+  "mm:115436": {
+   "masonry": "worked",
+   "note": "place reading (tools/readings_places.py, batch P1): narrow-crack-12163230, pr-1 Long-forgotten Dungeon: under_rock, built; stated \"The ceiling of this grim room is low\"; walls worked"
+  },
+  "mm:116029": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): underground-stream-13082250, pr-1 Cavern Lake: under_rock, natural; stated \"lake that fills the huge, domed cave\"; walls natural"
+  },
+  "mm:116030": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): underground-stream-13082250, pr-1 Underground Stream: under_rock, natural; implied \"The northern cavern above has been boarded off\"; walls natural"
   },
   "mm:116552": {
    "look_sky": "roofed",
    "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 In the Wreck: indoors, built; stated \"You are inside an old ship wreck\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:101461": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Snakepit: under_rock, natural; implied \"seems to be a natural cavity\"; walls natural"
+  "mm:116553": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 The Captain's Cabin: indoors, built; stated \"This must have been the captain's room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:101453": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Three-way Intersection: under_rock, hewn; implied \"with tunnels going north, east and south\"; walls hewn"
+  "mm:116554": {
+   "look_sky": "roofed",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 In the Hold of an Ancient Wreck: indoors, built; stated \"As you enter the hold of this ship\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:13178": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Base of a Ladder: under_rock, hewn; implied \"looking into the passage to the south\"; walls hewn"
+  "mm:116555": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 Between Two Hulls: under_rock, built; implied \"wrecked long ago and buried by debris\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:116556": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 A Flooded Shaft: under_rock, hewn; implied \"a water-filled vertical shaft whose earthen walls\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-held); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
   "mm:116565": {
    "look_sky": "underground",
@@ -215,486 +266,435 @@
    "masonry": "natural",
    "note": "place reading (tools/readings_places.py, batch M1): dark-subterranean-cave-10871214, pr-1 Subterranean Lake: under_rock, natural; stated \"A large cavern is filled with stagnant murky water.\"; walls natural"
   },
-  "mm:17813": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Battalion Armoury: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Battalion Armoury: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:9200": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 The Storage Chamber: under_rock, hewn; stated \"The ceiling is low;\"; walls hewn"
-  },
-  "mm:119486": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"The mine-shaft is barely six feet\"; walls hewn"
-  },
-  "mm:20787": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Dim Mines: under_rock, hewn; implied \"The tunnel has dimmed considerably\"; walls hewn"
-  },
-  "mm:98607": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): steep-gravel-passageway-16061021, pr-1 Collapsed Underground Corridor: under_rock, hewn; stated \"the walls and the ceiling have collapsed\"; walls hewn"
-  },
-  "mm:60840": {
+  "mm:117165": {
    "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+   "note": "place reading (tools/readings_places.py, batch M1): dark-subterranean-cave-10871214, pr-1 Dark Underwater Cave: under_rock, natural; implied \"The grey rocks below the lake's surface\"; walls natural"
   },
-  "mm:119890": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch P1): deep-beneath-the-earth-1736654, pr-1 Deep beneath the Earth: under_rock, natural; stated \"Far beneath the earth, this damp cave\"; walls natural"
-  },
-  "mm:17815": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Tror's Barracks: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Tror's Barracks: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:18158": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 In the Depths of an Underground Waterway: under_rock, natural; implied \"To the south the tunnel walls converge\"; walls natural"
-  },
-  "mm:20792": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Lit Mine: under_rock, hewn; implied \"A deep hole has been cut\"; walls hewn"
-  },
-  "mm:13181": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 The Mine Operations Room: under_rock, hewn; implied \"The dwarves who are working in\"; walls hewn"
-  },
-  "mm:17842": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:13177": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Passage: under_rock, hewn; stated \"passage are smooth and have been well mined.\"; walls hewn"
-  },
-  "mm:13183": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; stated \"this tunnel looks newer than the rest\"; walls hewn"
-  },
-  "mm:17808": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, built; context \"near:Stone Hallway\""
-  },
-  "mm:20793": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"the dusty air of the orkish tunnels\"; walls hewn"
-  },
-  "mm:60844": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): dunland-7103648, pr-1 A Pit: under_rock, natural; stated \"the pit is some fifty feet deep\"; walls natural"
-  },
-  "mm:116553": {
+  "mm:117717": {
    "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 The Captain's Cabin: indoors, built; stated \"This must have been the captain's room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:101459": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"The pitch-black tunnel comes to a sudden stop\"; walls hewn"
-  },
-  "mm:9199": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 Battered Escape Route: under_rock, hewn; implied \"where some of the ceiling caved in\"; walls hewn"
-  },
-  "mm:7261": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): earth-tunnel-14149713, pr-1 Hidden Chamber: under_rock, hewn; implied \"a hidden chamber behind the wall\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P3b-look): bree-15286448, pr-1 Small Courtyard: indoors, built; context \"flag:NO_SUNDEATH\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
   "mm:119462": {
    "look_sky": "underground",
    "note": "place reading (tools/readings_places.py, batch P3b-look): bree-15286448, pr-1 Sapo's Smial: under_rock, built; stated \"built into the bottom of the northern slope\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-held); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
-  "mm:13165": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Entryway: under_rock, hewn; implied \"they have been painted and sculpted\"; walls hewn"
-  },
-  "mm:113277": {
+  "mm:119464": {
    "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Clerics): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:101457": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavehall: under_rock, hewn; stated \"where the stars never shine\"; walls hewn"
-  },
-  "mm:117165": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): dark-subterranean-cave-10871214, pr-1 Dark Underwater Cave: under_rock, natural; implied \"The grey rocks below the lake's surface\"; walls natural"
-  },
-  "mm:17810": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 The Quarters of Mathias: under_rock, hewn; implied \"Carved from the dense limestone prevalent\"; walls hewn"
-  },
-  "mm:6169": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch P1): a-musty-old-room-6986401, pr-1 A Storage Cellar: under_rock, built; implied \"A Storage Cellar\""
-  },
-  "mm:119770": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): steep-gravel-passageway-16061021, pr-1 Steep Gravel Passageway: under_rock, hewn; implied \"leading further beneath the mound\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P3b-look): grand-hall-of-eriador-7258631, pr-1 Palatial Bedchamber: indoors, built; implied \"At the centre of the chamber there is\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
   },
   "mm:119477": {
    "masonry": "natural",
    "note": "place reading (tools/readings_places.py, batch P2): in-the-rushing-torrent-14119973, pr-1 In an Underground Spring: under_rock, natural; implied \"polished rock sides of the waterway\"; walls natural"
   },
-  "mm:96433": {
+  "mm:119485": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Forge: under_rock, hewn; stated \"vanishing up through the ceiling\"; walls hewn"
+  },
+  "mm:119486": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"The mine-shaft is barely six feet\"; walls hewn"
+  },
+  "mm:119770": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): steep-gravel-passageway-16061021, pr-1 Steep Gravel Passageway: under_rock, hewn; implied \"leading further beneath the mound\"; walls hewn"
+  },
+  "mm:119890": {
    "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): narrow-tunnel-7698561, pr-1 Bottom of the Pool: under_rock, natural; stated \"penetrate the surface above. The bottom of\"; walls natural"
+   "note": "place reading (tools/readings_places.py, batch P1): deep-beneath-the-earth-1736654, pr-1 Deep beneath the Earth: under_rock, natural; stated \"Far beneath the earth, this damp cave\"; walls natural"
   },
   "mm:122733": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P2): mossy-cellar-11391820, pr-1 Low Tunnel: under_rock, hewn; stated \"The earthen roof hangs low\"; walls hewn"
   },
-  "mm:96769": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): drier-cavern-1222514, pr-1 Underwater Pool: under_rock, natural; stated \"The river must be right over\"; walls natural"
-  },
-  "mm:20788": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"the orkish mine of the Urughash\"; walls hewn"
-  },
-  "mm:20786": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Exit from the Mines: under_rock, hewn; stated \"The black stones that line the cave\"; walls hewn"
-  },
-  "mm:105919": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): entry-cave-1109989, pr-1 The Bear Gate: under_rock, hewn; stated \"this underground stronghold\"; walls hewn; FIX.738: the regenerated readings_materials.json reads the Bear Gate's carved walls as hewn rock (drawn worked); the place reading's hewn is the same thing and the room's own word"
-  },
-  "mm:18912": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 The Battalion Tavern: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 The Battalion Tavern: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:60234": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
-  },
-  "mm:17809": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Arched Assembly Hall: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Arched Assembly Hall: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:98603": {
-   "masonry": "worked",
-   "note": "place reading (tools/readings_places.py, batch M1): steep-gravel-passageway-16061021, pr-1 Cobwebbed Corridor: under_rock, built; implied \"covers the stony ground of this old corridor\"; walls worked"
-  },
-  "mm:21943": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): dry-chamber-606827, pr-1 Narrow Shaft: under_rock, hewn; implied \"toward a square spot at the very centre\" | place reading (tools/readings_places.py, batch P2): dry-chamber-606827, pr-1 Narrow Shaft: under_rock, hewn; implied \"toward a square spot at the very centre\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:98604": {
-   "masonry": "worked",
-   "note": "place reading (tools/readings_places.py, batch M1): steep-gravel-passageway-16061021, pr-1 A Cobwebbed Chamber: under_rock, built; implied \"The floor is made of large flagstones\"; walls worked"
-  },
-  "mm:19823": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): foyer-3984532, pr-1 Glimli's Private Room: under_rock, hewn; context \"near:Foyer\" | place reading (tools/readings_places.py, batch U1): foyer-3984532, pr-1 Glimli's Private Room: under_rock, hewn; context \"near:Foyer\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:119464": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): grand-hall-of-eriador-7258631, pr-1 Palatial Bedchamber: indoors, built; implied \"At the centre of the chamber there is\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:103074": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): inside-a-dim-hobbit-hole-8789654, pr-1 Inside a Dim Hobbit Hole: under_rock, hewn; implied \"Inside a Dim Hobbit Hole\" | place reading (tools/readings_places.py, batch P2): inside-a-dim-hobbit-hole-8789654, pr-1 Inside a Dim Hobbit Hole: under_rock, hewn; implied \"Inside a Dim Hobbit Hole\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:101451": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cave Crossing: under_rock, hewn; stated \"Deep under the mountain four tunnels gather\"; walls hewn"
-  },
-  "mm:17814": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Shigalanka's Barracks: under_rock, hewn; implied \"Carved from dense igneous bedrock\"; walls hewn"
-  },
-  "mm:13182": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; stated \"reached a nexus in the tunnels\"; walls hewn"
-  },
-  "mm:113274": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Thieves): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:60835": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
-  },
-  "mm:16177": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): in-a-natural-cave-730848, pr-1 The Treasure Cave: under_rock, hewn; implied \"Cold stone walls close in around you\"; walls hewn"
-  },
-  "mm:14222": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): gaping-mountain-chamber-9405505, pr-1 Secluded Dwelling: under_rock, hewn; stated \"A small dugout lies nestled deep\"; walls hewn"
-  },
-  "mm:8163": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Mineshaft: under_rock, hewn; stated \"the walls and ceilings are scarred as if by picks\"; walls hewn"
-  },
-  "mm:116030": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): underground-stream-13082250, pr-1 Underground Stream: under_rock, natural; implied \"The northern cavern above has been boarded off\"; walls natural"
-  },
-  "mm:113275": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Tharbad Thieves: indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:8157": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 A Mined-Out Vein: under_rock, hewn; stated \"the tunnel follows the grain of the rock\"; walls hewn"
-  },
-  "mm:116029": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): underground-stream-13082250, pr-1 Cavern Lake: under_rock, natural; stated \"lake that fills the huge, domed cave\"; walls natural"
-  },
-  "mm:17847": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Treasure Chamber: under_rock, hewn; stated \"A small cavern has been hollowed out\"; walls hewn"
-  },
-  "mm:16176": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): in-a-natural-cave-730848, pr-1 A Rough-hewn Chamber: under_rock, hewn; implied \"A Rough-hewn Chamber\"; walls hewn"
-  },
-  "mm:109783": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch P2): the-trollshaws-13878962, pr-1 Certain Death: under_rock, natural; stated \"this broad crack in the bedrock\"; walls natural"
-  },
-  "mm:13185": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Side Tunnel: under_rock, hewn; stated \"You enter a small side tunnel.\"; walls hewn"
-  },
-  "mm:13180": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 End of the Passage: under_rock, hewn; implied \"This seems to be the end of the passage.\"; walls hewn"
-  },
-  "mm:17840": {
-   "masonry": "worked",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo | place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; walls worked; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves)",
-   "look_sky": "underground"
-  },
-  "mm:16258": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch P1): in-a-low-roofed-cave-10551016, pr-1 In a Low-Roofed Cave: under_rock, natural; stated \"A wide, round hole punctures the low roof\"; walls natural"
-  },
-  "mm:20794": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Dangerous Cave-in: under_rock, hewn; stated \"The orkish tunnel has entirely collapsed here\"; walls hewn"
-  },
-  "mm:13186": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Rock Face: under_rock, hewn; stated \"what must be the rock face\"; walls hewn"
-  },
-  "mm:115436": {
-   "masonry": "worked",
-   "note": "place reading (tools/readings_places.py, batch P1): narrow-crack-12163230, pr-1 Long-forgotten Dungeon: under_rock, built; stated \"The ceiling of this grim room is low\"; walls worked"
-  },
-  "mm:13179": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Ladder Going Down: under_rock, hewn; implied \"the large round hole in the centre\"; walls hewn"
-  },
-  "mm:18829": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch U1): mustering-grounds-3738194, pr-1 : under_rock, built; guess \"\""
-  },
-  "mm:113779": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch P1): stone-cottage-5810410, pr-1 Dusty Cellar: under_rock, built; stated \"low-hanging roof of this small cellar\""
-  },
   "mm:122734": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P2): mossy-cellar-11391820, pr-1 Mass Grave: under_rock, hewn; stated \"The roof of the chamber is hardened earth\"; walls hewn"
   },
-  "mm:22105": {
+  "mm:13165": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Crude Bend in the Mine: under_rock, hewn; stated \"The ceiling consists of dark roughened rock\"; walls hewn"
-  },
-  "mm:8145": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Ladder to a Pit: under_rock, hewn; stated \"This shaft runs vertically for many feet\"; walls hewn"
-  },
-  "mm:101458": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; stated \"into the dark heart of the hill\"; walls hewn"
-  },
-  "mm:116554": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 In the Hold of an Ancient Wreck: indoors, built; stated \"As you enter the hold of this ship\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:13977": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): private-tomb-12401207, pr-1 A Small Chamber: under_rock, hewn; stated \"You have entered a small chamber\"; walls hewn"
-  },
-  "mm:18913": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Slidar's Barracks: under_rock, hewn; implied \"veins of precious ores can be seen\" | place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Slidar's Barracks: under_rock, hewn; implied \"veins of precious ores can be seen\"; walls hewn",
-   "sky": "underground"
-  },
-  "mm:113273": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): antti-s-summer-cottage-near-warrens-874222, pr-1 Classes Circle (Mages): indoors, built; guess \"\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:60820": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch P2): dunland-7103648, pr-1 A Pit: under_rock, natural; stated \"The pit is shallow and narrow\"; walls natural"
-  },
-  "mm:99003": {
-   "sky": "underground",
-   "building": true,
-   "note": "place reading (tools/readings_places.py, batch U1): an-ancient-tomb-11903239, pr-1 A Cold Crypt: under_rock, built; context \"near:An Ancient Tomb\""
-  },
-  "mm:113243": {
-   "sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch A1): antti-s-summer-cottage-near-warrens-874222, pr-1 Staer's Private Lab: under_rock, hewn; implied \"these wet, rock hardened walls\" | place reading (tools/readings_places.py, batch P2): antti-s-summer-cottage-near-warrens-874222, pr-1 Staer's Private Lab: under_rock, hewn; implied \"these wet, rock hardened walls\"; walls hewn",
-   "masonry": "hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Entryway: under_rock, hewn; implied \"they have been painted and sculpted\"; walls hewn"
   },
   "mm:13166": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hallway: under_rock, hewn; stated \"This room was carved out of the rock\"; walls hewn"
   },
-  "mm:60831": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
-  },
-  "mm:11136": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; implied \"The shaft seems to have collapsed here,\"; walls hewn"
-  },
-  "mm:101460": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; implied \"rough and composed of soft earth\"; walls hewn"
-  },
-  "mm:11138": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): mineshaft-10273054, pr-1 Mineshaft: under_rock, hewn; stated \"The shaft leads north, its ceiling hanging\"; walls hewn"
-  },
   "mm:13167": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The walls are covered with cracked\"; walls hewn"
   },
-  "mm:110063": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 In the Well: under_rock, built; stated \"The stonewell continues up and down\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:9201": {
+  "mm:13168": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): an-ancient-cellar-5595512, pr-1 An Escape Route: under_rock, hewn; stated \"an old tunnel, dug through the earth\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The walls are covered with cracked\"; walls hewn"
   },
-  "mm:1584": {
+  "mm:13169": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): storage-tent-756424, pr-1 Smoking Chamber: under_rock, hewn; implied \"a big flue for directing the smoke into\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The paintings have been done by an elven hand\"; walls hewn"
   },
-  "mm:18159": {
-   "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 On an Underground Waterway: under_rock, natural; stated \"The cavern is large and lofty\"; walls natural"
-  },
-  "mm:9198": {
+  "mm:13170": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 Collapsed Escape Route: under_rock, hewn; stated \"This was once a tunnel in the earth\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hallway: under_rock, hewn; implied \"The hallway continues its way, sparsely lit\"; walls hewn"
   },
-  "mm:17812": {
+  "mm:13171": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; implied \"the walls are solid granite\" | place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; implied \"the walls are solid granite\"; walls hewn",
-   "sky": "underground"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Dark Hall: under_rock, hewn; implied \"The walls of the hall seem to stretch\"; walls hewn"
   },
-  "mm:20789": {
+  "mm:13172": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; stated \"The tunnel walls of black rock gleam\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Descending Stairs: under_rock, hewn; implied \"a large shaft drilled into the floor\"; walls hewn"
   },
-  "mm:17811": {
+  "mm:13176": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
-   "sky": "underground"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Rough Damp Tunnel: under_rock, hewn; implied \"you have to keep one hand on the wall\"; walls hewn"
   },
-  "mm:101467": {
+  "mm:13177": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Cavetunnel: under_rock, hewn; stated \"tunneling into the dark heart of the hill\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Passage: under_rock, hewn; stated \"passage are smooth and have been well mined.\"; walls hewn"
   },
-  "mm:8156": {
+  "mm:13178": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Tunnel's End: under_rock, hewn; stated \"Uncountable tons of stone surround you\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Base of a Ladder: under_rock, hewn; implied \"looking into the passage to the south\"; walls hewn"
   },
-  "mm:20791": {
+  "mm:13179": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"broken from the solid rock walls\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Ladder Going Down: under_rock, hewn; implied \"the large round hole in the centre\"; walls hewn"
   },
-  "mm:17841": {
-   "masonry": "worked",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo | place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; walls worked; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves)",
-   "look_sky": "underground"
+  "mm:13180": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 End of the Passage: under_rock, hewn; implied \"This seems to be the end of the passage.\"; walls hewn"
+  },
+  "mm:13181": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 The Mine Operations Room: under_rock, hewn; implied \"The dwarves who are working in\"; walls hewn"
+  },
+  "mm:13182": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; stated \"reached a nexus in the tunnels\"; walls hewn"
+  },
+  "mm:13183": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; stated \"this tunnel looks newer than the rest\"; walls hewn"
+  },
+  "mm:13184": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Mine Tunnel: under_rock, hewn; implied \"passage are well finished and the craftsmanship\"; walls hewn"
+  },
+  "mm:13185": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Side Tunnel: under_rock, hewn; stated \"You enter a small side tunnel.\"; walls hewn"
+  },
+  "mm:13186": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 Rock Face: under_rock, hewn; stated \"what must be the rock face\"; walls hewn"
+  },
+  "mm:13187": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 At the Base of the Stairs: under_rock, hewn; stated \"This part of the mine is very old\"; walls hewn"
+  },
+  "mm:13188": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 The Treasury: under_rock, hewn; implied \"This is obviously a treasure chamber.\"; walls hewn"
   },
   "mm:13363": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Gemstone Works: under_rock, hewn; implied \"this workshop might lead one\"; walls hewn"
+  },
+  "mm:13365": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Coruscate Hall: under_rock, hewn; stated \"the same curved ceiling that arches above\"; walls hewn"
   },
   "mm:13366": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Glass Works: under_rock, hewn; implied \"line the ceiling of this intricate workshop\" | place reading (tools/readings_places.py, batch P2): ost-in-edhil-648794, pr-1 Glass Works: under_rock, hewn; implied \"line the ceiling of this intricate workshop\"; walls hewn",
    "sky": "underground"
   },
+  "mm:13424": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): hall-of-celebration-11017434, pr-1 Well-Hewn Tunnel: under_rock, hewn; implied \"the stone passage makes a corner\"; walls hewn"
+  },
+  "mm:13977": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): private-tomb-12401207, pr-1 A Small Chamber: under_rock, hewn; stated \"You have entered a small chamber\"; walls hewn"
+  },
+  "mm:14222": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): gaping-mountain-chamber-9405505, pr-1 Secluded Dwelling: under_rock, hewn; stated \"A small dugout lies nestled deep\"; walls hewn"
+  },
+  "mm:1584": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): storage-tent-756424, pr-1 Smoking Chamber: under_rock, hewn; implied \"a big flue for directing the smoke into\"; walls hewn"
+  },
+  "mm:16176": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): in-a-natural-cave-730848, pr-1 A Rough-hewn Chamber: under_rock, hewn; implied \"A Rough-hewn Chamber\"; walls hewn"
+  },
+  "mm:16177": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): in-a-natural-cave-730848, pr-1 The Treasure Cave: under_rock, hewn; implied \"Cold stone walls close in around you\"; walls hewn"
+  },
+  "mm:16258": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch P1): in-a-low-roofed-cave-10551016, pr-1 In a Low-Roofed Cave: under_rock, natural; stated \"A wide, round hole punctures the low roof\"; walls natural"
+  },
+  "mm:17155": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): below-the-cliff-wall-12440359, pr-1 Half-flooded Cavern: under_rock, natural; stated \"The ceiling is dotted\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
   "mm:17807": {
    "masonry": "hewn",
    "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Stone Hallway\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Stone Hallway\"; walls hewn",
    "sky": "underground"
   },
-  "mm:117717": {
-   "look_sky": "roofed",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): bree-15286448, pr-1 Small Courtyard: indoors, built; context \"flag:NO_SUNDEATH\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  "mm:17808": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, built; context \"near:Stone Hallway\""
+  },
+  "mm:17809": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Arched Assembly Hall: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Arched Assembly Hall: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:17810": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 The Quarters of Mathias: under_rock, hewn; implied \"Carved from the dense limestone prevalent\"; walls hewn"
+  },
+  "mm:17811": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:17812": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; implied \"the walls are solid granite\" | place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Hall of Heroes: under_rock, hewn; implied \"the walls are solid granite\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:17813": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Battalion Armoury: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Battalion Armoury: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:17814": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Shigalanka's Barracks: under_rock, hewn; implied \"Carved from dense igneous bedrock\"; walls hewn"
+  },
+  "mm:17815": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Tror's Barracks: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 Tror's Barracks: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:17840": {
+   "masonry": "worked",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo | place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; walls worked; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves)",
+   "look_sky": "underground"
+  },
+  "mm:17841": {
+   "masonry": "worked",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo | place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; walls worked; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves)",
+   "look_sky": "underground"
+  },
+  "mm:17842": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:17843": {
+   "look_sky": "underground",
+   "note": "place reading (tools/readings_places.py, batch P3b-look): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Noble Room: under_rock, built; context \"near:The Pillar Room\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
+  },
+  "mm:17847": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The Treasure Chamber: under_rock, hewn; stated \"A small cavern has been hollowed out\"; walls hewn"
+  },
+  "mm:18157": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 In the Depths of the Underground Waterway: under_rock, natural; stated \"the cold, hard rock of the hills\"; walls natural"
+  },
+  "mm:18158": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 In the Depths of an Underground Waterway: under_rock, natural; implied \"To the south the tunnel walls converge\"; walls natural"
+  },
+  "mm:18159": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): a-dark-tunnel-5852447, pr-1 On an Underground Waterway: under_rock, natural; stated \"The cavern is large and lofty\"; walls natural"
+  },
+  "mm:18829": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch U1): mustering-grounds-3738194, pr-1 : under_rock, built; guess \"\""
+  },
+  "mm:18912": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 The Battalion Tavern: under_rock, hewn; context \"near:Hall of Heroes\" | place reading (tools/readings_places.py, batch U1): hall-of-heroes-5213486, pr-1 The Battalion Tavern: under_rock, hewn; context \"near:Hall of Heroes\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:18913": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Slidar's Barracks: under_rock, hewn; implied \"veins of precious ores can be seen\" | place reading (tools/readings_places.py, batch P2): hall-of-heroes-5213486, pr-1 Slidar's Barracks: under_rock, hewn; implied \"veins of precious ores can be seen\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:19823": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): foyer-3984532, pr-1 Glimli's Private Room: under_rock, hewn; context \"near:Foyer\" | place reading (tools/readings_places.py, batch U1): foyer-3984532, pr-1 Glimli's Private Room: under_rock, hewn; context \"near:Foyer\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:20786": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Exit from the Mines: under_rock, hewn; stated \"The black stones that line the cave\"; walls hewn"
+  },
+  "mm:20787": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Dim Mines: under_rock, hewn; implied \"The tunnel has dimmed considerably\"; walls hewn"
+  },
+  "mm:20788": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"the orkish mine of the Urughash\"; walls hewn"
+  },
+  "mm:20789": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; stated \"The tunnel walls of black rock gleam\"; walls hewn"
+  },
+  "mm:20790": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Enlarged Tunnel: under_rock, hewn; stated \"The tunnel here has been enlarged greatly\"; walls hewn"
+  },
+  "mm:20791": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"broken from the solid rock walls\"; walls hewn"
+  },
+  "mm:20792": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Lit Mine: under_rock, hewn; implied \"A deep hole has been cut\"; walls hewn"
+  },
+  "mm:20793": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Mines: under_rock, hewn; implied \"the dusty air of the orkish tunnels\"; walls hewn"
+  },
+  "mm:20794": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Dangerous Cave-in: under_rock, hewn; stated \"The orkish tunnel has entirely collapsed here\"; walls hewn"
+  },
+  "mm:2087": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch U1): black-forest-13190100, pr-1 The Arcane Study: under_rock, hewn; context \"near:The Chamber\"; walls hewn"
+  },
+  "mm:21943": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): dry-chamber-606827, pr-1 Narrow Shaft: under_rock, hewn; implied \"toward a square spot at the very centre\" | place reading (tools/readings_places.py, batch P2): dry-chamber-606827, pr-1 Narrow Shaft: under_rock, hewn; implied \"toward a square spot at the very centre\"; walls hewn",
+   "sky": "underground"
+  },
+  "mm:22105": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): mines-12866561, pr-1 Crude Bend in the Mine: under_rock, hewn; stated \"The ceiling consists of dark roughened rock\"; walls hewn"
+  },
+  "mm:60234": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60809": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60820": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch P2): dunland-7103648, pr-1 A Pit: under_rock, natural; stated \"The pit is shallow and narrow\"; walls natural"
+  },
+  "mm:60831": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60835": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60836": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60840": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch U1): dunland-7103648, pr-1 : under_rock, natural; guess \"\"; walls natural"
+  },
+  "mm:60844": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): dunland-7103648, pr-1 A Pit: under_rock, natural; stated \"the pit is some fifty feet deep\"; walls natural"
+  },
+  "mm:6169": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch P1): a-musty-old-room-6986401, pr-1 A Storage Cellar: under_rock, built; implied \"A Storage Cellar\""
+  },
+  "mm:7261": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): earth-tunnel-14149713, pr-1 Hidden Chamber: under_rock, hewn; implied \"a hidden chamber behind the wall\"; walls hewn"
+  },
+  "mm:8145": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Ladder to a Pit: under_rock, hewn; stated \"This shaft runs vertically for many feet\"; walls hewn"
+  },
+  "mm:8146": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Into the Depths: under_rock, hewn; implied \"corridors branching off from this shaft\"; walls hewn"
+  },
+  "mm:8156": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Tunnel's End: under_rock, hewn; stated \"Uncountable tons of stone surround you\"; walls hewn"
+  },
+  "mm:8157": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 A Mined-Out Vein: under_rock, hewn; stated \"the tunnel follows the grain of the rock\"; walls hewn"
+  },
+  "mm:8162": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Icy Blackness: under_rock, natural; implied \"through a narrow cleft barely big enough\"; walls natural"
+  },
+  "mm:8163": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Mineshaft: under_rock, hewn; stated \"the walls and ceilings are scarred as if by picks\"; walls hewn"
+  },
+  "mm:9198": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 Collapsed Escape Route: under_rock, hewn; stated \"This was once a tunnel in the earth\"; walls hewn"
+  },
+  "mm:9199": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 Battered Escape Route: under_rock, hewn; implied \"where some of the ceiling caved in\"; walls hewn"
+  },
+  "mm:9200": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P2): an-ancient-cellar-5595512, pr-1 The Storage Chamber: under_rock, hewn; stated \"The ceiling is low;\"; walls hewn"
+  },
+  "mm:9201": {
+   "masonry": "hewn",
+   "note": "place reading (tools/readings_places.py, batch P1): an-ancient-cellar-5595512, pr-1 An Escape Route: under_rock, hewn; stated \"an old tunnel, dug through the earth\"; walls hewn"
   },
   "mm:9579": {
    "sky": "underground",
    "building": true,
    "note": "place reading (tools/readings_places.py, batch P1): trapper-s-lodge-10455488, pr-1 Trapper's Stash: under_rock, built; stated \"under the floor of a run-down shack\""
   },
-  "mm:116556": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): the-river-bottom-2890247, pr-1 A Flooded Shaft: under_rock, hewn; implied \"a water-filled vertical shaft whose earthen walls\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-held); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:13176": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 A Rough Damp Tunnel: under_rock, hewn; implied \"you have to keep one hand on the wall\"; walls hewn"
-  },
-  "mm:101450": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; stated \"Deep underneath the hill this tunnel\"; walls hewn"
-  },
-  "mm:17155": {
-   "look_sky": "underground",
-   "note": "place reading (tools/readings_places.py, batch P3b-look): below-the-cliff-wall-12440359, pr-1 Half-flooded Cavern: under_rock, natural; stated \"The ceiling is dotted\"; the user, 2026-10-10 (TODO B.6 P3b, \"Look-only sky\"): stopped in P3 (its sky took rooms out of a hand or Pandora frame or its reading's space), now drawn as the reading says through `look_sky`, the look alone (was batch P3-moves); look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its `sky` took rooms out of a hand or Pandora frame or its reading's space, so the reading sets the look alone; drop this row to undo"
-  },
-  "mm:2087": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch U1): black-forest-13190100, pr-1 The Arcane Study: under_rock, hewn; context \"near:The Chamber\"; walls hewn"
-  },
-  "mm:13188": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 The Treasury: under_rock, hewn; implied \"This is obviously a treasure chamber.\"; walls hewn"
-  },
-  "mm:13187": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-dark-hall-5452661, pr-1 At the Base of the Stairs: under_rock, hewn; stated \"This part of the mine is very old\"; walls hewn"
-  },
-  "mm:101456": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P2): the-barrow-downs-and-the-old-forest-15856662, pr-1 The End of the Tunnel: under_rock, hewn; implied \"The roof is low\"; walls hewn"
-  },
-  "mm:8162": {
+  "mm:96433": {
    "masonry": "natural",
-   "note": "place reading (tools/readings_places.py, batch P2): sloping-corridor-11747211, pr-1 Icy Blackness: under_rock, natural; implied \"through a narrow cleft barely big enough\"; walls natural"
+   "note": "place reading (tools/readings_places.py, batch M1): narrow-tunnel-7698561, pr-1 Bottom of the Pool: under_rock, natural; stated \"penetrate the surface above. The bottom of\"; walls natural"
   },
-  "mm:105920": {
-   "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): entry-cave-1109989, pr-1 Ruined Sanctum: under_rock, hewn; stated \"An ancient, underground riverbed has been transformed\"; walls hewn"
+  "mm:96769": {
+   "masonry": "natural",
+   "note": "place reading (tools/readings_places.py, batch M1): drier-cavern-1222514, pr-1 Underwater Pool: under_rock, natural; stated \"The river must be right over\"; walls natural"
   },
-  "mm:112629": {
+  "mm:98603": {
+   "masonry": "worked",
+   "note": "place reading (tools/readings_places.py, batch M1): steep-gravel-passageway-16061021, pr-1 Cobwebbed Corridor: under_rock, built; implied \"covers the stony ground of this old corridor\"; walls worked"
+  },
+  "mm:98604": {
+   "masonry": "worked",
+   "note": "place reading (tools/readings_places.py, batch M1): steep-gravel-passageway-16061021, pr-1 A Cobwebbed Chamber: under_rock, built; implied \"The floor is made of large flagstones\"; walls worked"
+  },
+  "mm:98607": {
    "masonry": "hewn",
-   "note": "place reading (tools/readings_places.py, batch P1): a-smoothly-walled-chute-14643916, pr-1 A Smoothly-walled Chute: under_rock, hewn; stated \"This narrow tunnel slides down into the darkness\"; walls hewn"
+   "note": "place reading (tools/readings_places.py, batch P2): steep-gravel-passageway-16061021, pr-1 Collapsed Underground Corridor: under_rock, hewn; stated \"the walls and the ceiling have collapsed\"; walls hewn"
+  },
+  "mm:99003": {
+   "sky": "underground",
+   "building": true,
+   "note": "place reading (tools/readings_places.py, batch U1): an-ancient-tomb-11903239, pr-1 A Cold Crypt: under_rock, built; context \"near:An Ancient Tomb\""
   },
   "mume:10015999": {
    "masonry": "hewn",

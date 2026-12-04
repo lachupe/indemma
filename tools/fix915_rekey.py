@@ -61,6 +61,8 @@ def main():
     ap.add_argument('--map', default=None)
     ap.add_argument('--write', action='store_true')
     ap.add_argument('--lineage', action='store_true')
+    ap.add_argument('--code', action='store_true', help='rewrite the literal keys of real rooms in .py and .gd files too '
+                    '(tests and tools naming a room); a made-up key that names no room is left')
     ap.add_argument('extra', nargs='*', help='more files to rewrite (ignored ones)')
     a = ap.parse_args()
     map_path = a.map or paths.map_path()
@@ -71,6 +73,8 @@ def main():
     # both left, their `fp:` keys read by the fallback matcher.
     names = [n for n in map_rekey.tracked_files(ROOT) if n.endswith(STORES) and n != 'data/world_overlay.json'
              and not n.startswith('tests/')]
+    if a.code:
+        names = [n for n in map_rekey.tracked_files(ROOT) if n.endswith(('.py', '.gd')) and n != 'tools/fix915_rekey.py']
     names += [os.path.relpath(os.path.abspath(p), ROOT) for p in a.extra]
     total, missing, dead = collections.Counter(), [], collections.Counter()
     for name in names:
@@ -86,7 +90,7 @@ def main():
         def swap(match):
             if match.group(1) is None:      # fp:
                 i = resolve(match.group(0))
-                if i is None:
+                if i is None or (a.code and match.group(0)[3:] in ('0' * 12, '0123456789ab')):
                     dead[name] += 1         # names no room of this map today already: left as written, reported
                     return match.group(0)
             else:

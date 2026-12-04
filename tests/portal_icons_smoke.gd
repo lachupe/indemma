@@ -536,7 +536,7 @@ func shire_holes(map: MapCatalogue) -> void:
 ## The lighthouses of the Grey Havens, Harlond's and Forlond's, stand as the elven lighthouse's model file (their
 ## `model`, PortalIcon.build_model()), on a cell's footprint and as tall as a lighthouse, not as the round tower.
 func lighthouses(map: MapCatalogue) -> void:
-	for id: StringName in [space_holding(map.layout, "fp:f7b5ab51fdb1"), space_holding(map.layout, "mume:8271050")]:
+	for id: StringName in [space_holding(map.layout, "mm:1648"), space_holding(map.layout, "mume:8271050")]:
 		var record: Dictionary = map.layout.space(id)
 		check(str(record.get("model", "")) == "res://assets/town/meshy-elven/Elven_Lighthouse.glb" and record.get("display", "") == "portal",
 			"The lighthouse %s is drawn as the elven lighthouse: %s, %s" % [id, record.get("model"), record.get("display")])

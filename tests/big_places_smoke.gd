@@ -305,7 +305,7 @@ func rivendell() -> void:
 	var record: Dictionary = layout.space(id)
 	check(record.get("display", "") == "portal", "Rivendell is an instance: %s" % record.get("display"))
 	# The Stairway, the Hall of Fire, the Council Chamber, the Great Library, Elrond's Suite.
-	# Elrond's Suite (fp:3acafbed5ef0) is a storey of the Private Stair's stack in place since FIX.52 V
+	# Elrond's Suite (mm:103176) is a storey of the Private Stair's stack in place since FIX.52 V
 	# (stack:mume:8585124, a miniature at full size in Rivendell's frame).
 	var core: Array = ["mume:12052673", "mume:8682859", "mume:11617171", "mume:6527585"]
 	check(all_in(id, core).is_empty(), "the house's core is rooms of Rivendell's frame: %s" % [all_in(id, core)])
@@ -327,7 +327,7 @@ func rivendell() -> void:
 	# MAPEDIT.854, be3ec8de2, 2026-11-16). Ankor's Bower, Aiddar's
 	# Bedchamber and Galadon's Sanctum are legends' homes since a10068747 (the user's list of 2026-10-18, MAPEDIT.71): each
 	# a one-room space drawn only as a door in its anchor's side, the Hall of Fire's north and west, the Great Library's north.
-	var homes: Array = ["fp:388999eb4cc7"]
+	var homes: Array = ["mm:8054"]
 	var small: Array = []
 	for key: String in homes:
 		if not is_equal_approx(layout.scale_of(room(key)), 1.0):
