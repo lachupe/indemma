@@ -3182,6 +3182,113 @@
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
    "state": "settled"
+  },
+  {
+   "id": "place.people",
+   "sees": "which people built a room: one row word of data/folk_sizes.json (its house, hut, kit, door and storey follow it)",
+   "stage": "3 bake Python (the release's people step, before the Godot steps)",
+   "owner": "bake/folk.py:build_people",
+   "record": "data/world/people.json",
+   "readers": [
+    "bake/building_fronts.py",
+    "tools/props_bake.py",
+    "tools/house_waves.py",
+    "tools/world_bake.py:hold_people",
+    "bake/recipe.py:inputs",
+    "src/shared/map/place_people.gd",
+    "src/shared/map/map_overlay.gd:_resolve_body",
+    "src/shared/rooms/kit_face.gd:room_kit",
+    "src/shared/rooms/edge_ways.gd",
+    "src/shared/map/settlements.gd",
+    "src/shared/map/complex_rule.gd:verdict",
+    "src/shared/map/masonry_rule.gd:of",
+    "src/shared/map/map_presentation.gd:parapet_make",
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/legend_house.gd",
+    "src/runtime/rooms/map_roof.gd:is_elven",
+    "src/runtime/features/room_dossier.gd",
+    "tools/dressing_census.gd",
+    "src/shared/map/material_rule.gd",
+    "src/shared/ground/ground_model.gd:room_ground",
+    "src/shared/ground/ground_edges.gd:street_kind",
+    "src/runtime/rooms/room_materials.gd:dress_piece",
+    "bake/steps/bake_answer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(REGION_CULTURE|PEOPLE_OF_AREA|BUILDER_CULTURE)\\b|^\\s*CULTURE_OF\\s*=",
+     "allow": [],
+     "known": [
+      "bake/side_houses.py",
+      "tools/readings_materials.py"
+     ],
+     "removed_by": "O1 (ADR 0231): bake/folk.py decides a room's people; side_houses (Cities) and the materials reading's own vocabulary next"
+    },
+    {
+     "pattern": "\\bgather\\(|load_edges\\(|rule_row\\(|edges\\.json|sites\\.json|sites(_mod)?\\.(build|write|decide|load_edges)\\(",
+     "paths": [
+      "bake/folk.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "O1 (Fable's order, 2026-12-03): the people step runs before the edge bake from stage 0-2 inputs; people never depend on edges or sites"
+    },
+    {
+     "pattern": "\\b(place_culture|area_culture)\\(|WallKitRule\\.culture_of\\(",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "O1 slice 2 (the Coordinator, 2026-12-03): the game's own culture deciders (MapOverlay.place_culture/area_culture, WallKitRule.culture_of) are deleted; every builder reader asks PlacePeople. ComplexRule.culture_of (a complex's area culture) stays an area fact and decides no room's people or kit"
+    },
+    {
+     "pattern": "\\.get\\(\\s*\"culture\"",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/map_overlay.gd",
+      "src/shared/map/complex_rule.gd",
+      "src/runtime/rooms/map_roof.gd",
+      "src/runtime/rooms/palisade_ring.gd",
+      "src/runtime/rooms/prop_looks.gd",
+      "src/runtime/rooms/prop_wall_art.gd",
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "O1 slice 3 (the Coordinator, 2026-12-03): no `culture` word of a room's patch or readings (`materials.culture`) decides a room's look; MaterialRule.masonry_of/wall_tint/street_floor and Settlements' orc-camp count take PlacePeople.read_culture() (the record's people where a word of the room or its site named them). Allowed, none a room's people: map_overlay.gd (the resolved culture, PlacePeople's), complex_rule.gd (the complex's AREA culture and the basis word `how.culture`), map_roof.gd (a house cluster's culture, LegendHouse from PlacePeople), palisade_ring.gd (the bake's enclosure record), prop_looks.gd and prop_wall_art.gd (a thing's own culture)"
+    },
+    {
+     "pattern": "materials\\b.*(\\.get\\(\\s*[\"']culture[\"']|\\[\\s*[\"']culture[\"']\\s*\\])",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/folk.py"
+     ],
+     "known": [
+      "bake/road_surfaces.py",
+      "tools/readings_places.py"
+     ],
+     "removed_by": "O1 follow-up: a reading's `materials.culture` is an input of the owner (bake/folk.py reads it); a city street's people's stone (road_surfaces.street_surface) and the place readings' masonry check (readings_places.materials_masonry) read it directly still and move onto folk.people_of next"
+    }
+   ],
+   "guards": [
+    "tests/test_folk_people.py",
+    "tests/test_building_fronts.py",
+    "tests/test_props_bake.py",
+    "tests/place_people_smoke.gd"
+   ],
+   "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
+   "ticket": "FIX.797 (O1, Fable's night plan)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
@@ -3215,5 +3322,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 30
+ "unchecked_ceiling": 28
 }

@@ -95,7 +95,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var look: String = str(wears["look"])
 	var stated: String = str(wears["walls"])
 	var materials: Variant = patch.get("materials")
-	var tint: Color = MaterialRule.wall_tint(materials)
+	var tint: Color = MaterialRule.wall_tint(materials, PlacePeople.read_culture(catalogue, id))
 	var face: Dictionary = {"cause": cause, "family": family, "hewn": bool(patch.get("hewn", false)),
 		"plain": kit.is_empty() and look.is_empty() and tint == Color.WHITE, "built": built, "kit": kit, "roofed": roofed, "look": look,
 		"tint": rgb(tint), "palette": str(patch.get("palette", "")), "saturation": float(patch.get("saturation", -1.0))}
@@ -158,11 +158,12 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 		var layout: MapLayout = catalogue.layout
 		if layout != null and layout.rooms.has(id):
 			stated = str((layout.space(layout.space_of(id)).get("entry", {}) as Dictionary).get("walls", ""))
-		var indoor: Array[String] = WallKitRule.built_of(WallKitRule.culture_of(materials, str(patch.get("culture", ""))), roofed, stated)
+		var indoor: Array[String] = WallKitRule.built_of(PlacePeople.kit_culture(catalogue, id), roofed, stated)
 		kit = indoor[0]
 		look = indoor[1]
-	# `culture`: whose the room is (its materials' own, else its region's; WallKitRule.culture_of()), the folk its doors are sized for (WaySides).
-	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": WallKitRule.culture_of(materials, str(patch.get("culture", "")))}
+	# `culture`: who built the room (PlacePeople's kit culture, the people step's record: place.people, O1), the folk its doors are sized for
+	# (WaySides.folk_of() reads it back through FolkSize).
+	return {"kit": kit, "look": look, "roofed": roofed, "walls": stated, "culture": PlacePeople.kit_culture(catalogue, id)}
 
 ## The edge bake's fields of edge record `record` (EdgeTable's dict of an EdgeWay): `outdoors_a`/`outdoors_b` where that face's room is
 ## outdoors() (S4 B4), `eased` where the ground eases across the side; `kit_a` and `kit_b`, each face's of() where it has facts, on a closed or void edge and on a way through the side (WALLED_KINDS: an opening's doorway in a kit wall, sub-step C,

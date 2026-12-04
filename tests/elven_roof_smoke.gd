@@ -59,11 +59,17 @@ func run() -> void:
 	overlay.data["areas"]["Rivendell"] = {"region": "rivendell"}
 	overlay.data["areas"]["Bree"] = {"region": "eriador"}
 	overlay.data["areas"]["the Grey Havens"] = {"region": "grey_havens"}
-	# The elven lands are the regions that say so (a region's `culture`, data/overlays/regions.json).
+	# The elven lands are the regions that say so (a region's `culture`, data/overlays/regions.json), read through the people record.
 	overlay.data["regions"]["rivendell"] = {"culture": "elven"}
 	overlay.data["regions"]["grey_havens"] = {"culture": "elven"}
 	# Not "bree": Bree-land is a region of Men (regions.json `culture`) and wears the stone walls of Men; this is the plain town.
 	overlay.data["regions"]["eriador"] = {}
+	# Who built each room: the people step's record (bake/folk.py; made up here as its chain would read these regions: O1). The roofs read it
+	# (PlacePeople), not the regions.
+	var rooms: Dictionary = {}
+	for id: String in ["1", "2", "5", "6", "7", "8", "9"]:
+		rooms[id] = ["elven", "region"]
+	PlacePeople.use_record({"rooms": rooms})
 	# A parent that knows the map and the overlay, as the window does.
 	var holder_script := GDScript.new()
 	holder_script.source_code = "extends Node3D\nvar catalogue: MapCatalogue\nvar overlay: MapOverlay\n"
@@ -340,5 +346,6 @@ func run() -> void:
 	check(not "elven" in MapRoof.COVERINGS, "The elven covering is not among those a town model picks from")
 	holder.queue_free()
 	await process_frame
+	PlacePeople.reset()
 	print("elven_roof_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)

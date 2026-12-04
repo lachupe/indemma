@@ -15,7 +15,7 @@
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
 			"layout_inputs": "37866df8899a",
-			"placements": "13589c4cfbdd",
+			"placements": "5ef5a3c9493d",
 			"rule_inputs": "801015515e5a",
 			"bake": "37866df8899a"
 		}
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "3435a9ee08305d724b9a55e94a536bbb1f80d3dc92f2833b93e36fac2e5f03ce",
-		"bytes": 52447601
+		"sha256": "31a8c06b4ee01902542ccb54621b26c30ee0f27f8635f7e12f8260412bed3662",
+		"bytes": 52447630
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 11.1,
+			"seconds": 9.2,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7500,20 +7500,20 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 1.0,
+			"cuts: side cuts": 0.8,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.5,
+			"cuts: lip_cuts": 1.2,
 			"tile_index": 0.1,
-			"read_back": 3.2,
+			"read_back": 2.6,
 			"blades": 0.0,
 			"notch": 0.0,
 			"outputs": 0.6,
-			"paint": 0.7,
-			"total": 4.6,
+			"paint": 0.6,
+			"total": 4.0,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 249.5,
+			"tile_seconds_sum": 223.6,
 			"cg_iterations_mean": 511.4,
 			"cg_residual_max": 3.6499315664695734e-06
 		},

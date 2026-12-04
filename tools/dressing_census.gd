@@ -79,7 +79,7 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 		var dressing: Dictionary = patch.get("dressing", {}) if patch.get("dressing") is Dictionary else {}
 		var row: Dictionary = {"id": str(id), "name": str(catalogue.rooms[id].get("name", "")), "terrain": PlaceFloor.terrain_of(catalogue, str(id)),
 			"masonry": str(patch.get("masonry", "")), "kit": str(patch.get("wall_kit", "")), "look": MaterialRule.wall_look(said),
-			"culture": WallKitRule.culture_of(said, str(patch.get("culture", ""))), "walls": str(said.get("walls", "")),
+			"culture": PlacePeople.kit_culture(catalogue, id), "walls": str(said.get("walls", "")),
 			"how_walls": str(how.get("walls", "")), "wears": str(dressing.get("wears", "")), "why": str(dressing.get("why", ""))}
 		rooms.append(row)
 		var look: String = "%s %s %s" % [row["masonry"], row["kit"] if not str(row["kit"]).is_empty() else "-", row["look"] if not str(row["look"]).is_empty() else "-"]

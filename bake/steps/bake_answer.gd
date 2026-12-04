@@ -180,7 +180,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		if terrain != "CITY":
 			continue
 		streets[room] = MaterialRule.street_floor(terrain, TypedRead.dict(patches, "areas").get(map.field(room, "area", "")),
-			TypedRead.dict(patches, "rooms").get(room))
+			TypedRead.dict(patches, "rooms").get(room), PlacePeople.read_culture(map, room))
 	# FEAT.67 P2.2 S3.1: the rooms drawn up a tree in the world's frame (RoomFacts.canopy_of(), the one rule, FIX.411), sorted: the bake lays
 	# their sides as a canopy at the platform (bake/side_canopy.py), the client draws nothing of its own there.
 	var aloft: Array[String] = []

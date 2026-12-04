@@ -92,6 +92,10 @@ class InACity(unittest.TestCase):
     def setUp(self):
         import props_bake
         self.pb = props_bake
+        # the made-up city's people: its own record, never the shipped data/world/people.json (bake/folk.py, place.people, O1)
+        saved = props_bake.PEOPLE
+        props_bake.PEOPLE = {}
+        self.addCleanup(setattr, props_bake, "PEOPLE", saved)
         self.rooms = off(street(th.CITY_MIN), 500, 3, desc="Two small wooden houses stand on the eastern end.")
 
     def frontage(self, rooms, kind="house", rid=500):

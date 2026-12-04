@@ -24,7 +24,7 @@ const PALISADE_RING_MAX_ROOMS: int = 40
 ## palisade_gate()'s answer for a palisaded settlement's gate in its ring: a gate between towers, in the ring's own palisade.
 const PALISADE_RING_GATE: int = 3
 
-static func palisaded_space(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, space: StringName) -> bool:
+static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid: MapLayout, space: StringName) -> bool:
 	var record: Dictionary = laid.space(space)
 	if not str(record.get("family", "")) in PALISADE_RING_FAMILIES:
 		return false
@@ -41,8 +41,8 @@ static func palisaded_space(catalogue: MapCatalogue, overlay: MapOverlay, laid: 
 			continue
 		if not catalogue.field(room, "terrain", "") in ["INDOORS", "TUNNEL", "CAVERN"]:
 			open_rooms += 1
-		var materials: Variant = overlay.resolve(catalogue, room).get("materials", {})
-		if materials is Dictionary and str((materials as Dictionary).get("culture", "")) == "orcish":
+		# Read as orcs' by a word of the room or its site (PlacePeople.read_culture(), facts.json place.people), not by its place alone.
+		if PlacePeople.read_culture(catalogue, room) == "orcish":
 			orcish += 1
 		if palisade.search(MapPresentation.room_text(catalogue, room)) != null:
 			named += 1
@@ -110,7 +110,7 @@ const RING_GATE_DUNLAND: Dictionary = {"path": "res://assets/props/meshy-next/Du
 const RING_GATE_BRONZE: Dictionary = {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24,
 	"height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}
 
-## The gate of a palisaded settlement of `culture` (WallKitRule.culture_of()): the one its words name (`named`, ring_gate():
+## The gate of a palisaded settlement of `culture` (PlacePeople.kit_culture()): the one its words name (`named`, ring_gate():
 ## RING_GATE_BRONZE), else the Dunlendings' own stockade gate (also an orc camp's until its own gate is made: the user,
 ## 2026-11-21 at 1089, "stockade gate, order orc"; docs/model-requests.md `module:orc-palisade-gate`), else RING_GATE.
 static func ring_gate_model(culture: String, named: String = "") -> Dictionary:
@@ -208,7 +208,7 @@ static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 		return 0
 	return 2 if WordLists.rx("map_presentation.GATE_NAME").search(str(catalogue.rooms[town].get("name", ""))) != null else 1
 
-## A Dunlending settlement's people (WallKitRule.culture_of()): their own gate (RING_GATE_DUNLAND) and huts (dunland_hut()).
+## A Dunlending settlement's people (PlacePeople.kit_culture()): their own gate (RING_GATE_DUNLAND) and huts (dunland_hut()).
 const DUNLAND_CULTURE: String = "dunlending"
 const ORC_CULTURE: String = "orcish"
 ## A Dunlending building's house (dunland_hut(), hut_model()): the next batch's Dunlending round house, longhouse and
@@ -231,8 +231,7 @@ static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: Stri
 	var name: String = str(catalogue.rooms[room].get("name", ""))
 	if WordLists.rx("settlements.TENT").search(name) != null:
 		return false
-	var patch: Dictionary = overlay.resolve(catalogue, room)
-	var own: bool = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", ""))) == DUNLAND_CULTURE
+	var own: bool = PlacePeople.kit_culture(catalogue, room) == DUNLAND_CULTURE
 	if own and WordLists.rx("settlements.DUNLAND_BUILDING").search(name) != null:
 		return true
 	var space: StringName = settlement_of(catalogue.layout, room)
@@ -247,32 +246,30 @@ static func settlement_of(laid: MapLayout, room: String) -> StringName:
 		space = laid.parent_of(space)
 	return space
 
-## Whether room `id` (resolved `patch`) stands in a village of a timber culture (MaterialRule.TIMBER_CULTURES, FIX.440): its own readings'
-## culture over its region's, else the people of the settlement's space it is in (Settlements.settlement_culture(): a hut whose words name
+## Whether room `id` (resolved `patch`) stands in a village of a timber culture (MaterialRule.TIMBER_CULTURES, FIX.440): its people where a word
+## of the room or its site names them (PlacePeople.read_culture()), else the people of the settlement's space it is in (Settlements.settlement_culture(): a hut whose words name
 ## nobody is still the village's). A built place of such a people closes with fences and earth, not the terrain's dressed stone.
 ## A stopgap owed to the bake: deleted when city floors and inner boundaries move to the bake (FIX.450).
-static func timber_village(catalogue: MapCatalogue, overlay: MapOverlay, id: String, patch: Dictionary, laid: MapLayout) -> bool:
-	var own: String = WallKitRule.culture_of(patch.get("materials"), "")
+static func timber_village(catalogue: MapCatalogue, overlay: MapOverlay, id: String, _patch: Dictionary, laid: MapLayout) -> bool:
+	var own: String = PlacePeople.read_culture(catalogue, id)
 	if own.is_empty() and laid != null:
 		var space: StringName = laid.space_of(id)
 		if space != MapLayout.WORLD:
 			own = Settlements.settlement_culture(catalogue, overlay, space)
 	return own in MaterialRule.TIMBER_CULTURES
 
-## A settlement's people: the culture most of its rooms' readings name (`materials.culture`), else the one their regions give
-## (WallKitRule.culture_of()), "" for none. A room of the Dunlending village under the Misty Mountains (13966) names none of
+## A settlement's people: the one most of its rooms are read to be built by (PlacePeople.read_culture()), else the one their places give
+## (PlacePeople.kit_culture()), "" for none. A room of the Dunlending village under the Misty Mountains (13966) names none of
 ## its own while its houses (13963, 13970) are the Dunlendings'.
-static func settlement_culture(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> String:
+static func settlement_culture(catalogue: MapCatalogue, _overlay: MapOverlay, space: StringName) -> String:
 	var read: Dictionary = {}
 	var given: Dictionary = {}
 	for member: Variant in catalogue.layout.space(space).get("members", []):
 		if not catalogue.rooms.has(str(member)):
 			continue
-		var patch: Dictionary = overlay.resolve(catalogue, str(member))
-		var materials: Variant = patch.get("materials")
-		var own: String = str((materials as Dictionary).get("culture", "")) if materials is Dictionary else ""
+		var own: String = PlacePeople.read_culture(catalogue, str(member))
 		var tally: Dictionary = read if not own.is_empty() else given
-		var culture: String = WallKitRule.culture_of(materials, str(patch.get("culture", "")))
+		var culture: String = PlacePeople.kit_culture(catalogue, str(member))
 		if not culture.is_empty():
 			tally[culture] = int(tally.get(culture, 0)) + 1
 	var most: String = ""
@@ -409,11 +406,11 @@ const REGION_STEPS: int = 6
 static func region_around(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> String:
 	return nearest_named(catalogue, rooms, func(room: String) -> String: return overlay.region_of(catalogue, room))
 
-## Who built the place a building stands in: the culture its own rooms' places name (MapOverlay.place_culture()), or else the one named by
+## Who built the place a building stands in: the people its own rooms are built by (PlacePeople.kit_culture()), or else the one named by
 ## the nearest rooms out through its exits (region_around()'s walk). A room the map gives no area (an instance's inner rooms, Naril's
 ## Chambers in Rivendell) is in the place of the rooms about it. "" where none is found.
-static func culture_around(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> String:
-	return nearest_named(catalogue, rooms, func(room: String) -> String: return overlay.place_culture(catalogue, room))
+static func culture_around(catalogue: MapCatalogue, _overlay: MapOverlay, rooms: Array) -> String:
+	return nearest_named(catalogue, rooms, func(room: String) -> String: return PlacePeople.kit_culture(catalogue, room))
 
 ## What `reading` (a room id -> a word, "" for none) names for the rooms, or else for the nearest rooms out through their exits, the most
 ## of them where several are as near, up to REGION_STEPS away. "" where none is found.

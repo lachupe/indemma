@@ -56,6 +56,8 @@
 # points here):
 #   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only)
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
+#   2. people (python3 -m bake.folk write)       the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
+#                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
 #   3. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
 #                                                 the bake's --settle and --census (there was no step 4 after BAKE.7: two starts became one)
 #   4. edges (bake/steps/bake_edges.gd, Godot)   data/world/edges.json.gz's table in the scratch folder: every side one edge (borders P1.1); the land reads it
@@ -164,16 +166,17 @@ if (( probe )); then
   declare -a ptimes=()
   # steps 3 and 4, the Godot inputs (the reading facts are Python, and no Godot step reads them): recipe.py's own commands. Every Godot
   # step's output is probed (stale.PROBED; FIX.428: without step 4 a change of the edge step's code landed with no bake).
-  pedges=()
+  pedges=() ppeople=()
   while IFS=$'\t' read -r title line; do
-    [[ "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
+    [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
     eval "words=($line)"
-    pstep=3; [[ "$title" == "edges"* ]] && pstep=4
+    pstep=3; [[ "$title" == "edges"* ]] && pstep=4; [[ "$title" == "people"* ]] && pstep=2
     echo "[$pstep] probe: $title"; printf '    nice -n %s %q' "$NICE" "${words[0]}"; printf ' %q' "${words[@]:1}"; echo
     (( run )) || continue
     t=$(date +%s); nice -n "$NICE" "${words[@]}" > "$probed/step$pstep.log" 2>&1 \
       || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step$pstep.log" | sed 's/^/      /' >&2; exit 1; }
     if [[ "$title" == "edges"* ]]; then ptimes+=("edges: $(( $(date +%s) - t )) s"); pedges=("edges=$probed/edges.json.gz")
+    elif [[ "$title" == "people"* ]]; then ppeople=("people=$probed/people.json")
     else ptimes+=("settle + census: $(( $(date +%s) - t )) s"); fi
   done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$probed")
   pledges=()
@@ -187,7 +190,7 @@ if (( probe )); then
       pledges=("ledges=$probed/ledges.json")
       # FIX.795: the way records on that land too (their own Godot step), the cave shell's rooms from the probe's edge table
       python3 -m bake.way_records shell-rooms "--edges=$probed/edges.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" > "$probed/step6w.log" 2>&1 \
-        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" "--edges=$probed/edges.json.gz") \
+        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" "--edges=$probed/edges.json.gz" "--people=$probed/people.json") \
         && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6w.log" 2>&1 \
         || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6w.log" | sed 's/^/      /' >&2; exit 1; }
       pledges+=("ways=$probed/ways.json.gz")
@@ -200,7 +203,7 @@ if (( probe )); then
   preadings="data/world/reading_facts.json"; (( trial )) && preadings="$pk/reading_facts.json"
   [[ -f "$preadings" ]] && preadings=("readings=$preadings") || preadings=()
   python3 bake/stale.py probe "$world" --keep "$pk" --state "$pk/state.json" "map=$map" "arda=$arda" "settle=$probed/settle_input.json" \
-    "census=$probed/census_storyoff.json" "${pedges[@]}" "${preadings[@]}" "${pledges[@]}" | tee "$probed/verdict.txt"
+    "census=$probed/census_storyoff.json" "${pedges[@]}" "${ppeople[@]}" "${preadings[@]}" "${pledges[@]}" | tee "$probed/verdict.txt"
   code=${PIPESTATUS[0]}
   echo "probe: $(( $(date +%s) - pstart )) s ($(IFS=,; echo "${ptimes[*]}"))"
   (( code == 0 )) && exit 0 || exit 3
@@ -223,7 +226,7 @@ else
   if [[ -n "$kept" ]]; then work="$kept"; elif [[ -n "$tkeep" ]]; then work="$tkeep"
   elif (( keep && ! trial )); then work="$keeps/<when>"; else work="$SCRATCH/release-bake.XXXXXX"; fi
 fi
-settle="$work/settle_input.json" census="$work/census_storyoff.json" land="$work/land" ledges="$work/ledges.json"
+settle="$work/settle_input.json" census="$work/census_storyoff.json" land="$work/land" ledges="$work/ledges.json" people="$work/people.json"
 # FIX.880: a release that fails keeps what it made. Failed after stage 1 (a Godot step, the world bake's own rule checks, found land,
 # the verify): the keep folder gets the failed attempt's state (bake/stale.py attempt: what it baked from, stage 1's run, stage 2's
 # run as far as it got), and the next release into the same world continues in this folder from where stale.py plan says the change
@@ -242,7 +245,7 @@ attempt_kept() {
     [[ -d "$r1" ]] || r1=-
     [[ -n "$r2" && -d "$r2" ]] || r2=-
     python3 bake/stale.py attempt "$work" "$world" "$current" "$r1" "$r2" "map=$map" "arda=$arda" "settle=$settle" "census=$census" \
-      "edges=$work/edges.json.gz" "readings=$readings_file" "ledges=$ledges" "ways=$work/ways.json.gz" >&2
+      "edges=$work/edges.json.gz" "readings=$readings_file" "ledges=$ledges" "ways=$work/ways.json.gz" "people=$people" >&2
   elif (( current < 5 )) && [[ -f "$work/state.json.running" ]]; then
     mv "$work/state.json.running" "$work/state.json"
   fi
@@ -266,7 +269,7 @@ step() {
   echo "    nice -n $NICE $line"
   (( run )) || return 0
   current="$number"
-  local log="$work/step$number.log" start=$(date +%s) code
+  local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - start ))
@@ -287,17 +290,19 @@ plan() {
   local stage="$1"; shift
   if [[ -z "$kept" ]] || (( ! run )); then echo "full - $( [[ -n "$kept" ]] && echo "decided after step 3" || echo "no kept release (--full, a trial without --keep, or none for $world's bake)")"; return; fi
   python3 bake/stale.py plan "$world" --keep "$work" --state "$work/state.json.running" --stage "$stage" "map=$map" "arda=$arda" "settle=$settle" "census=$census" "edges=$work/edges.json.gz" \
-    "readings=$readings_file" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
+    "people=$people" "readings=$readings_file" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
 }
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
 
 echo "release bake of $world from $map$( (( run )) || echo ' (a dry run: --run runs it)')$( [[ -n "$kept" ]] && echo ", continuing the kept release in $work")"
 if (( found )); then step 1 "found pass 1" tools/found_refresh.sh "--map=$map"; else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
-# Steps 2-4, the inputs (recipe.py inputs): one shell-quoted command per line, read back into words.
+# Steps 2-4, the inputs (recipe.py inputs): one shell-quoted command per line, read back into words. The people step (O1) is part of
+# step 2 (Python, seconds, before any Godot step): its own log, step2p.log.
 number=2
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
+  if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work" "${facts[@]}")
@@ -313,7 +318,7 @@ runs=("MUME_BAKE_RUNS=$work/runs")
 world_snaps=(); (( keep )) && world_snaps=(--snapshots)
 bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv, one word per line, as recipe.py has it
   local tier="$1"; shift
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$work/edges.json.gz" "--arda=$arda" \
+  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$work/edges.json.gz" "--people=$people" "--arda=$arda" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
 # FEAT.163 step 3: the surface's tiles kept in the keep folder; after a hand height edit alone only the tiles it touches are solved again
@@ -368,7 +373,7 @@ step 6 "ledge courses on that land" "${ledge_command[@]}"
 # cave shell seats them (bake/way_records.py), into the world's ways.json.gz
 ways="$work/ways.json.gz" shell_rooms="$work/shell_rooms.json"
 step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$work/edges.json.gz" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms" "--edges=$work/edges.json.gz")
+mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms" "--edges=$work/edges.json.gz" "--people=$people")
 step 6 "way records on that land" "${ways_command[@]}"
 if (( run && from <= 7 )) && [[ "$start1" != skip ]]; then   # a rerun from 8 has no stage-1 run to name
   landrun="$(run_of "$work/step5.log")"
