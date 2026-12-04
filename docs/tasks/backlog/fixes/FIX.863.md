@@ -8,7 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "0caef9a93255 2026-12-04"
 stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.863 on a main checkout with a Godot slot"
+prove_by: "startup_monitor_smoke"
 ---
 
 # FIX.863 — Start-up Details window jumps in size and place as its step words change

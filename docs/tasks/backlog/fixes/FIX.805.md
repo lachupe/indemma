@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "fd895d71ed7d 2026-12-04"
 stage: "shots"
 branch: "fix/lane7-figures"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.805 on a main checkout with a Godot slot"
+prove_by: "room_mobs_smoke,test_fact_owners.py"
 ---
 
 # FIX.805 — How big a figure is: one size table, not two size-word tables and five height literals

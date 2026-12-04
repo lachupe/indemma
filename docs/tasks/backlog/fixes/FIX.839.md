@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "cd78c7bed111 2026-12-03"
 stage: "shots"
 branch: "fix/net-fuzz-470"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.839 on a main checkout with a Godot slot"
+prove_by: "architecture_smoke,net_fuzz_smoke,protocol_decoder_smoke"
 ---
 
 # FIX.839 — Link edge: every field a package reader reads typed in the decoder's shape table, raw casts ratcheted (audit A8)

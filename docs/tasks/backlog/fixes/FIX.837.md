@@ -8,7 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "e869397a2377 2026-12-03"
 stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.837 on a main checkout with a Godot slot"
+prove_by: "live_capture_smoke"
 ---
 
 # FIX.837 — A pattern that does not compile prints a Godot ERROR beside its own named problem (live_capture.gd:230); show_error off where the caller reports
