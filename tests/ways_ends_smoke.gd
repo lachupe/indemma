@@ -239,6 +239,9 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			root.add_child(view)
 			var model: String = GroundWayBuilder.stair_model(view, direction, anchor)
 			if model.is_empty():
+				# The records say a hand-picked model is drawn here (the user's "This one MUST be there"): the drawer must lay it.
+				if piece == "model":
+					bad.append("%s %s: the records draw a hand-picked model here, the drawer lays none" % [id, direction])
 				view.queue_free()
 				continue
 			var found: MeshInstance3D = null
@@ -267,7 +270,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 				bad.append("%s %s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, direction, model, placed, standing, ground, top, head.y])
 			view.queue_free()
 	print("  stair models on ways over the ground: %d laid" % laid)
-	check(bad.is_empty(), "every stair model of a way over the ground is laid on it, foot on the ground, top at the floor (%d laid: %s)" % [laid, bad.slice(0, 8)])
+	check(laid > 0 and bad.is_empty(), "every stair model of a way over the ground is laid on it, foot on the ground, top at the floor (%d laid: %s)" % [laid, bad.slice(0, 8)])
 
 func run() -> void:
 	var map_path: String = real_map_path()

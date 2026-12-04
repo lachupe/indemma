@@ -790,7 +790,7 @@ var _cuts: Dictionary = {}
 var _cuts_version: int = 0
 ## What was handed to the materials last: [the cuts as handed, global_position, origin]; handed again only when it changes.
 var _cuts_pushed: Array = []
-## The window's rooms and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
+## The window's marked rooms (LandHoles.marked_ids()) and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
 var _holes_key: Array = []
 var _window: WeakRef = null
 
@@ -873,7 +873,7 @@ func follow_way_holes() -> void:
 	var policy: DiscoveryPolicy = window.catalogue.discovery if window.catalogue != null else null
 	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
 		policy.secrets_changed.connect(_secret_found)
-	var key: Array = [window.views.size(), LandHoles.version, window.origin]
+	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
 	if key != _holes_key:
 		_holes_key = key
 		var plan: Array[Rect2] = []

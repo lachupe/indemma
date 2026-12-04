@@ -41,6 +41,17 @@ static func opening_of(view: MapRoomView) -> Rect2:
 		box = Rect2(flat, Vector2.ZERO) if i == 0 else box.expand(flat)
 	return box
 
+## The ids of the rooms in `views` (MapWindow.views) whose way down is marked and that stand in the tree: the land gathers its holes
+## again whenever this changes (WorldTerrain.follow_way_holes()), so a marked room leaving the window as an unmarked one joins (the
+## window's size unchanged) drops its hole, never a cut left with no well under it (FIX.893's flat blue hole).
+static func marked_ids(views: Dictionary) -> PackedStringArray:
+	var ids := PackedStringArray()
+	for key: Variant in views:
+		var view: MapRoomView = views[key] as MapRoomView
+		if view != null and view.is_inside_tree() and view.has_meta(META):
+			ids.append(str(key))
+	return ids
+
 ## The openings of the rooms in `views` (MapWindow.views) the land cuts, in the world (x, z: Godot's global frame), each boxed: a
 ## room in the tree, its way down marked and shown (a hidden way not found keeps its land whole, as its well is hidden, MapRoomView
 ## .build_vertical_exit()).

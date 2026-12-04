@@ -8,7 +8,8 @@ extends "res://tests/test_support.gd"
 #   - the marked opening is the way's hole cut RoomWays.OPENING_MARGIN past, carried by the way's frame into the room's;
 #   - gathered, it stands at its place in the world; in plan units and back it is the same rectangle;
 #   - handed to the land, the land's materials hold it, rounded; a plate's cut (any rectangle, another key) sharp, beside it;
-#   - a hidden way down not found (its well hidden) keeps its land whole; a way no longer covered drops its mark.
+#   - a hidden way down not found (its well hidden) keeps its land whole; a way no longer covered drops its mark;
+#   - a marked room swapped out of the window for an unmarked one (same count) has the land gather again, its hole gone.
 # The real map's room (12926's stairs, its well, no painting on the land): door_ways_down_smoke.
 #
 #   ./run.sh --headless --script tests/land_holes_smoke.gd
@@ -75,6 +76,20 @@ func run() -> void:
 	hidden.stair_frames["down"] = pieces
 	LandHoles.mark(hidden, Transform3D.IDENTITY, anchor)
 	check(LandHoles.of_views({"1": view, "2": hidden}).size() == 1, "a hidden way down not found keeps its land whole")
+	# A marked room leaves the window as an unmarked one joins, the window's size unchanged: the land gathers again (the key the
+	# land re-gathers on changes) and the old hole goes with its room.
+	var plain := MapRoomView.new()
+	plain.id = "3"
+	root.add_child(plain)
+	var other := MapRoomView.new()
+	other.id = "4"
+	root.add_child(other)
+	var was: PackedStringArray = LandHoles.marked_ids({"1": view, "3": plain})
+	var now: PackedStringArray = LandHoles.marked_ids({"3": plain, "4": other})
+	check(was != now and LandHoles.of_views({"3": plain}).is_empty(),
+		"a marked room leaving the window as an unmarked one joins changes what the land gathers on (%s -> %s), and its hole goes" % [was, now])
+	plain.queue_free()
+	other.queue_free()
 	var before: int = LandHoles.version
 	LandHoles.forget(view)
 	check(LandHoles.version > before and not LandHoles.opening_of(view).has_area() and LandHoles.of_views({"1": view}).is_empty(),
