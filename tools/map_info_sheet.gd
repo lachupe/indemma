@@ -43,9 +43,6 @@ var grounds: Array[Color] = []
 
 func _initialize() -> void: call_deferred("run")
 
-func ink(token: StringName) -> Color:
-	return minimap.ink(token)
-
 func run() -> void:
 	var map_path: String = HeadlessWorld.require()
 	out = HeadlessWorld.argument("out")
@@ -69,11 +66,11 @@ func run() -> void:
 	minimap.show_all = true
 	minimap.registry = LandmarkRegistry.read()
 	minimap.show_map(catalogue, loaded["overlay"])
-	backdrop.color = ink(&"map_ground")
+	backdrop.color = minimap.ink(&"map_ground")
 	font = minimap.get_theme_default_font()
 	# The legend's grounds: a field's, a forest's and a town street's squares as the minimap colours them.
 	for id: String in ["118020", "118127", "110720"]:
-		grounds.append(minimap.look(id)["colour"] if catalogue.rooms.has(id) else ink(&"map_ground"))
+		grounds.append(minimap.look(id)["colour"] if catalogue.rooms.has(id) else minimap.ink(&"map_ground"))
 	var overlay := Node2D.new()
 	root.add_child(overlay)
 	# The legends.
@@ -117,24 +114,24 @@ func shot(overlay: Node2D, region: Rect2, name: String) -> void:
 	print("map_info_sheet: ", name)
 
 func text(canvas: CanvasItem, at: Vector2, words: String, pixels: int, colour: Color = Color.TRANSPARENT) -> void:
-	canvas.draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 3, ink(&"map_rim"))
-	canvas.draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, ink(&"map_name") if colour.a == 0.0 else colour)
+	canvas.draw_string_outline(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, 3, minimap.ink(&"map_rim"))
+	canvas.draw_string(font, at, words, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels, minimap.ink(&"map_name") if colour.a == 0.0 else colour)
 
 ## One legend cell: the glyph at 40 px on a paper square, then in a large map's square (23 px) and a corner's (15 px),
 ## each on a field's, a forest's and a street's ground.
 func legend_cell(canvas: CanvasItem, kind: StringName, at: Vector2, style: MapInfoGlyphs.Style) -> void:
 	var big := Rect2(at, Vector2(48, 48))
 	canvas.draw_rect(big, grounds[0])
-	MapInfoGlyphs.draw(canvas, kind, big.get_center(), 34.0, style, ink)
+	MapInfoGlyphs.draw(canvas, kind, big.get_center(), 34.0, style, minimap.ink)
 	var x: float = at.x + 58.0
 	for step: float in [LARGE_CELL, CORNER_SIDE / 17.0]:
 		for ground: Color in grounds:
 			var box := Rect2(Vector2(x, at.y + 24.0 - step * 0.5), Vector2.ONE * step)
 			canvas.draw_rect(box, ground)
-			canvas.draw_rect(box, ink(&"map_wall"), false, 1.0)
+			canvas.draw_rect(box, minimap.ink(&"map_wall"), false, 1.0)
 			var group: StringName = &"note" if kind == &"note" else (&"mob" if kind in MapInfoGlyphs.MOB_KINDS else &"load")
 			var size: float = step * (0.42 if group == &"load" else 0.36)
-			MapInfoGlyphs.draw(canvas, kind, box.get_center() + MapInfoGlyphs.slot(group) * step, size, style, ink)
+			MapInfoGlyphs.draw(canvas, kind, box.get_center() + MapInfoGlyphs.slot(group) * step, size, style, minimap.ink)
 			x += step + 4.0
 		x += 8.0
 
@@ -166,10 +163,10 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 			for step: float in [48.0, LARGE_CELL, CORNER_SIDE / 17.0]:
 				var top: float = y + 24.0 - step * 0.5
 				canvas.draw_rect(Rect2(Vector2(x, top), Vector2(step * 2.0, step)), grounds[0])
-				canvas.draw_line(Vector2(x + step * 0.5, top + step * 0.5), Vector2(x + step * 1.5, top + step * 0.5), ink(&"map_road"), maxf(1.0, step * 0.22))
+				canvas.draw_line(Vector2(x + step * 0.5, top + step * 0.5), Vector2(x + step * 1.5, top + step * 0.5), minimap.ink(&"map_road"), maxf(1.0, step * 0.22))
 				var pen: float = maxf(1.5, step * 0.13)
-				MapInfoGlyphs.draw_exit_wall(canvas, Vector2(x + step, top), Vector2(x + step, top + step), kind, SETS[i][1], pen, ink)
-				canvas.draw_rect(Rect2(Vector2(x, top), Vector2(step * 2.0, step)), ink(&"map_wall"), false, pen)
+				MapInfoGlyphs.draw_exit_wall(canvas, Vector2(x + step, top), Vector2(x + step, top + step), kind, SETS[i][1], pen, minimap.ink)
+				canvas.draw_rect(Rect2(Vector2(x, top), Vector2(step * 2.0, step)), minimap.ink(&"map_wall"), false, pen)
 				x += step * 2.0 + 14.0
 		y += 56.0
 	y += 20.0
@@ -184,8 +181,8 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 				for ground: Color in [grounds[0], grounds[1]]:
 					var box := Rect2(Vector2(x, y + 24.0 - step * 0.5), Vector2.ONE * step)
 					canvas.draw_rect(box, ground)
-					MapInfoGlyphs.draw_room_mark(canvas, box, kind, SETS[i][2], ink)
-					canvas.draw_rect(box, ink(&"map_wall"), false, maxf(1.0, step * 0.06))
+					MapInfoGlyphs.draw_room_mark(canvas, box, kind, SETS[i][2], minimap.ink)
+					canvas.draw_rect(box, minimap.ink(&"map_wall"), false, maxf(1.0, step * 0.06))
 					x += step + 4.0
 				x += 10.0
 		y += 56.0
@@ -209,11 +206,11 @@ func draw_info(canvas: CanvasItem) -> void:
 		var fields: Dictionary = room.get("fields", {})
 		var first: Callable = func(key: String) -> String: return str((fields.get(key, [""]) as Array)[0]) if not (fields.get(key, []) as Array).is_empty() else ""
 		if first.call("light") == "DARK":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"dark", SETS[current][2], ink)
+			MapInfoGlyphs.draw_room_mark(canvas, box, &"dark", SETS[current][2], minimap.ink)
 		if first.call("ridable") == "NOT_RIDABLE":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], ink)
+			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink)
 		if first.call("sundeath") == "NO_SUNDEATH":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"nosun", SETS[current][2], ink)
+			MapInfoGlyphs.draw_room_mark(canvas, box, &"nosun", SETS[current][2], minimap.ink)
 		var exits: Dictionary = room.get("exits", {})
 		for side: String in SIDES:
 			var kind: StringName = &""
@@ -224,7 +221,7 @@ func draw_info(canvas: CanvasItem) -> void:
 				continue
 			var corners: Array[Vector2] = [box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)]
 			MapInfoGlyphs.draw_exit_wall(canvas, corners[SIDES[side]], corners[(SIDES[side] + 1) % 4], kind, SETS[current][1],
-				maxf(1.5, step * 0.13), ink)
+				maxf(1.5, step * 0.13), minimap.ink)
 		var note: String = first.call("note").strip_edges()
 		var loads: Array = fields.get("loadflag", [])
 		var mobs: Array = fields.get("mobflag", [])
@@ -263,7 +260,7 @@ func draw_info(canvas: CanvasItem) -> void:
 			elif not note.is_empty():
 				words.append({"at": box, "text": note.get_slice("\n", 0).left(28), "tone": &"map_name"})
 	for glyph: Array in glyphs:
-		MapInfoGlyphs.draw(canvas, glyph[0], glyph[1], glyph[2], style, ink)
+		MapInfoGlyphs.draw(canvas, glyph[0], glyph[1], glyph[2], style, minimap.ink)
 	var taken: Array[Rect2] = []
 	var pixels: int = 12
 	for word: Dictionary in words:
@@ -276,7 +273,7 @@ func draw_info(canvas: CanvasItem) -> void:
 		if not clear:
 			continue
 		taken.append(spot)
-		text(canvas, Vector2(spot.position.x, spot.end.y - pixels * 0.3), word["text"], pixels, Color(ink(word["tone"]).lightened(0.35), 1.0))
+		text(canvas, Vector2(spot.position.x, spot.end.y - pixels * 0.3), word["text"], pixels, Color(minimap.ink(word["tone"]).lightened(0.35), 1.0))
 
 ## One 3D floating tag example: a plain ground in 3D seen as the high view sees it, four tags over room centres drawn
 ## as the place labels are (screen-sized pale words over a dark outline, PlaceLabelView), each with its glyph.
@@ -286,9 +283,9 @@ func tag_3d(overlay: Node2D, backdrop: ColorRect) -> void:
 	root.add_child(world)
 	var environment := Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = ink(&"map_ground")
+	environment.background_color = minimap.ink(&"map_ground")
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = ink(&"map_name")
+	environment.ambient_light_color = minimap.ink(&"map_name")
 	environment.ambient_light_energy = 0.5
 	var env_node := WorldEnvironment.new()
 	env_node.environment = environment
@@ -320,10 +317,10 @@ func tag_3d(overlay: Node2D, backdrop: ColorRect) -> void:
 			var words: String = tag[2]
 			var width: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceLabelView.PIXELS)).x if not words.is_empty() else 0.0
 			var left: float = at.x - (18.0 + width) * 0.5
-			MapInfoGlyphs.draw(overlay, tag[1], Vector2(left + 8.0, at.y), 16.0, MapInfoGlyphs.Style.BARE, ink)
+			MapInfoGlyphs.draw(overlay, tag[1], Vector2(left + 8.0, at.y), 16.0, MapInfoGlyphs.Style.BARE, minimap.ink)
 			if not words.is_empty():
 				var base := Vector2(left + 20.0, at.y + PlaceLabelView.PIXELS * 0.35)
-				overlay.draw_string_outline(font, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceLabelView.PIXELS), 6, ink(&"map_rim"))
-				overlay.draw_string(font, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceLabelView.PIXELS), ink(&"map_name"))
+				overlay.draw_string_outline(font, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceLabelView.PIXELS), 6, minimap.ink(&"map_rim"))
+				overlay.draw_string(font, base, words, HORIZONTAL_ALIGNMENT_LEFT, -1, int(PlaceLabelView.PIXELS), minimap.ink(&"map_name"))
 		text(overlay, Vector2(316, 305), "3D tags over the room and its neighbours, in the place labels' style (14 px words, dark outline): herb, note, deathtrap, treasure", 16))
 	await shot(overlay, Rect2(Vector2(300, 275), Vector2(1100, 700)), "tag-3d.png")
