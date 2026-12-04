@@ -83,7 +83,7 @@ the next build): `<storage>/releases/<version>/{linux,windows}`.
    pulling), indemma-libs' commit (`main` unless `libs_ref`) and the bytes of the tracked native sources and release
    build files (`tools/release/native_store.py key`).
 2. **Store**: if the draft `ci-native` holds `native-<platform>-<key16>.tar.gz`, it is fetched and its sums and key
-   checked; nothing is pulled or built (a hit takes seconds).
+   checked; nothing is pulled or built (2026-12-04: a run that builds takes about 6 minutes, a hit 37 seconds).
 3. **Build** on a miss: pull the builder, `tools/release/native.sh --no-fetch` (Windows: with wine, so `loadcheck.exe`
    loads each DLL), then the checks (`native_store.py check`: x86_64 ELF/PE, the entry symbols the `.gdextension` files
    load, a DLL's COFF stamp 0, no Qt/libstdc++/MinGW runtime imported).
@@ -101,9 +101,10 @@ worth caching — the expensive part, Qt Core, is in the builder image.
 
 `tools/release/native.sh` (and so `build.sh`) asks the store first: a checkout whose key is stored (committed native
 sources, indemma-libs clean at the same commit, the builder pulled from the registry) gets CI's libraries, checked, and
-builds nothing; else it builds as before (`--no-fetch` forces the build). The builders live in ONE private package,
-`indemma-builder`, connected to the game repository; the workflow can pull it only once the package grants the
-repository Actions read access (package settings, "Manage Actions access"; there is no API for it).
+builds nothing; else it builds as before (`--no-fetch` forces the build). CI's libraries and the test machine's are the
+same bytes for one key (checked 2026-12-04). The builders live in ONE private package, `indemma-builder`, connected to
+the game repository, which has Actions read access (package settings, "Manage Actions access"; there is no API for it:
+a new builder package needs that click again).
 `tools/release/push_builders.sh --apply` pushes a rebuilt image into it.
 
 ## The six cases
