@@ -45,7 +45,7 @@ func make_map() -> Array:
 	add_room(map, "2", [1, 0, 0], "INDOORS", "A side room.", {"west": exit_to("1", "door")})
 	add_room(map, "3", [0, 1, 0], "INDOORS", "A closet.", {})
 	add_room(map, "5", [0, 0, 1], "INDOORS", "An attic.", {"down": exit_to("1", "hatch")})
-	add_room(map, "10", [10, 0, 0], "FIELD", "A meadow.", {"east": exit_to("11")})
+	add_room(map, "10", [10, 0, 0], "FIELD", "A meadow.", {"east": exit_to("11"), "unknown": exit_to("11")})   # FIX.833: a way with no side
 	add_room(map, "11", [11, 0, 0], "FIELD", "Another meadow.", {"west": exit_to("10")})
 	add_room(map, "20", [20, 0, 0], "ROAD", "A road.", {"east": exit_to("21", "", ["ROAD"])})
 	add_room(map, "21", [21, 0, 0], "ROAD", "A road.", {"west": exit_to("20", "", ["ROAD"])})
@@ -178,6 +178,10 @@ func run() -> void:
 	# T11: baked once, read without asking again.
 	var path: String = test_path("edge_kinds_smoke.json.gz")
 	var table: Dictionary = EdgeTable.build(owner, map)
+	# FIX.833: an exit of direction `unknown` has no side: listed in the table's `unplaced` and the bake's report, never a record
+	check_eq(JSON.stringify(table["unplaced"]), JSON.stringify([{"room": "10", "dir": "unknown", "to": ["11"]}]), "an unknown-direction exit is listed unplaced")
+	check(edges.all(func(edge: EdgeWay) -> bool: return edge.dir_a != "unknown" and edge.dir_b != "unknown"), "an unknown-direction exit is drawn on no record")
+	check("counts.unplaced: 1 " in EdgeTable.report(edges, table["unplaced"]), "the bake's report lists the unplaced exits")
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	file.store_buffer(EdgeTable.encode(table))
 	file.close()

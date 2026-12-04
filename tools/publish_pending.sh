@@ -16,9 +16,9 @@
 #     sent and land.sh --bake bakes the stale stages and verifies; else the release verify runs here (bake/release.sh --run --no-found
 #     --no-push --from=10: the verify and its stamp) and a verified world goes on to the push below. A verify that fails again
 #     sends nothing, exit 2, and the package stops.
-#   - anything else sends nothing (exit 0): published already (1), not one world (3: a stale grid, another bake's files), or an
-#     input changed: bake/stale.py plans the recovery, and calls a world whose grid is not
-#     the one its world.json names stale.
+#   - anything else sends nothing (exit 0): published already (1), not one world (3: a stale grid, another bake's files, or a
+#     release that failed part way through its world bake), or an input changed: bake/stale.py plans the recovery, and calls a world
+#     whose grid is not the one its world.json names stale; the release continues the failed release's kept stages (FIX.880).
 # The last line says what was done.
 set -uo pipefail
 cd "$(dirname "$0")/.."

@@ -17,7 +17,7 @@ STONY = ("mountains", "rock")
 def choose(ctx, hi, lo, letter_of, pr, bank, owner=None):
     """(angle in degrees, why) of the face between `hi` and `lo` (room ids of the region `ctx`; `letter_of` {room: its side's letter},
     `pr` the pair's record, `bank` whether it is a cut bank over water, `owner` the abrupt face's owner (abrupt_face.OWNERS) or None)."""
-    from bake import planes_faces as pf         # (here: planes_faces pins the hash seed; the stage imports this module before the bake's run)
+    from bake import planes_faces as pf         # (here: planes_faces imports this module, a cycle at the top)
     words, rooms, klass, prim_rooms = ctx.words, ctx.rooms, ctx.klass, ctx.prim_rooms
     ang, src = None, None
     for i in (hi, lo):

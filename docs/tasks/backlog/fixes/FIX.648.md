@@ -1,7 +1,7 @@
 ---
 id: "FIX.648"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -9,6 +9,7 @@ owner: "unassigned"
 stage: "user"
 stage_note: "verified 2026-12-02: its smoke passes on main (UI Fixes' --no-cache triage, storage/tmp/reds-triage); test-red ticket, user to close"
 proven: "272b8c6a953d 2026-12-02 rules_build_smoke"
+landed: "62b5b10ea82d 2026-12-04"
 ---
 
 # FIX.648 — Entranceway (space:entranceway-home): its portal model floats 1.1 over its ground (rules_build_smoke)
@@ -31,11 +32,12 @@ Red on main at least since f59d87233 (old map; storage/tmp/smokes-main-1125: "sp
 
 ## Handoff / resume
 
-Updated: 2026-11-25 (Europe)
-Commit: fix/map1125-gate (the check made report-only)
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet; the check reports KNOWN FIX.648
-Validation: none
-Next action: find the cause and fix it
+Updated: 2026-12-03 (Europe)
+Commit: fix/cave-mouths-wide
+Implemented: nothing floats there any more: the red was the old map's (f59d87233); on the new map the Entranceway is a legend's home drawn
+as a door only (MAPEDIT.272, layout_hand), and the bake's building fronts leave no floating front (tests/building_fronts_ratchet.json
+`floating` {}). Its entry left the smoke's known list: the floating check is hard for it again.
+Validation: rules_build_smoke 2026-12-02 on main (the reds triage run kept in storage) and on this branch (storage/caves/wide-lane4/rb1): "floating
+with no foot 0", no KNOWN FIX.648 line.
+Next action: none
 Blockers / unverified: none

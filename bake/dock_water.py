@@ -76,18 +76,18 @@ def under(heights, doc):
 
 
 def pier_decks(C, final, levels, reach_of, docks, over):
-    """{room: its deck's top} for each room of water drawn as a deck over it by its words (a pier, a dock, a landing: DOCK_WORDS
-    on its name; the client's MapPresentation.waterfront_deck(), FIX.73's "Yes, a deck over the water"): `over` (water_bake.DOCK_OVER) over the highest water under
+    """{room: its deck's top} for each room of water drawn as a deck over it (a pier, a dock, a landing:
+    water_verdict.is_deck_room(), the client's MapPresentation.waterfront_deck(), FIX.73's "Yes, a deck over the water"): `over` (water_bake.DOCK_OVER) over the highest water under
     its rect, its own reach's or another's drawn into it (FIX.481: The Natural Pier on Celebrant 17143 and A Ruined Log Dock in the River
     Anduin 105885 stood at their own reach's level, their planks at it or 1.2 under the Anduin drawn over the room). The game stands the room
     there (GroundHeight.baked_floor()); its plate stays its water's level."""
     from bake.common import f16_up
     from bake.ctx import pt_of
-    from bake.water_verdict import DOCK_WORDS
+    from bake.water_verdict import is_deck_room
     out = {}
     for rid in reach_of:
         r = C.rooms.get(rid)
-        if str(rid).startswith("b") or rid in docks or r is None or r.get("realised") or not DOCK_WORDS.search(r.get("name", "")):
+        if str(rid).startswith("b") or rid in docks or r is None or r.get("realised") or not is_deck_room(r):
             continue
         w, s_, ww, hh = r["rect"]
         i0, j1 = pt_of(w, s_)

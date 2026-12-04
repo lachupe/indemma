@@ -166,6 +166,41 @@ def mouths_of(edges, values=RAISING):
     return out
 
 
+def up_bank_mouths(sites):
+    """The ways up out of a river into a cave (mouth_water.up_banks(), FIX.636: the bank side and the sill the instance rules gave them) as
+    bank mouths of this stage (FIX.645): each is tried as a bank mouth on its side, its terrace and pocket cut into the bank at its SILL over
+    the water (mouth_floor()), where the land behind stands a face over that sill (lay_bank() `up`); where none does, or the pocket does not
+    hold, nothing is laid and the game draws the rock at the water (mouth_choice `water_rock`, BankMouth). [{key, room, side, value, ground,
+    sill, up}], the key "room:up"."""
+    out = []
+    for up, bank in mouth_water.up_banks(sites).items():
+        letter = SIDES.get(str(bank.get("side", "")))
+        if letter in ("n", "e", "s", "w"):
+            out.append({"key": up, "room": up.rsplit(":", 1)[0], "side": letter, "value": BANK, "ground": "water",
+                        "sill": float(bank.get("sill", 0.0)), "up": True})
+    return out
+
+
+def seated_mouths(edges, sites, doc=None):
+    """THE mouths this stage seats: the edges' raising and bank mouths (mouths_of(SEATED)) and the ways up out of a river (up_bank_mouths());
+    with `doc` (mouth_seats.json as laid) the mouths its check holds (checked_mouths()). apply() lays these and --verify checks these."""
+    mouths = mouths_of(edges, SEATED) + up_bank_mouths(sites)
+    return mouths if doc is None else checked_mouths(mouths, doc)
+
+
+def checked_mouths(mouths, doc):
+    """The mouths of `mouths` the mouths' check holds (bake/verify.py mouth_faults(), laid_check()): every edge's; a way up out of a river only
+    where its seat was laid (`doc` seats): one with none is the rock at the water, no mouth of the land's (up_bank_mouths())."""
+    names = vocab.names(4)
+    seats = doc.get("seats") or {}
+    return [m for m in mouths if not m.get("up") or "%s:%s" % (m["room"], names[m["side"]]) in seats]
+
+
+def mouth_floor(m, plate):
+    """The floor the mouth `m` is cut at: its door's floor (door_floor()), and a way up out of a river's sill over it (its water, FIX.645)."""
+    return door_floor(plate) + float(m.get("sill", 0.0))
+
+
 def crawl_ways(sites):
     """The way keys of the crawl size (CRAWL_KINDS) in a sites.json document (bake/sites.py: each space's sites and their entrances, the
     entrance's `way` the edge key), a set; empty without one. One rule: the crawl opening is the site's culvert or burrow."""
@@ -980,6 +1015,20 @@ def _laid(row, new, hd, fields, keep, footprint, band, lift, along, run):
     return new.astype(np.float32), bits, row, footprint
 
 
+FACE_REACH = 2.0 * FACE_DEPTH                       # units behind a bank pocket's back its face is looked for (bank_face())
+UP_LOW = "the bank is no face over its sill: the rock at the water"   # a way up out of a river with nothing laid (up_bank_mouths())
+UP_LOOSE = "its pocket does not hold in the bank: the rock at the water"
+
+
+def bank_face(out, along, over, back):
+    """Whether a face stands behind a bank pocket whose front is `back` units past the side (`over`: the land minus the mouth's floor): across
+    the opening's width, within FACE_REACH behind the pocket's back, the land stands INSET_HEIGHT or more over the floor (its upper quarter:
+    the cliff's top, the opening and its lintel cut into it), never a body raised alone on a low bank (FIX.645: 12721's cliff yes, 4745's
+    grassy bank no). Pure."""
+    behind = (np.abs(along) < POCKET_HALF) & (out >= back + POCKET_DEPTH) & (out < back + POCKET_DEPTH + FACE_REACH)
+    return bool(behind.any()) and float(np.percentile(over[behind], 75)) >= INSET_HEIGHT - TOLERANCE
+
+
 def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     """One `bank` mouth (an opening in a water room's shore, where the shore rises in front of it: 11152 S, 71268 W) on its window of the land
     `h`: (new land, cut bits (the pocket's), a report row, the terrace's footprint and face). No stamp: a terrace (terrace()) cut into the
@@ -993,7 +1042,8 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     ex, ny = east_cells(box, ii), north_cells(box, jj)
     out, along, run = frame(plate, letter, ex, ny)
     hd = h.astype(np.float64)
-    base = np.full(hd.shape, door_floor(plate))
+    floor = mouth_floor(m, plate)
+    base = np.full(hd.shape, floor)
     shore = shore_of(out, along, wet)
     if shore is None:
         row["skipped"] = "no water before the bank mouth across its side's middle"
@@ -1005,6 +1055,9 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     half = (plate.get("part") or [CELL, CELL])[0 if letter in "ew" else 1] / 2.0
     cx, cy = middle(plate)
     back = shore + BANK_BACK
+    if m.get("up") and not bank_face(out, along, hd - floor, back):
+        row["skipped"] = UP_LOW
+        return None, None, row, None
     seat_xy = (cx + sx * (half + back) / CELL, cy + sy * (half + back) / CELL)
     held = keep | stand_any
     framed = mouth_frames.planned_half(dict(m, crawl=False))   # a bank's frame is never a crawl's (its row carries no `crawl`: 11152 S)
@@ -1015,7 +1068,7 @@ def lay_bank(m, plate, h, win, box, keep, stands, wet, roof=None, canyon=None):
     new = under_roof(new, roof, ~held)
     row["shore"] = round(shore, 2)
     mine = ((psi > -FACE_DEPTH) | area) & ~held
-    up, down = mouth_rim(new, mine, stood_of(mine, new, hd, base), door_floor(plate), **canyon_rim(canyon, door_floor(plate)))  # E21 rule 1
+    up, down = mouth_rim(new, mine, stood_of(mine, new, hd, base), floor, **canyon_rim(canyon, floor))  # E21 rule 1
     up_most, down_most = rim_most(m["value"])
     if up > up_most or down > down_most:
         row["unlaid"] = UNLAID["tear"]
@@ -1054,14 +1107,18 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
         plate = plates.get(m["room"])
         row = {"key": m["key"], "room": m["room"], "side": m["side"], "value": m["value"]}
         if plate is None or "c" not in plate or "f" not in plate:
-            rows.append(dict(row, unlaid=UNLAID["land"]))
+            rows.append(dict(row, **({"skipped": UP_LOW} if m.get("up") else {"unlaid": UNLAID["land"]})))
             continue
         shut = mouth_water.excluded(m, plate, plates, middle)
         if shut in (mouth_water.UNDER, mouth_water.FALLS):       # never seated: under the surface, the waterfall's own opening
             rows.append(dict(row, unlaid=UNLAID[shut]))
             continue
         m = dict(m, shut=shut) if shut else m       # under a bridge: as before this rule
-        band = taken_beyond(m, plate, plates)
+        floor = mouth_floor(m, plate)
+        if m.get("up") and shut:                    # a way up out of a river under a deck: the rock at the water
+            rows.append(dict(row, skipped=UP_LOW))
+            continue
+        band = taken_beyond(m, plate, plates) and not m.get("up")    # (its pocket is cut in its own room's bank, never a lip on the line)
         banked = m["value"] == BANK and not band
         win = window_of(plate, m["side"], box, BANK_IN / CELL if banked else WINDOW_IN)
         j0, j1, i0, i1 = win
@@ -1101,7 +1158,7 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
                     continue            # the room across the mouth's own way is no stand area of the land here (an instance, E8/E20)
                 stands.append((mask, float(np.median(fine[d0:d1, c0:c1])), str(oid) == str(m["room"])))
         before = fine[j0:j1, i0:i1].copy()
-        part_ = None if canyon is None else canyon_sunk(canyon[j0:j1, i0:i1], fine[j0:j1, i0:i1], door_floor(plate))
+        part_ = None if canyon is None else canyon_sunk(canyon[j0:j1, i0:i1], fine[j0:j1, i0:i1], floor)
         first = not banked and mouth_relief.hill_first(m, plate, before, win, box)
         hill = first and mouth_relief.HILLS_ON_FLAT
         if first and not hill:      # Fable 2026-12-02: a hillside way on land too low for a bare opening: the small closed rock
@@ -1112,6 +1169,10 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
             row["hill"] = True
         elif banked:
             new, bits, row, footprint = lay_bank(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, w_, roof[j0:j1, i0:i1], part_)
+            if m.get("up") and new is not None and "seat" not in row:     # all or nothing: a seated pocket in the bank, or the rock at the water
+                new, bits, footprint, row = None, None, None, dict(row, skipped=UP_LOOSE)
+                for k in ("unlaid", "unseated"):
+                    row.pop(k, None)
         else:
             new, bits, row, footprint = lay(m, plate, fine[j0:j1, i0:i1], win, box, keep, stands, walks, band, parts, roof[j0:j1, i0:i1],
                                             part_, others)
@@ -1138,7 +1199,7 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
             raised = mouth_relief.raised_mask(new, before)
             if raised.any():
                 row["raised"] = runs_of(raised, j0, i0)     # all the land it raised, past its footprint too (the census's round: FIX.548)
-            stood = stood_of(footprint, new, before, door_floor(plate))
+            stood = stood_of(footprint, new, before, floor)
             if stood.any():
                 row["stood"] = runs_of(stood, j0, i0)       # the land that stood as the face: its steps are the land's (mouth_rim())
             beside = ring(footprint) & ~footprint & (part_ > 0 if part_ is not None else False)
@@ -1200,7 +1261,7 @@ def laid_check(world, fine, plates, box, mouths):
     why}): the contract --verify holds the final land to (no later pass breaks a laid mouth; Held), read as the world stores it (stored())."""
     from bake import verify
     doc = world.load(SEATS)
-    _checked, faults = verify.mouth_faults(mouth_relief.as_laid(mouths, doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
+    _checked, faults = verify.mouth_faults(mouth_relief.as_laid(checked_mouths(mouths, doc), doc), plates, stored(fine), box, doc.get("seats", {}), None, set(doc.get("unlaid", {})),
                                            {m["key"] for m in mouths if m.get("crawl")}, doc.get("frames"))
     doc["faults_laid"] = dict(sorted(faults))
     world.dump(SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
@@ -1227,8 +1288,8 @@ def apply(world, say=print, fine=None, wet=None, doors=None, canyon=None):
     from bake.world_io import as_folder, read_raster
     world = as_folder(world)
     edges = edges_of(world)
-    mouths = mouths_of(edges, SEATED)
     sites = world.load("sites.json") if world.exists("sites.json") else None
+    mouths = seated_mouths(edges, sites)
     crawl = crawl_ways(sites)
     looks = mouth_frames.mouth_looks(sites)
     falls = mouth_water.falls_sides()

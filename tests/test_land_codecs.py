@@ -2,8 +2,8 @@
 packs and splits back, the cut rule of see_through.py gives the fixture's heights (tests/land_codecs_smoke.gd holds GroundHeight to the
 same fixture), and no source but the codec modules writes the literals out.
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_land_codecs
-    PYTHONHASHSEED=0 python3 tests/test_land_codecs.py --write-fixture      # after a deliberate change of the rule
+    python3 -m unittest tests.test_land_codecs
+    python3 tests/test_land_codecs.py --write-fixture      # after a deliberate change of the rule
 """
 import json
 import os
@@ -13,7 +13,6 @@ import subprocess
 import sys
 import unittest
 
-os.environ.setdefault("PYTHONHASHSEED", "0")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake

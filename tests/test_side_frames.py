@@ -800,10 +800,10 @@ class LongWays(unittest.TestCase):
         # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake gives no void
         face = {"built": True, "cause": "cave", "family": "natural", "kit": ""}
         e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": ""}
-        way = sf.one_way(e, {"v:north|"})
+        way = sc.void_way(e)
         self.assertEqual(way["kind"], "opening")
         self.assertEqual(way["doorway"], {"piece": "", "file": "", "family": "natural", "kit": ""})
-        self.assertIs(sf.one_way(e), e)
+        self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
 
 
 class RingsAndTrees(unittest.TestCase):

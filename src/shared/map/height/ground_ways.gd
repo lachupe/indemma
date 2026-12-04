@@ -95,8 +95,11 @@ static func on_land(layout: MapLayout, a: String, b: String) -> bool:
 ## `model` a hand's stair model for it (the overlay's `way_models` of either room), "" for none.
 ## `words`: what the rooms' words say of the way, the sentences it was read from (RoomWays.derive(), both ends, in the pair's order):
 ## a ladder or a ledge where they name one (choose()).
+## `deck`: how a bridge's way down goes where the pair is a deck and the river under it (RoomWays.deck_mode()): "ladder" a ladder beside
+## the deck at its end on the bank `beside` (deck_ladder(); `deck_edge` +1/-1 the deck's edge a hand's point chose, 0 either), "flight" a
+## flight down on that bank (beside_ends()), else down from the deck's edge facing the river (through the deck where the words name a hatch).
 static func plan(layout: MapLayout, id: String, far: String, hand: String = "", model: String = "", beside: int = -1,
-		words: String = "", text: String = "", fall_aside: float = 0.0) -> Dictionary:
+		words: String = "", text: String = "", fall_aside: float = 0.0, deck: String = "", deck_edge: float = 0.0) -> Dictionary:
 	if not applies(layout, id, far, not model.is_empty()):
 		return {}
 	var lo: String = id if id < far else far
@@ -115,20 +118,30 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 		var lower: bool = (laid[0] as Vector3).y <= (laid[1] as Vector3).y
 		way["builder"] = drawer(layout, lo if lower else hi, hi if lower else lo)
 		return way
+	var ladder: Dictionary = {}
 	if layout.rect_of(lo).intersects(layout.rect_of(hi)) and (ground.is_fixed(lo) or ground.is_fixed(hi)):
-		var deck: String = lo if ground.is_fixed(lo) else hi
-		var under: String = hi if deck == lo else lo
-		var edge: Vector3 = ground.edge_point(deck, side_toward(layout, deck, under), under)
+		var deck_id: String = lo if ground.is_fixed(lo) else hi
+		var under: String = hi if deck_id == lo else lo
+		var edge: Vector3 = ground.edge_point(deck_id, side_toward(layout, deck_id, under), under)
 		var foot := Vector3(edge.x, ground.at(edge.x, edge.z) if ground.land_holds(under) else ground.stand_height(under), edge.z)
-		if beside >= 0:
-			# A flight beside the deck (RoomWays.beside_bridge(), `beside` the bank's side of the river's cell): from the deck's
+		if beside >= 0 and deck == "ladder":
+			# FEAT.272 S4: a ladder beside the deck at its end on the bank, its foot on the bank or a pier, its line clear of the land.
+			ladder = deck_ladder(layout, deck_id, under, beside, deck_edge)
+			if ladder.is_empty():
+				# Nowhere beside the deck does a ladder drop far enough (the deck lies on its bank): a flight down on the bank, nothing climbed.
+				deck = "flight"
+			else:
+				edge = ladder["head"]
+				foot = ladder["foot"]
+		if beside >= 0 and deck != "ladder":
+			# A flight beside the deck (RoomWays.deck_mode() "flight", `beside` the bank's side of the river's cell): from the deck's
 			# side near its end on that bank down along the deck to the river's ground, a flight's width out past the deck's edge.
-			var flights: Array = beside_ends(layout, deck, under, beside)
+			var flights: Array = beside_ends(layout, deck_id, under, beside)
 			edge = flights[0]
 			foot = flights[1]
 			hand = "stairs"
-		a = edge if deck == lo else foot
-		b = foot if deck == lo else edge
+		a = edge if deck_id == lo else foot
+		b = foot if deck_id == lo else edge
 	else:
 		var aside: Vector3 = aside_of(layout, lo, hi, fall_aside)
 		if aside != Vector3.ZERO:
@@ -136,12 +149,16 @@ static func plan(layout: MapLayout, id: String, far: String, hand: String = "", 
 			b = shifted_end(layout, hi, b, aside)
 	var pair: Array = [lo, hi]
 	pair.sort()
-	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand,
-		beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down"))),
+	var result: Dictionary = between(layout, a, b, on_land(layout, lo, hi), hand, not ladder.is_empty() or
+		(beside < 0 and (not is_nan(WayRules.deck_drop(layout, lo, hi, "up")) or not is_nan(WayRules.deck_drop(layout, lo, hi, "down")))),
 		false, ground.has_land() and ground.land_holds(lo), ground.has_land() and ground.land_holds(hi), words, wide_enough(layout, lo, hi),
 		"|".join(PackedStringArray(pair)))
 	if beside >= 0:
 		result["beside"] = beside
+	if not ladder.is_empty():
+		result["deck_ladder"] = ladder
+	elif beside >= 0:
+		result["deck_flight"] = true
 	# Off the land, a rise over a stair's is a way through a floor (a hole, a trapdoor, a stairwell: the room's own, RoomWays), never
 	# a ladder standing in the air with no face behind it (8551 Below a Ledge, 28 units off the cliff).
 	if not bool(result["land"]) and hand.is_empty() and str(result["piece"]) == "arrow" and float(result["run"]) >= SAMPLE:
@@ -349,6 +366,49 @@ static func beside_ends(layout: MapLayout, deck: String, under: String, side: in
 	var foot: Vector3 = head - along * run
 	foot.y = ground.at(foot.x, foot.z) if ground.land_holds(under) else ground.stand_height(under)
 	return [head, foot]
+
+## FEAT.272 S4 (the user, 2026-11-30): a bridge's ladder down. The least drop it climbs, how far past the deck's edge it hangs, half its
+## width along the deck (its rails), and how far its foot leans out.
+const LADDER_LEAST: float = 1.0
+const LADDER_OUT: float = 0.3
+const LADDER_HALF: float = 0.35
+const LADDER_FOOT_OUT: float = 0.2
+
+## The ladder beside a bridge's deck (plan(), RoomWays.deck_mode() "ladder"): hung a little past the deck's edge (`aside` +1 the edge to the
+## left of the way toward the bank `side`, -1 the right, 0 either, the left first), from BESIDE_IN inside the cell's side on the bank toward
+## the middle, at the first point where it drops LADDER_LEAST at least: {"head" (its top at the deck's floor), "foot" (on the bank: the land
+## under its whole line, rails and leaning foot, is no higher than its foot, so nothing of it stands in the land), "pier" (no bank there:
+## its foot stands on a pier at the river's surface), "out" (the deck edge's outward normal, x east, z south: what it leans against is the
+## deck's side, whose face it faces)}. A foot on the bank wins over one on a pier; {} where it drops too little all along.
+static func deck_ladder(layout: MapLayout, deck: String, under: String, side: int, aside: float = 0.0) -> Dictionary:
+	var ground: GroundHeight = layout.ground
+	var middle: Vector2 = layout.rect_of(deck).get_center()
+	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
+	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
+	var top: float = ground.stand_height(deck)
+	var land: bool = ground.land_holds(under)
+	var water: float = ground.reach_level(under) if layout.water(under) else NAN
+	var on_pier: Dictionary = {}
+	for sign: float in ([aside] if aside != 0.0 else [1.0, -1.0]):
+		var out := Vector3(-along.z, 0.0, along.x) * sign
+		var t: float = 0.0
+		while t <= Grid.SIZE * 0.5 - BESIDE_IN:
+			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (RoomWays.DECK_WIDTH * 0.5 + LADDER_OUT)
+			head.y = top
+			var low: float = -INF
+			for p: Vector3 in [head + along * LADDER_HALF, head - along * LADDER_HALF, head + out * LADDER_FOOT_OUT,
+					head + out * LADDER_FOOT_OUT + along * LADDER_HALF, head + out * LADDER_FOOT_OUT - along * LADDER_HALF]:
+				low = maxf(low, ground.at(p.x, p.z) if land else ground.stand_height(under))
+			var bank: bool = is_nan(water) or low >= water - 0.05
+			var foot := Vector3(head.x, low if bank else water, head.z)
+			if top - foot.y >= LADDER_LEAST:
+				var found: Dictionary = {"head": head, "foot": foot, "pier": not bank, "out": out, "deck": deck}
+				if bank:
+					return found
+				if on_pier.is_empty():
+					on_pier = found
+			t += SAMPLE
+	return on_pier
 
 ## How far inside its room's rectangle a way's end stands at least (end_of(); review 2026-10-18 point 21: "The exits down are often at
 ## the very edge of the room. It is hard to tell which room the exit belongs to").
@@ -885,6 +945,10 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 	var east: float = here.x - middle.x * Grid.SIZE
 	var north: float = -here.z - middle.y * Grid.SIZE
 	var bearing: float = fposmod(rad_to_deg(atan2(there.x - here.x, -(there.z - here.z))), 360.0)
+	if way.has("deck_ladder"):
+		# A ladder beside a deck hangs straight down: it faces the deck's side it hangs from (deck_ladder() `out`, turned back).
+		var out: Vector3 = (way["deck_ladder"] as Dictionary)["out"]
+		bearing = fposmod(rad_to_deg(atan2(-out.x, out.z)), 360.0)
 	var piece: String = str(way["piece"])
 	return {"at": [snappedf(east, 0.01), snappedf(north, 0.01), snappedf(here.y - layout.ground.stand_height(id), 0.01)],
 		"facing": snappedf(bearing, 0.1), "size": [WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),

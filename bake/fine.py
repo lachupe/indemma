@@ -13,7 +13,7 @@ from bake.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DI
 from bake.noise import value_noise
 from bake.spaces import rect_of
 from bake import vocab
-from bake.miniature_levels import LIFT_OFF_LAND
+from bake.miniature_levels import on_ground
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -338,7 +338,7 @@ def _under_water(rooms, realised, stamped):
 
 
 def water_of_the_land(rooms, realised, offsets):
-    """The realised rooms of water of storey 0 (terrain in vocab water) that stand on their space's ground (its `offset` within LIFT_OFF_LAND,
+    """The realised rooms of water of storey 0 (terrain in vocab water) that stand on their space's ground (miniature_levels.on_ground(): its `lift` within LIFT_OFF_LAND,
     found.json `levels`): the water's, not a miniature's (110683 Shallow Gulf, the Log Jam in the Anduin). The surface plates each as any room of
     water (a blob, no terrace), the water bake takes it into its reaches and the floor stage levels it (hand.water_floors()). A room of water
     lifted off its ground or sunk under it (a grotto up a cliff face, the river of a valley hidden in a ridge) stands off the land and stays its
@@ -348,7 +348,7 @@ def water_of_the_land(rooms, realised, offsets):
         room = rooms.get(room_id)
         if room is None or int(rect[4]) != 0 or room.get("terrain") not in vocab.terrain("water"):
             continue
-        if abs(float((offsets.get(room_id) or {}).get("offset", 0.0))) <= LIFT_OFF_LAND:
+        if on_ground(offsets.get(room_id)):
             out.add(room_id)
     return out
 
@@ -377,6 +377,26 @@ def attach_natural(rooms, settle_path):
     for room_id, terrain in natural.items():
         if str(room_id) in rooms:
             rooms[str(room_id)]["natural"] = str(terrain)
+            count += 1
+    return count
+
+
+def attach_deck_fronts(rooms, settle_path):
+    """Put the client's deck rooms (bake_facts.gd's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
+    on `rooms` as each room's `deck_front` (MapPresentation.deck_over_water(): pier, jetty, dock, landing, vessel or wharf). Returns how
+    many; 0 without a settle file. A settle file made before the key stops the bake (ValueError): every deck would vanish silently."""
+    if not settle_path:
+        return 0
+    import json
+    with open(settle_path) as handle:
+        doc = json.load(handle)
+    if "deck_fronts" not in doc:
+        raise ValueError("%s has no `deck_fronts` (made before FIX.807): run tools/found.gd bake-input again" % settle_path)
+    fronts = doc["deck_fronts"] or {}
+    count = 0
+    for room_id, kind in fronts.items():
+        if str(room_id) in rooms:
+            rooms[str(room_id)]["deck_front"] = str(kind)
             count += 1
     return count
 

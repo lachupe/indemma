@@ -72,6 +72,28 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str) 
         task_index.set_stage(root, row, stage, note=note)
 
 
+# ---- A hand statement asked for a ticket holds before the ticket goes to pictures (FIX.798 step 5: "a statement with `request`
+# blocks its ticket's stage until held"). The landing's bake answers every statement in data/world/heights.json (`statements`, the
+# story's; `hand_floors`, the `at` and `top` floors), each with `held` and `why`: a ticket one of them does not hold goes back to
+# `fixing` with the statements and their whys, as a verifier's fail would, and no picture is taken of an ask the bake did not meet.
+HEIGHTS = Path("data") / "world" / "heights.json"
+
+
+def unheld_asks(root: Path, ticket: str) -> list[str]:
+    """['HS.n: why', ...] of the hand's height statements whose `request` names `ticket` and that the bake in `root` (its
+    data/world/heights.json) did not hold; [] where every one holds or the bake wrote no file."""
+    path = root / HEIGHTS
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    out = {}
+    for row in (data.get("statements") or []) + (data.get("hand_floors") or []):
+        if row.get("held") is False and ticket in IDS.findall(str(row.get("request") or "")):
+            out.setdefault(str(row.get("id") or "?"), str(row.get("why") or "not held"))
+    return ["%s: %s" % (ident, why) for ident, why in sorted(out.items())]
+
+
 def queue_quietly(ids: list[str], sha: str, day: str) -> None:
     try:
         queue_landing(ids, sha, day)
@@ -101,6 +123,12 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                           f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)")
                 task_index.set_field(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
                                      PROVE_FIELD, ",".join(tests))
+                continue
+            asks = unheld_asks(root, row["id"]) if stage == "shots" else []
+            if asks:
+                task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
+                task_index.set_stage(root, next(r for r in task_index.load(root) if r["id"] == row["id"]), "fixing",
+                                     note=f"landed {day}, but the bake did not hold its hand statements: {'; '.join(asks)}")
                 continue
             stage_one(root, row, fixed[row["id"]], day, stage, note)
             pictured.append(row["id"])

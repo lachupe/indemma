@@ -39,7 +39,6 @@ import time
 
 import numpy as np
 
-assert os.environ.get("PYTHONHASHSEED") == "0", "run with PYTHONHASHSEED=0 (world_bake.py pins it)"
 from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
 from bake.surface_recipe import UNIT  # noqa: E402
 from bake.ctx import pt_of  # noqa: E402

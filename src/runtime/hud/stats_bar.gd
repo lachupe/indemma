@@ -72,6 +72,9 @@ var modes: CharModes
 var send: Callable
 ## Whether a character is in the game now.
 var gate: SessionGate
+## MMapper's quiet command (QuietRead): `stat` goes through it where MMapper has it, so its answer stays out of the
+## Transcript (the stat peek's ask, FEAT.479; as the character sheet's reads); typed otherwise.
+var quiet: QuietRead = null
 ## Whether the figures stand out of the game too (the HUD sets it).
 var always_shown: bool = false
 ## Hidden by View › HUD panels (Hud.set_panels_shown()).
@@ -140,7 +143,8 @@ func _init() -> void:
 	visible = false
 
 func bind(character_sheet: CharSheet, character_vitals: CharVitals, character_modes: CharModes,
-		sender: Callable, session_gate: SessionGate) -> void:
+		sender: Callable, session_gate: SessionGate, quiet_read: QuietRead = null) -> void:
+	quiet = quiet_read
 	sheet = character_sheet
 	vitals = character_vitals
 	modes = character_modes
@@ -355,8 +359,15 @@ func press_figures(cell: Button) -> void:
 	if badges.model != null and not badges.model.press(STAT_ACTION):
 		ActionNotice.flash(cell)
 		return
-	if dispatch(STAT_COMMAND):
+	if ask_stat():
 		expect(STAT)
+
+## The one sender of `stat` (the figures, `#stat`, the stat peek): quietly, by the player's own press (no Log line, not
+## held for the session's gate), where MMapper has the quiet command; typed where it has none.
+func ask_stat() -> bool:
+	if quiet != null and quiet.quiet >= 1:
+		return quiet.ask(STAT_COMMAND, Callable(), "", "", true) != QuietRead.Way.NONE or quiet.waiting_for(STAT_COMMAND)
+	return dispatch(STAT_COMMAND)
 
 ## `#stat` (a key or a button, FEAT.409): the same as a click on the figures.
 func press_stat() -> void:

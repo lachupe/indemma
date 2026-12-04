@@ -202,10 +202,13 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/building_fronts.py COURSE_GAP past the line, behind the course and its
 ## gate), never the gate model its record's icon names. Where the bake laid no row nothing stands (stand_front() false, no icon).
+## A model the place's line names (PortalIcon.named_model(): a hand's or the census's) stands as that building: a rule never drops it
+## (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"; FIX.851: Dunland_Round_House at 18170 E).
 static func course_shown(shown: Dictionary) -> Dictionary:
 	var out: Dictionary = shown.duplicate()
 	out["icon"] = "hut"
-	out.erase("model")
+	if PortalIcon.named_model(shown).is_empty():
+		out.erase("model")
 	return out
 
 ## The kinds of front way (the bake's row `piece`, bake/building_fronts.py PIECES) that are a building on the distance dial's STRUCTURE
