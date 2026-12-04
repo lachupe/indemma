@@ -52,7 +52,12 @@ if [[ "$platform" == windows ]]; then
   # tools). -static on the link takes libgcc, libstdc++ and winpthread from their static archives (godot-cpp asks for
   # the same). CMake puts a DLL in the runtime folder, so that is native/bin too; the target's "lib" prefix is dropped
   # in the copy, so the DLLs have the names the .gdextension files give.
+  # Same bytes from build to build (FIX.802): MinGW's ld and strip write the current time into each DLL's COFF header
+  # (and so its checksum), and ld into the export directory, so every build changed all three DLLs and every update
+  # fetched them again. --no-insert-timestamp stops the linker's; SOURCE_DATE_EPOCH=0 makes strip (bfd) write 0. A
+  # constant, not the commit's time: a DLL keeps its bytes across commits that leave its sources alone. Checked below.
   docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAGS=$flags" -e "JOBS=${JOBS:-4}" \
+    -e SOURCE_DATE_EPOCH=0 \
     -v "$PWD/native:/src/native:ro" -v "$PWD/tools/release/windows:/src/windows:ro" -v "$libs_dir:/src/indemma-libs:ro" \
     -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
       git config --global --add safe.directory "*"
@@ -66,7 +71,7 @@ if [[ "$platform" == windows ]]; then
         nice -n "$NICE" cmake -S "/tmp/work/native/$src" -B "/tmp/work/build-$name" -G Ninja -DCMAKE_BUILD_TYPE=Release \
           -DGODOT_CPP_DIR=/opt/godot-cpp "-DMUME_PARITY_FLAGS=$FLAGS" "${extra[@]}" \
           -DCMAKE_RUNTIME_OUTPUT_DIRECTORY=/tmp/work/native/bin \
-          "-DCMAKE_SHARED_LINKER_FLAGS=-static -static-libstdc++ -static-libgcc" > "/out/configure-$name.log"
+          "-DCMAKE_SHARED_LINKER_FLAGS=-static -static-libstdc++ -static-libgcc -Wl,--no-insert-timestamp" > "/out/configure-$name.log"
         nice -n "$NICE" cmake --build "/tmp/work/build-$name" --parallel "$JOBS" > "/out/build-$name.log"
         x86_64-w64-mingw32-strip --strip-unneeded "/tmp/work/native/bin/lib$name.dll"
         cp "/tmp/work/native/bin/lib$name.dll" "/out/$name.dll"
@@ -81,6 +86,11 @@ if [[ "$platform" == windows ]]; then
     if grep -qiE 'Qt6|libstdc\+\+|libgcc_s|libwinpthread|zlib1' <<<"$imports"; then
       echo "native.sh: $name.dll still imports Qt, zlib or a MinGW runtime" >&2; exit 1
     fi
+    # The COFF header's TimeDateStamp (4 bytes, 8 past the "PE" signature whose offset is at 0x3c) must be 0: a time
+    # there means a tool stamped the build and the DLL's bytes change with every build (FIX.802).
+    pe="$(od -An -tu4 -j60 -N4 "$dll" | tr -d ' ')"
+    stamp="$(od -An -tu4 -j$((pe + 8)) -N4 "$dll" | tr -d ' ')"
+    (( stamp == 0 )) || { echo "native.sh: $name.dll carries a build time ($stamp): not reproducible" >&2; exit 1; }
   done
   if command -v wine > /dev/null; then
     prefix="$(mktemp -d "${SCRATCH:-/tmp}/wine-loadcheck.XXXXXX")"

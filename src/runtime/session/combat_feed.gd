@@ -230,7 +230,7 @@ func receive(_package: String, payload: Variant) -> void:
 				own_cast.emit(phase, str(event.get("detail", "")) if phase == "started" else "", event)
 		Protocol.COMBAT_KIND_SELF:
 			match phase:
-				"stunned", "sleepy", "stood", "fell": self_changed.emit(event)
+				"stunned", "sleepy", "stood", "fell", "remounted": self_changed.emit(event)
 				_: unrouted += 1
 		Protocol.COMBAT_KIND_AFFECT:
 			var effect: String = str(event.get("detail", ""))

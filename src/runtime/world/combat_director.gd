@@ -512,25 +512,30 @@ func pose_word() -> String:
 
 ## The text says the player was knocked over: down on the ground, and held there until MUME gets
 ## them up (on_vitals(), on_bash_recovered(), on_self()).
-func knock_down_actor() -> void:
+## The text knocked the player down (a bash, a throw, a fall). After `hold` seconds the figure gets up on its own unless
+## Char.Vitals itself says bashed, whether or not another Char.Vitals message came: MUME sends one only when something
+## changes, so waiting for the next left the figure down for 15 s while the player could already walk (the user,
+## 2026-12-04: "Char does not stand up after zblam. Stands up after some 15 seconds probably, while you can move much
+## much earlier"). get_actor_up() takes MUME's word, so a player MUME calls sitting stays down.
+func knock_down_actor(hold: float = BASH_HOLD_SECONDS) -> void:
 	if actor == null:
 		return
 	actor.actions.act("knockdown")
 	actor.set_pose("bashed")
 	_knocked_at = Time.get_ticks_msec() / 1000.0
+	var at: float = _knocked_at
+	if is_inside_tree():
+		get_tree().create_timer(hold).timeout.connect(func() -> void:
+			if _knocked_at == at and actor != null and is_instance_valid(actor) and actor.target() == "bashed" and _vitals_bashed != 1:
+				get_actor_up())
 
-## The player fell -- off a climb, "You fall down, hurting yourself" -- and gets up again on their own
-## after CLIMB_FALL_SECONDS, since MUME says nothing more about it; a word from Char.Vitals or a bash
-## in between takes over as usual.
+## The player fell -- off a climb, "You fall down, hurting yourself", or thrown by the mount ("ZBLAM!") -- and gets up
+## again after CLIMB_FALL_SECONDS, since MUME says nothing more about it and lets them walk at once; a word from
+## Char.Vitals or a bash in between takes over as usual.
 func fall_actor() -> void:
 	if actor == null or _own_dead:
 		return
-	knock_down_actor()
-	var at: float = _knocked_at
-	if is_inside_tree():
-		get_tree().create_timer(CLIMB_FALL_SECONDS).timeout.connect(func() -> void:
-			if _knocked_at == at and actor != null and actor.target() == "bashed":
-				get_actor_up())
+	knock_down_actor(CLIMB_FALL_SECONDS)
 
 ## The player is stunned ("You are stunned...", a flash of light): down on the ground, dazed, and up
 ## again after STUN_SECONDS unless Char.Vitals itself says stunned, since MUME says nothing more; a
@@ -548,6 +553,25 @@ func daze_actor() -> void:
 
 ## The bash is over: the figure takes Char.Vitals' word again, and with none, stands. A word that
 ## is not a rising one -- MUME still saying sitting -- leaves it on the floor (EntityView.RISING_WORDS).
+## The place table (MessagePlaces.PATH), read once for this director: which moments are critical, so that words
+## float beside a figure only for those (CombatStates.on_affect()).
+var _places: MessagePlaces = null
+
+func places() -> MessagePlaces:
+	if _places == null:
+		_places = MessagePlaces.new()
+		_places.load_file(MessagePlaces.PATH)
+	return _places
+
+## The player found their mount again after a throw ("You find and remount a pony, and begin to ride again."): up
+## and riding, and back in the saddle of the mount Room.Chars pairs them with (EntityView.saddle_wanted,
+## RoomOccupants.seat_own(); FIX.868).
+func remount_actor() -> void:
+	if actor == null or _own_dead:
+		return
+	_knocked_at = -1.0
+	actor.set_pose("riding")
+
 func get_actor_up() -> void:
 	if actor == null or _own_dead:
 		return
