@@ -19,9 +19,22 @@ const STEP_MIN: float = 0.05
 const SHEET_RISE: float = 0.0
 ## The bed's colour against the land's.
 const BED_SHADE: float = 0.55
-## How far the land's border is carried out past its edge (InstanceSurround.SKIRT, the reach of the surround's ground before FEAT.231), so
-## that no void shows past the frame's land from a wide view.
-const SKIRT: float = 3000.0
+## The frame's edge (FEAT.261, step 7 of the instance land study): the land no longer goes on past its border as a skirt (each border point
+## carried 3000 units out at its own height: a slab at the horizon, and a wall striped along it wherever two border points stood apart).
+## The land's own points within EDGE_CELLS cells of its border fall to the far level (far_level()) along a wandering line (EDGE_WANDER of
+## the band, a noise of the world's position), drawn as slopes; past the border a far plane at that level reaches FAR into the haze, and
+## where a sea body reaches the border its sheet goes on over the far plane to the horizon. The taper only ever lowers a point and never
+## touches a room's (ROOM) point or a corner of one.
+const EDGE_CELLS: float = 2.0
+const EDGE_WANDER: float = 0.45
+const EDGE_SEED: int = 261
+const EDGE_FREQUENCY: float = 0.004
+## How far the far plane reaches past the land's border (the instance haze has taken everything long before).
+const FAR: float = 3000.0
+## The far level under the lowest point of the band (far_level()).
+const FAR_UNDER: float = 1.0
+## The far plane's colour against the land's ground, a little darker for depth.
+const FAR_SHADE: float = 0.85
 ## The face families' colours (bake/face_kinds.py KINDS order: rock, clay, sandstone, ice, bank, chalk), a shade a face by its point.
 const FAMILY_COLOURS: Dictionary[String, Color] = {
 	"rock": Color(0.42, 0.40, 0.38), "clay": Color(0.40, 0.31, 0.22), "sandstone": Color(0.62, 0.43, 0.26),
@@ -92,6 +105,9 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 	var bed: Color = ground * BED_SHADE
 	bed.a = 1.0
 	var sheets: Dictionary = {}
+	var band: int = edge_band(per, wide, deep)
+	var far: float = far_level(heights, kinds, wide, deep, band)
+	var corners: PackedFloat32Array = edge_corners(heights, kinds, wide, deep, far, band, e, per, origin)
 	for j: int in range(deep):
 		var i: int = 0
 		var z0: float = window_z(e, per, origin, j)
@@ -104,8 +120,20 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 				continue
 			var h: float = heights[k]
 			var w: int = waters[k]
+			if tapered(corners, wide, j, i):
+				var xa: float = window_x(e, per, origin, i)
+				var xb: float = window_x(e, per, origin, i + 1)
+				var top: int = j * (wide + 1) + i
+				var low: int = top + wide + 1
+				slope_quad(verts, norms, cols, Vector3(xa, corners[top], z0), Vector3(xb, corners[top + 1], z0), Vector3(xb, corners[low + 1], z1),
+					Vector3(xa, corners[low], z1), h - (UNDER_ROOM if kind == ROOM else 0.0), bed if w != 0 else Color(), grounds, origin, noise)
+				if w != 0 and sheet_shown(e, w, shown, cut + lift):
+					sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, xa, xb, z0, z1)
+				i += 1
+				continue
 			var run: int = i + 1
-			while run < wide and run - i < RUN_MOST and kinds[j * wide + run] == kind and waters[j * wide + run] == w and heights[j * wide + run] == h:
+			while run < wide and run - i < RUN_MOST and kinds[j * wide + run] == kind and waters[j * wide + run] == w and heights[j * wide + run] == h \
+					and not tapered(corners, wide, j, run):
 				run += 1
 			var x0: float = window_x(e, per, origin, i)
 			var x1: float = window_x(e, per, origin, run)
@@ -115,18 +143,13 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			else:
 				soil_quad(verts, norms, cols, Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), grounds, origin, noise)
 			if w != 0 and sheet_shown(e, w, shown, cut + lift):
-				var level: float = water_level(e, w) - lift + SHEET_RISE
-				if not sheets.has(w):
-					sheets[w] = {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray()}
-				var sheet: Dictionary = sheets[w]
-				quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
-					Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
+				sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, x0, x1, z0, z1)
 			i = run
 	# Faces: a step to the east or south neighbour, the higher point's family, from the lower point's height up to the higher's.
 	for j: int in range(deep):
 		for i: int in range(wide - 1):
 			var k: int = j * wide + i
-			if kinds[k] == ROCK or kinds[k + 1] == ROCK:
+			if kinds[k] == ROCK or kinds[k + 1] == ROCK or edge_tapered(corners, j * (wide + 1) + i + 1, (j + 1) * (wide + 1) + i + 1):
 				continue
 			var step: float = heights[k] - heights[k + 1]
 			if absf(step) < STEP_MIN:
@@ -143,11 +166,13 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 		while i < wide:
 			var k: int = j * wide + i
 			var step: float = heights[k] - heights[k + wide]
-			if kinds[k] == ROCK or kinds[k + wide] == ROCK or absf(step) < STEP_MIN:
+			if kinds[k] == ROCK or kinds[k + wide] == ROCK or absf(step) < STEP_MIN \
+					or edge_tapered(corners, (j + 1) * (wide + 1) + i, (j + 1) * (wide + 1) + i + 1):
 				i += 1
 				continue
 			var run: int = i + 1
 			while run < wide and kinds[j * wide + run] != ROCK and kinds[j * wide + run + wide] != ROCK \
+					and not edge_tapered(corners, (j + 1) * (wide + 1) + run, (j + 1) * (wide + 1) + run + 1) \
 					and heights[j * wide + run] == heights[k] and heights[j * wide + run + wide] == heights[k + wide] \
 					and faces[j * wide + run] == faces[k] and faces[j * wide + run + wide] == faces[k + wide]:
 				run += 1
@@ -159,7 +184,7 @@ static func make(land: FrameLandFile, frame: StringName, origin: Vector3i, groun
 			face(verts, norms, cols, Vector3(xa, lo, z), Vector3(xb, lo, z), Vector3(xb, hi, z), Vector3(xa, hi, z),
 				Vector3(0.0, 0.0, 1.0 if step > 0.0 else -1.0), face_colour(faces[k if step > 0.0 else k + wide], families, k))
 			i = run
-	add_skirt(e, per, origin, heights, kinds, waters, lift, ground, bed, [verts, norms, cols], sheets, shown, cut + lift)
+	add_far(e, per, origin, kinds, waters, far, ground, bed, [verts, norms, cols], sheets, shown, cut + lift, lift)
 	var water: Dictionary = {}
 	for id: Variant in sheets:
 		water[id] = [(sheets[id] as Dictionary)["verts"], (sheets[id] as Dictionary)["norms"], (sheets[id] as Dictionary)["cols"]]
@@ -231,66 +256,144 @@ static func under_floors(heights: PackedFloat32Array, e: Dictionary, per: int, o
 				var k: int = j * wide + i
 				heights[k] = minf(heights[k], top)
 
-## The skirt: every point of the land's border carried SKIRT out past the edge at its height (a body's water as its bed and sheet), a face
-## between two neighbours of different heights, the corners from the corner points; rock is left to the surround.
-static func add_skirt(e: Dictionary, per: int, origin: Vector3i, heights: PackedFloat32Array, kinds: PackedByteArray, waters: PackedByteArray,
-		lift: float, ground: Color, bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float) -> void:
+## The taper's band in points: EDGE_CELLS cells at `per` points a cell, at most a quarter of the land's narrower side (`wide` by `deep`
+## points), so that a small land keeps its middle; 0 for a land too small to taper (it keeps its edge, the far plane under it).
+static func edge_band(per: int, wide: int, deep: int) -> int:
+	return mini(int(round(EDGE_CELLS * float(per))), mini(wide, deep) / 4)
+
+## The far level (FEAT.261): FAR_UNDER under the lowest point of the land within `band` points of its border that is no rock and no room (a body's
+## bed among them), so that the taper only ever lowers a point. NAN where the border band holds no such point.
+static func far_level(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, band: int) -> float:
+	var least: float = INF
+	for j: int in range(deep):
+		for i: int in range(wide):
+			if mini(mini(i, wide - 1 - i), mini(j, deep - 1 - j)) >= maxi(band, 1):
+				continue
+			var kind: int = kinds[j * wide + i]
+			if kind != ROCK and kind != ROOM:
+				least = minf(least, heights[j * wide + i])
+	return least - FAR_UNDER if least < INF else NAN
+
+## The heights of the land's corners ((deep + 1) by (wide + 1), a point's corners j * (wide + 1) + i and the next ones) where the edge's taper
+## lays the land (FEAT.261), NAN at a corner it leaves alone. A corner whose points (the up to four round it) are all open land or water
+## (no rock, no room) and which lies within the wandering band of the border: the mean of those points' heights, eased down to `far` by
+## its distance to the border (0 at the border: the far level; the band's wandering inner line, `band` points less up to EDGE_WANDER of it:
+## the land's own); a corner of a room's point or past the band is NAN, so is every corner when `far` is NAN.
+static func edge_corners(heights: PackedFloat32Array, kinds: PackedByteArray, wide: int, deep: int, far: float, band: int, e: Dictionary,
+		per: int, origin: Vector3i) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize((deep + 1) * (wide + 1))
+	out.fill(NAN)
+	if is_nan(far) or band <= 0:
+		return out
+	var noise := FastNoiseLite.new()
+	noise.seed = EDGE_SEED
+	noise.frequency = EDGE_FREQUENCY
+	for j: int in range(deep + 1):
+		for i: int in range(wide + 1):
+			var edge: int = mini(mini(i, wide - i), mini(j, deep - j))
+			if edge > band:
+				continue
+			var x: float = window_x(e, per, origin, i) + float(origin.x) * Grid.SIZE
+			var z: float = window_z(e, per, origin, j) - float(origin.y) * Grid.SIZE
+			var reach: float = float(band) * (1.0 - EDGE_WANDER * (0.5 + 0.5 * noise.get_noise_2d(x, z)))
+			if float(edge) >= reach:
+				continue
+			var sum: float = 0.0
+			var n: int = 0
+			var kept: bool = true
+			for dj: int in [-1, 0]:
+				for di: int in [-1, 0]:
+					var pj: int = j + dj
+					var pi: int = i + di
+					if pj < 0 or pi < 0 or pj >= deep or pi >= wide:
+						continue
+					var kind: int = kinds[pj * wide + pi]
+					if kind == ROOM or kind == ROCK:
+						kept = false
+					sum += heights[pj * wide + pi]
+					n += 1
+			if not kept or n == 0:
+				continue
+			var own: float = sum / float(n)
+			out[j * (wide + 1) + i] = minf(own, lerpf(far, own, smoothstep(0.0, 1.0, float(edge) / reach)))
+	return out
+
+## Whether the point at row j, column i is drawn as the taper's slope: one of its corners is the taper's (edge_corners()); its other corners
+## stand at its own height (slope_quad()).
+static func tapered(corners: PackedFloat32Array, wide: int, j: int, i: int) -> bool:
+	var top: int = j * (wide + 1) + i
+	var low: int = top + wide + 1
+	return not (is_nan(corners[top]) and is_nan(corners[top + 1]) and is_nan(corners[low]) and is_nan(corners[low + 1]))
+
+## Whether the edge between two corners `a` and `b` is the taper's (either corner laid by it): no face stands there, the slopes meet.
+static func edge_tapered(corners: PackedFloat32Array, a: int, b: int) -> bool:
+	return not (is_nan(corners[a]) and is_nan(corners[b]))
+
+## A sloped top of the taper (FEAT.261), each corner at its height, in the soil's colours (soil_at()), or in `colour` (a body's bed) where it
+## has alpha. A corner the taper left (NAN: a room's, or past the band) stands at the point's own height `own`, flush with its neighbour.
+static func slope_quad(verts: PackedVector3Array, norms: PackedVector3Array, cols: PackedColorArray, a: Vector3, b: Vector3, c: Vector3, d: Vector3,
+		own: float, colour: Color, grounds: Array, origin: Vector3i, noise: FastNoiseLite) -> void:
+	a.y = own if is_nan(a.y) else a.y
+	b.y = own if is_nan(b.y) else b.y
+	c.y = own if is_nan(c.y) else c.y
+	d.y = own if is_nan(d.y) else d.y
+	var normal: Vector3 = (c - a).cross(b - d).normalized()
+	if normal.y < 0.0:
+		normal = -normal
+	var shades: Array[Color] = [colour, colour, colour, colour]
+	if colour.a <= 0.0:
+		shades = [soil_at(a, grounds, origin, noise), soil_at(b, grounds, origin, noise), soil_at(c, grounds, origin, noise),
+			soil_at(d, grounds, origin, noise)]
+	verts.append_array(PackedVector3Array([a, b, c, a, c, d]))
+	for m: int in [0, 1, 2, 0, 2, 3]:
+		norms.append(normal)
+		cols.append(shades[m])
+
+## One quad of body `w`'s sheet at `level` over window x0..x1, z0..z1.
+static func sheet_quad(sheets: Dictionary, w: int, level: float, x0: float, x1: float, z0: float, z1: float) -> void:
+	if not sheets.has(w):
+		sheets[w] = {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray()}
+	var sheet: Dictionary = sheets[w]
+	quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
+		Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
+
+## The far plane past the land's border (FEAT.261): four strips and four corners FAR out, at the far level, in the ground's colour a little
+## darker; a side where a sea body's water reaches the border (its points on the border row) carries that sea's sheet over its strip, and a
+## corner between two such sides too, to the horizon. Nothing where far_level() found no land (all rock or rooms on the border).
+static func add_far(e: Dictionary, per: int, origin: Vector3i, kinds: PackedByteArray, waters: PackedByteArray, far: float, ground: Color,
+		bed: Color, arrays: Array, sheets: Dictionary, shown: int, cut: float, lift: float) -> void:
+	if is_nan(far):
+		return
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
 	var west: float = window_x(e, per, origin, 0)
 	var east: float = window_x(e, per, origin, wide)
 	var north: float = window_z(e, per, origin, 0)
 	var south: float = window_z(e, per, origin, deep)
-	var levels: Dictionary = {}
+	var plain: Color = ground * FAR_SHADE
+	plain.a = 1.0
+	# The sea body on each side's border (north, south, west, east), 0 for none.
+	var seas: Array[int] = [0, 0, 0, 0]
 	for side: int in range(4):
 		var along: int = wide if side < 2 else deep
-		var last: int = -1
 		for t: int in range(along):
 			var k: int = [t, (deep - 1) * wide + t, t * wide, t * wide + wide - 1][side]
-			var a: float = window_x(e, per, origin, t) if side < 2 else window_z(e, per, origin, t)
-			var b: float = window_x(e, per, origin, t + 1) if side < 2 else window_z(e, per, origin, t + 1)
-			var rect: Rect2 = [Rect2(a, north - SKIRT, b - a, SKIRT), Rect2(a, south, b - a, SKIRT), Rect2(west - SKIRT, a, SKIRT, b - a),
-				Rect2(east, a, SKIRT, b - a)][side]
-			if kinds[k] != ROCK:
-				skirt_quad(e, rect, k, heights, waters, lift, ground, bed, arrays, sheets, levels, shown, cut)
-				if last >= 0 and kinds[last] != ROCK and absf(heights[last] - heights[k]) >= STEP_MIN:
-					var lo: float = minf(heights[last], heights[k])
-					var hi: float = maxf(heights[last], heights[k])
-					var colour: Color = face_colour(0, [], k)
-					if side < 2:
-						face(arrays[0], arrays[1], arrays[2], Vector3(a, lo, rect.position.y), Vector3(a, lo, rect.end.y), Vector3(a, hi, rect.end.y),
-							Vector3(a, hi, rect.position.y), Vector3(1.0 if heights[last] > heights[k] else -1.0, 0.0, 0.0), colour)
-					else:
-						face(arrays[0], arrays[1], arrays[2], Vector3(rect.position.x, lo, a), Vector3(rect.end.x, lo, a), Vector3(rect.end.x, hi, a),
-							Vector3(rect.position.x, hi, a), Vector3(0.0, 0.0, 1.0 if heights[last] > heights[k] else -1.0), colour)
-			last = k
-	var corners: Array = [[0, Rect2(west - SKIRT, north - SKIRT, SKIRT, SKIRT)], [wide - 1, Rect2(east, north - SKIRT, SKIRT, SKIRT)],
-		[(deep - 1) * wide, Rect2(west - SKIRT, south, SKIRT, SKIRT)], [deep * wide - 1, Rect2(east, south, SKIRT, SKIRT)]]
-	for corner: Array in corners:
-		if kinds[int(corner[0])] != ROCK:
-			skirt_quad(e, corner[1], int(corner[0]), heights, waters, lift, ground, bed, arrays, sheets, levels, shown, cut)
-
-## One quad of the skirt over window rectangle `rect` (x, z) at point k's height, its body's sheet over it.
-static func skirt_quad(e: Dictionary, rect: Rect2, k: int, heights: PackedFloat32Array, waters: PackedByteArray, lift: float, ground: Color,
-		bed: Color, arrays: Array, sheets: Dictionary, levels: Dictionary, shown: int, cut: float) -> void:
-	var y: float = heights[k]
-	var w: int = waters[k]
-	var x0: float = rect.position.x
-	var x1: float = rect.end.x
-	var z0: float = rect.position.y
-	var z1: float = rect.end.y
-	quad(arrays[0], arrays[1], arrays[2], Vector3(x0, y, z0), Vector3(x1, y, z0), Vector3(x1, y, z1), Vector3(x0, y, z1), Vector3.UP,
-		bed if w != 0 else ground)
-	if w == 0 or not sheet_shown(e, w, shown, cut):
-		return
-	if not levels.has(w):
-		levels[w] = water_level(e, w) - lift + SHEET_RISE
-	var level: float = levels[w]
-	if not sheets.has(w):
-		sheets[w] = {"verts": PackedVector3Array(), "norms": PackedVector3Array(), "cols": PackedColorArray()}
-	var sheet: Dictionary = sheets[w]
-	quad(sheet["verts"], sheet["norms"], sheet["cols"], Vector3(x0, level, z0), Vector3(x1, level, z0), Vector3(x1, level, z1),
-		Vector3(x0, level, z1), Vector3.UP, Color.WHITE)
+			var w: int = waters[k]
+			if w != 0 and kinds[k] != ROCK and water_kind(e, w) == "sea":
+				seas[side] = w
+				break
+	var strips: Array = [[Rect2(west, north - FAR, east - west, FAR), seas[0]], [Rect2(west, south, east - west, FAR), seas[1]],
+		[Rect2(west - FAR, north, FAR, south - north), seas[2]], [Rect2(east, north, FAR, south - north), seas[3]],
+		[Rect2(west - FAR, north - FAR, FAR, FAR), seas[0] if seas[0] != 0 else seas[2]], [Rect2(east, north - FAR, FAR, FAR), seas[0] if seas[0] != 0 else seas[3]],
+		[Rect2(west - FAR, south, FAR, FAR), seas[1] if seas[1] != 0 else seas[2]], [Rect2(east, south, FAR, FAR), seas[1] if seas[1] != 0 else seas[3]]]
+	for strip: Array in strips:
+		var rect: Rect2 = strip[0]
+		var w: int = strip[1]
+		quad(arrays[0], arrays[1], arrays[2], Vector3(rect.position.x, far, rect.position.y), Vector3(rect.end.x, far, rect.position.y),
+			Vector3(rect.end.x, far, rect.end.y), Vector3(rect.position.x, far, rect.end.y), Vector3.UP, bed if w != 0 else plain)
+		if w != 0 and sheet_shown(e, w, shown, cut):
+			sheet_quad(sheets, w, water_level(e, w) - lift + SHEET_RISE, rect.position.x, rect.end.x, rect.position.y, rect.end.y)
 
 ## The level the land of a storey over `shown` is cut at, in the frame's units: the shown storey's floor and CUT_RISE.
 static func cut_level(header: Dictionary, shown: int) -> float:

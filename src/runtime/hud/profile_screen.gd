@@ -92,9 +92,8 @@ var _fixed_controls: Array[Control] = []
 ## An existing profile's race, sex and side as words ("Orc · Male · Shadow").
 var identity_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var identity_note := HudStyle.text(FIXED_WORDS, HudStyle.TINY_SIZE, &"text_dim")
-## The headings over the appearance (portraits) and the settings parts of the creation view.
+## The heading over the appearance (portraits) under the stage; Discovery and the start stand beside it, under Body.
 var appearance_heading := HudStyle.text("Appearance", HudStyle.SMALL_SIZE, &"title")
-var settings_heading := HudStyle.text("Discovery and settings", HudStyle.SMALL_SIZE, &"title")
 ## The most room the window has (WindowPlace.room(), fit_room()), or zero before it is told.
 var _room := Vector2.ZERO
 var delete_button := Button.new()
@@ -281,7 +280,7 @@ func build_creation() -> void:
 	character_field.text_changed.connect(func(_text: String) -> void: validate())
 	character_field.text_submitted.connect(func(_text: String) -> void: create_profile())
 	add_field(grid, "Character", character_field)
-	# FEAT.436 (the dialogs review): identity and appearance first, Discovery and what is copied below. An existing
+	# FEAT.436 (the dialogs review): identity first; Discovery and what is copied under it, beside the stage (FIX.857); an existing
 	# profile's race, sex and side are words, not pickers (FIXED_WORDS).
 	identity_line.name = "Identity"
 	identity_line.clip_text = true
@@ -318,14 +317,10 @@ func build_creation() -> void:
 	body.add_child(appearance_heading)
 	avatar_picker.selected.connect(follow_avatar_body)
 	body.add_child(avatar_picker)
-	body.add_child(settings_heading)
-	grid = GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 5)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(grid)
-	add_field(grid, "Discovery", discovery)
+	# Discovery and the start under Body, beside the stage, in the room the stage leaves there, so that the whole form
+	# stands at 1280x1040 without a scroll (the user, 2026-12-04, FIX.857 point 4: "Move it beside"). The start's rows
+	# go with Discovery: with them under the portraits the form still ran a few pixels past its room.
+	add_field(grid, "Discovery", discovery, true)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
 	start_from.item_selected.connect(func(_index: int) -> void: update_start(true))
@@ -378,8 +373,15 @@ func build_creation() -> void:
 		gap.size_flags_stretch_ratio = 0.01
 	creation.add_child(foot)
 
-func add_field(grid: GridContainer, text: String, control: Control) -> void:
-	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, &"text_dim"))
+## A row of the form: `text` dim in the words' column, `control` beside it. `tall`: a control of several lines (the
+## Discovery section) has its words at its first line, not floating at its middle (FIX.857 point 4).
+func add_field(grid: GridContainer, text: String, control: Control, tall: bool = false) -> void:
+	var words: Label = HudStyle.label(text, HudStyle.SMALL_SIZE, &"text_dim")
+	if tall:
+		words.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		words.custom_minimum_size.y = HudStyle.ROW + 4.0
+	grid.add_child(words)
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var dropdown := control as OptionButton
 	if dropdown != null:
@@ -552,7 +554,6 @@ func show_creation() -> void:
 		control.visible = true
 	for control: Control in _fixed_controls:
 		control.visible = false
-	settings_heading.text = "Discovery and settings"
 	preview_turn = PREVIEW_TURN
 	preview_pose = "Stand"
 	title.text = "New profile"
@@ -791,7 +792,6 @@ func edit_selected() -> void:
 	for control: Control in _fixed_controls:
 		control.visible = true
 	identity_line.text = identity_words()
-	settings_heading.text = "Discovery"
 	avatar_picker.configure(values(), str(profile.get("avatar_id", "")))
 	validate()
 	character_field.grab_focus()
@@ -984,14 +984,14 @@ func validate() -> bool:
 	elif reason.is_empty():
 		reason = ProfileStoreScript.character_problem(character_field.text)
 	problem.text = reason
-	problem.add_theme_color_override("font_color", HudStyle.DIM if reason == NAME_PROMPT else HudStyle.WARNING)
+	problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim") if reason == NAME_PROMPT else HudStyle.ink(null, &"warning"))
 	var fine: bool = reason.is_empty()
 	create_button.disabled = not fine
 	if fine:
 		# A name typed in another case is kept as MUME writes it, and says so.
 		var tidy: String = ProfileStoreScript.tidy_name(name_field.text)
 		problem.text = "Kept as %s." % tidy if tidy != name_field.text else ""
-		problem.add_theme_color_override("font_color", HudStyle.DIM)
+		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	return fine
 
 func create_profile() -> void:
@@ -1008,7 +1008,7 @@ func create_profile() -> void:
 	var profile: Dictionary = store.create(values())
 	if profile.is_empty():
 		problem.text = store.error
-		problem.add_theme_color_override("font_color", HudStyle.WARNING)
+		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()

@@ -156,8 +156,15 @@ func wait(seconds: float) -> void:
 		give_up()
 
 ## A list's empty state: `note` says `words` and the list's `frame` is hidden while `empty`; otherwise the note goes.
+## The note takes the frame's place: where the frame fills a tall body (the shop's stock), the note fills it too and
+## stands in its middle, not one line at the top of an empty body (the picture verdict of 2026-12-03, FIX.857 point 1).
 static func show_empty(frame: Control, note: Label, empty: bool, words: String) -> void:
 	note.text = words if empty else ""
 	note.visible = empty
 	if frame != null:
 		frame.visible = not empty
+		var fills: bool = (frame.size_flags_vertical & Control.SIZE_EXPAND) != 0
+		note.size_flags_vertical = frame.size_flags_vertical if fills else note.size_flags_vertical
+		if fills:
+			note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -19,7 +19,8 @@ extends "res://tests/test_support.gd"
 # Mobile the renderer's own pipeline count is followed instead (fed here): the step begins once the map is loaded,
 # counts without a total, ends 1.5 s after the last pipeline and never while loading, cold or warm by its frames'
 # time a pipeline, is skipped unshown where none compiled, is capped, and the bar's sum never goes back meanwhile;
-# a warm-up asked for there shows the pipelines beside its pieces, and the settled line has the run's.
+# a warm-up asked for there shows the pipelines beside its pieces, and the settled line has the run's; every line
+# carries the game's memory (resident, swapped, Godot's own, video), and a footprint over half the RAM warns, never fails.
 # The panel (LoadingPanel): one line along the bottom edge reporting its band (ui-style 8.7), one bar that never goes back, a line and a clock that keeps ticking,
 # the details (the button) with a row per step, "Ready in" once settled, hidden a moment later and asleep
 # (no _process) until the next run wakes it.
@@ -41,6 +42,7 @@ func run() -> void:
 	await check_synthetic()
 	await check_panel()
 	check_prune()
+	check_memory()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -175,6 +177,39 @@ func shot_of(states: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	var shot: Dictionary = {"settled": false, "loaded": false, "stages": stages}
 	shot.merge(extra, true)
 	return shot
+
+## Every line carries the game's footprint (FIX.821): resident, swapped, Godot's own and video, in MB; a footprint over
+## WARN_SHARE of the machine's RAM adds a warning to the settled line, and the run still settles done.
+func check_memory() -> void:
+	var path: String = "user://startup-memory-%d.jsonl" % OS.get_process_id()
+	DirAccess.remove_absolute(path)
+	var monitor := StartupMonitor.new()
+	monitor.log_path = path
+	monitor.physical_mb = 16000
+	monitor.memory_reader = func() -> Dictionary: return {"rss_mb": 7000, "swap_mb": 2000, "peak_mb": 9000}
+	monitor.start_run("example.xml")
+	for stage: Dictionary in StartupMonitor.STAGES:
+		monitor.skip(str(stage["id"]), "test")
+	monitor.settle_if_done()
+	var lines: Array[Dictionary] = log_lines(path)
+	check(not lines.is_empty() and lines.back()["stage"] == "settled", "the memory run settles")
+	for line: Dictionary in lines:
+		for key: String in ["rss_mb", "swap_mb", "static_mb", "video_mb"]:
+			check(line.has(key), "the %s line has %s: %s" % [line.get("stage"), key, str(line)])
+	var settled: Dictionary = lines.back()
+	check(int(settled["rss_mb"]) == 7000 and int(settled["swap_mb"]) == 2000, "the figures are the reader's: %s" % str(settled))
+	check(settled["state"] == "done" and "FIX.821" in str(settled.get("memory_warning", "")),
+		"over half the RAM: a warning, and still done: %s" % str(settled))
+	check(monitor.memory_said.begins_with("memory: 6.8 GB (Godot's own") and "in swap 2.0 GB" in monitor.memory_said,
+		"the settle line's words: " + monitor.memory_said)
+	check(StartupMonitor.memory_warning({"rss_mb": 7000, "swap_mb": 0}, 16000).is_empty(), "under the share: no warning")
+	check(StartupMonitor.memory_warning({"rss_mb": -1, "swap_mb": -1}, 16000).is_empty(), "unknown (no /proc): no warning")
+	var parsed: Dictionary = ProcessMemory.parse("Name:\tgodot\nVmHWM:\t 2097152 kB\nVmRSS:\t 1048576 kB\nVmSwap:\t 0 kB\n")
+	check(parsed == {"rss_mb": 1024, "swap_mb": 0, "peak_mb": 2048}, "ProcessMemory reads the status file: %s" % str(parsed))
+	check(ProcessMemory.parse("") == {"rss_mb": -1, "swap_mb": -1, "peak_mb": -1}, "and -1 each without one")
+	if OS.get_name() == "Linux":
+		check(int(ProcessMemory.read()["rss_mb"]) > 0, "on Linux this process's own figure is read: %s" % str(ProcessMemory.read()))
+	DirAccess.remove_absolute(path)
 
 func check_sums() -> void:
 	var nothing: float = StartupMonitor.progress_of(shot_of({}))

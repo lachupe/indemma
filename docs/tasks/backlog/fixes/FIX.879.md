@@ -32,6 +32,22 @@ Captures on the landed build, one view each, close (FEAT.499 #cam way with a sho
 
 Caves, 2026-12-04. The laptop's read, not a verifier's. Judged by eye from the sheet only; no room numbers for pair-down, land-hole-up and the shell views beyond trial6's looks.txt.
 
+### Retake on main 570a0b780 (2026-12-04 16:40, eyes 3.5 from the opening; storage/caves/fix879-retake/sheet.png)
+
+Confirmed classes, for round 3:
+- A. A stair model over a black pit: 12926 (stairs carved in the soil) and 101290 (a slope cut as steps). The way-kit flight model (StairModel)
+  shows its treads as flat slabs with the well's pure-black Dark fill between them, under the open sky. To fix at the well (RoomWaysBuilder:
+  a pit under the open sky lined in the way's own material, no black) or at the pool (no open-tread model for a way down in the land).
+- B. A pale, untextured wedge on a wooden tree deck: 106703 Creaking Boughs, a slope down (words of the room below) drawn as the bare wedge in
+  rock from a deck. A way down from a deck is a ladder or a flight in wood (ADR 0228's deck rule), never a bare rock wedge.
+- C. No clear opening in two dark shell views: 104838 hole down, 104839 hole up.
+Not faults:
+- 12926 with discovery off shows its stairs: its door "darkness" is described openly by the room below's words, so ADR 0145 lays it
+  as the door it is.
+- The open trapdoor lids standing up (bm-shell, hewn, land-trapdoor views) are @doors open.
+- 105508's boulders are the FIX.878 class: a hole on a peeled built plate, plate_fit nowhere.
+- 10037: the way up ends in a hill; the eyes see the hill.
+
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)

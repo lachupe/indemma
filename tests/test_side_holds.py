@@ -54,26 +54,33 @@ class HoldProofs(unittest.TestCase):
 
 class HandUnlaid(unittest.TestCase):
     """1618 W / 1619 E (FIX.843): a hand line whose family nothing fits (Fable's call C: its family or nothing) is held `hand_unlaid`, proven by
-    the hand line's own "not" fate (side_hand.fates(), the record the report counts), never by a second list; one the hand's kind stands on
+    the hand line's own receipt (side_hand.note_fates(): waiting, unlaid, in the one receipt book), never by a second list; one the hand's kind stands on
     proves nothing."""
+
+    @staticmethod
+    def book(verdict, why=""):
+        from bake import hand_receipts, side_hand
+        book = hand_receipts.new_book()
+        hand_receipts.note(book, side_hand.FILE, "mapedit-test 1619 east", side_hand.FIELD, verdict, why)
+        return book
 
     def unproven(self, fate):
         from bake import side_frames as sf
         key = "1618:west|1619:east"
-        result = {"held": {key: "hand_unlaid"}, "hand_lines": {"mapedit-test": {"1619 east": fate}}}
+        result = {"held": {key: "hand_unlaid"}, "receipts": self.book(*fate)}
         return sf.unproven_holds(result, [], [{"key": key, "a": "1618", "b": "1619", "dir_a": "west", "dir_b": "east", "kind": "closed"}])
 
     def test_a_hand_line_not_laid_is_held_hand_unlaid(self):
         from bake import side_hand
         self.assertIn("hand_unlaid", chk.HOLD_PROOFS)
         self.assertEqual(chk.HOLD_TICKETS["hand_unlaid"], "FIX.843")
-        self.assertEqual(self.unproven(side_hand.UNLAID), {})
-        self.assertTrue(side_hand.refused({"l": {"1619 east": side_hand.UNLAID}}, "1618:west|1619:east"))
+        self.assertEqual(self.unproven(("waiting", side_hand.UNLAID)), {})
+        self.assertTrue(side_hand.refused(self.book("waiting", side_hand.UNLAID), "1618:west|1619:east"))
 
     def test_a_hand_line_taken_is_no_hand_unlaid_hold(self):
         from bake import side_hand
-        self.assertEqual(self.unproven(side_hand.TAKEN + " crag"), {"1618:west|1619:east": "hand_unlaid"})
-        self.assertFalse(side_hand.refused({"l": {"1619 east": side_hand.TAKEN + " crag"}}, "1618:west|1619:east"))
+        self.assertEqual(self.unproven(("taken",)), {"1618:west|1619:east": "hand_unlaid"})
+        self.assertFalse(side_hand.refused(self.book("taken"), "1618:west|1619:east"))
 
 
 class Holds(unittest.TestCase):

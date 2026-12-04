@@ -6,6 +6,8 @@ priority: "P2"
 area: "release"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/821-start-round1"
 ---
 
 # FEAT.422 — Release build: the first start compiles shaders for minutes behind a black screen; show progress

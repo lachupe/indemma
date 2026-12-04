@@ -366,7 +366,7 @@ def census(folder, ways=()):
     knob, not_knob = land_knob(closed_rock_installed())
     from bake import mouth_relief
     looks = mouth_frames.mouth_looks(world.load("sites.json") if world.exists("sites.json") else None)
-    keys = {"%s:%s" % (m["room"], names[m["side"]]): m["key"] for m in ml.mouths_of(edges, ml.SEATED)}
+    keys = {"%s:%s" % (m["room"], names[m["side"]]): m["key"] for m in ml.world_mouths(world, edges, seats)}
     low_hill, low_other = [], []
     kinds, proud, knobs, asked, alone, odd, behind = {knob: 0, not_knob: 0}, [], [], [], [], [], []
     set_in, filled = {c: [] for c in SET_IN}, {c: [] for c in SET_IN}
@@ -438,7 +438,7 @@ def census(folder, ways=()):
             knobs.append("  %s: %s" % (key, why))
         kinds[kind] = kinds.get(kind, 0) + 1
     laid = set(seats.get("seats") or {}) | set(seats.get("unlaid") or {})
-    for m in ml.mouths_of(edges, ml.SEATED):
+    for m in ml.world_mouths(world, edges, seats):
         key = "%s:%s" % (m["room"], names[m["side"]])
         if key not in laid:      # no seat, no reason: no pocket (the bake's word `knob`, mouth_choice.drawn_table()): the knob too, but from water
             kind = "water rock" if key in wet else knob
