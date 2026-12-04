@@ -1244,6 +1244,20 @@ static func small_kind(finish: String, door: bool = false) -> Dictionary:
 		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
 	return {"way": SMALL_KIND, "size": RoomWays.SIZES[SMALL_KIND]}
 
+## How far every radius of a plate's rim must reach for the plate to hold the opening of either small kind (small_kind(), natural or
+## not) with the way's spot at its middle: the farthest corner of the opening outline (opening_outline()) from the spot plus
+## RoomGround.HOLE_MARGIN, the larger of the two kinds (_fit_on() searches only spots that leave so much room).
+## The bake's planes stage grows a way down's flat core until its plate reaches this (bake/planes_region.py core_holding_opening(),
+## FIX.731), read from the settle input (bake_facts.gd `way_down_reach`): the one owner of the sizes stays here.
+static func small_plate_reach() -> float:
+	var most: float = 0.0
+	for small: Dictionary in [small_kind(RoomWays.FINISH_NATURAL), small_kind(RoomWays.FINISHED)]:
+		var size: Vector2 = small["size"]
+		var outline: Rect2 = opening_outline({"way": str(small["way"]), "size": [size.x, size.y], "at": [0.0, 0.0]}, Vector2.ZERO)
+		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
+			most = maxf(most, corner.length())
+	return most + RoomGround.HOLE_MARGIN
+
 ## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
 ## never a spot at the plate's middle.
 const NOWHERE: String = "nowhere"

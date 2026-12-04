@@ -905,6 +905,39 @@
    "state": "settled"
   },
   {
+   "id": "plate.way_down_room",
+   "sees": "a way down in a natural or cultivated room of the land has room for at least the small kind's opening (a trapdoor or a small hole) on its flat stand, where the land beside it already lies at the floor; the land is never cut or filled more than a step for it",
+   "stage": "3 bake Python",
+   "owner": "bake/planes_region.py:core_holding_opening",
+   "record": "data/world/surface.json (plates' rim, planes_faces.core_rim() of the grown core) and heights.json (the room's core)",
+   "readers": [
+    "bake/planes_faces.py:core_rim",
+    "src/shared/map/way_rules.gd:fit_on_plate"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "opening_spots|OPENING_GROW_MAX\\s*=",
+     "paths": [
+      "bake/**/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/planes_region.py"
+     ],
+     "known": [],
+     "removed_by": "B10a 3782d9d56 (the old growth from the edge table's spots, which cut the land); FIX.731 (one growth, over level land only)"
+    }
+   ],
+   "guards": [
+    "tests/test_plate_holds_opening.py",
+    "tests/way_openings_smoke.gd"
+   ],
+   "drawn_check": "tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
+   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), handed to the planes stage in the settle input (bake_facts.gd way_down_reach)",
+   "state": "settled"
+  },
+  {
    "id": "wayin.model",
    "sees": "a way-in model: its piece, size and seat",
    "stage": "3 bake Python",
