@@ -55,24 +55,6 @@ def tower_height(levels, across=CELL, deep=CELL, inside=False):
     return tower_size(across, deep, levels, inside)[1]
 
 
-def homes(found=None, hand=None, words=None):
-    """{space id} of the places the game draws as a hobbit's hole or home, never as a Meshy house (PortalIcon.build(): `smial(record) or home(record)` gave
-    EntranceModels.chosen() its veto): the space's name (found.json / layout_hand.json `name`, the hand's over found's, which is its entrance room's) holds
-    one of smial.HOME_WORDS (hobbit hole, smial; data/vocab/room_words.json). The Shire's unnamed holes (Settlements.is_smial() by the region) the bake cannot
-    tell without the game's overlay: the game's PortalIcon still draws those as holes."""
-    if words is None:
-        with open(os.path.join(ROOT, "data", "vocab", "room_words.json"), encoding="utf-8") as handle:
-            words = re.compile(json.load(handle)["smial.HOME_WORDS"])
-    names = {}
-    for path in (found or os.path.join(ROOT, "data", "overlays", "found.json"), hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")):
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                for id, entry in (json.load(handle).get("spaces") or {}).items():
-                    if isinstance(entry, dict) and isinstance(entry.get("name"), str):
-                        names[id] = entry["name"]
-    return {id for id, name in names.items() if words.search(name)}
-
-
 def levels(frames):
     """{space id: its storeys}: the span of its member rooms' levels, as the game's record `box` counts them (PortalIcon.build(): high.z - low.z + 1,
     1 with no box). `frames`: the edge table's `frames` {space: {"rooms": {room: [x, y, w, h, level, ...]}}}."""
@@ -156,16 +138,16 @@ def seat_size(fit):
     return fit[0], round(max(fit[1], SEAT_DEEPEST), 2)
 
 
-def ways_of(edges, homes_of=None):
-    """[(room, dir name, edge portal)] of the portal ways drawn with a look of the bake's (an `entrance_model`) and no hand's `model`, and whose place is no
-    hobbit's hole or home (`homes_of`, homes(): the game's old veto, which keeps their own shape)."""
-    homes_of = homes() if homes_of is None else homes_of
+def ways_of(edges):
+    """[(room, dir name, edge portal)] of the portal ways drawn with a look of the bake's (an `entrance_model`) and no hand's `model`. A hobbit's
+    house has none: the edge bake gives it no look (DoorLook.entrance_model_of(), Settlements.hobbit_house(): FIX.872 deleted this module's own
+    veto, homes(), which knew only named homes)."""
     letters = vocab.letters(4)
     out, seen = [], set()
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
-        if e.get("way_kind") != "portal" or face not in ("a", "b") or not p.get("entrance_model") or p.get("model") or str(p.get("space") or "") in homes_of:
+        if e.get("way_kind") != "portal" or face not in ("a", "b") or not p.get("entrance_model") or p.get("model"):
             continue
         name, room = str(e.get("dir_" + face, "")).lower(), str(e.get(face, ""))
         if name in letters and room and (room, name) not in seen:
@@ -181,25 +163,25 @@ def piece_of_way(p, recs=None, root=ROOT):
     return piece if piece and piece in pieces_of(str(p.get("entrance_model") or ""), recs, root) else ""
 
 
-def table(edges, recs=None, root=ROOT, homes_of=None):
+def table(edges, recs=None, root=ROOT):
     """{"room:dir": piece} for every way with a look that has an installed piece (the game's old EntranceModels.chosen() for it): the
     seats file's `entrances`, read by BuildingFront.entrance_of(). A hand's `model` way is none: the game's drawing of it is unchanged."""
     out = {}
-    for room, name, p in ways_of(edges, homes_of):
+    for room, name, p in ways_of(edges):
         piece = piece_of_way(p, recs, root)
         if piece:
             out["%s:%s" % (room, name)] = piece
     return dict(sorted(out.items()))
 
 
-def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, homes_of=None, plates=None, culture_of=None):
+def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, plates=None, culture_of=None):
     """The ways drawn as a model that building_fronts.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
     one per (room, side) not in `taken` (those fronts and the cave mouths' ways), for the edge portals with an `entrance_model` look that has an
     installed piece, its box fitted to the piece's own bounds. Ways with a hand's `model` are none. `only`: no tower or house pick of the reading."""
     from bake import building_fronts as bf
     letters = vocab.letters(4)
     out = []
-    for room, name, p in ways_of(edges, homes_of):
+    for room, name, p in ways_of(edges):
         if (room, letters[name]) in taken:
             continue
         space, look = str(p.get("space") or ""), str(p["entrance_model"])

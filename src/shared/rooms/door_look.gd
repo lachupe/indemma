@@ -822,6 +822,10 @@ static func mine_of(words: String) -> bool:
 ## (`dark_keep`: a dark tower on a wide footprint, dark_keep()) or a cave's door (`cave_door`: a DOOR on the cave's way in, not hidden), the facts
 ## EdgeWays reads, then its words.
 static func entrance_model_of(facts: Dictionary) -> String:
+	# A hobbit's house is drawn as its own hill or small model (PortalIcon), never a Meshy entrance (Settlements.hobbit_house(), FIX.872: the
+	# bake's Python veto knew only named homes, and the Shire's unnamed holes took a house's piece).
+	if bool(facts.get("hobbit_house", false)):
+		return ""
 	if bool(facts.get("front_way", false)):
 		if bool(facts.get("dark_keep", false)):
 			return "dark_keep"
