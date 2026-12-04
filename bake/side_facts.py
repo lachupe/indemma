@@ -79,7 +79,6 @@ WHOLE_SIDES = re.compile(r"\b(?:(?:its|the) (?:steep |sheer )?sides\b|sides of (
                          r"all (?:around|round)|surrounded)\b", re.I)
 SIDES_EXCEPT = re.compile(r"\b(?:except|save|but)\b", re.I)
 COMPASS_WORD = re.compile(r"\b(north|south|east|west)(?:ern|ward|wards)?\b", re.I)
-WHOLE_ROOFED = ("INDOORS", "CAVERN", "TUNNEL")
 WHOLE_FACE = re.compile(r"\b(steep\w*|cliffs?|vertical|precipi\w+|falls? away|drops? away)\b", re.I)
 DEATH_ANGLE = 84.0               # a step into a deathtrap: the land falls away sheer right past the room's edge (death_facts())
 
@@ -299,6 +298,8 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
+    from bake import sky as room_sky
+    skies = room_sky.Skies(keys, {i: r.get("terrain", "") for i, r in mm.items()}, room_sky.recorded())   # room.sky's record (found.json)
     counts = collections.Counter()
     facts = collections.defaultdict(dict)
 
@@ -413,8 +414,8 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
         for row in r.get("rises") or []:
             if not (isinstance(row, list) and len(row) >= 4 and row[0] in ("up", "down") and row[1] in ("++", "--") and row[2] == "stated"):
                 continue
-            if (mm[i].get("terrain") if i in mm else None) in WHOLE_ROOFED:
-                continue                    # a tunnel's or a cavern's sides are its walls, not the land's faces (112629 A Smoothly-walled Chute)
+            if room_sky.covered(skies.of(i)):
+                continue                    # a room under rock or a roof: its sides are its walls, not the land's faces (112629 A Smoothly-walled Chute)
             quote = ([e for e in row[3:] if isinstance(e, str)] or [""])[0]
             sentence = sentence_of(desc, quote)
             letters = whole_sides(sentence)
