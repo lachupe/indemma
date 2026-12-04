@@ -74,8 +74,10 @@ The user asked for ornament directions by people: "I'd offer similar direction -
 to follow with orcish, troll or just one dark lord, whatever". Shown three styles on the three palettes
 (<storage>/fable-1203-review/ornaments.png, drawn by make_ornaments.py), the user: "The ornaments do not fit much i
 think. Lets skip them for now". So slice 5 (frames: decoration files, corner pieces, ornate level) is skipped for now;
-the palettes' plain frame stays. Whether the red first letter and the head rule (the Ruled level) stay is open; until
-asked, nothing beyond today's frame is built.
+the palettes' plain frame stays. Asked whether the Ruled level's red first letter and head rule should stay, the user:
+"No need for this extras". So there are no frame levels at all (no Plain/Ruled/Ornate choice, no `rubric` initial, no
+head rule): windows keep today's frame in each palette's colours, and the wizard's look step offers the three palettes
+only.
 
 ## Handoff / resume
 
