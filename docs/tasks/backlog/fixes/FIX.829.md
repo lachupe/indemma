@@ -55,3 +55,10 @@ Implemented: GroundField.surface()/level_room() read GroundHeight.in_room() for 
 Validation: ground_items_ground_smoke (18 rooms, 36 markers within 0.002 m), figures_ground_smoke, ground_field_smoke
 Next action: a picture of loot lying in Troll Lair #8513 (or #13038, #118630), close, play eye height
 Blockers / unverified: the user's own room is unknown (the log shows the Dwarven Halls being built, not the room)
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 8513 13038 118630 (the Handoff's rooms for lying loot: close, play eye height)
+Capture set-up: #ground a corpse, a board, a chessboard

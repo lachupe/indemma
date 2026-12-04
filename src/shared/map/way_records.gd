@@ -28,8 +28,17 @@ static var _rules: bool = false
 ## The catalogue meta LayoutPipeline.load() sets: the map laid out as the game lays it, whose ways are the bake's records. A catalogue of
 ## made-up rooms (a test's, an editor preview's) is no map the bake saw: the rules stand its ways (applies()).
 const LAID_MAP: StringName = &"way_records_map"
+## Every meta of a map laid out (mark_laid() sets them): the one list LayoutPipeline.load() and the loader's reference copy in
+## tests/layout_pipeline_smoke.gd share, so the copy cannot part from the loader again (FIX.lpl, 2026-12-04: it did, after way-records-795).
+const LAID_METAS: Array[StringName] = [LAID_MAP]
 ## The catalogue meta ours() keeps its answer in.
 const OURS: StringName = &"way_records_ours"
+
+## The map laid out as the game lays it: its ways up and down are the bake's records (applies()). LayoutPipeline.load() calls this
+## once the map is read, and so must anything that lays a map out by hand the way the loader does (a test's reference loader).
+static func mark_laid(catalogue: Object) -> void:
+	for meta: StringName in LAID_METAS:
+		catalogue.set_meta(meta, true)
 
 ## Whether `catalogue`'s ways are read from the records: the map, laid out, outside the bake's rules mode, and the map the records
 ## were baked from (ours()). A made-up map laid out by the pipeline (a test's synthetic tower) is no map the bake saw: the rules stand
