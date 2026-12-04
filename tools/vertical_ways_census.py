@@ -17,7 +17,10 @@ Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and th
 
     python3 tools/vertical_ways_census.py [--world=DIR] [--room=ID ...] [--json]
 
-The map-wide counts are report-only bands in data/count_bands.json (vertical_ways_*): a line each, never a failure.
+The census is the gate (FIX.795 step 7): the three classes' room counts and the rooms whose plate holds the opening nowhere are held against
+the ceilings in tests/way_plate_ratchet.json ("most": opening_off_plate, arrow_buried, piece_into_neighbour, plate_nowhere), which only fall
+(a ceiling rises only by the user's word); the command exits 1 above one, and tests/test_vertical_ways_census.py runs it over data/world.
+The report-only band lines of data/count_bands.json (vertical_ways_*) stay as the landed record.
 """
 from __future__ import annotations
 
@@ -168,6 +171,24 @@ def census(world_dir, rooms=None, say=None):
     return {"ends": len(ends), "shell_ends": n_shell, "plated_ends": n_plated, "counts": counts, "holds_nowhere": holds_nowhere, "rows": rows}
 
 
+RATCHET = os.path.join(ROOT, "tests", "way_plate_ratchet.json")
+GATED = CLASSES + ("plate_nowhere",)
+
+
+def ceilings(path=RATCHET):
+    """{key: ceiling} of the gated counts (a key the ratchet lacks allows none)."""
+    with open(path, encoding="utf-8") as handle:
+        most = json.load(handle).get("most", {})
+    return {k: int(most.get(k, 0)) for k in GATED}
+
+
+def over(out, held):
+    """[(key, count, ceiling)] the census's counts above their ceiling. Pure: `out` is census()'s result, `held` ceilings()'."""
+    counts = dict(out["counts"])
+    counts["plate_nowhere"] = out["holds_nowhere"]
+    return [(k, counts[k], held[k]) for k in GATED if counts[k] > held[k]]
+
+
 def bands(counts):
     """The report-only band lines of data/count_bands.json, one a class: never a failure."""
     from bake import count_bands
@@ -188,7 +209,7 @@ def main(argv=None):
     out["seconds"] = round(time.time() - started, 1)
     if args.json:
         print(json.dumps(out, indent=1))
-        return 0
+        return 1 if over(out, ceilings()) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
     for line in bands(out["counts"]):
         print("  " + line)
@@ -196,7 +217,10 @@ def main(argv=None):
     for c in CLASSES:
         ids = sorted({r["room"] for r in out["rows"] if r["class"] == c}, key=lambda s: (len(s), s))
         print("%s: %s" % (c, " ".join(ids[:400]) + (" ..." if len(ids) > 400 else "")))
-    return 0
+    rose = over(out, ceilings())
+    for k, n, most in rose:
+        print("FAIL: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % (k, n, most))
+    return 1 if rose else 0
 
 
 if __name__ == "__main__":
