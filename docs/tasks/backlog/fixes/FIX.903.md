@@ -27,6 +27,10 @@ A census of the 8 ways; one look after the bake.
 
 Night plan 12-03 Q2; the user's words above.
 
+### The user's decision, 2026-12-04 (relayed by the coordinator)
+How the player sees in from inside the trunk: "Trunk fades when inside (Recommended)". From outside, a tree trunk with its door; when the
+character is in that room, the trunk fades as a roof does and the room inside shows. Round 4.
+
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)
