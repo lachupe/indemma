@@ -31,6 +31,9 @@
 # `skip` (nothing it reads changed) or --from-stage S on the kept stage-1 run; the ledges are planned again on stage 1's land; stage 2
 # `full` (from fine_field on stage 1's land snapshot, as always), `skip` (only its manifest is written again) or --from-stage S on
 # the kept stage-2 run. The same bytes as a full release (docs/current/bake-pipeline.md, "The incremental release").
+# A release that FAILED (FIX.880) is continued the same way: its keep folder holds the failed attempt's state (what it baked from,
+# stage 1's run, stage 2's run as far as it got; bake/stale.py attempt), and the next release into the same world continues there
+# (stale.py keep: the newer of that and the keep of DIR's bake), stage 2 never later than the stage the failed run stopped in.
 #
 # The probe (BAKE.10 G2). A change of the Godot code the bake runs (manifest.py godot_reach(): the client's layout and the scripts it
 # names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (settle input and census,
@@ -205,7 +208,8 @@ fi
 if (( run )); then
   if [[ -n "$kept" ]]; then
     work="$kept"
-    # a run that stops half way leaves no state: the next one starts over (stale.py save writes it back after the verify)
+    # while it runs the state is state.json.running (stale.py save writes state.json after the verify; a failure, below, the
+    # failed attempt's state)
     mv "$work/state.json" "$work/state.json.running" 2>/dev/null
   elif [[ -n "$tkeep" ]]; then
     rm -rf "$tkeep" && mkdir -p "$tkeep" && work="$tkeep"
@@ -220,6 +224,29 @@ else
   elif (( keep && ! trial )); then work="$keeps/<when>"; else work="$SCRATCH/release-bake.XXXXXX"; fi
 fi
 settle="$work/settle_input.json" census="$work/census_storyoff.json" land="$work/land" ledges="$work/ledges.json"
+# FIX.880: a release that fails keeps what it made. Failed after stage 1 (a Godot step, the world bake's own rule checks, found land,
+# the verify): the keep folder gets the failed attempt's state (bake/stale.py attempt: what it baked from, stage 1's run, stage 2's
+# run as far as it got), and the next release into the same world continues in this folder from where stale.py plan says the change
+# since starts (no later than the stage stage 2 stopped in). Failed before stage 1 ran: the state it continued from is put back.
+current=0
+attempt_kept() {
+  local code=$? r1=- r2=-
+  (( code == 0 )) && return 0
+  if (( current >= 6 )); then
+    if [[ "${start1:-}" == skip ]]; then r1="${run1:-}"; else r1="$(run_of "$work/step5.log")"; fi
+    if (( current >= 7 )); then
+      if [[ "${start2:-}" == skip ]]; then (( current > 7 )) && r2="${run2:-}"; else r2="$(run_of "$work/step7.log")"; fi
+    fi
+    [[ -d "$r1" ]] || r1=-
+    [[ -n "$r2" && -d "$r2" ]] || r2=-
+    python3 bake/stale.py attempt "$work" "$world" "$current" "$r1" "$r2" "map=$map" "arda=$arda" "settle=$settle" "census=$census" \
+      "edges=$work/edges.json.gz" "readings=$readings_file" "ledges=$ledges" "ways=$work/ways.json.gz" >&2
+  elif (( current < 5 )) && [[ -f "$work/state.json.running" ]]; then
+    mv "$work/state.json.running" "$work/state.json"
+  fi
+  return "$code"
+}
+(( run && keep && ! trial && from == 1 )) && trap attempt_kept EXIT
 facts=() readings=() out_of=("") readings_file="data/world/reading_facts.json"
 (( trial )) && facts=(--facts-out "$work/reading_facts.json") readings=("$work/reading_facts.json") out_of=("$out") readings_file="$work/reading_facts.json"
 # The planner's file is held against the bake only when this run planned it (a rerun --from=8 has lost it with the scratch folder).
@@ -236,6 +263,7 @@ step() {
   echo "[$number] $title"
   echo "    nice -n $NICE $line"
   (( run )) || return 0
+  current="$number"
   local log="$work/step$number.log" start=$(date +%s) code
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?

@@ -91,7 +91,8 @@ if (( dry )); then
   done
   (( ${#branches[@]} )) || echo "  2. no branch listed: only what main brought"
   echo "  2b. after a failure in land, bake or publish: tools/publish_pending.sh (a verified world's store push again; a world whose"
-  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852)"
+  echo "      release verify did not pass is verified here when its inputs are unchanged, else land.sh bakes the stale stages and verifies; FIX.852;"
+  echo "      a release that failed part way is continued from its kept stages, bake/stale.py plan: FIX.880)"
   [[ ! -d "$wt" ]] || echo "      data/world now: $(cd "$wt" && python3 tools/store_check.py world-pending 2>&1 | head -n 1)"
   echo "  3. main: $(git -C "$here" rev-list --count "land/$name..origin/main") new commit(s) since land/$name (land.sh merges them)"
   if [[ -d "$wt" ]]; then

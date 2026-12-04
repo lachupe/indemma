@@ -309,6 +309,12 @@ def _strip_docstrings(tree):
     return tree
 
 
+def normal_tree(tree):
+    """What a code key holds of a parsed Python module (source_bytes()): its syntax tree without docstrings, dumped. One owner for the
+    sum code_file_sums() records and bake/stale.py's check that an older source is the one a bake recorded (FIX.880)."""
+    return ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+
+
 def _parse(path, root):
     root = root_of(path, root)
     stat = os.stat(path)
@@ -337,7 +343,7 @@ def _parse(path, root):
             if base:
                 names.append(base)
             names += [(base + "." if base else "") + alias.name for alias in node.names]
-    normal = ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
+    normal = normal_tree(tree)
     _PARSED[(root, path)] = (signature, names, normal)
     _PARSED_SOURCE[(package, source)] = (names, normal)
     return names, normal

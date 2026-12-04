@@ -326,6 +326,79 @@ class Plan(PlanFixture):
         self.assertEqual(self.plan(2), ("full", None))
 
 
+class FailedRelease(PlanFixture):
+    """FIX.880 (bake1204, 2026-12-04): a release whose world bake failed its side rules (T3) in the planes stage, then a fix of one
+    function of the side stage (side_pieces.verify()). The resume continues the failed attempt's keep at the side stage (planes), not
+    a full bake from read in a new keep folder."""
+
+    SIDE = "bake/side_pieces.py"
+
+    def setUp(self):
+        super().setUp()
+        with open(os.path.join(ROOT, self.SIDE)) as handle:
+            source = handle.read()
+        marker = '    fails, warn = result["failures"], result.setdefault("warnings", Counter())\n'
+        self.assertIn(marker, source, "verify() of the side stage as the test changes it")
+        self.old_side = source.replace(marker, marker + "    _ = 0\n", 1)        # the failed attempt's verify(): one line more
+        self.attempt = os.path.join(self.project, "attempt-keep")
+        self.stage1 = os.path.join(self.attempt, "runs", "land")
+        self.stage2 = os.path.join(self.attempt, "runs", "world")
+        write_run(self.stage1)
+        write_run(self.stage2, ("read", "fit", "solve", "land", "fine_field", "write"))      # stopped in planes
+        self.real_old_source = stale._old_source
+        stale._old_source = lambda commit, rel, project=None: self.old_side if commit == "attempt" and rel == self.SIDE else None
+        self.fail_at(7)
+
+    def tearDown(self):
+        stale._old_source = self.real_old_source
+        super().tearDown()
+
+    def fail_at(self, step, stage2=True, commit="attempt"):
+        import ast
+        import hashlib
+        made = stale.attempt_record({"settle": self.settle, "ledges": self.ledges}, project=self.project)
+        made["commit"] = commit
+        made["code"]["world"] = "the attempt's"
+        made["code_files"]["world"][self.SIDE] = hashlib.sha256(manifest.normal_tree(ast.parse(self.old_side))).hexdigest()
+        stale.save_attempt(self.attempt, self.world, step, self.stage1, self.stage2 if stage2 else None, made)
+        os.utime(os.path.join(self.attempt, "state.json"), (2 ** 31, 2 ** 31))     # newer than the release kept before it
+
+    def plan(self, stage, **arguments):
+        named = {"settle": self.settle}
+        if stage == 2:
+            named["ledges"] = self.ledges
+        named.update(arguments)
+        return stale.plan(self.world, self.attempt, named, stage, project=self.project)[:2]
+
+    def test_the_resume_continues_the_failed_attempt(self):
+        self.assertEqual(stale.resume_keep(self.world, self.project), self.attempt)
+        self.assertEqual(stale.resume_keep(os.path.join(self.project, "another"), self.project), None)
+
+    def test_a_side_stage_fix_restarts_at_the_side_stage(self):
+        self.assertEqual(self.plan(1), ("planes", self.stage1))
+        self.assertEqual(self.plan(2), ("planes", self.stage2))
+
+    def test_stage_two_restarts_no_later_than_where_it_stopped(self):
+        write_run(self.stage2, ("read", "fit", "solve", "land", "fine_field"))
+        import shutil
+        shutil.rmtree(os.path.join(self.stage2, "05-write"))                              # stopped in write
+        self.assertEqual(self.plan(2), ("write", self.stage2))
+
+    def test_a_failure_before_stage_two_keeps_stage_one(self):
+        self.fail_at(6, stage2=False)
+        self.assertEqual(self.plan(1), ("planes", self.stage1))
+        self.assertEqual(self.plan(2), ("full", None))
+
+    def test_an_unknown_older_source_counts_the_whole_file(self):
+        self.fail_at(7, commit="gone")
+        self.assertEqual(self.plan(1), ("full", None))
+
+    def test_without_the_failed_state_it_starts_over(self):
+        os.remove(os.path.join(self.attempt, "state.json"))
+        self.assertEqual(stale.resume_keep(self.world, self.project), self.keep)
+        self.assertEqual(self.plan(1), ("full", None))
+
+
 class Probe(PlanFixture):
     """BAKE.10 G2: the Godot outputs a probe makes, held by content against the bake's; a change of the Godot code alone is `probe first`."""
 
