@@ -19,7 +19,8 @@ mume:11103264 `local` at 243.1, FIX.117 (a): "in the inn's own frame from the ea
 the porch and round door of the inn's model"). Likely the cell the frame moved off is left with no ground drawn over it, and the backdrop
 (or the land cut for the frame) shows its colour. To be found from the drawn nodes, not guessed.
 
-Fact and owner: <tools/facts.py who: the land under a room drawn in a local frame (the land's cut for a frame)>
+Fact and owner: `land.plate_cut` (docs/contracts/facts.json): GroundHeight.plate_rect() / plate_rects() (src/shared/map/height/ground_height.gd);
+the land's cut reads it (Caves' land-cut owner, wiring pending).
 
 ## Acceptance
 
@@ -44,5 +45,22 @@ Updated: 2026-12-04 (CET)
 Commit: none
 Implemented: nothing
 Validation: none
-Next action: find what is drawn (and not) in that cell: the land's cut for the frame, the frame's floor, the room's plate
-Blockers / unverified: whether the blue is the backdrop, a water sheet or an untextured plate
+Next action: the one-line wiring in the land's cut owner (Caves' land-holes branch, which owns world_terrain.gd and its shader tonight):
+take the land's holes from `layout.ground.plate_rects()` in place of world_terrain.gd show_owned()'s whole cells (`rooms_at(WORLD, cell)`
+with a storey-0 room not land_draws()); then make tools/plate_cut_check.gd's cut_at() call that owner, run it (exit 0 expected) and put it
+in a gate tier; then the laptop's views (below).
+Blockers / unverified: the wiring (Caves); nothing seen drawn yet.
+
+Slice 1 (2026-12-04, branch wide5/blue-mountains, Worker B): the producer. The cause, from the probe (<storage>/houses-sides-1202/fix893/
+probe-2026-12-04.txt): 117079 is INDOORS, so it lays its own plate (MapTerrain's TerrainSurface), drawn over its rectangle as the layout
+has it (MapLayout.rect_of(): the realised rect, centre 243.1, [242.6, 243.6]); the land is cut by whole cells (world_terrain.gd
+show_owned(): `world_owned` 0 for any cell a plated room's rectangle touches, the shader sinking the land `base` there), and the
+rectangle touches cell 244 by 0.1: the strip from 243.6 to the Towering Stable's plate had neither (the probe's dx +8: no mesh).
+One rule for every room: GroundHeight.plate_rect(id) is the rectangle a room's plate is drawn over on the land (rect_of() for a room of
+the world's storey 0 that the land does not draw, empty otherwise; the plate reaches FLOOR_SKIRT past it, so cutting it leaves no gap),
+plate_rects() all of them, for the land's cut owner. Facts row `land.plate_cut` (state open until the wiring). Tests:
+tests/plate_cut_smoke.gd (fast; a room moved off its cell keeps its plate rectangle, not its cell; land rooms, storey 1 and unknown rooms
+none). Drawn check: tools/plate_cut_check.gd (map; per plated room, 4x4 points of each owned cell its rectangle overlaps: cut and under no
+plate = a hole); RED until the wiring, so kept out of the gate's tiers (the Coordinator). No bake code.
+Views for the laptop after the wiring and a bake: pony-hole-high:117079:orbit:90:0.9:30, pony-hole-street:117078:orbit:0:0.5:25 (from
+<storage>/dev-1204/lane7/VIEWS2.txt) and one other shifted `local` room (see <storage>/houses-sides-1202/wide5/FIX893.md).
