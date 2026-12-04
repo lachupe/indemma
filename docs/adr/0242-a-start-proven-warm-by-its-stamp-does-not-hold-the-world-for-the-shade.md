@@ -6,6 +6,9 @@ Tags: start-up, render, perf   Tickets: FEAT.422, FIX.821
 ## The user's words
 > "We actually want the world to be built and ready, so that when the user clicks play, evetything is ready"
 
+2026-12-04 16:5x, on Play waiting for the whole pass (2-3 minutes a start on the test machine before P2 was found):
+> "I'd like to do the following - allow to log in after shaders are compiled, do the warm-up with small visual progress bar."
+
 D1 ("On a start proven warm, may the world be built at once while the shaders are re-checked behind it, with online
 Play still waiting for that check to end?"), 2026-12-04: "Yes (Recommended)".
 
@@ -26,8 +29,16 @@ whose pipelines took ~150 ms each on a large pipeline cache (FIX.821, <storage>/
 4. Without a matching stamp the pass holds the load as before. Cold or warm is no longer judged by time: a set is cold
    with no stamp for the device or where the shader cache grew.
 5. Online Play (ADR 0209 item 3) still waits until the pass, tail included, is done (`ShaderWarmup.done()`); offline
-   never waits. The gate is built in the same change (the user: "Build it in FIX.821"); a failed load ends the pass
+   never waits (kept by the user's answer of 16:5x above). The gate is built in the same change (the user: "Build it in FIX.821"); a failed load ends the pass
    without a view, so it never locks Play. Not held yet: a `play NAME` typed to MUME's menu and MMapper's own login.
+
+6. The warm-up shows its progress small: the start's one line at the bottom (LoadingPanel, "Compiling shaders · N / M"),
+   which counts the tail's kinds too, so it runs until Play opens.
+7. A pass proven warm by its stamp moves on from a batch as soon as every worker thread has broken off once since the
+   batch's marker (`WorkerClock.through()`): a compile is one unbroken run, so nothing asked for is still compiling. The
+   fixed quiet wait (`WorkerClock.compiled()`, CLEAR_MS = 1.5 s a batch) stays for cold starts, where a compile may
+   pause in the driver. FIX.821 P2: that wait, not the pipeline cache, was most of each pipeline's 100-150 ms (a
+   driver bench: the cache's size query takes 0 ms at 164 MB; the gate's smoke: 6.0 s of a 6.2 s set was the wait).
 
 ## Why
 The world stays built behind the start window (the user's words above), and a warm machine should have it ready in

@@ -1532,7 +1532,7 @@ func _advance(frame_ms: float) -> void:
 				_paced("marker", now - _wait_since_ms)
 				_settle_until_ms = now + (_settle_ms(now) if _settle and not _clock.readable() else 0)
 				_clock.restart()
-			elif _marker < 0 and now >= _settle_until_ms and (_clock.compiled() or now - _wait_since_ms > VIEW_CAP_MS):
+			elif _marker < 0 and now >= _settle_until_ms and (_compiles_through() or now - _wait_since_ms > VIEW_CAP_MS):
 				_settle_until_ms = -1
 				if _marker_done_ms >= 0:
 					_paced("quiet", now - _marker_done_ms)
@@ -1694,6 +1694,12 @@ func _settle_ms(now: int) -> int:
 		return mini(took, SETTLE_MOST_MS) if _after_mark == Stage.ATTACH else 0
 	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
 	return clampi(int(each * 3.0), 100, SETTLE_MOST_MS)
+
+## Whether what the last batch asked for is through: where the stamp proves the caches warm, every worker thread having
+## broken off once since the marker (WorkerClock.through()); on a cold start, no thread in a long run for CLEAR_MS
+## (WorkerClock.compiled()), the guard for compiles that pause in the driver.
+func _compiles_through() -> bool:
+	return _clock.through() if warm_start else _clock.compiled()
 
 func _finish_marker() -> void:
 	if _marker >= 0:
