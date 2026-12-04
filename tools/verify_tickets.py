@@ -282,6 +282,43 @@ def sides_of(words: str) -> list[str]:
     return out
 
 
+# FIX.791 step 5: a ticket with two asks passed on the visible one (MAPEDIT.1263, "this room should be 1w, then the exit
+# down may be a slope": "Room moved, but the slope is missing"). The user's request is split into its clauses (sentences,
+# and inside a sentence at "; ", "then", "but", "also", "plus"; never at a bare comma or "and", which list one ask's
+# parts); the judge brief numbers them, and a pass answers each one with "yes: where" or apply refuses it.
+CLAUSE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+|;\s*|,?\s+(?:and\s+)?then\b\s*|,\s*but\s+|,?\s+(?:and\s+)?also\b\s*|,?\s+plus\s+",
+                          re.I)
+CLAUSE_MIN_WORDS = 3   # a shorter piece ("then up") belongs to the clause before it
+
+
+def clauses_of(words: str) -> list[str]:
+    """The asks in the user's request words, in order: one clause per ask, at least CLAUSE_MIN_WORDS words each."""
+    out: list[str] = []
+    for piece in CLAUSE_SPLIT.split(words.strip()):
+        piece = piece.strip(" ,.;:-")
+        if not piece:
+            continue
+        if out and len(piece.split()) < CLAUSE_MIN_WORDS:
+            out[-1] = f"{out[-1]}, {piece}"
+        else:
+            out.append(piece)
+    if len(out) > 1 and len(out[0].split()) < CLAUSE_MIN_WORDS:   # a short opening ("Hi.") joins the next
+        out[:2] = [f"{out[0]}, {out[1]}"]
+    return out
+
+
+def unanswered_clauses(brief: dict, verdict: dict) -> list[str]:
+    """The clauses of a multi-ask request a pass does not answer "yes" (empty when it answers each, or the ticket has one
+    ask). `verdict["clauses"]` is one answer per clause, in order, each starting with yes or no."""
+    clauses = brief.get("clauses") or []
+    if len(clauses) < 2:
+        return []
+    answers = verdict.get("clauses")
+    answers = answers if isinstance(answers, list) else []
+    return [f"{n} '{c}'" for n, c in enumerate(clauses, 1)
+            if n > len(answers) or not re.match(r"\s*yes\b", str(answers[n - 1]), re.I)]
+
+
 def ticket_brief(row: dict, text: str) -> dict:
     """What a verifier needs of one record: rooms, the user's words, sides named, the fix's Outcome note."""
     request = accept.request_block(text)
@@ -310,6 +347,7 @@ def ticket_brief(row: dict, text: str) -> dict:
         name = accept.sample_room(prose)[1]
     return {"id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
+            "clauses": clauses_of(str(request.get("description") or "")),   # a FIX's prose is no list of asks
             "sides": sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"],
             "outcome": outcome, "earlier_failures": len(failed), "path": row["path"],
             "request_picture": request_picture(text), "changed": room_changes.changed(row["id"]),
@@ -516,7 +554,10 @@ def judge(out: Path) -> str:
         parts.append(f"\n## {t['id']} ({t['kind']}, rooms {', '.join(t['rooms']) or 'none'}, sides "
                      f"{', '.join(t['sides']) or 'none'}{', failed ' + str(t['earlier_failures']) + ' time(s) before' if t['earlier_failures'] else ''})\n\n"
                      f"{t['title']}\n\nThe user's exact words:\n\n{quoted}\n\nThe question: {JUDGE_QUESTION}\n\n"
-                     f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
+                     + (f"The words hold {len(t['clauses'])} asks; a pass answers each in `clauses`, in this order, \"yes: "
+                        "where\" (a \"no\" on any is a fail):\n" + "".join(f"{n}. {c}\n" for n, c in enumerate(t["clauses"], 1))
+                        + "\n" if len(t.get("clauses") or []) > 1 else "")
+                     + f"The fix's note:\n\n{t['outcome'] or '(none)'}\n\n"
                      + (f"The last verifier asked for this view (a retake): {t['retake']}\n\n" if t.get("retake") else "")
                      + ("Its rooms did NOT change in the landing (tools/room_changes.py): fail, 'unchanged room'.\n\n"
                         if t.get("changed") is False else "")
@@ -528,6 +569,8 @@ def judge(out: Path) -> str:
                      + ("No room found: fail with 'needs a room to check' unless the fix needs no look.\n" if not t["rooms"] else ""))
     parts.append("\n## Write\n\n" + str(out / "verdicts.json") + ", one entry per ticket:\n\n"
                  '{"MAPEDIT.1": {"verdict": "pass", "reason": "yes: the tower stands at the north side, smaller (1-play-north)"},\n'
+                 ' "MAPEDIT.4": {"verdict": "pass", "reason": "both asks", "clauses": ["yes: one west (4-overview)", '
+                 '"yes: the way down is a slope (4-down)"]},\n'
                  ' "FIX.2": {"verdict": "fail", "reason": "no: what is still wrong", "look_at": "room 123, the east side"},\n'
                  ' "FIX.3": {"verdict": "retake", "reason": "no picture shows the north side", "look_at": "room 9, eye height '
                  'from inside toward north"}}\n\n'
@@ -676,6 +719,12 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
         if kind == "pass":
             if changed_of(index, ident) is False:   # FIX.791 step 5: an unchanged room cannot pass
                 changes.append(f"{ident}: pass REFUSED, unchanged room: cannot pass (tools/room_changes.py show {ident})")
+                continue
+            brief = next((t for t in index["tickets"] if t.get("id") == ident), {})
+            missing = unanswered_clauses(brief, v)   # FIX.791 step 5: a pass answers every ask of the words
+            if missing:
+                changes.append(f"{ident}: pass REFUSED, ask(s) not answered yes in `clauses`: {'; '.join(missing)} "
+                               "(answer each, or write fail)")
                 continue
             if record.get("stage") != "user":
                 try:  # FIX.791: user needs `landed:` and this verdict's pictures

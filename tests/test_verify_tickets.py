@@ -235,6 +235,31 @@ class ApplyTest(Records):
             self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
 
 
+    def test_a_pass_answers_every_ask_of_the_words(self):
+        # FIX.791 step 5: MAPEDIT.1263 passed on its visible ask ("Room moved, but the slope is missing").
+        words = "this room should be 1w, then the exit down may be a slope or stair going D E"
+        self.assertEqual(verify_tickets.clauses_of(words),
+                         ["this room should be 1w", "the exit down may be a slope or stair going D E"])
+        self.assertEqual(len(verify_tickets.clauses_of(REQUEST["description"])), 1)   # a comma list is one ask
+        request = {**REQUEST, "description": words, "rooms": [{"map_id": "119261", "name": "Hill"}]}
+        write_record(self.root, "MAPEDIT.4", "mapedit", status="needs-verification", stage="shots",
+                     body="## Request\n\n```json\n" + json.dumps(request, indent=2) + "\n```\n")
+        verify_tickets.plan_capture(["MAPEDIT.4"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        self.assertIn("1. this room should be 1w\n2. the exit down may be a slope", brief)
+        path = self.out / "verdicts.json"
+        for answers in (None, ["yes: one west (overview)"], ["yes: one west", "no: the way down is a ladder"]):
+            path.write_text(json.dumps({"MAPEDIT.4": {"verdict": "pass", "reason": "room moved",
+                                                      **({"clauses": answers} if answers else {})}}))
+            changes = verify_tickets.apply_verdicts(path, self.root, day="2026-12-04")
+            self.assertEqual(len(changes), 1)
+            self.assertTrue(changes[0].startswith("MAPEDIT.4: pass REFUSED, ask(s) not answered yes in `clauses`"))
+            self.assertIn("2 'the exit down", changes[0])
+            self.assertEqual(self.record("MAPEDIT.4")["stage"], "shots")
+        path.write_text(json.dumps({"MAPEDIT.4": {"verdict": "pass", "reason": "both",
+                                                  "clauses": ["yes: one west", "yes: a slope down east (4-down)"]}}))
+        self.assertEqual(verify_tickets.apply_verdicts(path, self.root, day="2026-12-04"), ["MAPEDIT.4: stage user"])
+
 
 class QueueTest(Records):
     """FIX.791 step 10: each landing queues its own Fixes: tickets; capture --queue takes the oldest landing's tickets
