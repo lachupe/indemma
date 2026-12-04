@@ -79,6 +79,11 @@ func synthetic() -> void:
 	rooms[Vector2i(9, 2)] = "100"
 	add_room(map, "101", Vector3i(2, -3, 0), "ROAD")
 	rooms[Vector2i(2, -3)] = "101"
+	# FIX.582: a tree-top room of the wood on storey 1, well apart from the wood: its band stands on the land, not a storey up.
+	add_room(map, "102", Vector3i(-16, 2, 1), "FOREST")
+	overlay.set_room_entry("102", {"region": "fangorn"})
+	add_room(map, "103", Vector3i(-15, 2, 0), "ROAD")         # a room of the ground beside it: no band tree on it
+	rooms[Vector2i(-15, 2)] = "103"
 	var window := MapWindow.new()
 	root.add_child(window)
 	window.configure(map, overlay, "6")
@@ -136,6 +141,18 @@ func synthetic() -> void:
 			check(absf(at.x - cell.x) <= 0.5 and absf(at.z - cell.y) <= 0.5 and is_equal_approx(at.y, 10.0 - ForestBand.SINK),
 				"A piece stands in its cell on the land, sunk: %s in %s" % [at, cell])
 	check(pieces_seen > 300 and on_road == 0, "Pieces, none on water or road texels: %d, %d on them" % [pieces_seen, on_road])
+	# FIX.582: every piece the window draws stands on the land (none here: 0, sunk), the tree-top seed's on storey 1 too.
+	var lifted: int = 0
+	var treetop: int = 0
+	for chunk: Variant in filler.get("_by_chunk"):
+		for piece: Array in filler.pieces_of(chunk, MapFillerScript.DETAIL["normal"]):
+			var cell: Vector2i = piece[2]
+			treetop += 1 if cell.x <= -11 else 0
+			var y: float = (piece[1] as Transform3D).origin.y
+			if not is_equal_approx(y, -ForestBand.SINK):
+				lifted += 1
+	check(treetop > 0, "The tree-top room's band is drawn (%d pieces)" % treetop)
+	check_eq(lifted, 0, "No filler tree stands off the land, whatever its seed's storey")
 	# The window.
 	var normal: int = filler.piece_count()
 	check(normal > 300, "The window draws the band: %d pieces in %d chunks" % [normal, filler.chunks.size()])
@@ -361,7 +378,7 @@ func rule_checks(band: ForestBand) -> void:
 			problem = "distance %d to %s is not within the band %d" % [d, seed, band.reach_of(region)]
 		elif band.seeds.has(cell) or band.voters.has(cell):
 			problem = "it is a seed or a voter"
-		elif not bool(band.open.call(Vector3i(cell.x, cell.y, int(entry[2])))):
+		elif not band.open_for(cell, int(entry[2])):
 			problem = "it is not open (a room, a footprint, water, road or the sea)"
 		elif float(entry[4]) < 0.0 or float(entry[4]) > 1.0:
 			problem = "its factor %s is outside 0 to 1" % entry[4]
@@ -385,9 +402,9 @@ func rule_checks(band: ForestBand) -> void:
 				if d == 2 and (not nearer_than(band, cell, 2).is_empty() or voter_ring(band, cell, 1)):
 					continue
 				# Open on the storey of the seed that settles the cell (ForestBand.settle(): its nearest, ties by region and
-				# place), not of each seed beside it: a seed a storey up beside a taken ground cell does not open it.
+				# place) and on the land's (ForestBand.open_for()): a seed a storey up beside a taken ground cell does not open it.
 				var z: int = int((band.nearest[cell] as Array)[2]) if band.nearest.has(cell) else int(band.seeds[seed][1])
-				if bool(band.open.call(Vector3i(cell.x, cell.y, z))):
+				if band.open_for(cell, z):
 					missing.append("%s (%d from %s)" % [cell, d, seed])
 	check(missing.is_empty(), "Every open cell one or two from a lit seed with no voter nearer is in the band; %d are not, for example %s"
 			% [missing.size(), missing.slice(0, 8)])

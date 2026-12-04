@@ -163,8 +163,9 @@ static func parse_chord(text: String) -> Chord:
 			chord.physical = true
 		else:
 			chord.keycode = OS.find_keycode_from_string("Kp " + rest.capitalize())
-			# The pad's other keys by position too (its dot is Delete with Num Lock off); not its Enter.
-			chord.physical = chord.keycode != KEY_KP_ENTER
+			# The pad's other keys by position too (its dot is Delete with Num Lock off), its Enter among them: a pad key acts
+			# while the command line is typed into (Keypad Enter held is the stat peek, FEAT.479).
+			chord.physical = true
 	else:
 		chord.keycode = OS.find_keycode_from_string(key_name)
 		# Godot's names are joined ("PageUp", "NumLock"): "Page Up" and "Page_Up" are read as them too.

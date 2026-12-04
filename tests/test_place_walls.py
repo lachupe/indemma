@@ -154,6 +154,12 @@ class RingRules(unittest.TestCase):
         self.assertEqual(keys["town_no_ring"], ["space:bare"])
 
 
+def corridor(cx=8.0, cy=16.0, s=1.0, frame=0, storey=0, lets=(), key="h:north|n:south"):
+    """stage_ways() of one corridor as the side stage writes it (side_pieces.way_row(): exit_way()'s across a north side at (cx, cy), 2.6 wide
+    and 4 each way across the line at scale `s`, the keys T3 lets stand in it)."""
+    return census.stage_ways({"ways": [[key, frame, storey, 0, cx, cy, 0.0, 1.0, 1.3 * s, 4.0 * s, 0.4 * s, list(lets)]]})
+
+
 class Miniatures(unittest.TestCase):
     """FEAT.360 (batch D1): the four miniature classes on made miniatures and made pieces; no map pins."""
     P = census.Piece
@@ -260,10 +266,10 @@ class Miniatures(unittest.TestCase):
         self.assertEqual(census.plate_no_room(mini), [])
 
     def sides(self, pieces, kind="opening", door=True, entrances=None):
-        # room h a cell wide at units 0..16, a way on its north side to room n
+        # room h a cell wide at units 0..16, a way on its north side to room n, its corridor as the stage writes it (2.6 wide about x = 8)
         mini = self.mini({"h": [0.0, 0.0, 1.0, 1.0]}, [])
         edge = {"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": kind, "key": "h:north|n:south", "closure_a": {"door": door}, "closure_b": {"door": door}}
-        return {r["class"]: r for r in census.sides_checks(mini, {("h", "north"): [edge]}, entrances or {}, census.Pieces(pieces), 0)}
+        return {r["class"]: r for r in census.sides_checks(mini, {("h", "north"): [edge]}, entrances or {}, census.Pieces(pieces), 0, ways_of=corridor())}
 
     def around(self, keep=(0, 1, 2, 3)):
         """A kit wall course either side of the opening (units 7..9): pieces 3 wide at 1.5, 4.5, 11.5, 14.5 (1 unit left each side of the opening)."""
@@ -294,7 +300,10 @@ class Miniatures(unittest.TestCase):
         self.assertNotIn("closed_across_way", self.sides(self.around()))
         ring = [self.P(0, 8.0, 16.0, 4.0, 3.0, True, False, True, "enclosure", "Town_Wall_Run", "ring:town/a#0")]      # a town's ring across it too
         self.assertIn("closed_across_way", self.sides(ring))
-        self.assertNotIn("closed_across_way", self.sides([self.piece(8.0, 16.0, "h:north|n:south", mesh="Palisade_Gate", role="enclosure")]))
+        gate = [self.piece(8.0, 16.0, "h:north|n:south", mesh="Palisade_Gate", role="enclosure")]       # a gate T3 lets stand (the stage's `lets`)
+        mini, edge = self.mini({"h": [0.0, 0.0, 1.0, 1.0]}, []), {"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "opening", "key": "h:north|n:south"}
+        got = census.sides_checks(mini, {("h", "north"): [edge]}, {}, census.Pieces(gate), 0, ways_of=corridor(lets=["h:north|n:south"]))
+        self.assertNotIn("closed_across_way", {r["class"] for r in got})
 
     def test_a_way_into_a_room_drawn_smaller_opens_at_its_scale(self):
         # FIX.663: a full room's way into a miniature window drawn at a third (The Grey Havens 1616 west): the side is laid at the smaller room's
@@ -303,9 +312,9 @@ class Miniatures(unittest.TestCase):
         edge = {"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "drawn", "key": "h:north|n:south", "closure_a": {}, "closure_b": {}}
         row = {"h:north|n:south": [0.0, 2.4, "portal", "", {"frame": "none"}]}
         small = [self.piece(x, 16.0, "h:north|n:south", mesh="wall", role="enclosure", d=0.8) for x in (6.4, 7.2, 8.8, 9.6)]   # a gap 0.8 wide at 8
-        got = lambda scale_of: [r["class"] for r in census.sides_checks(mini, {("h", "north"): [edge]}, row, census.Pieces(small), 0, None, {}, scale_of)]
-        self.assertIn("closed_across_way", got(None))                                       # judged at the full room's scale
-        self.assertNotIn("closed_across_way", got({"n": 0.333}.get))
+        got = lambda s: [r["class"] for r in census.sides_checks(mini, {("h", "north"): [edge]}, row, census.Pieces(small), 0, None, {}, None, corridor(s=s))]
+        self.assertIn("closed_across_way", got(1.0))                                        # a full room's corridor (side_pieces.exit_way())
+        self.assertNotIn("closed_across_way", got(0.333))                                   # the stage's corridor at the smaller room's scale
         self.assertEqual(census.way_scale_of(1.0, "n", {"n": 0.333}.get), 0.333)
         self.assertEqual(census.way_scale_of(0.2, "n", {"n": 0.333}.get), 0.2)           # the smaller of the two
 
@@ -333,8 +342,10 @@ class Miniatures(unittest.TestCase):
         edge = {"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "opening", "key": "h:north|n:south", "closure_a": {"door": True}, "closure_b": {"door": True}}
         below = self.P(1, 8.0, 16.0, 4.0, 3.0, True, True, False, "kit_wall", "kit:look/timber/wall", "u:north|", 0)      # the storey under it
         crown = self.P(1, 8.0, 16.0, 4.0, 3.0, True, False, False, "cover", "crown", "t:north|", 1)                       # another room's leaves
-        got = census.sides_checks(mini, {("h", "north"): [edge]}, {}, census.Pieces(self.around() + [below, crown]), 1)
-        self.assertNotIn("closed_across_way", {r["class"] for r in got})
+        got = census.sides_checks(mini, {("h", "north"): [edge]}, {}, census.Pieces(self.around() + [below, crown]), 1, ways_of=corridor(frame=1, storey=1, lets=["t:north|"]))
+        self.assertNotIn("closed_across_way", {r["class"] for r in got})        # the storey under it is not the way's; the leaves T3 lets stand (lifted)
+        got = census.sides_checks(mini, {("h", "north"): [edge]}, {}, census.Pieces(self.around() + [below, crown]), 1, ways_of=corridor(frame=1, storey=1))
+        self.assertIn("closed_across_way", {r["class"] for r in got})
 
     def test_an_open_floor_beside_the_door_is_no_bare_wall_and_a_face_key_row_is_the_ways(self):
         # a side half a door to room n, half an open floor to room o: the open half wants no course; a way laid on its face alone (side_portals)
@@ -355,7 +366,7 @@ class Miniatures(unittest.TestCase):
         rects = {"n": [0.0, 1.0, 1.0, 1.0], "t": [0.0, 1.0, 1.0, 1.0], "x": [-1.0, 1.0, 1.0, 1.0]}
 
         def held(pieces, named=None, e=edge, rows=None):
-            got = census.sides_checks(mini, {("h", "north"): [e]}, rows or {}, census.Pieces(pieces), 0, rects.get, named or {})
+            got = census.sides_checks(mini, {("h", "north"): [e]}, rows or {}, census.Pieces(pieces), 0, rects.get, named or {}, None, corridor())
             return [r["held"] for r in got if r["class"] == "closed_across_way"]
         self.assertEqual(held(self.through()), [""])
         self.assertEqual(held(self.through(), {"h:north|n:south": "city"}), ["city"])
@@ -402,7 +413,7 @@ class Tiny(unittest.TestCase):
         edge = {"a": "h", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "opening", "key": "h:north|n:south", "closure_a": {"door": True}, "closure_b": {"door": True}}
         wall = [self.P(0, 1.36, 2.72, 0.6, 1.0, True, True, False, "kit_wall", "kit:wallkits/mannish/wall", key)]
         row = {"h:north|n:south": [0.0, 4.0, "doorway", "", {}]}      # a full room's 4 units: 0.68 at 0.17
-        got = census.sides_checks(mini, {("h", "north"): [edge]}, row, census.Pieces(wall), 0, None, {})
+        got = census.sides_checks(mini, {("h", "north"): [edge]}, row, census.Pieces(wall), 0, None, {}, None, corridor(1.36, 2.72, s=scale))
         return [r["held"] for r in got if r["class"] == "closed_across_way"]
 
     def test_a_tiny_rooms_neighbour_wall_is_named_tiny(self):

@@ -10,7 +10,7 @@ satisfies, on the tables and on a made-up cover map, never a map's numbers.
   - every layer a table names is in the array, and the installed ground pack has them all (a short pack is said loudly in the game:
     WorldTerrain.ground_layers_problem()).
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_cover_look
+    python3 -m unittest tests.test_cover_look
 """
 import os
 import re

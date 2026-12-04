@@ -14,8 +14,13 @@ extends Node
 # Only the left Alt with no Ctrl counts for a peek held on Alt: AltGr, on European layouts, arrives as Ctrl+Alt or as
 # the right Alt, and typing a character with it must show nothing.
 #
-# The rows registered: `keys` (the key hints, KeyHints; its delay the setting Game › Key hints) and `times` (the times at
-# the left of the Transcript's and the Log's lines, TimeGutter.peek(); FEAT.485).
+# A peek shown at once (`show_after` 0) shows at the press itself, so a tap shorter than a frame still shows it its least.
+# A screen button holds a peek as a key does (watch_button(): its press, its release); a peek with a most (`max_show`)
+# may be asked with no key at all (a typed `#peek stat`, a menu): it then shows until that most.
+#
+# The rows registered: `keys` (the key hints, KeyHints; its delay the setting Game › Key hints), `times` (the times at
+# the left of the Transcript's and the Log's lines, TimeGutter.peek(); FEAT.485) and `stat` (StatPeek, FEAT.479: MUME's
+# `stat` in the lower right, at least 3 s, at most its timeout; Keypad Enter and the figures).
 
 class Peek extends RefCounted:
 	var name: String = ""
@@ -63,21 +68,59 @@ func refusal(peek_name: String) -> String:
 
 ## A held key asks for a peek or a group (`#peek NAME`). Returns why nothing was asked, "".
 func watch(peek_name: String, hold: HeldKeys.Hold) -> String:
-	if hold == null:
-		return "bind it to a key (Alt=#peek reveal): it shows while the key is held"
 	var why: String = refusal(peek_name)
 	if not why.is_empty():
 		return why
+	var names: PackedStringArray = groups.get(peek_name, PackedStringArray([peek_name]))
+	if hold == null:
+		for named: String in names:
+			if rows.has(named) and rows[named].max_show <= 0.0:
+				return "bind it to a key (Alt=#peek reveal): it shows while the key is held"
+		hold = unheld()
 	if altgr(hold):
 		return ""
-	var names: PackedStringArray = groups.get(peek_name, PackedStringArray([peek_name]))
 	for named: String in names:
 		if rows.has(named):
 			var asked := Watch.new()
 			asked.peek = rows[named]
 			asked.hold = hold
 			_watching.append(asked)
+			# Shown at once: at the press itself, so that a release in the same frame still leaves it its least.
+			if asked.peek.after() == 0.0:
+				show_now(asked)
 	return ""
+
+## A screen button holds `peek_name` as a key does: from now to the button's release (its button_up, or the mouse let go
+## over it: a button that turned disabled while pressed, as the figures do while `stat` is answered, says no button_up).
+func watch_button(peek_name: String, button: BaseButton) -> String:
+	var hold: HeldKeys.Hold = unheld()
+	var why: String = watch(peek_name, hold)
+	if not why.is_empty():
+		return why
+	var up: Callable = func() -> void: hold.finish(false)
+	var mouse_up: Callable = func(event: InputEvent) -> void:
+		var click := event as InputEventMouseButton
+		if click != null and not click.pressed:
+			hold.finish(false)
+	button.button_up.connect(up)
+	button.gui_input.connect(mouse_up)
+	hold.on_end(func(_ended: HeldKeys.Hold) -> void:
+		if is_instance_valid(button):
+			button.button_up.disconnect(up)
+			button.gui_input.disconnect(mouse_up))
+	return ""
+
+## A hold no key makes: a button's, or none (a peek with a most then shows until it).
+static func unheld() -> HeldKeys.Hold:
+	var hold := HeldKeys.Hold.new()
+	hold.press = InputEventKey.new()
+	hold.since = Time.get_ticks_msec()
+	return hold
+
+func show_now(asked: Watch) -> void:
+	asked.shown = true
+	if asked.peek.show.is_valid():
+		asked.peek.show.call()
 
 ## Whether a hold is AltGr's rather than the left Alt's: Alt with Ctrl, or the right Alt.
 static func altgr(hold: HeldKeys.Hold) -> bool:
@@ -107,9 +150,7 @@ func tick(delta: float) -> void:
 				continue
 			asked.held += delta
 			if asked.held >= after:
-				asked.shown = true
-				if peek.show.is_valid():
-					peek.show.call()
+				show_now(asked)
 			continue
 		asked.shown_for += delta
 		var over: bool = peek.max_show > 0.0 and asked.shown_for >= peek.max_show

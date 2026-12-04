@@ -120,7 +120,7 @@ func add_roof(key: String) -> void:
 	roof.set_meta("over_drawn", level + 1 <= top)
 	roofs[key] = roof
 	roof_changes += 1
-	follow_turf_walls(window, roof, window.current in roof.rooms)
+	follow_turf_walls(window, roof, roof.holds(window.current))
 
 ## Whether a building roofed on a level under the body's (roof_level(): the town under a wall walk) has rooms of the
 ## next storey of its frame standing on it, other than its own: its roof is walked, and those rooms are its top, with no
@@ -315,7 +315,7 @@ func update_roofs(camera: Camera3D, focus: Vector3) -> void:
 	var eye: Vector3 = camera.get_camera_transform().origin
 	for key: String in roofs:
 		var roof: MapRoof = roofs[key]
-		var inside: bool = window.current in roof.rooms
+		var inside: bool = roof.holds(window.current)
 		roof.take_off(inside)
 		follow_turf_walls(window, roof, inside)
 		if inside:

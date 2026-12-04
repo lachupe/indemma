@@ -269,7 +269,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 			sentence = sentence.left(157) + "..."
 		result["kind"] = best["kind"]
 		result["origin"] = "words"
-		# The whole sentence the way was read from, for what else it says of the way (beside_bridge()).
+		# The whole sentence the way was read from, for what else it says of the way (deck_mode()).
 		result["sentence"] = str(best["sentence"])
 		result["evidence"] = "“%s” in the %s of %s" % [sentence, best["where"],
 			"this room" if best["room"] == id else "the room " + ("above" if direction == "up" else "below")]
@@ -690,30 +690,30 @@ const DECK_WIDTH: float = 7.0
 static func arrow_only(anchor: Dictionary) -> bool:
 	return str(anchor.get("facing_way", "")) == "arrow"
 
-## The kinds of way between a river and its bridge that go down through the deck, never beside it (beside_bridge()).
-const THROUGH_DECK: Array[String] = ["ladder", "trapdoor", "rope_ladder", "rope", "hole", "winding"]
-# The words of the sentence a flight was read from (derive()) that put it at the bridge's side or on a bank, never the rest of
-# the room's words: over the whole description, "light forest covers the eastern bank" put a flight beside a deck that its
-# words say nothing of (a review of the first version, 2026-09-30).
-# (the list: data/vocab/room_words.json, "room_ways.BESIDE_WORDS")
-
-## Whether the way between a river under a bridge and the bridge stands beside the deck, from the bank at its end, rather
-## than going down through the deck: "May be they should be 'on the side' of the bridge? depending on description of this and
-## the other room. If it's like a sneaky peaky get-under-the bridge thing. If it's an obvious ladder, or staircase - let it be"
-## (the user, 2026-09-30). A slope, a climb, a tree: beside. A ladder, a trapdoor, a hole, a rope, a winding stair: through the
-## deck. A flight through the deck unless the sentence it was read from, at either end, puts it at the bridge's side or on a bank.
-## Restored from before the ways rewrite (163de5b9c) for GroundWays' deck pairs (RoomLayout.placed_ways()).
-static func beside_bridge(catalogue: MapCatalogue, river: String, bridge: String, kind: String) -> bool:
-	if kind in THROUGH_DECK:
-		return false
-	if kind != "stairs":
-		return true
-	var words: RegEx = WordLists.rx("room_ways.BESIDE_WORDS")
+## How the way between a river under a bridge and the bridge goes (FEAT.272 S4, decided by the user 2026-11-30; ADR 0228):
+## "through" down through the deck, only where the words name a hatch, a trapdoor or a hole (at either end, the sentence the way was
+## read from or the door's name); "flight" a flight down on the bank beside the deck, for stairs or a slope the words or a hand name;
+## "ladder" otherwise, the default: a ladder beside the deck at its end on the bank (GroundWays.deck_ladder()). Replaces the through-deck
+## kinds of 2026-09-30 and the ladder hung at the middle of the deck's side, both deleted.
+static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: String, bridge: String) -> String:
+	var named: Array[String] = []
 	for end: Array in [[river, "up"], [bridge, "down"]]:
 		var id: String = str(end[0])
-		if catalogue.rooms.has(id) and words.search(str(derived_way(catalogue, id, str(end[1])).get("sentence", ""))) != null:
-			return true
-	return false
+		if not catalogue.rooms.has(id):
+			continue
+		var way: Dictionary = way_of(catalogue, overlay, id, str(end[1]))
+		var said: String = (str(derived_way(catalogue, id, str(end[1])).get("sentence", "")) + " " + str(way.get("evidence", ""))).to_lower()
+		if WordLists.rx("room_ways.HATCH_WORDS").search(said) != null:
+			return "through"
+		if str(way.get("origin", "")) in ["words", "hand"]:
+			named.append(str(way["kind"]))
+	for kind: String in named:
+		if kind in RUNS or kind == "winding":
+			return "flight"
+	return "ladder"
+
+# The words that put a bridge's way down through its deck (deck_mode()).
+# (the list: data/vocab/room_words.json, "room_ways.HATCH_WORDS")
 
 ## How far a way reaches, up or down, from the floor it stands on: a `reach` on the place wins (a way over the ground's rise,
 ## GroundWays, or a hand's `place` for the way, RoomLayout.by_hand()), else a whole storey (reach()); less the rise of the floor
@@ -781,7 +781,9 @@ static func hole(anchor: Dictionary) -> Rect2:
 		"climb":
 			return Rect2(-size.x / 2.0 + 0.2, back - 1.05, size.x - 0.4, 1.0)
 		"hole":
-			return Rect2(-0.7, -0.7, 1.4, 1.4)
+			# 1.4 at its own size; smaller with a smaller size (WayRules.small_kind(): a natural room's small hole, 1.1 x 0.95).
+			var cut := Vector2(minf(size.x - HOLE_RIM, 1.4), minf(size.y - HOLE_RIM, 1.4))
+			return Rect2(-cut / 2.0, cut)
 		"tree":
 			return Rect2(-0.8, -0.8, 1.6, 1.6)
 		"winding":
@@ -791,6 +793,9 @@ static func hole(anchor: Dictionary) -> Rect2:
 		"water":
 			return Rect2()
 	return Rect2(-size / 2.0, size)
+
+## How much wider a hole's size is than its opening (hole()).
+const HOLE_RIM: float = 0.6
 
 ## The middle of a way down's opening in the floor, in the way's frame, at the floor: where its door lies (hatch()) and the ring of
 ## stones round its mouth in the land stands (MapRoomView.build_vertical_exit()), so the two are one object.
@@ -902,11 +907,42 @@ static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
 			"tree":
 				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
 		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
+	# A way down's lid lies over exactly its opening (FIX.795 step 5): the outline the throat is built on (hole(): the lining, the land's
+	# cut, WayMouth's ring) and the record's `opening` is cut OPENING_MARGIN past. Shut or hidden it covers the whole of it, never a part.
 	var cut: Rect2 = hole(anchor)
-	if kind in ["stairs", "slope"]:
-		cut = Rect2(cut.position, Vector2(cut.size.x, minf(cut.size.y, 1.2)))
-	var opening := Vector2(minf(cut.size.x, 1.8), minf(cut.size.y, 1.8))
-	return {"center": Vector3(cut.get_center().x, -0.02, cut.position.y + opening.y / 2.0), "size": opening}
+	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
+
+## A room's finish, as its walls have it (FIX.795 B2 step 1, WayMouth; moved here in step 5 so the bake's rules read the same one): rock
+## cut by hand is rough; the rock as found natural; worked stone under rock finished; elsewhere natural ground unless a city's, a
+## building's or a built space's. `hewn` and `masonry` from the owner of the walls' masonry (MasonryRule.of(), through MapOverlay.resolve()).
+const FINISH_NATURAL: String = "natural"
+const FINISH_ROUGH: String = "rough"
+const FINISHED: String = "finished"
+
+static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
+	if hewn:
+		return FINISH_ROUGH
+	if masonry == "natural":
+		return FINISH_NATURAL
+	if in_rock:
+		return FINISHED
+	return FINISH_NATURAL if natural_ground else FINISHED
+
+## finish() of room `id` asked of the map as MapRoomView builds it (its resolved `masonry` and `hewn`, PlaceFloor's terrain, the look
+## sky, the space it stands in): the bake's rules read a room's finish here (WayRules.small_kind()).
+static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
+	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
+	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
+	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
+	return finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
+		natural_ground(catalogue, id, terrain))
+
+## Whether room `id` (of terrain `terrain`, PlaceFloor's) is natural ground, not a city's, a building's or a built space's: the one rule
+## (MapRoomView.natural_rock() asks it).
+static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:
+	if terrain in ["CITY", "INDOORS"] or catalogue == null:
+		return false
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in BUILT_SPACES
 
 ## Whether a value is a room's `ways`, as an overlay may write it: {"up": kind, "down": kind}.
 static func valid_ways(value: Variant) -> bool:

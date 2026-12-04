@@ -802,6 +802,15 @@ static func waterfront_deck(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 		return {}
 	return front
 
+## What the bake stands over water as a deck (room.deck's one owner, FIX.807): the waterfront's kind of a room drawn as a deck over
+## water (waterfront_deck(): pier, jetty, dock, landing, vessel), "wharf" for a timber wharf on pilings along its water (wharf(): Tharbad's
+## On the Docks 119659, Broad Pier 110637, Small Ship Dock 1721), else "". bake/steps/bake_facts.gd ships it as `deck_fronts`.
+static func deck_over_water(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> String:
+	var front: Dictionary = waterfront_deck(catalogue, overlay, id, layout)
+	if not front.is_empty():
+		return str(front.get("kind", ""))
+	return "wharf" if wharf(catalogue, overlay, id, layout) else ""
+
 ## Whether a quay is a timber wharf (FIX.73's second step, the user: "Timber wharf where it says planks"): a quay under
 ## the sky whose words give planks as its ground (`waterfront`.deck planks: twelve, the Grey Havens' Fish, Ferry, Herb,
 ## Textile and Grand Quays, Small Ship Dock and Broad Pier, Upon the Lamplit Quay, Tharbad's On the Docks). Its floor is

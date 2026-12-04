@@ -100,12 +100,12 @@ func check_standing(views: Dictionary[String, MapRoomView]) -> void:
 	var view: MapRoomView = views["110"]
 	var area: ActiveArea = RoomArea.of(view)
 	var fight: Array = [{"name": "an orc", "n": 6, "kind": "orc", "role": "person"}]
-	var placed: Array[Dictionary] = RoomMobs.plan(view, fight, RoomMobs.taken_in(view), [])
+	var placed: Array[Dictionary] = RoomMobs.plan(view, fight, FigureFloor.taken(view, view), [])
 	check(placed.size() == 6, "six of a fight find a place: %d" % placed.size())
 	for spot: Dictionary in placed:
 		check(area.holds(spot["position"], float(spot["radius"])), "each of the six stands inside the disc: %s" % spot["position"])
 	var crowd: Array = [{"name": "a guard", "n": 40, "kind": "human", "role": "person"}]
-	var many: Array[Dictionary] = RoomMobs.plan(view, crowd, RoomMobs.taken_in(view), [])
+	var many: Array[Dictionary] = RoomMobs.plan(view, crowd, FigureFloor.taken(view, view), [])
 	var spilled: int = 0
 	for spot: Dictionary in many:
 		var at: Vector3 = spot["position"]

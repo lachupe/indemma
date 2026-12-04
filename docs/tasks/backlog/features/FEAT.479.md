@@ -1,11 +1,15 @@
 ---
 id: "FEAT.479"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "ce9091487bab 2026-12-04"
+stage: "shots"
+branch: "feat/stat-peek-479"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.479 — Stat peek: a held button sends stat and turns the lower-right corner into MUME's stat text with our effect icons
@@ -47,8 +51,18 @@ peek (also while typing); the main Enter sends the command line; the on-screen S
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: after the UI package and FEAT.478
-Blockers / unverified: none
+Commit: branch feat/stat-peek-479
+Implemented: StatPeek (src/runtime/hud/stat_peek.gd), a panel StatusCorner hosts in its region; Peeks' row `stat`
+(show_after 0: shown at the press itself; min_show 3 s; max_show 8 s, the timeout; not spoiled by another key).
+`#bind Keypad Enter=#peek stat` (was `#window line`; the main Enter still opens and sends the line); a pad key, so it acts
+while typing. The screen's Stat button is the figures (OB · DB · PB) held (Peeks.watch_button()); a typed `#peek stat`
+(no key) shows until the timeout. The text is the character sheet's (MMapper.Char.Stat `text`, `affects` through
+CharSheet; no parser here); an effect line (`- NAME`, NAME one of the reply's `affects`) carries the effects column's
+icon (EffectsStrip.icon_cell(), the same dress() as the column). One sender of `stat`: StatsBar.ask_stat(), quiet
+(QuietRead, by the player, no Log line) where MMapper has the quiet command, typed otherwise; the figures' click,
+`#stat` (Ctrl+P) and the peek all use it. The corner's rows sit in one holder (`StatusCorner.rows`) hidden while the
+panel shows; their layout is untouched, so they come back where they stood.
+Validation: tests/stat_peek_smoke.gd (lines, icons, the 3 s floor, release, the timeout, the button, the rows' rects
+restored); peeks_smoke covers the row through its registry loop.
+Next action: the user's look (Keypad Enter in play; the panel's width wraps MUME's long first line at the corner's width).
+Blockers / unverified: not seen live; a quiet `stat` hides the figures' click answer from the Transcript too (one sender).

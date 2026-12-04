@@ -294,3 +294,53 @@ Rule test tests/test_way_in_walk.py (after the bake): every walked way between a
 the shipped bake it is red on exactly the four groups (96/757 -> dense forest 12.6/10.4, 105535-119914 6.2, 6339-110050 5.3): it waits
 for the package bake.
 Next action: call C (above), then step 5's rest.
+
+### Call C (UI Fixes, 2026-12-03, branch fix/heights-798c off fix/redhorn-steps + fix/heights-798)
+
+One rule: a hand face line (sides_hand.json, a `cliff` line; bake/side_hand.py face_lines(), the one reader) is a height statement across
+its side. Each face line now states `way` (up: the land beyond over the room; down: under it) and may state `by_at_least` (else
+side_hand.FACE_HEIGHT 6.0, the side facts' hand cliff of no stated height and tools/word_cliffs.py's cut height; the coordinator's 5.0
+would leave the face a strip the land smears). Written through tools/side_kinds.py add_line() (--way, --by-at-least; a face line without
+its way is refused; drop_sides() keeps them). The 12 lines got their way from their evidence; the Stoor gorge by_at_least 9.2 ("sixty
+feet", landform_facts' feet at its 9.2 cap).
+1. A room across on the land: side_hand.faces_across() -> the story's full bounds (room_heights' solve `faces_across`, story_enforce);
+   its two rooms are a hand statement's (no cap, no reach). A way between the two, one-way too, wins (1197 south into 1199).
+3. The land beyond: the face line is a hand cliff side fact (bake/side_facts.py facts_for_map()): the planes' strips and word_cliffs.
+Replay of the solve on the release (fix/redhorn-steps as the base): every bound holds (with the story's shifts): 5567 over 5555/5557
+6.0/6.6 (were 0.7/1.3), 6601 over 6600 6.0 (3.0), 118729 6.2 (4.4-5.1), the chasm rim 112028 over 112027 6.0 (-6.9: the bottom stood
+over its rim). 263 rooms move over 0.05, 55 over 0.5 (the chasm 112026-7 and its way up 111684-7, 5567 and 5549-50). Steps over their
+limit 1935 -> 1938.
+Rule tests: tests/test_hand_face_lines.py (reader, bound, writer, shipped lines; after the bake every bound stands).
+2. Frames: frame_land.needs_land() gives a frame land for a face line on one of its rooms (one frame: space:the-stoor-village, one
+   storey, the gorge 5441-5445), and lay_faces() stands the open land past each face line's side the line's height over (under) the room's
+   floor, from the natural face line (face_line.toward(), off the cell line) out FACE_HOLD 16 units, then easing back at 0.75 a unit; a
+   face runs on past a corner whose other side is a face too (no notch). The gorge: walls 9.2 over the river round 5441-5445.
+   The side stage (side_compose.candidates()) lays a face line where no room stands across: the bake makes its step there (the side fact
+   on the land, lay_faces() in a frame); before, drop_across() 0 dropped it (the gorge, 107778 W).
+Registry: row hand.face_line (owner bake/side_hand.py, drawn_check tests/test_hand_face_lines.py).
+Pictures after the bake, before staging: the gorge 5441-5445 (and the Stoor village round it, which now stands on a land of its own),
+5555 N, 6600 W, 112026-7, 11781 W, 107778 W.
+
+### Step 5's rest (UI Fixes, 2026-12-03, branch fix/heights-798d on fix/heights-798c)
+
+`at` -> `top` by reason: of the 260 `at` rows, 15 reasons name a peak or a top; 3 ask the local top as a relation and are now kind
+`top` (by_at_least: the margin the row's own reason states): HS.20 8260 "must be a peak ... the local top" (3.2), HS.755 111681 "above
+all four neighbours" (1.0), HS.756 112047 "the local top over 112044, 112089 and 112090" (1.5; 112090 had passed it at 29.22, the case
+this step names). The other 12 stay `at`: a number the user gave (HS.23 "current height is ok", HS.689 "~79"), a horn's seat that
+holds the room flat (HS.716), a room lowered on purpose (HS.753, HS.757: a `top` never lowers), HS.153 (chose `at` over `above` by its
+reason), and water levels, feet and slopes. The plan's "93" was the count before the hand layer's later rounds; the reasons decide.
+heights_hand.json's comment documents kind `top`.
+A statement with `request` blocks its ticket's stage until held: tools/land_stages.py move() reads the landing's
+data/world/heights.json (`statements`, `hand_floors`); a landed ticket one of whose statements the bake did not hold goes to `fixing`
+with "HS.n: why" instead of `shots` (unheld_asks()). tests/test_fixes_trailer.py holds it.
+Next action: step 6 (growth: one record, one reader) or what the coordinator gives next.
+
+### Fable's review of 2026-12-03, done on fix/floor-guarantees (UI Fixes)
+
+Row `room.floor` (owner bake/story.py; the later writers listed; state open, under FIX.365 now P0) and one read-back: bake/story.py
+story_enforce() records every bound it gives by kind (fall, hill_face, canyon_wall, sea_cliff, hand_drop, hand_face_line, kept_step) in
+heights.json story.guarantees; bake/verify.py guarantee_faults() reads each back from the final floors and lists the broken ones by kind
+(notes, the hand's statements stay the red). tests/test_floor_guarantees.py. hand.face_line's row: owner face_lines(), its record and the
+verify guard. Evidence of who chose: the 6 `level` anchors and the 12 face lines' way say in their reason/evidence that UI Fixes chose
+them (FIX.798, 2026-12-03), not the user. Left: the face lines' receipts through bake/hand_receipts.py note() once FIX.832 slice a
+(fix/hand-receipts) is on this chain; until then the read-back's hand_face_line kind answers them.

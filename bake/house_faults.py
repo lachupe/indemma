@@ -168,13 +168,16 @@ def counts(found):
 
 
 def front_spaces(edges):
-    """{"room:side name": space} of the portal ways into buildings (edges.json.gz rows)."""
+    """{"room:side name": house} of the portal ways into buildings (edges.json.gz rows): the space, or the space and the way's own model where it
+    has one (building_fronts.house_of(): a hand's model is a building of its own, never a second drawer of the place's house; ADR 0216)."""
+    from bake import building_fronts
     out = {}
     for e in edges:
         p = e.get("portal") or {}
         face = p.get("face")
         if e.get("way_kind") == "portal" and face in ("a", "b") and p.get("space"):
-            out.setdefault("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()), p["space"])
+            out.setdefault("%s:%s" % (e.get(face, ""), str(e.get("dir_" + face, "")).lower()),
+                           building_fronts.house_of(p["space"], building_fronts.hand_model_of(p)))
     return out
 
 

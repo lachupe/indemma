@@ -773,6 +773,37 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(OverlayEditorPanel.space_line(layout, "3").contains("house:test") or OverlayEditorPanel.space_line(layout, "3").contains("Front Room")
 		or OverlayEditorPanel.space_line(layout, "3").contains("miniature at 1.00"), "The editor says what is entered from a room: " + OverlayEditorPanel.space_line(layout, "3"))
 	check(OverlayEditorPanel.space_line(layout, "53").contains("tower:test"), "and which space a room is in: " + OverlayEditorPanel.space_line(layout, "53"))
+	check_house_floor(map)
+
+## FIX.703, FIX.689: one rule for every house model (MapLayout.house_floor()): a room of the world's frame a hand stands a building
+## model over, on the world's own land or a miniature's, is the land's floor (no built plate of its own, GroundHeight.built_floor());
+## a room drawn in another frame (an instance's, a tower's) is not on the land.
+func check_house_floor(map: MapCatalogue) -> void:
+	var layout: MapLayout = map.layout
+	var kept: Dictionary = map.house_floors
+	map.house_floors = {"21": "res://a.glb", "41": "res://a.glb", "53": "res://a.glb"}
+	check(layout.realised("41") and layout.frame_of("41") == MapLayout.WORLD, "Room 41 is a miniature's, drawn in the world's frame")
+	check(layout.house_floor("21") and layout.house_floor("41"), "A house model's room is the land's floor, on the world's land and in a miniature")
+	check(not GroundHeight.built_floor(layout, "41"), "so a miniature's house lays no built plate of its own")
+	check(not layout.house_floor("53"), "A room drawn in a tower's frame is no house floor")
+	check(not layout.house_floor("30") and not layout.house_floor("40"), "nor a room with no house model")
+	check(GroundHeight.building(layout, "41") and GroundHeight.building(layout, "40") == GroundHeight.built_floor(layout, "40"),
+		"A house model's room is a building's for what keeps off buildings, as a built floor is (GroundHeight.building())")
+	# On its ground only (MapLayout.on_its_ground()): a loft of the miniature lifted off it keeps its own floor, and a building's base
+	# stands on its rooms on the ground (LidPlacement.base_rooms()), never on the loft.
+	map.house_floors = {"40": "res://a.glb", "41": "res://a.glb"}
+	var lifts: Dictionary[String, float] = layout.lifted.lifts.duplicate()
+	layout.lifted.lifts["41"] = Grid.LEVEL_HEIGHT * 0.5
+	check(LayoutLand.miniature_on_land(layout, layout.space_of("41")), "The cottage stands on the land")
+	check(not layout.on_its_ground("41") and not layout.house_floor("41") and layout.house_floor("40"),
+		"A room lifted off its miniature's ground is no house floor; its partner on the ground is")
+	check(LidPlacement.base_rooms(layout, ["40", "41"]) == ["40"], "A model house with a loft stands its base on the room on the ground: %s"
+		% [LidPlacement.base_rooms(layout, ["40", "41"])])
+	layout.lifted.lifts["41"] = -Grid.LEVEL_HEIGHT * 0.5
+	check(not layout.house_floor("41"), "nor is a room dug under it")
+	layout.lifted.lifts = lifts
+	check(layout.house_floor("41"), "and back on the ground it is")
+	map.house_floors = kept
 
 ## The made-up map in the explorer: the window, the miniatures and the model, picking, stepping in
 ## and out, the parent hidden and shown, the storeys, relocating and the distant map.

@@ -122,6 +122,9 @@ static func build(icon: PortalIcon, frame: Dictionary, tone: Color) -> bool:
 	var mesh: Mesh = CaveKit.loaded("mouth_frames/" + id, str(row.get("path", "")))
 	if mesh == null:
 		return false
+	# a hand's mouth model (CaveMouth.knob_frame(), OWN_COLOUR) says which file the place draws, as a hand's model does (PortalIcon.place_model())
+	if bool(frame.get(OWN_COLOUR, false)):
+		icon.set_meta("model", str(row.get("path", "")))
 	var scale := Vector3(float(given[0]), float(given[1]), float(given[2]))
 	var o: Dictionary = row["opening"]
 	var span: Array = o.get("x", [0.0, 0.0]) as Array

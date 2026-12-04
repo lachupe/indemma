@@ -91,9 +91,6 @@ const GLOW_COLOUR := Color(1.0, 0.82, 0.45, 0.5)
 ## world units before the screen-size correction.
 const PLACEHOLDER_SIZE: int = 128
 const WORLD_SIZE: float = 0.5
-## A figure's height where the holder does not say.
-const DEFAULT_HEIGHT: float = 1.7
-
 ## Textures by path, and "" for a path that has none, so a missing file is looked for once.
 static var _textures: Dictionary[String, Texture2D] = {}
 static var _missing: Dictionary[String, bool] = {}
@@ -111,11 +108,11 @@ var combat: bool = false
 ## Who did it and their height; null where the stamp starts from a point on the screen instead
 ## (`start_screen`), as the player's own social does in first person.
 var actor_view: Node3D
-var actor_height: float = DEFAULT_HEIGHT
+var actor_height: float = EntityView.HEIGHT
 var start_screen := Vector2(-1.0, -1.0)
 ## Where it flies: a figure and its height, or for AIM_YOU a Callable giving the screen point.
 var target_view: Node3D
-var target_height: float = DEFAULT_HEIGHT
+var target_height: float = EntityView.HEIGHT
 var you_point: Callable = Callable()
 
 var _trail: MultiMeshInstance3D
@@ -161,7 +158,7 @@ static func raise(holder: Node3D, social_name: String, race_id: String, category
 	board.start_screen = aim_spec.get("start_screen", Vector2(-1.0, -1.0))
 	var target_value: Variant = aim_spec.get("target")
 	board.target_view = target_value if target_value is Node3D else null
-	board.target_height = TypedRead.num(aim_spec, "target_height", DEFAULT_HEIGHT)
+	board.target_height = TypedRead.num(aim_spec, "target_height", EntityView.HEIGHT)
 	board.you_point = aim_spec.get("you", Callable())
 	board.combat = TypedRead.flag(aim_spec, "combat")
 	board.aim = AIM_NONE
@@ -484,7 +481,7 @@ func _prepare_glow() -> void:
 func _apply_glow(_time: float, alpha: float) -> void:
 	if _glow == null or not _glow.visible or not is_instance_valid(actor_view):
 		return
-	var grown: float = actor_view.global_transform.basis.get_scale().y * actor_height / DEFAULT_HEIGHT
+	var grown: float = actor_view.global_transform.basis.get_scale().y * actor_height / EntityView.HEIGHT
 	_glow.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * maxf(grown, 0.3)),
 		actor_view.global_position + Vector3.UP * 0.06)
 	var material := _glow.material_override as StandardMaterial3D

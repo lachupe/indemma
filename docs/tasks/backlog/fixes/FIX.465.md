@@ -1,13 +1,15 @@
 ---
 id: "FIX.465"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
+landed: "7aed633a2bd5 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04, test-only: python3 tools/verify_tickets.py prove FIX.465 (no pictures)"
+prove_by: "fixture_verbs_smoke,test_props_bake.py,test_props_seen_beyond_layer.py"
 ---
 
 # FIX.465 — A fixed object (well, street-lamp, fireplace) is drawn twice, its model does nothing and it is offered as ground loot (FEAT.189 live fail)
@@ -58,6 +60,16 @@ Commit: fix/live-world-state-1112
 Implemented: line check first; a quote within the line ties.
 Next action: live re-check; consider the items.json clean-up.
 Blockers / unverified: no live test.
+
+Slice 2026-12-04 (fix/lane7-fixed-objects, Blue Mountains wide lane 7): the second well of both failed verifications is
+108514 Market Square's own reading ("between it and you there is a well", south): the well of 3890 seen through the way.
+Cause: no owner of which room a landmark the words see stands in. Fix: tools/props_bake.py drop_seen_beyond(), one pass over
+every room's final items: a landmark (rules.json place middle or quadrant, max 1) placed on a side whose way leads to a room
+standing the same kind of its own is drawn there only (52 to 59 rooms: wells, fountains, ruins, tents, standing stones);
+fences, hedges, boulders run on and stay. Facts row prop.room; guard tests/test_props_bake.py SeenBeyond; drawn check
+tests/test_props_seen_beyond_layer.py on the shipped layer. Second cause: the props layer's digest held no bake code, so a
+rule change alone never rebaked the layer; code_files() puts the bake's own modules in it (the package bakes it).
+Next action: the package's props bake; live re-check at 3890 (one well, click, no Grab all).
 
 ## Verification 2026-11-22: failed
 

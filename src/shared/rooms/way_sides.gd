@@ -26,7 +26,8 @@ extends RefCounted
 #   leaf      the door's leaf as EdgeWays.door() / DoorLook decided it ({"kind": "none"} where the way has no door): kind (its own words:
 #             kit, plank, pair, slab, boulder, thicket, cloth, ...), material, look, family, found_leaf, found_material, cover (rocks,
 #             curtain), hinge (the face it swings into), pivot (the post it hangs on, seen from face a), size [width, height]
-#   frame     {"kind": "arch" | "kit_gate" | "portal" | "none", "file", "piece"}
+#   frame     {"kind": "arch" | "kit_gate" | "portal" | "gate_towers" | "none", "file", "piece"}; "gate_towers" a palisade's gate the
+#             town names or its ring's (the door's `palisade` 2 or 3, Settlements.palisade_gate()): a timber watchtower each side (WayObject)
 #   states    ["open", "closed"] where MUME has a door there, ["open"] where not
 #   drawer    "way_object", or "model:<space id>" where an entrance model draws leaf, cover and frame
 #   by        each field's source; `disagree` the census of sources that named something else (the drawer ignores both)
@@ -235,6 +236,11 @@ static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, cata
 		leaf["scale"] = float(door.get("size", 1.0)) if door.get("size") != null else 1.0
 	return leaf
 
+## A palisade's gate from this one on (Settlements.palisade_gate(): 2 a gate the town names, 3 its ring's) stands between two towers.
+const GATE_TOWERS_FROM: int = 2
+## The towers' piece: the outpost kit's plain timber watchtower (general look), as tall as WayObject.GATE_TOWER.
+const GATE_TOWER_PIECE: String = "outpost_watchtower_low"
+
 static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree: Array) -> Dictionary:
 	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
 	var arch: Dictionary = e.get("arch", {}) if e.get("arch") is Dictionary else {}
@@ -245,6 +251,11 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 	if not arch.is_empty() or bool(prop.get("loose_arch", false)):
 		named.append({"frame": {"kind": "arch", "file": "", "piece": str(arch.get("kind", prop.get("kind", "")))},
 				"by": "edge.arch" if not arch.is_empty() else "edge.doorway_prop loose_arch"})
+	# A palisade's gate the town names or its ring's own (Settlements.palisade_gate() 2 or 3): its towers, a timber watchtower each side of
+	# the gate, are the gate's frame (FIX.861: cut with the old leaf drawers in FIX.794 slice 2c; Bree's West Gate stood without them).
+	var door: Dictionary = e.get("door", {}) if e.get("door") is Dictionary else {}
+	if int(door.get("palisade", 0)) >= GATE_TOWERS_FROM:
+		named.append({"frame": {"kind": "gate_towers", "file": "", "piece": GATE_TOWER_PIECE}, "by": "the palisade's gate (door.palisade)"})
 	if not portal.is_empty():
 		named.append({"frame": {"kind": "portal", "file": str(portal.get("entrance_model", "")), "piece": str(portal.get("piece", ""))},
 				"by": "the portal (edge.portal)"})

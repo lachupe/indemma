@@ -1,11 +1,14 @@
 ---
 id: "FIX.669"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b1114585f423 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.669 — town_sides_smoke: lids missing or wrong at 11905, 1983, 2044, 1389
@@ -41,3 +44,16 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns): the test was wrong, not the code
+
+Read on the 2026-11-25 map with the shipped layers (a headless probe, each room shown from a room beside it as the test did):
+- 11905 Small Wooden Shack now carries a hand's house model (`Small_Cabin.glb`): its lid is the model (`covering` "turf"),
+  which `RoofFit.measure()` skips by design (no lid over walls to sit on).
+- 1983 In a Tree House, 2044 A Hut and 1389 Hay Storage are each a house drawn as an instance of its own
+  (`space:house-1983`, `-2044`, `-1389`): no room stands beside them in their frame, and their lid stands only over the
+  body inside, where it is taken off. The situation FIX.101 fixed (a lid lifted by a wall beside or stretched under it)
+  cannot arise there, so nothing with anchor == id is measured.
+The four ids were map state (AGENTS.md principle 2). The test's pinned list, its window-of-its-own loop and the KNOWN
+FIX.669 branch are removed; the rule stays where it was always held, `lid_checks()`: every lid the towns' windows build
+sits on its walls and over its rooms. No code change.

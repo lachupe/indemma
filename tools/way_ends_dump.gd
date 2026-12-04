@@ -106,7 +106,7 @@ static func row(direction: String, anchor: Dictionary) -> Dictionary:
 	var ground: Variant = anchor.get("ground_way")
 	if ground is Dictionary:
 		out["ground"] = {"piece": str((ground as Dictionary).get("piece", "")), "builder": str((ground as Dictionary).get("builder", ""))}
-	for flag: String in ["off_deck", "beside_deck", "beneath", "well", "stepped", "by_hand"]:
+	for flag: String in ["beside_deck", "beneath", "well", "stepped", "by_hand"]:
 		if anchor.has(flag):
 			out[flag] = anchor[flag]
 	return out

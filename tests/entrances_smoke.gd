@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # or a side door's -- standing on the land (GroundHeight.at(): its base, or the foot of rock ModelFooting gives it, meets
 # the ground under it; it is not buried), or a plain way, an exit the room really has, on land the grid holds.
 # And the two cases of the task: the Zaugurz Outpost's main entrance is the big cave mouth east of High Ledge 8604
-# (the crack 8594 north a plain way, no model), and Goblin-town's back door is the Inner Caves' portal at 8107 north.
+# (the crack 8594 north inside it since MAPEDIT.1311, no model), and Goblin-town's back door is the Inner Caves' portal at 8107 north.
 # Only the ways whose room stands on the world's storey 0 are checked: the land serves that storey alone; a way from a room on
 # another storey (6923, storey -1 under 5926) is reported as skipped (the coordinator, 2026-10-22).
 #
@@ -34,11 +34,7 @@ const BURIED_KNOWN_TICKETS: Dictionary[String, String] = {
 const FLOAT_KNOWN_TICKETS: Dictionary[String, String] = {
 }
 const BARE_KNOWN_TICKETS: Dictionary[String, String] = {
-	"space:escape-passage 107213 east": "FIX.707",
-	"space:jasper-s-tavern 11964 west": "FIX.707",
 }
-## The Zaugurz crack's way (8594 north) reads no plain hand way on main: reported, not failed, until its ticket is fixed ("" asks it).
-const CRACK_KNOWN_TICKET: String = "FIX.706"
 ## The hand's exceptions to the cave-mouth rule (bake/verify.py MOUTHS_HAND): raising mouths the land stamp cannot hold, by "room:side"; their
 ## doors are not asked (the one list the bake's verify reads too).
 const MOUTHS_HAND: String = "res://data/world/mouths_hand.json"
@@ -98,15 +94,13 @@ func check_cases(layout: MapLayout) -> void:
 		check(bool(main["front"]) and str(main["room"]) == "8604" and str(main["dir"]) == "east" and str(main["to"]) == "17927"
 			and str(main["look"]) == "model" and str(main["icon"]) == "cave",
 			"Its main entrance is the big cave mouth east of High Ledge 8604 into 17927: %s" % [main])
-	var crack: Dictionary = {}
+	# The crack (On the Edge 8594 north into Bottom of a Crack 8595) is inside the Outpost (MAPEDIT.1311, the user, 2026-11-28, at 8594: "add
+	# this room to the insance 1n"; FIX.706): no way in from the world there, and no model stands at it.
 	for way: Dictionary in zaugurz:
-		if str(way["room"]) == "8594" and str(way["dir"]) == "north":
-			crack = way
-	var crack_plain: bool = str(crack.get("look", "")) == "none" and str(crack.get("by", "")) == "hand"
-	if not crack_plain and not CRACK_KNOWN_TICKET.is_empty():
-		print("KNOWN %s: the crack's way, 8594 north, is not a plain way in: %s" % [CRACK_KNOWN_TICKET, crack])
-	else:
-		check(crack_plain, "The crack's way, 8594 north, is a plain way in: %s" % [crack])
+		check(not (str(way["room"]) == "8594" and str(way["dir"]) == "north"), "The crack's way, 8594 north, is inside the Outpost, no way in: %s" % [way])
+	var outpost: StringName = space_holding(layout, "mume:9617562")
+	check(layout.frame_of("8594") == outpost and layout.frame_of("8595") == outpost, "On the Edge 8594 and the crack's bottom 8595 are of the Outpost: %s, %s" % [
+		layout.frame_of("8594"), layout.frame_of("8595")])
 	check(layout.side_door("8594", MapLayout.HORIZONTAL.find("north")).is_empty(), "No model stands at the crack")
 	var back: Array = layout.portals_of(space_holding(layout, "mume:14491814"))
 	check(not back.is_empty() and bool(back[0]["front"]) and str(back[0]["room"]) == "8107" and str(back[0]["dir"]) == "north"
@@ -124,7 +118,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var window: MapWindow = app.window
 	var holder := Node3D.new()
 	window.add_child(holder)
-	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0}
+	var counts: Dictionary = {"spaces": 0, "several": 0, "main": 0, "side": 0, "plain": 0, "way": 0, "not_drawn": 0, "excepted": 0, "gem": 0, "course": 0, "no_ground": 0, "by_word": 0, "one_house": 0}
 	var hand: Variant = JsonFile.read_if_exists(MOUTHS_HAND)
 	var excepted: Dictionary = (hand as Dictionary).get("mouths", {}) if hand is Dictionary else {}
 	var floating: Array[String] = []
@@ -185,6 +179,17 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 				# A front row the bake gave no ground (its `no_ground`: water under the model, FIX.659): the one reader that stands no
 				# model there (BuildingFront.stand_front()) says so, and so it is drawn as the rule wants: nothing (house-1152 at 1151 E).
 				counts["no_ground"] += 1
+				made.queue_free()
+				continue
+			var house_door: String = str(BuildingFront.of(way).get("with", ""))
+			if made.icon == null and not house_door.is_empty():
+				# A door of one house (ADR 0163, bake/building_fronts.py house_of()): the house's one model stands at the front its row names
+				# (`with`), which must stand one; a way with a model of its own is never such a door (ADR 0216; FIX.707: Jasper's stables at 11964 W).
+				var house: Dictionary = BuildingFront.of({"room": house_door.get_slice(":", 0), "dir": house_door.get_slice(":", 1)})
+				if str(way.get("model", "")).is_empty() and not house.is_empty() and not house.has("with") and CaveMouth.front_no_ground(house).is_empty():
+					counts["one_house"] += 1
+				else:
+					bare.append("%s, a door of the house at %s" % [label, house_door])
 				made.queue_free()
 				continue
 			var word: String = str(CaveMouth.drawn_of(catalogue, made.record, way).get("drawn", ""))

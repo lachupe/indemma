@@ -654,7 +654,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
 		return {}
-	var way: Dictionary = way_out(catalogue, overlay, window, space, holes)
+	var way: Dictionary = way_out(catalogue, overlay, window, space, storey, holes)
 	if not way.is_empty():
 		holes.append(way)
 	var rock: Color = rock_of(catalogue, overlay, state["under"])
@@ -726,14 +726,18 @@ func restore(known: Dictionary, catalogue: MapCatalogue, window: MapWindow) -> v
 
 ## The instance's way out on this storey: a room's worth of the front room's own ground past its entrance, on
 ## the side its exit to the front room leaves by, where no room of the storey stands. Not cut out, and no
-## room: the ground the surround lays there, level with the entrance's floor.
-static func way_out(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName,
+## room: the ground the surround lays there, level with the entrance's floor. Only on the entrance's own storey
+## (FIX.724: on any other the plate stood over the void, at the entrance's height, with nothing under it).
+static func way_out(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWindow, space: StringName, storey: int,
 		holes: Array[Dictionary]) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var front: Dictionary = layout.front_way(space)
 	var front_room: String = str(front.get("room", ""))
 	var entrance: String = str(front.get("to", ""))
 	if not catalogue.rooms.has(front_room) or not catalogue.drawn(entrance) or layout.frame_of(entrance) != space:
+		return {}
+	# The storey as the surround gathers its rooms (SpaceNesting.members_at()).
+	if RectIndex.authored_cell(layout, entrance).z != storey:
 		return {}
 	var sides: Array[String] = ["west", "north", "east", "south"]
 	var steps: Array[Vector2] = [Vector2(-1, 0), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)]

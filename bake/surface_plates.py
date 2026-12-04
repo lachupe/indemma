@@ -77,7 +77,8 @@ def make_rooms(inputs):
                "rect": tuple(spec["rect"]), "f": float(spec["f"]), "w": ww * 16.0, "h": hh * 16.0, "cx": w + ww / 2.0, "cy": s + hh / 2.0,
                "sides": inputs["info"][i]["sides"] if i in inputs["info"] else "FFFF", "words": bool(spec.get("words")),
                "exits": m.get("exits", []), "realised": i in realised, "kind": "blob", "order": order, "cell": (m.get("x"), m.get("y")),
-               "natural": bool(m.get("natural")), "water_body": m.get("water_body"), "marsh": m.get("marsh", 0.0), "miniature": miniatures.get(i) if i in realised else None}
+               "natural": bool(m.get("natural")), "water_body": m.get("water_body"), "marsh": m.get("marsh", 0.0), "miniature": miniatures.get(i) if i in realised else None,
+               "deck_front": m.get("deck_front")}
         if i in land_rooms and i in realised:
             # FEAT.118: a room of a miniature whose rooms are land rooms of the bake: a natural room of the land at its own level, not a built
             # footprint (plate_rule(), miniature_terraces()); held to its miniature's other rooms by their lifts (room_planes.solve())
