@@ -16,10 +16,20 @@
 # the game's user:// (settings, caches). <out_dir> must lie outside the project: an export into it would be imported
 # as part of it. The preset is "Linux probe" in export_presets.cfg; the templates are 4.7.2's
 # (~/.local/share/godot/export_templates/4.7.2.stable). Headless, at NICE, each export under a 900 s timeout.
+#
+# --baked=forward_plus|mobile (first argument; PERF.39): the preset "Linux probe baked" instead, the same with the export's
+# shader baker on. The baker needs a rendering device and bakes for the renderer the exporting editor runs, so this
+# export is not --headless: it runs under Xvfb (DISPLAY and WAYLAND_DISPLAY unset, nothing on the user's screen) with
+# Vulkan and that renderer. Run it through tools/godot_slot.sh like the plain one.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
-(( $# )) || { echo "usage: tools/export_bench.sh <out_dir> [release] [debug]" >&2; exit 2; }
+preset="Linux probe" baked=""
+case "${1:-}" in
+  --baked=forward_plus|--baked=mobile) baked="${1#--baked=}"; preset="Linux probe baked"; shift ;;
+  --baked*) echo "export_bench.sh: --baked=forward_plus|mobile" >&2; exit 2 ;;
+esac
+(( $# )) || { echo "usage: tools/export_bench.sh [--baked=forward_plus|mobile] <out_dir> [release] [debug]" >&2; exit 2; }
 mkdir -p "$1"
 out="$(cd "$1" && pwd)"
 shift
@@ -34,7 +44,13 @@ for kind in "${kinds[@]}"; do
     *) echo "export_bench.sh: $kind is neither release nor debug" >&2; exit 2 ;;
   esac
   echo "export_bench.sh: exporting the $kind build to $out (minutes)" >&2
-  nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh --headless "--export-$kind" "Linux probe" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
+  if [[ -n $baked ]]; then
+    display=(env -u DISPLAY -u WAYLAND_DISPLAY xvfb-run -a -s "-screen 0 1280x720x24")
+    godot_args=(--display-driver x11 --rendering-driver vulkan --rendering-method "$baked")
+  else
+    display=() godot_args=(--headless)
+  fi
+  ${display[@]+"${display[@]}"} nice -n "$NICE" timeout -k 30 "${INDEMMA_TIMEOUT:-900}" ./run.sh "${godot_args[@]}" "--export-$kind" "$preset" "$out/indemma_$kind.x86_64" > "$out/export_$kind.log" 2>&1 \
     || { echo "export_bench.sh: the $kind export failed; see $out/export_$kind.log" >&2; exit 1; }
   [[ -x "$out/indemma_$kind.x86_64" && -s "$out/indemma_$kind.pck" ]] \
     || { echo "export_bench.sh: no $kind build came out; see $out/export_$kind.log" >&2; exit 1; }
