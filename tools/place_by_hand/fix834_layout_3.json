@@ -1,0 +1,147 @@
+{
+ "name": "fix834-layout-3",
+ "who": "Fix.834 worker, Fable call A 2026-12-03",
+ "rooms": [
+  {
+   "room": "map:11537",
+   "frame": "space:tharbad",
+   "at": [
+    214.0,
+    -189.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the one-way down off the roof (11581 High above the City, north) lands in the Old Tower Street (11541) through its south face, which stood on the Grocery's (11537) north wall, which has no exit (over_ways 11537:north over 11541:south). The Grocery drawn half a cell deep in the south half of its cell (y -189.5..-189): its ways west into Main Street (11539) and south into Chapman's Lane (11578) kept, the roof (11581) still over it; the way down from the roof now lands on the free half cell, the Grocery's north wall half a cell from the street. Undo: drop this line."
+  },
+  {
+   "room": "map:115782",
+   "frame": "space:dol-guldur",
+   "at": [
+    496.75,
+    -182.0,
+    2
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Vacant Den's (123141) way west climbs a storey to the Cleft in the Stairs (115783) across the east wall of the Broken Stairs (115782) under it, which has no exit (over_ways 115782:east over 123141:west). The Broken Stairs drawn half a cell wide in the west half of the stair's cell (x 496.5..497): still under the Cleft (115783, its way up) and over the Rough Steps (115753, its way down); the Den's way west now climbs over the free half cell. Undo: drop this line."
+  },
+  {
+   "room": "map:121065",
+   "frame": "space:underground-river",
+   "at": [
+    220.25,
+    -137.0,
+    -1
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Pool of Swirling Water's (122730) way east, to the Dripping Tunnel (121064) north-east of it, ran across the west wall of the Damp and Dark Passage (121065), which has no exit (over_ways 121065:west over 122730:east). The passage drawn half a cell wide in the east half of its cell (x 220..220.5): its ways north into 121064 and south into the Wet Curving Passage (121066) kept; the pool's way east now leaves over the free half cell. Undo: drop this line."
+  },
+  {
+   "room": "map:123178",
+   "frame": "space:the-last-bridge-fortress",
+   "at": [
+    322.0,
+    -71.75,
+    -3
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Bend in a Wide Tunnel's (123180) way north climbs to At an Accumulation of Debris (123179) across the south wall of A Blind Alley-way (123178) under it, which has no exit (over_ways 123178:south over 123180:north). The alley drawn half a cell deep in the north half of its cell (y -72..-71.5): still under the debris (123179, its way up) and west of A Rocky Junction (123176, its way east); the bend's way north now climbs over the free half cell. Undo: drop this line."
+  },
+  {
+   "room": "map:1621",
+   "frame": "space:the-grey-havens",
+   "at": [
+    44.0,
+    -84.25,
+    0
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): An Old Statue's (108329) way south, out of the Elven Village, ran across the north wall of the Home of the Old Elven Mage (1621), which has no exit (over_ways 1621:north over 108329:south). The Home drawn half a cell deep in the south half of its cell (y -84.5..-84): its only way, east into the Small Cobblestone Street (1615), kept; the statue's way south now leaves over the free half cell, the Home's north wall half a cell from it. Undo: drop this line."
+  },
+  {
+   "room": "map:36324",
+   "frame": "space:moria",
+   "at": [
+    106.0,
+    -209.0,
+    14
+   ],
+   "size": [
+    1.0,
+    0.25
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Dark Tunnel climbs a storey over the Dark Sloping Passage (36324): its ways 37347 south and 37342 north both rise to the Dark Tunnel (37343) above the passage, across the passage's north and south walls, which have no exit (over_ways 36324:north over 37347:south, 36324:south over 37342:north). The passage drawn a quarter cell deep across the middle of its cell (y -209.125..-208.875): its ways east (36323) and west (37317) kept, still under 37343; the tunnel's two stairs now climb over the free strips either side. Undo: drop this line."
+  },
+  {
+   "room": "map:37267",
+   "frame": "space:moria",
+   "at": [
+    121.25,
+    -208.0,
+    14
+   ],
+   "size": [
+    0.5,
+    1.0
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Dimrill Road's (37308) way east, down to the Dimrill Road (37307) two storeys lower, ran across the west wall of the Dwarven Road (37267), which has no exit (over_ways 37267:west over 37308:east). The Dwarven Road drawn half a cell wide in the east half of its cell (x 121..121.5): its ways north (37268) and south (37266) kept; the Dimrill Road's way east now leaves over the free half cell. Undo: drop this line."
+  },
+  {
+   "room": "map:37921",
+   "frame": "space:moria",
+   "at": [
+    105.5,
+    -205.75,
+    -6
+   ],
+   "size": [
+    1.0,
+    0.5
+   ],
+   "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): A Damp Side Passage's (37926) way south, to A Damp Side Passage (37927) further south-west, ran across the north wall of A Long Corridor (37921), which has no exit (over_ways 37921:north over 37926:south). The corridor drawn half a cell deep in the south half of its cell (y -206..-205.5): its ways west (37922) and east (37920) kept; the side passage's way south now leaves over the free half cell. Undo: drop this line."
+  }
+ ],
+ "watch": [
+  11541,
+  11581,
+  11539,
+  11578,
+  123141,
+  115783,
+  115753,
+  122730,
+  121064,
+  121066,
+  123180,
+  123179,
+  123176,
+  108329,
+  1615,
+  1697,
+  37347,
+  37342,
+  37343,
+  36323,
+  37317,
+  37308,
+  37268,
+  37266,
+  37926,
+  37922,
+  37920
+ ]
+}
