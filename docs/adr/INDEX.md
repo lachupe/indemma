@@ -199,6 +199,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0154 — City icons are done in order: Fornost, Tharbad, Bree, Rivendell](0154-city-icons-order-fornost-tharbad-bree-rivendell.md) · accepted · cities, instances, entrances, process
 - [0228 — A climbed way stands against something; a bridge's way down is a ladder beside the deck](0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md) · accepted; amended 2026-12-04 (tree decks) · ways, bridges, layout, bake
 - [0247 — A way down in the land is seen through a real hole cut in the land; no painted opening](0247-a-way-down-in-the-land-is-seen-through-a-real-hole-cut-in-the-land-no.md) · accepted · ways, land, caves
+- [0248 — A cave way under a bridge is a dark opening in the abutment](0248-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 
 ## Models, houses and kits
 
@@ -286,11 +287,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **audio**: 0213
 - **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
-- **bridges**: 0228
+- **bridges**: 0228, 0248
 - **bugs**: 0019
 - **camera**: 0068, 0069, 0092, 0113, 0114
 - **canyons**: 0054, 0168
-- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247
+- **caves**: 0040, 0043, 0083, 0084, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0248
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
@@ -309,7 +310,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **elven**: 0174
-- **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158
+- **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0248
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
 - **facts**: 0231
 - **figures**: 0090, 0112, 0113
@@ -382,5 +383,5 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
-- **water**: 0033, 0050, 0099, 0108, 0171
+- **water**: 0033, 0050, 0099, 0108, 0171, 0248
 - **ways**: 0185, 0228, 0247
