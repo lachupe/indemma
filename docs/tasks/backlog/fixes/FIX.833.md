@@ -1,13 +1,15 @@
 ---
 id: "FIX.833"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "6062bac68dcc 2026-12-04"
+stage: "shots"
 branch: "fix/exit-census-833c"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.833 — Every exit of the map is one way record naming its far room (649 exits with none of their own)

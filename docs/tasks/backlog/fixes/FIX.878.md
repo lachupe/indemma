@@ -1,13 +1,15 @@
 ---
 id: "FIX.878"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "9ab8435c76a9 2026-12-04"
+stage: "shots"
 branch: "fix/town-core-878"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.878 — A built town room loses half its flat core to a neighbour's overlapping land (121320 Inside a Decaying Building: core 4x3 points peeled to 2x3)

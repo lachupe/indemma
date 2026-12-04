@@ -1,11 +1,14 @@
 ---
 id: "FIX.860"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "404e139b18d9 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.860 — Side pieces ignore vacated cells: the side stage's re-lay facing them never runs in the bake
