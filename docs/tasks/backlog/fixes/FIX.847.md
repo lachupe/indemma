@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "c030849298bc 2026-12-03"
 stage: "shots"
 branch: "fix/viewed-texts-847"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.847 on a main checkout with a Godot slot"
+prove_by: "viewed_texts_smoke"
 ---
 
 # FIX.847 — Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) reaches the client and nothing shows it

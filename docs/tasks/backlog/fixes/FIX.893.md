@@ -87,3 +87,12 @@ tests/plate_cut_smoke.gd: a synthetic frame with a realised room off its cell (n
 Views for the laptop (#mobs off; capture_console #view, orbit bearing degrees, pitch radians): pony-hole-high:117079:orbit:90:0.9:30,
 pony-hole-street:117078:orbit:0:0.5:25, and another footprint the old rule holed, Rivendell's northern entrance:
 fix893-rivendell:105220:orbit:0:0.8:30, and Bree's entrance hall (120172) fix893-bree-hall:120172:orbit:90:0.8:30.
+
+Probe 2026-12-04 (main 48a947fe5; <storage>/houses-sides-1202/fix893/probe-2026-12-04.txt): a grid of points round the Pony's centre, every
+mesh of the window whose box covers each: at dx +8, dz 0 (east of the Pony's middle, half a cell over) NO mesh at all is drawn: no land, no
+room's plate, no roof. Every other point has a room's TerrainSurface. So the blue is the backdrop through a hole. Likely cause: the Pony's
+door room 117079 is INDOORS, draws its own plate, and the land is cut at its grid cell; its hand `local` placement (FIX.117 (a): "from the
+east column to the middle", at 243.1 against its cell 244) draws the plate over the shifted rectangle, so the east strip of its cell is
+covered by neither. Next action: find the one place the land's cut for a room is decided (the room's grid cell) and make it the drawn
+rectangle the room's plate covers (or the plate cover its cell): one rule for every `local` room, the drawn check from Acceptance.
+

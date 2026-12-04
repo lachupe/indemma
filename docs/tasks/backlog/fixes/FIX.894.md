@@ -1,14 +1,13 @@
 ---
 id: "FIX.894"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c8b77b84b7c8 2026-12-04"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "fa86f0f1d26a 2026-12-04 test_shared_split.py"
 ---
 
 # FIX.894 — A test spewing output fills the gate's shared log without limit (24.8 GB) and shared_split.py reads it whole into memory (20.8 GB RSS)

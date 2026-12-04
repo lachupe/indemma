@@ -18,6 +18,8 @@ extends RefCounted
 var _seed: MapCatalogue
 ## The map's overlay, for the ground colours and roads the minimap draws; null draws the terrain's own colours.
 var overlay: MapOverlay
+## marks() by level, worked out when first asked for.
+var _marks_of: Dictionary[int, Array] = {}
 
 func _init(seed_map: MapCatalogue, visual_data: MapOverlay = null) -> void:
 	_seed = seed_map
@@ -127,6 +129,60 @@ func entrances() -> Array[Dictionary]:
 	if _seed == null or _seed.layout == null:
 		return none
 	return PlaceLabels.entrances(_seed)
+
+## Where a step through each way lands when it is a plain step: the cell beside, or the one above or below.
+const STEPS: Dictionary[String, Vector3i] = {"west": Vector3i(-1, 0, 0), "north": Vector3i(0, 1, 0), "east": Vector3i(1, 0, 0),
+	"south": Vector3i(0, -1, 0), "up": Vector3i(0, 0, 1), "down": Vector3i(0, 0, -1)}
+
+## The exits of room `id` the minimap draws as a line rather than as an open side (FEAT.495 slice 3, as MMapper's
+## Connections.cpp): every visible exit whose room is not the plain step's cell -- a long jump, a loop, a way to a side
+## that is not the opposite one, a way to another level that is not straight up or down. Each {"side": the way out,
+## "to": the room, "back": the way in on the far room's side (the opposite of "side"), "two_way": the far room has
+## that way back here, "one_way": no way back at all (one_way()), "level": true when the far room is on another level}.
+## An adjacent one-way is no line: the minimap marks it inside the room, as before. A secret not found is no exit.
+func links(id: String) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not has(id):
+		return result
+	var here: Vector3i = cell(id)
+	var exits: Dictionary = exits_of(id)
+	for side: String in STEPS:
+		if not MapPresentation.visible_exit(exits.get(side, {})):
+			continue
+		var target: String = step_target(id, side)
+		if target.is_empty() or not has(target):
+			continue
+		var there: Vector3i = cell(target)
+		if there == here + STEPS[side]:
+			continue
+		var back: String = MapPresentation.opposite(side)
+		var returning: Dictionary = exits_of(target).get(back, {})
+		result.append({"side": side, "to": target, "back": back,
+			"two_way": MapPresentation.visible_exit(returning) and id in returning.get("outgoing", []),
+			"one_way": one_way(id, side, target), "level": there.z != here.z})
+	return result
+
+## The mapper's marks on level `level` (MMapper's infomarks: texts, lines and arrows), in the minimap's cells -- a
+## room's square centred on its whole numbers, x east, y north -- each {"type": "TEXT", "LINE" or "ARROW", "class",
+## "text", "angle" (degrees, anticlockwise), "at": Vector2, "to": Vector2 (the line's or arrow's end; "at" for a text)}.
+## Worked out once a level.
+func marks(level: int) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if _marks_of.has(level):
+		result.assign(_marks_of[level])
+		return result
+	if _seed != null:
+		# MMapper measures a mark from a room's south-west corner; the minimap's square is centred on the cell.
+		var corner := Vector2(0.5, 0.5)
+		for mark: Dictionary in _seed.markers:
+			var at: Vector3 = mark.get("at", Vector3.ZERO)
+			if roundi(at.z) != level:
+				continue
+			var to: Vector3 = mark.get("to", at)
+			result.append({"type": str(mark.get("type", "")), "class": str(mark.get("class", "")), "text": str(mark.get("text", "")),
+				"angle": float(mark.get("angle", 0.0)), "at": Vector2(at.x, at.y) - corner, "to": Vector2(to.x, to.y) - corner})
+	_marks_of[level] = result
+	return result
 
 ## The seed room (the world's, the room menu's, the routes') a minimap room stands for; "" for one only the player's
 ## map has. The identity until slice 1 brings the imported map.

@@ -1,11 +1,14 @@
 ---
 id: "FEAT.501"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "870c7c74e66e 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.501 — Minimap: exits between rooms drawn as yellow lines, as MMapper and the normal view draw them

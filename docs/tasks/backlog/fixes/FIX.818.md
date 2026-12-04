@@ -8,8 +8,9 @@ renamed_from: []
 owner: "unassigned"
 stage: "shots"
 branch: "fix/doll-crash-818"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 landed: "27796cedc0d9 2026-12-03"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.818 on a main checkout with a Godot slot"
+prove_by: "equipment_doll_smoke,test_layout_signals_contract.py"
 ---
 
 # FIX.818 — Crash (signal 11) in EquipmentDoll.place_cells on opening the inventory after looting

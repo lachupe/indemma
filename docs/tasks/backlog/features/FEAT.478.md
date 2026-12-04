@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "9186efbf31ce 2026-12-03"
 stage: "shots"
 branch: "feat/bindings-478-s2"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FEAT.478 on a main checkout with a Godot slot"
+prove_by: "key_cycles_smoke,key_hints_smoke,key_presses_smoke,peeks_smoke,test_default_bindings.py,test_input_owner.py"
 ---
 
 # FEAT.478 — Press and release bindings (+cmd / -cmd), combos that fire on the second key, held and switching effects

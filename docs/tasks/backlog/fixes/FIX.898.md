@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/898-hidden-present"
 ---
 
 # FIX.898 — A hidden or covered game window must not block on present (1 fps for 24 min, 12-04)
@@ -54,3 +56,17 @@ Blockers / unverified: whether the engine can know the window is covered on Hypr
 A hidden-window present block is one of the blocked frames PERF.50 must see and cut (its slice 7). The link thread there (part e) is
 optional and awaits the user; the native key readers and C++ client engine are on hold.
 The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now. Points: * transcript stays an issue * keybinds are ugly * networking is in c++ already, client directly should not have any issues, i guess? * engine in C++ will requre a rewrite in case we manage to go web, right? webassembly wont work, right? So, we got to focus on frame time, async processing and similar things. Frame time may be high, but blocked frame time must be below 15ms or so. If we will not manage to get that - then we need C++ engine etc. Write everything down in tickets (update PERF tickets), align with laptop and second agent on arch. Push for stabilization, but we shall place this topic higher on priority list." Earlier: "Player keypresses MUST be processed instantly."
+Updated: 2026-12-04 (branch fix/898-hidden-present, after a Fable read)
+Commit: see the branch (trailer Refs: FIX.898, not Fixes: the ticket stays open until proven live)
+Implemented: UnseenWindow (src/runtime/render/unseen_window.gd, fact window.unseen_draw), added by MapExplorer only as the
+game's main scene. Once the window has had the keyboard and lost it, held presents in a row (each 0.5 s or more, frame_pre_draw
+to frame_post_draw; 3 s together, 10 s with the pointer inside) stop the drawing (render_loop_enabled off) and put the loop in
+low-processor mode at the frame cap; drawing again at once on the keyboard, the pointer, a key, or a probe 1 s after stopping
+whose 3 frames go through (each held probe doubles the wait, up to 60 s). Vsync and the swapchain are not touched.
+Validation: tests/unseen_window_smoke.gd (the rules with fed-in present times; ~145 frames a second while stopped, 30 at a cap
+of 30), on the laptop.
+Next action: the coordinator closes this ticket only after, on arch:
+`tools/godot_slot.sh ./run.sh --script tools/unseen_window_probe.gd -- --seconds=40 --hide-at=10 --show-at=30`
+(verdict=ok, focused=false while hidden) and the user's live check (switch workspace for a minute while text arrives).
+Blockers / unverified: the whole fix rests on Hyprland/XWayland taking the keyboard away on a workspace switch (a window with
+the keyboard is never stopped); whether the first frame after showing again is clean on NVIDIA.

@@ -31,9 +31,10 @@ var _city_lock := Mutex.new()
 ## A city has at least this many CITY rooms joined by exits (bake/town_houses.py CITY_MIN: the same rule, ADR 0128; Bree 74, Tharbad 100;
 ## the Dunlending village 22 is no city).
 const CITY_MIN: int = 30
-## The map's infomarks: labels a mapper placed on the map rather than in a room, each
-## {"type", "class", "text", "at": Vector3 in room cells}. MMapper keeps their positions in
-## hundredths of a room.
+## The map's infomarks: labels, lines and arrows a mapper placed on the map rather than in a room, each
+## {"type" (TEXT, LINE, ARROW), "class", "text", "angle" (a text's turn in degrees, anticlockwise), "at": pos1 and,
+## where the file gives one, "to": pos2, Vector3 in room cells}. MMapper keeps their positions in hundredths of a room,
+## measured from a room's south-west corner (its square spans x..x+1, y..y+1); "to" is left out where it equals "at".
 var markers: Array[Dictionary] = []
 ## The MOB infomarks -- "Balrog", "Witch-King", "Treebeard" -- by the room each stands nearest, on
 ## its own level and within MARK_REACH rooms. Where a notable is usually found; for the editor and
@@ -469,9 +470,10 @@ static func read_nodes(parser: XMLParser, reading: Reading, map: MapCatalogue, c
 						break
 					exit_data = {"outgoing": [], "door_name": str(attrs.get("doorname", "")), "flags": [], "door_flags": [], "fields": {}, "attributes": attrs}
 				elif parent == "map" and tag == "marker":
-					marker = {"type": str(attrs.get("type", "")), "class": str(attrs.get("class", "")), "text": ""}
-				elif parent == "marker" and tag == "pos1":
-					marker["at"] = Vector3(float(str(attrs.get("x", "0"))), float(str(attrs.get("y", "0"))), float(str(attrs.get("z", "0")))) / Vector3(100.0, 100.0, 1.0)
+					marker = {"type": str(attrs.get("type", "")), "class": str(attrs.get("class", "")), "text": "",
+						"angle": float(str(attrs.get("angle", "0"))) if str(attrs.get("angle", "0")).is_valid_float() else 0.0}
+				elif parent == "marker" and (tag == "pos1" or tag == "pos2"):
+					marker["at" if tag == "pos1" else "to"] = Vector3(float(str(attrs.get("x", "0"))), float(str(attrs.get("y", "0"))), float(str(attrs.get("z", "0")))) / Vector3(100.0, 100.0, 1.0)
 				stack.append(tag)
 				texts.append("")
 				if parser.is_empty():

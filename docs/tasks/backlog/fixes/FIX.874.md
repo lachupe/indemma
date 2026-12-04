@@ -47,3 +47,8 @@ FigureFloor.allows(), wins over being seen); the far side as it is only where no
 room whose seen half is all doorway keeps the keeper off it (the old last fallback stood him at the far spot, in the doorway). The live
 look at 3926's right yard (an Innkeeper hard against its east wall, the lane 7 retake) after landing.
 
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 3926 (the right yard: the Innkeeper off the east wall and the doorway)
