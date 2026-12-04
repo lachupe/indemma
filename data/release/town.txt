@@ -2,9 +2,6 @@
 # line, relative to assets/town/. Their .import and the folders' READMEs and licences go with them.
 # Add, reserve or retire through tools/assets.py; `# reserved: purpose` keeps a file for a named use not yet
 # drawn. tools/asset_census.py check fails on a used file missing here.
-hi3d/Rivendell_Valley.glb
-hi3d/Rivendell_Valley_texture_0.png
-hi3d/Rivendell_Valley_texture_0_metallic_roughness.png
 meshy-dwarven/Blue_Mountains_Hold.glb
 meshy-dwarven/Blue_Mountains_Hold_Image_0.jpg
 meshy-dwarven/Dwarven_Guard_Tower.glb
