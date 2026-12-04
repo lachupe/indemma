@@ -59,14 +59,14 @@ func looks() -> PackedStringArray:
 	var out: PackedStringArray = []
 	var towers: Array[String] = TOWER_PIECES.duplicate()
 	for look: String in EntranceModels.TOWER_LOOKS + ["dark_keep"]:
-		towers.append_array(EntranceModels.pieces_of(look))
+		towers.append_array(DoorLook.pieces_of(look))
 	for look: String in DoorLook.ENTRANCE_ICONS:
 		if not "gate" in (DoorLook.ENTRANCE_ICONS[look] as Array):
 			continue
-		for piece: String in EntranceModels.pieces_of(look):
+		for piece: String in DoorLook.pieces_of(look):
 			if piece in towers:
 				out.append("the look %s draws a gate as %s" % [look, piece])
-	check(EntranceModels.pieces_of(DoorLook.FORT_GATE).is_empty(), "a fort's gate has no model of its own: the icon's wall and arch")
+	check(DoorLook.pieces_of(DoorLook.FORT_GATE).is_empty(), "a fort's gate has no model of its own: the icon's wall and arch")
 	return out
 
 func door_looks() -> PackedStringArray:
@@ -74,7 +74,7 @@ func door_looks() -> PackedStringArray:
 	for facts: Dictionary in [{"icon": "gate", "kind": "keep", "front_way": true}, {"icon": "gate", "name": "Castle Hollin", "front_way": true},
 			{"icon": "gate", "kind": "keep", "name": "The Keep", "region": "rohan", "front_way": true}]:
 		var model: String = str(DoorLook.portal_of(facts)["entrance_model"])
-		for piece: String in EntranceModels.pieces_of(model):
+		for piece: String in DoorLook.pieces_of(model):
 			if piece in TOWER_PIECES or EntranceModels.look_of_piece(piece) in EntranceModels.TOWER_LOOKS:
 				out.append("%s: %s" % [facts, piece])
 	return out

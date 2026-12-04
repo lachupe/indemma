@@ -2,26 +2,26 @@
 
 Until now the game chose the model of a portal way itself (EntranceModels.chosen(): a hand's `model`, else the piece of the way's
 `entrance_model` look picked by a hash of the space's stored number over the installed pieces of that look) and seated it with its own
-rule (ModelFooting.at_side / seat / knob_on_land). The bake now picks the same piece by the same rule (pick_piece(), so that every way keeps
-the model it had) and seats it with the one seat code of the building fronts (bake/building_fronts.py): a row of mouth_seats.json
+rule (ModelFooting.at_side / seat / knob_on_land). The edge bake now picks the piece once (DoorLook.pick_piece(), the portal's `entrance_piece`, FIX.797
+step 3d) and this module reads it (piece_of_way()) and seats it with the one seat code of the building fronts (bake/building_fronts.py): a row of mouth_seats.json
 `buildings` with `entrance` (the piece), its width and depth from the model's own bounds (imported_pieces.json width/depth/height) fitted
 into the box its kind stands in (BOXES), no taller than the piece's `entrance.tallest`. A way whose place the game draws with a hand's
 `model` (the edge portal's `model`) keeps exactly the game's drawing (its hand's file; no row of ours, no piece). A way no seat holds gets
 an unlaid row with its reason and nothing stands there. The piece of EVERY way with a look (mouths, rooms drawn small, rows or none) is
 written to mouth_seats.json `entrances` {"room:dir": piece} (table()), which the game reads (BuildingFront.entrance_of()): the game picks nothing.
 
-The pick is the game's: Godot's String.hash() is djb2 over the code points (seed * 33 + c, 32 bits), the pool the installed pieces of the
-look sorted by name, the seed the space's stored number (data/overlays found.json / layout_hand.json `number`; the space's id where none)."""
+The pick is DoorLook.pick_piece()'s, in the edge bake: the pool the installed pieces of the look sorted by name, String.hash() of the
+space's stored seed (SpaceSchema.seed_of(): its `number`, else its id); this module never reads found.json's numbers."""
 from __future__ import annotations
 
 import json
 import os
 import re
 
-from bake import vocab
+from bake import model_pool, vocab
+from bake.model_pool import installed, pieces_of, records  # noqa: F401  (the one pool: FIX.797 step 3c)
 from bake.paths import ROOT
 
-PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 TOWER_LOOKS = ("tower", "ruined_tower", "white_tower")       # EntranceModels.TOWER_LOOKS
 TALLEST = 8.0                                                # EntranceModels.TALLEST: how tall a piece stands where it names nothing
 TOWER_TALL = 10.0                                            # building_fronts.TOWER_TALL
@@ -33,7 +33,6 @@ KIND_OF_LOOK = {"cottage": "house", "named_house": "house", "ruin": "house", "to
                 "elven_house": "house"}      # the looks of DoorLook.house_look() (the entrance review, 2026-12-02)
 BOXES = {"tower": (8.0, 8.0), "dark_tower": (10.0, 10.0), "house": (10.0, 8.0), "hut": (7.0, 6.0), "chapel": (9.0, 9.0), "gate": (12.0, 6.0)}
 SEAT_DEEPEST = 2.1       # units: a model shallower than this (a doorway 1.97 deep) is seated as this deep: seat() lays no footprint under LEAST (4) deep with BACK_PAD (2) behind it
-_PIECES = {}
 
 
 TOWER_STOREY, TOWER_LOWEST, TOWER_TALLEST, TOWER_SHARE, TOWER_WIDEST, TOWER_SLENDER = 1.8, 7.0, 11.0, 0.86, 7.0, 1.2   # PortalIcon's
@@ -54,58 +53,6 @@ def tower_size(across, deep, levels, inside=False):
 def tower_height(levels, across=CELL, deep=CELL, inside=False):
     """How tall a tower of `levels` storeys stands (tower_size() .y), on the old cell-sized footprint where none is given."""
     return tower_size(across, deep, levels, inside)[1]
-
-
-def godot_hash(text):
-    """GDScript String.hash() of `text`: djb2 over its code points, 32 bits (never negative, so absi() leaves it)."""
-    h = 5381
-    for ch in text:
-        h = (h * 33 + ord(ch)) & 0xFFFFFFFF
-    return h
-
-
-def records(path=PIECES):
-    """{piece: its imported_pieces.json record} (read once)."""
-    if path not in _PIECES:
-        try:
-            with open(path, encoding="utf-8") as handle:
-                _PIECES[path] = json.load(handle).get("pieces") or {}
-        except OSError:
-            _PIECES[path] = {}
-    return _PIECES[path]
-
-
-def installed(record, root=ROOT):
-    """Whether the piece's file stands in the project (the game's ResourceLoader.exists(path_of(piece)); a res:// path is under the project)."""
-    path = str(record.get("path") or "")
-    return path.startswith("res://") and os.path.exists(os.path.join(root, path[len("res://"):]))
-
-
-def pieces_of(look, recs=None, root=ROOT):
-    """The installed pieces that may draw a place of `look` (EntranceModels.pieces_of()), sorted by name."""
-    recs = records() if recs is None else recs
-    return sorted(p for p, r in recs.items()
-                  if look in ((r.get("entrance") or {}).get("looks") or ()) and installed(r, root))
-
-
-def pick_piece(look, seed, recs=None, root=ROOT):
-    """The piece of `look` for a space seeded `seed` ("" for none): the game's EntranceModels.pick(), pool[hash(seed) % size]."""
-    if not look:
-        return ""
-    pool = pieces_of(look, recs, root)
-    return pool[godot_hash(str(seed)) % len(pool)] if pool else ""
-
-
-def numbers(found=None, hand=None):
-    """{space id: its stored number} of data/overlays/found.json and layout_hand.json (the hand's over found's; tools/space_numbers.py stored())."""
-    out = {}
-    for path in (found or os.path.join(ROOT, "data", "overlays", "found.json"), hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")):
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as handle:
-                for id, entry in (json.load(handle).get("spaces") or {}).items():
-                    if isinstance(entry, dict) and isinstance(entry.get("number"), (int, float)):
-                        out[id] = int(entry["number"])
-    return out
 
 
 def homes(found=None, hand=None, words=None):
@@ -135,11 +82,6 @@ def levels(frames):
         if zs:
             out[space] = max(zs) - min(zs) + 1
     return out
-
-
-def seed_of(space, numbers):
-    """What a look of `space` is seeded with (SpaceSchema.seed_of()): its stored number (`numbers`, tools/space_numbers.py stored()), else its id."""
-    return str(numbers[space]) if space in numbers else str(space)
 
 
 def fit_of(piece, kind, recs=None, levels=1, box=None):
@@ -232,18 +174,25 @@ def ways_of(edges, homes_of=None):
     return out
 
 
-def table(edges, numbers, recs=None, root=ROOT, homes_of=None):
+def piece_of_way(p, recs=None, root=ROOT):
+    """The piece the edge bake picked for a way's look (its portal's `entrance_piece`, DoorLook.pick_piece(): the one pick, by the place's
+    stored seed; FIX.797 step 3d), where it is an installed piece of that look; "" for none."""
+    piece = str(p.get("entrance_piece") or "")
+    return piece if piece and piece in pieces_of(str(p.get("entrance_model") or ""), recs, root) else ""
+
+
+def table(edges, recs=None, root=ROOT, homes_of=None):
     """{"room:dir": piece} for every way with a look that has an installed piece (the game's old EntranceModels.chosen() for it): the
     seats file's `entrances`, read by BuildingFront.entrance_of(). A hand's `model` way is none: the game's drawing of it is unchanged."""
     out = {}
     for room, name, p in ways_of(edges, homes_of):
-        piece = pick_piece(str(p["entrance_model"]), seed_of(str(p.get("space") or ""), numbers), recs, root)
+        piece = piece_of_way(p, recs, root)
         if piece:
             out["%s:%s" % (room, name)] = piece
     return dict(sorted(out.items()))
 
 
-def extra_fronts(edges, taken, numbers, recs=None, root=ROOT, storeys=None, homes_of=None, plates=None, culture_of=None):
+def extra_fronts(edges, taken, recs=None, root=ROOT, storeys=None, homes_of=None, plates=None, culture_of=None):
     """The ways drawn as a model that building_fronts.fronts_of() leaves to the game: [{key, room, side, dir, piece, look, size, hand?, only}]
     one per (room, side) not in `taken` (those fronts and the cave mouths' ways), for the edge portals with an `entrance_model` look that has an
     installed piece, its box fitted to the piece's own bounds. Ways with a hand's `model` are none. `only`: no tower or house pick of the reading."""
@@ -254,7 +203,7 @@ def extra_fronts(edges, taken, numbers, recs=None, root=ROOT, storeys=None, home
         if (room, letters[name]) in taken:
             continue
         space, look = str(p.get("space") or ""), str(p["entrance_model"])
-        piece = pick_piece(look, seed_of(space, numbers), recs, root)
+        piece = piece_of_way(p, recs, root)
         if not piece:                       # no installed piece of the look: the game's icon stands as it did, no row
             continue
         kind = KIND_OF_LOOK.get(look, "house")

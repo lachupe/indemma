@@ -125,24 +125,128 @@ def kept(label, code, args, named, outputs, call):
     return value
 
 
+MISS = object()        # TaskStore.load(): no entry
+
+
+def recorded(call):
+    """(call()'s value, [(path, sha256)] of the files it opened for reading): what a task run in a pool's process hands back for TaskStore.save()."""
+    with _Record() as record:
+        value = call()
+    return value, sorted((p, file_sha(p)) for p in record.paths if os.path.isfile(p))
+
+
+class TaskStore:
+    """The results of a step's tasks kept by what they read (bake-speed 2026-12-03: the cave shell's storeys, bake/cave_shell/step.py). A task is a
+    pure function of its arguments, handed over as bytes (a pickle: exact), run by `code` (entry modules: their import graph, bake/manifest.py
+    code_key()); the key holds the code, the Python, numpy and pickle versions, the checkout, the bytes of the files `named` (what the code reads when
+    it is imported: no task can record those), the task's name and its arguments. An entry also holds the files the task opened while it ran
+    (recorded()), and hits only while each still reads the same. So a hit is the value the task would return: nothing is assumed untouched.
+    Under store_paths.cache("bake-tasks/<label>"); MUME_BAKE_CALL_CACHE=off: no store (open() returns None). prune() keeps the entries a run used
+    and, of the others, the newest within KEEP_BYTES."""
+    KEEP_BYTES = 1 << 30
+
+    @classmethod
+    def open(cls, label, code, named=()):
+        if env("MUME_BAKE_CALL_CACHE", "on") == "off":
+            return None
+        from bake import paths as store_paths
+        return cls(store_paths.cache(os.path.join("bake-tasks", label)), code, named)
+
+    def __init__(self, folder, code, named=()):
+        import sys
+        import numpy
+        from bake import manifest
+        os.makedirs(folder, exist_ok=True)
+        self.folder, self.used = folder, set()
+        digest = hashlib.sha256(VERSION + b"tasks 1\0")
+        digest.update(os.path.realpath(CHECKOUT).encode() + b"\0")
+        digest.update(manifest.code_key(*code, stop=manifest.NO_BYTES).encode())
+        digest.update(("%s %s %s" % (sys.version, numpy.__version__, pickle.format_version)).encode())
+        for path in named:
+            digest.update(b"\0" + os.path.abspath(path).encode() + b"\0" + file_sha(path).encode())
+        self.base = digest.digest()
+
+    def key(self, name, chunks):
+        """The key of task `name` on its arguments `chunks` (bytes each; a length before each, so no two lists of chunks read alike)."""
+        digest = hashlib.sha256(self.base)
+        digest.update(name.encode())
+        for chunk in chunks:
+            digest.update(b"\0%d\0" % len(chunk))
+            digest.update(chunk)
+        return digest.hexdigest()
+
+    def path(self, key):
+        return os.path.join(self.folder, key + ".pkl")
+
+    def load(self, key):
+        """The value kept under `key`, or MISS: no entry, an unreadable one, or a file the task read reads otherwise now."""
+        path = self.path(key)
+        try:
+            with open(path, "rb") as handle:
+                entry = pickle.load(handle)
+        except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
+            return MISS
+        if any(file_sha(p) != sha for p, sha in entry["files"]):
+            return MISS
+        self.used.add(key)
+        return entry["value"]
+
+    def save(self, key, value, files):
+        path = self.path(key)
+        try:
+            partial = "%s.%d.part" % (path, os.getpid())
+            with open(partial, "wb") as handle:
+                pickle.dump({"files": list(files), "value": value}, handle, protocol=pickle.HIGHEST_PROTOCOL)
+            os.replace(partial, path)
+            self.used.add(key)
+        except OSError as error:
+            log("  ! the task store (%s) was not written: %s" % (self.folder, error))
+
+    def prune(self, keep_bytes=None):
+        """Remove the entries this run did not use beyond `keep_bytes` (KEEP_BYTES) of them, the oldest first; returns how many."""
+        room, removed = self.KEEP_BYTES if keep_bytes is None else keep_bytes, 0
+        rows = []
+        for path in glob.glob(os.path.join(self.folder, "*.pkl")):
+            try:
+                rows.append((os.path.getmtime(path), os.path.getsize(path), path))
+            except OSError:
+                pass
+        for _mtime, size, path in sorted(rows, reverse=True):
+            used = os.path.basename(path)[:-len(".pkl")] in self.used
+            room -= size
+            if room < 0 and not used:
+                try:
+                    os.remove(path)
+                    removed += 1
+                except OSError:
+                    pass
+        return removed
+
+
 def land_files(out_dir):
     """The land objects the bake compiled into `out_dir` (bake/landform_field.py: the sides' hill land reads them), part of a key."""
     from bake import landform_field
     return [os.path.join(out_dir, landform_field.GROUPS), os.path.join(out_dir, landform_field.ROOMS)]
 
 
-def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
+def record_file(out_dir, record_dir=None):
+    """The file of the desolation record a plan reads (bake/desolation.py load_states(): `record_dir`'s cover.json, default `out_dir`'s), part of
+    a key by its path: an entry made on one folder's record never hits for another's, nor one made without the file once it is there."""
+    return os.path.join(record_dir or out_dir, "cover.json")
+
+
+def side_plan(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=(), record_dir=None):
     """side_compose.extras() (world_bake.fine_field_stage), kept: sides.json written into `out_dir`, the report returned."""
     from bake import side_compose
     return kept("side_compose", ("bake.side_compose", "bake.landform_field", "bake.lexicon"), [floors, landforms or {}, sorted(str(r) for r in off or ())],
-                [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir), [os.path.join(out_dir, "sides.json")],
-                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off))
+                [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + [record_file(out_dir, record_dir)], [os.path.join(out_dir, "sides.json")],
+                lambda: side_compose.extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms, off, record_dir))
 
 
-def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
+def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None):
     """coarse_bodies.extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
     from bake import coarse_bodies
-    return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir),
+    return kept("coarse_bodies", ("bake.coarse_bodies", "bake.spaces", "bake.landform_field"), [floors], [map_path, edges_path] + files_under(overlays_dir) + land_files(out_dir) + [record_file(out_dir, record_dir)],
                 [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
-                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir))
+                lambda: coarse_bodies.extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir))
