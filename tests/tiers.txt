@@ -134,7 +134,7 @@ space_model_smoke fast
 forest_portal_smoke fast
 legend_home_smoke fast
 space_shape_smoke fast
-entrance_models_smoke fast
+entrance_models_smoke map
 shop_window_smoke fast
 shop_mend_smoke fast
 trade_windows_smoke fast
@@ -757,3 +757,4 @@ minimap_source_smoke fast
 settings_sections_smoke fast
 key_cycles_smoke fast
 peeks_smoke fast
+time_gutter_smoke fast

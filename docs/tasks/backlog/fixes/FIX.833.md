@@ -85,3 +85,10 @@ hand-closed face: the edge is laid in the frame, where the land room is not; rep
 Next action: gate and hand over (with fix/way-object2-794 and fix/walls-s4-793 under it).
 Blockers / unverified: not yet: `unknown`-direction exits in the bake report (counts.unplaced, 27); the side census check of a closing piece
 spanning a flagged exit's window (T3 holds it for the ways the stage frames).
+
+Slice hole 1 (Cities, 2026-12-03, fix/exit-record-833b; Fable's review, "record() still repairs by asking order"): EdgeWays._claimer() is
+the one rule for a face whose room has no way back through it (a room beside it leading in, else the lowest id, as a number, of the rooms
+leading in: _leaders(), one index a stamp); _pairs() and _faces() ask it alike. record()'s repair and _compute()'s own_face path are
+deleted; a face decided twice is a clash line T10 stops the edge bake on. Test: faces asked forward and backward give the same records
+(edge_kinds_smoke). Real-map edge bake: 75,378 records, identical to the branch's before, T10 0. Hole 2 (the drawn check: no closing
+piece across a way's window, read on side_pieces.bin's header `entrances` and the pieces) is next, with the after-bake tests.

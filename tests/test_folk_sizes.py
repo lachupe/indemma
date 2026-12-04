@@ -20,7 +20,7 @@ class FolkSizes(unittest.TestCase):
             self.assertAlmostEqual(s["one_storey"], s["storey"] + s["rise"], places=6)
 
     def test_every_culture_word_the_bake_reads_has_a_row(self):
-        words = set(bf.CULTURE_OF.values()) | set(bf.CULTURE_OF) | {k for picks in (bf.TOWER_PICKS, bf.HOUSE_PICKS, bf.GATE_PICKS) for k in picks if k}
+        words = set(bf.CULTURE_OF.values()) | set(bf.CULTURE_OF) | {k for picks in (bf.TOWER_LOOK, bf.HOUSE_LOOK, bf.GATE_LOOK) for k in picks if k}
         for word in words:
             self.assertTrue(folk.folk_of(bf.culture_of(word)) or folk.folk_of(word), word)
 

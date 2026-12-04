@@ -74,6 +74,7 @@ INPUTS = {
     "data/overlays/readings_places.json": "read",          # bake/fine.py (planes) and land_compile (the bake's start)
     "data/overlays/readings_land.json.gz": "read",         # land_compile (the bake's start): the land reading's form, rock and sides
     "data/overlays/readings_places_over.json": "planes",
+    "data/overlays/house_census.json": "read",            # FIX.797 H1: the census's models, through the Godot steps' settle house_floors
     "data/overlays/readings_skies.json": "planes",
     "data/overlays/readings_instances.json": "planes",     # bake/sites.py (the instances group reading, between hand and rule)
     "data/overlays/regions.json": "fine_field",            # bake/regions.py

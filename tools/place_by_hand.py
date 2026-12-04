@@ -230,13 +230,62 @@ def refuses(before, after, tag, applied):
     return True
 
 
-def waves_model(field, room, held):
-    """FIX.736: a spec's `house_model` takes the place of a model the waves wrote on map room `room` (house_spaces.wave_written(), the one rule of
-    who owns it), never of one a person chose."""
-    if field != "house_model" or held is None:
+# Who chose a model line of the hand layer (FIX.797 H1, ADR 0232): the closed list. The hand layer holds the user's choices only; a model a rule
+# chose lives in the house census (tools/house_waves.py write_census()). write_layer() refuses a model line without an answer.
+MODEL_FIELDS = ("model", "house_model", "stairwell_model", "way_models")
+WHO_TEXTS = ("evidence", "note", "hand")
+WHO_TICKET = re.compile(r"\b(?:MAPEDIT|FIX)\.\d+")
+WHO_USER = re.compile(r"\bthe user\b")
+WHO_RULE = re.compile(r"by rule|FEAT\.271 (?:wave|pilot)|the census's model|FIX\.797 step 2|tools/house_(?:waves|spaces)\.py")
+
+
+def names_a_model(line):
+    """Whether a hand line names a model: a room's `house_model` path, a space's `model`, `stairwell_model`, `way_models`, or a portal's `model`
+    (a space's `house_model: true` only says it is drawn as a building: no model)."""
+    if not isinstance(line, dict):
         return False
-    import house_spaces
-    return house_spaces.wave_written(room, held, house_spaces.hand_models(), house_spaces.wave_models())
+    if any(line.get(field) for field in MODEL_FIELDS if not (field == "house_model" and line.get(field) is True)):
+        return True
+    return any(isinstance(portal, dict) and portal.get("model") for portal in (line.get("portals") or {}).values())
+
+
+def who_chose(line):
+    """Who chose the model a hand line names, from the closed list: its `by` (`hand`, a MAPEDIT or FIX id, `the user`), else the first MAPEDIT
+    or FIX id its evidence, note or hand text names, else "the user" where it quotes the user; None for a line whose words name a rule's
+    choice (the waves' "by rule", the census's model) whatever else they say, or that names none of the list."""
+    text = " ".join(str(line.get(key) or "") for key in WHO_TEXTS)
+    if WHO_RULE.search(text):
+        return None
+    by = str(line.get("by") or "")
+    if by == "hand" or by == "the user" or WHO_TICKET.fullmatch(by):
+        return by
+    ticket = WHO_TICKET.search(text)
+    if ticket:
+        return ticket.group(0)
+    return "the user" if WHO_USER.search(text) else None
+
+
+def sign_models(layer, spec, keys):
+    """The lines `spec` wrote that name a model and say no person's choice take the spec's own (`by`): a MAPEDIT or FIX id its name, `who`
+    or the line's evidence names, else "the user" where its `who` is the user's. A spec that is neither leaves them unsigned, and
+    write_layer() refuses it: a rule's model goes in the census (FIX.797 H1)."""
+    said = " ".join(str(spec.get(key) or "") for key in ("name", "who"))
+    lines = [layer.get("rooms", {}).get(keys.get(move["room"][4:])) for move in spec.get("rooms", []) if str(move.get("room", "")).startswith("map:")]
+    lines += [layer.get("spaces", {}).get(space_id(id, keys)) for id in spec.get("spaces", {})]
+    for line in lines:
+        if not names_a_model(line) or who_chose(line) is not None:
+            continue
+        ticket = WHO_TICKET.search(said + " " + " ".join(str(line.get(key) or "") for key in WHO_TEXTS))
+        if ticket:
+            line["by"] = ticket.group(0)
+        elif WHO_USER.search(str(spec.get("who") or "")):
+            line["by"] = "the user"
+
+
+def unsaid_models(layer):
+    """["rooms KEY" | "spaces ID"] of the lines of `layer` that name a model with no answer to who_chose()."""
+    return ["%s %s" % (section, key) for section in ("rooms", "spaces") for key, line in sorted((layer.get(section) or {}).items())
+            if names_a_model(line) and who_chose(line) is None]
 
 
 def adds_fields(before, after):
@@ -377,6 +426,10 @@ def kept_blocks():
 def write_layer(layer):
     """As the file is kept: tabs, sections and entries sorted, one field of an entry a line; an entry this tool did
     not change keeps its text."""
+    unsaid = unsaid_models(layer)
+    if unsaid:      # FIX.797 H1: a rule's model goes in the census (tools/house_waves.py write_census()), never here
+        raise SystemExit("place_by_hand: refused: these hand lines name a model and not a person's choice (a MAPEDIT or FIX id, the user's "
+                         "words, `by`): %s" % ", ".join(unsaid[:10]))
     kept = kept_blocks()
     out = ["{"]
     keys = sorted(layer)
@@ -779,7 +832,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
         held = before.get("rooms", {}).get(keys[id], {})
         for field in list(entry):
             if refuses(held.get(field), entry[field], tag, removed("rooms %s %s" % (move["room"], field))) \
-                    and not (force and taken(held.get(field), entry[field])) and not waves_model(field, id, held.get(field)):
+                    and not (force and taken(held.get(field), entry[field])):
                 refused.append("rooms %s %s%s" % (keys[id], field, why(held.get(field), entry[field])))
                 if field in held:
                     entry[field] = held[field]
@@ -806,6 +859,7 @@ def apply_into(spec, overlay, dry_run, force=False, drift=False):
                                     if keys[move["room"][4:]] in layer.get("rooms", {})}},
                          indent=1))
         return
+    sign_models(layer, spec, keys)
     write_layer(layer)
     if placing:
         # A footprint measured from its anchor's middle (schema 3), absolute now round where that room stands.
