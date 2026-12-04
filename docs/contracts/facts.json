@@ -464,7 +464,7 @@
   },
   {
    "id": "side.stretch_owner",
-   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; nothing laid is taken away",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; a drawer outside the pass (a way-in or building model, an instance's icon, a gem: its held key, plan()'s `outside`) owns its stretch the same way; nothing laid is taken away",
    "stage": "3 bake Python",
    "owner": "bake/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",

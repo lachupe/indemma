@@ -318,6 +318,27 @@ Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in
   side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
   doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
 
+Slice r7 (worker, 2026-12-05, wide7/cities-stretch): drawers outside the pass own their stretch in plan().
+- r6's finding re-measured (tools/place_walls_census.py --stretches, new held_shared()/shared_holds(): keys held for a drawer outside the
+  pass whose stretch another key's closing pieces stand on, drawn together): not doubles. All 29 `miniature` cases were the in-place
+  miniature's OWN sides laying its land side's line (105495 S held for the miniature, 105510/105511 north its own rooms: the hold's taker in
+  the pass; two pass keys on one line are two_key_census()'s). All 11 `model` cases were two decks apart (6563 deck 2 over 6561 deck 1,
+  96013 over 15690, 101674|101675 vs 101676): two storeys keep their own walls. With the bake's drawn_together(): 0.
+- The source all the same: held keys never entered plan(), so nothing made the owner rule hold for them. side_stretches.plan() takes
+  `outside` (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem; and the city's own lines, CITY_DRAWN /
+  CITY_LINES, closed/void/opening, never a drawn portal into a space): they own their whole stretch before any key of the pass;
+  outside_of() names the drawer. owners_before() feeds them; a key that ceded its whole line to one is held with the drawer's reason (or
+  listed in the header's `city`), result `handed` {key: drawer}, proven by the drawer's row (unproven_holds()); spans an outside drawer
+  owns leave the pass's T0 unclosed(); a way keeps its own opening's stretch (its frame, its leaf's seat: FIX.907; first trial put
+  113317 north's leaf seat unlaid, T8 1, fixed).
+- Measured (side stage on a world copy, storage scratch w7b, before = b77202eee): two-key census unchanged (9013 positions, double 0,
+  one_floor 9); held_shared 0 -> 0 (land frame); 5 kit sides now handed to the city's own lines (113253 E, 119394 W, 119462 N, 119463 W,
+  119755 S: kit_wall 19626 -> 19621, unchecked by eye); T0-T10 0, failures 0, holds unproven 4 -> 4, leaf seats unseated 0 -> 0.
+- Tests: tests/test_side_stretches.py Outside (made rooms: an outside drawer owns before a kit wall, only its own stretch, rooms apart keep
+  theirs, shared_holds() finds a course on an outside drawer's stretch and hands a miniature's land side to the pass).
+- Not done: the remaining deciders as views (prepare()'s `seated`/`interface`/`city` skips, run()'s inline `land` set, side_frames'
+  drop_keys()/`beside`, side_kits.lay()'s over/twin ways); held_shared reads the land frame only (frames' stones are in their own rooms).
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
