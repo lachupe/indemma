@@ -113,6 +113,15 @@ class Closed(unittest.TestCase):
         self.assertGreaterEqual(len(loops), 2)                          # the outer line and the pillar's
         self.assertEqual(len(cells), len(tri))
 
+    def test_an_open_strip_of_two_columns_keeps_its_quads(self):
+        # a jamb's lintel two columns wide lost its only quad (open_quads() read the wrap off the corners), and jambs() failed on the empty
+        # strip (the Last Bridge Fortress, storey -3, in FIX.796's world dry run)
+        for n in (2, 3, 7):
+            tri = mesh.open_quads(10, 3, n)
+            self.assertEqual(len(tri), 3 * (n - 1) * 2)
+            self.assertLess(int(((tri - 10) % n).max(axis=1).min()), n)       # no quad from the last column back to the first
+            self.assertTrue((((tri - 10) % n).max(axis=1) - ((tri - 10) % n).min(axis=1) <= 1).all())
+
 
 if __name__ == "__main__":
     unittest.main()

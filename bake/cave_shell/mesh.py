@@ -711,8 +711,8 @@ def jambs(f, seed=SEED, wall=None):
 def open_quads(first, rows, n):
     """quads() of a strip that does not close on itself: no quad from its last column back to its first."""
     tri = quads(first, rows, n)
-    k = (tri - first) % n
-    return tri[~((k == n - 1).any(axis=1) & (k == 0).any(axis=1))]
+    column = np.tile(np.repeat(np.arange(n), 2), rows)      # the column each quad (two triangles, quads()' order) starts at
+    return tri[column != n - 1]     # (read off the corners, a strip of two columns lost its only quad too: FIX.796's world dry run)
 
 
 def without_open(tri, first, n, gap):
@@ -1081,7 +1081,9 @@ def declared(f, px, py, cut=()):
     if lines:
         out |= f.near_lines(px, py, lines) < DECLARED_NEAR
     from bake.cave_shell import ways
-    wide = ways.LINING_OUT + ways.OPENING_WOBBLE + 0.5 - DECLARED_NEAR    # a way's lining stands that far past its box (ways.lining())
+    # a way's lining stands LINING_OUT past its box (ways.lining()), and ways.cut_shafts() takes a whole triangle with a corner in its opening:
+    # the open edge it leaves lies up to a triangle's reach past it (a ceiling cell stretched to a wall's head: 2.6 units at Dol Guldur 115693)
+    wide = ways.LINING_OUT + ways.OPENING_WOBBLE + 3.0 * GRID - DECLARED_NEAR
     rects = list(f.place.open_over(f.storey)) + [(x0 - wide, y0 - wide, x1 + wide, y1 + wide) for x0, y0, x1, y1 in cut]
     rects += [(o.centre[0] - o.half[0], o.centre[1] - o.half[1], o.centre[0] + o.half[0], o.centre[1] + o.half[1]) for o in f.place.rooms.values()
               if o.storey >= f.storey and not o.shell and o not in f.place.voids]
