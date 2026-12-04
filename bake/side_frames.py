@@ -409,6 +409,16 @@ def way_left(e, frame_rooms):
     return OPEN_HELD
 
 
+def seat_way(world, e, frame_rooms):
+    """FIX.907 (Fable's seat: "the seat's side always closes"): whether way `e` of this storey is a way with a leaf (side_pieces.leaf_way())
+    this pass lays, its course either side of the window and its frame, as any way through a course. The pass that holds a face's room lays
+    that face (side_portals.split(): a way on an instance's border is a way of its face, laid in its frame); the land pass lays no room of a
+    frame, so a leaf way the storey left open (its letter KIT with no kit facts, ALOFT, a rest's) had its seat laid by nobody. A ring's way is
+    the ring's gate (city_ring.plan_ring())."""
+    from bake import side_pieces as sp
+    return sp.leaf_way(world, e) and way_left(e, frame_rooms) != RING_HELD
+
+
 def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, models=(), own=None, land=None):
     """One deck of one storey of a frame (storey_decks(): rooms stacked in one cell a wall's height apart each have their own sides, laid on their own
     floor): compose and lay its course sides and its kit walls. None where it has neither, else the side_pieces result, its
@@ -446,14 +456,18 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             course.add(e["key"])        # a palisaded settlement's lettered side too: the ring is its pieces (city_ring.plan_ring(), FIX.535)
         elif how == "client":
             one = sk.lone_face(world, e, way=True) if e["key"] not in city else None      # S4 B2: the faced room's wall alone (its face key where the room across keeps its side); S4b B11 its way too
-            if not one:
+            if not one and e["key"] not in city and e.get("kind") in WAY_KINDS and seat_way(world, e, frame_rooms):
+                e = sp.kitless(e)       # FIX.907: a leaf way's seat no builder lays: laid here as an open room's way, its course with the gap
+                ways.add(e["key"])
+            elif not one:
                 client.add(e["key"])        # FIX.799 E4: a face whose kit wall another pass lays (its faced room in another storey, frame or the land): no record here; held_rows() fails one no pass lays
                 continue
-            kit.add(one["key"])
+            else:
+                kit.add(one["key"])
         elif not way_edge(e, here, how):
             continue
-        elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here)):
-            ways.add(e["key"])
+        elif e["key"] not in city and (how is None and course_way(e, frame_rooms, here) or how == "field" and field_way(e, here) or seat_way(world, e, frame_rooms)):
+            ways.add(e["key"])        # FIX.907: a way with a leaf is framed by the pass of its face, its seat course with it (seat_way())
         chosen.append({k: v for k, v in e.items() if k != "coarse"})
     kept = course | kit | ways
     if not kept and not planks:     # nothing to lay; a way chosen here still has its row (a tree room's door out: `aloft`) and its corridor
@@ -480,7 +494,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     result["entrances"] = {k: v for k, v in (result.get("entrances") or {}).items() if k in kit | ways and result["pieces"].get(k)}
     for key, (_ps, look) in planks.items():
         result["entrances"][key] = [0.0, round(2.0 * PLANK_GAP, 3), "door", "", look]
-    result["land"] = []
+    result["land"] = sorted(k for k in result["land"] if k in ways)       # FIX.907: a way whose course the water took whole is the land's (side_pieces.candidates()); no other land row here
     # S4 B4: a twin (two rooms on one cell line, side_compose's `same_as`) shows its twin's pieces laid here, as on the land (K2's `held`)
     result["held"] = dict({k: v for k, v in result["held"].items() if v in ("model", sp.stretches.HELD)}, **sp.sm.twins_held(world, doc["sides"], {e["key"]: e for e in chosen if e.get("kind") in COURSE_KINDS}, set(result["city"]) | set(result["interface"]), result["pieces"]))     # a model's room keeps its "model" hold (side_small.under_model()); a line another key lays keeps "stretch" (FIX.793 S4a)
     result["held"].update(sp.stretches.held_twins(doc["sides"], result["held"], result["pieces"], result.get("ceded")))
