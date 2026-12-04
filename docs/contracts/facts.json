@@ -3729,6 +3729,43 @@
    "drawn_check": "tests/test_frame_water_baked.py (the banks and beds of the baked land; the rooms' footing in tests/test_frame_land.py on made frames)",
    "ticket": "FIX.908 (the copies of the instance study's section 1, side_frames.flat_ground() and the runtime surround's noise, stand until its option A/C)",
    "state": "open"
+  },
+  {
+   "id": "window.storeys",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
+   "stage": "game runtime",
+   "owner": "src/shared/map/storeys.gd:bank_rooms",
+   "record": "",
+   "readers": [
+    "src/shared/map/storeys.gd:town_base",
+    "src/runtime/world/map_window.gd:shown_storey",
+    "src/runtime/world/map_window.gd:key_storey",
+    "src/runtime/world/map_window.gd:floor_storey",
+    "src/runtime/world/map_window.gd:window_rooms",
+    "src/runtime/world/map_window.gd:surround_storey",
+    "src/runtime/world/map_horizon.gd:build_level",
+    "src/runtime/world/window_roofs.gd:roof_level",
+    "src/runtime/world/frame_land.gd:cut_level"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "needs_rebuild_in\\([^)]*storey_of\\(|range\\(layout\\.storey_of\\(around\\)",
+     "paths": [
+      "src/runtime/world/*.gd"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/bank_storey_smoke.gd",
+    "tests/upper_storey_town_smoke.gd",
+    "tests/storeys_below_smoke.gd"
+   ],
+   "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
+   "ticket": "FIX.908",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

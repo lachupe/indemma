@@ -5,6 +5,7 @@
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
 Counts: fixing 80, gate 16, package 0, baking 0, shots 90, live 0, user 16 (202 in flight).
+Counts: fixing 80, gate 16, package 0, baking 0, shots 83, live 0, user 16 (195 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -99,6 +100,7 @@ Counts: fixing 80, gate 16, package 0, baking 0, shots 90, live 0, user 16 (202 
 - [FIX.898](../../docs/tasks/backlog/fixes/FIX.898.md) A hidden or covered game window must not block on present (1 fps for… (open, P1) — fix/898-hidden-present — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
+- [FIX.908](../../docs/tasks/backlog/fixes/FIX.908.md) Tharbad's river in its instance: one body through the water gates, no… (open, P1) — wide5/cities — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note

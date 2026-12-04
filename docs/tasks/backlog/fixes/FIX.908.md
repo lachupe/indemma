@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "wide5/cities"
 ---
 
 # FIX.908 — Tharbad's river in its instance: one body through the water gates, no hole under the bridge, banks, a wandering course (frame land R1-R5)
@@ -59,3 +61,15 @@ BANK_RISE = water_bake.SHAPE_OVER, course()), water_faults() the one check, fact
 check tests/test_frame_water_baked.py. Measured on a copy of the world through the side stage (frame_land from side_pieces' stage): before,
 Tharbad 3 bodies (joined 1), dry 2 (Tharbad 11595, Ost-in-Edhil 13375), flush 4 frames, straight 4 frames; after, every check empty on all
 192 frames. 14 frames' land changed (water frames only). NEEDS BAKE; no picture taken.
+
+Slice 2 (2026-12-04, branch wide5/cities): R6 in the game, the fact `window.storeys` (owner src/shared/map/storeys.gd:bank_rooms). Cause: from
+a room of open water a storey under its banks (Under the Bridge 11595, storey -1) MapWindow drew the river's storey and those under it only
+(window_rooms()), the distant map and the lids at the river's level, and the frame's land cut at the river's floor (surround_storey(),
+FrameLand.cut_level()). Rule: a room of water under the open sky with a room of the next storey up under the open sky within half a cell in
+plan is drawn with that storey: MapWindow.shown_storey() (the highest storey drawn) feeds window_rooms(), the horizon's level, storey_reach(),
+sync_masses() and, in a frame with a land, surround_storey(); its storey is kept under the banks' key (storey_key(): no switch from the street
+down to the water, one key a room). Decided once per frame and storey for a layout, never per frame. tests/bank_storey_smoke.gd (made town;
+red under the old rule). On the real map 11 rooms in 3 frames take the rule (Tharbad 8, Ost-in-Edhil 13392, Lorien 21973 and 22531), no bank
+missing from the window; 11595 now draws as 11530 does (storeys -1 and 0, distant map 0, land uncut). 13375 is on storey 0 already (its fault
+was R2's hole, slice 1). Left to Caves: the lids over the body (the bridge deck 11530 is now drawn over 11595 from the map's camera). No
+picture taken; development views from the water at 11595 and 13375.
