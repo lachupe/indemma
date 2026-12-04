@@ -787,7 +787,7 @@ def crosses(g, way):
 def on_own(gv, w, mine):
     """Whether way `w` (in room units) crosses room-unit side `gv` within the side's own entrance (`mine`, its corridor): a twin's way through
     the same doorway (two rooms drawn on one rectangle, each with its way there), which the side's own gap and doorway already keep. Only as
-    clear as the side's own way keeps it: a lower way (a smaller room's, shrink_ways()) through that doorway stays in the ways, or a tuft the
+    clear as the side's own way keeps it: a lower way (a smaller room's, side_pieces.exit_way()) through that doorway stays in the ways, or a tuft the
     own way lets stand would stand in it (T3)."""
     from bake import side_checks as chk
     return any(crosses(gv, w) and abs(gv.uv(w["cx"], w["cy"])[0] - m["u"]) < m["hw"] and w.get("h", chk.CLEAR_H) >= m.get("h", chk.CLEAR_H) for m in mine)
@@ -801,7 +801,7 @@ def rooms_of(e):
 
 def grown(g, gv, w, s):
     """Way (or bridge) `w` near side `g` as seen on its room-unit side `gv`: its middle moved with the side, its width, length and the height a piece
-    in it may have over the scale (the real way stays as clear; a small room's way is as clear as a full room's in its own units: shrink_ways())."""
+    in it may have over the scale (the real way stays as clear; a small room's way is as clear as a full room's in its own units: side_pieces.exit_way())."""
     x, y = moved(g, gv, (w["cx"], w["cy"]), s)
     from bake import side_checks as chk
     return dict(w, cx=x, cy=y, hw=w["hw"] / s, hl=w["hl"] / s, h=w.get("h", chk.CLEAR_H) / s, **({"w": w["w"] / s} if "w" in w else {}))
@@ -847,7 +847,7 @@ def kit_index(P, ways):
 def lay_at(P, world, e, g, rec, ground, near, counts, failures, models=frozenset(), left=None, gaps=None, over=None):
     """The pieces of edge `e`'s composed record `rec` on side `g`, at the room's scale (scale_of()): (pieces, main kind), or None where this side is
     laid as a full room's (a coarse body's or a canopy's side: the land's and a tree's, not the room's). Laid as side_pieces.run() lays a side, on
-    the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (shrink_ways()), kept clear after; T0 and T8's gap along
+    the room-unit side over Scaled land, then shrunk; `near`: the ways near the real side (side_pieces.exit_way()), kept clear after; T0 and T8's gap along
     the room-unit side go into `failures`; `left`, a list, gets the spans a kit wall leaves clear for other rooms' ways (side_kits.lay()); `gaps`, a
     dict, the widest gap left on the room-unit side by its key."""
     from bake import side_bodies as sb
@@ -904,17 +904,6 @@ def land_closed(P, world, e, g, ground):
         return P.chk.land_closed(ground, g.xy, np.arange(0.25, g.L, 0.5), np.arange(g.lo, g.hi + 0.01, 0.5))
     gv = virtual(P, g, s)
     return [(a * s, b * s) for a, b in P.chk.land_closed(Scaled(ground, g, gv, s), gv.xy, np.arange(0.25, gv.L, 0.5), np.arange(gv.lo, gv.hi + 0.01, 0.5))]
-
-
-def shrink_ways(world, by_key, ways):
-    """The exit corridors of the sides laid at a room's scale (lay()): as narrow as the room's way (corridor_of()'s width times the scale), and as
-    low: a piece taller than CLEAR_H in the room's own units stands in it, whoever's side it is (a piece knee high to a miniature is a wall across
-    its door)."""
-    from bake import side_checks as chk
-    for key, w in ways.items():
-        s = scale_of(world, by_key.get(key) or {})
-        if s < FULL:
-            w["hw"], w["w"], w["hl"], w["h"] = w["hw"] * s, w["w"] * s, w["hl"] * s, w.get("h", chk.CLEAR_H) * s
 
 
 def room_units(world, entrances):

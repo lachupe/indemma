@@ -809,11 +809,28 @@ def hand_walled(world, e):
     return any((r, d) in (world.get("hand_sides") or {}) for r, d in shut) and e.get("a") in world["rooms"]
 
 
+def void_way(e):
+    """Edge `e` as the side stage lays it: a void face with an exit there (an exit to no room of the map, `unmapped`: the edge table's one VOID
+    with an exit, FIX.833) is a way of its one face, an opening at its window (WaySides' row; the drawer, WayObject, already draws it a way),
+    its closure laid either side of it, never the face's closure run whole over the exit nor the face left bare (FIX.833 hole 2c: held open
+    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face gets the doorway KitFace.doorway() gives a doorless way in
+    that wall (its family's, no piece: side_kits.doorless() makes it the kit's arch where the kit has one, else the gap with its half walls),
+    as any kit way's: the edge bake gives a void no `doorway`, and kit_edge() lays a way through a kit wall only with one (the catacombs' 95233
+    north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). The one rule: compose() and the side stage (side_pieces.stage(),
+    side_frames.lay_storey()) both ask it."""
+    if e.get("kind") != "void" or e.get("b") or not e.get("exit_a"):
+        return e
+    way = dict(e, kind="opening")
+    if e.get("kit_a") and not e.get("doorway"):
+        way["doorway"] = {"piece": "", "file": "", "family": sk.family_of([e["kit_a"]]), "kit": str(e.get("side_kit") or "")}
+    return way
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
     sides, runs, reasons, kits = {}, {}, Counter(), Counter()
-    edges = side_miniature.unbodied(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
+    edges = side_miniature.unbodied(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in map(void_way, edges)])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
 
     def reason(e, code):
         sides[e["key"]] = {"reason": code}
