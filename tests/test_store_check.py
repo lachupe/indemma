@@ -536,6 +536,36 @@ class StoreRepo(unittest.TestCase):
         self.assertEqual((code, stop), (0, ''), out)
         self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
 
+    def test_a_package_that_pushes_twice_leaves_main_its_land(self):
+        """FIX.853 (doors, 2026-12-03): a package published its world, failed its gate, was resumed and published again. By
+        then its own record named its first world, so world-prev took that one and main's world left the store: every
+        branch's store check refused for hours. world-prev keeps the world origin/main's record names."""
+        self.a.call(store_check.push)
+        main_record = self.a.read('indemma/data/store.json')
+        main_world = self.record(self.a)['packs']['world']
+        package = Machine(self.tmp.name, 'package', self.remote)
+        package.write('indemma/data/store.json', main_record)
+        # the landing worktree is a git checkout whose origin/main names main's world
+        for args in (('init', '-q'), ('add', 'data/store.json'),
+                     ('-c', 'user.email=t@e', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'main')):
+            run('git', '-C', package.root, *args)
+        run('git', '-C', package.root, 'update-ref', 'refs/remotes/origin/main', 'HEAD')
+        for grid in (b'GRID-ATTEMPT-1', b'GRID-ATTEMPT-2'):
+            package.write('indemma/data/world/height_fine.bin', grid); package.baked(self.map, grid)
+            code, stop, out = package.call(store_check.push, take_mine=True, only=['world'])
+            self.assertEqual((code, stop), (0, ''), out)
+            prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
+                                  text=True).stdout.strip()
+            self.assertEqual(prev, main_world['commit'], 'world-prev is main\'s world after each attempt')
+        self.assertNotEqual(self.record(package)['packs']['world']['store'], main_world['store'])
+        for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
+            run('git', '-C', self.remote, *args)
+        fresh = Machine(self.tmp.name, 'fresh', self.remote)
+        fresh.write('indemma/data/store.json', main_record); fresh.baked(self.map, self.grid)
+        code, stop, out = fresh.call(store_check.pull)
+        self.assertEqual((code, stop), (0, ''), out)
+        self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
+
     def test_map_warning_names_both(self):
         with self.a.here():
             self.assertEqual(store_check.map_warning(os.path.join(self.a.beside, 'adra.xml'), self.a.root), '')

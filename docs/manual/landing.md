@@ -48,7 +48,12 @@ tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/f
 the wanted record) when there is none, when its status is not 0 or when it was made on a dirty tree; a diff of text only
 (`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. Still working but to be deleted once the
 coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
-`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`.
+`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`. Every value option takes `=` (`"--session=Release train"`);
+`--session X` is refused with exit 5 and says so.
+
+**The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.
+When git refuses (a file in the way) or the sync does not finish, the landing stands but ends with `land.sh: RED:` lines (git's
+words, where the checkout and origin are, the command to finish) and exit 7 (FIX.740); land_package.sh takes 7 as landed.
 
 **The bake is decided, not chosen** (2026-11-07). After the merge `bake/stale.py` says whether `data/world` is fresh against
 the merge result: fresh lands with the gate alone; stale needs `--bake` (the release bake with its own verify, the props

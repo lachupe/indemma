@@ -71,7 +71,7 @@ const VERB_GAP: int = 4
 const VERB_WIDTH: float = 264.0
 ## The colour of a verb that is off, and of the marks' row, which is dimmer than the verbs'.
 const OFF_COLOUR := Color(0.62, 0.68, 0.72, 0.4)
-const MARK_COLOUR := HudStyle.DIM
+const MARK_TOKEN: StringName = &"text_dim"
 const REFRESH_SECONDS: float = HoverCard.REFRESH_SECONDS
 ## How far its subject may drift on screen under a card that is up in a fight before the card goes, in pixels.
 const DRIFT: float = 24.0
@@ -534,19 +534,19 @@ func keeper_lines(id: int) -> Array[Dictionary]:
 		return said
 	var inn: bool = SubjectVerbs.INNKEEPER in kept
 	if inn and not offer_of(id).is_empty():
-		HoverCard.add(said, TradeState.offer_line(offer_of(id)), HudStyle.BODY_SIZE, HudStyle.TEXT)
+		HoverCard.add(said, TradeState.offer_line(offer_of(id)), HudStyle.BODY_SIZE, &"text")
 		var held_back: String = str(TradeState.offer_words(offer_of(id))["confiscated"])
 		if not held_back.is_empty():
-			HoverCard.add(said, "Confiscated: %s" % held_back, HudStyle.SMALL_SIZE, HudStyle.WARNING)
+			HoverCard.add(said, "Confiscated: %s" % held_back, HudStyle.SMALL_SIZE, &"warning")
 		# While the button reads "Rent now": what renting does, one muted line under the price (FIX.241).
 		if _armed and kind == FIGURE and key == id:
-			HoverCard.add(said, TradeWindows.InnDialogScript.RENT_WARNING, HudStyle.SMALL_SIZE, HudStyle.DIM)
+			HoverCard.add(said, TradeWindows.InnDialogScript.RENT_WARNING, HudStyle.SMALL_SIZE, &"text_dim")
 	var why: String = keeper_refusal()
 	if not why.is_empty():
-		HoverCard.add(said, why, HudStyle.SMALL_SIZE, HudStyle.DIM)
+		HoverCard.add(said, why, HudStyle.SMALL_SIZE, &"text_dim")
 	elif inn:
 		sync_visit()
-		HoverCard.add(said, ASKING if awaiting("inn.offer") else (RENTING if awaiting("inn.rent") else _note), HudStyle.SMALL_SIZE, HudStyle.DIM)
+		HoverCard.add(said, ASKING if awaiting("inn.offer") else (RENTING if awaiting("inn.rent") else _note), HudStyle.SMALL_SIZE, &"text_dim")
 	return said
 
 # -- Opening and closing ----------------------------------------------------------------------------------------
@@ -738,28 +738,28 @@ func lines() -> Array[Dictionary]:
 		# FEAT.437 (the dialogs review, page 7: "identity, condition and one verb first"): MUME's sentence after what the
 		# figure is and how it stands, not between them.
 		if not sentence.is_empty():
-			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": HudStyle.DIM})
+			said.append({"text": sentence, "size": HudStyle.SMALL_SIZE, "colour": &"text_dim"})
 		said.append_array(keeper_lines(key))
 		return said
 	var object: Dictionary = object_at(key)
 	var named: String = InfoBar.thing_name(object)
-	HoverCard.add(said, HoverCard.first_up(named), HudStyle.BODY_SIZE, HudStyle.TITLE)
+	HoverCard.add(said, HoverCard.first_up(named), HudStyle.BODY_SIZE, &"title")
 	var line: String = AnsiText.strip(str(object.get("line", ""))).strip_edges()
 	if line.trim_suffix(".") != named:
-		HoverCard.add(said, line, HudStyle.SMALL_SIZE, HudStyle.DIM)
+		HoverCard.add(said, line, HudStyle.SMALL_SIZE, &"text_dim")
 	var count: int = int(object.get("count", 1))
 	if count > 1:
-		HoverCard.add(said, "%d of them" % count, HudStyle.SMALL_SIZE, HudStyle.TEXT)
+		HoverCard.add(said, "%d of them" % count, HudStyle.SMALL_SIZE, &"text")
 	if object.get("container") == true:
 		HoverCard.add(said, HoverCard.first_up(GroundItems.state_words(object.get("state", {})).trim_prefix(" (").trim_suffix(")")),
-			HudStyle.SMALL_SIZE, HudStyle.TEXT)
+			HudStyle.SMALL_SIZE, &"text")
 		var looked: Dictionary = contents().looked_into(key)
 		if looked.has("items"):
 			var holds: PackedStringArray = []
 			for item: Variant in looked["items"]:
 				holds.append(str((item as Dictionary).get("text", "")))
 			HoverCard.add(said, HoverCard.clipped("Holds: " + ", ".join(holds)) if not holds.is_empty() else "Seen empty",
-				HudStyle.SMALL_SIZE, HudStyle.TEXT)
+				HudStyle.SMALL_SIZE, &"text")
 	return said
 
 ## Writes the card's lines and verbs for the subject, when what they are made from has changed.
@@ -788,9 +788,9 @@ func fill() -> void:
 		var verb: Dictionary = verbs[index]
 		var button := Button.new()
 		HudStyle.soft_button(button, str(verb["text"]))
-		button.add_theme_color_override("font_disabled_color", OFF_COLOUR)
 		if verb["kind"] == SubjectVerbs.MARK:
-			button.add_theme_color_override("font_color", MARK_COLOUR)
+			HudStyle.tint(button, MARK_TOKEN)
+		button.add_theme_color_override("font_disabled_color", OFF_COLOUR)
 		button.disabled = not bool(verb["enabled"])
 		KeyHints.set_hint(button, str(verb["hint"]))
 		button.pressed.connect(press.bind(index))

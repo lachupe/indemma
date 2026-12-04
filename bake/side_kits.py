@@ -101,7 +101,7 @@ LOOKS: list = []                # [palette, saturation, look, tint] as laid, in 
 TABLE: dict = {}                # the edge file's `kit_table` (use()): kit -> {base, files, variants, share, own}
 _BOUNDS: dict = {}
 _BOXES: dict = {}
-PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.lay()): drawn in its own colours (WallKitRule.OWN_COLOUR)
+PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
 PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 
 
@@ -469,7 +469,7 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     (two rooms on one cell line, a room drawn beside a tower's stair) gets a gap in the wall there, half walls either side as a kit doorway's but no
     doorway piece (the way is not this side's), widened until no piece stands in it. [] where it cannot be: a bridge's way along or over the side
     (its deck and approach, T9), or a way that does not cross the line or runs along it (the gaps would take more than GAP_MOST of the side;
-    listed `kit_in_way`). A side that is itself a way through keeps its doorway at its middle and leaves the other way its gap beside it, as any
+    the closed side is then laid as its course, side_pieces.kit_course()). A side that is itself a way through keeps its doorway at its middle and leaves the other way its gap beside it, as any
     kit wall (modules(): the doorway's gap one of the gaps; a long way's face on a line another room's way out crosses, the catacombs' 95233
     north under 123147's way south, 2026-11-11). A way beside the side's end that does not cross it (a door of a room drawn smaller than its cell
     near the corner of the room it opens into, FEAT.210: 117674's door by 117719's north wall in Bree) first has the wall modules near it laid as
@@ -486,6 +486,32 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     if rec.get("row"):          # a settlement's own side on the land: its row of houses or the town wall's modules, never kit modules (FEAT.271 1b)
         from bake import side_houses
         return side_houses.lay(P, g, rec, ground, index)
+    plan = layout(P, g, rec, ground, index, shared, apart)
+    if plan is None:
+        return []
+    out, gaps, ignored = plan
+    if ignored and over is not None:
+        over.setdefault("over", {})[g.key] = sorted(ignored)
+    if left is not None:
+        left.extend((max(0.0, c - h), min(g.L, c + h)) for c, h in gaps.values())
+    if gaps and over is not None and not rec.get("doorway"):
+        over.setdefault("twin", {})[g.key] = sorted(gaps)
+    return out
+
+
+def stands(P, g, rec, ground, index=None, shared=None, apart=None):
+    """Whether kit edge `rec` lays any module on side frame `g` (lay()'s answer before it lays: layout()): False where every module would stand in
+    an exit's way (a way along the side, a bridge's: `kit_in_way`). The one predicate lay() and side_stretches' owners (side_pieces.owners_before():
+    a kit way that lays nothing has no reason to own its line) ask; it reads the corridors (`index`) and the modules, both known before laying."""
+    if rec.get("row"):
+        return True
+    plan = layout(P, g, rec, ground, index, shared, apart)
+    return plan is not None and bool(plan[0])
+
+
+def layout(P, g, rec, ground, index=None, shared=None, apart=None):
+    """(modules, gaps {way key: (at, half)}, ignored way keys) of kit edge `rec` on side frame `g` (lay()'s rule, below), or None where the wall
+    cannot stand clear of the ways (lay() []). Pure: no list or dict of the caller is written."""
     ignored = set()
 
     def hits_of(ps):
@@ -496,35 +522,29 @@ def lay(P, g, rec, ground, index=None, left=None, over=None, shared=None, apart=
     if hit and not rec.get("doorway"):
         ignored = {w["key"] for w in hit if not w.get("bridge") and crossing(g, w) is not None and abs(w["ax"] * g.nx + w["ay"] * g.ny) >= WAY_ACROSS
                    and not (shared is not None and shared(w))}
-        if ignored and over is not None:
-            over.setdefault("over", {})[g.key] = sorted(ignored)
         hit = [w for w in hit if w["key"] not in ignored]
     if hit and not rec.get("doorway") and all(not w.get("bridge") and crossing(g, w) is None for w in hit):
         split = split_near(g, hit)
         halved = modules(P, g, rec, ground, split=split) if split else []
         if halved and not hits_of(halved):
-            return halved
+            return halved, {}, ignored
     gaps: dict = {}
     for _ in range(GAP_TRIES):
         if not hit:
             break
         if any(w.get("bridge") or crossing(g, w) is None for w in hit):
             if rec.get("low") and out and not any(w.get("bridge") for w in hit) and all(crossing(g, w) is None for w in hit):
-                return out        # FIX.441: a waist-high parapet stands beside a way that runs along it (3779's arches): no wall in its way
-            return []
+                return out, {}, ignored        # FIX.441: a waist-high parapet stands beside a way that runs along it (3779's arches): no wall in its way
+            return None
         for w in hit:
             gaps[w["key"]] = (crossing(g, w), gaps.get(w["key"], (0.0, WAY_GAP / 2.0 - GAP_STEP))[1] + GAP_STEP)
         if sum(min(g.L, c + h) - max(0.0, c - h) for c, h in gaps.values()) > g.L * GAP_MOST:
-            return []           # the way runs along the side: more gap than wall
+            return None           # the way runs along the side: more gap than wall
         out = modules(P, g, rec, ground, list(gaps.values()))
         hit = hits_of(out)
     if hit:
-        return []
-    if left is not None:
-        left.extend((max(0.0, c - h), min(g.L, c + h)) for c, h in gaps.values())
-    if gaps and over is not None and not rec.get("doorway"):
-        over.setdefault("twin", {})[g.key] = sorted(gaps)
-    return out
+        return None
+    return out, gaps, ignored
 
 
 def split_near(g, ways):
@@ -857,7 +877,7 @@ def seams(P, g, ground, looks, face_yaw, laid=("a", "b")):
     return out
 
 
-def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None):
+def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, scales=None, given=None):
     """One post at each corner of the laid kit sides whose side kit has one (MapRoomView.build_end_posts(): the elven pillar, the dwarven pier, the
     mannish one), once a corner and storey however many sides meet there: the first kit by name of those sides, on the first of them by key.
     Stood by the post's middle on the lowest ground round the corner, squat to POST_TOP, over a drop on each floor as the walls (tiers()); the
@@ -876,6 +896,8 @@ def lay_posts(P, sides, geos, ground, index, pieces, by_kind, by_role, counts, s
             continue        # a street's side the town's ring took (city_ring: the ring in place of its wall): no post of the room's kit stands alone at its corners (MAPEDIT.602)
         g = geos[key]
         for u in (0.0, g.L):
+            if any(a - 1e-6 <= u <= b + 1e-6 for a, b in (given or {}).get(key, ())):
+                continue        # FIX.793 S4b: a corner on a stretch another key owns is that key's (side_pieces.off_centres(): a module by its centre)
             x, y = g.xy(u, 0.0)
             corners.setdefault((round(x * 2.0) / 2.0, round(y * 2.0) / 2.0, rec.get("storey", 0)), []).append((rec["post"], key, u))
     for corner in sorted(corners):
@@ -941,7 +963,7 @@ def table(kit_meshes):
             if file.startswith(LOOK):       # a wall look's parapet (parapet()): its piece's stone, no file (FIX.554: look/timber/wall.glb is none)
                 meshes[name]["look"], meshes[name]["piece"] = file[len(LOOK):].split("/", 1)
             continue
-        if file in PROPS:      # a model drawn at a size of its own (a palisade ring's run, corner and gate: city_ring.lay())
+        if file in PROPS:      # a model drawn at a size of its own (a palisade ring's run, corner and gate: city_ring.plan_ring())
             width, height = bounds(file)[:2]
             meshes[name] = {"path": ROOT % file, "width": width, "height": height, "depth": PROPS[file], "mirror": False, "own": [1.0, 1.0, 1.0]}
             continue
