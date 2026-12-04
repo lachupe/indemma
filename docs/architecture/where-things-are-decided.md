@@ -89,10 +89,10 @@ with no row has no owner: add the row in the same branch as the code that decide
 | what the log says when finds and map requests cannot be sent (the uploads Worker's answer read: taken, refused, waiting, the server's trouble) (`uploads.answer`) | game runtime | `src/runtime/features/finds_share.gd:read_answer` | none | settled (FIX.822) |
 | where the game sends finds and map requests and where the launcher fetches releases (`service.addresses`) | shared settings | `data/services.json` | none | settled (FEAT.424) |
 | how tall and wide a doorway is, per people: a hobbit's, a man's, a troll's door (`door.size`) | shared data | `data/folk_sizes.json` | 4 | open (FIX.794 sweep S1 (SWEEP2.md; row also from docs/sweep2-rows)) |
-| how tall a mob or player figure is drawn, by its kind, race and size words (S2) (`figure.size`) | game runtime | `src/runtime/data/creature_catalogue.gd:size_of` | 4 | open (FIX.805) |
+| how tall a mob or player figure is drawn, by its kind, race and size words (S2) (`figure.size`) | game runtime | `src/runtime/data/creature_catalogue.gd:size_of` | none | settled (FIX.805) |
 | whether a room is water, and which kind: still, deep, wadeable, under (S3) (`room.water`) | 1-2 hand and found layer | `data/vocab/terrain_kinds.json` | 27 | open (FIX.800 step 5) |
 | how many pixels a word, icon or marker takes at a distance and zoom (S4; S10's exit words range, room_exits.gd and far_ways.gd, belongs here) (`label.screen_size`) | game runtime | `src/runtime/bodies/label_kinds.gd:pixels_per_unit` | 7 | open (FIX.809) |
-| where a mob or person stands on a room's floor, and a keeper at its counter (S6) (`figure.spot`) | game runtime | `src/runtime/world/room_occupants_floor.gd:clear_floor` | 2 | open (FIX.806) |
+| where a mob or person stands on a room's floor, and a keeper at its counter (S6) (`figure.spot`) | game runtime | `src/runtime/world/figure_floor.gd:free` | none | settled (FIX.806) |
 | what between the camera and the figure is cleared, and how wide (S7) (`sight.in_the_way`) | game runtime | `src/runtime/ground/sight_cone.gd` | 2 | open (FIX.808) |
 | whether a room is a deck over water and its deck's height (S8) (`room.deck`) | 2 found layer | `src/shared/map/map_presentation.gd:waterfront_deck` | 5 | open (FIX.807) |
 | how tall a tree is drawn, by where it grows: room, wood, side band, lone (S9) (`tree.size`) | game runtime | `planned: one table per growth class beside NatureKit's catalogue` | 7 | open (FIX.810; FIX.798) |

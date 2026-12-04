@@ -292,9 +292,10 @@ const FOLDED: Dictionary = {
 ## player facing the map camera, under the hotbar). `anchors` are the room's pieces the role belongs at, best first, each
 ## {"at": Vector3, "front": Vector3 (the way it faces into the room), "reach": float (how far in front of its middle a
 ## person stands)}. `lateral` moves the far-side spot to one side, so that two keepers do not stand on one point.
-## `taken` is what already stands on the floor, each Vector3(x, z, radius) in the world as PropSlots.occupied gives it.
+## `taken` is what already stands on the floor, each Vector3(x, z, radius) in the world as PropSlots.occupied gives it;
+## `stands(point) -> bool`, where given, the room's floor rule (FigureFloor.free(): off the ways in and the wells, FIX.364).
 static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anchors: Array = [], lateral: float = 0.0,
-		taken: Array[Vector3] = [], seen: Callable = Callable()) -> Vector3:
+		taken: Array[Vector3] = [], seen: Callable = Callable(), stands: Callable = Callable()) -> Vector3:
 	var ahead := Vector3(facing.x, 0.0, facing.z)
 	ahead = ahead.normalized() if ahead.length() > 0.01 else Vector3(0.0, 0.0, -1.0)
 	if not seen.is_valid():
@@ -302,13 +303,9 @@ static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anc
 	for anchor: Variant in anchors:
 		if not anchor is Dictionary:
 			continue
-		var at: Vector3 = (anchor as Dictionary).get("at", viewer)
-		var front: Vector3 = (anchor as Dictionary).get("front", Vector3.ZERO)
-		front.y = 0.0
-		var spot: Vector3 = at + (front.normalized() if front.length() > 0.01 else Vector3.ZERO) * float((anchor as Dictionary).get("reach", 1.0))
-		spot = keep_inside(spot, floor_rect)
+		var spot: Vector3 = keep_inside(counter_spot(anchor as Dictionary, viewer), floor_rect)
 		spot.y = viewer.y
-		if seen.call(spot, true) and clear(spot, taken):
+		if seen.call(spot, true) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
 			return spot
 	var first: Vector3 = far_spot(viewer, ahead, floor_rect, lateral)
 	# Along the far side, then nearer, nearest the middle first; in view, or the far side as it is.
@@ -316,9 +313,22 @@ static func keeper_spot(viewer: Vector3, facing: Vector3, floor_rect: Rect2, anc
 		for step: float in [0.0, 1.2, -1.2, 2.4, -2.4, 3.6, -3.6]:
 			var spot: Vector3 = keep_inside(far_spot(viewer, ahead, floor_rect, lateral + step) - ahead * pull, floor_rect)
 			spot.y = viewer.y
-			if seen.call(spot, false) and clear(spot, taken):
+			if seen.call(spot, false) and clear(spot, taken) and (not stands.is_valid() or bool(stands.call(spot))):
 				return spot
 	return first
+
+## Where a keeper stands at one of the room's pieces its role belongs at (`anchor`: {at, front, reach}, as
+## FigureFloor.anchors() gives them): `reach` before its middle, on the room's side of it, on the floor's plane (`at`'s
+## height where no `floor` point is given). The one keeper-at-counter rule (figure.spot, FIX.806): the live keepers
+## (keeper_spot()) and the mobs where they in theory belong (RoomMobs.plan()) both stand here.
+static func counter_spot(anchor: Dictionary, floor: Vector3 = Vector3.INF) -> Vector3:
+	var at: Vector3 = anchor.get("at", Vector3.ZERO)
+	var front: Vector3 = anchor.get("front", Vector3.ZERO)
+	front.y = 0.0
+	var spot: Vector3 = at + (front.normalized() if front.length() > 0.01 else Vector3.ZERO) * float(anchor.get("reach", 1.0))
+	if floor != Vector3.INF:
+		spot.y = floor.y
+	return spot
 
 ## How much floor a person standing takes, for keeping a keeper out of the furniture.
 const KEEPER_RADIUS: float = 0.45

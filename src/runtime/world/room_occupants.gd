@@ -65,9 +65,9 @@ const CAMERA_SHADOW_REACH: float = 3.6
 const MAP_FRAME_SIDE: float = 13.5
 const MAP_FRAME_FAR: float = 12.5
 const MAP_FRAME_NEAR: float = 8.0
-## How far a place keeps from a way in, from a prop's footprint (past its own radius) and from a
+## How wide a person of the crowd stands on the floor's rule (FigureFloor.free(): off a prop's footprint past its own
+## radius, out of the wells; the ways in are FigureFloor.DOOR_CLEARANCE off), and how far a place keeps from a
 ## keeper's or the group's spot.
-const DOOR_CLEARANCE: float = 1.5
 const PROP_CLEARANCE: float = 0.6
 const ROLE_CLEARANCE: float = 1.2
 ## How much floor round one standing keeps others' places off it: a person, a mount (a horse is
@@ -268,8 +268,6 @@ var obstacles: Array[Vector3] = []
 ## The view of the room the crowd stands in (Navigator.place_people()), whose stairwells it keeps out of
 ## (RoomOccupantsFloor.clear_floor()); null where none is drawn, as in the tests' rooms without a map.
 var ground_view: MapRoomView = null
-## How far off a stairwell's rectangle a place of the crowd stays, at full size.
-const STAIRWELL_CLEARANCE: float = 0.3
 ## Who fights whom by the text before Room.Chars says so (hint_engaged()): id to the room's id of
 ## the other, or RoomChars.PLAYER. Room.Chars' `fighting` wins as soon as it names anyone.
 var _hint_foe: Dictionary[int, int] = {}
@@ -1158,9 +1156,8 @@ func id_named(name: String, prefer: Callable = Callable()) -> int:
 				return id
 	return matches[0]
 
-## A figure's height in the world before its own scale, and how wide its body is taken on screen to either side of its
-## middle line, as a share of its height there (figure_at()).
-const FIGURE_HEIGHT: float = 1.8
+## How wide a figure's body is taken on screen to either side of its middle line, as a share of its drawn height there
+## (figure_at(), FigurePick.drawn_height()).
 const BODY_SHARE: float = 0.22
 
 func view_of(id: int) -> EntityView:

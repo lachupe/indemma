@@ -6,7 +6,8 @@ extends "res://tests/test_support.gd"
 # ground"). Synthetic: the world scene on a small catalogue made here with one room flagged RENT, a link that says it
 # is attached, and things lying in the room. Rules, whatever the room: the innkeeper stands where no panel covers him
 # (Hud.free_rect); nobody stands on the heap or before it on the camera's side (GroundItemsView.taken()); a click on
-# him picks him; a click on each of the heap's pictures picks it; the pictures are not over the player's own figure;
+# him picks him; he keeps off the room's only way in (FIX.364, FigureFloor.free()); a click on each of the heap's
+# pictures picks it; the pictures are not over the player's own figure;
 # a click on the player's own figure picks nothing.
 #
 #   ./run.sh --headless --script tests/keeper_in_view_smoke.gd
@@ -26,6 +27,11 @@ func run() -> void:
 	var map := MapCatalogue.new()
 	map.index_room({"room_id": "5", "server_id": "705", "name": "The Crown of Arnor Inn", "map_position_enu": [0, 0, 0],
 		"fields": {"terrain": ["CITY"], "mobflag": ["RENT"], "description": ["A large rectangular room."]}, "exits": {}})
+	# Its only way out, south (FIX.364: the armourer of the King's Armoury stood in the only doorway).
+	map.index_room({"room_id": "6", "server_id": "706", "name": "A Street", "map_position_enu": [0, -1, 0],
+		"fields": {"terrain": ["CITY"]}, "exits": {}})
+	map.rooms["5"]["exits"]["south"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["6"]}
+	map.rooms["6"]["exits"]["north"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["5"]}
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
 	app.persist_settings = false
@@ -78,8 +84,16 @@ func checks() -> void:
 		return
 	var free: Rect2 = app.hud.free_rect
 	var foot: Vector2 = camera.unproject_position(keeper.global_position)
-	var head: Vector2 = camera.unproject_position(keeper.global_position + Vector3.UP * RoomOccupants.FIGURE_HEIGHT)
+	var head: Vector2 = camera.unproject_position(keeper.global_position + Vector3.UP * keeper.figure_height())
 	check(free.has_point(foot) and free.has_point(head), "the innkeeper stands where no panel covers him: %s..%s in %s" % [foot, head, free])
+	# The one floor rule (FigureFloor.free(), figure.spot): the keeper keeps off the room's only way in (FIX.364).
+	var inn: MapRoomView = app.window.view_of("5")
+	var doors: Array[Vector3] = FigureFloor.doorways(inn) if inn != null else ([] as Array[Vector3])
+	check(not doors.is_empty(), "the inn has its way in")
+	for door: Vector3 in doors:
+		var way: Vector3 = inn.to_global(door)
+		check(Vector2(keeper.global_position.x - way.x, keeper.global_position.z - way.z).length() >= FigureFloor.DOOR_CLEARANCE - 0.01,
+			"the innkeeper keeps off the way in at %s: he stands at %s" % [way, keeper.global_position])
 	check(app.objects_view.pile.visible and not app.objects_view.icons().is_empty(), "the room's things lie in a heap, with pictures")
 	for id: Variant in app.occupants.views:
 		var at: Vector3 = (app.occupants.views[id] as EntityView).global_position

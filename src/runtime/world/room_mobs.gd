@@ -26,18 +26,18 @@ extends Node
 # crowd (RoomOccupants) is untouched by any of this.
 #
 # Where they stand (plan(); room-local, the room's cell being Grid.SIZE across): on the room's ground
-# (GroundHeight.in_room(), as the props stand), on a lattice of spots PITCH apart that are inside the walls
-# (WALL_MARGIN), inside the room's active area (RoomArea, FEAT.303) -- a crowd too big for it spills along the area's
-# ways, and only then into the rest of the room -- off the room's roads, off the
-# ways up and down and a space standing in the room (RoomExits.in_stairwell()), and off the props and the scatter
-# (MapProps' footprints). A keeper stands behind the room's counter or stall facing over it (at its front where the
-# counter stands at a wall and has no floor behind it, as the live game's keeper does), or at the back of the room
+# (GroundHeight.in_room(), as the props stand), on a lattice of spots PITCH apart inside the walls
+# (RoomOccupants.WALL_MARGIN), and where the room's one floor rule lets a figure stand (FigureFloor.free(), as the live
+# crowd's: fact figure.spot, FIX.806): inside the room's active area (RoomArea, FEAT.303) -- a crowd too big for it
+# spills along the area's ways -- off the ways in, off the ways up and down and a space standing in the room, and off
+# what stands on the floor (FigureFloor.taken()). A keeper stands at the room's counter or stall where the live game's
+# keeper does (RoomLayout.counter_spot(): at its front, facing the room), or at the back of the room
 # facing the way in; a guard beside a way out, facing into the room; mounts, people and animals where they
 # are furthest from each other, a person facing the way in and an animal any way. Each keeps its own width
 # (radius_of(): by its kind's height), so several spread out and none stack. One with no spot left is not stood
 # (the group's `unplaced`).
 #
-# The pieces along a room's sides (trees, boulders: RoomBands) are obstacles too (band_pieces_in()), and a long
+# The pieces along a room's sides (trees, boulders: RoomBands) are obstacles too (FigureFloor.taken()), and a long
 # animal's footprint is its length (footprint(), HALF_LENGTHS), laid along the room's long side.
 #
 # Not done: walking; no MultiMesh (every body is a scene with its own skeleton; the meshes and
@@ -54,14 +54,11 @@ const OWNER: StringName = &"mobs"
 const STANDS_PER_FRAME: int = 6
 ## The lattice the mobs stand on, and how far inside the cell's edge its outermost spots are.
 const PITCH: float = 1.25
-const WALL_MARGIN: float = 1.6
 ## How much wider than itself the floor a mob keeps from the next mob is: on the lattice two guards of a door stood
 ## 1.25 apart, shoulder to shoulder (Fornost's Guard Barracks, 3768), and read as one figure from the map's camera.
 const PERSONAL: float = 1.6
-## How far behind a counter its keeper stands, from the counter's back.
-const COUNTER_GAP: float = 0.7
-## The kinds of prop a keeper stands behind.
-const COUNTERS: Array[String] = ["counter", "stall"]
+## The role whose pieces (FigureFloor.KEEPER_ANCHORS) a theory keeper stands at.
+const KEEPER_ROLE: String = "shopkeeper"
 ## The order the roles are stood in: who has a place of their own first.
 const ROLE_ORDER: Array[String] = ["keeper", "guard", "mount", "person", "animal"]
 
@@ -140,9 +137,8 @@ func stand(group: Node3D) -> void:
 		return
 	var began: int = Time.get_ticks_usec()
 	var entries: Array = group.get_meta("entries", [])
-	var taken: Array[Vector3] = taken_in(view)
-	taken.append_array(band_pieces_in(view))
-	var placed: Array[Dictionary] = plan(view, entries, taken, counters_in(view), looks, group.get_meta("dims", Vector2.ONE))
+	var placed: Array[Dictionary] = plan(view, entries, FigureFloor.taken(view, view), FigureFloor.anchors(view, KEEPER_ROLE, view),
+		looks, group.get_meta("dims", Vector2.ONE))
 	var wanted: int = 0
 	for entry: Variant in entries:
 		wanted += int((entry as Dictionary).get("n", 1))
@@ -265,8 +261,8 @@ func waiting() -> int:
 
 ## What a mob is drawn as: the live game's own answer (`resolver`), or the catalogue's reading of its name; where
 ## that says no people (a trade, or nothing) and the layer names the mob's kind (`kind`: its race, the area's people),
-## that kind's body, unless a hand or the notables' table chose one; and its size by the words of its name
-## (size_factor()).
+## that kind's body, unless a hand or the notables' table chose one. Its size is the catalogue's (CreatureCatalogue.size_of(),
+## the one size table: figure.size, FIX.805), already on the appearance's height.
 func appearance_of(mob: Dictionary) -> Dictionary:
 	var key: String = "%s|%s|%s" % [str(mob.get("name", "")), str(mob.get("desc", "")), str(mob.get("kind", ""))]
 	if not _appearances.has(key):
@@ -278,29 +274,8 @@ func appearance_of(mob: Dictionary) -> Dictionary:
 				and str(appearance.get("model", "")) == str(looks.resolve(RoomChars.identity(mob)).get("model", "")):
 			# (A body other than the catalogue's own reading is a hand's or the notables' choice, and stays.)
 			appearance = looks.appearance_of(kind, RoomChars.identity(mob))
-		appearance["height"] = float(appearance.get("height", 1.7)) * size_factor(looks, str(mob.get("name", "")), str(appearance.get("archetype", "")))
 		_appearances[key] = appearance
 	return _appearances[key]
-
-## The size words of a name, each the factor it puts on its kind's height; bounded by SIZE_BOUNDS whatever they say.
-const SIZE_WORDS: Dictionary[String, float] = {"huge": 1.3, "giant": 1.35, "enormous": 1.35, "massive": 1.3, "great": 1.2, "large": 1.15,
-	"big": 1.15, "tall": 1.1, "small": 0.85, "little": 0.85, "short": 0.9, "young": 0.85, "old": 0.95, "aged": 0.95, "tiny": 0.6,
-	"cub": 0.6, "pup": 0.6, "baby": 0.6, "newborn": 0.6, "kitten": 0.6, "calf": 0.65, "foal": 0.65, "fawn": 0.65, "piglet": 0.6}
-const SIZE_BOUNDS := Vector2(0.6, 1.4)
-
-## What a mob's name puts on its kind's height: the first size word it carries ("a huge, black wolf", "a wolf cub",
-## "a young troll", "an old man"), within SIZE_BOUNDS. For a beast the catalogue has put its own size words on the
-## height already (CreatureCatalogue.size_of()): only the words it does not know count here. A giant is not a
-## giant giant.
-static func size_factor(catalogue: CreatureCatalogue, mob_name: String, kind: String) -> float:
-	if catalogue != null:
-		# The catalogue puts its size words on every kind's height since 2026-10-09 (FIX.122): one table.
-		return 1.0
-	for word: String in CreatureCatalogue.hyphen_parts(CreatureCatalogue.split_words(mob_name)):
-		if not SIZE_WORDS.has(word) or (word == "giant" and kind == "giant"):
-			continue
-		return clampf(SIZE_WORDS[word], SIZE_BOUNDS.x, SIZE_BOUNDS.y)
-	return 1.0
 
 ## A holder's body: the figure the live game would draw, standing idle.
 func embody(holder: Node3D, mob: Dictionary, appearance: Dictionary) -> EntityView:
@@ -327,7 +302,7 @@ const HALF_LENGTHS: Dictionary[String, float] = {"horse": 1.2, "pony": 0.9, "cat
 ## more than a hobbit; a long animal its flank, not its length (length_of()).
 static func radius_of(catalogue: CreatureCatalogue, entry: Dictionary) -> float:
 	var kind: String = str(entry.get("kind", ""))
-	var height: float = float((catalogue.archetypes.get(kind, {}) as Dictionary).get("height", 1.7)) if catalogue != null else 1.7
+	var height: float = float((catalogue.archetypes.get(kind, {}) as Dictionary).get("height", EntityView.HEIGHT)) if catalogue != null else EntityView.HEIGHT
 	if HALF_LENGTHS.has(kind):
 		return clampf(height * 0.25, 0.2, 0.5)
 	return clampf(height * 0.3, 0.25, 1.0)
@@ -352,23 +327,20 @@ static func footprint(point: Vector3, yaw: float, radius: float, half_length: fl
 	return circles
 
 ## Whether every circle of a footprint may stand (stands()).
-static func fits(view: MapRoomView, circles: Array[Vector3], radius: float, taken: Array[Vector3]) -> bool:
+static func fits(view: MapRoomView, circles: Array[Vector3], radius: float, taken: Array[Vector3], doors: Array[Vector3]) -> bool:
 	for circle: Vector3 in circles:
-		if not stands(view, circle, radius, taken):
+		if not stands(view, circle, radius, taken, doors):
 			return false
 	return true
 
-## Whether a mob of `radius` may stand at `point` of the room: inside its walls, off its roads and its ways up and down, and off
-## what stands there already (`taken`: x, z, radius). Which part of the room it is taken from is plan()'s: the active area first.
-static func stands(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3]) -> bool:
-	var half: float = Grid.SIZE / 2 - WALL_MARGIN
+## Whether a mob of `radius` may stand at `point` of the room: inside its walls (RoomOccupants.WALL_MARGIN), and where the
+## room's one floor rule lets a figure stand (FigureFloor.free(): the active area and its ways, off the ways in and the
+## wells, off what stands there already, `taken`: x, z, radius). Which part of the area it is taken from is plan()'s.
+static func stands(view: MapRoomView, point: Vector3, radius: float, taken: Array[Vector3], doors: Array[Vector3]) -> bool:
+	var half: float = Grid.SIZE / 2 - RoomOccupants.WALL_MARGIN
 	if absf(point.x) + radius > half + 0.001 or absf(point.z) + radius > half + 0.001:
 		return false
-	if not MapTerrain.fits_road(view, point, radius):
-		return false
-	if view != null and RoomExits.in_stairwell(view, point, radius):
-		return false
-	return PropSlots.unoccupied(point, radius, taken)
+	return FigureFloor.free(view, point, radius, taken, doors)
 
 ## Where a room's mobs stand: [{position (room-local, on the floor's plane), yaw, radius, entry}], one for each
 ## mob of `entries` ({name, n, kind, role, ...}) that found a spot. `taken` is what stands in the room already and
@@ -387,19 +359,15 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 	var lattice: Array[Vector3] = []
 	# A play zone's mobs (FEAT.268) are `small` the size, on a lattice as much finer.
 	var small: float = PlayZone.scale_of(view.id) if view != null else 1.0
-	var steps: int = int(floor((half - WALL_MARGIN) / (PITCH * small)))
+	var steps: int = int(floor((half - RoomOccupants.WALL_MARGIN) / (PITCH * small)))
 	for ix: int in range(-steps, steps + 1):
 		for iz: int in range(-steps, steps + 1):
 			lattice.append(Vector3(ix * PITCH * small, 0.0, iz * PITCH * small))
 	# The active area's spots first; a crowd too big for it spills along the area's ways (stands() keeps each to one or the other).
 	var area: ActiveArea = RoomArea.of(view)
 
-	# The ways in: the middle of each open side, at the wall.
-	var doors: Array[Vector3] = []
-	if view != null:
-		for side: int in range(mini(view.open_sides.size(), view.normals.size())):
-			if view.open_sides[side]:
-				doors.append(view.normals[side] * half)
+	# The ways in: the middle of each open side's doorway (FigureFloor.doorways(), which the floor rule keeps clear).
+	var doors: Array[Vector3] = FigureFloor.doorways(view)
 	var people: Array[Dictionary] = []
 	for role: String in ROLE_ORDER:
 		for entry: Variant in entries:
@@ -424,33 +392,25 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 		var yaw: float = 0.0
 		if role == "keeper" and not counters_left.is_empty():
 			var anchor: Dictionary = counters_left.pop_front()
-			var front: Vector3 = (anchor["front"] as Vector3).normalized()
-			var behind: Vector3 = (anchor["at"] as Vector3) - front * (float(anchor.get("back", 0.3)) + COUNTER_GAP)
-			behind.y = 0.0
-			# A counter stood at a wall has no floor behind it: its keeper stands at its front, as the live game's
-			# does (NotableMobs.anchors_for()), facing the room.
-			var before: Vector3 = (anchor["at"] as Vector3) + front * float(anchor.get("reach", 1.1))
-			before.y = 0.0
-			for at: Vector3 in [behind, before]:
-				if absf(at.x) + 0.3 <= half - 0.4 and absf(at.z) + 0.3 <= half - 0.4 \
-						and (view == null or not RoomExits.in_stairwell(view, at, 0.3)):
-					spot = at
-					yaw = PropSlots.facing(front)
-					break
+			# Where the live game's keeper stands at it (RoomLayout.counter_spot(): at its front, facing the room), where
+			# the floor rule lets it (not held to the active area, as the live keeper is not).
+			var at: Vector3 = RoomLayout.counter_spot(anchor, Vector3.ZERO)
+			if absf(at.x) + radius <= half and absf(at.z) + radius <= half \
+					and FigureFloor.free(view, at, radius, filled, doors, Transform3D.IDENTITY, false):
+				spot = at
+				yaw = PropSlots.facing(anchor["front"] as Vector3)
 		if spot == Vector3.INF:
 			var best: float = -INF
 			var lie: float = 0.0
 			# The area first, then its ways, then the rest of the room (a crowd too big for the area spills along the ways first).
 			var pool: Array = lattice.filter(func(at: Vector3) -> bool: return area.holds(at, radius))
-			if not any_free(view, pool, lies, radius, half_length, filled):
+			if not any_free(view, pool, lies, radius, half_length, filled, doors):
 				pool = lattice.filter(func(at: Vector3) -> bool: return not area.holds(at, radius) and area.on_way_wholly(at, radius))
-				if not any_free(view, pool, lies, radius, half_length, filled) and area.zone.is_empty():   # (a play zone's crowd stays in it)
-					pool = lattice.filter(func(at: Vector3) -> bool: return not area.takes(at, radius))
 			for candidate: Vector3 in pool:
 				var lay: float = lies[0]
 				var free: bool = false
 				for way: float in lies:
-					if fits(view, footprint(candidate, way, radius, half_length), radius, filled):
+					if fits(view, footprint(candidate, way, radius, half_length), radius, filled, doors):
 						lay = way
 						free = true
 						break
@@ -495,10 +455,11 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 	return placed
 
 ## Whether any of `spots` takes a mob of this footprint (fits()) any of the ways it may lie.
-static func any_free(view: MapRoomView, spots: Array, lies: Array[float], radius: float, half_length: float, filled: Array[Vector3]) -> bool:
+static func any_free(view: MapRoomView, spots: Array, lies: Array[float], radius: float, half_length: float,
+		filled: Array[Vector3], doors: Array[Vector3]) -> bool:
 	for at: Vector3 in spots:
 		for way: float in lies:
-			if fits(view, footprint(at, way, radius, half_length), radius, filled):
+			if fits(view, footprint(at, way, radius, half_length), radius, filled, doors):
 				return true
 	return false
 
@@ -515,69 +476,3 @@ static func closest(point: Vector3, others: Array[Vector3]) -> Vector3:
 		if point.distance_to(other) < point.distance_to(found):
 			found = other
 	return found
-
-## What stands on the room's floor, room-local, as (x, z, radius): the scatter and the town's pieces MapProps keeps
-## its props off, and the props themselves.
-static func taken_in(view: MapRoomView) -> Array[Vector3]:
-	var taken: Array[Vector3] = PropSlots.occupied(view)
-	var props := view.get_node_or_null("Props") as Node3D
-	if props == null:
-		return taken
-	for child: Node in props.get_children():
-		var placed := child as Node3D
-		if placed == null:
-			continue
-		var spec: Dictionary = RoomProps.kinds().get(str(placed.get_meta("kind", "")), {})
-		if spec.is_empty() or str(spec.get("place", "")) == "span":
-			continue
-		taken.append_array(PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}))
-	return taken
-
-## The room's counters and stalls, for its keepers: [{at, front, back}], room-local.
-static func counters_in(view: MapRoomView) -> Array[Dictionary]:
-	var anchors: Array[Dictionary] = []
-	var props := view.get_node_or_null("Props") as Node3D
-	if props == null:
-		return anchors
-	for kind: String in COUNTERS:
-		for child: Node in props.get_children():
-			var placed := child as Node3D
-			if placed == null or str(placed.get_meta("kind", "")) != kind:
-				continue
-			var extent: AABB = placed.get_meta("extent", AABB())
-			anchors.append({"at": placed.position, "front": placed.basis.z, "back": maxf(-extent.position.z, 0.3) * placed.scale.z,
-				"reach": maxf(extent.end.z, 0.3) * placed.scale.z + 0.8})
-	return anchors
-
-## How high over its foot a piece along a room's side must stand to keep a mob off, how wide, and the widest it
-## keeps one off (a tree's crown spreads far wider than its trunk): as the live crowd's (NotableMobs.band_pieces()).
-const BAND_PIECE_HEIGHT: float = 0.35
-const BAND_PIECE_RADIUS: float = 0.2
-const BAND_PIECE_WIDEST: float = 1.5
-
-## The pieces RoomBands lays along a room's sides -- trees, boulders, rocks, hedges -- room-local as (x, z, radius),
-## each its own mesh's footprint as it is placed. They stand once the room's plan is laid, which is before it is
-## first shown (stand()).
-static func band_pieces_in(view: MapRoomView) -> Array[Vector3]:
-	var result: Array[Vector3] = []
-	if view == null or not view.is_inside_tree():
-		return result
-	var inverse: Transform3D = view.global_transform.affine_inverse()
-	# Its own sides' and the edges' it laid or claimed in the window's layer (EdgeLayer.held_by(), FEAT.132).
-	var found_all: Array[Node] = []
-	for root: Node in EdgeLayer.held_by(view):
-		found_all.append_array(root.find_children("Band*", "MultiMeshInstance3D", true, false))
-	for found: Node in found_all:
-		var batch := found as MultiMeshInstance3D
-		if not batch.has_meta("band") or batch.multimesh == null or batch.multimesh.mesh == null:
-			continue
-		var box: AABB = batch.multimesh.mesh.get_aabb()
-		var local: Transform3D = inverse * batch.global_transform
-		for pose: Transform3D in BatchPoses.of(batch):
-			var placed: AABB = (local * pose) * box
-			var radius: float = minf(maxf(placed.size.x, placed.size.z) * 0.5, BAND_PIECE_WIDEST)
-			if placed.size.y < BAND_PIECE_HEIGHT or radius < BAND_PIECE_RADIUS:
-				continue
-			var middle: Vector3 = placed.get_center()
-			result.append(Vector3(middle.x, middle.z, radius))
-	return result

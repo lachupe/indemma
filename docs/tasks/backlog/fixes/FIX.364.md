@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane7-figures"
 ---
 
 # FIX.364 — A standing keeper blocks the room's only exit, at the doorway, behind the action bar
@@ -33,3 +35,11 @@ Implemented: nothing
 Validation: seen live twice
 Next action: after the ARCH.22b folder split (src/ hold), a worker finds where room_occupants.gd picks the keeper's spot and adds the doorway and camera-band rules
 Blockers / unverified: the folder split
+
+Slice 1 (2026-12-04, branch fix/lane7-figures, through FIX.806):
+- The live keeper's spot passes the room's one floor rule (NotableMobs.keeper_stands() -> FigureFloor.free(): its middle
+  FigureFloor.DOOR_CLEARANCE off every open side's doorway, out of the wells) at his counter and at the far side
+  (RoomLayout.keeper_spot's new `stands`). The theory keeper uses the same rule. The camera band part was already FIX.347's
+  (keeper_seen, Hud.free_rect; rule test keeper_in_view_smoke).
+- Rule test: keeper_in_view_smoke now gives the inn one exit (south) and checks the drawn innkeeper keeps off its doorway.
+- Unverified: the live look at the King's Armoury (no live tests by workers).
