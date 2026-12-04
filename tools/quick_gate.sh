@@ -353,7 +353,11 @@ if [[ -n "$python_pid" ]]; then
   if wait "$python_pid"; then
     echo "quick_gate: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do
-         if waits_for_bake "tests.${module%.py}"; then python_bake+=("${module%.py}"); else python_real=1; fi
+         killed="$(awk -v m="$module" '$1 == m { print $2 }' "$out/python/killed.txt" 2>/dev/null | tail -n 1)"
+         if [[ -n "$killed" ]] && killed_code "$killed"; then
+           python_real=1
+           echo "quick_gate: KILLED: ${module%.py} (exit $killed: stopped from outside; not a red of the branch and not the bake's: run the gate again)"
+         elif waits_for_bake "tests.${module%.py}"; then python_bake+=("${module%.py}"); else python_real=1; fi
        done < "$out/python/failed.txt" 2>/dev/null; (( ! python_real && ${#python_bake[@]} )); then
     bake_reds+=("${python_bake[@]}")
     echo "quick_gate: python: ${#modules[@]} modules, ${#python_bake[@]} wait for the bake ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"

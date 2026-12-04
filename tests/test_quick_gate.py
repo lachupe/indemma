@@ -634,6 +634,17 @@ class Gate(Scratch):
                 self.assertIn(f"KILLED: gamma_smoke (exit {code}", said)
                 self.assertNotIn("NEEDS BAKE", said)
 
+    def test_a_killed_python_module_is_killed_never_waiting_for_the_bake(self):
+        self.git("checkout", "-q", "-b", "work")
+        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        (self.repo / "tests/test_world_read.py").write_text(
+            "import os, signal, unittest\nWORLD = 'data/world/'\nclass T(unittest.TestCase):\n"
+            "    def test_it(self):\n        os.kill(os.getpid(), signal.SIGTERM)\n")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("KILLED: test_world_read (exit 143", said)
+        self.assertNotIn("NEEDS BAKE", said)
+
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
         done, results = self.run_all("beta_smoke")
