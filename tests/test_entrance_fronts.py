@@ -142,12 +142,13 @@ class Extra(unittest.TestCase):
         self.assertEqual(taken, [], "a taken way (a cave mouth's, a front's) gets no second row, but stays in the table")
         self.assertEqual(sorted(ef.table(self.edges(), RECS, self.tmp.name)), ["1:east", "6:north"])
 
-    def test_a_hobbit_hole_or_home_gets_no_piece_and_no_row(self):
+    def test_a_way_with_no_look_gets_no_piece_and_no_row(self):
+        # a hobbit's house: the edge bake gives it no look (DoorLook.entrance_model_of(), Settlements.hobbit_house(), FIX.872)
         edges = self.edges()
-        homes = {"space:a"}
-        self.assertNotIn("1:east", ef.table(edges, RECS, self.tmp.name, homes))
-        self.assertEqual([f["room"] for f in ef.extra_fronts(edges, set(), RECS, self.tmp.name, {"space:t": 2}, homes)], ["6"])
-        self.assertIn("1:east", ef.table(edges, RECS, self.tmp.name, set()))
+        bare = [dict(e, portal=dict(e["portal"], entrance_model="", entrance_piece="")) if e["portal"].get("space") == "space:a" else e for e in edges]
+        self.assertNotIn("1:east", ef.table(bare, RECS, self.tmp.name))
+        self.assertEqual([f["room"] for f in ef.extra_fronts(bare, set(), RECS, self.tmp.name, {"space:t": 2})], ["6"])
+        self.assertIn("1:east", ef.table(edges, RECS, self.tmp.name))
 
     def test_a_house_front_is_seated_at_its_models_own_fit(self):
         recs = {"x/a": {"width": 4.0, "depth": 1.0, "height": 2.0, "entrance": {"looks": ["cottage"], "tallest": 8.0}}}
@@ -158,14 +159,6 @@ class Extra(unittest.TestCase):
         self.assertEqual(got[1], tower, "a tower keeps its size")
         self.assertEqual(front["hand"]["width"], 8.8, "pure")
         self.assertEqual(ef.fit_fronts([front], {}, bf.size_of, recs), [front])
-
-    def test_homes_are_the_spaces_named_a_hobbit_hole_or_smial(self):
-        import re
-        import json as j
-        path = os.path.join(self.tmp.name, "f.json")
-        with open(path, "w") as h:
-            j.dump({"spaces": {"space:h": {"name": "Tidy Hobbit Hole"}, "space:s": {"name": "Cosy Smial"}, "space:c": {"name": "Stone Cottage"}}}, h)
-        self.assertEqual(ef.homes(path, os.path.join(self.tmp.name, "none.json")), {"space:h", "space:s"})
 
     def test_an_extra_front_is_sized_by_size_and_a_hand_keeps_its_own(self):
         edges = [way("1:east", "1", "east", entrance_model="cottage", entrance_piece="a_house", space="space:a",

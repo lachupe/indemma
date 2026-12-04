@@ -337,6 +337,29 @@ const SMIAL_REGIONS: Array[String] = ["shire"]
 ## The most rooms a house the words say nothing of may have and still be taken for a hole.
 const SMALL_HOUSE: int = 3
 
+## Whether the building of `rooms` is a hobbit's home outside the Shire: one of its rooms is named a hobbit hole or a
+## smial (smial.HOME_WORDS: Tidy Hobbit Hole in Bree, Cosy Smial in Archet) and it does not stand in the Shire, where
+## is_smial() decides. Such a home is no hill over its rooms: it is entered through a small hobbit-hole model
+## (SmialModel.cosy(), PortalIcon) where its space is drawn as its model. The user, 2026-10-07, on the two above drawn
+## as rock: "I guess we can lift my rule, but may be pick some very small very cozy model for such a home and make it
+## an instance or so?" (Moved here from the rooms layer's Smial, FIX.872: the edge bake asks it too, hobbit_house().)
+static func is_home(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array) -> bool:
+	if catalogue == null or overlay == null or rooms.is_empty():
+		return false
+	# Compiled at each call: asked once a house's model, and no static to keep (tests/architecture_smoke.gd).
+	var home_words: RegEx = WordLists.rx("smial.HOME_WORDS")
+	var named: bool = false
+	for id: Variant in rooms:
+		if catalogue.rooms.has(str(id)) and home_words.search(str(catalogue.rooms[str(id)].get("name", ""))) != null:
+			named = true
+	return named and not region_around(catalogue, overlay, rooms) in SMIAL_REGIONS
+
+## Whether a place of icon `icon` whose rooms are `rooms` is a hobbit's house drawn as its own shape: a house or a hut that is a smial
+## of the Shire (is_smial()) or a hobbit's home outside it (is_home()). The one answer (FIX.872): PortalIcon keeps their hill or small
+## model, and the edge bake gives them no Meshy entrance (DoorLook.entrance_model_of(), the portal's `hobbit_house` fact).
+static func hobbit_house(catalogue: MapCatalogue, overlay: MapOverlay, icon: String, rooms: Array) -> bool:
+	return icon in ["house", "hut"] and (is_smial(catalogue, overlay, rooms) or is_home(catalogue, overlay, rooms))
+
 ## Whether the building of `rooms` is a hole in a hill (Smial, MapRoof's turf): it stands in the Shire (region_around()), and
 ## its rooms' words say it is a hole, or they do not make it a built house and it is small. Nowhere else:
 ## "Hobbits belong to shire only!"

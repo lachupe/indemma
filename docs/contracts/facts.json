@@ -3149,6 +3149,44 @@
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
    "state": "settled"
+  },
+  {
+   "id": "place.hobbit_house",
+   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
+   "stage": "edges (the bake's Godot step) and the game",
+   "owner": "src/shared/map/settlements.gd:hobbit_house",
+   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
+   "readers": [
+    "src/shared/rooms/edge_ways.gd",
+    "src/shared/rooms/door_look.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "tools/model_usage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Smial\\.is_home\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (moved to Settlements.is_home)"
+    },
+    {
+     "pattern": "smial\\.HOME_WORDS",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (bake/entrance_fronts.py homes(), the Python veto that knew only named homes, deleted)"
+    }
+   ],
+   "guards": [
+    "tests/test_entrance_fronts.py"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
+   "ticket": "FIX.872",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

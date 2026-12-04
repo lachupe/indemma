@@ -43,3 +43,16 @@ Implemented: nothing
 Validation: red on main as above
 Next action: diff SmialModel's ground/fit and the entrance look rule before and after 636422cbc
 Blockers / unverified: whether the folk sizes are the cause (the likeliest, not proven)
+
+Slice 2026-12-04 (wide2/blue-mountains), the entrances: four Shire hobbit holes took a house's Meshy entrance from the bake (mouth_seats
+`entrances`) because the bake's own veto, bake/entrance_fronts.py homes(), knew only places NAMED a hobbit hole or smial, not the Shire's
+unnamed holes the game draws as holes (Settlements.is_smial() by the region). One owner now: Settlements.hobbit_house() (is_smial() or
+is_home(), the latter moved from the rooms layer's Smial), asked by PortalIcon and by the edge bake (the portal's `hobbit_house` fact ->
+DoorLook.entrance_model_of() gives no look); homes() deleted. Facts row place.hobbit_house (forbids Smial.is_home( and a Python read of
+smial.HOME_WORDS). Bake code: the edges stage. portal_icons_smoke's entrance check waits for that bake (it reads the shipped seats).
+Not fixed, a design call: "The new_hobbit_hole fits a smial's ground on a cell" fails since the folk sizes (ADR 0215): house_scale() caps
+it at one storey and a hobbit's door at most 2.3 (its door 1.9: at most 1.21), so it stands about 8.4 across, under FILL_LEAST 0.55 of the
+16-unit ground (8.8). It has never been drawable since (fit() refuses it; MapRoof tries the next model). Options: (a) the pool holds only
+models that can fill a cell at their folk's size (dropping it shifts every Shire hole's hash pick: visible), (b) a smaller FILL_LEAST for
+the holes, (c) drop the model from the pool data. For Fable or the user.
+
