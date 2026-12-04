@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — The layout pipeline smoke test is green again and checks that its reference loader marks the map the same way.
+
+## 2026-12-04 — The minimap draws the exits between rooms in the same yellow as the normal view.
+
+## 2026-12-04 — The minimap draws lines between rooms that are not a step apart, one-way arrowheads, stubs to other levels, and the map's own texts, lines and arrows as MMapper does
+
 ## 2026-12-04 — Random exits keep their open side and arrow, with the magic mist at the exit (FIX.902); the mist is checked on ways to rooms not across their side.
 
 ## 2026-12-04 — A cave entered from the river under a bridge now shows a dark opening in the bridge's stone abutment instead of a rock standing in the water (Tharbad's crack into A Dark Tunnel).
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — Landing merges of the facts registry survive branches that merged main twice; a wish-list pattern that does not compile no longer prints an engine error.
 
 ## 2026-12-03 — A flag at the top right files a map request as #createticket does; Game › How map requests work… explains them; the capture mark has a tooltip.
-
-## 2026-12-03 — Riding shows: your character sits on the horse you ride, and other riders sit on their mounts
-
-## 2026-12-03 — A package resumed with new branch commits takes them even when another package is queued meanwhile (T.0)
-
-## 2026-12-03 — MAPEDIT.1314 (Tharbad river cave with no mouth) gets its cause and fix; FIX.830 merged into it.
