@@ -65,11 +65,12 @@ const DURATIONS_KEPT: int = 6
 ## struck through; off dimmed; a trouble ringed; a count (wounds) at its lower right.
 class Mark extends Control:
 	const ICON: float = 18.0
-	## How far the rings reach past the picture's box (the countdown ring at +3 and its stroke): the word keeps one
-	## step of the spacing scale (HudStyle.GAP_ROW) clear of them, never touching a ring (the 2026-12-03 verdict).
+	## How far the rings reach past the picture's box (the countdown ring at +3 and its stroke): the word keeps the
+	## spacing scale's gap (HudStyle.GAP) clear of them, never touching a ring (the 2026-12-03 verdicts: GAP_ROW still
+	## read tight, FIX.857 point 10).
 	const RING_OUT: float = 4.0
 	## Between the rings and the word.
-	const WORD_GAP: float = RING_OUT + HudStyle.GAP_ROW
+	const WORD_GAP: float = RING_OUT + HudStyle.GAP
 	var picture: Texture2D = null
 	var letters: String = ""
 	var word: String = ""
@@ -290,6 +291,7 @@ func _notification(what: int) -> void:
 		# The font is the theme's: the cells are measured again where that changes.
 		_arranged = ""
 		arrange()
+		queue_redraw()
 
 func _process(delta: float) -> void:
 	_since += delta
@@ -812,6 +814,9 @@ func arrange(_names: Array = []) -> void:
 	for cell: Button in cells.values():
 		cell.visible = false
 	unknown.visible = false
+	# The resting colours again, so that they follow a palette switch (arrange() runs on every theme change); paint()
+	# writes only where a colour differs.
+	paint(unknown, ModeLetters.colour(self, ""))
 	for each: Label in _dots:
 		each.visible = false
 	shown = PackedStringArray()
@@ -850,6 +855,8 @@ func arrange(_names: Array = []) -> void:
 		paint(more, trouble_colour(str(troubles[0]["key"])))
 		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])))
 		row += 1
+	else:
+		paint(more, ModeLetters.colour(self, "off"))
 	if row != rows_used:
 		rows_used = row
 		minimum_size_changed.emit()

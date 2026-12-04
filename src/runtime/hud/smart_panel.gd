@@ -96,7 +96,7 @@ class Ring extends Button:
 
 	func _draw() -> void:
 		var centre: Vector2 = size * 0.5
-		var colour: Color = HudStyle.WARNING if on else (HudStyle.TITLE if is_hovered() else HudStyle.DIM)
+		var colour: Color = HudStyle.ink(null, &"warning") if on else (HudStyle.ink(null, &"title") if is_hovered() else HudStyle.ink(null, &"text_dim"))
 		draw_arc(centre, 4.0, 0.0, TAU, 20, colour, 1.3, true)
 		if on:
 			draw_circle(centre, 2.0, colour)
@@ -643,7 +643,7 @@ func show_offers() -> void:
 	title.text = first
 	why.text = second
 	why.visible = not second.is_empty()
-	var colour: Color = WARM if lit else (HudStyle.WARNING if state else (HudStyle.DIM if flat else HudStyle.TEXT))
+	var colour: Color = WARM if lit else (HudStyle.ink(null, &"warning") if state else (HudStyle.ink(null, &"text_dim") if flat else HudStyle.ink(null, &"text")))
 	title.add_theme_color_override("font_color", colour)
 	var style: StyleBox = _styles["lit" if lit else ("flat" if flat else "normal")]
 	for which: String in ["normal", "disabled"]:

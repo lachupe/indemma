@@ -32,6 +32,12 @@ func run() -> void:
 		registry.add_radio(StringName("game.hints." + hold.replace(" ", "")), interface + "/Key hints", hold,
 			func() -> void: state["hold"] = hold, func() -> bool: return state["hold"] == hold)
 	registry.add(&"game.hints.reset", interface + "/Key hints", "Reset", func() -> void: state["hold"] = "1 s", 50)
+	# The HUD palette's submenu as the main menu registers it (MainMenu): its presets, and Reset under the line.
+	registry.add_submenu(interface, "HUD palette", 32)
+	for preset: String in ["Claude", "Classic"]:
+		registry.add_radio(StringName("game.palette." + preset.to_lower()), interface + "/HUD palette", preset,
+			func() -> void: state["palette"] = preset, func() -> bool: return state.get("palette", "Claude") == preset)
+	registry.add(&"game.palette.reset", interface + "/HUD palette", "Reset palette", func() -> void: state["palette"] = "Claude", 50)
 	registry.add_separator(interface, 40, "View")
 	registry.add_check(&"view.large_map", interface, "Large map", func() -> void: pass, func() -> bool: return false, 50, "#window map")
 	registry.add_check(&"view.walls", interface, "See-through walls", func() -> void: state["walls"] = not state["walls"],
@@ -136,6 +142,16 @@ func run() -> void:
 	check(cell_x.values().all(func(x: float) -> bool: return x > 0.0 and absf(x - float(cell_x.values()[0])) < 1.0),
 		"the control column ends at one x on every page: %s" % cell_x)
 	window.show_category(SettingsWindow.INTERFACE)
+	await process_frame
+	await process_frame
+	# Drawn: a submenu's other entry (Reset palette) stands under the line in the control column, never alone in the
+	# words' column (FIX.857 point 9).
+	var palette_reset := window.controls.get(&"game.palette.reset") as Control
+	var reset_row: SettingsWindow.Row = SettingsWindow.row_of(palette_reset)
+	check(palette_reset != null and reset_row != null and palette_reset.is_visible_in_tree()
+		and palette_reset.global_position.x >= reset_row.cell.global_position.x - 1.0,
+		"Reset palette stands in the control column: %s, the column starts %s"
+		% [palette_reset.global_position.x if palette_reset != null else -1.0, reset_row.cell.global_position.x if reset_row != null else -1.0])
 	region_now[0] = area
 	window.place()
 	await process_frame

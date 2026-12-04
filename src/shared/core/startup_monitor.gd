@@ -137,6 +137,9 @@ const COUNT_CAP_MS: float = 300000.0
 const COLD_MS_EACH: float = 40.0
 ## What the counted graphics step's log line names as its count's origin (`counted`).
 const PIPELINE_COUNTERS: String = "pipeline-counters"
+## A start whose resident plus swapped memory passes this share of the machine's RAM gets a warning line (FIX.821):
+## a warning, never a failure; the run settles as it would.
+const WARN_SHARE: float = 0.5
 ## How many runs the log keeps.
 const KEEP_RUNS: int = 200
 const LOG_PATH: String = "user://logs/startup.jsonl"
@@ -147,6 +150,14 @@ var log_path: String = LOG_PATH
 ## (the explorer gives RendererChoice.summary, which lives in a layer above this one). Not given (the synthetic
 ## tests), the row is done with no words.
 var renderer_row: Callable = Callable()
+## What gives the game's own footprint for every line (memory_now()): ProcessMemory.read where not given; the tests give
+## their own figures.
+var memory_reader: Callable = ProcessMemory.read
+## The machine's RAM in MB as the warning reads it (memory_warning()); 0 takes the system's.
+var physical_mb: int = 0
+## The settle line's memory words and warning, as last written (the tests read them): "" before a run settled.
+var memory_said: String = ""
+var memory_warned: String = ""
 
 func _init(row: Callable = Callable()) -> void:
 	renderer_row = row
@@ -342,6 +353,7 @@ func fail(id: String, why: String) -> void:
 
 func _finish(id: String, state: String, extra: Dictionary) -> void:
 	Prof.message("startup: %s %s" % [id, state])
+	var memory: Dictionary = memory_now()
 	_lock.lock()
 	if not _active or not _stages.has(id) or _stages[id]["state"] in ["done", "skipped", "failed"]:
 		_lock.unlock()
@@ -379,6 +391,7 @@ func _finish(id: String, state: String, extra: Dictionary) -> void:
 	var line: Dictionary = {"run": _run, "stage": id, "state": state, "t0_ms": stage["t0_ms"], "ms": stage["ms"],
 		"done": stage["done"], "total": stage["total"], "thread": stage["thread"], "source": stage["source"],
 		"note": stage["note"], "extra": rest}
+	line.merge(memory)
 	_append(line)
 	_lock.unlock()
 
@@ -423,6 +436,7 @@ func settle_if_done() -> bool:
 
 ## Ends the run as it stands: the `settled` line, and the log cut.
 func settle() -> void:
+	var memory: Dictionary = memory_now()
 	_lock.lock()
 	if not _active or _settled:
 		_lock.unlock()
@@ -432,15 +446,63 @@ func settle() -> void:
 	_dirty = true
 	var renderer: Dictionary = _stages.get(RENDERER, {})
 	if not renderer.is_empty():
-		_append({"run": _run, "stage": RENDERER, "state": renderer["state"], "t0_ms": 0, "ms": 0, "done": 0, "total": 0,
-			"thread": renderer["thread"], "source": "", "note": renderer["note"], "extra": {"method": renderer.get("label", "")}})
-	_append({"run": _run, "stage": "settled", "state": "failed" if not _error.is_empty() else "done", "t0_ms": 0,
-		"ms": _settled_ms, "loading_ms": _loaded_ms, "first_frame_ms": _first_frame_ms,
+		var row: Dictionary = {"run": _run, "stage": RENDERER, "state": renderer["state"], "t0_ms": 0, "ms": 0, "done": 0,
+			"total": 0, "thread": renderer["thread"], "source": "", "note": renderer["note"],
+			"extra": {"method": renderer.get("label", "")}}
+		row.merge(memory)
+		_append(row)
+	var settled: Dictionary = {"run": _run, "stage": "settled", "state": "failed" if not _error.is_empty() else "done",
+		"t0_ms": 0, "ms": _settled_ms, "loading_ms": _loaded_ms, "first_frame_ms": _first_frame_ms,
 		"renderer": RenderingServer.get_current_rendering_method(), "frames_over_100ms": _slow_frames,
 		"worst_frame_ms": snappedf(_worst_ms, 0.1), "map": _map_path.get_file(), "error": _error,
-		"pipelines": _pipe_count if _pipe_last >= 0 else -1})
+		"pipelines": _pipe_count if _pipe_last >= 0 else -1}
+	settled.merge(memory)
+	memory_said = memory_words(memory)
+	memory_warned = memory_warning(memory, physical_mb if physical_mb > 0 else physical_now())
+	if not memory_warned.is_empty():
+		settled["memory_warning"] = memory_warned
+	_append(settled)
 	_prune()
 	_lock.unlock()
+	print("Start-up " + memory_said)
+	if not memory_warned.is_empty():
+		push_warning(memory_warned)
+
+## The game's footprint now, for a log line: {rss_mb, swap_mb, static_mb, video_mb} in MB, -1 where not known (no
+## /proc; the video figure off the main thread, where the renderer's counters are not read).
+func memory_now() -> Dictionary:
+	var own: Dictionary = memory_reader.call() if memory_reader.is_valid() else {}
+	return {"rss_mb": TypedRead.int_of(own, "rss_mb", -1), "swap_mb": TypedRead.int_of(own, "swap_mb", -1),
+		"static_mb": roundi(Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0),
+		"video_mb": roundi(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0) if Threads.main() else -1}
+
+## The settle line's words: "memory: X GB (Godot's own Y, outside it Z, video V)", from memory_now()'s fields.
+static func memory_words(memory: Dictionary) -> String:
+	var rss: int = TypedRead.int_of(memory, "rss_mb", -1)
+	var own: int = TypedRead.int_of(memory, "static_mb", -1)
+	var video: int = TypedRead.int_of(memory, "video_mb", -1)
+	var swap: int = TypedRead.int_of(memory, "swap_mb", -1)
+	var gb := func(mb: int) -> String: return "%.1f GB" % (mb / 1024.0) if mb >= 0 else "?"
+	var words: String = "memory: %s (Godot's own %s, outside it %s, video %s" % [gb.call(rss), gb.call(own),
+		gb.call(rss - own) if rss >= 0 and own >= 0 else "?", gb.call(video)]
+	if swap > 0:
+		words += ", in swap %s" % gb.call(swap)
+	return words + ")"
+
+## The warning for a footprint (resident + swapped) over WARN_SHARE of `physical` MB, or "" (also where unknown).
+static func memory_warning(memory: Dictionary, physical: int) -> String:
+	var rss: int = TypedRead.int_of(memory, "rss_mb", -1)
+	if rss < 0 or physical <= 0:
+		return ""
+	var total: int = rss + maxi(0, TypedRead.int_of(memory, "swap_mb", 0))
+	if total <= WARN_SHARE * physical:
+		return ""
+	return "Start-up memory %.1f GB is over %d %% of this machine's %.1f GB (FIX.821)" % [total / 1024.0,
+		roundi(WARN_SHARE * 100.0), physical / 1024.0]
+
+## The machine's RAM in MB, 0 where the system does not say.
+static func physical_now() -> int:
+	return roundi(TypedRead.num(OS.get_memory_info(), "physical", 0.0) / 1048576.0)
 
 ## Emits `changed` if anything changed since the last call. Main thread, once a frame.
 func poll() -> void:
@@ -690,7 +752,7 @@ func follow_graphics(warm: Dictionary, frame_ms: float, loading: bool) -> void:
 	var state: String = state_of("graphics")
 	var active: bool = TypedRead.flag(warm, "active", false)
 	# The warm-up's own word on whether its pipelines were compiled or came from the caches (ShaderWarmup.progress():
-	# by the time each took), where it gives one, in place of the frames' lengths.
+	# by its stamp and the shader cache's growth, ADR 0242), where it gives one, in place of the frames' lengths.
 	if warm.has("cold") and state == "running":
 		_warm_cold = TypedRead.flag(warm, "cold")
 	if pipelines >= 0 and TypedRead.flag(warm, "counted", false) and not active \

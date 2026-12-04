@@ -72,17 +72,19 @@ static func texture_kind(floor: String) -> int:
 	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)
 
 ## The masonry `materials` gives a room, or "" where it gives none: its walls' family first (the stone they are said to
-## be), then its builders' (CULTURE_MASONRY). MapOverlay.resolve() lays it over the region's and the terrain's, under a
+## be), then its builders' (CULTURE_MASONRY of `culture`: who built the room as the kits know them where a word of the room or
+## its site named them, PlacePeople.read_culture(), facts.json place.people; never the reading's own `materials.culture`).
+## MapOverlay.resolve() lays it over the region's and the terrain's, under a
 ## hand's `masonry` (the user: "the culture overrides the region's masonry"). A crude culture's natural rock only where
 ## `rock_or_region`: in a cave, or over a region that names a masonry; above ground elsewhere a wall of orcs' or trolls'
 ## stands as today (an orc camp in a field was not to be walled in boulders).
-static func masonry_of(materials: Variant, rock_or_region: bool = true) -> String:
+static func masonry_of(materials: Variant, culture: String, rock_or_region: bool = true) -> String:
 	if not materials is Dictionary:
 		return ""
 	var family: String = str(materials.get("family", FAMILY_OF_WALLS.get(str(materials.get("walls", "")), "")))
 	if family in OverlaySchema.MASONRY:
 		return family
-	var by_culture: String = str(CULTURE_MASONRY.get(str(materials.get("culture", "")), ""))
+	var by_culture: String = str(CULTURE_MASONRY.get(culture, ""))
 	return "" if by_culture == "natural" and not rock_or_region else by_culture
 
 ## Whether `materials` states the room's walls uncut in its own words (UNCUT_SAID_WALLS, OWN_WORDS) and its `description`
@@ -136,8 +138,9 @@ static func tent_look(evidence: String) -> String:
 	return CANVAS
 
 ## The tint the kit's pieces of a room's walls take over the room's own colours: its kind's colour, times its tone's,
-## or its culture's where the words give neither. White where nothing is said.
-static func wall_tint(materials: Variant) -> Color:
+## or its builders' (CULTURE_TINTS of `culture`, PlacePeople.read_culture() as for masonry_of()) where the words give neither.
+## White where nothing is said.
+static func wall_tint(materials: Variant, culture: String) -> Color:
 	if not materials is Dictionary:
 		return Color.WHITE
 	var tint: Color = KIND_TINTS.get(str(materials.get("walls", "")), Color.WHITE)
@@ -145,7 +148,7 @@ static func wall_tint(materials: Variant) -> Color:
 	if TONE_TINTS.has(tone):
 		tint *= TONE_TINTS[tone]
 	elif tint == Color.WHITE:
-		tint = CULTURE_TINTS.get(str(materials.get("culture", "")), Color.WHITE)
+		tint = CULTURE_TINTS.get(culture, Color.WHITE)
 	return tint
 
 ## The floors of stone a street's own words may name (its `materials.floor`, the readings'): such a street is paved
@@ -161,7 +164,8 @@ const STREET_COLOURS: Dictionary = {"earth": "7d705b", "sand": "9c957e"}
 const STREET_ROADS: Dictionary = {"earth": "dirt", "sand": "gravel"}
 
 ## What a street is laid in where it is not the paving every street has: "earth", "sand", "cobbles" or "broken", else
-## "". `terrain` the room's, `area` its area's entry of the overlay and `room` its own (either may be null). In order:
+## "". `terrain` the room's, `area` its area's entry of the overlay and `room` its own (either may be null), `culture` who
+## built it where a word of the room or its site named them (PlacePeople.read_culture(), facts.json place.people). In order:
 ## - only a room of terrain CITY is a street;
 ## - the room's own `streets` wins ("paved" keeps its paving, cobbles where its words name cobbles);
 ## - its own words (the readings' `materials.floor`), in any town (FIX.116 (b), (d)): earth, sand, cobbles or broken
@@ -169,9 +173,10 @@ const STREET_ROADS: Dictionary = {"earth": "dirt", "sand": "gravel"}
 ##   text says so");
 ## - else its area's `streets`: the towns a hand has said are not paved (the user, 2026-10-08, of Bree: "the city
 ##   doesn't really have that many paved roads ... make an exception in this case");
+## - else earth where `culture` builds villages of timber (TIMBER_CULTURES, FIX.440);
 ## - else the paving.
 ## Pure; resolve() and GroundModel.room_ground() ask it alike, so the room, the land round it and the distant map agree.
-static func street_floor(terrain: String, area: Variant, room: Variant) -> String:
+static func street_floor(terrain: String, area: Variant, room: Variant, culture: String) -> String:
 	if terrain != "CITY":
 		return ""
 	var own: Dictionary = room if room is Dictionary else {}
@@ -187,7 +192,7 @@ static func street_floor(terrain: String, area: Variant, room: Variant) -> Strin
 	if floor_said in STONE_FLOORS:
 		return ""
 	var stated: String = str((area as Dictionary).get("streets", "")) if area is Dictionary else ""
-	if stated.is_empty() and own.get("materials") is Dictionary and str((own["materials"] as Dictionary).get("culture", "")) in TIMBER_CULTURES:
+	if stated.is_empty() and culture in TIMBER_CULTURES:
 		return "earth"   # a village of timber and earth: its builders' paths are earth (FIX.440)
 	return "" if stated == "paved" else stated
 

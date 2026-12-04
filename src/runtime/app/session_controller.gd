@@ -408,6 +408,9 @@ func setup_link() -> void:
 	ports.ui.account_screen().profile_of = profiles_controller.profile_name_for
 	ports.ui.account_screen().last_played = profiles_controller.last_played_character
 	ports.ui.account_screen().before_play = profiles_controller.before_account_play
+	# Online Play waits until the world can run (ADR 0209 item 3); the offline list never waits.
+	ports.ui.account_screen().world_ready = ports.map.world_ready
+	ports.ui.account_screen().world_progress = ports.map.start_progress
 	hud.add_popup(ports.ui.account_screen())
 	lifecycle.on_link_state(SessionLifecycle.Stage.CONTROL, on_link_state)
 	lifecycle.on_session_state(SessionLifecycle.Stage.CONTROL, on_session_state)

@@ -193,16 +193,9 @@ func dressing_counts() -> String:
 				int(t.get("all|clump", 0)), int(t.get("all|model", 0)), int(t.get("all|grass", 0))])
 	return "%d own pieces, %d extra ranks, %d drawn; %s; cover: %s" % [own, extra, drawn, band, ", ".join(cover)]
 
-## The process's resident memory in MB (Linux: VmRSS of /proc/self/status), 0 where that cannot be read.
+## The process's resident memory in MB (ProcessMemory), 0 where that cannot be read.
 static func resident_mb() -> int:
-	var status := FileAccess.open("/proc/self/status", FileAccess.READ)
-	if status == null:
-		return 0
-	for index: int in range(80):		# /proc files say no length, so no end of file before a read: a count instead
-		var line: String = status.get_line()
-		if line.begins_with("VmRSS:"):
-			return int(line.trim_prefix("VmRSS:").strip_edges().get_slice(" ", 0)) / 1024
-	return 0
+	return maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0)
 
 func dump(args: PackedStringArray) -> Variant:
 	if args.size() >= 2 and args[0] == "sides":

@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.330"]
 owner: "unassigned"
+stage: "gate"
+branch: "fix/821-start-round1"
 ---
 
 # PERF.2 — the game fits the machine's memory and never swaps (room buffer from free RAM)

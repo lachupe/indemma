@@ -264,8 +264,24 @@ func _cam(args: PackedStringArray) -> String:
 			var spot: Variant = way_spot(events.room, args[1])
 			if spot == null:
 				return "no way %s built in room %s" % [args[1], events.room]
-			var to: Vector3 = (spot as Vector3) - app.fps.eye_of(app.actor)
+			# The eyes brought to the way (FIX.879: from where the body stood, 15-20 away at a door, a trapdoor was a speck, and a pillar or a
+			# hill stood between): a stand `#cam way DIR [DISTANCE]` from the opening (3.5 by default, at the room's drawn size), on the side the
+			# body came from, on the floor or land there, the eyes at their height over it.
+			var at: Vector3 = spot
+			var away: Vector3 = app.actor.global_position - at
+			away.y = 0.0
+			if away.length() < 0.1:
+				away = Vector3(0.0, 0.0, 1.0)
+			var stand := Node3D.new()
+			tree.root.add_child(stand)
+			var foot: Vector3 = at + away.normalized() * number.call(2, 3.5) * app.window.drawn_scale(events.room)
+			var floor_y: float = app.actor.global_position.y if args[1] == "up" else at.y
+			foot.y = app.window.shaped.surface_at(foot, floor_y) if app.window.shaped != null else floor_y
+			stand.global_position = foot
 			app.camera_controller.set_first_person(true)
+			app.fps.target = stand
+			app.fps.global_position = app.fps.eye_of(stand)
+			var to: Vector3 = at - app.fps.global_position
 			app.fps.yaw = atan2(-to.x, -to.z)
 			app.fps.pitch = atan2(to.y, Vector2(to.x, to.z).length())
 			app.fps.orient()

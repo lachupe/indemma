@@ -402,6 +402,7 @@ func run() -> void:
 	check_bridge_looks()
 	check_stone_tables()
 	await check_placement()
+	PlacePeople.reset()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -910,6 +911,7 @@ func check_placement() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
+	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})   # the den's builders, as the people step would record them (O1)
 	PropsLayerFixture.lay(overlay, map)
 	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1500,7 +1502,6 @@ func check_trial_default(trial: Dictionary) -> void:
 		and str(NatureKit.trial_trees("1", 2, [])[0]) in ["trees_1119_pine", "trees_1119_fir"],
 		"A named tree leads; Lorien's mix is its mallorns; a conifer wood stands the kit's conifers")
 
-
 ## The trial's further woods (`woods`: Mirkwood and Fangorn, the user, 2026-10-07), switched on: each names its rooms
 ## with what their descriptions say of their trees, none of them a room of another wood; a room that names dead,
 ## gnarled or ancient trees leans on the models for that, the same every time; a dark wood's room gets the kit's trees
@@ -1712,8 +1713,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not asked:
 				asked = true
 				sky = RoomSky.sky_of(catalogue, overlay, id)
-				var patch: Dictionary = overlay.resolve(catalogue, id)
-				culture = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", "")))
+				culture = PlacePeople.kit_culture(catalogue, id)
 			var said: String = RoomProps.appearance_of(name)
 			var spec: Dictionary = RoomProps.kinds()[kind]
 			spec = PropSlots.under_roof(spec, sky, PropLooks.culture_appearance(spec, said, culture))

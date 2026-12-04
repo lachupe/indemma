@@ -10,6 +10,7 @@ extends "res://tests/test_support.gd"
 #   - offline: still not drawn at the list of profiles; drawn once a profile is played;
 #   - online: connecting and a login prompt (`game` "menu") keep it hidden (the log too, unless MapGate.LOGIN_TRANSCRIPT);
 #     `game` "playing" draws it; MUME gone brings the start window and the veil back;
+#   - FIX.862: logged in with no map yet, the card leaves "At the menu" once the character is in; its line once;
 #   - FEAT.195: `game` "void" keeps the world and the HUD, the room panel and the pill say the void, tells keep floating;
 #     the next "playing" is back; a drop to the menu veils it and clears the stale tells;
 #   - FEAT.237: a real run with no start window (--no-profile) is logged in once MMapper speaks, and gated the same;
@@ -113,6 +114,16 @@ func run() -> void:
 	link.feed(session("menu"))
 	await settle()
 	check(start.phase == "in" and hidden(hud) and not hud.console.is_visible_in_tree(), "MUME's login or menu: no map, no UI, no log")
+	# FIX.862: logged in while the map still loads (no room to show yet): the card says the menu, its line once, and
+	# leaves the menu as soon as MUME says the character is in.
+	var menu_line: String = str(AwayWords.of("menu")[1])
+	check(app.catalogue == null and hud.info.title.text == AwayWords.of("menu")[0], "at the menu with no map yet: the card says so: '%s'" % hud.info.title.text)
+	var card_text: String = hud.info.description.get_parsed_text() + "|" + hud.info.exits.get_parsed_text() + "|" + hud.info.title.tooltip_text
+	check(card_text.count(menu_line) == 1, "the away card's line shows once: %s" % card_text)
+	link.feed([[Protocol.CHAR_NAME, {"name": "Idwar"}]])
+	await settle()
+	check(app.game_away.is_empty() and hud.info.title.text != AwayWords.of("menu")[0] and not menu_line in hud.info.exits.get_parsed_text(),
+		"the character in during the load: the card leaves the menu: '%s' / '%s'" % [hud.info.title.text, hud.info.exits.get_parsed_text()])
 	link.feed(session("playing"))
 	await settle()
 	check(start.in_game and drawn(hud), "`game` playing: the map is drawn")

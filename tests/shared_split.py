@@ -16,59 +16,88 @@ import sys
 from pathlib import Path
 
 
+# The most of a test's own log kept (FIX.894): past it the rest is skipped and one line says so. The log is read line by
+# line, never whole: a spewing test once wrote 24.8 GB and a whole read took 20.8 GB of memory.
+KEEP_BYTES = 64 * 1024 * 1024
+
+
 def main() -> int:
     log_path, list_path, exit_code, out = sys.argv[1], Path(sys.argv[2]), int(sys.argv[3]), Path(sys.argv[4])
     names = [line.strip() for line in list_path.read_text().splitlines() if line.strip()]
-    lines = Path(log_path).read_text(errors="replace").splitlines(keepends=True)
     head: list[str] = []  # what came before the first test: the engine's banner, a parse error of the runner
-    between: list[str] = []  # what came between two tests (the runner's drain, TODO T.15): no test's
+    head_bytes = 0
+    between = None  # what came between two tests (the runner's drain, TODO T.15): no test's; appended as it comes
     current = None
-    body: list[str] = []
+    sink = None  # the current test's own log, written as its lines come
+    kept = 0
+    cut = False
     done: list[str] = []
     results = []
     leaks = []
-    for line in lines:
-        if line.startswith("@@shared begin "):
-            current = line.split()[2]
-            body = []
-            continue
-        if line.startswith("@@shared end ") and current is not None:
-            words = line.split()
-            _, _, name, code, seconds, objects = words[:6]
-            errors, late = (int(w) if w.lstrip("-").isdigit() else 0 for w in (words[6:8] + ["0", "0"])[:2])
-            (out / f"{name}.log").write_text("".join(head + body))
-            mark = " TIMEOUT" if code == "124" else ""
-            mark += f" errors={errors}" if errors > 0 else ""
-            mark += f" late={late}" if late > 0 else ""
-            results.append(f"{name} {code} {round(float(seconds))}s{mark}\n")
-            leaks.append(f"{name} {objects} 0 0\n")
-            done.append(name)
-            current = None
-            continue
-        if current is not None:
-            body.append(line)
-        elif done:
-            between.append(line)
-        else:
-            head.append(line)
+
+    def keep(line: str) -> None:
+        nonlocal kept, cut
+        if kept + len(line) > KEEP_BYTES:
+            if not cut:
+                sink.write(f"\nshared_split: this test's log passed {KEEP_BYTES // (1024 * 1024)} MB; the rest is not kept\n")
+                cut = True
+            return
+        sink.write(line)
+        kept += len(line)
+
+    with open(log_path, errors="replace") as source:
+        for line in source:
+            if line.startswith("@@shared begin "):
+                current = line.split()[2]
+                if sink is not None:
+                    sink.close()
+                sink = open(out / f"{current}.log", "w")
+                kept, cut = 0, False
+                for early in head:
+                    keep(early)
+                continue
+            if line.startswith("@@shared end ") and current is not None:
+                words = line.split()
+                _, _, name, code, seconds, objects = words[:6]
+                errors, late = (int(w) if w.lstrip("-").isdigit() else 0 for w in (words[6:8] + ["0", "0"])[:2])
+                sink.close()
+                sink = None
+                mark = " TIMEOUT" if code == "124" else ""
+                mark += f" errors={errors}" if errors > 0 else ""
+                mark += f" late={late}" if late > 0 else ""
+                results.append(f"{name} {code} {round(float(seconds))}s{mark}\n")
+                leaks.append(f"{name} {objects} 0 0\n")
+                done.append(name)
+                current = None
+                continue
+            if current is not None:
+                keep(line)
+            elif done:
+                if between is None:
+                    between = open(out / "shared-between.log", "a")
+                between.write(line)
+            elif head_bytes + len(line) <= KEEP_BYTES:
+                head.append(line)
+                head_bytes += len(line)
+    if between is not None:
+        between.close()
     stopped = current
     if stopped is None:
-        # Ended between tests, or before the first: the first not done is failed, with the whole log, if the
-        # process did not end cleanly after the last.
+        # Ended between tests, or before the first: the first not done is failed, with what came before the first
+        # test, if the process did not end cleanly after the last.
         left = [n for n in names if n not in done]
         if left and (exit_code != 0 or not done):
             stopped = left[0]
-            body = head
+            sink = open(out / f"{stopped}.log", "w")
+            sink.writelines(head)
     if stopped is not None:
         code = exit_code if exit_code != 0 else 1
         mark = " TIMEOUT" if exit_code in (124, 137) else ""
-        (out / f"{stopped}.log").write_text("".join(body if body is not head else head)
-                                              + f"\nshared_split: the runner's process ended in this test (exit {exit_code})\n")
+        mark += " RUNAWAY" if exit_code == 141 else ""
+        sink.write(f"\nshared_split: the runner's process ended in this test (exit {exit_code})\n")
+        sink.close()
         results.append(f"{stopped} {code} 0s{mark}\n")
         done.append(stopped)
-    if between:
-        with open(out / "shared-between.log", "a") as f:
-            f.writelines(between)
     with open(out / "results.txt", "a") as f:
         f.writelines(results)
     with open(out / "leaks.txt", "a") as f:

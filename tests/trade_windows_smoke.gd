@@ -277,9 +277,9 @@ func bare_explorer() -> void:
 		and first.get_text(3) == "flawless, new" and feature.shop.price_of(first) == "≤ 4g 17s" and first.get_text(4) == "≤",
 		"a row keeps number, name, count, condition and price; the ceiling's mark stands apart from the coins")
 	check((top[2] as TreeItem).get_text(1) == "· · ·", "the group rule stands between the groups")
-	check(feature.shop.stock_item(513).get_custom_color(5) == feature.shop.DIMMED and feature.shop.stock_item(513).get_custom_color(1) != feature.shop.DIMMED,
+	check(feature.shop.stock_item(513).get_custom_color(5) == TradeWindows.ShopWindowScript.dimmed_ink() and feature.shop.stock_item(513).get_custom_color(1) != TradeWindows.ShopWindowScript.dimmed_ink(),
 		"a row the purse cannot cover has its price dimmed, not its name (FIX.456)")
-	check(first.get_custom_color(5) != feature.shop.DIMMED, "one it covers is not")
+	check(first.get_custom_color(5) != TradeWindows.ShopWindowScript.dimmed_ink(), "one it covers is not")
 	check(feature.shop.purse_words().begins_with("Purse 5g 3s 40c"), "the purse comes from the character sheet: %s" % feature.shop.purse_words())
 	feature.shop.narrow.text = "great"
 	feature.shop.rebuild_stock()
@@ -546,7 +546,13 @@ func bare_explorer() -> void:
 	check(last_request().get("action") == "char.trophies", "the trophies are asked for once")
 	# FEAT.435: with nothing to show, a short line in place of the table, the search kept.
 	check(not feature.trophies.list.visible and feature.trophies.empty_line.visible and feature.trophies.search.visible
-		and feature.trophies.empty_line.text == "No trophies listed yet · Refresh", "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+		and feature.trophies.empty_line.text.begins_with("No trophies listed yet"), "nothing listed: a short line: %s" % feature.trophies.empty_line.text)
+	# The rule (FIX.857 point 13): the line names Refresh only while Refresh can be pressed.
+	feature.trophies.update_buttons()
+	feature.trophies.rebuild()
+	check(feature.trophies.empty_line.text.contains("Refresh") == (not feature.trophies.refresh_button.disabled),
+		"the empty line names Refresh only while it can be pressed: \"%s\", Refresh %s" % [feature.trophies.empty_line.text,
+		"off" if feature.trophies.refresh_button.disabled else "on"])
 	feed("MMapper.Char.Trophies", {"paged": true, "complete": true, "rows": [
 		{"name": "a hungry wolf", "kills": 12, "knowledgePct": 45},
 		{"name": "the cave troll", "kills": 3, "knowledgePct": 80},

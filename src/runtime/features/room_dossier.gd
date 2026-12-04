@@ -601,8 +601,8 @@ static func look(sources: Sources, id: String) -> Dictionary:
 	var overlay: MapOverlay = sources.overlay
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	add(found, "Region", overlay.region_of(catalogue, id), "overlay regions")
-	add(found, "Culture", patch.get("culture", overlay.place_culture(catalogue, id)), "overlay culture",
-		"the room's own over its area's and its region's")
+	add(found, "Culture", "%s (%s)" % [PlacePeople.of(catalogue, id), PlacePeople.by(catalogue, id)] if not PlacePeople.of(catalogue, id).is_empty() else "",
+		"people.json (bake/folk.py)", "who built the room, and the level of the people step's chain that named them")
 	add(found, "Masonry", str(patch.get("masonry", "")) + (" (hewn)" if bool(patch.get("hewn", false)) else ""), "MaterialRule / overlay")
 	add(found, "Wall kit", patch.get("wall_kit", ""), "WallKitRule")
 	if patch.get("dressing") is Dictionary:

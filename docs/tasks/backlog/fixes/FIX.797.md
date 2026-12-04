@@ -375,6 +375,11 @@ bake/building_fronts.py before_face(): a moved front with a face beyond the line
 its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
 its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
 (red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
+Slice O1 (place.people, 2026-12-03, branch fix/place-people; ADR 0231): who built a room has one owner, bake/folk.py, the release's
+people step before every Godot step (slice 1: the Python readers); slice 2: the game and the Godot bake steps read it through PlacePeople
+(--people on bake facts, edges, ways), MapOverlay.place_culture/area_culture and WallKitRule.culture_of deleted and forbidden; the six tree
+houses' culture lines in readings.json; drawn check tests/place_people_drawn_smoke.gd (needs the bake). Lands after H1, both slices in one
+package. Hand-over: <storage>/houses-sides-1202/o1/PLEASE-LAND-draft.md.
 
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 

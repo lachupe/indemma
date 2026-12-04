@@ -45,6 +45,7 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
+from bake import folk  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
 import props_flag_sets as pfs  # noqa: E402
@@ -241,17 +242,12 @@ RUINED = re.compile(r'\b(?:ruin\w*|collaps\w*|roofless|burn(?:ed|t)|blackened|de
                     r'tumbled|caved)\b')
 ELVEN_REGIONS = ('grey_havens', 'rivendell', 'lorien', 'valinor')
 ELVEN_WORDS = re.compile(r'\b(?:elf|elves|elven|elvish|eldar|silvan|noldor|sindar)\b')
-# A region's people where the reading names no builder; anywhere else Men's (mannish).
-REGION_CULTURE = {'shire': 'shire', 'dunland': 'dunlending', 'goblin_caves': 'orcish', 'dol_guldur': 'orcish',
-                  'moria': 'orcish'}
-# The reading's `provenance.built_by` -> the hut's culture (None: an elven structure, never drawn).
-BUILDER_CULTURE = {'mannish': 'mannish', 'mannish_bree': 'mannish', 'mannish_beorning': 'mannish',
-                   'mannish_rohirrim': 'mannish', 'numenorean': 'mannish', 'dunedain': 'mannish',
-                   'arnorian': 'mannish', 'gondorian': 'mannish', 'mannish_dunlending': 'dunlending',
-                   'dwarven': 'dwarven', 'orcish': 'orcish', 'trollish': 'orcish', 'hobbit': 'shire',
-                   'elven': None, 'elven_noldor': None, 'elven_sindar': None, 'elven_silvan': None, 'silvan': None}
 # A people's kind of hut: the appearances of data/props/rules.json `hut` (ObjectDwellings.build_hut()).
-HUT_LOOK = {'mannish': 'timber', 'dunlending': 'round', 'dwarven': 'stone', 'orcish': 'lean_to', 'shire': 'shire'}
+HUT_LOOK = {'mannish': 'timber', 'dunland': 'round', 'dwarven': 'stone', 'orc': 'lean_to', 'troll': 'lean_to', 'hobbit': 'shire'}
+# The peoples whose structures are never drawn as a hut beside a room (no mannish huts in elven places, ADR 0126).
+ELVEN_PEOPLES = ('elven', 'silvan')
+# {overlay key: people} the frontage reads (None: data/world/people.json, bake/folk.py recorded()); a test sets its own.
+PEOPLE = None
 STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
 # Several huts seen (a village's, a hold's): one of them a room leaves the others to be drawn.
@@ -296,22 +292,15 @@ def builders(reading):
             yield str(who or ''), str(what or '').lower(), str(row[3])
 
 
-def hut_culture(reading, region):
-    """(culture, why) of a hut beside a room: the builder the reading names for the hut (on any basis, a guess
-    included), else for the room as a whole (not on a guess), else the region's people. culture None: an elven
-    structure (never drawn). Hobbit work is the Shire's look only in the Shire (hobbit-holes and their kind belong to
-    the Shire only); elsewhere it is drawn as Men's."""
-    rows = [r for r in builders(reading) if r[0] in BUILDER_CULTURE]
-    for who, what, basis in [r for r in rows if HUT_WORDS.search(r[1])] + \
-            [r for r in rows if not r[1] and r[2] in ('stated', 'implied', 'lore', 'context')]:
-        culture = BUILDER_CULTURE[who]
-        if culture == 'shire' and region != 'shire':
-            return 'mannish', 'built by hobbits (%s) outside the Shire: drawn as Men\'s' % basis
-        if region == 'shire' and culture not in ('shire', None):
-            # The Shire's dwellings are its own (hobbit-holes and the Shire's buildings), whoever the words say built them.
-            return 'shire', 'in the Shire (the words: built by %s, %s)' % (who, basis)
-        return culture, 'built by %s (%s)' % (who, basis)
-    return REGION_CULTURE.get(region, 'mannish'), 'the region\'s people (%s)' % (region or 'no region')
+def hut_culture(key):
+    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people (bake/folk.py, the one
+    owner of place.people, O1), as a row of HUT_LOOK (a people with none of its own by its `size_as` row: Dunedain, Rohan, Beorning huts
+    are Men's), Men's where none is known. culture None: an elven people's (never drawn)."""
+    people = folk.people_of(key, PEOPLE)
+    if people in ELVEN_PEOPLES:
+        return None, 'built by %s: never a hut' % people
+    row = people if people in HUT_LOOK else folk.size_as(people) if people else 'mannish'
+    return (row if row in HUT_LOOK else 'mannish'), 'the room\'s people (%s)' % (people or 'none known')
 
 
 # MMapper's grid: north is +y, east +x (an exit north leads to y + 1).
@@ -367,7 +356,7 @@ def hut_look(culture, said):
     look = HUT_LOOK[culture]
     if culture == 'mannish' and STONE_WORDS.search(said):
         look = 'stone'
-    elif culture in ('mannish', 'dunlending') and LEAN_WORDS.search(said):
+    elif culture in ('mannish', 'dunland') and LEAN_WORDS.search(said):
         look = 'lean_to'
     return look + ('_ruined' if RUINED.search(said) and look != 'lean_to' else '')
 
@@ -394,7 +383,7 @@ def frontage_look(kind, culture, said, key=''):
     if kind == 'hut':
         return hut_look(culture, said)
     stone = bool(STONE_WORDS.search(said) or re.search(r'\bbrick', said)) or culture == 'dwarven'
-    if kind == 'house' and culture == 'shire':
+    if kind == 'house' and culture == 'hobbit':
         if RUINED.search(said):
             return 'shire_ruined'
         return 'shire_stone' if stone else model_pool.pool_pick(HOUSE_SHIRE, key)
@@ -402,7 +391,7 @@ def frontage_look(kind, culture, said, key=''):
     if RUINED.search(said):
         return look + '_ruined'
     if kind == 'house' and look == 'timber':   # a Dunlending house is their longhouse, never Bree's cottage (the user, 2026-11-07)
-        look = 'dunland' if culture == 'dunlending' else model_pool.pool_pick(HOUSE_TIMBER, key)
+        look = 'dunland' if culture == 'dunland' else model_pool.pool_pick(HOUSE_TIMBER, key)
     return look
 
 
@@ -435,14 +424,14 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'the room is the %s itself (%s)' % (kind, room.get('name', ''))}
     said = ' '.join(str(p.get(f, '')) for f in ('what', 'where', 'e')).lower()
     if region in ELVEN_REGIONS:
-        elven = ELVEN_WORDS.search(said) or any(BUILDER_CULTURE.get(w, '') is None for w, _, _ in builders(reading))
+        elven = ELVEN_WORDS.search(said) or folk.people_of(key, PEOPLE) in ELVEN_PEOPLES
         return {'skip': 'an elven region (%s): no mannish huts in elven places%s' % (
             region, '; the words describe an elven structure' if elven else '')}
     city = city_house(mm, rid)
     if city is not None and town_houses.town_house(city[1]) is None:      # ADR 0128: never a cottage in a city to cover a gap
         return {'skip': 'a room of the city of %s: no cottage in a city, and no town house of its people yet (%s, docs/model-requests.md)' % (
             city[0], town_houses.MODEL_GAPS.get(city[1], city[1]))}
-    culture, why = hut_culture(reading, region)
+    culture, why = hut_culture(key)
     if culture is None and city is None:
         return {'skip': 'the words describe an elven structure (%s)' % why}
     if FAR.search(said):

@@ -189,7 +189,7 @@ func _draw() -> void:
 		var rect: Rect2 = entry["rect"]
 		draw_style_box(_style, rect)
 		draw_string(font, rect.position + Vector2(PAD.x, PAD.y + font.get_ascent(FONT_SIZE)), text,
-			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, HudStyle.TITLE)
+			HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, HudStyle.ink(null, &"title"))
 
 ## A hold as Game › Key hints words it.
 static func hold_name(seconds: float) -> String:
