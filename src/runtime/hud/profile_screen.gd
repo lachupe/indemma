@@ -73,7 +73,7 @@ var ring_tint := Color(0.24, 0.8, 0.82)
 ## profile cannot be deleted from under itself.
 var active_slug: String = ""
 
-var title := HudStyle.label("Profiles", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Profiles", HudStyle.WINDOW_SIZE, &"title")
 var picker := VBoxContainer.new()
 var list := ItemList.new()
 var continue_button := Button.new()
@@ -103,7 +103,7 @@ var cancel_button := Button.new()
 var selection_row := HBoxContainer.new()
 var selection_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var confirm_row := HBoxContainer.new()
-var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.WARNING)
+var confirm_label := HudStyle.label("", HudStyle.SMALL_SIZE, &"warning")
 var confirm_yes := Button.new()
 var confirm_no := Button.new()
 ## The profile the "Move aside?" confirmation names (FIX.772 P1): the one it acts on, whatever is selected by then.
@@ -125,7 +125,7 @@ var body_previous := Button.new()
 var body_next := Button.new()
 ## Discovery mode and its options (FEAT.9).
 var discovery := DiscoverySection.new()
-var problem := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var problem := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var create_button := Button.new()
 var back_button := Button.new()
 ## What a new profile starts from (FEAT.9, ProfileStore.START_*): Defaults, My profile or Another profile, by index.
@@ -139,7 +139,7 @@ var _other_slugs: Array[String] = []
 var copies: Dictionary[String, CheckBox] = {}
 ## The other profile's map knowledge as well: off to begin with, since it is progress, not a setting.
 var copy_knowledge := CheckBox.new()
-var start_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var start_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Where the rules' files are (CommandRunner.root): the aliases, bindings, variables and buttons copied.
 var rules_root: String = ScriptRun.players(InputProfile.ROOT)
 ## The MUME character the creation view makes a profile for, from the character select (TODO 11.10), or "": Back
@@ -379,7 +379,7 @@ func build_creation() -> void:
 	creation.add_child(foot)
 
 func add_field(grid: GridContainer, text: String, control: Control) -> void:
-	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, HudStyle.DIM))
+	grid.add_child(HudStyle.label(text, HudStyle.SMALL_SIZE, &"text_dim"))
 	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var dropdown := control as OptionButton
 	if dropdown != null:

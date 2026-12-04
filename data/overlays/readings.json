@@ -3,6 +3,36 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:8992574": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Short Pier (1731), \"This is a short wooden pier reaching out into the Gulf of Lhun\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "water_sides": ["north", "south", "west"]}
+		},
+		"mume:11570877": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Pier on the Bruinen (7989), \"Formed of perfectly fitting stained oak planks, the pier provides a breathtaking view of the river\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "water_sides": ["east", "south", "west"]}
+		},
+		"mume:3270833": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Abandoned Jetty (9739), \"The remnants of an old loading bay sway gently over the waters ... this pier\"; disused, a few planks fell",
+			"waterfront": {"deck": "planks", "kind": "jetty", "ruined": true, "water_sides": ["west"]}
+		},
+		"mume:4305904": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Abandoned Landing (15903), \"A small ruined wooden pier runs a few yards out into the water\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "ruined": true, "water_sides": ["north"]}
+		},
+		"mume:16511885": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Landing in the Forest (119475), \"A small wooden construction rests firmly on the sloping bank here, reaching into the current ... can still serve as a landing\"",
+			"waterfront": {"deck": "planks", "kind": "landing", "water_sides": ["south"]}
+		},
+		"mume:7750956": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Windblown Jetty (1732, the Grey Havens), \"This short jetty leads toward a tall lighthouse ... constructed from the natural rocks of the harbour\"; the Grey Havens frame's sea stands under its decks (frame_land.make())",
+			"waterfront": {"deck": "stone", "kind": "jetty", "water_sides": ["east", "west"]}
+		},
 		"mume:16689298": {"hand": [{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [0.0, 6.8], "facing": 180.7, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}, {"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [-6.6, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}], "curated": true},
 		"mume:12886739": {"hand": [{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-6.5, 3.5], "facing": 118.3, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"the few tree roots that are visible\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [6.5, -2.5], "facing": 291.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"the few tree roots that are visible\"", "drop": 0.0}], "curated": true},
 		"mume:16325637": {"hand": [{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-6.5, 2.5], "facing": 111.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [6.5, -2.5], "facing": 291.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-1.5, -3.5], "facing": 23.2, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}], "curated": true},

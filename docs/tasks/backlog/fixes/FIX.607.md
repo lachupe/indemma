@@ -62,3 +62,7 @@ Implemented: nothing (census and pictures only)
 Validation: none (no bake)
 Next action: pictures of the narrow list's top 20 for the user's call
 Blockers / unverified: the census reads the shipped land, not the planes stage's inputs (no dump without a bake)
+
+## Under FIX.365 (2026-12-03)
+
+Acceptance item of FIX.365 (P0, room.floor, one owner): this is a kind of bake/verify.py guarantee_faults()'s read-back list, closed when its kind reads 0 broken on a release.

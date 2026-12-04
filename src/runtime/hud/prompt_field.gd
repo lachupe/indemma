@@ -14,7 +14,7 @@ extends PanelContainer
 ## The typed text, for the Command waiting on it.
 signal answered(text: String, command: String)
 
-var caption := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
 ## The Command run with the answer.
 var command: String = ""

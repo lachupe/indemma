@@ -140,13 +140,12 @@ static func resolve_key(layout: MapLayout, key: String) -> String:
 		return str(layout.server_ids.get(key.trim_prefix(OverlayKeys.SERVER_PREFIX), ""))
 	return key if layout.rooms.has(key) else ""
 
-## The cells of a frame, on any level, left empty where a room of it stood on MMapper's grid --
-## taken out into a space of its own, or stacked by the local layout onto another storey -- that
-## (in the world: taken into an instance; a room the world draws elsewhere leaves land, ADR 0187)
-## no footprint covers and that stand in a town: flanked on two sides at least by rooms of the frame
-## that are streets or buildings, or by a space drawn there. Until the filler exists
-## (docs/current/map-layout.md, "Drawing a space") each is drawn as a closed building
-## mass. Anywhere else a hole is left empty.
+## The cells of a frame, on any level, left empty where a room stood on MMapper's grid that was taken
+## into a frame of its own (left_for_another_frame(): an instance, the building whose inside it is), that no
+## footprint covers and that stand in a town: flanked on two sides at least by rooms of the frame that are
+## streets or buildings, or by a space drawn there. Each is drawn as a closed building mass (MapWindow.build_mass(),
+## LocalSpaceRoot.build_masses()). Anywhere else, and wherever a room was only moved within the frame that draws
+## it, the cell is the frame's open ground (ADR 0187).
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	if layout.claimed.holes.has(frame):
 		var kept: Array[Vector3i] = []
@@ -165,15 +164,12 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 			# A house drawn as a model is the whole building: the cells its inner rooms left on MMapper's grid are land, no closed box beside it (FEAT.271).
 			if layout.frames.spaces[space]["parent"] == MapLayout.WORLD and not house_model(layout, space):
 				for room: String in layout.frames.spaces[space]["claimed"]:
-					# ADR 0187 (the user, 2026-11-30: "The room was moved, why should there be anything at all?"): a room the world
-					# itself draws elsewhere -- a miniature's realised into it -- leaves no trace at its old cell, which is land. Only a
-					# room taken into an instance leaves its house's closed box in the town. (A room a hand or a rule moved in the
-					# world, places.moved, left a box here too until FIX.732: that path is gone.)
-					if layout.drawn_frame(layout.space_of(room)) != MapLayout.WORLD:
+					if left_for_another_frame(layout, frame, room):
 						candidates[layout.mmapper_cell(room)] = true
 	elif layout.frames.spaces.has(frame) and not house_model(layout, frame):      # (a model house's own frame has no closed box either: it stood on the land beside the model)
 		for room: String in layout.frames.spaces[frame]["claimed"]:
-			candidates[layout.mmapper_cell(room)] = true
+			if left_for_another_frame(layout, frame, room):
+				candidates[layout.mmapper_cell(room)] = true
 	# A group's rooms stand where a hand packed them (R4): the cells round them inside the rectangle they fill are the
 	# group's ground, as a miniature's footprint's were, and not holes to fill with a building's mass.
 	var packed: Array[Rect2] = []
@@ -219,6 +215,18 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	found.sort()
 	layout.claimed.holes[frame] = found
 	return found.duplicate()
+
+## Whether room `room`, claimed in `frame` (its own or a space nested in it), left its MMapper cell there for a frame of its
+## own: drawn in an instance, whose building the closed box at that cell stands for (holes()). The one rule for every frame,
+## the world's and a space's alike (ADR 0187, the user, 2026-11-30: "The room was moved, why should there be anything at
+## all?"): a room the frame itself draws elsewhere -- moved by a hand or a rule within it, or a miniature's realised into
+## it -- leaves no trace, its old cell the frame's open ground. FIX.565: in a town space only the world's rule held, and
+## the cell a hand moved The Old Tower Street (11545) off in Tharbad stood as a closed box house (MAPEDIT.825, 921).
+static func left_for_another_frame(layout: MapLayout, frame: StringName, room: String) -> bool:
+	var space: StringName = layout.space_of(room)
+	if space == frame:
+		return false
+	return layout.drawn_frame(space) != frame and layout.frame_of(room) != frame
 
 ## Whether a cell of a frame lies under its ground: under storey 0 in the world, under its front's storey in a space
 ## (`front_level`). No building of the frame stands there (holes()).

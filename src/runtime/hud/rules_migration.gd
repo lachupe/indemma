@@ -13,11 +13,20 @@ extends RefCounted
 # FEAT.394 adds a fourth (migrate_includes()): the shipped defaults that were the user's own habits moved into the
 # include file `aza`, so a rules folder that was in use before gets `#include aza` in the Core's aliases.txt, once; a
 # new player's folder starts with the shipped core alone.
+# FEAT.478 adds a fifth (cycle_line_of()): its slice 2 deleted `#window transcript` (Ctrl+T's old toggle) and `#hints`
+# (the key hints' hold), so a player's own lines that name them are rewritten to `#cycle view` and `#peek reveal`, once.
+# FEAT.479 adds a sixth (stat_line_of()): a key bound to `#stat` (Ctrl+P, which sent `stat` and only blinked the figures)
+# peeks MUME's stat while held, `#peek stat`, once (the user, 2026-12-04: "Ctrl+P does not work. First of all, i wanted
+# it also to be numpad enter, but ok, keep both").
 
 ## The marker the pass leaves in the rules' folder.
 const MARK: String = "rules-migrated-feat365"
 ## The marker of FEAT.366's pass (`#examine_dialog` to `#examine`).
 const MARK_EXAMINE: String = "rules-migrated-feat366"
+## The marker of FEAT.478's pass (`#window transcript` to `#cycle view`, `#hints` to `#peek reveal`).
+const MARK_CYCLE: String = "rules-migrated-feat478"
+## The marker of FEAT.479's pass (a key's `#stat` to `#peek stat`).
+const MARK_STAT: String = "rules-migrated-feat479"
 ## The marker of FEAT.368's pass (gags.txt to `#gag` actions).
 const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
@@ -99,6 +108,24 @@ static func line_of(line: String) -> String:
 static func examine_line_of(line: String) -> String:
 	return replace_word(line, "#examine_dialog", "#examine")
 
+## One line rewritten by FEAT.478's pass: the deleted `#window transcript` is `#cycle view`, and `#hints` is
+## `#peek reveal`, which runs on the key's press and ends on its release, so a `hold:` before it goes.
+static func cycle_line_of(line: String) -> String:
+	var out: String = replace_word(line, "#window transcript", "#cycle view")
+	if out.contains("#hints"):
+		out = replace_word(out, "#hints", "#peek reveal")
+		var bind: int = out.find("hold:")
+		if bind >= 0 and out.find("#peek reveal") > bind:
+			out = out.substr(0, bind) + out.substr(bind + 5)
+	return out
+
+## One line rewritten by FEAT.479's pass: a binding's `#stat` is `#peek stat` (held, MUME's stat in the lower right).
+## Only bindings: an alias or a button that sends `#stat` reads the figures again, as before.
+static func stat_line_of(line: String) -> String:
+	if not line.strip_edges().begins_with("#bind"):
+		return line
+	return replace_word(line, "#stat", "#peek stat")
+
 ## `word` replaced where it stands as a whole command word (not "#closed", not "#keystone").
 static func replace_word(text: String, word: String, by: String) -> String:
 	var out: String = text
@@ -122,7 +149,9 @@ static func run(root: String) -> PackedStringArray:
 	if folder == null:
 		return said
 	for pass_info: Array in [[MARK, line_of, "the old key table's #do, #close and #keys rewritten"],
-			[MARK_EXAMINE, examine_line_of, "#examine_dialog rewritten to #examine"]]:
+			[MARK_EXAMINE, examine_line_of, "#examine_dialog rewritten to #examine"],
+			[MARK_CYCLE, cycle_line_of, "#window transcript rewritten to #cycle view, #hints to #peek reveal"],
+			[MARK_STAT, stat_line_of, "a key's #stat rewritten to #peek stat"]]:
 		var mark: String = root.path_join(str(pass_info[0]))
 		if FileAccess.file_exists(mark):
 			continue

@@ -70,7 +70,7 @@ const SEGMENTS: int = 5
 const NAME_GAP: float = 2.0
 ## The pools' colours, muted and earthy rather than the orbs' saturated ones: dried blood, slate
 ## and olive.
-## The default preset's (HudPalettePresets "charcoal": brick, slate, moss); the bars themselves draw the palette's
+## The default palette's (data/ui/themes/claude.json: brick, slate, moss); the bars themselves draw the palette's
 ## &"hp", &"mana" and &"moves" tokens (VitalBar.configure_token()).
 const HP_COLOUR := Color(0.659, 0.275, 0.231)
 const MANA_COLOUR := Color(0.337, 0.439, 0.549)

@@ -17,7 +17,7 @@ const DOWN: float = 0.68
 ## The Zone shown, "" for none, and those waiting: [key, words].
 var zone: String = ""
 var waiting: Array[Array] = []
-var label := HudStyle.label("", HudStyle.BODY_SIZE, HudStyle.TEXT)
+var label := HudStyle.label("", HudStyle.BODY_SIZE, &"text")
 var _age: float = 0.0
 
 func _init() -> void:
@@ -25,7 +25,7 @@ func _init() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	add_theme_stylebox_override("panel", HudStyle.panel(Color(HudStyle.DENSE, 0.88), 9.0, true))
+	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 9.0, true, 0.88))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(label)
 	set_process(false)

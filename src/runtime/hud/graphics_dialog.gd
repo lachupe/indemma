@@ -96,7 +96,7 @@ var renderer_choice: String = "auto"
 ## Where the values are kept: RendererChoice.CFG but in a test.
 var path: String = RendererChoice.CFG
 
-var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 ## The groups' headings and rows, in order.
 var row_box := VBoxContainer.new()
 var close_button := Button.new()

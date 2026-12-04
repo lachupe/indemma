@@ -144,6 +144,12 @@ static func built_floor(map: MapLayout, id: String) -> bool:
 		return false
 	return true
 
+## Whether a room is a building's (a hut, a house, a shanty), whatever its floor: a built floor plate of its own (built_floor()) or the
+## land levelled under a hand's building model (MapLayout.house_floor()). The one test of "a building stands here" for what keeps
+## off buildings (Placement.keep_clear_of_buildings(): the big rocks of Hidden Islet, 4336, through the Shanty's wall, review E10).
+static func building(map: MapLayout, id: String) -> bool:
+	return built_floor(map, id) or map.house_floor(id)
+
 ## Whether the land is the room's ground (one ground, 2026-10-17 part D): a room of the world's storey 0 in a cell the bake
 ## owns, not a deck the grid does not hold (a bridge's: is_fixed()), and open ground -- fields, woods, hills, mountains,
 ## roads, a settlement's streets, water and shallows, a squeezed room, a room with a way down. The land draws its ground;

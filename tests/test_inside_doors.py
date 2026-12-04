@@ -51,7 +51,6 @@ class LevelledSpaceDoor(unittest.TestCase):
 
     def test_the_threshold_is_held_at_the_level_not_the_plane(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
-        os.environ.setdefault("PYTHONHASHSEED", "0")          # room_planes imports planes_faces, which asserts the bake's pin; nothing here hashes
         import room_planes
         box = {"west": 0, "east": 9, "south": 0, "north": 9}
         land = np.full((10 * doors.FINE, 10 * doors.FINE), 14.27)

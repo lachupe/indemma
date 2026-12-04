@@ -308,6 +308,11 @@ static func door_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
 		return NAN
 	return RectIndex.room_transform(layout, outside, MapLayout.WORLD, origin).origin.y
 
+## The floor an inset mouth (inset()) stands at: its door's floor, and a way up out of a river's sill over it, where the land stage cut its
+## pocket into the bank at that sill (the way's BankMouth.SILL; bake/mouth_land.py mouth_floor(), FIX.645).
+static func mouth_floor(root: LocalSpaceRoot, origin: Vector3i) -> float:
+	return door_floor(root, origin) + float(root.entry.get(BankMouth.SILL, 0.0))
+
 ## The floor of the room outside the model's way in, in the root's frame, where that room is a room of a miniature drawn in
 ## the world (MapLayout.realised(): its rectangle in the frame round it, its own floor, as the room view's `miniature`); NAN
 ## for any other.
@@ -698,7 +703,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 			var floor_local: float = on_floor
 			where.ground = func(local: Vector3) -> float: return maxf(float(land.call(local)), floor_local)
 	elif footing == Placement.Footing.INTO_FACE:
-		var floor_y: float = door_floor(root, origin)
+		var floor_y: float = mouth_floor(root, origin) if set_in else door_floor(root, origin)
 		# A free-standing piece to_side() stood on the land of the side line (a waymark, a thicket) keeps that level before a face:
 		# at the room's floor it stood under the land there (112378 N, 112132 W, FIX.531).
 		var on_land: bool = icon.has_meta(AT_SIDE) and not icon.kind in INSET_ICONS

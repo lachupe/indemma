@@ -148,10 +148,10 @@ func console_checks() -> void:
 
 	# Output arrives in chunks that are not aligned to lines.
 	console.write("one\ntwo\nthr")
-	check(console._lines.size() == 2, "only completed lines are committed")
+	check(console.all_lines().size() == 2, "only completed lines are committed")
 	check(console._pending == "thr", "the unfinished line is held back")
 	console.write("ee\n")
-	check(console._lines.size() == 3 and console._lines[2] == "three", "a split line is reassembled")
+	check(console.all_lines().size() == 3 and console.all_lines()[2] == "three", "a split line is reassembled")
 
 	# A prompt has no trailing newline and stays visible as the last line.
 	console.write("HP:Fine> ")
@@ -177,7 +177,7 @@ func console_checks() -> void:
 		print("session smoke: this display server has no clipboard, so what Ctrl+C put there is not read back")
 
 	check(console._pending.is_empty(), "a notice finishes the line in progress")
-	check(console._lines.size() == 5, "the prompt and the notice are both kept")
+	check(console.all_lines().size() == 5, "the prompt and the notice are both kept")
 
 	check(console.transcript.custom_minimum_size.y >= console.line_height() * ConsolePanel.VISIBLE_LINES,
 		"at least VISIBLE_LINES lines fit on screen")
@@ -197,8 +197,8 @@ func console_checks() -> void:
 
 	for index: int in range(ConsolePanel.SCROLLBACK_LINES + 50):
 		console.write("line %d\n" % index)
-	check(console._lines.size() == ConsolePanel.SCROLLBACK_LINES, "scrollback is capped")
-	check(console._lines[-1] == "line %d" % (ConsolePanel.SCROLLBACK_LINES + 49), "the newest line is kept")
+	check(console.all_lines().size() == ConsolePanel.SCROLLBACK_LINES, "scrollback is capped")
+	check(console.all_lines()[-1] == "line %d" % (ConsolePanel.SCROLLBACK_LINES + 49), "the newest line is kept")
 
 	await sorted_colour_checks(console)
 	await selection_checks(console)
@@ -232,7 +232,7 @@ func sorted_colour_checks(console: ConsolePanel) -> void:
 ## top of a full scrollback, and reading another tab; once let go of, the kept lines go.
 func selection_checks(console: ConsolePanel) -> void:
 	await process_frame
-	check(console._lines.size() == ConsolePanel.SCROLLBACK_LINES, "the scrollback is full, so every new line trims one")
+	check(console.all_lines().size() == ConsolePanel.SCROLLBACK_LINES, "the scrollback is full, so every new line trims one")
 	console.transcript.select_all()
 	await process_frame
 	var selected: String = console.transcript.get_selected_text()
@@ -240,7 +240,7 @@ func selection_checks(console: ConsolePanel) -> void:
 	for index: int in 30:
 		console.write("more %d\n" % index)
 	await process_frame
-	check(console._lines.size() == ConsolePanel.SCROLLBACK_LINES, "the stored scrollback is still capped")
+	check(console.all_lines().size() == ConsolePanel.SCROLLBACK_LINES, "the stored scrollback is still capped")
 	check(console.transcript.get_selected_text() == selected,
 		"the selection survives old lines being trimmed while it is held")
 	check("more 29" in console.transcript.get_parsed_text(), "and the new lines are shown below it")
@@ -273,7 +273,7 @@ func selection_checks(console: ConsolePanel) -> void:
 	await process_frame
 	check(console.transcript.get_paragraph_count() == ConsolePanel.SCROLLBACK_LINES,
 		"once the selection is let go of, the label is back to the scrollback: %d paragraphs" % console.transcript.get_paragraph_count())
-	check(console.transcript.get_parsed_text().begins_with(console._lines[0]),
+	check(console.transcript.get_parsed_text().begins_with(console.all_lines()[0]),
 		"and begins with the oldest line kept: %s" % console.transcript.get_parsed_text().left(40))
 
 	# Ctrl+V with the command line out of edit mode brings it back and pastes there.

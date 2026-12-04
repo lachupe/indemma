@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/chooser-types"
 ---
 
 # FIX.797 — One model record per place: what a hand or the words say is drawn; nothing dropped or swapped silently (root cause 2026-12-02)
@@ -298,20 +300,6 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
-Regression on w7 (the laptop's after views, 2026-12-03): step 3a deleted the 111 space `model` lines the waves wrote, and the one
-chooser (DoorLook.entrance_model()/house_look()) then drew generic huts and sheds: 972 W Small_Cabin, 1896 N Hobbit_Two_Wing, 580 S
-Village_Timber, 2840 N Hobbit_Stone_Cottage, 17882 W the Treehouse (gone). fix/restore-house-models puts the 111 back (their FEAT.271
-evidence kept; the waves still write none) and drops 3a's OneChooser ratchet until the chooser picks as well. Step 2: the census's
-types (type_of(): Treehouse, Hobbit_Two_Wing, Village_Timber, Farmhouse...) move INTO the one chooser with their pools; only then do
-lines lose their model, with before/after views first. 3b, H2b and 3c-1 are held (the Coordinator).
-Lesson (the Coordinator, 2026-12-03): a migration that deletes hand or hand-layer lines needs its before/after views BEFORE it lands.
-Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
-INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
-beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:
-bake/building_fronts.py before_face(): a moved front with a face beyond the line (land more than FACE_KEEP 1.0 over its floor under
-its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
-its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
-(red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
 Slice 3a (2026-12-03, houses session): fix/one-chooser-fronts @ 65d29862d. house_spaces writes no way-in `model`; 111 rule rows migrated
 (restore <storage>/houses-sides-1202/chooser-3a/deleted-space-models.json). The chooser (DoorLook.entrance_model()) picks every rule front.
 Slice 3 (far law, ADR 0215 section 3): fix/far-law @ 2fdc2b4f1: buildings follow the trees' size_far, no hold.
@@ -357,7 +345,36 @@ Migration rule (approved by the Coordinator, 2026-12-03, following ADR 0216 "nev
 where the one chooser picks that same model; every other keeps it with a note of who chose it (rooms: 35 dropped, 223 kept; the 111
 space lines: 23 drop, 88 keep once fix/restore-house-models merges). Waits on the trial bake's 30 before/after views
 (<storage>/houses-sides-1202/step2/views.md); then 3d-2 deletes type_of, VARIANTS and their crc32.
-
+Regression on w7 (the laptop's after views, 2026-12-03): step 3a deleted the 111 space `model` lines the waves wrote, and the one
+chooser (DoorLook.entrance_model()/house_look()) then drew generic huts and sheds: 972 W Small_Cabin, 1896 N Hobbit_Two_Wing, 580 S
+Village_Timber, 2840 N Hobbit_Stone_Cottage, 17882 W the Treehouse (gone). fix/restore-house-models puts the 111 back (their FEAT.271
+evidence kept; the waves still write none) and drops 3a's OneChooser ratchet until the chooser picks as well. Step 2: the census's
+types (type_of(): Treehouse, Hobbit_Two_Wing, Village_Timber, Farmhouse...) move INTO the one chooser with their pools; only then do
+lines lose their model, with before/after views first. 3b, H2b and 3c-1 are held (the Coordinator).
+Lesson (the Coordinator, 2026-12-03): a migration that deletes hand or hand-layer lines needs its before/after views BEFORE it lands.
+Slice H1 (2026-12-03, branch fix/chooser-types, ADR 0232; Fable's review, the Coordinator's decision): a rule's model lives in the house
+census, data/overlays/house_census.json (OverlaySchema.HOUSE_CENSUS_LAYER, right under the hand layer in MapOverlay.DEFAULTS), written only
+by tools/house_waves.py write_census(). `house_waves.py --census-move` moved 223 room `house_model` lines (the step-2 223, mume:3790258's
+house_inside words staying on its hand line) and 102 space `model` lines (the restore's 88 and the 14 legend homes write_apart() had put
+under the user's "legendhome" words) out of layout_hand.json, dropped the 23 the chooser draws alike, and took the 111 `model` keys out of
+tools/place_by_hand/houses.json. Pictures do not move (<storage>/houses-sides-1202/h1/: probe_models before/after identical for 223 rooms,
+102 spaces and the whole map's house_models; the 23 dropped: the chooser's fresh pick is their own file, 23/23; space_dump --all identical;
+room_fingerprint 0 of 339 rooms differ). place_by_hand.who_chose() is the closed list (a MAPEDIT or FIX id, the user's words, `by`; a rule's
+words never) and write_layer() refuses the rest; FIX.736's wave_written()/waves_model() deleted; write_apart() writes the census. Model pick:
+a declared mirror, DoorLook.pool_pick() and model_pool.pool_pick() held to tests/fixtures/pool_pick.json on both sides; building.in_place_model
+moved to stage 4 (the game reading the record: FIX.849). entrance_models_smoke (now tier map) reads the drawn nodes: 12 lines drawn nowhere
+before and after (FIX.851, tests/drawn_models_ratchet.json). The rest of the rule output in the hand layer: FIX.850. The 16 moved room lines
+whose census row is no longer `in place` (their model kept as moved): 9 refused rows (A Small Garden fp:13ec924502f8, fp:1fbce660c853,
+fp:a4acf387f558; Josie's Smial fp:28b4735502d8; Earthen Cottage mume:11999839, mume:16086090, mume:5079313; Old Pantry mume:12950900,
+mume:2273859) and 7 rooms of `apart` legend homes (Entranceway fp:7aadcb5a49a4, fp:7f8bc5389a83, fp:8bd96b44e114, fp:94c83e8ed808;
+Colourful Study fp:b362b1a6fa8f, fp:cf04d5e50fca, fp:fb6dab6fee0c) (<storage>/houses-sides-1202/h1/refused-rows.txt).
+Slice moved-front-floor (2026-12-03, branch fix/moved-front-floor): 7816 E's Ruined_Cabin, drawn nowhere in the pictures, was drawn
+INSIDE the land: the bake's `moved` last resort (ADR 0216, no seat laid) stood its front on the side line at the floor (77), its body
+beyond the line where the land climbs from 80 to 90 (window-built trace: <storage>/houses-sides-1202/moved-7816/FINDINGS.md). Fix at the source:
+bake/building_fronts.py before_face(): a moved front with a face beyond the line (land more than FACE_KEEP 1.0 over its floor under
+its box) stands inside its room before the face (`inside`, `back`), clear of the core and of other houses; on open land or water it keeps
+its doorway. Drawn check: building_fronts_census `land_over_base`, building_fronts_smoke fails a moved front buried more than 1.5
+(red only for 7816 E on the bake before this branch: NEEDS BAKE). Pictures of 7816 E and the H2b five after the package's bake.
 Slice O1 (place.people, 2026-12-03, branch fix/place-people; ADR 0231): who built a room has one owner, bake/folk.py, the release's
 people step before every Godot step (slice 1: the Python readers); slice 2: the game and the Godot bake steps read it through PlacePeople
 (--people on bake facts, edges, ways), MapOverlay.place_culture/area_culture and WallKitRule.culture_of deleted and forbidden; the six tree

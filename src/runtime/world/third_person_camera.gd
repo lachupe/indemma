@@ -35,7 +35,7 @@ const CLOSEST: float = 1.5
 const CLEAR: float = 0.3
 const FROM: float = 0.25
 ## The land's cut along the line of sight in third person (world_terrain.gdshader's `cut_under`, `cut_away`): land is cut
-## only where it rises over the line from the figure's middle (SightClear.MIDDLE) to the eye, to CUT_UNDER under it at
+## only where it rises over the line from the figure's middle (SightCone.MIDDLE) to the eye, to CUT_UNDER under it at
 ## the most (the high view's 1.6, a low line's ground lay inside it and the cut opened the plain ground in front of the
 ## camera), from CUT_FROM off the figure, wholly from CUT_FULL (the high view's 4 and 10: a crest just behind the figure
 ## was never cut).

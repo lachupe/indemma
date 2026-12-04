@@ -43,8 +43,9 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	var peeks: Peeks = hud.peeks
-	check(not peeks.rows.is_empty() and peeks.rows.has("keys") and "keys" in peeks.groups.get("reveal", PackedStringArray()),
-		"the HUD registers its peeks, the key hints among them and in Alt's reveal: %s" % [peeks.rows.keys()])
+	var reveal: PackedStringArray = peeks.groups.get("reveal", PackedStringArray())
+	check(peeks.rows.has("keys") and peeks.rows.has("times") and "keys" in reveal and "times" in reveal,
+		"the HUD registers its peeks, the key hints and the lines' times (FEAT.485) among them and in Alt's reveal: %s" % [peeks.rows.keys()])
 	var before: Dictionary = rects(hud)
 	for peek_name: String in peeks.rows:
 		holds_by_its_row(peeks, peeks.rows[peek_name])
@@ -89,10 +90,11 @@ func holds_by_its_row(peeks: Peeks, peek: Peeks.Peek) -> void:
 		check(not shown[0], "%s: not shown before %.2f s" % [peek.name, after])
 	peeks.tick(step * 2.0)
 	check(shown[0], "%s: shown once held %.2f s" % [peek.name, after])
-	# Let go at once: it stays its min_show, then goes.
+	# Let go at once: it stays its min_show, then goes. A peek shown at once showed at the press, `step * 2` ago.
 	let_go(KEY_ALT)
-	if peek.min_show > step:
-		peeks.tick(peek.min_show - step)
+	var shown_for: float = step * 2.0 if after == 0.0 else 0.0
+	if peek.min_show > step + shown_for:
+		peeks.tick(peek.min_show - step - shown_for)
 		check(shown[0], "%s: still shown inside its least time %.2f s" % [peek.name, peek.min_show])
 	peeks.tick(step * 2.0)
 	check(not shown[0], "%s: gone after the release and its least time" % peek.name)

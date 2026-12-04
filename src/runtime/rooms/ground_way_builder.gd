@@ -220,45 +220,11 @@ static func as_rock(mesh: ArrayMesh) -> ArrayMesh:
 	rock_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	return rock_mesh
 
-## A way down's mouth in the land: a flat dark opening of MOUTH_RADIUS at `centre` (the ground's height there) ringed with
-## stones standing on it, their feet sunk to meet the slope round (a pit's wall rises many units within a stride). Named "Mouth".
+## A way down's mouth in the land: a dark opening about MOUTH_RADIUS round at `centre` (the ground's height there) and the stones of its
+## rim, as every way's end looks (WayMouth.land_mouth(), fact way.mouth). Named "Mouth".
 const MOUTH_RADIUS: float = 1.1
 static func mouth(parent: Node3D, centre: Vector3, dark: bool = true) -> Node3D:
-	var node := Node3D.new()
-	node.name = "Mouth"
-	parent.add_child(node)
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var count: int = 10
-	for k: int in range(count):
-		var angle: float = TAU * k / count
-		var at := Vector3(centre.x + cos(angle) * (MOUTH_RADIUS + 0.25), centre.y - 0.35, centre.z + sin(angle) * (MOUTH_RADIUS + 0.25))
-		box(st, at, Vector3(-sin(angle), 0.0, cos(angle)), Vector3(0.55, 1.1, 0.7), STONE.darkened(0.08 * (k % 3)))
-	var shade := SurfaceTool.new()
-	shade.begin(Mesh.PRIMITIVE_TRIANGLES)
-	# The opening's dark (OpeningDark.fan(), FIX.715): the fan's rim in its vertex colour, 0 at the middle, 1 round the edge.
-	var middle := Vector3(centre.x, centre.y + 0.12, centre.z)
-	for k: int in range(count):
-		var a0: float = TAU * k / count
-		var a1: float = TAU * (k + 1) / count
-		for p: Vector3 in [middle, Vector3(centre.x + cos(a0) * MOUTH_RADIUS, middle.y, centre.z + sin(a0) * MOUTH_RADIUS),
-				Vector3(centre.x + cos(a1) * MOUTH_RADIUS, middle.y, centre.z + sin(a1) * MOUTH_RADIUS)]:
-			shade.set_color(Color.BLACK if p == middle else Color.WHITE)
-			shade.add_vertex(p)
-		# And the other way round, so that it shows from above whichever way the winding reads.
-		for p: Vector3 in [middle, Vector3(centre.x + cos(a1) * MOUTH_RADIUS, middle.y, centre.z + sin(a1) * MOUTH_RADIUS),
-				Vector3(centre.x + cos(a0) * MOUTH_RADIUS, middle.y, centre.z + sin(a0) * MOUTH_RADIUS)]:
-			shade.set_color(Color.BLACK if p == middle else Color.WHITE)
-			shade.add_vertex(p)
-	for builder: SurfaceTool in ([st, shade] if dark else [st]):
-		builder.generate_normals()
-		var view := MeshInstance3D.new()
-		view.name = "Stones" if builder == st else "Dark"
-		view.mesh = builder.commit()
-		view.material_override = WayMaterial.plain(Color.WHITE, WayMaterial.STONE) if builder == st else OpeningDark.fan(STONE)
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.add_child(view)
-	return node
+	return WayMouth.land_mouth(parent, centre, MOUTH_RADIUS, dark)
 
 ## The height of the profile at `along` units from its first point.
 static func height_at(points: PackedVector3Array, along: float) -> float:
@@ -863,7 +829,7 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 	var said: String = RoomWaysBuilder.hand_model(view, direction)
 	if said == "built":
 		return ""
-	var material: String = str(anchor.get("way_material", RoomWays.material_for("stairs", "", [view.terrain])))
+	var material: String = str(anchor.get("way_material", ""))   # the record's (RoomWays.material_for(), once, in the bake)
 	var pieces: Array[String] = RoomWaysBuilder.model_pieces(view, "stairs", material, said)
 	if pieces.is_empty():
 		return ""

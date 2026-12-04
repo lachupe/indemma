@@ -1,11 +1,15 @@
 #include "tt_language.h"
 
+#include "guard.h"
+
 #include "mumeproto/TtKeys.h"
 #include "mumeproto/TtScript.h"
 
 #include <godot_cpp/variant/array.hpp>
 #include <godot_cpp/variant/packed_int32_array.hpp>
+#include <godot_cpp/variant/utility_functions.hpp>
 
+#include <exception>
 #include <string>
 
 namespace godot {
@@ -67,6 +71,15 @@ Dictionary pattern_of(const mumeproto::TtRulePattern &pattern) {
 	return out;
 }
 
+// Runs `body`; an exception pushes one error and gives `fallback(why)` instead (FIX.823: nothing escapes into Godot).
+template <typename F, typename G>
+auto guarded(const char *method, F &&body, G &&fallback) -> decltype(body()) {
+	return guarded_call(body, [method, &fallback](const String &why) -> decltype(body()) {
+		UtilityFunctions::push_error("TtLanguage.", method, " failed: ", why);
+		return fallback(why);
+	});
+}
+
 Dictionary rule_of(const mumeproto::TtRule &rule) {
 	Dictionary out;
 	out["kind"] = String(mumeproto::ttRuleVerb(rule.kind));
@@ -99,6 +112,23 @@ void TtLanguage::_bind_methods() {
 }
 
 Dictionary TtLanguage::read(const String &text) {
+	return guarded("read", [&text]() { return read_unguarded(text); }, [](const String &why) {
+		Dictionary failed;
+		failed["line"] = 0;
+		failed["column"] = 0;
+		failed["severity"] = String("error");
+		failed["message"] = "the reader failed: " + why;
+		Array diagnostics;
+		diagnostics.push_back(failed);
+		Dictionary out;
+		out["rules"] = Array();
+		out["classes"] = Array();
+		out["diagnostics"] = diagnostics;
+		return out;
+	});
+}
+
+Dictionary TtLanguage::read_unguarded(const String &text) {
 	const mumeproto::TtRuleSet set = mumeproto::readTtRules(utf8(text));
 	Array rules;
 	for (const auto &rule : set.rules) {
@@ -129,13 +159,21 @@ Dictionary TtLanguage::read(const String &text) {
 }
 
 String TtLanguage::normalize_key(const String &name) {
-	const auto key = mumeproto::normalizeTtKey(utf8(name));
-	return key ? from_utf8(*key) : String();
+	return guarded(
+			"normalize_key", [&name]() {
+				const auto key = mumeproto::normalizeTtKey(utf8(name));
+				return key ? from_utf8(*key) : String();
+			},
+			[](const String &) { return String(); });
 }
 
 String TtLanguage::check_verb(const String &name) {
-	const auto why = mumeproto::checkIndemmaVerbName(utf8(name));
-	return why ? from_utf8(*why) : String();
+	return guarded(
+			"check_verb", [&name]() {
+				const auto why = mumeproto::checkIndemmaVerbName(utf8(name));
+				return why ? from_utf8(*why) : String();
+			},
+			[](const String &why) { return "the check failed: " + why; });
 }
 
 } // namespace godot

@@ -2330,7 +2330,7 @@ func turf_walled(id: String) -> bool:
 	var key: String = buildings.key_of(id)
 	if not key.is_empty() and roofing.roofs.has(key):
 		var lid: MapRoof = roofing.roofs[key]
-		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not current in lid.rooms)
+		return is_instance_valid(lid) and lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
 	# A miniature's lids are its root's (LocalSpaceRoot): Maggot's Farm's hobbit house.
 	var root: LocalSpaceRoot = local_spaces.space_roots.get(catalogue.layout.space_of(id)) as LocalSpaceRoot if catalogue != null else null
 	if root == null or not is_instance_valid(root):
@@ -2338,7 +2338,7 @@ func turf_walled(id: String) -> bool:
 	for lid_key: Variant in root.roofs:
 		var lid: MapRoof = root.roofs[lid_key]
 		if is_instance_valid(lid) and id in lid.rooms:
-			return lid.has_meta("turf_model") and (lid.house_inside or not current in lid.rooms)
+			return lid.has_meta("turf_model") and (lid.house_inside or not lid.holds(current))
 	return false
 
 ## What the rooms' edge rule reads of this window (EdgeLayer.owns_side()).

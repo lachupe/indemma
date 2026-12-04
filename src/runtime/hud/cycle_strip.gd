@@ -49,7 +49,7 @@ func show_options(list_name: String, options: PackedStringArray, candidate: Stri
 func candidate() -> String:
 	for child: Node in row.get_children():
 		var word := child as Label
-		if word != null and word.theme_type_variation == HudPalette.LABEL_VARIATIONS.find_key(&"accent"):
+		if word != null and word.theme_type_variation == UiTheme.LABEL_VARIATIONS.find_key(&"accent"):
 			return word.text.to_lower()
 	return ""
 

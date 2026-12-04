@@ -3,7 +3,7 @@
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
 #   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake | --bake-from=OUT] [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
-#                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
+#                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
 #     waits first in the queue with NO worktree, checks the disk floor (DISK_FLOOR_GB), then makes <main>-NAME-landing on
 #     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
@@ -22,13 +22,19 @@
 # copied into data/world (bake_from.py adopt), readings_sides.json is built again on them, and the --bake route goes on from its verify:
 # bake/release.sh --from=10 (world_bake.py --verify, the store push), the props layer when stale, one commit, the gate. `--bake-from-tip=SHA`
 # names the tip when HEAD is not it (tools/land_package.sh: the package's merge of one branch).
+# WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
+# 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
+# package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
+# --package-status) and runs tests or a bake (anything but `--no-tests` without --bake) is refused, exit 2, before it waits
+# in the queue and again once it holds it; `--after-package=MIN` instead waits OUTSIDE the queue for the package's end. Client
+# and other tool branches ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3).
 # Older modes still work (and are the ones to delete once the coordinator stops using "picked"; see docs/manual/landing.md):
 # no mode picks the tests the changes need (tools/pick_tests.py), `--tests=a,b` adds named tests, `--full`, `--all-fast`.
 #
 # What one call does, in order: waits for `.git/landing-queue.lock` (one landing at a time merges, tests and pushes, since
 # 2026-10-03: five landings tested at once froze the machine); merges origin/main into the branch (conflicts in TODO.md and
 # the old generated task views are dropped and TODO.md rebuilt; tests/architecture_allowlist.json and architecture_smoke.gd
-# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py; anything else stops with exit 3); brings what the merge changed into this checkout
+# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
@@ -61,6 +67,7 @@
 #   --show-tests   print the tests this branch would get (tools/pick_tests.py --explain against main) and stop
 #   --wait         minutes to wait for the push lock someone else holds (default 20)
 #   --queue-wait   minutes to wait for the landing queue (default 120)
+#   --after-package  minutes to wait, outside the landing queue, for a live package to end (else a landing with tests is refused)
 #   --dry-run      merge and test, then stop before the lock: nothing pushed, no CHANGELOG commit
 #
 # A lock held by land.sh names its pid; when that process is gone (same host, the pid dead or reused), the lock is moved
@@ -68,8 +75,10 @@
 # reported, and its owner is asked.
 #
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
-# failed; 2 lock not taken; 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
-# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch. Each landing appends a line to
+# failed; 2 lock not taken (or refused beside a live package, R2); 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
+# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch; 6 under the disk
+# floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
+# finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
 # tried against a scratch bare repository.
 set -uo pipefail
@@ -78,7 +87,7 @@ source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
 changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 bake_from="" bake_tip="" allow_stale=0
-land_sha="" land_name="" passed=()
+land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
   case "$argument" in
@@ -99,12 +108,16 @@ for argument in "$@"; do
     --show-tests) show=1 ;;
     --wait=*) wait_min="${argument#--wait=}" ;;
     --queue-wait=*) queue_wait_min="${argument#--queue-wait=}" ;;
+    --after-package=*) after_package_min="${argument#--after-package=}" ;;
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
     --changelog=*) changelog_text="${argument#--changelog=}" ;;
     --changelog-file=*) changelog_file="${argument#--changelog-file=}" ;;
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
+    # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
+    --sha|--name|--session|--tests|--bake-from|--bake-from-tip|--wait|--queue-wait|--after-package|--changelog|--changelog-file|--mmapper)
+      echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
 done
@@ -127,6 +140,29 @@ fi
 # Only the designated integrator lands (ROLE in machine.conf, AGENTS.md "Integrate"): exit 5 before any git step.
 (( dry )) || require_integrator land.sh
 
+[[ -z "$after_package_min" || "$after_package_min" =~ ^[0-9]+$ ]] || { echo "land.sh: --after-package=MIN takes whole minutes" >&2; exit 5; }
+
+# R2 (the header): a live package that is not this landing's own keeps every landing with tests or a bake out of the queue.
+# $1 `before` (not yet in the queue: --after-package waits here, outside it) or `held` (the queue was just taken: a package that
+# started meanwhile still wins). The one check of the rule; the package's own land.sh carries GODOT_SLOT_PACKAGE and passes.
+keep_out_beside_a_package() {
+  [[ "${LAND_QUEUE_HELD:-}" != 1 ]] || return 0
+  (( notests && ! bake )) && return 0
+  local busy
+  busy="$(tools/godot_slot.sh --package-status 2>/dev/null)" || return 0
+  if [[ "$1" == before && -n "$after_package_min" ]]; then
+    echo "land.sh: $busy; waiting OUTSIDE the landing queue for its end, $after_package_min min at most (--after-package)"
+    tools/godot_slot.sh "--package-wait=$(( after_package_min * 60 ))" > /dev/null 2>&1 \
+      || { echo "land.sh: the package still runs after $after_package_min min; nothing done (run again)" >&2; exit 2; }
+    busy="$(tools/godot_slot.sh --package-status 2>/dev/null)" || return 0
+  fi
+  echo "land.sh: REFUSED: $busy. While a package is live only text lands beside it (--no-tests, no bake): ride the next" >&2
+  echo "land.sh: batch, or land after it (--after-package=MIN waits outside the landing queue; landing-tool and bake-pipeline" >&2
+  echo "land.sh: branches land alone between packages, R3). R2, docs/manual/landing.md" >&2
+  exit 2
+}
+keep_out_beside_a_package before
+
 common="$(cd "$(git rev-parse --git-common-dir)" && pwd)"
 main_checkout="$(dirname "$common")"
 # --sha=SHA --name=NAME (FIX.789): the landing worktree is made here, AFTER this landing is first in the queue and the disk
@@ -137,9 +173,10 @@ if [[ -n "$land_sha$land_name" ]]; then
   [[ -n "$land_sha" && "$land_name" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "land.sh: --sha=SHA goes with --name=NAME (letters, digits, . _ -)" >&2; exit 5; }
   exec 9>>"$common/landing-queue.lock"
   if ! flock -n 9; then
-    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    echo "land.sh: waiting in the landing queue (no worktree made yet) behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
     flock -w $(( queue_wait_min * 60 )) 9 || { echo "land.sh: the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
   fi
+  keep_out_beside_a_package held
   source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
   disk_floor_ok "$main_checkout" "the landing worktree for $land_name" || exit 6
   land_wt="$(dirname "$main_checkout")/$(basename "$main_checkout")-$land_name-landing"
@@ -165,17 +202,9 @@ if ! git diff --quiet || ! git diff --cached --quiet; then
   exit 5
 fi
 
-# S1b: in a worktree, the import cache, the packs and the native libraries must be there; else set up once, or stop.
-ready_or_stop() {
-  [[ -z "${WORKTREE_READY_SKIP:-}" && -x tools/worktree_setup.sh ]] || return 0
-  tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "land.sh: $(cat "$1"); running tools/worktree_setup.sh once"
-  tools/worktree_setup.sh > "$1.setup" 2>&1
-  tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "land.sh: NOT READY (not a test failure): $(cat "$1")" >&2
-  exit 75
-}
-ready_or_stop "$TMPDIR/land-ready-$$.txt"
+# S1b: in a worktree, the import cache, the packs and the native libraries must be there; else set up once, or stop
+# (ready_or_stop, tools/lib/machine.sh: the gate's and run_all.sh's one check).
+ready_or_stop "$TMPDIR/land-ready-$$.txt" land.sh
 
 # The branch on the remote must be in HEAD: a worktree whose local branch is behind (or beside) its pushed copy would
 # land the old commits and then delete the branch (2026-11-25: FIX.632 shots landed nothing). Pull or rebase first.
@@ -374,9 +403,11 @@ trap 'cleanup_exit; exit 130' INT TERM
 if [[ "${LAND_QUEUE_HELD:-}" != 1 ]]; then
   exec 9>>"$common/landing-queue.lock"
   if ! flock -n 9; then
-    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown)"
+    # R7: tools/package_status.py reads this line (and "first in the landing queue") from a package's land.log: keep its form.
+    note "waiting in the landing queue behind: $(cat "$common/landing-queue.owner" 2>/dev/null || echo unknown) (since $EPOCHSECONDS)"
     flock -w $(( queue_wait_min * 60 )) 9 || { note "the landing queue was not free within ${queue_wait_min} min" >&2; exit 2; }
   fi
+  keep_out_beside_a_package held
 fi
 echo "$session $(date '+%Y-%m-%d %H:%M') $branch (land.sh pid $$)" > "$common/landing-queue.owner"
 note "first in the landing queue"
@@ -446,6 +477,14 @@ finish_conflicted_merge() {
   fi
   if git diff --name-only --diff-filter=U | grep -q -x 'docs/adr/INDEX.md'; then
     python3 tools/adr_index.py merge && git add -- docs/adr/INDEX.md && note "ADR index merged by tools/adr_index.py"
+  fi
+  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
+  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
+  # changed differently on both sides stays a conflict.
+  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
+    python3 tools/facts.py merge > /dev/null \
+      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
+      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
   fi
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
@@ -656,13 +695,15 @@ for round in 1 2 3; do
   if [[ "$remote" == origin && "$(git -C "$main_checkout" symbolic-ref --short -q HEAD)" == main && ! -e "$common/MERGE_HEAD" ]]; then
     old_main="$(git -C "$main_checkout" rev-parse HEAD)"
     git -C "$main_checkout" fetch -q origin
-    if git -C "$main_checkout" merge -q --ff-only origin/main 2>/dev/null; then
+    if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
       ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background ) \
-        || note "tools/sync_checkout.sh in the shared checkout did not finish (above); run it there by hand" >&2
+        || checkout_behind="tools/sync_checkout.sh in the shared checkout did not finish (its NOT FINISHED line above)"
     else
-      note "the shared checkout's main could not fast-forward (local changes in the way?); left as it was" >&2
+      # FIX.740: git's own words name the files in the way; never a quiet note (the user's checkout sat 10 commits behind).
+      while IFS= read -r line; do note "RED: $line" >&2; done <<< "$ff_said"
+      checkout_behind="the shared checkout's main could not fast-forward (git, above)"
     fi
   fi
   mm_after
@@ -691,6 +732,13 @@ for round in 1 2 3; do
     else
       note "the branch is not on main; the worktree is left" >&2
     fi
+  fi
+  # FIX.740: landed and pushed, but the user's checkout is not where main is: the last lines say so, and exit 7.
+  if [[ -n "$checkout_behind" ]]; then
+    note "RED: LANDED $landed on origin, but $checkout_behind" >&2
+    note "RED: the shared checkout $main_checkout is at $(git -C "$main_checkout" rev-parse --short HEAD), origin/main at $landed;" \
+      "move what is in the way, then: (cd $main_checkout && tools/sync_checkout.sh --to=origin/main)" >&2
+    exit 7
   fi
   exit 0
 done

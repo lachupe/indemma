@@ -86,7 +86,7 @@ const SPACES: String = "res://data/overlays/layout_hand.json"
 ## cover (OverlaySchema.READINGS_GROUND_LAYER, data only) and the waterfronts
 ## (OverlaySchema.READINGS_PLACE_LAYER, data only) and the places' cultures (data/overlays/place_culture.json, tools/place_culture.py: a place's culture for its rooms that read none) over them, under readings.json; the readings' materials
 ## (OverlaySchema.READINGS_MATERIALS_LAYER, TODO Y.21) over them, under readings.json, so a hand's `masonry` wins. The readings'
-## ceilings (OverlaySchema.READINGS_CEILINGS_LAYER, TODO FEAT.18) over them, under readings.json, so a hand's `ceiling_rise` wins. The vast places' envelopes (OverlaySchema.PLACES_ENVELOPES_LAYER, TODO FEAT.29) over the ceilings, under readings.json, so a hand's `ceiling_rise` or `envelope` wins. The readings' climbs (OverlaySchema.READINGS_CLIMBS_LAYER, TODO FIX.125) over them, under readings.json and the hand layer, so a hand's `climb` wins. The seeds lie lowest, right over the regions: Pandora's first positions (OverlaySchema.PANDORA_SEED_LAYER; the user, 2026-11-01: Pandora only seeds positions) and the Pandora-era relief reading's climbs and scales (RELIEF_CLIMBS_LAYER, RELIEF_SCALE_LAYER), so every reading and every hand line wins over them. The Pandora layers (pandora.json, pandora_surface.json) and the ways readings' (readings_ways.json) were retired 2026-10-24 (FEAT.109) into the hand layer; on 2026-11-02 the Pandora lines among them moved out to the seed layer, the ways readings' stayed.
+## ceilings (OverlaySchema.READINGS_CEILINGS_LAYER, TODO FEAT.18) over them, under readings.json, so a hand's `ceiling_rise` wins. The vast places' envelopes (OverlaySchema.PLACES_ENVELOPES_LAYER, TODO FEAT.29) over the ceilings, under readings.json, so a hand's `ceiling_rise` or `envelope` wins. The readings' climbs (OverlaySchema.READINGS_CLIMBS_LAYER, TODO FIX.125) over them, under readings.json and the hand layer, so a hand's `climb` wins. The seeds lie lowest, right over the regions: Pandora's first positions (OverlaySchema.PANDORA_SEED_LAYER; the user, 2026-11-01: Pandora only seeds positions) and the Pandora-era relief reading's climbs and scales (RELIEF_CLIMBS_LAYER, RELIEF_SCALE_LAYER), so every reading and every hand line wins over them. The Pandora layers (pandora.json, pandora_surface.json) and the ways readings' (readings_ways.json) were retired 2026-10-24 (FEAT.109) into the hand layer; on 2026-11-02 the Pandora lines among them moved out to the seed layer, the ways readings' stayed. The house census (OverlaySchema.HOUSE_CENSUS_LAYER, FIX.797 H1) lies right under the hand layer, over readings.json: the models a rule chose, which a hand's model overrides.
 const DEFAULTS: Array[String] = [FoundLayer.PATH, REGIONS, OverlaySchema.PANDORA_SEED_LAYER,
 	OverlaySchema.RELIEF_CLIMBS_LAYER, OverlaySchema.RELIEF_SCALE_LAYER, OverlaySchema.READINGS_SIDES_LAYER,
 	OverlaySchema.PROPS_LAYER, OverlaySchema.READINGS_WATER_LAYER,
@@ -97,7 +97,7 @@ const DEFAULTS: Array[String] = [FoundLayer.PATH, REGIONS, OverlaySchema.PANDORA
 	OverlaySchema.READINGS_GROUND_LAYER,
 	OverlaySchema.READINGS_PLACE_LAYER, "res://data/overlays/place_culture.json",
 	OverlaySchema.READINGS_MATERIALS_LAYER, OverlaySchema.READINGS_CEILINGS_LAYER, OverlaySchema.PLACES_ENVELOPES_LAYER,
-	OverlaySchema.READINGS_CLIMBS_LAYER, READINGS, SPACES,
+	OverlaySchema.READINGS_CLIMBS_LAYER, READINGS, OverlaySchema.HOUSE_CENSUS_LAYER, SPACES,
 	OverlaySchema.READINGS_PLACES_OVER_LAYER]
 
 ## The generated list of the shipped layers, docs/current/overlay-layers.md (tools/overlay_layers.gd writes it,
@@ -481,10 +481,13 @@ func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
 		found = ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")), description, result.get("materials"),
 			stated, read_builders)
 		ComplexRule.lay(result, complex, found)
+	# Its place states its walls: a complex, or a region's masonry (Moria's worked dwarven halls; MasonryRule.in_rock()).
+	var region_states: bool = region_patch is Dictionary and (region_patch as Dictionary).has("masonry")
 	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
 		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
-		CaveRule.applies_to(terrain) or (region_patch is Dictionary and (region_patch as Dictionary).has("masonry")), found, complex,
-		builders, read_builders)
+		CaveRule.applies_to(terrain) or region_states, found, complex, builders, read_builders,
+		MasonryRule.in_rock(terrain, not complex.is_empty() or region_states,
+			str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else ""))
 	if str(masonry["masonry"]).is_empty():
 		result.erase("masonry")
 	else:

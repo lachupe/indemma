@@ -363,6 +363,7 @@ func map_checks() -> void:
 	var spot: Vector3 = app.walker.player_spot("5", app.body_came_from)
 	check(flat(horse.global_position).distance_to(flat(spot)) < 0.1 and actor.saddle.mount == horse,
 		"which carries the player to their place in the next room")
+	await remount_checks(app)
 	# The player's death, then the relocation.
 	app.vitals.receive("Char.Vitals", {"position": "standing"})
 	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "death", "actor": "you", "text": "You are dead! Sorry..."})
@@ -374,3 +375,73 @@ func map_checks() -> void:
 	check(actor.target() == "rest", "after the relocation the pose is Char.Vitals' again: %s" % actor.target())
 	app.queue_free()
 	await process_frame
+
+## FIX.868, MUME's lines live in Bree: thrown by the pony ("ZBLAM!"), the daze, the remount, then a step. The
+## figure is knocked out of the saddle, MUME has the player riding again (Char.Vitals `ride`, Room.Chars "ridden by
+## you"), and the next step carries the player into the next room in the pony's saddle, never the pony alone.
+func remount_checks(app: Node3D) -> void:
+	var actor: EntityView = app.actor
+	var pony_line: String = "A pony is standing here, ridden by you."
+	app.room_chars.apply_set([{"id": 90, "name": "a pony", "type": "npc", "position": "standing", "desc": pony_line}])
+	app.vitals.receive("Char.Vitals", {"position": "standing", "ride": true})
+	var pony: EntityView = app.occupants.views.get(90)
+	check(pony != null and actor.saddle.mount == pony, "remount: the player rides the pony")
+	await process_frame
+	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown",
+		"target": "A pony", "text": "ZBLAM! A pony doesn't want you riding him anymore."})
+	check(actor.saddle.mount == null, "remount: ZBLAM throws the player out of the saddle")
+	# "You shake off your daze ..." and "You find and remount a pony, and begin to ride again.": the remount is a `self`
+	# event, and the player is back in the saddle of the pony Room.Chars pairs them with.
+	for frame: int in range(3):
+		await process_frame
+	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "self", "phase": "remounted", "actor": "you",
+		"target": "a pony", "text": "You find and remount a pony, and begin to ride again."})
+	check(actor.saddle.mount == pony and actor.target() == "ride", "remount: the remount line seats the player again: %s" % actor.target())
+	check(await settled_in(actor, pony), "remount: on the pony's back" + saddle_state(actor, pony))
+	# Thrown again, and no remount line (a mapper without the pattern): the step alone must carry the figure.
+	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown",
+		"target": "A pony", "text": "ZBLAM! A pony doesn't want you riding him anymore."})
+	for frame: int in range(3):
+		await process_frame
+	# The step north: the next room's Set (the pony "ridden by you"), then the position.
+	app.room_chars.apply_set([{"id": 91, "name": "a pony", "type": "npc", "position": "standing", "desc": pony_line}])
+	app.navigator.confirm_room("1")
+	var carried: EntityView = app.occupants.views.get(91)
+	check(carried != null and actor.saddle.mount == carried, "remount: after the step the player sits the pony: %s" % str(actor.saddle.mount))
+	await wait_for(RoomOccupants.mover(actor))
+	var spot: Vector3 = app.walker.player_spot("1", app.body_came_from)
+	check(flat(actor.global_position).distance_to(flat(spot)) < 0.3,
+		"remount: the player's figure reaches the next room: %s, the spot %s" % [str(actor.global_position), str(spot)])
+	check(await settled_in(actor, carried), "remount: in the pony's saddle" + saddle_state(actor, carried))
+	# Thrown again, and the step the other way round: the position first, then the Set.
+	app.combat_feed.receive("MMapper.Combat.Event", {"kind": "refused", "actor": "you", "detail": "thrown",
+		"target": "A pony", "text": "ZBLAM! A pony doesn't want you riding him anymore."})
+	for frame: int in range(3):
+		await process_frame
+	app.navigator.confirm_room("5")
+	app.room_chars.apply_set([{"id": 92, "name": "a pony", "type": "npc", "position": "standing", "desc": pony_line}])
+	carried = app.occupants.views.get(92)
+	await wait_for(RoomOccupants.mover(actor))
+	spot = app.walker.player_spot("5", app.body_came_from)
+	check(flat(actor.global_position).distance_to(flat(spot)) < 0.3,
+		"remount: position first, the figure reaches the next room too: %s, the spot %s" % [str(actor.global_position), str(spot)])
+	check(await settled_in(actor, carried), "remount: position first, in the pony's saddle" + saddle_state(actor, carried))
+
+## Whether `rider` comes to sit `mount`'s back within a few seconds, by the clock: the mount ends its walk, turns to rest
+## and settles its gait over frames that are long under load, and the rider is set on the saddle each frame after it.
+func settled_in(rider: EntityView, mount: EntityView) -> bool:
+	if mount == null:
+		return false
+	var until: int = Time.get_ticks_msec() + 5000
+	while Time.get_ticks_msec() < until:
+		if seated(rider, mount):
+			return true
+		await process_frame
+	return seated(rider, mount)
+
+## What a failed seat check shows: the rider's mount, pose and distance from the seat.
+static func saddle_state(rider: EntityView, mount: EntityView) -> String:
+	if mount == null:
+		return ": no mount in the room"
+	var seat: Vector3 = mount.saddle.saddle_point() - Vector3(0.0, rider.saddle.seat_height(), 0.0)
+	return ": sits %s, pose %s, %.3f from the seat" % [str(rider.saddle.mount == mount), rider.target(), rider.global_position.distance_to(seat)]

@@ -1,11 +1,13 @@
 ---
 id: "FIX.385"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "a0d136938a9b 2026-12-04"
+proven: "a0fb20a58b6f 2026-12-04 scripts_compile_smoke"
 ---
 
 # FIX.385 — Tests: one compile pass first, and stop the run when it fails
@@ -21,9 +23,9 @@ Evidence: test audit 2026-11-07 (arch:~/mume/storage/test-audit-2026-11-07/REPOR
 
 ## Handoff / resume
 
-Updated: 2026-11-07 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: pick it up as part of a test-cleanup track
+Updated: 2026-12-03 CET
+Commit: branch fix/test-infra-wide
+Implemented: tests/run_all.sh runs scripts_compile_smoke first and alone when it is among the tests; red, the other Godot tests are not run nor counted (OUT/not-compiled.txt) and only the compile errors are shown
+Validation: test_quick_gate Runner.test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run
+Next action: land with fix/test-infra-wide
 Blockers / unverified: none

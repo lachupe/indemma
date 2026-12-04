@@ -29,7 +29,9 @@ case "$command" in
     [[ "${1:-}" == -- ]] && shift
     job_name_ok "$name" && (( $# )) || usage
     dir="$(job_dir)"; mkdir -p "$dir"
-    what="$*"
+    # The record keeps each argument whole and shows how (printf %q): `--session "Release train"` reads back as one
+    # argument, never as two words (FIX.856).
+    what="$(printf '%q ' "$@")"; what="${what% }"
     work_slice_prepare
     work_priority
     set -- "${work_wrap[@]}" "${work_prio[@]}" "$@"
@@ -46,7 +48,10 @@ case "$command" in
     JOBS_DIR="$dir" detach bash -c 'source "$1/tools/lib/job.sh"; name="$2"; log="$3"; what="$4"; shift 4; job_begin "$name" "$log" "$what" || exit 2
       "$@" & child=$!
       trap "kill -TERM $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP
-      wait "$child"; code=$?; job_end "$code"; exit "$code"' \
+      wait "$child"; code=$?
+      # The log always ends with a last line (FIX.856: a land.sh refused in 0 s left an empty log): the code and the command.
+      echo "job.sh: $name ended with exit $code after $SECONDS s: $what"
+      job_end "$code"; exit "$code"' \
       job "$here" "$name" "$dir/$name.log" "$what" "$@" > "$dir/$name.log" 2>&1
     for _ in 1 2 3 4 5 6 7 8 9 10; do [[ "$(job_state "$name")" == NONE ]] || break; sleep 0.1; done
     echo "job.sh: started $name (log $dir/$name.log); wait with tools/wait_for.sh $name"

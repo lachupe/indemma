@@ -292,7 +292,7 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"regex_inline": ["res://src/shared/map/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
 	"room_text": ["res://src/shared/map/room_words.gd"],
 	"room_id": ["res://src/runtime/session/mume_link.gd", "res://src/shared/map/room_key.gd"],
-	"hud_colour_literal": ["res://src/runtime/hud/hud_palette_presets.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
+	"hud_colour_literal": ["res://src/runtime/hud/ui_theme.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
 }
 
 ## Where space_family is counted besides the .gd files under ROOTS: [root, the file endings counted there]; the

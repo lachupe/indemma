@@ -49,7 +49,8 @@ class ReleaseDryRun(unittest.TestCase):
         work, settle, census = self.paths()
         arda = store_paths.arda()
         one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
-                             tiles=work + "/tiles", planes=work + "/planes1", people=recipe.people_file(work))
+                             tiles=work + "/tiles", planes=work + "/planes1", world=os.path.realpath(os.path.join(ROOT, "data", "world")),
+                             people=recipe.people_file(work))
         self.assertEqual(after(self.steps[5], "python3"), one)
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
         two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
@@ -57,6 +58,16 @@ class ReleaseDryRun(unittest.TestCase):
                              planes=work + "/planes2", ways=work + "/ways.json.gz", people=recipe.people_file(work))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
+
+    def test_both_stages_plan_on_one_desolation_record(self):
+        """Stage 2 reads stage 1's surface back (--surface-resume) only where both planned the same ridges, and the coarse bodies' ridges follow
+        the desolation record of a folder: stage 1 names the folder stage 2 bakes into (the release's stage 2 solved the surface again, every time,
+        while stage 1 read no record and stage 2 the release's)."""
+        def named(words, flag, default):
+            return os.path.realpath(words[words.index(flag) + 1]) if flag in words else default
+        world = os.path.realpath(os.path.join(ROOT, "data", "world"))
+        two_out = named(self.steps[7], "--out", world)                 # world_bake.py's default --out is data/world
+        self.assertEqual(named(self.steps[5], "--desolation-of", named(self.steps[5], "--out", world)), named(self.steps[7], "--desolation-of", two_out))
 
     def test_the_inputs_are_the_recipes(self):
         work, _, _ = self.paths()

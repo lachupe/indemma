@@ -995,8 +995,17 @@ static func in_place_model(icon: String, region: String, name: String, words: St
 ## of pieces_of(look), the one the seed's String.hash() falls on, the same every bake; "" for no look or no installed piece. The game's one
 ## pick of a building's model (FIX.797 step 3d); bake/model_pool.py pool_pick() is its mirror for the bake's own looks (towers, gates).
 static func pick_piece(look: String, seed: String) -> String:
-	var pool: Array[String] = pieces_of(look)
-	return pool[absi(seed.hash()) % pool.size()] if not pool.is_empty() else ""
+	return pool_pick(pieces_of(look), seed)
+
+## One of `pool` by the place's `key`, the same every time: the sorted pool's [String.hash(key) % size], "" for an empty pool. The game's
+## half of a declared mirror (facts.json building.pool_pick; where-things-are-decided rule 2): bake/model_pool.py pool_pick() is the other,
+## and both are held to tests/fixtures/pool_pick.json (tests/test_entrance_fronts.py, tests/entrance_models_smoke.gd). Pure.
+static func pool_pick(pool: Array[String], key: String) -> String:
+	if pool.is_empty():
+		return ""
+	var sorted: Array[String] = pool.duplicate()
+	sorted.sort()
+	return sorted[absi(key.hash()) % sorted.size()]
 
 ## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
 ## exists), by name: the one pool a way in (pick_piece(), written as the portal's `entrance_piece`) and a building in place

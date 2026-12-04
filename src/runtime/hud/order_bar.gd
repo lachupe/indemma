@@ -119,7 +119,7 @@ const POSTURES: Array[String] = ["stand", "rest", "sleep", "wake"]
 class OrderButton extends Button:
 	var words: String = ""
 	var hint: String = ""
-	var key_label := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+	var key_label := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 
 	func _init() -> void:
 		HudStyle.soft_button(self, "")
@@ -183,7 +183,7 @@ var row := HBoxContainer.new()
 ## "all", or "only one": whom the orders go to. A click goes back to all.
 var mode := Button.new()
 ## Whom Hit, Kill and Bash would be sent at, after the three: "→ 2.orc".
-var aim := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var aim := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Order key -> its button.
 var buttons: Dictionary[String, OrderButton] = {}
 ## Whether the orders that have no key are folded away behind `more` (set_folded()), and whether their strip is open.
@@ -214,7 +214,7 @@ var _mode_styles: Dictionary = {}
 
 func _init() -> void:
 	name = "OrderBar"
-	add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.SOFT, HudStyle.ROUND, 4.0, 2.0))
+	add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_soft", HudStyle.ROUND, 4.0, 2.0))
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 6)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -251,7 +251,7 @@ func _init() -> void:
 	row.add_child(more)
 	# Over the pill and not on the row: a child of the pill, placed above it (as the words over Flee).
 	more_box.name = "Folded"
-	more_box.add_theme_stylebox_override("panel", HudStyle.soft_panel(HudStyle.DENSE, HudStyle.ROUND, 4.0, 2.0))
+	more_box.add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_dense", HudStyle.ROUND, 4.0, 2.0))
 	more_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	more_box.visible = false
 	more_row.add_theme_constant_override("separation", 6)

@@ -136,7 +136,7 @@ var group_shown: bool = true
 ## (KeyHints): buttons carry no key labels of their own.
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
-## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints are its first row.
+## What a held key shows (Peeks, FEAT.478; `#peek NAME`): the key hints, and MUME's `stat` in the lower right (FEAT.479).
 var peeks := Peeks.new()
 ## The strip a held `#cycle` shows (KeyCycles, FEAT.478), over everything as the hints are.
 var cycle_strip := CycleStrip.new()
@@ -387,6 +387,8 @@ func _ready() -> void:
 	hints.scope = self
 	add_child(peeks)
 	peeks.add(hints.peek())
+	# FEAT.485: the times at the Transcript's and the Log's lines, in Alt's reveal before the hints.
+	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
 	hints_layer.add_child(cycle_strip)
 	cycle_strip.follow(bindings.cycles)
 	stats.own_cycles(bindings.cycles)
@@ -398,6 +400,11 @@ func _ready() -> void:
 	for control: Control in [grounds, marker, info, frame, group, messages, bars, crosshair, status_corner, highlight_notice]:
 		base.add_child(control)
 	status_corner.hold(system, mode_row, stats, effects, modes, notices)
+	# The stat peek (FEAT.479): Keypad Enter held (`#peek stat`), or the figures held, the screen's Stat button.
+	peeks.add(status_corner.stat.peek())
+	status_corner.stat.bind(null, stats.press_stat, effects)
+	for cell: Button in stats.figure_cells.values():
+		cell.button_down.connect(func() -> void: peeks.watch_button("stat", cell))
 	mode_row.visible = stats.visible
 	# The settings' cells are as wide as their words on the bare row (the play-test, 2026-10-16): a word that changes
 	# changes the row's width, which stands right-aligned.
@@ -537,8 +544,12 @@ func restore_settings(kept: Dictionary) -> void:
 	room_height_share = clampf(TypedRead.num(kept, "room_height", ROOM_HEIGHT), 0.05, 0.95)
 	# The interface's scale (UiScale, ADR 0225); missing, Auto.
 	UiScale.apply(get_tree().root, StringName(TypedRead.text(kept, "ui_scale", String(UiScale.DEFAULT))))
-	# The palette (HudPalette): the preset and the user's overrides; missing, the default.
+	# The palette (HudPalette): the palette's name and the user's overrides; missing, the default. A palette file of the
+	# user's own that UiTheme skipped says why in the Log, one line each.
 	palette.from_settings(kept.get("palette", {}))
+	if console != null:
+		for line: String in UiTheme.problems():
+			console.write_notice(line)
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	# FEAT.60: the quick strip is hidden as shipped "for now, it needs more work" (the user, 2026-10-17); a new key, so
 	# the "quick_actions": true every earlier run saved does not bring it back. View › Quick actions still shows it.
@@ -777,13 +788,14 @@ func queue_layout() -> void:
 ## badges the profile the frames were given (the wimpy's share is kept in it). The fight's keys (FightKeys,
 ## TODO 8.7) are bound here as well: assist, rescue, the slots and the mood, each calling what its click calls.
 func bind_bars(targets: TargetState, vitals: CharVitals, sheet: CharSheet, char_modes: CharModes,
-		group_state: GroupState, send: Callable, session_gate: SessionGate) -> void:
+		group_state: GroupState, send: Callable, session_gate: SessionGate, quiet: QuietRead = null) -> void:
 	target.bind(targets, send, session_gate, group_state)
 	marker.bind(targets)
 	group.bind_fight(targets)
 	if not group.assist_requested.is_connected(target.request_assist):
 		group.assist_requested.connect(target.request_assist)
-	stats.bind(sheet, vitals, char_modes, send, session_gate)
+	stats.bind(sheet, vitals, char_modes, send, session_gate, quiet)
+	status_corner.stat.bind(sheet, stats.press_stat, effects)
 	# The hero's wimpy line is dragged on the hit-point bar to change the wimpy, sent as the badges send it.
 	frame.wimpy_set = stats.badges.ask_wimpy
 	# A mode letter's click is answered on the line over the band (ActionNotice), with the state MUME
@@ -1075,10 +1087,12 @@ func window_floor() -> float:
 ## region begins here.
 func window_left() -> float:
 	var left: float = 0.0
+	# What shows: before a character is in, MapGate hides the base layer and with it the frame, so the start's windows
+	# stand in the middle of the screen.
 	for panel: Control in left_side:
-		if panel.visible:
+		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
-	if frame.visible:
+	if frame.is_visible_in_tree():
 		left = maxf(left, frame.get_rect().end.x)
 	var members: Rect2 = group_rect()
 	if members.has_area() and not group.across:

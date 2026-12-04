@@ -133,9 +133,9 @@ class Frames(unittest.TestCase):
         self.assertEqual(sf.failures(framed), [])
         for f in framed:
             r = f["result"]
-            listed = set(r["city"]) | set(r["interface"]) | set(r["left"])
+            listed = set(r["city"]) | set(r["interface"]) | set(r["held"]) | set(r.get("open_ways") or ())
             for key in r["course"]:
-                self.assertTrue(r["pieces"].get(key) or key in listed, key)
+                self.assertTrue(r["pieces"].get(key) or key in listed or (r["composed"].get(key) or {}).get("reason"), key)     # FIX.799 E4: pieces, a hold, or its own reason; never "left to the room"
         self.assertEqual(sum(len(f["result"]["course"]) for f in framed), len(table["edges"]))
 
     def test_a_twin_in_a_frame_is_held_by_its_twins_pieces(self):
@@ -152,7 +152,7 @@ class Frames(unittest.TestCase):
         self.assertEqual({k: head["held"][k] for k in held}, held)
         listing = sf.listing_of(dict(land_result(), held={}, why={}), framed, table["edges"], {"sides": {}})
         self.assertEqual(listing.get("twin"), 2)
-        self.assertFalse(listing.get("frame_left") or listing.get("unlisted"))
+        self.assertFalse(listing.get("unlisted"))
 
     def test_an_indoors_room_under_the_open_sky_gets_the_course_an_unroofed_unstated_one_is_open(self):
         """S4 B4: a frame's INDOORS room the edge bake says is under the sky (`outdoors_a`: a deathtrap's fall) is no plate: its course is laid.
@@ -166,11 +166,10 @@ class Frames(unittest.TestCase):
                 e["closure_a"] = dict(e.get("closure_a") or {"kind": "none"}, open_by="bridge")     # FIX.530: held open only where the table says why
         framed = laid(table, facts)
         r = framed[0]["result"]
-        self.assertEqual(r["left"], [])
         self.assertEqual({k for k, v in r["held"].items() if v == sc.UNSTATED}, {"s0r0:north|", "s0r0:south|"})
         self.assertTrue(r["pieces"]["s0r1:north|"] and r["pieces"]["s0r1:south|"])
         listing = sf.listing_of(dict(land_result(), held={}, why={}), framed, table["edges"], {"sides": {}})
-        self.assertFalse(listing.get(sc.UNSTATED) or listing.get("frame_left") or listing.get("unlisted"))
+        self.assertFalse(listing.get(sc.UNSTATED) or listing.get("unlisted"))
 
     def test_a_way_to_no_room_and_an_eased_side_are_named(self):
         edges = [dict(closed("x", "north"), kind_by="no destination"), dict(closed("x", "east", "y", "west"), eased=True)]
@@ -297,7 +296,7 @@ class WaterAndDrops(unittest.TestCase):
         self.assertTrue(pieces.get("s0r0:east|s0r1:west") and pieces.get("s0r2:east|s0r3:west"))      # the rim keeps its pieces on the dry side
         listing = sf.listing_of(dict(land_result(), held={}, why={}), framed, table["edges"], {"sides": {}})
         self.assertEqual(listing.get(sf.DROP), len(drops))
-        self.assertFalse(listing.get("frame_left") or listing.get("unlisted"))
+        self.assertFalse(listing.get("unlisted"))
 
     def test_a_side_over_the_drop_is_the_drops_with_no_piece_whatever_the_seed(self):
         """FIX.439: the drop is the map's (over_drop()), never the seeded laying's: under two seeds the same sides are DROP, none with a piece."""
@@ -383,13 +382,13 @@ class KitWalls(unittest.TestCase):
         corners = {(round(p.x, 1), round(p.y, 1)) for p in posts}
         self.assertEqual(len(corners), len(posts))                                 # one post a corner
 
-    def test_every_kit_side_is_laid_or_left_and_no_course_on_it(self):
+    def test_every_kit_side_is_laid_or_an_open_way_and_no_course_on_it(self):
         table, facts = house_frame()
         framed = laid(table, facts)
         r = framed[0]["result"]
         self.assertEqual(len(r["kit"]), len(table["edges"]))
         for key in r["kit"]:
-            self.assertTrue(r["pieces"].get(key) or key in r["left"], key)
+            self.assertTrue(r["pieces"].get(key) or key in (r.get("open_ways") or {}), key)     # FIX.799 E4: a kit side with no piece is a way's open face, never one the room keeps
             self.assertTrue(all(p.role in sk.ROLES for p in r["pieces"].get(key) or ()), key)
         self.assertEqual(r["course"], [])
 
@@ -801,10 +800,10 @@ class LongWays(unittest.TestCase):
         # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake gives no void
         face = {"built": True, "cause": "cave", "family": "natural", "kit": ""}
         e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": ""}
-        way = sf.one_way(e, {"v:north|"})
+        way = sc.void_way(e)
         self.assertEqual(way["kind"], "opening")
         self.assertEqual(way["doorway"], {"piece": "", "file": "", "family": "natural", "kit": ""})
-        self.assertIs(sf.one_way(e), e)
+        self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
 
 
 class RingsAndTrees(unittest.TestCase):

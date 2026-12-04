@@ -35,7 +35,7 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 		var tilt: float = rng.randf_range(OrbitRig.PITCH_LEAST, OrbitRig.PITCH_MOST)
 		var distance: float = rng.randf_range(12.0, 160.0) * scale
 		var feet := Vector3(rng.randf_range(-500.0, 500.0), rng.randf_range(-20.0, 60.0), rng.randf_range(-500.0, 500.0))
-		var figure: Vector3 = feet + Vector3.UP * SightClear.MIDDLE * scale
+		var figure: Vector3 = SightCone.figure(feet, scale)
 		var eye: Vector3 = figure + Vector3(sin(turn) * cos(tilt), sin(tilt), cos(turn) * cos(tilt)) * distance
 		var radius: float = SightCone.radius(scale, false)
 		check(is_equal_approx(radius, SightCone.RADIUS * scale), "At tilt %.2f the leaves' rule is on in full" % tilt)
@@ -70,6 +70,11 @@ func leaves_rule(rng: RandomNumberGenerator) -> void:
 	check(not SightCone.covers_box(eye, middle, lid_radius, beside), "A lid beside the line is not covered")
 	check(not SightCone.covers_box(eye, middle, 0.0, in_front), "With the rule off no lid is covered")
 	check(SightCone.radius(1.0, true) == 0.0, "Out of the figure's eyes no leaf is left out")
+	# One figure point for every test of what stands in the way (FIX.808): a model's triangles are tested against the
+	# same middle the leaves, the lids and the palette-drawn things aim at.
+	var feet := Vector3(3.0, 1.5, -2.0)
+	check(ModelSight.middle(feet).is_equal_approx(SightCone.figure(feet)),
+		"A model's line of sight aims at the figure's one middle: %s, %s" % [ModelSight.middle(feet), SightCone.figure(feet)])
 
 func leaves_materials() -> void:
 	var plain: ShaderMaterial = Palette.shade(null, Color.WHITE, 1.0, 0.0, Palette.DETAIL_NONE)

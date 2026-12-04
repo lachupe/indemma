@@ -9,18 +9,21 @@ extends "res://tests/test_support.gd"
 # chunks on the pool. Without that fix this test crashed 3 runs of 3 (--rounds=3000), at about 900 rounds on average:
 # one run of the default 1,000 catches a regression about half the time, and a crash in any suite run is the signal.
 #
-#   ./run.sh --headless --script tests/parse_stress_smoke.gd -- --map=/path/to/arda.xml [--rounds=1000]
+#   ./run.sh --headless --script tests/parse_stress_smoke.gd -- --map=/path/to/arda.xml [--rounds=1000] [--beside-rounds=300]
 
 var failed: bool = false
 
 func run() -> void:
 	var map_path: String = ""
 	var rounds: int = 1000
+	var beside_rounds: int = 300
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
 		elif argument.begins_with("--rounds="):
 			rounds = int(argument.trim_prefix("--rounds="))
+		elif argument.begins_with("--beside-rounds="):
+			beside_rounds = int(argument.trim_prefix("--beside-rounds="))
 	if map_path.is_empty() or not FileAccess.file_exists(map_path):
 		skip("no --map= given")
 		return
@@ -49,7 +52,37 @@ func run() -> void:
 		if catalogue.read_chunks(path, Callable()) and catalogue.rooms.size() == expected:
 			good += 1
 	check(good == rounds, "Every round read the prefix in chunks, %d rooms as serially: %d of %d" % [expected, good, rounds])
-	DirAccess.remove_absolute(path)
 	print("%d parallel parses on cold bytecode in %d ms, no crash" % [rounds, Time.get_ticks_msec() - started])
+	# Loads side by side (FIX.855): whole readings on several pool threads at once, each round on cold bytecode, as
+	# found_equivalence_smoke's lay_beside() loads the map twice at once (a pool thread reads whole: it may not fan out).
+	# Started as that test starts them, through Workers.start() under one key, fresh each round as the bytecode is: the
+	# key's first reading runs alone and the others after it. Started straight on the pool instead, this crashed (signal
+	# 11 in read_nodes(), godot#124010) as found_equivalence_smoke did now and then.
+	var beside: int = mini(4, maxi(2, OS.get_processor_count() - 1))
+	started = Time.get_ticks_msec()
+	good = 0
+	for round_index: int in range(beside_rounds):
+		ResourceLoader.load("res://src/shared/map/map_catalogue.gd", "", ResourceLoader.CACHE_MODE_IGNORE)
+		var key: String = "parse_stress_smoke beside %d" % round_index
+		var counts: Array[int] = []
+		counts.resize(beside)
+		var tasks: Array[int] = []
+		for k: int in range(beside):
+			var work: Callable = func() -> void:
+				var catalogue := MapCatalogue.new()
+				counts[k] = catalogue.rooms.size() if catalogue.load_xml(path, Callable(), false) else -1
+			var task: int = Workers.start(work, key, false, "parse_stress_smoke beside")
+			if task == -1:
+				Workers.wait_first(key)
+				task = Workers.start(work, key, false, "parse_stress_smoke beside")
+			tasks.append(task)
+		for task: int in tasks:
+			Workers.wait(task, key)
+			Workers.forget(task)
+		if counts.count(expected) == beside:
+			good += 1
+	check(good == beside_rounds, "Every round read the prefix whole on %d threads at once, %d rooms each: %d of %d" % [beside, expected, good, beside_rounds])
+	print("%d rounds of %d whole parses at once on cold bytecode in %d ms, no crash" % [beside_rounds, beside, Time.get_ticks_msec() - started])
+	DirAccess.remove_absolute(path)
 	print("PASS: the parallel parse" if not failed else "FAIL: the parallel parse")
 	end_test(1 if failed else 0)

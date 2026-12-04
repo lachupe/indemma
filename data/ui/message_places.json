@@ -228,8 +228,7 @@
 			"class": "need",
 			"phase": "got",
 			"severity": "any",
-			"place": "change"
-		},
+			"place": "none", "note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"},
 		{
 			"class": "need",
 			"phase": "continuing",
@@ -241,8 +240,7 @@
 			"class": "need",
 			"phase": "lost",
 			"severity": "any",
-			"place": "change"
-		},
+			"place": "none", "note": "the user, 2026-12-04: \"for sure not thirsty and hungry\": the troubles' column shows it"},
 		{
 			"class": "lock",
 			"phase": "got",

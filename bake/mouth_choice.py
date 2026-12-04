@@ -91,6 +91,7 @@ def hand_seats(hand):
 #   knob         the small closed rock with its hole, on the world's land as it is (no pocket laid)
 #   free_rock    the whole free rock, in a room of a drawn place's own frame (no land of the world round it), not a town's
 #   water_rock   the rock at the waterline: a room of water (under a bridge too), water before the side, a bank way up out of a river
+#                with no pocket cut into its bank (mouth_land.up_bank_mouths(); a seated one is a pocket, FIX.645)
 #   fall_opening the dark opening behind the waterfall the way passes behind (Waterfalls draws it)
 #   model        a model stands for the place at the way (the entrance piece, a hand's model, the place's icon): entrance_fronts.py's word
 #   front        the place's own front draws the way: its building row (bake/building_fronts.py), its rooms drawn whole (a miniature's
@@ -183,7 +184,7 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns):
 def drawn_table(edges, doc, falls=None, outside=None, frames=None):
     """{"room:side": {"drawn": word, "why"?: reason}}: THE one decision of what every way into a place draws (fact wayin.drawn). Cave ways
     are this file's (mouth_word()), the rest entrance_fronts.drawn_word()'s (model, front or none), a bank way up out of a river
-    (`banks`, mouth_water.up_banks()) a water_rock at its bank side. `doc`: mouth_seats.json as the land stage and the building fronts
+    (`banks`, mouth_water.up_banks()) the pocket the land stage seated in its bank side, else a water_rock there. `doc`: mouth_seats.json as the land stage and the building fronts
     wrote it; `falls` {room: side letter} (mouth_water.falls_sides()); `outside` the spaces a hand says draw nothing outside
     (entrance_fronts.outside_none()); `frames` the edge table's. A side two edges share takes one word: the first way's. Pure."""
     from bake import entrance_fronts
@@ -199,8 +200,8 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None):
             word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
     for up, bank in (doc.get("banks") or {}).items():
-        key = "%s:%s" % (up.split(":")[0], bank.get("side", ""))
-        out.setdefault(key, {"drawn": "water_rock"})
+        key = "%s:%s" % (up.split(":")[0], bank.get("side", ""))     # the inset in the pocket the land stage cut into the bank at its sill (FIX.645)
+        out.setdefault(key, {"drawn": "pocket" if key in (doc.get("seats") or {}) and key not in (doc.get("unlaid") or {}) else "water_rock"})
     return dict(sorted(out.items()))
 
 

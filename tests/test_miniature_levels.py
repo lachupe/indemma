@@ -14,14 +14,13 @@ import sys
 import unittest
 from unittest import mock
 
-os.environ.setdefault("PYTHONHASHSEED", "0")          # room_planes imports planes_faces, which asserts the bake's pin; nothing here hashes
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 from bake.miniature_levels import miniature_levels  # noqa: E402
 
 
 def levels(rooms, spaces):
-    return {"rooms": {r: {"space": s, "offset": o} for r, (s, o) in rooms.items()}, "spaces": spaces}
+    return {"rooms": {r: {"space": s, "offset": o, "lift": o} for r, (s, o) in rooms.items()}, "spaces": spaces}
 
 
 def planes_of(**floors):
@@ -45,6 +44,21 @@ class MiniatureLevels(unittest.TestCase):
         self.assertEqual(space_levels["s"], 5.0)
         self.assertEqual(floors, {"2": 7.0, "3": 6.0, "4": 5.0})
         self.assertEqual(stands, floors)
+
+    def test_on_the_ground_is_read_from_the_lift_not_the_offset(self):
+        # FIX.366 (Entering a Damp Chamber, 101674-101676): the offset holds the relief inside the front room (0.28, the land's own), the
+        # lift is 0; the game holds these rooms on the land (GroundHeight.lifted_off_land() reads the lift), so the bake lays the land at
+        # their floor -- read from the offset, they counted as lifted, kept their plane 0.52 under the level and stood 0.8 over the land.
+        planes = planes_of(r1=9.9055, r2=9.38, r3=9.38, r4=9.38)
+        spec = {"rooms": {"2": {"space": "s", "offset": 0.281, "lift": 0.0}, "3": {"space": "s", "offset": 0.281, "lift": 0.0},
+                          "4": {"space": "s", "offset": 1.288, "lift": 1.007}},
+                "spaces": {"s": {"by": "room", "front": "1"}}}
+        floors, space_levels, stands = miniature_levels(spec, planes)
+        self.assertEqual(space_levels["s"], 9.9055)
+        self.assertEqual(floors, {"2": 10.1865, "3": 10.1865}, "on the ground: the land is laid at level + offset")
+        self.assertEqual(stands["2"], floors["2"], "and the room stands where the land is")
+        self.assertNotIn("4", floors, "a room lifted by its lift keeps its plane under it")
+        self.assertAlmostEqual(stands["4"], 9.9055 + 1.288, places=4)
 
     def test_built_and_held_rooms_of_one_level_get_the_same_floor(self):
         planes = planes_of(r1=5.0, r2=5.5, r3=4.2)       # r2 built (held at a terrace), r3 held (the land's)

@@ -35,7 +35,7 @@ from collections import Counter, defaultdict
 from bake import way_records
 from bake import coarse_bodies as cb
 from bake import side_fallen, side_frame as fr, side_canopy as cn, building_fronts as bf, side_city, side_marsh as sm, side_small as small, side_kits as sk, side_portals as portals, lexicon
-from bake.side_hand import MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
+from bake.side_hand import FACE_KINDS, MOUND_KINDS, BANK_STEP, LANDFORM_DROP, HAND_KINDS, hand_sides, hand_of, strip_unfounded, sea_cliffs    # FIX.546, MAPEDIT.902
 from bake import drawn_sides, fall_cliff as fc, words, side_houses as sh, side_miniature
 from bake.side_open import UNSTATED, plate_pair, plate_rooms, unstated     # Fable E1+E2: which plate rooms' sides are plates, which open
 
@@ -106,7 +106,6 @@ HAND_BY, HAND_MOVED = "hand", "hand_moved"      # why's word for a hand line's k
 HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, listed (side_hand.fates())
 NO_STEP = "no step yet"                          # a record's `moved`: a hand face kind where the floors do not step, its family's kind until the land owes the step (FIX.798)
 UNFIT = "unfit"                                  # a record's `moved`: the hand's kind does not fit the side's band, its family's nearest that does
-FACE_KINDS = ("cliff_face", "earth_bank", "ledge")                      # S4 B1: kinds whose closing element is the land's step (a face, a shelf):
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
 SECONDARY_ONLY = ("lone_tree",)                                          # §4: a secondary anywhere wooded, never a course by itself
 FAMILY_KIND = {"fence": "fence", "hedge": "hedgerow", "wall": "drystone_wall", "ruin": "ruined_wall", "rock": "cliff_face", "wood": "forest_edge",
@@ -489,7 +488,10 @@ def candidates(world, e, touch=(), drop=None):
     `drop`: the drop across the side, when the final land says it (on_flat(): none), else the floors'. Returns (weights, why)."""
     drop = drop_across(world, e) if drop is None else drop
     if hand := hand_of(world.get("hand_sides"), faces_of(world, e)):      # the user's line decides (MAPEDIT.902), never the words, the terrain or the run
-        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0:      # a face the room's own words name stands, as theirs did (5555 N: "A sheer cliff, forming the northern bank")
+        # a face the floors step, a face the room's own words name (5555 N), or a face line with no room across: there the bake makes the
+        # line's step itself (FIX.798 call C: the side facts on the land, frame_land.lay_faces() in a frame; on_flat() still answers a land
+        # that shows no face). Before, a face line with no room across was dropped (drop_across() 0: the Stoor gorge, 107778 W)
+        if hand[0] not in FACE_KINDS or drop >= BANK_STEP or words_of(world, e)[0].get(hand[0], 0.0) > 0.0 or len(faces_of(world, e)) == 1:
             return defaultdict(float, {hand[0]: 20.0}), {hand[0]: "hand"}
         stand = stand_ins(hand[0])[0]      # Fable's call C (2026-12-03): no paper face where the floors do not step; its family's kind until the land owes the step (FIX.798)
         return defaultdict(float, {stand: 20.0}), {stand: HAND_MOVED}
@@ -807,11 +809,28 @@ def hand_walled(world, e):
     return any((r, d) in (world.get("hand_sides") or {}) for r, d in shut) and e.get("a") in world["rooms"]
 
 
+def void_way(e):
+    """Edge `e` as the side stage lays it: a void face with an exit there (an exit to no room of the map, `unmapped`: the edge table's one VOID
+    with an exit, FIX.833) is a way of its one face, an opening at its window (WaySides' row; the drawer, WayObject, already draws it a way),
+    its closure laid either side of it, never the face's closure run whole over the exit nor the face left bare (FIX.833 hole 2c: held open
+    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face gets the doorway KitFace.doorway() gives a doorless way in
+    that wall (its family's, no piece: side_kits.doorless() makes it the kit's arch where the kit has one, else the gap with its half walls),
+    as any kit way's: the edge bake gives a void no `doorway`, and kit_edge() lays a way through a kit wall only with one (the catacombs' 95233
+    north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). The one rule: compose() and the side stage (side_pieces.stage(),
+    side_frames.lay_storey()) both ask it."""
+    if e.get("kind") != "void" or e.get("b") or not e.get("exit_a"):
+        return e
+    way = dict(e, kind="opening")
+    if e.get("kit_a") and not e.get("doorway"):
+        way["doorway"] = {"piece": "", "file": "", "family": sk.family_of([e["kit_a"]]), "kit": str(e.get("side_kit") or "")}
+    return way
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
     sides, runs, reasons, kits = {}, {}, Counter(), Counter()
-    edges = side_miniature.unbodied(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in edges])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
+    edges = side_miniature.unbodied(world, [dict(e, kind="closed", void=True) if e.get("kind") == "void" else e for e in map(void_way, edges)])      # FEAT.216: a miniature's own side is its room's, no land body's; §1: a VOID edge (no destination) is the closed composition
 
     def reason(e, code):
         sides[e["key"]] = {"reason": code}
@@ -828,6 +847,8 @@ def compose(world, edges):
         if e.get("kind") == "closed":
             if e.get("through") or fc.in_air(faces_of(world, e)):
                 reason(e, "through_way" if e.get("through") else "fall_air")
+                if not e.get("through"):
+                    sides[e["key"]]["open_by"] = "fall"      # FIX.799 E4: its decider (fall_cliff.in_air()) states why nothing closes it
             elif e.get("dir_a") not in SIDES:
                 reason(e, "diagonal")
             elif any((rid, sd) in (world.get("sea_cliffs") or ()) for rid, _, sd in faces_of(world, e)): reason(e, "sea_cliff")     # the client's cliff face (SeaCliffs), no course (FIX.597)
@@ -1249,17 +1270,18 @@ def load_plates(map_path, world):
     return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
-def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
+def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None, record_dir=None):
     """The world the land's side passes compose on: the rooms on the world's land (bake/spaces.py land_floors(): no local frame of the edge
     table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
     from bake.spaces import land_floors
-    world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir)
+    world = cb.load_world(map_path, land_floors(floors, table.get("frames"), off, cn.aloft_rooms()), overlays_dir, table.get("world"), land_dir, record_dir)
     world["way_sides"] = way_records.sides(table)        # every way's window (FIX.793 S3: the edge step's rows, WaySides): plan_openings() opens them
     world["plates"], world["stands"] = load_plates(map_path, world), side_city.stands_of(table)       # where the table's rooms stand, frames included (side_city.stacked_town())
     world["town_edge"] = side_city.town_edges(map_path, overlays_dir)      # the towns'' stated edges: their course (town_courses(), S4c C5)
     world["hand_sides"], world["sea_cliffs"] = hand_sides(overlays_dir), sea_cliffs(map_path, overlays_dir); sh.prepare(world, map_path, overlays_dir, table)
     world["open_world"], world["over"] = True, small.table_over(table)      # FEAT.271 step 5: no kit wall on the world's land but a model's inside (side_kits.model_inside())
+    world["buildings"] = small.table_buildings(table)       # each model room's building (side_small.building_of()): its kit walls' inside_only rooms (FIX.768)
     side_miniature.load(world, table, overlays_dir)         # FEAT.216: the miniatures' footprints and in-place rooms (their own sides; the land's held)     # the hand's lines decide their sides (side_hand); the client's sea cliffs; the rooms no town row stands in
     for rid, row in (table.get("world") or {}).items():         # a room of the world's frame off the land stands where the game draws it, too
         if rid in world["plates"]:
@@ -1267,12 +1289,12 @@ def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
     return world
 
 
-def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=()):
+def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, off=(), record_dir=None):
     """The bake's call (world_bake.fine_field_stage, after the fine grid: the floors of every room it stamps, heights.json's): the edge table at
     `edges_path` (with the coarse marks), the floors and the rooms' landforms (room id -> crown / flank / foot / hollow, P1.8); writes sides.json
     into `out_dir` and returns the report text."""
     table = cb.read_edges(edges_path)
-    world = land_world(map_path, floors, overlays_dir, table, off, out_dir)
+    world = land_world(map_path, floors, overlays_dir, table, off, out_dir, record_dir)
     world["landforms"] = landforms or {}
     result = compose(world, portals.split(world, table, off=set(off) - cn.aloft_rooms()))      # S4c C1: a way between two frames is planned on each face alone (off: as side_pieces splits)
     write_sides(result, os.path.join(out_dir, "sides.json"))

@@ -78,6 +78,8 @@ class Rules(unittest.TestCase):
     def test_a_bank_way_up_is_the_waters_rock_and_one_way_edges_have_no_row(self):
         table = mc.drawn_table([], {"banks": {"5:up": {"side": "east", "sill": 0.5}}})
         self.assertEqual(table, {"5:east": {"drawn": "water_rock"}})
+        seated = mc.drawn_table([], {"banks": {"5:up": {"side": "east", "sill": 0.5}}, "seats": {"5:east": [-1.5, 0.0]}})
+        self.assertEqual(seated, {"5:east": {"drawn": "pocket"}}, "a bank way the land stage seated in its bank's face: the inset (FIX.645)")
         lone = edge("1", "north", {})
         lone["portal"] = {}
         self.assertEqual(mc.drawn_table([lone], {}), {})

@@ -16,7 +16,7 @@ KitFace marks the face `town` (a town's side with no roofed room at it); here th
   5. else open (Fable E1): nothing stands on the side (OPEN, held by the bake so the room's old builders stand down).
 
 The town's ring (bake/city_ring.py, ADR 0127) is untouched: it stands OUT units beyond the outline, so a row of houses on an outline side has the
-ring behind its backs (city_ring.lay() keeps a row's pieces and lays the ring under its own key, as behind a building), and an open side has the
+ring behind its backs (city_ring.plan_ring() keeps a row's pieces and lays the ring under its own key, as behind a building), and an open side has the
 ring alone where the town has one. Open places (a balcony, a terrace, a garden: the face's `low`) keep FIX.530's low parapet; a room of a frame
 (an instance, a miniature: world["framed"]), a room drawn smaller than its cell and the rooms HELD (Hobbiton, the user's) keep what side_kits gives.
 
@@ -214,7 +214,7 @@ def scale_of(file):
 
 
 def is_row_piece(p):
-    """Whether piece `p` is a house of a row (PICKS): city_ring.lay() keeps such a side's own pieces and stands the ring behind them."""
+    """Whether piece `p` is a house of a row (PICKS): city_ring.plan_ring() keeps such a side's own pieces and stands the ring behind them."""
     return any(str(p.mesh) == "kit:" + f for files in PICKS.values() for f in files)
 
 

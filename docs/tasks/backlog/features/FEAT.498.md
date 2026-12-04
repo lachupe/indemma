@@ -96,3 +96,11 @@ Implemented: nothing yet; ticket filed.
 Validation: none
 Next action: EFFECTS.md's three slices, after the bindings (FEAT.478), in Fable's UI order (`<storage>/fable-1203-review/PLAN.md`).
 Blockers / unverified: none
+
+## Answer 2026-12-04 (affect words)
+
+The user, live: "No need to write text messages on affects, on most of them, i guess. May be armour, shield and
+sanctuary down, but for sure not thirsty and hungry"; asked which text, "The lines that appear near my char oin the
+screen saying thirstuy and hungry refreshed". Done on fix/run-in-place: words float beside a figure for an affect only
+where the place table calls the moment critical (armour, shield, sanctuary lost); every other affect up, renewed or
+down is the wash alone; hunger and thirst coming and going are no change line either (the troubles' column shows them).
