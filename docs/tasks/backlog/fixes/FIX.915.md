@@ -41,6 +41,17 @@ the frames of Dunland, the Coastal Path, the Grey Havens and the White Ship (1 a
 the hand entries on those rooms fell off. (The rest of that run's map-wide change is another cause, the layout's, PROOF.md finding 7.)
 Two runs of the same map are byte-equal, so it is not noise.
 
+The same fault one level up: whole layers are stamped with the map file's sha256 and thrown away on any other map. found.json's
+header (`found.map.sha256`; FoundLayer.check(), found_layer.gd:207, "other map") and readings_light.json and readings_materials.json
+carry it. On "other map", SpaceRulesLoad.for_load() and derive() compute every space with today's rules, give fresh ids and adopt none
+of the stored ones (space_rules_load.gd:63, :211). On the moved-1N map the whole found layer (1,154 stored spaces) was ignored: the
+edge output differed from the base in 872 rooms' spaces (Rivendell-2 gone, a new 234-room Old Forest patch, 37 spaces renamed). That
+is the drift between found.json's stored answers and today's rules, brought in by one moved room. In a landing the found refresh
+(tools/found_refresh.sh, land_package) re-matches and refuses the unexplained diff, so it is not shipped silently. But every load of
+another export, a preview or an edited map shows the fresh rules, and every re-export means re-reviewing that whole drift.
+Fix with the keys: stamp per stored space (its members' stable keys, checked per space), not per file, so an edit elsewhere keeps
+every stored space that it does not touch.
+
 Fix at the source (principle 1): a key for such a room that outlives an edit of any other room and a re-export, never the file's
 hash. Candidates, for the implementer to weigh: the MMapper map id within the map's lineage (MMapper keeps ids across saves; record
 the lineage beside the map in the store, and refuse a map of another lineage loudly); or a fingerprint widened until unique (words,
@@ -58,6 +69,8 @@ it or mirroring it under a parity test.
   same room as on the original map.
 - A key that resolves to no room is a warning in the load and a failure in the overlay check, never silent.
 - The 94 keys rewritten; the stale 5 in reading_targets.json made again or dropped.
+- No layer is stamped by the map file's hash: an edit of one room keeps every stored found space it does not touch (contract test on a
+  moved map: `FoundLayer.check()` is per space, and the untouched spaces load stored, not computed).
 
 ## Validation
 
@@ -66,7 +79,8 @@ same rooms), then the edge bake of the moved-1N map differs from the base only n
 
 ## Decisions and evidence
 
-- 2026-12-04, coordinator: P1, a bug of its own apart from the bake model; written as text tonight, code later.
+- 2026-12-04, coordinator: P1, a bug of its own apart from the bake model.
+- 2026-12-05, the user: "Send to coordinator to fix asap" (about the 94 hand entries keyed by the map file's hash).
 - Evidence: storage `bake-model/PROOF.md` (finding 6), `bake-model/edges/` (base, base2, moved, moved-fixed runs).
 
 ## Handoff / resume
