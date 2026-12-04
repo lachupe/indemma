@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/821-memory-instrument"
 ---
 
 # FIX.821 — The game takes 13.9 GB at the character select (no rooms cached), swapping a 30 GB machine
@@ -68,3 +70,20 @@ Implemented: none
 Validation: none
 Next action: measure at start and at the character select (a headless run with the monitors logged); list the big holders
 Blockers / unverified: none
+
+## Answer 2026-12-04 (the Play gate)
+
+Asked whether ADR 0209's online Play gate (never built: nothing in src waits) is built here or under its own ticket,
+the user chose "Build it in FIX.821". It becomes a slice after S1, on S1's hook `ShaderWarmup.done()`: online Play waits
+until the world is built and the warm-up, tail included, is done; offline never waits (ADR 0209, ADR 0242).
+
+### Slice 0 (W0, 2026-12-04, branch fix/821-memory-instrument)
+
+The instrument: `ProcessMemory.read()` (src/shared/core/process_memory.gd: resident, swapped, peak from the process's
+status file; -1 without one) is the one reader of the game's own footprint (facts row `start.memory`). Every
+`startup.jsonl` line carries `rss_mb`, `swap_mb`, `static_mb`, `video_mb`; the settled line prints "Start-up memory: X GB
+(Godot's own Y, outside it Z, video V)" and a warning (never a failure) over half the RAM. `tools/startup_memory_probe.gd`
+(the measurement probe, `--trim-flag=FILE` for M2b, the five pipeline counters per sample); `tools/long_frames_probe.gd`
+reads through ProcessMemory and ends with a MEM line. Plan and measurements: <storage>/fix821/ (WORKER-PLAN.md, NOTES.md).
+The player's record (read only): 199 kinds, 112 of them `code:` ids, which is most of the "130 could not be made".
+Next: M-batch 1 (the coordinator's slot after the O1 bake), then S1 (FEAT.422, branch feat/422-warm-stamp).

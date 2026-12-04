@@ -3182,6 +3182,38 @@
    "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
    "ticket": "FIX.867",
    "state": "settled"
+  },
+  {
+   "id": "start.memory",
+   "sees": "the memory a start reports: resident, swapped, Godot's own and video on every startup.jsonl line, the settle line's words, and the warning over half the RAM",
+   "stage": "game runtime",
+   "owner": "src/shared/core/process_memory.gd:read",
+   "record": "user://logs/startup.jsonl (rss_mb, swap_mb, static_mb, video_mb; memory_warning on the settled line)",
+   "readers": [
+    "src/shared/core/startup_monitor.gd",
+    "tools/long_frames_probe.gd",
+    "tools/startup_memory_probe.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "/proc/self/status",
+     "paths": [
+      "src/*.gd"
+    ],
+     "allow": [
+      "src/shared/core/process_memory.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.821 W0 (one reader from the start)"
+    }
+   ],
+   "guards": [
+    "tests/startup_monitor_smoke.gd"
+   ],
+   "drawn_check": "tests/startup_monitor_smoke.gd (every stage line and the settled line carry the four figures; over the share the settled line warns and still settles done)",
+   "ticket": "FIX.821",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
