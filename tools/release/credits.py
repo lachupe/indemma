@@ -13,7 +13,10 @@ import json
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+from bake import paths  # noqa: E402
+
+ROOT = paths.ROOT
 REPOSITORY = "https://github.com/lachupe/indemma"
 LIBS = "https://github.com/lachupe/indemma-libs"
 GODOT_MIT = """Copyright (c) 2014-present Godot Engine contributors (see AUTHORS.md).

@@ -693,7 +693,7 @@
       "height": 3.00, "tint": "#5a4a44"
     },
     "demon": {
-      "stand_in": {"models": ["bane"], "note": "Durin's Bane, the Balrog's Tripo body on the shared animation library, for a demon or balrog without a body of its own (MUME's demons are the Balrog and the ice-demon); the silhouette stood in before."},
+      "stand_in": {"models": ["udun"], "note": "Flame_Of_Udun, the Balrog's Tripo body, for a demon or balrog without a body of its own (MUME's demons are the Balrog and the ice-demon); the silhouette stood in before. The older Durins_Bane_Tripo left the release (the user, 2026-12-04: \"two balrog (durin bane) models both from tripo. One, old one, needs to go\"; it stays in the pool)."},
       "side": "evil",
       "_comment": "The Bestiary Imp, a cartoon devil and never a Balrog, was removed from the project.",
       "weak_names": ["demon", "demons", "balrog", "balrogs"],
