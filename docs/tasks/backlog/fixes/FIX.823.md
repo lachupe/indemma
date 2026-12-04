@@ -44,6 +44,7 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
+MMapper: https://github.com/lachupe/MMapper.git fix/net-crash-823-on-mume3d 95a967666ae46df7515ef73897b49c948ce41576
 Commit: indemma-libs main c1952498ac78 (the libs fix, already on libs main; the sibling libs checkout the native build
 reads is there); this branch fix/native-guards-823 (merged with main 2026-12-03 evening).
 Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),
