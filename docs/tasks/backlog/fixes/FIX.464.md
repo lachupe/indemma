@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "4c38177487ae 2026-12-04"
 stage: "shots"
 branch: "fix/lane1-small"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.464 on a main checkout with a Godot slot"
+prove_by: "goto_smoke,mgoto_smoke"
 ---
 
 # FIX.464 — mgoto view-only travel keeps the current room's panel and draws its people in the viewed room

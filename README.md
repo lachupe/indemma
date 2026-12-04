@@ -8,29 +8,61 @@ from MUME's own data: the map with its rooms and exits, and the words of each ro
 where you can walk; the words decide what you see.** Nothing is invented that the text contradicts, and nothing on the
 server has to change.
 
-Indemma is in **alpha**: friends and testers first. Expect rough places, missing models and the odd wrong wall, and
-please report them (below).
+Indemma is in **alpha**: the first releases are test releases. Expect rough places, missing models and the odd wrong
+wall, and please report them (below).
+
+This repository is the game. Beside it:
+
+| Repository | What it is |
+|---|---|
+| [lachupe/indemma-libs](https://github.com/lachupe/indemma-libs) | The shared C++ core: MMapper's core without its GUI, MUME's text parsing and the frontend protocol. Built into the game, and into our MMapper fork |
+| [lachupe/MMapper](https://github.com/lachupe/MMapper), branch `mume3d` | Our fork of [MUME/MMapper](https://github.com/MUME/MMapper) with the endpoint Indemma connects to. Needed only to play beside your own client |
+| `indemma-store` (private) | The large files kept out of this repository: the map, the heights and land inputs, the model packs, the baked world |
+| `indemma-knowledge` (private) | The studies behind the data: readings of MUME's rooms, censuses, proposals and the prompts that made them |
 
 ## Playing
 
 ### What you need
 
-- **Linux** (x86_64) today. **Windows** is next; macOS comes later.
+- **Linux** (x86_64, glibc 2.35 or newer) or **Windows** (x86_64). macOS is in progress: its native libraries are
+  built, the app and its launcher are not yet.
 - A MUME character. Indemma connects to MUME itself: it carries MMapper's core inside, so you need no separate mapper.
 - A graphics card with Vulkan is best. On integrated graphics Indemma picks a lighter renderer by itself.
 - A few GB of disk space for the models and the world.
 
 ### Install and start
 
-1. Download the release from the link you were given, and unpack it anywhere.
-2. Start `play.sh` in the unpacked folder (on Windows, when it comes: `indemma.exe`). The first start may restart once while it picks a renderer.
+You download only the launcher; it fetches the game, checks it and keeps it up to date.
+
+1. From the latest release on [GitHub Releases](https://github.com/lachupe/indemma/releases), download the launcher's
+   files into a new, empty folder of their own: `launcher.pck` and `launcher.cfg`, with `launcher.x86_64` and
+   `launcher.sh` on Linux or `launcher.exe` on Windows. The other files on the release page are the game in pieces,
+   which the launcher fetches itself.
+2. Start `launcher.sh` (Linux; make it and `launcher.x86_64` executable first) or `launcher.exe` (Windows). It
+   installs the game into its own folder, then offers Play. The first start of the game may restart once while it
+   picks a renderer.
 3. Log in with your MUME account as usual. Your password goes only to MUME. Indemma never writes it to its logs or
    captures.
 
-The release is not signed yet. Windows may warn about an "unknown publisher"; choose *More info*, then *Run anyway*.
+The programs carry no publisher's signature yet. Windows may warn about an "unknown publisher"; choose *More info*,
+then *Run anyway*.
 
-Settings, logs and play data live in your own user folder (`~/.local/share/indemma/` on Linux). Updates also go
-there; the install folder is never written.
+At each start the launcher looks for an update and fetches only what changed. When the update server cannot be
+reached it starts the game you have, and *Go back* returns to the release installed before the last update.
+The launcher writes only its own folder. Settings, logs and play data live in your user folder
+(`~/.local/share/indemma/` on Linux).
+
+### What a release holds
+
+- **Packs.** The game is split into versioned packs: an engine pack per platform (the executable and the native
+  libraries), the launcher, the code, the play data (items, mobs, exits), the baked world with its map, and one pack
+  per set of models, textures, paintings and music ([the list](tools/release/packs.json)).
+- **A signed manifest.** `manifest.json` names every file with its version, size and sha256, and
+  `manifest.json.sig` signs it. The launcher refuses a manifest whose signature does not verify, a file whose sum
+  does not match, and a release older than the one it has.
+- **Updates.** A base release, with every pack, is on GitHub Releases. Later updates are one delta against that
+  base, holding only the files that changed; the launcher takes it at its next start.
+  [Releasing](docs/manual/releasing.md) has the whole procedure.
 
 ### Two ways to play
 
@@ -86,7 +118,7 @@ Godot 4.7.2, typed GDScript and a small C++ library (`native/`). Decisions are r
 ## Building from source
 
 The source of the game is this repository. MMapper's libraries (the core, the text parser, the protocol) are in
-[lachupe/indemma-libs](https://github.com/lachupe/indemma-libs).
+[lachupe/indemma-libs](https://github.com/lachupe/indemma-libs), checked out beside this one.
 
 A checkout alone does not start the game yet. The map, the baked world and the art packs are kept in separate store
 repositories, and only part of them may be published (several art packs forbid sharing their files). The open stores
@@ -98,8 +130,13 @@ else `machine.conf`, else `godot`/`godot4` on PATH):
 ./run.sh                                # the game, with the map named in map.conf
 ./run.sh --editor                       # the Godot editor on the project
 ./run.sh --no-fast-rooms                # without the C++ library and worker threads (native/README.md)
-tools/release/build.sh <out_dir>        # a Linux release: engine, code pack, packs/ and their manifest
+tools/release/build.sh --platform=linux|windows <out_dir>   # a release: engine, launcher, packs and their manifest
 ```
+
+A release build also needs the manifest's signing key, which is in no repository, and the release's native libraries:
+`tools/release/native.sh` builds them in a container, or takes the ones GitHub Actions built for the same sources
+([.github/workflows/release.yml](.github/workflows/release.yml)). Every step is in
+[releasing](docs/manual/releasing.md).
 
 | Path | What it holds |
 |---|---|
@@ -107,18 +144,24 @@ tools/release/build.sh <out_dir>        # a Linux release: engine, code pack, pa
 | `data/` | Overlays, world bakes, readings, mob/item/exit databases, UI data; `data/store.json` lists the files kept in the store |
 | `tools/` | The land bake, readings, the gate (`run_all`), the landing scripts, `task_index.py`, `store.sh` |
 | `tests/` | Godot smokes and Python tests ([testing and tools](docs/current/testing-and-tools.md)) |
-| `services/` | The small Cloudflare Worker that receives players' `mrequest`s ([its README](services/requests-worker/README.md)) |
+| `services/` | Two small Cloudflare Workers: one receives players' `mrequest`s ([its README](services/requests-worker/README.md)), one serves the launcher its updates |
 | `assets/` | Art packs; `data/asset-provenance.json` records each one's source and licence |
 | [docs/](docs/README.md) | What the code does now, the ADRs, task records and the agent workflow |
 
+## Contributing
+
 The project is developed with AI agents: [AGENTS.md](AGENTS.md) and the [agent workflow](docs/agent-workflow.md)
-are where they, and human contributors, start; [TODO.md](TODO.md) is the priority list and
-[CHANGELOG.md](CHANGELOG.md) the landed changes.
+are where they, and human contributors, start. Work is tracked as tickets (`FEAT.n`, `FIX.n`, `MAPEDIT.n`), one
+record each under [docs/tasks/backlog](docs/tasks/backlog); `python3 tools/task_index.py show ID` prints one,
+[TODO.md](TODO.md) is the generated priority list and [CHANGELOG.md](CHANGELOG.md) the landed changes. The current
+goals are in [docs/plan/goals.md](docs/plan/goals.md). Changes reach `main` as tested branches through the project's
+landing scripts ([landing](docs/manual/landing.md)), never by a direct push.
 
 ## Licence
 
 Indemma's own code, shaders, tools and documentation are free software under the
-[GNU General Public License, version 3](LICENSE). MMapper's libraries are GPL-2.0-or-later.
+[GNU General Public License, version 3](LICENSE). MMapper's libraries are GPL-2.0-or-later. The source of a release
+is this repository at the release's tag, together with indemma-libs.
 
 The art, music, map and MUME-derived data each keep their own terms, and some may be shipped only inside the game.
 [NOTICE.md](NOTICE.md) lists them.

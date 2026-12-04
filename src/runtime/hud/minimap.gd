@@ -5,12 +5,25 @@ extends Control
 # north up, one square per room.
 #
 # It shows terrain, roads, shops and guilds, walls, doors, one-way exits, ways up and down and the
-# names of the local spaces, and nothing else, on purpose. Walls, doors and one-ways are thin line
+# names of the local spaces, the lines between rooms that are not a plain step apart and the mapper's
+# own texts, lines and arrows (FEAT.495), and nothing else, on purpose. Walls, doors and one-ways are thin line
 # symbols a paper map would use: a wall is a line along a side with no exit, a door is that line
 # with a small tick across it, and a one-way exit is a short stroke with a solid triangle pointing
 # the only way it goes. A way up is a ring with a dot in the square's top right corner and a way
 # down a ring with a cross in its bottom left, as MMapper marks them: the head of an arrow coming
-# up at the reader and the tail of one going away. A shop is an S and a guild a G. Each space's name
+# up at the reader and the tail of one going away. A shop is an S and a guild a G.
+#
+# Lines (FEAT.495, as MMapper draws its connections, in our own strokes): an exit whose room is not the
+# plain step's cell -- a long jump, a loop, a way out of an odd side, the Dunland seam's rows apart -- is a
+# thin line from the side it leaves by to the side it comes in by, with one arrowhead at the far end when
+# there is no way back; an adjacent one-way keeps its triangle inside the room. A way to another level
+# that is not straight up or down is a short stub ending in a dot, and the pointer over it names the room
+# it leads to. A line waits for both its rooms to be shown (Discovery mode); a stub only for its own.
+# The mapper's marks (MMapper's infomarks): texts in their class's colour on a faint ground of it, an
+# action's in italics, a locality's underlined, turned by their angle; lines and arrows as drawn. In the
+# corner only the places', localities', rivers' and roads' texts; opened up every class. A text is left out
+# where it would cover a name or another text, a class only from its zoom on, and any mark until a room
+# near it is shown. Each space's name
 # stands over its rooms, small, and only where it covers no other name. It reads its grid -- each
 # room's (x, y, z), the rooms in a cell, the exits, the names -- only through its MinimapSource (fact
 # minimap.cell), so it stays right whatever the 3D view later decides about its own coordinates, and a
@@ -137,6 +150,19 @@ const WALL := Color(0.11, 0.09, 0.07, 0.92)
 const SEAM := Color(0.0, 0.0, 0.0, 0.22)
 ## A muted rust for one-way exits: set apart from roads and walls, never a warning red.
 const ONE_WAY := Color(0.753, 0.478, 0.353)
+## The mapper's text classes written in the corner; opened up, every class is.
+const CORNER_MARK_CLASSES: PackedStringArray = ["PLACE", "LOCALITY", "RIVER", "ROAD"]
+## The least square side, in pixels, a class of text is written from (thinned by zoom as PlaceLabels' tiers are).
+const MARK_LEAST_CELL: Dictionary[String, float] = {"PLACE": 5.0, "LOCALITY": 5.0, "RIVER": 5.0, "ROAD": 5.0,
+	"HERB": 14.0, "MOB": 14.0, "OBJECT": 14.0, "COMMENT": 14.0, "ACTION": 14.0, "GENERIC": 14.0}
+## How far from a mark, in rooms, a room shown lets Discovery mode show it.
+const MARK_REACH: int = 2
+## The palette's colour of the mapper's text classes (MMapper's defaults, a little softened); a river's is the water's
+## and a road's the road's; the other texts on map_mark_plain (black, as MMapper's), lines and arrows map_mark_line.
+const MARK_TOKENS: Dictionary[String, StringName] = {"HERB": &"map_mark_herb", "MOB": &"map_mark_mob",
+	"OBJECT": &"map_mark_object", "COMMENT": &"map_mark_comment", "RIVER": &"map_water", "ROAD": &"map_road"}
+## How opaque a mark's ground and a mapper's line are (MMapper: 0.55).
+const MARK_ALPHA: float = 0.55
 ## Water in blues of its own, by its terrain, rather than its ground's colour lightened as the land's
 ## is: the 3D ground lays water in the land's muted grey-green, and a region lays its own ground over
 ## it, so that a river read as a field a shade darker, and in Mirkwood as the wood. Deep water is a
@@ -227,6 +253,13 @@ var registry: LandmarkRegistry = null
 ## moves no name.
 var _written: Array[Dictionary] = []
 var _written_for: Array = []
+## The mapper's marks last worked out by marks_in_sight(), and the view they were worked out for.
+var _marked: Array[Dictionary] = []
+var _marked_for: Array = []
+## The rooms worked out (look()) with a line to a room, by that room: drawn again when it is shown (reveal()).
+var _lines_into: Dictionary[String, PackedStringArray] = {}
+## The italic face for ACTION texts, made when first needed.
+var _italic: FontVariation = null
 var _dragging: bool = false
 ## Where the pointer was at the last step of a drag, in the map's own coordinates.
 var _drag_at := Vector2.ZERO
@@ -403,11 +436,13 @@ func show_map(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
 ## Draws what `grid` says: every cell, exit, name and mark from it alone (fact minimap.cell).
 func show_source(grid: MinimapSource) -> void:
 	source = grid
+	_lines_into.clear()
 	_cells.clear()
 	_extent.clear()
 	_places.clear()
 	_entrances.clear()
 	_written_for.clear()
+	_marked_for.clear()
 	pan = Vector2.ZERO
 	forget_tiles()
 	place_tiles()
@@ -440,6 +475,7 @@ func invalidate() -> void:
 	_places.clear()
 	_entrances.clear()
 	_written_for.clear()
+	_marked_for.clear()
 	forget_tiles()
 	place_tiles()
 
@@ -452,6 +488,7 @@ func reveal(ids: Array[String]) -> void:
 	_extent.clear()
 	# The candidates and the ways in do not hang on discovery (PlaceLabels.choose() asks it): only the names are written again.
 	_written_for.clear()
+	_marked_for.clear()
 	for id: String in ids:
 		if not source.has(id):
 			continue
@@ -463,6 +500,10 @@ func reveal(ids: Array[String]) -> void:
 			for other: String in source.rooms_at(place):
 				_cells.erase(other)
 			redraw_tile_of(place)
+		# A line from afar waits for its far room: the rooms drawn with a line to here draw theirs again.
+		for other: String in _lines_into.get(id, PackedStringArray()):
+			_cells.erase(other)
+			redraw_tile_of(source.cell(other))
 	_marks.queue_redraw()
 
 ## Centres the map on the room being looked at, which forgets any drag, and marks the body's room.
@@ -911,9 +952,15 @@ func look(id: String) -> Dictionary:
 		"guild": flags.any(func(flag: Variant) -> bool: return str(flag) in GUILD_FLAGS),
 		"edges": edges(id),
 		"one_way": one_ways(id),
+		"links": source.links(id),
 		"up": MapPresentation.visible_exit(source.exits_of(id).get("up", {})),
 		"down": MapPresentation.visible_exit(source.exits_of(id).get("down", {})),
 	}
+	for link: Dictionary in record["links"]:
+		if not _lines_into.has(link["to"]):
+			_lines_into[link["to"]] = PackedStringArray()
+		if not id in _lines_into[link["to"]]:
+			_lines_into[link["to"]].append(id)
 	_cells[id] = record
 	return record
 
@@ -984,12 +1031,60 @@ func room_strokes(record: Dictionary, cell: Vector3i, half: Vector2, step: float
 			into["stems"].append(half + out * step * 0.26)
 			into["arrows"].append(PackedVector2Array([half + out * step * 0.5,
 				half + out * step * 0.22 + across * step * 0.15, half + out * step * 0.22 - across * step * 0.15]))
+	for link: Dictionary in record.get("links", []):
+		link_strokes(link, cell, half, step, into)
+
+## Where a line leaves or comes into a room by `side`, in a square centred at `half`: the middle of that side, or
+## for a way up or down its sign in the corner; and which way out of the room that is.
+static func link_end(side: String, half: Vector2, step: float) -> Array:
+	if side == "up" or side == "down":
+		var at: Vector2 = sign_centre(side, half, step)
+		return [at, (at - half).normalized()]
+	var towards: Vector3i = MapPresentation.OFFSETS[MapPresentation.SIDES.find(side)]
+	var out := Vector2(towards.x, -towards.y)
+	return [half + out * step * 0.5, out]
+
+## Adds one of a room's lines (MinimapSource.links()) to `into`: "links" pairs of points for the line, "link_arrows"
+## the arrowhead at the far end of a one-way, "stubs" pairs for a way to another level and "stub_dots" their ends.
+## A line waits for its far room to be shown; a two-way is drawn from both ends alike, in a solid ink, so whichever
+## end's tile is in sight draws it and the two never darken each other.
+func link_strokes(link: Dictionary, cell: Vector3i, half: Vector2, step: float, into: Dictionary) -> void:
+	var start: Array = link_end(link["side"], half, step)
+	var from: Vector2 = start[0]
+	var out: Vector2 = start[1]
+	if link["level"]:
+		var tip: Vector2 = from + out * step * 0.45
+		into["stubs"].append(from)
+		into["stubs"].append(tip)
+		into["stub_dots"].append(tip)
+		return
+	if not shows(link["to"]):
+		return
+	var there: Vector3i = source.cell(link["to"])
+	var far: Vector2 = half + Vector2(there.x - cell.x, cell.y - there.y) * step
+	var finish: Array = link_end(link["back"], far, step)
+	var to: Vector2 = finish[0]
+	var bend: float = step * 0.25
+	var points := PackedVector2Array([from, from + out * bend, to + (finish[1] as Vector2) * bend, to])
+	if link["side"] == "up" or link["side"] == "down":
+		points = PackedVector2Array([from, to])
+	for i: int in range(points.size() - 1):
+		into["links"].append(points[i])
+		into["links"].append(points[i + 1])
+	if link["one_way"]:
+		var last: Vector2 = points[points.size() - 2]
+		var ahead: Vector2 = (to - last).normalized()
+		var across := Vector2(-ahead.y, ahead.x)
+		into["link_arrows"].append(PackedVector2Array([to, to - ahead * step * 0.28 + across * step * 0.15,
+			to - ahead * step * 0.28 - across * step * 0.15]))
 
 ## Empty lists for room_strokes() to fill.
 static func no_strokes() -> Dictionary:
 	var arrows: Array[PackedVector2Array] = []
+	var link_arrows: Array[PackedVector2Array] = []
 	return {"walls": PackedVector2Array(), "seams": PackedVector2Array(), "ticks": PackedVector2Array(),
-		"stems": PackedVector2Array(), "arrows": arrows}
+		"stems": PackedVector2Array(), "arrows": arrows, "links": PackedVector2Array(), "link_arrows": link_arrows,
+		"stubs": PackedVector2Array(), "stub_dots": PackedVector2Array()}
 
 ## The strokes of the rooms in sight, in the map's own coordinates, worked out as the tiles work
 ## them out: for the tests, which cannot see what a tile drew.
@@ -1072,6 +1167,16 @@ func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) ->
 	if not lines:
 		return
 	var thin: float = maxf(1.5, step * 0.13)
+	var fine: float = maxf(1.0, step * 0.08)
+	var line_ink: Color = exit_line_ink()
+	if not marks["links"].is_empty():
+		canvas.draw_multiline(marks["links"], line_ink, fine, true)
+	for arrow: PackedVector2Array in marks["link_arrows"]:
+		canvas.draw_colored_polygon(arrow, Color(ink(&"map_one_way"), 1.0))
+	if not marks["stubs"].is_empty():
+		canvas.draw_multiline(marks["stubs"], line_ink, fine, true)
+	for dot: Vector2 in marks["stub_dots"]:
+		canvas.draw_circle(dot, maxf(1.5, step * 0.09), line_ink)
 	if not marks["seams"].is_empty():
 		canvas.draw_multiline(marks["seams"], ink(&"map_seam"), 1.0)
 	if not marks["walls"].is_empty():
@@ -1135,6 +1240,7 @@ func draw_marks(canvas: CanvasItem) -> void:
 			var baseline := Vector2(box.position.x, box.get_center().y + (font.get_ascent(letter) - font.get_descent(letter)) * 0.5)
 			canvas.draw_string_outline(font, baseline, entry["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, letter, name_rim(style), ink(&"map_rim"))
 			canvas.draw_string(font, baseline, entry["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, letter, name_ink(style))
+		draw_map_marks(canvas, font, labels)
 		# Under the player's own marks, which nothing covers.
 		draw_group(canvas, font, type, marks, labels)
 		var body_box: Rect2 = square(body)
@@ -1493,6 +1599,180 @@ func names_in_sight() -> Array[Dictionary]:
 	_written = written
 	_written_for = key
 	return written
+
+# -- The mapper's marks --------------------------------------------------------------------------------
+
+## Whether Discovery mode lets a mark at `at` (the minimap's cells) on `level` be drawn: a room within MARK_REACH of it
+## is shown (any mark with show_all).
+func mark_shown(at: Vector2, level: int) -> bool:
+	if show_all:
+		return true
+	var middle := Vector2i(roundi(at.x), roundi(at.y))
+	for y: int in range(middle.y - MARK_REACH, middle.y + MARK_REACH + 1):
+		for x: int in range(middle.x - MARK_REACH, middle.x + MARK_REACH + 1):
+			if not drawn(Vector3i(x, y, level)).is_empty():
+				return true
+	return false
+
+## Whether a text of `kind` (MMapper's class) is written on the map as it is now: its class in the corner or opened up,
+## and the squares large enough for it.
+func writes_class(kind: String) -> bool:
+	if not large and not kind in CORNER_MARK_CLASSES:
+		return false
+	return cell_size() >= float(MARK_LEAST_CELL.get(kind, 14.0))
+
+## The type a mark's text is written in, in pixels.
+func mark_size() -> int:
+	return name_size() - 1
+
+## The mapper's marks drawn now, each {"type", "class", "text", "angle", "at" and "to" in the map's own pixels, and for
+## a text "box": where it is written before it is turned, "size": the type}: those on the level in sight, near a room
+## shown, in sight, and for a text one of a class written now that covers no place name, no group name (`taken`) and no
+## text written before it.
+func marks_in_sight(taken: Array[Rect2] = []) -> Array[Dictionary]:
+	var written: Array[Dictionary] = []
+	if not in_sight():
+		return written
+	var step: float = cell_size()
+	var middle: Vector2 = focus()
+	var level: int = source.cell(centre).z
+	var key: Array = [middle, size, step, level, large, taken]
+	if _marked_for == key:
+		return _marked
+	var font: Font = get_theme_default_font()
+	var frame := Rect2(Vector2.ZERO, size)
+	var type: int = mark_size()
+	var boxes: Array[Rect2] = taken.duplicate()
+	for entry: Dictionary in names_in_sight():
+		boxes.append(entry["box"])
+	for mark: Dictionary in source.marks(level):
+		var at: Vector2 = mark["at"]
+		var to: Vector2 = mark["to"]
+		var here: Vector2 = size * 0.5 + Vector2(at.x - middle.x, middle.y - at.y) * step
+		var there: Vector2 = size * 0.5 + Vector2(to.x - middle.x, middle.y - to.y) * step
+		var kind: String = mark["class"]
+		if mark["type"] == "TEXT":
+			var text: String = str(mark["text"]).strip_edges()
+			if text.is_empty() or not writes_class(kind) or not frame.has_point(here) or not mark_shown(at, level):
+				continue
+			var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, type).x
+			# MMapper writes a text from its point, the point at the text's left end, a line high.
+			var box := Rect2(here + Vector2(0.0, -type * 1.2), Vector2(width + 4.0, type * 1.3))
+			if boxes.any(func(other: Rect2) -> bool: return other.grow(1.0).intersects(box)):
+				continue
+			boxes.append(box)
+			written.append({"type": "TEXT", "class": kind, "text": text, "angle": mark["angle"], "at": here, "to": here,
+				"box": box, "size": type})
+		elif mark["type"] == "LINE" or mark["type"] == "ARROW":
+			if not Rect2(here, Vector2.ZERO).expand(there).grow(step).intersects(frame):
+				continue
+			if not mark_shown(at, level) and not mark_shown(to, level):
+				continue
+			written.append({"type": mark["type"], "class": kind, "text": "", "angle": 0.0, "at": here, "to": there})
+	_marked = written
+	_marked_for = key
+	return written
+
+## The colour of the exits between rooms (long jumps, stubs and their dots): the palette's map_exit_line, the normal
+## view's own (ExitLines.colour()), FEAT.501.
+func exit_line_ink() -> Color:
+	return Color(ink(&"map_exit_line"), 1.0)
+
+## A mark's colour: its class's, or for the classes MMapper leaves plain map_mark_plain for a text and map_mark_line
+## for a line or arrow.
+func mark_colour(mark: Dictionary) -> Color:
+	var plain: StringName = &"map_mark_plain" if mark["type"] == "TEXT" else &"map_mark_line"
+	return ink(MARK_TOKENS.get(str(mark["class"]), plain))
+
+## The face a mark's text is written in: an action's in italics.
+func mark_font(font: Font, kind: String) -> Font:
+	if kind != "ACTION":
+		return font
+	if _italic == null or _italic.base_font != font:
+		_italic = FontVariation.new()
+		_italic.base_font = font
+		_italic.variation_transform = Transform2D(Vector2(1.0, 0.0), Vector2(0.22, 1.0), Vector2.ZERO)
+	return _italic
+
+## Draws the mapper's marks in sight (marks_in_sight()): lines and arrows first, then the texts, each on a faint ground of
+## its class's colour, in black or white to read on it, an action's in italics and a locality's underlined, turned by its
+## angle (anticlockwise on the map) about its point.
+func draw_map_marks(canvas: CanvasItem, font: Font, labels: Array[Dictionary]) -> void:
+	var taken: Array[Rect2] = []
+	for label: Dictionary in labels:
+		taken.append(label["box"])
+	var marks: Array[Dictionary] = marks_in_sight(taken)
+	if marks.is_empty():
+		return
+	var step: float = cell_size()
+	var pen: float = maxf(1.0, step * 0.1)
+	for mark: Dictionary in marks:
+		if mark["type"] == "TEXT":
+			continue
+		var colour: Color = Color(mark_colour(mark), maxf(MARK_ALPHA, 0.8))
+		var here: Vector2 = mark["at"]
+		var there: Vector2 = mark["to"]
+		canvas.draw_line(here, there, colour, pen, true)
+		if mark["type"] == "ARROW" and here.distance_to(there) > 1.0:
+			var ahead: Vector2 = (there - here).normalized()
+			var across := Vector2(-ahead.y, ahead.x)
+			var head: float = maxf(4.0, step * 0.25)
+			canvas.draw_colored_polygon(PackedVector2Array([there, there - ahead * head + across * head * 0.5,
+				there - ahead * head - across * head * 0.5]), colour)
+	for mark: Dictionary in marks:
+		if mark["type"] != "TEXT":
+			continue
+		var box: Rect2 = mark["box"]
+		var here: Vector2 = mark["at"]
+		var type: int = mark["size"]
+		var ground: Color = Color(mark_colour(mark), MARK_ALPHA)
+		var ink_of: Color = ink(&"map_rim") if mark_colour(mark).get_luminance() > 0.5 else ink(&"map_body")
+		var face: Font = mark_font(font, mark["class"])
+		var turn: float = -deg_to_rad(float(mark["angle"]))
+		canvas.draw_set_transform(here, turn)
+		var local := Rect2(box.position - here, box.size)
+		canvas.draw_rect(local, ground)
+		var baseline := Vector2(local.position.x + 2.0, local.get_center().y + (face.get_ascent(type) - face.get_descent(type)) * 0.5)
+		canvas.draw_string(face, baseline, mark["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, type, ink_of)
+		if mark["class"] == "LOCALITY":
+			canvas.draw_line(baseline + Vector2(0.0, 1.5), baseline + Vector2(local.size.x - 4.0, 1.5), ink_of, 1.0)
+		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+## The pointer over a way to another level names the room it leads to (FEAT.495): the stub nearest the pointer, within
+## half a square, of the room under it or one beside it.
+func _get_tooltip(at_position: Vector2) -> String:
+	var step: float = cell_size()
+	var id: String = room_at(at_position)
+	if not in_sight() or step <= 0.0:
+		return ""
+	var candidates: Array[String] = []
+	if not id.is_empty():
+		candidates.append(id)
+	var level: int = source.cell(centre).z
+	var middle: Vector2 = focus()
+	var at: Vector2 = middle + Vector2(at_position.x - size.x * 0.5, size.y * 0.5 - at_position.y) / step
+	for y: int in range(-1, 2):
+		for x: int in range(-1, 2):
+			var other: String = drawn(Vector3i(roundi(at.x) + x, roundi(at.y) + y, level))
+			if not other.is_empty() and not other in candidates:
+				candidates.append(other)
+	var best: String = ""
+	var nearest: float = step * 0.5
+	for room: String in candidates:
+		var cell: Vector3i = source.cell(room)
+		var half: Vector2 = size * 0.5 + Vector2(cell.x - middle.x, middle.y - cell.y) * step
+		for link: Dictionary in look(room)["links"]:
+			if not link["level"]:
+				continue
+			var start: Array = link_end(link["side"], half, step)
+			var tip: Vector2 = (start[0] as Vector2) + (start[1] as Vector2) * step * 0.45
+			var distance: float = tip.distance_to(at_position)
+			if distance <= nearest:
+				nearest = distance
+				best = source.name_of(link["to"]) if shows(link["to"]) else "an unknown room"
+				var way: int = source.cell(link["to"]).z - cell.z
+				best = "%s (%s)" % [best, "a level up" if way > 0 else "a level down"]
+	return best
 
 # -- The pointer -------------------------------------------------------------------------------------
 

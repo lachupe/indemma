@@ -124,6 +124,18 @@ class PlanTest(Records):
         self.assertIn("> the tower should be smaller", ticket)
         self.assertIn("MAPEDIT.1/117141-close.png", ticket)
 
+    def test_a_count_in_the_title_is_no_room(self):
+        # FIX.833: "(649 exits with none of their own)" planned pictures of room 649; a title's number needs a room context
+        self.assertEqual(verify_tickets.rooms_of("# FIX.9 — One way records (649 exits with none of their own)\n"), [])
+        self.assertEqual(verify_tickets.rooms_of("# FIX.9 — test_x takes ~200 s; 266 lines held\n"), [])
+        self.assertEqual(verify_tickets.rooms_of("# FIX.9 — The pool in room 649 is deep\n"), ["649"])
+        self.assertEqual(verify_tickets.rooms_of("# FIX.9 — 5245 south: a level step\n"), ["5245"])
+        path = write_record(self.root, "FIX.7", "fix", status="needs-verification", stage="shots",
+                            body="## Goal and scope\n\nEvery exit, 649 exits in all.\n\nCapture rooms: 1234 5678\n")
+        path.write_text(path.read_text().replace("Title of FIX.7", "One way records (649 exits with none of their own)"))
+        brief = verify_tickets.plan_capture(["FIX.7"], None, self.out, self.root)["tickets"][0]
+        self.assertEqual(brief["rooms"], ["1234", "5678"])   # the record's Capture rooms line
+
     def test_the_kept_request_picture_is_in_the_brief(self):
         # FIX.791 step 5: the verifier sets the room after the fix beside the player's picture of it before.
         from unittest import mock
@@ -234,6 +246,31 @@ class ApplyTest(Records):
                 verify_tickets.apply_verdicts(self.verdicts(data), self.root)
             self.assertEqual(self.record("MAPEDIT.1")["stage"], "shots")
 
+
+    def test_a_pass_answers_every_ask_of_the_words(self):
+        # FIX.791 step 5: MAPEDIT.1263 passed on its visible ask ("Room moved, but the slope is missing").
+        words = "this room should be 1w, then the exit down may be a slope or stair going D E"
+        self.assertEqual(verify_tickets.clauses_of(words),
+                         ["this room should be 1w", "the exit down may be a slope or stair going D E"])
+        self.assertEqual(len(verify_tickets.clauses_of(REQUEST["description"])), 1)   # a comma list is one ask
+        request = {**REQUEST, "description": words, "rooms": [{"map_id": "119261", "name": "Hill"}]}
+        write_record(self.root, "MAPEDIT.4", "mapedit", status="needs-verification", stage="shots",
+                     body="## Request\n\n```json\n" + json.dumps(request, indent=2) + "\n```\n")
+        verify_tickets.plan_capture(["MAPEDIT.4"], None, self.out, self.root)
+        brief = verify_tickets.judge(self.out)
+        self.assertIn("1. this room should be 1w\n2. the exit down may be a slope", brief)
+        path = self.out / "verdicts.json"
+        for answers in (None, ["yes: one west (overview)"], ["yes: one west", "no: the way down is a ladder"]):
+            path.write_text(json.dumps({"MAPEDIT.4": {"verdict": "pass", "reason": "room moved",
+                                                      **({"clauses": answers} if answers else {})}}))
+            changes = verify_tickets.apply_verdicts(path, self.root, day="2026-12-04")
+            self.assertEqual(len(changes), 1)
+            self.assertTrue(changes[0].startswith("MAPEDIT.4: pass REFUSED, ask(s) not answered yes in `clauses`"))
+            self.assertIn("2 'the exit down", changes[0])
+            self.assertEqual(self.record("MAPEDIT.4")["stage"], "shots")
+        path.write_text(json.dumps({"MAPEDIT.4": {"verdict": "pass", "reason": "both",
+                                                  "clauses": ["yes: one west", "yes: a slope down east (4-down)"]}}))
+        self.assertEqual(verify_tickets.apply_verdicts(path, self.root, day="2026-12-04"), ["MAPEDIT.4: stage user"])
 
 
 class QueueTest(Records):
