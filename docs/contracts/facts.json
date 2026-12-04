@@ -3490,6 +3490,59 @@
    "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
+  },
+  {
+   "id": "frame.water_body",
+   "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river or lake has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908)",
+   "stage": "3 bake Python",
+   "owner": "bake/frame_land.py:water_members",
+   "record": "data/world/frame_land.bin#frames.bodies",
+   "readers": [
+    "bake/frame_land.py:bodies_of",
+    "bake/frame_land.py:make",
+    "bake/side_frames.py:flat_ground",
+    "src/runtime/rooms/frame_land_file.gd:body_at",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_water\\([^)]*\\)\\s+and\\s+row_field\\([^)]*\"sky\"\\)",
+     "paths": [
+      "bake/*.py",
+      "bake/**/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
+   "ticket": "FIX.908",
+   "state": "settled"
+  },
+  {
+   "id": "frame.land_height",
+   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it",
+   "stage": "3 bake Python",
+   "owner": "bake/frame_land.py:make",
+   "record": "data/world/frame_land.bin#frames (height plane)",
+   "readers": [
+    "bake/side_frames.py:flat_ground",
+    "src/runtime/rooms/frame_land_file.gd",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/test_frame_water_baked.py (the banks and beds of the baked land; the rooms' footing in tests/test_frame_land.py on made frames)",
+   "ticket": "FIX.908 (the copies of the instance study's section 1, side_frames.flat_ground() and the runtime surround's noise, stand until its option A/C)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

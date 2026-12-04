@@ -43,7 +43,10 @@ def top(r):
 
 
 def footing_rooms(rows):
-    return {rid: r for rid, r in rows.items() if r[8] != fl.UNDERGROUND}
+    """The rooms the land stands under: not underground, or a room of water a body runs through (R1); never a room under the water (R2)."""
+    members = fl.water_members(rows)
+    beds = fl.under_water(rows, members)
+    return {rid: r for rid, r in rows.items() if (r[8] != fl.UNDERGROUND or rid in members) and rid not in beds}
 
 
 class Rules:
@@ -304,10 +307,64 @@ class Water(Rules, unittest.TestCase):
         land = fl.make(self.rows, world_kinds={"900": "river"})
         body = next(b["id"] for b in land.bodies if "12" in b["rooms"])
         cols = np.nonzero(mask(land, self.rows["12"]).any(axis=0))[0]
-        self.assertTrue(np.all(land.water[-1, cols] == body))
+        core = cols[len(cols) // 4: len(cols) - len(cols) // 4]      # its banks wander (R5, course()): the course's middle reaches the edge
+        self.assertTrue(np.all(land.water[-1, core] == body))
         wet = land.water == body
         self.assertTrue(np.all(land.height[wet] < top(self.rows["12"])))     # the bed under the level
         self.assertGreaterEqual(float(land.height[~wet & (land.kind == fl.OPEN)].min()), top(self.rows["12"]) - fl.UNDER_ROOM - 1e-3)    # no land under it beside
+
+
+class RiverBodies(Rules, unittest.TestCase):
+    """The five rule checks of the instance study's 2c (2026-12-03), on made frames: a river through a town, a storey under its streets,
+    under two water gates (sky underground) and over a room under its water; it opens on the world at both ends, a pool at the west, a
+    river at the east (the Greyflood through Tharbad). Rules, not map state."""
+
+    def river(self, west_kind="lake"):
+        rows = {}
+        for x in range(0, 7):
+            sky = fl.UNDERGROUND if x in (1, 5) else "open"
+            opens = "west:900" if x == 0 else ("east:901" if x == 6 else "")
+            rows["w%d" % x] = row(x, 0, -1, sky=sky, terrain="WATER", water="lake" if x in (1, 5) else "river", opens=opens)
+            rows["n%d" % x] = row(x, 1, 0, terrain="CITY")
+            rows["s%d" % x] = row(x, -1, 0, terrain="CITY")
+        rows["g1"] = row(1, 0, 0, sky="roofed", terrain="CITY")       # the wall's gate room over the west water gate
+        rows["b3"] = row(3, 0, 0, terrain="CITY")                     # the bridge over the river
+        rows["u3"] = row(3, 0, -2, terrain="UNDERWATER")              # a room under the water, under the bridge
+        rows["k9"] = row(9, 3, -1, sky=fl.UNDERGROUND, terrain="WATER", water="lake")   # a cave's pool joining no open water
+        return rows, {"900": west_kind, "901": "river"}
+
+    def faults(self, west="lake"):
+        rows, kinds = self.river(west)
+        land = fl.make(rows, world_kinds=kinds)
+        return land, rows, fl.water_faults(land, rows)
+
+    def test_r1_no_two_bodies_joined_through_water(self):
+        land, rows, faults = self.faults()
+        self.assertEqual(faults["joined"], [])
+        self.assertFalse(any("k9" in b["rooms"] for b in land.bodies), "a cave's pool joining no open water became a body")
+        self.assert_footing(land, rows)
+        self.assert_nothing_covered(land, rows)
+
+    def test_r2_every_open_water_room_carries_its_body(self):
+        self.assertEqual(self.faults()[2]["dry"], [])
+
+    def test_r3_a_body_open_at_two_ends_runs_whatever_its_order(self):
+        for west in ("lake", "river"):
+            self.assertEqual(self.faults(west)[2]["still"], [])
+
+    def test_r4_the_land_past_a_river_stands_a_bank_over_it(self):
+        land, rows, faults = self.faults()
+        self.assertEqual(faults["flush"], [])
+        level = top(rows["w0"])
+        far = (fl.distance_to(land.water > 0, fl.BANK + 1) == np.inf) & (land.kind == fl.OPEN)
+        self.assertTrue(np.all(land.height[far] > level), "open land past the bank under or flush with the river")
+
+    def test_r5_no_course_edge_on_a_cell_line_past_two_cells(self):
+        for way in ("east", "west", "north", "south"):
+            rows = {"r": row(0, 0, 0, terrain="WATER", water="river", opens=way + ":901"), "t": row(-1, 0, 1, terrain="CITY")}
+            land = fl.make(rows, world_kinds={"901": "river"})
+            self.assertTrue(((land.water > 0) & (land.kind == fl.WATER)).sum() > fl.PER * fl.PER, "no course %s" % way)
+            self.assertEqual(fl.water_faults(land, rows)["straight"], [], "a course %s on a cell line" % way)
 
 
 class LonePool(Rules, unittest.TestCase):
