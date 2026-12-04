@@ -484,10 +484,10 @@ class Stacked(unittest.TestCase):
 
     def test_drawn_floor_is_the_stand(self):
         rows = {"a": {"floor": 5.0, "stand": 9.6, "level": 5.0}, "b": {"floor": 5.0, "level": 5.0}, "c": {"floor": 5.0}, "d": {"floor": 5.0}}
-        levels = {"b": {"offset": 4.6, "lift": 4.6}, "c": {"offset": 4.6, "lift": 4.6}, "d": {"offset": 0.1, "lift": 0.1}}
+        levels = {"b": {"lift": 4.6}, "c": {"lift": 4.6}, "d": {"lift": 0.1}}
         self.assertEqual(spaces.drawn_floors(rows, levels), {"a": 9.6, "b": 5.0, "c": 9.6, "d": 5.0})   # c: before the planes stage, lifted by its offset
         self.assertEqual(spaces.drawn_floors({"a": {"floor": 5.0}}, fixed={"br": {"floor": 3.0, "kind": "bridge"}}), {"a": 5.0, "br": 3.0})   # a deck
-        dug = {"e": {"offset": -1.9, "lift": -1.9, "storey": -1}, "f": {"offset": -1.9, "lift": -1.9}}
+        dug = {"e": {"lift": -1.9, "storey": -1}, "f": {"lift": -1.9}}
         self.assertEqual(spaces.drawn_floors({"e": {"floor": 5.0}, "f": {"floor": 5.0}}, dug), {"e": 3.1, "f": 5.0})   # e: a cellar, dug under its land (FIX.716)
 
 

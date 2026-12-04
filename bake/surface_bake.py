@@ -137,7 +137,7 @@ def setup_context(C, inputs):
     # lies under the sea (open_water_areas()), the water stage finds the same reaches
     C.sea_rooms = {str(k) for k in inputs.get("sea_rooms") or ()}
     C.deck_fronts = dict(inputs["deck_fronts"])      # FIX.807: every room the client stands over water as a deck (water.json `deck_fronts`); inputs before it stop here
-    C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, offset}}: the rooms under the water (water_reaches()' bed)
+    C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, lift}}: the rooms under the water (water_reaches()' bed)
     C.sea_level = float(inputs.get("sea_level", OS.SEA_LEVEL))
     C.sea_water = {str(k) for k in inputs.get("sea_water") or ()} | C.sea_rooms
     C.sea_cliffs = {(str(r), str(sd)) for r, sd in inputs.get("sea_cliffs") or ()}     # FIX.617: the cliff tops' sides onto the sea (water_bake.cliff_feet())

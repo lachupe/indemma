@@ -95,6 +95,11 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 				display = LayoutPlacement.LEGEND_HOME
 				cells = []
 			var at: Vector2 = portal["at"]
+			# FIX.914: the front Portal of a space entered up or down that the rules seated at its front room's stairwell (Storeys.place_vertical(),
+			# footprint_by "stairwell") stands where RoomLayout puts the way in that room, which reads the baked land: the bake section names that
+			# room's middle instead (the bake reads the spot only as a warp anchor, spaces.py front_at), so it is a function of the map alone.
+			if bool(portal["front"]) and str(layout.space(StringName(str(id))).get("footprint_by", "")) == "stairwell":
+				at = layout.centre_of(str(portal["room"]))
 			var size: Vector2 = portal["size"]
 			var said: Dictionary = {"key": str(portal["key"]), "room": str(portal["room"]), "dir": str(portal["dir"]), "to": str(portal["to"]),
 				"front": bool(portal["front"]), "look": str(portal["look"]), "display": display, "icon": str(portal["icon"]), "by": str(portal["by"]),
@@ -113,6 +118,13 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		var record: Dictionary = layout.space(StringName(str(id)))
 		spaces[id]["floor_by"] = str((record.get("level", {}) as Dictionary).get("floor", ""))
 		spaces[id]["front_room"] = str(layout.front_way(StringName(str(id))).get("room", ""))
+		# FIX.914: where a space stands on its front room's ground at a spot (LayoutPlacement.stand(): the level `on_ground`), that spot, east and
+		# north of the front room's middle in room units (the front fit's `toward` turned back, from place(), of the map alone). The bake adds
+		# the relief there from its own land (bake/miniature_levels.py relief_of()); never the relief the layout read off the last baked world.
+		if bool((record.get("level", {}) as Dictionary).get("on_ground", false)) and record.get("front_fit") is Dictionary \
+				and not str(spaces[id]["front_room"]).is_empty():
+			var spot: Vector2 = -((record["front_fit"] as Dictionary).get("toward", Vector2.ZERO) as Vector2)
+			spaces[id]["relief_at"] = [snappedf(spot.x, 0.001), snappedf(spot.y, 0.001)]
 		# FIX.662: a miniature's ground is owned per cell. `room_cells`, the cells of its footprint its rooms take on any storey
 		# (LayoutLand.ground_cells(), the client's one rule): the bake owns every other cell of the box as the land's
 		# (bake/surface_outputs.py owned_cells()); `own_ground`, whether it lays a ground of its own there (a cellar:
@@ -152,8 +164,8 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 	# its space and its lift off the miniature's seat in units (MapLayout.lifted.lifts: its level, a storey at the miniature's
 	# scale apart): the bake solves them as rooms of the land, the lifts' differences held between them.
 	var land_rooms: Dictionary = {}
-	# FIX.366: every realised room's offset from the ground of the outermost space it is drawn in (its floor less that space's `land`: the
-	# lift the spaces' solve gave it, a hand's raising, the relief inside its front room), by the space it belongs to. The bake adds the level.
+	# FIX.366: every realised room's lift off the ground of the outermost space it is drawn in (the lift the spaces' solve gave it, a hand's
+	# raising), by the space it belongs to. The bake adds the level and the relief inside the front room (the space's `relief_at`, FIX.914).
 	var levels: Dictionary = {}
 	for room: String in map.rooms:
 		if layout.space_of(room) == MapLayout.WORLD or layout.frame_of(room) != MapLayout.WORLD:
@@ -164,11 +176,9 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 		if top != &"" and not (layout.space(top).get("level", {}) as Dictionary).is_empty():
 			# `storey`: its storey in its miniature less the entrance's (MapLayout.storey_in_space(): -1 a cellar), so the bake stands a
 			# room dug under the land under it (bake/miniature_levels.py dug(); FIX.716). `lift`: its lift alone (GroundHeight.band_lift(), what
-			# GroundHeight.lifted_off_land() reads), the one number the bake's test of a room on its ground reads (miniature_levels.on_ground()),
-			# never the offset, whose relief is the land's own (FIX.366).
-			var lift: float = snappedf(layout.ground.band_lift(room), 0.001)
-			levels[room] = {"space": str(top), "offset": snappedf(layout.ground.band_lift(room) + float(layout.space(top).get("relief", 0.0)), 0.001),
-				"lift": lift, "storey": layout.storey_in_space(room)}
+			# GroundHeight.lifted_off_land() reads). No offset with the space's `relief`: that is the last baked world's ground at the front
+			# room, an echo of the previous bake that never settled (FIX.914); the bake reads the relief off its own land.
+			levels[room] = {"space": str(top), "lift": snappedf(layout.ground.band_lift(room), 0.001), "storey": layout.storey_in_space(room)}
 		if layout.storey_of(room) == 0 and LayoutLand.land_rooms(layout, layout.space_of(room)):
 			land_rooms[room] = {"space": str(layout.space_of(room)), "lift": snappedf(layout.ground.band_lift(room), 0.001)}
 	# FIX.800 step 7: what each CITY room's street is laid in, as the game lays it (MaterialRule.street_floor(), the one rule, read with

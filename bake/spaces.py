@@ -122,18 +122,17 @@ def spaces_of(answer, rooms, source=None):
                                 for k, v in (answer.get("land_rooms") or {}).items()
                                 if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
     if source is not None and answer.get("levels"):
-        # FIX.366: the realised rooms' offsets from their outermost space's ground, and how each space stands (its level kind and front room):
+        # FIX.366: the realised rooms' lifts off their outermost space's ground, and how each space stands (its level kind and front room):
         # the bake gives the space its level (bake/miniature_levels.py)
         # `storey` (FIX.716): its storey in the miniature less the entrance's, so miniature_levels.dug() stands a cellar under the land
-        # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads (the offset holds the front room's relief too). An
-        # answer written before it (found.json until the next `found bake-input`) gives its offset, the reading before FIX.366's slice:
-        # removed_by FIX.366, in the landing that carries the regenerated found.json (facts row room.on_ground).
-        source["levels"] = {str(k): {"space": str(v.get("space", "")), "offset": float(v.get("offset", 0.0)),
-                                     "lift": float(v["lift"] if "lift" in v else v.get("offset", 0.0)),
-                                     "storey": int(v.get("storey") or 0)}
+        # `lift` (FIX.366): its lift alone, which miniature_levels.on_ground() reads
+        # `relief_at` (FIX.914): the spot inside its front room a space stands at, where the bake reads the relief off its own land
+        # (miniature_levels.relief_of()); the answer carries no relief of the last baked world (its old `offset`, never read again)
+        source["levels"] = {str(k): {"space": str(v.get("space", "")), "lift": float(v.get("lift", 0.0)), "storey": int(v.get("storey") or 0)}
                             for k, v in (answer.get("levels") or {}).items()
                             if str(k) in rooms and isinstance(v, dict) and str(k) in (source.get("realised") or {})}
-        source["space_levels"] = {str(k): {"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))}
+        source["space_levels"] = {str(k): dict({"by": str(v.get("floor_by", "")), "front": str(v.get("front_room", ""))},
+                                               **({"relief_at": tuple(float(c) for c in v["relief_at"][:2])} if v.get("relief_at") else {}))
                                   for k, v in (answer.get("spaces") or {}).items() if isinstance(v, dict)}
     found = answer.get("spaces", {})
     placed = answer.get("positions", {})
@@ -334,17 +333,18 @@ def cells_mask(cells, ex_c, ny_c, owner):
 def drawn_floors(rows, levels=None, fixed=None):
     """The floor each room of heights.json's `rows` is drawn at (LayoutLand.baked_floor(): a realised room's `stand` where it has one, else its
     `floor`), for the side passes (FIX.411: 762 In a Tree-top stands 4.6 over its floor, on 619 Majestic Trees' cell). Before the planes stage
-    writes the stands and levels (the fine grid's rows), `levels` (found.json bake.levels: room -> {space, offset}) stands a room lifted off its
-    space's ground by more than LIFT_OFF_LAND, or dug under it (a cellar, miniature_levels.lifted_off()), its offset off its floor, as miniature_levels() will. `fixed` (heights.json `fixed`): a bridge or a
+    writes the stands and levels (the fine grid's rows), `levels` (found.json bake.levels: room -> {space, lift}) stands a room lifted off its
+    space's ground by more than LIFT_OFF_LAND, or dug under it (a cellar, miniature_levels.lifted_off()), its lift off its floor (its own floor:
+    no relief of its front room, FIX.914). `fixed` (heights.json `fixed`): a bridge or a
     deck, which the grid does not hold, at its deck's floor."""
-    from bake.miniature_levels import STOREY, lifted_off
+    from bake.miniature_levels import STOREY, lift_of, lifted_off
     out = {}
     for rid, row in rows.items():
         floor = row["floor"]
         if "stand" in row:
             floor = row["stand"]
         elif "level" not in row and lifted_off((levels or {}).get(rid)):
-            floor = float(floor) + float(levels[rid]["offset"])
+            floor = float(floor) + lift_of(levels[rid])
         out[rid] = floor + STOREY * int(row.get("realised_storey") or 0)       # a realised room on another storey (off_storey_rows())
     for rid, row in (fixed or {}).items():
         out.setdefault(str(rid), row["floor"])

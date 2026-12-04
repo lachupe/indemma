@@ -50,10 +50,11 @@ def fixture(asked):
                                          "storey": 0, "cells": [[0, 0, 0]], "stands": "room"})
     space = Recording("space", asked, {"rule": "house", "family": "house", "origin": "rule", "display": "portal", "rooms": ["2"],
                                        "footprint": [[0, 1, 0]], "front": "1 north", "portals": [portal],
-                                       "floor_by": "room", "front_room": "1", "room_cells": [[0, 1, 0]], "own_ground": False})
+                                       "floor_by": "room", "front_room": "1", "room_cells": [[0, 1, 0]], "own_ground": False,
+                                       "relief_at": [0.0, 4.496]})
     path = Recording("path", asked, {"kind": "path", "from": "1", "to": "3", "cells": [[1, 0]], "river": False, "steep": False})
     land_room = Recording("land_room", asked, {"space": "s", "lift": 0.0})
-    level = Recording("level", asked, {"space": "s", "offset": 0.26, "lift": 0.26, "storey": 0})
+    level = Recording("level", asked, {"space": "s", "lift": 0.26, "storey": 0})
     return Recording("answer", asked, {"schema": 1, "map": "m.xml", "rooms": 3, "held": 1, "spaces": {"s": space},
                                        "positions": {"1": [0, 0, 0]}, "rects": {"1": [-0.5, -0.5, 1.0, 1.0, 0]},
                                        "realised": {"2": [0.0, 0.5, 0.5, 0.5, 0]}, "land_rooms": {"2": land_room}, "levels": {"2": level},
@@ -78,8 +79,8 @@ class BakeAnswerContract(unittest.TestCase):
         self.assertEqual(positions, {"1": (0, 0, 0)})
         self.assertEqual(rects, {"1": (-0.5, -0.5, 1.0, 1.0)})
         self.assertEqual(source["land_rooms"], {"2": {"space": "s", "lift": 0.0}})
-        self.assertEqual(source["levels"], {"2": {"space": "s", "offset": 0.26, "lift": 0.26, "storey": 0}})
-        self.assertEqual(source["space_levels"], {"s": {"by": "room", "front": "1"}})
+        self.assertEqual(source["levels"], {"2": {"space": "s", "lift": 0.26, "storey": 0}})
+        self.assertEqual(source["space_levels"], {"s": {"by": "room", "front": "1", "relief_at": (0.0, 4.496)}})
         loaded = spaces.json.load
         with tempfile.TemporaryDirectory() as folder:
             given = os.path.join(folder, "answer.json")
@@ -101,7 +102,7 @@ class BakeAnswerContract(unittest.TestCase):
         bake dropped it here: 9175 A Hidden Cellar stood on 9174 Flimsy Hut's floor, the way down climbed nothing)."""
         from bake import miniature_levels
         answer = {"realised": {"1": [0, 0, 1, 1, 0], "2": [0, 0, 1, 1, -1]},
-                  "levels": {"1": {"space": "s", "offset": 0.0, "lift": 0.0, "storey": 0}, "2": {"space": "s", "offset": -4.6, "lift": -4.6, "storey": -1}},
+                  "levels": {"1": {"space": "s", "lift": 0.0, "storey": 0}, "2": {"space": "s", "lift": -4.6, "storey": -1}},
                   "spaces": {"s": {"floor_by": "room", "front_room": "1"}}}
         source = {}
         spaces.spaces_of(answer, {"1", "2"}, source)
