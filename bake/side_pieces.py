@@ -1582,6 +1582,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))      # a gem the fit check failed keeps its ways' old doorway and portal pieces (FAILED_KEEPS_OLD)
     world = cb.load_world(map_path, floors, overlays_dir, table.get("world"), out_dir)      # every room where the game draws it in the world (FIX.411)
     world["plates"] = sc.load_plates(map_path, world)
+    world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}      # FIX.860: the cells the spaces' rooms left (FIX.442): a course facing one is laid on its land (faces_vacated())
     world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
     edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike

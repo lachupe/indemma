@@ -47,3 +47,8 @@ Implemented: nothing; ticket only.
 Validation: none yet.
 Next action: decide wire-or-delete, measure `vacated_relaid` on a release world copy.
 Blockers / unverified: whether the client or the land stage already covers vacated cells otherwise (unverified).
+Slice 1 (Cities, 2026-12-04, wide2/cities): wired. stage() sets `world["vacated"]` from heights.json's `vacated` (one place; the bake and every
+trial run it). Measured on bake1204's world (side_compose + side_pieces on two copies, before/after): T0-T10 0 on both, unproven 4 on both;
+side_pieces.bin byte-identical. 67 one-room sides face a vacated cell, none had all its pieces fall, so `vacated_relaid` is 0 today: the rule
+is live and inert on this map, tested by tests/test_vacated_cells.py Sides. Kept rather than deleted: the land lays the cells (550 of 857), and
+a course facing one must not be emptied when its pieces fall.
