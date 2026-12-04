@@ -213,7 +213,7 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	_end(result, progress, "overlay", "overlay_ms", at, {"done": overlay.sources.size(), "warnings": overlay.warnings.size()})
 	# the skies the overlay states, which PlaceFloor reads from here on (a built name under the open sky stands on the land, FIX.266)
 	catalogue.open_skies = overlay.open_skies()
-	catalogue.house_floors = overlay.house_models()   # a house model's room stands on the land, levelled under it (FIX.668)
+	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
 	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
 	drop_no_exits(catalogue, no_exits_of(overlay))   # the ways a hand says the map lists wrongly (MAPEDIT.888)
 	# The world surface belongs to no map: read the first time only. Every room of the world stands on its land, and
@@ -320,7 +320,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	overlay.claim()
 	# the skies this overlay states, before any stage asks PlaceFloor (FIX.266; load() sets them after reading the overlay)
 	catalogue.open_skies = overlay.open_skies()
-	catalogue.house_floors = overlay.house_models()   # a house model's room stands on the land, levelled under it (FIX.668)
+	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
 	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
 	drop_no_exits(catalogue, no_exits_of(overlay))   # the ways a hand says the map lists wrongly (MAPEDIT.888)
 	result.layout = MapLayout.new(catalogue)

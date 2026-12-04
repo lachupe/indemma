@@ -123,7 +123,11 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 	var house_floors: Dictionary = {}
 	for id: String in surface_ids:
 		if layout.house_floor(id):
-			house_floors[id] = str(catalogue.house_floors[id])
+			var path: String = str(catalogue.house_floors[id])
+			if path == MapOverlay.IN_PLACE:   # a building drawn in place: the one chooser's file (FIX.797 step 3b)
+				path = DoorLook.building_model(catalogue, overlay, id)
+			if not path.is_empty():
+				house_floors[id] = path
 	var cells_of: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)
