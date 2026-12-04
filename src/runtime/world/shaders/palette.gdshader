@@ -26,10 +26,7 @@ void fragment() {
 	vec2 seen = relief > 0.0 && use_texture ? rock_relief_uv(UV, world, normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz), (eye - world) / max(away, 0.001), source_texture, relief,
 		ground_fine ? rock_parallax_share(away) : 0.0, ground_fine ? rock_parallax_steps(away) : 0) : UV;
 	ALBEDO = to_output(dusting(surface_detail(palette_albedo(seen).rgb, world, face, eye), world, face));
-	if (use_normal_map) {
-		NORMAL_MAP = texture(normal_texture, seen).rgb;
-		NORMAL_MAP_DEPTH = normal_depth;
-	}
+	NORMAL = mapped_normal(NORMAL, VERTEX, UV, seen);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
 }

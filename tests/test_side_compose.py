@@ -110,7 +110,7 @@ class Compose(unittest.TestCase):
         edges = [closed("air", s) for s in ("north", "east", "south")] + [closed("top", "north")]
         sides = run(rooms, edges)[1]["sides"]
         for s in ("north", "east", "south"):
-            self.assertEqual(sides["air:%s|" % s], {"reason": "fall_air"})
+            self.assertEqual(sides["air:%s|" % s], {"reason": "fall_air", "open_by": "fall"})      # FIX.799 E4: its decider states why
         self.assertNotEqual(sides["top:north|"].get("reason"), "fall_air")      # a room one stands in keeps its side
 
     def test_a_deathtrap_that_is_no_fall_keeps_its_sides(self):

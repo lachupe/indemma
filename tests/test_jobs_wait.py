@@ -61,6 +61,63 @@ class JobsWait(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: exit 143", said)
 
+    def test_a_package_waiting_past_the_wake_wakes_the_waiter_once(self):
+        """R7 (Fable's exits3 review, 2026-12-04): a package sat 49 min in the landing queue while the waiter said nothing."""
+        storage = self.tmp / "storage"
+        folder = storage / "packages" / "w"
+        folder.mkdir(parents=True)
+        (folder / "steps.log").write_text("== 10:00 merged fix/a\n== 10:01 land.sh --gate --bake (merged: fix/a)\n")
+        since = int(time.time()) - 400
+        (folder / "land.log").write_text(f"land.sh: waiting in the landing queue behind: RC: other 2026-12-04 00:00 fix/b (land.sh pid 9) (since {since})\n")
+        (self.tmp / "slots").mkdir()
+        self.env.update(MUME_STORAGE=str(storage), GODOT_SLOT_DIR=str(self.tmp / "slots"))
+        self.tool("job.sh", "start", "package-w", "--", "sleep", "30")
+        self.addCleanup(lambda: os.kill(self.pid("package-w"), signal.SIGTERM))
+        code, said = self.tool("wait_for.sh", "--poll=1", "package-w")
+        self.assertEqual(code, 3, said)
+        self.assertIn("package-w WAITING: waiting in the landing queue behind RC: other", said)
+        self.assertIn("for 6 min", said)
+        # Said once: the next wait goes on (and times out here), and a later wait of its own wakes it again.
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "package-w")
+        self.assertEqual(code, 124, said)
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "--wake=0", "package-w")
+        self.assertEqual(code, 124, said)
+
+    def test_one_slot_starvation_wakes_once_not_once_per_waiter(self):
+        """Fable's r127 review F2: when the oldest waiter gets its slot the next is oldest, also over 5 min."""
+        storage = self.tmp / "storage"
+        (storage / "packages" / "s").mkdir(parents=True)
+        (storage / "packages" / "s" / "steps.log").write_text("== 10:00 merged fix/a\n")
+        slots = self.tmp / "slots"
+        (slots / "queue").mkdir(parents=True)
+        self.env.update(MUME_STORAGE=str(storage), GODOT_SLOT_DIR=str(slots))
+        self.tool("job.sh", "start", "package-s", "--", "sleep", "60")
+        pid = self.pid("package-s")
+        self.addCleanup(lambda: os.kill(pid, signal.SIGTERM))
+        start = open(f"/proc/{pid}/stat").read().rsplit(") ", 1)[1].split()[19]
+        (slots / "package").write_text(f"{pid} {start} s\n")
+
+        def ticket(joined):
+            (slots / "queue" / f"p{joined * 10 ** 6:016d}{pid % 10 ** 8:08d}").write_text(f"{pid} {start}\n")
+            return slots / "queue" / f"p{joined * 10 ** 6:016d}{pid % 10 ** 8:08d}"
+
+        now = int(time.time())
+        first = ticket(now - 600)
+        ticket(now - 500)
+        code, said = self.tool("wait_for.sh", "--poll=1", "package-s")
+        self.assertEqual(code, 3, said)
+        first.unlink()   # the oldest got its slot: the next one, in line at the wake, is the same starvation
+        code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "package-s")
+        self.assertEqual(code, 124, said)
+        # A waiter that joined after the last wake (400 s ago) and has waited over 5 min: a new starvation, said again.
+        (self.tmp / "package-s.woke").write_text(f"slots {now - 600} {now - 400}\n")
+        for old in (slots / "queue").iterdir():
+            old.unlink()
+        ticket(now - 390)
+        code, said = self.tool("wait_for.sh", "--poll=1", "package-s")
+        self.assertEqual(code, 3, said)
+        self.assertIn("waiting for slots 6 min", said)
+
     def test_the_wait_has_a_timeout_and_leaves_the_job_alone(self):
         self.tool("job.sh", "start", "long", "--", "sleep", "8")
         code, said = self.tool("wait_for.sh", "--poll=1", "--timeout=2", "long")

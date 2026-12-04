@@ -222,12 +222,12 @@ func run() -> void:
 
 	# -- I opens it, and it asks for what is stale --
 	var sent_before: int = link.sent.size()
-	var lines_before: int = app.console._lines.size()
+	var lines_before: int = app.console.all_lines().size()
 	await key(KEY_I, "i".unicode_at(0))
 	check(window.visible, "I opens the window")
 	check(link.sent.slice(sent_before) == ["equipment", "inventory"],
 		"opening asks for the equipment and the inventory: %s" % str(link.sent.slice(sent_before)))
-	check(app.console._lines.size() == lines_before, "quietly: the requests are not echoed into the transcript")
+	check(app.console.all_lines().size() == lines_before, "quietly: the requests are not echoed into the transcript")
 	check(doll.figure_model == inventory.body_model(inventory.ctx.session.profile()), "the doll's figure is the player's own body")
 	check(window.carried_note.text == "Not known yet" and window.equipment_note.text == "Equipment not known yet",
 		"before any listing, the window says it does not know yet")
@@ -361,7 +361,7 @@ func run() -> void:
 	check(link.sent.size() == sent_count + 25, "one command per meaningful drop, one per copy of a stack: %d" % (link.sent.size() - sent_count))
 	check(link.sent.slice(sent_count).all(func(text: String) -> bool: return not text in ["equipment", "inventory"]),
 		"no listing requested in the middle of the drags")
-	check(app.console._lines.size() > lines_before, "the drags' commands are echoed, as typed ones are")
+	check(app.console.all_lines().size() > lines_before, "the drags' commands are echoed, as typed ones are")
 	# A moment later the listings are asked for again: the ones held predate the commands.
 	var deadline: int = Time.get_ticks_msec() + 6000
 	while Time.get_ticks_msec() < deadline and not ("inventory" in link.sent.slice(sent_count + 13)):

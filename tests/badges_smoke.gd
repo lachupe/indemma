@@ -404,9 +404,10 @@ func riding() -> void:
 	letters.press("R")
 	check(since(mark).is_empty() and ride.disabled, "R sends nothing while MUME has not said whether the character rides")
 	say("Char.Vitals", {"ride": false})
-	letters.press("R")
-	check(since(mark).is_empty() and ride.disabled and letters.command_of("R").is_empty(),
-		"nor while not riding with no mount known")
+	# The user, 2026-12-04: "I cannot click on R (ride) right after leading a horse": not riding, R sends `ride`
+	# even with no mount known (a horse just led is none MUME has named); MUME answers where there is none.
+	await settle(2)
+	check(not ride.disabled and letters.command_of("R") == "ride", "not riding, R rides even with no mount known")
 	say("Char.Vitals", {"ride": true})
 	check(not ride.disabled and ride.get_theme_color("font_color") == ModeLetters.colour(null, "on") and ride.tooltip_text.is_empty()
 		and KeyHints.hint_of(ride) == "ride" and letters.command_of("R") == "lead",

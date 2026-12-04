@@ -215,7 +215,12 @@ class LandBase(unittest.TestCase):
             'if [[ -n "${STUB_GATE_HOLD:-}" ]]; then for _ in $(seq 600); do [[ -e "$STUB_GATE_HOLD" ]] && break; sleep 0.1; done; fi\n'
             'status="${STUB_GATE_STATUS:-0}"\n'
             'python3 tools/gate_results.py record --kind=stub --status="$status" --line="stub gate" > /dev/null\nexit "$status"\n')
-        (seed / "tools/godot_slot.sh").write_text('#!/usr/bin/env bash\nshift\nexec "$@"\n')
+        # The slots stub: runs the command; a package is live while the file STUB_PACKAGE names exists (--package-wait ends it).
+        (seed / "tools/godot_slot.sh").write_text(
+            '#!/usr/bin/env bash\ncase "$1" in\n'
+            '  --package-status) [[ -n "${STUB_PACKAGE:-}" && -e "$STUB_PACKAGE" ]] || exit 1; echo "package stub runs (pid 1): packages first"; exit 0 ;;\n'
+            '  --package-wait=*) [[ -z "${STUB_PACKAGE:-}" ]] || rm -f "$STUB_PACKAGE"; exit 0 ;;\n'
+            'esac\nshift\nexec "$@"\n')
         (seed / "run.sh").write_text("#!/usr/bin/env bash\n:\n")
         for name in ("tools/quick_gate.sh", "tools/godot_slot.sh", "run.sh", "tools/land.sh", "tools/sync_checkout.sh"):
             (seed / name).chmod(0o755)
@@ -506,6 +511,61 @@ class LandShTest(LandBase):
         text = self.origin_changelog()
         self.assertIn("One (T.3)", text)
         self.assertIn("Two (T.4)", text)
+
+
+class BesideAPackage(LandBase):
+    """R2 of Fable's exits3 review (2026-12-04): while a package is live, only text takes the landing queue. A single gated
+    landing held the queue while its tests crawled behind every worktree's gate, and the package's land.sh waited 49 min."""
+
+    def live_package(self):
+        mark = Path(self.tmp.name, "package-live")
+        mark.touch()
+        return mark
+
+    def test_a_gated_landing_is_refused_before_the_queue(self):
+        wt = self.worktree("p1")
+        self.commit(wt, "code\n\nChangelog: Code (T.20)", code_dot_txt="c")
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(self.live_package()))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("REFUSED: package stub runs", done.stderr)
+        self.assertNotIn("Code (T.20)", self.origin_changelog())
+        self.assertFalse((self.main / ".git/landing-queue.owner").exists(), "it never took the queue")
+
+    def test_a_text_landing_goes_on_and_a_gated_one_once_the_package_is_gone(self):
+        mark = self.live_package()
+        wt = self.worktree("p2")
+        self.commit(wt, "text\n\nChangelog: Text (T.21)", notes_dot_md="n")
+        done = self.land(wt, "--no-tests", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        wt = self.worktree("p3")
+        self.commit(wt, "own\n\nChangelog: Own (T.22)", own_dot_txt="o")
+        # No package (the package's own land.sh sees none: tests/test_godot_slot.py, --package-status from a member).
+        mark.unlink()
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("Own (T.22)", self.origin_changelog())
+
+    def test_after_package_waits_outside_the_queue_then_lands(self):
+        wt = self.worktree("p4")
+        self.commit(wt, "later\n\nChangelog: Later (T.23)", later_dot_txt="l")
+        done = self.land(wt, "--gate", "--after-package=1", STUB_PACKAGE=str(self.live_package()))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("waiting OUTSIDE the landing queue", done.stdout)
+        self.assertIn("Later (T.23)", self.origin_changelog())
+
+    def test_a_package_that_started_while_it_waited_in_the_queue_still_wins(self):
+        wt = self.worktree("p5")
+        self.commit(wt, "queued\n\nChangelog: Queued (T.24)", queued_dot_txt="q")
+        lock = self.main / ".git/landing-queue.lock"
+        mark = Path(self.tmp.name, "package-live")
+        # The queue's holder starts a package before it lets go.
+        holder = subprocess.Popen(["flock", str(lock), "sh", "-c", f"sleep 1; touch {mark}"])
+        self.addCleanup(holder.kill)
+        time.sleep(0.3)
+        done = self.land(wt, "--gate", STUB_PACKAGE=str(mark))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("REFUSED", done.stderr)
+        self.assertNotIn("Queued (T.24)", self.origin_changelog())
 
 
 class LandFromSha(LandBase):

@@ -14,7 +14,7 @@
 # A module that skips a case unless PYTHONHASHSEED is 0 (test_shores, test_updown_steps, test_water_bake) runs with PYTHONHASHSEED=0, the seed every bake entry pins (world_bake.py,
 # surface_bake.py, planes_faces_stage.py): its checks of the land code skip without it. Others keep Python's random seed.
 #
-# Writes OUT/MODULE.log each, OUT/times.txt (`seconds module`), OUT/failed.txt (the modules that failed, one a line)
+# Writes OUT/MODULE.log each, OUT/times.txt (`seconds module`), OUT/failed.txt (the modules that failed, one a line), OUT/killed.txt (`module code` of those stopped from outside: 124, 129, 130, 137, 143)
 # and OUT/python.log (every log under a "=== MODULE" line, then the failed ones). The run's times are merged into
 # python-durations (a module not run keeps its last time; one whose file is gone is dropped). Exit 0 when every module
 # passed, 1 when one failed, 5 on bad arguments; the last line on stdout says how many ran, failed and the seconds.
@@ -25,7 +25,7 @@ source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
 (( $# >= 1 )) || { echo "usage: tools/py_tests.sh OUT MODULE..." >&2; exit 5; }
 out="$1"; shift
 mkdir -p "$out" || exit 5
-rm -f "$out/times.txt" "$out/failed.txt" "$out"/test_*.py.log "$out/python.log"
+rm -f "$out/times.txt" "$out/failed.txt" "$out/killed.txt" "$out"/test_*.py.log "$out/python.log"
 modules=()
 for argument in "$@"; do
   module="${argument#tests/}"; module="${module#tests.}"; [[ "$module" == *.py ]] || module="$module.py"
@@ -47,6 +47,7 @@ done | sort -k1,1nr | awk '{ print $2 }' \
       ${seed:+env PYTHONHASHSEED=0} nice -n "$NICE" timeout -k 10 "$LIMIT" python3 -m unittest discover -s tests -p "$1" > "$2/$1.log" 2>&1; c=$?
       [ "$c" = 124 ] && echo "py_tests.sh: $1 timed out after $LIMIT s" >> "$2/$1.log"
       echo "$(( $(date +%s) - a )) $1" >> "$2/times.txt"
+      case "$c" in 124|129|130|137|143) echo "$1 $c" >> "$2/killed.txt" ;; esac   # stopped from outside (quick_gate: KILLED)
       [ "$c" = 0 ] || echo "$1" >> "$2/failed.txt"' _ {} "$out"
 code=0
 [[ -s "$out/failed.txt" ]] && code=1

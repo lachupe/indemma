@@ -1,11 +1,15 @@
 ---
 id: "FIX.868"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "75d088fcb7fe 2026-12-04"
+stage: "shots"
+branch: "fix/remount-868"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.868 — After ZBLAM the player's figure stays behind on the ground while the remounted pony walks on; 'You find and remount a pony' is not understood
@@ -47,5 +51,20 @@ combat_smoke or a walker smoke with the exact lines above; the user's look live.
 - Picture: the user's screenshot of 2026-12-04 (session images, 7.webp).
 
 ## Handoff / resume
+
+Branch fix/remount-868 (on fix/run-in-place, FIX.867), 2026-12-04:
+
+- Cause: seat_player() (Room.Chars' pair) seated the player's figure while it still lay from the ZBLAM knockdown
+  (want "bashed"): BodySaddle.carried()/follow_mount() follow only a rider in the ride pose, so the mount walked on
+  alone. Nothing reseated the figure when it got up to "riding" either (no remount line read).
+- Fix: BodySaddle.set_mounted() gets the rider up into the saddle (seated is up, whatever came before);
+  EntityView.set_pose() emits saddle_wanted when MUME's word is riding and no mount is sat, and
+  RoomOccupants.seat_own() seats the player on Room.Chars' own mount (one path, seat_player()); CombatFeed/
+  CombatStates read `self` `remounted` as up and riding.
+- Test: tests/riding_smoke.gd remount_checks() (map part): ZBLAM, remount event, steps both orders (Set then
+  position, position then Set), the figure in the new room in the pony's saddle.
+- MMapper change still needed (indemma-libs, mumetext CombatLines.cpp, not made here): a SELF phase REMOUNTED,
+  "remounted", for `^You find and remount (?<t>.+?), and begin to ride again\.$`, target = the mount (beside g_stood);
+  CombatLines.h's SELF list and the spec line. Until then the room change and the getting up reseat the figure.
 
 Updated: 2026-12-04 CET

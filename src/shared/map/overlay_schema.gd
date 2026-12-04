@@ -111,6 +111,12 @@ const READINGS_PLACE_LAYER: String = "res://data/overlays/readings_place.json"
 ## and floor pick their looks (RoomMaterials), and a rug its words name stands as a rug prop (the props layer, builder `rug`).
 ## MapOverlay.DEFAULTS lays it under readings.json and every hand layer, so a hand's `masonry` wins. Never edited by hand.
 const READINGS_MATERIALS_LAYER: String = "res://data/overlays/readings_materials.json"
+## The house census's models (FIX.797 H1, ADR 0232): the model FEAT.271's rules (tools/house_waves.py) chose for a building no
+## hand line names a model for, frozen where the one chooser (DoorLook.building_model()) does not yet reach it: per room a
+## `house_model` with its `note`, per space a `model` with its `evidence`. Same fields as the hand layer, so the layers' order alone
+## decides: MapOverlay.DEFAULTS lays it over readings.json and under the hand layer, so a hand's model wins and the chooser answers
+## only where neither says. Written only by tools/house_waves.py write_census(); it only shrinks. Never edited by hand.
+const HOUSE_CENSUS_LAYER: String = "res://data/overlays/house_census.json"
 
 ## The sections an overlay file has, each keyed by what its entries are about. `spaces` is keyed by
 ## the space's id and validated by space_error(), not as a room.
@@ -385,6 +391,10 @@ const FIELDS: Dictionary = {
 	# land (GroundWays.end_of()). true, or {"origin", "evidence"}; false or null for none. Read from a room's own entry only.
 	"built_floor": "built_floor",
 	"house_model": "house_model", "house_inside": "flag", "no_exits": "no_exits",   # house_inside: ADR 0093; no_exits: MAPEDIT.888, a wrong way
+	# The room is part of a building drawn where it stands, its model the one chooser's (FIX.797 step 3b, DoorLook.building_model()):
+	# {"icon": house | hut | tower | chapel, "with": the overlay key of the building's first room}. The rooms of one building share
+	# `with`, which seeds the pick. tools/house_waves.py writes it for the waves' in-place rows; a hand's `house_model` wins over it.
+	"house_in_place": "house_in_place",
 	# How far the ceiling over the room rises in its middle, in metres, said by hand over what its kind and its words
 	# give (RoomCeiling.outline_of(): 1 to 3): for the hall a colossal statue stands in (indemma-knowledge proposals/statues/
 	# prominent-statues.md, "The huge ones"), which a ceiling at the walls' height would hide from the knees up. The
@@ -1103,6 +1113,9 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		# A model a hand gives the house a room is in, standing over its rooms (MapRoof.named_house_model()).
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
+		"house_in_place":
+			return value is Dictionary and str((value as Dictionary).get("icon", "")) in IN_PLACE_ICONS \
+				and not str((value as Dictionary).get("with", "")).is_empty() and (value as Dictionary).size() == 2
 		"built_floor":
 			if value == null or value is bool:
 				return true
@@ -1586,6 +1599,8 @@ const EXACT_HAND_SIDES: Array[String] = ["north", "east", "south", "west"]
 const EXACT_HAND_TALLEST: float = 40.0
 ## The catalogue an exact line's `pieces` name (NatureKit reads the same file at run time).
 const IMPORTED_PIECES: JSON = preload("res://data/props/imported_pieces.json")
+## The icons a building drawn in place is read as (a room's `house_in_place` `icon`; DoorLook.in_place_model()).
+const IN_PLACE_ICONS: Array[String] = ["house", "hut", "tower", "chapel"]
 
 ## "" when `line` is a valid exact hand line, else what is wrong with it.
 static func exact_hand_error(line: Dictionary) -> String:

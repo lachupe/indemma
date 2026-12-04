@@ -37,7 +37,7 @@
 #                            PLAYER_RESERVE_GB) / GB (meminfo: GODOT_SLOT_MEMINFO, else /proc/meminfo)
 #   pressure_ok              fails while the memory pressure (`some avg10` of GODOT_SLOT_PRESSURE, else /proc/pressure/memory)
 #                            is over PRESSURE_MAX percent; no file or PRESSURE_MAX 0: no gate
-#   ready_or_stop FILE       in a worktree: the import cache, the packs and the native libraries must be there, else run
+#   ready_or_stop FILE [WHO] in a worktree: the import cache, the packs and the native libraries must be there, else run
 #                            tools/worktree_setup.sh once, else exit 75 ("NOT READY", not a test failure)
 machine_lib_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
@@ -228,11 +228,12 @@ pressure_ok() {
     END { exit !(max == 0 || v <= max) }' "$file"
 }
 ready_or_stop() {
+  local who="${2:-quick_gate}"
   [[ -z "${WORKTREE_READY_SKIP:-}" && -x tools/worktree_setup.sh ]] || return 0
   tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "quick_gate: $(cat "$1"); running tools/worktree_setup.sh once"
+  echo "$who: $(cat "$1"); running tools/worktree_setup.sh once"
   tools/worktree_setup.sh > "$1.setup" 2>&1
   tools/worktree_setup.sh --check > "$1" 2>&1 && return 0
-  echo "quick_gate: NOT READY (not a test failure): $(cat "$1")" >&2
+  echo "$who: NOT READY (not a test failure): $(cat "$1")" >&2
   exit 75
 }
