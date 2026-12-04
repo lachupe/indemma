@@ -381,6 +381,27 @@ people step before every Godot step (slice 1: the Python readers); slice 2: the 
 houses' culture lines in readings.json; drawn check tests/place_people_drawn_smoke.gd (needs the bake). Lands after H1, both slices in one
 package. Hand-over: <storage>/houses-sides-1202/o1/PLEASE-LAND-draft.md.
 
+Slice 4 + 3-storeys (2026-12-04, Worker C, branch wide5/blue-mountains; the Coordinator's go, option A): step 4, one kind for a place:
+src/shared/map/space_kind.gd SpaceKind.of() (facts row space.kind) decides a space's icon, first rung that speaks: a hand's icon, a hand's
+settlement family (data/vocab/space_kinds.json: village, town; the hand's layout families house, cave, tower, legend... do not draw), its name's
+settlement noun (village, hamlet, town, city; over a house or a hut only: RuleSettings' farm / row / homestead words would make Farm House a
+village, its camp words a cave a gate), the rules' icon, the rooms' guess. LayoutPlacement.describe() calls it (icon, icon_by, new icon_rung);
+SpaceRules' gate rung calls SpaceKind.settlement_icon() (moved, forbid). Visible: Hidden Village (12112 S, MAPEDIT.1116; the hand line and the
+rules' In a Hidden Village), Farmyard (104576 E, by REQ-23's 104581), Beorn's Farmstead (115027 E), Elven Village of the Grey Havens (1616 W),
+Jasper's Tavern (11969 E), Elven Village (1597 N), Inside a Long Ruined Village (13610 E) draw the village. `place_by_hand.py check --kinds`
+fails a hand line whose settlement family and icon disagree, warns (83 today) on evidence quoting a placement word no field carries.
+Step 3, fit by storeys: `entrance.storeys` on the 31 pieces of the house looks (imported_pieces.json, read from their boxes); DoorLook.fitting()
+(mirror bake/model_pool.py fitting()) keeps the pieces of no more storeys than the place (the edge's new `storeys` fact, the layout's levels),
+else the look's lowest, named on the portal as `entrance_fallback` (counted, never nothing: ADR 0216). Visible on one-level places: the town
+cottage's medieval and timbered houses (117669 N, 1906 W) give way to the cosy cottage, the two-storey elven house to the elven cottage (1736 E,
+8048 N), the tall ruined house to the ruined cabin or stone cottage (4644 N, 9104 E); inns (both pieces two storeys) and the mill keep theirs
+with a fallback note (model requests: a one-storey inn, a one-storey mill). Drawn checks in tests/portal_icons_smoke.gd entrances() (NEEDS BAKE
+for the storeys half). Not done: 3d-2 (house_waves type_of/VARIANTS), the course-gate hut through the chooser, in_place_model() by storeys.
+Question for the user (ratchet tests/space_kind_ratchet.json, 6, may only fall): six hand villages carry a hand icon that disagrees with
+their family, kept as drawn (the hand's icon wins): Centre of a Village (112891 W, house), Middle of a Camp (118483 W, hut), Secluded
+Village (12780 N, hut), The Burned Down Village (8839 W, house), The Inn at the Last Bridge (5550 S, house), Trail to a Farm (120307 E,
+house). For each: keep the house/hut (drop `family: village`), or draw the village (drop the icon)?
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

@@ -1190,6 +1190,39 @@
    "state": "open"
   },
   {
+   "id": "space.kind",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave ...): a hand's icon, a hand's settlement family, its name's settlement noun over a house or a hut, the rules' icon, the rooms' guess",
+   "stage": "1 layout (GDScript)",
+   "owner": "src/shared/map/space_kind.gd:of",
+   "record": "MapLayout space record icon, icon_by, icon_rung",
+   "readers": [
+    "src/shared/map/layout_placement.gd:describe",
+    "src/shared/map/space_rules.gd:kind_of",
+    "tools/place_by_hand.py:kind_disagreements"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^static func settlement_icon\\(",
+     "paths": [
+      "src/shared/map/space_rules*.gd",
+      "src/shared/map/layout_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 4: one kind for a place, SpaceKind"
+    }
+   ],
+   "guards": [
+    "tests/space_kind_smoke.gd",
+    "tests/test_place_by_hand.py",
+    "tests/local_spaces_smoke.gd"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut, save tests/space_kind_ratchet.json's unsettled hand lines)",
+   "ticket": "FIX.797 step 4",
+   "state": "open"
+  },
+  {
    "id": "wayin.look",
    "sees": "which kind of model a place's way in gets: a cabin, a farm, a tent, an inn, a tree, a town house... (the look; entrance_fronts then picks a piece of it)",
    "stage": "2 edge bake (GDScript)",
@@ -2553,7 +2586,7 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (DoorLook.fitting(), its mirror model_pool.fitting(): no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback; FIX.797 step 3)",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
@@ -2603,8 +2636,8 @@
     "tests/test_gate_not_towers.py",
     "tests/entrance_models_smoke.gd"
    ],
-   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
-   "ticket": "FIX.797 steps 3c, 3d",
+   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws); tests/portal_icons_smoke.gd entrances() (no piece of more storeys than its place, unless its look has none that low)",
+   "ticket": "FIX.797 steps 3, 3c, 3d",
    "state": "open"
   },
   {
@@ -3578,6 +3611,22 @@
    "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
    "ticket": "FIX.872",
    "state": "settled"
+  },
+  {
+   "id": "land.plate_cut",
+   "sees": "where the land gives way to a room's own floor plate (a built or dug floor, a lifted room's): the plate's drawn rectangle, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079) included",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/ground_height.gd:plate_rect",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/plate_cut_smoke.gd"
+   ],
+   "drawn_check": "tools/plate_cut_check.gd (every cell of the land under a plated room: no point cut and under no plate; red until the land's cut reads plate_rects(), so out of the gate's tiers until then)",
+   "ticket": "FIX.893 (producer; the land's cut owner, Caves' land-holes branch, takes its holes from GroundHeight.plate_rects() in place of world_terrain.gd show_owned()'s whole cells)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
