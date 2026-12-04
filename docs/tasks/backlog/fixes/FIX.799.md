@@ -49,5 +49,42 @@ leaves more than GAP_MOST open the side is laid as its course past the spans (th
 way's own face drawn as the knob is held "knob" (the rock is that way; no footprint to prove).
 Validation: side trial on the S3 edges: held "mouth" 160 -> 115, the rest laid as their course past the mouth; T0-T10 0; tests MouthHold in
 tests/test_side_small.py.
-Next action: none (lands with S4a).
+Next action: E4 slice (fix/holds-proof-799), below.
 Blockers / unverified: whether a lip the land lays on the line is walkable in play (the census reads it closed).
+
+PARTLY (Fable's review, 2026-12-03): S4 proved the mouth only; holder_stands() still ended `return True` for every other reason, so this
+ticket does not close with fix/walls-s4-793 (its commit's `Fixes:` trailer notwithstanding).
+
+Slice E4 (Cities, 2026-12-03, fix/holds-proof-799): every held reason has its proof, or it is none. side_checks.HOLD_PROOFS names the
+proof per reason (SPANS mouth, icon, gem, bridge; MODEL; TWIN; COVERED stretch; WAY open, knob, aloft, ring, over_wall, small_room; OPEN_BY
+unstated, sea_cliff, fall_air, drop; DRAWER miniature, frame_left, kit_client, kit_in_way); a reason it does not name proves nothing. A
+bridge's deck sides by the deck's spans (side_small.deck_spans()); a fall's and a drop's by their deciders' open_by; DRAWER by
+tools/side_closers_census.py after the bake. Fact side.hold. Measured (<storage>/cities-icons/fix799-holds-measure.md): of 1,385 holds,
+917 were on their word; after the proofs the stage leaves 0 unproven, and the census finds 6 DRAWER sides open: 4 miniature sides of
+open-air rooms (2422 W, 7860 E, 7868 E / 8193 W, 8193 E: the frame's land closes them) and 2 flush-only sides (102652 S kit_client, a
+timber building; 1618 W / 1619 E frame_left, an elven cave). Nothing is laid yet (the coordinator: counts and views first).
+Not yet: laying an unproven hold's side (after the views); the census's `held` cause failing in a test.
+
+E4 views (2026-12-03, fresh Sonnet verifier, <storage>/cities-icons/f799-views/VERDICT.md): of the 6 DRAWER sides the census read open,
+102652 S (kit_client, a roofed timber building) is a MISSING_WALL; 1618 W / 1619 E (frame_left, the Havens shore) and 2422 W (miniature,
+open air) read CLOSED_OK. Cause (found after the views): the DRAWER reasons kit_client, frame_left and kit_in_way say "the room's own
+builders keep this side", but the client takes every held key but `sea_cliff` (SidePieces.CLIENT_HELD) as another drawer's and builds
+nothing there; the 98 others are closed by other keys' pieces on their line by chance. Next (approved by the coordinator): DRAWER holds
+are proven at the stage as COVERED (another key's pieces cover the line, side_stretches.covered()); one not covered is laid as its own
+side by the stage (the room's kit wall or its course), never held; the census's `held` cause fails in the after-bake tests.
+
+coordinator, 12-03, (A); (B) refused per Fable's review
+
+user, 12-03 (rule): a miniature or instance (space/place logo or entrance front) behind a stretch of a side always owns it; precedence at
+the top of plan(). The user's words: "It just is a bit more complicated sometimes - there might be a miniature or instance logo behind. In
+this case the miniatore or instance should always take ownership though" (ADR 0234).
+
+Slice (A) round 5 (Cities worker, 2026-12-03): candidates, then owners, built. side_pieces.prepare() / candidates() (pure, key-seeded, writes
+nothing; a test lays every key twice) / commit(); side_stretches.plan() on the candidates' cover (bare()), a miniature or instance behind
+first (behind_instance()), the ring where it is a line's closure next; side_stretches.islands() the one reading of where a key lays for the
+plan and for T10 (reach() deleted); city_ring.plan_ring() before any key, tower_spans() (a gate tower's footprint as spans laid round),
+place_rings() on the candidates; clear_towers(), the gate's enclosure drop and the unrested pass after laying deleted (facts
+side.stretch_owner forbids them). A key left with nothing of its own is held `stretch` when covered() proves it (others' islands, the ways,
+its own closed spans); a way laying nothing is held `open` (WAY). Trial 16 (side stage on FIX.833's edges): T0 land 0, T10 0, holds
+unproven 0; frames T0 1: 1618 W / 1619 E (FIX.843's hand line mapedit1119-havens-rocky-crag: its family alone, Fable's call C, and nothing of
+it fits; no other key on its line). Miniature/instance rank: 80 stretches change owner. Views: <storage>/cities-icons/f799a-views/views.txt.

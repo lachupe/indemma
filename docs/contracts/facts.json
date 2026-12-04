@@ -368,21 +368,66 @@
   },
   {
    "id": "side.stretch_owner",
-   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge): one course a stretch, never two",
+   "sees": "which one key lays a stretch of a side's line where two or more keys stand on it (twins on one rectangle, two lone faces back to back, a room drawn inside another's rectangle, a frame's rest beside an edge, a town's ring on a side): one course a stretch, decided before laying on the keys' candidate stones (option (A), ADR 0234); a miniature or an instance (a space or place, with its logo or entrance front) behind a stretch always owns it, the room's wall kit, city_ring, a cave mouth or any other key yields to it; nothing laid is taken away",
    "stage": "3 bake Python",
-   "owner": "bake/side_stretches.py:owners",
+   "owner": "bake/side_stretches.py:plan",
    "record": "data/world/side_pieces.bin#held",
    "readers": [
+    "bake/city_ring.py",
     "bake/side_pieces.py"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "(stretches\\.owned\\(|def owned\\()",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S4b"
+    },
+    {
+     "pattern": "clear_towers\\(|pieces\\[key\\] = \\[p for p in pieces|unrested\\(pieces\\[",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 S4b (A): a gate tower's footprint is a span laid round (city_ring.tower_spans()), the gate side's enclosure a candidate rule, the stack's rest checked inside candidates()"
+    }
+   ],
    "guards": [
     "tests/test_side_stretches.py",
     "tests/test_side_small.py"
    ],
-   "drawn_check": "bake/side_pieces.py verify(): T10 fails any stretch two keys' courses stand on, on the laid pieces the game draws (after the ring, posts and lips)",
-   "ticket": "FIX.793 S4a (one course a stretch; the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "drawn_check": "bake/side_pieces.py verify(): T10 (side_stretches.owners() on the laid pieces) fails any stretch two keys' courses stand on; run()'s T0 (side_stretches.unclosed()) fails a ceded stretch its owner laid nothing on; unproven_holds() fails a held stretch the others' pieces do not close",
+   "ticket": "FIX.793 S4b (owners before laying; S4a one course a stretch, the user on 116335: \"Double walls. or actually quadrupple of walls\")",
+   "state": "open"
+  },
+  {
+   "id": "side.hold",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own \"not\" fate, `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "stage": "bake: side pieces",
+   "owner": "bake/side_checks.py:HOLD_PROOFS",
+   "record": "data/world/side_pieces.bin (header held)",
+   "readers": [
+    "bake/side_frames.py",
+    "bake/side_hand.py",
+    "bake/side_pieces.py",
+    "bake/side_small.py",
+    "src/runtime/rooms/side_pieces.gd",
+    "tools/side_closers_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "CLIENT_HELD|\"(frame_left|kit_in_way)\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.799 E4"
+    }
+   ],
+   "guards": [
+    "tests/test_side_holds.py",
+    "tests/test_side_closers_census.py"
+   ],
+   "drawn_check": "tools/side_closers_census.py (a held side's line read on the drawn files: a DRAWER hold on a side it finds open is its `held` cause); side_frames.unproven_holds() in the stage's report",
+   "ticket": "FIX.799",
    "state": "open"
   },
   {
@@ -1714,14 +1759,17 @@
   },
   {
    "id": "room.masonry",
-   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), and the cut kit that dresses it",
+   "sees": "what a room's walls are made of and how they were made: cut and laid stone, the rock as found, or rock cut by hand (straight walls, the cut ceiling), the cut kit that dresses it, and who draws it: the cave shell (natural, rough or finished) or its builder's kit; whether a tunnel or cavern of a place that states its walls is a hall (keeps the kit) or a passage or mine (cut rock), and whether the shell hollows it as a chamber or a passage",
    "stage": "overlay resolve",
    "owner": "src/shared/map/masonry_rule.gd:of",
-   "record": "",
+   "record": "data/overlays/found.json facts.masonry (bake/steps/found_tool.gd masonries(): MasonryRule.of() as the room resolves, MasonryRule.drawer()); data/overlays/found.json facts.chamber (bake/steps/found_tool.gd chambers(): MasonryRule.chamber())",
    "readers": [
     "src/shared/map/map_overlay.gd",
     "tools/dressing_census.gd",
-    "tests/readings_places_smoke.gd"
+    "tests/readings_places_smoke.gd",
+    "bake/steps/found_tool.gd",
+    "bake/masonry.py",
+    "bake/cave_shell/rooms.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -1740,13 +1788,26 @@
      ],
      "known": [],
      "removed_by": "FIX.803 (2026-12-02: the readings', the uncut words', the complex's and the cut rock's writes folded into MasonryRule.of(); resolve() writes its answer once)"
+    },
+    {
+     "pattern": "\\b(owner_of|carved_finish|cave_words_owner|cave_place|CAVE_PLACE_SHARE|OWNED_KITS|CAVE_WORDS|BUILDER_WORDS|HAND_CUT_WORDS|DUG_WORDS|CAVE_NAME|CAVE_WATER|ROAD_WORDS|INDOOR_CAVE|is_chamber|WORD_CHAMBER|WORD_PASSAGE)\\b",
+     "paths": [
+      "bake/cave_shell/*.py",
+      "bake/frame_land.py",
+      "bake/room_floors.py",
+      "bake/masonry.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.816 step 2 (2026-12-03: the cave shell's own owner rule, its word lists and its cave-place share, moved into MasonryRule.drawer(); the shell reads the record); FIX.816 step 3 (2026-12-03: the shell's chamber-or-passage words, moved into MasonryRule.chamber(); the shell reads found.json facts.chamber)"
     }
    ],
    "guards": [
-    "tests/masonry_rule_smoke.gd"
+    "tests/masonry_rule_smoke.gd",
+    "tests/test_masonry_record.py"
    ],
-   "drawn_check": "tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it, against its verdict)",
-   "ticket": "FIX.803",
+   "drawn_check": "tests/test_masonry_drawn.py (every room the baked cave shell draws, cave_shell.bin's `forms`, in the owner's recorded form or the hand's pilot finish: a hall of a place that states its walls drawn by its kit, a passage or mine the owner cut drawn by the shell); tests/dressing_rule_smoke.gd (every complex room as resolve() dresses it)",
+   "ticket": "FIX.816",
    "state": "open"
   },
   {
@@ -2044,6 +2105,168 @@
    "drawn_check": "tests/riding_smoke.gd (the rider measured seated at the mount's saddle point on the drawn figures, from MUME's live Room.Chars frames)",
    "ticket": "FIX.831",
    "state": "settled"
+  },
+  {
+   "id": "building.in_place_model",
+   "sees": "the model a building drawn where it stands takes (its rooms under one model): the census's or a hand's line, else the one chooser's; the bake's Godot step runs the owner and ships it, the game still calls the owner live (FIX.849: the game reads the record)",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/door_look.gd:building_model",
+   "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/shared/rooms/edge_table.gd",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/steps/bake_facts.gd",
+    "bake/house_pads.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "line\\[\"house_model\"\\]\\s*=",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3b: the waves write house_in_place, the game's one chooser (DoorLook.in_place_model()) picks the model"
+    }
+   ],
+   "guards": [
+    "tests/test_house_model_owner.py",
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd",
+   "ticket": "FIX.797 step 3b",
+   "state": "settled"
+  },
+  {
+   "id": "hand.model",
+   "sees": "a model a person chose for a room, a way or a place (the hand layer's model lines; who chose each from a closed list: place_by_hand.who_chose())",
+   "stage": "1 hand",
+   "owner": "tools/place_by_hand.py:write_layer",
+   "record": "data/overlays/layout_hand.json#rooms.house_model, spaces.model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "bake/building_fronts.py:fronts_of"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmodel=row\\[|\\[\"(house_)?model\"\\]\\s*=\\s*row\\[",
+     "paths": [
+      "tools/house_spaces.py",
+      "tools/house_waves.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 H1: a rule's model goes to data/overlays/house_census.json (house_waves.write_census()), never the hand layer; write_layer() refuses a model line with no person's choice"
+    }
+   ],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every hand model line on the real map)",
+   "ticket": "FIX.797 step 3b, H1 (ADR 0232)",
+   "state": "settled"
+  },
+  {
+   "id": "building.census_model",
+   "sees": "the model the house census froze for a building no hand line names a model for (FEAT.271's rule choice, kept where the one chooser does not yet reach it): under a hand line, over the chooser",
+   "stage": "1 hand",
+   "owner": "tools/house_waves.py:write_census",
+   "record": "data/overlays/house_census.json#rooms.house_model, spaces.model",
+   "readers": [
+    "src/shared/rooms/door_look.gd:building_model",
+    "src/shared/map/map_overlay.gd:house_models",
+    "src/shared/map/space_entries.gd",
+    "bake/steps/bake_facts.gd",
+    "tools/house_waves.py:names_a_model"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "house_census\\.json",
+     "paths": [
+      "tools/*.py",
+      "tools/*.gd",
+      "bake/*.py"
+     ],
+     "allow": [
+      "tools/house_waves.py",
+      "tools/model_census.py",
+      "tools/asset_names.py",
+      "bake/manifest.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"
+    }
+   ],
+   "guards": [
+    "tests/test_fact_owners.py",
+    "tests/test_house_model_owner.py"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (drawn_checks(): the model drawn for every census line on the real map)",
+   "ticket": "FIX.797 H1 (ADR 0232)",
+   "state": "open"
+  },
+  {
+   "id": "building.pool_pick",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads",
+   "stage": "3 bake Python",
+   "owner": "bake/model_pool.py:pool_pick",
+   "record": "data/world/mouth_seats.json#buildings.model",
+   "readers": [
+    "bake/building_fronts.py:pick",
+    "bake/entrance_fronts.py:piece_of_way",
+    "bake/side_houses.py:record",
+    "tools/props_bake.py:frontage_look"
+   ],
+   "mirrors": [
+    {
+     "file": "src/shared/rooms/door_look.gd",
+     "of": "bake/model_pool.py",
+     "parity": "tests/test_entrance_fronts.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "zlib\\.crc32\\(|hashlib\\.md5\\(|^def godot_hash\\(",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py",
+      "tools/house_*.py"
+     ],
+     "allow": [],
+     "known": [
+      "tools/house_waves.py"
+     ],
+     "removed_by": "FIX.797 step 3c (Fable's night plan O2): one hash, model_pool.pool_pick(); house_waves' VARIANTS go with step 3d"
+    },
+    {
+     "pattern": "^def (numbers|seed_of|pick_piece)\\(",
+     "paths": [
+      "bake/entrance_fronts.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
+    }
+   ],
+   "guards": [
+    "tests/test_building_fronts.py",
+    "tests/test_entrance_fronts.py",
+    "tests/test_gate_not_towers.py",
+    "tests/entrance_models_smoke.gd"
+   ],
+   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
+   "ticket": "FIX.797 steps 3c, 3d",
+   "state": "open"
   },
   {
    "id": "figure.carried_light",
