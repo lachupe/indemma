@@ -60,3 +60,8 @@ catacomb_entrance_smoke. portal_icons_smoke fails two checks on main too (new_ho
 house entrance model on a hobbit hole): not this branch's.
 Next action: quick_gate when the Coordinator gives the turn; then PLEASE LAND.
 
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 110974 6561 18170 (FINDINGS.md: the farmhouse, the Fortress, the dobac hold's front)

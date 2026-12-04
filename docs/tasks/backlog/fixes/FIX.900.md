@@ -1,14 +1,13 @@
 ---
 id: "FIX.900"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 landed: "e5e6776ffdf0 2026-12-04"
+proven: "fa86f0f1d26a 2026-12-04 test_landing.py,test_publish_pending.py"
 ---
 
 # FIX.900 — Landing tools round 2: land.sh refuses a fresh world with world-pending 4; facts.py check after the script merge
@@ -69,3 +68,7 @@ only when the merge result differs from main in `docs/contracts/facts.json` or a
 tree (it printed "merge conflicts" and exited 4 after three rounds); tests assert the refusal text, cover world-pending 0 and 3, and
 pin the check's scope. Left as nits: the check reads the worktree, not git; land_package's facts-check.log is overwritten on a
 resume. Aside for whoever owns it: the shared checkout reports `world-pending` 3 ("not one world") while `bake/stale.py` says fresh.
+
+## Proof (2026-12-04, verify backlog)
+
+The tests the Validation line runs by module name: tests/test_landing.py and tests/test_publish_pending.py.

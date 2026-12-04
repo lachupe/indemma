@@ -167,3 +167,10 @@ unproven 4 both, kit sides with no piece 120 both; pieces 785,086 -> 785,079; ce
 flagged faces 80,900: windowed 80,768 -> 80,843, over_wall 57, no_window 75 -> 0. Tests: test_side_frame (the rule), test_exit_windows
 (a frame laying nothing, a yard's face, no_window fails). NEEDS BAKE: tests.test_exit_windows Shipped (sidecar version 2).
 Notes: <storage>/wide-1203/fix833d-STATE.md.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 7049 7063 11701 (the Goal's walls over real exits: east, north, east)
+Capture set-up: #hour 12.5

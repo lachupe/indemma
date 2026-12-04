@@ -153,6 +153,10 @@ var ground_cover := GroundCover.new(readers.map_match)
 ## The player's group, from GMCP Group.*, which the transcript's Group tab is written from.
 var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts) # src/runtime/app/session_controller.gd: callers use it directly (FEAT.88)
+## The engine's errors and warnings of this run with their script backtraces (FEAT.505 slice 5b): a logger only in the
+## game itself (_enter_tree() adds it, _exit_tree() removes it); a #createticket carries them (ExplorerRoot wires it).
+var error_ring: ErrorRing = ErrorRing.new()
+var _error_ring_added: bool = false
 ## What is known about MUME's creatures, and the body a hand gave each one. F7 shows it.
 var mob_db: MobDatabase = readers.mob_db
 ## The fight: MMapper's combat events, the swings, reactions, tether and words they drive, and
@@ -271,6 +275,13 @@ var game_away: String = ""
 
 # -- Walker (src/runtime/app/walker.gd): callers use it directly (FEAT.88).
 var walker: Walker = Walker.new(contexts)
+
+## The engine's errors with their backtraces kept from the earliest moment this node knows it is the game (its children's
+## _ready() come before its own): ErrorRing, FEAT.505 5b.
+func _enter_tree() -> void:
+	if not _error_ring_added and get_tree().current_scene == self:
+		OS.add_logger(error_ring)
+		_error_ring_added = true
 
 func _ready() -> void:
 	# The game's one writer of files in play (IoQueue, TODO P.18), first, so that nothing below writes on the main
@@ -964,6 +975,9 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
+	if _error_ring_added:
+		OS.remove_logger(error_ring)
+		_error_ring_added = false
 	QuitClock.mark("the playground's threads joined")
 	# The quit goes ahead and every store, the capture and the writer are done: what a node would write as it is
 	# freed is written now and the process ends, without the free (31.8 s after a 30-minute session, 2026-10-16;

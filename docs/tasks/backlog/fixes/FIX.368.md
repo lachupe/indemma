@@ -66,3 +66,9 @@ blocks, full sand from 12 % sea. At 104303 the mask holds the Lhun's lower reach
 coast (the laptop's lhun-valley-b, 2026-12-04). Now mip 1 (about a cell) and sand from a quarter of sea: the height band's sand stands
 within about a cell of the sea; the sea's own beach is the classes' coast term, unchanged. Game only (bake/stale.py: fresh).
 Pictures for shots: 104303 at orbit:200:1.1:60 (the laptop's view b) and one Gulf of Lhun coast.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 104303 (the Lhun valley up from its mouth: no sand band)

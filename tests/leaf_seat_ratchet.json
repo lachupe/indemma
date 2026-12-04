@@ -1,0 +1,6 @@
+{
+ "what": "FIX.907 (Fable, 2026-12-04; fact face.wall): leaf ways (a way_object row with a leaf) whose seat face stands no wall, as bake/side_pieces.py face_walls() reads the laid pieces (a model's face counts closed). The side stage stops the bake over this ceiling (extras()), and tests/test_leaf_seat.py reads the stamped rows. It only falls; it rises only by the user's word; at 0 an unlaid seat course becomes a T8 failure (until then the report's warning T8_seat_unlaid). First count 475 (the rows' guessed hinge, read by the pair key only); measured 11 on main 1f3acd700's world with slice 1 (before slice 1's demand: 20): ways on an instance's border whose land record lays nothing and whose frame pass leaves the way open (113316 E, 113326/113327, 116554/116555 S, 117674 S, 9191 S ...).",
+ "most": {
+  "unseated": 11
+ }
+}
