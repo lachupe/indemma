@@ -17,10 +17,10 @@ sys.path.insert(0, ROOT)
 from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
 
 
-def bake(folder, name, frames, **env):
+def bake(folder, name, frames, jobs="2", **env):
     out = os.path.join(folder, name)
     os.makedirs(out)
-    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", EDGES, "--jobs", "2"], cwd=ROOT, check=True,
+    done = subprocess.run([sys.executable, "-m", "bake.cave_shell.step", "--out", out, "--frames", frames, "--edges", EDGES, "--jobs", jobs], cwd=ROOT, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", PYTHONHASHSEED="0", **env))
     counts = re.search(r"(\d+) tasks read back from the store, (\d+) baked", done.stdout)
     WROTE[name] = set(os.listdir(out))
@@ -51,6 +51,24 @@ class Store(unittest.TestCase):
         from bake.cave_shell import step
         for name, files in WROTE.items():
             self.assertLessEqual(files, set(step.writes()), name)
+
+    @unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
+    def test_a_bake_in_turn_and_a_bake_in_a_pool_keep_their_tasks_under_the_same_keys(self):
+        """The pool is lowered by free memory, to one process on a busy machine (step.workers()): what a bake in turn kept, a bake in a pool
+        reads back, and the other way round."""
+        with tempfile.TemporaryDirectory() as d:
+            frames = os.path.join(d, "frames.json")
+            with open(frames, "w") as handle:
+                json.dump([SMALL], handle)
+            one, two = os.path.join(d, "one"), os.path.join(d, "two")
+            turn, first = bake(d, "turn", frames, "1", MUME_CACHE=one)
+            pool, second = bake(d, "pool", frames, "2", MUME_CACHE=one)
+            pool2, third = bake(d, "pool2", frames, "2", MUME_CACHE=two)
+            turn2, fourth = bake(d, "turn2", frames, "1", MUME_CACHE=two)
+        self.assertEqual(turn, pool)
+        self.assertEqual(pool2, turn2)
+        self.assertEqual(second, (first[1], 0))
+        self.assertEqual(fourth, (third[1], 0))
 
     def test_the_key_names_every_data_file_the_steps_modules_read_when_imported(self):
         probe = ("import builtins, os, sys\n"
