@@ -1,0 +1,59 @@
+---
+id: "FIX.916"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.916 — Deck ends: settle.deck_ends() rule read back from the final floors as a story guarantee; unmet list reported; bank's other sides checked
+## Goal and scope
+
+Follow-up of FIX.798 step 5, from the Fable fix review of 2026-12-05 (storage `coordinator/FABLE-REVIEW-fixes-1205.md` section 4,
+"New paths" 1-2; verdict SOUND WITH FOLLOW-UP). `settle.deck_ends()` (settle.py:301) moves an open-land bank to within STEP_MAX of its
+deck after the decks stand (`surface[bank] = now`). Three gaps:
+(a) later fine_stage passes (keep_statements, water floors, rim_decks) may move the bank or the deck again, and nothing reads the rule
+    back from the final floors (FIX.798's own handoff says the read-back "is still to write");
+(b) the moved bank's other sides are not looked at: a bank raised several units can stand a cliff over the field behind it;
+(c) `deck_ends_unmet` (a built bank, a deathtrap, two decks apart) is returned by settle_surface() and read by nobody: a listed failure
+    that reaches no log.
+No new check: the rule becomes one more kind in the read-back that exists (story.guarantees in heights.json, read by
+bake/verify.py guarantee_faults() from the final floors, FIX.798 "The floors' read-back").
+Also: two functions named `deck_ends` for two facts (`bake/deck_ends.py` deck end lines for doors; `bake/settle.py` bank heights):
+rename the settle one (e.g. `bank_steps()`), so `tools/facts.py who` does not mislead.
+
+Fact and owner: `room.floor` (owner bake/story.py, FIX.798); the deck-end statement is one of its guarantees.
+
+## Acceptance
+
+- Every deck end within STEP_MAX of its bank, checked on the FINAL floors as a guarantee kind of guarantee_faults(); a broken one is
+  listed by the bake's verify like the other kinds.
+- The bank's other level sides in the same guarantee (no new cliff of more than the step behind a raised bank, unless a statement
+  or a drawn cliff asks for it).
+- `deck_ends_unmet` written to the bake's report (the verify list), or the key removed; a facts.json reader that reads it.
+- One name per fact (the settle function renamed).
+- A rule test on made rooms: a later pass that moves the bank makes the read-back list it.
+
+## Validation
+
+Rule test above; tools/quick_gate.sh; the next bake's verify shows the deck-end kind with its held/broken counts.
+
+## Decisions and evidence
+
+- 2026-12-05, coordinator: follow-up ticket for the review's section 4. Bearing on the bake model: a pass that rewrites a floor
+  after the solve and is not read back is the same shape as the story's trial passes (storage `bake-model/PROOF.md`, the
+  fixed-point question): option 3 there (carve and seat as constraints inside the solve) would make deck ends a constraint, not a
+  later rewrite. Until that is decided, the read-back is the guard.
+- Not in this ticket (FIX.798's owner): the half-switched `anywhere`/`taken` cells (room_heights.py:579, :750) and the two roundings
+  (drawn_at() half up vs cells_of() half to even), review section 4 root cause and new paths 3.
+
+## Handoff / resume
+
+Updated: 2026-12-05 (local time)
+Commit: text only (this record)
+Implemented: nothing yet
+Validation: none
+Next action: add the deck-end kind to story.guarantees and guarantee_faults(), with the rule test first
+Blockers / unverified: whether the user is fine with banks rising under low ford bridges (the review's test note; visible on every one)
