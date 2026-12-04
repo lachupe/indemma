@@ -1,6 +1,6 @@
 {
- "what": "FIX.795 step 5: ways down whose land plate holds no opening, not even the small kind's (WayRules.fit_on_plate(): a trapdoor's hatch, 1.1 x 0.95, the opening grown by RoomWays.OPENING_MARGIN and kept RoomGround.HOLE_MARGIN inside the rim). bake/steps/bake_ways.gd names every such room and stops the bake (exit 3) when there are more than `most`. Counted on the way bake of fix/way-openings-795 over the stored world (2026-12-03): 122 such ways before the small kind, 13 after (plates of a flat core one or two points deep: rims 0.98 to 1.98). They fall to 0 with FIX.731 (a plate grows to hold its opening where the land lies at its floor) or a hand's move of the way. Only falls; it rises only by the user's word.",
+ "what": "FIX.795 step 5: ways down whose land plate holds no opening, not even the small kind's (WayRules.fit_on_plate(): a trapdoor's hatch, 1.1 x 0.95, the opening grown by RoomWays.OPENING_MARGIN and kept RoomGround.HOLE_MARGIN inside the rim). bake/steps/bake_ways.gd names every such room and stops the bake (exit 3) when there are more than `most`. Counted on the way bake of fix/way-openings-795 over the stored world (2026-12-03): 122 such ways before the small kind, 13 after (plates of a flat core one or two points deep: rims 0.98 to 1.98). They fall to 0 with FIX.731 (a plate grows to hold its opening where the land lies at its floor) or a hand's move of the way. Only falls; it rises only by the user's word. 14 from 2026-12-04 by the user's word ('go on for now'): 121320 Inside a Decaying Building became a way on the land's plate in bake1204; falls with FIX.731.",
  "most": {
-  "plate_nowhere": 13
+  "plate_nowhere": 14
  }
 }
