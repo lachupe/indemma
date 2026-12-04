@@ -33,3 +33,9 @@ built in src/runtime outside way_object.gd.
 ## Validation
 
 way_sides_smoke (frame by ring), town_sides_smoke (the West Gate's two towers). Needs the bake (the rows are baked).
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 117094 (Bree's West Gate: its two towers on the west side)

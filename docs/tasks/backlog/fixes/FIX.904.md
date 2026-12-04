@@ -47,3 +47,10 @@ patched by hand into the world's mouth_seats.json (restored after): cave_mouths_
 Next action: land with a bake; one look at 11595 N and 7349 S after it.
 Blockers / unverified: no picture; where BridgeAbutment draws its wall too, the block's face stands ABUT_RECESS behind it; a deck lower
 than the opening (ABUT_OPENING 1.9 high) is not read.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 11595 7349 (Tharbad's north side and the other's south side: the opening in the abutment)
+Capture set-up: #hour 12.5
