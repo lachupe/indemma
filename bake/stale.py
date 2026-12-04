@@ -5,6 +5,11 @@ against another bake's manifest, says exactly which inputs, code files and knobs
     python3 bake/stale.py [DIR] [--map M] [--json]       DIR (default data/world) against the tree: fresh, or what changed and
                                                                the earliest stale stage. Exit 0 fresh, 1 stale, 2 no manifest,
                                                                3 only the Godot code changed: unknown until probed
+    python3 bake/stale.py --decide [--map M]             the same for data/world, and where only the Godot code changed the probe
+                                                               (bake/release.sh --probe, a minute) decides: exit 0 fresh (a passed probe
+                                                               is remembered), 1 stale, 3 unknown (no kept release, or a package runs:
+                                                               75), 4 the probe FAILED (a Godot step of the bake fails with this code).
+                                                               land.sh and quick_gate.sh's NEEDS BAKE ask this, one answer
     python3 bake/stale.py --against OTHER DIR [--json]   two bakes' manifests: what differs between their inputs, code and knobs
     python3 bake/stale.py trial-keep DIR | seed KEEP OUT | prune-trials [N]   kept trials (release.sh --out): see "Kept trials"
     python3 bake/stale.py probe DIR --keep K NAME=PATH...  the Godot outputs a probe made (bake/release.sh --probe) held by
@@ -283,6 +288,47 @@ def remember_probe(world=None, root=None, project=None, keep_last=20):
         handle.write("\n")
     os.replace(path + ".part", path)
     return signature
+
+
+def decide(arguments=None, prober=None, world=None, project=None, keeps=None):
+    """(code, line) of data/world against the tree, the probe deciding a change of the Godot steps' code alone (BAKE.10 G2): status()
+    first; where it says `probe` (no probe remembered for this bake and code) and a release keep holds this bake (keep_for(): without one
+    bake/release.sh --probe would bake a whole trial, and its exit 0 is no probe), `prober()` (default: run_release_probe()) runs and its
+    exit decides: 0 fresh (remembered, FIX.574), 3 stale (an output changed), 75 unknown (a package runs), anything else FAILED (a Godot
+    step of the bake fails with this code: the branch's own red). Codes: 0 fresh, 1 stale, 2 no manifest, 3 unknown (no keep, or the probe
+    could not run), 4 the probe failed (the line names its log). The one place that turns "unknown until probed" into an answer for
+    land.sh and quick_gate.sh (a change of src/shared/rooms/way_sides.gd, an edges script, said 3 to quick_gate.sh, which then could not
+    class the bake's reds, 2026-12-04); tools/gate_auto.py still runs its own probe (ADR 0241)."""
+    result = status(world, arguments, project)
+    line = "bake data/world: %s" % result["reason"]
+    if result["key"] is None:
+        return 2, line
+    if result["fresh"]:
+        return 0, line
+    if not result["probe"]:
+        return 1, line
+    if not keep_for(result["key"], keeps):
+        return 3, "bake data/world: %s; no kept release to probe against (a bake answers it)" % result["reason"]
+    code, log = (prober or run_release_probe)()
+    if code == 0:
+        remember_probe(world, project=project)
+        return 0, "bake data/world: fresh (the Godot code change was probed now: outputs unchanged)"
+    if code == 3:
+        return 1, "bake data/world: stale: the probe says a Godot step's output changed (%s)" % result["reason"]
+    if code == 75:
+        return 3, "bake data/world: %s; the probe could not run (a package runs: exit 75; %s)" % (result["reason"], log)
+    return 4, "bake data/world: FAILED: a Godot step of the bake fails with this code (bake/release.sh --probe exit %s; %s)" % (code, log)
+
+
+def run_release_probe():
+    """(bake/release.sh --probe's exit code, its log): 0 unchanged, 3 changed, 75 a package runs, else failed. The log is removed on 0."""
+    from bake import paths as store_paths
+    log = os.path.join(os.environ.get("TMPDIR") or store_paths.storage(), "release-probe.%d.log" % os.getpid())
+    with open(log, "w") as handle:
+        code = subprocess.call([os.path.join(PROJECT, "bake", "release.sh"), "--probe"], cwd=PROJECT, stdout=handle, stderr=subprocess.STDOUT)
+    if code == 0:
+        os.remove(log)
+    return code, log
 
 
 def probe_reason(found):
@@ -664,7 +710,12 @@ def main(argv=None):
     parser.add_argument("--map", default=None)
     parser.add_argument("--against", default=None, metavar="OTHER", help="another bake folder: what differs between their manifests")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--decide", action="store_true", help="data/world, the probe deciding a change of the Godot code alone")
     args = parser.parse_args(argv)
+    if args.decide:
+        code, line = decide({"map": args.map} if args.map else None)
+        print(line)
+        return code
     if args.against:
         a, b = load(args.against), load(args.dir or os.path.join(PROJECT, "data", "world"))
         if a is None or b is None:

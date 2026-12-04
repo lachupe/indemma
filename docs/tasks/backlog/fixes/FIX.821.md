@@ -49,6 +49,17 @@ A smoke for the rule, and the user's look online.
   (1)+(2) estimated 3.5-4 GB at the character select, untried. Next measure: heaptrack of the warm-up-only case (driver
   or Godot's texture upload?).
 
+## Answer 2026-12-04
+
+Asked whether the world should stop being built behind the start window (~5 GB), the user: "Why does it save 5GB? We
+actually want the world to be built and ready, so that when the user clicks play, evetything is ready". The world stays
+built behind the start window. So the cut is in what the built world and the warm-up cost, not in when the world is
+built: the 5 GB the built world holds (rooms round the body, terrain, horizon, lights, their materials and GPU uploads)
+and the ~3 GB of the shader compile, most of it outside Godot's own count (main heap 6.9 GB, thread arenas 2.4 GB).
+Next: (1) the warm-up twice with one shader cache (a first-start cost only?); (2) malloc_trim(0) on a settled run (freed
+but held?); (3) a heap profile of the built world (heaptrack) to name its holders. The acceptance (< 6 GB at the
+character select) is to be checked against the world built.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
