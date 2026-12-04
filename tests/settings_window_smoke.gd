@@ -140,12 +140,12 @@ func run() -> void:
 	await process_frame
 	# Drawn: a submenu's other entry (Reset palette) stands under the line in the control column, never alone in the
 	# words' column (FIX.857 point 9).
-	var reset := window.controls.get(&"game.palette.reset") as Control
-	var reset_row: SettingsWindow.Row = SettingsWindow.row_of(reset)
-	check(reset != null and reset_row != null and reset.is_visible_in_tree()
-		and reset.global_position.x >= reset_row.cell.global_position.x - 1.0,
+	var palette_reset := window.controls.get(&"game.palette.reset") as Control
+	var reset_row: SettingsWindow.Row = SettingsWindow.row_of(palette_reset)
+	check(palette_reset != null and reset_row != null and palette_reset.is_visible_in_tree()
+		and palette_reset.global_position.x >= reset_row.cell.global_position.x - 1.0,
 		"Reset palette stands in the control column: %s, the column starts %s"
-		% [reset.global_position.x if reset != null else -1.0, reset_row.cell.global_position.x if reset_row != null else -1.0])
+		% [palette_reset.global_position.x if palette_reset != null else -1.0, reset_row.cell.global_position.x if reset_row != null else -1.0])
 	region_now[0] = area
 	window.place()
 	await process_frame
