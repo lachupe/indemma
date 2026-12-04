@@ -2933,7 +2933,7 @@
   },
   {
    "id": "minimap.cell",
-   "sees": "where a room stands on the minimap, which rooms share a cell, the exits, names and group marks drawn there",
+   "sees": "where a room stands on the minimap, which rooms share a cell, the exits and lines between rooms, the mapper's texts, lines and arrows, the names and group marks drawn there",
    "stage": "runtime view",
    "owner": "src/runtime/hud/minimap_source.gd:cell",
    "record": "",
@@ -2944,7 +2944,7 @@
    "mirrors": [],
    "forbid": [
     {
-     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b)",
+     "pattern": "\\bcatalogue\\.(coordinate\\(|cells\\b|exits_of\\(|rooms\\b|server_ids\\b|mapped\\(|discovery\\b|markers\\b)",
      "paths": [
       "src/runtime/hud/minimap*.gd"
      ],
@@ -2957,10 +2957,41 @@
    ],
    "guards": [
     "tests/minimap_source_smoke.gd",
-    "tests/minimap_smoke.gd"
+    "tests/minimap_smoke.gd",
+    "tests/minimap_lines_smoke.gd"
    ],
    "drawn_check": "tests/minimap_source_smoke.gd (a source whose grid is not the seed's: every square, wall, click, group mark and room-menu id the minimap draws follows the source)",
    "ticket": "FEAT.494",
+   "state": "settled"
+  },
+  {
+   "id": "exit.line_colour",
+   "sees": "the colour of the exits between rooms: the ochre lines of the normal view and the lines of the minimap, one palette token (map_exit_line)",
+   "stage": "runtime view",
+   "owner": "src/runtime/hud/ui_theme.gd:live",
+   "record": "data/ui/tokens.json",
+   "readers": [
+    "src/runtime/world/exit_lines.gd",
+    "src/runtime/hud/minimap.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Color\\(0\\.86, 0\\.73, 0\\.47",
+     "paths": [
+      "src/runtime/world/exit_lines.gd",
+      "src/runtime/hud/minimap.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.501"
+    }
+   ],
+   "guards": [
+    "tests/minimap_lines_smoke.gd"
+   ],
+   "drawn_check": "tests/minimap_lines_smoke.gd (the minimap's exit-line ink is ExitLines.colour(): one token for both)",
+   "ticket": "FEAT.501",
    "state": "settled"
   },
   {

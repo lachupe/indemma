@@ -110,7 +110,8 @@ func check_chunks() -> void:
 	var cuts: PackedInt64Array = MapCatalogue.chunk_cuts(plain.to_utf8_buffer(), 8)
 	check(cuts.size() >= 8, "a plain export of %d bytes is cut into %d chunks" % [plain.length(), cuts.size() >> 1])
 
-## An export of 2,000 rooms in a row with a way east and west each, a marker per hundred, past CHUNKED_FROM.
+## An export of 2,000 rooms in a row with a way east and west each, a marker per hundred (every other one turned) and an
+## arrow with its far end per three hundred, past CHUNKED_FROM.
 static func synthetic_map(line: String, indent: String) -> String:
 	var parts: PackedStringArray = ["<?xml version=\"1.0\" encoding=\"UTF-8\"?>", "<map type=\"mmapper2xml\" version=\"1.0.0\">"]
 	for n: int in range(2000):
@@ -123,8 +124,11 @@ static func synthetic_map(line: String, indent: String) -> String:
 		parts.append("%s%s<description>Room %d lies %s.</description>" % [indent, indent, n, "far and wide ".repeat(40)])
 		parts.append("%s</room>" % indent)
 		if n % 100 == 0:
-			parts.append("%s<marker type=\"TEXT\" class=\"MOB\">%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/><text>Mob %d</text></marker>" %
-				[indent, line, (n % 50) * 100, floori(n / 50.0) * 100, n])
+			parts.append("%s<marker type=\"TEXT\" class=\"MOB\"%s>%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/><text>Mob %d</text></marker>" %
+				[indent, " angle=\"30\"" if n % 200 == 0 else "", line, (n % 50) * 100, floori(n / 50.0) * 100, n])
+		if n % 300 == 0:
+			parts.append("%s<marker type=\"ARROW\" class=\"GENERIC\">%s<pos1 x=\"%d\" y=\"%d\" z=\"0\"/>%s<pos2 x=\"%d\" y=\"%d\" z=\"0\"/></marker>" %
+				[indent, line, (n % 50) * 100, floori(n / 50.0) * 100, line, (n % 50) * 100 + 250, floori(n / 50.0) * 100 + 50])
 	parts.append("</map>")
 	# One line break after the map: a CRLF there is a gap of 2 bytes, which XMLParser reads as </map> again.
 	return line.join(parts) + "\n"

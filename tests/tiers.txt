@@ -759,6 +759,7 @@ room_panel_ground_smoke fast
 place_people_smoke fast
 place_people_drawn_smoke map
 minimap_source_smoke fast
+minimap_lines_smoke fast
 settings_sections_smoke fast
 key_cycles_smoke fast
 peeks_smoke fast
