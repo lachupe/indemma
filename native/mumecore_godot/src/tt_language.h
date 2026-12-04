@@ -12,6 +12,9 @@
 // literal (the prefilter's), regex (one PCRE2 regex, Godot's RegEx syntax), group_args (group i's argument at index i;
 // index 0 is the whole match)}}.
 // A class: {name, line, open}. A diagnostic: {line, column, severity ("info", "warning", "error"), message}.
+//
+// No exception leaves a call (FIX.823, ADR 0223): one that throws pushes one error and answers as for bad input (read: no
+// rules and an error diagnostic; normalize_key: ""; check_verb: why not).
 #pragma once
 
 #include <godot_cpp/classes/ref_counted.hpp>
@@ -31,6 +34,9 @@ public:
 	static Dictionary read(const String &text);
 	static String normalize_key(const String &name);
 	static String check_verb(const String &name);
+
+private:
+	static Dictionary read_unguarded(const String &text);
 };
 
 } // namespace godot

@@ -6,6 +6,8 @@ priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "Release build"
+stage: "gate"
+branch: "fix/native-guards-823"
 ---
 
 # FIX.823 — ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and the TTABLE-IS abort made safe in the libs
@@ -40,8 +42,20 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: one medium slice: indemma-libs branch + Indemma binding branch (price ~1 day per the audit)
-Blockers / unverified: none
+Commit: indemma-libs main c1952498ac78 (the libs fix, already on libs main; the sibling libs checkout the native build
+reads is there); this branch fix/native-guards-823 (merged with main 2026-12-03 evening).
+Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),
+empty/short subnegotiations, a 4 MiB subnegotiation cap, proxy go-ahead asserts and an empty s.back(), sanitizer
+control characters, the ZBLAM std::regex -> a prefix/suffix test; all counted (global/IgnoredInput.h). Binding: one
+guard helper, native/mumecore_godot/src/guard.h guarded_call() (the binding's only catch), reached through guarded() by
+every bound MumeCoreGodot method and TtLanguage's statics (version() exempt: a literal); a fault closes the link with
+its reason (CoreTransport.pump, take_fault). tests/test_native_guards.py forbids a bound method not starting with
+guarded() and a catch outside guard.h. Site list: <storage>/fix823/NOTES.md.
+Validation: indemma-libs ctest 31/31 (Debug, asserts and sanitizers on; TestNetRobust 58 checks, aborts on the old
+AbstractTelnet); core_guard_smoke, mumecore_godot_smoke, link_transports_smoke, position_sync_smoke,
+protocol_decoder_smoke; quick_gate on the final HEAD.
+Next action: land this branch (the libs half is on libs main already). MMapper is apart, not a land.sh line here:
+lachupe/MMapper branch fix/net-crash-823-on-mume3d carries the same patch on MMapper's own copies of
+AbstractTelnet/proxy/sanitizer/Action plus the libs submodule bump, rebased onto mume3d (no FEAT.466); its ctest
+passed 23/23. It lands on its own, after this branch.
+Blockers / unverified: none for this branch; the MMapper half lands separately.
