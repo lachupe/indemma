@@ -921,6 +921,8 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 	_ground_speed = length / maxf(duration, 0.001)
 	_gait = gait_for(_ground_speed)
 	gait_scale = clampf(_ground_speed / natural_speed(_gait), GAIT_SCALE.x, GAIT_SCALE.y)
+	# The gait plays over whatever one-shot plays now: that one-shot is over (FIX.889), so the walk's end resumes the pose.
+	actions.yield_to_walk()
 	var wait: float = actions.acting_until - Time.get_ticks_msec() / 1000.0 if actions.acting == "transition" else 0.0
 	if wait > 0.0:
 		# Getting up first -- off the floor, say -- and walking once on its feet.
