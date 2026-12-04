@@ -238,29 +238,34 @@ func land_under_deck(id: String) -> bool:
 func land_draws(id: String) -> bool:
 	return land_holds(id) or land_under_deck(id) or land_under_lift(id)
 
-## The rectangle of the world, in cells (x east, y north, MapLayout.rect_of()), that a room's own floor plate is drawn over on the
-## land: the room of the world's storey 0 whose ground the land does not draw (land_draws()), a built or dug floor, a lifted room's.
-## Its plate (MapTerrain's TerrainSurface) stands on the room's view at that rectangle, whatever frame the room was authored in: a room
-## a hand placed in a miniature's own frame off its cell (layout_hand.json `local`, the Prancing Pony's 117079 at 243.1 in cell 244)
-## draws its plate there, not over its cell. So the land gives way exactly here, never by the cells the rectangle touches
-## (FIX.893: cut by whole cells, the east strip of 117079's cell had neither land nor plate, the backdrop's flat blue). The plate
-## reaches a hair past it (MapTerrain.FLOOR_SKIRT), so a cut of this rectangle leaves no gap. An empty Rect2 for a room that lays no
-## plate on the land: one the land draws, one of another frame or storey.
+## The rectangle, in cells of the frame the room is drawn in (x east, y north, MapLayout.rect_of()), that a room's own floor plate is drawn
+## over: the one rule for where the ground round it (the world's land, a frame's land and surround) gives way to it (FIX.893). In the world,
+## a room of storey 0 whose ground the land does not draw (land_draws(): a built or dug floor, a lifted room's); in another frame (an
+## instance, a city drawn apart), every room, which lays its own floor there. The plate (MapTerrain's TerrainSurface) stands on the room's
+## view at that rectangle whatever frame the room was authored in: a room a hand placed in a miniature's own frame off its cell
+## (layout_hand.json `local`, the Prancing Pony's 117079 in Bree's frame, [243.23, 243.9] in cells 243 and 244) draws its plate there, not
+## over its cells. Cut by the cells it touches, the strip of cell 244 east of 243.9 had neither ground nor plate: the backdrop's flat blue.
+## The plate reaches a hair past it (MapTerrain.FLOOR_SKIRT), so a cut of exactly this rectangle leaves no gap. An empty Rect2 for a room
+## that lays no plate: one the world's land draws, one of the world off storey 0, an unknown one.
 func plate_rect(id: String) -> Rect2:
 	var map: MapLayout = layout()
-	if map == null or not map.rooms.has(id) or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0 or land_draws(id):
+	if map == null or not map.rooms.has(id):
+		return Rect2()
+	if map.frame_of(id) == MapLayout.WORLD and (map.storey_of(id) != 0 or land_draws(id)):
 		return Rect2()
 	return map.rect_of(id)
 
-## plate_rect() of every room that lays a plate on the land, by id: what the land's cut takes its holes from (one rule for every
-## room, whole-cell or in a shifted `local` frame). Worked out on each call from the layout as it is now.
-func plate_rects() -> Dictionary[String, Rect2]:
+## plate_rect() of every room drawn in `frame` on `storey` that lays a plate, by id: what the ground of that frame takes its holes from
+## (the world's land: plate_rects() with the defaults; a frame's surround: its own id and storey). Worked out on each call from the layout.
+func plate_rects(frame: StringName = MapLayout.WORLD, storey: int = 0) -> Dictionary[String, Rect2]:
 	var result: Dictionary[String, Rect2] = {}
 	var map: MapLayout = layout()
 	if map == null:
 		return result
 	for key: Variant in map.rooms:
 		var id: String = str(key)
+		if map.frame_of(id) != frame or map.storey_of(id) != storey:
+			continue
 		var rect: Rect2 = plate_rect(id)
 		if rect.has_area():
 			result[id] = rect

@@ -625,6 +625,33 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 	state["at"] = at
 	return at >= rooms.size()
 
+## The plates (GroundHeight.plate_rect(), in cells of the frame) of the rooms of space `claimed` that stand in `cell` of `frame`, realised
+## there (a miniature's rooms drawn as rectangles of the frame it is entered from): what the footprint's cell is cut by in a frame with a
+## land (footprint_cut()).
+static func standing_plates(layout: MapLayout, frame: StringName, cell: Vector3i, claimed: StringName) -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	for id: String in layout.rooms_at(frame, cell):
+		if layout.realised(id) and layout.space_of(id) == claimed:
+			var plate: Rect2 = layout.ground.plate_rect(id)
+			if plate.has_area():
+				found.append(plate)
+	return found
+
+## What the ground round a footprint's cell gives way to there, in cells of the frame: the whole cell where the footprint lays its own
+## ground (no `plates`: a frame without a land, or a space none of whose rooms stands in the cell's storey), else only its rooms' plates
+## inside the cell (FIX.893: the Prancing Pony's door room, 117079, drawn in Bree's frame over [243.23, 243.9], left the rest of its
+## footprint's cell 244 cut with nothing drawn in it, a flat blue hole; the ground runs on there now).
+static func footprint_cut(cell: Vector3i, plates: Array[Rect2]) -> Array[Rect2]:
+	var square: Rect2 = RectIndex.cell_rect(cell)
+	if plates.is_empty():
+		return [square] as Array[Rect2]
+	var cuts: Array[Rect2] = []
+	for plate: Rect2 in plates:
+		var part: Rect2 = plate.intersection(square)
+		if part.has_area():
+			cuts.append(part)
+	return cuts
+
 ## A storey gathered whole (gather_some()), as it is kept (remember()): the cells of the spaces standing in the frame,
 ## the way out, the colours, and what its mesh is made from ("holes", "look", "seed") and kept by ("job"."cache").
 ## Nothing for a storey with nothing to cut out.
@@ -638,7 +665,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var origin: Vector3i = state["origin"]
 	var holes: Array[Dictionary] = state["holes"]
 	var land: Dictionary = front_land(catalogue, overlay, space)
-	# The cells the footprints of the spaces standing in the frame take that are known, which have a ground of their own.
+	# The cells the footprints of the spaces standing in the frame take that are known, which have a ground of their own; in a frame with a
+	# land, where a footprint lays none (LocalSpaceRoot.build_ground()), only its rooms' plates there (footprint_cut(), FIX.893).
 	var claims: Dictionary = SpaceNesting.footprints(layout, space)
 	for cell: Vector3i in claims:
 		if cell.z == storey and catalogue.discovery.space_drawn(catalogue, StringName(str(claims[cell]))):
@@ -649,7 +677,8 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					"sea": true, "virtual": true})
 				state["has_sea"] = true
 				continue
-			holes.append({"rect": rect, "floor": RectIndex.units(cell - origin).y, "sky": ""})
+			for cut: Rect2 in footprint_cut(cell, standing_plates(layout, space, cell, StringName(str(claims[cell]))) if bool(state["land"]) else [] as Array[Rect2]):
+				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
 	# Durin's Chimney (MAPEDIT.22): the open shaft round its tower, on the storeys of its levels (ChimneyLevels.pocket()).
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
 	if holes.is_empty():
