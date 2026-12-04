@@ -246,7 +246,7 @@ static func facing(normal: Vector3) -> float:
 ## the kit's rock with a hole in it (`gate_rock`) in the middle in place of the arch, door or no door.
 ## Carved on both faces too, and deeper than the walls either side, so it reads from the country as a
 ## hole in the rock and from inside as the way out. Worked stone has no such piece: a mouth in it is
-## the arch (mouth_piece()).
+## the arch (KitFace.mouth_piece()).
 ## `wide` opens half the side rather than a quarter: a way on between two places under the sky, a street carrying on,
 ## where a gap a doorway wide read as a slot in the wall (MapRoomView.wide_sides).
 static func segments(opening: bool, door: bool = false, mouth: bool = false, family: String = DEFAULT_FAMILY,
@@ -255,7 +255,7 @@ static func segments(opening: bool, door: bool = false, mouth: bool = false, fam
 		return [
 			{"piece": "wall", "offset": -6.0, "scale": 1.0},
 			{"piece": "wall_half", "offset": -3.0, "scale": 1.0},
-			{"piece": mouth_piece(family), "offset": 0.0, "scale": 1.0, "single": true},
+			{"piece": KitFace.mouth_piece(family), "offset": 0.0, "scale": 1.0, "single": true},
 			{"piece": "wall_half", "offset": 3.0, "scale": 1.0},
 			{"piece": "wall", "offset": 6.0, "scale": 1.0},
 		]
@@ -347,10 +347,22 @@ const ROCK_GATE_CLEAR_TOP: float = 3.6
 const ROCK_GATE_LEAF_TOP: float = 3.35
 const ROCK_GATE_HALF_DEPTH: float = 1.227
 
-## The piece in the middle of a cave's mouth in `family`: the rock with a hole in it where the
-## family has one, and the arch where it does not.
-static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(path_of("gate_rock", family)) else "gate"
+## Where the room's builders take the piece KitFace.way_piece() names for a way through a kit-walled side (`answer`, its file decided there
+## alone, w7a): {"piece", "family", "kit"} for mesh(), {} for none (a bare gap). A wall kit's own piece is the kit's (its base family); a look's
+## doorway ("look/<look>/gate") is the family's arch, which RoomMaterials.dress_walls() dresses in the look; a pack's is that pack's family's.
+static func way_source(answer: Dictionary, family: String) -> Dictionary:
+	var file: String = str(answer.get("file", ""))
+	var piece: String = str(answer.get("piece", ""))
+	if file.is_empty() or piece.is_empty():
+		return {}
+	if bool(answer.get("own", false)):
+		return {"piece": piece, "family": WallKitRule.base(str(answer["kit"])), "kit": str(answer["kit"])}
+	if file.begins_with("look/"):
+		return {"piece": piece, "family": family, "kit": ""}
+	for pack_family: String in FAMILIES:
+		if file.get_slice("/", 0) == str(FAMILIES[pack_family]):
+			return {"piece": piece, "family": pack_family, "kit": ""}
+	return {}
 
 ## The step of the rays opening() casts across a doorway's piece, in its own units.
 const OPENING_STEP: float = 0.05

@@ -792,14 +792,15 @@ def chosen_face(rec):
 
 
 def door_mesh(rec, key):
-    """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway()), or, where it
-    is the family's own arch and a face's walls have a look, that look's doorway (RoomMaterials.dress_walls(): this room's look, else the other's).
-    "" under a way-in model too (FIX.381: the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
+    """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway(), its file
+    KitFace.way_piece()'s), and where that is a look's doorway, which face's look it is (RoomMaterials.dress_walls(): this room's look, else the
+    other's; w7a: the look itself is way_piece()'s answer, never this reader's choice over a pack's file). "" under a way-in model too (FIX.381:
+    the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
     from bake import side_bodies as sb
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    if not way["file"].startswith(WALLKITS) and way.get("piece") == "gate":
+    if way["file"].startswith(LOOK) and way.get("piece") == "gate":
         k = chosen_face(rec)
         for face in (k, "b" if k == "a" else "a"):
             look = rec["faces"].get(face, {}).get("look", ["", 0, ""])[2]

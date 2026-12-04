@@ -318,6 +318,22 @@ Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in
   side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
   doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
 
+Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() the only chooser of a way's doorway/mouth file.
+- The game's own kit doorways (kit_client sides): MapRoomView.build_cave_boundary()'s arch/mouth, open_arch_kit() and WayOpenings.doorway_piece()/
+  plan() read way_piece() on the side's annotated edge record (KitFace.side_record(): the EdgeWays record, annotate()d as the edge bake does)
+  through CaveKit.way_source() (answer -> mesh() args; none -> a bare gap, never the family's pack). The mouth rule is KitFace.mouth_piece()
+  (doorway() and CaveKit.segments() ask it); CaveKit.mouth_piece() is gone.
+- A void way's doorway: KitFace.annotate() decides it (a void face with an exit, KitFace.void_way(), as an opening: its arch way_piece()'s);
+  bake/side_compose.py void_way() makes none up.
+- The kit table: bake/coarse_bodies.py read_edges(), the one loader of the edge file, keeps it (side_kits.use()), so side_compose's plan has it
+  (side_kits.record()'s ruined kit); side_pieces.run() and side_frames no longer call use().
+- side_kits.door_mesh(): a face's look only where the doorway's file is a look's (way_piece()'s answer), never chosen over its file.
+- Forbids (facts.json wall.wears, tests/test_side_kit_t2.py OTHER_COPIES, at 0): CaveKit.mouth_piece(, the mouth rule outside kit_face.gd,
+  `side_kits[side] if (door`, `way["doorway"] = {` in bake, sk.use( outside coarse_bodies.py, door_mesh's `not way["file"].startswith(WALLKITS)`.
+- Not copies (left): RoomArches' words' arch (edge.arch; CaveKit.mesh(piece, "worked", "") is the dungeon gate for a kit-less stated arch),
+  PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
+- Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey

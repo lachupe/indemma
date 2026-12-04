@@ -358,3 +358,21 @@ func kit_doorways() -> void:
 	cave["kit"] = "cut_rock"
 	mouth = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})
 	check_eq(str(mouth.get("file", "")), "cavekit/gate-rock", "a rock kit with no doorway keeps the cave kit's mouth")
+	# w7a: the room's own kit builders take the piece way_piece() names (CaveKit.way_source()), never a file of their own choosing.
+	var rock_mouth: Dictionary = KitFace.way_piece({"kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"}, "natural", "gate_rock")
+	check_eq(CaveKit.way_source(rock_mouth, "natural"), {"piece": "gate_rock", "family": "natural", "kit": ""}, "w7a: a cave mouth's piece is the cave kit's")
+	var orc_mouth: Dictionary = KitFace.way_piece({"kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"}, "natural", "gate_rock")
+	check_eq(CaveKit.way_source(orc_mouth, "natural"), {"piece": "gate", "family": "natural", "kit": "orcish"}, "w7a: an orcs' mouth is their own doorway")
+	check_eq(CaveKit.way_source(KitFace.way_piece({"kit_a": bare, "kit_b": bare, "side_kit": ""}, "worked", "gate"), "worked"), {},
+		"w7a: a worked face with no kit, no look and no stated dungeon: the room builds a bare gap, no pack's arch")
+	check_eq(CaveKit.way_source(KitFace.way_piece({"kit_a": timber, "kit_b": bare, "side_kit": ""}, "worked", "gate"), "worked"),
+		{"piece": "gate", "family": "worked", "kit": ""}, "w7a: a look's doorway is the family's arch, dressed in the look")
+	# w7a: a void face with an exit is a way of its one face (bake/side_compose.py void_way()): annotate() decides its doorway as an opening's.
+	check(KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": true}), "w7a: a void face with an exit is a way")
+	check(not KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": false}), "w7a: a void face with no exit is no way")
+	for kit: String in WallKitRule.KITS:
+		if WallKitRule.has_piece(kit, "gate") and WallKitRule.base(kit) == "worked":
+			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
+			var void_door: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "kit_a": face, "side_kit": kit})
+			check_eq(str(void_door.get("piece", "")), "gate", "w7a: a doorless way through %s's wall is its arch (a void way's too)" % kit)
+			break
