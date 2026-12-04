@@ -104,6 +104,29 @@ class Windows(unittest.TestCase):
         self.assertNotIn("a:east|", result["ways"])
         self.assertEqual(result["failures"]["T3"], [])
 
+    def test_a_ways_own_treads_stand_in_its_window(self):
+        # a small room's way is cleared to its scale (exit_way()), lower than the treads of its own flight may be (side_bodies.STEP_TOP): the
+        # way is walked on them, so T3 lets them stand (bake1204, 8466:west|8467:east); the census reads the same row (way_checks' lets)
+        rooms = {"a": tk.room(0, 0), "n": tk.room(0, 1)}
+        way = {"a": "a", "b": "n", "dir_a": "north", "dir_b": "south", "kind": "open", "key": "a:north|n:south", "exit_a": True, "exit_b": True}
+        world, result = stage(rooms, [way], {"a": 0.8, "n": 0.8})
+        w = result["ways"]["a:north|n:south"]
+        self.assertLess(w["h"], 0.39)
+
+        class At:
+            dir = 0.0
+
+            def xy(self, _u, _v):
+                return w["cx"], w["cy"]
+        tread = sp.Piece(At(), "stone", "small", 0.0, 0.0, 0.5, 0.5, w["h"] + 0.01, 0.0, 0x857f74, 0.3, 0.7, "steps", wr=0.5)
+        tread.z = 10.0
+        result["pieces"]["steps:a:north|n:south"] = [tread]
+        result["failures"]["T3"] = []
+        sp.verify(result, world, [way], {"sides": {}, "runs": {}}, flat())
+        self.assertEqual(result["failures"]["T3"], [])
+        self.assertTrue(sp.own_treads("steps:a:north|n:south", "a:north|n:south"))
+        self.assertFalse(sp.own_treads("steps:b:east|c:west", "a:north|n:south"))
+
 
 if __name__ == "__main__":
     unittest.main()
