@@ -517,13 +517,22 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 		rail.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(rail)
 
-## The kit whose doorway standing open an open way through `side` takes (TODO MAPEDIT.15): the side's wall kit where it
-## has a `gate_open` piece of this family that is installed, "" otherwise.
+## The kit whose doorway standing open an open way through `side` takes (TODO MAPEDIT.15): the kit KitFace.way_piece() names for the
+## side's `gate_open` where it is a wall kit's own piece that is installed, "" otherwise.
 func open_arch_kit(side: int, family: String) -> String:
-	if side >= side_kits.size() or str(side_kits[side]).is_empty() or not WallKitRule.has_piece(side_kits[side], "gate_open") \
-			or WallKitRule.base(side_kits[side]) != family or CaveKit.mesh("gate_open", family, side_kits[side]) == null:
+	if side >= side_kits.size() or str(side_kits[side]).is_empty():
 		return ""
-	return side_kits[side]
+	var answer: Dictionary = way_answer(side, family, "gate_open")
+	if not bool(answer.get("own", false)) or CaveKit.mesh("gate_open", family, str(answer["kit"])) == null:
+		return ""
+	return str(answer["kit"])
+
+## The piece `piece` ("gate", "gate_rock", "gate_open") in the way through `side` built in `family`, as KitFace.way_piece() answers it on the
+## side's edge record (KitFace.side_record()): the one chooser of a way piece's file, the edge bake's too (w7a). {} with no catalogue.
+func way_answer(side: int, family: String, piece: String) -> Dictionary:
+	if _catalogue == null:
+		return {}
+	return KitFace.way_piece(KitFace.side_record(_catalogue, _overlay, id, side), family, piece)
 
 ## A waterfront's landing inside, at its water (build_quay_edges()).
 func build_inside_landing(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
@@ -1118,10 +1127,14 @@ func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bo
 		if bool(segment.get("single", false)):
 			# A doorway's arch, or a cave's mouth, straddles the boundary at its full depth, carved on
 			# both faces. What it leaves clear is kept on it for the leaf hung in it (build_doorway()).
-			# A doorway is the side's wall kit's where it has one (side_kits): its own opening, and its own doors or none.
-			# So is an open way's archway, which only a kit has (open_arch_kit(), TODO MAPEDIT.15).
-			var gate_kit: String = side_kits[side] if (door or str(segment["piece"]) == "gate_open") and side < side_kits.size() else ""
-			var arch: MeshInstance3D = cave_piece(surface, str(segment["piece"]), at, yaw, stretch, family, 1.0, gate_kit, key)
+			# Its file is KitFace.way_piece()'s on the side's edge record (w7a: the one chooser, the bake's too): a kit's own doorway,
+			# its own opening, and its own doors or none; an open way's archway, which only a kit has (open_arch_kit(), TODO
+			# MAPEDIT.15); a rock's mouth; none, a bare gap (never the family's pack where no face's answer is one).
+			var source: Dictionary = CaveKit.way_source(way_answer(side, family, str(segment["piece"])), family)
+			if source.is_empty():
+				continue
+			var gate_kit: String = str(source["kit"])
+			var arch: MeshInstance3D = cave_piece(surface, str(source["piece"]), at, yaw, stretch, str(source["family"]), 1.0, gate_kit, key)
 			if arch != null:
 				arch.name = "DoorArch" if door else "Mouth"
 				# The side's kit where the piece is a kit's at all (kit_of() names any kit that shares the file), none
@@ -1129,7 +1142,7 @@ func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bo
 				if CaveKit.kit_of(arch.mesh).is_empty():
 					gate_kit = ""
 				# The kit whose own leaf, at its true size, hangs here where it has one (WayLid.hang_own_leaf()).
-				DoorArch.attach(arch, gate_kit, str(segment["piece"]))
+				DoorArch.attach(arch, gate_kit, str(source["piece"]))
 				if reaches:
 					RoomGroundFrame.reach_to_ground(self, arch)
 			continue

@@ -1780,7 +1780,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}      # FIX.860: the cells the spaces' rooms left (FIX.442): a course facing one is laid on its land (faces_vacated())
     world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
+    edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
     edges = [sc.void_way(e) for e in edges]      # FIX.833 hole 2c: a void face with an exit is a way of its face, as compose() composed it
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)

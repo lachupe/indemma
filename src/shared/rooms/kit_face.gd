@@ -215,6 +215,33 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["narrows"] = narrowing
 		record["doorway"] = doorway(record)
+	elif void_way(record):
+		# w7a: a void face with an exit (an exit to no room of the map) is a way of its one face (bake/side_compose.py void_way()): its doorway
+		# decided here as an opening's, its arch way_piece()'s, never one the side stage makes up with none (it stayed a gap).
+		record["narrows"] = narrowing
+		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING}, true))
+
+## Whether edge `record` is a void face with an exit there and no room across (EdgeTable: an exit to no room of the map, `unmapped`): a way
+## of its one face (bake/side_compose.py void_way() reads its `doorway`).
+static func void_way(record: Dictionary) -> bool:
+	return str(record.get("kind", "")) == EdgeWay.VOID and str(record.get("b", "")).is_empty() and bool(record.get("exit_a", false))
+
+## w7a: room `id`'s side `side` as the edge bake records it, annotated (annotate()): the record the room's own kit builders read the piece in
+## its way through from (way_piece(), MapRoomView.build_cave_boundary(), WayOpenings), so the game and the bake answer from one record.
+## {} where no edge record is known.
+static func side_record(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
+	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var edge: EdgeWay = ways.record(id, Grid.SIDES[side]) if ways != null and side >= 0 and side < Grid.SIDES.size() else null
+	if edge == null:
+		return {}
+	var record: Dictionary = edge.to_dict()
+	annotate(catalogue, overlay, record)
+	return record
+
+## The piece in the middle of a cave's mouth in `family`: the rock with a hole in it where the family's pack has one, the arch where it has
+## not (worked stone). The one rule: doorway() and the room's own builders (CaveKit.segments(), WayOpenings.doorway_piece()) ask it.
+static func mouth_piece(family: String) -> String:
+	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(CaveRule.FAMILIES.get(family, CaveRule.FAMILIES[CaveRule.DEFAULT_FAMILY])), WAY_FILES["gate_rock"]]) else "gate"
 
 ## FIX.793 S2a: the kit face `face` takes from the face `other` across its wall, "" where it keeps its own: only a face with neither kit nor look
 ## of its own, of the masonry the other's kit is built in, under its own roof (WallKitRule.under_roof()).
@@ -252,7 +279,7 @@ const WALLED_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.O
 const WAY_FILES: Dictionary = {"gate": "gate", "gate_open": "gate-open", "gate_rock": "gate-rock"}
 
 ## What stands in the way through kit-walled edge `record` (annotate()), as MapRoomView.build_cave_boundary() chooses it (S3.3 C):
-##   piece   "gate" a door's arch (the side kit's doorway where it has one), "gate_rock" a cave's mouth onto the open (CaveKit.mouth_piece(): the
+##   piece   "gate" a door's arch (the side kit's doorway where it has one), "gate_rock" a cave's mouth onto the open (mouth_piece(): the
 ##           family's arch where it has no rock mouth), "gate_open" an open way in a kit whose doorway stands open (the elven archway,
 ##           MapRoomView.open_arch_kit()), "" a bare gap: a door that is a piece of the wall (RoomDoors.leaf_family(): wall, furniture or cloth),
 ##           an open way in any other kit; "client" where the doorway swaps its own shut and open meshes (WallKitRule.hangs_leaf() false: a
@@ -283,7 +310,7 @@ static func doorway(record: Dictionary) -> Dictionary:
 	var open_arch: Dictionary = way_piece(record, family, "gate_open")
 	var piece: String = ""
 	if mouth:
-		piece = "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(CaveRule.FAMILIES.get(family, "cavekit")), WAY_FILES["gate_rock"]]) else "gate"
+		piece = mouth_piece(family)
 	elif not door.is_empty() and not wall:
 		piece = "gate"
 	elif bool(open_arch["own"]):
@@ -316,7 +343,8 @@ static func doorway_prop_stands(record: Dictionary) -> bool:
 
 ## FIX.793 T2, the one answer to which file stands for way piece `piece` ("gate", "gate_rock", "gate_open") in kit-walled edge `record` built in
 ## `family` (the user, 2026-12-02: "we do the same things at multiple places"): {"file" under assets/ without the extension, "kit" whose piece it
-## is ("" for a pack's), "own" (a wall kit's own piece)}. The side's kits in turn (its `side_kit`, then each face's own, room_kit()'s): the first
+## is ("" for a pack's), "own" (a wall kit's own piece), "piece" the piece whose file it is (a mouth's may be the kit's "gate")}. The one chooser:
+## the edge bake (doorway()) and the room's own kit builders (MapRoomView.build_cave_boundary(), WayOpenings: CaveKit.way_source()) read it. The side's kits in turn (its `side_kit`, then each face's own, room_kit()'s): the first
 ## of the side's family with the piece; a rock's mouth in a kit with a doorway of its own and no rock mouth is that doorway (the orcs' hacked
 ## opening, D3b). Else a face's walls' look's doorway ("look/<look>/gate": WallPieces builds it, no file). Else a pack's, only where it is the face's answer, as bake/side_kits.py own_module() for walls: the cave kit's where the side or
 ## a face is natural rock or wears a rock kit (cut_rock, dwarven_cut, orcish: base natural); the dungeon kit's where a face's place states
@@ -330,14 +358,14 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 	for wanted: String in ([piece, "gate"] if piece == "gate_rock" else [piece]):
 		for kit: String in kits:
 			if not kit.is_empty() and WallKitRule.base(kit) == family and WallKitRule.has_piece(kit, wanted):
-				return {"file": WallKitRule.path_of(kit, wanted).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true}
+				return {"file": WallKitRule.path_of(kit, wanted).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true, "piece": wanted}
 	if piece == "gate_open":
-		return {"file": "", "kit": "", "own": false}
+		return {"file": "", "kit": "", "own": false, "piece": piece}
 	if piece == "gate":
 		for face: Variant in faces:
 			if not str((face as Dictionary).get("look", "")).is_empty():
 				# its walls' look's doorway (RoomMaterials.dress_walls(), WallPieces; bake/side_kits.py door_mesh() draws the chosen face's)
-				return {"file": "look/%s/gate" % str((face as Dictionary)["look"]), "kit": "", "own": false}
+				return {"file": "look/%s/gate" % str((face as Dictionary)["look"]), "kit": "", "own": false, "piece": piece}
 	var rock: bool = family == "natural"
 	var dungeon: bool = false
 	for face: Variant in faces:
@@ -346,8 +374,8 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		dungeon = dungeon or str(facts.get("walls", "")) == "dungeon"
 	var pack: String = CaveRule.FAMILIES["natural"] if rock else CaveRule.FAMILIES["worked"] if dungeon else ""
 	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WAY_FILES[piece]]):
-		return {"file": "", "kit": "", "own": false}
-	return {"file": "%s/%s" % [pack, WAY_FILES[piece]], "kit": "", "own": false}
+		return {"file": "", "kit": "", "own": false, "piece": piece}
+	return {"file": "%s/%s" % [pack, WAY_FILES[piece]], "kit": "", "own": false, "piece": piece}
 
 ## The wall kits' files the bake lays a face of (the edge file's `kit_table`, bake/side_kits.py), from WallKitRule.KITS: per kit its
 ## `base` family, the `files` of its wall, its half wall, its broken wall, its end post and its doorways (beside and in a way through, sub-step C;

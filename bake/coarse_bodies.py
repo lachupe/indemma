@@ -1142,8 +1142,14 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None)
 
 
 def read_edges(path):
+    """The edge file at `path` (data/world/edges.json.gz), its wall kits' table kept where the bake reads it (side_kits.use(): TABLE). The one
+    loader of the edge file, so every stage that reads it has the table it was baked with: side_compose's plan (side_kits.record()'s ruined
+    kit) read it empty while only the side stage kept it (w7a, FIX.793)."""
     with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
+        doc = json.load(handle)
+    from bake import side_kits         # (here: side_kits imports this module)
+    side_kits.use(doc)
+    return doc
 
 
 def main(argv=None):

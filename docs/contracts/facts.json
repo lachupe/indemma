@@ -580,10 +580,12 @@
    "record": "data/world/edges.json.gz",
    "readers": [
     "bake/side_kits.py",
+    "src/runtime/rooms/cave_kit.gd",
+    "src/runtime/rooms/legend_house.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_materials.gd",
-    "src/runtime/world/kit_warmer.gd",
-    "src/runtime/rooms/legend_house.gd"
+    "src/runtime/rooms/way_openings.gd",
+    "src/runtime/world/kit_warmer.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -613,6 +615,66 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 T2: KitFace.doorway()'s family pack default"
+    },
+    {
+     "pattern": "CaveKit\\.mouth_piece\\(",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "w7a (FIX.793): a mouth's piece is KitFace.mouth_piece(), its file KitFace.way_piece()'s"
+    },
+    {
+     "pattern": "\\\"gate_rock\\\" if ResourceLoader\\.exists",
+     "paths": [
+      "src/*.gd",
+      "bake/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "known": [],
+     "removed_by": "w7a (FIX.793): the mouth rule (the rock's hole where the family's pack has one) is KitFace.mouth_piece() alone"
+    },
+    {
+     "pattern": "side_kits\\[side\\] if \\(door",
+     "paths": [
+      "src/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "w7a (FIX.793): the room's own kit doorway took the side's kit and the family's pack; it reads KitFace.way_piece() (CaveKit.way_source())"
+    },
+    {
+     "pattern": "way\\[\\\"doorway\\\"\\] = \\{",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "w7a (FIX.793): side_compose.void_way() made up a void way's doorway with no arch; KitFace.annotate() decides it"
+    },
+    {
+     "pattern": "\\bsk\\.use\\(|side_kits\\.use\\(",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [
+      "bake/coarse_bodies.py"
+     ],
+     "known": [],
+     "removed_by": "w7a (FIX.793): the kit table is kept by the one edge loader (coarse_bodies.read_edges()), never by a stage after the plan"
+    },
+    {
+     "pattern": "not way\\[\\\"file\\\"\\]\\.startswith\\(WALLKITS\\)",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "w7a (FIX.793): side_kits.door_mesh() chose a look over the doorway's file; the look is KitFace.way_piece()'s answer"
     }
    ],
    "guards": [

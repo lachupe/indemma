@@ -849,12 +849,15 @@ def ring_frame():
 class LongWays(unittest.TestCase):
     def test_a_long_ways_void_face_is_a_way_with_its_kits_doorway(self):
         # the sides block (2026-11-11): a void side whose exit leads to a room not across it, its kit wall in the exit's own way, is laid as a way
-        # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake gives no void
+        # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake decides for a void way as for any (w7a:
+        # KitFace.annotate(), its arch KitFace.way_piece()'s); void_way() makes none up
         face = {"built": True, "cause": "cave", "family": "natural", "kit": ""}
-        e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": ""}
+        doorway = {"piece": "gate", "file": "wallkits/t/gate", "family": "worked", "kit": "t", "arch": "wallkits/t/gate"}
+        e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": "", "doorway": doorway}
         way = sc.void_way(e)
         self.assertEqual(way["kind"], "opening")
-        self.assertEqual(way["doorway"], {"piece": "", "file": "", "family": "natural", "kit": ""})
+        self.assertEqual(way["doorway"], doorway)
+        self.assertNotIn("doorway", sc.void_way({k: v for k, v in e.items() if k != "doorway"}))
         self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
 
 
