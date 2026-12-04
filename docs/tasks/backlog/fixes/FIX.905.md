@@ -31,8 +31,16 @@ Found by the FIX.879 round-3 worker, 2026-12-04 (storage/caves/wide3/FIX879.md, 
 ## Handoff / resume
 
 Updated: 2026-12-04 (Europe)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: write the converter and its test, then the census
-Blockers / unverified: none
+Commit: this branch (wide3/caves), the commit carrying `Fixes: FIX.905`
+Implemented: bake/way_records.py RoomFrame (room frame <-> plan: spot = centre + dims * at, shape offsets = scale * off, normals by the
+inverse stretch), the one reading: placed()/piece_box()/hole_box()/arrow_spot() take the room's frame; Room.way_frame (bake/cave_shell/rooms.py,
+the frame row's scale r[6]); the shell's shaft_boxes()/up_boxes()/seat_ups()/lean_back() and mesh.stands_flat() read through it, seat_ups()
+writes the seated spot (and the support's spot) back through its inverse; the unstretched `cx + x0` and finish()'s plan boxes (`footprint`,
+`opening`, the spot plus unstretched offsets) deleted; tools/vertical_ways_census.py reads through it. facts.json way.vertical: reader
+RoomFrame, forbid on the shape offset keys outside bake/way_records.py and WayRecords.
+Validation: pytest tests/test_cave*.py test_way*.py test_vertical*.py test_fact*.py (188 passed); facts check clean. Census of data/world's
+records (<storage>/caves/wide3/fix905_census.txt): 13 shell ends in 12 rooms move (10 cut, 3 seat only), 104839's way up 4.10 (8076.1 -> 8080.2,
+over its rope), at most 14.28 (117968, 3x3).
+Next action: the package bake (the coordinator); then 104839's opening over its rope.
+Blockers / unverified: no bake run (workers do not bake). WayRules itself lays shapes in the room's frame unstretched (side_support(), the
+against-the-wall spots): in a stretched room the rules' support spot and gaps are not plan distances (a rules-side class, not this ticket).

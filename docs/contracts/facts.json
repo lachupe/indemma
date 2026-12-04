@@ -686,7 +686,8 @@
    "readers": [
     "src/shared/map/way_records.gd",
     "bake/way_records.py",
-    "bake/cave_shell/rooms.py:spot_ways"
+    "bake/cave_shell/rooms.py:spot_ways",
+    "bake/way_records.py:RoomFrame"
    ],
    "mirrors": [],
    "forbid": [
@@ -709,6 +710,15 @@
      "allow": [],
      "known": [],
      "removed_by": "fix/reload-fingerprint (2026-12-03): found_land.json's stored way spots deleted; a load, a relayout and the seat read the way records alike (Storeys.resolve_vertical())"
+    },
+    {
+     "pattern": "[\"'](footprint_off|opening_off|arrow_off)[\"']",
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/map/way_records.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.905 (a record's spot is in its room's own frame, its shape at the room's scale: Python lays a way's shape in plan only through bake/way_records.py RoomFrame; the shell's unstretched cx + x0 deleted)"
     }
    ],
    "guards": [
