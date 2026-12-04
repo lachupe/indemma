@@ -638,6 +638,12 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, "the probe found the outputs unchanged: the map test's red is a failure")
         self.assertNotIn("NEEDS BAKE", said)
+        # the probe FAILED (Fable's F2): a Godot step of the bake fails with this code, the gate is red and names it
+        (self.repo / "bake/stale.py").write_text(fake % ("FAILED: a Godot step of the bake fails with this code (exit 1; probe.log)", 4))
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertNotIn("NEEDS BAKE", said)
+        self.assertIn("quick_gate: FAILED: the bake's Godot step fails with this code", said)
 
     def test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run(self):
         """FIX.385: scripts_compile_smoke runs first and alone; red, the other Godot tests are not run nor counted."""

@@ -4,7 +4,7 @@
 # and its bake: a red that needs no bake fails the package in about a minute (s1126a, 2026-11-26: two such reds cost two resumes and a
 # rebake). It runs on the tree as it stands; anyone may run it by hand.
 #
-#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [SPEC ...]
+#   tools/preflight.sh [--out=DIR] [--map=PATH] [--dry-run] [--sides-probe=warn] [SPEC ...]
 #
 # Together, in about the slowest module's time:
 #   1. the preflight tier's Python modules (tools/preflight.py modules: by rule, those that read committed data and no baked file),
@@ -17,18 +17,23 @@
 #      without facts.masonry, which this says at once);
 #   5. the side rules T0-T10 with this tree's code on the kept release's world (tools/preflight.py sides, about two and a half minutes,
 #      beside the Python tier; R4 (b): attempt 1 stopped 33 minutes in on T10, which this says in the same words). A branch that changes
-#      the land itself can still fail only in the bake: the rest risk.
+#      the land itself can still fail only in the bake: the rest risk. Its line names the world it ran on (the release's key, or data/world
+#      as a failed bake left it). Where it cannot run (no copy of the bake-only files with the recorded bytes, <storage>/preflight-sides/ or
+#      a release keep), the last line says "SIDES PROBE NOT RUN (why)": the bake is unprobed. --sides-probe=warn (the coordinator's
+#      recorded override, tools/land_package.sh --sides-probe=warn:REASON) turns its red into a WARN line: new code on the old world's
+#      files can be red where the bake is not (a new plan or edge format, new rooms, a hand frame whose land comes with the package).
 # --dry-run prints what it would run and runs nothing. Logs in DIR (default $TMPDIR/indemma-preflight-PID); the last line says PASSED or
 # FAILED and the folder. Exit 0 passed, 1 failed, 5 usage.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh   # NICE, SCRATCH (TMPDIR), PYTHON_JOBS
-out="" map="" dry=0 specs=()
+out="" map="" dry=0 specs=() sides_warn=0
 for argument in "$@"; do
   case "$argument" in
     --out=*) out="${argument#--out=}" ;;
     --map=*) map="${argument#--map=}" ;;
     --dry-run) dry=1 ;;
+    --sides-probe=warn) sides_warn=1 ;;
     -*) echo "preflight.sh: unknown argument $argument" >&2; exit 5 ;;
     *) [[ -f "$argument" ]] || { echo "preflight.sh: no spec $argument" >&2; exit 5; }; specs+=("$argument") ;;
   esac
@@ -43,7 +48,7 @@ if (( dry )); then
   if (( ${#specs[@]} )); then for s in "${specs[@]}"; do echo "preflight:   3. tools/place_by_hand.py check $s"; done
   else echo "preflight:   3. no spec applied: no place_by_hand check"; fi
   echo "preflight:   4. python3 tools/input_guards.py (the bake's input guards)"
-  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world)"
+  echo "preflight:   5. tools/preflight.py sides (the side rules T0-T10 with this code on the kept release's world)$( (( sides_warn )) && echo "; red held as a WARN (--sides-probe=warn)")"
   exit 0
 fi
 out="${out:-$TMPDIR/indemma-preflight-$$}"
@@ -82,8 +87,16 @@ for s in "${specs[@]+"${specs[@]}"}"; do
     echo "preflight: spec $s: no stale, lost or clashing line; $meet exits that do not meet (noted)"
   fi
 done
-if wait "$sides_pid"; then
+wait "$sides_pid"; sides_code=$? sides_not_run=""
+if (( sides_code == 0 )); then
   grep '^sides: ' "$out/sides.log" | tail -n 3 | sed 's/^/preflight: /'
+elif (( sides_code == 2 )); then
+  sides_not_run="$(grep -m 1 '^sides: NOT RUN: ' "$out/sides.log" | sed 's/^sides: NOT RUN: //')"
+  sides_not_run="${sides_not_run:-no reason said; $out/sides.log}"
+  echo "preflight: SIDES PROBE NOT RUN: $sides_not_run"
+elif (( sides_warn )); then
+  echo "preflight: WARN: the side rules are red with this code on the kept world, held as a warning (--sides-probe=warn, the coordinator's override; $out/sides.log):"
+  grep -v '^sides: note' "$out/sides.log" | tail -n 10 | sed 's/^/preflight:   /'
 else
   status=1
   echo "preflight: FAILED: the side rules with this code on the kept world ($out/sides.log):"
@@ -100,5 +113,6 @@ else
   tail -n 1 "$out/python-runner.log" | sed 's/^/preflight:   /'
 fi
 wall=$(( $(date +%s) - began ))
-if (( status == 0 )); then echo "preflight: PASSED in $wall s; logs in $out"; else echo "preflight: FAILED in $wall s; logs in $out"; fi
+notice="${sides_not_run:+; SIDES PROBE NOT RUN ($sides_not_run)}"
+if (( status == 0 )); then echo "preflight: PASSED in $wall s$notice; logs in $out"; else echo "preflight: FAILED in $wall s$notice; logs in $out"; fi
 exit "$status"

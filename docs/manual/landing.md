@@ -111,7 +111,10 @@ modules that check the rest), and `place_by_hand.py check` of the specs the pack
 exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
 (`python3 tools/input_guards.py`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
 rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
-bake-only files come from the release keep by their recorded sums). A branch that changes the land itself can still fail only in the
+bake-only files come by their recorded sums from `<storage>/preflight-sides/<key>/`, which release.sh writes after a verified release,
+else from the release keep). Its line names the world it ran on; when it cannot run, the last line says `SIDES PROBE NOT RUN (why)`. A
+false red of new code on the old world's files (a new plan or edge format, new rooms) has one recorded way out, the coordinator's
+`land_package.sh --sides-probe=warn:REASON` (a WARN in steps.log). A branch that changes the land itself can still fail only in the
 bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`).

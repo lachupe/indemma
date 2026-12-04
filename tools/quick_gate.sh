@@ -162,9 +162,10 @@ in_phase() {
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
 # Where only the Godot code the bake runs changed (stale.py exit 3, "unknown until probed": a change of an edges script such as
 # src/shared/rooms/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
-# a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe cannot run (a package runs),
-# they wait for the bake with that said, and the landing's own probe decides before its gate holds them.
-needs_bake="" bake_reds=() stale_code=0
+# a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe FAILED (4: a Godot step of the
+# bake fails with this code), the gate fails with the probe's log named; unknown (3: no kept release, or a package runs), they wait for the
+# bake with that said, and the landing's own probe or bake decides before its gate holds them.
+needs_bake="" bake_reds=() stale_code=0 probe_failed=0
 if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
   python3 bake/stale.py > "$out/stale.txt" 2>&1; stale_code=$?
   (( stale_code == 1 )) && needs_bake="$(tail -n 1 "$out/stale.txt")"
@@ -176,6 +177,7 @@ decide_bake() {   # once, at the first red of the baked world when only the Godo
   case $? in
     1) needs_bake="$(tail -n 1 "$out/stale-decide.txt")" ;;
     3) needs_bake="$(tail -n 1 "$out/stale-decide.txt") (unknown: the landing's probe decides)" ;;
+    4) probe_failed=1 ;;
   esac
   echo "quick_gate: bake probe for a red of the baked world: $(tail -n 1 "$out/stale-decide.txt")"
 }
@@ -430,6 +432,9 @@ if [[ -f "$out/auto/bake" ]]; then
          tail -n 15 "$out/trial-bake.log" | sed 's/^/quick_gate:   /' ;;
     esac
   fi
+fi
+if (( probe_failed )); then
+  status=1; echo "quick_gate: FAILED: the bake's Godot step fails with this code ($(tail -n 1 "$out/stale-decide.txt" | sed 's/^bake data\/world: FAILED: //'))"
 fi
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
