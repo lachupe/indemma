@@ -8,3 +8,4 @@ reloadable = false
 
 linux.x86_64 = "res://native/bin/libband_body.so"
 windows.x86_64 = "res://native/bin/band_body.dll"
+macos = "res://native/bin/libband_body.dylib"

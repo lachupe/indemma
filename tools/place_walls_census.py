@@ -1029,7 +1029,7 @@ def exit_windows(table, found, head, rec, cells, ways):
     stage_ways(): every way it framed and every other side with a flagged exit, side_pieces.exit_way()) is asked across_ways()'s one rule, T3's;
     a row "closed_across_way" is a FAILURE (exit_window_failures()). Every side of the map with a flagged exit (flagged()) is then counted by
     what the file holds for it: a corridor (`windowed`), a way drawn as another room's face's marker (`over_wall`, Fable's call A: a row
-    "over_wall", reported), or none (a row "no_window" naming the header's reason, reported). `cells` {room: (x, y)}: the map's cells (rects_of())."""
+    "over_wall", reported), or none (a row "no_window" naming the header's reason: a FAILURE, FIX.833 acceptance 3). `cells` {room: (x, y)}: the map's cells (rects_of())."""
     rect_of, scale_of, named = rects_of(table, found, cells), scales_of(table, found), named_of(head)
     over = head.get("over_wall") or {}
     ways_of = stage_ways(ways, head)
@@ -1073,8 +1073,9 @@ def pseudo_edge(key):
 
 
 def exit_window_failures(rows):
-    """The rows of exit_windows() that fail: a piece in a corridor the stage wrote (T3's rule on the drawn file)."""
-    return [r for r in rows if r["class"] == "closed_across_way"]
+    """The rows of exit_windows() that fail: a piece in a corridor the stage wrote (T3's rule on the drawn file), and a flagged exit with no
+    corridor at all (`no_window`, FIX.833 acceptance 3: every flagged exit has a window T3 holds, or is the marker of the wall over it)."""
+    return [r for r in rows if r["class"] in ("closed_across_way", "no_window")]
 
 
 def run_exit_windows(world, found_path, map_path=""):

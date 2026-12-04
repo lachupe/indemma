@@ -27,3 +27,7 @@ set_target_properties(band_body PROPERTIES
     OUTPUT_NAME "band_body"
     LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/../bin"
 )
+if(APPLE)
+    # Mach-O: the entry symbol alone is exported (FEAT.426), so no godot-cpp symbol meets Godot's own.
+    target_link_options(band_body PRIVATE "LINKER:-exported_symbol,_band_body_init")
+endif()

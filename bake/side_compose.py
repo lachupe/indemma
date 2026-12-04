@@ -103,7 +103,7 @@ FIELD_WALL = "drystone_wall"                                              # a ki
 FIELD_BUILT = ("drystone_wall", "ruined_wall")                          # ... and the fields' own stone walls (the user, 2026-11-05 overrides D4 for fields)
 FOREST_CONTACT = {"forest_edge": 6.0, "deadfall": 1.0}                  # where a field's side meets a forest across it: trees and undergrowth, not a wall
 HAND_BY, HAND_MOVED = "hand", "hand_moved"      # why's word for a hand line's kind laid as it says, or its family's stand-in (a face with no step: Fable's call C)
-HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, listed (side_hand.fates())
+HAND_UNLAID = "hand_unlaid"                      # a side's reason where no kind of the hand line's family fits: nothing laid, answered waiting (side_hand.note_fates())
 NO_STEP = "no step yet"                          # a record's `moved`: a hand face kind where the floors do not step, its family's kind until the land owes the step (FIX.798)
 UNFIT = "unfit"                                  # a record's `moved`: the hand's kind does not fit the side's band, its family's nearest that does
 FLAT_OF = {"cliff_face": "boulder_field", "earth_bank": "bank", "ledge": "boulder_field"}   # on land with no face, an enclosure's kind of their family
@@ -791,7 +791,7 @@ def kit_of(world, e):
 def hand_bordered(world, e):
     """Whether edge `e` is a side the layout hand switched off (EdgeWay kind open "hand layer: border off", no exit) that a sides_hand line
     names with a kind of the land (shore, reeds, a slope, rock: no built course): the line gets its record (Fable's call C, 2026-12-03: "a
-    sides_hand line always gets its record"; border-off against a built kind is the one contradiction, side_hand.fates() lists it)."""
+    sides_hand line always gets its record"; border-off against a built kind is the one contradiction, side_hand.note_fates() answers it in the receipt book)."""
     if e.get("kind") != "open" or not str(e.get("kind_by") or "").startswith("hand") or e.get("exit_a") or e.get("exit_b"):
         return False
     hand = hand_of(world.get("hand_sides"), faces_of(world, e)) if e.get("a") in world["rooms"] else None
@@ -973,7 +973,7 @@ def compose(world, edges):
                    "depth": band_depth(world, e, avail),
                    "secondary": sec, "seed": seed_of(e["key"], kind)}
             if moved:
-                rec["moved"] = moved        # a hand line laid as its family's kind, and why (side_hand.fates())
+                rec["moved"] = moved        # a hand line laid as its family's kind, and why (side_hand.note_fates(): a moved receipt)
             if e.get("over_wall"):
                 rec["over_wall"] = True     # call D: a way crosses this hand-closed face; it is drawn as its marker
             if e.get("coarse_why"):

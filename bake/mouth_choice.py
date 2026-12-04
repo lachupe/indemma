@@ -90,15 +90,18 @@ def hand_seats(hand):
 #                bake's `hole`: the funnel cut into the land)
 #   knob         the small closed rock with its hole, on the world's land as it is (no pocket laid)
 #   free_rock    the whole free rock, in a room of a drawn place's own frame (no land of the world round it), not a town's
-#   water_rock   the rock at the waterline: a room of water (under a bridge too), water before the side, a bank way up out of a river
-#                with no pocket cut into its bank (mouth_land.up_bank_mouths(); a seated one is a pocket, FIX.645)
+#   water_rock   the rock at the waterline: a room of water, water before the side, a bank way up out of a river with no pocket cut into
+#                its bank (mouth_land.up_bank_mouths(); a seated one is a pocket, FIX.645); never under a bridge (abutment_opening)
+#   abutment_opening  the dark opening cut into the bridge's stone abutment: the rock's case (no pocket) whose room lies under a bridge's
+#                deck (under_decks()); the user, 2026-12-04, FIX.904: "Dark opening in the abutment" (Tharbad's 11595 N), over Fable's
+#                water_rock default
 #   fall_opening the dark opening behind the waterfall the way passes behind (Waterfalls draws it)
 #   model        a model stands for the place at the way (the entrance piece, a hand's model, the place's icon): entrance_fronts.py's word
 #   front        the place's own front draws the way: its building row (bake/building_fronts.py), its rooms drawn whole (a miniature's
 #                window, a legend's home, a door in its wall) or the land's course gate: entrance_fronts.py's word
 #   none         nothing of the place stands, only with a `why` of WHY_NONE (reported by the bake: mouth_land.apply())
-DRAWN = ("pocket", "knob", "free_rock", "water_rock", "model", "front", "fall_opening", "none")
-MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "fall_opening")     # the words of a cave's mouth (this file's)
+DRAWN = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "model", "front", "fall_opening", "none")
+MOUTHS = ("pocket", "knob", "free_rock", "water_rock", "abutment_opening", "fall_opening")     # the words of a cave's mouth (this file's)
 WHY_NONE = ("a hand's outside: none", "a gem is its front", "under water")  # the closed list of reasons for `none`
 SET_IN_PIECES = ("cut", "inset")                    # the pieces drawn as a cave's opening (CaveMouth.SET_IN_PIECES)
 OPEN_CLASSES = ("land", "city")                     # the edge classes of open land: a cave way there with no setting value stands free
@@ -151,11 +154,29 @@ def settlements(edges):
     return {str(p.get("space")) for _k, _e, p in ways_in(edges) if p.get("icon") in ("town", "village")}
 
 
-def mouth_word(key, edge, portal, doc, falls, framed, towns):
+def under_decks(fixed=None, frames=None):
+    """{room} of the rooms of water under a bridge's deck: the river a world bridge spans (heights.json `fixed`, its rows of kind
+    "bridge" and their `river`, the settling's river_under()) and, in a place's own frame (the edge table's `frames`, no plates there),
+    a room of water with a dry room of its frame straight over it (a deck over the water: Tharbad's On the Bridge over 11595). Pure."""
+    from bake import vocab
+    water, wet_or_under = vocab.terrain("water"), vocab.terrain("water_and_under")     # (terrain_kinds.json: the owner of the sets)
+    out = {str(row["river"]) for row in (fixed or {}).values() if row.get("kind") == "bridge" and row.get("river")}
+    for frame in (frames or {}).values():
+        rooms = frame.get("rooms") or {}     # {room: [x, y, w, h, level, .., .., sides, sky, terrain, ..]} (the edge table's frames)
+        wet = {r: v for r, v in rooms.items() if len(v) > 9 and v[9] in water}
+        for room, v in wet.items():
+            if any(other != room and len(w) > 9 and w[9] not in wet_or_under and abs(w[0] - v[0]) < 0.5
+                   and abs(w[1] - v[1]) < 0.5 and w[4] > v[4] for other, w in rooms.items()):
+                out.add(str(room))
+    return out
+
+
+def mouth_word(key, edge, portal, doc, falls, framed, towns, bridged=frozenset()):
     """(word, why) of the cave way `key` (is_cave()): fall_opening behind a waterfall (`falls` {room: side letter}, or the land stage's
     reason); none where the land stage says under the water (mouth_land.UNLAID "under"); pocket where the land stage seated it (its
     `seats`, not `unlaid`), or the bake's `hole`, or with no setting value in a walled room; else the rock with its hole: knob in a room
-    under the water (on the bed), water_rock in a room of water (under a bridge too) or with water before the side, free_rock in a room of a
+    under the water (on the bed), abutment_opening where that rock's room lies under a bridge's deck (`bridged`, under_decks(); or the land
+    stage's reason "under a bridge"), water_rock in a room of water or with water before the side, free_rock in a room of a
     place's own frame that is no town's (`framed`, `towns`), knob on the world's land."""
     from bake.mouth_land import UNLAID
     room, side = key.split(":", 1)
@@ -173,6 +194,8 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns):
         return "pocket", ""
     if class_of(edge, face) == "underwater":
         return "knob", ""                           # under the surface the rock stands on the bed (the game's old drawing kept)
+    if room in bridged or unlaid == UNLAID["bridge"]:
+        return "abutment_opening", ""                # the user, 2026-12-04 (FIX.904): "Dark opening in the abutment"
     if class_of(edge, face) in WATER_CLASSES or unlaid == UNLAID["water"]:
         return "water_rock", ""
     space = framed.get(room)
@@ -181,21 +204,22 @@ def mouth_word(key, edge, portal, doc, falls, framed, towns):
     return "knob", ""
 
 
-def drawn_table(edges, doc, falls=None, outside=None, frames=None):
+def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None):
     """{"room:side": {"drawn": word, "why"?: reason}}: THE one decision of what every way into a place draws (fact wayin.drawn). Cave ways
     are this file's (mouth_word()), the rest entrance_fronts.drawn_word()'s (model, front or none), a bank way up out of a river
     (`banks`, mouth_water.up_banks()) the pocket the land stage seated in its bank side, else a water_rock there. `doc`: mouth_seats.json as the land stage and the building fronts
     wrote it; `falls` {room: side letter} (mouth_water.falls_sides()); `outside` the spaces a hand says draw nothing outside
-    (entrance_fronts.outside_none()); `frames` the edge table's. A side two edges share takes one word: the first way's. Pure."""
+    (entrance_fronts.outside_none()); `frames` the edge table's; `fixed` heights.json's (the bridges and the rivers they span:
+    under_decks()). A side two edges share takes one word: the first way's. Pure."""
     from bake import entrance_fronts
     falls, outside = falls or {}, outside or set()
-    framed, towns = framed_rooms(frames), settlements(edges)
+    framed, towns, bridged = framed_rooms(frames), settlements(edges), under_decks(fixed, frames)
     out = {}
     for key, edge, portal in ways_in(edges):
         if key in out:
             continue
         if is_cave(portal) and not entrance_fronts.drawn_none(portal, outside):
-            word, why = mouth_word(key, edge, portal, doc, falls, framed, towns)
+            word, why = mouth_word(key, edge, portal, doc, falls, framed, towns, bridged)
         else:
             word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
@@ -222,7 +246,8 @@ def write_drawn(world, edges=None, falls=None, outside=None, say=print):
     edges = mouth_land.edges_of(world) if edges is None else edges
     doc = world.load(mouth_land.SEATS)
     doc[DRAWN_KEY] = drawn_table(edges, doc, mouth_water.falls_sides() if falls is None else falls,
-                                 entrance_fronts.outside_none() if outside is None else outside, table.get("frames"))
+                                 entrance_fronts.outside_none() if outside is None else outside, table.get("frames"),
+                                 (world.load("heights.json") if world.exists("heights.json") else {}).get("fixed"))
     world.dump(mouth_land.SEATS, doc, end="\n", indent="\t", ensure_ascii=False)
     counts = {}
     for row in doc[DRAWN_KEY].values():

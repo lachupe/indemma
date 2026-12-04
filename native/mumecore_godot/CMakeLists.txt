@@ -45,5 +45,10 @@ set_target_properties(mumecore_godot PROPERTIES
     BUILD_RPATH "$ORIGIN"
     INSTALL_RPATH "$ORIGIN"
 )
-# Keep the static library's symbols (the parsers, Qt's inline code) out of the extension's export table.
-target_link_options(mumecore_godot PRIVATE -Wl,--exclude-libs,ALL)
+# Keep the static library's symbols (the parsers, Qt's inline code) out of the extension's export table. Apple's linker
+# has no --exclude-libs: there the entry symbol alone is exported (FEAT.426), so no Qt symbol meets Godot's own.
+if(APPLE)
+    target_link_options(mumecore_godot PRIVATE "LINKER:-exported_symbol,_mumecore_godot_init")
+else()
+    target_link_options(mumecore_godot PRIVATE -Wl,--exclude-libs,ALL)
+endif()

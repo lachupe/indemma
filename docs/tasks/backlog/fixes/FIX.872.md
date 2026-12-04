@@ -1,11 +1,14 @@
 ---
 id: "FIX.872"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "8efc4f3134e3 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.872 — portal_icons_smoke red on main: new_hobbit_hole's smial ground and four Shire hobbit holes with a house entrance model (after the folk sizes)
@@ -43,3 +46,21 @@ Implemented: nothing
 Validation: red on main as above
 Next action: diff SmialModel's ground/fit and the entrance look rule before and after 636422cbc
 Blockers / unverified: whether the folk sizes are the cause (the likeliest, not proven)
+
+Slice 2026-12-04 (wide2/blue-mountains), the entrances: four Shire hobbit holes took a house's Meshy entrance from the bake (mouth_seats
+`entrances`) because the bake's own veto, bake/entrance_fronts.py homes(), knew only places NAMED a hobbit hole or smial, not the Shire's
+unnamed holes the game draws as holes (Settlements.is_smial() by the region). One owner now: Settlements.hobbit_house() (is_smial() or
+is_home(), the latter moved from the rooms layer's Smial), asked by PortalIcon and by the edge bake (the portal's `hobbit_house` fact ->
+DoorLook.entrance_model_of() gives no look); homes() deleted. Facts row place.hobbit_house (forbids Smial.is_home( and a Python read of
+smial.HOME_WORDS). Bake code: the edges stage. portal_icons_smoke's entrance check waits for that bake (it reads the shipped seats).
+Not fixed, a design call: "The new_hobbit_hole fits a smial's ground on a cell" fails since the folk sizes (ADR 0215): house_scale() caps
+it at one storey and a hobbit's door at most 2.3 (its door 1.9: at most 1.21), so it stands about 8.4 across, under FILL_LEAST 0.55 of the
+16-unit ground (8.8). It has never been drawable since (fit() refuses it; MapRoof tries the next model). Options: (a) the pool holds only
+models that can fill a cell at their folk's size (dropping it shifts every Shire hole's hash pick: visible), (b) a smaller FILL_LEAST for
+the holes, (c) drop the model from the pool data. For Fable or the user.
+
+Decided by the user, 2026-12-04 (relayed by the Coordinator), of new_hobbit_hole after seeing it (not a remesh: its shape and its own
+reference image say a FEAT.271 generation of 11-23): "Keep, seat it lower (Recommended)". It stays in the pool; data/props/hobbit_holes.json
+gives it its own least share of the cell, `fill_least` 0.4 (SmialModel.fit()), so at a hobbit's door (8.7 x 6.7) it stands at the cell's
+front sunk into its hill, the turf behind it. portal_icons_smoke's "fits a smial's ground on a cell" holds it.
+

@@ -251,10 +251,13 @@
   {
    "id": "hand.receipt",
    "sees": "whether each hand row was applied: every hand line ends each bake taken, moved (why), waiting (the frame it names) or dropped (the user's words), never silently ignored",
-   "stage": "3 heights (the story), then each stage that reads a hand row",
+   "stage": "3 heights (the story), then each stage that reads a hand row (the side stage: the hand lines' sides, written again after it)",
    "owner": "bake/hand_receipts.py:note",
    "record": "data/world/hand_receipts.json (the bake's folder; bake/manifest.py OUTPUTS)",
    "readers": [
+    "bake/side_frames.py",
+    "bake/side_hand.py",
+    "bake/side_pieces.py",
     "bake/story.py",
     "tools/world_bake.py"
    ],
@@ -273,13 +276,26 @@
      ],
      "known": [],
      "removed_by": "FIX.832 (one writer from the start)"
+    },
+    {
+     "pattern": "[\"']hand_lines[\"']",
+     "paths": [
+      "bake/*.py",
+      "bake/*/*.py",
+      "tools/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.832 slice c (the side stage's own record of the hand lines' fates, side_hand.fates() into side_pieces.bin's header `hand_lines`: now receipts in the one book)"
     }
    ],
    "guards": [
     "tests/test_hand_receipts.py",
-    "tests/test_hand_room_keys.py"
+    "tests/test_hand_room_keys.py",
+    "tests/test_side_hand.py"
    ],
-   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line and set_in statement of the hand layers has one receipt, each verdict with its why)",
+   "drawn_check": "tests/test_hand_receipts_baked.py (after the bake: every elevation line, set_in statement, face line side and hand line side (`side_line`, the side stage's: bake/side_hand.py note_fates()) of the hand layers has one receipt, each verdict with its why)",
    "ticket": "FIX.832",
    "state": "open"
   },
@@ -481,7 +497,7 @@
   },
   {
    "id": "side.hold",
-   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own \"not\" fate, `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
+   "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
    "owner": "bake/side_checks.py:HOLD_PROOFS",
    "record": "data/world/side_pieces.bin (header held)",
@@ -686,7 +702,8 @@
    "readers": [
     "src/shared/map/way_records.gd",
     "bake/way_records.py",
-    "bake/cave_shell/rooms.py:spot_ways"
+    "bake/cave_shell/rooms.py:spot_ways",
+    "bake/way_records.py:RoomFrame"
    ],
    "mirrors": [],
    "forbid": [
@@ -709,6 +726,15 @@
      "allow": [],
      "known": [],
      "removed_by": "fix/reload-fingerprint (2026-12-03): found_land.json's stored way spots deleted; a load, a relayout and the seat read the way records alike (Storeys.resolve_vertical())"
+    },
+    {
+     "pattern": "[\"'](footprint_off|opening_off|arrow_off)[\"']",
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/map/way_records.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.905 (a record's spot is in its room's own frame, its shape at the room's scale: Python lays a way's shape in plan only through bake/way_records.py RoomFrame; the shell's unstretched cx + x0 deleted)"
     }
    ],
    "guards": [
@@ -921,8 +947,26 @@
    "state": "open"
   },
   {
+   "id": "way.random_fog",
+   "sees": "the fog at a RANDOM exit (MUME's random exits, a way to a room not across its side as much as any): a thin magic mist along the side whose exit is RANDOM, at no other exit; a random way up or down has none",
+   "stage": "6 game",
+   "owner": "src/runtime/world/maze_mist.gd:random_sides",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/room_exits.gd:way_marker"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/maze_mist_smoke.gd"
+   ],
+   "drawn_check": "tests/maze_mist_smoke.gd (the window's mist sides: on a random way's side, none on an ordinary way's, FIX.902)",
+   "ticket": "FIX.902",
+   "state": "settled"
+  },
+  {
    "id": "wayin.drawn",
-   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
+   "sees": "what a way into a place draws: the inset in the bake's pocket, the small rock with its hole, the whole free rock, the rock at the water, the dark opening in a bridge's abutment (a way from a room of water under a deck, FIX.904), the opening behind a waterfall, a model, the place's own front, or nothing (only with a reason of a closed list); every way exactly one word",
    "stage": "3 bake Python",
    "owner": "bake/mouth_choice.py:drawn_table",
    "record": "mouth_seats.json `drawn` {\"room:side\": {\"drawn\": word, \"why\"?: reason}}",
@@ -975,10 +1019,19 @@
     "bake/mouth_choice.py:drawn_table",
     "src/runtime/rooms/cave_mouth.gd:seat_of",
     "src/runtime/world/model_footing.gd:inset",
-    "src/runtime/rooms/room_exits.gd:mouth_approaches"
+    "src/runtime/rooms/room_exits.gd:mouth_approaches",
+    "bake/seat_census.py:census",
+    "tools/entrance_report.py:census"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "mouths_of\\([^)]*SEATED\\)",
+     "allow": [
+      "bake/mouth_land.py"
+     ]
+    }
+   ],
    "guards": [
     "tests/test_mouth_land.py",
     "tests/test_wayin_drawn.py"
@@ -1047,6 +1100,26 @@
    ],
    "drawn_check": "",
    "ticket": "FIX.795 (way_records.py radius_toward(): no Python copy)",
+   "state": "settled"
+  },
+  {
+   "id": "room.stand_points",
+   "sees": "which room holds a point of the land two rooms' stands cover, and so how much flat floor (its plate) each keeps: a room drawn inside another's rectangle (a house, an instance's or miniature's room in its front room's cell) holds every point of its stand; rooms on one rectangle (a building's storeys) stand on one land and never peel each other's plate; a room under two fine points a side is widened to two round its centre (stand_block()), and neighbours whose widened cores share points both stand on them, neither's plate peeled by them (widened_mates(), FIX.890); other overlaps keep the raster's partition",
+   "stage": "3 bake Python",
+   "owner": "bake/core_claims.py",
+   "record": "surface.json plates (rim, c), the planes stage's owner grid",
+   "readers": [
+    "bake/fine.py",
+    "bake/planes_region.py",
+    "bake/planes_faces.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_core_claims.py"
+   ],
+   "drawn_check": "bake/way_records.py (after bake_ways: a way down whose plate holds no opening is named and counted against tests/way_plate_ratchet.json)",
+   "ticket": "FIX.878",
    "state": "settled"
   },
   {
@@ -3025,6 +3098,8 @@
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/way_builder.gd:throat",
     "src/runtime/rooms/room_exits.gd:stair_hole",
+    "src/runtime/rooms/room_plinths.gd:open_over",
+    "src/runtime/rooms/room_trees.gd:build_deck",
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
     "bake/way_records.py:hole_box"
    ],
@@ -3445,6 +3520,44 @@
    "drawn_check": "tests/place_people_drawn_smoke.gd (four rooms whose people four levels of the chain named: the baked faces' kits and the game's own agree, and follow the record)",
    "ticket": "FIX.797 (O1, Fable's night plan)",
    "state": "open"
+  },
+  {
+   "id": "place.hobbit_house",
+   "sees": "a hobbit's house drawn as its own hill or small model (a Shire smial, named or not, or a hobbit's home outside the Shire), never a Meshy entrance",
+   "stage": "edges (the bake's Godot step) and the game",
+   "owner": "src/shared/map/settlements.gd:hobbit_house",
+   "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
+   "readers": [
+    "src/shared/rooms/edge_ways.gd",
+    "src/shared/rooms/door_look.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "tools/model_usage.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "Smial\\.is_home\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (moved to Settlements.is_home)"
+    },
+    {
+     "pattern": "smial\\.HOME_WORDS",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.872 (bake/entrance_fronts.py homes(), the Python veto that knew only named homes, deleted)"
+    }
+   ],
+   "guards": [
+    "tests/test_entrance_fronts.py"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
+   "ticket": "FIX.872",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
