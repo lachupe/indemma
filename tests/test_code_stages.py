@@ -172,13 +172,14 @@ class RealGraph(unittest.TestCase):
     UNREACHED = {
         "bake/held_over_drops.py": "imported in a function of straight_faces.py that no reached name calls; the step's stage",
         "bake/water_spikes.py": "imported by held_over_drops.py only",
+        "bake/count_bands.py": "the verify's bands, shapes no byte: world_bake --verify's pieces_on_support() (FIX.792) reaches it through tools/pieces_hang.py and side_closers_census.py",
         "tools/terrain_facts.py": "the facts step's entry; the planes step imports it in a function of feature_catalogue.py no reached name calls",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
         "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte", "reach.py": "reads the freshness answer and the kept files, shapes no byte",
         "verify.py": "NO_BYTES", "influence.py": "a command-line tool", "recipe.py": "a command-line tool",
-        "stage_bisect.py": "a command-line tool", "count_bands.py": "the verify's bands (NO_BYTES with it), shapes no byte", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
+        "stage_bisect.py": "a command-line tool", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
         "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",

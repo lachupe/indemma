@@ -677,7 +677,10 @@ static func gather_end(state: Dictionary) -> Dictionary:
 					"sea": true, "virtual": true})
 				state["has_sea"] = true
 				continue
-			for cut: Rect2 in footprint_cut(cell, standing_plates(layout, space, cell, StringName(str(claims[cell]))) if bool(state["land"]) else [] as Array[Rect2]):
+			var standing: Array[Rect2] = []
+			if bool(state["land"]):
+				standing = standing_plates(layout, space, cell, StringName(str(claims[cell])))
+			for cut: Rect2 in footprint_cut(cell, standing):
 				holes.append({"rect": SurroundMesh.window_rect(cut, origin), "floor": RectIndex.units(cell - origin).y, "sky": ""})
 	# Durin's Chimney (MAPEDIT.22): the open shaft round its tower, on the storeys of its levels (ChimneyLevels.pocket()).
 	holes.append_array(ChimneyLevels.holes_for(catalogue, space, storey, origin))
