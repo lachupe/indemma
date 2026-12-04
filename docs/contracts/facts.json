@@ -796,6 +796,17 @@
       "src/runtime/rooms/portal_icon.gd"
      ],
      "removed_by": "FIX.794 step 2 (WayObject draws every leaf and cover); the bake's copy (side_compose.py ENTRANCES' width) went with FIX.793 S3"
+    },
+    {
+     "pattern": "\"GateTower",
+     "paths": [
+      "src/runtime/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/way_object.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.861 (a palisade gate's towers are its frame in the side's row, WaySides.frame_of() \"gate_towers\", drawn by WayObject.frame_node(), the gate's one drawer)"
     }
    ],
    "guards": [

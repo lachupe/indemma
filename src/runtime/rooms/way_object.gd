@@ -99,6 +99,7 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 			view.add_child(holder)
 		holder.add_child(way)
 		way.stand_on(Placement.view_ground(view))
+		way.frame_node(Placement.view_ground(view))
 		if view is MapRoomView:
 			way.labelled(view as MapRoomView)
 		way.follow(catalogue, null, catalogue.discovery)
@@ -167,7 +168,7 @@ static func window_transform(face_row: Dictionary) -> Transform3D:
 ## room view, a Callable of a point in the view's frame; in a shell room the field's height, CaveRoomField). The row carries no floor. As
 ## the bake stands the opening (bake/side_kits.py way_piece()): a door's leaf on the hinge face's room floor (only the hinge face draws it),
 ## each face's cover on its own room's floor; so each face reads its own room. Where the reader has no height (NAN), the view's floor, 0.
-## (A frame on an open way stands on the lower of the two faces' floors; WayObject draws no frame yet.)
+## (A frame WayObject draws, a palisade gate's towers, stands each tower on the hinge face's room ground: frame_node().)
 func stand_on(ground: Callable) -> void:
 	var height: float = float(ground.call(position)) if ground.is_valid() else NAN
 	position = Vector3(position.x, height if is_finite(height) else 0.0, position.z)
@@ -203,7 +204,7 @@ func draw_state(open: bool, found: bool) -> void:
 	shown = now
 	made += 1
 	for child: Node in get_children():
-		if child == label:
+		if child == label or child.name == FRAME_NODE:
 			continue
 		remove_child(child)
 		child.queue_free()
@@ -217,6 +218,42 @@ func draw_state(open: bool, found: bool) -> void:
 			leaf_node()
 		MARKER:
 			marker()
+
+## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
+## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
+const GATE_TOWER: float = 6.5
+const GATE_TOWER_OUT: float = 2.6
+
+## The row's frame where WayObject draws it: a palisade gate's two timber watchtowers, one each side just past the gate's posts on the
+## side's line, each stood on its own room's ground (`ground`, as stand_on()). Drawn once, by the hinge face only (both rooms would draw
+## it twice), whatever the leaf shows. FIX.861.
+func frame_node(ground: Callable) -> void:
+	var frame: Dictionary = row.get("frame", {}) if row.get("frame") is Dictionary else {}
+	if str(frame.get("kind", "")) != "gate_towers" or face != hinge_of(row):
+		return
+	var piece: String = str(frame.get("piece", ""))
+	var mesh: Mesh = NatureKit.mesh(piece) if NatureKit.has(piece) else null
+	if mesh == null:
+		return
+	var node := Node3D.new()
+	node.name = FRAME_NODE
+	add_child(node)
+	var scale_by: float = NatureKit.scale_for(piece, GATE_TOWER)
+	var half: float = window_size().x * 0.5
+	for sign_value: float in [-1.0, 1.0]:
+		var tower := MeshInstance3D.new()
+		tower.name = "GateTower%d" % (1 if sign_value < 0.0 else 2)
+		tower.mesh = mesh
+		var x: float = sign_value * (half + GATE_TOWER_OUT)
+		var at: Vector3 = transform * Vector3(x, 0.0, 0.0)
+		var height: float = float(ground.call(at)) if ground.is_valid() else NAN
+		tower.transform = Transform3D(Basis.from_scale(Vector3.ONE * scale_by), Vector3(x, (height - position.y) if is_finite(height) else 0.0, 0.0))
+		var view: MapRoomView = room_view()
+		if view != null:
+			tower.material_override = view.kit_material(mesh)
+			# It fades with its side (Chamber.update_wall_visibility()), which needs the material it fades from (FIX.318).
+			tower.set_meta("opaque_material", tower.material_override)
+		node.add_child(tower)
 
 ## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): RoomExits.way_marker(), the one drawer of an
 ## exit's marker, naming the room it leads to (the face's `far`) at the window's middle; no mesh and no collider in the window.
