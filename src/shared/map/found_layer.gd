@@ -36,8 +36,9 @@ const MATCHER_ONLY: Array[String] = ["family_read"]
 const FORMAT: int = 1
 ## The sections a found file may have besides `world` and `schema`.
 const SECTIONS: Array[String] = ["found", "retired", "spaces", "rooms", "facts", "held", "bake"]
-## The facts a found file may hold, and whether each is keyed by room (a Dictionary) or a list of rooms.
-const FACTS: Dictionary = {"sky": "keyed", "ways": "keyed", "maze": "list", "aloft": "list"}
+## The facts a found file may hold, and whether each is keyed by room (a Dictionary) or a list of rooms. `masonry` and `chamber`
+## are MasonryRule's answers the cave shell reads (FIX.816: bake/masonry.py).
+const FACTS: Dictionary = {"sky": "keyed", "ways": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
 
 const FRONT_SHARE: float = 0.3
 const FRONT_BONUS: float = 0.3

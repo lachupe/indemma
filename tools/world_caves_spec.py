@@ -59,8 +59,14 @@ def read_map(path):
     return out
 
 
+# An INDOORS room is a cave by its name only (MasonryRule.INDOOR_CAVE, src/shared/map/masonry_rule.gd: the owner of who draws a room, FIX.816;
+# this tool reads the raw export and lists candidates, the bake asks the owner's record).
+INDOOR_CAVE = re.compile(r"\b(caves?|caverns?|grotto|grot|tunnels?|burrows?|den|lair|hole|pits?|mines?|hollow|chasm|crevice|fissure|cleft|warrens?"
+                         r"|delvings?|passages?|excavations?|shafts?|crawlway)\b", re.I)
+
+
 def is_cave(room) -> bool:
-    return room["terrain"] in CAVE_TERRAIN or room["terrain"] == "INDOORS" and bool(shell_rooms.INDOOR_CAVE.search(room["name"]))
+    return room["terrain"] in CAVE_TERRAIN or room["terrain"] == "INDOORS" and bool(INDOOR_CAVE.search(room["name"]))
 
 
 def is_trap(room) -> bool:

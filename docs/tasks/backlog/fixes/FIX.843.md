@@ -48,3 +48,7 @@ Validation: none
 Next action: read side_portals.split() for an edge between a frame room and a land room; let the land's pass compose the land face of a
 hand-walled way (call D) and the frame lay the way as its marker.
 Blockers / unverified: lands after FIX.833 (fix/exit-record-833).
+
+FIX.799 E4 / FIX.793 S4b (Cities worker, 2026-12-03, fix/holds-proof-799): 1618 W / 1619 E (hand line mapedit1119-havens-rocky-crag, fate
+"unlaid: nothing of its family fits") is held `hand_unlaid` (side_checks.HOLD_PROOFS, its proof the hand line's own "not" fate,
+side_hand.refused(); HOLD_TICKETS names this ticket) until FIX.843 seats its family; the frames' T0 "no piece" there is gone.
