@@ -1829,6 +1829,13 @@ func _end_tail() -> void:
 func done() -> bool:
 	return stage == Stage.OFF
 
+## Whether the pass keeps online Play shut (ADR 0242 item 9, the one owner): while it compiles, that is a start not proven warm
+## by its stamp, until the pass is done. A warm start's pass only re-checks the caches: Play opens with the world, the pass
+## going on under the start's small line (the user, 2026-12-04 23:4x: "we allow users to click on play during warm up. compiling
+## is another story").
+func holds_play() -> bool:
+	return not done() and not warm_start
+
 # --- The stamp (FEAT.422, FIX.821, ADR 0242) ------------------------------------------------------------------------
 
 ## What a start's stamp says, now: {engine, build, device, view, shader_cache_files, pipeline_cache}. `engine` the

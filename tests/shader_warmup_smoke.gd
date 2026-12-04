@@ -247,7 +247,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	# No stamp: the load is held, and the pass gone through writes one.
 	var first: ShaderWarmup = make.call()
 	first.begin(true)
-	check(first.holding_load() and not first.warm_start, "no stamp: the load is held")
+	check(first.holding_load() and not first.warm_start and first.holds_play(), "no stamp: the load is held, and online Play")
 	var frames: int = 0
 	while first.holding_load() and frames < 2000:
 		await process_frame
@@ -267,6 +267,7 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	check(not warm.holding_load(), "nor in the frame after")
 	warm.view_opening(root)
 	check(not warm.holding_view(), "and the view is not held")
+	check(not warm.done() and not warm.holds_play(), "a warm start's pass, still running, keeps Play shut no longer (ADR 0242 item 9)")
 	files[0] = 51
 	frames = 0
 	while warm.progress()["active"] and frames < 4000:

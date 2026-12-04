@@ -129,3 +129,9 @@ round 1, 93 s with through() (s1p #1). Left in the warm tail: 52 batches of 4 ki
 quiet check (~0.37 s): ADR 0242 item 8 overlaps them (one marker after the last batch). The 3 s1 runs, 1 s1p run done;
 s1p #2, m2a, m2b, m3, m3all wait for a slot.
 
+
+### 2026-12-04 23:4x: Play waits for compiling, not for the warm-up
+The user, asked how a typed `play NAME` should wait: "I thought we said we allow users to click on play during warm up. compiling
+is another story". Online Play now opens once the world is prepared and `ShaderWarmup.holds_play()` is false (a start not proven warm
+holds it while its pass compiles; a warm start never). ADR 0242 item 9 replaces item 5. A typed `play NAME` needs no hold: on a warm
+start nothing is to wait for.
