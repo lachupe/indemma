@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane7-props-drawing"
 ---
 
 # FIX.571 — Props flush with the floor fight it: flower beds, fountain and pool, door leaf sills, chessboard squares (the rooms round 105219, MAPEDIT.860)
@@ -45,6 +47,17 @@ Implemented: nothing (filed by FIX.525)
 Validation: none
 Next action: find where the flower beds' ground patches are built and at what height, then the rule
 Blockers / unverified: whether these faces are what the user sees flickering (the probe finds coplanar faces, it cannot see)
+
+Slice 1 (Lane 7 props drawing, 2026-12-04, fix/lane7-props-drawing): one owner of a prop piece's clearance over its floor,
+FloorClear.lift() (src/runtime/rooms/floor_clear.gd): the least rise that leaves no face turned up of the piece within
+ObjectBridges.WALK_CLEAR (+0.002) of the holder's y 0, applied by MapProps.place() to every piece it stands (pack model, town piece,
+built shape; heights of a mesh's up faces kept on the mesh). The chessboard's squares, the rug's field and the built (frozen) pool's
+water stand the clearance over their board, border and shore. Rule test tests/prop_floor_clear_smoke.gd: 1171 props (every kind x
+look x `any` model) built through place(): 0 faces on the floor (ratchet 0); two pieces of one prop face to face (parallel, of
+another look) still in 14 built shapes (barn, house, stable boards, butcher_block, fish_rack, vat, tool_rack, hearth, hanging rope):
+ratchet BETWEEN_MOST 14, falling. Facts row prop_piece.floor_clear. Not done: those 14 builders; the two-angle look at 105219 and
+the rooms round it (MAPEDIT.860, MAPEDIT.1135); the cover's own flowers (cover_clutter, not props) unread.
+
 
 ## Map edits of this class (intake 2026-11-20, linked 2026-11-21)
 

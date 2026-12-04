@@ -628,9 +628,14 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 			if not bool(boundary["opening"]):
 				offsets.push_front(0.0)
 		for offset: float in offsets:
+			var lane_ok: bool = offset == 0.0 and not bool(boundary["opening"])
+			if place == "wall":
+				var walled: Dictionary = wall_slot(room, normal, offset, inset, {"side": index, "lane_ok": lane_ok})
+				if not walled.is_empty():
+					result.append(walled)
+				continue
 			var point: Vector3 = normal * (half - inset) + tangent * offset
-			result.append({"position": point, "yaw": facing(-normal) if place == "wall" else facing(-point),
-				"side": index if place == "wall" else -1, "lane_ok": offset == 0.0 and not bool(boundary["opening"])})
+			result.append({"position": point, "yaw": facing(-point), "side": -1, "lane_ok": lane_ok})
 	return result
 
 ## The side a flat unit direction along an axis names ("north" for -Z).
@@ -766,10 +771,8 @@ static func wall_slots(room: MapRoomView, sides: Array[Dictionary], rng: RandomN
 		if boundary["kind"] == "none":
 			continue
 		var normal: Vector3 = room.normals[side]
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var rough: bool = boundary["kind"] != "stone" or not room.cave_sides[side].is_empty() or CaveRule.applies_to(room.terrain)
 		var inset: float = ROUGH_INSET if rough else WALL_INSET
-		var yaw: float = facing(-normal)
 		var offsets: Array[float] = WALL_SLOTS.duplicate()
 		shuffle(offsets, rng)
 		if not bool(boundary["opening"]):
@@ -777,10 +780,9 @@ static func wall_slots(room: MapRoomView, sides: Array[Dictionary], rng: RandomN
 			# altar, a throne, a hearth -- and its lane leads nowhere, so it may be used.
 			offsets.push_front(0.0)
 		for offset: float in offsets:
-			var slot: Dictionary = CaveRoomField.on_wall(room, tangent * offset, normal, {
-				"position": normal * (Grid.SIZE / 2 - inset) + tangent * offset,
-				"yaw": yaw, "side": side, "lane_ok": offset == 0.0,
-			})
+			var slot: Dictionary = wall_slot(room, normal, offset, inset, {"side": side, "lane_ok": offset == 0.0})
+			if slot.is_empty():
+				continue
 			if bool(boundary["opening"]):
 				doored.append(slot)
 			else:
@@ -788,6 +790,18 @@ static func wall_slots(room: MapRoomView, sides: Array[Dictionary], rng: RandomN
 	if not closed_only:
 		closed.append_array(doored)
 	return closed
+
+## The slot at the wall of `room` whose outward normal is `normal`, `offset` along it from the middle and `inset` in from its side line,
+## facing into the room, with `more` (its side, lane_ok) on it; in a cave shell's room on the rock itself (CaveRoomField.on_wall()), and {}
+## where the shell's hollow does not reach that line (the cell's wall lies in the rock there: FIX.667, the lamps set along the walls of the
+## Excavated Tunnel 113517 hung inside it). The one builder of a wall slot: wall_slots(), toward_slots(), MapProps.arrange_along(),
+## PropAmounts.on_nearest_wall(). `keep`: how far off the rock it stands (a thing that is not a wall's own keeps its width off it).
+static func wall_slot(room: MapRoomView, normal: Vector3, offset: float, inset: float, more: Dictionary = {},
+		keep: float = CaveRoomField.WALL_KEEP) -> Dictionary:
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var slot: Dictionary = {"position": normal * (Grid.SIZE / 2 - inset) + tangent * offset, "yaw": facing(-normal)}
+	slot.merge(more, true)
+	return CaveRoomField.on_wall(room, tangent * offset, normal, slot, keep)
 
 ## The four quarters (or corners) of the floor, facing the middle, in a stable random order.
 ##

@@ -259,6 +259,9 @@ SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|ho
                      r'bunkers|lean-?tos)\b')
 ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}   # the water question (room.water, its own row after FIX.800 step 5)
 SIDE_EXIT = vocab.letters(4)
+# The places (data/props/rules.json `place`) of a landmark: a thing standing in a room, one a room (`max` 1), that the words of the
+# room beside it may see through the way (Baker.seen_beyond(); FIX.465). Walls, edges and corners run on through rooms.
+LANDMARK_PLACES = ('middle', 'quadrant')
 EXIT_WORD = vocab.names()
 
 
@@ -523,9 +526,27 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
 
 
+def code_files(root=None):
+    """The props bake's own code (tools/props_bake.py and every tools/props_*.py it imports, followed through their imports), as
+    repo paths: an input of the layer as the data is (inputs_digest()), so a change of the bake's rules alone makes the layer stale
+    and the package bakes it again (tools/land_package.sh 5b, land.sh). Read from the files' import lines, never from sys.modules
+    (a test run imports more). FIX.465: a rule added to the bake alone never reached the shipped layer."""
+    root = root or rr.ROOT
+    found, todo = set(), ['props_bake']
+    while todo:
+        name = todo.pop()
+        rel = os.path.join('tools', name + '.py')
+        if name in found or not os.path.exists(os.path.join(root, rel)):
+            continue
+        found.add(name)
+        with open(os.path.join(root, rel), encoding='utf-8') as f:
+            todo.extend(re.findall(r'^\s*(?:from|import)\s+(props_\w+)', f.read(), re.M))
+    return sorted(os.path.join('tools', n + '.py') for n in found)
+
+
 def inputs_digest(map_path, readings_dir=None, root=None):
     """The header's digest of every input: {'digest', 'files': {name: sha256}} over the readings, the reread (once it
-    exists), the registry, the word rules' inputs, the regions, the hand layers and the map."""
+    exists), the registry, the word rules' inputs, the regions, the hand layers, the bake's own code (code_files()) and the map."""
     root = root or rr.ROOT
     readings_dir = readings_dir or rr.READINGS
     files = {}
@@ -544,6 +565,8 @@ def inputs_digest(map_path, readings_dir=None, root=None):
             WORD_RULE_INPUTS + pc.INPUTS + tuple('data/overlays/' + n for n in HAND_LAYERS):
         if os.path.exists(os.path.join(root, rel)):
             add(rel, os.path.join(root, rel))
+    for rel in code_files(root):
+        add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
         add('map:' + os.path.basename(map_path), map_path)
     total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
@@ -682,6 +705,7 @@ class Baker:
                       'rekinded': collections.Counter()}
         self.huts = {'written': [], 'skipped': []}
         self.no_gateway = []   # way-only kinds (a portcullis) that hang in no gateway: gateway()
+        self.beyond = []       # things the words see through a way, standing in the room it leads to: seen_beyond()
         self.where_how = collections.Counter()
         self.skipped_guard = collections.Counter()
         self.items_by = collections.Counter()
@@ -897,6 +921,52 @@ class Baker:
         if hut and hut.get('several'):
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
+    def landmark_side(self, item):
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
+        west), else (kind, '')."""
+        kind = kind_of(item['prop'])
+        spec = self.kinds.get(kind, {})
+        if spec.get('place') not in LANDMARK_PLACES or int(spec.get('max', 0)) != 1:
+            return kind, ''
+        side = where_of(item.get('where', ''), False)[0]
+        return kind, side if side in SIDE_EXIT else ''
+
+    def drop_seen_beyond(self, rooms, baked):
+        """The one owner of which room a landmark the words see stands in (the registry row prop.room): a landmark baked on a side
+        whose way leads to a room that bakes the same kind of its own (not placed back towards this one) is that room's, seen through
+        the way, and is drawn there only (FIX.465: 108514 Market Square reads "between it and you there is a well", south, and stood a
+        second well beside 3890 At the Well's own). Two rooms each seeing the other's keep theirs. Decided on the rooms' final items
+        (after the reread's kinds and places), all at once, then dropped: `decided:placement`. Fences, hedges, boulders or cobwebs
+        run on through the rooms and stand in both (not landmarks)."""
+        back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+        own = {i: {} for i in baked}
+        for i, r in baked.items():
+            for it in r.items:
+                kind, side = self.landmark_side(it)
+                own[i].setdefault(kind, []).append(side)
+        drops = []
+        for i, r in baked.items():
+            hosts = {it.get('on') for it in r.items if it.get('on')}
+            for it in r.items:
+                kind, side = self.landmark_side(it)
+                if not side or kind in hosts:
+                    continue
+                for t in (self.mm[i].get('exs') or {}).get(SIDE_EXIT[side], ()):
+                    if t != i and t in own and any(s != back[side] for s in own[t].get(kind, ())):
+                        drops.append((i, it, t))
+                        break
+        for i, it, t in drops:
+            r = baked[i]
+            r.items.remove(it)
+            category, regkey, name = r.records[it['_at']]
+            r.records[it['_at']][2] = outcome('decided:placement')
+            for counter in (self.outcomes[category], self.by_kind[regkey]):
+                counter[name] -= 1
+                counter['decided:placement'] += 1
+            self.items_by[(it['origin'], it['source'], it['builder'])] -= 1
+            self.beyond.append({'key': self.keys[i], 'name': self.mm[i].get('name', ''), 'prop': it['prop'], 'there': self.keys[t]})
+            rooms[self.keys[i]]['baked_props'] = [{k: v for k, v in x.items() if not k.startswith('_')} for x in r.items]
+
     def fill_words(self, ctx, read):
         """The word rules' records the reading did not name: kept as `origin: words` where the registry says so."""
         r, seen = ctx['r'], ctx['seen']
@@ -1000,6 +1070,7 @@ def plan(mm, keys, readings, dump, reg, rules, hand=None, regions=None, sets=Non
             unseen += 1
             continue
         rooms[key], baked[i] = baker.room(key, i, dump[i])
+    baker.drop_seen_beyond(rooms, baked)
     unregistered(baker.unregistered)
     return rooms, baker.report(len(rooms), unkeyed, unseen), baked
 
@@ -1047,6 +1118,7 @@ def _report(self, n_rooms, unkeyed, unseen):
         'where the written items stand': table(self.where_how),
         'frontage written': len(self.huts['written']), 'frontage left out': self.huts['skipped'],
         'way-only kinds in no gateway': self.no_gateway,
+        'seen through a way, drawn in the room beyond': self.beyond,
     }
 
 

@@ -115,7 +115,9 @@
 #bind Ctrl+F12=order $follower stand
 # The interface.
 #bind Enter=#window line
-#bind Keypad Enter=#window line
+# Keypad Enter held shows MUME's `stat` in the lower right, also while typing (FEAT.479; the user: "I had keypad enter
+# for that"): `stat` is asked on the press; it stays at least 3 s, goes on the release, and at most after 8 s.
+#bind Keypad Enter=#peek stat
 #bind Escape=#back
 #bind V=#view next
 #bind Shift+V=#view prev
@@ -138,9 +140,10 @@
 #bind Shift+I=#window inventory
 #bind P=#window sheet
 #bind Shift+P=#window sheet
-# `stat` again, as a click on OB, DB or PB does (FEAT.409). The modes are `#change mood aggressive`,
-# `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them (FEAT.413).
-#bind Ctrl+P=#stat
+# MUME's stat in the lower right while held, as Keypad Enter (FEAT.479; the user, 2026-12-04: "keep both"). The modes
+# are `#change mood aggressive`, `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them
+# (FEAT.413).
+#bind Ctrl+P=#peek stat
 #bind Ctrl+Shift+E=#dev editor
 #bind Ctrl+Shift+B=#dev mobs
 #bind dialog:Escape=#dismiss

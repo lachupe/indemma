@@ -40,6 +40,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 MISTY_BLOCK = (400, 505, -180, -20)   # the block the user looked at (2026-10-19/20): R1, R2, the High and Lower Pass
 
 
+# the story's guarantee kinds that are the hand's statements (bake/story.py story_enforce()): their rooms keep the story's floors in the planes
+HAND_BOUNDS = ("hand_face_line", "hand_drop")
+
+
 def tiles_of(inputs, block, size):
     """The tiles of `size` cells over the block (X0, X1, Y0, Y1), its cells inclusive on every side, from the north-west: [((x0, x1, y0,
     y1) cells, inclusive; the rooms whose middle is in it)], the tiles with a room only. Every cell of the block is in one tile, its east
@@ -288,6 +292,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     for row in (hdoc.get("statements") or []) + (hdoc.get("hand_floors") or []) + (hdoc.get("falls") or []):     # hand_floors: the lakes and the `at` floors
         for field in ("rooms", "neighbours", "shore"):
             pc.hold.update(str(r) for r in row.get(field) or [])
+    # ... and the two rooms of every hand bound the story stood (heights.json story.guarantees of HAND_BOUNDS: a hand face line, FIX.798 call
+    # C, is a height statement across its side): the plane solve has no row for them and let them back toward each other (bake1204: 5567
+    # over 5555 6.25 at the write stage, 4.12 after the planes; 112028 over 112027 6.00 -> 4.45)
+    for kind, upper, lower, _need in (hdoc.get("story") or {}).get("guarantees") or ():
+        if kind in HAND_BOUNDS:
+            pc.hold.update((str(upper), str(lower)))
     # ... and the room a gem's raised door opens onto: its bed was laid from that floor (socket_fit.threshold_rooms()), a plane re-solved there
     # slid it toward the bed and off the threshold (gem.goblin-town, s1122n: 8345 from 49.81 to 48.95, the bed's level 48.5)
     from bake import socket_fit

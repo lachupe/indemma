@@ -210,7 +210,7 @@ func settle(cell: Vector2i) -> Array:
 	var d: int = near[0]
 	if d < 1 or d > reach_of(str(near[1])):
 		return []
-	if open.is_valid() and not bool(open.call(Vector3i(cell.x, cell.y, int(near[2])))):
+	if open.is_valid() and not open_for(cell, int(near[2])):
 		return []
 	# The vote: a voting room strictly nearer than the seed.
 	for r: int in range(1, d):
@@ -219,6 +219,12 @@ func settle(cell: Vector2i) -> Array:
 				if maxi(absi(dx), absi(dy)) == r and voters.has(cell + Vector2i(dx, dy)):
 					return []
 	return [d, near[1], near[2], near[3], factor_of(cell)]
+
+## Whether `cell` may take the band of a seed on storey `z`: open on the seed's storey and on the land's (storey 0), where the band's trees
+## stand (MapFiller seats them on the world's ground). FIX.582: a tree-top room a storey up (118067-118070 east of the Old Forest) opened
+## the cells round it on its own storey only, over the forest rooms of the ground.
+func open_for(cell: Vector2i, z: int) -> bool:
+	return bool(open.call(Vector3i(cell.x, cell.y, z))) and (z == 0 or bool(open.call(Vector3i(cell.x, cell.y, 0))))
 
 ## How much of the band's growth a cell takes: 1; HILL_SHARE in hill country; 0 on the mountains and steep slopes.
 func factor_of(cell: Vector2i) -> float:

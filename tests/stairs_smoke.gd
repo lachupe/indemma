@@ -368,6 +368,11 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var problems: PackedStringArray = []
 	var anchor: Dictionary = view.anchors["exit:" + direction]
 	var node: Node3D = view.get_node_or_null("Ground/" + ("Ascent" if direction == "up" else "Descent") + "/Pieces/Way")
+	# A hidden way down not yet found is built whole and hidden under its cover (RoomExits.hidden_down(), cover_until_found(); 101290's
+	# rock, 101155's slab, 105635's treebark): it is measured as it stands once found (door_ways_down_smoke holds the hiding).
+	var descent: Node3D = view.get_node_or_null("Ground/Descent")
+	if direction == "down" and descent != null and not descent.visible:
+		descent.visible = true
 	# The upper end of a facing pair, or either end of a flat one, is drawn as its arrow alone (RoomWays.arrow_only(),
 	# since the facing ways, 11487c32d): the partner's one flight is the way, here nothing is built and no hole is cut.
 	# 100835 Small Cavern's slope down is one (FIX.177).
@@ -730,10 +735,13 @@ func figure_checks(map_path: String) -> void:
 		var start: Vector3 = actor.position
 		var mouth: Vector3 = app.walker.stair_point(above, "down")
 		check(actor.target_position.distance_to(app.walker.player_spot(above, "down")) < 0.01, "%s: the figure makes for its spot off the way" % kind)
-		# The next frame: a way's climb lasts about as long as its length at the walking pace (RoomWays.way_seconds(), review
-		# 2026-10-18 E11), a tenth of a second for the 1.9 a climber comes up out of a hole.
-		await process_frame
+		# What the figure plays as it sets off, read in the frame the walk starts (confirm_room() sends it and starts the
+		# climb at once): a way's climb lasts about as long as its length at the walking pace (RoomWays.way_seconds(),
+		# review 2026-10-18 E11), a tenth of a second for the 1.9 a climber comes up out of a hole, and a frame of this
+		# headless run on the full map lasts about as long. Godot steps a timer made during a frame by that whole frame,
+		# so read a frame later the climb was already over when that frame ran long (FIX.888, 1 run in 3 on 2026-12-04).
 		var playing: String = str(actor.animator.current_animation) if actor.animator != null else ""
+		await process_frame
 		# At the size the room is drawn: in a miniature walked in place the way is as much smaller.
 		var size: float = app.window.drawn_scale(above)
 		if kind == "ladder":

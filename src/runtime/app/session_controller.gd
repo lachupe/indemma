@@ -366,7 +366,7 @@ func setup_link() -> void:
 	var gate: SessionGate = ports.session.gate
 	gate.playing_source = func() -> bool:
 		return ports.session.link_now().is_open() and ports.session.game_away() in ["", "void"] and not (vitals.vitals.is_empty() and vitals.status.is_empty())
-	hud.bind_bars(combat.targets, vitals, char_sheet, char_modes, group, sink.send, gate)
+	hud.bind_bars(combat.targets, vitals, char_sheet, char_modes, group, sink.send, gate, quiet)
 	# The group's calls (TODO 12.3): said by a key or from the fight line's list, one command a press; heard from
 	# MUME's speech markup, GMCP's Comm.Channel.Text and MMapper.Comm.Group (ARCH.8 slice 6), only shown.
 	hud.group_calls().bind(hud.bindings, group, sink.send, gate, PackageRouter.of(ports.session.link_now()))

@@ -1,11 +1,14 @@
 ---
 id: "FIX.724"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "b1114585f423 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.724 — An instance's way-out ground plate is laid on every storey (instance_surround way_out ignores the entrance's storey)
@@ -37,3 +40,11 @@ Updated: 2026-11-30 CET
 Implemented: nothing yet
 Next action: limit way_out() to the entrance's storey, with a test
 Blockers / unverified: none
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns)
+
+Cause: `InstanceSurround.gather_end()` asks `way_out()` for every storey it gathers, and `way_out()` never read the storey:
+the plate past the entrance was laid on each storey at the entrance's floor height (over the void on storey -1 at 13414).
+Fix at the one owner: `way_out()` takes the storey and lays the plate only where it is the entrance's own
+(`RectIndex.authored_cell(entrance).z`, the storey `SpaceNesting.members_at()` gathers rooms by). Test: on the made-up
+instance of `tests/instance_surround_smoke.gd` the way out lies on the entrance's storey and on none under or over it. Left: MAPEDIT.1287's orbit over 13414 after the next bake.

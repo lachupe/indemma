@@ -399,9 +399,13 @@ def closed_lines(rooms, edges):
 
 
 def wall_over(world, lines, e):
-    """The key of another room's closed side with no exit that stands on bent way `e`'s line where it is (FIX.833, Fable's call A: "a bent exit
-    opens its side only where no other room's closed face lies on that line; otherwise the wall wins and the exit is the marker"), on its
-    storey (side_small.storey_apart()); "" where none does."""
+    """The key of another room's drawn face in `lines` (closed_lines()) that stands on bent way `e`'s line where it is, on its storey
+    (side_small.storey_apart()); "" where none does. FIX.833, Fable's call A: "a bent exit opens its side only where no other room's closed face
+    lies on that line; otherwise the wall wins and the exit is the marker"; widened by the coordinator (hole 2c): a bent way that lays nothing of
+    its own (no frame: open, or held as a miniature's or a twin's) yields to another room's way the pass frames on that line too (its way run,
+    the miniature's or the instance's: the owner rule, "the miniature or instance should always take ownership"). side_pieces.prepare() asks it
+    with the closed faces for every bent way and with the framed ways for a bent way that frames nothing; the way is drawn as the face's
+    marker (`over_wall`)."""
     from bake import side_small as sm
     ln = line_of(world["rooms"], e)
     if ln is None:

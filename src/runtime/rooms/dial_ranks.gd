@@ -37,6 +37,11 @@ const COUNTED: StringName = &"dial_counted"
 ## mark_landmark() when MapProps.build() has stood the room's props.
 const LANDMARK: StringName = &"dial_landmark"
 
+## The meta on a room: its props that thin out as the camera draws back (FIX.754: a scattered or littered item's spares,
+## PropAmounts.DIAL_END), [[a WeakRef to its holder, its scale as built, the t it has thinned out at], ...]; DialFollow.hold_thinned()
+## draws each at DistanceDial.faded_at() each frame. Laid by thin() as MapProps.build() stands them.
+const THINNED: StringName = &"dial_thinned"
+
 ## Marks `holder` as `room`'s landmark (none: `room` has none), drawn as far as its room (PropDetail.keep()).
 static func mark_landmark(room: Node3D, holder: Node3D) -> void:
 	room.remove_meta(LANDMARK)
@@ -44,6 +49,25 @@ static func mark_landmark(room: Node3D, holder: Node3D) -> void:
 		room.set_meta(LANDMARK, [weakref(holder), holder.scale, MapProps.extent_of(holder).size.y * holder.scale.y,
 			holder.find_children("*", "MeshInstance3D", true, false)])
 		PropDetail.keep(holder)
+
+## Marks `holder` (a prop of `room`) as thinning out at dial value `end` (THINNED).
+static func thin(room: Node3D, holder: Node3D, end: float) -> void:
+	var kept: Array = room.get_meta(THINNED, [])
+	kept.append([weakref(holder), holder.scale, end])
+	room.set_meta(THINNED, kept)
+
+## Draws `room`'s thinning props (THINNED) at dial value `t_of`.call(their position) (DistanceDial.faded_at()): sized down to
+## nothing and then hidden, shown again whole as the camera comes back.
+static func size_thinned(room: Node3D, dial: Dictionary, t_of: Callable) -> void:
+	for mark: Array in room.get_meta(THINNED, []):
+		var holder := (mark[0] as WeakRef).get_ref() as Node3D
+		if holder == null or not holder.is_inside_tree():
+			continue
+		var factor: float = DistanceDial.faded_at(dial, float(t_of.call(holder.global_position)), float(mark[2]))
+		var wanted: Vector3 = (mark[1] as Vector3) * maxf(factor, 0.001)
+		if not holder.scale.is_equal_approx(wanted):
+			holder.scale = wanted
+		holder.visible = factor > 0.001
 
 ## Draws `room`'s landmark at `factor` of its size as built (DialRanks.LANDMARK), its meshes' detail kept for that size
 ## (lod_bias: FarLevels.bias_of()'s rule, never under 1).

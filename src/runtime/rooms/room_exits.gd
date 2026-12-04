@@ -844,15 +844,15 @@ static func strip_in(placed: Transform3D, side: int, along: float, back: float, 
 
 ## A room of a miniature keeps its dressing off the buildings of the miniature beside it (review 2026-10-18 E10: the big rocks of
 ## Hidden Islet, 4336, stood through the plank wall of Inside the Shanty, 4337, its neighbour in one cell): the rect of every realised
-## room within half a cell that is a building (GroundHeight.built_floor()), in this room's own frame.
+## room within half a cell that is a building (GroundHeight.building(): a built floor or a house model's), in this room's own frame.
 static func keep_clear_of_buildings(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
-	if not layout.rooms.has(view.id) or not layout.realised(view.id) or GroundHeight.built_floor(layout, view.id):
+	if not layout.rooms.has(view.id) or not layout.realised(view.id) or GroundHeight.building(layout, view.id):
 		return
 	var frame: StringName = layout.frame_of(view.id)
 	var inverse: Transform3D = RectIndex.room_transform(layout, view.id, frame).affine_inverse()
 	for other: String in layout.taken_by(layout.rect_of(view.id).grow(0.5), frame, layout.storey_of(view.id), [view.id]):
-		if not layout.realised(other) or not GroundHeight.built_floor(layout, other):
+		if not layout.realised(other) or not GroundHeight.building(layout, other):
 			continue
 		var rect: Rect2 = layout.rect_of(other)
 		var low := Vector2(INF, INF)

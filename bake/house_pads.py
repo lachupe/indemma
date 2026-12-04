@@ -16,6 +16,8 @@ The rule, one place for it:
     corners rounded (socket_bed.socket_sd()), never the room's square: a small model on a big cell levels a model-sized pad, and on a small
     hill the levelled land is no wider than the model and its margin, the hill's slopes eased down from it (no plate can hang off it: the
     land is the only ground there);
+  - in a miniature standing on the land (FIX.703, FIX.689: MapLayout.house_floor() is the one rule for every house model) the miniature's
+    terrace is the levelled land already (surface_plates.miniature_terraces()): lay() keeps it and only the surface changes;
   - its SURFACE is the land's round it (land_terrain(): the terrain most of its compass ways lead to, a town's street (CITY) or the land
     (FIELD, FOREST ...), never the INDOORS floor's paving), laid by the paint as any room of that terrain.
 """
@@ -125,6 +127,11 @@ def lay(rooms, plate_by_id, models, size_of=side_small.model_size):
         size = size_of(path)
         if not size or size[0] <= 0 or size[2] <= 0:
             row["why"] = "the model's size is unknown"
+            continue
+        if any(plate_by_id.get(i, {}).get("kind") == "built" for i in members):
+            # a miniature's house (FIX.703, FIX.689): its terrace (miniature_terraces()) is the land levelled flat under the whole
+            # miniature already, in the land's own surface (surface_io: the house's terrain is land_terrain()); a pad would cut it
+            row["why"] = "a miniature's terrace: flat already"
             continue
         plated = [i for i in members if i in plate_by_id and plate_by_id[i].get("kind") not in ("bridge", "socket")]
         if not plated:

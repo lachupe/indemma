@@ -48,7 +48,7 @@ static func lid_transform(layout: MapLayout, cluster: Dictionary, active: String
 	placed.basis = Basis.from_scale(Vector3(stretch.x, placed.basis.get_scale().y, stretch.y))
 	return placed
 
-## The highest floor a building's rooms on the world's ground storey stand on (GroundHeight.room_floor(): where each room is built, and its
+## The highest floor a building's rooms on their ground (base_rooms()) on the world's ground storey stand on (GroundHeight.room_floor(): where each room is built, and its
 ## walls with it); NAN without the land or off that storey. Not the highest ground over their rectangle: the land rising at one corner of
 ## A Shack 108324 put its lid 0.53 over the floor its walls stand on, floating 1.13 over them (FIX.399; the walls only lift a lid).
 static func walls_floor(layout: MapLayout, cluster: Dictionary) -> float:
@@ -58,6 +58,18 @@ static func walls_floor(layout: MapLayout, cluster: Dictionary) -> float:
 	if layout.frame_of(anchor) != MapLayout.WORLD or layout.storey_of(anchor) != 0:
 		return NAN
 	var highest: float = -INF
-	for room: Variant in cluster["rooms"]:
-		highest = maxf(highest, layout.ground.room_floor(str(room)))
+	for room: String in base_rooms(layout, cluster["rooms"]):
+		highest = maxf(highest, layout.ground.room_floor(room))
 	return highest if highest > -INF else NAN
+
+## The rooms of a building its base stands on (walls_floor()): those on their ground (MapLayout.on_its_ground()), never a loft lifted
+## over it or a cellar dug under it, which stand off the base, their walls lifting the lid (MapRoof.fit()); all of them where none is
+## (FIX.703 review: a miniature's model house with a loft, 96169 +2.3, took the loft's floor for its base).
+static func base_rooms(layout: MapLayout, rooms: Array) -> Array[String]:
+	var on: Array[String] = []
+	var every: Array[String] = []
+	for room: Variant in rooms:
+		every.append(str(room))
+		if layout.on_its_ground(str(room)):
+			on.append(str(room))
+	return on if not on.is_empty() else every

@@ -71,6 +71,7 @@ func follow(window: MapWindow, focus: Vector3, size: float, first_person: bool, 
 	var holding: bool = not first_person and holds_here(window)
 	LabelKinds.dial_frame(held_rule(dial, focus, zoom) if holding else Callable())
 	hold_landmarks(window, dial, focus, zoom, camera if holding else null)
+	hold_thinned(window, dial, focus, zoom)
 	if window != null:
 		BuildingFront.hold_structures(window.space_roots_drawn().values(), dial, focus, zoom)
 	if absf(zoom - _zoom_sent) > 0.0005:
@@ -117,6 +118,16 @@ static func hold_landmarks(window: MapWindow, dial: Dictionary, focus: Vector3, 
 		var at: Vector3 = holder.global_position
 		DialRanks.size_landmark(view as Node3D, 1.0 if camera == null else
 			DistanceDial.landmark_at(dial, DistanceDial.t_at(dial, at, focus, zoom), ReadableSize.pixels_tall(camera, at, float(mark[2]))))
+
+## Draws the thinning props of each of `window`'s rooms (DialRanks.THINNED: a scattered or littered item's spares, FIX.754) at
+## their size on the dial now.
+static func hold_thinned(window: MapWindow, dial: Dictionary, focus: Vector3, zoom: float) -> void:
+	if window == null:
+		return
+	var t_of: Callable = func(point: Vector3) -> float: return DistanceDial.t_at(dial, point, focus, zoom)
+	for view: Variant in window.views.values():
+		if is_instance_valid(view) and (view as Node).has_meta(DialRanks.THINNED):
+			DialRanks.size_thinned(view as Node3D, dial, t_of)
 
 ## Whether the held sizes (ReadableSize, FEAT.299) apply where the figure is: its room is on the dial (outdoors, in the world,
 ## no miniature: DialRanks.on_dial()).

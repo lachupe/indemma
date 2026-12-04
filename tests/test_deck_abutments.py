@@ -10,11 +10,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-# planes_faces refuses to load without a pinned hash seed (a bake's order of sets); nothing tested here iterates a set of strings
-_seed, os.environ["PYTHONHASHSEED"] = os.environ.get("PYTHONHASHSEED"), "0"
 from bake import planes_faces as pf  # noqa: E402
-if _seed is None:
-    del os.environ["PYTHONHASHSEED"]
 
 
 class DeckAbutments(unittest.TestCase):

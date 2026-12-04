@@ -13,7 +13,6 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-os.environ.setdefault("PYTHONHASHSEED", "0")
 from bake import abrupt_face as af  # noqa: E402
 from bake import canyon_planes as cp  # noqa: E402
 from bake.grid import FINE, UNIT  # noqa: E402

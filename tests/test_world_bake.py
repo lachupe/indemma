@@ -1079,6 +1079,8 @@ class BakeConstantsOnce(unittest.TestCase):
         # FIX.800 step 7a: the ring's roof clearance and sink are the game's numbers, imported by bake/city_ring.py
         self.assertEqual(constant("src/runtime/rooms/map_roof.gd", "EAVE"), grid.ROOF_EAVE)
         self.assertEqual(constant("src/runtime/rooms/palisade_ring.gd", "SINK"), grid.RING_SINK)
+        # FIX.366: how far a miniature's room may stand off its ground and still be on it, the game's and the bake's one number
+        self.assertEqual(constant("src/shared/map/height/ground_height.gd", "LIFT_OFF_LAND"), grid.LIFT_OFF_LAND)
 
     def test_no_copies_of_the_constants(self):
         """The bake's Python holds none of the numbers bake/grid.py owns, nor a second `shift`, union-find `root` or water-terrain table."""
