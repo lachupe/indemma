@@ -1,0 +1,42 @@
+---
+id: "FIX.879"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.879 — Ways trial 6 weak views: pale square on a deck (pair-down), eyes inside the hill (land-hole-up), no clear opening in dark shell holes
+## Goal and scope
+
+The laptop's FIX.795 trial look (storage/caves/fix795-trial6/sheet-way.png: way-openings b8576bf39 plus main 4a9c203e7, eyes aimed at each way with #cam way) shows fine views (651, 7211, 12926, land-climb-down, cave-rope-up, built-stairs-down, shell-stairs/ladder/slope/trapdoor-down) and some weak ones:
+- pair-down: a pale, flat, untextured square on a wooden deck where the way down is: a cover or lid without its material.
+- land-hole-up: the eyes stand inside a hill; the opening is not seen (the way's spot under the land, or the capture's eyes).
+- shell-hole-down, shell-hole-up (104839), shell-climb-up: dark, no clear opening.
+- land-trapdoor-down and 1310-small: the way is a speck far away (the eyes not brought close).
+
+Fact and owner: way.vertical (WayRules), way.lid (WayLid), the drawer RoomWaysBuilder/WayMouth; FEAT.499 #cam way for the eyes
+
+## Acceptance
+
+- Each weak view judged on the combined build bake1204 (it has the branch): a real fault gets its own fix ticket, a capture fault a FEAT.499 fix.
+- pair-down's square: drawn with its material or not at all.
+
+## Validation
+
+Captures on the landed build, one view each, close (FEAT.499 #cam way with a shorter distance).
+
+## Decisions and evidence
+
+Caves, 2026-12-04. The laptop's read, not a verifier's. Judged by eye from the sheet only; no room numbers for pair-down, land-hole-up and the shell views beyond trial6's looks.txt.
+
+## Handoff / resume
+
+Updated: 2026-12-04 (Europe)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: after bake1204 lands, retake the six weak views on the landed world and split real faults into tickets
+Blockers / unverified: which room each named view is: storage/caves/fix795-trial6/looks.txt

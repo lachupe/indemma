@@ -28,6 +28,12 @@ extends LinkTransport
 # loads it into the core once written and the core is made (load_sync_map()); MMapper.Map.Position then carries `sync`.
 # `sync_state` says where that stands: "" (no map given), "writing", "loaded", or why not.
 #
+# A core fault (FIX.823, ADR 0223): no exception leaves the native core; one that would have becomes a fault, which
+# MumeCoreGodot keeps (take_fault()) while it refuses MUME's bytes. pump() reads it each frame and closes MUME's stream
+# with it as the link's last_error ("the embedded core failed (feed_from_mud: ...)"); the game goes on, and opening the
+# link again connects afresh on the same core. What the core merely ignored (an unknown telnet option, a corrupt MCCP
+# stream: it says why in its own log) closes nothing.
+#
 # The test seam: `connect_to_mume` false opens no socket; feed_from_mud() is what a socket read would pass, mud_closed()
 # what MUME closing it would do, what the core writes to MUME collects in `written`, and `tap` sees each package the link
 # is given, as the WebSocket would have carried it.
@@ -61,6 +67,8 @@ var _tcp: StreamPeerTCP = null
 var _tls: StreamPeerTLS = null
 ## Whether the core was told connected() for the current stream.
 var _mud_open: bool = false
+## Whether the library reports core faults (take_fault(); an older libmumecore_godot.so has none).
+var _reports_faults: bool = false
 ## The position sync's map: "" none given, "writing", "loaded", else why it is not loaded.
 var sync_state: String = ""
 ## The map's file being written (SyncMap.Job), or written and not yet loaded into the core (`_sync_path`).
@@ -190,6 +198,11 @@ func pump() -> void:
 			if sent != OK:
 				_ended("the write to MUME failed (error %d)" % sent)
 				return
+	if _reports_faults:
+		var fault: String = str(core.call(&"take_fault"))
+		if not fault.is_empty():
+			_ended("the embedded core failed (%s)" % fault)
+			return
 	if bool(core.call(&"take_close_request")):
 		_ended("")
 		return
@@ -210,6 +223,7 @@ func _make_core() -> bool:
 		core = null
 		return false
 	core.name = "MumeCoreGodot"
+	_reports_faults = core.has_method(&"take_fault")
 	link.add_child(core)
 	take_sync_map()
 	return true
@@ -278,6 +292,8 @@ func _discard() -> void:
 		core.call(&"take_to_mud")
 		core.call(&"take_close_request")
 		core.call(&"take_packages")
+		if _reports_faults:
+			core.call(&"take_fault")
 	_waiting.clear()
 	_head = 0
 

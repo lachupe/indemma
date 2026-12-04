@@ -48,7 +48,11 @@ tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/f
 the wanted record) when there is none, when its status is not 0 or when it was made on a dirty tree; a diff of text only
 (`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. Still working but to be deleted once the
 coordinator stops using "picked tests" (last used 2026-10-25): no mode (the tests `pick_tests.py` picks), `--tests=a,b`,
-`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`. Every value option takes `=` (`"--session=Release train"`);
+`--full`, `--all-fast`. Also `--wait=MIN`, `--queue-wait=MIN`, `--after-package=MIN`.
+**Beside a live package only text lands** (R2, Fable's exits3 review 2026-12-04): a landing that is not the package's own and runs
+tests or a bake (anything but `--no-tests` without `--bake`) is refused with exit 2, before it waits in the landing queue and again
+once it holds it; `--after-package=MIN` waits outside the queue for the package's end instead. Client and other tool branches
+ride the batch; landing-tool and bake-pipeline branches land alone between packages (R3). Every value option takes `=` (`"--session=Release train"`);
 `--session X` is refused with exit 5 and says so.
 
 **The shared checkout follows** (AGENTS.md principle 6). After the push, land.sh fast-forwards the shared checkout and syncs it.
@@ -88,8 +92,8 @@ refreshed, the preflight, then `land.sh --gate --bake`. A conflict only in gener
 READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
 (`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
 main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
-While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs older
-than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs whose command
+has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
 Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and
 `tools/landing_queue.py add NAME BRANCH...` puts branches into the line that already waits; `--alone` keeps a package apart.
@@ -121,7 +125,9 @@ A release that verified but whose store push failed (a GitHub timeout; FIX.671) 
 
 `tools/package_status.py NAME [--json]` (FEAT.391, read-only) shows a package's attempts in order, where each failed, the evidence files (`land.attempt-N.log` keeps an earlier attempt's land log) and the next command; a run that is not landed is never shown as landed.
 
-Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep.
+Wait for a package with `tools/wait_for.sh package-NAME` (its job record), never with pgrep. A running package says what it
+waits for (R7): `package_status.py` prints `NOW waiting in the landing queue behind X for N min` and `NOW waiting for slots N min`,
+and `wait_for.sh package-NAME` ends with exit 3 (`WAITING: ...`; the package still runs) once either passes `--wake=S` (300 s).
 
 **Exit**: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict (resolve in the worktree and run again), 4 push
 refused or main kept moving, 5 usage, state, a refused gate record or CHANGELOG.md edited by the branch, 75 worktree not

@@ -35,6 +35,20 @@ A smoke for the rule, and the user's look online.
 - 2026-12-03, the coordinator from Fable's crash analysis: measure first, then try MALLOC_ARENA_MAX=2 or malloc_trim, a
   smaller shader warm-up, and no world built behind the character select.
 
+- 2026-12-04, measured (Forward+, NVIDIA, off-screen, the nazgum-faine map of 30035 rooms, main 2215f2b77; notes,
+  probe and logs: <storage>/fix821/): 11.1 GB RSS at the start window and the same at the profile list (the character
+  select adds nothing); Godot's MEMORY_STATIC counts 3.8 GB of it, the rest is the main heap (6.9 GB), thread arenas
+  (2.4 GB) and middling blocks. The whole world is built behind the start window (rooms round the body, terrain,
+  horizon, lights; 10.8k nodes). By variant: warm-up off 8.0 GB (the warm-up costs ~3.0 GB and holds the world back:
+  in at 23 s instead of 135 s); warm-up alone, no map, 5.0 GB before a shader compiles; MALLOC_ARENA_MAX=2 only -0.2 GB;
+  the map data alone ~1.3 GB; the engine before the world scene 1.66 GB. The user's own game (7.7 h): 1.7 GB in RAM +
+  10.8 GB in swap, peak 11.9 GB, nearly all never touched again.
+- Where to cut, largest first: (1) no world built before Play or MUME's "playing" (~5 GB; the map data may still load
+  ahead); (2) the warm-up with tiny placeholder textures, its materials freed once compiled (~3 GB, and the world in
+  sooner); (3) leaner map data (1.3 GB, long); (4) the engine's 0.66 GB of preloads; (5) MALLOC_ARENA_MAX=2 (~0.2 GB).
+  (1)+(2) estimated 3.5-4 GB at the character select, untried. Next measure: heaptrack of the warm-up-only case (driver
+  or Godot's texture upload?).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET

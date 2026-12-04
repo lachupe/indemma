@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/lane1-small"
+stage_note: "slice 1 of several: one figure point; the rules themselves remain"
 ---
 
 # FIX.808 — What clears between the camera and the figure: one sight rule, not five tests
@@ -74,3 +77,17 @@ Implemented: nothing yet; the registry row sight.in_the_way lists the copies.
 Validation: none
 Next action: a session takes the ticket, reads the owner and the listed copies, and moves them one at a time (delete the copy, drop its `known` line).
 Blockers / unverified: the counts and line numbers are from the read-only sweep at fdebc2276; re-read before editing.
+
+Slice 1 (2026-12-03, branch fix/lane1-small): one figure point and one eye share.
+- SightCone owns the figure's middle (MIDDLE 0.85, figure(feet, scale)) and the cone's share at the eye (AT_EYE 0.15).
+  SightClear.MIDDLE and SightClear.AT_EYE are deleted (SightClear.send() and amount() read SightCone); ModelSight.BODY_MID
+  (0.9) is deleted and ModelSight.middle() calls SightCone.figure(), so a model's triangles are tested against the same
+  point as the leaves, the lids and the palette-drawn things (5 cm lower than before). camera_controller's third-person
+  focus calls SightCone.figure(). The forbid's `known` list is empty.
+- Test: foliage_clear_rules_smoke "A model's line of sight aims at the figure's one middle" (red before: 0.9 against
+  0.85); tests/test_fact_owners.py with the empty `known`.
+- Left (not this slice): the four rules still differ in radius and core (SightCone 6.0/0.6, SightClear 1.6/0.75 with
+  SPARE and the tilt switch, a model's triangles with PortalIcon's MARGIN, walls by plane in Chamber.fades(), the land's
+  own cut in WorldTerrain); the shader twins keep SIGHT_AT_EYE/FOLIAGE_AT_EYE 0.15 written out; the row has no
+  drawn_check yet; ModelSight.middle() passes no room scale (older than this slice; Fable's review 2026-12-04). Folding them into named classes of SightCone changes what the player sees and needs the before/after
+  pictures the acceptance asks for.

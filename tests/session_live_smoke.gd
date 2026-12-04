@@ -71,9 +71,9 @@ func run() -> void:
 
 	# The transcript already holds MUME's banner: it streamed in while the map was loading,
 	# so wait for content rather than for growth.
-	await until(func() -> bool: return app.console._lines.size() > ConsolePanel.VISIBLE_LINES,
+	await until(func() -> bool: return app.console.all_lines().size() > ConsolePanel.VISIBLE_LINES,
 		20.0, "terminal output")
-	print("transcript holds %d lines" % app.console._lines.size())
+	print("transcript holds %d lines" % app.console.all_lines().size())
 
 	# Scrollback must hold more than the window shows, and Shift+PageUp must move within it.
 	# RichTextLabel lays text out deferred, so the scrollbar range is only correct after a
@@ -91,9 +91,9 @@ func run() -> void:
 
 	# Input goes through MMapper's normal downstream path, so a mapper command is answered
 	# by MMapper itself: MUME has never heard of "_help".
-	var before_command: int = app.console._lines.size()
+	var before_command: int = app.console.all_lines().size()
 	app.session_controller.sink.send("_help")
-	await until(func() -> bool: return app.console._lines.size() > before_command + 3, 10.0,
+	await until(func() -> bool: return app.console.all_lines().size() > before_command + 3, 10.0,
 		"a reply to _help")
 	check("Mapping commands" in app.console.transcript.get_parsed_text(), "the mapper answered the command")
 	print("input accepted; mapper replied")

@@ -276,7 +276,12 @@ static func loaded(map_path: String, layers: Array[String], use_found: bool, pre
 	return LayoutPipeline.load(map_path, layers, options)
 
 ## lay() for each of `calls` ([layers, use_found, prepare, live]) at once, each loaded on a worker thread and then
-## committed here in their order; null for one that failed.
+## committed here in their order; null for one that failed. Through Workers.start() under one key (FIX.855): the key's
+## first load runs alone and the others start once it has finished, so that no two threads run the load's code for the
+## first time at once (godot#124010: two first parses side by side crashed this test with signal 11 in
+## MapCatalogue.read_nodes() now and then); the later calls of this test then run side by side, warm.
+const LOAD_KEY: String = "found_equivalence_smoke load"
+
 func lay_beside(calls: Array, map_path: String) -> Array:
 	LayoutPipeline.warm()
 	var outs: Array = []
@@ -284,10 +289,16 @@ func lay_beside(calls: Array, map_path: String) -> Array:
 	var tasks: Array[int] = []
 	for i: int in calls.size():
 		var call: Array = calls[i]
-		tasks.append(WorkerThreadPool.add_task(func() -> void:
-			outs[i] = loaded(map_path, call[0], call[1], call[2], call[3]), false, "found_equivalence_smoke load"))
+		var work: Callable = func() -> void:
+			outs[i] = loaded(map_path, call[0], call[1], call[2], call[3])
+		var task: int = Workers.start(work, LOAD_KEY, false, "found_equivalence_smoke load")
+		if task == -1:
+			Workers.wait_first(LOAD_KEY)
+			task = Workers.start(work, LOAD_KEY, false, "found_equivalence_smoke load")
+		tasks.append(task)
 	for task: int in tasks:
-		WorkerThreadPool.wait_for_task_completion(task)
+		Workers.wait(task, LOAD_KEY)
+		Workers.forget(task)
 	var done: Array = []
 	for out: Variant in outs:
 		done.append(committed(out))

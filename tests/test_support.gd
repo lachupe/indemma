@@ -100,27 +100,61 @@ func _watch_script_errors() -> ScriptErrors:
 
 ## Which bake of the world the test reads, "release" (data/world) or "quick" (docs/tasks/archive/height-field/tests.md: the
 ## height-field invariant checks run on both). `-- --bake=quick` points MUME_WORLD_FINE at the quick bake that
-## tools/height_quick_world.sh keeps ($MUME_QUICK_WORLD, else the common git directory's height-quick-world/): every bake file
-## is read from that folder (BakeFolder: a bake is one folder, its story too). Set before the test's own
-## _initialize(), since a member's initializer runs first. A MUME_WORLD_FINE given from outside names its bake's mode.
+## tools/height_quick_world.sh keeps (quick_world_dir()): every bake file is read from that folder (BakeFolder: a bake
+## is one folder, its story too). Set before the test's own _initialize(), since a member's initializer runs first. A
+## MUME_WORLD_FINE given from outside names its bake's mode.
 var bake_mode: String = _choose_bake()
+## Why the bake asked for cannot be read: the quick bake missing, or not current (FIX.373: a quick bake left from older
+## code, whose plates still said `r` for `rim`, was read when its remake had failed, and the test stopped on a KeyError
+## deep in the shape checks). "" when it can. A test fails on it at exit whatever it did; bake_ready() ends it at once.
+var bake_refused: String = _refuse_stale_bake()
 
-static func _choose_bake() -> String:
+func _choose_bake() -> String:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument == "--bake=quick":
-			var dir: String = OS.get_environment("MUME_QUICK_WORLD")
-			if dir.is_empty():
-				var output: Array = []
-				OS.execute("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], output)
-				dir = (str(output[0]) if not output.is_empty() else "").strip_edges().path_join("height-quick-world")
-			if not FileAccess.file_exists(dir.path_join("world.json")):
-				push_error("--bake=quick: no quick bake in %s (tools/height_quick_world.sh makes it)" % dir)
-			OS.set_environment(BakeFolder.WORLD_FINE_ENV, dir)
+			OS.set_environment(BakeFolder.WORLD_FINE_ENV, quick_world_dir())
 	if BakeFolder.trial().is_empty():
 		return "release"
 	var info: Variant = BakeFolder.read_world()
 	var surface: Variant = (info as Dictionary).get("surface", {}) if info is Dictionary else {}
 	return str((surface as Dictionary).get("mode", "release")) if surface is Dictionary else "release"
+
+func _refuse_stale_bake() -> String:
+	if not OS.get_cmdline_user_args().has("--bake=quick"):
+		return ""
+	var dir: String = quick_world_dir()
+	var why: String = ""
+	if not FileAccess.file_exists(dir.path_join("world.json")):
+		why = "no quick bake in %s (tools/height_quick_world.sh makes it)" % dir
+	elif not quick_world_current():
+		why = "the quick bake in %s is not current: it was made by other bake code or from another map (tools/height_quick_world.sh makes it again)" % dir
+	if not why.is_empty():
+		_support_failures.append("--bake=quick: " + why)
+		printerr("test_support: FAILED: --bake=quick: " + why)
+	return why
+
+## The quick bake's folder: $MUME_QUICK_WORLD, else the common git directory's height-quick-world/ (shared by every
+## worktree; tools/height_quick_world.sh's default).
+static func quick_world_dir() -> String:
+	var dir: String = OS.get_environment("MUME_QUICK_WORLD")
+	if dir.is_empty():
+		var output: Array = []
+		OS.execute("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], output)
+		dir = (str(output[0]) if not output.is_empty() else "").strip_edges().path_join("height-quick-world")
+	return dir
+
+## Whether the quick bake is current: its stamp is the one this tree's bake code and map would make
+## (tools/height_quick_world.sh --check, about 5 s).
+static func quick_world_current() -> bool:
+	return OS.execute("bash", [ProjectSettings.globalize_path("res://tools/height_quick_world.sh"), "--check"], []) == 0
+
+## For a test that reads a bake: false, and the test ended (end_test(1)), when the bake asked for cannot be read
+## (bake_refused); the caller returns. Its first step, so that nothing is measured on a stale bake.
+func bake_ready() -> bool:
+	if bake_refused.is_empty():
+		return true
+	end_test(1)
+	return false
 
 ## A little under run.sh's own timeout (INDEMMA_TIMEOUT, 900 s by default; 0 for none), so that the watchdog speaks
 ## first: 30 s less, or a tenth less for a short one.

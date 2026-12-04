@@ -13,6 +13,9 @@ from, so a worktree or a branch switch copies one instead of building again.
                                                    (tools/build_native.sh does it after a build)
     tools/native_libs.py key                       print each library's key
     tools/native_libs.py libs-dir                  print the indemma-libs checkout libmumecore_godot.so is built from
+    tools/native_libs.py ready                     name each library native/bin holds built from other sources (its .key
+                                                   is not these sources' key), one line, exit 1; exit 0 when none
+                                                   (tools/worktree_setup.sh --check, FIX.384)
 
 The key of a library (tools/native_cache.py key(), BAKE.22): sha256 of its sources' folder (native/<src>/: the sources,
 CMakeLists.txt, build_profile.json; the path and sha256 of each file), the flags, `g++ --version`'s text and the godot-cpp tag
@@ -195,15 +198,35 @@ def restore(build=True):
     return code
 
 
+def not_ready():
+    """The libraries native/bin holds built from other sources than this tree's (their .key is not these sources' key): a test that
+    loads one runs another build's code. A library absent is not named here (a machine that never built one uses the GDScript
+    fallback; tools/worktree_setup.sh --check names one the main checkout has), nor one without a .key (restore() leaves it)."""
+    out = []
+    for name, src in LIBS:
+        t = target(name)
+        if not os.path.isfile(t) or not os.path.isfile(t + '.key'):
+            continue
+        k = key(src)
+        if k is not None and open(t + '.key').read().strip() != k:
+            out.append(f'native/bin/lib{name}.so (built from other sources)')
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
-    ap.add_argument('command', nargs='?', default='restore', choices=('restore', 'save', 'key', 'libs-dir'))
+    ap.add_argument('command', nargs='?', default='restore', choices=('restore', 'save', 'key', 'libs-dir', 'ready'))
     ap.add_argument('--no-build', action='store_true')
     ap.add_argument('--only')
     a = ap.parse_args(argv)
     if a.command == 'libs-dir':
         print(core_dir())
         return 0
+    if a.command == 'ready':
+        missing = not_ready()
+        if missing:
+            print(', '.join(missing))
+        return 1 if missing else 0
     if a.command == 'key':
         for name, src in LIBS: print(f'lib{name}.so {key(src) or "(no indemma-libs checkout)"}')
         return 0

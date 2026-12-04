@@ -360,7 +360,13 @@ var _entering: Dictionary[int, String] = {}
 ## rides one (RoomChars.own_mount). That mount is not one of the crowd: it stands where the player
 ## stands, carries the player through every step, and is kept through the room's Set on each move
 ## rather than built again, so that it does not vanish from under the player at every door.
-var player: EntityView
+var player: EntityView:
+	set(value):
+		if player != null and is_instance_valid(player) and player.saddle_wanted.is_connected(seat_own):
+			player.saddle_wanted.disconnect(seat_own)
+		player = value
+		if player != null:
+			player.saddle_wanted.connect(seat_own)
 ## The bare name of the mount the player sits on, to know it again in the next room's Set.
 var _own_mount_name: String = ""
 ## When the text last knocked each figure down (msec): see repose().
@@ -1079,6 +1085,16 @@ func sync_pairs(arriving: int = -1) -> void:
 			mount.rotation.y = view.rotation.y
 		view.saddle.set_mounted(mount)
 	seat_player(views.get(own) if own >= 0 and not _dead.has(own) else null)
+
+## Seats the player's figure on the mount Room.Chars pairs them with (sync_pairs()), when MUME's word has them riding
+## and the figure sits nothing (EntityView.saddle_wanted): up again after a throw, or remounted. One owner for "the
+## player's figure sits its mount": this and sync_pairs() both end in seat_player().
+func seat_own() -> void:
+	if chars == null or player == null or not is_instance_valid(player) or player.saddle.mount != null:
+		return
+	var own: int = chars.own_mount()
+	if own >= 0 and views.has(own) and not _dead.has(own):
+		seat_player(views[own])
 
 ## Puts the player's own figure on `mount`, or with null back on its feet where the mount stood: the
 ## mount is then one of the crowd, and it is the mount that goes to a place, not the player.
