@@ -1347,6 +1347,13 @@ def way_row(w, lets):
             round(float(w["hl"]), 4), round(float(w.get("h", chk.CLEAR_H)), 4), sorted(lets)]
 
 
+def own_treads(piece_key, way_key):
+    """Whether a piece is a tread of way `way_key`'s own flight (side_bodies.lay_steps(), the pseudo side "steps:<edge key>"): the way is walked on
+    them, so T3 lets them stand in its window. Their height is the steps' own rule (side_bodies.STEP_TOP), not the clear height of a small room's
+    way (exit_way() scales that down: FIX.833 hole 2c, bake1204's 8466:west|8467:east, wild treads of 0.33 in a way cleared to 0.32)."""
+    return piece_key == "steps:" + way_key
+
+
 def verify(result, world, edges, doc, ground):
     """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
@@ -1383,7 +1390,7 @@ def verify(result, world, edges, doc, ground):
                     continue
                 pk = keys[c["edge"][i]]
                 pe = edge_of.get(pk) or {"key": pk}
-                if i in low and ps[i].lift <= 0 and key not in (result.get("over_ways") or {}).get(pk, ()) and not sm.storey_apart(world, pe, w) and sm.in_way(world, pe, w, result["geos"].get(pk)):
+                if i in low and ps[i].lift <= 0 and not own_treads(pk, key) and key not in (result.get("over_ways") or {}).get(pk, ()) and not sm.storey_apart(world, pe, w) and sm.in_way(world, pe, w, result["geos"].get(pk)):
                     hits.append(i)
                 else:
                     lets.add(pk)        # T3 lets it stand: a lintel's or a raised floor's (over the ground), another storey's, a way the layout draws over a wall, a small room's beside the way
