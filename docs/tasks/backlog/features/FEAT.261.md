@@ -45,3 +45,12 @@ Implemented: nothing yet
 Validation: none yet
 Next action: after FEAT.260
 Blockers / unverified: none
+
+## Slice 1a (UI Fixes, 2026-12-04, wide2/ui-fixes; plan: <storage>/instance-land-1203/PLAN.md)
+
+Game only (src/runtime/world/frame_land.gd): the skirt is gone (add_skirt() and skirt_quad(): each border point carried 3000 out, the
+slab and the stripes at the horizon). The land's own points within EDGE_CELLS (2) cells of its border, at most a quarter of its narrower
+side, fall to the far level (FAR_UNDER under the band's lowest point) along a wandering line, drawn as slopes; past the border a far plane
+at that level reaches FAR; a side where a sea body reaches the border carries the sea's sheet on to the horizon. The taper only lowers a
+point and never touches a room's. tests/frame_land_made_up_smoke.gd check_edge() holds it. Development pictures (the laptop): 1618,
+1732, 11530, 7989, 13246 wide, for the far level. Next: slice 1b (sector intents, bake), then slice 2 (rivers).

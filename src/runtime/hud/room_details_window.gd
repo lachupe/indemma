@@ -68,8 +68,6 @@ const DEV_SHORT_SECTIONS: PackedStringArray = ["Where", "Placement", "Height", "
 ## shows stays.
 const DEVELOPER_SECTIONS: PackedStringArray = ["Where"]
 const DEVELOPER_ROWS: PackedStringArray = ["Room/MUME id", "Room/Stable key"]
-## The colour of the developer's additions: the palette's accent, apart from the parchment text and its dim labels.
-const DEV_COLOUR := HudStyle.ACCENT
 
 ## One field's line (the user's 2026-10-14 screenshot: labels wrapped one letter a line, values floating half-way
 ## down): the label on one line at its full width, never wrapped, and the value starting on the label's line beside it,
@@ -488,7 +486,7 @@ func _section(section: Dictionary, extras: Dictionary = {}, inline: PackedString
 			if not str(one.get("why", "")).is_empty():
 				said.append(str(one["why"]))
 			note = " · ".join(said)
-		box.add_child(_field(label, str(one.get("value", "")), named, note, HudStyle.TEXT, HudStyle.DIM,
+		box.add_child(_field(label, str(one.get("value", "")), named, note, HudStyle.ink(null, &"text"), HudStyle.ink(null, &"text_dim"),
 			str(extras.get(named + "/" + label, ""))))
 	return box
 
@@ -504,8 +502,8 @@ func _heading(named: String) -> Control:
 ## them, small, where the row says where its value came from. `value_colour` and `note_colour` paint the value and
 ## the note: the developer's rows and additions wear the accent. Both the label and the value carry the field's
 ## tooltip (FEAT.27).
-func _field(label: String, value: String, title: String, note: String, value_colour: Color = HudStyle.TEXT,
-		note_colour: Color = HudStyle.DIM, extra: String = "") -> Control:
+func _field(label: String, value: String, title: String, note: String, value_colour: Color = HudStyle.ink(null, &"text"),
+		note_colour: Color = HudStyle.ink(null, &"text_dim"), extra: String = "") -> Control:
 	var help: String = RoomDossier.help_for(title, label)
 	var box := HelpBox.new(help)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -563,7 +561,7 @@ func _prose_group(section: Dictionary) -> Control:
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		words.add_theme_font_override("normal_font", HudStyle.monospace())
 		words.add_theme_font_size_override("normal_font_size", TEXT_SIZE)
-		words.add_theme_color_override("default_color", HudStyle.TEXT)
+		words.add_theme_color_override("default_color", HudStyle.ink(null, &"text"))
 		words.text = str(one.get("value", ""))
 		var help := HelpBox.new(RoomDossier.help_for(named, str(one.get("label", ""))))
 		help.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -617,7 +615,7 @@ func _ways_of(ways: Dictionary, direction: String) -> Control:
 			continue
 		var one: Dictionary = way
 		box.add_child(_field(str(one.get("label", "")), str(one.get("value", "")), "Ways", _rows_note(one),
-			DEV_COLOUR, HudStyle.DIM))
+			HudStyle.ink(null, &"accent"), HudStyle.ink(null, &"text_dim")))
 	return box
 
 ## The Ways section's rows by the direction each names ("Way up" -> "up", "Road north" -> "north"); "" for the rows

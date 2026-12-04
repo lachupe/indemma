@@ -219,12 +219,12 @@ func _ready() -> void:
 	column.add_child(header)
 	status.text = "MMapper: disconnected"
 	status.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
-	status.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(status, &"text_dim")
 	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	status.clip_text = true
 	header.add_child(status)
 	side_status.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
-	side_status.add_theme_color_override("font_color", HudStyle.DIM)
+	HudStyle.tint(side_status, &"text_dim")
 	# The collector's and the capture's words are a developer's (Hud: shown with the Developer menu only).
 	side_status.visible = false
 	header.add_child(side_status)
@@ -276,10 +276,10 @@ func _ready() -> void:
 	# The palette's metal: a thin grabber on nothing, as the room list's mark.
 	var track := StyleBoxEmpty.new()
 	var grab := StyleBoxFlat.new()
-	grab.bg_color = Color(HudStyle.EDGE, 0.7)
+	grab.bg_color = Color(HudStyle.ink(null, &"outline"), 0.7)
 	grab.set_corner_radius_all(2)
 	var grab_lit: StyleBoxFlat = grab.duplicate()
-	grab_lit.bg_color = HudStyle.ACCENT
+	grab_lit.bg_color = HudStyle.ink(null, &"accent")
 	for pair: Array in [["scroll", track], ["scroll_focus", track], ["grabber", grab], ["grabber_highlight", grab_lit], ["grabber_pressed", grab_lit]]:
 		left_bar.add_theme_stylebox_override(pair[0], pair[1])
 	body.add_child(left_bar)
@@ -319,7 +319,7 @@ func _ready() -> void:
 		label.gui_input.connect(on_label_input.bind(label))
 		if label == live:
 			divider.name = "SplitDivider"
-			divider.color = Color(HudStyle.EDGE, 0.55)
+			divider.color = Color(HudStyle.ink(null, &"outline"), 0.55)
 			divider.custom_minimum_size.y = 1.0
 			divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			divider.visible = false
@@ -378,11 +378,19 @@ func ground_style() -> void:
 	else:
 		add_theme_stylebox_override("panel", HudStyle.margins(8.0))
 
-## The input darker than the log over it, a thin line along its top (HUD v1, §7).
+## The input darker than the log over it, a thin line along its top (HUD v1, §7). The box follows a palette change:
+## on the input's theme_changed its colours are written again where they differ (as HudStyle.window_ground()).
 func input_style() -> void:
 	var box := StyleBoxFlat.new()
-	box.bg_color = Color(HudStyle.DENSE, 0.62)
-	box.border_color = Color(HudStyle.EDGE, 0.6)
+	box.bg_color = Color(HudStyle.ink(input, &"surface_dense"), 0.62)
+	box.border_color = Color(HudStyle.ink(input, &"outline"), 0.6)
+	input.theme_changed.connect(func() -> void:
+		var ground := Color(HudStyle.ink(input, &"surface_dense"), 0.62)
+		var edge := Color(HudStyle.ink(input, &"outline"), 0.6)
+		if box.bg_color != ground:
+			box.bg_color = ground
+		if box.border_color != edge:
+			box.border_color = edge)
 	box.border_width_top = 1
 	box.content_margin_left = 4.0
 	box.content_margin_right = 4.0

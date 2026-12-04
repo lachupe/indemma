@@ -171,8 +171,8 @@ const FIELDS: Dictionary = {
 	"region": "name",
 	"biome": "name",
 	"masonry": "masonry",
-	# Who built the places of a region (MATERIAL_CULTURES): what its walls, gates and street lamps look like where a
-	# room's own `materials.culture` does not say otherwise (WallKitRule, MapRoof.is_elven(), MapProps). A region's.
+	# Who built the places of a region (MATERIAL_CULTURES): an input of the people step (bake/folk.py, facts.json place.people),
+	# the chain's last level; the game reads a room's people from its record (PlacePeople), never this word. A region's.
 	"culture": "culture",
 	"ground_color": "color",
 	"palette": "color",

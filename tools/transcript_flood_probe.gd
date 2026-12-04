@@ -272,15 +272,7 @@ func phase(size: String, tag: String, seconds: float, rate: float) -> void:
 
 ## The process's resident set in kB (Linux), 0 where it cannot be read.
 func rss_kb() -> int:
-	var file := FileAccess.open("/proc/self/status", FileAccess.READ)
-	if file == null:
-		return 0
-	# A /proc file says its length is 0: read it a line at a time.
-	while not file.eof_reached():
-		var row: String = file.get_line()
-		if row.begins_with("VmRSS:"):
-			return int(row.split(":")[1].strip_edges().split(" ")[0])
-	return 0
+	return maxi(TypedRead.int_of(ProcessMemory.read(), "rss_mb", 0), 0) * 1024
 
 func percentile(values: Array[float], share: float) -> float:
 	if values.is_empty():

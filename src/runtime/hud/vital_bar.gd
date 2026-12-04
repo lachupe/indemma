@@ -20,8 +20,10 @@ const HATCH: float = 3.0
 const HATCH_ALPHA: float = 0.6
 ## Space kept between the text and the bar's ends.
 const INSET: float = 4.0
+## The dark outline round the bar's text, in pixels (shadowed()).
+const TEXT_OUTLINE: int = 3
 
-var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.DENSE, 3, 0.0, 0.0)
+var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.ink(null, &"surface_dense"), 3, 0.0, 0.0)
 var _fill_box: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), 2, 0.0, 0.0)
 var _edge_box: StyleBoxFlat = HudStyle.soft_panel(Color.TRANSPARENT, 3, 0.0, 0.0)
 
@@ -309,7 +311,9 @@ func draw_text() -> void:
 		shadowed(font, Vector2(INSET, baseline), short_word, HORIZONTAL_ALIGNMENT_RIGHT, available, font_size,
 			text_colour if dying else HudStyle.ink(self, &"text_dim"))
 
-## Text with a one-pixel dark shadow, so that it reads over the fill and the trough alike.
+## Text with a dark outline all round, so that it reads over the fill and the trough alike, and where it stands across
+## the fill's end ("70/120" half on red, half on the dark trough: the picture verdict of 2026-12-03, FIX.857 point 12; a
+## one-pixel drop shadow did not carry it there).
 func shadowed(font: Font, at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, colour: Color) -> void:
-	draw_string(font, at + Vector2(1, 1), text, align, width, font_size, Color(0, 0, 0, 0.8))
+	draw_string_outline(font, at, text, align, width, font_size, TEXT_OUTLINE, Color(HudStyle.ink(self, &"shadow"), 0.85))
 	draw_string(font, at, text, align, width, font_size, colour)

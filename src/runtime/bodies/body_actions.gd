@@ -46,6 +46,19 @@ func cut() -> void:
 	_acting_token += 1
 	queue.clear()
 
+## A walk starts (EntityView.move_path()): its gait plays over the body at once, so the one-shot under way is over, and
+## it is cut here, else `acting` outlives its clip and the walk's end (stop_moving() -> resume()) finds it "acting" and
+## leaves the gait looping on the spot until the one-shot's timer ends (FIX.889). The rule, by BodyActions' classes:
+## the walk cuts everything but what it must not end -- a transition (move_path() waits for it, getting up to walk),
+## a fall or death ("knockdown", "die": the figure is down and is not walked), and a blow (SWINGS and REACTIONS:
+## the fight's own timing, its impact and the swings queued behind it). So it cuts a fidget, a swing's recovery,
+## a social, a spell's wind-up, handling a container, sitting down or standing up -- and what waited behind them.
+func yield_to_walk() -> void:
+	if acting.is_empty() or acting in ["transition", "knockdown", "die"] or acting in EntityView.SWINGS \
+			or acting in EntityView.REACTIONS:
+		return
+	cut()
+
 ## True while the figure plays a blow of its own.
 func swinging() -> bool:
 	return acting in EntityView.SWINGS

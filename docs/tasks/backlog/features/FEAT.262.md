@@ -49,3 +49,10 @@ Implemented: nothing yet
 Validation: none yet
 Next action: the step 0 darkness fix can go first, alone; the water after FEAT.261
 Blockers / unverified: none
+
+## Retake 2026-12-03 (the coordinator's capture, <storage>/instance-land-1203/37364-wide.png)
+
+Moria 37364 Subterranean Lakeshore still shows a pale lit patch at the left of the wide view (the study's "glowing pale patches outside
+the walls", step 0), and the lake is still a walled pond. The step 0 rule stands: underground, no frame-land pixel brighter than the lit
+room floor; first check whether the patch is frame land at all (Moria's frame has no land of the bake's: a frame of underground rooms
+only), else the surround's ground. Noted by UI Fixes with the plan refresh (<storage>/instance-land-1203/PLAN.md).

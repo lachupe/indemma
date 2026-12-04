@@ -188,7 +188,7 @@ class Face extends Control:
 			var width: float = font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE).x
 			var at := Vector2(size.x - width - 3.0, size.y - 3.0)
 			draw_string_outline(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, 3, Color(0.0, 0.0, 0.0, 0.6))
-			draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, Color(HudStyle.DIM, 0.85))
+			draw_string(font, at, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.85))
 
 ## "skills" or "spells".
 var kind: String = "skills"

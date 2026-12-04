@@ -92,3 +92,13 @@ Pictures for shots (after the bake): 119659 On the Docks, 110637 Broad Pier, 173
 Jetty with the Grey Havens' sea, 9739, 15903, 119475; and two that lost the deck: 8557 (a bank landing) and 5615 On a Landing.
 Next action: the package's bake, then the pictures above.
 Blockers / unverified: the bake not run on it (workers do not bake).
+
+## After bake1204 (UI Fixes, 2026-12-04)
+
+The laptop's pictures (storage/dev-1204/fix807/): 119659, 1731, 7989, 9739, 15903 planks over their water; 1732 a stone jetty with the
+sea on both sides; 5615 and 8557 rightly no deck; 119475 a plank strip only. 110637 Broad Pier (a timber wharf, in space:cobblestone-street,
+a miniature) is drawn as open water: the bake decks it (water.json decks 0.5 over the sea's 0.0) but the room's view builds no wharf
+planks (MapRoomView.build_quay_edges(): a miniature's view returns before the planks, and with that return moved the smoke still found no
+WharfFloor, so something earlier stops it too). Not fixed this round; next: find what stops 110637's build_quay_edges().
+tests/waterfront_smoke.gd: "the four rooms of water have their deck" pinned a list of four and went red when 1732 became a deck by its
+reading; it now holds that the user's four keep theirs (a reading may add more).

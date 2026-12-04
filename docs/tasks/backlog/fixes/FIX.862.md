@@ -1,11 +1,14 @@
 ---
 id: "FIX.862"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "bdc3e4337e0f 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.862 — Logged in while the game still loads: the room card stays 'At the menu' with its line twice, though the character is in

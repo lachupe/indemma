@@ -340,7 +340,7 @@ class GlyphButton extends Button:
 		mouse_exited.connect(queue_redraw)
 
 	func _draw() -> void:
-		var colour: Color = HudStyle.ACCENT if is_hovered() or on else Color(HudStyle.DIM, 0.85)
+		var colour: Color = HudStyle.ink(null, &"accent") if is_hovered() or on else Color(HudStyle.ink(null, &"text_dim"), 0.85)
 		var centre: Vector2 = size * 0.5
 		var half: float = SIDE * 0.5
 		if glyph == &"grid":

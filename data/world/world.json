@@ -14,10 +14,10 @@
 		"sha": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
 		"rules": "28364828eaa552cdf3ab152dab79acdf",
 		"layers": {
-			"layout_inputs": "f0b6c3ee9719",
-			"placements": "82908e74bf2d",
+			"layout_inputs": "37866df8899a",
+			"placements": "5ef5a3c9493d",
 			"rule_inputs": "801015515e5a",
-			"bake": "f0b6c3ee9719"
+			"bake": "37866df8899a"
 		}
 	},
 	"spaces_from": "found",
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "21d6ac661d6e224f4e6bbb11c36df7819a74043f37b542f0bc27df6d49008194",
-		"bytes": 52447717
+		"sha256": "31a8c06b4ee01902542ccb54621b26c30ee0f27f8635f7e12f8260412bed3662",
+		"bytes": 52447630
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -7397,7 +7397,7 @@
 		"held": {
 			"doors": 508,
 			"held": 438,
-			"points_moved": 6461,
+			"points_moved": 6460,
 			"most": 43.87
 		}
 	},
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.1,
+			"seconds": 9.5,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7470,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "98370b7bed00251a21ea23a45fff0772a79b8305b4a9881df631ff85fa762194",
-				"bytes": 2740499
+				"sha256": "4b3e6d4dd8f687340655a0a4293775999193fa251d097d31b838ff7665998337",
+				"bytes": 2740443
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7479,14 +7479,14 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "7fad6167fe7df59e0bc2c5900d383c6612ec5c01d2afda95480c7a7231f08404",
-				"bytes": 4270779
+				"sha256": "cc3cdfa5fe49ddfb3c964d8299fa832e2e2909c438c5948ff5ff350e06f71e91",
+				"bytes": 4270768
 			},
 			"stats": {
 				"plate_affinity": 0.222,
-				"plate_edges": 356825,
+				"plate_edges": 356835,
 				"path_affinity": 0.679,
-				"path_edges": 420706
+				"path_edges": 420705
 			}
 		},
 		"water": {
@@ -7494,26 +7494,26 @@
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
 			"reaches": 3171,
-			"runs_count": 13756,
+			"runs_count": 13758,
 			"steps": 1098
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 0.7,
+			"cuts: side cuts": 0.8,
 			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.1,
+			"cuts: lip_cuts": 1.2,
 			"tile_index": 0.1,
-			"read_back": 3.1,
+			"read_back": 2.8,
 			"blades": 0.0,
 			"notch": 0.0,
 			"outputs": 0.6,
-			"paint": 0.6,
-			"total": 4.4,
+			"paint": 0.7,
+			"total": 4.2,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 225.2,
+			"tile_seconds_sum": 223.6,
 			"cg_iterations_mean": 511.4,
 			"cg_residual_max": 3.6499315664695734e-06
 		},
@@ -7528,8 +7528,8 @@
 		},
 		"water_sheet": {
 			"file": "water_sheet.bin",
-			"runs_count": 35196,
-			"points": 146241,
+			"runs_count": 35202,
+			"points": 146249,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [
@@ -225641,8 +225641,8 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 54,
-		"planned": 54,
+		"count": 53,
+		"planned": 53,
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"

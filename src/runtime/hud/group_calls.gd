@@ -263,7 +263,7 @@ func refresh_list() -> void:
 		var label: String = str(call_of(id).get("label", id))
 		var key: String = bindings.hint(command_of(id)) if bindings != null else ""
 		buttons[id].text = label if key.is_empty() else "%s: %s" % [key, label]
-		buttons[id].add_theme_color_override("font_color", HudStyle.TITLE if id == armed else HudStyle.TEXT)
+		buttons[id].add_theme_color_override("font_color", HudStyle.ink(null, &"title") if id == armed else HudStyle.ink(null, &"text"))
 	which.visible = not armed.is_empty()
 	ways.visible = not armed.is_empty()
 	list.reset_size()
