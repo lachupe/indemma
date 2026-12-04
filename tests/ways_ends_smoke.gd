@@ -25,7 +25,8 @@ extends "res://tests/test_support.gd"
 #     alone, one swims (FIX.255); a hand's kind excepted;
 #   - AIR: no ladder stands without a face behind it (8551 Below a Ledge had one off the cliff);
 #   - TOP: a ladder climbs a face of the profile at least GroundWays.FACE_LEAST high (a hand's ladder excepted).
-#   - STAIRS: the kit and hand stair models the ways had before part E (STAIRS) are laid again on their ways over the ground
+#   - STAIRS: every way over the ground drawn here whose piece is a stair model (a hand's, or the kit's flight on a "steps" piece:
+#     GroundWayBuilder.stair_model()) has it laid on the way, read from the way records, not a list of rooms
 #     (GroundWayBuilder.laid_stair()): the model itself, its foot on the ground at the lower end (Placement), its top at the
 #     upper end's floor (the user, 2026-10-18 at 16292: "HEY Where did the moria stair go! This one MUST be there.").
 # Printed for the whole map as well as the sample; the sample's failures are held at the counts RULED.
@@ -39,14 +40,6 @@ const HEAD_ON_SIDE: float = 1.2
 const BLOCK: Rect2i = Rect2i(430, -75, 40, 35)
 const RANDOM_ROOMS: int = 300
 const FLOAT_MOST: float = 0.3
-## The drawing room, its way and the stair model laid on it, as before part E (RoomWaysBuilder.chosen_model() and ledge_stair() at
-## 163de5b9c^): the marble stair of the Threshold (16350, a hand's), and the kit flights GroundWayBuilder.stair_model() keeps.
-## 115784 Rough Steps (way_rock_cut_steps) left the list with MAPEDIT.83 (a6b892801): patch:mume:12717767 is entered by
-## 116618 now, not the way out 116022, and its local layout stacks 115791 straight over 115784, a stairwell (placed_by
-## "well"), no way over the ground; 6831 and 109529 keep the rock-cut steps.
-const STAIRS: Array = [["16350", "up", "moria_marble_stair"], ["6831", "up", "way_rock_cut_steps"], ["11574", "up", "stair_flight_sandstone"],
-	["37765", "up", "wood"], ["37911", "up", "wood"], ["95853", "up", "stair_flight_sandstone"],
-	["109529", "up", "way_rock_cut_steps"]]
 ## How far a laid stair's foot and top may stand off the way's ends.
 const STAIR_TOLERANCE: float = 0.3
 
@@ -219,53 +212,62 @@ func dark_lies_on_land(view: MapRoomView, dark: MeshInstance3D) -> String:
 			return "a corner %.2f off the land at %s" % [point.y - land, point]
 	return ""
 
-## STAIRS: each listed stair model laid on its way over the ground, foot on the ground, top at the upper floor ("wood": any
-## wooden flight, which one by the way's hash among NatureKit.way_pieces("stairs", "wood")).
+## STAIRS: every way over the ground drawn in its room whose piece is a stair model (GroundWayBuilder.stair_model(): a hand's model, or
+## the kit's flight on a "steps" piece) is laid on its way, foot on the ground, top at the upper floor. Which ways are over the ground is
+## read from the way records (RoomLayout.placed_ways(): `ground_way`, `drawn_here`), never a list of rooms (a list went stale when the
+## cave shell's own ways took 6831 and 109529, FIX.795 step 3). The user, 2026-10-18 at 16292: "HEY Where did the moria stair go! This one
+## MUST be there." -- a hand's model is never dropped (ADR 0216), so the Threshold's marble stair is checked wherever its way is drawn.
 func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> void:
 	var bad: Array[String] = []
 	var laid: int = 0
-	for entry: Array in STAIRS:
-		var id: String = entry[0]
-		if not catalogue.rooms.has(id):
-			continue
-		var anchor: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [str(entry[1])]).get(str(entry[1]), {})
-		if not anchor.has("ground_way") or not bool(anchor.get("drawn_here", false)):
-			bad.append("%s: no way over the ground drawn here" % id)
-			continue
-		var view := MapRoomView.new()
-		view.build_map_room(catalogue, overlay, id)
-		root.add_child(view)
-		var found: MeshInstance3D = null
-		var holder: Node3D = null
-		for node: Node in view.find_children("GroundStair", "Node3D", true, false):
-			for stair: Node in node.find_children("StairModel", "MeshInstance3D", false, false):
-				var models: Array[String] = [str(entry[2])]
-				if str(entry[2]) == "wood":
-					models = NatureKit.way_pieces("stairs", "wood")
-				if models.any(func(model: String) -> bool: return (stair as MeshInstance3D).mesh == NatureKit.mesh(model)):
-					found = stair
-					holder = node
-		if found == null:
-			bad.append("%s: no %s laid" % [id, entry[2]])
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort()
+	for id: String in ids:
+		var exits: Dictionary = catalogue.exits_of(id)
+		for direction: String in MapLayout.VERTICAL:
+			if not MapPresentation.visible_exit(exits.get(direction, {})):
+				continue
+			var anchor: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [direction]).get(direction, {})
+			if not anchor.has("ground_way") or not bool(anchor.get("drawn_here", false)):
+				continue
+			var way: Dictionary = anchor["ground_way"]
+			var piece: String = str(way.get("piece", ""))
+			if piece != "model" and not (piece == "steps" and str(anchor.get("way_kind", "")) == "stairs"):
+				continue
+			var view := MapRoomView.new()
+			view.build_map_room(catalogue, overlay, id)
+			root.add_child(view)
+			var model: String = GroundWayBuilder.stair_model(view, direction, anchor)
+			if model.is_empty():
+				view.queue_free()
+				continue
+			var found: MeshInstance3D = null
+			var holder: Node3D = null
+			for node: Node in view.find_children("GroundStair", "Node3D", true, false):
+				for stair: Node in node.find_children("StairModel", "MeshInstance3D", false, false):
+					if (stair as MeshInstance3D).mesh == NatureKit.mesh(model):
+						found = stair
+						holder = node
+			if found == null:
+				bad.append("%s %s: no %s laid" % [id, direction, model])
+				view.queue_free()
+				continue
+			laid += 1
+			var points: PackedVector3Array = GroundWays.local_profile(layout, id, way)
+			var foot: Vector3 = points[0] if points[0].y <= points[points.size() - 1].y else points[points.size() - 1]
+			var head: Vector3 = points[points.size() - 1] if foot == points[0] else points[0]
+			var box: AABB = found.transform * found.mesh.get_aabb()
+			var top: float = holder.position.y + box.end.y
+			var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
+			var placed: bool = holder.has_meta(Placement.META)
+			# The ground drawn at the foot, the one query (GroundHeight.in_room() through the holder's place): a cave shell's floor may
+			# roll over the way's profile, and the stair stands on what is drawn, not on the profile.
+			var ground: float = float(Placement.under_ground(view, holder.get_parent() as Node3D).call(Vector3(foot.x, 0.0, foot.z)))
+			if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
+				bad.append("%s %s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, direction, model, placed, standing, ground, top, head.y])
 			view.queue_free()
-			continue
-		laid += 1
-		var points: PackedVector3Array = GroundWays.local_profile(layout, id, anchor["ground_way"])
-		var foot: Vector3 = points[0] if points[0].y <= points[points.size() - 1].y else points[points.size() - 1]
-		var head: Vector3 = points[points.size() - 1] if foot == points[0] else points[0]
-		var box: AABB = found.transform * found.mesh.get_aabb()
-		var top: float = holder.position.y + box.end.y
-		var standing: float = holder.position.y + GroundWayBuilder.MODEL_BED
-		var placed: bool = holder.has_meta(Placement.META)
-		# The ground drawn at the foot, the one query (GroundHeight.in_room() through the holder's place): a cave shell's floor rolls over
-		# the way's profile (109529 0.67 over it), and the stair stands on what is drawn, not on the profile.
-		var ground: float = float(Placement.under_ground(view, holder.get_parent() as Node3D).call(Vector3(foot.x, 0.0, foot.z)))
-		if not placed or absf(standing - ground) > STAIR_TOLERANCE or absf(top - head.y) > STAIR_TOLERANCE:
-			bad.append("%s %s: placed %s, foot %.2f (ground %.2f), top %.2f (floor %.2f)" % [id, entry[2], placed, standing, ground, top, head.y])
-		else:
-			print("  stair %s %s %s: foot %.2f on the ground %.2f, top %.2f at the floor %.2f" % [id, entry[1], entry[2], standing, ground, top, head.y])
-		view.queue_free()
-	check(bad.is_empty() and laid > 0, "the stair models of the ways before part E are laid again (%d of %d: %s)" % [laid, STAIRS.size(), bad])
+	print("  stair models on ways over the ground: %d laid" % laid)
+	check(bad.is_empty(), "every stair model of a way over the ground is laid on it, foot on the ground, top at the floor (%d laid: %s)" % [laid, bad.slice(0, 8)])
 
 func run() -> void:
 	var map_path: String = real_map_path()

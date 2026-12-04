@@ -822,13 +822,13 @@ func cuts_drawn() -> int:
 
 ## The plan rectangle (cells, y north) of a rectangle `xz` in Godot's global frame (x, z), by this land's origin and position.
 func plan_of(xz: Rect2) -> Rect2:
-	var a := Vector2((xz.position.x - global_position.x) / MapRoomView.SIZE + origin.x, origin.y - (xz.end.y - global_position.z) / MapRoomView.SIZE)
-	return Rect2(a, xz.size / MapRoomView.SIZE)
+	var a := Vector2((xz.position.x - global_position.x) / Grid.SIZE + origin.x, origin.y - (xz.end.y - global_position.z) / Grid.SIZE)
+	return Rect2(a, xz.size / Grid.SIZE)
 
 ## The global rectangle (x, z) of a plan rectangle `plan` (plan_of()'s inverse).
 func global_of(plan: Rect2) -> Rect2:
-	var a := Vector2((plan.position.x - origin.x) * MapRoomView.SIZE + global_position.x, (origin.y - plan.end.y) * MapRoomView.SIZE + global_position.z)
-	return Rect2(a, plan.size * MapRoomView.SIZE)
+	var a := Vector2((plan.position.x - origin.x) * Grid.SIZE + global_position.x, (origin.y - plan.end.y) * Grid.SIZE + global_position.z)
+	return Rect2(a, plan.size * Grid.SIZE)
 
 ## The cuts as the shader takes them: [PackedVector4Array land_cuts, PackedFloat32Array land_cut_round, count], the nearest
 ## focus_xz first, at most MOST_CUTS.
