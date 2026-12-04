@@ -1080,8 +1080,7 @@ def candidates(c, key, given=()):
                 retried = True; out["rec"] = kit_way_course(rec, by_key[key].get("door")); counts["kit_leaf_ways_coursed"] += 1
                 continue
             break
-        gnd = ground       # FIX.792: one course on the support surface (bake/support.py: the drawn land, which holds a drawn floor): a wall on its room's floor, a rock on a hillside on the hillside
-        rng = random.Random(seed_of(key, "pieces"))
+        rng = random.Random(seed_of(key, "pieces"))       # FIX.792: one course on the support surface `ground` (bake/support.py): the drawn land alone
         land_closed = fine_land = land_part = False
         fine = None
         near = [w for w in corridors_near(index, *box_of(g)) if not sm.way_unseen(world, by_key.get(key) or {"key": key}, w)]      # B5 gaps: no way of a room not drawn with it (a house's door over its cellar)
@@ -1127,18 +1126,18 @@ def candidates(c, key, given=()):
         by = Counter()
         ps = sm.off_spans(ps, list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded)        # E21 rule 2: nothing over a mouth's footprint (its land and inset are the way in); nor where a plot's model stands; nor on a stretch another drawer owns (FIX.793 S4b)
         segs = walls_near(c.walls, g) if ("blocker" in rec and label == rec["blocker"]) else []     # an opening's own enclosure is the wall's gate, it stays
-        ps = sw.nudge_dry(g, ps, gnd, counts)                       # T9: a piece the water holds moves to the dry land of its band
-        ps, cleared = clear_ways(ps, near, gnd, by)
+        ps = sw.nudge_dry(g, ps, ground, counts)                       # T9: a piece the water holds moves to the dry land of its band
+        ps, cleared = clear_ways(ps, near, ground, by)
         counts["cleared_for_ways"] += cleared
-        ps, dropped = stand_across(g, gnd, ps, counts)
+        ps, dropped = stand_across(g, ground, ps, counts)
         counts["dropped_by_footing"] += dropped
-        ps, cleared = clear_ways(ps, near, gnd, by)      # a piece grown on a slope may have reached into a way
+        ps, cleared = clear_ways(ps, near, ground, by)      # a piece grown on a slope may have reached into a way
         counts["cleared_for_ways"] += cleared
-        ps, wet = sw.out_of_water(sm.off_rows(ps, sm.own_rows(world.get("building_laid"), by_key.get(key) or {"key": key}, world.get("course_faces")), gnd, counts), gnd)      # T9: no block, bush or rock in the water; FIX.539: none on a building's footprint
+        ps, wet = sw.out_of_water(sm.off_rows(ps, sm.own_rows(world.get("building_laid"), by_key.get(key) or {"key": key}, world.get("course_faces")), ground, counts), ground)      # T9: no block, bush or rock in the water; FIX.539: none on a building's footprint
         counts["dropped_in_water"] += wet
         ps, beside = beside_walls(ps, segs)                 # a town or city wall closes beside it: it is the wall, no bushes and rocks next to it
         counts["beside_walls"] += beside; counts["sides_beside_walls"] += 1 if beside else 0
-        extra = wall_spans(g, segs) + (sw.wet_spans(g, gnd) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
+        extra = wall_spans(g, segs) + (sw.wet_spans(g, ground) if main_kind not in sw.HAND_WET_KINDS else []) + list(trimmed.get(key, ())) + list(taken.get(key, ())) + yielded
         out["wall_extra"] = extra
         if by["bridge"]:
             counts["bridge_pieces_cleared"] += by["bridge"]
@@ -1146,9 +1145,9 @@ def candidates(c, key, given=()):
             out["bridge"][key] = by["bridge"]
             if (rec.get("by") or (rec.get("enclosure") or {}).get("by")) in ("words", "closure"):
                 counts["bridge_readings_ignored"] += 1          # a reading or the words closed here with something the bridge's way cannot have
-        ps, left = close_side(g, rng, main_kind, ps, gnd, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open"))) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)   # a free arch: nothing to close (MAPEDIT.807)
+        ps, left = close_side(g, rng, main_kind, ps, ground, near, counts, extra, rec.get("by") == "hand" or bool(fine_land and fine and fine == rec.get("fine_open"))) if (not land_closed or land_part) and not fr.free_arch(rec) else (ps, 0.0)   # a free arch: nothing to close (MAPEDIT.807)
         ps = stack_walls(g, ps)       # FIX.396: the courses over the wall stones
-        ps, wet = sw.out_of_water(ps, gnd)              # T9 again: an upper or fallen stone may lean or lie past the base, into the water
+        ps, wet = sw.out_of_water(ps, ground)              # T9 again: an upper or fallen stone may lean or lie past the base, into the water
         counts["dropped_in_water"] += wet
         if left >= chk.GAP_MOST and fine_land:       # a ridge side the land does not close and the pieces cannot (footing, water): left to the land, as before, with no loose line
             ps, land_closed, left = [], True, 0.0
@@ -1161,9 +1160,9 @@ def candidates(c, key, given=()):
             out["unframed"] = True; counts["frames_unstood"] += 1      # FIX.833: no course of its own beside the way: no frame, the way is open (commit() writes its record)
         elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
-            fp, _ = stand(gnd, fp)
-            fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], gnd)       # a frame post never stands in another exit's way
-            fp, _ = sw.out_of_water(fp, gnd)
+            fp, _ = stand(ground, fp)
+            fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], ground)       # a frame post never stands in another exit's way
+            fp, _ = sw.out_of_water(fp, ground)
             ps = ps + fp
             for t in tags:
                 counts["entrance_" + t] += 1
@@ -1710,7 +1709,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     edges = [sc.void_way(e) for e in edges]      # FIX.833 hole 2c: a void face with an exit is a way of its face, as compose() composed it
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
-    ground = support.of_folder(out_dir)      # FIX.792: what every piece stands on, the drawn land or a drawn floor inside its rectangle
+    ground = support.of_folder(out_dir)      # FIX.792: what every piece stands on, the drawn land alone
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}      # on_flat()'s candidates (S4 B1)
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
     world["takers"] = st.boxes_of(out_dir, world["rooms"])      # FEAT.271 plot: the models standing on the land (side_takers.py)

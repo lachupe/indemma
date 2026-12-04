@@ -116,7 +116,6 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
     grid = np.where(np.isnan(grid), low, grid)
     ground = sp.Ground(grid.astype(np.float32), west, north, wide, deep, PER)
     ground.closed = closed if closed.any() else None
-    ground.rooms_flat = True        # each room's floor flat under its rectangle: a wall of one room stands on that room's floor (side_stand.stand())
     ground.land_wet = land.water_points(west, north, grid.shape) if land is not None else None     # the frame land's sea and bodies (city_ring.open_shore())
     return ground
 
