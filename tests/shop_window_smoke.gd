@@ -135,7 +135,7 @@ func sell_row(target: String) -> void:
 
 func dimmed(number: int, piece: int = -1) -> bool:
 	var item: TreeItem = shop.stock_item(number, piece)
-	return item != null and item.get_custom_color(5) == ShopWindowScript.DIMMED
+	return item != null and item.get_custom_color(5) == HudStyle.ink(null, &"text_dim")
 
 func colour_of(label: Label) -> Color:
 	return label.get_theme_color("font_color")

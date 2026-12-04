@@ -291,6 +291,7 @@ func _notification(what: int) -> void:
 		# The font is the theme's: the cells are measured again where that changes.
 		_arranged = ""
 		arrange()
+		queue_redraw()
 
 func _process(delta: float) -> void:
 	_since += delta

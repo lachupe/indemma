@@ -984,14 +984,14 @@ func validate() -> bool:
 	elif reason.is_empty():
 		reason = ProfileStoreScript.character_problem(character_field.text)
 	problem.text = reason
-	problem.add_theme_color_override("font_color", HudStyle.DIM if reason == NAME_PROMPT else HudStyle.WARNING)
+	problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim") if reason == NAME_PROMPT else HudStyle.ink(null, &"warning"))
 	var fine: bool = reason.is_empty()
 	create_button.disabled = not fine
 	if fine:
 		# A name typed in another case is kept as MUME writes it, and says so.
 		var tidy: String = ProfileStoreScript.tidy_name(name_field.text)
 		problem.text = "Kept as %s." % tidy if tidy != name_field.text else ""
-		problem.add_theme_color_override("font_color", HudStyle.DIM)
+		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	return fine
 
 func create_profile() -> void:
@@ -1008,7 +1008,7 @@ func create_profile() -> void:
 	var profile: Dictionary = store.create(values())
 	if profile.is_empty():
 		problem.text = store.error
-		problem.add_theme_color_override("font_color", HudStyle.WARNING)
+		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"warning"))
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()

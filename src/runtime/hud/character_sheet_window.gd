@@ -451,7 +451,7 @@ func button_for(command: String) -> Button:
 	var found: Array = buttons.get(command, [])
 	return found[0] if not found.is_empty() else null
 
-func say(text: String, colour: Color = HudStyle.DIM) -> void:
+func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 	status.text = text
 	status.visible = not text.is_empty()
 	status.add_theme_color_override("font_color", colour)

@@ -425,7 +425,7 @@ func on_practised(result: Dictionary) -> void:
 	var pct: int = TradeState.whole(result.get("knowledge_pct", -1))
 	words.text = "%s: %s of %s sessions taken%s." % [str(result.get("name", "")), str(result.get("used", "—")),
 		str(result.get("most", "—")), (", knowledge %d%%" % pct) if pct >= 0 else ""]
-	words.add_theme_color_override("font_color", HudStyle.TEXT)
+	words.add_theme_color_override("font_color", HudStyle.ink(null, &"text"))
 	words.visible = true
 	update_buttons()
 

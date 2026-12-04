@@ -210,8 +210,8 @@ func operation_done(_op: Dictionary) -> void:
 	pass
 
 ## A line on the status line of the client's own: a warning is a refusal, else a plain note.
-func say(text: String, colour: Color = HudStyle.DIM) -> void:
-	if colour == HudStyle.WARNING:
+func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
+	if colour == HudStyle.ink(null, &"warning"):
 		status.refused(text)
 	else:
 		status.note(text)
@@ -221,7 +221,7 @@ func keeper_said(keeper: String, text: String, refused: bool = false) -> void:
 	if text.is_empty():
 		return
 	words.text = "%s: '%s'" % [keeper, text] if not keeper.is_empty() else text
-	words.add_theme_color_override("font_color", HudStyle.WARNING if refused else HudStyle.TEXT)
+	words.add_theme_color_override("font_color", HudStyle.ink(null, &"warning") if refused else HudStyle.ink(null, &"text"))
 	words.visible = true
 
 ## A fresh start for a new keeper.
@@ -256,6 +256,6 @@ static func table(columns: int, tree: Tree = null) -> Tree:
 	tree.select_mode = Tree.SELECT_ROW
 	tree.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	tree.add_theme_font_size_override("title_button_font_size", HudStyle.TINY_SIZE)
-	tree.add_theme_color_override("font_color", HudStyle.TEXT)
+	tree.add_theme_color_override("font_color", HudStyle.ink(null, &"text"))
 	HudStyle.keep_keys_away(tree)
 	return tree

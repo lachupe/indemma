@@ -23,7 +23,7 @@ const INSET: float = 4.0
 ## The dark outline round the bar's text, in pixels (shadowed()).
 const TEXT_OUTLINE: int = 3
 
-var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.DENSE, 3, 0.0, 0.0)
+var _trough: StyleBoxFlat = HudStyle.soft_panel(HudStyle.ink(null, &"surface_dense"), 3, 0.0, 0.0)
 var _fill_box: StyleBoxFlat = HudStyle.soft_panel(HudStyle.fade(1.0), 2, 0.0, 0.0)
 var _edge_box: StyleBoxFlat = HudStyle.soft_panel(Color.TRANSPARENT, 3, 0.0, 0.0)
 

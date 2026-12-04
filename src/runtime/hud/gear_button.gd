@@ -18,7 +18,7 @@ func _init() -> void:
 	mouse_exited.connect(queue_redraw)
 
 func _draw() -> void:
-	var colour: Color = HudStyle.ACCENT if is_hovered() else Color(HudStyle.DIM, 0.8)
+	var colour: Color = HudStyle.ink(null, &"accent") if is_hovered() else Color(HudStyle.ink(null, &"text_dim"), 0.8)
 	var centre: Vector2 = size * 0.5
 	var outer: float = SIDE * 0.5
 	var ring: float = outer * 0.68
@@ -31,4 +31,4 @@ func _draw() -> void:
 		draw_colored_polygon(PackedVector2Array([inner_point - across, outer_point - across, outer_point + across,
 			inner_point + across]), colour)
 	draw_circle(centre, ring, colour)
-	draw_circle(centre, ring * 0.42, Color(HudStyle.DENSE, 0.9))
+	draw_circle(centre, ring * 0.42, Color(HudStyle.ink(null, &"surface_dense"), 0.9))
