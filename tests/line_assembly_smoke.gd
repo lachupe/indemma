@@ -25,48 +25,48 @@ func run() -> void:
 	# Prompt + GA, then text with no newline in front (MMapper's "\n" did not come).
 	console.write("You are hungry.\n")
 	console.write(prompt, true)
-	check(console._pending.is_empty() and console._lines[-1] == prompt, "a go-ahead ends the prompt's line")
+	check(console._pending.is_empty() and console.all_lines()[-1] == prompt, "a go-ahead ends the prompt's line")
 	console.write("You flee head over heels.\n")
-	check(console._lines[-1] == "You flee head over heels.", "the text after the prompt starts a line of its own")
-	check(console._lines[-2] == prompt, "and the prompt keeps its own line")
+	check(console.all_lines()[-1] == "You flee head over heels.", "the text after the prompt starts a line of its own")
+	check(console.all_lines()[-2] == prompt, "and the prompt keeps its own line")
 
 	# Prompt + GA, MMapper's inserted "\n" chunk, then the text: the same lines, no blank one.
-	var before: int = console._lines.size()
+	var before: int = console.all_lines().size()
 	console.write(prompt, true)
 	console.write("\n")
 	console.write("A large rat arrives from the north.\n")
-	check(console._lines.size() == before + 2, "MMapper's inserted newline after a go-ahead adds no blank line: %d lines" % (console._lines.size() - before))
-	check(console._lines[-1] == "A large rat arrives from the north.", "and the text is its own line")
+	check(console.all_lines().size() == before + 2, "MMapper's inserted newline after a go-ahead adds no blank line: %d lines" % (console.all_lines().size() - before))
+	check(console.all_lines()[-1] == "A large rat arrives from the north.", "and the text is its own line")
 	# MUME's own newline after the prompt ("\r\n" first in the chunk): the same.
-	before = console._lines.size()
+	before = console.all_lines().size()
 	console.write(prompt, true)
 	console.write("\r\nThe rat leaves south.\n")
-	check(console._lines.size() == before + 2 and console._lines[-1] == "The rat leaves south.", "MUME's own newline after a go-ahead adds no blank line")
+	check(console.all_lines().size() == before + 2 and console.all_lines()[-1] == "The rat leaves south.", "MUME's own newline after a go-ahead adds no blank line")
 	# A blank line MUME means (two newlines) is still written once.
-	before = console._lines.size()
+	before = console.all_lines().size()
 	console.write(prompt, true)
 	console.write("\n\nAfter a blank line.\n")
-	check(console._lines.size() == before + 3 and console._lines[-2].is_empty(), "a blank line MUME sent after the prompt stays")
+	check(console.all_lines().size() == before + 3 and console.all_lines()[-2].is_empty(), "a blank line MUME sent after the prompt stays")
 
 	# A twiddler ends no line.
-	before = console._lines.size()
+	before = console.all_lines().size()
 	console.write("|" + char(8), true)
-	check(console._lines.size() == before, "a twiddler ends no line")
+	check(console.all_lines().size() == before, "a twiddler ends no line")
 	console.write("\n")
 
 	# Without a go-ahead the prompt is the line in progress, as before (text MUME sent with no go-ahead).
-	before = console._lines.size()
+	before = console.all_lines().size()
 	console.write("HP:Fine> ")
-	check(console._pending == "HP:Fine> " and console._lines.size() == before, "a prompt without a go-ahead is held as the line in progress")
+	check(console._pending == "HP:Fine> " and console.all_lines().size() == before, "a prompt without a go-ahead is held as the line in progress")
 	console.write("look\n")
-	check(console._lines[-1] == "HP:Fine> look", "and continued into the next text")
+	check(console.all_lines()[-1] == "HP:Fine> look", "and continued into the next text")
 
 	# An echo after a go-ahead ends the prompt's line as before; the leading newline after it is MUME's, kept.
 	console.write(prompt, true)
 	console.echo("> flee")
-	before = console._lines.size()
+	before = console.all_lines().size()
 	console.write("\nYou flee.\n")
-	check(console._lines.size() == before + 2, "after an echo the next text is written as it always was")
+	check(console.all_lines().size() == before + 2, "after an echo the next text is written as it always was")
 
 	# Glued prompts, taken off before the Line rules.
 	check(LineStart.clean("![ CW HP:Hurt Mana:Warm *X*:Fine>No way! You are fighting for your life!") == "No way! You are fighting for your life!",

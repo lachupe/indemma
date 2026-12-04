@@ -51,6 +51,8 @@ while read -r _ verb path; do
   esac
 done < <(grep -E '^# (reads|lists|asks): ' "$script")
 [[ -z "${ENGINE_SLEEP:-}" ]] || { echo $$ > "$ENGINE_LOG.pid"; exec sleep "$ENGINE_SLEEP"; }
+killed="$(sed -n 's/^# killed: //p' "$script")"
+[[ -z "$killed" ]] || exit "$killed"
 grep -q FAIL "$script" && exit 1
 exit 0
 '''
@@ -620,6 +622,83 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
 
+    def test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run(self):
+        """FIX.385: scripts_compile_smoke runs first and alone; red, the other Godot tests are not run nor counted."""
+        (self.repo / "tests/scripts_compile_smoke.gd").write_text("# FAIL\n# log: SCRIPT ERROR: Parse Error: x\n")
+        done, results = self.run_all("alpha_smoke", "gamma_smoke", "scripts_compile_smoke", "python_unittests")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual(set(results), {"scripts_compile_smoke", "python_unittests"}, results)
+        self.assertEqual(self.engine_ran(), ["scripts_compile_smoke"])
+        self.assertIn("Not run: 2 Godot test(s), the scripts do not compile", done.stdout)
+        self.assertIn("  scripts_compile_smoke: SCRIPT ERROR: Parse Error: x", done.stdout)
+        self.assertIn("1 of 2 passed", done.stdout)
+        (self.repo / "tests/scripts_compile_smoke.gd").write_text("# fine\n")
+        done, results = self.run_all("--no-cache", "alpha_smoke", "gamma_smoke", "scripts_compile_smoke")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(self.engine_ran(), ["alpha_smoke", "gamma_smoke", "scripts_compile_smoke"])
+
+    def test_a_compile_check_without_a_slot_is_not_a_compile_failure(self):
+        """FIX.385: NOSLOT on the compile check says nothing of the scripts: the other tests still run, nothing says the
+        scripts do not compile, and the run is 75 (no slot), not 1."""
+        slot = self.repo / "tools/godot_slot.sh"
+        slot.write_text("#!/bin/sh\nexit 75\n")
+        done, results = self.run_all("alpha_smoke", "gamma_smoke", "scripts_compile_smoke")
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertEqual(set(results), {"alpha_smoke", "gamma_smoke", "scripts_compile_smoke"}, results)
+        for name in results:
+            self.assertIn("NOSLOT", results[name])
+        self.assertNotIn("do not compile", done.stdout + done.stderr)
+
+    def test_a_worktree_that_is_not_ready_runs_no_test(self):
+        """FIX.384: a worktree without what the main checkout has (a native library here) stops run_all with one NOT READY
+        line and exit 75 (not a failure) before any test runs."""
+        (self.repo / ".gitignore").write_text(".godot/\n__pycache__/\nnative/bin/\n")
+        self.commit("ignore native")
+        (self.repo / "native/bin").mkdir(parents=True)
+        (self.repo / "native/bin/libx.so").write_text("so")
+        wt = self.tmp / "wt"
+        self.git("worktree", "add", "-q", "-b", "side", str(wt))
+        done = self.run_in("tests/run_all.sh", "--jobs=1", f"--out={self.tmp / 'out-wt'}", "alpha_smoke", "python_unittests", cwd=wt)
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("run_all.sh: NOT READY (not a test failure)", done.stderr)
+        self.assertIn("libx.so", done.stderr)
+        self.assertEqual(self.engine_ran(), [])
+        self.assertFalse((self.tmp / "out-wt/results.txt").exists())
+
+    def test_a_killed_test_is_killed_never_waiting_for_the_bake(self):
+        """Fable's lane-4 review (2026-12-04): a map test the HANG stopper ended (exit 143) was counted as NEEDS BAKE."""
+        self.git("checkout", "-q", "-b", "work")
+        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        for code, word in (("143", "KILLED"), ("124", "TIMED OUT")):
+            with self.subTest(code=code):
+                (self.repo / "tests/gamma_smoke.gd").write_text(f"# killed: {code}\n")
+                said_code, said = self.gate()
+                self.assertEqual(said_code, 1, said)
+                self.assertIn(f"{word}: gamma_smoke (exit {code}", said)
+                self.assertNotIn("NEEDS BAKE", said)
+        self.assertIn("may be the branch's: run it alone", said, "a timeout is not sent back to re-gating")
+
+    def test_a_killed_python_module_is_killed_never_waiting_for_the_bake(self):
+        self.git("checkout", "-q", "-b", "work")
+        (self.repo / "bake/stale.py").write_text("import sys\nprint('bake data/world: stale from land')\nsys.exit(1)\n")
+        (self.repo / "tests/test_world_read.py").write_text(
+            "import os, signal, unittest\nWORLD = 'data/world/'\nclass T(unittest.TestCase):\n"
+            "    def test_it(self):\n        os.kill(os.getpid(), signal.SIGTERM)\n")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("KILLED: test_world_read (exit 143", said)
+        self.assertNotIn("NEEDS BAKE", said)
+        # The HANG stopper's line written since the gate began is shown under it; an older one is not.
+        slots = Path(self.env["GODOT_SLOT_DIR"])
+        slots.mkdir(parents=True, exist_ok=True)
+        (slots / "runs.log").write_text(
+            "2000-01-01T00:00:00 HANG: stopped pid 1 (old), a job running 999 s, over the 900 s cap, for package old (00:00)\n"
+            "2999-01-01T00:00:00 HANG: stopped pid 2 (sh -c x), a job running 950 s, over the 900 s cap, for package p (00:00)\n")
+        code, said = self.gate()
+        self.assertEqual(code, 1, said)
+        self.assertIn("quick_gate:   2999-01-01T00:00:00 HANG: stopped pid 2", said)
+        self.assertNotIn("package old", said)
+
     def test_run_all_names_the_error_lines_of_a_failed_test(self):
         (self.repo / "tests/beta_smoke.gd").write_text("# FAIL\n# log: FAILED CHECK: the door is open\n")
         done, results = self.run_all("beta_smoke")
@@ -629,6 +708,8 @@ class Gate(Scratch):
     def test_a_pass_with_errors_is_explained(self):
         self.git("checkout", "-q", "-b", "work")
         (self.repo / "tests/beta_smoke.gd").write_text("# log: ERROR: the pack is missing\n# log: ERROR: again\n")
+        # two tests besides the compile check (which runs first and alone, FIX.385), so that they share a Godot
+        (self.repo / "tests/alpha_smoke.gd").write_text("# alpha, changed\n")
         code, said = self.gate()
         self.assertEqual(code, 0, said)
         warns = [line for line in said.splitlines() if "WARN beta_smoke" in line]

@@ -164,6 +164,33 @@ needs_bake="" bake_reds=()
 if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
   python3 bake/stale.py > "$out/stale.txt" 2>&1; [[ $? == 1 ]] && needs_bake="$(tail -n 1 "$out/stale.txt")"
 fi
+# A KILLED TEST IS NEVER THE BAKE'S (Fable's lane-4 review, 2026-12-04: a test the HANG stopper ended, exit 143, was listed as
+# waiting for the bake and the gate passed). Both kinds of stop are red and never NEEDS BAKE; stopped_red says which, in one line:
+# - TIMED OUT: exit 124, or 137 on a TIMEOUT line (run_all.sh's hard kill after it): the test ran over its own limit, which a
+#   hang or slowdown of the branch usually causes (Fable's r127 review, F3): run it alone.
+# - KILLED: 129, 130, 143 or 137 otherwise (HUP, INT, TERM, KILL from outside): not the branch's red; run the gate again. The
+#   HANG stopper's own lines in godot-slots/runs.log since this gate began are shown under it.
+# The one place a result code is read as a stop. $1 the name, $2 the code, $3 the rest of its results line; 1 when no stop.
+stopped_red() {
+  if [[ "$2" == 124 || ( "$2" == 137 && "$3" == *TIMEOUT* ) ]]; then
+    echo "quick_gate: TIMED OUT: $1 (exit $2: ran over its limit; may be the branch's: run it alone)"
+  elif [[ "$2" =~ ^(129|130|137|143)$ ]]; then
+    echo "quick_gate: KILLED: $1 (exit $2: stopped from outside, by the HANG stopper or a signal; not a red of the branch and not the bake's: run the gate again)"
+    hang_lines
+  else
+    return 1
+  fi
+  return 0
+}
+hang_said=0
+hang_lines() {   # once: the HANG stopper's lines in runs.log written since this gate began
+  (( hang_said )) && return 0
+  hang_said=1
+  local runs="${GODOT_SLOT_DIR:-$(git rev-parse --git-common-dir)/godot-slots}/runs.log" since
+  since="$(date -d "@$began" +%Y-%m-%dT%H:%M:%S)"
+  awk -v s="$since" '$1 >= s && /HANG: stopped/' "$runs" 2>/dev/null | sed 's/^/quick_gate:   /'
+  return 0
+}
 waits_for_bake() {   # a red check NAME that the package's bake settles
   [[ "$1" == tests.test_props_layer_fresh ]] && return 0
   [[ -n "$needs_bake" ]] && reads_world "$1"
@@ -327,7 +354,9 @@ if (( ${#tests[@]} )); then
     godot_real=0 godot_bake=()
     while read -r name code rest; do
       [[ -n "$name" && "$code" =~ ^-?[0-9]+$ && "$code" != 0 && "$code" != 75 ]] || continue
-      if waits_for_bake "${name%%@*}"; then godot_bake+=("$name"); else godot_real=1; fi
+      if stopped_red "$name" "$code" "$rest"; then
+        godot_real=1
+      elif waits_for_bake "${name%%@*}"; then godot_bake+=("$name"); else godot_real=1; fi
     done < "$out/tests/results.txt"
     # Only when every red is the bake's: a run that broke without naming a red test stays a failure.
     if (( ! godot_real && ${#godot_bake[@]} )); then bake_reds+=("${godot_bake[@]}"); godot_code=0; fi
@@ -345,7 +374,10 @@ if [[ -n "$python_pid" ]]; then
   if wait "$python_pid"; then
     echo "quick_gate: python: ${#modules[@]} modules passed ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"
   elif python_bake=() python_real=0; while read -r module; do
-         if waits_for_bake "tests.${module%.py}"; then python_bake+=("${module%.py}"); else python_real=1; fi
+         killed="$(awk -v m="$module" '$1 == m { print $2 }' "$out/python/killed.txt" 2>/dev/null | tail -n 1)"
+         if [[ -n "$killed" ]] && stopped_red "${module%.py}" "$killed" ""; then
+           python_real=1
+         elif waits_for_bake "tests.${module%.py}"; then python_bake+=("${module%.py}"); else python_real=1; fi
        done < "$out/python/failed.txt" 2>/dev/null; (( ! python_real && ${#python_bake[@]} )); then
     bake_reds+=("${python_bake[@]}")
     echo "quick_gate: python: ${#modules[@]} modules, ${#python_bake[@]} wait for the bake ($(tail -n 1 "$out/python-runner.log" | sed 's/^py_tests.sh: //'))"

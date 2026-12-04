@@ -62,6 +62,15 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | delta: make it | the release owner | test machine | `python3 tools/release/delta.py --base BASE/manifest.json --new NEW/manifest.json --chunks .. --out DELTA` |
 | delta: upload | the release owner, **after the user's go** | test machine | `python3 tools/release/publish.py DELTA [--apply]` (Cloudflare login of the test machine) |
 
+**Same bytes from build to build** (FIX.802): an unchanged file must come out byte-identical, or every update fetches
+it again. `native.sh` links and strips without a build time (and refuses a DLL that carries one); the export is
+deterministic for one import cache; Godot draws new random node ids each time it imports a model, so the packer judges
+a pack by its content without them and, with `--previous`, ships the previous build's file for a pack whose content
+did not change. After a change to the release tools, a builder image or Godot, build one platform twice at one commit
+(the second with `--previous=` the first) and run `python3 tools/release/same_build.py A B`: it names every entry
+(and every file inside a pack) whose bytes differ, exit 1. A deliberate change to `write_pck`'s layout must bump the
+packs' `format`, or the next build runs once without `--previous` (else an old file of the same content is shipped).
+
 Every publishing tool is a dry run without `--apply`. Keep each release's build folders (they are the `--previous` of
 the next build): `<storage>/releases/<version>/{linux,windows}`.
 
@@ -112,7 +121,6 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
 ## Gaps (to build; each a ticket)
 - **Patch packs** (the user, 2026-12-02: "If we changed one file of the huge assets pack, create a delta only
   containing this one file?"): the delta holds only the changed entries of a pack, mounted over it. Under review.
-- **Reproducible builds** (FIX.802): until unchanged files come out byte-identical, deltas are refused or too big.
 - **One command per case**: today the steps are separate tools; one release script (to write, beside the other tools in tools/release; `base|update`) that runs
   build, merge, sign, compress and the dry runs in order would make a release one command plus the publish step.
 - **Rollback to an older commit**: `promote.py` only moves `release` forward; a re-release of an old commit under a new

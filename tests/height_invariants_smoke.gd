@@ -25,7 +25,7 @@ var failed: bool = false
 
 func run() -> void:
 	var map_path: String = real_map_path()
-	if map_path.is_empty():
+	if map_path.is_empty() or not bake_ready():
 		return
 	# the bake measured is the one folder every bake file is read from (BakeFolder.folder(): a trial bake under MUME_WORLD_FINE,
 	# the quick one under --bake=quick, else data/world), its floors the layout's story too (BAKE.1; FIX.268 was one mix of two)
@@ -38,14 +38,7 @@ func run() -> void:
 	# The other bake, for the placement contract between the two (the quick one only when it is current).
 	var other: String = release
 	if bake_mode == "release":
-		var output: Array = []
-		var code: int = OS.execute("bash", [ProjectSettings.globalize_path("res://tools/height_quick_world.sh"), "--check"], output)
-		var quick: String = OS.get_environment("MUME_QUICK_WORLD")
-		if quick.is_empty():
-			var git: Array = []
-			OS.execute("git", ["rev-parse", "--path-format=absolute", "--git-common-dir"], git)
-			quick = (str(git[0]) if not git.is_empty() else "").strip_edges().path_join("height-quick-world")
-		other = quick if code == 0 else ""
+		other = quick_world_dir() if quick_world_current() else ""
 		if other.is_empty():
 			print("  (no current quick bake: the two bakes are not compared; tools/height_quick_world.sh makes it)")
 

@@ -489,6 +489,7 @@ const SWIM_DEPTH: Dictionary = {"swim_idle": 0.10, "swim": -0.08, "float_idle": 
 ## How long the body takes to settle to a new depth.
 const FLOAT_SECONDS: float = 0.35
 
+## The walk under way (move_path()). Ended only by stop_moving(), however the walk ends (FIX.867).
 var motion: Tween
 var turning: Tween
 var target_position: Vector3
@@ -547,6 +548,10 @@ var transitions: Dictionary[String, Array] = {}
 var hurry: bool = false
 ## The gait playing while the figure moves, and the playback speed matched to its ground speed.
 var _gait: String = ""
+
+## The gait the figure walks in now (walk, jog, run), or "" while it does not walk: see move_path().
+func gait() -> String:
+	return _gait
 var gait_scale: float = 1.0
 ## How tall this figure was drawn, in room units, which scales its gaits and its props.
 var _height: float = HEIGHT
@@ -717,10 +722,21 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	else:
 		actions.resume()
 
+## MUME's word says this figure rides (the `riding` pose) and it sits no mount: whoever knows which mount is its
+## own seats it (RoomOccupants.seat_player(), from Room.Chars; FIX.868: after a ZBLAM the figure gets up to ride
+## again, and it is put back in the saddle rather than left standing while its mount walks on).
+signal saddle_wanted
+
 ## Takes MUME's position word. Applied once the figure stops if it is walking, and through the
 ## transition between the two where the model has one: sitting down, standing up, getting off
 ## the floor.
 func set_pose(position_name: String) -> void:
+	apply_pose(position_name)
+	if _want == "ride" and saddle.mount == null:
+		saddle_wanted.emit()
+
+## set_pose()'s work: the pose, without the saddle's question.
+func apply_pose(position_name: String) -> void:
 	var word: String = position_name.to_lower()
 	var next: String = POSES.get(word, "idle")
 	var was_floored: bool = floored
@@ -737,8 +753,9 @@ func set_pose(position_name: String) -> void:
 		# Nobody stays in the saddle asleep, hurt or dead.
 		saddle.set_mounted(null)
 	if target() in LYING_POSES and next != "sleep" and moving():
-		# Down where it is: a figure that falls on its way somewhere does not finish the walk.
-		motion.kill()
+		# Down where it is: a figure that falls on its way somewhere does not finish the walk. Shown below, once the
+		# one-shot under way is cut.
+		stop_moving(false)
 	# A fidget gives way to anything MUME says, and a blow, a swing or a transition gives way to
 	# going down: nobody finishes a flourish before they fall.
 	var falling: bool = target() in LYING_POSES and next != "sleep"
@@ -883,14 +900,12 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 	if is_down():
 		# A figure that is down does not get up to walk. Sent somewhere all the same -- the player's
 		# own body, say, with MUME's word for its position not yet caught up -- it is put there.
-		if motion != null:
-			motion.kill()
 		target_position = points[-1]
 		position = target_position
+		# A walk cut here shows the pose again; one lying still is left as it lies.
+		stop_moving(moving())
 		return
 	target_position = points[-1]
-	if motion != null and motion.is_running():
-		motion.kill()
 	var length: float = 0.0
 	var previous: Vector3 = position
 	for point: Vector3 in points:
@@ -898,8 +913,10 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 		previous = point
 	if length < 0.001:
 		position = target_position
-		actions.resume()
+		stop_moving()
 		return
+	# The walk under way gives way to this one, which plays its own gait at once.
+	stop_moving(false)
 	motion = create_tween()
 	_ground_speed = length / maxf(duration, 0.001)
 	_gait = gait_for(_ground_speed)
@@ -911,7 +928,7 @@ func move_path(points: PackedVector3Array, duration: float) -> void:
 		motion.tween_callback(func() -> void: actions.play(_gait))
 	else:
 		actions.play(_gait)
-	motion.finished.connect(_stopped)
+	motion.finished.connect(stop_moving)
 	previous = position
 	for point: Vector3 in points:
 		var segment_length: float = previous.distance_to(point)
@@ -959,10 +976,19 @@ func _carry() -> void:
 		if rider_view.saddle.mount == self:
 			rider_view.saddle.follow_mount()
 
-func _stopped() -> void:
+## The one end of a walk, however it ends: walked to its end (the tween's finished), cut by the next move, a snap, a
+## zero-length move, a fall, the figure seated on a mount, taken away or dying on its way out. The tween goes and the
+## gait with it, its clip and its pace; the pose comes back unless `resume_pose` is off, for a caller that shows what
+## comes next itself (the next walk's gait, a fall's pose). FIX.867: the gait outlived the walk where a walk was cut
+## another way. No other code kills `motion` (docs/contracts/facts.json, figure.gait).
+func stop_moving(resume_pose: bool = true) -> void:
+	if motion != null and motion.is_valid():
+		motion.kill()
+	motion = null
 	_gait = ""
 	gait_scale = 1.0
-	actions.resume()
+	if resume_pose:
+		actions.resume()
 
 ## The gait for going `speed` room units a second: the walk, the jog or the sprint whose own pace,
 ## scaled to this body and the world's (natural_speed()), is nearest, the boundaries lying halfway
@@ -1125,12 +1151,10 @@ func snap(destination: Vector3) -> void:
 		saddle.mount.snap(destination)
 		target_position = destination
 		return
-	if motion != null:
-		motion.kill()
 	target_position = destination
 	position = destination
 	_carry()
-	actions.resume()
+	stop_moving()
 
 # -- Coming into sight, going out of it, and falling over (BodyFade) ------------------------------------------------
 

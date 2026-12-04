@@ -1,11 +1,15 @@
 ---
 id: "FIX.741"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "301d1ceb2fe5 2026-12-04"
+stage: "shots"
+branch: "fix/lane1-small"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.741 — log_off_smoke red on main: the innkeeper ask waits for FIX.714 gate the test never opens
@@ -42,9 +46,13 @@ five seconds of the last command the dialog says the innkeeper could not be aske
 
 ## Handoff / resume
 
-Updated: 2026-11-30 CET
-Commit: branch fix/log-off-smoke-gate
-Implemented: the smoke opens the gate (Char.Vitals, Room.Info, Room.Chars.Set fed; the gate clock moved by quiet())
-Validation: log_off_smoke; quick_gate
-Next action: land
-Blockers / unverified: none
+Updated: 2026-12-03 CET
+Commit: branch fix/lane1-small (record only)
+Implemented: already on main. The smoke is what was out of date (the ticket's own words: FIX.714's gate is the rule
+as decided), and main's tests/log_off_smoke.gd already opens the gate: in_game() feeds Protocol.CHAR_VITALS,
+Protocol.ROOM_INFO and Protocol.ROOM_CHARS_SET, gives the gate a clock and moves it past the quiet seconds (quiet())
+before each Log off opens. The branch fix/log-off-smoke-gate came in with the fresh history of 2026-12-01 (aed458f61).
+The triage note "no Char.Vitals in the smoke" read the literal package name; the smoke names it by its constant.
+Validation: log_off_smoke alone on origin/main 2026-12-03 (fix/lane1-small, same file): ok, 22 checks, exit 0.
+Next action: land (record only; nothing in the game changes)
+Blockers / unverified: no red-before run on this branch: the fix was already on main.

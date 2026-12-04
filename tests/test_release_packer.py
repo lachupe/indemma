@@ -7,6 +7,8 @@ counted and never loose.
 """
 # guards: tools/release/packer.py
 import os
+import struct
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -46,6 +48,29 @@ def export():
         E("data/world/exits.json", b'{"exits": []}'),
         E("tools/probe.gdc", b"tool"),
     ]
+
+
+def scene(ids, tail=b"conn_count", compressed=False):
+    """A binary scene as Godot imports one: a bundle whose `node_ids` are the given (random) ids; compressed as RSCC
+    (zstd, one block) when asked."""
+    data = b"RSRC" + bytes(12) + b"PackedScene\0" + packer.NODE_IDS + struct.pack(f"<I{len(ids)}i", len(ids), *ids) \
+        + struct.pack("<2I", 5, len(tail) + 1) + tail + b"\0"
+    if not compressed:
+        return data
+    try:
+        from compression import zstd
+        frame = zstd.compress(data)
+    except ImportError:
+        frame = subprocess.run(["zstd", "-cq"], input=data, capture_output=True, check=True).stdout
+    return packer.RSCC + struct.pack("<4I", packer.ZSTD_MODE, 4096, len(data), len(frame)) + frame  # one block: < 4096
+
+
+def zstd_frame(data):
+    try:
+        from compression import zstd
+        return zstd.compress(data)
+    except ImportError:
+        return subprocess.run(["zstd", "-cq"], input=data, capture_output=True, check=True).stdout
 
 
 class Packer(unittest.TestCase):
@@ -144,6 +169,51 @@ class Packer(unittest.TestCase):
             packer.write_pck(path, (4, 7, 2), export()[:3])
             changed = packer.launcher_entry(tmp, "launcher.pck", "2026.12.02", previous, 1, "4.7.2")
             self.assertEqual(changed["version"], "launcher-2026.12.02-1")
+
+    def test_a_scene_imported_again_has_the_same_content(self):
+        # FIX.802: every import draws new node ids; nothing else changes, so the pack's content stays.
+        for compressed in (False, True):
+            first = [packer.Entry(".godot/imported/rock.glb-abc.scn", scene([11, -7, 3], compressed=compressed))]
+            again = [packer.Entry(".godot/imported/rock.glb-abc.scn", scene([905, 42, -1], compressed=compressed))]
+            other = [packer.Entry(".godot/imported/rock.glb-abc.scn", scene([11, -7, 3], b"conns", compressed))]
+            self.assertNotEqual(first[0].data, again[0].data)
+            self.assertEqual(packer.content_sum(first), packer.content_sum(again))
+            self.assertNotEqual(packer.content_sum(first), packer.content_sum(other))
+
+    def test_a_scene_of_whole_blocks_reads_its_empty_last_block(self):
+        # Fable's review of FIX.802: Godot's FileAccessCompressed writes total // block + 1 blocks, so a scene whose size
+        # is an exact multiple of the block size ends with an empty block; its ids are still zeroed.
+        def blocks(data, size):
+            frames = [zstd_frame(data[at:at + size]) for at in range(0, len(data) + 1, size)]
+            return packer.RSCC + struct.pack("<3I", packer.ZSTD_MODE, size, len(data)) \
+                + struct.pack(f"<{len(frames)}I", *[len(f) for f in frames]) + b"".join(frames)
+        first, again = scene([11, -7, 3]), scene([905, 42, -1])
+        size = 16
+        pad = (-len(first)) % size
+        first, again = first + bytes(pad), again + bytes(pad)
+        self.assertEqual(len(first) % size, 0)
+        self.assertGreater(len(first) // size, 1)
+        a = packer.canonical(".godot/imported/rock.glb-abc.scn", blocks(first, size))
+        b = packer.canonical(".godot/imported/rock.glb-abc.scn", blocks(again, size))
+        self.assertEqual(len(a), len(first))
+        self.assertEqual(a, b)
+
+    def test_the_same_content_keeps_the_previous_bytes(self):
+        # One version is one set of bytes: a launcher.pck imported again ships the previous build's file.
+        with tempfile.TemporaryDirectory() as tmp:
+            old_dir, new_dir = os.path.join(tmp, "old"), os.path.join(tmp, "new")
+            os.makedirs(os.path.join(old_dir, "packs"))
+            os.makedirs(new_dir)
+            packer.write_pck(os.path.join(old_dir, "launcher.pck"), (4, 7, 2),
+                             [packer.Entry(".godot/imported/a.glb-1.scn", scene([1, 2]))])
+            old = packer.launcher_entry(old_dir, "launcher.pck", "2026.12.01", {}, 1, "4.7.2")
+            path = os.path.join(new_dir, "launcher.pck")
+            packer.write_pck(path, (4, 7, 2), [packer.Entry(".godot/imported/a.glb-1.scn", scene([8, 9]))])
+            missing = packer.launcher_entry(new_dir, "launcher.pck", "2026.12.04", {"launcher": old}, 1, "4.7.2")
+            self.assertEqual(missing["version"], "launcher-2026.12.04-1")  # no previous file: a new version
+            kept = packer.launcher_entry(new_dir, "launcher.pck", "2026.12.04", {"launcher": old}, 1, "4.7.2", old_dir)
+            self.assertEqual((kept["version"], kept["sha256"]), (old["version"], old["sha256"]))
+            self.assertEqual(packer.sha256_of(path), old["sha256"])
 
     def test_playdata_gets_its_version(self):
         entry = packer.Entry("data/world/exits.json", b'{"exits": []}')

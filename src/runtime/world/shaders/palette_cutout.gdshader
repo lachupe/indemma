@@ -27,10 +27,7 @@ void fragment() {
 	ALBEDO = to_output(dusting(surface_detail(albedo.rgb, world, face, eye), world, face));
 	ALPHA = albedo.a;
 	ALPHA_SCISSOR_THRESHOLD = alpha_cut;
-	if (use_normal_map) {
-		NORMAL_MAP = texture(normal_texture, UV).rgb;
-		NORMAL_MAP_DEPTH = normal_depth;
-	}
+	NORMAL = mapped_normal(NORMAL, VERTEX, UV, UV);
 	ROUGHNESS = 0.94;
 	SPECULAR = 0.15;
 	BACKLIGHT = backlight;

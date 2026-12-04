@@ -1660,10 +1660,7 @@
      "allow": [
       "src/runtime/ground/sight_cone.gd"
      ],
-     "known": [
-      "src/runtime/rooms/model_sight.gd",
-      "src/runtime/world/sight_clear.gd"
-     ],
+     "known": [],
      "removed_by": "FIX.808 (one cone; a deliberate difference becomes a named class in SightCone)"
     }
    ],
@@ -2662,6 +2659,44 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "figure.gait",
+   "sees": "a figure's gait while it moves (walk, jog, run clip and its pace) and its pose again once the walk ends, a rider's mount walking for it",
+   "stage": "6 game",
+   "owner": "src/runtime/bodies/entity_view.gd:move_path",
+   "record": "EntityView.motion, _gait, gait_scale; ended only by EntityView.stop_moving()",
+   "readers": [
+    "src/runtime/bodies/body_actions.gd",
+    "src/runtime/app/walker.gd",
+    "src/runtime/world/room_occupants.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bmotion\\.kill\\(\\)",
+     "allow": [
+      "src/runtime/bodies/entity_view.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.867 (a walk cut without stop_moving() left its gait playing)"
+    },
+    {
+     "pattern": "actions\\.play\\(\"(walk|jog|run)\"",
+     "allow": [
+      "src/runtime/hud/profile_screen.gd",
+      "tools/water_depth_probe.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.867 (the escape run's gait played with no walk to end it)"
+    }
+   ],
+   "guards": [
+    "tests/spammed_moves_gait_smoke.gd"
+   ],
+   "drawn_check": "tests/spammed_moves_gait_smoke.gd (the mount's and the rider's animation clip after moves spammed through the explorer's own step: no gait clip once the last walk ends)",
+   "ticket": "FIX.867",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
