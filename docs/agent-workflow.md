@@ -29,7 +29,7 @@ The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); r
 
 | Job | Where it runs | Model |
 |---|---|---|
-| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks) | this session | the session's |
+| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks), indemma-take-pictures (the second machine's standing job) | this session | the session's |
 | The one builder's jobs: indemma-run-batch, indemma-found-and-bake, indemma-overnight, the indemma-verify-tickets capture, indemma-acceptance | the coordinator's own session; never delegated | the session's |
 | An independent judgement: the indemma-verify-tickets verifier (every picture against the user's words), a review, an adviser | a fresh agent given the evidence, not your conclusion | Opus, high effort; Fable for a call that would stop a ticket, a disputed room, or a special-place prompt before money is spent |
 | Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a fresh worker in its own worktree | Sonnet |
@@ -41,7 +41,7 @@ The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); r
 Rules for every row:
 - A fresh agent only for independent work or an outside view, never for a lookup a few commands answer.
 - Every launch names its model; Sonnet is the default.
-- At most two workers and one adviser at once, each on the goal's critical path; permission to use more CPU is no reason for more.
+- At most two workers and one adviser at once ([how it is counted](#fresh-sub-sessions)), each on the goal's critical path; permission to use more CPU is no reason for more.
 - A worker that hits a usage limit or outgrows its brief commits WIP and a state note; a fresh worker continues from it, never a resume.
 - Brief like a peer: goal, what is ruled out, the files, acceptance and checks; ask for a compact result.
 - Exception (the user, 2026-11-14: "most fixes and mapedits covered asap"): the coordinator may run a few independent
@@ -49,6 +49,77 @@ Rules for every row:
 - A design call that would stop a ticket goes to a Fable adviser (model `fable`); its answer stands, recorded in the
   ticket as "decided by Fable, DATE", and the user may overturn it. Model choice is no requirement; an unavailable
   adviser never blocks.
+
+## Roles
+
+The standing jobs, who holds them and where the procedure is. A role is a session's job, not a machine
+([ADR 0200](adr/0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md)). A session says its role in its
+first line and takes orders only from the role above it (the user, then the coordinator; a passed-on yes of the user's
+needs the quote, ADR 0201). Rules common to all roles are in AGENTS.md; a role's skill adds only what is particular to it.
+
+| Role | Does | Never | Went wrong before | Procedure |
+|---|---|---|---|---|
+| Coordinator (the one builder; one session, either machine) | packages, bakes, lands, pushes `main`, assigns and acknowledges workers, runs the captures, serves the user's acceptance | edits a worker's branch or lands inside its worktree, starts a second bake, does what the classifier refused a worker | ten workers made it a merge router (2026-10-17); a self-made rule carried through three compactions (2026-11-30); a landing committed a worker's open edits (2026-10-16) | [COORDINATOR.md](COORDINATOR.md), indemma-run-batch, indemma-found-and-bake, indemma-overnight, indemma-acceptance |
+| Topic session (interactive, owns one goal) | one goal's features to the end with the user: design, prompts, the look; hands code to workers | lands, bakes, widens to a second goal | findings fixed at once instead of ticketed; follow-up tickets left without an owner (2026-11-07, 36 models) | indemma-start-session, the goal's rows in [goals](plan/goals.md) |
+| Worker (fresh session, own worktree) | one ticket or one problem: code, tests, gate, hand-over of branch and SHA | lands, pushes `main`, bakes, touches another's files, force-pushes a handed-over branch | its own gate passed what an outside read stopped (2026-12-04: quotes in a redaction, a test that could not fail, home paths in fixtures); a red blamed on the branch was main's own; a job that outgrew its brief | indemma-gate-and-hand-over, indemma-task-records, the job's own skill |
+| Asset manager | keeps the catalogues, the release set and the model requests true | places a model nothing wants, deletes in `keep/`, adds a second list | statuses drift from the code; "placed" written before a rule or hand line names the piece | indemma-manage-assets, indemma-request-model, indemma-place-assets |
+| Verifier (a fresh Opus or Fable agent) | reads every picture itself and answers the user's exact words per ticket: pass, fail, or retake with `look_at` | passes weakly, judges a picture that is not of the place, judges from a summary or a green gate | one odd wall and a grey floor passed (MAPEDIT.800); a pass on a room the landing did not change (FIX.791) | indemma-verify-tickets |
+| Picture taker (channel-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
+| Adviser (Fable or Opus, read only) | reads a complex fix, a new fact or a design before hand-over and reports blockers; decides a call that would stop a ticket | edits, lands; is given the conclusion to confirm | handed the author's verdict, it returns it confirmed; waiting for one blocked work (an unavailable adviser never blocks) | [Fresh agents and models](#fresh-agents-and-models) |
+
+A map-edit batch has its own split of these (map-edit coordinator, Sonnet workers, Opus verifier):
+[map-edit process](current/mapedit-process.md).
+
+**Modes.** A session is *interactive* (the user talks to it), *channel-driven* (it takes orders from the file channel,
+indemma-channel: acknowledge every order in a line, read both directions with `channel.sh new`, and re-arm the watch with a
+recurring check, since a watcher expires after about half an hour) or *overnight* (indemma-overnight). A long-lived session
+of any mode keeps its state in files (the ticket record, the channel, the one hand-over file), never only in the
+conversation, and comes back through indemma-start-session after every compaction.
+
+### Fresh sub-sessions
+
+The user, 2026-12-04 ([ADR 0253](adr/0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md)): "all sessions
+should look for creation of fresh agent subsessions with clean context (fresh initialized), which can work on a task for
+some time and then pass the results back. Workers model should be well selected." It makes the table above a duty of every
+role, a long-lived one included, and keeps principles 3 and 4: a fresh agent starts small, so the piece costs its own
+length, not the parent's.
+
+**Hand out** a piece that is self-contained, has a result that can be checked, and whose working output this session does
+not need: a tool or probe branch, a known-cause fix, a review, a bisect or an A/B on a clean worktree, a measurement, a
+whole capture batch with its sheets, bulk records.
+
+**Keep** in the session:
+- a lookup a few commands answer, and a direct follow-up of what the session just built;
+- what is bound to the session: the channel and its acknowledgements, the user's conversation, prompts and the look of
+  pictures, the coordinator's builder jobs;
+- work the one Godot slot serializes: an agent adds no speed there. At most one agent for a whole batch (to keep the
+  pictures and logs out of this context), never one per view, never beside another Godot;
+- work whose detail is the result: the one who judges reads the pictures or the diff itself, never an agent's summary.
+
+**The cap counts the project, not the session**: two workers and one adviser in all (the coordinator's 2026-11-14
+exception stays). A session other than the coordinator runs one sub-session at a time and names it in its
+acknowledgement; more is the coordinator's call. (Fable's reading of principle 3, 2026-12-04; the user has not yet said.)
+
+**A brief holds**, since the agent knows nothing else: the goal with the user's or the ticket's exact words; the base
+commit, worktree and branch; the paths it owns; what is ruled out; the rules it would otherwise break (no bake, no
+landing, no push of `main`, Godot only through the slot, no machine paths in committed files); acceptance and the checks
+to run; when to stop (outgrown or out of budget: WIP commit and a state note); what comes back: branch and SHA, the
+commands run with their exit codes, paths of logs and pictures, what was not done or not checked. A reviewer or verifier
+gets the evidence, never your conclusion.
+
+**Before a result is trusted or passed on**, the receiving session checks: the SHA is on origin and the diff stays in the
+owned paths; the named check on that commit (its gate record, or run again), not the word "green"; the count (N of M
+pictures, rows, files) and a look at a few; the path grep of AGENTS.md principle 7; a red against a clean worktree at
+origin/main before the branch is blamed (2026-12-04: a test's hand copy of a loader had drifted on main); for a complex
+fix an independent read (Opus; Fable when far-reaching) before "PLEASE LAND". What was not checked is passed on as "not
+checked". A refusal by the permission classifier is not retried in other words: another way that needs no refusal (a new
+branch name instead of a force-push), else the user.
+
+**Model**, named in every launch, by the job's row above and never by the parent's model: Sonnet for briefed, checkable
+work (capture runs, sheets, records, a known-cause fix, a tool with a clear spec); Opus for an unknown cause, a bisect
+that needs judgement, cross-system or bake code, and a review or verdict; Fable for a call that would stop a ticket, a
+disputed room, a prompt before money is spent, a far-reaching architecture read, and reviews the user orders. A better
+brief comes before a bigger model.
 
 ## Branches and integration
 
