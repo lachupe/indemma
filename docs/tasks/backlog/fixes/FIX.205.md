@@ -94,4 +94,4 @@ so none of their rooms stands under the land's surface and no floor can show thr
 What stands on the land is each way in's mouth, and the rule that a mouth's front is not under the land holds for every way in
 (tests/entrances_smoke.gd `buried`, `floating`): no recent gate's run lists any of these fronts. The verifier's failure (night shots,
 yellow lines at 8437) asked for daylight pictures, not a change: shots of 8567, 8437, 8565 and 16243 in daylight from the side.
-Headless numbers (each space's display, its rooms' frames, the land at its front's edge): storage/caves/wide-lane4/probe/probe205.log.
+No headless numbers were taken (the probe never got a Godot slot); the verdict rests on the hand records above and entrances_smoke.
