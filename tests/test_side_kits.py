@@ -93,6 +93,46 @@ def laid(rooms, edges, ground):
     return composed, sp.verify(sp.run(world, edges, doc, ground), world, edges, doc, ground)
 
 
+class NoRoomKeeps(unittest.TestCase):
+    """FIX.799 E4: no side is held for "the room's own builders" (the client stood down for those: drawn by nobody); the bake lays it."""
+
+    def test_a_closed_kit_client_side_the_kit_lays_is_its_own_kit_wall(self):
+        rooms, edges = house_map()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        key = "h:north|"
+        doc = {"sides": dict(composed["sides"], **{key: {"reason": "kit_client", "same_as": "elsewhere:north|"}}), "runs": composed["runs"]}     # a twin's record of a side another drawer holds (102652 S)
+        result = sp.run(world, edges, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+        self.assertEqual(result["sides"][key].get("blocker"), sk.KIT)
+        self.assertTrue(result["pieces"].get(key))
+
+    def test_a_kit_wall_lays_round_a_ceded_part_by_its_modules_centres(self):
+        class M:
+            def __init__(self, u):
+                self.u, self.ar = u, 2.0
+        ps = [M(2.0), M(6.0), M(10.0)]
+        self.assertEqual([p.u for p in sp.off_centres(ps, [(5.0, 12.0)])], [2.0])     # FIX.793 S4b: a module goes when its centre lies in the span
+        self.assertEqual([p.u for p in sp.off_centres(ps, [(3.0, 5.0)])], [2.0, 6.0, 10.0])     # one overlap test only: its reach does not count
+        self.assertIs(sp.off_centres(ps, None), ps)
+
+    def test_a_plates_course_is_laid(self):
+        rooms, edges = border_room()
+        world = cb.make_world(rooms)
+        world["plates"] = {}
+        composed = sc.compose(world, edges)
+        key = next(k for k, r in composed["sides"].items() if "blocker" in r)
+        doc = {"sides": dict(composed["sides"], **{key: dict(composed["sides"][key], plate=True)}), "runs": composed["runs"]}
+        result = sp.run(world, edges, doc, ground_of(lambda X, Y: 10.0 + 0.0 * X))
+        self.assertTrue(result["pieces"].get(key))
+        self.assertNotIn(key, result["held"])
+
+
+def border_room():
+    rooms = {"f": room(0, 0)}
+    return rooms, [closed("f", s) for s in ("north", "east", "south", "west")]
+
+
 class Choice(unittest.TestCase):
     def test_every_face_plain_and_on_the_land_lays_the_kit(self):
         world = {"rooms": {"f": room(0, 0), "c": room(1, 0)}}
@@ -515,6 +555,13 @@ class InAWay(unittest.TestCase):
             self.assertLess(covered(walls, self.g.L), 0.5, u)                  # no gap
             self.assertEqual(left, [], u)                                      # nothing for FIX.496's census to exempt
             self.assertEqual(over, {"over": {self.KEY: ["other"]}} if self.hits(ps, w).size else {}, u)
+
+    def test_stands_is_the_predicate_lay_lays_by(self):
+        """FIX.793 S4b: side_kits.stands() answers before laying what lay() lays (a wall a way runs along lays nothing), and writes nothing."""
+        for w in (corridor(self.g, self.g.L / 2.0, along_side=True), corridor(self.g, self.g.L / 2.0), corridor(self.g, 2.0, bridge=True)):
+            index = {(int(math.floor(w["cx"] / cb.CELL)), int(math.floor(w["cy"] / cb.CELL))): [w]}
+            for shared in (None, lambda way: True):
+                self.assertEqual(sk.stands(sp, self.g, self.rec, self.ground, index, shared), bool(sk.lay(sp, self.g, self.rec, self.ground, index, [], {}, shared)))
 
     def test_a_side_with_no_exit_opens_for_the_way_of_a_room_on_its_own_rectangle(self):
         # two rooms the layout draws as one place (a twin): the other's exit is a real way out of the place the wall stands in
