@@ -243,6 +243,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
+    extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)     # FIX.731: the settle input's (WayRules.small_plate_reach())
     # FEAT.287: the special places (gems_hand.json) whose beds the surface lays (bake/socket_bed.py), their rooms by the bake's ids
     from bake import hand_layers
     id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}

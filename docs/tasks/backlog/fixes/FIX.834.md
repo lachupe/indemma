@@ -47,6 +47,15 @@ pair after the package bake; the whole room judged in pictures.
   exit.record 'bent' marker from FIX.833; no layout change.
 - The coordinator, 2026-12-03: pairs `101441:west` and `102847:east` are the storey class (an upper storey's wall counted against a way
   below it), handed to the side stage (Cities); no layout change.
+- `112399:south|` over `112397:north|`: unmapped exit, FIX.833 (112397's north is a hidden door flagged UNMAPPED, no far room: its void
+  record); no layout line.
+- Batch 3 (Fix.834 worker, 2026-12-04, `tools/place_by_hand/fix834_layout_3.json`): the release bake's header on main lists 14 pairs, not
+  the S4a trial's 56 (the 32 storey-apart pairs and 36 other one-face rows of the table are no longer listed). Of the 14: 113265 kept (above);
+  9 pairs fixed by 8 rooms drawn half a cell (or a quarter: 36324) off the way's face: 11537, 115782, 121065, 123178, 1621, 36324 (both
+  faces), 37267, 37921. Left: 5584 south (the user's own MAPEDIT.16 line, the courtyard two cells deep, question below), 17846 north (the
+  user's MAPEDIT.340 instance line; a forced apply would overwrite it), 93651 east (the MAPEDIT.1320 sentry-box model sits on the cell, and
+  halving the river room 11846 instead would hole the river), 17487 south (the hatch and well stack of 17496, 110064 and 110062 leaves no
+  free half cell).
 
 ### The 20 crossings by a way of two rooms (first)
 
@@ -145,6 +154,12 @@ pair after the package bake; the whole room judged in pictures.
 | `99009:south|` | `17840:north|` |
 | `99010:north|` | `123146:south|` |
 | `rest:south/37325#0` | `37392:north|` |
+
+## Question for the user
+
+- 5584 south: your MAPEDIT.16 line draws the Old Courtyard two cells deep, down to the Tower Stairwell (5587), whose way north climbs to the
+  Tower's Second Floor (5630) across the courtyard's south wall. Keep the courtyard two deep (the wall stands over the stair, the pair stays
+  listed), or draw it one cell deep so the stair climbs over the free cell under 5630?
 
 ## Handoff / resume
 
