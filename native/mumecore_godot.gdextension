@@ -14,7 +14,7 @@ windows.x86_64 = "res://native/bin/mumecore_godot.dll"
 ; Windows: cross-compiled with MinGW-w64 by tools/release/native.sh --platform=windows (FEAT.418, ADRs 0182 and 0189),
 ; with Qt 6 Core, libgcc, libstdc++ and winpthread linked in statically: nothing but Windows' own DLLs is needed, no
 ; Qt6Core.dll beside it. A checkout has no Windows build; only a release does.
-; macOS: a universal (arm64;x86_64) build against Qt 6 Core's framework (the Qt online installer's macos kit or Homebrew
-; qtbase); install_name @rpath/QtCore.framework, the dylib's rpath @loader_path/../Frameworks (or @loader_path), QtCore.framework
-; bundled in the .app's Frameworks and signed with it.
-; macos = "res://native/bin/libmumecore_godot.dylib"
+macos = "res://native/bin/libmumecore_godot.dylib"
+; macOS: ONE universal (arm64 and x86_64) dylib built on a Mac by tools/release/native.sh --platform=macos (FEAT.426), Qt 6
+; Core linked in statically like the others (no QtCore.framework ships), ad-hoc signed. A checkout has no macOS build;
+; only a release does.

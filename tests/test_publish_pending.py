@@ -80,7 +80,11 @@ class PublishPending(unittest.TestCase):
         publishes the verified world; no hand-run release.sh."""
         code, out, log = self.go(pending=4)
         self.assertEqual(code, 0, out)
-        self.assertEqual(self.release_calls(), ["release --run --no-found --no-push --from=10"])
+        calls = self.release_calls()
+        self.assertEqual(len(calls), 1, calls)
+        # the verify only: from step 10, no push, and (FIX.900) no keep folder that would push a release's keep out
+        for word in ("--run", "--no-push", "--from=10", "--no-keep"):
+            self.assertIn(word, calls[0].split())
         self.assertIn("the release verify here", out)
         self.assertIn("push --take-mine --only=world", out)
         self.assertIn("resumed push", log[0])
@@ -91,6 +95,15 @@ class PublishPending(unittest.TestCase):
         self.assertEqual((code, log), (2, ["base"]), out)
         self.assertNotIn("push --take-mine", out)
         self.assertIn("stops", out)
+
+    def test_a_release_that_did_not_run_its_verify_is_named_by_its_exit(self):
+        """FIX.900: release.sh refused (75 beside a package, 5 usage) is not a failed verify; the stop names the code."""
+        for refused in (5, 75):
+            code, out, log = self.go(pending=4, release=refused)
+            self.assertEqual((code, log), (2, ["base"]), out)
+            self.assertIn("release.sh exit %d" % refused, out)
+        code, out, _log = self.go(pending=4, release=1)
+        self.assertNotIn("release.sh exit", out)
 
     def test_an_unverified_stale_world_is_left_to_the_landing_bake(self):
         """FIX.852: the fix branch changed an input: nothing verified or sent here; land.sh --bake bakes the stale stages

@@ -50,8 +50,8 @@ class Piece:
         self.role = role
 
 
-def passes(pieces=None, held=None, sides=None, land=()):
-    return {"pieces": {k: [Piece(r) for r in rs] for k, rs in (pieces or {}).items()}, "held": dict(held or {}), "sides": dict(sides or {}),
+def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
+    return {"over_wall": dict(over_wall or {}), "pieces": {k: [Piece(r) for r in rs] for k, rs in (pieces or {}).items()}, "held": dict(held or {}), "sides": dict(sides or {}),
             "land": list(land), "city": [], "interface": []}
 
 
@@ -141,6 +141,14 @@ class Owner(unittest.TestCase):
         self.assertEqual(answers[KEY]["hinge"], "a")
         self.assertEqual(unseated, [(KEY, "a")])
         self.assertEqual(unlaid, [(KEY, "seat unlaid")])
+
+    def test_a_way_marking_another_rooms_wall_stands_in_that_wall(self):
+        # FIX.833 call A: the wall wins and the way is its marker; no seat course of its own is asked
+        res = passes(pieces={"c:east|": ["core", "core"]}, held={KEY: "over_wall"}, over_wall={KEY: "c:east|"},
+                     sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}, "c:east|": {"blocker": "drystone_wall"}})
+        answers, unseated, unlaid = walls(res)
+        self.assertEqual(answers[KEY]["faces"]["a"]["wall"], "course:drystone_wall")
+        self.assertEqual((unseated, unlaid), ([], []))
 
     def test_a_doorless_way_has_no_seat_and_no_frame_without_a_course(self):
         rows = {KEY: dict(leaf_row(), leaf={"kind": "none"})}

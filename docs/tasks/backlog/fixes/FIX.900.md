@@ -1,11 +1,14 @@
 ---
 id: "FIX.900"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+landed: "e5e6776ffdf0 2026-12-04"
 ---
 
 # FIX.900 — Landing tools round 2: land.sh refuses a fresh world with world-pending 4; facts.py check after the script merge
@@ -43,9 +46,26 @@ Proposed priority P2; S bundle.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (text only, from storage/coordinator/FABLE-LEFTOVERS.md)
-Commit: none (record only)
-Implemented: nothing
-Validation: none
-Next action: check each item against main, then one small tools branch.
-Blockers / unverified: which items the lane sessions already did.
+Updated: 2026-12-04 (worker, branch fix/900-landing-tools-2)
+Commit: the branch's FIX.900 commit
+Implemented: none of 1-5 was on origin/main or any origin branch before this (git grep). 1: land.sh refuses a fresh data/world
+whose `store_check.py world-pending` is 4 (exit 5, nothing pushed). 2: `tools/facts.py check` after every merge in land.sh
+(rebuild_todo, both merge points; exit 1) and after the branch merges in land_package.sh (fail before found/preflight/bake).
+3: publish_pending.sh's verify runs with --no-keep and names `release.sh exit N` when N is not 1. 4: landing.md Exit line has 6
+and 7 (and the two new refusals); skill indemma-run-batch says a land job ending 7 is landed.
+Not done: 5 (the gate's queue place during the compile check): quick_gate.sh has no gate queue yet; FIX.899 builds the gate-token
+FIFO and its acceptance already holds this point, so it stays there (one writer). 6 (a test of land_package's exit 7; FIX.740 for
+a detached shared checkout): not in this round's list, left open.
+Validation: tests.test_landing (44, new tests red on main's land.sh), tests.test_publish_pending (9), test_agent_skills,
+test_facts_merge, test_package_culprit; bash -n; facts.py check. Lands alone (R3).
+Next action: land alone. On arch, from a worktree of this branch: `tools/land.sh --session="FIX.900 check" --gate --dry-run` (the world-pending check on a real data/world and its cost; the facts check after the merge).
+Blockers / unverified: land_package.sh's facts check has no end-to-end test (the package script is not run by tests); land.sh's is.
+
+Follow-up (fix/900b-landing-tools-followup, from the Fable read of 3f4879e46): the refusal now covers `world-pending` 0 as well as 4
+(verified but unrecorded: landing it puts the new world's files on main beside the old pack's record, the FIX.671 state) and names
+`tools/publish_pending.sh NAME` or `land_package.sh --resume NAME`, not a bare `release.sh --from=10` verify; the facts check runs
+only when the merge result differs from main in `docs/contracts/facts.json` or a `*.py`/`*.gd` under `bake/`, `tools/`, `src/`
+(~25 s, it ran in every round and again under the push lock); a refusal under the lock exits 1 with the branch back at the tested
+tree (it printed "merge conflicts" and exited 4 after three rounds); tests assert the refusal text, cover world-pending 0 and 3, and
+pin the check's scope. Left as nits: the check reads the worktree, not git; land_package's facts-check.log is overwritten on a
+resume. Aside for whoever owns it: the shared checkout reports `world-pending` 3 ("not one world") while `bake/stale.py` says fresh.

@@ -1572,7 +1572,9 @@ def report_text(result):
     if result.get("listing"):
         lines.append("T0 listing (S4 K2; reported, not failing): closed sides by why they have no piece: " + ", ".join("%s %d" % kv for kv in sorted(result["listing"].items(), key=lambda kv: -kv[1])))
     if "unseated" in result:
-        lines.append("leaf ways whose seat stands no wall (FIX.907, tests/leaf_seat_ratchet.json): %d%s" % (len(result["unseated"]), "  e.g. " + ", ".join("%s %s" % kv for kv in result["unseated"][:6]) if result["unseated"] else ""))
+        lines.append("leaf ways whose seat stands no wall (FIX.907, tests/leaf_seat_ratchet.json): %d%s; of them a seat course unlaid: %d%s" % (
+            len(result["unseated"]), "  e.g. " + ", ".join("%s %s" % kv for kv in result["unseated"][:6]) if result["unseated"] else "",
+            len(result.get("seat_unlaid") or ()), "  " + ", ".join(k for k, _ in result["seat_unlaid"]) if result.get("seat_unlaid") else ""))
     for t in FAILURES:
         lines.append("%s failures: %d%s" % (t, len(f.get(t, ())), "  e.g. " + ", ".join(str(x) for x in f[t][:6]) if f.get(t) else ""))
     return "\n".join(lines) + "\n"
@@ -1625,8 +1627,9 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
     whose own record lays a closing side and laid nothing (T8))."""
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city = {}, {}, {}, set(), set()
+    pieces, recs, held, land, city, over = {}, {}, {}, set(), set(), {}
     for r in passes:
+        over.update(r.get("over_wall") or {})
         for k, ps in (r.get("pieces") or {}).items():
             pieces.setdefault(k, []).extend(ps)
         for k, rec in list((r.get("composed") or {}).items()) + list((r.get("sides") or {}).items()):
@@ -1648,7 +1651,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
             if held.get(k) in MODEL_HELD:
                 portal = str(((edges_by_key.get(row["key"]) or {}).get("portal") or {}).get("space") or "")
                 return "model:" + (portal or str(face.get("frame") or "world")), "worked", None
-        for k in keys:
+        for k in [over.get(k) for k in keys if over.get(k) and over.get(k) != k] + keys:     # a way that is another room's wall's marker (FIX.833 call A): that wall
             stood = [p for p in pieces.get(k, ()) if p.role not in CLOSING_OFF]
             if stood:
                 rec = recs.get(k) or {}
@@ -1679,7 +1682,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
             if walls[hinge] == "none":
                 unseated.append((key, hinge))
                 rec = recs.get(own[hinge] or "") or {}
-                if own[hinge] and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
+                if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
     return answers, unseated, unlaid
@@ -1720,7 +1723,11 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
     result["way_through"] = through      # FIX.833: a yard's face onto a house drawn inside its cell is walked through the house's side: its corridor (ways_doc())
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through)      # FIX.907: face.wall and the seat, from what was laid
-    result["failures"]["T8"] += unlaid      # a seat whose own record closes its side and laid nothing (Fable: an unlaid seat course is T8)
+    result["seat_unlaid"] = unlaid      # a seat whose own record closes its side and laid nothing (Fable: an unlaid seat course is T8): T8 once the ratchet is 0
+    if seat_ceiling() == 0:
+        result["failures"]["T8"] += unlaid
+    else:
+        result.setdefault("warnings", Counter())["T8_seat_unlaid"] += len(unlaid)      # counted under tests/leaf_seat_ratchet.json until it reaches 0
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))          # T0's listing (S4 K2): reported, not failing yet
     result["receipts"] = hand_lines(result, framed, overlays_dir, hand_receipts.new_book() if book is None else book)

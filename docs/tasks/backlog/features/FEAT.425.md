@@ -55,3 +55,32 @@ Implemented: the plan (this record)
 Validation: none
 Next action: after the launcher's first part, the Linux and Windows jobs
 Blockers / unverified: none for Linux and Windows; macOS waits (FEAT.426)
+
+### Slice 1 (2026-12-04, branch ci/release-pipeline): the Linux and Windows CI runs and the native store
+
+- What runs: `.github/workflows/release.yml` on a `v*` tag and by hand (`gh workflow run release.yml --ref BRANCH
+  [-f libs_ref=REF]`). Per platform: key (builder registry digest + indemma-libs commit + tracked native sources + flags,
+  `tools/release/native_store.py key`), fetch from the store or pull the builder and build (`native.sh --no-fetch`; Windows
+  with wine's load check), the checks (x86_64 ELF/PE, entry symbols, COFF stamp 0, no Qt/libstdc++/MinGW runtime), a
+  30-day artifact; the `store` job adds missing tarballs to the draft `ci-native`; on a tag, `draft` attaches the libraries.
+- Where results live: the draft release `ci-native` of lachupe/indemma (assets `native-<platform>-<key16>.tar.gz` and
+  `.sha256`, newest 20 per platform), and each run's artifact. A draft, not a prerelease and not the registry: every
+  reader already has access (GITHUB_TOKEN contents: write; gh on the test machine), no tag, never seen by players or the
+  launcher; actions/cache is branch-scoped and unreadable outside Actions, and the build is minutes (Qt is in the image).
+- `tools/release/native.sh` (so build.sh) fetches the stored libraries for its key, sums and key checked, else builds;
+  on the test machine a fetch takes about 3 s per platform.
+- Runs: 47381993256 (build + store, 6 min 23 s: linux 3 min 35 s, windows 5 min 57 s incl. wine); 47383246769 (the same
+  key, store hit, no pull and no build: 37 s); tag path with the throwaway v0.0.0-ci.1, run 47383431151 (58 s, store
+  hit, draft created with the six libraries and SHA256SUMS.native; the draft and the tag deleted afterwards).
+- Same bytes: CI's six libraries and loadcheck.exe equal the test machine's native.sh builds at indemma-libs c1952498ac78
+  (linux cbf841d1/8292d9c7/74a6f4ae, windows aff7ebb1/3f3b985b/d298a34b).
+- Fixed on the way: the builder packages were private and not granted to the repository (every CI pull "denied"): one
+  package `ghcr.io/lachupe/indemma-builder:<platform>-qt6.12.0`, connected to the repository, Actions read access
+  granted by the user; push_builders.sh pushes there, native.sh pulls it before compiling Qt. Qt's rcc wrote resource
+  files' mtimes into libmumecore_godot (Linux and Windows bytes changed with each checkout; QT_RCC_SOURCE_DATE_OVERRIDE=1).
+  The runner's wine (symlinked wine64 could not find its loader), objdump (no PE export table: exports now read in
+  Python), Python 3.12's argparse (positional after an option), the store job needing indemma-libs.
+- The startup failure of run 47237192025 (2026-12-04 00:33) was not the workflow file: a `create` event the workflow does
+  not listen to, filed by GitHub under a placeholder "BuildFailed" workflow; the same file runs by hand.
+- Open: indemma-libs is not pinned (CI builds `main` or `libs_ref`); four unused packages (indemma-linux-builder,
+  indemma-windows-builder, indemma/linux-builder, indemma/windows-builder) for the user to delete. Next: macOS (FEAT.426).
