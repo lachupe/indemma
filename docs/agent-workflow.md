@@ -29,7 +29,7 @@ The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); r
 
 | Job | Where it runs | Model |
 |---|---|---|
-| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks) | this session | the session's |
+| Short jobs that need this session's context: indemma-context-check, indemma-report, indemma-channel, indemma-cleanup, indemma-task-records, indemma-where-files-go, indemma-gate-and-hand-over, indemma-request-model, indemma-start-session, indemma-goals, indemma-roadmap, indemma-intake-requests, indemma-prioritize (a few tickets), indemma-apply-finds (the review), indemma-manage-assets (a catalogue update), indemma-live-play (when the user asks), indemma-take-pictures (the second machine's standing job) | this session | the session's |
 | The one builder's jobs: indemma-run-batch, indemma-found-and-bake, indemma-overnight, the indemma-verify-tickets capture, indemma-acceptance | the coordinator's own session; never delegated | the session's |
 | An independent judgement: the indemma-verify-tickets verifier (every picture against the user's words), a review, an adviser | a fresh agent given the evidence, not your conclusion | Opus, high effort; Fable for a call that would stop a ticket, a disputed room, or a special-place prompt before money is spent |
 | Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a fresh worker in its own worktree | Sonnet |
@@ -49,6 +49,24 @@ Rules for every row:
 - A design call that would stop a ticket goes to a Fable adviser (model `fable`); its answer stands, recorded in the
   ticket as "decided by Fable, DATE", and the user may overturn it. Model choice is no requirement; an unavailable
   adviser never blocks.
+
+## Roles
+
+The standing jobs, who holds them and where the procedure is. A session says its role in its first line and takes orders
+only from the role above it (the user, then the coordinator).
+
+| Role | Does | Never | Procedure |
+|---|---|---|---|
+| Coordinator (the one builder, on the integrator machine) | packages, bakes, lands, pushes `main`, assigns and acknowledges workers, serves the user's acceptance | edits a worker's branch, bakes twice | [COORDINATOR.md](COORDINATOR.md), indemma-run-batch, indemma-found-and-bake, indemma-overnight, indemma-acceptance |
+| Worker (fresh session, own worktree) | one ticket or one problem: code, tests, gate, hand-over of branch and SHA | lands, pushes `main`, bakes, touches another's files | indemma-gate-and-hand-over, indemma-task-records, the job's own skill |
+| Asset manager | keeps the catalogues, the release set and the model requests true | places a model nothing wants, deletes `keep/` | indemma-manage-assets, indemma-request-model, indemma-place-assets |
+| Verifier (a fresh Opus or Fable agent) | judges every picture against the user's exact words: pass, fail or retake with `look_at` | passes weakly, judges a picture that is not of the place | indemma-verify-tickets |
+| Picture taker (the second machine, laptop) | renders the views it is given on the commit it is told and delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | indemma-take-pictures |
+| Adviser (Fable or Opus, read only) | reads a complex fix or a design before hand-over and reports blockers | edits | [Fresh agents and models](#fresh-agents-and-models) |
+
+Modes of operation: a session is **interactive** (the user talks to it), **channel-driven** (a machine's agent that
+takes orders from the file channel, indemma-channel) or **overnight** (indemma-overnight). Rules common to all roles are in
+AGENTS.md; a role's skill adds only what is particular to it.
 
 ## Branches and integration
 
