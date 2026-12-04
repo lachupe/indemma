@@ -57,6 +57,26 @@ palette × frame level for the user's look.
 - Fable's review: `<storage>/fable-1203-review/THEME.md` (census: 305 const reads in 52 files, 108 colour literals).
 - Order (the Coordinator, relaying the user): UI and HUD work one item at a time, after the UI package (FEAT.475) lands.
 
+## Answer 2026-12-04 (the palettes offered)
+
+Shown the side-by-side picture and the wizard step (<storage>/fable-1203-review/palettes-side-by-side.png,
+wizard-choose-look.png, drawn by make_previews.py there), the user: "Ok, claude and westmarch looks very much similar,
+remove claude. make westmarch default offer 3 for selection". So: Westmarch is the default palette; the wizard and
+Settings › Appearance offer three, Westmarch, Imladris and Gondor, as cards side by side (the wizard picture is the
+reference); "Claude" (today's charcoal) is removed as a choice, and a profile that chose it moves to Westmarch.
+Classic is not among the three offered. The frame level stays Ruled by default (Plain, Ruled, Ornate).
+This replaces the earlier request to keep "Claude" (2026-12-03: "Just for fun, keep the theme and style "Claude" with
+current values").
+
+## Answer 2026-12-04 (ornaments)
+
+The user asked for ornament directions by people: "I'd offer similar direction - elven, dwarven, numenor, may be later
+to follow with orcish, troll or just one dark lord, whatever". Shown three styles on the three palettes
+(<storage>/fable-1203-review/ornaments.png, drawn by make_ornaments.py), the user: "The ornaments do not fit much i
+think. Lets skip them for now". So slice 5 (frames: decoration files, corner pieces, ornate level) is skipped for now;
+the palettes' plain frame stays. Whether the red first letter and the head rule (the Ruled level) stay is open; until
+asked, nothing beyond today's frame is built.
+
 ## Handoff / resume
 
 Updated: 2026-12-03 (CET)

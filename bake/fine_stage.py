@@ -70,6 +70,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     settled = {}
     if settling_file:
         settling = settling_of(settling_file, rooms, coarse, box, texels, width, (solved or {}).get("house_rooms") or ())
+        made["way_down_reach"] = settling.way_down_reach      # FIX.731: the planes stage grows a way down's core to it (planes_region)
         start = {spec["id"]: spec["f"] for spec in specs if spec["id"] in settling.cell}
         clock.lap("settling_of")
         result = settle_surface(settling, start)

@@ -66,6 +66,8 @@ class Settling:
         self.sea_rooms = set(facts.get("sea_rooms", []))
         # the rooms of open water the game wades, not swims (MapTerrain.waded(): a pool or a creek's run alone among the land)
         self.waded = set(str(i) for i in facts.get("waded", []))
+        # FIX.731: how far a way down's plate must reach to hold the small kind's opening (WayRules.small_plate_reach()); 0 in an older file
+        self.way_down_reach = float(facts.get("way_down_reach", 0.0))
         self.under = {}
         self.under_order = []
         for river, bridge, one, other in facts.get("under", []):

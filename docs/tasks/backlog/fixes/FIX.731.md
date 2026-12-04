@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/plate-holds-opening-731"
 ---
 
 # FIX.731 — B10a follow-up: a plate grows to hold its way-down opening only where the land already lies at its floor (growth removed 11-30: it cut the land, seams)
