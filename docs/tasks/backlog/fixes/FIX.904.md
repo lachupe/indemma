@@ -27,7 +27,7 @@ test_wayin_drawn; one look at 11595 N after the bake.
 ## Decisions and evidence
 
 Night plan 12-03 Q4; the user's words above. The user overturned Fable's `water_rock` default for this case (a way under a bridge only;
-a way at water with no bridge keeps `water_rock`): ADR 0248.
+a way at water with no bridge keeps `water_rock`): ADR 0249.
 
 ## Handoff / resume
 
@@ -37,7 +37,7 @@ Implemented: the word `abutment_opening` (bake/mouth_choice.py drawn_table() via
 heights.json `fixed`, or a framed room of water with a dry room of its frame straight over it, or the land stage's reason "under a
 bridge"); the game draws it (CaveMouth.build_abutment_opening(): OpeningDark.arch_fan(), the upright dark fan moved out of
 Waterfalls.opening_mesh() so both use one drawer, on a block of the abutment's stone from BridgeAbutment.DEPTH back to the side line).
-The user overturned Fable's water_rock default for this case (ADR 0248). Census (2026-12-04 world): 12 water_rock rows, 2 under a deck:
+The user overturned Fable's water_rock default for this case (ADR 0249). Census (2026-12-04 world): 12 water_rock rows, 2 under a deck:
 11595 N (Tharbad) and 7349 S; both become abutment_opening at the next bake.
 Validation: test_wayin_drawn, test_mouth_relief, facts check; cave_mouths_smoke (made-up abutment_opening_rule) alone; with the two rows
 patched by hand into the world's mouth_seats.json (restored after): cave_mouths_smoke and rules_build_smoke.

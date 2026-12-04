@@ -1,4 +1,4 @@
-# 0248 — A cave way under a bridge is a dark opening in the abutment
+# 0249 — A cave way under a bridge is a dark opening in the abutment
 Status: accepted
 Date: 2026-12-04   Decided by: the user via the coordinator
 Tags: caves, entrances, water, bridges   Tickets: FIX.904
