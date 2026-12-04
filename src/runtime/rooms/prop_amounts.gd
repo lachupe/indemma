@@ -17,6 +17,10 @@ extends RefCounted
 ## The pieces of few, many and littered are spares: a copy that finds no place is left out. The count goes by a hash of the room's
 ## key and the item, so the same room stands the same pieces every time.
 
+## The key on a spare copy of a scattered or littered item (expand()): the dial's t at which it has thinned out
+## (PiecePlacer.thinning(); DialRanks.thin() keeps it on its room, DialFollow draws it).
+const DIAL_END: String = "dial_end"
+
 ## How a littered copy may stand: kinds placed on these (the floor's), not on a wall, on water or along a length.
 const STREWN_PLACES: Array[String] = ["edge", "corner", "quadrant", "middle", "approach"]
 
@@ -54,9 +58,13 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		if how["class"] == PiecePlacer.LITTERED and not strewn:
 			how = PiecePlacer.amount(PiecePlacer.MANY)
 		var pieces: int = PiecePlacer.pieces(how, int(spec.get("scatter_max", 1)), cells, seed_of(key, item))
+		# on the dial: a scattered or littered item's spares thin out as the camera draws back (PiecePlacer.thinning(), FIX.754)
+		var ends: PackedFloat32Array = PiecePlacer.thinning(how, pieces)
 		for copy: int in range(1, pieces):
 			var twin: Dictionary = item.duplicate()
 			twin["amount_copy"] = copy
+			if ends[copy] < INF:
+				twin[DIAL_END] = ends[copy]
 			twin["id"] = "%s~%d" % [item["id"], copy]
 			twin["place_key"] = "%s~%d" % [item.get("place_key", item["id"]), copy]
 			if how["class"] == PiecePlacer.COUNTED:

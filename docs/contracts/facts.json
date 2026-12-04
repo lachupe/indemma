@@ -2438,6 +2438,44 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "prop_piece.floor_clear",
+   "sees": "a prop's flat faces never lie in the plane of the floor it stands on (a flower bed's patch, a fountain's base, a rug): no flicker where they meet",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/floor_clear.gd:lift",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/bodies/object_view.gd",
+    "src/runtime/bodies/object_variety.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/prop_floor_clear_smoke.gd (every kind, look and model built through MapProps.place(), its drawn faces against the floor's plane and each other)",
+   "ticket": "FIX.571",
+   "state": "settled"
+  },
+  {
+   "id": "prop.amount_dial",
+   "sees": "how many of a scattered or littered prop's pieces show as the camera draws back: all near, 1/near of them far; a counted prop never changes",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/piece_placer.gd:thinning",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/prop_amounts.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/dial_ranks.gd",
+    "src/runtime/world/dial_follow.gd",
+    "src/runtime/rooms/distance_dial.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [],
+   "drawn_check": "tests/prop_amount_dial_smoke.gd (the copies expand() makes for every kind that scatters, shown near and far through DistanceDial.faded_at(); DialRanks.size_thinned() hides a held prop far and shows it near)",
+   "ticket": "FIX.754",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
