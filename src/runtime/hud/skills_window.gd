@@ -378,13 +378,13 @@ func tip_card(text: String) -> Control:
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		image.custom_minimum_size = Vector2(TIP_ICON, TIP_ICON)
 		head.add_child(image)
-	var name_label: Label = HudStyle.label(title, HudStyle.SMALL_SIZE, HudStyle.ACCENT)
+	var name_label: Label = HudStyle.label(title, HudStyle.SMALL_SIZE, &"accent")
 	name_label.name = "Name"
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(name_label)
 	var rest: String = text.substr(title.length() + 1) if text.length() > title.length() else ""
 	if not rest.is_empty():
-		var body: Label = HudStyle.label(rest, HudStyle.TINY_SIZE, HudStyle.TEXT)
+		var body: Label = HudStyle.label(rest, HudStyle.TINY_SIZE, &"text")
 		body.name = "Body"
 		rows.add_child(body)
 	return card

@@ -49,7 +49,8 @@ class NoKeyTable(unittest.TestCase):
         with open(os.path.join(ROOT, "data", "profiles", "default", "bindings.txt"), encoding="utf-8") as handle:
             lines = [line.strip() for line in handle if line.strip() and not line.startswith("# ") and line.strip() != "#"]
         self.assertTrue(lines)
-        self.assertEqual([line for line in lines if not line.startswith("#bind ")], [])
+        # `#list` lines are the bindings language too (FEAT.478: the options a `#cycle` key steps through).
+        self.assertEqual([line for line in lines if not line.startswith(("#bind ", "#list "))], [])
 
     def test_the_lint_sees_the_old_way(self):
         self.assertTrue(found_in([("x.gd", "var keys: KeyMap = KeyMap.new()")]))

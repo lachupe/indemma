@@ -30,9 +30,9 @@ const ELSEWHERE: String = ("No inn here: only renting at an inn keeps your equip
 ## "asking" (the innkeeper's offer on its way), "offer", "renting", "elsewhere", "quit1", "quit2".
 var step: String = ""
 
-var title := HudStyle.label("Log off", HudStyle.WINDOW_SIZE, HudStyle.TITLE)
-var text := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.TEXT)
-var detail := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.DIM)
+var title := HudStyle.label("Log off", HudStyle.WINDOW_SIZE, &"title")
+var text := HudStyle.label("", HudStyle.SMALL_SIZE, &"text")
+var detail := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var rent_button := Button.new()
 var drop_button := Button.new()
 var quit_button := Button.new()

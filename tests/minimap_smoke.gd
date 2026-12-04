@@ -638,7 +638,7 @@ func mine_checks(path: String) -> void:
 	check(minimap.room_at(cell_point(minimap, near)) == below and world.coordinate(below).z == 0,
 		"and one on a room of z 0 behind it, for that room: %s at %s" % [below, near])
 	# z 1's rooms stand as far north as y -50 and as far west as x 33 (744 is at 36, -51); z 0's go on.
-	var extent: Dictionary[int, Rect2i] = Minimap.extents(world)
+	var extent: Dictionary[int, Rect2i] = minimap.source.extents(minimap.source.shown)
 	var level: Rect2i = extent[1]
 	minimap.set_pan(Vector2(-100.0, 100.0))
 	check(minimap.pan.x < float(level.position.x - cell.x) and minimap.pan.y > float(level.end.y - 1 - cell.y),

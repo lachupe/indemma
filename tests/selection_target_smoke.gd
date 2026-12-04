@@ -38,6 +38,17 @@ func migration() -> void:
 		"a profile migrated before gets only the new pass: %s" % bound)
 	AtomicFile.write_text(folder.path_join("bindings.txt"), "#bind Right on mob=#examine_dialog $mob\n")
 	check(RulesMigration.run(folder).is_empty() and FileAccess.file_exists(folder.path_join(RulesMigration.MARK_EXAMINE)), "and it runs once")
+	# FEAT.478's pass: the deleted `#window transcript` and `#hints` in a player's own lines.
+	var cycled: String = ROOT.path_join("migrate478")
+	DirAccess.make_dir_recursive_absolute(cycled)
+	for mark: String in [RulesMigration.MARK, RulesMigration.MARK_EXAMINE]:
+		AtomicFile.write_text(cycled.path_join(mark), "done before FEAT.478\n")
+	AtomicFile.write_text(cycled.path_join("bindings.txt"), "#bind F7=#window transcript\n#bind hold:Alt=#hints\n#bind F8=#window map\n")
+	RulesMigration.run(cycled)
+	var rebound: String = FileAccess.get_file_as_string(cycled.path_join("bindings.txt"))
+	check(rebound.contains("F7=#cycle view") and rebound.contains("#bind Alt=#peek reveal") and rebound.contains("F8=#window map")
+		and not rebound.contains("#hints") and not rebound.contains("#window transcript"),
+		"the deleted #window transcript and #hints become #cycle view and #peek reveal: %s" % rebound)
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)

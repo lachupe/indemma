@@ -6,6 +6,40 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — The cave shell's kept tasks are found again whatever number of processes baked them (a busy machine baked two storeys twice).
+
+## 2026-12-04 — Cave halls get their masonry facts from a plain found run
+
+## 2026-12-04 — Bake: stage 2 reads stage 1's surface back again and the cave shell keeps its unchanged caves (about 4 minutes less a release once warm).
+
+## 2026-12-04 — Walls: each stretch of a side is laid by one owner chosen before anything is laid, a miniature or instance behind it first; no double walls and no wall taken away after laying.
+
+## 2026-12-04 — The house models a rule chose now live in their own census layer under the user's hand layer; pictures unchanged.
+
+## 2026-12-04 — A found run may record masonry and chamber facts (FIX.816).
+
+## 2026-12-04 — The cave drawer's word lists are named whole, so the word-list check sees them (FIX.816).
+
+## 2026-12-04 — Moria's passages and mines read as hewn rock are drawn as cut rock; its halls keep the dwarven kit (FIX.816).
+
+## 2026-12-04 — Who draws a cave room (the rock shell or its builder's walls) is decided once, by the masonry rule, and recorded; tunnels whose readings say hewn rock or dug are cut rock where no place states its walls
+
+## 2026-12-04 — Buildings drawn where they stand take their model from their words as every house does; in the Shire a hole only where the words say hole, burrow, bank or smial
+
+## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
+
+## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)
+
+## 2026-12-03 — Hold Alt to see when each line of the Transcript and the Log arrived; the times blend in at the left and go when you let go. Settings › Log and Transcript › Always show times keeps them.
+
+## 2026-12-03 — The HUD palette menu names today's palette "Claude"; palettes are now files in data/ui/themes, and a user's own can go in user://themes.
+
+## 2026-12-03 — Your own key bindings to the old transcript toggle and key hints keep working after the bindings update.
+
+## 2026-12-03 — The minimap reads where rooms stand through one source, ready for a player's own MMapper map (no visible change)
+
+## 2026-12-03 — Ctrl+T now cycles the view: a tap toggles between the world and the opened-up log, holding Ctrl and tapping T steps through a small strip; mood, spellcasting effort and alertness lists can be put on keys the same way (#cycle mood), Alt's key hints are a peek (#peek reveal), and the keys window warns when a combo makes a key run on release.
+
 ## 2026-12-03 — A secret way into Tharbad's underground (the bookcase in the Illusionist's House) counts as an entrance again
 
 ## 2026-12-03 — A house the bake could seat nowhere now stands inside its room in front of a rising face, never inside the hill (7816 E's ruined cabin).
@@ -263,37 +297,3 @@ land's fence, hedge, wall or bushes where the house itself does not stand.
 ## 2026-12-01 — tools/store.sh pull now takes away pack files a new pack version dropped (kept first; restore brings them back)
 
 ## 2026-12-01 — The game is called Indemma everywhere: menus, the loading screen, the launcher and the release files; settings and profiles move over once at the first start.
-
-## 2026-12-01 — The ground fixture test's frozen inputs follow FIX.662 (input 9ab8bbd8 -> 07b2d865 with the paths off, 09ea25cb -> e9364bcc with the paths on; the base's bytes unchanged), and the memorial test checks the petrified troll by its look and hand scale.
-
-## 2026-12-01 — The unused Kenney and Quaternius kit files are gone (138 MB); the seven Quaternius animals stay only as animation sources for the Tripo beasts.
-
-## 2026-12-01 — The trophies window shows a short line instead of an empty table when there is nothing to list.
-
-## 2026-12-01 — The skills window's button is named Refresh skills; on a narrow screen the extra columns move to a details line for the selected skill.
-
-## 2026-12-01 — The guild window shows the sessions left and the chosen skill's before Practise once or Practise N; narrow, advice moves to a details line.
-
-## 2026-12-01 — Rooms under a hobbit-house model hide their walls as soon as the house's lid is built, not only once the camera looks.
-
-## 2026-12-01 — Fixed: a town gate over lower ground no longer stands on a copy of its own gate under its foot.
-
-## 2026-12-01 — The character select is a shorter list (name, level, availability) with the details and Info beside the selection, one Play [name], and Create character as its own step.
-
-## 2026-12-01 — Changed: the inn's main button is Offer until the price is known, then Rent; Retire's confirmation names what it costs at that inn (FEAT.435).
-
-## 2026-12-01 — Bree's houses on the hill side of the town now step up toward Bree-hill on stone terraces.
-
-## 2026-12-01 — The login window asks one thing at a time (Continue, then Log in) and says how long Remember me lasts.
-
-## 2026-12-01 — The start window shows Play online and Play offline as two choices with what each does; with MMapper not running, Play offline is the default.
-
-## 2026-12-01 — Log off names its choices for what they do (Disconnect from MUME, Quit and drop equipment); the Game menu's Quit is Exit client; a disconnect says how to get back.
-
-## 2026-12-01 — The miniature walls check no longer counts the closed side where a one-way path arrives as a wall across a way.
-
-## 2026-12-01 — skip
-
-## 2026-12-01 — skip
-
-## 2026-12-01 — skip

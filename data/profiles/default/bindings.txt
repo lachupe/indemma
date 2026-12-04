@@ -125,7 +125,15 @@
 #bind Right=#turn right
 #bind M=#window map
 #bind Shift+M=#window map
-#bind Ctrl+T=#window transcript
+# Lists a key cycles through (FEAT.478): `#cycle NAME` on a key. A tap toggles the current option and the last other
+# one chosen; with the modifier held each further tap steps through the list (a strip shows it), and letting the
+# modifier go commits; Escape while the strip shows cancels. Each list belongs to its setting: the view (the world or
+# the opened-up log), the mood, the spellcasting effort, the alertness. The three modes ship with no key.
+#list view=world, log
+#list mood=wimpy, normal, aggressive, berserk
+#list cast=quick, fast, normal, careful, thorough
+#list alert=normal, paranoid
+#bind Ctrl+T=#cycle view
 #bind I=#window inventory
 #bind Shift+I=#window inventory
 #bind P=#window sheet
@@ -140,8 +148,9 @@
 # The keys and aliases window from anywhere, whatever else is bound (the way back from a binding gone wrong; Settings ›
 # Keys and aliases › Reset to defaults by mouse as well).
 #bind global:Ctrl+Shift+Escape=#window keys
-# Alt held alone shows the keys and notes of the HUD's controls (after Game › Key hints' time; another key spoils it).
-#bind hold:Alt=#hints
+# Alt held alone reveals: the times of the Transcript's and the Log's lines at once (FEAT.485), the keys and notes of
+# the HUD's controls after Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
+#bind Alt=#peek reveal
 # Ctrl held frees the pointer while the view looks (first person), to click a window.
 #bind hold:Ctrl=#pointer
 # Clicks on things of the room: one click selects (what the cards show), a double click acts, Right examines.

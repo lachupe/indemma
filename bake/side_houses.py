@@ -32,7 +32,8 @@ from __future__ import annotations
 import json
 import os
 import re
-import zlib
+
+from bake import model_pool
 
 ROW = "town_row"            # decide(): a row of house models or the town wall's modules (record(): a kit record with `row`, laid by lay())
 OPEN = "town_open"          # decide() and the side's reason: nothing stands on the side (Fable E1); the bake holds it (side_pieces' `held`)
@@ -195,8 +196,9 @@ def record(world, e, named=()):
     rows = []
     for k, rid in tf:
         who = people_of(world, rid)
-        picks = PICKS[who]
-        start = zlib.crc32(("%s|%s" % (e["key"], k)).encode()) % len(picks)
+        picks = sorted(PICKS[who])
+        # the row's first house is model_pool.pool_pick()'s, the one pick (FIX.797 step 3c); the rest follow it round its people's set
+        start = picks.index(model_pool.pool_pick(picks, "%s|%s" % (e["key"], k)))
         rows.append({"face": k, "room": rid, "people": who, "files": [picks[(start + i) % len(picks)] for i in range(len(picks))],
                      "busy": busy(world, e, k, rid)})
     rec["row"] = {"kind": HOUSES, "faces": rows}

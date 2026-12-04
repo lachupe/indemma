@@ -1,7 +1,7 @@
 ---
 id: "FIX.501"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -57,3 +57,10 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: hand_edits_hold_smoke result on main; pictures of 110713 beside 110704 (no overlap), the Blue Mountains stair 18059 and Rope Bridge 104816.
 
 Pictures:
+
+## Rerun 2026-12-03 (UI Fixes, lane 6 of the wide session)
+
+tests/hand_edits_hold_smoke.gd on main 4d573a4ff (a fresh worktree, the shipped layers, the store's map): "hand_edits_hold_smoke: passed,
+11235 checks". No clash (110704/110713 at 51,-87 gone), no newly lost hand position (48/18059, 104816 hold). The smoke is the rule and runs
+in the map tier, so a return of any of the three is caught there; nothing to change in code. Log: h501-smoke.log in the storage scratch folder.
+Next action: none; closed on the smoke (no picture: the verifier's UNSURE was about what a picture cannot show).

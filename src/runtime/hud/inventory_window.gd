@@ -45,7 +45,7 @@ var item_database: ItemDatabase = null
 const TITLE_WORDS: String = "Equipment & inventory"
 const COINS: Array[String] = ["gold", "silver", "copper"]
 ## The page's own heading, shown in give mode only ("Give to Linn"): otherwise the sheet's tab names the page (FEAT.234).
-var title := HudStyle.label(TITLE_WORDS, HudStyle.TITLE_SIZE, HudStyle.TITLE)
+var title := HudStyle.label(TITLE_WORDS, HudStyle.TITLE_SIZE, &"title")
 ## Who the window gives to while in give mode: {id (the Room.Chars id), name, word (what the command names them by)};
 ## empty outside it.
 var give_to: Dictionary = {}
@@ -61,7 +61,7 @@ var _give_coin: String = ""
 ## The page's head actions, which the sheet takes into its head (SheetHost.add_page(); FEAT.234).
 var head_actions := HBoxContainer.new()
 var doll: EquipmentDoll
-var equipment_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var equipment_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## The doll's cells (EquipmentDoll.cells).
 var equipment_cells: Array[Control] = []
 var other_row := HBoxContainer.new()
@@ -70,9 +70,9 @@ var _doll_side: Control
 ## fit_doll(), asked by the body's and the doll's resizes, run once (LayoutOnce, FIX.818).
 var _fit_doll: LayoutOnce
 var _info_side: Control
-var carried_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var carried_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var tab_bar := TabBar.new()
-var container_note := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var container_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var cancel_button := Button.new()
 var bulk_button := MenuButton.new()
 var bulk_dialog := ConfirmationDialog.new()
@@ -110,7 +110,7 @@ var _split_before_ground: int = 96
 var tab_states: Dictionary = {}
 var ground_content := VBoxContainer.new()
 var split := VSplitContainer.new()
-var ground_note := HudStyle.label("Waiting for room observations…", HudStyle.TINY_SIZE, HudStyle.DIM)
+var ground_note := HudStyle.label("Waiting for room observations…", HudStyle.TINY_SIZE, &"text_dim")
 var ground_items: Array[Dictionary] = []
 var people: Array[Dictionary] = []
 ## The card of one of the room's people, beside the row the pointer rests on: the lines of the 3D hover card
@@ -129,10 +129,10 @@ var shown_destinations: Array[Dictionary] = []
 var _category_ids: Array[String] = ["", "armour", "weapon", "shield", "container", "food", "drink", "jewel", "gem", "tool", "light", "scroll", "key", "money", "ammo", "lockpick", "book", "herb", "pipe", "potion", "trophy", "misc"]
 var _menu_source: Dictionary = {}
 var _prefs := ConfigFile.new()
-var status := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## Shift+drag's question (FEAT.25 decision 30): how many of a stack, a number and Enter; Escape puts it away.
 var amount_bar := HBoxContainer.new()
-var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, HudStyle.ACCENT)
+var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
 var amount_field := LineEdit.new()
 ## The move the amount is asked for: {source, target}; empty while nothing is asked.
 var _amount_move: Dictionary = {}
@@ -249,7 +249,7 @@ func build_give_bar(column: VBoxContainer) -> void:
 	give_bar.name = "GiveBar"
 	give_bar.visible = false
 	give_bar.add_theme_constant_override("separation", 6)
-	give_bar.add_child(HudStyle.label("Click what to give · Escape or Give again to stop", HudStyle.SMALL_SIZE, HudStyle.ACCENT))
+	give_bar.add_child(HudStyle.label("Click what to give · Escape or Give again to stop", HudStyle.SMALL_SIZE, &"accent"))
 	give_coin_buttons.name = "Coins"
 	give_coin_buttons.add_theme_constant_override("separation", 4)
 	give_bar.add_child(give_coin_buttons)
@@ -628,7 +628,7 @@ func build_person_card() -> void:
 	person_card.top_level = true
 	person_card.visible = false
 	person_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	person_card.add_theme_stylebox_override("panel", HudStyle.panel(HudStyle.DENSE, 6.0, true))
+	person_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 6.0, true))
 	_person_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_person_column.add_theme_constant_override("separation", 1)
 	person_card.add_child(_person_column)

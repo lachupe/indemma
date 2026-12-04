@@ -188,13 +188,13 @@ func run() -> void:
 	app.document.room_changed(app.body_view.current)
 	check(is_equal_approx(float(app.lighting.current["ambient"]), 0.05), "An edit under the same sky does not snap the light")
 	app.lighting.snap(app.lighting.sky)
-	check(app.hud.minimap.overlay == app.overlay, "and the minimap draws from the new overlay")
+	check(app.hud.minimap.source.overlay == app.overlay, "and the minimap draws from the new overlay")
 	var restored := MapOverlay.new()
 	restored.seeding = RoomSeeding.seeded_items
 	check(OverlayIO.load_files(restored, OverlayIO.stack(MapSource.OVERLAY), app.catalogue), restored.error)
 	app.document.adopt_overlay(restored)
 	await adopted()
-	check(app.hud.minimap.overlay == restored and app.window.overlay == restored, "Restored changes reach the minimap as well as the rooms")
+	check(app.hud.minimap.source.overlay == restored and app.window.overlay == restored, "Restored changes reach the minimap as well as the rooms")
 	app.startup_watch.begin_load("/missing-map.xml", "")
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return

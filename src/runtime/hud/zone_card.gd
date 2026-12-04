@@ -40,14 +40,14 @@ const MARGIN := Vector2(12.0, 56.0)
 
 ## The Zone shown, "" for none.
 var zone: String = ""
-var title := HudStyle.label("", HudStyle.TITLE_SIZE, HudStyle.TITLE)
+var title := HudStyle.label("", HudStyle.TITLE_SIZE, &"title")
 var close_button := Button.new()
 var body := BoxContainer.new()
 ## Whether the painting stands over the text (a narrow room beside the panel) rather than at its left.
 var stacked: bool = false
 var painting_column := VBoxContainer.new()
 var picture := TextureRect.new()
-var credit := HudStyle.label("", HudStyle.TINY_SIZE, HudStyle.DIM)
+var credit := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var scroll := ScrollContainer.new()
 var paragraphs := VBoxContainer.new()
 ## The painting's width over its height (the paintings are 768 x 1152).
@@ -57,7 +57,7 @@ func _init() -> void:
 	name = "ZoneCard"
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_theme_stylebox_override("panel", HudStyle.panel(Color(HudStyle.DENSE, 0.94), 10.0, true))
+	add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 10.0, true, 0.94))
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	add_child(column)
@@ -117,7 +117,7 @@ func show_zone(book: ZoneBook, key: String) -> void:
 	if words.is_empty():
 		words = PackedStringArray(["Nothing is written of this land yet."])
 	for paragraph: String in words:
-		var line := HudStyle.label(paragraph, HudStyle.BODY_SIZE, HudStyle.TEXT)
+		var line := HudStyle.label(paragraph, HudStyle.BODY_SIZE, &"text")
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		# Short of the column by the scroll bar's width, so a long text's bar never covers the words.
 		line.custom_minimum_size.x = TEXT_WIDTH - 14.0

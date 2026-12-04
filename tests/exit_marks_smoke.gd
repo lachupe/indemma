@@ -221,7 +221,7 @@ func run() -> void:
 	check(MapPresentation.says_one_way(map, "H1", "south", "HP") and not MapPresentation.says_one_way(map, "W1", "south", "WP")
 		and MapPresentation.shown_one_way(map, "W1", "south", "WP"), "A maze's way with no way back is one, and is not said to be")
 	var minimap := Minimap.new()
-	minimap.catalogue = map
+	minimap.show_map(map, null)
 	check(minimap.one_ways("H0") == [false, true, false, false] and minimap.one_ways("H1") == [false, false, true, true]
 		and not minimap.one_ways("W0").has(true) and not minimap.one_ways("W1").has(true) and not minimap.one_ways("30").has(true)
 		and minimap.one_ways("20") == [false, false, true, false] and minimap.one_ways("WQ") == [false, true, false, false],

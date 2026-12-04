@@ -28,7 +28,7 @@
 # What one call does, in order: waits for `.git/landing-queue.lock` (one landing at a time merges, tests and pushes, since
 # 2026-10-03: five landings tested at once froze the machine); merges origin/main into the branch (conflicts in TODO.md and
 # the old generated task views are dropped and TODO.md rebuilt; tests/architecture_allowlist.json and architecture_smoke.gd
-# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py; anything else stops with exit 3); brings what the merge changed into this checkout
+# are merged by tools/merge_allowlist.py, docs/adr/INDEX.md by tools/adr_index.py, docs/contracts/facts.json and its page by tools/facts.py merge; anything else stops with exit 3); brings what the merge changed into this checkout
 # (tools/sync_checkout.sh: store pull, native libraries, import); runs the gate or tests; takes the push lock (the last merge
 # check and the push only); if main moved meanwhile, merges again, with another round unless only text (*.md, docs/) or only
 # files this branch does not touch moved (and then, when not only text, bake/stale.py still says the merge result is fresh); writes the CHANGELOG.md entry (below) as one commit on top, so a failed landing
@@ -69,7 +69,9 @@
 #
 # Exit codes: 75 worktree not ready (tools/worktree_setup.sh --check; the setup ran once); 0 landed (or dry run done); 1 tests
 # failed; 2 lock not taken; 3 merge conflict (resolve it in the worktree, run again); 4 push refused or main kept moving;
-# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch. Each landing appends a line to
+# 5 usage, state, ROLE not integrator (machine.conf), a refused gate record or CHANGELOG.md edited by the branch; 6 under the disk
+# floor (DISK_FLOOR_GB: no landing worktree, no bake); 7 landed and pushed, but the shared checkout could not be brought along (its fast-forward or sync refused: the last lines say why and how to
+# finish; FIX.740). Each landing appends a line to
 # .git/landing.log, which also says how far the verifier is behind main. LAND_REMOTE (default origin) lets the script be
 # tried against a scratch bare repository.
 set -uo pipefail
@@ -78,7 +80,7 @@ source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
 changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 bake_from="" bake_tip="" allow_stale=0
-land_sha="" land_name="" passed=()
+land_sha="" land_name="" passed=() checkout_behind=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
   case "$argument" in
@@ -105,6 +107,9 @@ for argument in "$@"; do
     --changelog-file=*) changelog_file="${argument#--changelog-file=}" ;;
     --mmapper=*) mmapper_flag="${argument#--mmapper=}" ;;
     --cleanup|--remove-worktree) cleanup=1 ;;
+    # A value option written with a space (`--sha d8380d815`; FIX.856, land-847c) is named as such, not as "unknown".
+    --sha|--name|--session|--tests|--bake-from|--bake-from-tip|--wait|--queue-wait|--changelog|--changelog-file|--mmapper)
+      echo "land.sh: $argument takes its value as $argument=VALUE (one word; quote the whole: \"$argument=two words\")" >&2; exit 5 ;;
     *) echo "land.sh: unknown argument $argument" >&2; exit 5 ;;
   esac
 done
@@ -447,6 +452,14 @@ finish_conflicted_merge() {
   if git diff --name-only --diff-filter=U | grep -q -x 'docs/adr/INDEX.md'; then
     python3 tools/adr_index.py merge && git add -- docs/adr/INDEX.md && note "ADR index merged by tools/adr_index.py"
   fi
+  # The fact registry merges by row and its architecture page is regenerated from it (tools/facts.py merge, as
+  # land_package.sh does; FIX.854: every parallel landing that added a row stopped here with exit 3). The same row
+  # changed differently on both sides stays a conflict.
+  if git diff --name-only --diff-filter=U | grep -q -x -E 'docs/contracts/facts\.json|docs/architecture/where-things-are-decided\.md'; then
+    python3 tools/facts.py merge > /dev/null \
+      && git add -- docs/contracts/facts.json docs/architecture/where-things-are-decided.md \
+      && note "fact registry merged by row, its page regenerated (tools/facts.py merge)"
+  fi
   unmerged="$(git diff --name-only --diff-filter=U)"
   [[ -z "$unmerged" ]] || return 1
   git commit -q --no-edit && note "conflicts in generated task views / the architecture allowlist resolved; TODO.md is rebuilt next"
@@ -656,13 +669,15 @@ for round in 1 2 3; do
   if [[ "$remote" == origin && "$(git -C "$main_checkout" symbolic-ref --short -q HEAD)" == main && ! -e "$common/MERGE_HEAD" ]]; then
     old_main="$(git -C "$main_checkout" rev-parse HEAD)"
     git -C "$main_checkout" fetch -q origin
-    if git -C "$main_checkout" merge -q --ff-only origin/main 2>/dev/null; then
+    if ff_said="$(git -C "$main_checkout" merge -q --ff-only origin/main 2>&1)"; then
       # The game in the shared checkout loads only what Godot has imported (a landed Meshy ranger drew as capsules,
       # 2026-10-05): pull, restore and import what the landing changed, the import in the background.
       ( cd "$main_checkout" && tools/sync_checkout.sh "--from=$old_main" --background ) \
-        || note "tools/sync_checkout.sh in the shared checkout did not finish (above); run it there by hand" >&2
+        || checkout_behind="tools/sync_checkout.sh in the shared checkout did not finish (its NOT FINISHED line above)"
     else
-      note "the shared checkout's main could not fast-forward (local changes in the way?); left as it was" >&2
+      # FIX.740: git's own words name the files in the way; never a quiet note (the user's checkout sat 10 commits behind).
+      while IFS= read -r line; do note "RED: $line" >&2; done <<< "$ff_said"
+      checkout_behind="the shared checkout's main could not fast-forward (git, above)"
     fi
   fi
   mm_after
@@ -691,6 +706,13 @@ for round in 1 2 3; do
     else
       note "the branch is not on main; the worktree is left" >&2
     fi
+  fi
+  # FIX.740: landed and pushed, but the user's checkout is not where main is: the last lines say so, and exit 7.
+  if [[ -n "$checkout_behind" ]]; then
+    note "RED: LANDED $landed on origin, but $checkout_behind" >&2
+    note "RED: the shared checkout $main_checkout is at $(git -C "$main_checkout" rev-parse --short HEAD), origin/main at $landed;" \
+      "move what is in the way, then: (cd $main_checkout && tools/sync_checkout.sh --to=origin/main)" >&2
+    exit 7
   fi
   exit 0
 done

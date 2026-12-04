@@ -223,7 +223,7 @@ func run() -> void:
 	root.add_child(layer)
 	var dialog := LogOffDialog.new()
 	layer.add_child(dialog)
-	for preset: StringName in HudPalette.presets():
+	for preset: StringName in UiTheme.names():
 		palette.set_preset(preset)
 		palette.apply(root)
 		await settle(1)

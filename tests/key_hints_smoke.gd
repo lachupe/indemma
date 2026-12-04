@@ -23,11 +23,20 @@ func key_event(code: Key, down: bool, alt: bool = false) -> InputEventKey:
 	event.alt_pressed = alt
 	return event
 
-## The Alt the shipped `hold:Alt=#hints` hands over (HeldKeys, FEAT.478): its press, its release, another key.
+## The Alt the shipped `Alt=#peek reveal` hands over (HeldKeys, FEAT.478): its press, its release, another key; and
+## Peeks, which times it and shows the hints through their row.
 var held := HeldKeys.new()
+var peeks := Peeks.new()
 
 func alt_down(hints: KeyHints) -> void:
-	hints.watch(held.down(key_event(KEY_ALT, true, true), InputBindings.PLAY))
+	if not peeks.rows.has("keys"):
+		peeks.add(hints.peek())
+	check(peeks.watch("reveal", held.down(key_event(KEY_ALT, true, true), InputBindings.PLAY)).is_empty(), "Alt's reveal is asked for")
+
+## Time passes for the peeks and the hints.
+func step(hints: KeyHints, delta: float) -> void:
+	peeks.tick(delta)
+	hints._process(delta)
 
 func alt_up() -> void:
 	for hold: HeldKeys.Hold in held.up(key_event(KEY_ALT, false)):
@@ -39,6 +48,7 @@ func run() -> void:
 	await in_the_hud()
 	if not failed:
 		print("PASS: hints are hidden until Alt alone has been held for the hold time and gone when it is let go, another key with Alt asks for nothing, the setting makes them always or never; only visible controls with a hint get a bubble, over the control and inside the window; the stats corner is three bare lines whose words keep their clicks and say what a click does only as hints")
+	peeks.free()
 	end_test(1 if failed else 0)
 
 func holding() -> void:
@@ -68,11 +78,11 @@ func holding() -> void:
 	check(is_equal_approx(hints.hold_seconds, 3.0) and not hints.shown and hints.texts().is_empty(), "hints are hidden to begin with, and the hold is three seconds")
 	# Alt alone, held.
 	alt_down(hints)
-	hints._process(1.0)
+	step(hints, 1.0)
 	check(not hints.shown, "after a second of Alt nothing shows")
-	hints._process(1.9)
+	step(hints, 1.9)
 	check(not hints.shown, "nor just under three")
-	hints._process(0.2)
+	step(hints, 0.2)
 	check(hints.shown and hints.texts() == PackedStringArray(["F1", "F4 · assist"]), "after three the hints of the visible controls show, and no other: %s" % [hints.texts()])
 	var over: Rect2 = hints.bubble_rect(hit, "F1")
 	check(over.end.y <= hit.get_global_rect().position.y and absf(over.get_center().x - hit.get_global_rect().get_center().x) < 1.0
@@ -107,37 +117,37 @@ func holding() -> void:
 	# A hint taken away, and a control that comes into view, follow at the next look.
 	KeyHints.set_hint(assist, "")
 	hidden.visible = true
-	hints._process(KeyHints.LOOKUP_SECONDS + 0.01)
+	step(hints, KeyHints.LOOKUP_SECONDS + 0.01)
 	check(hints.texts() == PackedStringArray(["F1", "Shift+F9"]), "the bubbles follow what is on screen: %s" % [hints.texts()])
 	alt_up()
-	hints._process(0.01)
+	step(hints, 0.01)
 	check(not hints.shown and hints.texts().is_empty(), "letting Alt go takes them away")
 	# Alt with another key is the ghost's step, not a question.
 	alt_down(hints)
-	hints._process(2.0)
+	step(hints, 2.0)
 	held.down(key_event(KEY_W, true, true), InputBindings.PLAY)
-	hints._process(5.0)
+	step(hints, 5.0)
 	check(not hints.shown, "Alt with a walking key shows nothing, however long it is held")
 	alt_up()
 	alt_down(hints)
-	hints._process(3.1)
+	step(hints, 3.1)
 	check(hints.shown, "and the next hold of Alt alone shows them again")
 	for hold: HeldKeys.Hold in held.take_all():
 		hold.finish(true)
-	hints._process(0.01)
+	step(hints, 0.01)
 	check(not hints.shown, "a window that loses the keyboard loses the hold")
 	# The setting.
 	hints.hold_seconds = 1.0
 	alt_down(hints)
-	hints._process(1.05)
+	step(hints, 1.05)
 	check(hints.shown, "a shorter hold is a setting")
 	alt_up()
 	hints.hold_seconds = 0.0
-	hints._process(0.01)
+	step(hints, 0.01)
 	check(hints.shown, "0 shows them always")
 	hints.hold_seconds = -1.0
 	alt_down(hints)
-	hints._process(10.0)
+	step(hints, 10.0)
 	check(not hints.shown, "and below 0 never")
 	check(KeyHints.hold_name(3.0) == "Hold Alt for 3 s" and KeyHints.hold_name(0.0) == "Always shown" and KeyHints.hold_name(-1.0) == "Never"
 		and KeyHints.HOLDS.has(KeyHints.DEFAULT_HOLD), "the menu's words for the holds")

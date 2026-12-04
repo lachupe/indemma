@@ -6,7 +6,7 @@
     python3 tools/facts.py table [--write]   # the facts table of docs/architecture/where-things-are-decided.md
     python3 tools/facts.py check             # what tests/test_fact_owners.py holds (exit 1 on a problem)
     python3 tools/facts.py handover [--base=origin/main]   # tools/handover_check.py's two refusals for this branch
-    python3 tools/facts.py merge             # mid-merge: the registry merged by row, the page regenerated (land_package.sh)
+    python3 tools/facts.py merge             # mid-merge: the registry merged by row, the page regenerated (land.sh, land_package.sh)
 
 A row: {"id", "sees" (what the player sees), "stage" (docs/architecture/where-things-are-decided.md), "owner"
 ("file" or "file:function"), "record" (the shipped file and field, or ""), "readers" [files], "mirrors" [{"file", "of",
