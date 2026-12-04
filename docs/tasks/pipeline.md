@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 82, gate 21, package 0, baking 0, shots 42, live 0, user 16 (161 in flight).
+Counts: fixing 82, gate 22, package 0, baking 0, shots 42, live 0, user 16 (162 in flight).
 
 ## fixing (82) — a worker is on it
 
@@ -91,7 +91,7 @@ Counts: fixing 82, gate 21, package 0, baking 0, shots 42, live 0, user 16 (161 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (21) — branch pushed, waiting for or in the quick gate
+## gate (22) — branch pushed, waiting for or in the quick gate
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — no note
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
@@ -100,6 +100,7 @@ Counts: fixing 82, gate 21, package 0, baking 0, shots 42, live 0, user 16 (161 
 - [FIX.802](../../docs/tasks/backlog/fixes/FIX.802.md) Release builds are not reproducible: rebuilt DLLs and unchanged packs… (open, P1) — fix/repro-builds-802 — no note
 - [FIX.806](../../docs/tasks/backlog/fixes/FIX.806.md) Where a mob or keeper stands: one floor rule and one keeper spot, not… (open, P1) — fix/lane7-figures — no note
 - [FIX.861](../../docs/tasks/backlog/fixes/FIX.861.md) Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut… (open, P1) — fix/gate-towers — no note
+- [FIX.888](../../docs/tasks/backlog/fixes/FIX.888.md) stairs_smoke ladder climb read a frame late: a long headless frame ou… (open, P1) — fix/climb-clip-race — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.479](../../docs/tasks/backlog/features/FEAT.479.md) Stat peek: a held button sends stat and turns the lower-right corner… (open, P2) — feat/stat-peek-479 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
