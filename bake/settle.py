@@ -140,7 +140,8 @@ def held_bank(st, surface, bridge, river="", built=False):
             floor = record.get("floor", "")
             if floor == "cells":
                 cells = record.get("cells") or []
-                ground = sum(st.land((c[0], c[1])) for c in cells) / len(cells) if cells else float(record.get("land", 0.0))
+                if cells:   # a space of no cells keeps the land beyond the bridge (the settle file holds no baked land)
+                    ground = sum(st.land((c[0], c[1])) for c in cells) / len(cells)
             elif floor == "room":
                 if record.get("front_room", "") == bridge:
                     continue

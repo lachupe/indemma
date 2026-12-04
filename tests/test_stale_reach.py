@@ -106,8 +106,8 @@ class ScratchFiles(Case):
         self.assertEqual((got["rooms"], got["unbounded"]), ({"1", "2"}, []))
 
     def test_settle_lists_and_keyed_records(self):
-        old = {"map": "a", "bridges": ["1", "2"], "land": {"1": 3.0, "2": 4.0}, "under": [["7", "8"]], "death_kinds": {"fall": 1}}
-        new = {"map": "a", "bridges": ["1", "2", "9"], "land": {"1": 3.0, "2": 5.0}, "under": [["7", "8"]], "death_kinds": {"fall": 2}}
+        old = {"map": "a", "bridges": ["1", "2"], "cells": {"1": [3, 0, 0], "2": [4, 0, 0]}, "under": [["7", "8"]], "death_kinds": {"fall": 1}}
+        new = {"map": "a", "bridges": ["1", "2", "9"], "cells": {"1": [3, 0, 0], "2": [5, 0, 0]}, "under": [["7", "8"]], "death_kinds": {"fall": 2}}
         with open(os.path.join(self.keep, "settle_input.json"), "w") as handle:
             json.dump(old, handle)
         path = os.path.join(self._dir.name, "settle.json")

@@ -120,5 +120,26 @@ class InputsAreNotOutputs(unittest.TestCase):
             self.assertNotIn(rel, manifest.INPUTS)
 
 
+class SettleHoldsNoBakedLand(unittest.TestCase):
+    """settle_input.json (bake/steps/bake_facts.gd) is a stage-`read` input summed whole (bake/manifest.py ARGUMENT_INPUTS). A field
+    taken from the land the previous bake shipped (layout.ground, GroundHeight; a space's level `land`, laid on it) made every bake
+    after a land change start over from `read` (the `land` of 20,595 rooms no bake code read; 2026-12-04). Forbidden (ratchet 0)."""
+    FACTS = "bake/steps/bake_facts.gd"
+    FORBIDDEN = {
+        "the shipped land's height (layout.ground)": re.compile(r"\.ground\b"),
+        "a land height field": re.compile(r"\"land\""),
+    }
+
+    def test_the_settle_input_reads_no_baked_land(self):
+        found = []
+        for number, line in enumerate(_source(self.FACTS).splitlines(), 1):
+            code = line.split("#", 1)[0]
+            for why, pattern in self.FORBIDDEN.items():
+                if pattern.search(code):
+                    found.append("%s:%d %s" % (self.FACTS, number, why))
+        self.assertEqual(found, [], "settle_input.json must hold nothing derived from a previous bake's output: bake/settle.py "
+                         "computes the land itself (Settling.land_of_cell)")
+
+
 if __name__ == "__main__":
     unittest.main()

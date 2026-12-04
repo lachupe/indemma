@@ -202,7 +202,7 @@ def found_reach(old, new):
     return rooms, set(), unbounded
 
 
-SETTLE_KEYED = ("cells", "land", "frames", "natural")      # room -> value
+SETTLE_KEYED = ("cells", "frames", "natural")      # room -> value
 SETTLE_SKIP = ("map", "schema", "death_kinds")             # death_kinds only counts what the room lists say
 
 

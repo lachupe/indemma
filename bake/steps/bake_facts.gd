@@ -10,6 +10,8 @@ extends RefCounted
 # settle(): which rooms stand on the world's land, the rivers run under bridges and the banks of their bridges (_under), the bridges drawn
 # in their river's own cell (_decks), the bridges and the vessels afloat, the bridges a hand stood over a dry room, the deathtraps, the
 # water rooms whose words say the sea's, and the spaces that hold a bank of a bridge (their footprint's cells, their anchor and floor).
+# Nothing here reads the land a previous bake shipped (layout.ground, a space's level land): the file is a stage `read` input summed whole,
+# so such a field made every bake after a land change start over from `read` (tests/test_bake_inputs_contract.py SettleHoldsNoBakedLand).
 # census(): {"map", "rooms": {id: {"frame", "cell", "rect"}}}, what bake/settle.py rect_parity() reads.
 
 ## The settle file's text of a laid-out map, written to `out` (compact JSON, as it always was). False where it cannot be written.
@@ -38,14 +40,11 @@ static func census(layout: MapLayout, catalogue: MapCatalogue, map_path: String)
 
 static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay, map_path: String) -> Dictionary:
 	var surface_ids: Array = []
-	var land: Dictionary = {}
 	# The rooms of the world's land: those of the world's frame that are not a miniature's (they stand on its ground).
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
 			continue
 		surface_ids.append(id)
-		var cell: Vector3i = layout.cell_of(id)
-		land[id] = layout.ground.at_cell(cell)
 	var under: Array = []
 	var under_bridges: Dictionary[String, Array] = layout.under_bridges()
 	for id: String in under_bridges:
@@ -116,7 +115,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 				for cell: Variant in claims:
 					if claims[cell] == space:
 						cells.append([(cell as Vector3i).x, (cell as Vector3i).y, (cell as Vector3i).z])
-				spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
+				spaces[str(space)] = {"floor": str(level.get("floor", "")), "cells": cells,
 					"front_room": SpaceEntries.front_room(record), "miniature": layout.miniature_space(space)}
 	# The rooms of the land a hand stands a building model over (MapLayout.house_floor(), the one rule; FIX.668): {map id: the model's path}.
 	# The bake levels a pad under the model's drawn footprint there, the land's own surface (bake/house_pads.py).
@@ -132,7 +131,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)
 		cells_of[id] = [cell.x, cell.y, cell.z]
-	return {"schema": 1, "map": map_path.get_file(), "surface_ids": surface_ids, "land": land, "under": under,
+	return {"schema": 1, "map": map_path.get_file(), "surface_ids": surface_ids, "under": under,
 		"decks": decks, "bridges": bridges, "afloat": afloat, "over_by_hand": over, "deathtraps": deathtraps, "fall_cells": falls,
 		"death_kinds": death_kinds(layout, catalogue), "sea_rooms": sea_rooms, "waded": waded, "natural": natural_places(catalogue),
 		"frames": frames, "spaces": spaces, "cells": cells_of, "house_floors": house_floors}
