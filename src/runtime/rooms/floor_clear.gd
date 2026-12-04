@@ -15,7 +15,7 @@ const CLEAR: float = ObjectBridges.WALK_CLEAR
 ## counted: counted by its highest corner it could raise a piece sunk on purpose (`dy`) by its whole sink.
 const UP: float = 0.98
 ## What lift() keeps over CLEAR, for the rounding of a model's heights (tops()).
-const MARGIN: float = 0.002
+const MARGIN: float = ObjectBridges.CLEAR_MARGIN
 ## The meta on a piece: how far lift() raised it, at most across the band, 2 (CLEAR + MARGIN): a piece sunk on purpose keeps its
 ## sink (tests/prop_floor_clear_smoke.gd).
 const LIFTED: StringName = &"floor_clear_lift"

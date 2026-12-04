@@ -822,7 +822,7 @@ static func build_pool(view: RoomObjectView, variant: String) -> void:
 	for lobe: Vector4 in lobes:
 		var shore: MeshInstance3D = view.cylinder(Vector3(lobe.x, 0.012, lobe.z), lobe.w + 0.14, 0.02, wet)
 		shore.scale = Vector3(1.0, 1.0, 0.8)
-		# the water's top FloorClear's clearance over the shore's (0.022), never in its plane (FIX.571)
+		# the water's top the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over the shore's (0.022), never in its plane (FIX.571)
 		var face: MeshInstance3D = view.cylinder(Vector3(lobe.x, 0.03, lobe.z), lobe.w, 0.03, surface)
 		face.scale = Vector3(1.0, 1.0, 0.8)
 	for i: int in range(6):

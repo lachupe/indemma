@@ -99,8 +99,8 @@ func build(kind: String, variant: String = "") -> void:
 					box(Vector3(x, 0.4, z), Vector3(0.13, 0.8, 0.13), wood)
 		"rug":
 			box(Vector3(0, 0.025, 0), Vector3(3.3, 0.025, 2.0), material(Color(0.3, 0.23, 0.21)))
-			# its field FloorClear's clearance over the border's top (0.0375), never in its plane (FIX.571)
-			box(Vector3(0, 0.0375 + (FloorClear.CLEAR + FloorClear.MARGIN) * 0.5, 0), Vector3(3.05, FloorClear.CLEAR + FloorClear.MARGIN, 1.75),
+			# its field the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over the border's top (0.0375), never in its plane (FIX.571)
+			box(Vector3(0, 0.0375 + (ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN) * 0.5, 0), Vector3(3.05, ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN, 1.75),
 				material(Color(0.38, 0.3, 0.25)))
 		"lever":
 			box(Vector3.ZERO, Vector3(0.26, 0.4, 0.05), iron)
@@ -749,13 +749,13 @@ func build_clock() -> void:
 	var bob: MeshInstance3D = cylinder(Vector3(0, 0.66, 0.175), 0.05, 0.015, material(Color(0.78, 0.66, 0.3)))
 	bob.rotation.x = PI / 2
 
-## A chessboard set out on a small table, ivory one side and ebony the other. Its dark squares stand FloorClear's clearance over
+## A chessboard set out on a small table, ivory one side and ebony the other. Its dark squares stand the clearance (ObjectBridges.WALK_CLEAR, FloorClear's) over
 ## the board's top (0.78), never in its plane, where the two fought (FIX.571).
 func build_chessboard() -> void:
 	box(Vector3(0, 0.36, 0), Vector3(0.14, 0.72, 0.14), wood)
 	box(Vector3(0, 0.75, 0), Vector3(0.92, 0.06, 0.92), material(Color(0.85, 0.8, 0.7)))
 	var dark: StandardMaterial3D = material(Color(0.2, 0.18, 0.17))
-	var square: float = FloorClear.CLEAR + FloorClear.MARGIN
+	var square: float = ObjectBridges.WALK_CLEAR + ObjectBridges.CLEAR_MARGIN
 	for row: int in range(8):
 		for col: int in range(8):
 			if (row + col) % 2 == 1:
