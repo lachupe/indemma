@@ -68,3 +68,17 @@ minutes, a map tier's summed seconds.
 ## Handoff
 
 Next action: step 1 (measure), then steps 2-5 on one branch (perf/51-overlay-once, coordinator worker). The user, 2026-12-05: "Prioritize this ticket." First after the wide bake lands.
+
+Slice 1 (2026-12-05 night, branch perf/51-overlay-once; no Godot run: the wide bake held the machine). Steps 2-6 written, step 1's
+probe ready. One merge of a layer, `OverlayIO.merge_layer()` (facts.json `overlay.merged`); `load_files()` takes the shipped part
+of a shipped stack (`OverlayCompiled.covered()`: every layer of `MapOverlay.DEFAULTS` but the edited one) from a load product
+(`LoadProduct`, `user://cache/products/overlay/<stamp key>.bin`, store_var form: the header with the stamp, then the payload),
+stamped with `MERGE_VERSION`, the merge scripts' digest, the sha256 of every layer and of space_ids.json, the map's sha256 and room
+count; on a miss `compile_shipped()` runs merge_layer() over them and keeps the file. Keys a layer cannot place are counted per
+layer (`MapOverlay.unplaced`), kept in the merge, printed by every compile and listed by `tools/overlay_compile.gd`. Any writer of
+a layer changes its hash, so nothing invalidates by hand; the hand layer the editor saves (layout_hand.json) is the edited one in
+its stack and is never in the compiled part. A release whose layers are not there reads `res://data/world/overlay.bin` by its
+release fields (version, layer names, map, rooms) and refuses to load without it. Left for a later slice: the release build
+writes that file (`tools/overlay_compile.gd --release=PATH`) and the world pack drops data/overlays/** (other readers of single
+layers in the game first: FoundLayer, SpaceRulesLoad, JsonFile.cached readers). Contract: tests/overlay_compiled_smoke.gd (map).
+Commands and open questions: storage/coordinator/PERF51-HANDOFF.md.
