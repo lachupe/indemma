@@ -88,3 +88,9 @@ side.stretch_owner forbids them). A key left with nothing of its own is held `st
 its own closed spans); a way laying nothing is held `open` (WAY). Trial 16 (side stage on FIX.833's edges): T0 land 0, T10 0, holds
 unproven 0; frames T0 1: 1618 W / 1619 E (FIX.843's hand line mapedit1119-havens-rocky-crag: its family alone, Fable's call C, and nothing of
 it fits; no other key on its line). Miniature/instance rank: 80 stretches change owner. Views: <storage>/cities-icons/f799a-views/views.txt.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 102652 1618 2422 (the DRAWER sides the E4 views read: south, west, west)

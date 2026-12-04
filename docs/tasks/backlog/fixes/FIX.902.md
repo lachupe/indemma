@@ -39,3 +39,10 @@ Implemented: no second fog. MazeMist already draws its mist along every side who
 Validation: tests/maze_mist_smoke.gd (synthetic part, run alone): FIX.902 checks, a random way to a room not across its side has the mist at its side, the ordinary ones none; tools/facts.py check
 Next action: one look on a real random room after the bake (Old Forest, 17328). Open: MUME's 4 random ways up or down (2 up, 2 down in adra.xml) have no fog (MazeMist's rule: a sheet over the room would hide it); a fog at a random up/down's mouth is a coordinator call
 Blockers / unverified: none
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 17328 (the Old Forest: fog at a random exit)
+Capture set-up: #hour 12.5
