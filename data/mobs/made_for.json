@@ -1,0 +1,1685 @@
+{
+ "schema": 1,
+ "about": [
+  "Made for (FEAT.507, ADR 0254): which model was made for which mob or group of mobs. The one owner of the model a bound mob is drawn with: the game draws it for every mob listed, before any hand choice, notable, name match, archetype or zone model; a model that fails to load gives the generic body with one named warning (MadeFor).",
+  "mobs: keys of data/mobs/mobs.json (its primary keys and line: keys); notables: keys of data/mobs/notables.json. A key is in one binding at most. Neither file names a model for a bound key (tools/made_for.py check).",
+  "The user, 2026-12-04: \"When we drop a model, i often say - this is the model for a \\\"demon wolf\\\". This means, I 100% want this model to be used for all demon wolves. If it is not, a warning must happen. There must be a line somewhere demon wolf -> exactly this model. Only if file load fails (warning) it may be replaced by some generic.\"",
+  "A new model made for a mob gets its line here when it is installed (tools/images/tripo_install.py pin), with the user's words (said, said_on) where there are any. waiting: models made for a mob that no line binds yet, each with a guess, for the user to decide (bind, or drop from the release)."
+ ],
+ "bindings": [
+  {
+   "model": "res://assets/creatures/meshy/Ranger_Meshy.glb",
+   "mobs": [
+    "young man in ranger's attire",
+    "young ranger"
+   ],
+   "on": "2026-10-05",
+   "pack": "meshy-ranger-2026-10-05"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Aldereon_Noldo_Tripo.glb",
+   "mobs": [
+    "aldereon"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:aldereon"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Amanrandil_Daedeltir_Tripo.glb",
+   "mobs": [
+    "amanrandil",
+    "amanrandil the high daedeltir"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:amanrandil"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb",
+   "mobs": [
+    "line:a fierce-looking eel lurks in the darkness",
+    "line:a long slender eel glides along the water, its body coiled to strike"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb",
+   "mobs": [
+    "huge olog-hai troll"
+   ],
+   "notables": [
+    "dark-troll",
+    "huge-olog-hai-troll"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb",
+   "mobs": [
+    "large warhorse"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Barliman_Butterbur_Tripo.glb",
+   "notables": [
+    "barliman-butterbur"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:barliman-butterbur"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Barrow_King_Tripo.glb",
+   "notables": [
+    "wight-lord"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:wight-lord"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bat_Great_Tripo.glb",
+   "notables": [
+    "great bat"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bearded_Matron_Tripo.glb",
+   "mobs": [
+    "dwarven female"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Beechbone_Elder_Tripo.glb",
+   "notables": [
+    "beechbone"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:beechbone"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Beorn_Skinchanger_Tripo.glb",
+   "notables": [
+    "beorn"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:beorn"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bert_Stoneskin_Tripo.glb",
+   "notables": [
+    "bert"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:bert"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bill_Ferny_Tripo.glb",
+   "notables": [
+    "bill-ferny"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:bill-ferny"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bill_Huggins_Tripo.glb",
+   "notables": [
+    "bill-troll"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:bill-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb",
+   "mobs": [
+    "bull",
+    "old bull",
+    "powerful wisent",
+    "wild bull",
+    "young wisent"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
+   "mobs": [
+    "ash tree with mottled bark",
+    "giant and ancient yew",
+    "line:a black alder looms threateningly over its surroundings",
+    "line:a large extending poplar tree with dark branches grows here",
+    "line:an imposing beech tree sways gently in the wind",
+    "line:an old, wise tree with penetrating green eyes stands here",
+    "line:the embodied shape of a linden tree stands shiftlessly here",
+    "mature linden tree",
+    "menacing looking tree",
+    "tall birch",
+    "withered old tree"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29",
+   "notables": [
+    "fangorn-trees"
+   ],
+   "settled": [
+    "notable fangorn-trees (black alder): its Ent_Bark_Meshy never showed for the black alder whose room line is bound here; bound with the line (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Black_Ursus_Tripo.glb",
+   "mobs": [
+    "black bear",
+    "huge black bear"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:black-bear"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb",
+   "mobs": [
+    "bounder",
+    "stocky bounder",
+    "trim bounder"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Brood_Mother_Tripo.glb",
+   "notables": [
+    "great brood mother"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb",
+   "mobs": [
+    "broad orc works here",
+    "brown-skinned orc",
+    "dark-skinned orc",
+    "kormock the orkish armourer",
+    "reckless durbuk-hai warrior"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "kormock"
+   ],
+   "settled": [
+    "notable kormock: its old body Orc_Warrior_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bullfrog_Tripo.glb",
+   "mobs": [
+    "frog"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:frog"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Bumble_Bee_Tripo.glb",
+   "mobs": [
+    "bee"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:bee"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Butterfly_Insect_Tripo.glb",
+   "mobs": [
+    "butterfly"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:butterfly"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
+   "mobs": [
+    "goat",
+    "ibex",
+    "kid",
+    "mountain goat",
+    "mountain ibex",
+    "sturdy billy goat"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cervus_Canadensis_Tripo.glb",
+   "mobs": [
+    "elk cow",
+    "large elk"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cervus_Red_Tripo.glb",
+   "mobs": [
+    "large red deer",
+    "swift buck",
+    "tall stag"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb",
+   "mobs": [
+    "docile horse",
+    "horse",
+    "trained horse"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cirdan_Shipwright_Tripo.glb",
+   "notables": [
+    "cirdan"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:cirdan"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cockroach_Bug_Tripo.glb",
+   "mobs": [
+    "cockroach"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:cockroach"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Crag_Colossus_Tripo.glb",
+   "mobs": [
+    "huge stone giant",
+    "young ill-tempered stone giant"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Creeping_Shadow_Tripo.glb",
+   "mobs": [
+    "shadow",
+    "shifting shadow"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb",
+   "mobs": [
+    "experienced smuggler",
+    "master thief",
+    "robber",
+    "ruffian",
+    "smuggler",
+    "thief",
+    "thief [is here]",
+    "thief [lurks here]",
+    "tipsy thief",
+    "young ruffian"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dam_Builder_Tripo.glb",
+   "mobs": [
+    "beaver",
+    "otter"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dama_Fallow_Tripo.glb",
+   "mobs": [
+    "crippled deer",
+    "fallow deer"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb",
+   "mobs": [
+    "dark orkish archer",
+    "orkish expedition leader",
+    "stooped orc"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eagle_Great_Tripo.glb",
+   "notables": [
+    "great-eagle",
+    "gwaihir",
+    "landroval",
+    "mother-eagle"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06",
+   "settled": [
+    "the notable 'great eagle' that held this model matched no one (mother-eagle and great-eagle won its two names): removed; the model is bound to the mother eagle and the great eagles it was made for (docs/tripo-generation-list.md entry 11; FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb",
+   "mobs": [
+    "large earth troll"
+   ],
+   "notables": [
+    "bulky-cave-troll",
+    "crusher",
+    "grinder-clan-troll",
+    "large-cave-troll",
+    "large-earth-troll"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb",
+   "mobs": [
+    "elven priest",
+    "elven steward",
+    "grey haired elf",
+    "grey-haired elf",
+    "noble elf",
+    "tall and proud elf"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Falcon_Tripo.glb",
+   "mobs": [
+    "falcon"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:falcon"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Fell_Beast_Tripo.glb",
+   "notables": [
+    "fell beast"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Fell_Drake_Tripo.glb",
+   "notables": [
+    "fell drake"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
+   "mobs": [
+    "goatherd's dog",
+    "line:a furious, wild dog is snarling here and lurking to rip you apart",
+    "line:a stray dog snuffles around as he searches for something of interest",
+    "little dog",
+    "loyal shepherd's dog",
+    "small loyal dog",
+    "stray dog",
+    "wild dog"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ferocious_Wolfkin_Tripo.glb",
+   "mobs": [
+    "ferocious warg"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Flame_Of_Udun_Tripo.glb",
+   "notables": [
+    "balrog"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:balrog"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Forest_Araneid_Tripo.glb",
+   "mobs": [
+    "forest spider",
+    "grey spider",
+    "huge, poisonous spider",
+    "wolf spider"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb",
+   "mobs": [
+    "kraken"
+   ],
+   "notables": [
+    "kraken"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06",
+   "request": "mob:tentacled-beast"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Forsaken_Host_Tripo.glb",
+   "notables": [
+    "forsaken-innkeeper"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:forsaken-innkeeper"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Frychra_Tripo.glb",
+   "notables": [
+    "frychra"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
+   "mobs": [
+    "brown hen",
+    "hen",
+    "pheasant",
+    "quail",
+    "red grouse",
+    "rooster",
+    "small chick"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Gate_Gobbler_Tripo.glb",
+   "mobs": [
+    "great goblin",
+    "warrior of goblin gate"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "notables": [
+    "great-goblin"
+   ],
+   "settled": [
+    "notable great-goblin: its old body Goblin_Leader_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Goldberry_Riverdaughter_Tripo.glb",
+   "notables": [
+    "goldberry"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:goldberry"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb",
+   "mobs": [
+    "elf of the galadhrim",
+    "haldir the elf",
+    "orophin",
+    "rumil the master bard of lothlórien"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Goose_Tripo.glb",
+   "mobs": [
+    "goose"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:goose"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb",
+   "mobs": [
+    "huge stone troll looms overhead",
+    "huge troll",
+    "large mean-looking troll"
+   ],
+   "notables": [
+    "enslaved-troll",
+    "huge-stone-troll-looms-overhead",
+    "huge-troll",
+    "large-mean-looking-troll",
+    "stone-grey-troll-advances-toward-you"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "settled": [
+    "mob huge troll: an old hand pin (Troll_Warrior_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)",
+    "mob large mean-looking troll: an old hand pin (Troll_Warrior_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Rattus_Tripo.glb",
+   "mobs": [
+    "giant rat",
+    "great rat",
+    "vicious rat"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Great_Warg_Tripo.glb",
+   "notables": [
+    "great warg"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
+   "mobs": [
+    "cattle egret",
+    "heron",
+    "snowy-white egret"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grey_Brock_Tripo.glb",
+   "mobs": [
+    "badger",
+    "grim wolverine",
+    "wolverine"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grey_Lupus_Tripo.glb",
+   "mobs": [
+    "grey wolf",
+    "rabid, grey wolf",
+    "starved grey wolf"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grey_Partridge_Tripo.glb",
+   "mobs": [
+    "line:a partridge attempts to hide in the undergrowth",
+    "partridge"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb",
+   "mobs": [
+    "dunadan gateguard",
+    "dúnadan",
+    "dúnadan gateguard",
+    "dúnadan soldier"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb",
+   "mobs": [
+    "dirty uruk",
+    "renegade uruk"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Grinder_Matriarch_Tripo.glb",
+   "notables": [
+    "grinder"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:grinder"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hairy_Theraphosa_Tripo.glb",
+   "mobs": [
+    "huge tarantula",
+    "tarantula"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Highway_Robber_Tripo.glb",
+   "mobs": [
+    "mean brigand",
+    "raider"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb",
+   "mobs": [
+    "burly giant",
+    "forest giant",
+    "line:a slobbering giant greedily lumbers towards you",
+    "lonely giant"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hillfolk_Chief_Tripo.glb",
+   "mobs": [
+    "dunlending captain"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb",
+   "mobs": [
+    "dunlending forester",
+    "dunlending herdsman in ragged leather",
+    "dunlending hunter",
+    "dunlending huntsman",
+    "dunlending outcast",
+    "dunlending trapper",
+    "dunlending warrior",
+    "rhudaurian guard",
+    "swarthy dunlending warrior",
+    "tall dunlending man"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hired_Sword_Tripo.glb",
+   "mobs": [
+    "citizen mercenary",
+    "mercenary"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hoary_Withywindle_Willow_Tripo.glb",
+   "notables": [
+    "old-man-willow"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:old-man-willow",
+   "said": "We generated a special new old man willow model!",
+   "said_on": "2026-12-04"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
+   "mobs": [
+    "alert young dwarf",
+    "clint",
+    "dwarf",
+    "dwarven child",
+    "dwarven dye-maker",
+    "dwarven peasant",
+    "dwarven potter",
+    "dwarven steward",
+    "line:a dwarven peasant runs like crazy to keep his house clean",
+    "line:a dwarven stablehand checks on the horses",
+    "line:a sturdy old dwarf wonders if you want something",
+    "rumpled-looking dwarf",
+    "vubur the innkeeper",
+    "wizened dwarf",
+    "young dwarf"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "notables": [
+    "vubur"
+   ],
+   "settled": [
+    "notable vubur: its old body Townsfolk_Blacksmith_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Horned_Strix_Tripo.glb",
+   "mobs": [
+    "line:a cute, fluffy owlet pecks at some food on the ground",
+    "line:a large owl with small sharp horns looks cautiously around it",
+    "wise-looking barn-owl"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Huge_Black_Lupus_Tripo.glb",
+   "mobs": [
+    "black wolf",
+    "demon wolf",
+    "huge, black wolf",
+    "line:a great wolf with a sable coat glares around with red eyes"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Huge_Wolfkin_Tripo.glb",
+   "mobs": [
+    "huge warg"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Humble_Keeper_Tripo.glb",
+   "mobs": [
+    "humble man"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:humble-man"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Hystrix_Quill_Tripo.glb",
+   "mobs": [
+    "porcupine",
+    "small fat hedgehog"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Iarwain_Bombadil_Tripo.glb",
+   "notables": [
+    "tom-bombadil"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:tom-bombadil"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Inky_Shade_Tripo.glb",
+   "mobs": [
+    "shade"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb",
+   "mobs": [
+    "dwarven captain",
+    "dwarven cityguard",
+    "dwarven gateguard",
+    "dwarven soldier",
+    "experienced dwarven captain",
+    "line:a dwarven gateguard watches over the entranceway",
+    "line:a short, muscular dwarven captain is giving orders to his soldiers",
+    "sergeant of the dwarven guard"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Karcarak_Guardchief_Tripo.glb",
+   "mobs": [
+    "karcarak"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:karcarak"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Linen_Haunt_Tripo.glb",
+   "mobs": [
+    "haunt"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Maranwe_Mirdain_Tripo.glb",
+   "mobs": [
+    "maranwë"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:maranwe"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mark_Gold_Rider_Tripo.glb",
+   "mobs": [
+    "commanding rohir officer presides here",
+    "line:an elite rohir knight appears alert",
+    "stout rohir lieutenant"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb",
+   "mobs": [
+    "foot-soldier of rohan",
+    "rohir cavalier",
+    "rohir door-warden",
+    "rohir marksman",
+    "rohir marksman surveys the landscape",
+    "rohir outrider",
+    "soldier of rohan"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Masked_Procyon_Tripo.glb",
+   "mobs": [
+    "opossum",
+    "rabid raccoon",
+    "raccoon"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mere_Leviathan_Tripo.glb",
+   "mobs": [
+    "huge water-drake",
+    "water-drake"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mire_Sucker_Tripo.glb",
+   "mobs": [
+    "large leech",
+    "small leech",
+    "worm"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mithnaur_Tripo.glb",
+   "mobs": [
+    "mithnaur the dragon"
+   ],
+   "notables": [
+    "mithnaur"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Morgundul_Uruk_Tripo.glb",
+   "mobs": [
+    "uruk of the morgundul tribe"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:uruk-morgundul"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
+   "mobs": [
+    "black widow",
+    "line:a hairy black spider wraps up a silken package with her hind legs",
+    "mormaeg",
+    "mormaeg the spider"
+   ],
+   "notables": [
+    "great-spider",
+    "mormaeg",
+    "shelob"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06",
+   "request": "mob:black-widow",
+   "said": "black widow: not needed; pinned to the black Mormaeg_Tripo body, 8 cm (model requests, mob:black-widow)",
+   "said_on": "2026-11-19"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb",
+   "mobs": [
+    "brutish forest troll",
+    "ugly forest troll"
+   ],
+   "notables": [
+    "brutish-forest-troll",
+    "ugly-forest-troll"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "settled": [
+    "mob brutish forest troll: an old hand pin (Troll_Warrior_Slender_Male_Meshy.glb) drew over the made-for notable; the made-for model wins (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb",
+   "mobs": [
+    "mountain mule"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
+   "notables": [
+    "grey-skinned-mountain-troll",
+    "noc-mountain-troll"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:mountain-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
+   "mobs": [
+    "line:a long-bodied animal with thick brown fur bounds through the trees",
+    "line:a sleek silver ferret darts from place to place",
+    "line:a sly mongoose keeps an eye out for danger",
+    "line:the elongated shape of a stoat can be seen darting across the terrain",
+    "weasel"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Nagrorh_Abomination_Tripo.glb",
+   "notables": [
+    "nagrorh"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:nagrorh"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Naugrim_Spectyre_Tripo.glb",
+   "mobs": [
+    "line:an eerie spectyre hovers over a sarcophagus",
+    "naugrim spectyre"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:naugrim-spectyre"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Nenisul_Sorcerer_Tripo.glb",
+   "notables": [
+    "necromancer"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:necromancer"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Noldo_Warden_Tripo.glb",
+   "mobs": [
+    "elven knight"
+   ],
+   "on": "2026-10-22",
+   "pack": "tripo-finger-rig-2026-10-22"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb",
+   "mobs": [
+    "bulag",
+    "heavily-scarred orc",
+    "ohurk-uai soldier",
+    "orkish warg-rider",
+    "zaugurz soldier"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb",
+   "mobs": [
+    "huge orc bodyguard",
+    "zaugurz officer"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb",
+   "mobs": [
+    "burly orc-guard",
+    "elite durbuk-hai guard",
+    "elite orc-guard",
+    "orc-guard",
+    "takhr the orkish warden"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "takhr"
+   ],
+   "settled": [
+    "notable takhr: its old body Orc_Warrior_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb",
+   "mobs": [
+    "orc assassin",
+    "orkish scout",
+    "shadowy and lithe orc"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb",
+   "mobs": [
+    "agile durbuk-hai spear-guard",
+    "dark-skinned orkish veteran guard",
+    "orc sentry",
+    "orc-guard of the morgundul",
+    "tall orc"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28",
+   "notables": [
+    "tall-orc"
+   ],
+   "settled": [
+    "notable tall-orc: its old body Uruk_Captain_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb",
+   "mobs": [
+    "grachul the ohurk-murg",
+    "orc slavemaster"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb",
+   "mobs": [
+    "grizzled durbuk-scarazot",
+    "khorg the ohurk-gothai",
+    "lurg leader",
+    "very strong orkish leader",
+    "very strong orkish patrol-leader"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb",
+   "mobs": [
+    "cute young hawk",
+    "hawk",
+    "large hawk",
+    "large hawk-like bird",
+    "large mother hawk",
+    "line:a lone hawk soars high above you"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
+   "mobs": [
+    "barman",
+    "barman watches you calmly",
+    "beggar",
+    "crooked man",
+    "line:a bedraggled man stumbles as best he can across the terrain",
+    "man",
+    "man passes by",
+    "merchant",
+    "old man",
+    "one of the citizens of tharbad",
+    "storyteller",
+    "townsman",
+    "weak old man",
+    "wealthy merchant",
+    "young man"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb",
+   "mobs": [
+    "farmer's wife",
+    "line:a simple servant goes quietly about her duties",
+    "old woman",
+    "servant",
+    "simple servant quietly",
+    "wife",
+    "woman"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Quickbeam_Rowan_Tripo.glb",
+   "notables": [
+    "quickbeam"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:quickbeam"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Ranger_Tripo.glb",
+   "mobs": [
+    "dúnadan ranger",
+    "hardened ranger",
+    "patrolling ranger roams the land",
+    "ranger"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb",
+   "mobs": [
+    "dark wraith",
+    "ebon wraith",
+    "trapped wraith"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28",
+   "notables": [
+    "ebon-wraith"
+   ],
+   "settled": [
+    "notable ebon-wraith: its old body Wraith_Ghost_Hooded_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Red_Kine_Tripo.glb",
+   "mobs": [
+    "brown cow",
+    "cow",
+    "starving cow",
+    "well-fed cow"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb",
+   "mobs": [
+    "ghostly captain",
+    "spirit",
+    "spirit floats around",
+    "spirit knight",
+    "spirit slave",
+    "spirit-soldier"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28",
+   "notables": [
+    "dunland-vellum-spirit",
+    "ghostly-captain",
+    "spirit-knight"
+   ],
+   "settled": [
+    "notable dunland-vellum-spirit: its old body Wraith_Ghost_Hooded_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)",
+    "notable ghostly-captain: its old body Spectre_Knight_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)",
+    "notable spirit-knight: its old body Spectre_Knight_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Riding_Woman_Tripo.glb",
+   "mobs": [
+    "tall woman in riding leathers"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Rime_Horror_Tripo.glb",
+   "mobs": [
+    "ice-demon"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:ice-demon"
+  },
+  {
+   "model": "res://assets/creatures/tripo/River_Crawdad_Tripo.glb",
+   "mobs": [
+    "crayfish"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb",
+   "mobs": [
+    "gopher",
+    "large marmot",
+    "marmot",
+    "woodchuck"
+   ],
+   "on": "2026-10-29",
+   "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Rohirrim_Steed_Tripo.glb",
+   "mobs": [
+    "horse of the rohirrim"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Scaly_Tripo.glb",
+   "mobs": [
+    "scaly beast"
+   ],
+   "notables": [
+    "scaly-beast"
+   ],
+   "on": "2026-10-06",
+   "pack": "tripo-trial-2026-10-06"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb",
+   "mobs": [
+    "elven slave"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shaggy_Equus_Tripo.glb",
+   "mobs": [
+    "dales-pony",
+    "pony"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shaghosh_Durghash_Tripo.glb",
+   "mobs": [
+    "shaghosh"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-supermobs-2026-11-19",
+   "request": "mob:shaghosh"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb",
+   "mobs": [
+    "busy hobbit female",
+    "hobbit female"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
+   "mobs": [
+    "aloof hobbit",
+    "bob the hobbit stable-lad",
+    "chief of the stoor village",
+    "drunk hobbit",
+    "fisherhobbit",
+    "hobbit",
+    "hobbit child",
+    "hobbit farmer",
+    "hobbit fishtrader",
+    "hobbit innkeeper",
+    "hobbit merchant",
+    "hobbit shopkeeper",
+    "hobbit stable-lad",
+    "hobbit trader",
+    "lean and well-travelled hobbit",
+    "line:a hobbit fishtrader loudly advertises his fresh fish here",
+    "line:a stoor goes about his daily business",
+    "line:a well-fed hobbit has set up an inn here, renting out rooms",
+    "mr. mugwort",
+    "neglectful hobbit farmer",
+    "nob the hobbit",
+    "old hobbit",
+    "small hobbit bartender",
+    "smiling hobbit child",
+    "stoor child",
+    "wealthy hobbit merchant",
+    "wise old hobbit",
+    "wise old hobbit sage",
+    "young hobbit"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Shire_Watchman_Tripo.glb",
+   "mobs": [
+    "shirriff"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb",
+   "mobs": [
+    "assassin",
+    "master assassin"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28",
+   "notables": [
+    "master-assassin"
+   ],
+   "settled": [
+    "notable master-assassin: its old body Brigand_Cutthroat_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb",
+   "mobs": [
+    "elven archer",
+    "elven archer dressed in green",
+    "elven hunter",
+    "elven huntsman",
+    "elven ranger",
+    "grey-clad elf",
+    "grey-cloaked elf",
+    "wary elf"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb",
+   "mobs": [
+    "elven girl",
+    "elven maid",
+    "elven woman",
+    "pretty elven girl"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb",
+   "mobs": [
+    "elite elven guard",
+    "elven guard"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb",
+   "mobs": [
+    "angdil the elven smith",
+    "elf",
+    "elven baker",
+    "elven bartender",
+    "elven beekeeper",
+    "elven boat-fisher",
+    "elven boy",
+    "elven caretaker",
+    "elven citizen",
+    "elven farmer",
+    "elven grocer",
+    "elven innkeeper",
+    "elven lamplighter",
+    "elven merchant",
+    "elven navigator",
+    "elven tailor",
+    "elven youth",
+    "helpful elven citizen",
+    "line:a lonely, sad-looking elf is sitting here in deep thoughts",
+    "lonely elf",
+    "somber elf moves about here",
+    "studious elf"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28",
+   "notables": [
+    "angdil"
+   ],
+   "settled": [
+    "notable angdil: its old body Elf_Noble_Male_Meshy.glb was never drawn for its pinned name; bound with the pin (FEAT.507 seed)"
+   ]
+  },
+  {
+   "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
+   "mobs": [
+    "big, brown, angry-looking bear",
+    "cavebear",
+    "grizzly bear",
+    "huge, frothing bear"
+   ],
+   "notables": [
+    "beorn-bear"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:cave-bear"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Star_Captain_Tripo.glb",
+   "mobs": [
+    "commandant",
+    "commandant of fornost",
+    "experienced dúnadan officer"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb",
+   "mobs": [
+    "crazed dwarf",
+    "dwarven miner",
+    "dwarven prospector",
+    "dwarven smith",
+    "dwarven surveyor",
+    "ruhnor the dwarven lumberjack"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb",
+   "mobs": [
+    "black-haired farmhand",
+    "farmer",
+    "farmer green",
+    "peaceful farmer",
+    "sad farmer",
+    "shepherd",
+    "simple farmer",
+    "tall muscular farmer",
+    "young farm-hand"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Sturdy_Pack_Steed_Tripo.glb",
+   "mobs": [
+    "pack horse",
+    "sturdy pack horse"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
+   "notables": [
+    "thorin"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:thorin"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
+   "mobs": [
+    "newborn spider",
+    "red-spotted spider",
+    "small, red-spotted spider",
+    "tiny spider"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:tiny-spider"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Tom_Stoneskin_Tripo.glb",
+   "notables": [
+    "tom-troll"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "request": "mob:tom-troll"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Town_Clerk_Tripo.glb",
+   "mobs": [
+    "clerk",
+    "secretary"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
+   "mobs": [
+    "elite bree guard",
+    "gatekeeper",
+    "guard",
+    "guard of bree",
+    "harry the bree gatekeeper",
+    "one of the strong town gatekeepers",
+    "prison guard",
+    "tall and strong guard"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-1-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Vulpes_Brown_Tripo.glb",
+   "mobs": [
+    "brown fox"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb",
+   "mobs": [
+    "solitary hermit",
+    "yerik the sage"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Wild_Ox_Tripo.glb",
+   "mobs": [
+    "wild ox"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Wild_Sus_Tripo.glb",
+   "mobs": [
+    "boar",
+    "tusky boar"
+   ],
+   "on": "2026-10-27",
+   "pack": "tripo-studio-beasts-1-2026-10-27"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Young_Stonehide_Tripo.glb",
+   "mobs": [
+    "young troll"
+   ],
+   "notables": [
+    "infant-troll",
+    "young-troll"
+   ],
+   "on": "2026-10-28",
+   "pack": "tripo-studio-orcs-trolls-1-2026-10-28"
+  }
+ ],
+ "waiting": [
+  {
+   "model": "res://assets/creatures/tripo/Sable_Steed_Tripo.glb",
+   "pack": "tripo-studio-beasts-1-2026-10-27",
+   "guess": "the Black Numenorean horse",
+   "why": "the user chose it for the Black Numenorean horse (asset-provenance, beasts-1); no mob of that name in mobs.json yet; the horse pool draws it today for unbound horses"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Blow_Fly_Tripo.glb",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "guess": "large dark fly (request mob:blow-fly, \"Fly\")",
+   "why": "no mob key \"fly\" or \"blow fly\"; \"large dark fly\" is the likeliest; the insect pool draws it today"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Termite_Bug_Tripo.glb",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "guess": "small termite, giant termite (request mob:termite)",
+   "why": "two termite keys, no plain \"termite\"; the crawler pool draws it today"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "guess": "small centipede, small harmless centipede, white centipede (request mob:centipede)",
+   "why": "several centipede keys, no plain \"centipede\"; the crawler pool draws it today"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "guess": "small tangle of roots, massive tangle of roots, clump of roots, heap of rooting stems (request mob:root-tangle)",
+   "why": "the request names a \"new rootmass group: roots, tangles, vines\"; which keys belong is the user's call; the rootmass pool draws it today"
+  }
+ ]
+}

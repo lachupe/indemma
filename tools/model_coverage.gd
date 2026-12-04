@@ -297,6 +297,9 @@ func draw(name: String, line: String = "") -> Dictionary:
 	var identity: String = RoomChars.bare_name({"name": name})
 	var filed: String = str(index.get(MobDatabase.key_of(name), ""))
 	var choice: Variant = (mobs.get(filed, {}) as Dictionary).get("model") if not filed.is_empty() else null
+	# The model made for the mob first (MadeFor, FEAT.507), as MobDatabase.assignment() lays it.
+	if not filed.is_empty():
+		choice = MadeFor.bind(choice if choice is Dictionary else {}, MadeFor.shared().model_of_mob([filed]), filed)
 	var appearance: Dictionary
 	var how: String = "name"
 	var notable: String = ""

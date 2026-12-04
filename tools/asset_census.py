@@ -992,10 +992,14 @@ def cmd_unused(a):
     return 0
 
 
-def release_problems(rows, root, packs, release_mode):
+def release_problems(rows, root, packs, release_mode, library=None):
     """The release set against the census (FEAT.440, ADR 0196): (failures, notes). Fails: a used file the release set
-    lacks; a listed file the library lacks; in a release checkout, a pack file here the release set does not hold."""
-    fails, notes, retire, extra = [], [], [], []
+    lacks; a listed file the library lacks; in a release checkout, a pack file here the release set does not hold; a
+    released file nothing reaches that no `# reserved: PURPOSE` keeps (FEAT.507: an unused model cannot ship unnoticed,
+    the user, 2026-12-04: "do not push the models into the release"). `library`: the store's files ({rel: ...}); a file
+    on disk that neither it nor a release list holds is a leftover of an older pull (FEAT.507: the meshy-rustic
+    *_Image_1.jpg), noted, never a release failure (tools/store.sh pull takes it away)."""
+    fails, notes, retire, extra, stray = [], [], [], [], []
     by_pack = collections.defaultdict(dict)
     for rel, row in rows.items():
         by_pack[row["pack"]][rel] = row
@@ -1011,6 +1015,9 @@ def release_problems(rows, root, packs, release_mode):
             fails.append("%s/%s: in %s/%s.txt, but the library has no such file" % (folder, p, release_set.RELEASE_DIR, name))
         for p, rel in sorted(names.items()):
             row = by_pack[name][rel]
+            if library and rel not in library and p not in chosen:
+                stray.append(rel)
+                continue
             if row["status"] == "used" and p not in held:
                 fails.append("%s: used (%s), not in the release set: tools/asset_census.py check --add-missing" % (
                     rel, row.get("reason", "")[:120]))
@@ -1022,9 +1029,12 @@ def release_problems(rows, root, packs, release_mode):
         fails.append("%d pack files in this release checkout are not in the release set, e.g. %s: tools/store.sh pull "
                      "--local takes the library's copies away (a new file goes to the release through tools/assets.py; "
                      "a model maker works in a library checkout, pull --library)" % (len(extra), ", ".join(extra[:3])))
-    if retire:
-        notes.append("%d released files nothing reaches any more (retire candidates, the user curates), e.g. %s" % (
-            len(retire), ", ".join(retire[:3])))
+    for rel in retire:
+        fails.append("%s: in the release set, but nothing reaches it: out of the release (tools/assets.py retire; the file "
+                     "stays in the store's pool), or `# reserved: PURPOSE` on its line" % rel)
+    if stray:
+        notes.append("%d files here that no store pack version holds (leftovers of an older pull: tools/store.sh pull takes "
+                     "them away), e.g. %s" % (len(stray), ", ".join(stray[:3])))
     return fails, notes
 
 
@@ -1095,7 +1105,7 @@ def cmd_check(a):
                 added[name] = len(new)
         for name, n in sorted(added.items()):
             print("added %d used files to %s/%s.txt" % (n, release_set.RELEASE_DIR, name))
-    fails, notes = release_problems(rows, ROOT, packs, release_set.mode(ROOT) == "release")
+    fails, notes = release_problems(rows, ROOT, packs, release_set.mode(ROOT) == "release", library=library[0])
     for n in notes:
         print("note: " + n)
     for f in fails[:60]:

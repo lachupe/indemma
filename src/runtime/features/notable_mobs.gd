@@ -278,10 +278,15 @@ func look_of(key: String) -> Dictionary:
 	var look: Dictionary = {"notable": key, "evidence": str(entry.get("evidence", ""))}
 	if not str(entry.get("archetype", "")).is_empty():
 		look["archetype"] = str(entry["archetype"])
-	for path: Variant in entry.get("models", []):
-		if ResourceLoader.exists(str(path)):
-			look["model"] = str(path)
-			break
+	# A notable bound to the model made for it (MadeFor) is drawn with it, its own `models` never asked (FEAT.507).
+	var bound: String = MadeFor.shared().model_of_notable(key)
+	if not bound.is_empty():
+		look = MadeFor.bind(look, bound, "notable " + key)
+	else:
+		for path: Variant in entry.get("models", []):
+			if ResourceLoader.exists(str(path)):
+				look["model"] = str(path)
+				break
 	for field: String in ["title", "role"]:
 		if not str(entry.get(field, "")).is_empty():
 			look[field] = str(entry[field])

@@ -17,8 +17,9 @@
         then pin it with --size 0.5.
     python3 tools/images/tripo_install.py pin NAME MOB [MOB ...] [--archetype A] [--tint HEX] [--girth G]
             [--size S | --height M] [--wear KIND ...]
-        pins assets/creatures/tripo/NAME_Tripo.glb on each mob of data/mobs/mobs.json (by key), by hand, today, with
-        the looks that set it apart from others on the same body (CreatureCatalogue.with_choice()): a tint
+        binds assets/creatures/tripo/NAME_Tripo.glb to each mob of data/mobs/mobs.json (by key) in the made-for table
+        (data/mobs/made_for.json, tools/made_for.py; FEAT.507: the model made for a mob is drawn for it, nothing else),
+        and writes in each mob's hand entry, today, the looks that set it apart from others on the same body (CreatureCatalogue.with_choice()): a tint
         multiplied into its colours, a girth, a size times the catalogue's height or a height in metres, and
         accessories (BodyProps.KINDS: staff, hat, light, crown, circlet, cloak).
 
@@ -46,6 +47,7 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 sys.path.insert(0, os.path.join(HERE, "..", ".."))  # the project, for the package bake
 from bake import paths as store_paths  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
+import made_for  # noqa: E402
 
 MOBS = os.path.join(ROOT, "data", "mobs", "mobs.json")
 CATALOGUE = os.path.join(ROOT, "data", "creature_catalogue.json")
@@ -163,7 +165,8 @@ def pin(args):
             sys.exit("tripo_install.py: no mob %r in data/mobs/mobs.json" % key)
         old = (mob.get("model") or {}).get("model", "")
         archetype = args.archetype or (mob.get("model") or {}).get("archetype") or mob.get("race") or "man"
-        mob["model"] = {"archetype": archetype, "at": today, "by": "hand", "model": "res://" + TRIPO % args.name}
+        # The model itself is the made-for table's (one writer); the hand entry keeps the looks.
+        mob["model"] = {"archetype": archetype, "at": today, "by": "hand"}
         if args.tint:
             mob["model"]["body_tint"] = args.tint
         if args.girth:
@@ -177,6 +180,7 @@ def pin(args):
         print("%s: %s%s" % (key, args.name, " (was %s)" % old if old else ""))
     with open(MOBS, "w", encoding="utf-8") as f:
         f.write(json.dumps(data, indent=1, ensure_ascii=False) + "\n")
+    made_for.bind(ROOT, "res://" + TRIPO % args.name, mobs=args.mobs, said=args.said or "")
 
 
 def main():
@@ -202,6 +206,7 @@ def main():
     two.add_argument("name")
     two.add_argument("mobs", nargs="+", help="mob keys of data/mobs/mobs.json")
     two.add_argument("--archetype")
+    two.add_argument("--said", help="the user's words naming what the model is for (made_for.json `said`)")
     two.add_argument("--tint", help="a colour multiplied into the body's own, #rrggbb")
     two.add_argument("--girth", type=float)
     two.add_argument("--size", type=float, help="times the height the catalogue gives")
