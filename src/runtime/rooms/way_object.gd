@@ -219,8 +219,7 @@ func draw_state(open: bool, found: bool) -> void:
 		MARKER:
 			marker()
 
-## The frame WayObject draws (the row's `frame`), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
-const FRAME_NODE: String = "Frame"
+## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
 ## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
 const GATE_TOWER: float = 6.5
 const GATE_TOWER_OUT: float = 2.6
