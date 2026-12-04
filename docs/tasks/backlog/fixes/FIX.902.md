@@ -1,11 +1,14 @@
 ---
 id: "FIX.902"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "5d978f221a22 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.902 — Random exits: fog at the exit (the user: "open side, arrow and random exit fog for randoms")
