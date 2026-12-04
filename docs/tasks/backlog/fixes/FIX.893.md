@@ -32,6 +32,10 @@ The views pony-hole-high and pony-hole-street (<storage>/dev-1204/lane7/VIEWS2.t
 
 ## Decisions and evidence
 
+- The retake (<storage>/dev-1204/lane7/retake/, main 570a0b780): pony-hole-high shows the flat uniform blue plate filling the cell north of
+  the Pony's room against the stone wall, its paler square in one corner; 806-pony-lounge shows the same blue on the lounge 117610's east
+  side and at the picture's left edge: not one cell, likely every cell Bree's shifted inn frames leave.
+
 - Seen by the laptop's lane 7 pictures and read by the Blue Mountains session, 2026-12-04; filed at the Coordinator's word.
 
 ## Handoff / resume

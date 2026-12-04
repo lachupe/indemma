@@ -38,3 +38,9 @@ Implemented: nothing
 Validation: none
 Next action: read keeper_spot()'s fallback after fix/lane7-figures lands and route it through allows()
 Blockers / unverified: FIX.806 (fix/lane7-figures) lands first
+
+Slice 2026-12-04 (wide2/blue-mountains): RoomLayout.keeper_spot() looks again out of view where no spot in view stands (the floor rule,
+FigureFloor.allows(), wins over being seen); the far side as it is only where no spot of the floor passes it. tests/notables_smoke.gd: a
+room whose seen half is all doorway keeps the keeper off it (the old last fallback stood him at the far spot, in the doorway). The live
+look at 3926's right yard (an Innkeeper hard against its east wall, the lane 7 retake) after landing.
+
