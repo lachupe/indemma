@@ -25,6 +25,11 @@ verbatim:
 > Players often check the info for: tps, citiyenshitps, weight!
 > alignment is very important
 
+Then: "So double check the info panel. May be optimize the sections a bit more and the visuals. It is a good
+improvement". So the slice starts with a review of today's page (development captures of each section, serial, one
+Godot, 8 GB free, never during a package; the code of each section): what each section shows, what repeats, what is
+rarely read; then the sections are tightened and the visuals improved in the same slice, the user's points below kept.
+
 So:
 - Keep the head as it is: the focus above the character, name and age.
 - Current stats first, in MUME's own format (the lines as `info`/`stat`/`score` print them, which old players know),
