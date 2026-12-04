@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake import grid
+
 
 def box_mask(shape, origin, box):
     """Bool (rows, cols) of a window at `origin` (row, col of its first point): the box (c0, c1, c2, c3: columns, rows, ends
@@ -111,11 +113,10 @@ TOUCH = 1e-3            # cells: rectangles overlapping less than this only touc
                         # against its neighbour's west 162.166656; a fine point is 0.125)
 
 
-def rects_overlap(a, b):
-    """Whether two rectangles share land (more than an edge or a corner, TOUCH)."""
+def share_land(a, b):
+    """Whether two rectangles share land (more than an edge or a corner, TOUCH): bake/grid.py rects_overlap() at the layout's float32 width."""
     a, b = _rect(a), _rect(b)
-    return (a is not None and b is not None and a[0] < b[0] + b[2] - TOUCH and b[0] < a[0] + a[2] - TOUCH
-            and a[1] < b[1] + b[3] - TOUCH and b[1] < a[1] + a[3] - TOUCH)
+    return a is not None and b is not None and grid.rects_overlap(a, b, TOUCH)
 
 
 def boxes_overlap(a, b):
@@ -130,7 +131,7 @@ def widened_mates(i, rects, boxes):
     mine = boxes.get(i)
     if mine is None or rects.get(i) is None:
         return []
-    return [o for o, b in boxes.items() if o != i and o in rects and boxes_overlap(mine, b) and not rects_overlap(rects[i], rects[o])]
+    return [o for o, b in boxes.items() if o != i and o in rects and boxes_overlap(mine, b) and not share_land(rects[i], rects[o])]
 
 
 def own_points(owner, i, k_of, rects, boxes):
