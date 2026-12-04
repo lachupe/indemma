@@ -469,7 +469,7 @@ static func mark_piece(parent: Node3D, shape: Mesh, at: Vector3, paint: Material
 ## The colours of the exit marks: deadly ways in the warning red, the rest muted, so that a climb or
 ## a fall reads as something to know rather than an alarm. A way with no way back is a violet, the one hue far
 ## from every other mark and from the ground (the user's choice of three looks, 2026-10-02): death, a fall, a
-## climb and the ochre lines of the ways (ExitLines.COLOUR) are all between red and yellow, the secret doors'
+## climb and the ochre lines of the ways (the palette's map_exit_line) are all between red and yellow, the secret doors'
 ## labels a pale blue-green, grass green and water blue. The minimap's rust for a one-way stood between the red
 ## of death and the orange of a fall. A one-way's own mark has its colours (OneWayMark.COLOURS).
 const MARK_COLORS: Dictionary = {

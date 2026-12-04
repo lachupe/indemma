@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
+
 # The minimap's lines and the mapper's marks (FEAT.495 slice 3), on a small made-up map. Rules any map keeps: a two-way
 # step to the cell beside is no line; an exit whose room is elsewhere is a line from the side it leaves by to the side
 # it comes in by, drawn alike from either end; a one-way such line has one arrowhead, at the far end; an adjacent
@@ -98,6 +100,12 @@ func run() -> void:
 	lines = minimap.strokes()
 	check(count(lines["links"], leave, leave + Vector2(step * 0.25, 0.0)) >= 1, "once 3 is entered, the line is drawn")
 
+	var token: Color = UiTheme.live(ExitLines.COLOUR_TOKEN)
+	check(minimap.exit_line_ink().is_equal_approx(Color(token, 1.0)), "the minimap's exit lines take the token map_exit_line: %s vs %s" % [minimap.exit_line_ink(), token])
+	var normal_view := ExitLines.new()
+	normal_view.set_colour(token)
+	check(normal_view.line_colour == token, "the normal view's exit lines take the same token")
+	normal_view.free()
 	marks_checks(map, minimap)
 	minimap.queue_free()
 	await settle(2)

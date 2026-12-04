@@ -1168,7 +1168,7 @@ func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) ->
 		return
 	var thin: float = maxf(1.5, step * 0.13)
 	var fine: float = maxf(1.0, step * 0.08)
-	var line_ink := Color(ink(&"map_wall"), 1.0)
+	var line_ink: Color = exit_line_ink()
 	if not marks["links"].is_empty():
 		canvas.draw_multiline(marks["links"], line_ink, fine, true)
 	for arrow: PackedVector2Array in marks["link_arrows"]:
@@ -1672,6 +1672,11 @@ func marks_in_sight(taken: Array[Rect2] = []) -> Array[Dictionary]:
 	_marked = written
 	_marked_for = key
 	return written
+
+## The colour of the exits between rooms (long jumps, stubs and their dots): the palette's map_exit_line, the normal
+## view's own (ExitLines.colour()), FEAT.501.
+func exit_line_ink() -> Color:
+	return Color(ink(&"map_exit_line"), 1.0)
 
 ## A mark's colour: its class's, or for the classes MMapper leaves plain map_mark_plain for a text and map_mark_line
 ## for a line or arrow.

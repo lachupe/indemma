@@ -67,6 +67,7 @@
     "map_underwater": [0.22, 0.34, 0.5],
     "map_north": [1, 1, 1, 0.6],
     "map_leader": [0.95, 0.84, 0.52, 0.95],
+    "map_exit_line": [0.86, 0.73, 0.47],
     "map_info_badge": [0.965, 0.937, 0.863, 0.95],
     "map_info_note": [0.36, 0.6, 0.86],
     "map_info_quest": [0.62, 0.52, 0.88],
