@@ -90,3 +90,21 @@ Slice 1 (Cities, 2026-12-04, branch wide4/cities):
 - NEEDS BAKE (the rows' walls, depths and hinges are stamped by the stage). Unverified: no pictures, no game run.
 - Slice 2 (Caves): way_sides.gd face_of()/leaf_of() guesses go (DEPTHS moved to way_records.py), WayObject reads only the three fields,
   forbids (a) and (c), way_object smoke; a row with no stamp (no walls_by) draws no leaf, said loudly.
+
+Slice 2 (Cities, 2026-12-04, branch wide6/cities):
+- Cause of the last 11 (probe on the world copy): each had a record that closes (drystone, hedgerow, shore with the gap) in both passes and was
+  laid in neither. The land pass lays no room of a frame (instance), and the frame's storey (side_frames.lay_storey()) kept a way's pieces only
+  when its letter was the land's course: run() laid 34-103 pieces for 113316 E, 113327 N/E, 117674 S, 9191 S, 113329 N and the storey threw them
+  away (open_ways "open"; 9191 and 113329 were `field` ways of one face, field_way() refused them). 113326 W and 113256 S ceded their whole line
+  to another key (113316 E's gate stands on the same point); 112324 W, 116554 S, 116555 S lost every stone in the water; 18534 N|18826 S was a
+  land pair left to "the room's kit builders" (kit_client), whom nothing asks on the open world.
+- Rule: the seat face's pass lays the seat course. side_frames.seat_way(): a leaf way a storey chooses is a way it frames (a ring's way is the
+  ring's gate), whatever its letter or field verdict; one the kit leaves to the client is laid kitless (side_pieces.kitless()). On the land a
+  kit_client leaf way is composed as a land way (side_pieces.land_way_course()). A face that ceded its line reads its owner's course
+  (side_pieces.ceded_owners(), result `ceded_to`, face_walls() as over_wall). A way's course the water took whole is the land's (its row `land`).
+- T8: the warning path T8_seat_unlaid is deleted; a seat whose own record closes and laid nothing is a T8 failure. Ratchet most.unseated 0.
+- Measured on a copy of the user's data/world (side stage only): unseated 11 -> 0; T0-T10 0 before and after, frames 0; unproven holds 4 -> 4.
+  Seat faces now closed: 29 course, 3 land (water), 1 kit (ceded), 1 model (18534's guardpost); 46 doorless faces read their line owner's
+  course (no new pieces). 23 hinges moved.
+- Tests: tests/test_leaf_seat.py InstanceBorder (a door on an instance's border: the frame's pass lays its seat course; fails without
+  seat_way()), CededLine. NEEDS BAKE. No pictures.
