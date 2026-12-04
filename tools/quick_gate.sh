@@ -160,10 +160,25 @@ in_phase() {
 # layer's freshness check (tests.test_props_layer_fresh) waits likewise whenever it is red: the package bakes the layer
 # (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
-needs_bake="" bake_reds=()
+# Where only the Godot code the bake runs changed (stale.py exit 3, "unknown until probed": a change of an edges script such as
+# src/shared/rooms/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
+# a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe cannot run (a package runs),
+# they wait for the bake with that said, and the landing's own probe decides before its gate holds them.
+needs_bake="" bake_reds=() stale_code=0
 if [[ -z "$phase" && "$auto" == 0 && -f bake/stale.py ]]; then
-  python3 bake/stale.py > "$out/stale.txt" 2>&1; [[ $? == 1 ]] && needs_bake="$(tail -n 1 "$out/stale.txt")"
+  python3 bake/stale.py > "$out/stale.txt" 2>&1; stale_code=$?
+  (( stale_code == 1 )) && needs_bake="$(tail -n 1 "$out/stale.txt")"
 fi
+decide_bake() {   # once, at the first red of the baked world when only the Godot code changed
+  (( stale_code == 3 )) || return 0
+  stale_code=0
+  python3 bake/stale.py --decide > "$out/stale-decide.txt" 2>&1
+  case $? in
+    1) needs_bake="$(tail -n 1 "$out/stale-decide.txt")" ;;
+    3) needs_bake="$(tail -n 1 "$out/stale-decide.txt") (unknown: the landing's probe decides)" ;;
+  esac
+  echo "quick_gate: bake probe for a red of the baked world: $(tail -n 1 "$out/stale-decide.txt")"
+}
 # A KILLED TEST IS NEVER THE BAKE'S (Fable's lane-4 review, 2026-12-04: a test the HANG stopper ended, exit 143, was listed as
 # waiting for the bake and the gate passed). Both kinds of stop are red and never NEEDS BAKE; stopped_red says which, in one line:
 # - TIMED OUT: exit 124, or 137 on a TIMEOUT line (run_all.sh's hard kill after it): the test ran over its own limit, which a
@@ -193,7 +208,9 @@ hang_lines() {   # once: the HANG stopper's lines in runs.log written since this
 }
 waits_for_bake() {   # a red check NAME that the package's bake settles
   [[ "$1" == tests.test_props_layer_fresh ]] && return 0
-  [[ -n "$needs_bake" ]] && reads_world "$1"
+  reads_world "$1" || return 1
+  decide_bake
+  [[ -n "$needs_bake" ]]
 }
 
 # 1. The changed JSON files (and the syntax and .uid checks below: the `before` phase's, not again `after` the bake).

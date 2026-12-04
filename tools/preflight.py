@@ -5,6 +5,7 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
     python3 tools/preflight.py modules [--why]      the preflight tier: the Python test modules it runs, one a line (--why: every module and its class)
     python3 tools/preflight.py map-bound [--map=PATH]   every map-bound file made from this map (exit 1 when one is not)
+    python3 tools/preflight.py sides [--map=PATH] [--world=DIR] [--scratch=DIR]   the side rules with this tree's code on the shipped world
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
   a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
@@ -22,10 +23,14 @@ MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR
   those modules has left the tier.
 """
 import argparse
+import glob
 import json
 import os
 import re
+import shutil
 import sys
+import tempfile
+import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake import paths  # noqa: E402  (the repo root and the store's map)
@@ -133,6 +138,88 @@ def map_bound(map_path, root=ROOT, tier=None):
     return problems
 
 
+# The side rules on the shipped world (Fable's exits3 review R4 (b), 2026-12-04): exits3's first attempt failed T10 (90 doubled sides) 33
+# minutes in, in the bake's side stage; the stage's own path (bake/side_pieces.stage(), the bake's extras() runs it) with the package's code on
+# the world data/world holds (the kept release's) says the same in about three minutes. A rule failure is a red before the bake. Rest risk:
+# a branch that changes the land itself (stage 1 and the planes) can still fail only in the bake, on land this probe has not got.
+# The release verify's other rules (bake/verify.py verify_fine()) are not run here: they read the check-only files (rock.bin, corridors.bin)
+# that the planes stage rewrites and neither the store's pack nor the keep holds as the release's verify read them.
+
+
+def kept_world(world, out, keeps=None):
+    """Copies the world `world` holds into `out`, with every output its manifest records that it lacks (the bake-only files: sides.json,
+    side_land.json, side_kinds.json, ...; not in the store's pack) taken from the release's keep (bake/stale.py keep_for()) where a file
+    there has the recorded sha256 (`keeps`: the folder of release keeps, the store's by default). Returns the outputs still missing (none
+    found with the recorded bytes)."""
+    import hashlib
+    from bake import stale
+    shutil.copytree(world, out, ignore=shutil.ignore_patterns("*.before-pull", "*.part"))
+    record = stale.load(world) or {}
+    missing = stale.missing_outputs(record, out)
+    keep = stale.keep_for(record.get("key"), keeps) if missing else None
+    folders = []
+    if keep:
+        folders = [os.path.join(keep, "land")] + sorted(
+            os.path.join(run, snap, "world") for run in glob.glob(os.path.join(keep, "runs", "*")) for snap in os.listdir(run))
+    left = []
+    for name in missing:
+        want = (record["outputs"].get(name) or {}).get("sha256")
+        for folder in folders:
+            path = os.path.join(folder, name)
+            if want and os.path.isfile(path):
+                with open(path, "rb") as handle:
+                    if hashlib.sha256(handle.read()).hexdigest() == want:
+                        shutil.copy2(path, os.path.join(out, name))
+                        break
+        else:
+            left.append(name)
+    return left
+
+
+def side_rules(map_path, folder, overlays=None):
+    """(rule failures {rule: count}, frame failures, the stage's report) of bake/side_pieces.stage() over the world folder `folder` (a
+    kept_world() copy: the stage writes the frames' land into it)."""
+    from bake import side_frames, side_pieces
+    result, framed, text = side_pieces.stage(map_path, folder, overlays or os.path.join(ROOT, "data", "overlays"))
+    failures = {rule: len(rows) for rule, rows in result["failures"].items() if rows}
+    return failures, len(side_frames.failures(framed)), text
+
+
+def sides_probe(map_path, world, scratch):
+    """Prints the probe's lines; 0 when the side rules hold, 1 when one fails."""
+    began = time.time()
+    copy = os.path.join(scratch, "world")
+    left = kept_world(world, copy)
+    from bake import manifest
+    needed = sorted(set(left) - manifest.CHECK_ONLY)      # the check-only files (rock.bin, corridors.bin) are no input of the side stage
+    if needed:
+        # no kept release to complete the world (pruned, or another machine's): the probe cannot say, the bake will (a warning, not a red)
+        print("sides: warn: not run, the kept world lacks %s (no release keep holds the recorded bytes)" % ", ".join(needed))
+        return 0
+    if left:
+        print("sides: note: %d check-only outputs not in the world nor the keep (the side stage reads none): %s" % (len(left), ", ".join(left)))
+    try:
+        failures, frames, text = side_rules(map_path, copy)
+    except Exception:   # noqa: BLE001  (the bake's side stage would stop on it too: a red, with its traceback)
+        import traceback
+        print("sides: FAILED: the side stage stopped with this code:")
+        for line in traceback.format_exc().splitlines()[-8:]:
+            print("sides:   " + line)
+        return 1
+    took = time.time() - began
+    if failures or frames:
+        with open(os.path.join(scratch, "side-report.txt"), "w", encoding="utf-8") as handle:
+            handle.write(text)
+        print("sides: FAILED: %s, %d in frames (the bake's side stage would stop; %s)" % (
+            ", ".join("%s %d" % kv for kv in sorted(failures.items())) or "no rule", frames, os.path.join(scratch, "side-report.txt")))
+        for line in text.splitlines():
+            if re.match(r"\s*T\d+ failures: [1-9]", line):
+                print("sides:   " + line.strip()[:240])
+    else:
+        print("sides: T0-T10 hold with this code on %s (%.0f s)" % (world, took))
+    return 1 if failures or frames else 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -140,6 +227,10 @@ def main(argv=None):
     listing.add_argument("--why", action="store_true")
     bound = sub.add_parser("map-bound")
     bound.add_argument("--map", default="")
+    sides = sub.add_parser("sides")
+    sides.add_argument("--map", default="")
+    sides.add_argument("--world", default=os.path.join(ROOT, "data", "world"))
+    sides.add_argument("--scratch", default="")
     args = parser.parse_args(argv)
     if args.command == "modules":
         for name, why in classes().items():
@@ -150,8 +241,18 @@ def main(argv=None):
         return 0
     map_path = args.map or paths.map_path()
     if not os.path.isfile(map_path):
-        print("map-bound: no map at %s" % map_path)
+        print("%s: no map at %s" % (args.command, map_path))
         return 1
+    if args.command == "sides":
+        if not os.path.isfile(os.path.join(args.world, "side_pieces.bin")):
+            print("sides: FAILED: %s holds no baked world (no side_pieces.bin): run tools/sync_checkout.sh" % args.world)
+            return 1
+        scratch = args.scratch or tempfile.mkdtemp(prefix="indemma-sides-probe-")
+        os.makedirs(scratch, exist_ok=True)
+        try:
+            return sides_probe(map_path, args.world, scratch)
+        finally:
+            shutil.rmtree(os.path.join(scratch, "world"), ignore_errors=True)
     problems = map_bound(map_path)
     for rel, problem in problems:
         print("map-bound: STALE %s: %s" % (rel, problem))

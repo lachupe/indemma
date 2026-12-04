@@ -23,8 +23,9 @@
 #      hand layer committed;
 #   5. the found layer is refreshed (its one writer is the coordinator): run, accept with flagged entries within
 #      data/count_bands.json's band (FEAT.358: a warn line), bake-input, status;
-#   5a. the preflight (tools/preflight.sh, FEAT.357, about half a minute): the Python tests that read committed data and no baked file,
-#      every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied. A red here needs no bake to show,
+#   5a. the preflight (tools/preflight.sh, FEAT.357, about two and a half minutes): the Python tests that read committed data and no baked
+#      file, every map-bound file made from the map, `place_by_hand.py check` of the specs step 4 applied, the bake's input guards and the
+#      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/band_dry_run.py);
 #   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);

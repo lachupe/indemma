@@ -103,12 +103,16 @@ its worktree only once it is first in the queue, never one per waiting landing. 
 default 40) land.sh and land_package.sh make no new worktree and start no bake, and say so (exit 6 for land.sh).
 The changelog comes from the merged branches' `Changelog:` trailers; a `--changelog-file` is used only when it is the one
 file and nothing was dropped. A package whose world needs no bake but whose props layer is stale bakes the layer itself.
-**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about half a minute)
-runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
+**Preflight (FEAT.357).** Right after the found step, before `land.sh` and its bake, `tools/preflight.sh` (about two and a half
+minutes) runs what can fail without a bake: the Python modules of the preflight tier (`tools/preflight.py modules`: by rule those that read
 committed data and no file the bake writes; `--why` gives every module's class), every map-bound file checked against the map
 (`tools/preflight.py map-bound`: the stamped files, `relief.json` through the bake's own refusal, the room-keyed files, and the tier's
 modules that check the rest), and `place_by_hand.py check` of the specs the package applied (a stale, lost or clashing line fails;
-exits that do not meet are counted). A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
+exits that do not meet are counted), and two pre-bake probes (Fable's exits3 review R4): the bake's input guards
+(`python3 -m bake.input_guards`, a second: every stage's refusal of an input, such as found.json without `facts.masonry`) and the side
+rules T0-T10 with the package's code on the kept release's world (`tools/preflight.py sides`, about 140 s beside the Python tier; the
+bake-only files come from the release keep by their recorded sums). A branch that changes the land itself can still fail only in the
+bake. A red fails the package at step `preflight` (`<storage>/packages/NAME/preflight.log` and
 `preflight/`); fix it on the branch and `--resume`. A module that checks committed files beside a baked one is split in two, so its
 cheap half runs here (`tests/test_house_walls.py`, `tests/test_house_walls_baked.py`).
 **Resume (FEAT.326).** A failed package keeps `land/NAME`, its worktree and its bake (a failed run commits tracked leftovers there as

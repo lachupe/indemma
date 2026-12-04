@@ -399,6 +399,37 @@ class Probe(PlanFixture):
         finally:
             stale.keep_root = real_root
 
+    def test_decide_lets_the_probe_answer_a_change_of_the_godot_code_alone(self):
+        """stale.py --decide (2026-12-04: an edges script's change said 3, unknown, to quick_gate.sh, which then could not class the
+        bake's reds): the probe runs only where only the Godot code changed; unchanged is fresh and remembered, changed is stale, a probe
+        that could not run stays unknown (3)."""
+        import json
+        args = {"settle": self.settle, "ledges": self.ledges}
+        calls = []
+
+        def prober(code):
+            return lambda: calls.append(code) or code
+        memory = os.path.join(self.project, "keeps")
+        real_root = stale.keep_root
+        stale.keep_root = lambda: memory
+        try:
+            self.assertEqual(stale.decide(args, prober(0), self.world, self.project)[0], 0)
+            self.assertEqual(calls, [], "a fresh bake asks no probe")
+            record = stale.load(self.world)
+            record["code"]["edges"] = "other"
+            record["code_files"]["edges"] = {"src/shared/rooms/way_sides.gd": "old"}
+            write(os.path.join(self.world, "manifest.json"), json.dumps(record))
+            self.assertEqual(stale.decide(args, prober(3), self.world, self.project)[0], 1)
+            code, line = stale.decide(args, prober(75), self.world, self.project)
+            self.assertEqual(code, 3)
+            self.assertIn("could not run", line)
+            self.assertEqual(stale.decide(args, prober(0), self.world, self.project)[0], 0)
+            self.assertEqual(calls, [3, 75, 0])
+            self.assertEqual(stale.decide(args, prober(3), self.world, self.project)[0], 0, "a passed probe is remembered")
+            self.assertEqual(calls, [3, 75, 0])
+        finally:
+            stale.keep_root = real_root
+
     def test_the_hand_heights_fast_path_ignores_the_godot_code(self):
         import json
         record = stale.load(self.world)

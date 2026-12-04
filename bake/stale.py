@@ -5,6 +5,10 @@ against another bake's manifest, says exactly which inputs, code files and knobs
     python3 bake/stale.py [DIR] [--map M] [--json]       DIR (default data/world) against the tree: fresh, or what changed and
                                                                the earliest stale stage. Exit 0 fresh, 1 stale, 2 no manifest,
                                                                3 only the Godot code changed: unknown until probed
+    python3 bake/stale.py --decide [--map M]             the same for data/world, and where only the Godot code changed the probe
+                                                               (bake/release.sh --probe, a minute) decides: exit 0 fresh (a passed probe
+                                                               is remembered), 1 stale, 3 only when the probe could not run (a package
+                                                               runs: 75). land.sh and quick_gate.sh's NEEDS BAKE ask this, one answer
     python3 bake/stale.py --against OTHER DIR [--json]   two bakes' manifests: what differs between their inputs, code and knobs
     python3 bake/stale.py trial-keep DIR | seed KEEP OUT | prune-trials [N]   kept trials (release.sh --out): see "Kept trials"
     python3 bake/stale.py probe DIR --keep K NAME=PATH...  the Godot outputs a probe made (bake/release.sh --probe) held by
@@ -283,6 +287,37 @@ def remember_probe(world=None, root=None, project=None, keep_last=20):
         handle.write("\n")
     os.replace(path + ".part", path)
     return signature
+
+
+def decide(arguments=None, prober=None, world=None, project=None):
+    """(code, line) of data/world against the tree, the probe deciding a change of the Godot steps' code alone (BAKE.10 G2): status()
+    first; where it says `probe` (no probe remembered for this bake and code), `prober()` (default: bake/release.sh --probe) runs and its
+    exit decides: 0 fresh (remembered, FIX.574), 3 stale (an output changed), anything else unknown (3, the line says why). Codes as the
+    command's: 0 fresh, 1 stale, 2 no manifest, 3 unknown. The one place that turns "unknown until probed" into an answer (a change of
+    src/shared/rooms/way_sides.gd, an edges script, said 3 to quick_gate.sh, which then could not class the bake's reds, 2026-12-04)."""
+    result = status(world, arguments, project)
+    line = "bake data/world: %s" % result["reason"]
+    if result["key"] is None:
+        return 2, line
+    if result["fresh"]:
+        return 0, line
+    if not result["probe"]:
+        return 1, line
+    code = (prober or run_release_probe)()
+    if code == 0:
+        remember_probe(world, project=project)
+        return 0, "bake data/world: fresh (the Godot code change was probed now: outputs unchanged)"
+    if code == 3:
+        return 1, "bake data/world: stale: the probe says a Godot step's output changed (%s)" % result["reason"]
+    return 3, "bake data/world: %s; the probe could not run (bake/release.sh --probe exit %s)" % (result["reason"], code)
+
+
+def run_release_probe():
+    """bake/release.sh --probe's exit code (its output into the scratch folder's land-probe log): 0 unchanged, 3 changed, else not run."""
+    from bake import paths as store_paths
+    log = os.path.join(os.environ.get("TMPDIR") or store_paths.storage(), "release-probe.%d.log" % os.getpid())
+    with open(log, "w") as handle:
+        return subprocess.call([os.path.join(PROJECT, "bake", "release.sh"), "--probe"], cwd=PROJECT, stdout=handle, stderr=subprocess.STDOUT)
 
 
 def probe_reason(found):
@@ -664,7 +699,12 @@ def main(argv=None):
     parser.add_argument("--map", default=None)
     parser.add_argument("--against", default=None, metavar="OTHER", help="another bake folder: what differs between their manifests")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--decide", action="store_true", help="data/world, the probe deciding a change of the Godot code alone")
     args = parser.parse_args(argv)
+    if args.decide:
+        code, line = decide({"map": args.map} if args.map else None)
+        print(line)
+        return code
     if args.against:
         a, b = load(args.against), load(args.dir or os.path.join(PROJECT, "data", "world"))
         if a is None or b is None:

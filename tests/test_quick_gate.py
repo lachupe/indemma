@@ -622,6 +622,23 @@ class Gate(Scratch):
         code, said = self.gate()
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
 
+    def test_only_godot_code_changed_the_probe_decides_whether_a_red_waits_for_the_bake(self):
+        """2026-12-04: a change of an edges script (src/shared/rooms/way_sides.gd) made stale.py say 3, unknown until probed, and the
+        gate could not class the baked world's red. Now the first such red asks stale.py --decide (the probe's one owner)."""
+        self.git("checkout", "-q", "-b", "work")
+        fake = ("import sys\nif '--decide' in sys.argv:\n    print('bake data/world: ' + %r)\n    sys.exit(%d)\n"
+                "print('bake data/world: godot code changed (1 scripts): unknown until probed')\nsys.exit(3)\n")
+        (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
+        (self.repo / "bake/stale.py").write_text(fake % ("stale: the probe says a Godot step's output changed", 1))
+        code, said = self.gate()
+        self.assertEqual(code, 0, said)
+        self.assertIn("NEEDS BAKE: 1 check(s) of the baked world are red and wait for the package's bake (gamma_smoke)", said)
+        self.assertIn("the probe says a Godot step's output changed", said)
+        (self.repo / "bake/stale.py").write_text(fake % ("fresh (the Godot code change was probed now: outputs unchanged)", 0))
+        code, said = self.gate()
+        self.assertEqual(code, 1, "the probe found the outputs unchanged: the map test's red is a failure")
+        self.assertNotIn("NEEDS BAKE", said)
+
     def test_a_compile_error_is_one_report_and_the_other_godot_tests_do_not_run(self):
         """FIX.385: scripts_compile_smoke runs first and alone; red, the other Godot tests are not run nor counted."""
         (self.repo / "tests/scripts_compile_smoke.gd").write_text("# FAIL\n# log: SCRIPT ERROR: Parse Error: x\n")
