@@ -557,7 +557,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 	for at: int in shown:
 		var mesh_name: String = pieces.meshes[pieces.data[at * SidePieces.RECORD]]
 		if SideKitDraw.is_kit(mesh_name) or mesh_name == BankMesh.MESH:
-			continue   # a kit's module: SideKitDraw.build(); an earth bank: one mesh a tile (build_banks())
+			continue   # a kit's module: SideKitDraw.build(); an earth bank: one mesh a tile (bank_of())
 		if pieces.shell_gap(pieces.data.decode_u32(at * SidePieces.RECORD + 17), tile.x):
 			continue
 		records.append(at)
@@ -566,7 +566,7 @@ func tile_job(tile: Vector4i) -> Dictionary:
 		ground = null
 	else:
 		ground = ground.frozen()   # what a load of the land re-attaches in place stays out of the worker's copy
-	return {"tile": tile, "pieces": pieces, "records": records, "facts": _facts.duplicate(true), "dial": DistanceDial.numbers(catalogue).duplicate(true),
+	return {"tile": tile, "pieces": pieces, "records": records, "banks": bank_records(tile), "facts": _facts.duplicate(true), "dial": DistanceDial.numbers(catalogue).duplicate(true),
 		"looks": _looks.duplicate(true), "ground": ground}
 
 ## The facts a worker poses a piece by, by name (tile_job(), pose_tile()), made here on the main thread for the names a job missed:
@@ -609,8 +609,7 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 	var customs: Dictionary = {}
 	var lines: Array = line_facts(table, tile)
 	var acrosses: Dictionary = {}   # edge -> its line's across direction in the tile (SideDial.across_of())
-	var east: float = tile.z * SidePieces.TILE
-	var south: float = -tile.w * SidePieces.TILE
+	var land: Callable = land_of(ground, tile)
 	for at: int in job["records"] as PackedInt32Array:
 		var edge: int = table.data.decode_u32(at * SidePieces.RECORD + 17)
 		var one: Dictionary = table.piece(Vector2i(tile.z, tile.w), at)
@@ -662,14 +661,15 @@ static func pose_tile(job: Dictionary) -> Dictionary:
 		var pose := Transform3D(basis, local)
 		if not acrosses.has(edge):
 			acrosses[edge] = SideDial.across_of(lines[0].get(edge, []))
-		var land: float = ground.land_at_point(local.x + east, local.z + south) if ground != null else NAN
-		var custom: Color = SideDial.custom_of(dial, mesh_name, str(one["role"]), pose, land, acrosses[edge], nearest(lines[1], Vector2(local.x, local.z)))
+		var custom: Color = SideDial.custom_of(dial, mesh_name, str(one["role"]), pose, float(land.call(local.x, local.z)), acrosses[edge],
+			nearest(lines[1], Vector2(local.x, local.z)))
 		_pose([poses, colours, customs], drawn + CLOSING if closes else drawn, pose, colour, custom)
 	var made: Dictionary = {}
 	if missing.is_empty():
 		for key: String in poses:
 			made[key] = layer_of(key, poses[key] as Array, colours[key] as Array, customs[key] as Array, facts.get(key.trim_suffix(CLOSING), {}) as Dictionary)
-	return {"missing": PackedStringArray(missing.keys()), "layers": made}
+	return {"missing": PackedStringArray(missing.keys()), "layers": made,
+		"bank": bank_of(table, tile, job["banks"] as Array, ground) if missing.is_empty() else [[], 0]}
 
 ## One layer of pose_tile(): its parts' instance buffers (FarLevels.cells_of(): Godot culls a MultiMesh and takes its far level by its
 ## whole box, so a tile's thicket drawn as one stood whole in the view where a corner of it did; Bree: 330 k of 494 k primitives drawn,
@@ -853,7 +853,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 		instances += int(layer_facts["count"])
 	FrameBudget.end(&"side_draw.layers")
 	FrameBudget.begin(&"side_draw.banks")
-	var banked: int = build_banks(tile, node)
+	var banked: int = add_bank(node, posed["bank"] as Array)
 	FrameBudget.end(&"side_draw.banks")
 	node.set_meta(&"bank_pieces", banked)
 	instances += banked
@@ -867,16 +867,10 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	FrameBudget.end(&"side_draw.add")
 	built[tile] = node
 
-## The earth bank of tile `tile`, one mesh under `node` ("Side_bank"): the mound pieces the tile holds and those of its eight neighbours reaching
-## into it (BankMesh.REACH_MARGIN), so a bank crossing a tile's border is one bank. Returns how many of the tile's own pieces it draws.
-func build_banks(tile: Vector4i, node: Node3D) -> int:
-	var centres := PackedVector3Array()
-	var widths := PackedFloat32Array()
-	var heights := PackedFloat32Array()
-	var tints := PackedColorArray()
-	var sides := PackedInt32Array()
-	var own: int = 0
-	var size: float = SidePieces.TILE
+## The earth bank records round tile `tile` that show (shows(), main thread): those of the tile and its eight neighbours, [Vector2i tile, record]
+## each, for pose_tile()'s bank (bank_of()).
+func bank_records(tile: Vector4i) -> Array:
+	var found: Array = []
 	for dy: int in range(-1, 2):
 		for dx: int in range(-1, 2):
 			var key := Vector4i(tile.x, tile.y, tile.z + dx, tile.w + dy)
@@ -884,41 +878,59 @@ func build_banks(tile: Vector4i, node: Node3D) -> int:
 			for at: int in range(span.x, span.x + span.y):
 				if pieces.meshes[pieces.data[at * SidePieces.RECORD]] != BankMesh.MESH:
 					continue
-				var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
-				if not shows(edge):
-					continue
-				var one: Dictionary = pieces.piece(Vector2i(key.z, key.w), at)
-				var local := Vector3(float(one["x"]) - tile.z * size, float(one["z"]), -(float(one["y"]) - tile.w * size))
-				if dx == 0 and dy == 0:
-					own += 1
-				elif local.x < -BankMesh.REACH_MARGIN or local.x > size + BankMesh.REACH_MARGIN or local.z > BankMesh.REACH_MARGIN or local.z < -size - BankMesh.REACH_MARGIN:
-					continue
-				centres.append(local)
-				widths.append(float(one["w"]))
-				heights.append(float(one["h"]))
-				tints.append(one["colour"])
-				sides.append(edge)
-	if own == 0:
-		return 0
-	var shape: ArrayMesh = BankMesh.build(centres, widths, heights, tints, Rect2(0.0, -size, size, size), Vector2(tile.z * size, tile.w * size),
-		bank_land(tile), sides)
-	if shape == null:
-		return own
-	var layer := MeshInstance3D.new()
-	layer.name = "Side_bank"
-	layer.mesh = shape
-	layer.material_override = material()
-	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	layer.set_meta("decorative", true)
-	node.add_child(layer)
-	return own
+				if shows(pieces.data.decode_u32(at * SidePieces.RECORD + 17)):
+					found.append([Vector2i(key.z, key.w), at])
+	return found
 
-## The land under tile `tile`'s bank, as BankMesh.build() reads it: (x, z of the mesh's frame) -> the world land's height (GroundHeight, the
-## triangles the terrain draws) for the world's land at storey 0; NAN elsewhere (a frame's or another storey's tile: no land field there).
-func bank_land(tile: Vector4i) -> Callable:
-	var ground: GroundHeight = catalogue.layout.ground if catalogue != null and catalogue.layout != null else null
-	if ground == null or not ground.has_land() or tile.x != 0 or tile.y != 0:
+## The earth bank of tile `tile`, one mesh: the mound pieces the tile holds and those of its eight neighbours reaching into it
+## (BankMesh.REACH_MARGIN), so a bank crossing a tile's border is one bank (`records`: bank_records()). Any thread (pose_tile()): [the mesh's
+## surface arrays (BankMesh.arrays_of(), [] for none), how many of the tile's own pieces it draws].
+static func bank_of(table: SidePieces, tile: Vector4i, records: Array, ground: GroundHeight) -> Array:
+	var centres := PackedVector3Array()
+	var widths := PackedFloat32Array()
+	var heights := PackedFloat32Array()
+	var tints := PackedColorArray()
+	var sides := PackedInt32Array()
+	var own: int = 0
+	var size: float = SidePieces.TILE
+	for record: Array in records:
+		var at: int = record[1]
+		var from: Vector2i = record[0]
+		var one: Dictionary = table.piece(from, at)
+		var local := Vector3(float(one["x"]) - tile.z * size, float(one["z"]), -(float(one["y"]) - tile.w * size))
+		if from == Vector2i(tile.z, tile.w):
+			own += 1
+		elif local.x < -BankMesh.REACH_MARGIN or local.x > size + BankMesh.REACH_MARGIN or local.z > BankMesh.REACH_MARGIN or local.z < -size - BankMesh.REACH_MARGIN:
+			continue
+		centres.append(local)
+		widths.append(float(one["w"]))
+		heights.append(float(one["h"]))
+		tints.append(one["colour"])
+		sides.append(table.data.decode_u32(at * SidePieces.RECORD + 17))
+	if own == 0:
+		return [[], 0]
+	return [BankMesh.arrays_of(centres, widths, heights, tints, Rect2(0.0, -size, size, size), Vector2(tile.z * size, tile.w * size),
+		land_of(ground, tile), sides), own]
+
+## The earth bank posed (bank_of()) under `node` ("Side_bank"), on the main thread. Returns how many of the tile's own pieces it draws.
+func add_bank(node: Node3D, bank: Array) -> int:
+	var shape: ArrayMesh = BankMesh.mesh_of(bank[0] as Array)
+	if shape != null:
+		var layer := MeshInstance3D.new()
+		layer.name = "Side_bank"
+		layer.mesh = shape
+		layer.material_override = material()
+		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+		layer.set_meta("decorative", true)
+		node.add_child(layer)
+	return int(bank[1])
+
+## The land under tile `tile`, as BankMesh.build() and the distance dial read it: (x, z of the tile's frame) -> the world land's height
+## (`ground`, a GroundHeight.frozen(): the triangles the terrain draws) for the world's land at storey 0; NAN where `ground` is null
+## (tile_job(): a frame's or another storey's tile has no land field). Any thread.
+static func land_of(ground: GroundHeight, tile: Vector4i) -> Callable:
+	if ground == null:
 		return func(_x: float, _z: float) -> float: return NAN
 	var east: float = tile.z * SidePieces.TILE
 	var south: float = -tile.w * SidePieces.TILE
@@ -951,7 +963,7 @@ func mesh_of(mesh_name: String) -> Mesh:
 		return _meshes[mesh_name]
 	var made: Mesh = null
 	if mesh_name == BankMesh.MESH:
-		made = null   # an earth bank is one mesh a tile (build_banks()), no stand-in
+		made = null   # an earth bank is one mesh a tile (bank_of()), no stand-in
 	elif NatureKit.is_tree(mesh_name):
 		made = tree_mesh(mesh_name)   # a classic tree or the kit's (trial_swap() names the kit's own models, no "tree_" prefix)
 	elif modelled(base_of(mesh_name)):

@@ -220,7 +220,8 @@ func check_worker_pose(draw: SideDraw, tile: Vector4i) -> void:
 			for part: Vector2i in mine:
 				same = same and other.has(part) and mine[part][0] == other[part][0] and int(mine[part][1]) == int(other[part][1]) \
 					and is_equal_approx(float(mine[part][2]), float(other[part][2]))
-	check(same and not (here["layers"] as Dictionary).is_empty(), "a worker poses the tile as the main thread does (%d layers)" % (here["layers"] as Dictionary).size())
+	same = same and theirs["bank"] == here["bank"]
+	check(same and not (here["layers"] as Dictionary).is_empty(), "a worker poses the tile, its bank too, as the main thread does (%d layers)" % (here["layers"] as Dictionary).size())
 
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	for mesh_name: String in SideDraw.SMALL:
