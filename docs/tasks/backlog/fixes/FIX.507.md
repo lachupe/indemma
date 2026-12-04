@@ -40,3 +40,10 @@ Implemented: nothing yet (diagnosis only)
 Validation: captures above
 Next action: confirm which candidate (land_holds by authored cell vs the reach's sheet) with a probe of 117114's Ground node and WaterReaches, then fix at the source
 Blockers / unverified: the cause is a hypothesis
+
+## Rerun 2026-12-04 (UI Fixes, wide2)
+
+The laptop's development view of main 570a0b780 (storage/dev-1204/fix507/fix507-117114.png, orbit:0:0.9:30): 117114 Edge of the Brush
+stands on solid brush ground, the pool north of it; no see-through floor, no sheet over the room. No code changed here; the candidate in
+the record (GroundHeight.land_holds() asking the authored cell, not the drawn rectangle) is still how the code reads, but the bake's land
+under the moved rectangle (FIX.764, one land under one rectangle) seems to have taken the case away. Judge on the picture.
