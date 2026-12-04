@@ -72,6 +72,15 @@ STEEP_RISE = 4.6                                   # a `++`/`--` side with no wa
 FACE_SHEER = words.SHEER
 FACE_ROCK = re.compile(r"\b(rocks?|rocky|crags?|craggy|outcrops?|ledges?|boulders?|granite|stone)\b", re.I)
 SOURCE_RANK = {"death": 4, "hand": 3, "reading": 2, "rises": 1, "terrain": 0}
+# A sentence that gives the room's sides as one (FIX.568: 22650 On Top of the Huge Rock, "The sides of the rock are sheer except the western
+# edge where descent seems possible", which its reading stored as one `rises` row on side `down`, so no side had a fact and the edge table
+# laid the one open side as rock): whole_sides().
+WHOLE_SIDES = re.compile(r"\b(?:(?:its|the) (?:steep |sheer )?sides\b|sides of (?:the|this|its) [a-z]+|on (?:all|every) sides?|every side|"
+                         r"all (?:around|round)|surrounded)\b", re.I)
+SIDES_EXCEPT = re.compile(r"\b(?:except|save|but)\b", re.I)
+COMPASS_WORD = re.compile(r"\b(north|south|east|west)(?:ern|ward|wards)?\b", re.I)
+WHOLE_ROOFED = ("INDOORS", "CAVERN", "TUNNEL")
+WHOLE_FACE = re.compile(r"\b(steep\w*|cliffs?|vertical|precipi\w+|falls? away|drops? away)\b", re.I)
 DEATH_ANGLE = 84.0               # a step into a deathtrap: the land falls away sheer right past the room's edge (death_facts())
 
 
@@ -194,6 +203,20 @@ def death_facts(room, mm):
 
 WALKED_MOST = 4.6                                  # units: a walked side's stated drop is an order of at most a storey
 BELOW_THERE = re.compile(r"\b(below|beneath|down|under|bottom|stream|river|valley|water|drops?|falls? away)\b", re.I)
+
+
+def whole_sides(sentence):
+    """The letters of the sides a sentence gives as one face, or None: it speaks of the room's sides as a whole (WHOLE_SIDES: "the sides",
+    "on all sides", "all around") and names the face (sheer, steep, cliffs, vertical, falls away) BEFORE any "except", "save" or "but", with no
+    compass side in that part (a sentence that names its side is a side's, not the whole's); the compass sides named after the exception are
+    left out ("except the western edge": not w). Room 105326's "smooth in its descent on all sides, except to the south, which gives way to a
+    sheer cliff" names its face after the exception: None (the one side is the reading's own row)."""
+    cut = SIDES_EXCEPT.search(sentence)
+    head = sentence[:cut.start()] if cut else sentence
+    if not WHOLE_SIDES.search(head) or not (FACE_SHEER.search(head) or WHOLE_FACE.search(head)) or COMPASS_WORD.search(head):
+        return None
+    left = {LETTER[m.group(1).lower()] for m in COMPASS_WORD.finditer(sentence[cut.end():])} if cut else set()
+    return [letter for letter in ("n", "e", "s", "w") if letter not in left]
 
 
 def walked_order(fact, counts, what):
@@ -385,6 +408,27 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
                                     "source": "rises", "basis": "stated", "quote": quote, "sentence": sentence[:200],
                                     "height_why": why})
             counts["rises %s" % grade] += 1
+        # A rise the reading put on no compass side (up or down) whose sentence gives the room's sides as one face (whole_sides()): every
+        # closed side of it that has no fact yet, less those the sentence excepts.
+        for row in r.get("rises") or []:
+            if not (isinstance(row, list) and len(row) >= 4 and row[0] in ("up", "down") and row[1] in ("++", "--") and row[2] == "stated"):
+                continue
+            if (mm[i].get("terrain") if i in mm else None) in WHOLE_ROOFED:
+                continue                    # a tunnel's or a cavern's sides are its walls, not the land's faces (112629 A Smoothly-walled Chute)
+            quote = ([e for e in row[3:] if isinstance(e, str)] or [""])[0]
+            sentence = sentence_of(desc, quote)
+            letters = whole_sides(sentence)
+            if not letters:
+                continue
+            sheer = FACE_SHEER.search(sentence)
+            angle, kind = (84.0, "cliff") if sheer else (60.0, "rock") if FACE_ROCK.search(sentence) else (45.0, "steep")
+            h, why = height_of(sentence, 6.0 if sheer else STEEP_RISE)
+            for letter in letters:
+                if letter in walked.get(i, ()) or letter in deaths.get(i, ()) or letter in facts.get(str(i), {}):
+                    continue
+                offer(i, letter, {"way": "up" if row[1] == "++" else "down", "height": h, "angle": angle, "kind": kind, "source": "rises",
+                                  "basis": "stated", "quote": quote, "sentence": sentence[:200], "height_why": why, "whole": True})
+                counts["rises on the whole room's sides %s" % row[1]] += 1
     n_sides = sum(len(v) for v in facts.values())
     counts["sides with a fact"] = n_sides
     counts["rooms with a fact"] = len(facts)
