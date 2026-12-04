@@ -1,5 +1,5 @@
-"""FIX.833 hole 2c, the drawn check of exit.record (docs/contracts/facts.json): no piece stands in a corridor the side stage wrote in
-side_pieces.bin's header (`ways`: side_pieces.exit_way()'s rectangle and the keys T3 lets stand in it), asked with T3's own test
+"""FIX.833 hole 2c, the drawn check of exit.record (docs/contracts/facts.json): no piece stands in a corridor the side stage wrote beside
+side_pieces.bin (side_ways.json.gz `ways`: side_pieces.exit_way()'s rectangle and the keys T3 lets stand in it), asked with T3's own test
 (tools/place_walls_census.py exit_windows(), across_ways(), way_hits()), on made pieces, then on the shipped bake (data/world/side_pieces.bin
 and edges.json.gz). Every side with a flagged exit is counted by what the file holds for it: a corridor, a way drawn as another room's face's
 marker (`over_wall`, Fable's call A, reported) or none (reported).
@@ -21,9 +21,8 @@ ROLES = ["core", "hero", "cover", "small", "enclosure", "kit_door"]
 WAY = ["h:north|n:south", 0, 0, 0, 8.0, 16.0, 0.0, 1.0, 1.3, 4.0, 0.4]       # the corridor of h's way north: across the line y = 16 at x = 8, 2.6 wide
 
 
-def head(pieces, ways=(), over_wall=None):
-    """A side_pieces.bin header and records holding `pieces` [(x, y, d, h, role, mesh, key)] in the world frame (one tile of 64 units), its
-    `ways` rows as the stage writes them ([key, frame, storey, deck] + side_pieces.way_row(): cx, cy, ax, ay, hw, hl, h, lets)."""
+def head(pieces, over_wall=None):
+    """A side_pieces.bin header and records holding `pieces` [(x, y, d, h, role, mesh, key)] in the world frame (one tile of 64 units)."""
     import numpy as np
     meshes = sorted({p[5] for p in pieces}) or ["thicket"]
     keys = sorted({p[6] for p in pieces})
@@ -35,7 +34,13 @@ def head(pieces, ways=(), over_wall=None):
         rec[i]["mesh"], rec[i]["edge"] = meshes.index(mesh), keys.index(key)
         rec[i]["role"] = ROLES.index(role) | 0x80
     return ({"tile": 64.0, "tiles": [[0, 0, 0, len(pieces), 0, 0]], "meshes": meshes, "edges": keys, "frames": [""], "roles": ROLES,
-             "entrances": {}, "held": {}, "over_wall": over_wall or {}, "ways": [list(w) for w in ways]}, rec)
+             "entrances": {}, "held": {}, "over_wall": over_wall or {}}, rec)
+
+
+def ways_file(ways):
+    """The corridors file beside it (bake/side_frames.py ways_doc()): `ways` rows as the stage writes them ([key, frame, storey, deck] +
+    side_pieces.way_row(): cx, cy, ax, ay, hw, hl, h, lets)."""
+    return {"frames": [""], "ways": [list(w) for w in ways], "decks": {}}
 
 
 class Rule(unittest.TestCase):
@@ -47,8 +52,8 @@ class Rule(unittest.TestCase):
                            "exit_b": exit_a}], "frames": {}, "world": {}}
 
     def run_on(self, pieces, ways=(WAY + [[]],), over_wall=None, **table):
-        h, rec = head(pieces, ways, over_wall)
-        rows, count = census.exit_windows(self.table(**table), {}, h, rec, self.CELLS)
+        h, rec = head(pieces, over_wall)
+        rows, count = census.exit_windows(self.table(**table), {}, h, rec, self.CELLS, ways_file(ways))
         return rows, census.exit_window_failures(rows), count
 
     def test_a_piece_in_a_corridor_the_stage_wrote_fails(self):
@@ -83,9 +88,8 @@ class Rule(unittest.TestCase):
                      "no shipped side_pieces.bin / edges.json.gz")
 class Shipped(unittest.TestCase):
     def test_no_piece_in_a_corridor_the_stage_wrote(self):
-        head, _rec = census.read_pieces(os.path.join(WORLD, "side_pieces.bin"))
-        if "ways" not in head:
-            self.skipTest("the world was baked before the header's `ways` (FIX.833 hole 2c; NEEDS BAKE)")
+        if census.read_ways(WORLD) is None:
+            self.skipTest("the world was baked before side_ways.json.gz (FIX.833 hole 2c; NEEDS BAKE)")
         rows, count = census.run_exit_windows(WORLD, FOUND)
         fails = census.exit_window_failures(rows)
         self.assertGreater(count.get("ways", 0), 0)

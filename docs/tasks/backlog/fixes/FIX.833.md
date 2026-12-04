@@ -68,9 +68,9 @@ reason; the T10 rules on the real map's edge table; the side census; quick_gate.
   `over_wall: <wall key>`, the arrow naming the far room, no opening, no leaf. The 88 such walls are layout faults (their own ticket).
 - Not covered elsewhere: FIX.794 covers the leaf and cover of rows that exist; FIX.793 S3 the stretch owner. Caves reads `far` in WayObject.
 - Price (Fable): 6 h (rule + T10 + fixture 3 h, side stage and row 2 h, census 1 h).
-- Cities, 2026-12-04 (hole 2c): (1) ONE corridor source: the side stage writes every corridor it cleared and T3 held in side_pieces.bin's
-  header (`ways`: [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets], `lets` the keys T3 lets stand in it; `decks` the keys laid off
-  deck 0); the census asks T3's own test (side_checks.corridor_hits()) on exactly those, never a corridor of its own; FILE_SLACK deleted (the
+- Cities, 2026-12-04 (hole 2c): (1) ONE corridor source: the side stage writes every corridor it cleared and T3 held beside side_pieces.bin,
+  in a bake-only sidecar side_ways.json.gz (`ways`: [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets], `lets` the keys T3 lets stand
+  in it; `decks` the keys laid off deck 0; the coordinator: not in the header, which the game parses at every start; manifest ("world", False)); the census asks T3's own test (side_checks.corridor_hits()) on exactly those, never a corridor of its own; FILE_SLACK deleted (the
   only allowance left is what the record's rounding can move, 0.006 of reach, 0.005 of height, which provably never fails a piece T3 passed).
   (2) Fable's call A widened: a bent way that lays nothing of its own yields to another room's drawn face on its line, a closed face with no
   exit or a way the stage frames there (its way run); the other face wins and the bent way is its `over_wall` marker. The owner rule covers
@@ -129,17 +129,18 @@ frames), T3's 2 (a bent way under another room's open way's run), the synthetic 
 Notes: <storage>/wide-1203/fix833c-STATE.md.
 
 Slice hole 2c (2026-12-04, fix/exit-census-833c, continuing 2b): one corridor source. side_pieces.verify()'s T3 writes each corridor it holds
-(way_row(): exit_way()'s rectangle and `lets`, the keys it lets stand there) and side_frames.encode() puts them in the header (`ways`, with
-each part's deck; `decks`); tools/place_walls_census.py header_ways()/way_hits()/across_ways() ask T3's own test on those only (exit_windows()
+(way_row(): exit_way()'s rectangle and `lets`, the keys it lets stand there) and side_frames.write() puts them beside side_pieces.bin in
+side_ways.json.gz (ways_doc(): `ways` with each part's deck, `decks`; the header keeps its size); tools/place_walls_census.py
+read_ways()/stage_ways()/way_hits()/across_ways() ask T3's own test on those only (exit_windows()
 and the miniatures' closed_across_way); way_of(), plan_room() and FILE_SLACK deleted. A plank door's wall is laid before the checks (its head
 slab lifted), so T3 asks it too. Call A widened (Decisions, 2026-12-04): a bent way that frames nothing yields to another room's closed face or
 framed way on its line (757 east under the miniature 17538 west, 16000 north under 78758 south). side_compose.void_way(): a void face with an
 exit is a way of its face at its window, compose() and the stage alike (side_frames.one_way() and its relay deleted; the 2b hold-open deleted).
 Tests: tests/test_exit_window_stage.py (made maps: a flagged void face, a twin's and a neighbour's piece, over_wall, the yield),
-test_exit_windows.py and test_place_walls.py on header corridors; the shipped census test skips a world baked before the header's `ways`
+test_exit_windows.py and test_place_walls.py on the stage's corridors; the shipped census test skips a world baked before side_ways.json.gz
 (NEEDS BAKE). Measured on the world copy of package w6's inputs (side_compose + the stage; scratch 833c, before and after):
 main's code T0-T10 0, unproven 4, kit sides with no piece 115; this branch T0-T10 0 (frames 0), unproven 4, census 0 = T3 0 (42,371 corridors),
 miniature closed_across_way 0; flagged sides 80,900: windowed 80,768, over_wall 57 (reported), no window 75 (reported: 71 ways of frames held
 `open` that frame nothing and get no corridor, 4 `aloft`); kit sides with no piece 120 (the 115 of main plus 5 ways whose line the facing room
-now frames, T0 0 on them); land sides held open whole 122 -> 0. Header JSON 2.5 -> 6.3 MB (+0.34 MB in the file). Open: the 75 flagged sides
+now frames, T0 0 on them); land sides held open whole 122 -> 0. The header as before; side_ways.json.gz beside it. Open: the 75 flagged sides
 with no corridor (the 71 frame ways framing nothing); the shipped census test needs the package bake. Notes: <storage>/wide-1203/fix833c-STATE.md.

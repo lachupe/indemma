@@ -499,7 +499,7 @@ def exit_way(g, uc, width, e=None, scale=1.0):
     (the way through), min(width, CLEAR_WAY) wide and WAY_HALF_LEN each way across the line; at a room's `scale` (FEAT.210: a room drawn smaller
     than its cell) as narrow, as short and as low. Every way's: a framed one (corridor_of()), every other side with a flagged exit
     (flagged_ways()) and a town ring's way laid apart (city_ring.way_apart()); the pass clears its pieces out of it (clear_ways()), verify()'s T3
-    holds it (side_checks.corridor_hits()) and writes it in the file's header (way_row()), where the census of the drawn file reads it."""
+    holds it (side_checks.corridor_hits()) and writes it beside the file (way_row(), side_frames.WAYS_FILE), where the census of the drawn file reads it."""
     cx, cy = g.xy(uc, 0.0)
     w = {"key": g.key, "cx": cx, "cy": cy, "ax": g.nx, "ay": g.ny, "hw": min(width, chk.CLEAR_WAY) / 2.0, "hl": WAY_HALF_LEN, "u": uc, "w": width,
          "to": str((e or {}).get("across") or (e or {}).get("b") or "")}
@@ -1339,7 +1339,7 @@ def flat(result):
 
 
 def way_row(w, lets):
-    """The header's row of a way T3 held (side_frames.encode()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
+    """The row of a way T3 held (side_frames.ways_doc()'s `ways`, FIX.833 hole 2c): [cx, cy, ax, ay, hw, hl, h, [the keys T3 lets stand in it]],
     exactly the corridor exit_way() gave and the pass cleared; the census of the drawn file (tools/place_walls_census.py across_ways()) runs
     side_checks.corridor_hits() on these and nothing else, so the census and T3 give one answer on one file."""
     return [round(float(w["cx"]), 4), round(float(w["cy"]), 4), round(float(w["ax"]), 6), round(float(w["ay"]), 6), round(float(w["hw"]), 4),
@@ -1605,8 +1605,7 @@ def extras(map_path, out_dir, overlays_dir):
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
-    with open(os.path.join(out_dir, "side_pieces.bin"), "wb") as handle:
-        handle.write(encode(result, framed))
+    sf.write(os.path.join(out_dir, "side_pieces.bin"), result, framed)      # and the corridors beside it (side_frames.WAYS_FILE)
     return text
 
 
@@ -1662,10 +1661,8 @@ def main(argv=None):
     result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None)
     print(text)
     if args.out:
-        data = encode(result, framed)
-        with open(args.out, "wb") as handle:
-            handle.write(data)
-        print("wrote %s: %d bytes" % (args.out, len(data)))
+        data = sf.write(args.out, result, framed)
+        print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
     print("%.0f s" % (time.time() - t0))
     return 1 if failed(result) or sf.failures(framed) else 0
 

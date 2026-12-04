@@ -887,13 +887,41 @@ def inside_only(parts, drawn):
     return dict(sorted((k, whole[k]) for k in every if k in drawn))
 
 
+WAYS_FILE = "side_ways.json.gz"       # FIX.833 hole 2c: the corridors T3 held, beside side_pieces.bin; bake and census only (bake/manifest.py)
+
+
+def ways_doc(result, framed=()):
+    """The corridors file (WAYS_FILE) of a stage's result: `ways` every corridor T3 held, [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h,
+    lets] (side_pieces.way_row(); frame the index into side_pieces.bin's header `frames`, as its tile rows), and `decks` the deck of each key
+    laid off deck 0 (storey_decks(): T3 asks a deck's corridors over its own pieces). The census of the drawn file
+    (tools/place_walls_census.py stage_ways()) reads it, never the game: it is no part of side_pieces.bin's header, which the game parses at
+    every start."""
+    parts = [("", 0, 0, result)] + [(f["frame"], int(f["storey"]), int(f.get("deck") or 0), f["result"]) for f in framed]
+    names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[3]["pieces"].values())})       # encode()'s `frames`
+    return {"what": "the corridors the side stage held (T3), by frame, storey and deck (bake/side_frames.py ways_doc())", "frames": names,
+            "ways": sorted([k, names.index(frame), storey, deck] + row for frame, storey, deck, r in parts if frame in names
+                           for k, row in (r.get("way_checks") or {}).items()),
+            "decks": dict(sorted((k, deck) for _, _, deck, r in parts if deck for k, ps in r["pieces"].items() if ps))}
+
+
+def write(path, result, framed=()):
+    """side_pieces.bin at `path` (encode()) and the corridors file beside it (WAYS_FILE, ways_doc()): the stage's one writer (side_pieces.extras(),
+    the bake's, and main(), every trial's)."""
+    import gzip
+    data = encode(result, framed)
+    with open(path, "wb") as handle:
+        handle.write(data)
+    with gzip.open(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt", encoding="utf-8") as handle:
+        json.dump(ways_doc(result, framed), handle, separators=(",", ":"))
+    return data
+
+
 def encode(result, framed=()):
     """The file's bytes (side_pieces.encode()'s format, bake/side_pieces.py): the land's pieces (frame 0, storey 0) and each frame's, records sorted by
     (frame, storey, tile); the header's `frames` names the frames (index 0 the world) and a `tiles` row is [tx, ty, first, count, frame, storey]."""
     from bake import side_pieces as sp
     from bake import side_checks as chk
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
-    decks = [0] + [int(f.get("deck") or 0) for f in framed]      # FIX.833 hole 2c: each part's deck (storey_decks()): T3 asks a deck's corridors over its own pieces
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})      # "" the world, its storeys off 0 too (S4 B2)
     keys, ps, cols = [], [], defaultdict(list)
     for frame, storey, r in parts:
@@ -958,8 +986,6 @@ def encode(result, framed=()):
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),      # FIX.666: sides with pieces past their own stretch (none)
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),      # decision 9 (batch D4b): model rooms' sides the drawn model does not reach, laid from their words
                        "hand_lines": result.get("hand_lines") or {},
-                       "ways": sorted([k, names.index(frame), storey, deck] + row for (frame, storey, r), deck in zip(parts, decks) if frame in names for k, row in (r.get("way_checks") or {}).items()),      # FIX.833 hole 2c: every corridor T3 held, [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h, lets] (side_pieces.way_row()): the census's only windows
-                       "decks": dict(sorted((k, deck) for (_, _, r), deck in zip(parts, decks) if deck for k, ps in r["pieces"].items() if ps)),      # ... and the deck of each key laid off deck 0 (its pieces are its deck's: T3 never asks another deck's)
                        "over_wall": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("over_wall") or {}).items())),      # FIX.833: {way key: the wall's key}: a way drawn as its marker, the wall whole      # every hand line's sides and what became of each (side_hand.fates(): laid, held, or why not; never dropped)
                        "open_world_kits": "model_inside",      # FEAT.271 step 5: the world's frame lays kit walls only as a building model's inside (side_kits.model_inside())
                        "count": n,

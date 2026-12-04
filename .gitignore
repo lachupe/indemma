@@ -79,6 +79,7 @@ data/mapedit_requests/
 /data/world/sea_mask.json
 /data/world/side_pieces.bin
 /data/world/side_probes.json
+/data/world/side_ways.json.gz
 /data/world/surface.json
 /data/world/surface_mask.bin
 /data/world/unstacked_ups.json

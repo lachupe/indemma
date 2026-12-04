@@ -155,9 +155,9 @@ class RingRules(unittest.TestCase):
 
 
 def corridor(cx=8.0, cy=16.0, s=1.0, frame=0, storey=0, lets=(), key="h:north|n:south"):
-    """header_ways() of one corridor as the side stage writes it (side_pieces.way_row(): exit_way()'s across a north side at (cx, cy), 2.6 wide
+    """stage_ways() of one corridor as the side stage writes it (side_pieces.way_row(): exit_way()'s across a north side at (cx, cy), 2.6 wide
     and 4 each way across the line at scale `s`, the keys T3 lets stand in it)."""
-    return census.header_ways({"ways": [[key, frame, storey, 0, cx, cy, 0.0, 1.0, 1.3 * s, 4.0 * s, 0.4 * s, list(lets)]]})
+    return census.stage_ways({"ways": [[key, frame, storey, 0, cx, cy, 0.0, 1.0, 1.3 * s, 4.0 * s, 0.4 * s, list(lets)]]})
 
 
 class Miniatures(unittest.TestCase):
