@@ -290,8 +290,9 @@ func run() -> void:
 			"%s's name in a muted hue of its own: %s" % [figure.to_upper(), hue])
 		hues.append(hue)
 	check(colour(modes.buttons["C"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["W"]) == ModeLetters.colour(null, "off") and colour(modes.buttons["S"]) == ModeLetters.colour(null, "off")
-		and colour(modes.buttons["R"]) == ModeLetters.colour(null, "") and (modes.buttons["R"] as Button).disabled,
-		"off is the plain grey, and Ride with no mount known the faintest, with nothing to click")
+		and colour(modes.buttons["R"]) == ModeLetters.colour(null, "") and not (modes.buttons["R"] as Button).disabled
+		and modes.command_of("R") == "ride",
+		"off is the plain grey, and Ride with no mount known the faintest, but a click still rides (FIX.865: MUME judges whether a mount is at hand)")
 	check(colour(badges.mood) == HudStyle.ink(null, &"mood_normal") and colour(stats.effort) == HudStyle.ink(null, &"mood_normal")
 		and is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_FRESH), "normal modes green, fresh figures drawn fully")
 	say("Char.Vitals", {"ride": true, "mount-moves": "tired", "climb": "c", "swim": true, "sneak": "s", "mood": "aggressive",
