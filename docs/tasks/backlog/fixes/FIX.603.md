@@ -54,3 +54,13 @@ Look at: room 12998 (Dunlending village) gate: the palisade runs beside the gate
 Pictures:
 
 Pipeline 2026-12-01 (ticket cleanup): branch feat/gems-global gone (2026-12-01); back to the open pool.
+
+### Slice lane5a (2026-12-03, branch fix/lane5a-towns): stale, already on main
+
+Checked in code on main 859f3b20c: the fix is there (it came in with the history snapshot aed458f61, so the record never
+saw it land). `PalisadeRing.build()` no longer shares a span out as `span / count`: `run_count()`/`run_length()` keep each
+run piece within `RUN_STRETCH` (10%) of its own length, `run_pieces()` sends what is left past a free end into the corner
+piece (never past a gate post), and a gate's lower wing with no run from its post gets one. One owner: `src/runtime/rooms/palisade_ring.gd`
+(build() serves both the miniature ring and a gem's ring, `of_row()`). Rule test: `tests/gem_stand_smoke.gd` `_run_pieces()`
+(every piece within RUN_STRETCH, the span covered, nothing in a gate's opening, a small ring's wing piece kept on its side).
+No code change on this branch. What is left is the look only: pictures at 12998 (from 12998 and from outside), whole ring.

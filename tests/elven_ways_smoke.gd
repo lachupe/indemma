@@ -44,6 +44,11 @@ func run() -> void:
 	var other_side: String = pair(map, 6, "INDOORS", "INDOORS", "The north side is open to the sea.")
 	var walled: String = pair(map, 7, "INDOORS", "INDOORS", "Bare.", [])
 	map.layout.apply_spaces({}, null, {})
+	# Every room of the Havens is the Elves' by its region: the people step's record (bake/folk.py; made up here, O1), which the arch reads.
+	var built: Dictionary = {}
+	for id: Variant in map.rooms:
+		built[str(id)] = ["elven", "region"]
+	PlacePeople.use_record({"rooms": built})
 
 	check(arch_in(map, overlay, street, EAST), "in an elven city a street's open way into a house has the open archway")
 	check(arch_in(map, overlay, str(int(street) + 1), 0), "and the house draws it from its side too")
@@ -55,5 +60,6 @@ func run() -> void:
 	check(arch_in(map, overlay, other_side, EAST), "words of another side's openness leave this side its archway")
 	check(arch_in(map, overlay, secret, EAST) == false, "a secret door is no open way: no built archway (D4)")
 	check(not arch_in(map, overlay, walled, EAST), "no exit, no archway")
+	PlacePeople.reset()
 	print("Elven ways smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

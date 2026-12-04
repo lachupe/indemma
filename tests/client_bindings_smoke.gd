@@ -182,6 +182,10 @@ func migration() -> void:
 	check(bound.contains("F8=#print smart.do"), "an id with no command says so: %s" % bound)
 	check(FileAccess.get_file_as_string(folder.path_join("aliases-bob.txt")).contains("kk=#window keys;north"), "a character's aliases too")
 	check(FileAccess.file_exists(folder.path_join("bindings.txt.bak")), "the file before is kept")
+	# FEAT.479 (the user, 2026-12-04: "Ctrl+P does not work"): a key's `#stat` peeks, held; an alias's stays.
+	check(RulesMigration.stat_line_of("#bind Ctrl+P=#stat") == "#bind Ctrl+P=#peek stat"
+		and RulesMigration.stat_line_of("#alias st=#stat") == "#alias st=#stat"
+		and RulesMigration.stat_line_of("#bind F2=#status") == "#bind F2=#status", "a key's #stat becomes #peek stat, nothing else")
 	AtomicFile.write_text(folder.path_join("bindings.txt"), "#bind F5=#do large_map\n")
 	check(RulesMigration.run(folder).is_empty() and FileAccess.get_file_as_string(folder.path_join("bindings.txt")).contains("#do"), "it runs once")
 

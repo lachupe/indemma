@@ -66,7 +66,7 @@ import re
 
 import numpy as np
 
-from bake import model_pool, vocab
+from bake import folk, model_pool, vocab
 from bake.grid import STEP_MAX, east_cells, north_cells
 
 PIECES = ("tower", "dark_tower", "house", "hut", "chapel", "gate")     # the portal pieces that are a building (edges.json.gz portal `piece`)
@@ -93,7 +93,7 @@ AIR_KEEP = 0.5                           # units: a seat that hangs no more than
                                          # it, BuildingFront.placed_of()) and box_air() reads the land as the game's 25 samples do (0.58-0.64 on the baked land of the
                                          # Green Street, Hideout, Rundown Entryway and Stone Cottage rows): ModelFooting.FOOT_LEAST 0.5, which rules_build_smoke lets 0.05 over
                                          # (FIX.708: at 0.65 four floated 0.6)
-CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front no wider reads classes.bin's water
+CLASS_WET_LARGEST = 12.0                 # units: the widest model the game moves off water (ModelFooting.OFF_WATER_LARGEST); a front laid no wider reads classes.bin's water
 CLASS_WATER = 127                        # classes.bin blue over this is water (LandClasses.is_water(): blue over READ_RIVER 0.5)
 WATER_UNDER = "water under the model"   # a front's box on water (ground_of()): no seat, and no model where none is left (FIX.659)
 NO_SPOT = "no spot outside its doorway along the side"
@@ -118,11 +118,7 @@ TOWER_TALL = 10.0                        # units: the most a picked tower model 
 # A tower's LOOK by its site's culture (sites.json; the reading's), then its state; "" none: the game's look (EntranceModels) stands. The
 # models of a look are the catalogue's (data/props/imported_pieces.json `entrance.looks`), one taken per tower by model_pool.pool_pick() of
 # its front's key (the user, 2026-11-19: "why can't we use all"; FIX.797 step 3c: the rule names a look, never a model, and one hash picks).
-# The one place the culture words of the other tables meet the picks' keys: the site vocabulary (instance_rules CULTURES) says "dunedain" and
-# "dunland", but place_culture.json, the readings of places and the model catalogue say "numenorean", "dunlending", "dunadan"; a pick asked by
-# any of them takes its people's row, so a front is never left without its model for the word it came with (the user's Numenorean models, 11-19).
-CULTURE_OF = {"numenorean": "dunedain", "dunadan": "dunedain", "dunedain": "dunedain", "arnorian": "dunedain", "men of westernesse": "dunedain",
-              "dunlending": "dunland"}
+# A front's people is its building's room's (bake/folk.py, the one owner of place.people, O1): a row word of data/folk_sizes.json.
 TOWER_LOOK = {
     "dwarven": {"": "tower_dwarven"},
     "dunedain": {"ruined": "ruined_tower_dunedain", "": "tower_dunedain"},
@@ -196,8 +192,8 @@ def fronts_of(edges):
                  "look": str(p.get("entrance_model") or ""), "into": str(e.get("b" if face == "a" else "a") or "")}
         if course:
             front["course"] = True
-        elif p.get("model") and p.get("model") != side_small_built() and not city:
-            front["model_file"] = str(p["model"])     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
+        elif hand_model_of(p):
+            front["model_file"] = hand_model_of(p)     # the hand's model the game stands at this front (PortalIcon.build(): fit_models() cuts the box to it)
         hand = hand_of(e, p.get("hand_front"))
         space = str(p.get("space") or "")
         if space:
@@ -254,6 +250,24 @@ def size_of(m):
         return float(m["size"][0]), float(m["size"][1])
     piece = m["piece"]
     return SIZES[piece]
+
+
+def hand_model_of(portal):
+    """The model file a portal way (an edge row's `portal`) is given by its place or a hand, stood by the game at that way (PortalIcon.build()),
+    "" for none: a course gate, a city's gate pick and side_small's built shape are no model of the way's own. A front with one stands it,
+    never a door of another front's house (one_house(), ADR 0216: "We should never drop hand crafted models, unless hand-dropped"; FIX.707,
+    the stables model at Jasper's Tavern 11964 W stood nowhere, a `with` door of the tavern at 11969 E). Pure but for side_small's constant."""
+    model = str(portal.get("model") or "")
+    if not model or portal.get("piece") in (CITY, COURSE) or model == side_small_built():
+        return ""
+    return model
+
+
+def house_of(space, model_file=""):
+    """The house a front stands for, by its space and its own model (hand_model_of()): the fronts of one space with no model of their own are
+    one house ("One house, both doors", ADR 0163); a front with its own model is a building of its own. One key for one_house(), lay_all()
+    and house_faults' `double`. Pure."""
+    return "%s %s" % (space, model_file) if model_file else space
 
 
 def side_small_built():
@@ -384,14 +398,19 @@ def slides_of(at0, run):
         k += 1
 
 
-def site_of(sites, key):
-    """(culture, state) of the site whose entrance is the way `key` (sites.json), ("", "") for none."""
+def state_of(sites, key):
+    """The state of the site whose entrance is the way `key` (sites.json), "" for none."""
     for rows in ((sites or {}).get("sites") or {}).values():
         for site in rows or ():
             for entrance in site.get("entrances") or ():
                 if entrance.get("way") == key:
-                    return culture_of(site.get("culture")), str(site.get("state") or "")
-    return "", ""
+                    return str(site.get("state") or "")
+    return ""
+
+
+def people_of_front(people, m):
+    """The people of front `m`'s building (its `into` room, else its own room): `people` {room id: people} (bake/folk.py ids_of()). Pure."""
+    return str((people or {}).get(str(m.get("into") or ""), "") or (people or {}).get(str(m.get("room") or ""), ""))
 
 
 def set_into_of(sites, key):
@@ -423,15 +442,9 @@ def face_of(hd, out, along, at, width, depth, floor):
     return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
 
 
-def culture_of(word):
-    """The picks' key of a culture word (CULTURE_OF), the word itself (lower case) where it has no synonym. Pure."""
-    word = str(word or "").strip().lower().replace("-", " ")
-    return CULTURE_OF.get(word, CULTURE_OF.get(word.replace(" ", ""), word))
-
-
 def pick_house(piece, culture, state, key=""):
     """The installed ruined model of a house or a hut (HOUSE_LOOK's look, model_pool.pick()) by its culture and state, "" for none."""
-    culture = culture_of(culture)
+    culture = folk.people_word(culture)
     if piece not in HOUSES or culture not in HOUSE_LOOK:
         return ""
     return model_pool.pick(HOUSE_LOOK[culture].get(STATE_OF.get(state, state), ""), key)
@@ -441,12 +454,15 @@ def look_of(piece, culture, state, look=""):
     """The look a tower (TOWER_LOOK, by its site's culture and state) or a city's gate (GATE_LOOK, by its culture: a gate in a wall, never
     towers; FIX.522) is drawn as, where its way takes no look of its own (`look`, the portal's `entrance_model`: a skull gate, a ruin, a guard
     post keep theirs); "" for none (and for any other building). Pure."""
-    culture = culture_of(culture)
+    culture = folk.people_word(culture)
     if piece == "gate":
         return "" if look else GATE_LOOK.get(culture, GATE_LOOK[""])
     if piece not in TOWERS:
         return ""
-    row = TOWER_LOOK.get(culture, TOWER_LOOK[""])
+    # a dark tower keeps the game's own dark look whoever built it (the Black Tower 117141 N: no Dunedain watchtower); a people with no tower
+    # row of its own (orcs, trolls, Dunlendings) is drawn with Men's (O1: the people is the room's, never the site's word)
+    row = TOWER_LOOK[""] if piece == "dark_tower" or not culture else \
+        TOWER_LOOK.get(culture) or TOWER_LOOK.get(folk.size_as(culture)) or TOWER_LOOK["mannish"]
     return row.get(state, row.get("", ""))
 
 
@@ -836,6 +852,13 @@ def box_air(land, out, along, floor, depth, width):
     return max(floor - low, 0.0)
 
 
+def reads_class_water(row):
+    """Whether the game reads classes.bin's water under the model of `row` (a laid seats row): the model it draws, at the row's width and depth,
+    is no wider than CLASS_WET_LARGEST (ModelFooting.OFF_WATER_LARGEST). The one test of the rule, by the size laid, never the hand's asked size
+    (lay_all(); bake1204: 1151 E's Shelter, its hand 12.48 drawn at 7.8). Pure."""
+    return max(float(row.get("width", 0.0)), float(row.get("depth", 0.0))) <= CLASS_WET_LARGEST
+
+
 def class_wet(classes, shape):
     """Bool on the fine grid (`shape`): the points in a classes.bin texel (CLASS_K square) the game reads as water (blue over CLASS_WATER; `classes`
     (rows, cols, 4) uint8, or None: none). ModelFooting.wet_points() reads this layer under a model, the water sheet's `wet` is another (a river
@@ -867,7 +890,8 @@ def aside(row):
     return row
 
 
-def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=()):
+def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, front_doors=(), states=None, classes_wet=None, decks=None, houses=(),
+            people=None):
     """Every front on the land `fine` (in place): rows. `held`: bool over the grid of land no front moves (the mouths' laid land, kept
     growing with each front laid); `wet`, `cores`, `corridors` as mouth_land.lay_all(). Each row: key, room, side, piece, along, width,
     depth, and `footprint` (fine-grid runs) where laid, else `unlaid` (why); a tower's `model` and `tall` where TOWER_LOOK gives one.
@@ -885,13 +909,13 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
     for m in one_house(fronts):
-        space = m.get("space") if m["piece"] in PIECES else None
-        if space and space in drawn_at:     # one house, both doors (ADR 0163): the space's model stands at its first front that holds one
+        space = house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
+        if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one
             w, d = size_of(m)
             rows.append(dict(m, along=0.0, width=w, depth=d, unlaid="one house: its model stands at " + drawn_at[space], **{"with": drawn_at[space]}))
             continue
         if m["piece"] == CITY:
-            culture, state = site_of(sites, m["key"])
+            culture, state = people_of_front(people, m), state_of(sites, m["key"])
             gate = pick("gate", culture, "", "", m["key"])
             rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
                              unlaid="a city's gate stands on the city's own land"))
@@ -915,7 +939,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             rows.append(aside(dict(m, along=float((m.get("hand") or {}).get("along", 0.0)), width=w, depth=d, unlaid="the window leaves the map")))
             continue
         wet_here = wet[j0:j1, i0:i1]
-        if classes_wet is not None and max(size_of(m)) <= CLASS_WET_LARGEST:
+        if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
             wet_here = wet_here | classes_wet[j0:j1, i0:i1]       # the water the game reads under this model (FIX.708)
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
             [r for r in corridors if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
@@ -948,6 +972,13 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
                 keep[y0 - j0:y1 - j0, x0 - i0:x1 - i0] |= part
         new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box, keep, m["key"],
                              wet_here, house_doors, own_core, houses)
+        # The game asks of the model it DRAWS (ModelFooting.OFF_WATER_LARGEST), at the row's size: a hand's box over CLASS_WET_LARGEST the seat laid
+        # no wider (its side's run, SHRINK) reads the water the game reads too, laid again (bake1204: 1151 E's Shelter, its hand 12.48 drawn at
+        # 7.8, stood on the 25 water points FIX.708 named, read by the hand's size).
+        if row is not None and classes_wet is not None and max(size_of(m)) > CLASS_WET_LARGEST and reads_class_water(row):
+            drawn_wet = classes_wet[j0:j1, i0:i1]
+            new, row, laid = lay(dict(m, set_into=m.get("set_into") or set_into_of(sites, m["key"])), plate, fine[j0:j1, i0:i1], win, box,
+                                 keep | drawn_wet, m["key"], wet_here | drawn_wet, house_doors, own_core, houses)
         if row is None:
             continue                       # a rock door whose land is the floor's already: no row
         stepped = {n: st for n, (st, at) in steps.items() if laid is not None and (at & laid).any()}
@@ -956,7 +987,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         if m.get("near_tall") and "tall" not in row:      # the piece's near height (FIX.797 slice 2), shrunk as the seat shrank its width
             wide = float(size_of(m)[0]) or 1.0
             row["tall"] = round(float(m["near_tall"]) * min(1.0, float(row.get("width", wide)) / wide), 2)
-        culture, state = site_of(sites, m["key"])
+        culture, state = people_of_front(people, m), state_of(sites, m["key"])
         model = "" if m.get("only") else pick(m["piece"], culture, state, m.get("look", ""), m["key"])
         if model:
             row.update(model=model, tall=GATE_TALL if m["piece"] == "gate" else TOWER_TALL)
@@ -996,22 +1027,24 @@ def step_of(plate, other):
 
 def one_house(fronts):
     """`fronts` (fronts_of()) in the order lay_all() stands them: as they come, but the fronts of a space that has several (a building entered
-    by two doorways: 107213 N and E, 11969 E and 11964 W) each where its space's first comes, its main way (the portal's `by` "front") first:
-    the first that holds a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors").
+    by two doorways: 107213 N and E) each where its space's first comes, its main way (the portal's `by` "front") first: the first that holds
+    a model stands the one model, the others are its doors (the user, 2026-11-28, ADR 0163: "One house, both doors"). A front with a model of
+    its own (house_of(): Jasper's stables at 11964 W beside the tavern's 11969 E) is a house of its own (ADR 0216).
     Pure."""
     groups = {}
+    key = lambda m: house_of(m["space"], m.get("model_file", "")) if m.get("space") and m["piece"] in PIECES else None
     for m in fronts:
-        if m.get("space") and m["piece"] in PIECES:
-            groups.setdefault(m["space"], []).append(m)
+        if key(m):
+            groups.setdefault(key(m), []).append(m)
     out, done = [], set()
     for m in fronts:
-        group = groups.get(m.get("space")) if m["piece"] in PIECES else None
+        group = groups.get(key(m)) if key(m) else None
         if not group or len(group) < 2:
             out.append(m)
             continue
-        if m["space"] in done:
+        if key(m) in done:
             continue
-        done.add(m["space"])
+        done.add(key(m))
         out += sorted(group, key=lambda f: (f.get("by") != "front", f["room"], f["side"]))
     return out
 
@@ -1114,7 +1147,9 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     SEATS file. Returns the rows."""
     from bake import mouth_land as ml
     from bake import entrance_fronts
-    culture = lambda key: site_of(sites, key)[0]      # noqa: E731  the site's people: the near rule's folk (FIX.797 slice 2)
+    people = folk.ids_of(world.load(folk.PEOPLE_FILE))    # this bake's (the people step's record, held and copied by world_bake.hold_people())
+    by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
+    culture = lambda key: by_key.get(key, "")      # noqa: E731  the building's people: the near rule's folk (FIX.797 slice 2, O1)
     fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
                         plates=plates, culture_of=culture)    # a house's seat is its model's own fit (113777 N), near its plot's size
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
@@ -1162,7 +1197,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     built = house_faults.built_houses(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("models") or {}, plates)
     houses = house_faults.house_rects((surface.get("house_pads") or {}).get("list") or (), built)
     rows = lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites, front_doors, desolation.records_of(heights["rooms"]),
-                   class_wet(classes, fine.shape), water.get("decks") or {}, houses)
+                   class_wet(classes, fine.shape), water.get("decks") or {}, houses, people)
     rows, unseated = entrance_fronts.split_unseated(rows)       # a look way no seat holds keeps its piece but gets no row: the game draws it as it did
     doc = write(world.load(ml.SEATS), rows)
     doc["entrances"] = entrance_fronts.table(edges)     # the piece of every way with a look, rows or none (the game picks nothing)

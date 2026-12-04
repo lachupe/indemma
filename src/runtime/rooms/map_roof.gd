@@ -86,10 +86,12 @@ const CHIMNEY_CHANCE: float = 0.45
 ## "elven" (ELVEN): the user asked for the roofs of the elven lands to look like the pictures they
 ## approved (storage/openai-elven 1, 2, 6, 7) -- grey slate, steep, the eaves curving up at their
 ## edges, pale weathered wood along the gables and a slender spire at each gable's peak.
-## The elven lands are the regions and areas whose `culture` is this (data/overlays/regions.json, MapOverlay.place_culture()):
-## the Grey Havens, Rivendell, Lorien and Valinor. The list of their names that stood here went with the wall kits
+## The elven roofs are the rooms the Elves built (PlacePeople: the people step's record, whose chain ends in the culture of the regions
+## and areas, data/overlays/regions.json: the Grey Havens, Rivendell, Lorien and Valinor). The list of their names that stood here went with the wall kits
 ## (2026-10-06), which read the same field.
 const ELVEN_CULTURE: String = "elven"
+## The kit cultures of the Elves' peoples (PlacePeople.KIT_CULTURES): the Silvan elves build under the same roofs (O1).
+const ELVEN_CULTURES: Array[String] = ["elven", "silvan"]
 ## The elven covering, kept out of COVERINGS so that nothing choosing among those (TownModel) picks it:
 ## a cool grey-blue slate, muted, with the slate grain, pitched steeper than the Men's slate.
 const ELVEN: Dictionary = {"tint": Color(0.95, 1.0, 1.12), "detail": 4, "rise": Vector2(4.6, 5.2)}
@@ -170,6 +172,17 @@ var rooms: Array[String] = []
 var cells: Array[Vector3i] = []
 ## Those of them the lid is built over: not the ones a room standing right over them covers (build(), `capped`).
 var covered_cells: Array[Vector3i] = []
+## The rooms not the building's that stand over it where its named model stands anyway (build(), FIX.851): inside the model too (holds()).
+var capped_by: Array[String] = []
+## The meta of a lid whose named model stands under rooms not its own (capped_by), and of one whose model found no way out to face
+## (FRONT_GUESSED, entrance()): what the drawn check reports (tests/entrance_models_smoke.gd drawn_checks()).
+const CAPPED_BY: StringName = &"model_capped_by"
+const FRONT_GUESSED: StringName = &"model_front_guessed"
+
+## Whether the character in `room` is inside this lid: one of the building's rooms, or a room over it its named model stands under
+## (capped_by). The one answer for taking the lid off (take_off()) and following its walls; the callers ask here, never `rooms`.
+func holds(room: String) -> bool:
+	return room in rooms or room in capped_by
 ## What this lid is covered with, one of COVERINGS, and how far its ridge rises over the eaves.
 ## Both follow from the building's anchor room, so a house keeps its roof in every build.
 var covering: String = "thatch"
@@ -254,6 +267,23 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
 		if i >= capped.size() or not bool(capped[i]):
 			covered.append(cells[i])
+	# A named house model stands over the building's own top storey whatever stands over it: `capped` withholds only the built lid
+	# (Fable, 2026-12-04, FIX.851: the tree hollow 14160215 under its crown, the Fortress 1999421 and the cottage 591037 under their
+	# lofts drew nothing). The rooms over it are the model's inside too (holds()), and the case is reported (meta CAPPED_BY).
+	capped_by.clear()
+	if covered.is_empty() and not named_model.is_empty() and not cells.is_empty():
+		var top: int = cells[0].z
+		for cell: Vector3i in cells:
+			top = maxi(top, cell.z)
+		for cell: Vector3i in cells:
+			if cell.z == top:
+				covered.append(cell)
+		if catalogue != null:
+			for room: String in rooms:
+				for over: String in catalogue.targets(room, "up") if catalogue.rooms.has(room) else []:
+					if not over in rooms and not over in capped_by:
+						capped_by.append(over)
+		set_meta(CAPPED_BY, capped_by)
 	covered_cells = covered
 	if covered.is_empty():
 		return
@@ -470,10 +500,10 @@ func build_turf_model(specs: Array[Dictionary], normal: Vector3, level: float) -
 		# Set into the land: a turf apron round the model's foot, banked against its sides, worn bare at its door (Smial.apron_mesh()); the rooms' floor
 		# is put away while it stands. None round a model that is its room's inside (ADR 0093): it stood as a dark box on a grey slab round Durin's Tower.
 		# The apron is a hole's only (`dug_in`: Settlements.is_smial()), the hill it is dug into. A building model stands on its own ground,
-		# world land or a miniature's: on the land the ground is levelled under it and keeps its own surface (MapLayout.house_floor(),
-		# bake/house_pads.py, FIX.668); in a miniature it is the miniature's floor. The apron was a flat green square of the rooms' size at the
+		# world land or a miniature's: the ground is levelled under it and keeps the land's own surface (MapLayout.house_floor(),
+		# bake/house_pads.py, FIX.668; a miniature's house too, FIX.703/FIX.689). The apron was a flat green square of the rooms' size at the
 		# floor, which hung in the air over a small hill and tore the land at its edge (the user, 2026-11-26, west of 692), and stood as pale
-		# square pads under Bree's miniature houses (FIX.703: house_floor() is false for a miniature's rooms).
+		# square pads under Bree's miniature houses (FIX.703).
 		var turf: Color = turf_colour if turf_colour != Color.TRANSPARENT else Smial.TURF
 		var apron: bool = not house_inside and dug_in and not on_house_floor()
 		if apron: add_mesh(Smial.apron_mesh(area, turf_extent, normal, level, anchor_id),
@@ -539,14 +569,20 @@ static func file_parts(path: String) -> Array[Array]:
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	var best: Array = []
 	var rank: int = -1
-	for way: Array in ways_out(catalogue, covered, present):
+	# A named model is the whole building's outside: its door is where a way leaves any storey (the farmhouse 13532070's on its ground
+	# floor, under its loft), and with none it faces its first open side, reported (FRONT_GUESSED), never a hill with no model (FIX.851).
+	var named: bool = not named_model.is_empty()
+	var storeys: Array[Vector3i] = cells.duplicate() if named else covered
+	for way: Array in ways_out(catalogue, storeys, present):
 		var this_rank: int = 2 if bool(way[3]) else 1
 		if this_rank > rank:
 			rank = this_rank
 			best = [way[0], way[1], way[2]]
 	if not best.is_empty():
 		return best
-	if catalogue != null:
+	if named:
+		set_meta(FRONT_GUESSED, true)
+	if catalogue != null and not named:
 		for room: String in rooms:
 			if not catalogue.rooms.has(room):
 				continue
@@ -870,7 +906,7 @@ static func kit_frame(entry: Dictionary, mesh: Mesh) -> Dictionary:
 ## the window's map is to hand, the area it stands in (COVERING_WEIGHTS). The same building gets
 ## the same roof every time. In the elven regions (ELVEN_CULTURE, read through the window's overlay)
 ## every lid is elven, and so is a lid whose cluster states its builders' `culture` elven (a legend's home's house,
-## LegendHouse: its street's culture, where the street has no area for place_culture() to read).
+## LegendHouse: its street's people, else its town's).
 func choose_covering(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay = null) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("roof:" + anchor_id).hash()
@@ -956,7 +992,7 @@ static func place_of(cluster: Dictionary, catalogue: MapCatalogue) -> String:
 ## -- its rooms having no area, as an instance's inner rooms often have none -- the rooms about it do (Settlements.culture_around()). So no
 ## lid over rooms in an elven place comes out the kit's: Naril's Chambers in Rivendell, no area, drew the usual slate (the user, 2026-11-29).
 static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
-	if str(cluster.get("culture", "")) == ELVEN_CULTURE:
+	if str(cluster.get("culture", "")) in ELVEN_CULTURES:
 		return true
 	if catalogue == null or overlay == null:
 		return false
@@ -969,7 +1005,7 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 	var around: Array = cluster.get("rooms", [])
 	if around.is_empty() and not place.is_empty():
 		around = [place]
-	return not around.is_empty() and Settlements.culture_around(catalogue, overlay, around) == ELVEN_CULTURE
+	return not around.is_empty() and Settlements.culture_around(catalogue, overlay, around) in ELVEN_CULTURES
 
 ## Of the rooms `flank` standing beside a mass in a hole, the one whose place the mass stands in: an elven one if any is, else the
 ## first, "" where there is none. The mass's cluster states it as `place` (place_of()), and its lid is built with the window's
@@ -985,12 +1021,12 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 			first = str(room)
 	return first
 
-## Whether the room `id` lies in one of the elven regions (ELVEN_CULTURE). Needs the window's map and
+## Whether the room `id` was built by the Elves (PlacePeople, ELVEN_CULTURE). Needs the window's map and
 ## overlay; a lid built without them, or over something that is not a room, is not elven.
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
 		return false
-	return overlay.place_culture(catalogue, id) == ELVEN_CULTURE
+	return PlacePeople.kit_culture(catalogue, id) in ELVEN_CULTURES
 
 ## How bright the kit's roof colour map is under its roof pieces, once muted (0.56, measured over their UVs): what the plain lid's flat colour is
 ## scaled by to match it.

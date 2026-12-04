@@ -102,12 +102,12 @@ from bake.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_fa
                            reading_pass, readings_settings)
 from bake.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
                              solve_area, texel_runs, tie_rooms)
-from bake.fine import (FineLand, attach_house_floors, attach_natural, derived_coarse, fine_field,  # noqa: E402,F401
+from bake.fine import (FineLand, attach_deck_fronts, attach_house_floors, attach_natural, derived_coarse, fine_field,  # noqa: E402,F401
                        land_with_detail, natural_places, realised_over_cellars, side_kinds, stamped_rooms, under_water_of, width_of_b)
 from bake import landform_field, paint_stage; import land_compile  # noqa: E401,E402,F401  (paint_after_planes() runs paint_stage; the manifest follows its code)
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
-from bake import call_cache, cave_shell, coarse_bodies, hand_layers, horns, side_hand, side_pieces, snapshots, stale  # noqa: E402
+from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, stale  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
@@ -234,6 +234,8 @@ def bake(argv, made):
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
+    parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
+                        "(`python3 -m bake.folk write`, O1) wrote: who built each room, held against its inputs and shipped as OUT/people.json")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
@@ -303,6 +305,8 @@ def bake(argv, made):
     if args.manifest_only:
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
+    if not args.story_shifts_only:
+        hold_people(args)
     if args.from_stage:
         return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
@@ -335,6 +339,18 @@ def bake(argv, made):
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=manifest.input_sums(manifest_arguments(args))) if args.snapshots else None
     return run_stages(ctx, STAGES, run)
+
+
+def hold_people(args):
+    """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
+    stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
+    stage reads "no people"), and shipped as OUT/people.json, which the land's fronts read."""
+    from bake import folk
+    os.makedirs(args.out, exist_ok=True)
+    people = folk.load_record(args.people, args.map)
+    if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
+        shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
+    log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
 
 
 def manifest_arguments(args):
@@ -429,6 +445,8 @@ def read_stage(ctx):
     log("  %d natural places, the client's (--settle)" % attach_natural(rooms, args.settle))
     # the rooms a hand stands a building model over (MapLayout.house_floor(), through bake_facts.gd; FIX.668): a pad in the land's surface
     log("  %d house floors, the client's (--settle)" % attach_house_floors(rooms, args.settle))
+    # the rooms drawn as a deck over water (MapPresentation.waterfront_deck(), through bake_facts.gd; FIX.807: room.deck's one owner)
+    log("  %d deck rooms, the client's (--settle)" % attach_deck_fronts(rooms, args.settle))
     # The rooms of every local space are drawn inside their own frame, which stands level on the land
     # as a whole: they neither take the land's heights nor give it theirs. The rooms of the world stand
     # where Indemma has them, which is where a hand or the client's rules moved them.
@@ -1077,6 +1095,7 @@ def write_stage(ctx):
         handle.write("\n")
     mark("write_fine")
     if finished:
+        hand_receipts.write(args.out, finished.get("receipts") or {})      # FIX.832: every elevation line and set_in statement answered
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
             json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
                        "what": "SPEC section 4: every way up or down between two rooms of the world frame that is not stacked (the two rects share "

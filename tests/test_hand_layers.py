@@ -17,7 +17,6 @@ import sys
 import tempfile
 import unittest
 
-os.environ.setdefault("PYTHONHASHSEED", "0")          # room_planes imports planes_faces, which asserts the bake's pin; nothing here hashes
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 sys.path.insert(0, TOOLS)

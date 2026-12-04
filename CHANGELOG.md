@@ -6,6 +6,82 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — A room's stone, its pale elven tint and a Dunlending village's earth streets now follow the same people as its walls and doors.
+
+## 2026-12-04 — Who built a room is decided once, before the bake: walls, arches, doors, roofs and huts all follow the same people.
+
+## 2026-12-04 — A room's builders are decided once (bake/folk.py, data/world/people.json): the towers, gates and huts follow that one answer.
+
+## 2026-12-04 — A way down in the open land now gets room for at least a small trapdoor or hole on its flat ground where the land beside it is already level, instead of finding no place at all.
+
+## 2026-12-04 — A release bake that fails part way now keeps its stages: the resume after a fix bakes only what the fix makes stale.
+
+## 2026-12-04 — A made-up test map laid out like the game's takes its ways up and down from the rules, never from the real map's way records
+
+## 2026-12-04 — Props sunk into the ground on purpose (pools, springs, ice mounds) stay sunk while flat props clear the floor.
+
+## 2026-12-04 — Every room and place given a model by hand or census now draws it.
+
+## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
+
+## 2026-12-04 — Exits to unmapped rooms keep their wall with a doorway gap instead of losing the whole side, and the exit census now checks exactly the ways the side builder kept clear.
+
+## 2026-12-04 — Flower beds, fountains, rugs and chessboards no longer flicker where they meet the floor; scattered bones and other littered props grow in number as you zoom in and thin out as you zoom out.
+
+## 2026-12-04 — The side census now fails any wall, cliff or other closing piece drawn across a real exit's opening, map-wide; exits with an unknown direction are listed in the edge bake's report
+
+## 2026-12-04 — From inside a house, a neighbouring house's walls no longer stand round its model; a building's inner walls show from its own rooms.
+
+## 2026-12-04 — Mobs and keepers stand by one floor rule: a keeper stands in front of his counter and keeps out of the doorway; a figure's size comes from one table.
+
+## 2026-12-04 — A well, fountain, ruin or tent seen from the next room is no longer drawn twice.
+
+## 2026-12-04 — Checked the caves on steep land (Dark Cave, Goblin-town, Troll Cave, A Dank Grotto): their rooms are drawn apart, and their mouths stand open on the land.
+
+## 2026-12-04 — The Entranceway's door (Far Downs) is held by the floating-model check again; it stands on its ground.
+
+## 2026-12-04 — The check that no entrance model stands in water now knows the rock at the water of a cave entered from a river (A Small Water Cave by the Green River).
+
+## 2026-12-04 — A cave entered by climbing up out of a river now has its dark mouth cut into the cliff over the water, at the height the climb reaches, instead of a rock standing in the stream.
+
+## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
+
+## 2026-12-04 — The stables model at Jasper's Tavern's west way stands again; a hand's model is never folded into another door's house (FIX.707)
+
+## 2026-12-04 — The Zaugurz crack is checked as a room inside the Outpost, as the user placed it (FIX.706)
+
+## 2026-12-04 — Lamps set along the walls of a cave tunnel hang on its rock, never inside it (FIX.667)
+
+## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
+
+## 2026-12-04 — Bree's West Gate has its two watchtowers again
+
+## 2026-12-04 — Town spaces no longer stand closed box houses where a room was only moved (Tharbad); an instance's way-out ground lies on its entrance's storey only; town smokes assert rules instead of room counts.
+
+## 2026-12-04 — Hold Keypad Enter (or press and hold OB · DB · PB) to see MUME's stat in the lower right, with the effect icons beside each effect; it stays at least 3 seconds and goes when you let go.
+
+## 2026-12-04 — Houses in Bree's villages and other small places no longer stand on pale square plates; their ground is the land around them, as for every other house.
+
+## 2026-12-04 — A hidden way down shows only its cover until you find it; capture views can aim at a room's way up or down
+
+## 2026-12-04 — Ways down with a door get a trapdoor that opens and shuts, and ropes hang straight from their opening instead of becoming ramps
+
+## 2026-12-04 — Ways down on small plates in natural rooms become a small dark hole with a rope; in built rooms a trapdoor
+
+## 2026-12-04 — Ways down on small plates become trapdoors instead of hanging off the land; a door over a way down covers its whole opening, and a hidden one shows a cover until found
+
+## 2026-12-04 — Ladders, climbs and ropes up and down now stand against a wall, cliff, model, tree or a bridge's side; a bridge's way down is a ladder beside its deck on the bank; a climb with nothing to lean on becomes stairs or a slope.
+
+## 2026-12-04 — Each bake now writes which hand height lines it applied, moved or left to another stage, with the reason, instead of silently skipping some.
+
+## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
+
+## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
+
+## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
+
+## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
+
 ## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
 
 ## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
@@ -219,81 +295,3 @@ is closed by the land's hedge, fence or wall wherever the place itself stands no
 ## 2026-12-02 — The tools and the game now agree on which hand rows are valid, checked on shared rows
 
 ## 2026-12-02 — The bake and the tools read a storey's height and a cell's size from one place
-
-## 2026-12-02 — Houses, farms, outposts and village icons on the open land no longer stand in an open field: the sides the game closes get the
-
-land's fence, hedge, wall or bushes where the house itself does not stand.
-
-## 2026-12-02 — The acceptance page shows the picture you sent beside the picture the fix was passed on
-
-## 2026-12-02 — A ticket that needs your answer now waits as its own state and is never closed as done
-
-## 2026-12-02 — A landing package keeps both sides of a ticket record's conflict instead of dropping the branch
-
-## 2026-12-02 — One fact, one writer: a registry of what the player sees and who decides it, held by a test and the hand-over check
-
-## 2026-12-02 — A ticket whose rooms a landing did not change can no longer pass its picture check (FIX.791)
-
-## 2026-12-02 — Each map request's screenshot is kept with its ticket and shown to the verifier as the room before the fix (FIX.791)
-
-## 2026-12-02 — 280 tickets the sweeps had staged without evidence are back in the pool; test tickets are proven by their tests on main (FIX.791)
-
-## 2026-12-02 — Caves are no longer lit from behind: the far end of a hall goes dark instead of grey, the open sky no longer lights the land past it deep underground, and in third person a cave shows its walls and ceiling, cut away between the camera and the figure.
-
-## 2026-12-02 — A lifted room sharing its rectangle with a room on the ground now has that room's land under it, so its floor plate matches the ground.
-
-## 2026-12-02 — No grassy bank strip along the side under a small closed cave rock
-
-## 2026-12-02 — The cave west of Underneath the Forest shows its own dark rock entrance, smaller, with no flat patch before it
-
-## 2026-12-02 — The cave west of Underneath the Forest shows the small closed rock instead of a see-through arch
-
-## 2026-12-02 — A cave the room text sets into a hillside on land too low for an opening shows the small closed rock instead of a liner standing on flat ground
-
-## 2026-12-02 — A cave the room text sets into a hillside stands in a small knoll where the land is too low for a bare opening
-
-## 2026-12-02 — Caves set into a hillside on flat land stand in a small round knoll instead of the closed rock
-
-## 2026-12-02 — The 81 map requests of 2026-12-01 are tickets now: map edits as map edits, bugs on their root-cause fixes
-
-## 2026-12-02 — Six map requests about houses and icons that leave closed sides open are now tickets under the walls fix
-
-## 2026-12-02 — The Waterfall Path: the river runs north of every room of the path and falls beside Above a Waterfall
-
-## 2026-12-02 — Above a Waterfall stands beside the Bottom of the Waterfall, leaving the river its way north of it
-
-## 2026-12-02 — The acceptance round has its own skill; a room's description now outranks its name for land cover
-
-## 2026-12-02 — A package whose gate is red because of one branch drops that branch and lands the rest (FIX.791)
-
-## 2026-12-02 — A release that never lands can no longer push main's world out of the store (FIX.791)
-
-## 2026-12-02 — The acceptance page opens only verified tickets; no tool reads "landed" from commit messages (FIX.791)
-
-## 2026-12-02 — Ticket stages past landing need a landing's evidence; sweep notes are refused (FIX.791)
-
-## 2026-12-02 — Landings mark a ticket landed only when a commit's `Fixes:` trailer names it (FIX.791)
-
-## 2026-12-02 — Stairs out of caves no longer start on a lip of floor beside the wall.
-
-## 2026-12-02 — Rock doors between caves no longer stand on a hump of floor by the wall.
-
-## 2026-12-02 — A rule now checks that every way down's dark opening lies on the land, never standing up (FIX.524).
-
-## 2026-12-02 — A cave's way up or down to a room beside now runs toward that room (60837 Chasm Trail).
-
-## 2026-12-02 — Hand-placed items can now be written exactly and always draw as written (tests' bookkeeping).
-
-## 2026-12-02 — Hand-placed items can now be written exactly (model, wall/floor/ceiling spot, facing, height in metres, tint) and always draw as written.
-
-## 2026-12-02 — Entering a Blue Mountains mountain no longer hides it: it opens, lidless, its walls see-through.
-
-## 2026-12-02 — The miniature walls census no longer reports Moria 37909's cleft as walled across.
-
-## 2026-12-02 — A cave mouth a hand placed along its room's side (5706 west) is cut into the land where its model stands, facing the room.
-
-## 2026-12-02 — Ladders, climbs and trees up out of caves now reach the floor above exactly instead of standing on a hump by the wall.
-
-## 2026-12-02 — Cave walls no longer show a straight bright band running along them at head height.
-
-## 2026-12-02 — Tunnels inside hollow trees and through Mirkwood's webbed canopy are now drawn as wood, bark and spider web instead of rock.

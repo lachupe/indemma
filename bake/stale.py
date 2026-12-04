@@ -5,6 +5,11 @@ against another bake's manifest, says exactly which inputs, code files and knobs
     python3 bake/stale.py [DIR] [--map M] [--json]       DIR (default data/world) against the tree: fresh, or what changed and
                                                                the earliest stale stage. Exit 0 fresh, 1 stale, 2 no manifest,
                                                                3 only the Godot code changed: unknown until probed
+    python3 bake/stale.py --decide [--map M]             the same for data/world, and where only the Godot code changed the probe
+                                                               (bake/release.sh --probe, a minute) decides: exit 0 fresh (a passed probe
+                                                               is remembered), 1 stale, 3 unknown (no kept release, or a package runs:
+                                                               75), 4 the probe FAILED (a Godot step of the bake fails with this code).
+                                                               land.sh and quick_gate.sh's NEEDS BAKE ask this, one answer
     python3 bake/stale.py --against OTHER DIR [--json]   two bakes' manifests: what differs between their inputs, code and knobs
     python3 bake/stale.py trial-keep DIR | seed KEEP OUT | prune-trials [N]   kept trials (release.sh --out): see "Kept trials"
     python3 bake/stale.py probe DIR --keep K NAME=PATH...  the Godot outputs a probe made (bake/release.sh --probe) held by
@@ -15,6 +20,11 @@ against another bake's manifest, says exactly which inputs, code files and knobs
                                                                fresh, no second probe (FIX.574)
     python3 bake/stale.py plan DIR --keep K [ARG=PATH...] the release's start (bake/release.sh): one line `stage1 S1 RUN1`,
                                                                `ledges yes|no`, `stage2 S2 RUN2` (S `full`, `skip` or a stage)
+
+    python3 bake/stale.py keep DIR                       the keep folder a release into DIR continues in (resume_keep(): DIR's bake's,
+                                                               or a failed release's into DIR, the newer), empty when none
+    python3 bake/stale.py attempt KEEP DIR STEP RUN1|- RUN2|- ARG=PATH...   a release into DIR failed at STEP: its state, so the
+                                                               next release continues from its stages (FIX.880; bake/release.sh)
 
     python3 bake/stale.py reach DIR --keep K [ARG=PATH...] [--json]  what the change since the kept release reaches: `reach: N rooms, M rects
                                                                (...)` or `reach: unbounded (...)` (bake/reach.py, FEAT.207)
@@ -41,6 +51,7 @@ outputs it makes changed (plan())."""
 from __future__ import annotations
 
 import argparse
+import ast
 import glob
 import hashlib
 import json
@@ -59,7 +70,7 @@ from bake.snapshot_retention import resumable  # noqa: E402  (no numpy: the plan
 WORLD = ("read", "fit", "solve", "land", "fine_field", "write", "planes")   # snapshots.ORDER (that module needs numpy)
 ORDER = ("facts", "godot") + WORLD
 # a code step -> the stage it runs as (manifest.CODE, GODOT_CODE)
-CODE_STAGE = {"facts": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges", "ways": "ledges"}
+CODE_STAGE = {"facts": "facts", "people": "facts", "world": "read", "planes": "planes", "settle": "godot", "census": "godot", "edges": "godot", "ledges": "ledges", "ways": "ledges"}
 # The knobs that change how a bake runs, not what it makes (manifest.RUN_KNOBS, not recorded since BAKE.17; an older manifest's are
 # skipped here). PYTHONHASHSEED is pinned to 0 by every entry (world_bake.py, surface_bake.py, planes_faces_stage.py).
 RUN_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
@@ -285,6 +296,47 @@ def remember_probe(world=None, root=None, project=None, keep_last=20):
     return signature
 
 
+def decide(arguments=None, prober=None, world=None, project=None, keeps=None):
+    """(code, line) of data/world against the tree, the probe deciding a change of the Godot steps' code alone (BAKE.10 G2): status()
+    first; where it says `probe` (no probe remembered for this bake and code) and a release keep holds this bake (keep_for(): without one
+    bake/release.sh --probe would bake a whole trial, and its exit 0 is no probe), `prober()` (default: run_release_probe()) runs and its
+    exit decides: 0 fresh (remembered, FIX.574), 3 stale (an output changed), 75 unknown (a package runs), anything else FAILED (a Godot
+    step of the bake fails with this code: the branch's own red). Codes: 0 fresh, 1 stale, 2 no manifest, 3 unknown (no keep, or the probe
+    could not run), 4 the probe failed (the line names its log). The one place that turns "unknown until probed" into an answer for
+    land.sh and quick_gate.sh (a change of src/shared/rooms/way_sides.gd, an edges script, said 3 to quick_gate.sh, which then could not
+    class the bake's reds, 2026-12-04); tools/gate_auto.py still runs its own probe (ADR 0241)."""
+    result = status(world, arguments, project)
+    line = "bake data/world: %s" % result["reason"]
+    if result["key"] is None:
+        return 2, line
+    if result["fresh"]:
+        return 0, line
+    if not result["probe"]:
+        return 1, line
+    if not keep_for(result["key"], keeps):
+        return 3, "bake data/world: %s; no kept release to probe against (a bake answers it)" % result["reason"]
+    code, log = (prober or run_release_probe)()
+    if code == 0:
+        remember_probe(world, project=project)
+        return 0, "bake data/world: fresh (the Godot code change was probed now: outputs unchanged)"
+    if code == 3:
+        return 1, "bake data/world: stale: the probe says a Godot step's output changed (%s)" % result["reason"]
+    if code == 75:
+        return 3, "bake data/world: %s; the probe could not run (a package runs: exit 75; %s)" % (result["reason"], log)
+    return 4, "bake data/world: FAILED: a Godot step of the bake fails with this code (bake/release.sh --probe exit %s; %s)" % (code, log)
+
+
+def run_release_probe():
+    """(bake/release.sh --probe's exit code, its log): 0 unchanged, 3 changed, 75 a package runs, else failed. The log is removed on 0."""
+    from bake import paths as store_paths
+    log = os.path.join(os.environ.get("TMPDIR") or store_paths.storage(), "release-probe.%d.log" % os.getpid())
+    with open(log, "w") as handle:
+        code = subprocess.call([os.path.join(PROJECT, "bake", "release.sh"), "--probe"], cwd=PROJECT, stdout=handle, stderr=subprocess.STDOUT)
+    if code == 0:
+        os.remove(log)
+    return code, log
+
+
 def probe_reason(found):
     """`godot code changed (N scripts): run release.sh --probe` for a change of the Godot steps' code alone (unknown until probed)."""
     files = {f for step in found["code"] if step in GODOT_STEPS for f in (found["code"][step] or ())}
@@ -379,33 +431,179 @@ def mixed_outputs(record, folder):
     return [] if digest.hexdigest() == grid else ["height_fine.bin is not the grid world.json names"]
 
 
+# =============================================================================================================================
+# FIX.880: a release that fails after its stage 1 (a Godot step, the world bake's own rule checks, found land, verify) keeps its
+# stages. Before, its keep folder had no state (state.json moved aside while it ran and never written back), data/world held part of
+# the new bake under the old manifest (FIX.671's "not one bake"), and the resume baked the whole world again from read in a new keep
+# folder (bake1204, 2026-12-04: a one-function side-rule fix cost a second 34-minute bake). Now release.sh writes the failed run's
+# state (save_attempt(): the record of what it baked from, its stage-1 run when stage 1 finished, its stage-2 run as far as it got)
+# and the next release into the same world continues there (resume_keep()); plan() is the one answer of where it restarts.
+# =============================================================================================================================
+def kept_record(world, state):
+    """The bake a keep's `state` holds against: a failed release's own record (state["attempt"], for the same world folder), else
+    data/world's manifest when the state names its key. None: nothing kept to continue."""
+    if not state:
+        return None
+    attempt = state.get("attempt")
+    if attempt:
+        return attempt.get("record") if state.get("world") == os.path.realpath(world) else None
+    record = load(world)
+    return record if record is not None and state.get("key") == record.get("key") else None
+
+
+def unfinished(run):
+    """The first stage from fine_field on (stage 2's own) that the run's run.json names no snapshot of, or None (it finished)."""
+    try:
+        with open(os.path.join(run, "run.json")) as handle:
+            done = {e.get("name") for e in json.load(handle).get("snapshots", []) if e.get("kind", "stage") == "stage"}
+    except (OSError, ValueError, TypeError):
+        return "fine_field"
+    return next((s for s in WORLD[WORLD.index("fine_field"):] if s not in done), None)
+
+
+def _world_holds_attempt(world, attempt):
+    record = load(world)
+    return bool(record and attempt.get("world_key") and record.get("key") == attempt["world_key"]
+                and not manifest.outputs_off(world, record.get("outputs", {})) and not mixed_outputs(record, world))
+
+
+def attempt_record(arguments, project=None, environ=None):
+    """What a release baked from (current() with its scratch files), its key, and the commit it ran at (finer_stages() reads that)."""
+    record = current(arguments, project, environ)
+    record["key"] = manifest.key({"inputs": record["inputs"], "code": record["code"]})
+    try:
+        record["commit"] = subprocess.run(["git", "rev-parse", "HEAD"], cwd=project or PROJECT, capture_output=True, text=True).stdout.strip() or None
+    except OSError:
+        record["commit"] = None
+    return record
+
+
+def save_attempt(keep, world, step, stage1, stage2, record):
+    """FIX.880: the state of a release into `world` that failed at step `step`: `record` (attempt_record()), the stage-1 run (None when
+    stage 1 did not finish) and the stage-2 run as far as it got (None when it made no snapshot). It replaces state.json.running."""
+    held = load(world) if int(step) >= 8 else None          # stage 2 finished: data/world's manifest is this release's
+    state = {"key": None, "world": os.path.realpath(world), "stage1": stage1 or None, "stage2": stage2 or None,
+             "attempt": {"step": int(step), "record": record, "world_key": held and held.get("key")}}
+    path = os.path.join(keep, "state.json")
+    with open(path + ".part", "w") as handle:
+        json.dump(state, handle, indent=1, sort_keys=True)
+        handle.write("\n")
+    os.replace(path + ".part", path)
+    try:
+        os.remove(os.path.join(keep, "state.json.running"))
+    except OSError:
+        pass
+    return state
+
+
+def resume_keep(world, root=None):
+    """The keep folder a release into `world` continues in: the newest of the keep of world's bake (keep_for()) and a failed release's
+    keep for the same world folder (save_attempt()). None: none, the release bakes in full in a new folder."""
+    record = load(world)
+    found = [keep_for(record.get("key"), root)] if record and record.get("key") else []
+    for path in glob.glob(os.path.join(root or keep_root(), "*", "state.json")):
+        try:
+            with open(path) as handle:
+                state = json.load(handle)
+        except (OSError, ValueError):
+            continue
+        if isinstance(state, dict) and state.get("attempt") and kept_record(world, state) is not None:
+            found.append(os.path.dirname(path))
+    found = [f for f in found if f]
+    return max(found, key=lambda f: os.path.getmtime(os.path.join(f, "state.json"))) if found else None
+
+
+def _old_source(commit, rel, project=None):
+    """`git show COMMIT:rel` as text, or None."""
+    if not commit:
+        return None
+    try:
+        shown = subprocess.run(["git", "show", "%s:%s" % (commit, rel)], cwd=project or PROJECT, capture_output=True, text=True)
+    except OSError:
+        return None
+    return shown.stdout if shown.returncode == 0 else None
+
+
+FINER = ("write", "planes")       # the stages a per-symbol answer may name (finer_stages()): after the story passes' fine_field
+
+
+def finer_stages(code, record, state, project=None):
+    """{file: stage} for the changed Python files of the world and planes steps whose bake-time source is known (the commit the bake
+    recorded, or its runs' run.json, and its sum the one the bake recorded): the first stage that runs a changed symbol
+    (code_stages.changed_stage()), kept only when it is one of FINER (write, planes). An earlier answer counts the whole file: a stage
+    1 from fit..fine_field would start on the snapshot's story shifts, made by the old code (inputs there count from read for that,
+    count_from(); code has no such rule yet). A file not known stays at its whole-file stage (code_stage_map())."""
+    from bake import code_stages
+    commits = [record.get("commit")]
+    for run in ("stage2", "stage1"):
+        try:
+            with open(os.path.join((state or {}).get(run) or "", "run.json")) as handle:
+                commits.append(json.load(handle).get("commit"))
+        except (OSError, ValueError):
+            pass
+    commits = [c for i, c in enumerate(commits) if c and c not in commits[:i]]
+    out = {}
+    for step in ("world", "planes"):
+        for rel in (code.get(step) or ()):
+            kept = (record.get("code_files", {}).get(step) or {}).get(rel)
+            if not rel.endswith(".py") or not kept:
+                continue
+            for commit in commits:
+                text = _old_source(commit, rel, project)
+                try:
+                    same = text is not None and hashlib.sha256(manifest.normal_tree(ast.parse(text))).hexdigest() == kept
+                except SyntaxError:
+                    same = False
+                if same:
+                    stage = code_stages.changed_stage(rel, text)
+                    if stage in FINER:
+                        out[rel] = stage
+                    break
+    return out
+
+
 def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path=None):
     """Where a release into `world` starts, given the keep folder of world's last release (its snapshots and scratch inputs) and the
     arguments the new run passes (the scratch inputs made again: readings, settle, census, and for stage 2 the ledges).
     Stage 1 (the land, no ledges): ("full", None) when the bake must start at read..land or nothing is kept, ("skip", run) when nothing it
     reads changed, else (stage, the kept stage-1 run) to run --from-stage. Stage 2 (the ledges notched): the same against the kept
     stage-2 run, never earlier than fine_field (it starts from stage 1's land snapshot)."""
-    record = load(world)
     state = None
     state_path = state_path or (os.path.join(keep, "state.json") if keep else None)
     if state_path and os.path.exists(state_path):
         with open(state_path) as handle:
             state = json.load(handle)
-    if record is None or state is None or state.get("key") != record.get("key"):
+    record = kept_record(world, state)
+    if record is None:
         return ("full", None, "no kept release for %s's bake" % world)
+    attempt = state.get("attempt")
     now = current(arguments, project, environ)
     held = {k: v for k, v in now["inputs"].items() if not k.startswith("arg:") or k in record["inputs"]}
     found = diff(record, dict(now, inputs=held), os.path.join(world, "manifest.json"))
     names = found["changed"]
     if stage == 1:
         names = [n for n in names if n != "arg:ledges" and n != "code:ledges"]
-    start = earliest(names, regenerated=("facts", "godot", "ledges"), code=found["code"], stages=code_stage_map(record, now))
+    stages = code_stage_map(record, now)
+    if attempt:     # per symbol only where a failed release is resumed (FIX.880); every other plan stages code by file
+        stages.update(finer_stages(found["code"], record, state, project))
+    start = earliest(names, regenerated=("facts", "godot", "ledges"), code=found["code"], stages=stages)
     why = reason(found, start) if names else "fresh"
     run = "stage1" if stage == 1 else "stage2"
     # stage 2's own start is fine_field on stage 1's land snapshot (release.sh's usual stage 2): "full" for it
     if not _runs_ok(state, run):
         return ("full", None, why + "; the kept %s run is gone" % run)
-    if stage == 2:
+    if stage == 2 and attempt:
+        # FIX.880: a failed release's stage 2 stopped part way: never later than the first stage its run did not finish. A run that
+        # finished (the failure came after it: found land, manifest, verify) is skipped only while data/world still holds what it wrote
+        left = unfinished(state[run])
+        if left:
+            why += "; the failed release's stage 2 stopped in %s" % left
+        elif not _world_holds_attempt(world, attempt):
+            left = "planes"
+            why += "; data/world no longer holds the failed release's outputs"
+        if left and (start is None or WORLD.index(start) > WORLD.index(left)):
+            start = left
+    elif stage == 2:
         # fresh only if every output the bake records is on disk (FIX.358): rock.bin and corridors.bin are gitignored check-only outputs
         # a fresh worktree lacks. The planes stage writes them (and side_kinds.json), so it alone reruns for them; any other missing
         # output has no known stage: the whole stage 2.
@@ -650,9 +848,15 @@ def main(argv=None):
     if argv[:1] == ["prune-trials"]:  # stale.py prune-trials [COUNT]
         prune_trials(int(argv[1]) if len(argv) > 1 else TRIAL_KEEPS)
         return 0
-    if argv[:1] == ["keep"]:          # stale.py keep DIR: the keep folder of DIR's bake (empty when none)
-        record = load(argv[1])
-        print(keep_for(record.get("key")) or "" if record else "")
+    if argv[:1] == ["keep"]:          # stale.py keep DIR: the keep folder a release into DIR continues in (empty when none; resume_keep())
+        print(resume_keep(argv[1]) or "")
+        return 0
+    if argv[:1] == ["attempt"]:       # stale.py attempt KEEP DIR STEP STAGE1_RUN|- STAGE2_RUN|- NAME=PATH...: a failed release's state (FIX.880)
+        keep, world, step, stage1, stage2 = argv[1:6]
+        arguments = {k: v for k, v in _arguments(argv[6:]).items() if v and os.path.exists(v)}
+        save_attempt(keep, world, int(step), None if stage1 == "-" else stage1, None if stage2 == "-" else stage2, attempt_record(arguments))
+        print("release: failed at step %s; kept for the resume in %s (stage 1 %s, stage 2 %s)" % (
+            step, keep, "kept" if stage1 != "-" else "not finished", "as far as it got" if stage2 != "-" else "not begun"))
         return 0
     if argv[:1] == ["save"]:          # stale.py save KEEP DIR STAGE1_RUN STAGE2_RUN [KEEP_COUNT]
         save_state(argv[1], argv[2], argv[3], argv[4])
@@ -664,7 +868,12 @@ def main(argv=None):
     parser.add_argument("--map", default=None)
     parser.add_argument("--against", default=None, metavar="OTHER", help="another bake folder: what differs between their manifests")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--decide", action="store_true", help="data/world, the probe deciding a change of the Godot code alone")
     args = parser.parse_args(argv)
+    if args.decide:
+        code, line = decide({"map": args.map} if args.map else None)
+        print(line)
+        return code
     if args.against:
         a, b = load(args.against), load(args.dir or os.path.join(PROJECT, "data", "world"))
         if a is None or b is None:

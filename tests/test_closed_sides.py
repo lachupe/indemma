@@ -1,7 +1,7 @@
 """The bake's closed sides (BAKE.5 part 6, S3 step 2, bake/closed_sides.py): its numbers are CliffSide's, and its rule on a made-up
 land closes a side exactly where the land steps, the words hold or a reading says, and never where a fact is not held.
 
-    PYTHONHASHSEED=0 python3 -m unittest tests.test_closed_sides
+    python3 -m unittest tests.test_closed_sides
 """
 import os
 import re
@@ -10,7 +10,6 @@ import unittest
 
 import numpy as np
 
-os.environ.setdefault("PYTHONHASHSEED", "0")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, ROOT)
 from bake import closed_sides as cs  # noqa: E402

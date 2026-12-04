@@ -41,9 +41,24 @@ indemma-libs ctest with the two inputs; the embedded-core smokes; MMapper ctest.
 
 - Order (the coordinator, 2026-12-03): FIX.818 first, then ADR 0223 slices 1-2, ahead of FIX.817 and the feed's slice b.
 
+## Answer 2026-12-04 (MMapper's copy)
+
+The user, on MMapper's half: "Please, remove warnings, this suffix thing and zlib exception should return." So MMapper
+(fork and the upstream pull request) carries only the three crash fixes (telnet: TTABLE-IS ignored, a corrupt MCCP2
+stream stops compression, subnegotiation length checks and a 4 MiB cap; proxy: empty go-ahead text; sanitizer:
+control characters to '?'), with no log lines, no IgnoredInput counting, no ZBLAM matcher, and zlib's reset() throwing
+as before. Upstream branch: lachupe/MMapper upstream/net-crash-guards-2 (the pull request is the user's to open).
+
+## Answer 2026-12-04 (the sanitizer's asserts)
+
+The user: "Why are we removing this assertions? assert(!needsSanitizer_wordwrapped(str, width));". They are the
+sanitizer's self-checks on its own output; with control characters turned into '?' they hold for any server text, so
+they stay (MMapper fix/sanitizer-asserts-823; upstream branch upstream/net-crash-guards-4).
+
 ## Handoff / resume
 
 Updated: 2026-12-03 CET
+MMapper: https://github.com/lachupe/MMapper.git fix/sanitizer-asserts-823 3ffa13880f29e34043027b20d5be1e977c26b9d4
 Commit: indemma-libs main c1952498ac78 (the libs fix, already on libs main; the sibling libs checkout the native build
 reads is there); this branch fix/native-guards-823 (merged with main 2026-12-03 evening).
 Implemented: libs: TTABLE-IS ignored, corrupt MCCP2 ends compression (IAC DONT COMPRESS2, refused for the connection),

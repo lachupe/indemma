@@ -93,7 +93,8 @@ const CHECK_NAMED: int = 12
 const RULE_IDS: Dictionary = {"special": "S-1", "displaced": "S-2", "tower": "S-5", "keep": "S-6", "house": "S-7",
 	"cave": "S-8", "perch": "S-9", "compact": "S-10", "enclosed": "S-11"}
 const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script tools/found.gd -- [--map=PATH] [--found=PATH] [--spaces=PATH]
-    [--layers=A,B] [--dir=PATH] [--json] COMMAND
+    [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
+  (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
   land                                    (needs --map; the answers on the bake folder's land, into its found_land.json)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
@@ -105,7 +106,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
-	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census="]
+	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
 
 var found_path: String = FoundLayer.PATH

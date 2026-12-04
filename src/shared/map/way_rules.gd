@@ -113,7 +113,7 @@ static func one_drawer(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 
 ## How strongly an end of a pair draws it (one_drawer()), lowest first: [not placed or modelled by hand, storey, floor, id].
 static func drawer_rank(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, anchor: Dictionary) -> Array:
-	var handed: bool = str(anchor.get("placed_by", "")) in ["hand", "off_deck"]
+	var handed: bool = str(anchor.get("placed_by", "")) == "hand"
 	if not handed and overlay != null:
 		handed = not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
 	return [0 if handed else 1, layout.storey_of(id), snappedf(layout.ground.stand_height(id), 0.01), id]
@@ -157,19 +157,27 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		# A hand's stair model on the way, named by either room (`way_models`: the marble stair of Moria's east gate on the
 		# Threshold's way up), to a room beside: laid over the ground from the lower room's ground to the upper's floor.
 		var laid: String = laid_model(catalogue, overlay, id, far, direction)
-		if (not hand.has("exit:" + direction) or hand_toward(hand, direction, layout, id, far)) and (not modelled or not laid.is_empty()) \
-				and not over and GroundWays.applies(layout, id, far, not laid.is_empty()):
-			# A deck and the river under it: a flight the words put beside the bridge stands beside the deck, from the bank at its
-			# end, where the river has its way up to the bridge; any other way goes down through the deck (RoomWays.beside_bridge()).
-			var deck: String = deck_pair(layout, id, far)
+		# A deck and the river under it (FEAT.272 S4, RoomWays.deck_mode()): a ladder beside the deck at its end on the bank by default, a
+		# flight down on the bank for named stairs, down through the deck only where the words name a hatch or a hole. A hand's bare point
+		# for the way on a deck chooses the deck's end and edge (deck_choice()); it does not keep the way on the deck.
+		var deck: String = "" if over else deck_pair(layout, id, far)
+		var point: Vector2 = bare_point(hand, direction)
+		if (not hand.has("exit:" + direction) or hand_toward(hand, direction, layout, id, far) or (not deck.is_empty() and point.is_finite())) \
+				and (not modelled or not laid.is_empty()) and not over and GroundWays.applies(layout, id, far, not laid.is_empty()):
 			var bank: int = -1
+			var how: String = ""
+			var aside: float = 0.0
 			if not deck.is_empty():
 				var river: String = far if deck == id else id
-				if MapPresentation.visible_exit(catalogue.exits_of(river).get("up", {})) \
-						and RoomWays.beside_bridge(catalogue, river, deck, kind):
+				how = RoomWays.deck_mode(catalogue, overlay, river, deck)
+				if how != "through":
 					bank = LayoutLand.bank_side(layout, river)
+					if point.is_finite():
+						var chosen: Vector2i = deck_choice(bank, point)
+						bank = chosen.x
+						aside = float(chosen.y)
 			var planned: Dictionary = GroundWays.plan(layout, id, far, RoomWays.hand_kind(catalogue, overlay, id, direction), laid, bank,
-				pair_words(catalogue, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far))
+				pair_words(catalogue, id, direction, far), pair_text(catalogue, id, far), fall_aside(catalogue, overlay, layout, id, far), how, aside)
 			# FIX.795 step 3: two rooms of a cave shell side by side on two storeys: the branch "side passage" (side_passage()).
 			var passing: bool = not planned.is_empty() and side_passage(catalogue, layout, id, far)
 			var landing: float = NAN
@@ -182,6 +190,14 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				passing = not is_nan(landing)
 				if passing:
 					planned = through
+				else:
+					# A room under the upper room, beside the lower one: no rock between the storeys is free for a passage, and steps over
+					# the ground would lie in rock. The lower room climbs instead, against the side they share (climb_at_side()).
+					var climbing: Dictionary = climb_at_side(catalogue, overlay, layout, id, direction, far, planned, way, doorways)
+					if not climbing.is_empty():
+						result[direction] = climbing
+						depths_of[direction] = depths
+						continue
 			if not planned.is_empty():
 				anchor = GroundWays.anchor_for(layout, id, planned)
 				if passing:
@@ -208,7 +224,16 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 					anchor["beneath"] = bank < 0
 					if bank >= 0:
 						anchor["border"] = bank
-						anchor["way"] = "stairs" if kind == "stairs" else str(anchor["way"])
+						if planned.has("deck_flight") and kind == "stairs":
+							anchor["way"] = "stairs"
+					if planned.has("deck_ladder"):
+						anchor["branch"] = "deck ladder"
+					elif how == "ladder":
+						# No ladder drops from beside this deck (it lies on its banks): the flight on the bank, nothing climbed.
+						anchor["branch"] = "no support"
+						anchor["support"] = {"kind": "none"}
+				if not anchor.has("support"):
+					anchor["support"] = ground_support(layout, id, planned)
 				anchor["way_origin"] = way["origin"]
 				anchor["way_evidence"] = way["evidence"]
 				anchor["way_material"] = way["material"]
@@ -218,21 +243,6 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 				# The kind the room's words or a hand give the way, which a kit flight in place of steps follows
 				# (GroundWayBuilder.stair_model()).
 				anchor["way_kind"] = kind
-				result[direction] = anchor
-				depths_of[direction] = depths
-				continue
-		# A bridge's way down to a room of water (8537 A Creaking Bridge to 8552 Mountain River, "You can actually enter the river
-		# itself down here"): a ladder off the deck's edge down to what lies under the deck, not a stairwell on the deck.
-		if direction == "down" and not hand.has("exit:down") and not modelled:
-			var off: Dictionary = off_deck_way(catalogue, layout, id, far, doorways)
-			if not off.is_empty():
-				anchor.merge(off, true)
-				anchor["way_origin"] = way["origin"]
-				anchor["way_evidence"] = way["evidence"]
-				anchor["way_material"] = "wood"
-				anchor["way_door"] = false
-				anchor["way_said"] = way["said"]
-				anchor["placed_by"] = "off_deck"
 				result[direction] = anchor
 				depths_of[direction] = depths
 				continue
@@ -281,7 +291,8 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			placed = stand if feature_way(catalogue, id if layout.ground.land_holds(id) else far) \
 				else shorter_walk([stand, placed], walk_ends(doorways, result))
 			# A way down on the land's plate stands where its plate holds its opening (fit_on_plate(), below: on its outline as turned).
-			fit_pending = direction == "down"
+			# A hand's place for the way wins over the fit (RoomLayout.by_hand(), below): nothing is fitted or shrunk under it.
+			fit_pending = direction == "down" and not hand.has("exit:" + direction)
 		anchor.merge(placed, true)
 		# A stairwell in the room to a room beside it runs toward that room, its head on the side facing it (FIX.292; the user,
 		# 2026-10-25: "I think up exits should always try to lead to the room they are connected to"): turned half round where
@@ -293,7 +304,9 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		# FIX.518, FIX.606: the way down of a room of the land where its plate holds its opening, the outline as it is turned.
 		if fit_pending:
 			anchor["way"] = kind
-			anchor = fit_on_plate(layout, id, anchor)
+			anchor["way_door"] = way["door"]     # a way with a door keeps a leaf in its small kind (small_kind())
+			anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
+			kind = str(anchor["way"])     # the small kind, where the plate held only its opening (FIX.795 step 5)
 		anchor["way"] = kind
 		anchor["way_origin"] = way["origin"]
 		anchor["way_evidence"] = way["evidence"]
@@ -316,6 +329,9 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		if layout != null and layout.ground.land_holds(id):
 			keep = Vector2.ONE * (Grid.SIZE * 0.5 - STAND_EDGE)
 		arrange(result, depths_of, doorways, keep)
+	# FIX.795 step 4: a climbed way stands against something, or stands free.
+	if layout != null:
+		lean(catalogue, overlay, layout, id, result, depths_of, doorways, cache)
 	cache[key] = result
 	return result
 
@@ -638,6 +654,357 @@ static func deck_pair(layout: MapLayout, id: String, far: String) -> String:
 		return far
 	return ""
 
+## A hand's place for way `direction` that is its point alone ({"at": [east, north]}, nothing more): the point, else Vector2.INF.
+static func bare_point(hand: Dictionary, direction: String) -> Vector2:
+	var place: Variant = hand.get("exit:" + direction)
+	if not place is Dictionary:
+		return Vector2.INF
+	for key: Variant in (place as Dictionary):
+		if not str(key) in ["at", "by_hand"]:
+			return Vector2.INF
+	var at: Array = (place as Dictionary).get("at", [])
+	return Vector2(float(at[0]), float(at[1])) if at.size() >= 2 else Vector2.INF
+
+## The deck's end and edge a hand's bare point for a bridge's way down chooses (MAPEDIT.1296's 667, its way at [1.5, -4]: the south end,
+## the east edge): Vector2i(the bank side toward the point's end of the deck, +1 or -1 the edge on the point's side, GroundWays.deck_ladder()).
+static func deck_choice(bank: int, point: Vector2) -> Vector2i:
+	var along := Vector2(Grid.OFFSETS[bank].x, Grid.OFFSETS[bank].y)
+	var side: int = bank if point.dot(along) >= 0.0 else (bank + 2) % 4
+	along = Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
+	return Vector2i(side, 1 if point.dot(Vector2(along.y, -along.x)) >= 0.0 else -1)
+
+# --- What a climbed way stands against (FIX.795 step 4) ---------------------------------------------------------------------------------
+
+## The kinds a figure climbs that stand against something (FIX.795 step 4): their record names what (`support`), or the pair takes a kind
+## that stands free (`branch` "no support").
+const CLIMBS: Array[String] = ["climb", "ladder", "rope", "rope_ladder"]
+## The kinds of support, strongest first (lean()): a hand's model or an entrance's (and the far room's frame front), a cliff or wall face of
+## the room's sides, a tree, a deck's side; "hand" where a hand's place keeps a way that stands against none of them.
+const SUPPORTS: Array[String] = ["model", "face", "tree", "deck", "hand", "hang"]
+## The climbed kinds that hang from the opening they come through, a face or none behind them (lean(): support "hang", never a flight that
+## stands free). The user, 2026-12-02: "strictly vertical into an opening with a rope"; the ways trial 2026-12-03 drew the rope of 7316
+## Inside the Dark Well, which found no face, as a 2.4 x 5 slope in the rope's material.
+const HANGING: Array[String] = ["rope", "rope_ladder"]
+## How far behind a way's back its support may stand (the contract: "a support within 0.5 behind it").
+const SUPPORT_REACH: float = 0.5
+## The side kinds that are a face a way leans on (MapPresentation.boundary(): a cliff's rock, a wall's stone).
+const FACE_KINDS: Array[String] = ["rock", "stone"]
+
+## What a way over the ground (GroundWays.plan(), `way`) stands against, for room `id`'s end: a ladder up a face of the land ("face", at the
+## foot of its first stage, the normal away from the face), a ladder or rope from a deck's edge ("deck", at its head, the normal out of the
+## deck's side); {} for a way walked (path, steps, a laid model, a ledge) or its arrow alone. `at` east, north of the room's middle.
+static func ground_support(layout: MapLayout, id: String, way: Dictionary) -> Dictionary:
+	if way.is_empty():
+		return {}
+	var middle: Vector2 = layout.rect_of(id).get_center() * Grid.SIZE
+	var piece: String = str(way.get("piece", ""))
+	if way.has("deck_ladder") or piece == "rope":
+		var head: Vector3 = way["a"] if (way["a"] as Vector3).y >= (way["b"] as Vector3).y else way["b"]
+		var out: Vector3 = (way["deck_ladder"] as Dictionary)["out"] if way.has("deck_ladder") else Vector3.ZERO
+		var found: Dictionary = {"kind": "deck", "at": [snappedf(head.x - middle.x, 0.01), snappedf(-head.z - middle.y, 0.01)],
+			"normal": [snappedf(out.x, 0.01), snappedf(-out.z, 0.01)]}
+		if way.has("deck_ladder"):
+			# The ladder's line in world units (east, north, up: its head at the deck's floor, its foot on the bank or a pier) and the deck
+			# room's middle (east, north), for the checks that read it against the drawn land (tests/test_way_supports.py).
+			var ladder: Dictionary = way["deck_ladder"]
+			var foot: Vector3 = ladder["foot"]
+			found["pier"] = bool(ladder["pier"])
+			found["line"] = [[snappedf(head.x, 0.01), snappedf(-head.z, 0.01), snappedf(head.y, 0.01)],
+				[snappedf(foot.x, 0.01), snappedf(-foot.z, 0.01), snappedf(foot.y, 0.01)]]
+			var deck_middle: Vector2 = layout.rect_of(str(ladder["deck"])).get_center() * Grid.SIZE
+			found["deck"] = [snappedf(deck_middle.x, 0.01), snappedf(deck_middle.y, 0.01)]
+		return found
+	if piece == "ladder":
+		var stages: Array = way.get("stages", [])
+		var a: Vector3 = way["a"]
+		var b: Vector3 = way["b"]
+		var foot: Vector3 = a if a.y <= b.y else b
+		var top: Vector3 = b if foot == a else a
+		if not stages.is_empty():
+			foot = (stages[0] as Array)[0]
+			top = (stages[0] as Array)[1]
+		var away := Vector2(foot.x - top.x, -(foot.z - top.z))
+		away = away.normalized() if away.length() > 0.01 else Vector2.ZERO
+		return {"kind": "face", "at": [snappedf(foot.x - middle.x, 0.01), snappedf(-foot.z - middle.y, 0.01)],
+			"normal": [snappedf(away.x, 0.01), snappedf(away.y, 0.01)], "of": "land"}
+	return {}
+
+## The pair of rooms of a cave shell on two storeys side by side whose rock holds no passage (a room under the upper room, beside the lower
+## one: 6831/6860's kind of pair, step 3's leftovers): the lower room's way up a ladder (or the climbed kind the words give) against the side
+## facing the upper room, through its ceiling (the shell's rule, shell_placed()); the upper room's end its arrow alone (a one-sided exit's
+## end draws its own). Branch "climb at side". {} where the shell does not draw room `id`.
+static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, far: String,
+		planned: Dictionary, way: Dictionary, doorways: Array[bool]) -> Dictionary:
+	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
+	# The lower end draws; a one-sided exit (no way back from `far`) draws at its own end, whichever.
+	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
+		or not id in catalogue.targets(far, MapPresentation.opposite(direction))
+	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
+	if placed.is_empty():
+		return {}
+	var anchor: Dictionary = (RoomLayout.EXITS[direction] as Dictionary).duplicate(true)
+	anchor.merge(placed, true)
+	anchor["way"] = kind
+	anchor["way_origin"] = way["origin"]
+	anchor["way_evidence"] = way["evidence"]
+	anchor["way_material"] = way["material"]
+	anchor["way_door"] = way["door"]
+	anchor["way_said"] = way["said"]
+	anchor["placed_by"] = "shell"
+	anchor["branch"] = "climb at side"
+	anchor["reach"] = snappedf(maxf(absf(float(planned.get("rise", Grid.LEVEL_HEIGHT))), 0.3), 0.01)
+	if not lower:
+		anchor["facing_way"] = "arrow"
+		anchor["drawn_here"] = false
+	return anchor
+
+## FIX.795 step 4: each climbed way of `result` (CLIMBS; not a way over the ground, whose plan found its face or deck, nor an arrow alone)
+## given what it stands against, in this order: a hand's or an entrance's model on the way, or the far room's frame front beside this room
+## (a castle's wall: 11426, the climb up to the keep's walk); a cliff or wall face of the room's sides; the tree a room up a tree stands in;
+## (a deck: GroundWays.deck_ladder()). A way not against its support is moved there, its back to it, facing away from it; with none in the
+## room it takes a kind that stands free (stairs where the way is worked, a slope else: RoomWays.worked()) and `branch` "no support". A
+## hand's place keeps its spot ("hand" where nothing stands behind it). `support` {"kind", "at" [east, north] behind the way's back, "normal"
+## [east, north] from the support toward the way, "side" the room's side where it is one}.
+##
+## A way down linked to the room below's way up (one column) and a way joined to its room's other way as one post keep their place and
+## take that way's support: the column stands against what it stands against, or stands free with it.
+static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, result: Dictionary, depths_of: Dictionary,
+		doorways: Array[bool], cache: Dictionary) -> void:
+	var order: Array[String] = []
+	for direction: String in result.keys():
+		if str((result[direction] as Dictionary).get("placed_by", "")) != "well":
+			order.append(direction)
+	for direction: String in result.keys():
+		if not direction in order:
+			order.append(direction)
+	for direction: String in order:
+		var anchor: Dictionary = result[direction]
+		if anchor.has("ground_way") or RoomWays.arrow_only(anchor) or anchor.has("support") or not str(anchor.get("way", "")) in CLIMBS:
+			continue
+		var far: String = RoomWays.far_end(catalogue, id, direction)
+		var column: Dictionary = {}
+		if direction == "down" and (str(anchor.get("placed_by", "")) == "linked" or bool(anchor.get("shell_linked", false))):
+			column = placed_own(catalogue, overlay, far, ["up"], cache, layout).get("up", {})
+		elif str(anchor.get("placed_by", "")) == "well" and str(anchor.get("joined", "")) == "post":
+			column = result.get("down" if direction == "up" else "up", {})
+		if not column.is_empty() and column.has("support"):
+			if column.has("climbed"):
+				# The column stands free (stand_free()): so does this end of it, the same flight seen from its other end.
+				var free: Dictionary = anchor.duplicate()
+				free.merge(RoomWays.linked(column, str(column["way"])) if direction == "down" and far != id else {}, true)
+				free["climbed"] = str(anchor["way"])
+				free["way"] = str(column["way"])
+				free["way_material"] = str(column.get("way_material", free.get("way_material", "")))
+				free["size"] = column.get("size", free.get("size"))
+				free["branch"] = "no support"
+				free["support"] = {"kind": "none"}
+				result[direction] = free
+			else:
+				var shared: Dictionary = (column["support"] as Dictionary).duplicate()
+				shared["column"] = true
+				anchor["support"] = shared
+				if str(anchor.get("placed_by", "")) == "well":
+					# A post goes on from the other way where that one now stands (it may have moved to its support).
+					for candidate: Dictionary in RoomWays.well_places(str(anchor["way"]), direction, RoomWays.size_of(anchor), column):
+						if str(candidate["joined"]) == "post":
+							anchor.merge(candidate, true)
+							break
+			continue
+		if not column.is_empty() and direction == "down" and not str(column.get("way", "")) in CLIMBS and not str(anchor["way"]) in HANGING:
+			# (A rope never becomes the flight up from below: HANGING, below. 11686's words name a rope dangling from a beam; the room
+			# below's way up, worked out with no words of its own, was a flight, and the rope was drawn as its stairs.)
+			# The column is a piece walked, not climbed (a flight up from the room below): this end is that piece seen from its top.
+			anchor["climbed"] = str(anchor["way"])
+			anchor["way"] = str(column.get("way", anchor["way"]))
+			continue
+		if str(anchor["way"]) in HANGING:
+			# A rope hangs from its opening: it stands against nothing and never turns into a flight (HANGING).
+			anchor["support"] = {"kind": "hang", "of": "the opening it hangs from"}
+			result[direction] = anchor
+			continue
+		var depths: Array[float] = depths_of.get(direction, RoomWays.wall_depths(catalogue, overlay, id, layout))
+		if shelled(anchor):
+			depths = shell_depths(doorways)
+		var faces: Array[bool] = face_sides(catalogue, overlay, layout, id, doorways)
+		var other: Dictionary = result.get("down" if direction == "up" else "up", {})
+		var support: Dictionary = {}
+		var modelled: bool = overlay != null and not str((overlay.resolve(catalogue, id).get("way_models", {}) as Dictionary).get(direction, "")).is_empty()
+		if modelled or hand_stairwell(catalogue, layout, id, direction):
+			support = {"kind": "model", "of": "the way's model"}
+		elif str(anchor.get("placed_by", "")) == "hand":
+			support = behind(anchor, direction, depths, faces)
+			if support.is_empty():
+				support = {"kind": "hand"}
+		else:
+			var front: int = front_side(layout, id, far)
+			if front >= 0:
+				if not against(anchor, direction, front, 0.0):
+					var moved: Dictionary = moved_against(anchor, direction, front, doorways, depths_with(depths, front, RoomWays.SIDE_GAP), other)
+					if not moved.is_empty():
+						anchor = moved
+				if against(anchor, direction, front, RoomWays.SIDE_GAP):
+					support = side_support(anchor, direction, front, "model", RoomWays.SIDE_GAP)
+					support["of"] = "the far room's frame front"
+			if support.is_empty():
+				support = behind(anchor, direction, depths, faces)
+			if support.is_empty():
+				for side: int in face_order(layout, id, far, faces, doorways):
+					var moved: Dictionary = moved_against(anchor, direction, side, doorways, depths, other)
+					if not moved.is_empty() and bool(moved.get("fit_plate", false)):
+						# A way down on the land's plate stands where the plate holds its opening (fit_on_plate()), still against the face.
+						moved = fit_on_plate(catalogue, overlay, layout, id, moved)
+						if not against(moved, direction, side, depths[side]):
+							moved = {}
+					if moved.is_empty():
+						continue
+					anchor = moved
+					support = side_support(anchor, direction, side, "face", depths[side])
+					anchor["leaned"] = true
+					break
+			if support.is_empty() and (RoomFacts.stands_aloft(catalogue, overlay, id, layout)
+					or (not far.is_empty() and catalogue.rooms.has(far) and RoomFacts.stands_aloft(catalogue, overlay, far, layout))):
+				support = {"kind": "tree", "of": "the tree the room stands up in"}
+		if support.is_empty():
+			anchor = stand_free(catalogue, id, direction, anchor, depths, doorways, other)
+			if direction == "down" and bool(anchor.get("fit_plate", false)):
+				# A flight's opening is larger than the climb's: on the land's plate it stands where the plate holds it, or takes the
+				# small kind (fit_on_plate(); FIX.795 step 5), so that no way down's opening hangs off its plate.
+				anchor = fit_on_plate(catalogue, overlay, layout, id, anchor)
+		else:
+			anchor["support"] = support
+			var refit: Dictionary = fit_on_plate(catalogue, overlay, layout, id, anchor) \
+				if direction == "down" and bool(anchor.get("fit_plate", false)) and str(anchor.get("plate_fit", "")) != NOWHERE else anchor
+			if (refit["at"] as Array) != (anchor["at"] as Array) or str(refit.get("way", "")) != str(anchor.get("way", "")):
+				# Moved to its support after its plate fit (a model's front, a face) where its plate does not hold its opening: the support's
+				# place wins and the record says so (FIX.795 step 5: SUPPORTED), its kind kept (a ladder stays a ladder, as its far end is).
+				anchor["plate_fit"] = SUPPORTED
+		result[direction] = anchor
+
+## The side of room `id` that a far room's frame front stands beside (a space a hand or a rule drew as a model on the cells of its footprint,
+## next to this room's cell, on its storey: the castle of Minhiriath north of 11426): that side, else -1.
+static func front_side(layout: MapLayout, id: String, far: String) -> int:
+	if layout == null or far.is_empty() or not layout.rooms.has(far) or not layout.rooms.has(id) or layout.frame_of(far) == layout.frame_of(id):
+		return -1
+	# The spaces the far room stands in, its own and each that holds it, up to this room's frame.
+	var holding: Array[StringName] = []
+	var frame: StringName = layout.frame_of(far)
+	while frame != MapLayout.WORLD and frame != layout.frame_of(id) and not frame in holding:
+		holding.append(frame)
+		frame = layout.parent_of(frame)
+	var claims: Dictionary = layout.claimed.cells.get(layout.frame_of(id), {})
+	var here: Vector3i = layout.cell_of(id)
+	for side: int in range(4):
+		var claim: Variant = claims.get(here + Grid.OFFSETS[side])
+		if claim != null and StringName(str(claim)) in holding:
+			return side
+	return -1
+
+## Per side of room `id`: whether it is a face a way leans on (FACE_KINDS, no doorway through it), every side of a room the cave shell
+## draws that its rock closes.
+static func face_sides(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, doorways: Array[bool]) -> Array[bool]:
+	var faces: Array[bool] = []
+	var rock: bool = shell_owns(catalogue, id)
+	for side: int in range(4):
+		var open: bool = side < doorways.size() and doorways[side]
+		# The side as drawn: a way in from the room beside (a one-sided exit into this one) leaves it open whatever this room's exits say.
+		var kind: String = str(MapPresentation.boundary(catalogue, overlay, id, side, null, true, layout)["kind"])
+		faces.append(not open and (kind in FACE_KINDS or (rock and kind != "none")))
+	return faces
+
+## The face sides of room `id` in the order a way tries them: the side toward the room it leads to, then the far ones (north, the west and
+## east, south: as the corners the rules use).
+static func face_order(layout: MapLayout, id: String, far: String, faces: Array[bool], doorways: Array[bool]) -> Array[int]:
+	var order: Array[int] = []
+	var toward: int = toward_side(layout, id, far)
+	if toward >= 0 and faces[toward]:
+		order.append(toward)
+	# Never the south side unless the way leads that way (toward): the camera looks north, and a way leaned against the south wall
+	# stands where it loses it behind that wall (the rule a way placed by default keeps, way_placement_smoke; 111550, 8593 in bake1204).
+	for side: int in [1, 0, 2]:
+		if faces[side] and not side in order and not doorways[side]:
+			order.append(side)
+	return order
+
+## Whether way `anchor`'s back is against `side`: facing from it, its back no deeper in than the side's wall (`depth` from the side's line)
+## and SUPPORT_REACH off it at most.
+static func against(anchor: Dictionary, direction: String, side: int, depth: float) -> bool:
+	if absf(wrapf(float(anchor.get("facing", 0.0)) - RoomWays.facing_to(direction, side), -180.0, 180.0)) > 1.0:
+		return false
+	var back: Vector3 = RoomWays.in_room(direction, anchor, Vector3(0.0, 0.0, RoomWays.size_of(anchor).y / 2.0))
+	var gap: float = Grid.SIZE / 2.0 - Vector2(back.x, -back.z).dot(RoomWays.NORMALS[side])
+	return gap >= depth - 0.1 and gap <= depth + SUPPORT_REACH
+
+## The face behind way `anchor` where it stands against one of `faces` (against()), {} for none.
+static func behind(anchor: Dictionary, direction: String, depths: Array[float], faces: Array[bool]) -> Dictionary:
+	for side: int in range(4):
+		if side == SOUTH and str(anchor.get("placed_by", "")) == "default":
+			continue     # a way placed by default never takes the south wall (face_order())
+		if faces[side] and against(anchor, direction, side, depths[side]):
+			return side_support(anchor, direction, side, "face", depths[side])
+	return {}
+
+## A support on room side `side` behind way `anchor`: the face `depth` inside the side's line (as far as the side's wall reaches into the
+## room, RoomWays.wall_depths()), straight behind the way's back.
+static func side_support(anchor: Dictionary, direction: String, side: int, kind: String, depth: float) -> Dictionary:
+	var back: Vector3 = RoomWays.in_room(direction, anchor, Vector3(0.0, 0.0, RoomWays.size_of(anchor).y / 2.0))
+	var normal: Vector2 = RoomWays.NORMALS[side]
+	var spot := Vector2(back.x, -back.z)
+	spot += normal * (Grid.SIZE / 2.0 - depth - spot.dot(normal))
+	return {"kind": kind, "side": Grid.SIDES[side], "at": [snappedf(spot.x, 0.01), snappedf(spot.y, 0.01)],
+		"normal": [snappedf(-normal.x, 0.01), snappedf(-normal.y, 0.01)]}
+
+## `depths` with side `side` set to `depth`.
+static func depths_with(depths: Array[float], side: int, depth: float) -> Array[float]:
+	var out: Array[float] = depths.duplicate()
+	out[side] = depth
+	return out
+
+## Way `anchor` stood against `side` (RoomWays.place_against(), its back to it), where it keeps inside the room, off where people stand and
+## clear of the room's other way `other`; {} where it cannot.
+static func moved_against(anchor: Dictionary, direction: String, side: int, doorways: Array[bool], depths: Array[float],
+		other: Dictionary) -> Dictionary:
+	var kind: String = str(anchor["way"])
+	var placed: Dictionary = RoomWays.place_against(kind, direction, side, RoomWays.corner_of(direction, side), doorways[side], depths)
+	if placed.is_empty():
+		return {}
+	var moved: Dictionary = anchor.duplicate()
+	moved.merge(placed, true)
+	moved.erase("well")
+	moved.erase("stepped")
+	var rect: Rect2 = RoomLayout.stairwell_rect(direction, moved)
+	if not RoomWays.fits(rect, depths):
+		return {}
+	if not other.is_empty() and not RoomWays.arrow_only(other) and not other.has("ground_way") \
+			and rect.grow(RoomWays.WAY_CLEARANCE).intersects(RoomLayout.stairwell_rect("down" if direction == "up" else "up", other)):
+		return {}
+	return moved
+
+## A climbed way with nothing in its room to stand against: a kind that stands free (stairs where the way is worked, RoomWays.worked(); a
+## slope else), where it stood if it fits there, else in its far corner; `branch` "no support", `climbed` the kind it was.
+static func stand_free(catalogue: MapCatalogue, id: String, direction: String, anchor: Dictionary, depths: Array[float],
+		doorways: Array[bool], other: Dictionary) -> Dictionary:
+	var kind: String = "stairs" if RoomWays.worked(catalogue, id, direction) else "slope"
+	var free: Dictionary = anchor.duplicate()
+	free["climbed"] = str(anchor["way"])
+	free["way"] = kind
+	# The flight's own material, never the climbed kind's (a slope drawn in a rope's texture, 7316, 2026-12-03).
+	free["way_material"] = RoomWays.material_for(kind, "", RoomWays.terrains_of(catalogue, id, direction))
+	free["size"] = [(RoomWays.SIZES[kind] as Vector2).x, (RoomWays.SIZES[kind] as Vector2).y]
+	var clear := func(placed: Dictionary) -> bool:
+		var rect: Rect2 = RoomLayout.stairwell_rect(direction, placed)
+		return RoomWays.fits(rect, depths) and (other.is_empty() or RoomWays.arrow_only(other) or other.has("ground_way")
+			or not rect.grow(RoomWays.WAY_CLEARANCE).intersects(RoomLayout.stairwell_rect("down" if direction == "up" else "up", other)))
+	if not clear.call(free):
+		for slot: String in RoomWays.STEPS:
+			var candidate: Dictionary = free.duplicate()
+			candidate.merge(RoomWays.place_in_slot(kind, direction, slot, depths, doorways), true)
+			if clear.call(candidate):
+				free = candidate
+				break
+	free["branch"] = "no support"
+	free["support"] = {"kind": "none"}
+	return free
+
 ## The stair model a hand named for the way `direction` of `id` to `far` (the overlay's `way_models`, on this room for the way,
 ## or on the far room for its way back), "" for none or for "built". Only a model whose name says a stair or steps is laid
 ## over the ground; a ruin standing over a way down (the catacomb, RoomWaysBuilder.way_head()) stays the room's.
@@ -827,44 +1194,6 @@ static func stacked(layout: MapLayout, id: String, far: String, direction: Strin
 ## The side of `id` that faces `far` in the same frame -- west, north, east, south as Grid.SIDES
 ## -- where it lies beside it, one side more than the other and no more than MapElevation.NEAR cells
 ## off, and not right over or under it; -1 otherwise.
-## The way down off a bridge's deck to the room of water `far` under it (placed_ways()): a ladder hung from the deck's edge, on
-## a side across the deck's run (the one towards `far` where that is across it), its top at the edge in the middle of the
-## side and its foot on the land or the water under the deck there (`reach`). `off_deck` marks it: no stairwell is cut in
-## the deck or sunk into the land under it (RoomWaysBuilder.sunk(), RoomExits.stair_hole()), the deck's rail is open over
-## it (PropSlots.deck_openings()), and the space it leads into draws no stair head or shaft rim on the deck
-## (LocalSpaceRoot.configure()). {} for any other room or way.
-static func off_deck_way(_catalogue: MapCatalogue, layout: MapLayout, id: String, far: String, doorways: Array[bool]) -> Dictionary:
-	if layout == null or far.is_empty() or not layout.land.bridges.has(id) or not layout.rooms.has(far) or not layout.water(far) \
-			or layout.water(id):
-		return {}
-	# The deck runs between its ways along the ground: across it are the two sides square to that run.
-	var west_east: int = int(doorways[0]) + int(doorways[2])
-	var north_south: int = int(doorways[1]) + int(doorways[3])
-	var across: Array[int] = [1, 3]
-	if west_east < north_south:
-		across = [0, 2]
-	var side: int = toward_side(layout, id, far)
-	if not side in across:
-		side = across[0] if not doorways[across[0]] or doorways[across[1]] else across[1]
-	var size: Vector2 = RoomWays.SIZES["ladder"]
-	var edge: float = RoomWays.DECK_WIDTH / 2.0
-	var at: Vector2 = RoomWays.NORMALS[side] * (edge - size.y / 2.0)
-	# What the ladder's foot comes down to: the land under the deck there, or the water's surface over it.
-	var drop: float = Grid.LEVEL_HEIGHT
-	var ground: GroundHeight = layout.ground
-	if ground != null and ground.has_land() and layout.frame_of(id) == MapLayout.WORLD:
-		var middle: Vector2 = layout.rect_of(id).get_center() * Grid.SIZE
-		var foot: Vector2 = Vector2(middle.x, -middle.y) + Vector2(at.x, -at.y) + Vector2(RoomWays.NORMALS[side].x, -RoomWays.NORMALS[side].y) * 0.4
-		var below: float = ground.at(foot.x, foot.y)
-		var level: float = ground.reach_level(far)
-		if not is_nan(level):
-			below = maxf(below, level)
-		var deck: float = ground.room_floor(id)
-		if not is_nan(below) and deck - below > 0.3:
-			drop = deck - below
-	return {"at": [snappedf(at.x, 0.01), snappedf(at.y, 0.01)], "size": [snappedf(size.x, 0.01), snappedf(size.y, 0.01)],
-		"facing": RoomWays.facing_to("down", side), "way": "ladder", "reach": snappedf(drop, 0.01), "off_deck": true}
-
 static func toward_side(layout: MapLayout, id: String, far: String) -> int:
 	if layout == null or far.is_empty() or far == id or layout.frame_of(far) != layout.frame_of(id):
 		return -1
@@ -885,9 +1214,10 @@ const HOLE_STEP: float = 0.1
 ## `placed`, a way down of a room of the land (its kind and facing set), moved where the room's plate (surface.json `plates`, of a rim)
 ## holds its opening outline (RoomLayout.hole_rect() grown by RoomWays.OPENING_MARGIN, as its record carries it) HOLE_MARGIN inside the rim
 ## (RoomGround.opening_on(), the one check): its own spot where it does, else the nearest spot that does in its half of the room (north or
-## south of the middle), else anywhere, else the plate's centre. `fit_plate` and `plate_fit` ("kept" | "moved" | "nowhere") say so on
-## the way's record. As it was where the room has no plate with a rim.
-static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
+## south of the middle), else anywhere; where none does, the same with SMALL_KIND's opening (`small_kind` the kind it was); where that
+## fits nowhere either, its own spot kept and `plate_fit` NOWHERE, a bake error (bake_ways.gd). `fit_plate` and `plate_fit` ("kept" |
+## "moved" | "nowhere") say so on the way's record. As it was where the room has no plate with a rim.
+static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, placed: Dictionary) -> Dictionary:
 	var ground: GroundHeight = layout.ground
 	if ground == null or not ground.owns_any() or ground.surface == null or not placed.has("at"):
 		return placed
@@ -895,6 +1225,74 @@ static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> D
 	if not entry is Dictionary or ((entry as Dictionary).get("rim", []) as Array).size() != PlateRim.BEARINGS:
 		return placed
 	var plate: Dictionary = RoomGround.plate_from(entry, layout.centre_of(id))
+	var fitted: Dictionary = _fit_on(plate, placed)
+	if str(fitted["plate_fit"]) != NOWHERE:
+		return fitted
+	# The room's finish is asked only of a way its plate does not hold.
+	return fit_on(plate, placed, small_kind(RoomWays.finish_of_room(catalogue, overlay, id) if catalogue != null and catalogue.rooms.has(id) \
+		else RoomWays.FINISHED, bool(placed.get("way_door", false))), fitted)
+
+## The kind a way down on a plate too small for its own opening takes (fit_on_plate(), small_kind()) in a rough or built room: a trapdoor,
+## the smallest opening a way down has (1.1 x 0.95).
+const SMALL_KIND: String = "trapdoor"
+## The same in a natural room: a hole with the same opening (RoomWays.hole() of a hole of SMALL_HOLE's size), drawn by WayMouth as an
+## irregular dark ring with a knotted rope (the user, 2026-12-02: "the bad things are - square form, unnatural"; "Cave probably needs just
+## a dark opening, with some ornament, stones, rope hanging").
+const SMALL_NATURAL: String = "hole"
+const SMALL_HOLE: Vector2 = Vector2(1.1 + RoomWays.HOLE_RIM, 0.95 + RoomWays.HOLE_RIM)
+
+## {"way", "size"} of the small kind for a room of finish `finish` (RoomWays.finish(): the walls' masonry's owner) and a way that has a
+## door or not (its exit's DOOR flag, the record's `way_door`). A way with a door takes SMALL_KIND in any room: the trapdoor's frame and leaf
+## are what the door opens and shuts; a natural hole has no leaf, so a shut door drew the same open hole (ways trial 2026-12-03: 7211 shut
+## and open alike, 651's door frame of planks around a hole). The natural hole is for a way with no door.
+static func small_kind(finish: String, door: bool = false) -> Dictionary:
+	if finish == RoomWays.FINISH_NATURAL and not door:
+		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
+	return {"way": SMALL_KIND, "size": RoomWays.SIZES[SMALL_KIND]}
+
+## How far every radius of a plate's rim must reach for the plate to hold the opening of either small kind (small_kind(), natural or
+## not) with the way's spot at its middle: the farthest corner of the opening outline (opening_outline()) from the spot plus
+## RoomGround.HOLE_MARGIN, the larger of the two kinds (_fit_on() searches only spots that leave so much room).
+## The bake's planes stage grows a way down's flat core until its plate reaches this (bake/planes_region.py core_holding_opening(),
+## FIX.731), read from the settle input (bake_facts.gd `way_down_reach`): the one owner of the sizes stays here.
+static func small_plate_reach() -> float:
+	var most: float = 0.0
+	for small: Dictionary in [small_kind(RoomWays.FINISH_NATURAL), small_kind(RoomWays.FINISHED)]:
+		var size: Vector2 = small["size"]
+		var outline: Rect2 = opening_outline({"way": str(small["way"]), "size": [size.x, size.y], "at": [0.0, 0.0]}, Vector2.ZERO)
+		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
+			most = maxf(most, corner.length())
+	return most + RoomGround.HOLE_MARGIN
+
+## A way down whose plate holds no opening, not even SMALL_KIND's (fit_on_plate()): a bake error with the room named (bake_ways.gd),
+## never a spot at the plate's middle.
+const NOWHERE: String = "nowhere"
+## Grid.SIDES' south, the side the camera looks over (face_order(), behind()).
+const SOUTH: int = 3
+## A way down that lean() moved to its support off the spot its plate holds its opening at (the support's place wins; recorded).
+const SUPPORTED: String = "support"
+
+## fit_on_plate() on the plate `plate` (RoomGround.plate_from()), `small_way` the room's small kind (small_kind(); a built room's without), `own` the fit of
+## its own kind where it was already asked.
+static func fit_on(plate: Dictionary, placed: Dictionary, small_way: Dictionary = {}, own: Dictionary = {}) -> Dictionary:
+	var fitted: Dictionary = own if not own.is_empty() else _fit_on(plate, placed)
+	if small_way.is_empty():
+		small_way = small_kind(RoomWays.FINISHED)
+	if str(fitted.get("plate_fit", "")) != NOWHERE or bool(placed.has("small_kind")):
+		return fitted
+	# FIX.795 step 5 (7211): a plate too small for the way's own opening takes the kind with the small opening (1.1 x 0.95: a natural room's
+	# hole, a rough or built room's trapdoor; small_kind()), recorded (`small_kind`: the kind it was), never a spot at the plate's middle.
+	var small: Dictionary = placed.duplicate()
+	small["way"] = str(small_way["way"])
+	var size: Vector2 = small_way["size"]
+	small["size"] = [size.x, size.y]
+	var shrunk: Dictionary = _fit_on(plate, small)
+	if str(shrunk.get("plate_fit", "")) == NOWHERE:
+		return fitted
+	shrunk["small_kind"] = str(placed.get("way", ""))
+	return shrunk
+
+static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 	var at: Array = placed["at"]
 	var spot := Vector2(float(at[0]), float(at[1]))
 	var outline: Rect2 = opening_outline(placed, spot)
@@ -904,16 +1302,14 @@ static func fit_on_plate(layout: MapLayout, id: String, placed: Dictionary) -> D
 		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
 			reach = maxf(reach, corner.distance_to(spot))
 		var room: float = max_radius(plate) - reach - RoomGround.HOLE_MARGIN
-		var fit: Vector2 = plate["c"]
-		how = "nowhere"
+		how = NOWHERE
 		if room >= 0.0:
 			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0)
 			if found == null:
 				found = nearest_opening(plate, outline, spot, room, 0.0)
 			if found != null:
-				fit = found
+				spot = found
 				how = "moved"
-		spot = fit
 	var result: Dictionary = placed.duplicate()
 	result["at"] = [snappedf(spot.x, 0.01), snappedf(spot.y, 0.01)] + at.slice(2)
 	result["fit_plate"] = true

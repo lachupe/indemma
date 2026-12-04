@@ -2,7 +2,7 @@
 id: "FIX.365"
 kind: "fix"
 status: "open"
-priority: "P1"
+priority: "P0"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
@@ -27,11 +27,25 @@ A bake trial; tests/test_shores.py and tests/test_updown_steps.py under a random
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Measured 2026-12-03 (UI Fixes) on the day's release snapshot run (planes stage over a block from its `write` world, its surface inputs;
+every file the stage wrote hashed; tools/planes_seed_identity.py is that harness): seeds 0, 1, 2 over 134..203 x -118..-49, seeds 0 and 3
+over 29..98 x -83..-14 (the west coast and the sea) and 449..518 x -188..-119 (the mountains), 12 of the 64 tiles with the whole-map room
+planes, massifs, word cliffs, the join, beds, pits, banks and mouths: the same bytes in all 20 files the stage wrote, and planes_faces.json
+the same but its timings. One tile's 17 region steps (tools/planes_tile_replay.py dumps), seeds 0-2: the same arrays. The order leaks
+the ticket feared were closed one by one before (FIX.661's story sort, the sorted id lists of room_planes and planes_region); nothing left
+to sort.
 
 ## Handoff / resume
 
+Updated: 2026-12-03 23:30 CET (UI Fixes)
+Commit: fix/hash-seed-365
+Implemented: planes_faces.py's import assert (PYTHONHASHSEED must be 0) removed; the 30 tests that pinned the seed for that import or
+skipped without it now run under Python's random seed (tools/py_tests.sh no longer gives them 0); tools/planes_seed_identity.py, the
+byte check under several seeds.
+Validation: the changed test modules under seeds 0, 1 and 7: the same results; quick_gate on the branch.
+Next action: after the combined build that carries this is accepted, a bake without the entry pins (world_bake.py, surface_bake.py,
+planes_faces_stage.py, baseline.sh, stale.RUN_KNOBS), checked with tools/planes_seed_identity.py; then remove them.
+Blockers / unverified: 52 of 64 tiles not sampled; the stages before the planes (read to write) not sampled (they keep their pins).
 Updated: <date and timezone>
 Commit: <SHA, or dirty paths>
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
@@ -40,3 +54,15 @@ Implemented: <brief>
 Validation: <verdict, tested SHA/input, log path, omissions>
 Next action: <one action, or none>
 Blockers / unverified: <explicit, or none>
+
+## Raised to P0, the floors' one owner (the coordinator, from Fable's review of 2026-12-03)
+
+A room's floor is the bake's most contested fact and had no registry row: the first solve, the story, FIX.841's exact pass, the fine
+stage's keep and water levels, the frames' land, a miniature's seat and the planes solve all write it, and a later pass undoes an earlier
+one's guarantee (HS.706 in the doors package: the water's bank took a hand's floor down). Done on fix/floor-guarantees (UI Fixes):
+row `room.floor` (owner bake/story.py, the later writers listed, state open) and ONE read-back at the end of the bake
+(bake/verify.py guarantee_faults(): every bound the story gave, heights.json story.guarantees, read back from the final floors, listed by
+kind). This ticket's own cause (the land code's order depends on the hash seed) is the first thing that read-back makes visible bake to
+bake. Acceptance, as kinds of that list: FIX.533 (the ledges' notch lost to later passes), FIX.607 (prior relief rising in a room's own
+cell), FIX.618 (the planes solve's ground peaks), FIX.366 (miniature rooms off the land). Each is closed when its kind reads 0 broken on a
+release, and the writers the row lists are folded into the owner one by one (Fable: then delete the step rounds for the exact pass).

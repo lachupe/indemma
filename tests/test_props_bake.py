@@ -476,6 +476,9 @@ class Houses(unittest.TestCase):
     DESC = 'A field of barley. To the north lies a small farmhouse.'
 
     def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
+        # the room's people is the owner's (bake/folk.py, O1): the Shire's hobbits, elsewhere Men
+        pb.PEOPLE = {key: 'hobbit' if region == 'shire' else 'mannish'}
+        self.addCleanup(setattr, pb, 'PEOPLE', None)
         mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
@@ -502,12 +505,16 @@ class Houses(unittest.TestCase):
         self.assertTrue(all(appearances[look].get('smial') for look in pb.HOUSE_SHIRE + ('shire_stone',)))
 
     def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
-        self.assertEqual(pb.frontage_look('house', 'shire', 'a small stone building', 'k'), 'shire_stone')
-        men = {'features': [['provenance', 'built_by', {'who': 'mannish', 'what': ''}, 'stated']]}
-        self.assertEqual(pb.hut_culture(men, 'eriador')[0], 'mannish')
-        self.assertEqual(pb.hut_culture(men, 'shire')[0], 'shire')
-        elves = {'features': [['provenance', 'built_by', {'who': 'elven', 'what': ''}, 'stated']]}
-        self.assertIsNone(pb.hut_culture(elves, 'shire')[0])
+        self.assertEqual(pb.frontage_look('house', 'hobbit', 'a small stone building', 'k'), 'shire_stone')
+        # the people is the room's (bake/folk.py, O1): who built it is decided once, never by the hut's own reading here
+        pb.PEOPLE = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
+        self.addCleanup(setattr, pb, 'PEOPLE', None)
+        self.assertEqual(pb.hut_culture('mume:1')[0], 'mannish')
+        self.assertEqual(pb.hut_culture('mume:2')[0], 'hobbit')
+        self.assertIsNone(pb.hut_culture('mume:3')[0])
+        self.assertEqual(pb.hut_culture('mume:4')[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
+        self.assertIsNone(pb.hut_culture('mume:5')[0])
+        self.assertEqual(pb.hut_culture('mume:9')[0], 'mannish', "none known: Men's")
         self.assertEqual(pb.frontage_look('house', 'mannish', 'a small farmhouse', 'k') in pb.HOUSE_TIMBER, True)
 
 
@@ -852,3 +859,44 @@ class StandOn(unittest.TestCase):
         reg = pr.load()
         for kind in self.tops:
             self.assertEqual(reg[kind]['decision'], 'draw', kind)
+
+
+class SeenBeyond(unittest.TestCase):
+    """A thing the words see on a side, where the way on that side leads to a room whose own reading has it, is that room's,
+    drawn there only (FIX.465: Market Square's "between it and you there is a well", south, stood a second well beside the
+    well of At the Well). Two rooms each seeing the other's keep theirs; a side with no way, or a room beyond without it, keeps it."""
+
+    SQUARE = 'The Inn is south of the square, and between it and you there is a well.'
+    WELL = 'A circular stone well has been built here.'
+
+    def baked(self, beyond_where='here', way=True, beyond_has=True, kind='well', square=None, quotes=('there is a well', 'circular stone well')):
+        mm = {1: {'name': 'Market Square', 'desc': square or self.SQUARE, 'contents': '', 'terrain': 'CITY', 'exs': {'s': [2]} if way else {}},
+              2: {'name': 'At the Well', 'desc': self.WELL, 'contents': '', 'terrain': 'CITY', 'exs': {'n': [1]} if way else {}}}
+        readings = {'mume:1': {'props': [prop(kind, quotes[0], where='south')], 'features': [], 'exits': {}},
+                    'mume:2': {'props': [prop(kind, quotes[1], where=beyond_where)] if beyond_has else [],
+                               'features': [], 'exits': {}}}
+        dump = {i: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []} for i in (1, 2)}
+        mm[2]['desc'] = mm[2]['desc'] if kind == 'well' else square
+        rooms, report, _ = pb.plan(mm, {1: 'mume:1', 2: 'mume:2'}, readings, dump, REG, RULES, sets=SETS)
+        return ([pb.kind_of(n) for n in names(rooms['mume:1'])], [pb.kind_of(n) for n in names(rooms['mume:2'])], report)
+
+    def test_the_well_seen_through_the_way_stands_only_beyond(self):
+        square, well, report = self.baked()
+        self.assertNotIn('well', square)
+        self.assertIn('well', well)
+        self.assertEqual([b['there'] for b in report['seen through a way, drawn in the room beyond']], ['mume:2'])
+
+    def test_each_seeing_the_other_keeps_both(self):
+        square, well, _ = self.baked(beyond_where='north')
+        self.assertIn('well', square)
+        self.assertIn('well', well)
+
+    def test_no_way_there_or_no_well_beyond_keeps_it(self):
+        self.assertIn('well', self.baked(way=False)[0])
+        self.assertIn('well', self.baked(beyond_has=False)[0])
+
+    def test_a_fence_running_on_stands_in_both(self):
+        fence = 'An old wooden fence runs along the road to the south.'
+        square, beyond, _ = self.baked(kind='fence', square=fence, quotes=('old wooden fence', 'old wooden fence'))
+        self.assertIn('fence_run', square)
+        self.assertIn('fence_run', beyond)

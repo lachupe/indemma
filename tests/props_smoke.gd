@@ -402,6 +402,7 @@ func run() -> void:
 	check_bridge_looks()
 	check_stone_tables()
 	await check_placement()
+	PlacePeople.reset()
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -910,6 +911,7 @@ func check_placement() -> void:
 	var overlay := MapOverlay.new()
 	overlay.set_room_entry("89", {"add": ["drawbridge@north"]})
 	overlay.set_room_entry("93", {"materials": {"culture": "orcish"}, "add": ["lamp", "shackles"]})
+	PlacePeople.use_record({"rooms": {"93": ["orc", "room reading"]}})   # the den's builders, as the people step would record them (O1)
 	PropsLayerFixture.lay(overlay, map)
 	PropsOnChecks.seed_kitchen(self, map, overlay)   # FIX.786: a kitchen (96), a lantern its layer puts `on` its table
 	var expected: Array[String] = overlay.room_props(map, "4")
@@ -1500,7 +1502,6 @@ func check_trial_default(trial: Dictionary) -> void:
 		and str(NatureKit.trial_trees("1", 2, [])[0]) in ["trees_1119_pine", "trees_1119_fir"],
 		"A named tree leads; Lorien's mix is its mallorns; a conifer wood stands the kit's conifers")
 
-
 ## The trial's further woods (`woods`: Mirkwood and Fangorn, the user, 2026-10-07), switched on: each names its rooms
 ## with what their descriptions say of their trees, none of them a room of another wood; a room that names dead,
 ## gnarled or ancient trees leans on the models for that, the same every time; a dark wood's room gets the kit's trees
@@ -1686,11 +1687,7 @@ func check_hung(view: MapRoomView, holder: Node3D, label: String, top: float = -
 		var field: CaveRoomField = CaveRoomField.of(view)     # a shell room: its back on the rock (the field's depth less its half thickness)
 		var out: float = (field.depth_at(middle.x, middle.z) - absf(Vector3(box.size.x, 0.0, box.size.z).dot(field.into(middle.x, middle.z))) * 0.5) if field != null else Vector3(middle.x, 0.0, middle.z).dot(normal)
 		var at_wall: bool = (out > -0.3 and out < 0.35) if field != null else (out >= half - PropSlots.ROUGH_INSET - 0.7 and out <= half)
-		if not at_wall and label.begins_with("lamp of room 113517 "):
-			# Known red, reported and not failed (the user, 2026-11-25), until FIX.667 is fixed: the lamps of the Excavated Tunnel hang off the rock.
-			print("KNOWN FIX.667: %s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
-		else:
-			check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
+		check(at_wall, "%s hangs at its wall (a shell room: its back off the rock): %.2f, half %.1f" % [label, out, half])
 		if view.open_sides[side]:
 			var gap: float = PropSlots.WIDE_OPENING_HALF if side < view.wide_sides.size() and view.wide_sides[side] else PropSlots.OPENING_HALF
 			var reach: float = maxf(absf(Vector3(box.size.x, 0.0, box.size.z).dot(tangent)), 0.0) * 0.5
@@ -1716,8 +1713,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			if not asked:
 				asked = true
 				sky = RoomSky.sky_of(catalogue, overlay, id)
-				var patch: Dictionary = overlay.resolve(catalogue, id)
-				culture = WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", "")))
+				culture = PlacePeople.kit_culture(catalogue, id)
 			var said: String = RoomProps.appearance_of(name)
 			var spec: Dictionary = RoomProps.kinds()[kind]
 			spec = PropSlots.under_roof(spec, sky, PropLooks.culture_appearance(spec, said, culture))
@@ -1765,6 +1761,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			view.build_map_room(catalogue, overlay, id)
 			MapProps.build(view, catalogue, overlay)
 			built += 1
+			check_shell_wall_slots(view, id)
 			if view.has_node("Props"):
 				for name: Variant in view.get_node("Props").get_meta("unplaced", []):
 					unplaced += int(RoomProps.kind_of(str(name)) in ["lamp", "torch", "vine", "shackles"])
@@ -1782,6 +1779,21 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			view.free()
 	print("hung at a wall, sample: %d rooms built, %d pieces hung, %d of their props found no wall; models seen: %s" % [built, hung, unplaced, JSON.stringify(models)])
 	check(hung >= built / 3, "The sample's rooms hang their pieces: %d in %d rooms" % [hung, built])
+
+## Every wall slot of a cave shell's room stands in its hollow, its keep off the rock, or is none (PropSlots.wall_slot(), the one builder;
+## FIX.667: the lamps set along the walls of the Excavated Tunnel 113517 stood at the cell's wall, 2 to 4 units inside the rock).
+func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
+	var field: CaveRoomField = CaveRoomField.of(view)
+	if field == null:
+		return
+	for side: int in range(view.normals.size()):
+		for offset: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			var slot: Dictionary = PropSlots.wall_slot(view, view.normals[side], offset, PropSlots.ROUGH_INSET)
+			if slot.is_empty():
+				continue
+			var at: Vector3 = slot["position"]
+			check(field.depth_at(at.x, at.z) >= CaveRoomField.WALL_KEEP - 0.01,
+				"A wall slot of shell room %s (side %d, %.0f along) stands in its hollow: %.2f in" % [id, side, offset, field.depth_at(at.x, at.z)])
 
 ## Nothing mounted on a wall hangs where no wall stands (TODO MAPEDIT.18; the user, 2026-10-08, from End of the Worn
 ## Trail: "Hanging items (torch, stone blocks) on the left side, previous room"): the two carved reliefs and the torch
@@ -1999,7 +2011,10 @@ func check_sets_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 				pieces.append(piece)
 				items[str(piece.get_meta("item", ""))] = true
 				var side: int = side_near(Vector3(piece.position.x, 0.0, piece.position.z))
-				at_walls = at_walls and maxf(absf(piece.position.x), absf(piece.position.z)) > Grid.SIZE * 0.5 - 2.6 and str(piece.get_meta("arranged", "")) == "walls"
+				# at its wall: the cell's, or a cave shell's rock (PropSlots.wall_slot(), FIX.667: 8117's torches stand on the rock)
+				var field: CaveRoomField = CaveRoomField.of(view)
+				var near: bool = field.depth_at(piece.position.x, piece.position.z) < 2.6 if field != null else maxf(absf(piece.position.x), absf(piece.position.z)) > Grid.SIZE * 0.5 - 2.6
+				at_walls = at_walls and near and str(piece.get_meta("arranged", "")) == "walls"
 				held = held and (not MapProps.mounted(piece) or RoomSides.walled(view, side, view.open_sides[side], view.doors.has(Grid.SIDES[side])))
 		print("set of %s (%s): %d %s" % [id, SET_ROOMS[id][2], pieces.size(), kind])
 		check(pieces.size() >= int(SET_ROOMS[id][1]) and at_walls and items.size() == 1,

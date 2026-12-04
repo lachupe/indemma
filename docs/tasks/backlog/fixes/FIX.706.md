@@ -1,11 +1,15 @@
 ---
 id: "FIX.706"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "1239ca067089 2026-12-04"
+stage: "shots"
+branch: "fix/cave-hand-ways-wide"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.706 — Zaugurz crack 8594 north no longer a plain hand way (entrances_smoke: the way reads {} on main)
@@ -30,11 +34,11 @@ entrances_smoke (map tier) on origin/main 2026-11-29 and on the s1129j bake: the
 
 ## Handoff / resume
 
-Updated: 2026-11-29 (+01:00)
-Commit: none
+Updated: 2026-12-03 (CET)
+Commit: branch fix/cave-hand-ways-wide (its FIX.706 commit)
 <!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
      (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: nothing yet (filed).
-Validation: none.
-Next action: find the cause on main's bake.
+Implemented: Cause: no hand way was lost: MAPEDIT.1311 (the user, 2026-11-28, at 8594: "add this room to the insance 1n") put On the Edge 8594 inside the Outpost with 8595; the hand record drops the crack's portal. entrances_smoke now holds that rule (no Portal at 8594 north, 8594 and 8595 of the Outpost, no model at the crack); CRACK_KNOWN_TICKET removed.
+Validation: entrances_smoke in the branch's quick_gate.
+Next action: land with the package; no bake needed.
 Blockers / unverified: none

@@ -15,7 +15,7 @@ extends "res://tests/test_support.gd"
 #   - the switch on: each room of the layer has its mobs, as many as the layer says; each stands on the room's
 #     floor (its height the ground's), inside the room's box and its wall margin, off the walkable cross between
 #     the ways, off the ways up and down, off the props, and clear of every other by their widths; the keeper stands
-#     at the counter (behind it, or at its front where it stands at a wall) facing as it does and the guards beside a way in; a room the layer does not name has none;
+#     at the counter where the live keeper does (RoomLayout.counter_spot()) facing as it does and the guards beside a way in; a room the layer does not name has none;
 #   - the bodies come over the frames that follow, one figure a holder, and none while the real list is there
 #     (`yields`): every group hidden;
 #   - the switch off again takes them all away.
@@ -104,9 +104,8 @@ func check_rules(map: MapCatalogue) -> Dictionary:
 	check(Tool.of_people("a {people} guard", "", "Guard Room") == "a guard", "Plain where the area names no people")
 	var looks: CreatureCatalogue = CreatureCatalogue.load_default()
 	# Size by the name's words, within the kind and bounded.
-	# Since 2026-10-09 the catalogue puts the size words on every kind (FIX.122) and the layer adds none of its own.
+	# The catalogue puts the size words on every kind (FIX.122), the one size table (figure.size, FIX.805).
 	var h: Callable = func(name: String) -> float: return float(looks.resolve(name)["height"])
-	check(is_equal_approx(RoomMobs.size_factor(looks, "a wolf cub", "wolf"), 1.0), "The layer counts no size word of its own")
 	check(h.call("a wolf cub") < h.call("a wolf") * 0.7, "A cub is small: %.2f against %.2f" % [h.call("a wolf cub"), h.call("a wolf")])
 	check(h.call("a huge, black wolf") > h.call("a wolf"), "A beast's huge is larger")
 	check(h.call("a young troll") < h.call("a troll") and h.call("an old man") < h.call("a man"), "Young and old scale a person")
@@ -118,9 +117,6 @@ func check_rules(map: MapCatalogue) -> Dictionary:
 	var speck := AABB(Vector3.ZERO, Vector3(0.05, 0.02, 0.05))
 	check(is_equal_approx(0.05 * BodyModel.fit_factor(speck, 0.02), CreatureCatalogue.SMALLEST),
 		"Nothing is drawn with its longest side under the smallest size")
-	for word: String in RoomMobs.SIZE_WORDS:
-		var factor: float = RoomMobs.size_factor(looks, "a %s thing" % word, "man")
-		check(factor >= RoomMobs.SIZE_BOUNDS.x and factor <= RoomMobs.SIZE_BOUNDS.y, "The word %s stays within the bounds" % word)
 	# The red and the blue elves and the red army are not drawn (the all-red elven boy and Rhudaurian guards).
 	for name: String in ["elven boy", "elven guard", "elf", "Rhudaurian guard", "guard", "Bree guard", "Dunadan soldier"]:
 		var model: String = str(looks.resolve(name).get("model", "")).get_file()
@@ -194,14 +190,13 @@ func check_view(view: MapRoomView, label: String) -> int:
 		holders.append(holder)
 		var flat := Vector3(holder.position.x, 0.0, holder.position.z)
 		prints.append(RoomMobs.footprint(flat, float(holder.get_meta("yaw", 0.0)), float(holder.get_meta("radius", 0.4)), float(holder.get_meta("length", 0.0))))
-	var props: Array[Vector3] = RoomMobs.taken_in(view)
-	props.append_array(RoomMobs.band_pieces_in(view))
+	var props: Array[Vector3] = FigureFloor.taken(view, view)
 	var bad: int = 0
 	for index: int in range(holders.size()):
 		var holder: Node3D = holders[index]
 		var at: Vector3 = holder.position
 		var radius: float = float(holder.get_meta("radius", 0.4))
-		var keeper_at_counter: bool = str(holder.get_meta("role", "")) == "keeper" and not RoomMobs.counters_in(view).is_empty()
+		var keeper_at_counter: bool = str(holder.get_meta("role", "")) == "keeper" and not FigureFloor.anchors(view, RoomMobs.KEEPER_ROLE, view).is_empty()
 		# The one ground under the point (GroundHeight.in_room(): a cave shell's own floor where the room draws one).
 		var floor_here: float = GroundHeight.in_room(view, at)
 		if absf(at.y - floor_here) > 0.001:
@@ -214,9 +209,14 @@ func check_view(view: MapRoomView, label: String) -> int:
 			if RoomExits.in_stairwell(view, circle, 0.25):
 				bad += 1
 				print("FAILED CHECK: " + "%s: mob %d stands in a way up or down at %s" % [label, index, circle])
+			# The one floor rule (FigureFloor.allows(), figure.spot), the live crowd's: on the area or its ways, off the ways in,
+			# the wells and what stands there; a keeper at its counter is not held to the area, as the live keeper is not.
+			if not FigureFloor.allows(view, circle, radius, props, FigureFloor.doorways(view), Transform3D.IDENTITY, not keeper_at_counter):
+				bad += 1
+				print("FAILED CHECK: " + "%s: mob %d stands where the floor rule refuses a figure at %s" % [label, index, circle])
 			if keeper_at_counter:
 				continue
-			if absf(circle.x) + radius > half - RoomMobs.WALL_MARGIN + 0.01 or absf(circle.z) + radius > half - RoomMobs.WALL_MARGIN + 0.01:
+			if absf(circle.x) + radius > half - RoomOccupants.WALL_MARGIN + 0.01 or absf(circle.z) + radius > half - RoomOccupants.WALL_MARGIN + 0.01:
 				bad += 1
 				print("FAILED CHECK: " + "%s: mob %d stands in the wall margin at %s" % [label, index, circle])
 			if not PropSlots.unoccupied(circle, radius, props):
@@ -232,6 +232,34 @@ func check_view(view: MapRoomView, label: String) -> int:
 	if bad > 0:
 		failed = true
 	return holders.size()
+
+## One size table (figure.size, FIX.805), read off what is drawn: every figure is built at the creature catalogue's
+## height for its name (CreatureCatalogue.size_of() on its kind's), its meshes stand about that tall, and a click
+## measures it by that same drawn height (FigurePick.drawn_height()).
+func check_sizes(mobs: RoomMobs) -> void:
+	for node: Node in app.get_tree().get_nodes_in_group(RoomMobs.TREE_GROUP):
+		for holder: Node in node.get_children():
+			if holder.get_child_count() != 1 or not holder.get_child(0) is EntityView:
+				continue
+			var figure := holder.get_child(0) as EntityView
+			var mob: Dictionary = holder.get_meta("mob", {})
+			var table: float = float(mobs.appearance_of(mob).get("height", 0.0))
+			check(is_equal_approx(figure.figure_height(), table) and is_equal_approx(FigurePick.drawn_height(figure), table),
+				"%s is built and picked at the catalogue's height %.2f: %.2f" % [mob.get("name", ""), table, figure.figure_height()])
+			var box := AABB()
+			var first: bool = true
+			var inverse: Transform3D = figure.global_transform.affine_inverse()
+			for found: Node in figure.find_children("*", "MeshInstance3D", true, false):
+				var mesh := found as MeshInstance3D
+				if mesh.mesh == null or not mesh.is_visible_in_tree():
+					continue
+				var placed: AABB = (inverse * mesh.global_transform) * mesh.get_aabb()
+				box = placed if first else box.merge(placed)
+				first = false
+			if first or table < CreatureCatalogue.SMALLEST * 2.0:
+				continue
+			check(box.size.y > table * 0.7 and box.size.y < table * 1.35,
+				"%s is drawn about as tall as the table says, %.2f: %.2f" % [mob.get("name", ""), table, box.size.y])
 
 func mobs_node_count() -> int:
 	return app.get_tree().get_nodes_in_group(RoomMobs.TREE_GROUP).size()
@@ -286,11 +314,11 @@ func run() -> void:
 		check(group.get_child_count() == expected[id] and int(group.get_meta("unplaced", -1)) == 0,
 			"Room %s holds %d mobs, all stood: %d, unplaced %s" % [id, expected[id], group.get_child_count(), str(group.get_meta("unplaced", -1))])
 		check(check_view(view, "room " + id) == expected[id], "Room %s's mobs are checked" % id)
-	# The keeper behind the counter, facing over it.
+	# The keeper at the counter, facing the room.
 	var shop: MapRoomView = explorer.window.views.get("1")
 	if shop != null and shop.has_node(RoomMobs.GROUP_NAME):
-		var anchors: Array[Dictionary] = RoomMobs.counters_in(shop)
-		# Rule, not a named room: wherever a room's props hold a counter or stall, counters_in() finds it.
+		var anchors: Array[Dictionary] = FigureFloor.anchors(shop, RoomMobs.KEEPER_ROLE, shop)
+		# Rule, not a named room: wherever a room's props hold a counter or stall, FigureFloor.anchors() finds it.
 		var holding: int = 0
 		for other: MapRoomView in explorer.window.views.values():
 			var other_props := other.get_node_or_null("Props") as Node3D
@@ -298,24 +326,22 @@ func run() -> void:
 				continue
 			var placed_counters: int = 0
 			for prop: Node in other_props.get_children():
-				if str(prop.get_meta("kind", "")) in RoomMobs.COUNTERS:
+				if str(prop.get_meta("kind", "")) in FigureFloor.KEEPER_ANCHORS[RoomMobs.KEEPER_ROLE]:
 					placed_counters += 1
 			if placed_counters > 0:
 				holding += 1
-			check(RoomMobs.counters_in(other).size() == placed_counters, "Room %s: counters_in() finds the %d counter props its Props hold" % [other.id, placed_counters])
+			check(FigureFloor.anchors(other, RoomMobs.KEEPER_ROLE, other).size() == placed_counters, "Room %s: FigureFloor.anchors() finds the %d counter props its Props hold" % [other.id, placed_counters])
 		print("  %d drawn rooms hold a counter prop" % holding)
 		var keeper := shop.get_node(RoomMobs.GROUP_NAME).get_child(0) as Node3D
 		check(str(keeper.get_meta("role", "")) == "keeper" and str(keeper.get_meta("source", "")) == "contents"
 			and not str(keeper.get_meta("evidence", "")).is_empty(), "The keeper carries its role, source and evidence")
 		if not anchors.is_empty():
+			# One keeper-at-counter rule (figure.spot, FIX.806): where the live keeper stands (RoomLayout.counter_spot()).
 			var front: Vector3 = (anchors[0]["front"] as Vector3).normalized()
-			var off: Vector3 = keeper.position - (anchors[0]["at"] as Vector3)
-			off.y = 0.0
-			var along: float = off.dot(front)
-			var aside: float = (off - front * along).length()
-			check(aside < 0.3 and (along < -0.3 or (along > 0.5 and along < 2.5)),
-				"The keeper stands at the counter, behind it or at its front where it stands at a wall: %s from it, its front %s" % [off, front])
-			check(keeper.basis.z.normalized().dot(front) > 0.9, "and faces over it")
+			var live: Vector3 = RoomLayout.counter_spot(anchors[0], keeper.position)
+			check(Vector2(keeper.position.x - live.x, keeper.position.z - live.z).length() < 0.01,
+				"The keeper stands at the counter where the live keeper does: %s for %s" % [keeper.position, live])
+			check(keeper.basis.z.normalized().dot(front) > 0.9, "and faces the room as the counter does")
 	# The guards beside the way in (south), facing into the room.
 	var post: MapRoomView = explorer.window.views.get("4")
 	if post != null and post.has_node(RoomMobs.GROUP_NAME):
@@ -360,6 +386,7 @@ func run() -> void:
 	await await_frames_until(func() -> bool: return int(bodied.call()) >= int(shown.call()) and mobs.waiting() == 0, 60.0)
 	check(int(bodied.call()) == int(shown.call()) and int(shown.call()) > 0, "Every mob in view has its one figure: %d of %d, %d waiting" % [int(bodied.call()), int(shown.call()), mobs.waiting()])
 	check(int(mobs.counters["bodies"]) == int(bodied.call()), "As many bodies as figures: %d" % int(mobs.counters["bodies"]))
+	check_sizes(mobs)
 	if meadow != null and meadow.has_node(RoomMobs.GROUP_NAME):
 		var tallest: Dictionary[String, float] = {}
 		for child: Node in meadow.get_node(RoomMobs.GROUP_NAME).get_children():

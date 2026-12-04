@@ -16,6 +16,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake import building_fronts as bf  # noqa: E402
+from bake import folk  # noqa: E402
 from bake import mouth_land as ml  # noqa: E402
 from bake import house_faults as hf  # noqa: E402
 from bake.grid import east_cells, north_cells  # noqa: E402
@@ -372,23 +373,26 @@ class Fronts(unittest.TestCase):
     def test_every_word_for_a_people_takes_that_peoples_picks(self):
         # the site vocabulary says "dunedain", the place readings and the model catalogue say "numenorean": one people, one row, any word
         for word in ("numenorean", "Numenorean", "dunadan", "arnorian", "Men of Westernesse", "dunedain"):
-            self.assertEqual(bf.culture_of(word), "dunedain", word)
+            self.assertEqual(folk.people_word(word), "dunedain", word)
             self.assertEqual(bf.pick("tower", word, "ruined"), bf.pick("tower", "dunedain", "ruined"), word)
             self.assertEqual(bf.pick("tower", word, "intact", "", "9:north|10:south"), bf.pick("tower", "dunedain", "intact", "", "9:north|10:south"), word)
             self.assertEqual(bf.look_of("gate", word, ""), bf.GATE_LOOK["dunedain"], word)
-        self.assertEqual(bf.culture_of("elven"), "elven")
-        self.assertEqual(bf.culture_of(None), "")
+        self.assertEqual(folk.people_word("elven"), "elven")
+        self.assertEqual(folk.people_word(None), "")
         self.assertTrue(bf.pick("tower", "numenorean", "intact", "", "9:north|10:south"), "an intact Numenorean tower has a model")
 
-    def test_site_of_gives_the_picks_key(self):
-        sites = {"sites": {"space:x": [{"culture": "Numenorean", "state": "intact", "entrances": [{"way": "1:east|2:west"}]}]}}
-        self.assertEqual(bf.site_of(sites, "1:east|2:west"), ("dunedain", "intact"))
+    def test_a_fronts_people_is_its_buildings_room_and_its_state_its_sites(self):
+        # O1: the people is the owner's (bake/folk.py), the building's room's, never the site's culture word
+        sites = {"sites": {"space:x": [{"culture": "mannish", "state": "intact", "entrances": [{"way": "1:east|2:west"}]}]}}
+        self.assertEqual(bf.state_of(sites, "1:east|2:west"), "intact")
+        self.assertEqual(bf.people_of_front({"2": "dunedain", "1": "mannish"}, {"room": "1", "into": "2"}), "dunedain")
+        self.assertEqual(bf.people_of_front({"1": "mannish"}, {"room": "1", "into": "2"}), "mannish")
 
     def test_every_pick_key_is_a_picks_key(self):
-        # no table keeps a synonym row beside the real one: the words meet in CULTURE_OF only
+        # every row is keyed by a people row of data/folk_sizes.json (the owner's words, O1), never a synonym
         for table in (bf.TOWER_LOOK, bf.HOUSE_LOOK, bf.GATE_LOOK):
             for word in table:
-                self.assertEqual(bf.culture_of(word), word, "%s is a synonym; key the row by %s" % (word, bf.culture_of(word)))
+                self.assertEqual(folk.people_word(word), word, "%s is no people row; key it by %s" % (word, folk.people_word(word)))
 
     def test_a_look_with_several_models_gives_one_by_the_fronts_key(self):
         # the user, 2026-11-19: several models of one people's tower are all used, each front keeps its own in every bake; FIX.797 step 3c: the
@@ -714,8 +718,21 @@ class Outside(unittest.TestCase):
         row = self.lay_all([front], fine.copy(), classes_wet=wet)[0]
         self.assertTrue(row.get("no_ground") or row.get("inside"), row)
         self.assertNotIn("footprint", row if row.get("no_ground") else {})
+        # decided by the size the row is laid at, the model the game draws: a hand's 14 laid no wider than CLASS_WET_LARGEST keeps off the water
+        # too (bake1204: 1151 E's Shelter, its hand 12.48 drawn at 7.8, stood on 25 water points); one laid wider is not asked
         wide = dict(front, hand={"width": 14.0, "depth": 6.0})
-        self.assertNotIn(bf.WATER_UNDER, self.lay_all([wide], fine.copy(), classes_wet=wet)[0].get("no_ground", ""))
+        laid = self.lay_all([wide], fine.copy(), classes_wet=wet)[0]
+        if max(float(laid.get("width", 0.0)), float(laid.get("depth", 0.0))) <= bf.CLASS_WET_LARGEST:
+            self.assertTrue(laid.get("no_ground") or laid.get("inside") or laid.get("moved"), laid)
+        else:
+            self.assertNotIn(bf.WATER_UNDER, laid.get("no_ground", ""))
+        # the rule is the laid size's (reads_class_water()): 1151 E's Shelter, its hand 12.48 x 12.46, laid 7.8 x 7.79
+        self.assertTrue(bf.reads_class_water({"width": 7.8, "depth": 7.79, "hand": {"width": 12.48, "depth": 12.46}}))
+        self.assertFalse(bf.reads_class_water({"width": 12.48, "depth": 7.0}))
+        town = dict(front, hand={"width": 14.0, "depth": 14.0}, piece="house")
+        big = self.lay_all([town], np.full(SHAPE, 15.0, np.float32), classes_wet=wet)[0]
+        if max(float(big.get("width", 0.0)), float(big.get("depth", 0.0))) > bf.CLASS_WET_LARGEST:
+            self.assertNotIn(bf.WATER_UNDER, big.get("no_ground", ""))
         self.assertFalse(bf.class_wet(None, SHAPE).any())
 
     def test_a_deck_rooms_front_stands_at_its_deck(self):
@@ -767,6 +784,27 @@ class Outside(unittest.TestCase):
         self.assertNotIn("footprint", rows[1])
         from bake import house_faults
         self.assertFalse(house_faults.drawn(rows[1]))
+
+    def test_a_front_with_a_model_of_its_own_is_never_a_door_of_another_house(self):
+        # ADR 0216 (the user, 2026-12-02: "We should never drop hand crafted models, unless hand-dropped"); FIX.707: a hand's model at a
+        # place's second way in (Jasper's stables) became a `with` door of the place's house and stood nowhere
+        fronts = [{"key": "100:e|2:x", "room": "100", "side": "e", "piece": "house", "space": "s:h", "by": "front"},
+                  {"key": "100:n|2:x", "room": "100", "side": "n", "piece": "house", "space": "s:h", "by": "hand", "model_file": "res://m.glb"},
+                  {"key": "100:s|2:x", "room": "100", "side": "s", "piece": "house", "space": "s:h", "by": "hand"}]
+        rows = self.lay_all(fronts, np.full(SHAPE, 15.0, np.float32))
+        by_key = {r["key"]: r for r in rows}
+        self.assertNotIn("with", by_key["100:n|2:x"], "the hand's model stands at its own way")
+        self.assertEqual(by_key["100:s|2:x"].get("with"), "100:east", "a door with no model of its own is still the house's")
+        from bake import house_faults
+        self.assertTrue(house_faults.drawn(by_key["100:n|2:x"]))
+        portal = {"space": "s:h", "piece": "house", "model": "res://m.glb"}
+        self.assertEqual(bf.hand_model_of(portal), "res://m.glb")
+        self.assertEqual(bf.hand_model_of(dict(portal, piece=bf.CITY)), "", "a city's gate pick is no way's own model")
+        self.assertEqual(bf.hand_model_of(dict(portal, model=bf.side_small_built())), "")
+        edges = [{"way_kind": "portal", "a": "100", "dir_a": "North", "portal": dict(portal, face="a")},
+                 {"way_kind": "portal", "a": "100", "dir_a": "East", "portal": {"space": "s:h", "piece": "house", "model": "", "face": "a"}}]
+        houses = house_faults.front_spaces(edges)
+        self.assertNotEqual(houses["100:north"], houses["100:east"], "two buildings of one place: no `double`")
 
     def test_a_house_of_two_floors_is_levelled_to_its_front_room_and_the_other_door_steps(self):
         ex, ny = self.grid()

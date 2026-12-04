@@ -123,6 +123,8 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
         # a marsh's words give its water (bake/marsh.py); a built room carved from the rock its rock floor (surface_plates.class_of())
         if i in deathtraps or i in fixed or room["terrain"] == "SHALLOW" or (room["terrain"] == "INDOORS" and CARVED_ROCK.search(room.get("desc") or "")):
             entry["desc"] = room["desc"]
+        if room.get("deck_front"):
+            entry["deck_front"] = room["deck_front"]      # FIX.807: the client's deck (fine.attach_deck_fronts()); water_verdict.is_deck_room() reads it
         if str(i) in marshy:
             entry["marsh"] = marshy[str(i)]      # BAKE.5 M1: the one marsh rule (bake/marsh.py marshiness()), read by the water and planes stages
         if i in bodies:
@@ -140,7 +142,7 @@ def surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, wate
             "fixed": {i: dict(e) for i, e in fixed.items()}, "deathtraps": sorted(deathtraps), "realised": sorted(i for i, r in realised.items() if int(r[4]) == 0 and i not in water_land),
             "water_of_the_land": sorted(water_land, key=int),
             "realised_over_cellars": realised_over_cellars(realised),
-            "map": mp, "fine_old": fine, **extras}
+            "map": mp, "fine_old": fine, "deck_fronts": {i: r["deck_front"] for i, r in sorted(rooms.items()) if r.get("deck_front")}, **extras}
 
 
 def write_surface(folder, result, box, texels):
@@ -241,6 +243,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
+    extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)     # FIX.731: the settle input's (WayRules.small_plate_reach())
     # FEAT.287: the special places (gems_hand.json) whose beds the surface lays (bake/socket_bed.py), their rooms by the bake's ids
     from bake import hand_layers
     id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}

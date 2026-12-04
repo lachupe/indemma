@@ -12,6 +12,7 @@ extends RefCounted
 #   #cam outside DIR [DISTANCE [ASIDE]]   the eyes outside that side looking back at it; #cam overview
 #   #cam prop KIND / look DIRECTION       the eyes on the room's first prop of a kind (sign_trade) or on its way to
 #                                         another storey (FarWays: up, down)
+#   #cam way up|down                      the eyes on the room's own way up or down, aimed at its opening (FEAT.499)
 #   #cam high / third / first             the view modes; #cam cut on|off (the land's cut along the sight line)
 #   #hour H [MOON 0-1], #season NAME|default, #weather NAME, #graphics ROW VALUE (a Lighting row, this run only)  the sky and the ground (the ground cover worked through to the new state)
 #   #size WxH                             the picture's size
@@ -255,6 +256,35 @@ func _cam(args: PackedStringArray) -> String:
 			app.fps.yaw = atan2(-to.x, -to.z)
 			app.fps.pitch = -0.03
 			app.fps.orient()
+		"way":
+			# FEAT.499: the eyes on the room's own way up or down, aimed at its opening (RoomWays.hatch()'s centre in the way's frame, the
+			# outline the throat is built on; facts.json way.lid): the piece in the room, where `look` finds only FarWays' way out.
+			if args.size() < 2 or not args[1] in MapLayout.VERTICAL:
+				return "#cam way needs up or down"
+			var spot: Variant = way_spot(events.room, args[1])
+			if spot == null:
+				return "no way %s built in room %s" % [args[1], events.room]
+			# The eyes brought to the way (FIX.879: from where the body stood, 15-20 away at a door, a trapdoor was a speck, and a pillar or a
+			# hill stood between): a stand `#cam way DIR [DISTANCE]` from the opening (3.5 by default, at the room's drawn size), on the side the
+			# body came from, on the floor or land there, the eyes at their height over it.
+			var at: Vector3 = spot
+			var away: Vector3 = app.actor.global_position - at
+			away.y = 0.0
+			if away.length() < 0.1:
+				away = Vector3(0.0, 0.0, 1.0)
+			var stand := Node3D.new()
+			tree.root.add_child(stand)
+			var foot: Vector3 = at + away.normalized() * number.call(2, 3.5) * app.window.drawn_scale(events.room)
+			var floor_y: float = app.actor.global_position.y if args[1] == "up" else at.y
+			foot.y = app.window.shaped.surface_at(foot, floor_y) if app.window.shaped != null else floor_y
+			stand.global_position = foot
+			app.camera_controller.set_first_person(true)
+			app.fps.target = stand
+			app.fps.global_position = app.fps.eye_of(stand)
+			var to: Vector3 = at - app.fps.global_position
+			app.fps.yaw = atan2(-to.x, -to.z)
+			app.fps.pitch = atan2(to.y, Vector2(to.x, to.z).length())
+			app.fps.orient()
 		"overview":
 			app.camera_controller.overview()
 		"high":
@@ -481,7 +511,7 @@ func _view(args: PackedStringArray, reply: Dictionary) -> String:
 		"up": cam = PackedStringArray(["eyes", parts[3] if parts.size() > 3 else "0", parts[4] if parts.size() > 4 else "0"])
 		"side": cam.append(parts[3] if parts.size() > 3 else "")
 		"outside": cam.append_array(parts.slice(3))
-		"prop", "look": cam.append(parts[3] if parts.size() > 3 else "")
+		"prop", "look", "way": cam.append(parts[3] if parts.size() > 3 else "")
 		"overview": pass
 		_: return "#view camera %s is not in the console" % camera
 	error = _cam(cam)
@@ -599,6 +629,17 @@ func prop_of(room: String, kind: String) -> Node3D:
 			if str(node.get_meta("kind", "")) == kind:
 				return node as Node3D
 	return null
+
+## Where the opening of the room's own way `direction` lies, in the world (FEAT.499): RoomWays.hatch()'s centre in the way's frame (the
+## well the way's frame stands in, as RoomExits.build_vertical_door() lays the lid); null where the room's view built no way there.
+func way_spot(room: String, direction: String) -> Variant:
+	var view: MapRoomView = app.window.view_of(room) as MapRoomView
+	if view == null or not view.stair_frames.has(direction):
+		return null
+	var frame: Node3D = view.stair_frames[direction]
+	var well: Node3D = frame.get_parent() as Node3D
+	var place: Dictionary = RoomWays.hatch(view.anchors.get("exit:" + direction, {}), direction)
+	return (well if well != null else frame).global_transform * (place["center"] as Vector3)
 
 ## The node FarWays keeps for the room's way to another storey, or null.
 func far_way(room: String, direction: String) -> Node3D:

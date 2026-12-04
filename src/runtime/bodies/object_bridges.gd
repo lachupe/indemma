@@ -30,6 +30,9 @@ const RECT_META: StringName = &"deck_rect"
 ## The variants whose room's people stand over WATERFRONT_WIDTH (WIDTH_META): the waterfront's decks, built so wide, and a
 ## vessel's deck and a ferry, whose people kept the 12 they had when FEAT.124 narrowed the bridges.
 const WALK_CLEAR: float = 0.02
+## What a face kept clear of another keeps over WALK_CLEAR, for the rounding of a model's heights: FloorClear (a prop's piece over the
+## floor, FIX.571) and the bodies' own pieces over their parts (a chessboard's squares, a frozen pool's water) read it here.
+const CLEAR_MARGIN: float = 0.002
 const UNDER_WALK: float = 2.0 * WALK_CLEAR
 const WATERFRONT_DECKS: Array[String] = ["pier", "elven_pier", "pier_ruined", "pier_log", "pier_log_ruined", "jetty", "ship_deck", "ferry_hull"]
 ## A narrow pier (MapPresentation.waterfront_deck() `narrow`, PropLooks.deck_look()): its look with NARROW after it, built

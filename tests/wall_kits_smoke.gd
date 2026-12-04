@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # a named set of pieces (the Meshy dwarven and elven walls) that stands in for its base family's and falls back to
 # them piece by piece. On made-up rooms (no map):
 #
-# - the rule's table: who built the room (its own readings over its region's `culture`), its state, its masonry,
+# - the rule's table: who built the room (PlacePeople, the people step's record: a made-up one here), its state, its masonry,
 #   whether it is roofed and its wall look give the kit; natural rock never takes one, nor timber, rough stone or earth;
 # - the registry: every kit's folder and every file it names is there, its base is a family, and the kits are told
 #   from the families;
@@ -47,6 +47,7 @@ func run() -> void:
 		print("Wall kits smoke: the cave or dungeon kit is not installed; the pieces and rooms were not checked")
 	else:
 		CaveKit.loaded("low_wall_run/first", WallKitRule.ROOT % str(WallKitRule.variants_of("dwarven_ruined", "gate")[0])); check_lookup()	# another builder's key first, as in a shared Godot
+	PlacePeople.reset()
 	print("Wall kits smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
@@ -108,10 +109,6 @@ func check_rule() -> void:
 		and WallKitRule.kit_for("orcish", "", "natural", true, "", "living_rock").is_empty() and WallKitRule.kit_for("orcish", "", "natural", true, "", "hewn_rock") == "orcish"
 		and WallKitRule.kit_for("dwarven", "", "natural", true, "", "hewn_rock").is_empty(),
 		"Orcs' worked stone takes the hacked pieces only where its walls are said to be hewn rock; living rock none")
-	check(WallKitRule.culture_of({"culture": "mannish"}, "elven") == "mannish", "A room's own culture beats its region's")
-	check(WallKitRule.culture_of({"walls": "timber"}, "elven") == "elven" and WallKitRule.culture_of(null, "dwarven") == "dwarven",
-		"and a room that names no builders takes its region's")
-	check(WallKitRule.culture_of(null, "").is_empty(), "No culture anywhere is none")
 	check(WallKitRule.roofed("INDOORS", {}) and WallKitRule.roofed("TUNNEL", {}) and not WallKitRule.roofed("CITY", {})
 		and not WallKitRule.roofed("FIELD", {}), "Indoors and caves are roofed, a street and a field are not")
 	check(WallKitRule.roofed("CITY", {"sky": "underground"}) and WallKitRule.roofed("CITY", {"sky": "roofed"})
@@ -289,6 +286,14 @@ func build_overlay() -> MapOverlay:
 	overlay.set_room_entry("14", {"materials": {"walls": "timber"}})
 	overlay.set_room_entry("15", {"props": ["lamp"]})
 	overlay.set_room_entry("22", {"props": ["lamp"]})
+	# Who built each room (the people step's record, made up as bake/folk.py would decide it from these layers): the region's people, a
+	# reading's, the elven area's; the town of Men and the valley name nobody.
+	var rooms: Dictionary = {"2": ["dwarven", "room reading"], "13": ["mannish", "room reading"], "40": ["elven", "area"]}
+	for id: String in ["1", "3", "4", "5"]:
+		rooms[id] = ["dwarven", "region"]
+	for id: String in ["10", "11", "12", "14", "15", "16", "17"]:
+		rooms[id] = ["elven", "region"]
+	PlacePeople.use_record({"rooms": rooms})
 	return overlay
 
 ## A mark is for the room it looks into (the user, 2026-10-08: "the walls have sauron eyes on both sides, even if the
@@ -424,6 +429,7 @@ func check_cut_rock() -> void:
 	overlay.set_room_entry("80", {"masonry": "hewn"})
 	overlay.set_room_entry("81", {"masonry": "hewn", "materials": {"culture": "dwarven"}})
 	overlay.set_room_entry("82", {"masonry": "hewn", "materials": {"culture": "orcish"}})
+	PlacePeople.use_record({"rooms": {"81": ["dwarven", "room reading"], "82": ["orc", "room reading"]}})
 	for row: Array in [["80", "cut_rock", "natural"], ["81", "dwarven_cut", "natural"], ["82", "orcish_hewn", "worked"], ["83", "", "natural"]]:
 		var patch: Dictionary = overlay.resolve(map, row[0])
 		check(str(patch.get("wall_kit", "")) == row[1] and str(patch.get("masonry", "natural")) == row[2],
@@ -479,15 +485,13 @@ func check_resolve() -> void:
 		var masonry: String = str(patch.get("masonry", CaveRule.default_family(map.field(row[0], "terrain", "FIELD"))))
 		check(masonry == row[1] and masonry in OverlaySchema.MASONRY, "%s (%s) has masonry %s: %s" % [row[3], row[0], row[1], masonry])
 		check(str(patch.get("wall_kit", "")) == row[2], "%s (%s) wears \"%s\": \"%s\"" % [row[3], row[0], row[2], patch.get("wall_kit", "")])
-	check(overlay.place_culture(map, "10") == "elven" and overlay.place_culture(map, "1") == "dwarven"
-		and overlay.place_culture(map, "20").is_empty(), "MapOverlay.place_culture() reads a region's culture")
-	# An area's own culture beats its region's: an elven town in a country of Men, and no kit in the country round it.
-	check(overlay.place_culture(map, "40") == "elven" and overlay.place_culture(map, "41").is_empty(), "An area's culture is its own, not its region's neighbours'")
+	check(str(overlay.resolve(map, "10").get("culture", "")) == "elven" and str(overlay.resolve(map, "1").get("culture", "")) == "dwarven"
+		and not overlay.resolve(map, "20").has("culture"), "resolve()'s culture is the record's people, as the kits know them")
 	check(str(overlay.resolve(map, "40").get("wall_kit", "")) == "elven" and str(overlay.resolve(map, "41").get("wall_kit", "")).is_empty(),
 		"The town of an area that says elven wears the kit; the country of its region does not")
 	check(MapRoof.is_elven(map, overlay, "40") and not MapRoof.is_elven(map, overlay, "41"), "and the elven lids follow the area")
 	check(MapRoof.is_elven(map, overlay, "11") and not MapRoof.is_elven(map, overlay, "21") and not MapRoof.is_elven(map, overlay, "1"),
-		"MapRoof's elven lids follow the region's culture")
+		"MapRoof's elven lids follow the people who built the room")
 
 func check_lookup() -> void:
 	var wall: Mesh = CaveKit.mesh("wall", "worked")
@@ -621,7 +625,9 @@ func check_mannish_kit() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	overlay.data["areas"]["Bree"] = {"region": "bree"}
 	overlay.data["regions"]["bree"] = {"masonry": "worked", "culture": "mannish"}
+	PlacePeople.use_record({"rooms": {"1": ["mannish", "region"]}})
 	check(str(overlay.resolve(map, "1").get("wall_kit", "")) == "mannish" and str(overlay.resolve(map, "2").get("wall_kit", "")).is_empty(),
 		"Resolved, the room of a region of Men wears the kit and the other none: %s, %s" % [overlay.resolve(map, "1").get("wall_kit", ""), overlay.resolve(map, "2").get("wall_kit", "")])
 	overlay.data["rooms"]["2"] = {"culture": "mannish", "masonry": "worked"}
+	PlacePeople.use_record({"rooms": {"1": ["mannish", "region"], "2": ["mannish", "spread"]}})
 	check(str(overlay.resolve(map, "2").get("wall_kit", "")) == "mannish", "A room a place's layer says Men built wears it anywhere")

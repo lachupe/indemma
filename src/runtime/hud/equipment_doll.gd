@@ -76,7 +76,7 @@ const BELT_STEP: float = 64.0
 const BELT_ROW: int = 7
 ## The figure's stage: where it stands in DESIGN, how tall every race is drawn, how far it is turned, how dark.
 const FIGURE_RECT := Rect2(110, 10, 300, 560)
-const FIGURE_HEIGHT: float = 1.8
+const FIGURE_HEIGHT: float = EntityView.MANNEQUIN_HEIGHT
 ## Turned 25 degrees to the viewer's left (the user, 2026-10-16); the models face +Z, the camera, at no turn.
 const FIGURE_TURN: float = -0.436
 const FIGURE_SHADE := Color(0.40, 0.42, 0.46)

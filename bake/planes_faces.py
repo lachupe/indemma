@@ -39,7 +39,6 @@ import time
 
 import numpy as np
 
-assert os.environ.get("PYTHONHASHSEED") == "0", "run with PYTHONHASHSEED=0 (world_bake.py pins it)"
 from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
 from bake.surface_recipe import UNIT  # noqa: E402
 from bake.ctx import pt_of  # noqa: E402
@@ -1451,6 +1450,14 @@ def dilate_cells(mask, cellx, celly):
 # =================================================================================================================================
 # The patched copy of the grid
 # =================================================================================================================================
+def core_rim(c0, c1, c2, c3):
+    """The rim (surface.json `rim`, surface_plates.RIM_BEARINGS radii in units) of the plate made on the core box (c0, c1, c2, c3) (points on
+    the whole grid, end exclusive): its eased box radii round the box's middle. The one rule: write_world()'s plate move and the planes stage's
+    growth toward a way down's opening (planes_region.core_holding_opening(), FIX.731) both ask it."""
+    hx, hy = (c1 - 1 - c0) / 2.0 * UNIT, (c3 - 1 - c2) / 2.0 * UNIT
+    return surface_plates.eased_rim(box_radii(hx, hy))
+
+
 def box_radii(hx, hy, inset=0.02):
     """box_radii_made(), kept per (hx, hy, inset): a pure function of them, asked again for every plate of the same core size (B7: about
     a sixth of the stage's write_world() before)."""
@@ -1950,9 +1957,8 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                                 c2, c3, c0, c1 = c2 + a0, c2 + a1, c0 + b0_, c0 + b1_
                             report.setdefault("plates_on_shared_cores", []).append(rid)
                     ci_, cj_ = (c0 + c1 - 1) / 2.0, (c2 + c3 - 1) / 2.0
-                    hx, hy = (c1 - 1 - c0) / 2.0 * UNIT, (c3 - 1 - c2) / 2.0 * UNIT
                     pl["c"] = [round(float(box_w - 0.5 + (ci_ + 0.5) / FINE), 5), round(float(box_n + 0.5 - (cj_ + 0.5) / FINE), 5)]
-                    pl["rim"] = surface_plates.eased_rim(box_radii(hx, hy))
+                    pl["rim"] = core_rim(c0, c1, c2, c3)
                     (f_, gx_, gy_), rr_ = planes[rid], rooms[rid]
                     pl["middle"] = [round(float(rr_["cx"]), 5), round(float(rr_["cy"]), 5)]   # the room's rectangle's, which c no longer is (FIX.511)
                     dxu = (pl["c"][0] - rr_["cx"]) * 16.0

@@ -3,6 +3,36 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
+		"mume:8992574": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Short Pier (1731), \"This is a short wooden pier reaching out into the Gulf of Lhun\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "water_sides": ["north", "south", "west"]}
+		},
+		"mume:11570877": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Pier on the Bruinen (7989), \"Formed of perfectly fitting stained oak planks, the pier provides a breathtaking view of the river\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "water_sides": ["east", "south", "west"]}
+		},
+		"mume:3270833": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Abandoned Jetty (9739), \"The remnants of an old loading bay sway gently over the waters ... this pier\"; disused, a few planks fell",
+			"waterfront": {"deck": "planks", "kind": "jetty", "ruined": true, "water_sides": ["west"]}
+		},
+		"mume:4305904": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Abandoned Landing (15903), \"A small ruined wooden pier runs a few yards out into the water\"",
+			"waterfront": {"deck": "planks", "kind": "pier", "ruined": true, "water_sides": ["north"]}
+		},
+		"mume:16511885": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Landing in the Forest (119475), \"A small wooden construction rests firmly on the sloping bank here, reaching into the current ... can still serve as a landing\"",
+			"waterfront": {"deck": "planks", "kind": "landing", "water_sides": ["south"]}
+		},
+		"mume:7750956": {
+			"curated": true,
+			"note": "FIX.807 (Fable's review, 2026-12-03): a pier the stored readings name no `waterfront` for, by hand from its words; the bake stood it over water by its name until the deck became the client's (MapPresentation.deck_over_water()): Windblown Jetty (1732, the Grey Havens), \"This short jetty leads toward a tall lighthouse ... constructed from the natural rocks of the harbour\"; the Grey Havens frame's sea stands under its decks (frame_land.make())",
+			"waterfront": {"deck": "stone", "kind": "jetty", "water_sides": ["east", "west"]}
+		},
 		"mume:16689298": {"hand": [{"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [0.0, 6.8], "facing": 180.7, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}, {"prop": "skull_niche", "pieces": ["trw_skull_niche"], "anchor": "floor", "at": [-6.6, 0.0], "facing": 90.0, "height": 1.8, "tint": "none", "evidence": "frozen from the game's own placement (props_placed_dump, ADR 0210 step 3); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Skulls decorate the walls\""}], "curated": true},
 		"mume:12886739": {"hand": [{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-6.5, 3.5], "facing": 118.3, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"the few tree roots that are visible\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [6.5, -2.5], "facing": 291.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"the few tree roots that are visible\"", "drop": 0.0}], "curated": true},
 		"mume:16325637": {"hand": [{"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-6.5, 2.5], "facing": 111.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [6.5, -2.5], "facing": 291.0, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}, {"prop": "hanging_roots", "pieces": ["trw_hanging_roots"], "anchor": "ceiling", "at": [-1.5, -3.5], "facing": 23.2, "height": 1.8, "tint": "none", "evidence": "placed by rule on the hollow's measured floor (FEAT.453 B troll-sized; Cities, 2026-12-02, curator step of the freeze); was: by hand, Troll Warrens curator pass (FEAT.285 method, catalogue troll-warrens-1130); the words: \"Roots stick out from all directions\"", "drop": 0.0}], "curated": true},
@@ -733,10 +763,26 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): A Wooden Cottage under the Three Trees (113409, by the Path over the Bruinen), a log cottage drawn as a hill of rock because the rule read it under rock; a roof over it. \"A square cottage built from wooden logs stands under three tall trees\""
 		},
+		"mume:13908081": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside the Hollow Oak (17173, the Lorien Surroundings): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"The space inside forms a low tunnel, in which a man would just be able to crouch. ... a makeshift bed, small stool and table made from tree stumps\" (\"a man\" measures the tunnel, it names no builder)."
+		},
+		"mume:2128766": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Wooden Foyer (17697, the Road to Grey Havens): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"Although this gigantic tree is still alive, the centre was hollowed long ago. The elegance of this place makes it clear that someone, or something, lives here.\""
+		},
+		"mume:4977996": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Nerak's Study (101434, the Wooden Foyer's home): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"This entire area is cluttered with an assortment of books and tomes. ... A desk constructed from driftwood\""
+		},
+		"fp:a657e7935861": {
+			"culture": "elven",
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): A Cozy Loft (101435, the Wooden Foyer's home): culture elven, by its own words: \"An Elven steward stands here, watching over the household.\" (its contents: the household's steward is an Elf)."
+		},
+		"mume:10719761": {
+			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside a Gigantic Tree (113269, Valinor): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"Light does not often reach this place. The only thing you notice is a musty smell, maybe caused by some strange animal ?\""
+		},
 		"mume:14431904": {
 			"sky": "roofed",
 			"curated": true,
-			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): Inside a Tree (553, entered from 554 in the Lhun Valley), a hunter's store inside a tree drawn as a hill of rock because the rule read it under rock; the tree's wood over it, not rock. \"You are squatting inside a small space\""
+			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): Inside a Tree (553, entered from 554 in the Lhun Valley), a hunter's store inside a tree drawn as a hill of rock because the rule read it under rock; the tree's wood over it, not rock. \"You are squatting inside a small space\" | O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Inside a Tree (553, the Lhun Valley): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"a small space which seems to be used as a storage chamber for a hunter\" (a hunter, of no people)."
 		},
 		"mume:4377049": {
 			"waterfall": {"side": "north", "corner": "east", "partner": "across", "role": "top", "origin": "hand", "evidence": "hand entry, 2026-10-10 (the falls package; the coordinator for the user): Top of the Stairfalls (116235) falls to Base of Stairfalls (14975), the room on its north-east diagonal, across the corner they share; the reading's way down to the west found no room under it, and no fall was drawn"},

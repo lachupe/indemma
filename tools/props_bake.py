@@ -45,6 +45,7 @@ import re
 import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
+from bake import folk  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
 import props_flag_sets as pfs  # noqa: E402
@@ -241,17 +242,12 @@ RUINED = re.compile(r'\b(?:ruin\w*|collaps\w*|roofless|burn(?:ed|t)|blackened|de
                     r'tumbled|caved)\b')
 ELVEN_REGIONS = ('grey_havens', 'rivendell', 'lorien', 'valinor')
 ELVEN_WORDS = re.compile(r'\b(?:elf|elves|elven|elvish|eldar|silvan|noldor|sindar)\b')
-# A region's people where the reading names no builder; anywhere else Men's (mannish).
-REGION_CULTURE = {'shire': 'shire', 'dunland': 'dunlending', 'goblin_caves': 'orcish', 'dol_guldur': 'orcish',
-                  'moria': 'orcish'}
-# The reading's `provenance.built_by` -> the hut's culture (None: an elven structure, never drawn).
-BUILDER_CULTURE = {'mannish': 'mannish', 'mannish_bree': 'mannish', 'mannish_beorning': 'mannish',
-                   'mannish_rohirrim': 'mannish', 'numenorean': 'mannish', 'dunedain': 'mannish',
-                   'arnorian': 'mannish', 'gondorian': 'mannish', 'mannish_dunlending': 'dunlending',
-                   'dwarven': 'dwarven', 'orcish': 'orcish', 'trollish': 'orcish', 'hobbit': 'shire',
-                   'elven': None, 'elven_noldor': None, 'elven_sindar': None, 'elven_silvan': None, 'silvan': None}
 # A people's kind of hut: the appearances of data/props/rules.json `hut` (ObjectDwellings.build_hut()).
-HUT_LOOK = {'mannish': 'timber', 'dunlending': 'round', 'dwarven': 'stone', 'orcish': 'lean_to', 'shire': 'shire'}
+HUT_LOOK = {'mannish': 'timber', 'dunland': 'round', 'dwarven': 'stone', 'orc': 'lean_to', 'troll': 'lean_to', 'hobbit': 'shire'}
+# The peoples whose structures are never drawn as a hut beside a room (no mannish huts in elven places, ADR 0126).
+ELVEN_PEOPLES = ('elven', 'silvan')
+# {overlay key: people} the frontage reads (None: data/world/people.json, bake/folk.py recorded()); a test sets its own.
+PEOPLE = None
 STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
 # Several huts seen (a village's, a hold's): one of them a room leaves the others to be drawn.
@@ -259,6 +255,9 @@ SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|ho
                      r'bunkers|lean-?tos)\b')
 ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}   # the water question (room.water, its own row after FIX.800 step 5)
 SIDE_EXIT = vocab.letters(4)
+# The places (data/props/rules.json `place`) of a landmark: a thing standing in a room, one a room (`max` 1), that the words of the
+# room beside it may see through the way (Baker.seen_beyond(); FIX.465). Walls, edges and corners run on through rooms.
+LANDMARK_PLACES = ('middle', 'quadrant')
 EXIT_WORD = vocab.names()
 
 
@@ -293,22 +292,15 @@ def builders(reading):
             yield str(who or ''), str(what or '').lower(), str(row[3])
 
 
-def hut_culture(reading, region):
-    """(culture, why) of a hut beside a room: the builder the reading names for the hut (on any basis, a guess
-    included), else for the room as a whole (not on a guess), else the region's people. culture None: an elven
-    structure (never drawn). Hobbit work is the Shire's look only in the Shire (hobbit-holes and their kind belong to
-    the Shire only); elsewhere it is drawn as Men's."""
-    rows = [r for r in builders(reading) if r[0] in BUILDER_CULTURE]
-    for who, what, basis in [r for r in rows if HUT_WORDS.search(r[1])] + \
-            [r for r in rows if not r[1] and r[2] in ('stated', 'implied', 'lore', 'context')]:
-        culture = BUILDER_CULTURE[who]
-        if culture == 'shire' and region != 'shire':
-            return 'mannish', 'built by hobbits (%s) outside the Shire: drawn as Men\'s' % basis
-        if region == 'shire' and culture not in ('shire', None):
-            # The Shire's dwellings are its own (hobbit-holes and the Shire's buildings), whoever the words say built them.
-            return 'shire', 'in the Shire (the words: built by %s, %s)' % (who, basis)
-        return culture, 'built by %s (%s)' % (who, basis)
-    return REGION_CULTURE.get(region, 'mannish'), 'the region\'s people (%s)' % (region or 'no region')
+def hut_culture(key):
+    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people (bake/folk.py, the one
+    owner of place.people, O1), as a row of HUT_LOOK (a people with none of its own by its `size_as` row: Dunedain, Rohan, Beorning huts
+    are Men's), Men's where none is known. culture None: an elven people's (never drawn)."""
+    people = folk.people_of(key, PEOPLE)
+    if people in ELVEN_PEOPLES:
+        return None, 'built by %s: never a hut' % people
+    row = people if people in HUT_LOOK else folk.size_as(people) if people else 'mannish'
+    return (row if row in HUT_LOOK else 'mannish'), 'the room\'s people (%s)' % (people or 'none known')
 
 
 # MMapper's grid: north is +y, east +x (an exit north leads to y + 1).
@@ -364,7 +356,7 @@ def hut_look(culture, said):
     look = HUT_LOOK[culture]
     if culture == 'mannish' and STONE_WORDS.search(said):
         look = 'stone'
-    elif culture in ('mannish', 'dunlending') and LEAN_WORDS.search(said):
+    elif culture in ('mannish', 'dunland') and LEAN_WORDS.search(said):
         look = 'lean_to'
     return look + ('_ruined' if RUINED.search(said) and look != 'lean_to' else '')
 
@@ -391,7 +383,7 @@ def frontage_look(kind, culture, said, key=''):
     if kind == 'hut':
         return hut_look(culture, said)
     stone = bool(STONE_WORDS.search(said) or re.search(r'\bbrick', said)) or culture == 'dwarven'
-    if kind == 'house' and culture == 'shire':
+    if kind == 'house' and culture == 'hobbit':
         if RUINED.search(said):
             return 'shire_ruined'
         return 'shire_stone' if stone else model_pool.pool_pick(HOUSE_SHIRE, key)
@@ -399,7 +391,7 @@ def frontage_look(kind, culture, said, key=''):
     if RUINED.search(said):
         return look + '_ruined'
     if kind == 'house' and look == 'timber':   # a Dunlending house is their longhouse, never Bree's cottage (the user, 2026-11-07)
-        look = 'dunland' if culture == 'dunlending' else model_pool.pool_pick(HOUSE_TIMBER, key)
+        look = 'dunland' if culture == 'dunland' else model_pool.pool_pick(HOUSE_TIMBER, key)
     return look
 
 
@@ -432,14 +424,14 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'the room is the %s itself (%s)' % (kind, room.get('name', ''))}
     said = ' '.join(str(p.get(f, '')) for f in ('what', 'where', 'e')).lower()
     if region in ELVEN_REGIONS:
-        elven = ELVEN_WORDS.search(said) or any(BUILDER_CULTURE.get(w, '') is None for w, _, _ in builders(reading))
+        elven = ELVEN_WORDS.search(said) or folk.people_of(key, PEOPLE) in ELVEN_PEOPLES
         return {'skip': 'an elven region (%s): no mannish huts in elven places%s' % (
             region, '; the words describe an elven structure' if elven else '')}
     city = city_house(mm, rid)
     if city is not None and town_houses.town_house(city[1]) is None:      # ADR 0128: never a cottage in a city to cover a gap
         return {'skip': 'a room of the city of %s: no cottage in a city, and no town house of its people yet (%s, docs/model-requests.md)' % (
             city[0], town_houses.MODEL_GAPS.get(city[1], city[1]))}
-    culture, why = hut_culture(reading, region)
+    culture, why = hut_culture(key)
     if culture is None and city is None:
         return {'skip': 'the words describe an elven structure (%s)' % why}
     if FAR.search(said):
@@ -523,9 +515,27 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
 
 
+def code_files(root=None):
+    """The props bake's own code (tools/props_bake.py and every tools/props_*.py it imports, followed through their imports), as
+    repo paths: an input of the layer as the data is (inputs_digest()), so a change of the bake's rules alone makes the layer stale
+    and the package bakes it again (tools/land_package.sh 5b, land.sh). Read from the files' import lines, never from sys.modules
+    (a test run imports more). FIX.465: a rule added to the bake alone never reached the shipped layer."""
+    root = root or rr.ROOT
+    found, todo = set(), ['props_bake']
+    while todo:
+        name = todo.pop()
+        rel = os.path.join('tools', name + '.py')
+        if name in found or not os.path.exists(os.path.join(root, rel)):
+            continue
+        found.add(name)
+        with open(os.path.join(root, rel), encoding='utf-8') as f:
+            todo.extend(re.findall(r'^\s*(?:from|import)\s+(props_\w+)', f.read(), re.M))
+    return sorted(os.path.join('tools', n + '.py') for n in found)
+
+
 def inputs_digest(map_path, readings_dir=None, root=None):
     """The header's digest of every input: {'digest', 'files': {name: sha256}} over the readings, the reread (once it
-    exists), the registry, the word rules' inputs, the regions, the hand layers and the map."""
+    exists), the registry, the word rules' inputs, the regions, the hand layers, the bake's own code (code_files()) and the map."""
     root = root or rr.ROOT
     readings_dir = readings_dir or rr.READINGS
     files = {}
@@ -544,6 +554,8 @@ def inputs_digest(map_path, readings_dir=None, root=None):
             WORD_RULE_INPUTS + pc.INPUTS + tuple('data/overlays/' + n for n in HAND_LAYERS):
         if os.path.exists(os.path.join(root, rel)):
             add(rel, os.path.join(root, rel))
+    for rel in code_files(root):
+        add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
         add('map:' + os.path.basename(map_path), map_path)
     total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
@@ -682,6 +694,7 @@ class Baker:
                       'rekinded': collections.Counter()}
         self.huts = {'written': [], 'skipped': []}
         self.no_gateway = []   # way-only kinds (a portcullis) that hang in no gateway: gateway()
+        self.beyond = []       # things the words see through a way, standing in the room it leads to: seen_beyond()
         self.where_how = collections.Counter()
         self.skipped_guard = collections.Counter()
         self.items_by = collections.Counter()
@@ -897,6 +910,52 @@ class Baker:
         if hut and hut.get('several'):
             r.items.append(dict(item, evidence=evidence + ' [the second of several]', _second=True))
 
+    def landmark_side(self, item):
+        """(kind, side) of a baked item that is a landmark (LANDMARK_PLACES, one a room) placed on one side (north, east, south,
+        west), else (kind, '')."""
+        kind = kind_of(item['prop'])
+        spec = self.kinds.get(kind, {})
+        if spec.get('place') not in LANDMARK_PLACES or int(spec.get('max', 0)) != 1:
+            return kind, ''
+        side = where_of(item.get('where', ''), False)[0]
+        return kind, side if side in SIDE_EXIT else ''
+
+    def drop_seen_beyond(self, rooms, baked):
+        """The one owner of which room a landmark the words see stands in (the registry row prop.room): a landmark baked on a side
+        whose way leads to a room that bakes the same kind of its own (not placed back towards this one) is that room's, seen through
+        the way, and is drawn there only (FIX.465: 108514 Market Square reads "between it and you there is a well", south, and stood a
+        second well beside 3890 At the Well's own). Two rooms each seeing the other's keep theirs. Decided on the rooms' final items
+        (after the reread's kinds and places), all at once, then dropped: `decided:placement`. Fences, hedges, boulders or cobwebs
+        run on through the rooms and stand in both (not landmarks)."""
+        back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
+        own = {i: {} for i in baked}
+        for i, r in baked.items():
+            for it in r.items:
+                kind, side = self.landmark_side(it)
+                own[i].setdefault(kind, []).append(side)
+        drops = []
+        for i, r in baked.items():
+            hosts = {it.get('on') for it in r.items if it.get('on')}
+            for it in r.items:
+                kind, side = self.landmark_side(it)
+                if not side or kind in hosts:
+                    continue
+                for t in (self.mm[i].get('exs') or {}).get(SIDE_EXIT[side], ()):
+                    if t != i and t in own and any(s != back[side] for s in own[t].get(kind, ())):
+                        drops.append((i, it, t))
+                        break
+        for i, it, t in drops:
+            r = baked[i]
+            r.items.remove(it)
+            category, regkey, name = r.records[it['_at']]
+            r.records[it['_at']][2] = outcome('decided:placement')
+            for counter in (self.outcomes[category], self.by_kind[regkey]):
+                counter[name] -= 1
+                counter['decided:placement'] += 1
+            self.items_by[(it['origin'], it['source'], it['builder'])] -= 1
+            self.beyond.append({'key': self.keys[i], 'name': self.mm[i].get('name', ''), 'prop': it['prop'], 'there': self.keys[t]})
+            rooms[self.keys[i]]['baked_props'] = [{k: v for k, v in x.items() if not k.startswith('_')} for x in r.items]
+
     def fill_words(self, ctx, read):
         """The word rules' records the reading did not name: kept as `origin: words` where the registry says so."""
         r, seen = ctx['r'], ctx['seen']
@@ -1000,6 +1059,7 @@ def plan(mm, keys, readings, dump, reg, rules, hand=None, regions=None, sets=Non
             unseen += 1
             continue
         rooms[key], baked[i] = baker.room(key, i, dump[i])
+    baker.drop_seen_beyond(rooms, baked)
     unregistered(baker.unregistered)
     return rooms, baker.report(len(rooms), unkeyed, unseen), baked
 
@@ -1047,6 +1107,7 @@ def _report(self, n_rooms, unkeyed, unseen):
         'where the written items stand': table(self.where_how),
         'frontage written': len(self.huts['written']), 'frontage left out': self.huts['skipped'],
         'way-only kinds in no gateway': self.no_gateway,
+        'seen through a way, drawn in the room beyond': self.beyond,
     }
 
 

@@ -1,0 +1,40 @@
+---
+id: "FIX.885"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.885 — Code first run in solve..fine_field restarts stage 1 on story shifts made by the old code: count_from for code stages
+## Goal and scope
+
+stale.count_from() moves an input first read in read..fine_field to read, because the story passes bake read..fine_field and a
+bake from a snapshot keeps the snapshot's shifts. Code has no such rule: code_stage() of a module staged solve..fine_field by file
+(42 modules today) restarts stage 1 at that stage on story shifts made by the old code. Existing on main.
+
+Fact and owner: none in docs/contracts/facts.json (a pipeline fact); where a resume restarts is bake/stale.py plan().
+
+## Acceptance
+
+- Apply count_from() to code stages, or prove the story shifts do not depend on that code (and record why).
+- Contract test in tests/test_bake_stale.py.
+
+## Validation
+
+python3 -m unittest tests.test_bake_stale; tools/quick_gate.sh.
+
+## Decisions and evidence
+
+Found by the Fable review of FIX.880 (fix/resume-after-verify, 2026-12-04; <storage>/coordinator/FABLE-resume-fix.md, finding 9). Depends on FIX.880.
+
+## Handoff / resume
+
+Updated: 2026-12-04 CET
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: build it as its own branch
+Blockers / unverified: none

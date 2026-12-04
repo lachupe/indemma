@@ -585,15 +585,13 @@ static func wall_top(catalogue: MapCatalogue, overlay: MapOverlay, id: String, l
 	return not wall_top_under(catalogue, id, laid).is_empty()
 
 ## Who built a wall top's parapet (FIX.71, the user 2026-10-15: "use elven in both Harlond and Forlond"): "elven" where
-## its builders are the Elves -- the room's own readings' culture over its place's (MapOverlay.place_culture() of the
-## room, or for a room with no area of its own, of the place its ways lead to: place_room()) --, else "" (the battlement
-## of Men). The Grey Havens' 1703, 1710 and 1750 are elven; Fornost's 3779 and 17856 are not.
+## its builders are the Elves -- the room's people (PlacePeople.kit_culture()), or for a room nobody is named to have built, those of the
+## place its ways lead to (place_room()) --, else "" (the battlement of Men). The Grey Havens' 1703, 1710 and 1750 are elven; Fornost's 3779 and 17856 are not.
 static func parapet_make(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	var said: Variant = overlay.resolve(catalogue, id).get("materials")
-	var culture: String = WallKitRule.culture_of(said, "")
+	var culture: String = PlacePeople.kit_culture(catalogue, id)
 	if culture.is_empty():
 		var place: String = place_room(catalogue, overlay, id)
-		culture = overlay.place_culture(catalogue, place) if not place.is_empty() else ""
+		culture = PlacePeople.kit_culture(catalogue, place) if not place.is_empty() else ""
 	return "elven" if culture == "elven" else ""
 
 ## How many rooms away place_room() looks for a room with a region.
@@ -801,6 +799,15 @@ static func waterfront_deck(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 			or is_indoor(catalogue, overlay, id, layout):
 		return {}
 	return front
+
+## What the bake stands over water as a deck (room.deck's one owner, FIX.807): the waterfront's kind of a room drawn as a deck over
+## water (waterfront_deck(): pier, jetty, dock, landing, vessel), "wharf" for a timber wharf on pilings along its water (wharf(): Tharbad's
+## On the Docks 119659, Broad Pier 110637, Small Ship Dock 1721), else "". bake/steps/bake_facts.gd ships it as `deck_fronts`.
+static func deck_over_water(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> String:
+	var front: Dictionary = waterfront_deck(catalogue, overlay, id, layout)
+	if not front.is_empty():
+		return str(front.get("kind", ""))
+	return "wharf" if wharf(catalogue, overlay, id, layout) else ""
 
 ## Whether a quay is a timber wharf (FIX.73's second step, the user: "Timber wharf where it says planks"): a quay under
 ## the sky whose words give planks as its ground (`waterfront`.deck planks: twelve, the Grey Havens' Fish, Ferry, Herb,

@@ -15,19 +15,10 @@
 		"fp:04f05d710b96": {
 			"local": {"at": [591.0, -49.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 112300 Cavernous Crossing, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, cavern-112300)", "origin": "hand", "space": "space:dark-cave", "was": [590.0, -50.0, 0.0]}
 		},
-		"fp:06b175c8a1ba": {
-			"elevation": 0.0
-		},
 		"fp:079dbe731d3d": {
 			"local": {"at": [393.0, -24.0, -2.0], "evidence": "8063 Naril's Library: Naril's Library one row north with its chambers; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [397.0, -25.0, -2.0]}
 		},
 		"fp:07a5ef23bc09": {
-			"elevation": 0.0
-		},
-		"fp:088fbae81fab": {
-			"elevation": 3.0
-		},
-		"fp:0c499c542bab": {
 			"elevation": 0.0
 		},
 		"fp:0ed6088b41e9": {
@@ -64,9 +55,6 @@
 			"local": {"at": [111.0, -210.0, -1.0], "evidence": "from ways reading C037 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C037 (mume:12415759 east mume:1474402), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Put Bend in the Sloping Passage a cell west of Sloping Passage and half a storey under it: Pandora (315.5,-61.5,-102) to (313,-75,-99); its south way to Steep Bend in the Sloping Passage and its west door to End of the Twisting Tunnel then carry the distance; or move Sloping Passage with End of the Sloping Passage the other way, to about (316.5,-61.5,-101). [from (114.5, -196.5) at -9.2 to (111, -210) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:21003]", "origin": "reading", "space": "space:moria", "was": [114.5, -196.5, -2.0]},
 			"note": "from ways reading C037 (readings_ways.json, retired 2026-10-24): elevation"
 		},
-		"fp:17628e0deef4": {
-			"elevation": 3.0
-		},
 		"fp:1936006956f5": {
 			"position": {"at": [378.0, -158.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38006), the fall east of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
 		},
@@ -87,9 +75,6 @@
 		},
 		"fp:1ab3b8523373": {
 			"local": {"at": [355.0, -193.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Dark Cavern (MMapper 60825): south of the junction", "origin": "hand", "space": "space:dunland"}
-		},
-		"fp:1e0ac0bdd6f4": {
-			"elevation": 3.4
 		},
 		"fp:1fa54027d324": {
 			"boundaries": {"north": "none", "south": "none", "west": "none"},
@@ -128,9 +113,6 @@
 			"local": {"at": [32.0, -38.5, -3.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Felak Ang-Gabil 17 from storey -2 to -3: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [30.0, -40.0, -2.0]},
 			"size": {"cells": [1.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
-		"fp:2d9f109af82e": {
-			"elevation": 0.0
-		},
 		"fp:2e0e622891e9": {
 			"local": {"at": [182.0, -137.0, -3.0], "evidence": "MAPEDIT.514 (the user, 2026-11-07, at The Entrance to the Cave 101468: \"this rooms are ALSO part of the instance\"): The Three-way Intersection (101453), a room of the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to The Catacombs by the Broken Door 17504), in the instance on the Catacombs' storey -3, its MMapper layout kept and shifted so that the Entrance stands right south of 17504. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [182.0, -138.0, -3.0]}
 		},
@@ -149,9 +131,6 @@
 			"local": {"at": [352.5, -189.0, -1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: a fall (MMapper 60840): THE VOID on level 1: the two cells under the south sides of the Pathway and of the Top, east of the breach (this fall's own exit is 60839's, on level 2); no wall to the north (`boundaries`): the trail's rooms stand there, their sides towards the void open", "origin": "hand", "space": "space:dunland"},
 			"size": {"cells": [2.0, 1.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: 2 by 1 cells: two cells of the void", "in": "local", "origin": "hand"}
 		},
-		"fp:38873a705ce2": {
-			"elevation": 3.0
-		},
 		"fp:388999eb4cc7": {
 			"local": {"at": [392.0, -24.0, -2.0], "evidence": "8054 Naril's Chambers: Naril's Chambers: the street (101330-101335) holds its old row, so Naril's three rooms go one row north, 8064 beside the Patio 8062 it climbs to; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [396.0, -25.0, -2.0]}
 		},
@@ -168,18 +147,12 @@
 			"position": {"at": [188.75, -69.0, 2.0], "evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616: \"2783 and its rooms 1s 1e and also up up to the tree, they got to be located one east of me! The first room just one east, with an entrance back to the cave, the the rooms S and S E must be either squeezed or just placed into the space available. But they HAVE to be in the world. and there is a cliff, the room S E itself is apparently an overhand over the valley and the river\"): On a Huge Tree 2735, the elven flet up the rope ladder from 2734: two storeys over 2733. Undo: drop this line (spec mapedit-850-scary-valley) (the user, 2026-11-16 (MAPEDIT.850, P0)) (tools/place_by_hand.py, mapedit-850-scary-valley)", "origin": "hand", "was": [197.0, -70.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "MAPEDIT.850 (the user, 2026-11-16, at Hills of Scary 2616; the size its position's evidence gives (tools/place_by_hand.py, mapedit-850-scary-valley)", "origin": "hand"}
 		},
-		"fp:4832508924ed": {
-			"elevation": 0.0
-		},
 		"fp:498c66f939ab": {
 			"position": {"at": [376.0, -158.0, 0.0], "evidence": "the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\": Above the Clouds (38007), the fall west of the peak (a deathtrap, not drawn) (docs/durins-chimney-and-tower.md; released from Moria's space by data/world/pandora_areas.json, place.release)", "origin": "hand"}
 		},
 		"fp:4997ef6b2228": {
 			"elevation": 6.9,
 			"local": {"at": [353.0, -190.0, -5.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: A Pit (MMapper 60844): A Pit north of the NE corner (\"indentations in the southern wall\")", "origin": "hand", "space": "space:dunland"}
-		},
-		"fp:49d55b46ec82": {
-			"elevation": 0.0
 		},
 		"fp:4c7604485757": {
 			"elevation": 4.6
@@ -211,9 +184,6 @@
 		"fp:58e8e589d70e": {
 			"local": {"at": [355.0, -190.0, -2.0], "evidence": "from Pandora 2015 (pandora.json, retired 2026-10-24): hand: Dark Cavern (MMapper 60827): north again", "origin": "hand", "space": "space:dunland"}
 		},
-		"fp:5cae53be7eb8": {
-			"elevation": 0.0
-		},
 		"fp:5d74a244a426": {
 			"position": {"at": [531.0, -84.75, 0.0], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086: \"lets try to swap two rooms squeezed in this room, this one goes to the northern border and 123140 goes to the southern\"): Deep in the Mirkwood Tangle 106086 in the north half of the cell (531,-85). Undo: drop this line (the user, 2026-11-18 (map-edit pack 1119, helper A)) (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand", "was": [531.0, -85.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.1059 (the user, 2026-11-18, at Deep in the Mirkwood Tangle 106086; the size its position's evidence gives (tools/place_by_hand.py, hand-20261119-mirkwood-west)", "origin": "hand"}
@@ -227,9 +197,6 @@
 		},
 		"fp:60368d7c75b2": {
 			"local": {"at": [591.0, -53.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 112300 Cavernous Crossing, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, cavern-112300)", "origin": "hand", "space": "space:dark-cave", "was": [590.0, -53.0, 0.0]}
-		},
-		"fp:60ce6efa2388": {
-			"elevation": 1.5
 		},
 		"fp:61e4e82f2511": {
 			"house_in_place": {"icon": "house", "with": "fp:61e4e82f2511"}
@@ -265,23 +232,11 @@
 			"local": {"at": [95.0, -192.5, -1.0], "evidence": "from ways reading C031 (readings_ways.json, retired 2026-10-24): readings:moria-ways: C031 (mume:6903274 west mume:14374469), moved with the room the fix names, as one group, so that no walked way of it is torn. Fix: Raise A Sloping Tunnel (14374469) from Pandora (296,-68.5,-102) to -98, a storey over 6903274 once that is raised to -100 (item 86), and the gentle climb west of it (183186) a little more; if the tunnels west are held at -102, lower End of the Sloping Tunnel to -106 and 6903274 to -104 instead, with The Lurgs' Door north of the End coming down. [from (95, -192.5) at -13.8 to (95, -192.5) at -2.3, units over the main floor; Pandora's line: pandora:mume2015:~22196:down; no Pandora room; a cell under of mume:14019371]", "origin": "reading", "space": "space:moria", "was": [95.0, -192.5, -3.0]},
 			"note": "from ways reading C031 (readings_ways.json, retired 2026-10-24): elevation"
 		},
-		"fp:6d8e1688cf39": {
-			"elevation": 0.0
-		},
-		"fp:6f87282c5454": {
-			"elevation": 1.0
-		},
 		"fp:71abab076e06": {
 			"elevation": 1.4
 		},
-		"fp:7496cafa0ba9": {
-			"elevation": 2.2
-		},
 		"fp:752b690a8d99": {
 			"local": {"at": [204.0, -51.0, 1.0], "evidence": "FIX.133 the farm house by hand (the user, 2026-10-11): the Closet (117473), west of the Large Bedroom, one storey directly over the Living Room (117469); MMapper drew it flat at (204,-49,0). Undo: drop this line (the user, 2026-10-11) (tools/place_by_hand.py, farm-house)", "origin": "hand", "space": "space:barnyard", "was": [204.0, -51.0, 1.0]}
-		},
-		"fp:75550c3610a7": {
-			"elevation": 1.0
 		},
 		"fp:755bf6fc9422": {
 			"position": {"at": [510.0, -34.0, 1.0], "evidence": "MAPEDIT.1026 (the user, 2026-11-18, at Dark Trees 103781: \"place the upper rooms above this room\"): Within the Forest Canopy 103782 a storey straight over Dark Trees 103781 (its way down), not three cells east. Undo: drop this line (the user, 2026-11-18 and 2026-11-19 (MAPEDIT.1020-1043; pack-1119, helper B)) (tools/place_by_hand.py, hand-20261119-beorn-lands)", "origin": "hand", "was": [513.0, -34.0, 0.0]}
@@ -350,9 +305,6 @@
 			"local": {"at": [217.75, -6, 0.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Entrance Hall (3932) west of the Guild in the west half of its cell: the cell west (217,-6) holds the Savoury Tavern and the House of Merchants. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -3.0, 0.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
 		},
-		"fp:8ac0be7f6c07": {
-			"elevation": 1.8
-		},
 		"fp:8bd96b44e114": {
 			"house_in_place": {"icon": "house", "with": "fp:7f8bc5389a83"}
 		},
@@ -398,9 +350,6 @@
 			"elevation": 0.0,
 			"local": {"at": [449.0, -69.0, -4.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": A Mined-Out Vein (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "space": "space:sloping-corridor", "was": [450.0, -69.0, -4.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "in": "local", "origin": "hand"}
-		},
-		"fp:9dc3e34e9641": {
-			"elevation": 1.8
 		},
 		"fp:9fed4e5068bd": {
 			"local": {"at": [192.0, -139.0, -3.0], "evidence": "MAPEDIT.340 (the user, 2026-11-07, \"at least up to this room, everything is an instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [193.0, -139.0, -3.0]}
@@ -493,9 +442,6 @@
 		"fp:b735ba9e6590": {
 			"elevation": 4.6
 		},
-		"fp:b75c6e2fdbf1": {
-			"elevation": 1.0
-		},
 		"fp:b77211622f67": {
 			"local": {"at": [217.75, -6, -2.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing: draw them in place at full size, every exit in its direction): The Bed Chamber (17889) one storey under the Living Chamber. Undo: drop the fornost-houses spec's lines and rejections (the user, 2026-10-11) (tools/place_by_hand.py, fornost-houses)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -3.0, -2.0]},
 			"size": {"cells": [0.5, 1.0], "evidence": "FIX.135 Fornost's small houses at full size (the user, 2026-10-11, choosing; the size its position's evidence gives (tools/place_by_hand.py, fornost-houses)", "in": "local", "origin": "hand"}
@@ -535,9 +481,6 @@
 		"fp:ca3cc1ee7d21": {
 			"local": {"at": [394.0, -24.0, -2.0], "evidence": "8064 Entrance: Naril's Entrance one row north, its way up one cell north of the Patio 8062; the user, 2026-11-16: \"i think this block of room can and should be moved west by 2 rooms. Eastern side may face the consequences, this conneciton is the most important one\" (MAPEDIT.855 at the Grand Hallway 111247; MAPEDIT.856 the same at the Courtyard 8007); \"actually this room and the block east should be moved west by 2 room. Including the upper section\" (MAPEDIT.859 at 8037). Undo: drop this line (the user, 2026-11-16 (MAPEDIT.855, 856, 859: the Last Homely Home west)) (tools/place_by_hand.py, mapedit854-rivendell-shift)", "origin": "hand", "space": "space:rivendell-2", "was": [398.0, -25.0, -2.0]}
 		},
-		"fp:cab2a5c517f6": {
-			"elevation": 1.3
-		},
 		"fp:ccc33e1c75a7": {
 			"local": {"at": [184.0, -131.25, 1.0], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062: \"place this room closer to its room below. I mean, real close.\"): the Hatch stands in the half cell directly over The Tunnel 110064 (its way down, 184,-131.75), a storey up, and In the Well 110063 north of it (the Hatch's way north) with it; they stood at 186,-130 and 186,-129, two cells away. Undo: drop this line (the user, 2026-11-14/15 (mapedit requests 809 at the Catacombs; batch mapedit-1115)) (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "origin": "hand", "space": "space:the-catacombs", "was": [186.0, -129.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.809 (the user, 2026-11-14, at The Hatch in the Tunnel 110062; the size its position's evidence gives (tools/place_by_hand.py, hand-20261115-catacombs-hatch)", "in": "local", "origin": "hand"}
@@ -570,17 +513,11 @@
 			"elevation": 2.0,
 			"local": {"at": [241.0, -104.0, 0.0], "evidence": "FIX.67 (the user, 2026-10-04; streets are the skeleton) the Westhill block two cells south, so that Entrance to the Westhill (117667) meets Hill Road Passage (117666) and Bree's two parts join without a gap: Grand Hall of Eriador, moved with it (+0, -2) (the user, 2026-10-03) (tools/place_by_hand.py, bree); repointed 2026-11-12 from space:bree into space:grand-hall-of-eriador, the rules' house that now holds the room (fix/stale-hand-lines)", "origin": "hand", "space": "space:grand-hall-of-eriador", "was": [241.0, -102.0, 0.0]}
 		},
-		"fp:d4b50bae526d": {
-			"elevation": 1.5
-		},
 		"fp:d598f124bb36": {
 			"local": {"at": [216.0, -13.0, 3.0], "evidence": "MAPEDIT.607 (the user, 2026-11-13, at The Staircase 3863: \"this room and all upper rooms need to be moved 1n, and NOT to be a miniature\"): Tower at the Gate 17860 a storey over the Sanctuary it is up from, 216,-13; the castle by the gate of Fornost no miniature: its rooms full rooms of Fornost Erain, the whole castle one cell north of MMapper's rows, the two rows 219..221,-12 and -13 squeezed into one row of cells (-12), so the south row (-14) and the stair tower take the freed row -13. Undo: drop this line (spec fornost-hand-20261114) (the user, 2026-11-13 (mapedit requests 599-616 at Fornost; batch 1 of 2026-11-14)) (tools/place_by_hand.py, fornost-hand-20261114)", "origin": "hand", "space": "space:fornost-erain", "was": [216.0, -14.0, 3.0]}
 		},
 		"fp:d612ea89e2cc": {
 			"local": {"at": [217.0, -189.0, 3.0], "evidence": "MAPEDIT.567: Off the Tower-roof 11587 (east of the Tower-Roof 11586) moves with it, one south-west, so the way east still meets. Undo: drop this line (the user, 2026-11-07..17 (mapedit requests 488, 566, 567, 921 at Tharbad; pack-1119)) (tools/place_by_hand.py, hand-20261119-tharbad)", "origin": "hand", "space": "space:tharbad", "was": [218.0, -183.0, 1.0]}
-		},
-		"fp:d747145058cf": {
-			"elevation": 1.8
 		},
 		"fp:d7f90ba71ecc": {
 			"local": {"at": [592.0, -52.0, 0.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 112300 Cavernous Crossing, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, cavern-112300)", "origin": "hand", "space": "space:dark-cave", "was": [591.0, -52.0, 0.0]}
@@ -598,9 +535,6 @@
 		},
 		"fp:de5cc9760e37": {
 			"house_in_place": {"icon": "house", "with": "fp:de5cc9760e37"}
-		},
-		"fp:df3980414bb4": {
-			"elevation": 1.3
 		},
 		"fp:e1093a36545b": {
 			"local": {"at": [190.0, -140.0, -3.0], "evidence": "MAPEDIT.340 (the user, 2026-11-07, \"at least up to this room, everything is an instance\"): a room of the one instance (the Pillar Room, the Noble Rooms, the Sacrificial Hall, the Wightlord's Chamber, the Treasure Chambers and the Underground Beach stand on the deepest storey, beyond the Catacombs' pillar halls, in their world order). Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [191.0, -140.0, -3.0]}
@@ -642,9 +576,6 @@
 		"fp:ef5a67d61a61": {
 			"local": {"at": [182.0, -135.0, -3.0], "evidence": "MAPEDIT.514 (the user, 2026-11-07, at The Entrance to the Cave 101468: \"this rooms are ALSO part of the instance\"): The End of the Tunnel (101450), a room of the cave behind the Catacombs (14 rooms, 101450-101468, whose one way out is the Entrance's north to The Catacombs by the Broken Door 17504), in the instance on the Catacombs' storey -3, its MMapper layout kept and shifted so that the Entrance stands right south of 17504. Undo: drop this line (spec hand-20261107-barrows) (the user, 2026-11-07 (mapedit batch 1107 B, MAPEDIT.335-344)) (tools/place_by_hand.py, hand-20261107-barrows)", "origin": "hand", "space": "space:the-catacombs", "was": [182.0, -136.0, -3.0]}
 		},
-		"fp:f014eda5b9dc": {
-			"elevation": 1.0
-		},
 		"fp:f348d5557f21": {
 			"elevation": 0.0
 		},
@@ -656,12 +587,6 @@
 		},
 		"fp:fb6dab6fee0c": {
 			"house_in_place": {"icon": "house", "with": "fp:b362b1a6fa8f"}
-		},
-		"fp:fb8f4a37b405": {
-			"elevation": 1.5
-		},
-		"fp:fbcd8f633b7c": {
-			"elevation": 3.4
 		},
 		"fp:fbd3e3338a45": {
 			"local": {"at": [21, -77.25, 0.0], "evidence": "FIX.59: A Luxurious Pipeweed Lounge, north of A Grand Foyer (1763), keeps the south half of its cell; Armazac's Home takes the north half (the user, 2026-10-03) (tools/place_by_hand.py, grey-havens)", "origin": "hand", "space": "space:the-grey-havens", "was": [21.0, -77.0, 0.0]},
@@ -1178,6 +1103,10 @@
 		},
 		"mume:10783554": {
 			"position": {"at": [246.0, -79.0, 0.0], "evidence": "MAPEDIT.316 (the user, 2026-11-01, of Old East Road 3443: \"we can actually move a block of rooms to the north here. this room, room 3443 and all rooms to the south west of it. up to rooms 3433, and 4602. All this rooms may just be shifted 1n to close the gap with jumps between rooms\"): The Lower Forest 4633 one north (246,-80) to (246,-79), in the block south-west of 3443 from 3433 and 4602 to 3443; the jumps 3432-3433, 3431-4602 and 3449-3450 close to steps. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [246.0, -80.0, 0.0]}
+		},
+		"mume:10809842": {
+			"local": {"at": [496.75, -182.0, 2.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Vacant Den's (123141) way west climbs a storey to the Cleft in the Stairs (115783) across the east wall of the Broken Stairs (115782) under it, which has no exit (over_ways 115782:east over 123141:west). The Broken Stairs drawn half a cell wide in the west half of the stair's cell (x 496.5..497): still under the Cleft (115783, its way up) and over the Rough Steps (115753, its way down); the Den's way west now climbs over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:dol-guldur", "was": [497.0, -182.0, 2.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
 		},
 		"mume:10825691": {
 			"house_in_place": {"icon": "house", "with": "mume:10825691"}
@@ -3165,6 +3094,10 @@
 		"mume:1399634": {
 			"boundaries": {"east": "rock"},
 			"door_looks": {"east": "inlay"}
+		},
+		"mume:13998700": {
+			"local": {"at": [214.0, -189.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the one-way down off the roof (11581 High above the City, north) lands in the Old Tower Street (11541) through its south face, which stood on the Grocery's (11537) north wall, which has no exit (over_ways 11537:north over 11541:south). The Grocery drawn half a cell deep in the south half of its cell (y -189.5..-189): its ways west into Main Street (11539) and south into Chapman's Lane (11578) kept, the roof (11581) still over it; the way down from the roof now lands on the free half cell, the Grocery's north wall half a cell from the street. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:tharbad", "was": [214.0, -189.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
 		},
 		"mume:14000343": {
 			"elevation": 9.2,
@@ -6337,6 +6270,10 @@
 			"position": {"at": [444.0, -60.0, 0.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16): \"move the room 8223 and all its zone to the south one west\": Mountain Peak (MAPEDIT.45, the user's walk of 2026-10-16 (\"Fix what i mentioned here\")) (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand", "was": [445.0, -60.0, 0.0]},
 			"size": {"cells": [1.0, 1.0], "evidence": "MAPEDIT.45 round 4 (the user, 2026-10-16); the size its position's evidence gives (tools/place_by_hand.py, noc-mapedit38)", "origin": "hand"}
 		},
+		"mume:4162968": {
+			"local": {"at": [220.25, -137.0, -1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Pool of Swirling Water's (122730) way east, to the Dripping Tunnel (121064) north-east of it, ran across the west wall of the Damp and Dark Passage (121065), which has no exit (over_ways 121065:west over 122730:east). The passage drawn half a cell wide in the east half of its cell (x 220..220.5): its ways north into 121064 and south into the Wet Curving Passage (121066) kept; the pool's way east now leaves over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:underground-river", "was": [220.0, -137.0, -1.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+		},
 		"mume:4169516": {
 			"local": {"at": [292.0, -194.0, 1.0], "evidence": "MAPEDIT.537/538 (the user at 13304: \"13326 also needs to be placed U and W of this room 13304\"; \"the rest follows geometry\"): straight over the Emporium (13313), its way down (the user, 2026-11-09; plan storage-notes B2, coordinator 2026-11-10) (tools/place_by_hand.py, hand-20261110-b2-ost-in-edhil)", "origin": "hand", "space": "space:ost-in-edhil", "was": [287.0, -194.0, 1.0]},
 			"note": "FIX.160 (the user, 2026-10-10): the ruined catacomb stands as this room's way down, one of the eleven catacomb rooms (docs/tasks/backlog/fixes/FIX.160.md); provenance written by FIX.797 step 3b from the ticket (the line had none)",
@@ -7000,9 +6937,17 @@
 			"local": {"at": [24.5, -38.5, -2.0], "evidence": "the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285: Zaram Durinul 66 from storey -1 to -2: the great cavern one storey under the homes street, as its words have it (from 63: \"fifty feet or so above you there is a large opening in the south wall\"; street 97310/97311: \"no wall to the north, only an opening into an enormous cavern\"); the grand hall and west quarter on the cavern floor, the lower city and Felak-Azan one storey further down under it (readings/blue-mountains-halls-2026-11-15/levels-and-room-size-2026-11-24.md); then Gabil Felak at its size (the user, 2026-11-28: \"we should always try to solve size with well size. Scale is last resort\", ADR 0089): the cavern's 4 x 3 rooms at 2 x 2 cells each, the space round it stretched evenly (west 2, east 2, north 3 cells; rooms across the stretch widen), on the cavern storey and every storey under it, the mountains' upper floors and the spiral's base with their rooms; every way still meets (the user, 2026-11-24 (via the Coordinator): \"Let me check. If the layout suggest so - let it be\"; FEAT.285) (tools/place_by_hand.py, bm-halls-levels)", "origin": "hand", "space": "space:the-dwarven-halls-of-the-blue-mountains", "was": [24.0, -40.0, -1.0]},
 			"size": {"cells": [2.0, 2.0], "evidence": "the user, 2026-11-24 (via the Coordinator); the size its position's evidence gives (tools/place_by_hand.py, bm-halls-levels)", "in": "local", "origin": "hand"}
 		},
+		"mume:5314061": {
+			"local": {"at": [106.0, -209.0, 14.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Dark Tunnel climbs a storey over the Dark Sloping Passage (36324): its ways 37347 south and 37342 north both rise to the Dark Tunnel (37343) above the passage, across the passage's north and south walls, which have no exit (over_ways 36324:north over 37347:south, 36324:south over 37342:north). The passage drawn a quarter cell deep across the middle of its cell (y -209.125..-208.875): its ways east (36323) and west (37317) kept, still under 37343; the tunnel's two stairs now climb over the free strips either side. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:moria", "was": [104.0, -164.0, 0.0]},
+			"size": {"cells": [1.0, 0.25], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+		},
 		"mume:5316867": {
 			"position": {"at": [52.0, -86.75, 0.0], "evidence": "MAPEDIT.568: River Mouth (110714) the north half of its cell, Broad Pier (110637) the south half where it reaches into the river mouth, so that the river mouth's way south meets the pier across the half's line; its ways north (110684), east (Estuary 110685) and west (Shallow Shoreline 110704) still meet across their sides (the user, 2026-10-04) (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand", "was": [52.0, -87.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.568; the size its position's evidence gives (tools/place_by_hand.py, lhun-village-bridge)", "origin": "hand"}
+		},
+		"mume:531971": {
+			"local": {"at": [121.25, -208.0, 14.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Dimrill Road's (37308) way east, down to the Dimrill Road (37307) two storeys lower, ran across the west wall of the Dwarven Road (37267), which has no exit (over_ways 37267:west over 37308:east). The Dwarven Road drawn half a cell wide in the east half of its cell (x 121..121.5): its ways north (37268) and south (37266) kept; the Dimrill Road's way east now leaves over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:moria", "was": [119.0, -158.0, 0.0]},
+			"size": {"cells": [0.5, 1.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
 		},
 		"mume:5334296": {
 			"place": {
@@ -8681,6 +8626,10 @@
 		"mume:8190386": {
 			"local": {"at": [369.0, -132.0, -2.0], "evidence": "the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\": moved out of the way of 118889, 118902, 118907, its direction from every room kept (the user, 2026-11-24: \"how big is this cavern really? lets make it proper size, make space on the map, move this and that out, place the cavern\") (tools/place_by_hand.py, abr-troll-caverns)", "origin": "hand", "space": "space:the-troll-caves", "was": [370.0, -132.0, -2.0]}
 		},
+		"mume:8203996": {
+			"local": {"at": [105.5, -205.75, -6.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): A Damp Side Passage's (37926) way south, to A Damp Side Passage (37927) further south-west, ran across the north wall of A Long Corridor (37921), which has no exit (over_ways 37921:north over 37926:south). The corridor drawn half a cell deep in the south half of its cell (y -206..-205.5): its ways west (37922) and east (37920) kept; the side passage's way south now leaves over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:moria", "was": [91.0, -234.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+		},
 		"mume:8208183": {
 			"position": {"at": [309.0, -175.0, -1.0], "evidence": "arrow census A043 (2026-10-10): the part shifted by [-2, -5, -1] into free cells [arrow:A043, move; removes 2 arrows (12926 down->12929, 12929 up->12926); undo: take the lines tagged arrow:A043 out of tools/place_by_hand/arrows.json and run tools/place_by_hand.py apply tools/place_by_hand/arrows.json] (the user, 2026-10-10: \"Ship the fix, skip the doubtful for now\"; \"this is very much desired movement\") (tools/place_by_hand.py, arrows)", "origin": "hand", "was": [311.0, -170.0, 0.0]}
 		},
@@ -9233,6 +9182,10 @@
 			"local": {"at": [96.0, -204.25, -7.0], "evidence": "from ways reading U018 (readings_ways.json, retired 2026-10-24): readings:moria-ways: U018 (mume:9052527 up mume:6694919): The text is plain: from the bifurcation a nearly vertical shaft leads down to A Dark Passage, which both maps draw level with it (z -104) one cell east; how deep is not said, so one storey or more will do. Fix: Lower A Dark Passage (9052527) from Pandora (300,-76,-104) to a storey or more under the bifurcation, under its cell (299,-76); with U014's change that puts it near z -109, and its south way to The Copper Road (13125421) and east way to A Dark Passage (12101690) then come down with it or slope. [from (97, -204.25) at -13.8 to (96, -204.25) at -29.9, units over the main floor; Pandora's line: pandora:mume2015:16244]", "origin": "reading", "space": "space:moria", "was": [97.0, -204.25, -3.0]},
 			"note": "from ways reading U018 (readings_ways.json, retired 2026-10-24): elevation"
 		},
+		"mume:906363": {
+			"local": {"at": [322.0, -71.75, -3.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): the Bend in a Wide Tunnel's (123180) way north climbs to At an Accumulation of Debris (123179) across the south wall of A Blind Alley-way (123178) under it, which has no exit (over_ways 123178:south over 123180:north). The alley drawn half a cell deep in the north half of its cell (y -72..-71.5): still under the debris (123179, its way up) and west of A Rocky Junction (123176, its way east); the bend's way north now climbs over the free half cell. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:the-last-bridge-fortress", "was": [322.0, -72.0, -3.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
+		},
 		"mume:9079284": {
 			"position": {"at": [250.0, -65.75, 0.0], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"): On a Ridge 17763 stays in its cell (250,-66), the north half, 17764 in the south half. Undo: drop this line (spec hand-20261101-east-road) (the user, 2026-11-01 (mapedit batch 2026-11-01, group D)) (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand", "was": [253.0, -63.0, 0.0]},
 			"size": {"cells": [1.0, 0.5], "evidence": "MAPEDIT.314 (the user, 2026-11-01, \"User layout for 314/316\"); the size its position's evidence gives (tools/place_by_hand.py, hand-20261101-east-road)", "origin": "hand"}
@@ -9421,6 +9374,10 @@
 		},
 		"mume:9385902": {
 			"local": {"at": [513.0, -173.0, 1.0], "evidence": "MAPEDIT.73 round 2 (the user, 2026-10-19: \"Opps. Actually 115523 does not have to be above the room i mentioned previously. No need to scale it, no need to squeeze the western rooms. Just place them naturally, they fit.\"): the wall walk on its cells, storey 1 over row -173 from 115518 (over 115517) to 115524 (over 115525); 115521, the platform above the gate, over 115477 (the user, 2026-10-18 (fix10 walk of main baa487dbc)) (tools/place_by_hand.py, fix10)", "origin": "hand", "space": "space:trail-in-the-camp", "was": [513.0, -173.0, 1.0]}
+		},
+		"mume:938608": {
+			"local": {"at": [44.0, -84.25, 0.0], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"): An Old Statue's (108329) way south, out of the Elven Village, ran across the north wall of the Home of the Old Elven Mage (1621), which has no exit (over_ways 1621:north over 108329:south). The Home drawn half a cell deep in the south half of its cell (y -84.5..-84): its only way, east into the Small Cobblestone Street (1615), kept; the statue's way south now leaves over the free half cell, the Home's north wall half a cell from it. Undo: drop this line. (Fix.834 worker, Fable call A 2026-12-03) (tools/place_by_hand.py, fix834-layout-3)", "origin": "hand", "space": "space:the-grey-havens", "was": [44.0, -84.0, 0.0]},
+			"size": {"cells": [1.0, 0.5], "evidence": "FIX.834 (Fix.834 worker, 2026-12-04; Fable call A 2026-12-03, \"the wall stays, the layout is wrong\"); the size its position's evidence gives (tools/place_by_hand.py, fix834-layout-3)", "in": "local", "origin": "hand"}
 		},
 		"mume:9399081": {
 			"position": {"at": [456.0, -54.0, 0.0], "evidence": "MAPEDIT.36 first pass (geometry only, the user's advice to follow): Trail through the Mountains (MAPEDIT.36, the user, 2026-10-16: \"8239, 8238 and 8237 need to move 2 rooms to the north ... All rooms in the line 8258 and literally all room east of it and south of it move north ... where needed and possible rooms that are there to the north at the moment, need to get squeezed, get UNDER the rooms upwards ... Just move bulks somehow, I will give advices\") (tools/place_by_hand.py, noc-shift-mapedit36) (MAPEDIT.75, the user, 2026-10-19: \"keep the mainland; move the High Pass island 1 north instead of 2, Sharp Bend and 8349 back to MMapper's places, the south island 4 north\")", "origin": "hand", "was": [456.0, -55.0, 0.0]}

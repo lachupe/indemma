@@ -1197,8 +1197,7 @@ func lay_looks(edge: EdgeWay) -> void:
 		if edge.arch.is_empty() and edge.door.is_empty() and edge.portal.is_empty() and edge.passage != "water" \
 				and not EdgeRules.portal_way(catalogue, room, side):
 			var reading: Dictionary = RoomFacts.way_reading(catalogue, overlay, room, side)
-			var patch: Dictionary = overlay.resolve(catalogue, room)
-			var arch: Dictionary = DoorLook.arch_of(reading, WallKitRule.culture_of(patch.get("materials"), str(patch.get("culture", ""))),
+			var arch: Dictionary = DoorLook.arch_of(reading, PlacePeople.kit_culture(catalogue, room),
 				str(KitFace.of(catalogue, overlay, room, side).get("kit", "")), str((pair[3] as Dictionary).get("accent", "")) in ["hedge", "trees", "growth"])
 			# A hobbit's hill or a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907): no arch
 			# stands in its way either (FIX.746: 2427's read archway stood 0.25 into the turf of the smial 2431, whose lid never lifts).
