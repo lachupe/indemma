@@ -1761,6 +1761,7 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			view.build_map_room(catalogue, overlay, id)
 			MapProps.build(view, catalogue, overlay)
 			built += 1
+			check_shell_wall_slots(view, id)
 			if view.has_node("Props"):
 				for name: Variant in view.get_node("Props").get_meta("unplaced", []):
 					unplaced += int(RoomProps.kind_of(str(name)) in ["lamp", "torch", "vine", "shackles"])
@@ -1778,6 +1779,21 @@ func check_hung_on_map(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			view.free()
 	print("hung at a wall, sample: %d rooms built, %d pieces hung, %d of their props found no wall; models seen: %s" % [built, hung, unplaced, JSON.stringify(models)])
 	check(hung >= built / 3, "The sample's rooms hang their pieces: %d in %d rooms" % [hung, built])
+
+## Every wall slot of a cave shell's room stands in its hollow, its keep off the rock, or is none (PropSlots.wall_slot(), the one builder;
+## FIX.667: the lamps set along the walls of the Excavated Tunnel 113517 stood at the cell's wall, 2 to 4 units inside the rock).
+func check_shell_wall_slots(view: MapRoomView, id: String) -> void:
+	var field: CaveRoomField = CaveRoomField.of(view)
+	if field == null:
+		return
+	for side: int in range(view.normals.size()):
+		for offset: float in [-6.0, -3.0, 0.0, 3.0, 6.0]:
+			var slot: Dictionary = PropSlots.wall_slot(view, view.normals[side], offset, PropSlots.ROUGH_INSET)
+			if slot.is_empty():
+				continue
+			var at: Vector3 = slot["position"]
+			check(field.depth_at(at.x, at.z) >= CaveRoomField.WALL_KEEP - 0.01,
+				"A wall slot of shell room %s (side %d, %.0f along) stands in its hollow: %.2f in" % [id, side, offset, field.depth_at(at.x, at.z)])
 
 ## Nothing mounted on a wall hangs where no wall stands (TODO MAPEDIT.18; the user, 2026-10-08, from End of the Worn
 ## Trail: "Hanging items (torch, stone blocks) on the left side, previous room"): the two carved reliefs and the torch
