@@ -40,14 +40,13 @@ minimap" (ADR 0235).
 
 quick_gate; the capture sets named above, judged by a verifier against this table.
 
-## Question for the user
+## Answer 2026-12-04
 
-- Point 6, the avatar's bars before MUME has sent any figures (offline): recommended, keep the empty troughs with the
-  dash in the hit points bar (the dash is the HUD's one "not known yet" mark, and online it lasts a second); or a dim
-  word in the trough ("no figures yet"); or hide the three bars until the first figures come.
-- Point 4, the creation form still scrolls at 1280x1040 (its stage is 440 px tall; the form beside it ends at Body,
-  leaving about 190 px empty): recommended, move the Discovery section into that empty space under Body, so the whole
-  form fits without a scroll; or keep FEAT.436's order (identity, appearance, then Discovery below) and the scroll.
+The user, on the two questions of slice 1 (relayed by the coordinator):
+- Point 6, the avatar's bars before MUME has sent any figures (offline): "Keep the dash (Recommended)". No change: the
+  empty troughs with the dash in the hit points bar stay; settled by the user.
+- Point 4, the creation form scrolling at 1280x1040: "Move it beside (Recommended)". The Discovery section moved under
+  Body, beside the 440 px figure preview, so the whole form fits at 1040 tall with no scroll.
 
 ## Handoff / resume
 
@@ -70,10 +69,10 @@ Slice 1 (2026-12-04, branch fix/ui-minors-857): the 13 points, at their sources.
   bare level (level_word()), its class standing under the name.
 - 4 Creation: the "Discovery" words at the section's first line (add_field(tall)); a choice row's picker right after
   its words, both choice rows' pickers in one line (DiscoverySection.choice_row()); one row of portrait cards in sight.
-  The form still scrolls at 1040 tall: question above.
+  The form still scrolled at 1040 tall: see the answer and slice 2.
 - 5 Portrait cards: no caption (the catalogue's variation number counts within a class: "2, 2, 1"); the tooltip names
   the portrait.
-- 6 Offline bars: question above.
+- 6 Offline bars: see the answer (keep the dash).
 - 7 Sheet purse against the bar: the theme's ScrollContainer gap (metrics margins.scroll_bar, 6 px; UiTheme.write() and
   assets/ui/hud_theme.tres), for every scroll body.
 - 8 Sheet "o —": the lead names the character from its profile (its MUME character, else the profile's name) until
@@ -87,4 +86,11 @@ Slice 1 (2026-12-04, branch fix/ui-minors-857): the 13 points, at their sources.
 - 13 Trophies' two Refresh: the empty line names Refresh only while Refresh can be pressed.
 Checks: shop_window_smoke (purse word, total), inventory_layout_smoke (profile name), character_sheet_smoke (purse clear
 of the bar), settings_window_smoke (Reset palette in the control column), trade_windows_smoke (Refresh named only
-while on). Next: the user's two answers, then the capture sets.
+while on).
+
+Slice 2 (2026-12-04, branch fix/ui-minors-857): the user's answers. Point 4: Discovery and the start's rows (Start from,
+Profile, Copy and its note) stand in the creation form's grid under Body, beside the stage; the "Discovery and settings"
+heading went with them. The start's rows moved too: with only Discovery beside the stage, the estimate left the form a
+few pixels from its room at 1040 tall. A choice row's words take what its picker leaves and wrap in the narrow column.
+Point 6: settled by the user, no change. Check: profile_creation_smoke, the form needs no scroll at 1280x1040 and
+the Discovery section stands beside the stage. All 13 points done or settled. Next: the capture sets.

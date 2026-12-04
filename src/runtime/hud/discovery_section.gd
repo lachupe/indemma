@@ -11,8 +11,8 @@ var minimap := OptionButton.new()
 var secrets_early := CheckBox.new()
 var signs_early := CheckBox.new()
 var door_names := OptionButton.new()
-## The width of a choice row's words (its picker starts after them): the longest, "Door names in commands", fits.
-const CHOICE_WORDS: float = 180.0
+## A choice row's picker: as wide as its longest choice needs at the small size, no wider (the column is narrow).
+const PICKER_WIDTH: float = 124.0
 
 var _minimap_label: Label
 var _door_names_label: Label
@@ -43,15 +43,16 @@ func _init() -> void:
 func choice_row(under: VBoxContainer, words: String, picker: OptionButton, choices: PackedStringArray) -> Label:
 	var row := HBoxContainer.new()
 	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, &"text")
-	# The words a fixed width, the picker right after them: not the picker at the far end of a wide row with its words
-	# floating at the other (the picture verdict of 2026-12-03, FIX.857 point 4); the choice rows' pickers line up.
-	label.custom_minimum_size.x = CHOICE_WORDS
+	# The section stands in the narrow column beside the creation form's stage (FIX.857 point 4): the words take what the
+	# picker leaves and wrap there, the picker at the row's end, the choice rows' pickers in one line.
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
 	for choice: String in choices:
 		picker.add_item(choice)
 	picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	picker.custom_minimum_size.x = 150.0
-	picker.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	picker.custom_minimum_size.x = PICKER_WIDTH
+	picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	HudStyle.keep_keys_away(picker)
 	row.add_child(picker)
 	under.add_child(row)
