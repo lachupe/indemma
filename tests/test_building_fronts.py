@@ -714,8 +714,21 @@ class Outside(unittest.TestCase):
         row = self.lay_all([front], fine.copy(), classes_wet=wet)[0]
         self.assertTrue(row.get("no_ground") or row.get("inside"), row)
         self.assertNotIn("footprint", row if row.get("no_ground") else {})
+        # decided by the size the row is laid at, the model the game draws: a hand's 14 laid no wider than CLASS_WET_LARGEST keeps off the water
+        # too (bake1204: 1151 E's Shelter, its hand 12.48 drawn at 7.8, stood on 25 water points); one laid wider is not asked
         wide = dict(front, hand={"width": 14.0, "depth": 6.0})
-        self.assertNotIn(bf.WATER_UNDER, self.lay_all([wide], fine.copy(), classes_wet=wet)[0].get("no_ground", ""))
+        laid = self.lay_all([wide], fine.copy(), classes_wet=wet)[0]
+        if max(float(laid.get("width", 0.0)), float(laid.get("depth", 0.0))) <= bf.CLASS_WET_LARGEST:
+            self.assertTrue(laid.get("no_ground") or laid.get("inside") or laid.get("moved"), laid)
+        else:
+            self.assertNotIn(bf.WATER_UNDER, laid.get("no_ground", ""))
+        # the rule is the laid size's (reads_class_water()): 1151 E's Shelter, its hand 12.48 x 12.46, laid 7.8 x 7.79
+        self.assertTrue(bf.reads_class_water({"width": 7.8, "depth": 7.79, "hand": {"width": 12.48, "depth": 12.46}}))
+        self.assertFalse(bf.reads_class_water({"width": 12.48, "depth": 7.0}))
+        town = dict(front, hand={"width": 14.0, "depth": 14.0}, piece="house")
+        big = self.lay_all([town], np.full(SHAPE, 15.0, np.float32), classes_wet=wet)[0]
+        if max(float(big.get("width", 0.0)), float(big.get("depth", 0.0))) > bf.CLASS_WET_LARGEST:
+            self.assertNotIn(bf.WATER_UNDER, big.get("no_ground", ""))
         self.assertFalse(bf.class_wet(None, SHAPE).any())
 
     def test_a_deck_rooms_front_stands_at_its_deck(self):
