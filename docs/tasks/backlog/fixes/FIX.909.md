@@ -1,11 +1,14 @@
 ---
 id: "FIX.909"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "3c993c099c0f 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.909 — layout_pipeline_smoke red since way-records-795: the test's reference loader did not set the loader's way-records meta
