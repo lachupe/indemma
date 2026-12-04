@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-04 — Landing refuses a verified world the store does not record yet, and a text landing no longer pays the fact-registry check.
+
 ## 2026-12-04 — Landing tools: an unverified fresh world is refused, the fact registry is checked after each merge (FIX.900)
 
 ## 2026-12-04 — the side stage's hand lines answer in the bake's one hand receipt book (hand_receipts.json), not a second record
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — A house's entrance model now always follows what its words say (a farm, a lodge, a shelter), never an older tool's pick
 
 ## 2026-12-03 — A package stages the tied tickets whose rooms it changed for pictures itself; weak verdicts become retakes; test-only tickets close on their gate (FEAT.468)
-
-## 2026-12-03 — With the built-in MMapper the link mark at the top shows MUME's ping and packet loss ("Connected 28ms and 3%"), with jitter, min and max in its tooltip
