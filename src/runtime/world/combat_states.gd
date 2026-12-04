@@ -87,7 +87,7 @@ static func on_refused(dir: CombatDirector, _event: Dictionary) -> void:
 ## check, not a hit and not the knockback) unless it is on the floor or in the saddle, where it does
 ## not jump up to stagger; a refusal that is the mount's makes the mount balk. A failed climb ("you
 ## fall down, hurting yourself") is a fall, and the figure gets up again after CLIMB_FALL_SECONDS;
-## being thrown ("ZBLAM!") knocks the player out of the saddle onto the ground, like a bash. A few
+## being thrown ("ZBLAM!") is such a fall too, out of the saddle (MUME lets the player walk at once). A few
 ## words float beside the player and go on the room panel's line. The engaged refusal is
 ## on_refused()'s.
 static func on_move_refused(dir: CombatDirector, reason: String, obstacle: String, _event: Dictionary) -> void:
@@ -104,8 +104,7 @@ static func on_move_refused(dir: CombatDirector, reason: String, obstacle: Strin
 		"thrown":
 			# The knockdown takes the rider out of the saddle (EntityView.act()); Room.Chars and
 			# Char.Vitals have the last word on whether they are back on (RoomOccupants).
-			if not dir._own_dead:
-				dir.knock_down_actor()
+			dir.fall_actor()
 		"climb-failed":
 			dir.fall_actor()
 		_:
