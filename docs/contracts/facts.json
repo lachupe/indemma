@@ -3849,7 +3849,7 @@
    "sees": "every look, place and reading the overlay layers state for a room, as a load has them: the shipped layers merged field by field, their room keys translated to the map's ids",
    "stage": "1-2 hand and found layer",
    "owner": "src/shared/map/overlay_io.gd:merge_layer",
-   "record": "user://cache/products/overlay/<stamp>.bin (OverlayCompiled, a LoadProduct; a release: data/world/overlay.bin)",
+   "record": "user://cache/products/overlay/<stamp key>-<binding tag>.bin (OverlayCompiled, a LoadProduct: the stamp never names the map, the header holds the binding of every key to the map's ids; a release: data/world/overlay.bin)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
     "src/shared/core/load_product.gd",
@@ -3860,8 +3860,7 @@
     {
      "pattern": "^[^#]*\\bMapOverlay\\.layer\\(",
      "allow": [
-      "src/shared/map/overlay_io.gd",
-      "tools/overlay_split_probe.gd"
+      "src/shared/map/overlay_io.gd"
      ],
      "known": [],
      "removed_by": "PERF.51"
@@ -3870,7 +3869,7 @@
    "guards": [
     "tests/overlay_compiled_smoke.gd"
    ],
-   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp)",
+   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp; a key bound otherwise breaks the binding; a file found wrong is removed)",
    "ticket": "PERF.51",
    "state": "settled"
   }

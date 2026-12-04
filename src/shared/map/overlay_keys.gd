@@ -22,31 +22,22 @@ const SERVER_PREFIX: String = RoomKey.SERVER_PREFIX
 ## and wins over one under the map id, and that wins over one under the fingerprint, since a line under
 ## the map id in a file already keyed by fingerprints is a later word, from a tool that still writes map
 ## ids. The frames of its position and size are bound as a space's id is (SpaceIds.bound_space_id()).
-static func bind_rooms(candidate: Dictionary, catalogue: MapCatalogue) -> void:
+##
+## `table`, where a Dictionary, is given every key bound and what it was bound to (note_binding(); OverlayCompiled keeps it
+## as the binding the compiled overlay holds for, PERF.51).
+static func bind_rooms(candidate: Dictionary, catalogue: MapCatalogue, table: Variant = null) -> void:
 	var rooms: Dictionary = candidate.get("rooms", {})
 	var bound: Dictionary = {}
 	var ranks: Dictionary = {}
 	for key: String in rooms:
 		var entry: Dictionary = (rooms[key] as Dictionary).duplicate(true)
-		var target: String = key
-		var rank: int = 1
-		if key.begins_with(SERVER_PREFIX):
-			rank = 2
-			var server: String = key.trim_prefix(SERVER_PREFIX)
-			var id: String = str(catalogue.server_ids.get(server, "")) if catalogue != null else ""
-			if not id.is_empty():
-				target = id
-				entry["server_id"] = server
-		elif SpaceIds.stored_key(key):
-			rank = 0
-			target = SpaceIds.bound_key(key, catalogue)
-			# A line keyed by the room's fingerprint before it had a MUME id, read against a map where it has
-			# one: the line now records that id, so the next save writes it under `mume:` (portable()).
-			if target != key and catalogue != null and catalogue.rooms.has(target):
-				var gained: String = str(catalogue.rooms[target].get("server_id", ""))
-				if not gained.is_empty():
-					entry["server_id"] = gained
-		bind_frames(entry, catalogue)
+		var binding: Array = room_binding(key, catalogue)
+		var target: String = binding[0]
+		if not str(binding[1]).is_empty():
+			entry["server_id"] = binding[1]
+		var rank: int = binding[2]
+		note_binding(table, ROOM, key, [target, binding[1]])
+		bind_frames(entry, catalogue, table)
 		if not bound.has(target):
 			bound[target] = entry
 			ranks[target] = rank
@@ -58,22 +49,77 @@ static func bind_rooms(candidate: Dictionary, catalogue: MapCatalogue) -> void:
 			bound[target] = entry
 	candidate["rooms"] = bound
 
+## What bind_rooms() makes of one room key: [the map id (or the key, where this map cannot place it), the server id the
+## entry then records ("" for none), its rank]. `mume:<server id>` by the game's id (rank 2, recording it); `fp:` and
+## `local:` keys by SpaceIds.bound_key() (rank 0), recording the MUME id the room has gained here; a map id as it is (1).
+static func room_binding(key: String, catalogue: MapCatalogue) -> Array:
+	if key.begins_with(SERVER_PREFIX):
+		var server: String = key.trim_prefix(SERVER_PREFIX)
+		var id: String = str(catalogue.server_ids.get(server, "")) if catalogue != null else ""
+		return [id, server, 2] if not id.is_empty() else [key, "", 2]
+	if SpaceIds.stored_key(key):
+		var target: String = SpaceIds.bound_key(key, catalogue)
+		# A line keyed by the room's fingerprint before it had a MUME id, read against a map where it has
+		# one: the line now records that id, so the next save writes it under `mume:` (portable()).
+		var gained: String = ""
+		if target != key and catalogue != null and catalogue.rooms.has(target):
+			gained = str(catalogue.rooms[target].get("server_id", ""))
+		return [target, gained, 0]
+	return [key, "", 1]
+
+## The kinds of binding a load makes (note_binding(), resolve()): a room's key as bind_rooms() binds it, a room key inside
+## a space's entry (SpaceIds.bound_key()), a space's id or a frame (SpaceIds.bound_space_id()), a found layer's room key
+## (found_room()).
+const ROOM: String = "room"
+const KEY: String = "key"
+const SPACE: String = "space"
+const FOUND: String = "found"
+
+## Notes in `table` (where it is a Dictionary) that `key` of `kind` was bound to `value`.
+static func note_binding(table: Variant, kind: String, key: String, value: Variant) -> void:
+	if table is Dictionary:
+		var section: Dictionary = (table as Dictionary).get_or_add(kind, {})
+		section[key] = value
+
+## What a key of `kind` is bound to in `catalogue`, as the bind_*() note it: what a binding table is checked against.
+static func resolve(kind: String, key: String, catalogue: MapCatalogue) -> Variant:
+	match kind:
+		ROOM:
+			var binding: Array = room_binding(key, catalogue)
+			return [binding[0], binding[1]]
+		KEY:
+			return SpaceIds.bound_key(key, catalogue)
+		SPACE:
+			return SpaceIds.bound_space_id(key, catalogue)
+		FOUND:
+			return found_room(key, catalogue)
+	return null
+
+## SpaceIds.bound_space_id(), noted in `table`.
+static func bound_space(id: String, catalogue: MapCatalogue, table: Variant) -> String:
+	var bound: String = SpaceIds.bound_space_id(id, catalogue)
+	note_binding(table, SPACE, id, bound)
+	return bound
+
 ## The same for the `spaces` section: the rooms each space names, adds and takes out, its anchor and its
 ## seed, and its own id where that embeds a room's key. A space named twice in one file, by a map id and by
 ## a fingerprint, is merged as a room is, the map id's entry winning field by field.
-static func bind_spaces(candidate: Dictionary, catalogue: MapCatalogue) -> void:
+static func bind_spaces(candidate: Dictionary, catalogue: MapCatalogue, table: Variant = null) -> void:
 	if catalogue == null:
 		return
 	var spaces: Dictionary = candidate.get("spaces", {})
 	var bound: Dictionary = {}
 	var ranks: Dictionary = {}
-	var translate: Callable = func(room: String) -> String: return SpaceIds.bound_key(room, catalogue)
+	var translate: Callable = func(room: String) -> String:
+		var key: String = SpaceIds.bound_key(room, catalogue)
+		note_binding(table, KEY, room, key)
+		return key
 	for key: String in spaces:
 		var entry: Dictionary = space_keys(spaces[key], translate)
 		# A hand's stored parent (FEAT.83 step 2) is a space's id, bound as one.
 		if entry.get("parent") is String and not str(entry["parent"]).is_empty():
-			entry["parent"] = SpaceIds.bound_space_id(str(entry["parent"]), catalogue)
-		var target: String = SpaceIds.bound_space_id(key, catalogue)
+			entry["parent"] = bound_space(str(entry["parent"]), catalogue, table)
+		var target: String = bound_space(key, catalogue, table)
 		var rank: int = 1 if target == key else 0
 		if not bound.has(target):
 			bound[target] = entry
@@ -126,9 +172,9 @@ static func space_keys(entry: Dictionary, translate: Callable) -> Dictionary:
 	return result
 
 ## The space a room's `local` names (its place and size there), bound as space ids are.
-static func bind_frames(entry: Dictionary, catalogue: MapCatalogue) -> void:
+static func bind_frames(entry: Dictionary, catalogue: MapCatalogue, table: Variant = null) -> void:
 	if entry.get("local") is Dictionary and (entry["local"] as Dictionary).get("space") is String:
-		entry["local"]["space"] = SpaceIds.bound_space_id(str(entry["local"]["space"]), catalogue)
+		entry["local"]["space"] = bound_space(str(entry["local"]["space"]), catalogue, table)
 
 ## The same, written: a copy of the entry with each frame by the key a file keeps.
 static func portable_frames(entry: Dictionary, catalogue: MapCatalogue) -> Dictionary:
@@ -143,11 +189,14 @@ static func portable_frames(entry: Dictionary, catalogue: MapCatalogue) -> Dicti
 ## map id it has here (found_room()), since what SpaceRulesLoad.as_rules() hands the layout is SpaceRules' shape, whose
 ## members are map ids. A key this map cannot resolve stays as it is; as_rules() leaves it out. `retired`, `held` and
 ## `bake` are the tool's and are left as written. Nothing to bind without a catalogue.
-static func bind_found(candidate: Dictionary, catalogue: MapCatalogue) -> void:
+static func bind_found(candidate: Dictionary, catalogue: MapCatalogue, table: Variant = null) -> void:
 	if catalogue == null:
 		return
-	bind_rooms(candidate, catalogue)
-	var room: Callable = func(key: String) -> String: return found_room(key, catalogue)
+	bind_rooms(candidate, catalogue, table)
+	var room: Callable = func(key: String) -> String:
+		var bound: String = found_room(key, catalogue)
+		note_binding(table, FOUND, key, bound)
+		return bound
 	var spaces: Dictionary = candidate.get("spaces", {})
 	var bound: Dictionary = {}
 	for id: String in spaces:
@@ -156,8 +205,8 @@ static func bind_found(candidate: Dictionary, catalogue: MapCatalogue) -> void:
 			entry["own"] = (entry["own"] as Array).map(func(key: Variant) -> Variant: return room.call(key) if key is String else key)
 
 		if entry.get("parent") is String and not str(entry["parent"]).is_empty():
-			entry["parent"] = SpaceIds.bound_space_id(str(entry["parent"]), catalogue)
-		bound[SpaceIds.bound_space_id(id, catalogue)] = entry
+			entry["parent"] = bound_space(str(entry["parent"]), catalogue, table)
+		bound[bound_space(id, catalogue, table)] = entry
 	candidate["spaces"] = bound
 	var facts: Dictionary = candidate.get("facts", {})
 	for fact: String in facts:

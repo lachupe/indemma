@@ -50,6 +50,18 @@ static func write_bytes(path: String, bytes: PackedByteArray) -> Error:
 		return result
 	return DirAccess.rename_absolute(pending, path)
 
+## Marks a file as just used: its first byte written again as it is, which moves its modified time on (the time a cache
+## drops its least recently used files by: LoadProduct.prune()). Nothing in the file changes.
+static func touch(path: String) -> void:
+	var file := FileAccess.open(path, FileAccess.READ_WRITE)
+	if file == null:
+		return
+	if file.get_length() > 0:
+		var first: int = file.get_8()
+		file.seek(0)
+		file.store_8(first)
+	file.close()
+
 ## Opens a download's `.part` file to add to it: at its end, or emptied first when `from_start` (FEAT.424, the launcher).
 ## The part is never the file in use: the caller checks it whole and renames it into place, as write_text() does.
 ## Null when it cannot be opened.

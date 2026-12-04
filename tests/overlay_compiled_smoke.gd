@@ -2,10 +2,12 @@
 extends "res://tests/test_support.gd"
 
 # The shipped overlay is merged once (PERF.51, facts.json "overlay.merged", its one owner OverlayIO.merge_layer()): a load of
-# the shipped layers reads the compiled overlay (OverlayCompiled, a LoadProduct) where its stamp matches, and that
-# compiled overlay is the fresh merge, field by field and type by type, on the real map. Also: a changed input file
-# changes the stamp, a second load reads what the first kept, `data` and `base` are two copies, every key counted as
-# unplaced is one the map cannot place, and a release's check reads a shipped file by its release fields alone.
+# the shipped layers reads the compiled overlay (OverlayCompiled, a LoadProduct) where its stamp matches and its binding
+# holds on the map, and that compiled overlay is the fresh merge, field by field and type by type, on the real map. Also:
+# a changed input file changes the stamp, the stamp never names the map, a key bound otherwise breaks the binding, a
+# second load reads what the first kept, `data` and `base` are two copies, every key counted as unplaced is one the map
+# cannot place, and a release's check reads a shipped file by its release fields alone. A compiled overlay found wrong
+# is taken away. Run under run.sh (its INDEMMA_CODE_KEY): a script run without it merges fresh (LoadProduct.code_key()).
 #
 #   ./run.sh --headless --script tests/overlay_compiled_smoke.gd -- --map=/path/to/arda.xml
 
@@ -27,9 +29,13 @@ func run() -> void:
 	# The fresh merge: merge_layer() over the layers, no file read or kept.
 	var fresh := MapOverlay.new()
 	var started: int = Time.get_ticks_usec()
-	var merged: Dictionary = OverlayIO.compile_shipped(fresh, layers, map)
+	var merged: OverlayIO.MergeState = OverlayIO.merge_fresh(fresh, layers, map)
 	var fresh_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	check(not merged.is_empty(), "the shipped layers merge: " + fresh.error)
+	check(merged != null, "the shipped layers merge: " + fresh.error)
+	if merged == null:
+		end_test(1)
+		return
+	var product: String = LoadProduct.path_of(OverlayCompiled.PRODUCT, OverlayCompiled.stamp(layers), OverlayCompiled.binding_tag(merged.table))
 
 	# A load, which reads the compiled overlay or makes it; then a second, which must read it.
 	var first := MapOverlay.new()
@@ -45,21 +51,38 @@ func run() -> void:
 	print("  fresh merge %.0f ms, first load %.0f ms (%s), second load %.0f ms" % [fresh_ms, first_ms, first.compiled, second_ms])
 	timing_check(second_ms < fresh_ms, "a load from the compiled overlay (%.0f ms) is faster than the merge (%.0f ms)" % [second_ms, fresh_ms])
 
+	var wrong: bool = false
 	for loaded: MapOverlay in [first, second]:
 		var diffs: Array[String] = []
-		same_strict(loaded.data, merged["merged"], "data", diffs)
-		same_strict(loaded.base, merged["merged"], "base", diffs)
-		same_strict(loaded.found, merged["found"], "found", diffs)
-		same_strict(plain(loaded.sources), plain(merged["loaded"]), "sources", diffs)
-		same_strict(plain(loaded.provenance_paths), plain(merged["provenance_paths"]), "provenance_paths", diffs)
-		same_strict(loaded.provenance_index, merged["provenance_index"], "provenance_index", diffs)
-		same_strict(loaded.unplaced, merged["unplaced"], "unplaced", diffs)
+		same_strict(loaded.data, merged.merged, "data", diffs)
+		same_strict(loaded.base, merged.merged, "base", diffs)
+		same_strict(loaded.found, merged.found, "found", diffs)
+		same_strict(plain(loaded.sources), plain(merged.loaded), "sources", diffs)
+		same_strict(plain(loaded.provenance_paths), plain(fresh.provenance_paths), "provenance_paths", diffs)
+		same_strict(loaded.provenance_index, fresh.provenance_index, "provenance_index", diffs)
+		same_strict(loaded.unplaced, merged.unplaced, "unplaced", diffs)
+		# The warnings of a load are the layers' reading's and then revalidate()'s, made afresh: the reading's come first.
+		var read_warnings: Array = plain(fresh.warnings)
+		if plain(loaded.warnings.slice(0, read_warnings.size())) != read_warnings:
+			diffs.append("warnings: the reading's differ")
 		check(diffs.is_empty(), "the %s load equals the fresh merge field by field (%d differ: %s)" % [
 			"first" if loaded == first else "second", diffs.size(), "; ".join(diffs.slice(0, 12))])
-	# The warnings of a load are the layers' reading's and then revalidate()'s, made afresh: the reading's come first.
-	var read_warnings: Array = plain(merged["warnings"])
-	check(plain(second.warnings.slice(0, read_warnings.size())) == read_warnings,
-		"the compiled overlay gives the layers' reading warnings (%d)" % read_warnings.size())
+		wrong = wrong or not diffs.is_empty()
+	# A compiled overlay found wrong is taken away, so the next load (and the next run of this test) merges afresh.
+	if wrong:
+		LoadProduct.remove(product)
+		print("  removed the compiled overlay found wrong: " + product)
+
+	# The binding: what the file holds for. It holds on the map it was made on, and a key bound otherwise does not.
+	check(OverlayCompiled.holds(merged.table, map).is_empty(), "the binding holds on the map it was made on")
+	var moved: Dictionary = merged.table.duplicate(true)
+	var rooms_bound: Dictionary = moved.get(OverlayKeys.ROOM, {})
+	if not rooms_bound.is_empty():
+		var some_key: Variant = rooms_bound.keys()[0]
+		rooms_bound[some_key] = ["no-such-room", ""]
+		check(not OverlayCompiled.holds(moved, map).is_empty(), "a key bound otherwise breaks the binding")
+	var stamp_now: Dictionary = OverlayCompiled.stamp(layers)
+	check(not var_to_str(stamp_now).contains(map.source_hash), "the stamp never names the map's hash")
 
 	# `data` and `base` are two copies: an edit of the one leaves the other.
 	var some_room: String = ""
@@ -71,12 +94,10 @@ func run() -> void:
 		check(not (second.base["rooms"][some_room] as Dictionary).has("perf51_probe"), "an edit of data does not reach base")
 
 	# Every key counted as unplaced is one the map cannot place, kept in the merge as it was written.
-	var unplaced_total: int = 0
 	var placed_wrongly: Array[String] = []
 	for file: Variant in second.unplaced:
 		var counts: Dictionary = second.unplaced[file]
 		var keys: Array = counts["keys"]
-		unplaced_total += keys.size()
 		check_eq(int(counts["mume"]) + int(counts["fp"]) + int(counts["local"]) + int(counts["spaces"]), keys.size(),
 			"%s: the counts add up to its keys" % file)
 		for key: Variant in keys:
@@ -94,25 +115,23 @@ func run() -> void:
 	check_eq(LoadProduct.key_of({"files": LoadProduct.file_hashes(named)}), LoadProduct.key_of(stamp_before), "the same bytes give the same stamp")
 	check(AtomicFile.write_text(probe, "{\"a\": 2}\n") == OK, "the probe file is changed")
 	check(LoadProduct.key_of({"files": LoadProduct.file_hashes(named)}) != LoadProduct.key_of(stamp_before), "a changed file changes the stamp")
-	var real: Dictionary = OverlayCompiled.stamp(layers, map)
-	check(real.has("code") and real.has("files") and int(real["version"]) == OverlayCompiled.MERGE_VERSION and real["map"] == map.source_hash,
-		"the overlay's stamp names its code, its files, its version and its map")
+	check(stamp_now.has("code") and stamp_now.has("files") and int(stamp_now["version"]) == OverlayCompiled.MERGE_VERSION,
+		"the overlay's stamp names its code, its files and its version")
 
 	# A product's file reads back by its whole stamp, and by its release fields alone where the code or files differ.
 	var shipped: String = test_path("perf51_product.bin")
-	var payload: Dictionary = {"merged": {"rooms": {"1": {"x": 1.5, "v": Vector2(1, 2)}}}, "list": PackedInt32Array([1, 2])}
-	check(LoadProduct.write_file(shipped, "probe", real, payload) == OK, "a product's file is written")
+	var payload: Dictionary = {"rooms": {"mume:1": {"entry": {"x": 1.5, "v": Vector2(1, 2)}, "layers": PackedInt32Array([1, 2])}}}
+	check(LoadProduct.write_file(shipped, "probe", stamp_now, {"version": 1}, payload) == OK, "a product's file is written")
 	var read_diffs: Array[String] = []
-	same_strict(LoadProduct.read_file(shipped, "probe", real, []), payload, "payload", read_diffs)
+	same_strict(LoadProduct.read_file(shipped, "probe", stamp_now, [], Callable()), payload, "payload", read_diffs)
 	check(read_diffs.is_empty(), "a product's payload reads back as written, types kept: %s" % ", ".join(read_diffs.slice(0, 5)))
-	var other_code: Dictionary = real.duplicate(true)
+	var other_code: Dictionary = stamp_now.duplicate(true)
 	other_code["code"] = "another"
-	check(LoadProduct.read_file(shipped, "probe", other_code, []) == null, "another code's stamp does not read it")
-	check(LoadProduct.read_file(shipped, "probe", other_code, OverlayCompiled.RELEASE_FIELDS) != null, "a release reads it by its release fields")
-	var other_map: Dictionary = real.duplicate(true)
-	other_map["map"] = "another"
-	check(LoadProduct.read_file(shipped, "probe", other_map, OverlayCompiled.RELEASE_FIELDS) == null, "a release refuses it for another map")
-	check(LoadProduct.read_file(shipped, "other", real, []) == null, "another product does not read it")
+	check(LoadProduct.read_file(shipped, "probe", other_code, [], Callable()) == null, "another code's stamp does not read it")
+	check(LoadProduct.read_file(shipped, "probe", other_code, OverlayCompiled.RELEASE_FIELDS, Callable()) != null, "a release reads it by its release fields")
+	check(LoadProduct.read_file(shipped, "probe", stamp_now, [], func(_header: Dictionary) -> bool: return false) == null,
+		"a header the reader does not accept is not read")
+	check(LoadProduct.read_file(shipped, "other", stamp_now, [], Callable()) == null, "another product does not read it")
 	end_test(1 if failed else 0)
 
 ## `list` as an untyped Array, to compare lists whose element type is not the point.

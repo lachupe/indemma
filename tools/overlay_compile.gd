@@ -1,16 +1,14 @@
 extends SceneTree
 
-# PERF.51: compiles the shipped overlay for a map ahead of the loads that read it (OverlayCompiled): the stacks the game,
-# the tests and the editor load -- MapOverlay.DEFAULTS whole (a user's own file over them, LayoutPipeline with no edited
-# file), DEFAULTS with its last layer as the edited one (OverlayIO.stack("")) and with the hand layer edited
-# (OverlayIO.stack(MapOverlay.SPACES)). Each is read where its stamp matches and compiled where not; the keys a layer
-# cannot place on this map are listed per layer, counts and keys. Run it once before a test run so that no parallel test
-# compiles (each would, at the first load after a layer changed). With --release=PATH it also writes the release's file
-# for the stack a release loads (DEFAULTS whole): what LoadProduct.shipped_path("overlay") reads in an export.
+# PERF.51: the shipped overlay merged for a map, fresh (OverlayIO.merge_fresh(), merge_layer() over MapOverlay.DEFAULTS):
+# the keys each layer cannot place on this map, counts and keys (the `local:` keys always, every one with --keys), and with
+# --release=PATH the release's compiled file for the stack a release loads (DEFAULTS whole): what
+# LoadProduct.shipped_path("overlay") reads in an export. A tool has no code key (LoadProduct.code_key()), so nothing here
+# reads or keeps the tests' and the game's cache: the tests and the game compile it themselves at their first load.
 #
 #     ./run.sh --headless --script tools/overlay_compile.gd -- --map=$(tools/store_paths.py map) [--keys] [--release=PATH]
 #
-# The compile itself is OverlayIO.load_files()' own (merge_layer(), OverlayIO.compile_shipped()): nothing here merges.
+# Nothing here merges: the compile is OverlayIO's.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -27,21 +25,16 @@ func run() -> void:
 		push_error("the map does not read: " + map.error)
 		quit(1)
 		return
-	var stacks: Array[Array] = [[MapOverlay.DEFAULTS, false], [OverlayIO.stack(""), true], [OverlayIO.stack(MapOverlay.SPACES), true]]
-	var whole: MapOverlay = null
-	for entry: Array in stacks:
-		var layers: Array[String] = []
-		layers.assign(entry[0])
-		var overlay := MapOverlay.new()
-		var started: int = Time.get_ticks_msec()
-		if not OverlayIO.load_files(overlay, layers, map, bool(entry[1])):
-			push_error("the overlay does not load: " + overlay.error)
-			quit(1)
-			return
-		print("%d layers, the last %s: %s, %d ms" % [layers.size(), "edited" if bool(entry[1]) else "shipped too", overlay.compiled,
-			Time.get_ticks_msec() - started])
-		if whole == null:
-			whole = overlay
+	var whole := MapOverlay.new()
+	var started: int = Time.get_ticks_msec()
+	var state: OverlayIO.MergeState = OverlayIO.merge_fresh(whole, MapOverlay.DEFAULTS, map)
+	if state == null:
+		push_error("the shipped layers do not merge: " + whole.error)
+		quit(1)
+		return
+	var payload: Dictionary = OverlayCompiled.pack(state, whole)
+	whole.unplaced = state.unplaced
+	print("%d layers merged in %d ms" % [MapOverlay.DEFAULTS.size(), Time.get_ticks_msec() - started])
 	print("")
 	print(OverlayCompiled.unplaced_summary(whole.unplaced))
 	var files: Array = whole.unplaced.keys()
@@ -55,9 +48,9 @@ func run() -> void:
 					print("      %s" % key)
 	var release: String = HeadlessWorld.argument("release")
 	if not release.is_empty():
-		var stamp: Dictionary = OverlayCompiled.stamp(MapOverlay.DEFAULTS, map)
-		var payload: Variant = LoadProduct.read(OverlayCompiled.PRODUCT, stamp)
-		if not payload is Dictionary or LoadProduct.write_file(release, OverlayCompiled.PRODUCT, stamp, payload) != OK:
+		var stamp: Dictionary = OverlayCompiled.stamp(MapOverlay.DEFAULTS)
+		var held: Dictionary = {"version": OverlayCompiled.MERGE_VERSION, "binding": state.table}
+		if LoadProduct.write_file(release, OverlayCompiled.PRODUCT, stamp, held, payload) != OK:
 			push_error("the release's compiled overlay is not written: " + release)
 			quit(1)
 			return
