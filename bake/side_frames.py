@@ -457,9 +457,10 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
             ways.add(e["key"])
         chosen.append({k: v for k, v in e.items() if k != "coarse"})
     kept = course | kit | ways
-    if not kept and not planks:     # nothing to lay; a way chosen here still has its row (a tree room's door out: `aloft`)
+    if not kept and not planks:     # nothing to lay; a way chosen here still has its row (a tree room's door out: `aloft`) and its corridor
         left_ways = {e["key"]: way_left(e, frame_rooms) for e in chosen if e.get("kind") in WAY_KINDS}
-        return dict(empty_result(), open_ways=left_ways) if left_ways else None
+        corridors = sp.flagged_ways(world, [e for e in chosen if e["key"] in left_ways], {})      # FIX.833: the window of each flagged way, nothing laid in it
+        return dict(empty_result(), open_ways=left_ways, way_checks={k: sp.way_row(w, ()) for k, w in corridors.items()}) if left_ways else None
     composed = sc.compose(world, chosen)
     doc = {"sides": composed["sides"], "runs": composed["runs"]}
     ground = flat_ground(here, deck, land, int(frame_rooms[rids[0]][4]) if rids else 0)
@@ -894,19 +895,26 @@ def inside_only(parts, drawn):
 
 
 WAYS_FILE = "side_ways.json.gz"       # FIX.833 hole 2c: the corridors T3 held, beside side_pieces.bin; bake and census only (bake/manifest.py)
+WAYS_VERSION = 2                       # FIX.833 d: every flagged way's corridor (a frame laying nothing, a yard's face through the house's side)
 
 
 def ways_doc(result, framed=()):
     """The corridors file (WAYS_FILE) of a stage's result: `ways` every corridor T3 held, [key, frame, storey, deck, cx, cy, ax, ay, hw, hl, h,
-    lets] (side_pieces.way_row(); frame the index into side_pieces.bin's header `frames`, as its tile rows), and `decks` the deck of each key
+    lets] (side_pieces.way_row(); frame the index into side_pieces.bin's header `frames`, as its tile rows; a frame laying nothing named after
+    them), a face split() dropped `open` (result["way_through"]) under its far face's corridor too, and `decks` the deck of each key
     laid off deck 0 (storey_decks(): T3 asks a deck's corridors over its own pieces). The census of the drawn file
     (tools/place_walls_census.py stage_ways()) reads it, never the game: it is no part of side_pieces.bin's header, which the game parses at
     every start."""
     parts = [("", 0, 0, result)] + [(f["frame"], int(f["storey"]), int(f.get("deck") or 0), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[3]["pieces"].values())})       # encode()'s `frames`
-    return {"what": "the corridors the side stage held (T3), by frame, storey and deck (bake/side_frames.py ways_doc())", "frames": names,
-            "ways": sorted([k, names.index(frame), storey, deck] + row for frame, storey, deck, r in parts if frame in names
-                           for k, row in (r.get("way_checks") or {}).items()),
+    names += sorted({p[0] for p in parts[1:] if p[0] and p[3].get("way_checks")} - set(names))      # FIX.833: a frame that lays nothing still has its ways' corridors (none in the header: no piece stands in them)
+    ways = [[k, names.index(frame), storey, deck] + row for frame, storey, deck, r in parts for k, row in (r.get("way_checks") or {}).items()]
+    to = {}
+    for near, far in (result.get("way_through") or {}).items():       # side_portals.split()'s `through`: a yard's face walked through the house's side
+        to.setdefault(far, []).append(near)
+    ways += [[near] + w[1:] for w in ways if w[0] in to for near in to[w[0]]]
+    return {"what": "the corridors the side stage held (T3), by frame, storey and deck (bake/side_frames.py ways_doc())", "version": WAYS_VERSION, "frames": names,
+            "ways": sorted(ways),
             "decks": dict(sorted((k, deck) for _, _, deck, r in parts if deck for k, ps in r["pieces"].items() if ps))}
 
 

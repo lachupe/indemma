@@ -1047,6 +1047,7 @@ def candidates(c, key, given=()):
             laid = off_given(laid, yielded); kit_clear += yielded      # FIX.793 S4b: a small room's side laid round a stretch another key owns, as any side
             out["stones"], out["wall_extra"] = laid, sw.wet_spans(g, ground) + kit_clear; by_kind[small[1]] += len(laid); by_role.update(p.role for p in laid)
             landed.update({key} if how == "land" else ()); held.update({key: how} if how == "water" else {}); why.update({key: how} if how == "small_room" else {})
+            out["unframed"] = bool(counts["frames_unstood"])      # FIX.833: side_small.lay_at() asked side_frame.frame_stands() on its room-unit side
             break
         if rec.get("blocker") == sk.KIT:       # the cave kit's modules (bake/side_kits.py, S3.3 B1) stand as laid: closed by themselves, on the lowest ground
             out["wall_extra"] = []
@@ -1133,7 +1134,10 @@ def candidates(c, key, given=()):
             counts["land_open_unfillable"] += 1
         if left >= chk.GAP_MOST and (not land_closed or land_part):       # raised land closes a ridge or cliff side where it is unwalkable; the rest is T0's (FIX.496)
             failures["T8" if "entrance" in rec else "T0"].append((key, round(left, 2)))
-        if "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset())):      # FIX.381: a way-in model (the openings') is the frame; the course runs either side; a course gate's own frame (FIX.569: the hut stands behind)
+        framing = "entrance" in rec and rec.get("blocker") != cn.CANOPY and (side_miniature.course_gate(by_key[key]) or not sb.under_model(key, counts, world.get("models") or frozenset()))      # FIX.381: a way-in model (the openings') is the frame; the course runs either side; a course gate's own frame (FIX.569: the hut stands behind)
+        if framing and not fr.frame_stands(rec, ps, land_closed):
+            out["unframed"] = True; counts["frames_unstood"] += 1      # FIX.833: no course of its own beside the way: no frame, the way is open (commit() writes its record)
+        elif framing:
             fp, tags = fr.frame_pieces(sys.modules[__name__], g, rng, fr.as_laid(rec, by_key[key].get("door"), main_kind), main_kind)
             fp, _ = stand(gnd, fp)
             fp, _ = clear_ways(fp, [w for w in near if w["key"] != key], gnd)       # a frame post never stands in another exit's way
@@ -1236,7 +1240,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
 def commit(c, key, out):
     """Writes key `key`'s candidate `out` (candidates()) as laid: its stones, record, frame and side outputs into the pass's state `c`. The
     one writer of a key's pieces in run()."""
-    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], out["rec"], out["g"]
+    c.pieces[key], c.sides[key], c.geos[key] = out["stones"], fr.unframed(out["rec"]) if out.get("unframed") else out["rec"], out["g"]      # FIX.833: a way whose side does not close stands no frame (side_frame.frame_stands())
     c.counts.update(out["counts"]); c.by_kind.update(out["by_kind"]); c.by_role.update(out["by_role"])
     for t, fs in out["failures"].items():
         c.failures[t] += fs
@@ -1585,7 +1589,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}      # FIX.860: the cells the spaces' rooms left (FIX.442): a course facing one is laid on its land (faces_vacated())
     world["way_sides"] = way_records.sides(table)      # FIX.793 S3: every way's window (the edge step's rows): the storeys' and frames' plans open them
     side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)      # the town miniatures' cells, the gems that draw their own sides (FEAT.287)
-    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
+    edges = side_miniature.unbodied(world, portals.split(world, table, sk.use(table), world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))      # S4c C1: a way between two frames is two ways of one face, each laid in its frame; off: laid_apart()'s; FEAT.216: the stage and its verify read a miniature's own sides alike
     edges = [sc.void_way(e) for e in edges]      # FIX.833 hole 2c: a void face with an exit is a way of its face, as compose() composed it
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
@@ -1600,6 +1604,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None):
     world["open_world"] = True      # FEAT.271 step 5: the world's land and storeys keep no kit wall but a model's inside (side_kits.model_inside())
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir)), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
+    result["way_through"] = through      # FIX.833: a yard's face onto a house drawn inside its cell is walked through the house's side: its corridor (ways_doc())
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row
     result["listing"] = sf.listing_of(result, framed, edges, doc, sf.ringed_sides(table))          # T0's listing (S4 K2): reported, not failing yet
     result["hand_lines"] = hand_lines(result, framed, overlays_dir)
