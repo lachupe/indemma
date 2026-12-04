@@ -2,7 +2,7 @@
 id: "PERF.51"
 kind: "perf"
 status: "open"
-priority: "P1"
+priority: "P0"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
@@ -48,4 +48,4 @@ and must not block that design.
 
 ## Handoff
 
-Next action: step 1 (measure), then steps 2-5 on one branch. Owner to be assigned after the 2026-12-05 wide bake.
+Next action: step 1 (measure), then steps 2-5 on one branch (perf/51-overlay-once, coordinator worker). The user, 2026-12-05: "Prioritize this ticket." First after the wide bake lands.
