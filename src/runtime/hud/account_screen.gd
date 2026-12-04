@@ -741,7 +741,7 @@ func show_details() -> void:
 	pane_sub.text = " · ".join(PackedStringArray([kind, job].filter(func(word: String) -> bool: return not word.is_empty())))
 	var stored: String = str(profile_of.call(selected)) if profile_of.is_valid() else ""
 	var rows: Array = [
-		["Level", known(class_word(entry))],
+		["Level", known(level_word(entry))],
 		["Where", known(str(entry.get("area", "")))],
 		["Last on", known(str(entry.get("logon", "")))],
 		["Rent", known(str(entry.get("rent", "")))],
@@ -871,8 +871,9 @@ static func race_word(race: String, subrace: String = "") -> String:
 		return word
 	return "%s · %s" % [word, SUBRACES.get(subrace, subrace)]
 
-## The class and level from the Lvl column: "Warrior 40", "100", or MUME's own letters where they
-## are not a class and a level (a Maia's "Mc").
+## The class and level from the Lvl column: "Warrior 40", "Level 100" where MUME gives no class (never a bare number
+## under "Class and level", the picture verdict of 2026-12-03, FIX.857), or MUME's own letters where they are not a class
+## and a level (a Maia's "Mc").
 static func class_word(entry: Dictionary) -> String:
 	var letter: String = str(entry.get("class", ""))
 	var level: Variant = entry.get("level")
@@ -880,8 +881,13 @@ static func class_word(entry: Dictionary) -> String:
 	if not letter.is_empty() and numbered:
 		return "%s %d" % [CLASSES.get(letter, letter), int(level)]
 	if numbered:
-		return str(int(level))
+		return "Level %d" % int(level)
 	return str(entry.get("lvl", ""))
+
+## The level alone, for the pane's Level row (its class stands under the name): "40", or MUME's own letters ("Mc").
+static func level_word(entry: Dictionary) -> String:
+	var level: Variant = entry.get("level")
+	return str(int(level)) if level is float or level is int else str(entry.get("lvl", ""))
 
 # -- Acting --------------------------------------------------------------------------------
 
