@@ -4,15 +4,14 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 83, gate 4, package 0, baking 0, shots 29, live 0, user 16 (132 in flight).
+Counts: fixing 82, gate 6, package 0, baking 0, shots 30, live 0, user 16 (134 in flight).
 
-## fixing (83) — a worker is on it
+## fixing (82) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.465](../../docs/tasks/backlog/fixes/FIX.465.md) A fixed object (well, street-lamp, fireplace) is drawn twice, its mod… (open, P1) — no branch — verification 2026-12-01: failed, see the record
-- [FIX.501](../../docs/tasks/backlog/fixes/FIX.501.md) hand_edits_hold_smoke red on main: clash 110704/110713 at 51,-87; han… (open, P1) — fix/501-hand-lines@7e2810a31 — verification 2026-12-01: failed, see the record
 - [FIX.595](../../docs/tasks/backlog/fixes/FIX.595.md) Verifier red: Portal and entrance models: three portals with no model… (open, P1) — fix/595-portals@2fa5e46c1 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.840](../../docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its plac… (open, P1) — mapedit/pack-1119 — verification 2026-12-01: failed, see the record
 - [MAPEDIT.903](../../docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
@@ -92,10 +91,12 @@ Counts: fixing 83, gate 4, package 0, baking 0, shots 29, live 0, user 16 (132 i
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (4) — branch pushed, waiting for or in the quick gate
+## gate (6) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/shell-lining-high — no note
+- [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (open, P1) — fix/chooser-types — no note
+- [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
 - [FIX.509](../../docs/tasks/backlog/fixes/FIX.509.md) Walked rooms still deeper than wading depth after FIX.497 (open, P2) — fix/walk-depth-rest — no note
 
@@ -107,7 +108,7 @@ none
 
 none
 
-## shots (29) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (30) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -116,6 +117,7 @@ none
 - [FEAT.478](../../docs/tasks/backlog/features/FEAT.478.md) Press and release bindings (+cmd / -cmd), combos that fire on the sec… (needs-verification, P1) — feat/bindings-478-s2 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.480](../../docs/tasks/backlog/features/FEAT.480.md) Fight line reads like MUME's prompt: your HP, the target and its cond… (needs-verification, P1) — feat/fight-line-prompt-480 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.814](../../docs/tasks/backlog/fixes/FIX.814.md) test_bake_stale takes ~200 s and times out at py_tests.sh's 300 s whe… (needs-verification, P1) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.816](../../docs/tasks/backlog/fixes/FIX.816.md) Hewn rooms drawn as the owner says: straight lines, rough flat floor,… (needs-verification, P1) — fix/hewn-816-s3 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.819](../../docs/tasks/backlog/fixes/FIX.819.md) Looting did not work (live, 2026-12-03) (needs-verification, P1) — fix/loot-819 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.824](../../docs/tasks/backlog/fixes/FIX.824.md) ADR 0223 slice 3: a frame budget and size caps on the WebSocket and c… (needs-verification, P1) — fix/net-decoder-824-825 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.825](../../docs/tasks/backlog/fixes/FIX.825.md) ADR 0223 slice 4: one validating decoder at MumeLink.receive_package;… (needs-verification, P1) — fix/net-decoder-824-825 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

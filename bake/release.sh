@@ -289,7 +289,9 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
 # FEAT.163 step 3: the surface's tiles kept in the keep folder; after a hand height edit alone only the tiles it touches are solved again
 # (and both stages' planes tiles: replayed where the touched area, $work/touched.json, which stage 1's surface writes, is not)
 # (bake-speed step 3: stage 1's planes tiles are always kept in $work/planes1, stage 2 replays them outside the ledges' notches)
-tiles_args=("--planes=$work/planes1") world_tiles=("--planes=$work/planes2") heights_only=0
+# (bake-speed 12-03: stage 1 reads the desolation record of the folder stage 2 bakes into, --world: one record, the same ridges in both stages,
+# so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
+tiles_args=("--planes=$work/planes1" "--world=$(realpath -m "$world")") world_tiles=("--planes=$work/planes2") heights_only=0
 (( keep )) && tiles_args+=("--tiles=$work/tiles")
 (( run )) && rm -f "$work/touched.json"
 if [[ -n "$kept" ]] && (( run && from <= 5 )) && [[ "$(python3 bake/stale.py heights-only "$world" --keep "$work" --state "$work/state.json.running" "map=$map" "arda=$arda" "settle=$settle" \

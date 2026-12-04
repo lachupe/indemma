@@ -240,6 +240,9 @@ def bake(argv, made):
                         "final plates and seated in the cave shell into OUT/ways.json.gz (bake/way_records.py)")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
+    parser.add_argument("--desolation-of", default=None, metavar="DIR", help="the folder whose cover.json holds the desolation record the coarse bodies and the side "
+                        "plan read (bake/desolation.py load_states(); default: OUT, as the bake before left it). A release's stage 1 names stage 2's folder "
+                        "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (--surface-resume)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
                         "the ledges shipped against those planned (with --ledges FILE: against that file too)")
@@ -307,11 +310,11 @@ def bake(argv, made):
         for token in raw:
             if skip:
                 skip = False
-            elif token == "--story-passes" or token == "--story-shifts":
-                skip = True
+            elif token in ("--story-passes", "--story-shifts", "--desolation-of"):
+                skip = True                             # (--desolation-of is the real pass's: the trial passes plan as before, on OUT's record, which the story cache's key knows)
             elif token == "--snapshots":
                 pass                                    # the trial passes keep no snapshots (they stop after fine_field)
-            elif not token.startswith(("--story-passes=", "--story-shifts=")):
+            elif not token.startswith(("--story-passes=", "--story-shifts=", "--desolation-of=")):
                 kept.append(token)
         shifts_file, code = story_cache.run_passes(args, kept, made, main, manifest_arguments(args), log)
         if code:
@@ -964,7 +967,7 @@ def fine_field_stage(ctx):
     land_extras = read_land_extras()
     # borders design §3 (FEAT.67 P1.2): the coarse bodies over chains of closed sides, as ridges of the solve; masses.json and the edges' marks; P1.4: side_compose plans sides.json after the fine grid
     if os.path.exists(args.edges):
-        coarse_ridges, _ = call_cache.coarse_plan(args.map, args.edges, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out)
+        coarse_ridges, _ = call_cache.coarse_plan(args.map, args.edges, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out, args.desolation_of)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % args.edges)  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
@@ -988,7 +991,7 @@ def fine_field_stage(ctx):
     mark("fine_field")
     finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
     if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/call_cache.py)
-        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows)).splitlines()[2])
+        log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows), args.desolation_of).splitlines()[2])
     if finished:
         height_report["story"]["checked"] = finished["summary"]
         log("  the story: %s" % json.dumps(finished["summary"]))

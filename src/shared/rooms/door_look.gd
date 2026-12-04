@@ -683,7 +683,7 @@ static func front_of(words: String, open: bool) -> String:
 
 ## The look fields portal_of() lays on an edge's `portal`, named once: EdgeWays._carry_looks() carries exactly these from the bake
 ## onto a live record (a natural cave mouth and a stone slab had been dropped, review 2026-11-10 item 3).
-const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "mine", "mouth", "piece"]
+const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "mine", "mouth", "piece"]
 
 ## What a way into a place shows (the edge's `portal`): {"front" (front_of(), "" none), "leaf" (portal_leaf()), "ramp" (the words go
 ## down into it: the client adds the ramp where the land's heights do not drop already), "natural", "slab", "entrance_model"
@@ -707,6 +707,9 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 	# cave front, or where a hand gave the place its icon (MAPEDIT.61, Goblin-town's back door at 8107 north).
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
 		look["entrance_model"] = ""
+	# The piece that draws the look (FIX.797 step 3d: picked here, once, by the place's stored seed `seed`, SpaceSchema.seed_of(); the bake's
+	# bake/entrance_fronts.py reads it and picks nothing)
+	look["entrance_piece"] = pick_piece(str(look["entrance_model"]), str(facts.get("seed", "")))
 	return look
 
 ## The way-in piece (the portal's `piece`, FEAT.224 package 2; the game reads it and decides nothing from the land): what stands at the
@@ -834,7 +837,7 @@ static func entrance_model_of(facts: Dictionary) -> String:
 	var evil: bool = bool(facts.get("evil", false))
 	var region: String = str(facts.get("region", ""))
 	if bool(facts.get("front_way", false)):
-		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words)
+		var chosen: String = entrance_model(icon, kind, dark, evil, region, name, words, str(facts.get("own_names", "")))
 		# No small cottage stands in a city's street (FEAT.116, ADR 0128; the verifier, 2026-11-26: a three-gabled cottage in Tharbad's yard
 		# by 11565): the icon's own house shape, at the footprint's size, stands instead (PortalIcon.build_house()).
 		# nor a house the words name no family for (house_look()'s fallback by people): the city draws its own houses
@@ -864,7 +867,7 @@ static func dark_keep(record: Dictionary) -> bool:
 const FORT_GATE: String = "fort_gate"
 ## The icons each entrance model may stand in for. No look draws a gate as towers: the castle's keep and its wall between towers
 ## stood for a keep's or a castle's gate until FIX.522 (the user, 2026-11-14: "THIS IS NOT A TOWER. ITS JUST A GATE"); a gate takes
-## its culture's gate in a wall (bake/building_fronts.py GATE_PICKS) or the icon's own wall and arch. tests/gate_not_towers_smoke.gd.
+## its culture's gate in a wall (bake/building_fronts.py GATE_LOOK) or the icon's own wall and arch. tests/gate_not_towers_smoke.gd.
 const ENTRANCE_ICONS: Dictionary[String, Array] = {
 	"ruin": ["door", "gate", "house", "hut", "stair"], "evil": ["door", "gate"], "guardpost": ["gate", "house", "hut"],
 	"tower": ["tower"], "cottage": ["house"], "chapel": ["chapel"], "dwarf_portal": ["cave", "door", "gate"], "arch_natural": ["cave"],
@@ -893,6 +896,13 @@ const HOUSE_FAMILIES: Array[Array] = [
 ]
 ## The Shire, where a tower or a guard post is a two-storey cottage.
 const SHIRE_REGIONS: Array[String] = ["shire", "buckland"]
+## The Shire's above-ground hobbit house (the pieces of look `hobbit_house`), and the families it stands for there (house_look()).
+const HOBBIT_HOUSE: String = "hobbit_house"
+## A temple drawn as a model (the place's kind, as the census's Temple_Ancient_Stone): the look of the temple pieces.
+const TEMPLE: String = "temple"
+const SHIRE_HOUSE_LOOKS: Array[String] = ["smial", "inn", "cabin"]
+## The pieces' catalogue (pieces_of()).
+const PIECES_FILE: String = "res://data/props/imported_pieces.json"
 
 ## Whether another way into a place is a fort's gate (FORT_GATE, a gate in a wall): the place is a keep or its name
 ## calls it a castle (entrance_models.CASTLE_WORDS), and the room the way leads into or leaves names the fort or its gate (FORT_DOOR_WORDS).
@@ -904,16 +914,21 @@ static func fort_gate(kind: String, name: String, inside_name: String, outside_n
 	return WordLists.rx("entrance_models.FORT_DOOR_WORDS").search((inside_name + " " + outside_name).to_lower()) != null
 
 ## The entrance model a place's front way takes by its words, "" for the icon's own shape.
-static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String) -> String:
+## `own`: the names of the place's own rooms (EdgeWays' `own_names`): a house or a hut is read by its own words (its name and its rooms', as the
+## census read it, FIX.797 step 2), never by the room it is entered from ("Black Hill Market Square" made the house in it no building).
+static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, region: String, name: String, words: String, own: String = "") -> String:
 	if kind in OWN_SHAPE_KINDS:
 		return ""
 	if icon in ENTRANCE_ICONS["chapel"]:
 		return "chapel"
 	var said: String = (name + " " + words).to_lower()
+	var home: String = (name + " " + own).to_lower() if not own.is_empty() else said
 	if evil or kind == "dark tower" or region in EVIL_REGIONS or _said("entrance_models.EVIL_WORDS", said):
 		return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
-	if _said("entrance_models.RUIN_WORDS", said) and icon in ENTRANCE_ICONS["ruin"]:
-		return "ruined_house" if icon in HOUSE_ICONS else "ruin"
+	if icon in HOUSE_ICONS and (_said("entrance_models.RUIN_WORDS", home) or _said("entrance_models.HOUSE_RUIN_WORDS", home)):
+		return "ruined_house"
+	if _said("entrance_models.RUIN_WORDS", said) and icon in ENTRANCE_ICONS["ruin"] and not icon in HOUSE_ICONS:
+		return "ruin"
 	if icon in ENTRANCE_ICONS["dwarf_portal"] and _said("entrance_models.DWARF_WORDS", said):
 		return "dwarf_portal"
 	if icon in ENTRANCE_ICONS["arch_natural"] and _said("entrance_models.ARCH_WORDS", said):
@@ -930,29 +945,88 @@ static func entrance_model(icon: String, kind: String, dark: bool, evil: bool, r
 		if _said("entrance_models.RUIN_WORDS", said):
 			return "ruined_tower"
 		return "white_tower" if region in WHITE_TOWER_REGIONS or _said("entrance_models.WHITE_TOWER_WORDS", name.to_lower()) else "tower"
-	if icon in ENTRANCE_ICONS["cottage"]:
-		return house_look(region, said)
+	# a house and a hut alike (the census gave a hut its cabin, shed, tree home or hobbit hole: FIX.797 step 2); a temple its temple
+	if icon in HOUSE_ICONS:
+		return TEMPLE if kind == TEMPLE else house_look(region, home)
 	return ""
 
 ## The look of a house a place's words and region give it (the entrance review the user agreed, 2026-12-02: "The cottages for some reason
 ## are the default, and in my opinion they are the worst"): the first family its words name (HOUSE_FAMILIES, in order), "" where it is
 ## no building at all (a road, a lawn, a bridge: its own shape), else by its people: the town's house in a town (TOWN_REGIONS), the
 ## Dunlendings' round house, the Elves' house, the Shire's own shape, a Mannish cabin. The town cottage is never a fallback elsewhere.
-static func house_look(region: String, said: String) -> String:
+## In the Shire (SHIRE_REGIONS) not every hobbit's house is a hole (the Coordinator for the user, 2026-12-03: "pick by the words (hole,
+## burrow, bank, smial -> smial; house, cottage, inn -> the hobbit house family)"): words of a hole (smial.HOLE_WORDS, the one list
+## Settlements.is_smial() reads) make it a smial; a house, a cottage, an inn or no word of its own the above-ground hobbit house
+## (SHIRE_HOUSE_LOOKS -> "hobbit_house"); a mill, a barn, a farm, a tent keep their families.
+## `building`: the hand says it is a building (a house drawn in place): no word makes it none.
+static func house_look(region: String, said: String, building: bool = false) -> String:
+	var shire: bool = region in SHIRE_REGIONS
+	if shire and WordLists.rx("smial.HOLE_WORDS").search(said) != null:
+		return "smial"
 	for family: Array in HOUSE_FAMILIES:
 		if _said(str(family[0]), said):
-			return str(family[1])
-	if _said("entrance_models.NOT_BUILDING_WORDS", said):
+			return HOBBIT_HOUSE if shire and str(family[1]) in SHIRE_HOUSE_LOOKS else str(family[1])
+	if not building and _said("entrance_models.NOT_BUILDING_WORDS", said):
 		return ""
+	if shire:
+		return HOBBIT_HOUSE
 	if region in TOWN_REGIONS:
 		return "cottage"
 	if region in DUNLAND_REGIONS:
 		return "dunland_house"
 	if region in WHITE_TOWER_REGIONS:
 		return "elven_house"
-	if region in SHIRE_REGIONS:
-		return ""
 	return "cabin"
+
+## The model a building drawn where it stands takes (a room's hand `house_in_place`, FIX.797 step 3b; building_model()): the
+## look its words give it as a way in would take (entrance_model() of `icon`, else house_look(): it is a building by the hand's word), and
+## of that look's installed pieces (pieces_of()) the one `seed` hashes to (the building's least room id: every room of it the same). ""
+## where its words make it no building. The one chooser: tools/house_waves.py picks no model any more.
+static func in_place_model(icon: String, region: String, name: String, words: String, seed: String) -> String:
+	# its rooms' names first, as a way in's own words (FIX.797 step 2: read with the descriptions' "road", "path", "field", 254 of 258 in-place
+	# buildings were "no building" and drew none); then names and words, never "no building": the hand's line says it is one
+	var look: String = entrance_model(icon, "", false, false, region, name, "", name)
+	if look.is_empty():
+		look = house_look(region, (name + " " + words).to_lower(), true)
+	var piece: String = pick_piece(look, seed)
+	return path_of_piece(piece) if not piece.is_empty() else ""
+
+## The installed piece that draws a place of `look` seeded `seed` (the place's stored number, SpaceSchema.seed_of(); a building's least room):
+## of pieces_of(look), the one the seed's String.hash() falls on, the same every bake; "" for no look or no installed piece. The game's one
+## pick of a building's model (FIX.797 step 3d); bake/model_pool.py pool_pick() is its mirror for the bake's own looks (towers, gates).
+static func pick_piece(look: String, seed: String) -> String:
+	return pool_pick(pieces_of(look), seed)
+
+## One of `pool` by the place's `key`, the same every time: the sorted pool's [String.hash(key) % size], "" for an empty pool. The game's
+## half of a declared mirror (facts.json building.pool_pick; where-things-are-decided rule 2): bake/model_pool.py pool_pick() is the other,
+## and both are held to tests/fixtures/pool_pick.json (tests/test_entrance_fronts.py, tests/entrance_models_smoke.gd). Pure.
+static func pool_pick(pool: Array[String], key: String) -> String:
+	if pool.is_empty():
+		return ""
+	var sorted: Array[String] = pool.duplicate()
+	sorted.sort()
+	return sorted[absi(key.hash()) % sorted.size()]
+
+## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
+## exists), by name: the one pool a way in (pick_piece(), written as the portal's `entrance_piece`) and a building in place
+## (in_place_model()) pick from; bake/model_pool.py pieces_of() is its mirror.
+static func pieces_of(look: String) -> Array[String]:
+	var found: Array[String] = []
+	if look.is_empty():
+		return found
+	var pieces: Dictionary = TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces")
+	var names: Array = pieces.keys()
+	names.sort()
+	for piece: Variant in names:
+		var entry: Dictionary = TypedRead.dict_of(pieces[piece])
+		var path: String = str(entry.get("path", ""))
+		if look in (TypedRead.dict(entry, "entrance").get("looks", []) as Array) and path.begins_with("res://") and ResourceLoader.exists(path):
+			found.append(str(piece))
+	return found
+
+## The res:// file of piece `piece` (its `path` in data/props/imported_pieces.json), "" for none.
+static func path_of_piece(piece: String) -> String:
+	return str(TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces"), piece).get("path", ""))
 
 static func _said(list: String, text: String) -> bool:
 	return WordLists.rx(list).search(text) != null
@@ -1155,3 +1229,34 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 		if to in (entry.get("outgoing", []) as Array):
 			return entry
 	return {}
+
+## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
+## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
+## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapRoof.named_house_model()
+## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
+## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
+static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
+	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
+		return ""
+	var said: Dictionary = overlay.resolve(catalogue, room)
+	var path: String = str(said.get("house_model", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return path
+	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
+	if not in_place.is_empty():
+		return building_in_place(catalogue, overlay, room, in_place)
+	var one: Array[String] = [room]
+	return Settlements.hut_model(catalogue, overlay, one)
+
+## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
+## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every
+## room of it, the game's MapRoof and the bake's pads (settle house_floors, EdgeTable.building_models()) take the same file.
+static func building_in_place(catalogue: MapCatalogue, overlay: MapOverlay, room: String, said: Dictionary) -> String:
+	var rooms: Array[String] = Settlements.in_place_rooms(catalogue, overlay, room, str(said.get("with", "")))
+	var names: PackedStringArray = []
+	var words: PackedStringArray = []
+	for id: String in rooms:
+		names.append(str(catalogue.field(id, "name", "")))
+		words.append(str(catalogue.field(id, "description", "")))
+	return in_place_model(str(said.get("icon", "")), Settlements.region_around(catalogue, overlay, rooms), " ".join(names), " ".join(words),
+		str(said.get("with", "")))
