@@ -61,6 +61,7 @@ FULL = 0.999                  # a room at its cell's full size (MapLayout.RECT_E
 PER = grid.FINE              # ground points a cell, as height_fine
 MARGIN = 2                    # cells of flat ground round a storey's rooms
 SPREAD = 2 * PER              # points a room's floor reaches past its rectangle (the lower of two wins)
+DECK_PAST = 0.25              # cells (4 units, past side_kits.FLOOR_IN): an upper deck's floor reaches this far past its rooms (flat_ground())
 STOREY_SIDES = COURSE * 4     # a world room's sides off storey 0, each the land's course letter: a side with kit facts gets its kit walls (kit_edge()), the rest its course (world_storeys())
 COURSE_KINDS = ("closed", "void")
 WAY_KINDS = ("opening", "drawn")
@@ -104,12 +105,16 @@ def flat_ground(rooms, deck=0, land=None, storey=0):
         rows = (py >= y0) & (py <= y1)
         grid[np.ix_(rows, cols)] = rooms[rid]["floor"]
         closed[np.ix_(rows, cols)] = sw.PIT if rooms[rid].get("deathtrap") else sw.WATER if rooms[rid].get("terrain") in cb.WET_TERRAINS else 0
-    if deck > 0:        # FIX.793 r6: an upper deck's floor holds to its rectangle's line (one point past it): the support read there (the seat,
-        for rid in sorted(r for r in rooms if rooms[r].get("deck", 0) == deck):       # side_kits.seat()) is its own floor, never half-way down to the deck under it
-            x0, y0, x1, y1 = rooms[rid]["rect"]
-            cols = (px >= x0 - 1.0 / PER) & (px <= x1 + 1.0 / PER)
-            rows = (py >= y0 - 1.0 / PER) & (py <= y1 + 1.0 / PER)
+    if deck > 0:        # FIX.793 r6 ("two storeys keep their own walls"): round an upper deck's rooms, as far as a side reads a floor beside its line
+        own = [rid for rid in sorted(rooms) if rooms[rid].get("deck", 0) == deck]       # (side_kits.FLOOR_IN), the ground is its floor: its walls stand
+        for rid in sorted(own, key=lambda r: rooms[r]["floor"]):                         # on it, never drawn down over the storey under it, whose own
+            x0, y0, x1, y1 = rooms[rid]["rect"]                                          # walls (the lower deck's pass) close the face under it
+            cols = (px >= x0 - DECK_PAST) & (px <= x1 + DECK_PAST)
+            rows = (py >= y0 - DECK_PAST) & (py <= y1 + DECK_PAST)
             grid[np.ix_(rows, cols)] = np.fmax(np.nan_to_num(grid[np.ix_(rows, cols)], nan=-np.inf), rooms[rid]["floor"])
+        for rid in sorted(own, key=lambda r: -rooms[r]["floor"]):        # its own rooms keep their own floors (the lower last, as above)
+            x0, y0, x1, y1 = rooms[rid]["rect"]
+            grid[np.ix_((py >= y0) & (py <= y1), (px >= x0) & (px <= x1))] = rooms[rid]["floor"]
     for _ in range(SPREAD):
         if not np.isnan(grid).any():
             break

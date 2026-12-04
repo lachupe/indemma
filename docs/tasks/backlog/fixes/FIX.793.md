@@ -266,21 +266,29 @@ Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no defaul
 - One floor (the Coordinator's decision under the standing rule "two storeys keep their own walls", recorded in Decisions): a course's floor is
   its deck's (coarse_bodies.decks_of() -> side_frames.flat_ground(): in one deck the lower floor wins under an overlap, so the upper room's
   walls were laid and seated on the lower floor). decks_of() now puts a room drawn on another's rectangle a wall's height OF THE LOWER ROOM'S
-  SCALE over it (DECK_APART x scale) on a deck of its own; flat_ground() holds an upper deck's floor to one ground point past its rectangle,
-  so the seat (side_kits.seat()) reads its own floor on its line, not the deck under it half-way. Grey Havens 101441 (2.3 over 101440,
-  scale 0.5): its walls' foot at 1.72 (was 0; the seat still reaches part way down past its line), never its west wall from 0 over
-  101440's door; Bree 120176/120177 at 3.6-4.3 (were 1.6-2.0), Antti's 113280/113281 (0.25), camp 117951, Angmar 102847 at 4.25 (was 2.2), and on
-  the land the stacked miniatures 7807-7812, 117592, 113256 lay their own walls (held twin 23 -> 12). Moria's full-scale rooms 2.3 apart
-  stay one deck (a half storey, under a wall).
-  Census (w6d world copy, side stage, before = this branch at 61b40098a): one_floor 56 -> 14, double 0 -> 0; T0-T10 0, frames failures 0,
+  SCALE over it (DECK_APART x scale) on a deck of its own; in an upper deck's pass flat_ground() holds its rooms' floor DECK_PAST (4 units,
+  past side_kits.FLOOR_IN) round them, so their walls stand and are seated (side_kits.seat()) on their own floor and are never drawn down
+  over the storey under them, whose own walls (the lower deck's pass) close that face. Grey Havens 101441 (2.3 over 101440, scale 0.5): its
+  four walls at 2.3 (were 0: its west wall over 101440's door, whose arch reaches 2.2); Bree 120176/120177 at 3.6-4.3 (were 1.6-2.0),
+  Antti's 113281 at 1.13-1.44 (was 0.5), camp 117951, Angmar 102815/102844/102847 at 4.6 (their second tier from 0 doubled the lower
+  storey's walls), and on the land the stacked miniatures 7807-7812, 117592, 113256 lay their own walls (held twin 23 -> 12). Moria's
+  full-scale rooms 2.3 apart stay one deck (a half storey, under a wall).
+  Census (w6d world copy, side stage, before = this branch at 61b40098a): one_floor 56 -> 9, double 0 -> 0; T0-T10 0, frames failures 0,
   holds unproven 4 -> 4, leaf ways unseated 0 -> 0. Left: 118069 (world storey 1, drawn at 6.93) over 118054 (storey 0 at 6.88), 9
-  positions: one floor in the data, no storey between them; Angmar 102847 east (5) over 102807|102808's line. Tests: test_side_frames
-  KitWalls (a half-scale room 2.3 up; rooms side by side or a half storey apart at full scale share a deck).
+  positions: one floor in the data, no storey between them (heights, not the deck). Tests: test_side_frames KitWalls (a half-scale room
+  2.3 up, its shared side with a lower room; rooms side by side or a half storey apart at full scale share a deck).
 - T2, plank_pieces(): the plain wall round a plank door takes its face's kit through the one resolver (side_kits.record() + file_of(), as
   parapet() does); the `sk.PACKS.get(family, sk.PACKS["worked"])` default is gone, a worked face with no kit, no look and no stated dungeon
   stops the bake (NoKit) with its edge named. The Farm House's foyer 117467 east: dungeonkit/template-wall:box -> wallkits/mannish/wall:box.
   dungeonkit pieces 161 -> 158 (kit_plain 3 -> 0). Left for T2: 46 kit doors dungeonkit/gate (the EDGE table's doorway, KitFace.doorway()
   in kit_face.gd: another worker's) and 112 kit walls in places stating dungeon.
+- Not done (item 4, S3's header lists as views of plan()): not started in r6. Found while reading: plan() owns by the candidates' cover
+  (bare(): a key owns nothing where its stones stand nothing), and the drawers of these lists lay no stone in this pass (a miniature's own
+  sides in its frame, the city's walls, the land's relief), so fed as candidates they would own nothing and the other keys would keep the
+  line. The view needs plan() to take a drawer from outside the pass: {key: drawer} for the stretches it closes (the miniature's frame
+  pieces' spans, the city's ring and recipe spans, the land's closing spans), ranked first, and the header's held reasons written from
+  plan()'s owner of each key; then prepare()'s `seated`/`city`/`interface` skips, run()'s inline `land` set and side_frames' drop_keys()
+  /`beside` additions go.
 
 ## Decisions
 
