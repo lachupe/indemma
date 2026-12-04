@@ -568,7 +568,7 @@
   },
   {
    "id": "wall.wears",
-   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793)",
+   "sees": "what a room's walls are built of: its kit, its look, whether a roof is over it, or a stated dungeon (FIX.793); and the piece in a way through them (KitFace.way_piece(), T2)",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/kit_face.gd:room_kit",
    "record": "data/world/edges.json.gz",
@@ -589,10 +589,30 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 S2b"
+    },
+    {
+     "pattern": "\"%s/gate\" % PACKS\\[",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 T2: a way's doorway file is KitFace.way_piece()'s (the edge's doorway `file` and `arch`)"
+    },
+    {
+     "pattern": "\"%s/%s\" % \\[str\\(CaveRule\\.FAMILIES",
+     "paths": [
+      "src/shared/rooms/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 T2: KitFace.doorway()'s family pack default"
     }
    ],
    "guards": [
     "tests/test_side_kits.py",
+    "tests/test_side_kit_t2.py",
+    "tests/edge_kinds_smoke.gd",
     "tests/wall_kits_smoke.gd"
    ],
    "drawn_check": "bake/side_kits.py own_module(): T2, the side stage stops (NoKit) on any worked face it lays with no kit, no look and no stated dungeon",
