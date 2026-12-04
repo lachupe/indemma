@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 11, package 0, baking 0, shots 68, live 0, user 16 (175 in flight).
+Counts: fixing 80, gate 11, package 0, baking 0, shots 69, live 0, user 16 (176 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -111,7 +111,7 @@ none
 
 none
 
-## shots (68) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (69) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -145,6 +145,7 @@ none
 - [FIX.847](../../docs/tasks/backlog/fixes/FIX.847.md) Viewed texts vanish: MMapper.View.Text (view, help -v, books, mail) r… (needs-verification, P1) — fix/viewed-texts-847 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.851](../../docs/tasks/backlog/fixes/FIX.851.md) Model lines drawn nowhere: 5 census rooms and 7 hand places (entrance… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.861](../../docs/tasks/backlog/fixes/FIX.861.md) Bree's West Gate towers gone: FenceDoors.build_gate_towers() was cut… (needs-verification, P1) — fix/gate-towers — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.880](../../docs/tasks/backlog/fixes/FIX.880.md) A release that fails after its stage 1 leaves no state: the resume ba… (needs-verification, P1) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.888](../../docs/tasks/backlog/fixes/FIX.888.md) stairs_smoke ladder climb read a frame late: a long headless frame ou… (needs-verification, P1) — fix/climb-clip-race — landed 2026-12-04, test-only: python3 tools/verify_tickets.py prove FIX.888 (no pictures)
 - [MAPEDIT.1356](../../docs/tasks/backlog/mapedits/MAPEDIT.1356.md) riding a horse does not work. i am riding this pack horse (needs-verification, P1) — no branch — needs a live ride (money or the user)
 - [FEAT.462](../../docs/tasks/backlog/features/FEAT.462.md) Collector modes Disabled, Developer, Careful (shunned after a fight),… (needs-verification, P2) — no branch — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

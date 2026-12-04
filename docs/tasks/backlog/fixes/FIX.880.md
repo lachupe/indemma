@@ -1,11 +1,14 @@
 ---
 id: "FIX.880"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "ea1f591192be 2026-12-04"
+stage: "shots"
+stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.880 — A release that fails after its stage 1 leaves no state: the resume bakes the whole world again instead of continuing from the failed attempt's kept stages
