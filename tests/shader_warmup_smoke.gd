@@ -244,6 +244,17 @@ func warm_stamp(list: String, folder: String, wanted: int) -> void:
 	var changed_build: ShaderWarmup = make.call()
 	changed_build.begin(true)
 	check(changed_build.holding_load() and not changed_build.warm_start, "a stamp that does not match: the load is held")
+	# A load that failed opens no view: told so (view_opening(null), StartupWatch.finish_load()), the pass still ends,
+	# else online Play waits on it for the session (FIX.821 review C).
+	frames = 0
+	while changed_build.holding_load() and frames < 2000:
+		await process_frame
+		frames += 1
+	changed_build.view_opening(null)
+	while not changed_build.done() and frames < 6000:
+		await process_frame
+		frames += 1
+	check(changed_build.done(), "a load that failed (no view) still lets the pass end: done()")
 	changed_build.queue_free()
 	DirAccess.remove_absolute(pipes + "/pipelines.test.cache")
 	DirAccess.remove_absolute(pipes)
@@ -317,7 +328,7 @@ func pass_spreads() -> void:
 		"after the view the tail shows the twins (%d of %d), so every kind that can be made was shown (%d)" % [
 		warmup.tail_kinds, twins, warmup.shown])
 	check(not warmup.progress()["active"] and warmup.stage == ShaderWarmup.Stage.OFF and warmup.get_node_or_null("WarmView") == null
-		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("twins in play"),
+		and warmup.get_node_or_null("WarmStage") == null and warmup.summary().contains("kinds in play"),
 		"and the pass is over, its view gone: %s" % warmup.summary())
 	# Cold or warm (ShaderWarmup.cold_by()): no stamp for this device is cold; with one, the shader cache's growth
 	# decides, and an unreadable cache says nothing. The time a pipeline took is no verdict (FIX.821).

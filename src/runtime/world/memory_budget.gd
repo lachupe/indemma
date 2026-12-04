@@ -127,10 +127,14 @@ static func ceiling_bytes(from_env: String = "", lower_mb: Variant = 0) -> int:
 ## `own` (bytes, -1 unknown): what the whole game holds now, resident and swapped (ProcessMemory), the kept rooms among
 ## it. Where it is known, the share (a percent of the RAM, the default 50 %) covers the whole game: the rooms may take
 ## the share less what the rest of the game holds, never under FLOOR_ROOMS (limit BY_GAME; a share set in megabytes stays
-## the cache's own). `own_swap` (bytes, -1 unknown): the game's own pages in swap, which MemAvailable does not count;
-## over the low-water mark they make the plan `low` (ADR 0244, PERF.2: 6.4 GB in swap beside a "7.1 GB" budget).
+## the cache's own). "The rest of the game" is `own` less the most the rooms held this session (`held_most`, bytes,
+## the caller's peak; `held` where it is less): freed rooms do not lower the resident size, so `own - held` after a
+## shrink would count the freed heap as the game's and the budget could never grow back. `own_swap` (bytes, -1
+## unknown): the game's own pages in swap, which MemAvailable does not count; over the low-water mark they make the
+## plan `low` only while the RAM available is also short (under twice the mark): swap is not given back when RAM comes
+## free, so alone it would hold the plan low, every room dropped every reading, for the rest of the session (ADR 0244).
 static func plan(physical: int, available: int, amount: Variant = "", ceiling: int = -1, held: int = 0, own: int = -1,
-		own_swap: int = -1) -> Dictionary:
+		own_swap: int = -1, held_most: int = -1) -> Dictionary:
 	if ceiling < 0:
 		ceiling = ceiling_bytes()
 	var set_to: Dictionary = parse_amount(amount)
@@ -143,7 +147,7 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 		share = int(physical * (percent / 100.0))
 	var by_game: bool = false
 	if share >= 0 and own >= 0 and not set_to.has("megabytes"):
-		share = maxi(share - maxi(own - maxi(held, 0), 0), FLOOR_ROOMS * ROOM_BYTES)
+		share = maxi(share - maxi(own - maxi(maxi(held, 0), held_most), 0), FLOOR_ROOMS * ROOM_BYTES)
 		by_game = true
 	@warning_ignore("integer_division")
 	var half: int = (available + maxi(held, 0)) / 2 if available > 0 else -1
@@ -165,12 +169,13 @@ static func plan(physical: int, available: int, amount: Variant = "", ceiling: i
 		if above_mark < bytes:
 			bytes = above_mark
 			limit = BY_LOW_WATER
-	var low: bool = (available > 0 and available < low_water(physical)) or own_swap > low_water(physical)
+	var mark: int = low_water(physical)
+	var low: bool = (available > 0 and available < mark) or (own_swap > mark and available > 0 and available < 2 * mark)
 	@warning_ignore("integer_division")
 	var rooms: int = bytes / ROOM_BYTES
 	return {"bytes": bytes, "held": maxi(held, 0), "limit": limit, "share": share, "percent": percent,
 		"by_hand": not set_to.is_empty(), "ceiling": ceiling, "half": half, "low": low, "rooms": rooms, "own": own,
-		"own_swap": own_swap}
+		"own_swap": own_swap, "held_most": maxi(held_most, maxi(held, 0))}
 
 ## The RAM available under which everything not on the way out is dropped at once.
 static func low_water(physical: int) -> int:
@@ -235,7 +240,8 @@ static func ceiling_set() -> Variant:
 ## This machine, read now, the kept rooms holding `held_rooms`: plan()'s facts with {"physical", "available" (bytes,
 ## -1 unknown), "source", "adapter" (DeviceType), "shared", "entries", "video_used" (bytes this process holds; the
 ## card's size is not told)}. `environment` in place of the process's own, for the tests: {CEILING_ENV: "2.5"}.
-static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionary:
+## `held_most_rooms`: the most rooms the cache held this session (plan()'s `held_most`), -1 unknown.
+static func read(held_rooms: int = 0, environment: Dictionary = {}, held_most_rooms: int = -1) -> Dictionary:
 	var physical: int = int(OS.get_memory_info().get("physical", -1))
 	var available: Dictionary = available_bytes()
 	var adapter: int = RenderingServer.get_video_adapter_type()
@@ -245,7 +251,8 @@ static func read(held_rooms: int = 0, environment: Dictionary = {}) -> Dictionar
 	var swapped: int = TypedRead.int_of(game, "swap_mb", -1)
 	var own: int = ((rss + maxi(swapped, 0)) << 20) if rss >= 0 else -1
 	var facts: Dictionary = plan(physical, int(available["bytes"]), amount_set(), ceiling_bytes(from_env, ceiling_set()),
-		maxi(held_rooms, 0) * ROOM_BYTES, own, (swapped << 20) if swapped >= 0 else -1)
+		maxi(held_rooms, 0) * ROOM_BYTES, own, (swapped << 20) if swapped >= 0 else -1,
+		held_most_rooms * ROOM_BYTES if held_most_rooms >= 0 else -1)
 	facts.merge({"physical": physical, "available": int(available["bytes"]), "source": str(available["source"]),
 		"adapter": adapter, "shared": shares_memory(adapter), "entries": entries_for(int(facts["rooms"])),
 		"video_used": int(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED))})
@@ -289,7 +296,7 @@ static func words(facts: Dictionary) -> String:
 		others.erase(free)
 	var low_words: String = ""
 	if bool(facts.get("low", false)):
-		low_words = "; the game's own swap is over the low-water mark" \
+		low_words = "; the game's own swap is over the low-water mark and the RAM available near it" \
 			if TypedRead.int_of(facts, "own_swap", -1) > low_water(physical) else "; the RAM available is under the low-water mark"
 	return "cache: %s GB (%s; %s), about %d rooms%s" % [gigabytes(int(facts.get("bytes", 0))), applied, ", ".join(others), rooms,
 		low_words]

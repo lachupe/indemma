@@ -476,9 +476,20 @@ func check_budget_by_machine() -> void:
 			if over and int(plan_g["rooms"]) > MemoryBudget.FLOOR_ROOMS:
 				swept_game.append("own %d held %d: %d" % [own_gb, held_gb, int(plan_g["bytes"])])
 	check(swept_game.is_empty(), "the game and its rooms never plan past the share except at the floor: %s" % [swept_game])
-	check(bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, 6 * gb)["low"])
-		and not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, gb)["low"]),
-		"the game's own swap over the low-water mark is low water, though MemAvailable is high")
+	# The game's own swap counts only while the RAM available is short too: swap is not given back when RAM comes
+	# free, so alone it would drop every room every reading for the rest of the session (FIX.821 review A).
+	var mark_30: int = MemoryBudget.low_water(30 * gb)
+	check(bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 8 * gb, 6 * gb)["low"])
+		and not bool(MemoryBudget.plan(30 * gb, mark_30 + (gb >> 1), "", -1, 0, 8 * gb, gb)["low"]),
+		"the game's own swap over the mark is low water while the RAM available is near the mark")
+	check(not bool(MemoryBudget.plan(30 * gb, 20 * gb, "", -1, 0, 8 * gb, 6 * gb)["low"]),
+		"the swap left over after a squeeze does not hold the plan low once the RAM is free again")
+	# The rest of the game is the game less the most its rooms held: evicting rooms does not lower the resident size,
+	# and the budget grows back to where it was, not down to what is held now (FIX.821 review B).
+	var before_shrink: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", no_ceiling, 4 * gb, 13 * gb, -1, 4 * gb)
+	var after_shrink: Dictionary = MemoryBudget.plan(int(30.5 * gb_f), 20 * gb, "", no_ceiling, 0, 13 * gb, -1, 4 * gb)
+	check(int(after_shrink["bytes"]) == int(before_shrink["bytes"]) and int(after_shrink["bytes"]) == int(30.5 * gb_f * 0.5) - 9 * gb,
+		"rooms evicted, the game's size unchanged: the budget stays %d, not the floor (%d)" % [int(before_shrink["bytes"]), int(after_shrink["bytes"])])
 	var game_line: String = MemoryBudget.words(whole.merged({"physical": int(30.5 * gb_f)}))
 	check(game_line.contains("the game's share") and game_line.contains("the game holds 11.0 GB"), "the line says what the game holds: " + game_line)
 	check(MemoryBudget.entries_for(0) == 12 and MemoryBudget.entries_for(700) == 12 and MemoryBudget.entries_for(2048) == 35

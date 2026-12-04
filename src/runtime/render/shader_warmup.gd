@@ -1882,7 +1882,7 @@ func summary() -> String:
 	if warm_start:
 		said += "; proven warm by its stamp, nothing held"
 	if tail_done:
-		said += "; after it, %d %s in play: %d pipelines in %.1f s" % [tail_kinds, "kinds" if warm_start else "twins",
+		said += "; after it, %d kinds in play (twins and the record): %d pipelines in %.1f s" % [tail_kinds,
 			tail_pipelines, tail_ms / 1000.0]
 	if not modes_default():
 		said += "; %s" % flags()

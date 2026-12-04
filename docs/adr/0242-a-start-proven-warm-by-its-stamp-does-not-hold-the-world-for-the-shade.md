@@ -26,7 +26,8 @@ whose pipelines took ~150 ms each on a large pipeline cache (FIX.821, <storage>/
 4. Without a matching stamp the pass holds the load as before. Cold or warm is no longer judged by time: a set is cold
    with no stamp for the device or where the shader cache grew.
 5. Online Play (ADR 0209 item 3) still waits until the pass, tail included, is done (`ShaderWarmup.done()`); offline
-   never waits. The gate itself is not built by this change.
+   never waits. The gate is built in the same change (the user: "Build it in FIX.821"); a failed load ends the pass
+   without a view, so it never locks Play. Not held yet: a `play NAME` typed to MUME's menu and MMapper's own login.
 
 ## Why
 The world stays built behind the start window (the user's words above), and a warm machine should have it ready in

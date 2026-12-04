@@ -3192,20 +3192,25 @@
    "readers": [
     "src/shared/core/startup_monitor.gd",
     "tools/long_frames_probe.gd",
-    "tools/startup_memory_probe.gd"
+    "tools/startup_memory_probe.gd",
+    "tools/crossing_probe.gd",
+    "tools/lib/capture_looks.gd",
+    "tools/perf_tour.gd",
+    "tools/transcript_flood_probe.gd"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "/proc/self/status",
      "paths": [
-      "src/*.gd"
+      "src/*.gd",
+      "tools/*.gd"
      ],
      "allow": [
       "src/shared/core/process_memory.gd"
      ],
      "known": [],
-     "removed_by": "FIX.821 W0 (one reader from the start)"
+     "removed_by": "FIX.821 W0 (one reader from the start); the tools' own readers moved to it in round 1"
     }
    ],
    "guards": [
