@@ -354,6 +354,14 @@ func take_sheet() -> void:
 		"mood": "wimpy", "ob": 93, "pb": 93, "renown": "You have gained some renown in battles against the minions of the Dark Lord.",
 		"reply": "info", "wimpy": 315,
 		"wounds": ["a light wound at the head (clean)"], "wp": 20})])
+	# The head of the same info (FEAT.503): who, age, size, senses, alignment, where welcome, war.
+	link.feed([ProtocolFrames.char_score({"reply": "info", "sex": "male", "race": "Dwarf", "age": {"years": 55,
+		"months": 11, "days": 29}, "played": "21 days and 14 hours", "session": "4 mins", "name": "Tester",
+		"title": "Ennor VI", "level": 56, "height": "four feet eight", "weight": "fourteen stone and three pounds",
+		"perception": {"vision": 40, "hearing": 6, "smell": -21}, "alertness": "normal",
+		"alignment": "You must have been sent to Arda to free it from the sorrows that weigh upon it.",
+		"welcome": ["Bree", "Fornost", "the Grey Havens", "Rivendell", "the Blue Mountains"],
+		"xp": 45370716, "tp": 271013})])
 	link.feed([ProtocolFrames.char_stat({"affects": ["armour", "shield", "strength"], "alert": "normal", "armour": 77,
 		"db": 53, "gold": 262, "mood": "wimpy", "neededTp": 0, "neededXp": 1029284, "ob": 93, "pb": 93, "wimpy": 315,
 		"wounds": []}), listed(["armour", "shield", "strength"])])
