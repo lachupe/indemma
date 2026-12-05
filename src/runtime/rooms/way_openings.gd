@@ -153,7 +153,11 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 static func doorway_piece(view: MapRoomView, side: int) -> Dictionary:
 	if side >= view.side_kits.size() or str(view.side_kits[side]).is_empty():
 		return {}
-	return CaveKit.way_source(KitFace.climb_doorway(view.side_record(side)))
+	var doorway: Dictionary = KitFace.climb_doorway(view.side_record(side))
+	var source: Dictionary = CaveKit.way_source(doorway)
+	if not source.is_empty():
+		source["file"] = str(doorway.get("file", ""))      # whose opening the door hung in it shuts (DoorArch, WayOpening)
+	return source
 
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
 ## - `family`: what the wall is built of (CaveKit.FAMILIES): dressed stone takes the arch; natural rock the rest;
@@ -207,7 +211,7 @@ static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) 
 		var doorway_box: float = clampf(along_side(view, side, float(way.get("along", 0.0))),
 			-half + doorway_width * 0.5, half - doorway_width * 0.5)
 		return {"piece": str(doorway["piece"]), "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
-			"doorway": true, "kit": str(doorway["kit"]), "family": str(doorway["family"]), "door": str(way.get("door", "")),
+			"doorway": true, "kit": str(doorway["kit"]), "family": str(doorway["family"]), "file": str(doorway["file"]), "door": str(way.get("door", "")),
 			"secret": bool(way.get("secret", false))}
 	var piece: String = choose(family, bool(way.get("mine", false)),
 		float(way.get("rise", 0.0)), bool(way.get("on_face", false)), float(way.get("width", 0.0)))
@@ -274,7 +278,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	# A door the way's own exit names (the rocks over the Collapsed Mineshaft) hangs in the doorway, as a side's door
 	# hangs its own.
 	if doorway and not str(planned.get("door", "")).is_empty():
-		hang_way_door(view, surface, node, side, rise, standing, turn, piece, kit,
+		hang_way_door(view, surface, node, side, rise, standing, turn, str(planned.get("file", "")), kit,
 			str(planned.get("door", "")), bool(planned.get("secret", false)), str(planned.get("door_room", "")), str(planned.get("door_dir", "")))
 	# The backing: one mesh in the wall group itself, since only the group's own pieces fade with it (Chamber.wall_meshes()).
 	var blocks: Array = facts.get("backing", [])
@@ -309,10 +313,10 @@ static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictio
 ## figures walk out by that side, which is not where this way goes. Hanging it in the wall group also means it fades
 ## with the wall (Chamber.wall_meshes()), as the doorway does.
 static func hang_way_door(view: MapRoomView, surface: Node3D, doorway: MeshInstance3D, side: int, rise: float,
-		foot: Vector3, turn: Basis, piece: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
+		foot: Vector3, turn: Basis, file: String, kit: String, name: String, secret: bool, door_room: String = "", door_dir: String = "") -> void:
 	# The kit only where the doorway is the kit's own piece (CaveKit.kit_of()), as on a side's arch.
 	var leaf_kit: String = kit if not CaveKit.kit_of(doorway.mesh).is_empty() else ""
-	DoorArch.attach(doorway, leaf_kit, piece)
+	DoorArch.attach(doorway, leaf_kit, file)
 	var named: String = "WayDoor_" + ("up" if rise > 0.0 else "down") + "_" + Grid.SIDES[side]
 	var before: Array[Node] = surface.get_children()
 	var lid: Dictionary = lid_on(view, door_room, door_dir)

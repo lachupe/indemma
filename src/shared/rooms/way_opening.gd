@@ -11,6 +11,8 @@ const TABLE: String = "res://data/doorway_openings.json"
 ## A look's built doorway (WallPieces.build_gate(), which reads these): the clear between its posts and under its lintel, square.
 const LOOK_CLEAR_HALF: float = 1.35
 const LOOK_CLEAR_TOP: float = 3.41
+## The built doorway's depth through the wall (WallPieces.GATE_DEPTH, its posts 1.6 of it: their depth).
+const LOOK_DEPTH: float = 1.12
 ## The looks whose doorway is a model rather than built (WallPieces.LOOK_PIECES' "gate"): the model's measured opening.
 const LOOK_MODELS: Dictionary = {"timber": "wallkits/timber/gate"}
 const ARCH: String = "arch"
@@ -27,12 +29,21 @@ static func of(file: String) -> Dictionary:
 	if file.begins_with("look/"):
 		var look: String = file.get_slice("/", 1)
 		if not LOOK_MODELS.has(look):
-			return {"width": snappedf(2.0 * LOOK_CLEAR_HALF, 0.01), "height": LOOK_CLEAR_TOP, "shape": SQUARE}
+			return {"width": snappedf(2.0 * LOOK_CLEAR_HALF, 0.01), "height": LOOK_CLEAR_TOP, "shape": SQUARE, "depth": LOOK_DEPTH}
 		file = str(LOOK_MODELS[look])
 	var got: Variant = table().get(file)
 	if not got is Dictionary:
 		return {}
-	return {"width": float(got["width"]), "height": float(got["height"]), "shape": str(got["shape"])}
+	return {"width": float(got["width"]), "height": float(got["height"]), "shape": str(got["shape"]), "depth": float(got.get("depth", 0.0))}
+
+## The clear a leaf in the doorway piece of file `file` shuts, as the leaf hangers take it: half its width, its height, half its depth;
+## Vector3.ZERO (and an error) where the table does not know the piece: tools/doorway_openings.py measures every doorway piece.
+static func clear(file: String) -> Vector3:
+	var got: Dictionary = of(file)
+	if got.is_empty():
+		push_error("WayOpening: no measured opening for %s (tools/doorway_openings.py)" % file)
+		return Vector3.ZERO
+	return Vector3(float(got["width"]) * 0.5, float(got["height"]), float(got["depth"]) * 0.5)
 
 static func table() -> Dictionary:
 	if _openings.is_empty():

@@ -825,7 +825,7 @@ class Ways(unittest.TestCase):
         self.assertNotIn("w:west|h0r0:east", head["edges"])                     # the world's face is not this frame's
         self.assertEqual(head["entrances"][key][2:4], ["door", ""])
         look = head["entrances"][key][4]                                         # FEAT.217: set flush, the leaf filling the plain wall's gap
-        self.assertEqual((look["frame"], look["leaf_size"]), ("flush", [2.0 * sf.PLANK_GAP, sf.PLANK_OVER]))
+        self.assertEqual((look["frame"], look["opening"]), ("flush", [round(2.0 * sf.PLANK_GAP, 3), round(sf.PLANK_OVER, 3)]))
         facts_of = head["kits"]["meshes"][ps[0].mesh]
         self.assertTrue(facts_of[sk.BOX] and facts_of["depth"] == sf.PLANK_WALL[0])
         self.assertNotIn(key, laid(*plank_frame(secret=True))[0]["result"]["pieces"])     # a secret is never framed (D4)

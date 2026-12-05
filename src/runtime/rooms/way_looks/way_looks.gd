@@ -51,7 +51,7 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y)
 		"pair", "kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
-				kind, material)
+				kind, material, float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
 		"slab":
 			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
 			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
@@ -112,12 +112,12 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 const STONY: Array[String] = ["stone", "marble", "granite"]
 
 ## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
-## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size). False where the model is not installed.
+## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
-		material: String) -> bool:
+		material: String, depth: float) -> bool:
 	var kit: String = str(model.get("kit", ""))
-	var native: Vector3 = CaveKit.clear_of("gate", kit)
-	var clear := Vector3(size.x * 0.5, size.y, native.z)
+	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
+	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
 	var own: WallKitRule.Leaf = null
 	var mesh: Mesh = null

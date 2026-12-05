@@ -1,8 +1,9 @@
 """FIX.922 (MAPEDIT.1358, the player: "the door does not quite fit the opening"): the rule a way's leaf and the opening its side cuts keep, read
 off the shipped records (no game rule worked out again): a leaf in a doorway piece is as wide and as tall as the opening the piece cuts (the
-edge's `doorway.opening`, KitFace.doorway() / WayOpening), within TOLERANCE, and an arched leaf (WayOpening.ARCHED_LEAF with no model of its
-kit) hangs only in an arched opening. A leaf in a way with no doorway piece, or a piece whose opening is not on the record, has no owner of
-its opening yet (FIX.922 slice 2: the cut the side makes there): counted as "unowned". tests/door_fit_ratchet.json holds the count; it
+row's `opening`: the edge's `doorway.opening`, KitFace.doorway() / WayOpening, or for a way with no piece the side stage's cut,
+side_pieces.cut_of()), within TOLERANCE, and an arched leaf (WayOpening.ARCHED_LEAF with no model of its
+kit) hangs only in an arched opening. A leaf in a way whose record names no opening (no piece and no cut the side stage made: the folk's door) is counted as
+"unowned". tests/door_fit_ratchet.json holds the count; it
 only falls.
 """
 
@@ -19,7 +20,7 @@ def leaf_row(row):
 def misfit(row, edge):
     """Why the leaf of side row `row` does not fit the opening of its edge record `edge`: "" where it fits, "unowned" where no opening is on
     the record, else the words ("width 1.3 in 2.7", "height ...", "arched leaf in a square opening")."""
-    opening = (edge.get("doorway") or {}).get("opening") or {}
+    opening = row.get("opening") or (edge.get("doorway") or {}).get("opening") or {}      # the row's (either owner's), else the edge's
     if not opening.get("width") or not opening.get("height"):
         return "unowned"
     leaf = row.get("leaf") or {}

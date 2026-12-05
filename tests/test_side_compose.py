@@ -695,12 +695,12 @@ class EntranceLook(unittest.TestCase):
             way = opening("a", "east", "b", "west", way="door", door=door_look())
             ent = run(rooms, [way])[1]["sides"][self.KEY]["entrance"]
             self.assertEqual((ent["type"], ent["frame"], ent["leaf"], ent["material"]), ("gap", "posts", "field_gate", "timber"), words)
-            self.assertLessEqual(ent["leaf_size"][1], sc.fr.FIELD_GATE_H - 0.1 + 1e-9)
-            self.assertLessEqual(ent["leaf_size"][0], ent["width"])
+            self.assertLessEqual(ent["opening"][1], sc.fr.FIELD_GATE_H + 1e-9)
+            self.assertLessEqual(ent["opening"][0], ent["width"])
 
     def test_a_secret_lays_no_frame_and_keeps_its_found_leaf(self):
         ent = self.plan(way="door", discovery={"secret": True}, door=door_look("thicket", "growth", secret=True, found_leaf="branches", found_material="growth"))
-        self.assertEqual((ent["state"], ent["frame"], ent["found_leaf"], ent["leaf_size"]), ("secret", "none", "branches", []))
+        self.assertEqual((ent["state"], ent["frame"], ent["found_leaf"], ent.get("opening")), ("secret", "none", "branches", None))
 
     def test_a_portal_has_no_frame(self):
         plates = {"p1": {"x": 0, "y": 0, "z": 0, "terrain": "INDOORS", "text": ""}, "p2": {"x": 1, "y": 0, "z": 0, "terrain": "INDOORS", "text": ""}}
@@ -736,10 +736,10 @@ class Refit(unittest.TestCase):
         rec = out["edges"][self.KEY]
         self.assertEqual((rec["entrance"]["leaf"], rec["entrance"]["material"], rec["relay"]), ("iron_gate", "iron", False))
         self.assertEqual(rec["header"], sc.fr.header_look(rec["entrance"]))
-        self.assertLessEqual(rec["entrance"]["leaf_size"][1], sc.fr.FIELD_GATE_H - 0.1 + 1e-9)
+        self.assertLessEqual(rec["entrance"]["opening"][1], sc.fr.FIELD_GATE_H + 1e-9)
         self.assertIn("a:north|", out["skipped"])
         gone = side_refit.refit(kept, dict(patch, doors={}, edges={}), [self.KEY])["edges"][self.KEY]
-        self.assertEqual((gone["entrance"]["leaf"], gone["entrance"]["leaf_size"], gone["entrance"]["frame"], gone["relay"]), ("none", [], "none", True))
+        self.assertEqual((gone["entrance"]["leaf"], gone["entrance"].get("opening"), gone["entrance"]["frame"], gone["relay"]), ("none", None, "none", True))
         self.assertIn("not in the patch", side_refit.refit(kept, dict(patch, faces=[], doors={}, edges={}), [self.KEY])["skipped"][self.KEY])
 
     def test_a_door_made_secret_keeps_its_header_row(self):

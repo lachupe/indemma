@@ -451,8 +451,7 @@ static func face_pack(face: Dictionary) -> String:
 ## files under assets/wallkits, without the extension),
 ## the `variants` its broken wall and its post may be drawn with, the `share` of its varied walls that keep a variant (its
 ## detail_share over WallKitRule.VARIED_SHARE), `own`, the tint its pieces keep their own colours in ([r, g, b]; none: the
-## room's palette), and `gate_clear` [half width, leaf top] of its own doorway's clear opening where it has one (WallKitRule.gate_clear():
-## the side bake fits a kit leaf to it, FEAT.217).
+## room's palette). A doorway's opening is the edge's `doorway.opening` (WayOpening, FIX.922), never the table's.
 static func table() -> Dictionary:
 	var out: Dictionary = {}
 	for kit: String in WallKitRule.KITS:
@@ -471,9 +470,6 @@ static func table() -> Dictionary:
 		out[kit] = {"base": WallKitRule.base(kit), "files": files, "variants": variants, "whole": whole,
 			"share": float(row.get("detail_share", WallKitRule.VARIED_SHARE)) / WallKitRule.VARIED_SHARE,
 			"own": rgb(WallKitRule.tint_of(kit)) if WallKitRule.own_colour(kit) else null}
-		var clear: Vector3 = WallKitRule.gate_clear(kit, Vector3.ZERO)
-		if clear != Vector3.ZERO:
-			out[kit]["gate_clear"] = [snappedf(clear.x, 0.001), snappedf(clear.y, 0.001)]
 	return out
 
 static func rgb(colour: Color) -> Array:

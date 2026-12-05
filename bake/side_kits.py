@@ -818,10 +818,9 @@ def kit_look(e, rec, opening=None):
     found = {"found_leaf": door["found_leaf"], "found_material": door.get("found_material") or fr.FOUND_MATERIAL.get(door["found_leaf"], "")} \
         if rec.get("secret") and door.get("found_leaf") else {}
     if not door_mesh(rec, e["key"]):
-        return dict({"frame": "none", "leaf": leaf, "material": material, "leaf_size": []}, **found)
+        return dict({"frame": "none", "leaf": leaf, "material": material}, **found)
     opening = list(opening) if opening else clear_of(rec)
-    return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, "opening": opening,
-                 "leaf_size": fr.fitted(opening, exact=True) if leaf != "none" else []}, **found)
+    return dict({"frame": "kit_doorway", "leaf": leaf, "material": material, **({"opening": opening} if opening else {})}, **found)
 
 
 def way_piece(P, g, rec, ground, looks, face_yaw):

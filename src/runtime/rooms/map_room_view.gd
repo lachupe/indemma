@@ -1140,7 +1140,7 @@ func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bo
 				if CaveKit.kit_of(arch.mesh).is_empty():
 					gate_kit = ""
 				# The kit whose own leaf, at its true size, hangs here where it has one (WayLid.hang_own_leaf()).
-				DoorArch.attach(arch, gate_kit, str(source["piece"]))
+				DoorArch.attach(arch, gate_kit, str(doorway.get("file", "")))
 				if reaches:
 					RoomGroundFrame.reach_to_ground(self, arch)
 			continue

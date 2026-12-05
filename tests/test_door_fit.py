@@ -49,6 +49,47 @@ class Rule(unittest.TestCase):
         self.assertEqual(list(door_fit.misfits(rows, {k: edge for k in rows})), ["k"])
 
 
+class Cut(unittest.TestCase):
+    """Slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written into the row once
+    (way_records.set_walls()); the window and the leaf follow it. No entrance row: no cut, the folk's door stays."""
+
+    class P:
+        def __init__(self, h, role="core"):
+            self.h, self.role = h, role
+
+    ROW = {"key": "1:east|2:west", "faces": {"a": {"room": "1", "dir": "east", "window": {"width": 1.2, "height": 2.2}},
+                                             "b": {"room": "2", "dir": "west", "window": {"width": 1.2, "height": 2.2}}},
+           "leaf": {"kind": "thicket", "size": [1.2, 2.2]}, "drawer": "way_object"}
+
+    def test_a_frame_that_sets_a_height_is_the_cut(self):
+        from bake import side_pieces as sp
+        ent = {self.ROW["key"]: [0.0, 1.2, "gate", "", {"frame": "posts_lintel", "opening": [1.2, 2.4]}]}
+        self.assertEqual(sp.cut_of(self.ROW, ent, {}, 0.6), {"width": 1.2, "height": 2.4, "shape": "square", "depth": 0.6})
+
+    def test_a_gap_with_no_top_is_as_tall_as_what_stands_beside_it(self):
+        from bake import side_pieces as sp
+        ent = {self.ROW["key"]: [0.0, 4.0, "doorway", "", {"frame": "none"}]}
+        pieces = {self.ROW["key"]: [self.P(4.15), self.P(3.9), self.P(9.0, role=sorted(sp.CLOSING_OFF)[0])]}
+        self.assertEqual(sp.cut_of(self.ROW, ent, pieces, 0.6), {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6})
+
+    def test_no_entrance_row_no_cut(self):
+        from bake import side_pieces as sp
+        self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
+        self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
+
+    def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
+        import copy
+        from bake import way_records
+        doc = {"sides": {"rows": {self.ROW["key"]: copy.deepcopy(self.ROW)}}}
+        cut = {"width": 4.0, "height": 4.15, "shape": "open", "depth": 0.6}
+        way_records.set_walls(doc, {self.ROW["key"]: {"faces": {"a": {"wall": "kit", "depth": 0.6}}, "hinge": "a", "opening": cut}})
+        row = doc["sides"]["rows"][self.ROW["key"]]
+        self.assertEqual((row["opening"], row["leaf"]["size"], row["faces"]["b"]["window"]["width"]), (cut, [4.0, 4.15], 4.0))
+        self.assertEqual(door_fit.misfit(row, {}), "")
+        with self.assertRaises(ValueError):
+            way_records.set_walls(doc, {self.ROW["key"]: {"faces": {}, "hinge": None, "opening": dict(cut, shape="round")}})
+
+
 class Ratchet(unittest.TestCase):
     """The shipped rows (data/world): leaves that do not fit their opening stay under tests/door_fit_ratchet.json `most.misfits`."""
 
