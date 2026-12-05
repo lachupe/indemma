@@ -176,7 +176,7 @@ class RealGraph(unittest.TestCase):
         "tools/terrain_facts.py": "the facts step's rules; the planes step imports it in a function of feature_catalogue.py no reached name calls",
         # the piece store (ADR 0256, FEAT.514): the facts and people steps run before world_bake.py, which reaches none of these
         "tools/transform_facts.py": "the facts step's entry (the piece store), run before the bake", "bake/transform_people.py": "the people step's entry",
-        "bake/transform.py": "the two steps' driver", "bake/ingest.py": "the two steps' ingest", "bake/store.py": "the piece store",
+        "bake/transform.py": "the two steps' driver", "bake/ingest.py": "the two steps' ingest",
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
