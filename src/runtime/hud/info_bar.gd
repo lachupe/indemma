@@ -140,7 +140,7 @@ var place_mark := TextureRect.new()
 const PLACE_MARK_PATHS: Dictionary = {
 	"Instance": "res://assets/ui/icons/instance.svg",
 	"Miniature": "res://assets/ui/icons/miniature.svg",
-	# A legend's home (the space display "legendhome", GeometryOps.DRAWN_AS): a small door under a star.
+	# A legend's home (the space display "legendhome", DrawnPlace.DRAWN_AS): a small door under a star.
 	"Legend home": "res://assets/ui/icons/legend_home.svg",
 }
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}

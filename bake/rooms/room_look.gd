@@ -100,7 +100,7 @@ static func map_facts(overlay: MapOverlay, catalogue: MapCatalogue, id: String) 
 	var layout: MapLayout = catalogue.layout
 	var stamp := PackedInt64Array([catalogue.get_instance_id(), layout.get_instance_id() if layout != null else 0,
 		layout.version if layout != null else 0, layout.places.version if layout != null else 0])
-	if stamp != _map_facts_stamp:
+	if stamp != overlay._map_facts_stamp:
 		overlay._map_facts.clear()
 		overlay._map_facts_stamp = stamp
 	var found: Array = overlay._map_facts.get(id, [])

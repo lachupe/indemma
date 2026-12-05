@@ -15,6 +15,7 @@ const SIZES: Dictionary = {
 	"trapdoor": Vector2(1.6, 1.4), "climb": Vector2(2.2, 1.3), "hole": Vector2(2.0, 2.0),
 	"tree": Vector2(2.2, 2.2), "winding": Vector2(3.2, 3.2), "stairs": Vector2(1.8, 5.0), "slope": Vector2(2.4, 5.0),
 	"water": Vector2(2.2, 2.2),
+}
 
 const WATER_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 
@@ -322,7 +323,7 @@ static func walked(way: Dictionary) -> PackedVector3Array:
 	out.append_array(section.slice(last + 1))
 	return out
 
-static func route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
 	var points: PackedVector3Array = local_points(layout, id, walked(way))
 	if str(way["lo"]) == id:
 		points.reverse()

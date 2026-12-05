@@ -48,7 +48,7 @@ func _initialize() -> void:
 					continue
 				var boundary: Dictionary = MapPresentation.boundary(map, overlay, room, side, [other], true)
 				var indoors: bool = MapPresentation.is_indoor(map, overlay, room) or MapPresentation.is_indoor(map, overlay, other) \
-					or RoomSky.look_sky_of(map, overlay, room) != RoomSky.OPEN or RoomSky.look_sky_of(map, overlay, other) != RoomSky.OPEN
+					or SkyRule.on(map, overlay).look_sky(room) != SkyRule.OPEN or SkyRule.on(map, overlay).look_sky(other) != SkyRule.OPEN
 				var label: String = "%s kind=%s way=%s" % ["inside" if indoors else "outside", boundary["kind"], record.way_kind]
 				counts[label] = int(counts.get(label, 0)) + 1
 				if not examples.has(label):

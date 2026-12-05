@@ -21,8 +21,6 @@ extends "res://tests/test_support.gd"
 #     window built in its place is kept in its turn;
 #   - bounded: with the budget set small by hand frames are evicted, least lately left first, the way out never, at
 #     most 3 nodes freed a frame, and the node count comes back once everything is dropped;
-#   - an overlay edit drops the frame it changed and keeps the others; a change that cannot be told by the frame
-#     drops them all (FrameDiff);
 #   - Discovery mode on: a room found while a frame was hidden shows right when the frame is shown again, and a
 #     miniature's root follows the rooms drawn of it (FIX.12's drawn_signature).
 #
@@ -348,9 +346,6 @@ func run() -> void:
 	if only.is_empty() or "bounded" in only:
 		await bounded(host_gate, host_inside, nested_door, nested_room)
 		lap("bounded")
-	if only.is_empty() or "edited" in only:
-		await edited(host_gate, host_inside, nested_door, nested_room)
-		lap("edited")
 	if only.is_empty() or "discovering" in only:
 		await discovering(gate, inside)
 		lap("discovering")
@@ -684,82 +679,6 @@ func bounded(gate: String, inside: String, nested_door: String, nested_room: Str
 	check(node_count() == nodes, "everything dropped and freed, the node count is what it was: %d (%d)" % [node_count(), nodes])
 	window.follow_memory = true
 	same_as_fresh("in the world with nothing kept", true)
-
-## An overlay edit taken up: the frame it changed is dropped, the others kept and shown as they are.
-func edited(gate: String, inside: String, nested_door: String, nested_room: String) -> void:
-	print("An overlay edit")
-	await tour(gate, inside, nested_door, nested_room)
-	var cache: FrameCache = window.cache
-	check(cache.has(host, 0) and cache.has(minas, 0), "before the edit the town and Minas Brethil are kept: %s" % [cache.order()])
-	var nested_kept: Node = window.resting_pool.kept_view(nested_room)
-	var nested_was: int = nested_kept.get_instance_id() if nested_kept != null else 0
-	var catalogue: MapCatalogue = app.catalogue
-	# What the frames kept were built from, and FrameDiff's word on three edits.
-	var before: MapOverlay = app.overlay.snapshot()
-	var entry: Dictionary = app.overlay.room_entry(nested_room)
-	entry["note"] = "instance_cache_smoke"
-	app.overlay.set_room_entry(nested_room, entry)
-	var named: Array[StringName] = FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, app.overlay, catalogue)
-	check(named == [minas], "a room's entry changed names its frame alone: %s" % [named])
-	var regions: MapOverlay = app.overlay.snapshot()
-	regions.data["regions"]["instance_cache_smoke"] = {"ground_color": "445544"}
-	check(FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, regions, catalogue) == MapWindow.ALL_FRAMES,
-		"a region changed names every frame")
-	var spaces: MapOverlay = before.snapshot()
-	var record: Dictionary = (spaces.data["spaces"].get(str(host), {}) as Dictionary).duplicate(true)
-	record["note"] = "instance_cache_smoke"
-	spaces.data["spaces"][str(host)] = record
-	named = FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, spaces, catalogue)
-	check(host in named and MapLayout.WORLD in named and minas in named, "a space's record changed names it, the world it stands in and the spaces in it: %s" % [named])
-	check(FrameDiff.changed_frames(null, catalogue.layout, before, app.overlay, catalogue) == MapWindow.ALL_FRAMES
-		and FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, before, catalogue).is_empty(),
-		"no layout to compare with names every frame; nothing changed, none")
-	# The edit taken up as the game takes one up: laid out again, committed, the ground, the window.
-	var level0: int = window.horizon.level0_builds
-	var started: int = Time.get_ticks_usec()
-	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, app.overlay)
-	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	started = Time.get_ticks_usec()
-	LayoutPipeline.commit(laid)
-	app.document.take_up(app.overlay)
-	print("  laid out again in %.0f ms, taken up in %.0f ms" % [laid_ms, (Time.get_ticks_usec() - started) / 1000.0])
-	check(cache.has(host, 0) and not cache.has(minas, 0), "after the edit the town is kept and Minas Brethil dropped: %s" % [cache.order()])
-	check(window.horizon.level0_builds == level0, "level 0 was not made again (%d builds)" % (window.horizon.level0_builds - level0))
-	await settle_scene()
-	same_as_fresh("in the world after the edit")
-	var built: int = window.created_count
-	var hits: int = cache.hits
-	go(inside)
-	check(cache.hits == hits + 1 and window.created_count == built, "the town is shown from the cache, no room built (%d)" % (window.created_count - built))
-	await settle_scene()
-	check(window.created_count == built, "nor in the frames after (%d)" % (window.created_count - built))
-	same_as_fresh("in Fornost, kept through the edit", true)
-	go(nested_door, true)
-	await settle_scene()
-	built = window.created_count
-	go(nested_room)
-	await settle_scene()
-	# Its room is another view than the one kept before the edit: built in the step in, or, with the reach on, ahead of
-	# it from the door (so the rooms built to be drawn are not what tells).
-	check(nested_was != 0 and window.views.has(nested_room) and window.views[nested_room].get_instance_id() != nested_was,
-		"Minas Brethil is built again (%d rooms built in the step, the room another view than before the edit)" % (window.created_count - built))
-	same_as_fresh("in Minas Brethil, built again")
-	go(nested_door)
-	await settle_scene()
-	go(inside, true)
-	await settle_scene()
-	go(gate)
-	await settle_scene()
-	# A change that cannot be told by the frame: everything kept goes.
-	check(cache.entries.size() >= 2, "the town and Minas Brethil are kept again: %s" % [cache.order()])
-	window.reload_visuals(true, false, FrameDiff.changed_frames(catalogue.layout, catalogue.layout, before, regions, catalogue))
-	check(cache.entries.is_empty(), "a change of every frame drops them all: %s" % [cache.order()])
-	# The edit undone at once, without settling the window in between: nothing was compared there, and each settle
-	# after a drop of everything fills the body's whole reach again (some 50 s).
-	app.overlay.set_room_entry(nested_room, before.room_entry(nested_room))
-	window.reload_visuals(true)
-	await settle_scene()
-	same_as_fresh("in the world with the edit undone")
 
 ## A room found by the profile, as a live visit is taken: known to the policy, and the views told at the frame's end.
 func find(id: String) -> void:

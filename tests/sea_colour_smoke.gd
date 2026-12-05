@@ -232,7 +232,7 @@ func gulf_checks(map_path: String) -> void:
 		var room := MapRoomView.new()
 		room.id = id
 		room.terrain = str(catalogue.field(id, "terrain", ""))
-		room.sky = RoomSky.sky_of(catalogue, overlay, id)
+		room.sky = SkyRule.on(catalogue, overlay).sky(id)
 		room._overlay = overlay
 		var material := ShaderMaterial.new()
 		material.shader = MapTerrain.GROUND_SHADER

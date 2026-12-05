@@ -36,7 +36,7 @@ NAME = "edges"
 INPUTS = ("room", "exit", "cell", "entry", "people")
 RANK, VIEW, STAIR = "edge_rank", "edge_view", "front_stair"
 KINDS = edge_pieces.KINDS + (RANK, VIEW, STAIR)
-BY_ROOM = ("edge", "door", "side_row", edge_pieces.LAND, RANK)
+BY_ROOM = ("edge", "door", "exit_door", "side_row", edge_pieces.LAND, RANK)
 WHOLE = ("frame", "world_moved", "model", STAIR)
 TABLE_PARTS = ("kit_table", "models_inside", "houses", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
@@ -144,8 +144,8 @@ def prepare(map_path, project, options, rooms=None, say=print):
 
 
 def rooms_of(kind, key):
-    """The room keys a piece of BY_ROOM names: a door `K:dir`, an edge (side row, rank) `K:dir|K:dir` or `K:dir|`."""
-    if kind == "door":
+    """The room keys a piece of BY_ROOM names: a door or an exit's door facts `K:dir`, an edge (side row, rank) `K:dir|K:dir` or `K:dir|`."""
+    if kind in ("door", "exit_door"):
         return (key.rsplit(":", 1)[0],)
     return tuple(face.rsplit(":", 1)[0] for face in key.split("|") if face)
 

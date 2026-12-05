@@ -107,9 +107,9 @@ func check_decks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			check(false, "Room %s is on the map" % id)
 			continue
 		var front: Dictionary = MapPresentation.waterfront_deck(catalogue, overlay, id)
-		check(str(front.get("kind", "")) == MapPresentation.VESSEL and RoomSky.sky_of(catalogue, overlay, id) == RoomSky.OPEN
+		check(str(front.get("kind", "")) == MapPresentation.VESSEL and SkyRule.on(catalogue, overlay).sky(id) == SkyRule.OPEN
 				and not MapPresentation.is_indoor(catalogue, overlay, id),
-				"%s (%s) is a vessel's deck under the open sky: %s, sky %s" % [catalogue.rooms[id].get("name", ""), id, front.get("kind", ""), RoomSky.sky_of(catalogue, overlay, id)])
+				"%s (%s) is a vessel's deck under the open sky: %s, sky %s" % [catalogue.rooms[id].get("name", ""), id, front.get("kind", ""), SkyRule.on(catalogue, overlay).sky(id)])
 	check(PropLooks.deck_look({"kind": "vessel", "deck": "planks"}) == "ship_deck" and PropLooks.deck_look({"kind": "pier", "deck": "planks"}) == "pier"
 			and PropLooks.deck_look({"kind": "vessel", "deck": "planks", "hull": "ferry"}) == "ferry_hull",
 			"A vessel's deck is the ship's planks, a ferry's its small hull (FIX.113), a pier's stays a pier's")

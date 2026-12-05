@@ -212,8 +212,8 @@ static func sample(catalogue: MapCatalogue, ids: Array[String], count: int) -> A
 ## 5,000 rooms.
 static func collect(catalogue: MapCatalogue, overlay: MapOverlay, ids: Array[String], building: Array[String], tree: SceneTree,
 		telling: bool = false) -> PackedStringArray:
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var wanted: Dictionary[String, bool] = {}
 	for id: String in building:
 		wanted[id] = true
@@ -250,7 +250,7 @@ static func not_built() -> Dictionary:
 
 ## What a room built alone shows (BUILT_FIELDS): its sides' steps as letters, its floor meshes' boxes, its steps'
 ## numbers with its face and plinth meshes' boxes, and RoomSignatures.signature_of()'s hash.
-static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: MapBuildings, tree: SceneTree) -> Dictionary:
+static func built_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String, buildings: BuildingIndex, tree: SceneTree) -> Dictionary:
 	var view := MapRoomView.new()
 	tree.root.add_child(view)
 	view.build_map_room(catalogue, overlay, id, buildings)

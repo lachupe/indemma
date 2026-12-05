@@ -228,7 +228,7 @@ func run() -> void:
 		var terrain: String = map.field(id, "terrain", "FIELD")
 		check((ground[0] as Color).is_equal_approx(Color(str(GroundKinds.COLOURS[terrain]))) and not reddish(ground[0]),
 			"A deathtrap's ground is its terrain's, no red: %s is %s" % [id, (ground[0] as Color).to_html(false)])
-	check(GroundModel.listed_storey(layout, "D1") == GroundKinds.NOT_LISTED and GroundModel.listed_storey(layout, "1") == 0,
+	check(GroundTable.listed_storey(layout, "D1") == GroundKinds.NOT_LISTED and GroundTable.listed_storey(layout, "1") == 0,
 		"No level of the world lists a deathtrap")
 	check(layout.frame_of("D3") == &"cave" and layout.frame_of("10") == &"cave" and layout.deathtrap("D3"),
 		"The crevice stands inside the cave, where a hand put it: %s" % layout.frame_of("D3"))

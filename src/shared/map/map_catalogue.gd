@@ -65,6 +65,11 @@ func derived_keep(table: StringName, key: Variant, value: Variant) -> Variant:
 	_memo_lock.unlock()
 	return value
 
+func derived_drop(table: StringName) -> void:
+	_memo_lock.lock()
+	_derived.erase(table)
+	_memo_lock.unlock()
+
 func derived_set(table: StringName, key: Variant, value: Variant) -> void:
 	_memo_lock.lock()
 	if not _derived.has(table):

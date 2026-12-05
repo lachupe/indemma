@@ -39,21 +39,21 @@ func run() -> void:
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
 	for id: String in ids:
-		var tier: StringName = GroundCanopy.of(catalogue, overlay, id)
-		if tier != GroundCanopy.NONE:
+		var tier: StringName = BakedRooms.canopy(catalogue, id)
+		if tier != Canopy.NONE:
 			if not by_tier.has(tier):
 				by_tier[tier] = []
 			(by_tier[tier] as Array).append(id)
 	var counts: Dictionary = {}
-	for tier: StringName in GroundCanopy.TIERS:
+	for tier: StringName in Canopy.TIERS:
 		counts[tier] = (by_tier.get(tier, []) as Array).size()
 	print("ground canopy: rooms by tier %s" % str(counts))
-	check(int(counts[GroundCanopy.CLOSED]) > 0, "the map has closed woods outside the dark woods")
+	check(int(counts[Canopy.CLOSED]) > 0, "the map has closed woods outside the dark woods")
 	# The user's own rooms: Dark Clump of Trees, DARK and NO_SUNDEATH, "a canopy which blocks out all external light".
 	for id: String in ["5183", "5184", "114450", "114451"]:
 		if catalogue.rooms.has(id):
-			check(GroundCanopy.of(catalogue, overlay, id) == GroundCanopy.CLOSED, "Dark Clump of Trees %s is a closed wood" % id)
-			check(GroundCanopy.gloom(catalogue, overlay, id) > 0.0 and MapLighting.gloom_of(catalogue, overlay, id) >= GroundCanopy.gloom(catalogue, overlay, id),
+			check(BakedRooms.canopy(catalogue, id) == Canopy.CLOSED, "Dark Clump of Trees %s is a closed wood" % id)
+			check(BakedRooms.gloom(catalogue, id) > 0.0 and MapLighting.gloom_of(catalogue, overlay, id) >= BakedRooms.gloom(catalogue, id),
 				"and dim under its crowns: %.2f" % MapLighting.gloom_of(catalogue, overlay, id))
 	var floating: Array[String] = []
 	var open_crowns: Array[String] = []
@@ -63,12 +63,12 @@ func run() -> void:
 	var unbiased: Array[String] = []
 	var cleared_named: Array[String] = []
 	var stood: Dictionary = {}  # tier -> trunks of each room, for the print
-	for tier: StringName in GroundCanopy.TIERS:
+	for tier: StringName in Canopy.TIERS:
 		for id: String in by_tier.get(tier, []):
 			var view := MapRoomView.new()
 			root.add_child(view)
 			view.build_map_room(catalogue, overlay, id)
-			if tier == GroundCanopy.LONE and GroundCanopy.one_tree(catalogue, id):
+			if tier == Canopy.LONE and BakedRooms.flag(catalogue, id, "one_tree"):
 				var named: Array = view.get_meta(DialRanks.COUNTED, [])
 				var ground_at: Callable = Placement.view_ground(view)
 				if named.size() != 1 or float(ground_at.call(Vector3.ZERO)) - float(ground_at.call((named[0] as Transform3D).origin)) > CanopyWood.NAMED_DROP + 0.01:
@@ -92,7 +92,7 @@ func run() -> void:
 					if pose.origin.y - pose.basis.get_scale().y * CROWN_DEPTH - float(ground.call(pose.origin)) < CLEAR_HEAD:
 						low.append(id)
 						break
-			if tier != GroundCanopy.LONE:
+			if tier != Canopy.LONE:
 				var trees: int = 0
 				for child: Node in view.get_children():
 					var batch := child as MultiMeshInstance3D

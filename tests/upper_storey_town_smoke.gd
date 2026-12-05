@@ -195,7 +195,7 @@ func run() -> void:
 		"and its storey stands over its town, drawn down to the lowest storey of that town, %d (key %d, floor %d)" % [town_floor, window.key_storey(BELFRY), window.floor_storey(BELFRY)])
 	var tunnel_frame: StringName = layout.frame_of(TUNNEL)
 	var tunnel_storey: int = layout.storey_of(TUNNEL)
-	check(catalogue.rooms.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and RoomSky.sky_of(catalogue, app.overlay, TUNNEL) == RoomSky.UNDERGROUND
+	check(catalogue.rooms.has(TUNNEL) and tunnel_frame != MapLayout.WORLD and SkyRule.on(catalogue, app.overlay).sky(TUNNEL) == SkyRule.UNDERGROUND
 		and not layout.index_of(tunnel_frame).keys().filter(func(cell: Vector3i) -> bool: return cell.z == tunnel_storey - 1).is_empty(),
 		"A tunnel of a cave (%s, %s) stands on a storey of tunnels over another" % [TUNNEL, tunnel_frame])
 	check(not Storeys.over_town(catalogue, app.overlay, layout, tunnel_frame, tunnel_storey) and window.key_storey(TUNNEL) == tunnel_storey
@@ -261,7 +261,7 @@ func run() -> void:
 	print("Under rock")
 	var cell_room: String = DUNGEONS
 	check(layout.frame_of(cell_room) == space_holding(layout, OLD_CASTLE_ROOM) and window.key_storey(cell_room) < layout.storey_of(cell_room)
-		and RoomSky.look_sky_of(catalogue, app.overlay, cell_room) == RoomSky.UNDERGROUND,
+		and SkyRule.on(catalogue, app.overlay).look_sky(cell_room) == SkyRule.UNDERGROUND,
 		"The Dungeons (%s) are under rock on a storey of the Old Castle over its gate's: frame %s, key storey %d, storey %d"
 		% [cell_room, layout.frame_of(cell_room), window.key_storey(cell_room), layout.storey_of(cell_room)])
 	if not cell_room.is_empty():

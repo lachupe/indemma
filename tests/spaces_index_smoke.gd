@@ -296,14 +296,14 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 	var roofed: int = 0
 	var built: int = 0
 	for view: MapRoomView in window.views.values():
-		if view.sky != RoomSky.OPEN:
+		if view.sky != SkyRule.OPEN:
 			roofed += 1
 			if view.ceiling != null and view.ceiling.visible:
 				built += 1
 	print("TIMING first person at %s: eyes %.2f ms, the toggle after them %.2f ms; %d of %d roofed rooms with a ceiling in its frame"
 		% [start, eyes_ms, toggle_ms, built, roofed])
 	var current: MapRoomView = window.views.get(str(app.get("body_view").current))
-	check(current == null or current.sky == RoomSky.OPEN or (current.ceiling != null and current.ceiling.visible),
+	check(current == null or current.sky == SkyRule.OPEN or (current.ceiling != null and current.ceiling.visible),
 		"The room the body stands in has its ceiling in the toggle's frame")
 	var frames: int = 0
 	var frame_ms: Array[float] = []
@@ -318,7 +318,7 @@ func first_person_checks(window: MapWindow, start: String) -> void:
 		await process_frame
 	timing("ceiling_frames", frame_ms)
 	for view: MapRoomView in window.views.values():
-		if view.sky != RoomSky.OPEN:
+		if view.sky != SkyRule.OPEN:
 			check(view.ceiling != null and view.ceiling.visible, "Room %s has its ceiling %d frames on" % [view.id, frames])
 	app.camera_controller.set_first_person(false)
 	for view: MapRoomView in window.views.values():

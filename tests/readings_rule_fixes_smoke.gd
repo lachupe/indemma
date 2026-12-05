@@ -53,8 +53,8 @@ func sun_flag() -> void:
 			continue
 		check(str(catalogue.rooms[id].get("name", "")) == want[0] and catalogue.field(id, "terrain", "") == want[1]
 			and catalogue.field(id, "sundeath", "") == "SUNDEATH", "%s (%s) is %s and SUNDEATH on the map" % [want[0], key, want[1]])
-		check(RoomSky.sky_of(catalogue, overlay, id) == RoomSky.OPEN,
-			"%s is under the open sky, %s notwithstanding: %s" % [want[0], want[2], RoomSky.sky_of(catalogue, overlay, id)])
+		check(SkyRule.on(catalogue, overlay).sky(id) == SkyRule.OPEN,
+			"%s is under the open sky, %s notwithstanding: %s" % [want[0], want[2], SkyRule.on(catalogue, overlay).sky(id)])
 		check(not MapPresentation.is_indoor(catalogue, overlay, id), "%s is not indoors" % want[0])
 	var moria: Array[String] = []
 	var said := SkyRule.OnLayout.new(catalogue, overlay, layout)
@@ -64,7 +64,7 @@ func sun_flag() -> void:
 			moria.append(id)
 			if moria.size() >= 20:
 				break
-	var under: int = moria.filter(func(id: String) -> bool: return RoomSky.sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND).size()
+	var under: int = moria.filter(func(id: String) -> bool: return SkyRule.on(catalogue, overlay).sky(id) == SkyRule.UNDERGROUND).size()
 	check(not moria.is_empty() and under == moria.size(), "Moria's tunnels the sun does not reach stay under rock: %d of %d" % [under, moria.size()])
 
 func hand_over_flag() -> void:

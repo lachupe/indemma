@@ -42,7 +42,7 @@ func _initialize() -> void:
 	ids.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 	var mismatches: int = 0
 	for id: String in ids:
-		var sky: String = RoomSky.sky_of(catalogue, overlay, id, layout)
+		var sky: String = SkyRule.on(catalogue, overlay, layout).sky(id)
 		var by: String = sky_branch(explain, id)
 		var check: bool = explain.sky(id) == sky
 		if not check:

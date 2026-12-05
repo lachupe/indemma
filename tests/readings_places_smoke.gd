@@ -38,7 +38,7 @@ func run() -> void:
 			lost.append(key)
 			continue
 		var name: String = "%s %s (%s)" % [key, map.rooms[id].get("name", ""), id]
-		var sky: String = RoomSky.sky_of(map, overlay, id)
+		var sky: String = SkyRule.on(map, overlay).sky(id)
 		if entry.has("sky"):
 			count["sky"] += 1
 			if sky != str(entry["sky"]):
@@ -54,8 +54,8 @@ func run() -> void:
 				drawn = "hewn" if bool(patch.get("hewn", false)) and (drawn == "natural" or not str(patch.get("wall_kit", "")).is_empty()) else drawn
 			if drawn != wanted:
 				stones.append("%s: %s, the layer's %s%s" % [name, drawn, entry["masonry"], "" if wanted == str(entry["masonry"]) else " (its words' %s)" % wanted])
-			var look: String = RoomSky.look_sky_of(map, overlay, id)
-			if look != RoomSky.UNDERGROUND:
+			var look: String = SkyRule.on(map, overlay).look_sky(id)
+			if look != SkyRule.UNDERGROUND:
 				above.append("%s: %s%s" % [name, look, "" if look == sky else " (its sky %s)" % sky])
 			if str(entry["masonry"]) == "natural":
 				for side: int in range(4):

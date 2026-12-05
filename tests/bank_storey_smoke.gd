@@ -105,7 +105,7 @@ func banks(map: MapCatalogue, overlay: MapOverlay, id: String) -> Array[String]:
 	var found: Array[String] = []
 	for other: String in map.rooms:
 		if layout.frame_of(other) == layout.frame_of(id) and layout.storey_of(other) == layout.storey_of(id) + 1 \
-				and RoomSky.sky_of(map, overlay, other, layout) == RoomSky.OPEN \
+				and SkyRule.on(map, overlay, layout).sky(other) == SkyRule.OPEN \
 				and layout.rect_of(id).grow(0.5).intersects(layout.rect_of(other)):
 			found.append(other)
 	return found
@@ -115,7 +115,7 @@ func open_water(map: MapCatalogue, overlay: MapOverlay, frame: StringName) -> Ar
 	var found: Array[String] = []
 	for id: String in map.rooms:
 		if map.layout.frame_of(id) == frame and map.layout.terrain_of(id) in Vocab.terrain("water") \
-				and RoomSky.sky_of(map, overlay, id, map.layout) == RoomSky.OPEN:
+				and SkyRule.on(map, overlay, map.layout).sky(id) == SkyRule.OPEN:
 			found.append(id)
 	return found
 
@@ -130,9 +130,9 @@ func run() -> void:
 	var river: int = layout.storey_of("t-R1")
 	var skies: Dictionary = {}
 	for id: String in ["t-N1", "t-B", "t-R1", "t-R2", "t-R3", "t-C", "t-P"]:
-		skies[id] = RoomSky.sky_of(map, overlay, id, layout)
+		skies[id] = SkyRule.on(map, overlay, layout).sky(id)
 	print("  skies: %s" % [skies])
-	check(skies["t-C"] != RoomSky.OPEN, "The cellar is not under the open sky")
+	check(skies["t-C"] != SkyRule.OPEN, "The cellar is not under the open sky")
 
 	# The rule.
 	var waters: Array[String] = open_water(map, overlay, town)

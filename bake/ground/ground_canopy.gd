@@ -20,7 +20,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Stri
 		return Canopy.NONE
 	if float(overlay.resolve(catalogue, id).get("canopy", 0.0)) > 0.0:
 		return Canopy.NONE
-	if MapPresentation.is_indoor(catalogue, overlay, id) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN:
+	if MapPresentation.is_indoor(catalogue, overlay, id) or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN:
 		return Canopy.NONE
 	if RoomFacts.stands_aloft(catalogue, overlay, id) or raised_into_tree(layout, id) or is_bridge(catalogue, overlay, id):
 		return Canopy.NONE

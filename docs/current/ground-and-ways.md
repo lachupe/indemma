@@ -97,7 +97,7 @@ Where plates and footprints meet the land or each other, `GroundEdges.join(cell,
 of an edge: `LAND` (the floor gives way to the land, `land_spans()`), `GROUND` (two grounds blend, the same colour warp
 `cell_grounds()` / `foot_cell_grounds()` at the same height, `join_level()`) or `STRAIGHT`. A footprint joins a room or
 another footprint as `GROUND` (`room_meets_foot()`, `feet_meet()`); its roads are the land's (`foot_roads()`). Rules come
-from the map layer only (`RoomSky`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `MapPresentation`), never a view.
+from the map layer only (`SkyRule`, `RoomFacts`, `TerrainFacts`, `MapLayout`, `MapPresentation`), never a view.
 `MapTerrain` and `LocalSpaceRoot` keep forwarders.
 
 The land lies `TerrainFacts.LAND_UNDER` (0.3) under every plate. Where a plate's drawn edge stands more than

@@ -114,7 +114,7 @@ func run() -> void:
 	check(index.key_of("18").is_empty(), "A cave is not a building")
 	check(index.key_of("61").is_empty() and index.key_of("62").is_empty() and index.key_of("63") == "63",
 		"A ruin's rooms have no lid, the house beside it has its own")
-	check(RoomSky.sky_of(catalogue, overlay, "31") == RoomSky.UNDERGROUND, "sky: a room sealed in by rock is under rock")
+	check(SkyRule.on(catalogue, overlay).sky("31") == SkyRule.UNDERGROUND, "sky: a room sealed in by rock is under rock")
 	check(index.key_of("31").is_empty() and index.key_of("32").is_empty(),
 		"sky: and neither it nor the shop off it has a lid")
 
@@ -125,8 +125,9 @@ func run() -> void:
 	var leafy := MapOverlay.new()
 	leafy.data["rooms"]["1"] = {"props": ["tree"]}
 	leafy.data["rooms"]["2"] = {"props": ["tree"]}
-	var leafy_index := MapBuildings.new()
-	leafy_index.configure(catalogue, leafy)
+	catalogue.layout.buildings = MapBuildings.records(catalogue, leafy)
+	var leafy_index := BuildingIndex.new()
+	leafy_index.configure(catalogue)
 	var tops: Dictionary[String, float] = {}
 	for id: String in ["1", "2"]:
 		var view := MapRoomView.new()
@@ -259,13 +260,13 @@ func run() -> void:
 			for id: String in world.rooms:
 				if world_index.key_of(id).is_empty() or UNTESTED_ROOMS.has(id): continue
 				var stated: Variant = visuals.data["rooms"].get(id)
-				var cellar: bool = stated is Dictionary and str((stated as Dictionary).get("sky", "")) == RoomSky.UNDERGROUND \
+				var cellar: bool = stated is Dictionary and str((stated as Dictionary).get("sky", "")) == SkyRule.UNDERGROUND \
 					and (stated as Dictionary).get("building", false) == true
 				if cellar:
 					cellars += 1
-					check(RoomSky.sky_of(world, visuals, id) == RoomSky.UNDERGROUND, "The cellar %s stated under the ground is drawn so" % id)
+					check(SkyRule.on(world, visuals).sky(id) == SkyRule.UNDERGROUND, "The cellar %s stated under the ground is drawn so" % id)
 					continue
-				check(RoomSky.sky_of(world, visuals, id) != RoomSky.UNDERGROUND,
+				check(SkyRule.on(world, visuals).sky(id) != SkyRule.UNDERGROUND,
 					"Room %s is under rock and in a building, and no layer states it a cellar" % id)
 			check(cellars >= 2, "The stated cellars are rooms of their buildings: %d" % cellars)
 			for id: String in world.rooms:
@@ -280,7 +281,7 @@ func run() -> void:
 				for id: String in world_index.building(key)["rooms"]:
 					for direction: String in world.rooms[id]["exits"]:
 						for other: String in ExitRule.of_room(world.rooms, id, direction):
-							if world.rooms.has(other) and RoomSky.look_sky_of(world, visuals, other) == RoomSky.OPEN:
+							if world.rooms.has(other) and SkyRule.on(world, visuals).look_sky(other) == SkyRule.OPEN:
 								street = true
 				if not street and world_index.under_rock(world_index.building(key)["rooms"]): sealed_in.append(key)
 			check(sealed_in.is_empty(), "sky: buildings with a lid that lie in rock: %s" % [sealed_in])
@@ -317,7 +318,7 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:
-		check(RoomSky.look_sky_of(world, visuals, id) == RoomSky.ROOFED and index.key_of(id) == "102812",
+		check(SkyRule.on(world, visuals).look_sky(id) == SkyRule.ROOFED and index.key_of(id) == "102812",
 			"Inside a Towering Keep (%s) is roofed, a room of the keep's lid, not rock" % id)
 	for id: String in ["102815", "102844", "102846", "102814"]:
 		check(index.key_of(id) == "102812", "The keep's storey %s is under the keep's lid" % id)
@@ -326,7 +327,7 @@ func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings
 	for id: String in ["102824", "102835", "102838", "102843", "102850"]:
 		check(index.key_of(id) == "102824", "The citadel's room %s is under the citadel's lid" % id)
 	for id: String in ["102807", "103000"]:
-		check(RoomSky.look_sky_of(world, visuals, id) == RoomSky.OPEN and index.key_of(id).is_empty(),
+		check(SkyRule.on(world, visuals).look_sky(id) == SkyRule.OPEN and index.key_of(id).is_empty(),
 			"%s is open by its words (the plaza of the stakes, the Fountain Court)" % id)
 	for id: String in ["102823", "102806", "102796", "102816"]:
 		check(index.key_of(id).is_empty(), "The street %s of the guard keep stays open on top" % id)
@@ -458,6 +459,9 @@ func lid_fit_checks(map_path: String) -> void:
 		% [high.size(), lowered, high.slice(0, 10)])
 
 func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: MapBuildings, keys: Array, map_path: String) -> void:
+	world.layout.buildings = MapBuildings.records(world, visuals)
+	var drawn := BuildingIndex.new()
+	drawn.configure(world)
 	# The survey runs on the map unlaid (one frame, the map's own cells), but a room a layer puts in a local space (an
 	# instance, a miniature: the 140 house instances of FEAT.271, 2026-11-23) is drawn in its own frame, apart from the
 	# rooms round its map cell: neither its lid nor its neighbours' sides meet there (12035 Inside the Shed, an instance,
@@ -525,7 +529,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 			var view := MapRoomView.new()
 			holder.add_child(view)
 			view.position = MapRoof.offset(world.coordinate(id) - anchor)
-			view.build_map_room(world, visuals, id, world_index)
+			view.build_map_room(world, visuals, id, drawn)
 			if members.has(id):
 				MapProps.build(view, world, visuals)
 			views[id] = view

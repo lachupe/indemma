@@ -140,7 +140,7 @@ func run() -> void:
 	app.navigator.confirm_room("s-T1", true)
 	await settle_scene()
 	var window: MapWindow = app.window
-	check(RoomSky.sky_of(map, overlay, "s-T1") == RoomSky.UNDERGROUND and RoomSky.sky_of(map, overlay, "c-T1") == RoomSky.UNDERGROUND,
+	check(SkyRule.on(map, overlay).sky("s-T1") == SkyRule.UNDERGROUND and SkyRule.on(map, overlay).sky("c-T1") == SkyRule.UNDERGROUND,
 		"Both caves are under rock, where a storey was drawn alone")
 	check(window.key_storey("s-T1") == bottom and window.key_storey("s-M1") == bottom and window.key_storey("s-B1") == bottom
 		and window.floor_storey("s-T1") == bottom and window.floor_storey("s-M2") == bottom,
@@ -181,7 +181,7 @@ func run() -> void:
 	check((window.views["s-B4"] as MapRoomView).open_over and not (window.views["s-B1"] as MapRoomView).open_over, "and its view knows")
 	check(app.lighting.over_void, "In the shaft the light is the void's (MapLighting.over_void)")
 	check(is_equal_approx(app.lighting.void_floor, layout.ground.stand_height("s-B1")), "its dark begins under the body's floor: %.2f" % app.lighting.void_floor)
-	check(((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color).v < 0.08,
+	check(((app.lighting.target(SkyRule.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color).v < 0.08,
 		"and what stands behind the rooms is near black, darker than the rock")
 	# Through the character's eyes the storeys overhead are drawn too, and the room under the shaft has no ceiling.
 	app.camera_controller.set_first_person(true)
@@ -220,7 +220,7 @@ func run() -> void:
 
 	# Without the word: a storey alone, as before.
 	await go("c-T1")
-	check(not app.lighting.over_void and ((app.lighting.target(RoomSky.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
+	check(not app.lighting.over_void and ((app.lighting.target(SkyRule.UNDERGROUND, app.lighting.outdoor()) as Dictionary)["background"] as Color)
 		.v >= CaveLight.BACKDROP.v - 0.001, "In the cave without the word the backdrop is no darker than the rock's, as before")
 	check(window.active_frame == &"cave" and drawn() == names("c-", ["T1", "T2"]), "On the cave's top its storey is drawn alone: %s" % [drawn()])
 	check(window.lowest_storey == layout.storey_of("c-T1") and window.surround.level == layout.storey_of("c-T1")

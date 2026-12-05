@@ -69,6 +69,7 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 		SettledLand.settle(loaded.layout, surface)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
 	BakedRooms.of(catalogue)
+	BakedEdges.of(catalogue)
 	loaded.overlay.looks = BakedRooms.looks(catalogue)
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)

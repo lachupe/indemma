@@ -59,8 +59,8 @@ func _initialize() -> void:
 ## Every way measured: {"rows": [...], "counts": {ways, <bucket>: n ..., "skipped": {why: n}, "by": {"<kind>/<bucket>": n}}}.
 static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
-	var buildings := MapBuildings.new()
-	buildings.configure(catalogue, overlay)
+	var buildings := BuildingIndex.new()
+	buildings.configure(catalogue)
 	var rows: Array[Dictionary] = []
 	var skipped: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):

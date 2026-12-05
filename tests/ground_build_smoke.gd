@@ -16,9 +16,7 @@ extends "res://tests/test_support.gd"
 #
 # Without a map: GroundModel's copies of the room view's constants are the room view's.
 # On the map given:
-# - the table (GroundTable) the pipeline's ground stage makes before commit() still holds after it
-#   (GroundModel.holds()) and is the table made after it; a table whose room commit() moved does not hold;
-# - GroundModel.room_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
+# - the baked tile ground, layout.ground.tile_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
 #   MapPresentation.road() say (the function it took the place of, kept here);
 # - the table's levels and ranks are MapHorizon.rooms_on()'s and room_ranks()';
 # - a load as the game's (MapExplorer.finish_load() with the pipeline's result): the distant map makes its level 0
@@ -30,9 +28,7 @@ extends "res://tests/test_support.gd"
 # - the same with Discovery mode on, a random half of the rooms known and half of the secret doors found, with rooms
 #   entered and a door found while the workers are at it (taken in a discovery at a time at the take-up);
 # - a base whose input lacks some rooms' offsets (rooms taken up a room at a time since the load) has them worked out
-#   on the main thread at the take-up, to the same bytes;
-# - a relayout whose ground must be made whole again (a terrain's colour changed) makes its table on its own thread
-#   (LayoutPipeline.Options.ground), and the level 0 and the base come from the workers again, to the main thread's.
+#   on the main thread at the take-up, to the same bytes.
 
 const MapSource = preload("res://tests/map_source.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
@@ -82,13 +78,6 @@ func settle(frames: int = 4) -> void:
 		await process_frame
 
 # --- The table -------------------------------------------------------------------------------------------------------
-
-## A table's columns, for comparing two.
-func table_parts(table: GroundTable) -> Dictionary:
-	return {"ids": table.ids, "rows": table.rows, "rects": table.rects, "colours": table.colours, "kinds": table.kinds,
-		"roads": table.roads, "secret": table.secret, "secret_sides": table.secret_sides, "ranks": table.ranks,
-		"rank_count": table.rank_count, "level_rooms": table.level_rooms, "rank_of": table.rank_of,
-		"realised": table.realised, "realised_storey": table.realised_storey}
 
 func same_parts(a: Dictionary, b: Dictionary) -> String:
 	var differing: PackedStringArray = []
@@ -237,7 +226,6 @@ func check_map(map_path: String) -> void:
 		"the ground stage made the level's table on the loader thread: %s" % [input.stats if input != null else {}])
 	if table == null:
 		return
-	var before: Dictionary = table_parts(table)
 	var version: int = laid.layout.version
 
 	# The game's own load, with the pipeline's result: commit() in finish_load().
@@ -255,7 +243,7 @@ func check_map(map_path: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	check(app.window.active_frame == MapLayout.WORLD and layout.storey_of(app.body_view.current) == 0,
 		"the game starts in the world on the ground: %s" % app.body_view.current)
-	check(horizon.building and horizon.making_table() == table and horizon.tables_refused == 0,
+	check(horizon.building and horizon.making_table() == table,
 		"the distant map makes its level 0 from the load's table (commit() counted %d changes)" % (layout.version - version))
 	check(terrain.takeup.jobs.busy(GroundTakeup.GROUND_BASE) or not terrain.takeup._built.is_empty(), "the land's base is asked of a worker beside it")
 	check(not terrain.visible, "the land waits for the level")
@@ -267,29 +255,6 @@ func check_map(map_path: String) -> void:
 	print("  worker times: batch %.1f ms (take-up %.2f ms), base %.1f ms (input %.2f ms, take-up %.2f ms), table %.1f ms" % [
 		horizon.last_batch_us / 1000.0, horizon.last_take_us / 1000.0, terrain.stats.get("base_worker_ms", 0.0),
 		terrain.stats.get("base_input_ms", 0.0), terrain.stats.get("base_takeup_ms", 0.0), table.stats.get("ms", 0.0)])
-
-	# The table after commit().
-	check(GroundModel.holds(table), "the table still holds after commit()")
-	var after: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
-	check(same_parts(before, table_parts(after)).is_empty(), "the table made after commit() is the table made before it: %s" %
-		same_parts(before, table_parts(after)))
-	var moved: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
-	moved.version = -1
-	var tampered: bool = false
-	for id: String in moved.realised:
-		if int(moved.realised[id]) >= 0:
-			moved.rects[int(moved.realised[id]) * 2] += Vector2(0.25, 0.0)
-			tampered = true
-			break
-	if tampered:
-		check(not GroundModel.holds(moved), "a table one of whose miniatures' rooms stood elsewhere does not hold")
-	else:
-		print("  no room of a miniature on level 0: the guard's refusal is not tried")
-	var lost: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
-	lost.version = -1
-	if not lost.realised.is_empty():
-		lost.realised.erase(lost.realised.keys()[0])
-		check(not GroundModel.holds(lost), "a table that knew other miniatures' rooms does not hold")
 
 	# room_ground() from data, against resolve() and road(), for every room of the map.
 	var wrong: PackedStringArray = []
@@ -401,46 +366,6 @@ func check_map(map_path: String) -> void:
 	check(int(terrain.stats.get("base_takeups", 0)) == takeups + 1, "the base lacking offsets is taken up")
 	check(same_parts(whole, base_parts(terrain)).is_empty(), "with the offsets the main thread worked out it is the whole base: %s" %
 		same_parts(whole, base_parts(terrain)))
-
-	# A relayout that makes the ground whole again.
-	await compare("a relayout, whole", relayout_whole.bind(MapSource.stack([MapSource.OVERLAY])))
-
-## A relayout whose ground must be made whole again -- a terrain's colour changed in the overlay -- laid out on a
-## thread with the ground asked for (LayoutPipeline.Options.ground), and taken up as MapExplorer.adopt_laid_out()
-## takes one up: the level 0 and the base come from the workers again, from the relayout's own table.
-func relayout_whole(map_overlays: Array[String]) -> void:
-	var catalogue: MapCatalogue = app.catalogue
-	var horizon: MapHorizon = app.window.horizon
-	var terrain: Node3D = app.world_terrain
-	var candidate := MapOverlay.new()
-	candidate.seeding = RoomSeeding.seeded_items
-	check(OverlayIO.load_files(candidate, map_overlays, catalogue), "the overlay is read again %s" % candidate.error)
-	var field: Dictionary = (candidate.data["terrain"] as Dictionary).get("FIELD", {})
-	field["ground_color"] = "8a7f4a"
-	candidate.data["terrain"]["FIELD"] = field
-	var opts := LayoutPipeline.Options.new()
-	opts.share_from = catalogue.layout
-	opts.check_edits = false
-	# As the reload and the editor ask for it (OverlayDocument.take_overlay_laid_out(), the editor's relayout):
-	# the look at what the ground kept stands for, and the table where it would be made whole again.
-	var kept_layout: MapLayout = horizon.ground_layout()
-	var kept_overlay: MapOverlay = horizon.ground_overlay()
-	check(kept_layout != null and kept_overlay != null, "the ground kept says what it stands for")
-	var worker := Thread.new()
-	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.relayout(catalogue, candidate, opts))
-	var relaid: LayoutPipeline.LayoutResult = worker.wait_to_finish()
-	var relaid_ground: GroundInput = GroundInput.of(relaid.catalogue, relaid.layout, relaid.overlay)
-	check(relaid_ground != null and relaid_ground.table != null, "the relayout made the ground's input on its thread: %s" % [relaid.timings])
-	app.overlay = candidate
-	app.window.overlay = candidate
-	LayoutPipeline.commit(relaid)
-	app.window.spread_distant = true
-	var kept: bool = terrain.discovery.take_relayout(catalogue, candidate, app.window, relaid_ground)
-	check(not kept and int(terrain.stats.get("relayout_grounds", 0)) >= 1, "the ground is not kept, and the relayout's input is taken up")
-	app.window.reload_visuals(kept)
-	check(horizon.building and horizon.making_table() == relaid_ground.table, "the level 0 is being made from the relayout's table")
-	terrain.follow(catalogue, app.window, app.body_view.current)
-	await settle()
 
 ## The level 0 and the base made by the workers (`make`, awaited), against those made on the main thread.
 func compare(what: String, make: Callable) -> void:

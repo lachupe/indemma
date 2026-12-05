@@ -723,4 +723,4 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 	return {"at": [snappedf(east, 0.01), snappedf(north, 0.01), snappedf(here.y - layout.ground.stand_height(id), 0.01)],
 		"facing": snappedf(bearing, 0.1), "size": [WayShape.WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
 		"drawn_here": str(way["builder"]) == id and piece != "arrow", "facing_way": "arrow" if piece == "arrow" or str(way["builder"]) != id else "ground",
-		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": WayShape.route(layout, id, way)}
+		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": WayShape.ground_route(layout, id, way)}

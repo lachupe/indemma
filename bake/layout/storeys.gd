@@ -41,13 +41,13 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 				continue
 			asked[room] = true
 			if layout.realised(room) or layout.deathtrap(room) \
-					or RoomSky.sky_of(catalogue, overlay, room, layout) == RoomSky.UNDERGROUND:
+					or SkyRule.on(catalogue, overlay, layout).sky(room) == SkyRule.UNDERGROUND:
 				continue
 			if not town_under(catalogue, overlay, layout, room).is_empty():
 				return true
 			for under: Variant in RectIndex.below(layout, room):
 				var lower: String = str(under)
-				if layout.realised(lower) or RoomSky.sky_of(catalogue, overlay, lower, layout) == RoomSky.UNDERGROUND:
+				if layout.realised(lower) or SkyRule.on(catalogue, overlay, layout).sky(lower) == SkyRule.UNDERGROUND:
 					continue
 				if not town_under(catalogue, overlay, layout, lower).is_empty():
 					return true
@@ -63,7 +63,7 @@ static func town_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 	var frame: StringName = layout.frame_of(id)
 	for other: String in RectIndex.near_point(layout, layout.centre_of(id), OVER_TOWN_CELLS, frame, layout.storey_of(id) - 1):
 		if not layout.realised(other) and street(catalogue, layout, other) \
-				and RoomSky.sky_of(catalogue, overlay, other, layout) == RoomSky.OPEN:
+				and SkyRule.on(catalogue, overlay, layout).sky(other) == SkyRule.OPEN:
 			found.append(other)
 	return found
 
@@ -121,7 +121,7 @@ static func bank_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 				continue
 			asked[room] = true
 			if layout.realised(room) or layout.deathtrap(room) or not layout.terrain_of(room) in water \
-					or RoomSky.sky_of(catalogue, overlay, room, layout) != RoomSky.OPEN:
+					or SkyRule.on(catalogue, overlay, layout).sky(room) != SkyRule.OPEN:
 				continue
 			if not banks_of(catalogue, overlay, layout, room).is_empty():
 				found[room] = true
@@ -134,7 +134,7 @@ static func banks_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLa
 	for other: String in RectIndex.near_point(layout, own.get_center(), reach, layout.frame_of(id), layout.storey_of(id) + 1):
 		if layout.realised(other) or layout.deathtrap(other) or not own.intersects(layout.rect_of(other)):
 			continue
-		if RoomSky.sky_of(catalogue, overlay, other, layout) == RoomSky.OPEN:
+		if SkyRule.on(catalogue, overlay, layout).sky(other) == SkyRule.OPEN:
 			found.append(other)
 	return found
 

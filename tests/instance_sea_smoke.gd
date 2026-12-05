@@ -55,9 +55,9 @@ func run() -> void:
 func check_builder() -> void:
 	var quay := Rect2(Vector2(0, 0), Vector2(16, 16))
 	var street := Rect2(Vector2(-48, 0), Vector2(16, 16))
-	var holes: Array[Dictionary] = [{"rect": quay, "floor": 0.0, "sky": RoomSky.OPEN},
-		{"rect": street, "floor": 0.0, "sky": RoomSky.OPEN},
-		{"rect": SurroundSea.sea_seed(quay, "east"), "floor": 0.0, "sky": RoomSky.OPEN, "sea": true, "virtual": true}]
+	var holes: Array[Dictionary] = [{"rect": quay, "floor": 0.0, "sky": SkyRule.OPEN},
+		{"rect": street, "floor": 0.0, "sky": SkyRule.OPEN},
+		{"rect": SurroundSea.sea_seed(quay, "east"), "floor": 0.0, "sky": SkyRule.OPEN, "sea": true, "virtual": true}]
 	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": [Color(0.4, 0.45, 0.3)], "green": 0.6, "sea_y": -1.2}
 	var made: Dictionary = SurroundMesh.make(holes, look, 3)
 	var sheet: ArrayMesh = SurroundMesh.mesh_of(made.get("sea_arrays", []))
@@ -98,7 +98,7 @@ func check_builder() -> void:
 	# A waterfront's face (FIX.73's quays and piers): its seed starts SEA_FRONT_LIP under the room, and the sea meets the
 	# side with no ground between, all along it, whatever the shore's wandering line does elsewhere.
 	var fronted: Array[Dictionary] = [holes[0], holes[1], {"rect": SurroundSea.sea_seed(quay, "east", GroundKinds.SEA_FRONT_LIP),
-		"floor": 0.0, "sky": RoomSky.OPEN, "sea": true, "front": true, "virtual": true}]
+		"floor": 0.0, "sky": SkyRule.OPEN, "sea": true, "front": true, "virtual": true}]
 	var front_field: SurroundField = SurroundMesh.make(fronted, look, 3).get("field", null)
 	var dry_at: Array[float] = []
 	if front_field != null:
@@ -122,9 +122,9 @@ func check_nearest_sea() -> void:
 	var wet: Array[Rect2] = [Rect2(Vector2(-48, -200), Vector2(32, 216)), Rect2(Vector2(496, -200), Vector2(32, 216))]
 	var holes: Array[Dictionary] = []
 	for rect: Rect2 in dry:
-		holes.append({"rect": rect, "floor": 0.0, "sky": RoomSky.OPEN})
+		holes.append({"rect": rect, "floor": 0.0, "sky": SkyRule.OPEN})
 	for rect: Rect2 in wet:
-		holes.append({"rect": rect, "floor": 0.0, "sky": RoomSky.OPEN, "sea": true, "virtual": true})
+		holes.append({"rect": rect, "floor": 0.0, "sky": SkyRule.OPEN, "sea": true, "virtual": true})
 	var look: Dictionary = {"rock": InstanceSurround.ROCK_EARTH, "grounds": [Color(0.4, 0.45, 0.3)], "green": 0.6, "sea_y": -1.2}
 	var field: SurroundField = SurroundMesh.make(holes, look, 3).get("field", null)
 	check(field != null, "Shore rooms between two quays and open sea: the field is made")
@@ -294,7 +294,7 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 			holders.append(sid)
 	for sid: StringName in holders:
 		for id: String in SpaceRead.members_of(layout, sid):
-			if layout.frame_of(id) == frame and catalogue.drawn(id) and RoomSky.sky_of(catalogue, app.overlay, id) == RoomSky.UNDERGROUND:
+			if layout.frame_of(id) == frame and catalogue.drawn(id) and SkyRule.on(catalogue, app.overlay).sky(id) == SkyRule.UNDERGROUND:
 				if not cave.has(id):
 					cave.append(id)
 	check(cave.has("1126"), "Its cave's rooms, 1126 among them, are under rock: %s" % [cave])

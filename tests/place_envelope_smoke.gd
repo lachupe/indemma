@@ -136,9 +136,9 @@ static func surround_holes() -> Array[Dictionary]:
 	var rects: Array[Rect2] = group_rects()
 	for index: int in range(4):
 		var made: Dictionary = envelope(ORDER[index], [])
-		holes.append({"rect": rects[index], "floor": 0.0, "sky": RoomSky.UNDERGROUND, "reach": REACH, "dark": true,
+		holes.append({"rect": rects[index], "floor": 0.0, "sky": SkyRule.UNDERGROUND, "reach": REACH, "dark": true,
 			"side_reach": PlaceEnvelope.side_reaches(made, REACH), "recesses": PlaceEnvelope.recesses_of(rects[index], made)})
-	holes.append({"rect": TUNNEL, "floor": 0.0, "sky": RoomSky.UNDERGROUND})
+	holes.append({"rect": TUNNEL, "floor": 0.0, "sky": SkyRule.UNDERGROUND})
 	return holes
 
 func check_builder() -> void:
@@ -394,7 +394,7 @@ func check_surround() -> void:
 	rects.append(TUNNEL)
 	check(rock != null and faces_over(rock.get_faces(), rects) == 0, "and no rock over a room")
 	# A room not of a place: the surround as ever (a plain hole's face a step out).
-	var plain := SurroundField.new([{"rect": TUNNEL, "floor": 0.0, "sky": RoomSky.UNDERGROUND}] as Array[Dictionary], look, 5)
+	var plain := SurroundField.new([{"rect": TUNNEL, "floor": 0.0, "sky": SkyRule.UNDERGROUND}] as Array[Dictionary], look, 5)
 	plain.sample(Vector2(-8.0, -32.0 - InstanceSurround.FACE - 6.0))
 	check(plain.s_height >= InstanceSurround.ROCK_EDGE - InstanceSurround.ROCK_ROUGH, "A room of no place keeps its rock: %.2f" % plain.s_height)
 

@@ -20,7 +20,6 @@ reported. The client invents detail inside a state, never a state.
 | `bake/ground/sea_level.gd` | `SeaLevel`: what water is the sea's, the instance sea's level, the two sea colours |
 | `src/shared/map/world_surface.gd` | reads `water.json`, `water.bin`, `sea_mask.bin` and `sea_mask.json` (the world-streaming doc lists every bake file) |
 | `bake/rooms/sky_rule.gd` | `SkyRule`: the one rule for open, roofed or underground |
-| `bake/rooms/room_sky.gd` | `RoomSky`: the rule read for one map and overlay, cached by layout, any thread |
 | `src/runtime/render/map_lighting.gd` | `MapLighting`: the three skies' light, eased; fog, lamps, lantern, flashes; the Compatibility warm-up |
 | `src/runtime/render/sky_model.gd` | `SkyModel`: the open sky's light for an hour, a moon and a weather |
 | `src/runtime/render/sky_dome.gd` | `SkyDome`: the dome over open ground: sun, moon, stars, clouds, the Darkness |
@@ -112,10 +111,10 @@ or `underground`, taking the first that applies:
 8. underground for water whose body (up to `WATER_ROOMS` = 80 rooms) lies under rock;
 9. otherwise open.
 
-`RoomSky.sky_of()` reads the rule for one map, overlay and layout, behind a lock. It caches by layout, so a
-relayout's thread and the main thread never share answers. `RoomSky.look_sky_of()` returns the sky a room is *drawn*
-under: the overlay's `look_sky`, else `sky_of()`. Light, roofs, ceilings and room parts read it. Everything that
-decides spaces, frames, storeys or layout reads `sky_of()`. The space rules' reader (`SpaceRules.GridSky`) still
+The bake asks one reader per map, overlay and layout: `SkyRule.on(catalogue, overlay, layout)`, kept on the
+catalogue (`SkyRule.forget()` drops it). Its `look_sky()` returns the sky a room is *drawn* under: the overlay's
+`look_sky`, else `sky()`. The rooms step writes both (`sky`, `look_sky`); the game reads them from `BakedRooms`. Light, roofs, ceilings and room parts read it. Everything that
+decides spaces, frames, storeys or layout reads `sky()`. The space rules' reader (`SpaceRules.GridSky`) still
 leaves out the water step and SUNDEATH.
 
 ## Light, day and night

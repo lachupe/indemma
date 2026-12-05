@@ -730,9 +730,11 @@ func land_under(id: String) -> float:
 
 func stand_height(id: String) -> float:
 	var map: MapLayout = layout()
+	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
+
 func ground_under(id: String) -> float:
 	return float(_record(id).get("g", 0.0))
-	return room_floor(id) + (map.storey_of(id) * Grid.LEVEL_HEIGHT if map != null else 0.0)
+
 func room_floor(id: String) -> float:
 	return float(_record(id).get("f", 0.0))
 
@@ -775,9 +777,10 @@ func open_lift(id: String) -> float:
 func relative_elevation(map: MapLayout, id: String, in_town: bool) -> float:
 	if in_town and str(map.elevation_record(id).get("origin", "")) == "hand":
 		return 0.0
+	return float(map.land.elevation.get(id, 0.0))
+
 func entrance_lift(id: String) -> float:
 	return float(_record(id).get("e", 0.0))
-	return float(map.land.elevation.get(id, 0.0))
 
 const EDGE_INSET: float = 3.0
 const RIM_INSET: float = 0.3

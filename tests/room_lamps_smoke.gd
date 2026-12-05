@@ -73,18 +73,18 @@ func run() -> void:
 	for id: String in map.rooms:
 		var patch: Dictionary = overlay.resolve(map, id)
 		var before: Dictionary = plain.resolve(map, id)
-		var sky: String = RoomSky.sky_of(map, overlay, id)
+		var sky: String = SkyRule.on(map, overlay).sky(id)
 		var dark: bool = map.field(id, "light") == "DARK"
 		var lamp: Variant = patch.get("lamp")
 		if not before.has("lamp") and (lamp != null) != said.has(id):
 			problems.append("%s: lamp %s, the layer %s" % [id, lamp, said.get(id)])
 		var key: String = sky + ("+lamp" if lamp != null else "") + ("+dark" if dark else "")
 		if dark:
-			if RoomSky.sky_of(map, plain, id) != sky or float(patch.get("gloom", 0.0)) < float(before.get("gloom", 0.0)) - 0.0001:
+			if SkyRule.on(map, plain).sky(id) != sky or float(patch.get("gloom", 0.0)) < float(before.get("gloom", 0.0)) - 0.0001:
 				problems.append("%s: a DARK room's sky or gloom moved by the light layer" % id)
 			else:
 				dark_sky_kept += 1
-			if sky == RoomSky.UNDERGROUND:
+			if sky == SkyRule.UNDERGROUND:
 				if lamp != null and dark_lit.size() < 3:
 					dark_lit.append(id)
 				elif lamp == null and dark_unlit.size() < 3:
@@ -145,7 +145,7 @@ func run() -> void:
 
 	var lit: Dictionary = {}
 	for id: String in map.rooms:
-		if not lamp_settings(RoomSky.sky_of(map, overlay, id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
+		if not lamp_settings(SkyRule.on(map, overlay).sky(id), RoomLamps.source(overlay.resolve(map, id))).is_empty():
 			lit[map.coordinate(id)] = int(lit.get(map.coordinate(id), 0)) + 1
 	var cells: float = MapLighting.LAMP_FAR / Grid.SIZE
 	var reach: int = ceili(cells)
@@ -194,7 +194,7 @@ func run() -> void:
 		await process_frame
 		var lamps: Array[Node] = view.find_children("RoomLamp", "OmniLight3D", true, false)
 		var named: bool = id in dark_lit
-		check(view.sky == RoomSky.UNDERGROUND, "DARK room %s stays under rock, no daylight (%s)" % [id, view.sky])
+		check(view.sky == SkyRule.UNDERGROUND, "DARK room %s stays under rock, no daylight (%s)" % [id, view.sky])
 		check(lamps.size() == (1 if named else 0), "DARK room %s (%s) hangs %d lamps" % [id,
 				"its words name a lamp" if named else "no named source", lamps.size()])
 		if named and lamps.size() == 1:

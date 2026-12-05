@@ -21,11 +21,11 @@ var scratch: Array[String] = []
 var serial: int = 0
 
 func run() -> void:
-	for group: String in GeometryOps.DIFF_GROUPS:
+	for group: String in EditStep.DIFF_GROUPS:
 		check(SCRIPTS.has(group), "the test has a script for the diff group %s" % group)
 	check_bug()
 	check_hand_laid_file()
-	for group: String in GeometryOps.DIFF_GROUPS:
+	for group: String in EditStep.DIFF_GROUPS:
 		if SCRIPTS.has(group):
 			check_group(group)
 	check_changed_elsewhere()

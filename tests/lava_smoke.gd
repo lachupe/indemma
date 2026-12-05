@@ -102,7 +102,7 @@ func run() -> void:
 			"%s has a red light over it, a room lamp that reaches the rooms beside it: %s" % [id, light])
 		if sheet == null:
 			continue
-		check(sheet.layers == (RenderLayers.ROCK_LAYER if view.sky == RoomSky.UNDERGROUND else 1), "%s's lava is on its room's layer: %d" % [id, sheet.layers])
+		check(sheet.layers == (RenderLayers.ROCK_LAYER if view.sky == SkyRule.UNDERGROUND else 1), "%s's lava is on its room's layer: %d" % [id, sheet.layers])
 		var box: AABB = sheet.mesh.get_aabb()
 		check(box.size.x > Grid.SIZE - 0.1 and box.size.z > Grid.SIZE - 0.1, "%s's lava covers its floor: %s" % [id, box])
 		# Just over the floor as it is drawn, wherever that stands (a pool between rooms on other heights).

@@ -1210,8 +1210,8 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	model.merge({"look": str(into_space.get("look", "")), "by": str(into_space.get("by", "")), "way_icon": str(into_space.get("icon", "")),
 		"dug": layout.rooms.has(into) and CaveRule.applies_to(layout.terrain_of(into)),
-		"underground": catalogue.rooms.has(into) and RoomSky.sky_of(catalogue, overlay, into, layout) == RoomSky.UNDERGROUND,
-		"outside_open": catalogue.rooms.has(room) and RoomSky.sky_of(catalogue, overlay, room, layout) == RoomSky.OPEN})
+		"underground": catalogue.rooms.has(into) and SkyRule.on(catalogue, overlay, layout).sky(into) == SkyRule.UNDERGROUND,
+		"outside_open": catalogue.rooms.has(room) and SkyRule.on(catalogue, overlay, layout).sky(room) == SkyRule.OPEN})
 	return model.merged({"words": " . ".join(parts).to_lower(), "open": layout.rooms.has(inside) and not layout.built_or_dug(inside), "front": wants,
 		"door": door, "named": named, "family": MapPresentation.door_family(named),
 		"cave": str(record.get("kind", "")) in DoorLook.MOUTH_KINDS and str(record.get("icon", "")) == "cave",

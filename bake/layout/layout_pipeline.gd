@@ -199,6 +199,7 @@ static func commit(result: LayoutResult) -> void:
 	result.overlay.forget_resolved()
 	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
 	MazeRule.of(result.catalogue).adopt(result.overlay)
+	LayoutFacts.fill(result.catalogue, result.overlay)
 
 static func warm() -> void:
 	RoomLook.install()

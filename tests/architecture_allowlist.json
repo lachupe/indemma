@@ -411,7 +411,6 @@
 			"res://tests/roads_smoke.gd": 1,
 			"res://tests/room_card_smoke.gd": 2,
 			"res://tests/room_chars_smoke.gd": 6,
-			"res://tests/room_data_cache_smoke.gd": 1,
 			"res://tests/room_moves_smoke.gd": 44,
 			"res://tests/rooster_death_smoke.gd": 3,
 			"res://tests/save_thread_smoke.gd": 15,

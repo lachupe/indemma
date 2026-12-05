@@ -214,13 +214,6 @@ func run() -> void:
 		app.navigator.confirm_room("5", true)
 		app.camera_controller.focus_room()
 		await capture(CaptureDir.path("presentation-death.png"))
-	# From here the made-up map's rooms are rewritten in place (terrain, exits), which the room data cache
-	# (RoomDataCache, MapLayout.data_cache) cannot see: its stamp follows the layout's, the overlay's and Discovery's
-	# counts of changes, never a hand writing a catalogue's rooms. With "fast rooms" on by default (f0503e3b,
-	# 2026-10-10) it answered MapPresentation.boundary() for room 0 as the windows built it before the captures (the
-	# @capture variant's frames), and "A river's bank by a field is a hedge" read a side the rewrite had changed. The
-	# rules are asked afresh from here.
-	map.layout.data_cache = null
 	# Logical neighborhood context remains stable independently of streaming.
 	for id: String in map.rooms: map.rooms[id]["fields"]["terrain"] = ["FOREST"]
 	check(is_equal_approx(MapPresentation.biome_density(map, "4", "FOREST"), 1.0), "Forest interior has maximum neighborhood density")

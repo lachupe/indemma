@@ -137,7 +137,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 		return {"along": float(border.get("along", 0.0)) if ledge else 0.0, "width": width,
 			"rise": absf(float(border.get("rise", rise))), "ledge": ledge, "kind": kind,
 			"on_face": ledge and str(border.get("lay", "flank")) == "face", "lower": lower, "upper": upper,
-			"mine": mined_by(catalogue, str(candidate[0]), str(candidate[1])), "door": "door" if "DOOR" in exit.get("flags", []) else "", "door_room": str(candidate[0]), "door_dir": str(candidate[1]), "secret": BakedRooms.secret(catalogue, str(candidate[0]), str(candidate[1]))}
+			"mine": mined_by(catalogue, str(candidate[0]), str(candidate[1])), "door": "door" if "DOOR" in exit.get("flags", []) else "", "door_room": str(candidate[0]), "door_dir": str(candidate[1]), "secret": BakedEdges.secret(catalogue, str(candidate[0]), str(candidate[1]))}
 	return {}
 
 ## Whether the bake called the higher room of the way room `id` leaves by `direction` a mine's (the edge's `way.mine`): the timbered opening.

@@ -38,7 +38,7 @@ func run() -> void:
 	var joined_pairs: int = 0
 	var faced_pairs: int = 0
 	for id: String in world.rooms:
-		if layout.frame_of(id) == MapLayout.WORLD or not world.drawn(id) or RoomSky.sky_of(world, visuals, id) == RoomSky.OPEN:
+		if layout.frame_of(id) == MapLayout.WORLD or not world.drawn(id) or SkyRule.on(world, visuals).sky(id) == SkyRule.OPEN:
 			continue
 		var apart: bool = false
 		for side: int in range(4):
@@ -96,9 +96,9 @@ func check_field() -> void:
 	for entry: Array in [[1, -0.5], [3, 0.5], [5, -0.5], [6, 0.5], [7, 0.5], [8, -0.5]]:
 		sloping[ReliefMaths.LIFT_AT + int(entry[0])] = float(entry[1])
 	var holes: Array[Dictionary] = [
-		{"rect": Rect2(0.0, 0.0, 16.0, 16.0), "floor": 0.0, "sky": RoomSky.UNDERGROUND},
-		{"rect": Rect2(0.0, 32.0, 16.0, 16.0), "floor": 12.0, "sky": RoomSky.UNDERGROUND},
-		{"rect": Rect2(16.0, 0.0, 16.0, 16.0), "floor": 1.0, "sky": RoomSky.UNDERGROUND, "relief": sloping},
+		{"rect": Rect2(0.0, 0.0, 16.0, 16.0), "floor": 0.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": Rect2(0.0, 32.0, 16.0, 16.0), "floor": 12.0, "sky": SkyRule.UNDERGROUND},
+		{"rect": Rect2(16.0, 0.0, 16.0, 16.0), "floor": 1.0, "sky": SkyRule.UNDERGROUND, "relief": sloping},
 	]
 	var field := SurroundField.new(holes, {"rock": Color(0.3, 0.3, 0.3)}, 7)
 	var last: float = NAN
@@ -125,7 +125,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 	var sloping: Dictionary = {}
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		if view.miniature or view.sky == RoomSky.OPEN:
+		if view.miniature or view.sky == SkyRule.OPEN:
 			continue
 		for side: int in range(4):
 			var step: Dictionary = MapElevation.across(world, id, side)
@@ -284,7 +284,7 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 	var half: float = Grid.SIZE / 2.0
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		if view.miniature or not MapLayout.unit_room(world.layout, id) or view.sky != RoomSky.UNDERGROUND or view.bridge:
+		if view.miniature or not MapLayout.unit_room(world.layout, id) or view.sky != SkyRule.UNDERGROUND or view.bridge:
 			continue
 		for side: int in range(4):
 			if not world.layout.beside(id, side).is_empty():

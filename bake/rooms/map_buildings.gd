@@ -13,7 +13,7 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
 	_keys.clear()
 	_buildings.clear()
 	_rock.clear()
-	RoomSky.forget_pockets()
+	SkyRule.forget(catalogue)
 
 static func records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> Dictionary:
 	var index := MapBuildings.new()
@@ -55,7 +55,7 @@ static func encloses(catalogue_data: MapCatalogue, overlay_data: MapOverlay, id:
 	var stated: Variant = overlay_data.resolve(catalogue_data, id).get("building", null)
 	if stated is bool:
 		return stated
-	return RoomSky.look_sky_of(catalogue_data, overlay_data, id, layout) == RoomSky.ROOFED
+	return SkyRule.on(catalogue_data, overlay_data, layout).look_sky(id) == SkyRule.ROOFED
 
 static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay, id: String, other: String, side: int,
 		layout: MapLayout = null) -> String:
@@ -68,9 +68,9 @@ static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay
 	var theirs: bool = encloses(catalogue_data, overlay_data, other, layout)
 	if (mine and open_way(catalogue_data, id)) or (theirs and open_way(catalogue_data, other)):
 		return ""
-	if (under_ground(catalogue_data, id) and RoomSky.look_sky_of(catalogue_data, overlay_data, id, layout) != RoomSky.OPEN \
+	if (under_ground(catalogue_data, id) and SkyRule.on(catalogue_data, overlay_data, layout).look_sky(id) != SkyRule.OPEN \
 			and built_inside(catalogue_data, overlay_data, other, layout)) \
-			or (under_ground(catalogue_data, other) and RoomSky.look_sky_of(catalogue_data, overlay_data, other, layout) != RoomSky.OPEN \
+			or (under_ground(catalogue_data, other) and SkyRule.on(catalogue_data, overlay_data, layout).look_sky(other) != SkyRule.OPEN \
 			and built_inside(catalogue_data, overlay_data, id, layout)):
 		return "stone"
 	if built_inside(catalogue_data, overlay_data, id, layout) and built_inside(catalogue_data, overlay_data, other, layout):
@@ -82,7 +82,7 @@ static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay
 	if mine == theirs:
 		return ""
 	var outside: String = other if mine else id
-	return "stone" if RoomSky.look_sky_of(catalogue_data, overlay_data, outside, layout) == RoomSky.OPEN else ""
+	return "stone" if SkyRule.on(catalogue_data, overlay_data, layout).look_sky(outside) == SkyRule.OPEN else ""
 
 static func under_ground(catalogue_data: MapCatalogue, id: String) -> bool:
 	return catalogue_data.field(id, "terrain", "") in ["TUNNEL", "CAVERN"]
@@ -267,9 +267,9 @@ func under_rock(group: Array[String]) -> bool:
 				if encloses(catalogue, overlay, target):
 					queue.append(target)
 					continue
-				var sky: String = str(RoomSky.look_sky_of(catalogue, overlay, target))
-				open = open or sky == RoomSky.OPEN
-				rock = rock or sky == RoomSky.UNDERGROUND
+				var sky: String = str(SkyRule.on(catalogue, overlay).look_sky(target))
+				open = open or sky == SkyRule.OPEN
+				rock = rock or sky == SkyRule.UNDERGROUND
 	var result: bool = rock and not open
 	for room: String in flooded:
 		_rock[room] = result
@@ -277,7 +277,7 @@ func under_rock(group: Array[String]) -> bool:
 
 func sunk(group: Array[String]) -> bool:
 	for room: String in group:
-		if RoomSky.sky_of(catalogue, overlay, room) == RoomSky.UNDERGROUND \
+		if SkyRule.on(catalogue, overlay).sky(room) == SkyRule.UNDERGROUND \
 				and not overlay.resolve(catalogue, room).get("building", null) is bool:
 			return true
 	return false

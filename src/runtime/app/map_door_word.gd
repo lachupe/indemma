@@ -28,7 +28,7 @@ static func offered(catalogue: MapCatalogue, id: String, direction: String, door
 	if not "DOOR" in entry.get("flags", []):
 		return false
 	var policy: DiscoveryPolicy = catalogue.discovery
-	if policy == null or not policy.enabled or not BakedRooms.secret(catalogue, id, direction):
+	if policy == null or not policy.enabled or not BakedEdges.secret(catalogue, id, direction):
 		return true
 	return door_names == DiscoveryOptions.DOOR_NAMES_FOUND and policy.secret_found(id, direction)
 
@@ -46,7 +46,7 @@ static func word(catalogue: MapCatalogue, id: String, direction: String, door_na
 ## `$map.door` is its word (FEAT.400).
 static func first_secret_way(catalogue: MapCatalogue, id: String, door_names: String) -> String:
 	for direction: String in offered_ways(catalogue, id, door_names):
-		if BakedRooms.secret_known(catalogue, id, direction):
+		if BakedEdges.secret_known(catalogue, id, direction):
 			return direction
 	return ""
 

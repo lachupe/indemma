@@ -7,7 +7,7 @@ const MapElevation = preload("res://bake/ground/map_elevation.gd")
 static func lies_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	return not layout.realised(id) and not RoomFacts.stands_aloft(catalogue, overlay, id) \
-		and not MapPresentation.is_indoor(catalogue, overlay, id) and RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.OPEN
+		and not MapPresentation.is_indoor(catalogue, overlay, id) and SkyRule.on(catalogue, overlay).look_sky(id) == SkyRule.OPEN
 
 static func land_sides(catalogue: MapCatalogue, id: String, terrain_type: int, standing: bool, overlay: MapOverlay = null) -> Vector4:
 	var sides := Vector4.ZERO
@@ -117,7 +117,7 @@ static func floor_spans(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 static func open_city_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array[bool]:
 	var open: Array[bool] = [false, false, false, false]
-	if MapPresentation.is_indoor(catalogue, overlay, id) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN:
+	if MapPresentation.is_indoor(catalogue, overlay, id) or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN:
 		return open
 	for side: int in range(4):
 		open[side] = str(MapPresentation.boundary(catalogue, overlay, id, side).get("kind", "none")) == "none"
@@ -270,7 +270,7 @@ static func blend_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 	var street: bool = kind == GroundKinds.PAVING and catalogue.field(id, "terrain", "") == "CITY" \
 		and not MapPresentation.is_indoor(catalogue, overlay, id)
 	if not (kind in GroundKinds.BLENDED_TYPES or street) or catalogue.layout.deathtrap(id) \
-			or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN:
+			or SkyRule.on(catalogue, overlay).look_sky(id) != SkyRule.OPEN:
 		return -1
 	return street_kind(catalogue, overlay, id) if street else kind
 

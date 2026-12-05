@@ -126,8 +126,8 @@ func run() -> void:
 	# The three skies.
 	var roofed: Array[String] = []
 	for id: String in ["60816", "60220", "60221", "60190", "60838", "60218"]:
-		if RoomSky.sky_of(app.catalogue, app.overlay, id) != RoomSky.UNDERGROUND:
-			roofed.append("%s %s" % [id, RoomSky.sky_of(app.catalogue, app.overlay, id)])
+		if SkyRule.on(app.catalogue, app.overlay).sky(id) != SkyRule.UNDERGROUND:
+			roofed.append("%s %s" % [id, SkyRule.on(app.catalogue, app.overlay).sky(id)])
 	check(roofed.is_empty(), "The trail's and the floor's rooms are under rock, 60816 and the two floor rooms too: %s" % [roofed])
 
 	# The rules, off the layout.

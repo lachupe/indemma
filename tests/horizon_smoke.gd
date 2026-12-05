@@ -331,7 +331,7 @@ func check_inferred(data: Landmarks, catalogue: MapCatalogue) -> void:
 
 func chosen_at(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> Dictionary[String, float]:
 	var cell: Vector3i = catalogue.coordinate(room)
-	return data.visible(Vector2(cell.x, cell.y), RoomSky.sky_of(catalogue, overlay, room) == RoomSky.OPEN)
+	return data.visible(Vector2(cell.x, cell.y), SkyRule.on(catalogue, overlay).sky(room) == SkyRule.OPEN)
 
 func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var road: Dictionary[String, float] = chosen_at(data, catalogue, overlay, "116640")
@@ -349,7 +349,7 @@ func check_selection(data: Landmarks, catalogue: MapCatalogue, overlay: MapOverl
 	check(not data.find_part("fornost/keep").is_empty() and data.find_part("fornost/keep")["cells"] == PackedVector2Array([Vector2(217, -28)]),
 		"the keep stands on the tile's west cell: %s" % [data.find_part("fornost/keep").get("cells")])
 	for room: String in ["4006", "0"]:
-		check(RoomSky.sky_of(catalogue, overlay, room) != RoomSky.OPEN, "room %s is under a roof or rock" % room)
+		check(SkyRule.on(catalogue, overlay).sky(room) != SkyRule.OPEN, "room %s is under a roof or rock" % room)
 		check(chosen_at(data, catalogue, overlay, room).is_empty(), "nothing is chosen from room %s, which is not under the open sky" % room)
 	var vig: Vector3i = catalogue.coordinate("0")
 	check(data.visible(Vector2(vig.x, vig.y), true).has("ered_luin/ridge"), "the dwarves' tunnels are within Ered Luin's sight: only the rock hides it there")

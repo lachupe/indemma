@@ -29,7 +29,9 @@ static func state_of(catalogue: MapCatalogue) -> Dictionary:
 	var held: Dictionary = {}
 	for name: StringName in CATALOGUE_FIELDS:
 		held[str(name)] = encode(catalogue.get(name))
-	return {"rooms": catalogue.rooms.size(), "layout": fields, "meta": metas, "catalogue": held}
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort()
+	return {"rooms": catalogue.rooms.size(), "room_ids": ids, "layout": fields, "meta": metas, "catalogue": held}
 
 
 static func path_in(folder: String) -> String:
@@ -48,8 +50,10 @@ static func read(folder: String = "") -> Dictionary:
 static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 	if state.is_empty():
 		return "no baked layout (%s): run the bake" % FILE
-	if int(state.get("rooms", -1)) != catalogue.rooms.size():
-		return "the baked layout was made for a map of %d rooms, this one has %d: run the bake" % [int(state.get("rooms", -1)), catalogue.rooms.size()]
+	var ids: Array = state.get("room_ids", [])
+	var known: int = ids.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id))).size()
+	if ids.is_empty() or known * 2 <= ids.size():
+		return "the baked layout (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
 	var layout: MapLayout = catalogue.layout
 	var fields: Dictionary = state.get("layout", {})
 	for name: StringName in FIELDS:
@@ -327,3 +331,7 @@ static func _script_of(name: String) -> Script:
 
 static func _global_scripts() -> Array[Dictionary]:
 	return ProjectSettings.get_global_class_list()
+
+
+static func baked_room(catalogue: MapCatalogue, id: String) -> bool:
+	return catalogue.layout.grounds.has(id)

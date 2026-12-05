@@ -467,8 +467,8 @@ func drawn_checks() -> void:
 		return
 	LayoutPipeline.commit(laid)
 	var catalogue: MapCatalogue = laid.catalogue
-	var index := MapBuildings.new()
-	index.configure(catalogue, laid.overlay)
+	var index := BuildingIndex.new()
+	index.configure(catalogue)
 	var holder := MapHolder.new()
 	holder.catalogue = catalogue
 	holder.overlay = laid.overlay

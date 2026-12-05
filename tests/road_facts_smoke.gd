@@ -30,38 +30,27 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_map(map_path: String) -> void:
-	var monitor := StartupMonitor.new()
-	monitor.log_path = ""
-	monitor.start_run(map_path)
 	var opts := LayoutPipeline.Options.new()
-	opts.progress = monitor
 	var worker := Thread.new()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
 	var result: LayoutPipeline.LayoutResult = worker.wait_to_finish()
 	check(result.error.is_empty(), "the map is laid out %s" % result.error)
 	if not result.error.is_empty():
 		return
-	check(monitor.state_of("ground") == "done", "the monitor saw the ground stage done")
-	var input: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
-	check(input != null and is_same(input.layout, result.layout), "the result carries the ground's input for its layout")
-	if input == null:
-		return
 	print("  pipeline timings: %s" % result.timings)
-	print("  ground stage (loader thread): %s" % input.stats)
 	LayoutPipeline.commit(result)
 	var catalogue: MapCatalogue = result.catalogue
 	var layout: MapLayout = catalogue.layout
 	var overlay: MapOverlay = result.overlay
-	var started: int = Time.get_ticks_usec()
-	var after: GroundInput = GroundModel.prepare_for(catalogue, layout)
-	var main_prepare_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	check(after.offsets == input.offsets and after.cells == input.cells and after.sensitive.keys() == input.sensitive.keys(),
-		"the input made after commit() is the one made before it (%d rooms)" % after.offsets.size())
-	print("  GroundModel.prepare_for() again on the main thread, after commit(): %.0f ms (%s)" % [main_prepare_ms, after.stats])
+	var input: GroundInput = GroundInput.of(catalogue, layout, overlay)
+	check(input != null and is_same(input.layout, layout), "the baked records give the ground's input for the layout")
+	if input == null:
+		return
+	print("  ground input from the baked records: %s" % input.stats)
 	var rooms: PackedStringArray = GroundModel.road_rooms(catalogue, layout)
-	check(rooms.size() >= 3000, "the map has its road rooms: %d, %d of them standing on a cell, %d near a secret door, %d left" % [
-		rooms.size(), int(input.stats["centred"]), int(input.stats["sensitive"]), int(input.stats["left"])])
-	check(int(input.stats["left"]) == 0, "every road room is done from data")
+	check(rooms.size() >= 3000, "the map has its road rooms: %d, %d of them standing on a cell, %d near a secret door" % [
+		rooms.size(), int(input.stats["centred"]), int(input.stats["sensitive"])])
+	check(int(input.stats["rooms"]) == rooms.size(), "every road room has baked offsets: %d of %d" % [int(input.stats["rooms"]), rooms.size()])
 	var policy: DiscoveryPolicy = catalogue.discovery
 	var doors: Array[Array] = []
 	for id: String in catalogue.rooms:
