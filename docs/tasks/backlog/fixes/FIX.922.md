@@ -278,3 +278,7 @@ docs/model-requests.md names its count and two example ways (narrow 300, of whic
 square 9, a plank today). Follow-up line: leaf kind "pair" (DoorLook: a kit's own pair leaf) carries no model, so WayObject draws two
 square blocks; in an arch the form rule now gives the kit's arched pair or the plain leaf, in a square opening it is still two blocks:
 the pair must draw its kit's pair model (or a board pair) through the one chooser.
+
+Slice 6c (Cities, 2026-12-05): on the wide11bake world (dedc11603) door round 2 brought misfits 15 -> 6 (all unowned: FIX.933, FIX.934);
+the ratchet lowered to 6. With this branch's form rule the shipped rows read 468 until its bake (431 square-in-arch, 22 stretched models,
+9 arched-in-square, 6 unowned); the form chooser should take them back to 6 (the estimate), the 325 waiting on their models listed apart.
