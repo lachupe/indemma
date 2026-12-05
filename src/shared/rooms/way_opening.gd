@@ -74,7 +74,10 @@ const PLAIN_LEAF: String = "dungeonkit/gate-door"
 const ASPECT_TOLERANCE: float = 0.15
 ## The leaves built to the opening's size (a board, a pair of boards, a slab of the wall, a field's or palisade's gate): square, no aspect of
 ## their own. A leaf of no kind here, not BOARDS and not a model (growth, rock, cloth, furniture, an inlay), has no outline to fit.
-const BOARDS: Array[String] = ["plank", "pair", "slab", "field_gate", "palisade_gate"]
+const BOARDS: Array[String] = ["plank", "slab", "field_gate", "palisade_gate"]
+## DoorLook's word for a kit's own leaf modelled as one of a pair: fitted_leaf() makes it the kit's leaf (its pair model) or, out of shape, the
+## plain arched leaf in an arch and a plank (a board pair past PAIR_WIDTH, leaves()) elsewhere. No row leaves the chooser as "pair".
+const PAIR_LEAF: String = "pair"
 const BARS: Array[String] = ["iron_gate", "portcullis"]
 
 ## The measured leaf models (tools/doorway_openings.py, the table's `leaves`): file -> {width, height, depth, shape}.
@@ -111,9 +114,16 @@ static func model_fits(file: String, pair: bool, may_pair: bool, opening: Dictio
 ## leaf: the kit's own arched model where it fits on every face, else the plain arched leaf (a board, a square model or a gate in an arch is
 ## that leaf, its material kept). A square or open opening gets a square leaf: a square model within ASPECT_TOLERANCE of its shape, else a board (plank);
 ## an arched leaf or the bars there is a plank (no square bars model exists: model request module:iron-gate-leaf-square). A leaf with no
-## outline (growth, rock, cloth, furniture, an inlay) keeps its kind. WaySides.fitted() asks it; nothing else chooses a leaf's form.
+## outline (growth, rock, cloth, furniture, an inlay) keeps its kind. A kit's pair leaf (PAIR_LEAF) is chosen as a kit leaf. WaySides.fitted()
+## asks it; nothing else chooses a leaf's form.
 static func fitted_leaf(kind: String, opening: Dictionary, owns: Array) -> Dictionary:
 	var arch: bool = str(opening.get("shape", "")) == ARCH
+	if kind == PAIR_LEAF:
+		# A kit's own pair leaf (DoorLook: WallKitRule.leaf_of() with `pair`) is the kit's leaf model, hung as a pair (seat_details() carries
+		# its `pair`, WayLid.hang_own_leaf() hangs two): chosen as a kit leaf, never drawn as two blocks (FIX.922 slice 6b's "pair" line).
+		var got: Dictionary = fitted_leaf(ARCHED_LEAF, opening, owns)
+		got["why"] = ("a kit's pair leaf: " + str(got["why"])) if not str(got["why"]).is_empty() else ("" if bool(got["own"]) else "a kit's pair leaf with no model of its own: the plain arched leaf")
+		return got
 	var own: bool = not owns.is_empty()
 	for leaf: Variant in owns:
 		own = own and leaf != null and model_fits(model_name(leaf), (leaf as WallKitRule.Leaf).pair, true, opening)

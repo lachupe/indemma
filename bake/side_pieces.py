@@ -34,6 +34,7 @@ import numpy as np
 
 from bake import course_heights, hand_receipts
 from bake import way_records
+from bake import model_doors
 from bake import coarse_bodies as cb
 from bake import side_checks as chk, support
 from bake import side_census as census
@@ -1041,7 +1042,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     materials = sb.wall_materials(sys.modules[__name__], world, [e for e in edges if e["key"] not in city])
     pieces, failures = {}, {t: [] for t in FAILURES}
     by_kind, by_role, bodies = Counter(), Counter(), {}
-    to_outside, handed = {}, {}       # FIX.793: {key: lattice spans of its line a drawer outside the pass owns}; {key held whole for such a drawer: the drawer's key}
+    to_outside, handed, joined = {}, {}, {}       # FIX.793: {key: lattice spans of its line a drawer outside the pass owns}; {key held whole for such a drawer: the drawer's key}; {key: line} the keys whose courses stand on one line together (owners_before(), side_stretches.one_lines())
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()      # a gate tower's footprint (city_ring.plan_ring(), set by run()): spans the side lays round; the gate side's keys; the sides under a stone ring's gate
     return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b")})
 
@@ -1237,10 +1238,12 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     outside = {k: why for k, why in c.held.items() if why in OUTSIDE_HELD and k in c.by_key and k not in stones}      # FIX.793: drawers outside the pass own their stretch first (the owner rule)
     outside.update({k: CITY_DRAWN for k in c.own if k in c.by_key and k not in stones and c.by_key[k].get("kind") in CITY_LINES})      # the city draws its own walls and gates (S4b B6)
     eo = stretches.edges_of(c.by_key, {k: () for k in list(stones) + sorted(outside)})
-    lines = stretches.Lines(rooms, eo)      # every key's line read once (others(), covered())
     spared = {k: stretches.bare(rooms, eo[k], stones[k]) for k in stones if k in eo}
     planned = dict({k: c.sides.get(k) or {} for k in outside if k in eo}, **{k: recs[k] for k in stones if k in eo})
-    rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k])), outside)      # FIX.907: a leaf way's line is its seat's, after a miniature or instance and the ring
+    c.joined = joined = stretches.one_lines(rooms, eo, stones)      # FIX.934 slice 1d: two lines one course stands on (a room thinner than its course) are one line
+    lines = stretches.Lines(rooms, eo, joined)      # every key's line read once (others(), covered())
+    counts = c.counts; counts["thin_lines_joined"] += len(joined)
+    rows = stretches.plan(rooms, eo, planned, built, spared, together, lambda k: (behind_instance(c, k), k in ringed, leaf_way(c.world, eo[k])), outside, joined)      # FIX.907: a leaf way's line is its seat's, after a miniature or instance and the ring
     given, whole, extras = {}, set(), extras or {}
 
     def own(key):       # the spans its own record leaves closed by no stone, on its line (lattice units)
@@ -1248,7 +1251,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
     for key in sorted(rows):
         rec, e = c.sides[key], eo[key]
         spans = stretches.spans_of(rows[key])
-        ln = stretches.line_of(rooms, e)
+        ln = stretches.line_of(rooms, e, joined)
         left = stretches.minus(stretches.minus([(ln[1], ln[2])], spared.get(key, [])), stretches.merged(spans)) if ln else [(0.0, 1.0)]      # what it would lay of its own past its owners'
         drawer, share = stretches.outside_of(rows[key], outside)
         if share and ("entrance" in rec or leaf_way(c.world, e)):       # a way is its door's (its frame, its leaf's seat: FIX.907), whoever draws the line round it
@@ -1269,7 +1272,7 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
             c.counts["stretch_sides_ceded"] += 1
             continue
-        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), lines)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
+        all_of = sum(b - a for a, b in left) <= stretches.LEAST and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines)      # nothing of its own, and the others' cover closes its line (the bar unproven_holds() proves it by)
         if all_of and "entrance" not in rec and key not in ringed:
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held"] += 1
             c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, spans) + list(extras.get(key) or ()))
@@ -1278,9 +1281,9 @@ def owners_before(c, stones, recs, ringed=frozenset(), quiet=frozenset(), extras
         c.counts["stretch_sides_ceded"] += 1
     for key in sorted(quiet - set(rows)):
         e = eo.get(key)
-        ln = stretches.line_of(rooms, e) if e else None
-        theirs = stretches.others(rooms, eo, stones, key, lines) if ln else []
-        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), lines):
+        ln = stretches.line_of(rooms, e, joined) if e else None
+        theirs = stretches.others(rooms, eo, stones, key, joined, lines) if ln else []
+        if sum(b - a for a, b in stretches.spans_of(theirs)) > stretches.LEAST and "entrance" not in c.sides[key] and key not in ringed and stretches.covered(rooms, eo, stones, key, chk.COVER_MOST, c.ways, own(key), joined, lines):
             whole.add(key); c.held[key] = stretches.HELD; c.counts["stretch_sides_held_bare"] += 1      # another key's course stands on its line: a hold names its drawer
             rows[key] = theirs; c.wall_extra[key] = sorted(stretches.on_side(c.geos[key], rooms, e, stretches.spans_of(theirs)) + list(extras.get(key) or ()))
     return {k: v for k, v in rows.items() if k in whole or k in given}, given, whole
@@ -1349,7 +1352,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     counts["kit_drawn_to_support"] += sk.seat(pieces, ground)     # FIX.792: the one seat of every kit piece, on the support under its own length
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}      # an outside drawer's spans are closed by it, not by the pass
-    c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways)]      # the owner lays what it owns; nothing is laid again for it
+    c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]      # the owner lays what it owns; nothing is laid again for it
     held.update({k: "model" for k, rec in sides.items() if held.get(rec.get("same_as")) == "model"})     # a twin of a model's side: the model shows its line
     why.update({k: "aloft_unlaid" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in c.city and sm.up_tree(world, by_key[k])})
     census.mark(P, world, by_key, sides, pieces)
@@ -1357,7 +1360,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}      # FIX.922 slice 5: each laid ring gate's gap (city_ring.gate_cut())
     gate_cuts.update(own_ways["cuts"])      # FIX.933: a city's own leaf way's gap in the course the city laid (city_ring.own_ways())
     return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": census.open_gaps(P, world, by_key, sides, geos, pieces, ground, c.index, c.wall_extra, held, c.small_gaps), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
-            "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own) | {k for k, d in c.handed.items() if d in own}), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed}
+            "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own) | {k for k, d in c.handed.items() if d in own}), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
 
 
 PAST_REACH = 2.0        # FIX.666: a piece may stand this far past its side's end, in its room's units, beyond its own half size (a kit's corner module, a tower)
@@ -1422,7 +1425,7 @@ def verify(result, world, edges, doc, ground):
     """T1, T3, T7, T8 over the placed pieces; appends to result["failures"] and result["warnings"]."""
     fails, warn = result["failures"], result.setdefault("warnings", Counter())
     keys, ps, c = flat(result); edge_of = {e["key"]: e for e in edges}
-    for key, spans in sorted(stretches.owners(world["rooms"], stretches.edges_of(edge_of, result["pieces"]), result["pieces"], stretches.drawn_together(world, result.get("inside"))).items()):
+    for key, spans in sorted(stretches.owners(world["rooms"], stretches.edges_of(edge_of, result["pieces"]), result["pieces"], stretches.drawn_together(world, result.get("inside")), result.get("joined")).items()):
         fails.setdefault("T10", []).append((key, "doubled:" + ",".join("%.2f-%.2f" % s for s in spans)))     # FIX.793 S4a: a stretch laid by two keys, on the pieces the game draws
     if len(ps):
         off, hero, hang = chk.check_footing(ground, c["x"], c["y"], c["z"], c["r"], c["h"], c["bhi"], c["hero"], c["lift"], c["yaw"],
@@ -1535,7 +1538,7 @@ def unproven_holds(result, world, edges):
     sides, pieces, out = result.get("sides") or {}, result.get("pieces") or {}, []
     plot_spans = result.get("plot_spans") or {}
     edges_of = stretches.edges_of(by_key, dict(pieces, **{k: () for k in (result.get("held") or {})}))
-    lines = stretches.Lines(world.get("rooms") or {}, edges_of)      # every key's line read once (covered())
+    lines = stretches.Lines(world.get("rooms") or {}, edges_of, result.get("joined"))      # every key's line read once (covered())
     handed = result.get("handed") or {}
     for key, why in sorted((result.get("held") or {}).items()):
         e = by_key.get(key)
@@ -1544,7 +1547,7 @@ def unproven_holds(result, world, edges):
         if why == stretches.HELD:       # T4: a line another key lays is held only where the other keys' pieces close it
             g, ek = (result.get("geos") or {}).get(key), edges_of.get(key)
             own = stretches.to_line(g, world.get("rooms") or {}, ek, (result.get("wall_extra") or {}).get(key) or ()) if g is not None and ek is not None else ()
-            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, lines):      # the bar plan() cedes a whole line by
+            if not stretches.covered(world.get("rooms") or {}, edges_of, pieces, key, chk.COVER_MOST, result.get("ways"), own, result.get("joined"), lines):      # the bar plan() cedes a whole line by
                 out.append((key, "held stretch, its line open"))
             continue
         if e is not None and why in chk.SPAN_HOLDERS:      # T4: a line a model on the land takes is held only where its spans close it
@@ -1656,7 +1659,7 @@ def course_kind(rec):
     return sb.MAIN.get(body, body) if body else rec.get("blocker") or (rec.get("enclosure") or {}).get("kind") or DEFAULT_KIND
 
 
-def face_walls(result, framed, rows, edges_by_key, through=None):
+def face_walls(result, framed, rows, edges_by_key, through=None, model_faces=None):
     """FIX.907 (Fable, 2026-12-04): the owner of fact face.wall. What stands on each face of every way row (`rows`, the edge step's "sides" rows),
     read from what the side stage laid in the land's pass (`result`) and every frame's storey (`framed`): a face's keys are the pair key (a way
     whose two faces stand on one line: one course serves both) and its own face key ("room:dir|", side_portals.split(): a way between two frames,
@@ -1665,7 +1668,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
     stand; `land` where the land closes it (a cave mouth, the small closed rock, the water: LAND_HELD, the land's list); `course:city` for a
     city's way (the city draws its walls; for a way with a leaf only where the city laid its seat: a gap the city's course or ring cut,
     `gate_cuts`, or a doorway piece, FIX.933); else `none`. Its depth is way_records.depth_of() of that wall and the face's family. For a row with a
-    leaf (leaf_row()) the seat is side_stretches.seat() (the door's word from `edges_by_key`). Returns (answers {key: {"faces", "hinge"}} for
+    leaf (leaf_row()) the seat is side_stretches.seat() (the door's word from `edges_by_key`). A "model:" face carries `model` (FIX.934,
+    `model_faces`, bake/model_doors.Faces: the model's file, the face of it the way meets, whether its own leaf is the way's door). Returns (answers {key: {"faces", "hinge"}} for
     way_records.set_walls(), unseated [(key, seat face)]: leaf ways whose seat stands no wall, unlaid [(stage key, why)]: the seats among those
     whose own record lays a closing side and laid nothing (T8))."""
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
@@ -1734,6 +1738,10 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
+        for f in faces:     # FIX.934: the model a "model:" face stands in, its face and whether its own leaf is the way's door (bake/model_doors.py)
+            got = model_faces.of(key, faces[f]) if model_faces is not None and walls[f].startswith("model:") else None
+            if got:
+                answers[key]["faces"][f]["model"] = got
         if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
             cut = cut_of(row, entrances, pieces, max(a["depth"] for a in answers[key]["faces"].values()), gate_cuts)
             if cut:
@@ -1809,7 +1817,8 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
     framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo)     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
     result["way_through"] = through      # FIX.833: a yard's face onto a house drawn inside its cell is walked through the house's side: its corridor (ways_doc())
-    result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through)      # FIX.907: face.wall and the seat, from what was laid
+    result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
+                                                                    model_doors.Faces(table))      # FIX.907: face.wall and the seat, from what was laid
     result["seat_unlaid"] = unlaid
     result["failures"]["T8"] += unlaid      # Fable: an unlaid seat course is a T8 failure naming the key (the seat's pass lays it: side_frames.seat_way(); side_kits.decide() leaves no leaf way to a kit nobody lays)
     result["held"].update(sf.held_rows(result, framed, edges, dropped, sf.ringed_sides(table)))      # every side and way the bake decided has a header row

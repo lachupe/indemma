@@ -546,7 +546,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
         elif rec.get("reason") in sp.chk.HOLD_PROOFS:
             result["held"].setdefault(key, rec["reason"])      # its own reason is its row (fall_air ..., hand_unlaid), proven by HOLD_PROOFS
             continue
-        elif sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST, corridors):
+        elif sp.stretches.covered(here, owned_by, result["pieces"], key, sp.chk.COVER_MOST, corridors, (), result.get("joined")):
             result["held"][key] = sp.stretches.HELD        # the other keys' courses on its line close it (COVERED)
         else:
             result["failures"]["T0"].append((key, "no piece"))      # nobody would draw it

@@ -47,8 +47,8 @@ class LinesAnswersAsTheScan(unittest.TestCase):
     def test_one_index_equals_fresh_scans(self):
         lines = st.Lines(self.rooms, self.by_key)
         for k in self.keys:
-            self.assertEqual(st.others(self.rooms, self.by_key, self.pieces, k, lines), st.others(self.rooms, self.by_key, self.pieces, k))
-            self.assertEqual(st.covered(self.rooms, self.by_key, self.pieces, k, 0.5, self.ways, (), lines),
+            self.assertEqual(st.others(self.rooms, self.by_key, self.pieces, k, lines=lines), st.others(self.rooms, self.by_key, self.pieces, k))
+            self.assertEqual(st.covered(self.rooms, self.by_key, self.pieces, k, 0.5, self.ways, (), lines=lines),
                              st.covered(self.rooms, self.by_key, self.pieces, k, 0.5, self.ways))
             self.assertEqual(lines.of(k), st.line_of(self.rooms, self.by_key[k]))
 

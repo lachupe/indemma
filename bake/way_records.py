@@ -214,6 +214,7 @@ HINGES = ("a", "b")
 # A cut the side stage makes is never an arch: the edge step chose the leaf's form for a square cut before the cut was made
 # (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
 CUT_SHAPES = ("square", "open")
+MODEL_LEAF_BY = "bake/model_doors.py: the model's own leaf on the face the way meets (data/model_doors.json, FIX.934); HouseDoor hangs it"
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -236,8 +237,9 @@ def depth_of(wall, family=""):
 def set_walls(doc, answers):
     """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
     carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
-    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses.
-    Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
+    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses;
+    a "model:" face's `model` {file, face} (FIX.934), and where the answer says the model's own leaf is the way's door (bake/model_doors.py,
+    the table tools/model_doors.py measured) a leaf row WayObject drew gets that face's wall as its `drawer` (MODEL_LEAF_BY). Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
     answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
     rows = sides(doc)
     changed = 0
@@ -247,6 +249,7 @@ def set_walls(doc, answers):
             continue
         faces = row.get("faces") or {}
         before = json.dumps(row, sort_keys=True)
+        own = ""
         for f, got in (ans.get("faces") or {}).items():
             face = faces.get(f)
             if face is None:
@@ -256,8 +259,20 @@ def set_walls(doc, answers):
                 raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
             face["wall"] = wall
             face.setdefault("window", {})["depth"] = round(depth, 3)
+            model = got.get("model")
+            if model:
+                if not wall.startswith("model:") or not model.get("file"):
+                    raise ValueError("%s face %s: model %r on wall %r is not model.face_leaf's shape" % (key, f, model, wall))
+                face["model"] = {"file": str(model["file"]), "face": str(model.get("face", ""))}    # FIX.934: which model's seat, the open point
+                if model.get("leaf"):
+                    own = own or wall
         hinge = ans.get("hinge")
         leaf = row.get("leaf")
+        if own and isinstance(leaf, dict) and leaf.get("kind", "none") != "none" and row.get("drawer", "way_object") == "way_object":
+            # FIX.934 (fact model.face_leaf): the model's own leaf on the face the way meets is the way's door (tools/model_doors.py measured
+            # it; HouseDoor hangs it, the door state moves it): the model draws it, WayObject none
+            row["drawer"] = own
+            row.setdefault("by", {})["drawer"] = MODEL_LEAF_BY
         cut = ans.get("opening")
         if cut:
             # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
