@@ -50,12 +50,12 @@ class ReleaseDryRun(unittest.TestCase):
         arda = store_paths.arda()
         one = recipe.command("release-land", MAP, work + "/land", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              world=os.path.realpath(os.path.join(ROOT, "data", "world")),
-                             people=recipe.people_file(work))
+                             people=recipe.people_file(work), tile_pieces="land")
         self.assertEqual(after(self.steps[5], "python3"), one)
         # data/world keeps its release (FEAT.163): stage 2 keeps its snapshots too, both stages' runs in the keep folder
         two = recipe.command("release-world", MAP, "", arda=arda, settle=settle, census=census, edges=work + "/edges.json.gz", resume=work + "/surface",
                              ledges=work + "/ledges.json", snapshot_run=work + "/runs/<stage 1's run>", snapshots=True,
-                             ways=work + "/ways.json.gz", people=recipe.people_file(work))
+                             ways=work + "/ways.json.gz", people=recipe.people_file(work), tile_pieces="world")
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][:2], ["env", "MUME_BAKE_RUNS=" + work + "/runs"])
 
@@ -74,7 +74,8 @@ class ReleaseDryRun(unittest.TestCase):
         made = recipe.inputs(MAP, work)
         self.assertEqual(len(made), 4)
         for number, (_, argv) in zip((2, 2, 3, 4), made):
-            self.assertIn(argv, [after(words, argv[0]) for words in self.every[number] if argv[0] in words])
+            # (under the store, on by default, release.sh adds --no-ingest: the driver's `begin` ingested the inputs once)
+            self.assertIn(argv, [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in self.every[number] if argv[0] in words])
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
         self.assertEqual(made[1][1][:3], ["python3", "-m", "bake.transform_people"])
         self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"], "the reading facts on the piece store (ADR 0256)")
