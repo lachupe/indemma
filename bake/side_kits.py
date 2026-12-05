@@ -174,9 +174,13 @@ def family_of(faces):
 
 
 def decide(world, e):
-    """'lay' where the bake lays kit modules on closed edge `e`, 'field' where the side is a stone side between rooms of the open land (a low field
-    wall: the land's course, Q2), 'client' where a face's kit wall stays the room's own, None where no face of the edge has kit facts. A battlement
-    room's face is read through bake/battlements.py (with_facts(): its `low` run or kerb, FEAT.322)."""
+    """Who lays edge `e`'s kit facts: 'lay' where the bake lays kit modules on it, 'field' where the side is a stone side between rooms of the open
+    land (a low field wall: the land's course, Q2), 'client' where a face's kit wall is another pass's (its room in another storey, frame or the
+    plates) or one face's alone (lone_face()), None where nobody lays a kit there: no face of the edge has kit facts, the open world outside a
+    model's inside, or a way with a leaf (side_pieces.leaf_way()) between rooms of this world whose kit no pass has modules for (a face with no
+    facts, a family with no pack): the seat's side always closes (FIX.907), so it is the room's way through its course, composed as any way
+    (FIX.793 r8b: the answer the passes lay by, never undone after by stripping its facts). A battlement room's face is read through
+    bake/battlements.py (with_facts(): its `low` run or kerb, FEAT.322)."""
     e = bl.with_facts(world, e)
     rooms = world["rooms"]
     faces = [e.get("kit_a")] + ([e.get("kit_b")] if e.get("b") else [])
@@ -187,8 +191,11 @@ def decide(world, e):
         return "field" if on_land and all(faces) else None
     if world.get("open_world") and not model_inside(world, e):
         return None
-    if not on_land or not all(faces) or family_of(faces) not in PACKS:
+    if not on_land:
         return "client"
+    if not all(faces) or family_of(faces) not in PACKS:
+        from bake import side_pieces as sp
+        return None if e.get("kind") in WAY_KINDS and sp.leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
 
 

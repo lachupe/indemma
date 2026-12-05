@@ -823,6 +823,34 @@ def void_way(e):
     return dict(e, kind="opening")
 
 
+def own_side(world, e, line, apart, lower):
+    """The record of edge `e`'s own side on a line whose composition is `line` (its segment's, twin_of()), None where `e` is that line's twin:
+    what e's room composes for itself first: its kit wall where e is laid by the kit and its rooms stand apart from the line's (`apart`:
+    twin_of()'s, coarse_bodies.apart()) or the twin's wall stands lower (`lower`: side_small.below(), MAPEDIT.985), a tree room's canopy at
+    its platform (canopy_twin(): never its twin's course), else, apart, the line's course laid as e's own (no `same_as`)."""
+    if (apart or lower) and sk.decide(world, e) == "lay":
+        return sk.record(world, e)
+    return canopy_twin(world, e, line) or ({k: v for k, v in line.items() if k != "same_as"} if apart else None)
+
+
+def twin_of(rooms, e, segs):
+    """(key, own) of the segment of `segs` (coarse_bodies.segments()) on edge `e`'s stretch and storey that holds `e`'s side: its twin (own
+    False), the first whose rooms are drawn together with e's; else, when every segment there stands apart from e's rooms (coarse_bodies.apart():
+    a storey apart, or one over the other not at one floor), the first of them with own True: e lays the line's composition as its own side
+    (two storeys keep their own walls; the deck is no stand-in for the floor, FIX.793 r8c: miniature 113193 beside 112956). (None, False) for
+    none or a room the world does not hold."""
+    if e["a"] not in rooms or (e.get("b") and e["b"] not in rooms):
+        return None, False
+    (p, q), z = cb.stretch_of(rooms, e), rooms[e["a"]]["z"]
+    mine = small.rooms_of(e)
+    here = [s for s in segs if (s["p"], s["q"], s["z"]) == (p, q, z) and s["key"] != e["key"]]
+    for s in here:
+        theirs = small.rooms_of(s) - mine
+        if not (mine - small.rooms_of(s)) or not theirs or not all(cb.apart(rooms.get(m), rooms.get(t)) for m in mine - small.rooms_of(s) for t in theirs):
+            return s["key"], False
+    return (here[0]["key"], True) if here else (None, False)
+
+
 def compose(world, edges):
     """The whole pass. Returns {"sides": {edge key: record}, "runs": {run id: record}, "reasons": Counter, "counts": {...}}."""
     rooms = world["rooms"]
@@ -983,17 +1011,10 @@ def compose(world, edges):
             placed[s["key"]] = (s, rec)
     for e in fine:                                                          # an edge on a side another edge already owns: the same composition
         if e["key"] not in sides:
-            twin = None
-            if e["a"] in rooms and (not e.get("b") or e["b"] in rooms):
-                p, q = cb.stretch_of(rooms, e)
-                for s in segs:
-                    if (s["p"], s["q"], s["z"], s["deck"]) == (p, q) + cb.level_of(rooms, e):
-                        twin = s["key"]
-                        break
-            if twin and twin in sides and small.below(rooms, e, by_key.get(twin) or {}) and sk.decide(world, e) == "lay":   # MAPEDIT.985: the twin's wall stands half a storey lower
-                sides[e["key"]] = sk.record(world, e)
-            elif twin and twin in sides:
-                sides[e["key"]] = canopy_twin(world, e, sides[twin]) or dict(sides[twin], same_as=twin)
+            twin, own = twin_of(rooms, e, segs)
+            if twin and twin in sides:
+                sides[e["key"]] = own_side(world, e, sides[twin], own, small.below(rooms, e, by_key.get(twin) or {})) \
+                    or dict(sides[twin], same_as=twin)
             else:
                 reason(e, "local_space")
     ends = defaultdict(list)                                                # (corner, z) -> composed closed edge keys

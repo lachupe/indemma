@@ -58,7 +58,7 @@ class Owners(unittest.TestCase):
     def test_twins_on_one_rectangle_cede_one_whole_line(self):
         rs = rooms(**{"10": (0, 0, 2, 1), "11": (0, 0, 2, 1)})
         e1, e2 = lone("10", "north"), lone("11", "north")
-        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(0.0, 2.0)]})      # the lower key lays it
+        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(0.0, 2.0, e1["key"])]})      # the lower key lays it, and the plan names it
 
     def test_two_lone_faces_back_to_back_lay_one_course(self):
         rs = rooms(**{"20": (0, 0, 1, 1), "21": (1, 0, 2, 1)})
@@ -78,12 +78,12 @@ class Owners(unittest.TestCase):
     def test_only_the_shared_part_is_ceded(self):
         rs = rooms(**{"40": (0, 0, 3, 1), "41": (1, 0, 2, 1)})          # 41 drawn on 40's middle cell
         e1, e2 = lone("40", "north"), lone("41", "north")
-        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(1.0, 2.0)]})
+        self.assertEqual(plan(rs, e1, e2), {e2["key"]: [(1.0, 2.0, e1["key"])]})
 
     def test_a_key_with_no_reason_to_lay_a_span_owns_nothing_there(self):
         rs = rooms(**{"50": (0, 0, 2, 1), "51": (0, 0, 2, 1)})
         e1, e2 = lone("50", "north"), lone("51", "north")
-        self.assertEqual(plan(rs, e1, e2, spared={e1["key"]: [(1.0, 2.0)]}), {e2["key"]: [(0.0, 1.0)]})     # a model stands on 50's second unit
+        self.assertEqual(plan(rs, e1, e2, spared={e1["key"]: [(1.0, 2.0)]}), {e2["key"]: [(0.0, 1.0, e1["key"])]})     # a model stands on 50's second unit
 
     def test_other_storeys_and_lines_are_apart(self):
         rs = {"70": {"rect": (0, 0, 2, 1)}, "71": {"rect": (0, 0, 2, 1), "z": 1}, "72": {"rect": (0, 1, 2, 2)}}
@@ -117,7 +117,7 @@ class Owners(unittest.TestCase):
         spared = {e1["key"]: st.bare(rs, e1, row(0, 1, 1)), e2["key"]: st.bare(rs, e2, row(0, 2, 1))}
         self.assertEqual(spared[e1["key"]], [(1.0, 2.0)])
         self.assertEqual(spared[e2["key"]], [])
-        self.assertEqual(plan(rs, e1, e2, spared=spared), {e2["key"]: [(0.0, 1.0)]})      # the rest is 63's: no owner's stretch stays empty
+        self.assertEqual(plan(rs, e1, e2, spared=spared), {e2["key"]: [(0.0, 1.0, e1["key"])]})      # the rest is 63's: no owner's stretch stays empty
         self.assertEqual(st.bare(rs, e1, row(0, 0.97, 1) + row(1.03, 2, 1)), [])           # a gap no longer than LEAST is its course's own
 
     def test_a_miniature_or_instance_behind_owns_its_stretch_first(self):
@@ -129,6 +129,23 @@ class Owners(unittest.TestCase):
         mine = st.plan(rs, by, {e["key"]: recs[e["key"]] for e in (e1, e2)}, built, None, lambda a, b: True, lambda k: (k == e2["key"],))
         self.assertEqual(list(mine), [e1["key"]])       # ... but a miniature or instance behind the other side owns it before any kit (ADR 0234)
 
+    def test_each_ceded_stretch_names_its_owner(self):
+        rs = rooms(**{"66": (0, 0, 3, 1), "67": (0, 0, 1, 1), "68": (2, 0, 3, 1)})       # 66's line shared with two keys, one at each end
+        e0, e1, e2 = lone("66", "north"), lone("67", "north"), lone("68", "north")
+        recs = {e0["key"]: COURSE, e1["key"]: KIT, e2["key"]: WALL}
+        got = plan(rs, e0, e1, e2, recs=recs)
+        self.assertEqual(got[e0["key"]], [(0.0, 1.0, e1["key"]), (2.0, 3.0, e2["key"])])
+        self.assertEqual(st.spans_of(got[e0["key"]]), [(0.0, 1.0), (2.0, 3.0)])
+        self.assertEqual(st.owner_of([(0.0, 1.0, "a"), (1.0, 3.0, "b")]), "b")       # the owner of most of its line: the wall its face stands in
+        self.assertIsNone(st.owner_of([]))
+
+    def test_others_names_who_lays_each_island(self):
+        rs = rooms(**{"69": (0, 0, 2, 1), "6a": (0, 0, 1, 1), "6b": (1, 0, 2, 1)})
+        e0, e1, e2 = lone("69", "north"), lone("6a", "north"), lone("6b", "north")
+        by = {e["key"]: e for e in (e0, e1, e2)}
+        got = st.others(rs, by, {e1["key"]: row(0, 1, 1), e2["key"]: row(1, 2, 1)}, e0["key"])
+        self.assertEqual([r[2] for r in got], [e1["key"], e2["key"]])
+
 
 class Outside(unittest.TestCase):
     """plan()'s `outside`: a drawer that lays no stone in the pass (a way-in model, an instance's icon, a gem) owns its held key's stretch
@@ -139,16 +156,16 @@ class Outside(unittest.TestCase):
         held, laid = lone("80", "north"), lone("81", "south")       # back to back: the model's side and a room's own kit wall
         by = {e["key"]: e for e in (held, laid)}
         got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
-        self.assertEqual(got, {laid["key"]: [(0.0, 2.0)]})          # the kit wall cedes the line; the drawer's own key never appears
-        self.assertEqual(st.outside_of(rs, by, laid["key"], got[laid["key"]], {held["key"]}), (held["key"], [(0.0, 2.0)]))
+        self.assertEqual(got, {laid["key"]: [(0.0, 2.0, held["key"])]})          # the kit wall cedes the line; the drawer's own key never appears
+        self.assertEqual(st.outside_of(got[laid["key"]], {held["key"]}), (held["key"], [(0.0, 2.0)]))
 
     def test_an_outside_drawer_owns_only_its_own_stretch(self):
         rs = rooms(**{"82": (0, 0, 1, 1), "83": (0, 1, 3, 2)})
         held, laid = lone("82", "north"), lone("83", "south")
         by = {e["key"]: e for e in (held, laid)}
         got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
-        self.assertEqual(got, {laid["key"]: [(0.0, 1.0)]})          # the rest of 83's side is its own course
-        self.assertEqual(st.outside_of(rs, by, laid["key"], [(0.0, 3.0)], {held["key"]})[1], [(0.0, 1.0)])
+        self.assertEqual(got, {laid["key"]: [(0.0, 1.0, held["key"])]})          # the rest of 83's side is its own course
+        self.assertEqual(st.outside_of(got[laid["key"]] + [(1.0, 3.0, "other")], {held["key"]}), (held["key"], [(0.0, 1.0)]))
 
     def test_two_outside_drawers_and_rooms_apart_keep_their_own(self):
         rs = {"84": {"rect": (0, 0, 2, 1), "floor": 0.0}, "85": {"rect": (0, 0, 2, 1), "floor": 6.0}}       # one over the other, a storey apart
@@ -156,7 +173,7 @@ class Outside(unittest.TestCase):
         by = {e["key"]: e for e in (held, laid)}
         together = st.drawn_together({"rooms": rs})
         self.assertEqual(st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, together, lambda k: (), {held["key"]}), {})
-        self.assertEqual(st.outside_of(rs, by, laid["key"], [(0.0, 2.0)], {held["key"]}, together), (None, []))
+        self.assertEqual(st.outside_of([], {held["key"]}), (None, []))
 
     def test_the_census_finds_a_course_on_an_outside_drawers_stretch(self):
         from tools import place_walls_census as pw

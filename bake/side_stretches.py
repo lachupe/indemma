@@ -147,7 +147,8 @@ def merged(spans):
 
 
 def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key: (), outside=frozenset()):
-    """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) another key owns, decided BEFORE anything is laid (FIX.793
+    """{key: [(lo, hi, owner)]}: the spans of each key's line (lattice units along it) another key owns, and that owner (the one answer to
+    "who owns this stretch": FIX.793 r8b, Fable's review; spans_of(), owner_of() and outside_of() are its views), decided BEFORE anything is laid (FIX.793
     S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
     assert). `recs` {key: the side record the stage will lay}; `built(rec)`: whether the record lays a built line (plan_rank());
     `spared` {key: [(lo, hi)]} the spans of its line a key has no reason to lay (a plot model's or a mouth's: side_pieces.run()'s `taken`,
@@ -181,33 +182,45 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
                 continue
             kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
             for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
-                if any(together(by_key[k], by_key[o]) for o in kept):
-                    ceded.setdefault(k, []).append((a, b))
+                owner = next((o for o in kept if together(by_key[k], by_key[o])), None)
+                if owner is not None:
+                    ceded.setdefault(k, []).append((a, b, owner))
                 else:
                     kept.append(k)
-    return {k: merged(v) for k, v in ceded.items() if k not in outside}
+    return {k: owner_rows(v) for k, v in ceded.items() if k not in outside}
 
 
-def outside_of(rooms, by_key, key, spans, outside, together=lambda a, b: True):
-    """(drawer key, share) of the spans `spans` (lattice units) key `key` ceded (plan()) that keys of `outside` own: the outside key drawn
-    together with it whose stretch on its line covers most of them, and the merged spans all such keys cover; (None, []) where none does. The view
-    side_pieces reads a key's hold from: held for that drawer (its reason), never a second reason decided beside the plan."""
-    e = by_key.get(key)
-    ln = line_of(rooms, e) if e else None
-    if ln is None:
-        return None, []
-    best, most, share = None, 0.0, []
-    for o in sorted(outside):
-        f = by_key.get(o)
-        lo = line_of(rooms, f) if f else None
-        if o == key or lo is None or lo[0] != ln[0] or not together(e, f):
-            continue
-        got = merged([(max(a, lo[1]), min(b, lo[2])) for a, b in spans if min(b, lo[2]) - max(a, lo[1]) > EPS])
-        n = sum(b - a for a, b in got)
-        if n > most + EPS:
-            best, most = o, n
-        share = merged(share + got)
-    return best, share
+def owner_rows(rows):
+    """Rows (lo, hi, owner) sorted, a stretch running on under the same owner merged into one."""
+    out = []
+    for a, b, o in sorted(rows, key=lambda r: (r[0], r[1], r[2])):
+        if out and out[-1][2] == o and a <= out[-1][1] + EPS:
+            out[-1] = (out[-1][0], max(out[-1][1], b), o)
+        else:
+            out.append((a, b, o))
+    return out
+
+
+def spans_of(rows):
+    """The merged spans (lo, hi) of plan()'s rows of one key, whoever owns them."""
+    return merged([(a, b) for a, b, _ in rows or ()])
+
+
+def owner_of(rows):
+    """The owner of the most of a key's ceded line (plan()'s rows): the wall its face stands in where it lays nothing of its own (side_pieces'
+    `ceded_to`, face_walls()). A view of the plan's owners, never a count of the laid pieces; None where it ceded nothing."""
+    most = {}
+    for a, b, o in rows or ():
+        most[o] = most.get(o, 0.0) + (b - a)
+    return max(sorted(most), key=lambda o: most[o]) if most else None
+
+
+def outside_of(rows, outside):
+    """(drawer key, share) of a key's ceded rows `rows` (plan()'s) that keys of `outside` own: the outside owner of most of them, and the merged
+    spans all outside owners hold; (None, []) where none does. The view side_pieces reads a key's hold from: held for that drawer (its reason),
+    never a second owner decided beside the plan."""
+    theirs = [r for r in rows or () if r[2] in outside]
+    return owner_of(theirs), spans_of(theirs)
 
 
 def bare(rooms, e, ps):
@@ -309,41 +322,28 @@ class _Pt:
 
 
 def drawn_together(world, inside=None):
-    """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one's stand under the
-    other's on one rectangle (side_small.below(), for the same side of stacked rooms, two of whose drawn rectangles overlap, FIX.793 S3:
-    107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()), the rule side_small.untwinned()
-    lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`: side_pieces.run()'s `inside`, {key: the
-    rooms it is shown to})."""
+    """together() of `world` (a storey of a frame or the land): two edges' rooms are drawn together at one floor unless one stands over the
+    other (coarse_bodies.drawn_apart(), the one rule, for the same side of two rooms one over the other: two storeys keep their own walls, FIX.793
+    S3: 107784 / 107787, two half-cell rooms side by side, laid two thickets on their cell's line; two rooms back to back, or side by side in
+    one cell, stand on one ground and their courses are one line's) or another storey of one miniature holds them (side_small.twin_unseen()),
+    the rule side_small.untwinned() lays a twin's own side by, or one is a building's inside not shown to the other's rooms (`inside`:
+    side_pieces.run()'s `inside`, {key: the rooms it is shown to})."""
     from bake import side_small as sm
     rooms, storeys, inside = world.get("rooms") or {}, world.get("mini_storeys"), inside or {}
-    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle (side_small.storey_apart()'s)
+    every = dict(world.get("plates") or {}, **rooms)       # the rooms with a drawn rectangle
 
     def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
 
-    def stacked(a, b):      # one room over the other (the same side of rooms whose drawn rectangles overlap), not two rooms side by side on one ground
+    def stacked(a, b):      # the same side of two rooms one over the other (coarse_bodies.drawn_apart()), not two rooms side by side on one ground:
         same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
-        return same and any(r != q and over(r, q) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
-
-    def over(r, q):         # the two rooms' drawn rectangles share an area (a room drawn on another's rectangle: a storey, a deck, a twin)
-        p, s = rect(every.get(r)), rect(every.get(q))
-        return p is not None and s is not None and min(p[2], s[2]) - max(p[0], s[0]) > EPS and min(p[3], s[3]) - max(p[1], s[1]) > EPS
+        return same and any(r != q and cb.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
+        # (two rooms a storey apart side by side, back to back on one line, lay their courses on one ground: drawn together, one owner;
+        # kept apart they doubled the line, census one_floor 9 -> 60, FIX.793 r8c)
 
     def together(a, b):
-        return not (stacked(a, b) and (sm.below(rooms, a, b) or sm.below(rooms, b, a) or sm.storey_apart(world, a, b))) \
-            and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
+        return not stacked(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
     return together
-
-
-def rect(room):
-    """A room's drawn rectangle (west, south, east, north) on the lattice: its frame row's `rect`, else its cell; None for no room."""
-    if not room:
-        return None
-    if "rect" in room:
-        return tuple(room["rect"])
-    if "x" not in room or "y" not in room:
-        return None
-    return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
 
 
 def share_of(ln, ps):
@@ -425,18 +425,18 @@ def twin_holds(world, sides, by_key, city, pieces, lone=None, held=None, ceded=(
 
 
 def others(rooms, by_key, pieces, key):
-    """The stretches (lattice units, merged) of key `key`'s line the other keys' pieces lay (their islands()): where another key's course
-    stands on it."""
+    """Rows (lo, hi, owner) of key `key`'s line (lattice units) the other keys' pieces lay (their islands()), each with the key laying it: where
+    another key's course stands on it, and whose (plan()'s rows for a key that lays nothing: side_pieces.owners_before()'s quiet keys)."""
     e = by_key.get(key)
     ln = line_of(rooms, e) if e else None
     if ln is None:
         return []
-    (line, lo, hi), spans = ln, []
-    for k, ps in pieces.items():
+    (line, lo, hi), rows = ln, []
+    for k, ps in sorted(pieces.items()):
         other = by_key.get(k)
         if k != key and ps and other is not None and (line_of(rooms, other) or (None,))[0] == line:
-            spans += islands(line[0], ps, lo, hi)
-    return merged(spans)
+            rows += [(a, b, k) for a, b in islands(line[0], ps, lo, hi)]
+    return owner_rows(rows)
 
 
 def covered(rooms, by_key, pieces, key, share, ways=None, extra=()):
@@ -448,7 +448,7 @@ def covered(rooms, by_key, pieces, key, share, ways=None, extra=()):
     ln = line_of(rooms, e) if e else None
     if ln is None:
         return False
-    (line, lo, hi), spans = ln, others(rooms, by_key, pieces, key)
+    (line, lo, hi), spans = ln, spans_of(others(rooms, by_key, pieces, key))
     spans += [(max(lo, a), min(hi, b)) for a, b in list(way_spans(rooms, by_key, ways, line)) + list(extra) if min(hi, b) > max(lo, a)]
     return sum(b - a for a, b in merged(spans)) >= share * (hi - lo) - SHARE_SLACK * (hi - lo)
 

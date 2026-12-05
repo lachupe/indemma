@@ -263,8 +263,9 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS, UNDERWATER) and its deathtraps (never drawn: a
-    hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop."""
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
+    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
@@ -285,6 +286,17 @@ class WaterAndDrops(unittest.TestCase):
         for p, wet in zip(ps, sw.wets(ps)):
             self.assertFalse(x_of(1) - 8.0 < p.x + p.r and p.x - p.r < x_of(2) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y, p.r))
             self.assertFalse(wet and x_of(4) - 8.0 < p.x < x_of(4) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y))
+
+    def test_an_underwater_rooms_walls_stand_on_its_bottom(self):
+        table, facts = self.frame()
+        facts["s0r4"] = fact("UNDERWATER")
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        from bake import side_water as sw
+        ps = [p for f in framed for v in f["result"]["pieces"].values() for p in v]
+        x = (100 + 4) * 16.0
+        inside = [p for p, wet in zip(ps, sw.wets(ps)) if wet and x - 8.0 < p.x < x + 8.0 and abs(p.y - 50 * 16.0) < 8.0]
+        self.assertTrue(inside, "the underwater room's own walls stand inside its cell")
 
     def test_a_side_with_no_floor_either_side_is_the_drops_and_the_rim_keeps_its_dry_pieces(self):
         table, facts = self.frame()
