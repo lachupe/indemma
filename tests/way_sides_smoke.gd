@@ -28,7 +28,12 @@ func run() -> void:
 	wild["door"]["look"] = "growth"
 	var hidden: Variant = WaySides.row(layout, wild)["faces"]["a"]["cover"]
 	check(hidden is Dictionary and hidden["of"] == "leaf" and hidden["leaf"] == "thicket", "With no wall, the door's own concealing leaf is the cover: %s" % [hidden])
-	check(row["states"] == ["open", "closed"] and row["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
+	# The door's own leaf where its form and shape fit the opening (WayOpening.fitted_leaf()): the dwarven square leaf in a square doorway of
+	# about its shape (the troll gate, 1.6 x 3.1); with no piece (the side stage's cut, its size not known yet) a model leaf is a board.
+	var fitting: Dictionary = secret.duplicate(true)
+	fitting["doorway"] = {"piece": "gate", "kit": "", "file": "wallkits/troll/gate", "of": "gate", "opening": WayOpening.of("wallkits/troll/gate")}
+	check(row["states"] == ["open", "closed"] and WaySides.row(layout, fitting)["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
+	check(row["leaf"]["kind"] == "plank", "A kit's model leaf in a cut of no known size: a board (%s)" % [row["leaf"]["kind"]])
 	check(row["drawer"] == "way_object", "No model: WayObject draws it")
 	# A palisade's gate the town names or its ring's (door.palisade 2, 3) has its towers as its frame; a field's gate has none (FIX.861).
 	for ring: int in [0, 1, 2, 3]:
@@ -61,7 +66,7 @@ func run() -> void:
 	check(is_equal_approx(float(WaySides.row(layout, smial)["faces"]["a"]["window"]["height"]), FolkSize.door_least("hobbit")),
 		"A hobbit's room with no kit has a hobbit's door")
 	# Caves, 2026-12-03: WayObject reads only the row, so the leaf carries what its look needs, each from its owner.
-	var own: Dictionary = WaySides.row(layout, secret)["leaf"]
+	var own: Dictionary = WaySides.row(layout, fitting)["leaf"]
 	check(is_equal_approx(float(own.get("scale", 0.0)), 1.0), "A leaf carries its door's own size: %s" % [own.get("scale")])
 	var statuary: Dictionary = secret.duplicate(true)
 	statuary["door"]["leaf"] = "furniture"
@@ -72,7 +77,7 @@ func run() -> void:
 	for f: String in per_face:
 		check(per_face[f].get("model") is Dictionary and str(per_face[f]["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path,
 			"A kit leaf carries the kit's own model on face %s: %s" % [f, per_face[f]])
-	var seated: Dictionary = row.duplicate(true)
+	var seated: Dictionary = WaySides.row(layout, fitting).duplicate(true)
 	seated["leaf"]["hinge"] = "b"
 	check(WayObject.seated_leaf(seated).get("model") == per_face.get("b", {}).get("model"), "The drawer reads its seat's details")
 	for case: Array in [["furniture", "a heavy bookcase", "furniture"], ["cloth", "a tapestry", "cloth"], ["thicket", "", "growth"]]:
