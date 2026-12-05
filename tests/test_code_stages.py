@@ -186,6 +186,9 @@ class RealGraph(unittest.TestCase):
         "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
+        "transform_edges.py": "the edge step's Python half (FEAT.516): a Godot step for stale.py, keyed by file in manifest.GODOT_CODE['edges']",
+        "edge_pieces.py": "the edge table's layout in the store (FEAT.516): keyed by file in manifest.GODOT_CODE['edges']",
+        "edge_patch.py": "the door re-bake's patch (tools/door_rebake.sh, FEAT.516 D8): no bake step runs it",
     }
 
     @classmethod

@@ -873,7 +873,7 @@ func lay_refit(refit: Dictionary) -> bool:
 func refit_header(key: String) -> Variant:
 	return _refit_headers.get(key, null)
 
-## Lays a local door patch (EdgeTable.patch()) over the baked table: its faces answer from it, its edge records replace the baked
+## Lays a local door patch (bake/edge_patch.py, tools/door_rebake.sh) over the baked table: its faces answer from it, its edge records replace the baked
 ## ones. Ignored, with a line, where it was made over another edges file than the one read (a new release bake supersedes it) or
 ## no table is read. True when laid.
 func lay_patch(patch: Dictionary) -> bool:

@@ -1,11 +1,12 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.207 step 3, the door re-bake of a hand edit, on a small made map: the rooms mode of the edge bake (EdgeTable.patch(), what
-# bake/steps/bake_edges.gd --rooms writes) and the client's patch layer (EdgeWays.lay_patch()):
-#   the patch holds exactly the faces that touch the edited room (its sides, the room across);
-#   its door records are the ones a full build gives for those faces (same code, no copy);
-#   laid over the base table it changes those faces and no other; a patch made over another edges file is ignored;
+# FEAT.207 step 3, the door re-bake of a hand edit, on a small made map. The patch is the difference of two whole tables (FEAT.516, ADR
+# 0257 D8: bake/edge_patch.py; patch_of() below is the same definition, held equal to it by tests/fixtures/door_patch_pair.json, which
+# tests/test_edge_patch.py holds for the Python side) and the client's patch layer (EdgeWays.lay_patch()):
+#   the patch of the base and the edited table holds exactly the faces whose edge or door differs (the edited door's two faces);
+#   its door and edge records are the edited full build's;
+#   laid over the base table every face answers as the edited table; a patch made over another edges file is ignored;
 #   DoorRebake (the editor's hook) names the rooms whose door fields changed, and the tool's arguments.
 #
 #   ./run.sh --headless --script tests/door_rebake_smoke.gd
@@ -45,7 +46,62 @@ func owner_of(map: MapCatalogue, overlay: MapOverlay) -> EdgeWays:
 	map.layout.edge_ways = owner
 	return owner
 
+## The door patch of `new_table` over `base_table` (bake/edge_patch.py patch(), the one definition; this copy is the smoke's, held
+## equal by the fixture pair): every face of an edge that differs from, is missing in or is gone from the base (its coarse marks
+## ignored) and of a door that differs, is new or is gone; the new table's doors of those faces; every new edge touching one.
+static func patch_of(base_table: Dictionary, new_table: Dictionary, rooms: Array, base: String) -> Dictionary:
+	var old_edges: Dictionary = {}
+	for record: Dictionary in base_table["edges"]:
+		var plain: Dictionary = record.duplicate(true)
+		plain.erase("coarse")
+		plain.erase("coarse_why")
+		old_edges[str(record["key"])] = JSON.stringify(plain, "", true)
+	var faces: Dictionary = {}
+	var new_keys: Dictionary = {}
+	for record: Dictionary in new_table["edges"]:
+		new_keys[str(record["key"])] = true
+		if JSON.stringify(record, "", true) != str(old_edges.get(str(record["key"]), "")):
+			for face: String in faces_of(record):
+				faces[face] = true
+	for record: Dictionary in base_table["edges"]:
+		if not new_keys.has(str(record["key"])):
+			for face: String in faces_of(record):
+				faces[face] = true
+	var old_doors: Dictionary = base_table.get("doors", {})
+	var new_doors: Dictionary = new_table.get("doors", {})
+	for face: Variant in old_doors.keys() + new_doors.keys():
+		if JSON.stringify(old_doors.get(face, null), "", true) != JSON.stringify(new_doors.get(face, null), "", true):
+			faces[str(face)] = true
+	var sorted_faces: Array = faces.keys()
+	sorted_faces.sort()
+	var doors: Dictionary = {}
+	for face: Variant in sorted_faces:
+		if new_doors.has(face):
+			doors[face] = new_doors[face]
+	var edges: Dictionary = {}
+	for record: Dictionary in new_table["edges"]:
+		for face: String in faces_of(record):
+			if faces.has(face):
+				edges[str(record["key"])] = record
+	var named: Array = []
+	for room: Variant in rooms:
+		named.append(str(room))
+	return {"schema": 1, "base": base, "rooms": named, "faces": sorted_faces, "doors": doors, "edges": edges}
+
+static func faces_of(record: Dictionary) -> Array[String]:
+	var out: Array[String] = ["%s:%s" % [record["a"], record["dir_a"]]]
+	if not str(record.get("b", "")).is_empty():
+		out.append("%s:%s" % [record["b"], record["dir_b"]])
+	return out
+
 func run() -> void:
+	# The one definition: the fixture pair's patch is patch_of()'s (and bake/edge_patch.py's, tests/test_edge_patch.py).
+	var pair: Dictionary = JsonFile.read("res://tests/fixtures/door_patch_pair.json")
+	var want: Dictionary = pair["patch"]
+	var pair_patch: Variant = JSON.parse_string(JSON.stringify(patch_of(pair["base"], pair["new"], want["rooms"], str(want["base"]))))   # as a file holds it
+	check_eq(JSON.stringify(pair_patch, "", true), JSON.stringify(want, "", true),
+		"the fixture pair's patch is this definition's")
+
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
@@ -61,20 +117,21 @@ func run() -> void:
 	overlay.set_room_entry("1", {"door_sizes": {"east": 0.6}})
 	var edited: EdgeWays = owner_of(map, overlay)
 	var full: Dictionary = EdgeTable.build(edited, map)
-	var patch: Dictionary = EdgeTable.patch(edited, map, ["1"], base)
+	# both tables as the files hold them (through JSON, as edge_patch.py reads them: whole numbers read back as floats)
+	var full_read: Dictionary = JSON.parse_string(JSON.stringify(full))
+	var patch: Dictionary = patch_of(JSON.parse_string(JSON.stringify(base_table)), full_read, ["1"], base)
 
-	var expected: Array = ["1:east", "1:north", "1:south", "1:west", "2:west", "3:south"]
-	check_eq(patch["faces"], expected, "the patch speaks for the edited room's sides and the rooms across, no others")
+	check_eq(patch["faces"], ["1:east", "2:west"], "the patch speaks for the faces whose edge or door changed: the edited door's two")
 	check_eq(patch["base"], base, "the patch carries the kept file's stamp")
 	var same: bool = true
 	for face: Variant in patch["faces"]:
-		same = same and JSON.stringify((patch["doors"] as Dictionary).get(face, {})) == JSON.stringify((full["doors"] as Dictionary).get(face, {}))
+		same = same and JSON.stringify((patch["doors"] as Dictionary).get(face, {})) == JSON.stringify((full_read["doors"] as Dictionary).get(face, {}))
 	check(same, "each patched face's door is the full build's")
 	for face: Variant in patch["doors"]:
-		check((patch["doors"] as Dictionary).has(face) and (full["doors"] as Dictionary).has(face), "%s: a door in both" % face)
+		check((patch["doors"] as Dictionary).has(face) and (full_read["doors"] as Dictionary).has(face), "%s: a door in both" % face)
 	check(float((patch["doors"] as Dictionary)["1:east"].get("size", 1.0)) == 0.6, "the edit shows in the patched door (size 0.6)")
 	var by_key: Dictionary = {}
-	for edge: Dictionary in full["edges"]:
+	for edge: Dictionary in full_read["edges"]:
 		by_key[JSON.stringify(edge)] = true
 	var edges_same: bool = not (patch["edges"] as Dictionary).is_empty()
 	for edge: Variant in (patch["edges"] as Dictionary).values():

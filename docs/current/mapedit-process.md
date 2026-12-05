@@ -79,8 +79,8 @@ After the edit, in the batch's worktree (committed or not), one command bakes wh
 scratch and takes one look at it:
 
 ```
-tools/preview_bake.sh --rooms=8260 --then=capture:8260        # a height statement, a layout move, a hand layer: the room's capture
-tools/preview_bake.sh --steps=edges,sides --rooms=8260 --then=side_draw_smoke   # a door or side kind only: those rooms' edges, one smoke
+tools/preview_bake.sh --then=capture:8260                     # a height statement, a layout move, a hand layer: the room's capture
+tools/preview_bake.sh --steps=edges,sides --then=side_draw_smoke   # a door or side kind only: the edge table and the sides, one smoke
 ```
 
 It picks the steps itself (`bake/stale.py`), never runs the found refresh, the store push, a census or a suite, and prints a
@@ -89,7 +89,7 @@ timing per step and `VERDICT: PASSED` or `FAILED`; the pictures land in `$SCRATC
 takes 18-20 minutes (measured 2026-11-10: a height statement 1210 s on a fresh trial, 1053 s on the kept one; a moved room 1138 s),
 plus about a minute for the capture; a light preview (edges, sides) takes 3-5 minutes. A landing package that starts meanwhile holds
 the capture's Godot start until it ends (twice 22 minutes on 2026-11-10). Post it as a heavy job in the laptop channel and wait for a landing package to end (exit 75 means
-one runs: run it again later). What `--rooms` limits and what it cannot: [bake pipeline](bake-pipeline.md#the-preview-bake-feat222).
+one runs: run it again later). What each step costs: [bake pipeline](bake-pipeline.md#the-preview-bake-feat222).
 
 ## Shared files
 

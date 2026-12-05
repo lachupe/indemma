@@ -1,10 +1,10 @@
 """The entrances of a door re-bake (FEAT.207 step 3d, FEAT.217): a hand door edit re-bakes the touched doors at once (tools/door_rebake.sh,
-the edge bake's rooms mode writes a door patch), and this re-fits those doors' entrances in the kept plan, so the editor shows the baked look.
+bake/edge_patch.py writes a door patch), and this re-fits those doors' entrances in the kept plan, so the editor shows the baked look.
 
     python3 -m bake.side_compose refit --sides=KEPT --doors=PATCH.json --edges=K1,K2 --out=OUT.json
 
   KEPT   the kept sides.json (side_compose's plan of the last full bake)
-  PATCH  the door patch (EdgeTable.patch(), bake/steps/bake_edges.gd --rooms): {schema, base (sha256 of the kept edges.json.gz), rooms, faces,
+  PATCH  the door patch (bake/edge_patch.py: the faces whose edge or door differs from the kept file): {schema, base (sha256 of the kept edges.json.gz), rooms, faces,
          doors: {face: door}, edges: {edge key: record}}; a listed face with no door entry is a door removed
   K1,K2  the edge keys to re-fit (the patch's `edges`)
   OUT    {schema, base (the patch's), sides (sha256 of KEPT), edges: {key: {entrance, header, relay}}, skipped: {key: why}}:
@@ -102,7 +102,7 @@ def sha256_of(path):
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="side_compose.py refit", description="re-fit the entrances of a door re-bake's edges (FEAT.207 3d)")
     parser.add_argument("--sides", required=True, help="the kept sides.json")
-    parser.add_argument("--doors", required=True, help="the door patch (bake_edges.gd --rooms)")
+    parser.add_argument("--doors", required=True, help="the door patch (bake/edge_patch.py)")
     parser.add_argument("--edges", required=True, help="edge keys, comma separated")
     parser.add_argument("--out", required=True)
     args = parser.parse_args(argv)

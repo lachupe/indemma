@@ -68,26 +68,31 @@ class PreviewBake(unittest.TestCase):
         self.assertIn(f"MUME_WORLD_FINE={out}", said)
         self.assertIn(str(self.tmp / "pics"), said)
 
-    def test_a_capture_without_rooms_takes_the_edit_rooms_and_the_output_folder(self):
+    def test_a_capture_without_rooms_takes_the_areas_rooms_and_the_output_folder(self):
+        self.map.write_text('<map><room id="8186" name="a"><area>Bree</area><coord x="0" y="0" z="0"/></room>'
+                            '<room id="7625" name="b"><area>Bree</area><coord x="1" y="0" z="0"/></room></map>\n')
         out = self.tmp / "o"
-        code, said = self.run_tool("--no-bake", "--rooms=8186,7625", "--then=capture", f"--out={out}", "--dry-run")
+        code, said = self.run_tool("--no-bake", "--area=Bree", "--then=capture", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
         self.assertIn(f"{out}/capture forward_plus 8186\\,7625", said)
 
-    def test_rooms_limit_the_edge_step_to_a_merged_patch(self):
-        out = self.tmp / "o"
-        code, said = self.run_tool("--steps=edges,sides", "--rooms=8186", f"--out={out}", "--dry-run")
+    def test_rooms_are_refused_and_the_edge_step_is_whole(self):
+        """FEAT.516: the edge step's rooms mode and tools/edges_merge.py are gone; the step is whole-map, the marks carried by coarse_bodies."""
+        code, said = self.run_tool("--steps=edges,sides", "--rooms=8186", f"--out={self.tmp / 'o'}", "--dry-run")
+        self.assertEqual(code, 2, said)
+        code, said = self.run_tool("--steps=edges,sides", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("bake/steps/bake_edges.gd", "--rooms=8186", "--whole", "tools/edges_merge.py", "bake.side_pieces"):
+        for part in ("tools/edges_bake.sh", "bake.coarse_bodies carry", "bake.side_pieces"):
             self.assertIn(part, said)
-        self.assertNotIn("tools/edges_bake.sh", said)
+        for part in ("--rooms", "--whole", "edges_merge"):
+            self.assertNotIn(part, said)
 
     def test_an_area_is_its_rooms(self):
         self.map.write_text('<map><room id="5" name="a"><area>the Old Forest</area><coord x="0" y="0" z="0"/></room>'
                             '<room id="6" name="b"><area>Bree</area><coord x="1" y="0" z="0"/></room></map>\n')
-        code, said = self.run_tool("--steps=edges", "--area=old forest", f"--out={self.tmp / 'o'}", "--dry-run")
+        code, said = self.run_tool("--no-bake", "--area=old forest", "--then=capture", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        self.assertIn("--rooms=5 ", said)
+        self.assertIn("forward_plus 5", said)
         code, said = self.run_tool("--steps=edges", "--area=Nowhere", "--dry-run")
         self.assertEqual(code, 2, said)
 

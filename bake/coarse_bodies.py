@@ -29,6 +29,7 @@ import json
 import math
 import os
 import re
+import sys
 from collections import Counter, defaultdict
 
 from bake import desolation, drawn_sides, grid, landform_field, side_stand as sstand
@@ -1199,9 +1200,58 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "masses.json"), "w", encoding="utf-8") as handle:
         json.dump({"schema": 1, "columns": MASS_COLUMNS, "cells": result["masses"]}, handle, separators=(",", ":"))
-    with gzip.GzipFile(os.path.join(out_dir, "edges.json.gz"), "wb", mtime=0) as handle:
-        handle.write(json.dumps(table, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    write_marked(table, os.path.join(out_dir, "edges.json.gz"))
     return result["ridges"], report_text(result, table["edges"])
+
+
+def write_marked(table, path):
+    """The marked edge table (the edge step's table with the coarse marks): the one writer of that file (extras(), carry();
+    tests/test_transform_edges.py forbids any other). Never through a link (a preview's links point into data/world)."""
+    if os.path.islink(path):
+        os.unlink(path)
+    temporary = path + ".part"
+    with open(temporary, "wb") as raw, gzip.GzipFile(filename=path, mode="wb", fileobj=raw, mtime=0) as handle:   # the header names `path`
+        handle.write(json.dumps(table, separators=(",", ":"), sort_keys=True).encode("utf-8"))
+    os.replace(temporary, path)
+
+
+MARKS = ("coarse", "coarse_why")
+
+
+def carry_marks(base_edges, edges):
+    """The base's coarse marks on every closed record of `edges` whose key the base has closed (a preview that does not bake the land
+    keeps the shipped land and its bodies; a new closed edge has none: the side pass composes it fine). Returns the number marked."""
+    marks = {record["key"]: {k: record[k] for k in MARKS if k in record} for record in base_edges
+             if record.get("kind") == "closed" and any(k in record for k in MARKS)}
+    n = 0
+    for record in edges:
+        for k in MARKS:
+            record.pop(k, None)
+        if record.get("kind") == "closed" and record.get("key") in marks:
+            record.update(marks[record["key"]])
+            n += 1
+    return n
+
+
+def carry(argv):
+    """`carry BASE TABLE OUT`: the marks of the marked table BASE (data/world/edges.json.gz) carried onto the edge step's TABLE, written
+    to OUT (tools/preview_bake.sh: an edge step without a land bake). Exit 0 written, 2 usage or an unreadable file."""
+    if len(argv) != 3:
+        print("usage: python3 -m bake.coarse_bodies carry BASE.json.gz TABLE.json.gz OUT.json.gz", file=sys.stderr)
+        return 2
+    base_path, table_path, out = argv
+    try:
+        with gzip.open(base_path, "rt", encoding="utf-8") as handle:
+            base = json.load(handle)
+        with gzip.open(table_path, "rt", encoding="utf-8") as handle:
+            table = json.load(handle)
+    except (OSError, ValueError) as error:
+        print("coarse_bodies carry: %s" % error, file=sys.stderr)
+        return 2
+    n = carry_marks(base["edges"], table["edges"])
+    write_marked(table, out)
+    print("coarse_bodies carry: the coarse marks of %d closed edges carried from %s into %s" % (n, base_path, out))
+    return 0
 
 
 def read_edges(path):
@@ -1217,6 +1267,9 @@ def read_edges(path):
 
 def main(argv=None):
     import argparse
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["carry"]:
+        return carry(argv[1:])
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     parser = argparse.ArgumentParser(description="the coarse pass over data/world/edges.json.gz: a report (and, with --masses, masses.json)")
     parser.add_argument("--map", required=True)
