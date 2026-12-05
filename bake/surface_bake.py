@@ -312,6 +312,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     laps = CpuLaps()                # the parts' CPU (their cores in the clock line; FEAT.223 measure)
     t = began = time.time()
     C = ctx.fork_context()
+    C.install({})                           # (a build starts from nothing: no state of an earlier build or pass is carried into this one)
     setup_context(C, inputs)
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges

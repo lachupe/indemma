@@ -86,5 +86,29 @@ class LandBlocks(unittest.TestCase):
         self.assertEqual(sorted(k for k in after if after[k] != before[k]), [sb.land_block_key(1, 2)])
 
 
+def spikes(H, tol=1.0):
+    """(needles, pits): the points more than `tol` units over all 8 neighbours / under all of them."""
+    H = H.astype(np.float64)
+    c = H[1:-1, 1:-1]
+    nbs = np.stack([H[1 + dj:H.shape[0] - 1 + dj, 1 + di:H.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])
+    return int((c - nbs.max(axis=0) > tol).sum()), int((nbs.min(axis=0) - c > tol).sum())
+
+
+class NoNeedles(unittest.TestCase):
+    """A point of the land standing more than a unit over all 8 of its neighbours (a needle), or under all of them (a pit), is never right
+    (the coordinator, 2026-12-05, on the user's "The needles got to be fixed"): the crags make none on a smooth slope."""
+
+    def test_the_crags_raise_no_needle(self):
+        from bake import surface_blades as sbl
+        J, I = np.mgrid[0:300, 0:300].astype(np.float64)
+        x, z = I * sbl.UNIT, J * sbl.UNIT
+        for slope in (0.3, 0.8, 1.5):
+            land = 100.0 + slope * sbl.UNIT * J + 3.0 * np.sin(I / 9.0)
+            self.assertEqual(spikes(land), (0, 0))
+            one = np.ones(land.shape)
+            for stony, high in ((one, 0.0 * one), (0.0 * one, one), (one, one)):
+                self.assertEqual(spikes(land + sbl.crag_relief(land, stony, high, one, x, z)), (0, 0), "slope %.1f" % slope)
+
+
 if __name__ == "__main__":
     unittest.main()
