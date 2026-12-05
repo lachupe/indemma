@@ -120,3 +120,16 @@ Slice 1b (Cities worker, 2026-12-05, same branch): why 15689 S and 2224 S have n
   test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (468 > 6, shipped rows); facts check ok; Godot
   scripts_compile, architecture, way_sides, way_object, doors, doorway_openings, door_leaf_kits smokes pass. The waits list moved to
   tools/model_door_waits.json (architecture: a tool reads nothing under tests/).
+
+Slice 1c (Cities worker, 2026-12-05, same branch; the Coordinator: no leaf may be dropped, so 15689 S and 2224 S may not wait):
+- One fact, house.model_stands: MapBuildings.stands() (shared): a lid stands over the room (key_of(), the window's and a miniature's lids)
+  or it is the way in of a legend home standing as the town's house (LegendHouse). EdgeTable.building_models() keeps a room's model only
+  there; its own copy of the lidless rule is deleted, and the registry forbids it elsewhere (drawn check: tools/model_door_check.gd).
+- Measured on a world copy (edge step, coarse marks, side stage --stamp, census, door_fit): models 279 -> 239, none gained; the 40 lost are
+  the rooms the game never stood a model over (7 ruined by name, 5 in a ruined or sunk group, 28 not enclosed). 15689 S and 2224 S go
+  to WayObject's leaf (door_fit: fits). T0-T10 0; door_fit misfits 5 (all unowned, as before); model-drawn 292 -> 290.
+  Census: double 0 -> 4, all from squeezed miniature rooms now laid (18762 Under the Barn, 0.19 x 0.096 cell; 105510/105511, 0.073
+  cell wide): a question for the Coordinator.
+- The waits list is empty; its slice-2 section and the checker's path for it are deleted.
+- Left: Settlements.turf_house() (edge_ways: arch suppression and a legend home's face) still asks has_building_model() without the stand
+  test; FEAT.271's ruin models over rooms named ruined never stand (FIX.652: no lid over a ruin); 118096's front stays slice 2.

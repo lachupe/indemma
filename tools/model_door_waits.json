@@ -1,8 +1,4 @@
 {
- "_comment": "tools/model_door_check.gd WAITS: model-drawn ways that fail for a reason another slice owns, each row says why. May only shrink (tests/test_door_fit.py WalledOnlyShrink). FIX.935: something stands across the way, the model's leaf moves. FIX.934 slice 2: the bake gives the way to a house model the run time never stands (two deciders of whether a house model stands: EdgeTable.building_models() and MapBuildings.key_of() with MapRoof), so no leaf moves.",
- "FIX.935": {},
- "FIX.934 slice 2": {
-  "15689:south|15690:north": "no standing model: 15690 Hidden Camp gets no lid (MapBuildings.key_of(): not enclosed), so its Village_Timber never stands; walled by the space hidden-camp across face a (FIX.934 slice 2, one decider for the front)",
-  "2224:south|2227:north": "no standing model: 2227 A Ruined Cottage gets no lid (MapBuildings.ruined()), so its Ruined_Stone_Cottage never stands; walled by room 2223's mesh across face a (FIX.934 slice 2, one decider for the front)"
- }
+ "_comment": "tools/model_door_check.gd WAITS: model-drawn ways that fail only because something stands across the way (FIX.935), the model's leaf moving. May only shrink (tests/test_door_fit.py WalledOnlyShrink); each row says why.",
+ "FIX.935": {}
 }

@@ -147,17 +147,15 @@ static func touched_faces(owner: EdgeWays, catalogue: MapCatalogue, rooms: Array
 
 ## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
 ## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
+## A model stands over a room only where the run time stands a lid over it (fact house.model_stands, FIX.934 slice 1c): MapBuildings.stands(),
+## the one stand test.
 static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var out: Dictionary = {}
-	var layout: MapLayout = catalogue.layout
+	var buildings := MapBuildings.new()
+	buildings.configure(catalogue, overlay)
 	for room: String in catalogue.rooms:
-		# A room no lid stands over (MapBuildings.lidless(): a group's room drawn under a cell) has no house drawn over it either, so it
-		# keeps its walls: the Dunlending storage hut squeezed to half a cell stood with neither (MAPEDIT.900, the user, 2026-11-16: "no
-		# walls south, west, north and east").
-		if layout != null and layout.group_of(room) != MapLayout.WORLD and layout.scale_of(room) < 1.0 - MapLayout.RECT_EPSILON:
-			continue
 		var path: String = DoorLook.building_model(catalogue, overlay, room)
-		if not path.is_empty():
+		if not path.is_empty() and buildings.stands(room):
 			out[room] = path
 	return out
 
