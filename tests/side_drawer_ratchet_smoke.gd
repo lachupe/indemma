@@ -25,8 +25,8 @@ func run() -> void:
 		check(false, "The map loads: %s" % loaded["error"])
 		end_test(1)
 		return
-	var ways: EdgeWays = EdgeWays.of(loaded["catalogue"], loaded["overlay"])
-	if ways == null or not ways.baked_loaded() or SidePieces.of(ways) == null:
+	var ways: BakedEdges = BakedEdges.of(loaded["catalogue"])
+	if ways == null or not ways.loaded() or SidePieces.of(ways) == null:
 		skip("no baked edge table or side_pieces.bin")
 		return
 	var report: Dictionary = Census.census(loaded["catalogue"], loaded["overlay"])

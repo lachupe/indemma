@@ -73,7 +73,7 @@ func _initialize() -> void:
 			var cover: String = ""
 			if side >= 0:
 				called = EdgeRules.door_called(catalogue, overlay, id, side, entry)
-				cover = EdgeRules.hidden_cover(catalogue, overlay, id, side, entry)
+				cover = EdgeWays.hidden_cover(catalogue, overlay, id, side, entry)
 			else:
 				called = MapPresentation.door_name(catalogue, id, direction)
 			var e: Dictionary = {"called": called, "family": MapPresentation.door_family(called),

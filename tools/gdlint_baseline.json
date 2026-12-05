@@ -343,7 +343,7 @@
    "max-line-length": 5,
    "unused-argument": 3
   },
-  "src/shared/rooms/edge_ways.gd": {
+  "bake/edges/edge_ways.gd": {
    "max-line-length": 1
   },
   "src/shared/rooms/kit_face.gd": {

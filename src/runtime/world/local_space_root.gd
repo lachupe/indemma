@@ -389,7 +389,7 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)   # whose place (to_side())
 	shown["front_fit"] = LayoutPlacement.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	# The bake's piece for the way in (portal `piece`, FEAT.224 package 2; never the land): a mouth cut or a built doorway in rock (cut, inset: CaveMouth.build_cave()'s inset), a hut or a hobbit-hole, the waymark, a fort's gate; none where a drawn gem draws the way (GemStand.way_piece()).
-	var piece: String = GemStand.way_piece(layout, EdgeWays.portal_on(map, visuals, room, str(way["dir"]), null, str(space)), str(space), room)
+	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
 	if piece == GemStand.FRONTED: return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
 	shown["smial_rooms"] = [member]
@@ -578,7 +578,7 @@ func build_cap() -> void:
 			if not Vector2i(covered.x, covered.y) in cells:
 				cells.append(Vector2i(covered.x, covered.y))
 		for side: int in range(4):
-			var edge: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
+			var edge: Dictionary = BakedEdges.closure_on(catalogue, id, side)
 			if bool(edge.get("mouth", false)):
 				mouths.append({"cell": flat, "side": side})
 			elif cap_door(id, side, edge):

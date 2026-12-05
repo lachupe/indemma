@@ -76,15 +76,10 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var laid: MapLayout = on(catalogue, layout)
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	var entry: Dictionary = {} if ignore_exit else catalogue.exits_of(id).get(SIDES[side], {})
-	# A secret door described openly (EdgeWays.described_on(), ADR 0145: the room's words state the gate or door standing there, or a hand
-	# says it is in plain sight, MAPEDIT.24) is built as the door it is whatever Discovery mode has found; only its side is: the way, its
-	# name and its commands stay secret. A hidden door a hand inlaid a picture in (`door_looks` "inlay", InlayDoor: the West-gate of Moria,
-	# MAPEDIT.77 c) is built as that face whatever Discovery mode has found: the picture is on the rock for anyone to see, faint.
 	if not ignore_exit and not entry.is_empty():
 		entry = LegendHomeWay.back_door(catalogue, id, side, entry, laid)
 	var inlaid: bool = not ignore_exit and inlaid_door(patch, side)
-	if not ignore_exit and not visible_exit(entry) and catalogue.rooms.has(id) and (inlaid \
-			or secret_door(catalogue.rooms[id]["exits"].get(SIDES[side], {})) and EdgeWays.described_on(catalogue, overlay, id, side, layout)):
+	if not ignore_exit and not visible_exit(entry) and catalogue.rooms.has(id) and inlaid:
 		entry = catalogue.rooms[id]["exits"].get(SIDES[side], {})
 	# A local space whose model stands inside this room against this side is entered by the model's
 	# own door: the side keeps its ordinary boundary towards whatever lies beyond it
@@ -103,9 +98,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		entry = {}
 	# One whose model stands in the cell across it: the side is open to the model's own way in. A door
 	# wall stood in front of a cave's mouth (the Cliffs by the rocks).
-	# Not a gate of the land's course (EdgeWays.in_course(), FIX.569): the side is the room's hedge or fence with that gate, the hut behind.
-	elif home.is_empty() and visible_exit(entry) and (not SpaceNesting.outer_portal(laid, id, side).is_empty() or not side_door.is_empty()) \
-			and not EdgeWays.in_course(catalogue, overlay, id, SIDES[side], layout):
+	elif home.is_empty() and visible_exit(entry) and (not SpaceNesting.outer_portal(laid, id, side).is_empty() or not side_door.is_empty()):
 		return {"kind": str(patch.get("boundaries", {}).get(SIDES[side], "none")), "opening": true, "door": false}
 	# So is a way into a building drawn smaller than this room across it (small_building_across(): a farmhouse at a fifth of a cell
 	# in the field's cell beside 104714): the building's own walls and door stand there, at its size; this room's side copied them
@@ -129,8 +122,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		# vegetational", where a wall stood in the middle of a field.
 		# Between two rooms under the open sky it is what the name, the rooms' words or their land say it is
 		# (door_look()): a nameless door in a thicket is growth, not a wall of dressed stone with an arch.
-		# The edge's look, asked once for both rooms (EdgeWays.look_on(), FEAT.141 package 2).
-		var made: String = EdgeWays.look_on(catalogue, overlay, id, side, laid)
+		var made: String = SideAnswers.now().door_look(catalogue, overlay, id, side, laid)
 		if made == "ground":
 			made = "rock" if terrain in ["HILLS", "MOUNTAINS"] else "growth"
 		var roofed: bool = is_indoor(catalogue, overlay, id, laid) and not terrain in ["TUNNEL", "CAVERN"]
@@ -172,7 +164,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			for neighbor: String in across:
 				if not catalogue.field(neighbor, "terrain", "") in WATERY and not rocky_bank(catalogue, neighbor):
 					kind = "hedge"
-			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and LandAsk.land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
+			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and SideAnswers.now().land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
 				kind = "hedge"
 	# A palisaded settlement's one ring on its footprint (FEAT.201): an open room of it drawn as a miniature looks out up to that
 	# ring (a hut keeps its walls), and a room of the land looks onto it (Settlements.palisade_inner(), faces_ring()): open.
@@ -297,7 +289,7 @@ static func natural_city(catalogue: MapCatalogue, id: String) -> bool:
 ## The bank the river's bend made of a side (FEAT.91 package 12, WorldSurface.banks: surface.json borders `banks` {land room: {side
 ## letter: "cut" | "bar"}}), from the room's own record or the record of a room across it on the side back; "" where none says.
 static func river_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	return LandAsk.bank(laid, id, side, neighbours)
+	return SideAnswers.now().bank(laid, id, side, neighbours)
 
 ## Whether room `id` is walled in: a cave or a tunnel, or a room under a roof (is_indoor()).
 static func walled_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
@@ -446,7 +438,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	result.erase("unstated")
 	if (result["kind"] == "hedge" or unstated) and not result["opening"] and laid.has_elevation() and not bool(result.get("town_edge", false)) \
 			and not overlay.resolve(catalogue, id).get("boundaries", {}).has(SIDES[side]):
-		if LandAsk.face(id, side, raised_face.bind(catalogue, id, side, laid)):
+		if SideAnswers.now().face(id, side, raised_face.bind(catalogue, id, side, laid)):
 			result["kind"] = "rock"
 	# A side onto open water (`side_kinds` sea_edge, TODO FIX.69(a), tools/readings_sides.py) is open whichever of the two
 	# rooms says so: no hedge, rock or wall, and the water drawn out from it (`sea`). The room of water across closed it

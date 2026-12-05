@@ -27,7 +27,7 @@ func pair(map: MapCatalogue, row: int, here: String, there: String, words: Strin
 ## code decides it (EdgeWays.lay_looks(), DoorLook.elven_open()) and SideDraw stands it; the game draws no side of its own (FEAT.67), and a
 ## made-up map has no bake, so the decision is asked, not the built room.
 func arch_in(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
-	var edge: EdgeWay = EdgeWays.of(map, overlay).record(id, Grid.SIDES[side])
+	var edge: EdgeWay = EdgeWays.owner_for(map, overlay).record(id, Grid.SIDES[side])
 	return edge != null and str(edge.arch.get("kind", "")) == "elven_open"
 
 func run() -> void:

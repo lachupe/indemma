@@ -20,7 +20,7 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var map: MapCatalogue = loaded["catalogue"]
-	var pieces: SidePieces = SidePieces.of(EdgeWays.of(map, loaded["overlay"]))
+	var pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
 	var counts: Dictionary[String, int] = {}
 	var examples: Dictionary[String, Array] = {}
 	var frames: int = 0
@@ -35,7 +35,7 @@ func _initialize() -> void:
 			var side: int = MapPresentation.SIDES.find(half.get_slice(":", 1))
 			if side < 0 or not map.rooms.has(room):
 				continue
-			var found: String = PlaceFronts.look_at(map, EdgeWays.of(map, loaded["overlay"]).record(room, half.get_slice(":", 1)), room, side)
+			var found: String = PlaceFronts.look_at(map, BakedEdges.of(map).record(room, half.get_slice(":", 1)), room, side)
 			if not PlaceFronts.space_across(map, room, side).is_empty():
 				named = "%s %s -> %s" % [room, half.get_slice(":", 1), PlaceFronts.space_across(map, room, side).get("name", "")]
 				look = found if not found.is_empty() else "nothing but the track"

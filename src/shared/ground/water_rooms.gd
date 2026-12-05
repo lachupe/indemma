@@ -63,18 +63,6 @@ static func floor_pool(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		return Vector4.ZERO
 	return pool_shape(catalogue, overlay, id)
 
-## Marks, in FrameGeometry.of()'s `frames`, the `water` of every room of water whose own floor draws it as a lone pool or a creek's run
-## (floor_pool()) POOL: bake/frame_land.py makes no body of such a row (the edge bake, bake/steps/bake_edges.gd, calls it on its frames).
-static func mark_pools(catalogue: MapCatalogue, overlay: MapOverlay, frames: Dictionary) -> void:
-	for key: String in frames:
-		var rows: Dictionary = frames[key]["rooms"]
-		for id: String in rows:
-			var row: Array = rows[id]
-			if str(row[FrameGeometry.ROW_WATER]).is_empty():
-				continue
-			if floor_pool(catalogue, overlay, id, GroundEdges.cell_grounds(catalogue, overlay, id)) != Vector4.ZERO:
-				row[FrameGeometry.ROW_WATER] = POOL
-
 ## How a room of water with no water or shallows across any of its sides draws it (terrain.gdshader's `pool`): x 1 a
 ## rounded pool, 2 a creek's short run through the room, whose way, x east and y south, is in y and z; all 0 for any
 ## other room. A room of open water alone is a creek's run where its name says so (STREAM_WORDS), or failing a word in

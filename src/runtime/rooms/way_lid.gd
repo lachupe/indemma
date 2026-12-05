@@ -33,7 +33,7 @@ static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 	var build: RoomBuild = view.room_build
 	if build == null or build.catalogue == null or build.overlay == null:
 		return {}
-	return EdgeWays.lid_on(build.catalogue, build.overlay, view.id, direction)
+	return BakedEdges.lid_on(build.catalogue, view.id, direction)
 
 ## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (WayOpening.clear() of
 ## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
@@ -349,10 +349,10 @@ const STONY: Array[String] = ["stone", "marble", "granite"]
 ## UNBAKED -> faces).
 const UNBAKED: String = "unbaked"
 ## Every face the map's rooms have hung, by the leaf it hung as, and UNBAKED for each placeholder (the census and the smokes read it): held on the
-## map's edge owner (EdgeWays.hung), so it is the map's own and ends with it. An empty one for a view built outside a map.
+## map's baked edges (BakedEdges.hung), so it is the map's own and ends with it. An empty one for a view built outside a map.
 static func counts(view: MapRoomView) -> Dictionary:
 	var build: RoomBuild = view.room_build
-	var ways: EdgeWays = EdgeWays.of(build.catalogue, build.overlay) if build != null else null
+	var ways: BakedEdges = BakedEdges.of(build.catalogue) if build != null else null
 	return ways.hung if ways != null else {}
 
 ## Counts one face hung as `leaf` (UNBAKED for a placeholder) on the map of `view`.

@@ -194,9 +194,9 @@ func run() -> void:
 	# goes at once, without the room built again, and the lid lies shut over the same outline.
 	var darkness: Dictionary = MapPresentation.named_door(catalogue, "12926", "down", catalogue.exits_of("12926").get("down", {}))
 	# (RoomExits.hidden_hatch()'s rule, asked of the map: the view lets go of its build once drawn.)
-	var described: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var described: BakedEdges = BakedEdges.of(catalogue)
 	if MapPresentation.secret_door(darkness) and not catalogue.discovery.secret_found("12926", "down") \
-			and (described == null or not described.baked_described("12926", "down")):
+			and (described == null or not described.described("12926", "down")):
 		check(lid_node(field, RoomExits.COVER_NODE) != null and lid_node(field, "DoorLeaf") == null,
 			"12926's hidden way down shows its cover and no leaf until found")
 		covers_opening(field, RoomExits.COVER_NODE)

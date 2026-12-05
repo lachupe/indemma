@@ -539,7 +539,7 @@ static func open_mouths(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		return 0
 	var count: int = 0
 	for side: int in range(4):
-		var edge: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
+		var edge: Dictionary = BakedEdges.closure_on(catalogue, id, side)
 		if bool(edge.get("mouth", false)) and not bool(edge["door"]):
 			count += 1
 	return count

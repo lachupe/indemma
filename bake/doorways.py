@@ -8,7 +8,7 @@ side may still rise (a face); a walk across a doorway may not ("exits walkable":
 Which pairs: the touching pairs walked by a compass exit (planes_step() `walked`, not a climb: a CLIMB exit is a face one climbs), and
 the compass exits over a gap of at most GAP_MOST cells between the two rooms' map rects (walked_pairs() makes no walk there: an empty
 cell between, 7892 E). A pair whose cores share no row or column (a diagonal offset) has no doorway: its walk is the corridor's.
-A RANDOM or SPECIAL exit (src/shared/map/one_way_kind.gd: random-or-special) has no fixed partner and is no walk on the land: only a
+A RANDOM or SPECIAL exit (bake/edges/one_way_kind.gd: random-or-special) has no fixed partner and is no walk on the land: only a
 plain way joins two rooms here (B7 step 3: 112463's random north led to 106051, the room south-east of it, over a 13-point gap)."""
 from __future__ import annotations
 

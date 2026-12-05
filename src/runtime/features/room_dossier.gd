@@ -697,11 +697,10 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 		for side: int in range(4):
 			var entry: Dictionary = MapPresentation.door_entry(catalogue, id, side, sources.overlay)
 			if not entry.is_empty():
-				# The edge's door, as both rooms' builders read it (EdgeWays.door_on(), FEAT.141 package 2).
-				var door: Dictionary = EdgeWays.door_on(catalogue, sources.overlay, id, side, layout_of(sources))
+				var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 				var look: String = "%s %s" % [str(door.get("leaf", "unbaked")), str(door.get("material", ""))] if door.has("leaf") else "unbaked (no record: a plain plank)"
 				var by: Variant = door.get("by", {})
-				add(found, "Door " + MapPresentation.SIDES[side], look.strip_edges(), "EdgeWays.door_on",
+				add(found, "Door " + MapPresentation.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
 					"the bake's record (DoorLook) of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
 				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
@@ -718,7 +717,9 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Edges", true)
 	if sources.overlay == null or sources.catalogue.layout == null:
 		return found
-	var owner: EdgeWays = EdgeWays.of(sources.catalogue, sources.overlay)
+	var owner: BakedEdges = BakedEdges.of(sources.catalogue)
+	if owner == null:
+		return found
 	var records: Dictionary[String, EdgeWay] = owner.of_room(id)
 	for direction: String in ORDER:
 		if not records.has(direction):
@@ -745,7 +746,7 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		if edge.one_way:
 			parts.append("one way (%s, from %s)%s" % [edge.one_way_kind, edge.a if edge.high_face == "a" else edge.b,
 				": \"%s\"" % edge.cue.left(80) if not edge.cue.is_empty() else ""])
-		add(found, "Edge " + direction, ", ".join(parts), "EdgeWays", "%s %s: %s" % [edge.key, edge.class_pair, JSON.stringify(edge.evidence)])
+		add(found, "Edge " + direction, ", ".join(parts), "BakedEdges", "%s %s" % [edge.key, edge.class_pair])
 	return found
 
 static func edge_closure_word(closure: Dictionary, path: String) -> String:

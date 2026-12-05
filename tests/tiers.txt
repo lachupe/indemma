@@ -782,3 +782,4 @@ wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
 world_pack_twins_smoke fast
 effect_events_smoke fast
+front_stairs_smoke map

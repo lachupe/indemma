@@ -133,8 +133,8 @@ static func hang_all(view: Node3D, room_id: String, catalogue: MapCatalogue, ove
 static func over_walls(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	if overlay == null:
 		return {}
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	return pieces.over_wall if pieces != null else {}
 
 ## Hands `doors` (DoorState) to every WayObject `view` holds, so opening from either face's room changes its window at once.

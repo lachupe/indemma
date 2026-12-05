@@ -31,6 +31,6 @@ static func words_over_bar(catalogue: MapCatalogue, overlay: MapOverlay, laid: M
 static func shore_kind(catalogue: MapCatalogue, laid: MapLayout, id: String, side: int, terrain: String) -> String:
 	if terrain in Vocab.terrain("water") or laid == null or laid.frame_of(id) != MapLayout.WORLD or not laid.beside(id, side).is_empty():
 		return "none"
-	if not LandAsk.sea_at(laid, id, side, laid.cell_of(id) + MapPresentation.OFFSETS[side]):
+	if not SideAnswers.now().sea_at(laid, id, side, laid.cell_of(id) + MapPresentation.OFFSETS[side]):
 		return "none"
 	return "rock" if terrain in Vocab.terrain("rock_look") or MapPresentation.rocky_bank(catalogue, id) else "hedge"

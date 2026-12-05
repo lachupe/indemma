@@ -1,7 +1,7 @@
 """A local frame's own land and water (FEAT.231 step B): every frame with two or more storeys stands on land of its own, so no storey of an
 instance floats (the user, 2026-11-11, Ost-in-Edhil: "the 3+ levels float in the air"; "add the river waters down below at the piers").
 
-The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, src/shared/map/frame_geometry.gd: rectangle, storey,
+The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, bake/edges/frame_geometry.gd: rectangle, storey,
 floor, sky, terrain, water kind by the words and the world's water the room opens on):
   footing        under a room the land is the floor of the LOWEST room standing there (storey * LEVEL_HEIGHT + floor): every room stands on
                  the land or on a room of a lower storey in its column, and the land never rises over a lower room's floor (nothing covered);

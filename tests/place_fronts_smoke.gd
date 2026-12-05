@@ -60,7 +60,7 @@ func words() -> void:
 
 ## The front the bake's edge record holds for the way through room `id`'s side `side` (the edge's portal, DoorLook.portal_of()).
 func front_at(map: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
-	var edge: EdgeWay = EdgeWays.of(map, overlay).record(id, MapPresentation.SIDES[side])
+	var edge: EdgeWay = EdgeWays.owner_for(map, overlay).record(id, MapPresentation.SIDES[side])
 	return PlaceFronts.look_at(map, edge, id, side)
 
 ## Made-up places: what each shows at its way in.
@@ -120,7 +120,7 @@ func real_map() -> void:
 		return
 	LayoutPipeline.commit(laid)
 	var map: MapCatalogue = laid.catalogue
-	var pieces: SidePieces = SidePieces.of(EdgeWays.of(map, laid.overlay))
+	var pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
 	check(pieces != null and pieces.loaded, "The side pieces are read")
 	if pieces == null or not pieces.loaded:
 		return

@@ -197,8 +197,8 @@ func _process(_delta: float) -> void:
 	FrameBudget.begin(&"side_draw")
 	var window: MapWindow = attached
 	if window != null and window.catalogue != null and window.overlay != null:
-		var ways: EdgeWays = EdgeWays.of(window.catalogue, window.overlay)
-		take_pieces(SidePieces.of(ways) if ways != null and ways.baked_loaded() else null)
+		var ways: BakedEdges = BakedEdges.of(window.catalogue)
+		take_pieces(SidePieces.of(ways) if ways != null and ways.loaded() else null)
 		catalogue = window.catalogue
 		follow_trees()
 		visible = shown and window.details_shown

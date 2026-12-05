@@ -71,7 +71,7 @@ static func _doorway_named(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 ## What a door on side `side` of room `id` is for the openings: "" no door, "hidden" a hidden door that is natural cover (the baked door's
 ## `cover`), else "door". From the baked record, as both rooms read it.
 static func door_class(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
-	var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side)
+	var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 	if door.is_empty():
 		return ""
 	return "hidden" if not str(door.get("cover", "")).is_empty() else "door"

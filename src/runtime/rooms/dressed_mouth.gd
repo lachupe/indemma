@@ -110,7 +110,7 @@ static func leaf_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionary
 	if catalogue == null:
 		return ""
 	way = EntranceModels.way_of(catalogue, record, way)
-	return str(EdgeWays.portal_on(catalogue, overlay, str(way.get("room", "")), str(way.get("dir", "")), null, str(record.get("id", ""))).get("leaf", ""))
+	return str(BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))).get("leaf", ""))
 
 ## Stands the leaf `leaf` (leaf_of()) in the opening of `icon`'s model, `size` across and high, its foot's middle `foot`: a
 ## Meshy shut door in its rough frame (LEAF_PIECES) as wide as the opening, at most as high, else the cave kit's door leaf in

@@ -564,7 +564,7 @@ class Probe(PlanFixture):
             self.assertEqual(calls, [], "a fresh bake asks no probe")
             record = stale.load(self.world)
             record["code"]["edges"] = "other"
-            record["code_files"]["edges"] = {"src/shared/rooms/way_sides.gd": "old"}
+            record["code_files"]["edges"] = {"bake/edges/way_sides.gd": "old"}
             write(os.path.join(self.world, "manifest.json"), json.dumps(record))
             code, line = stale.decide(args, prober(0), self.world, self.project)
             self.assertEqual((code, calls), (3, []), "no release keep: unknown, and no probe (it would bake a trial)")

@@ -527,7 +527,7 @@ static func inset(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> b
 	# A hand's model of the place keeps its own seat, but where the bake sets this way into the land (CaveMouth.SET_IN_PIECES) and laid its pocket:
 	# the record still names the model the way does not show (the Dwarven Halls' hold; their gate stood on a tower of foot rock, MAPEDIT.330).
 	var this_way: Dictionary = EntranceModels.way_of(root.catalogue, record, icon.way_in())
-	var way_set_in: bool = str(EdgeWays.portal_on(root.catalogue, root.overlay, str(this_way.get("room", "")), str(this_way.get("dir", "")), null, str(record.get("id", ""))).get("piece", "")) in CaveMouth.SET_IN_PIECES
+	var way_set_in: bool = str(BakedEdges.portal_on(root.catalogue, str(this_way.get("room", "")), str(this_way.get("dir", "")), str(record.get("id", ""))).get("piece", "")) in CaveMouth.SET_IN_PIECES
 	if not str(record.get("model", "")).is_empty() and str(record.get("model", "")) != EntranceModels.BUILT and not (pocketed and way_set_in):
 		return false
 	if not pocketed and (not icon.kind in INSET_ICONS or icon.earthen or str(record.get("kind", "")) == "barrow"):

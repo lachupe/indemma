@@ -106,7 +106,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 	var report: Dictionary = {}
 	var rows: Array[PackedStringArray] = []
 	var old_rows: Array[PackedStringArray] = []
-	var edges: EdgeWays = EdgeWays.of(catalogue, overlay) if listed else null
+	var edges: EdgeWays = EdgeWays.owner_for(catalogue, overlay) if listed else null
 	for drawer: String in SidePieces.DRAWERS:
 		report[drawer] = {"count": 0, "by_place": {"land": 0, "small": 0, "local": 0}, "examples": []}
 	var ways: Dictionary = {}

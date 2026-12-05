@@ -301,7 +301,7 @@ def decide(arguments=None, prober=None, world=None, project=None, keeps=None):
     exit decides: 0 fresh (remembered, FIX.574), 3 stale (an output changed), 75 unknown (a package runs), anything else FAILED (a Godot
     step of the bake fails with this code: the branch's own red). Codes: 0 fresh, 1 stale, 2 no manifest, 3 unknown (no keep, or the probe
     could not run), 4 the probe failed (the line names its log). The one place that turns "unknown until probed" into an answer for
-    land.sh and quick_gate.sh (a change of src/shared/rooms/way_sides.gd, an edges script, said 3 to quick_gate.sh, which then could not
+    land.sh and quick_gate.sh (a change of bake/edges/way_sides.gd, an edges script, said 3 to quick_gate.sh, which then could not
     class the bake's reds, 2026-12-04); tools/gate_auto.py still runs its own probe (ADR 0241)."""
     result = status(world, arguments, project)
     line = "bake data/world: %s" % result["reason"]

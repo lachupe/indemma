@@ -1,6 +1,6 @@
 """The sides of local frames (FEAT.67 P2.2 S3.4 step B, the S3.4 plan's section 2): instances, hidden places, legends' homes and
 spaces entered up or down draw like the world, only in another space (the user, 2026-11-08). Each frame's rooms (data/world/edges.json.gz
-`frames`, src/shared/map/frame_geometry.gd, written by the edge bake) are a world of their own, one per storey, on flat ground: the floor of the
+`frames`, bake/edges/frame_geometry.gd, written by the edge bake) are a world of their own, one per storey, on flat ground: the floor of the
 room whose rectangle holds a point (GroundHeight.room_floor(): the spaces' solve raising or sinking it), the lower floor beyond the rooms. The
 land's own code composes and lays it (side_compose.compose(), side_pieces.run() and verify()), so a course in a frame is chosen, laid, closed
 (T0), stood (T1) and kept out of ways (T3) exactly as on the land, and its seeds are the land's (seed_of(edge key, kind)).

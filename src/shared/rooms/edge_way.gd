@@ -24,6 +24,8 @@ var exit_a: bool = false
 var exit_b: bool = false
 var closure_a: Dictionary = {}
 var closure_b: Dictionary = {}
+var runs_a: Dictionary = {}
+var runs_b: Dictionary = {}
 ## How the way passes: level | climb | water | into-space | vertical | none.
 var passage: String = "none"
 ## The opening in the closure, EdgeRules.kind_of() on the edge (portal, hidden, door, arch, ford, gate, gateway,
@@ -112,27 +114,8 @@ const DRAWN: String = "drawn"
 const VERTICAL: String = "vertical"
 const VOID: String = "void"
 const KINDS: Array[String] = [CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID]
-
-## {"kind", "by"} of the facts: hand ("", "none", "closed"), vertical, drawn, void, through, opening, exit (bools).
-static func kind_from(facts: Dictionary) -> Dictionary:
-	var hand: String = str(facts.get("hand", ""))
-	if hand == "none":
-		return {"kind": OPEN, "by": "hand layer: border off"}
-	if hand == "closed":
-		return {"kind": CLOSED, "by": "hand layer: border stood"}
-	if bool(facts.get("vertical", false)):
-		return {"kind": VERTICAL, "by": "a way up or down"}
-	if bool(facts.get("drawn", false)):
-		return {"kind": DRAWN, "by": "a Portal's way in"}
-	if bool(facts.get("void", false)):
-		return {"kind": VOID, "by": "no destination"}
-	if bool(facts.get("through", false)):
-		return {"kind": OPEN, "by": "through-way (R2)"}
-	if bool(facts.get("opening", false)):
-		return {"kind": OPENING, "by": "door, named opening, doorway, ford or named enclosure"}
-	if bool(facts.get("exit", false)):
-		return {"kind": OPEN, "by": "exit with nothing on the line"}
-	return {"kind": CLOSED, "by": "no exit"}
+const KIT_FIELDS: PackedStringArray = ["outdoors_a", "outdoors_b", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit",
+	"narrows", "doorway"]
 
 ## The record as plain data: for the census, the dossier and the tests' comparisons.
 func to_dict() -> Dictionary:
@@ -156,6 +139,8 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.exit_b = bool(data.get("exit_b", false))
 	edge.closure_a = data.get("closure_a", {})
 	edge.closure_b = data.get("closure_b", {})
+	edge.runs_a = data.get("runs_a", {})
+	edge.runs_b = data.get("runs_b", {})
 	edge.passage = str(data.get("passage", "none"))
 	edge.way_kind = str(data.get("way_kind", ""))
 	edge.door = data.get("door", {})
@@ -181,7 +166,7 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.unmapped = bool(data.get("unmapped", false))
 	edge.also = PackedStringArray(data.get("also", []))
 	# The edge bake annotated every edge it wrote (bake/steps/bake_edges.gd, a patch's too): its kit facts are the record's, read as they are.
-	for field: String in KitFace.ANNOTATED:
+	for field: String in KIT_FIELDS:
 		if data.has(field):
 			edge.kit_facts[field] = data[field]
 	edge.annotated = true
@@ -208,24 +193,10 @@ func face_of(id: String) -> String:
 func closure_of(id: String) -> Dictionary:
 	return closure_a if id == a else (closure_b if id == b else {})
 
+## The baked closures of the runs of face `id`:`direction` (EdgeWays.segments()), keyed by the rooms across a run joined with ",".
+func runs_of(id: String, direction: String) -> Dictionary:
+	return runs_a if id == a and direction == dir_a else (runs_b if id == b and direction == dir_b else {})
+
 ## Whether a face is closed: something stands across it where nothing passes (a wall, rock, a hedge, a fence).
 static func closed(closure: Dictionary) -> bool:
 	return not closure.is_empty() and str(closure.get("kind", "none")) != "none"
-
-## This edge's record in a baked table (`baked`: "room:dir" -> EdgeWay), whose looks a record made live carries
-## (EdgeWays._carry_looks()): the one of the same two faces; where a way leads to two rooms (117097 east to 117094 and
-## 117096, Bree's way in) the bake may have paired a face with the other room, so then the one at either face that holds
-## a portal, else the first there is. FIX.601: the record at face `a` was taken, 117094's own west way with no `piece`,
-## and Bree's way in stood as a hut or a waymark by which face was asked first; the frame cache kept the other.
-func baked_in(baked: Dictionary) -> EdgeWay:
-	var found: Array[EdgeWay] = []
-	for key: String in [a + ":" + dir_a, b + ":" + dir_b]:
-		if baked.get(key) is EdgeWay:
-			found.append(baked[key])
-	for held: EdgeWay in found:
-		if (held.a == a and held.b == b) or (held.a == b and held.b == a):
-			return held
-	for held: EdgeWay in found:
-		if not held.portal.is_empty():
-			return held
-	return found[0] if not found.is_empty() else null
