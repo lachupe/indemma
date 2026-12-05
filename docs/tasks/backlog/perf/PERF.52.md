@@ -1,5 +1,5 @@
 ---
-id: "PERF.51"
+id: "PERF.52"
 kind: "perf"
 status: "open"
 priority: "P1"
@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# PERF.51 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
+# PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
 ## Goal and scope
 
 The user, 2026-12-05, on the published v0.0.1 on their Windows machine: "On the windows machine shader compilation
