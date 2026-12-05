@@ -91,9 +91,21 @@ def plain(o):
     raise TypeError("side_keys: no view of %r" % type(o))
 
 
+def _default(o):
+    if isinstance(o, (set, frozenset)):
+        return sorted((plain(v) for v in o), key=lambda v: json.dumps(v, sort_keys=True))
+    if isinstance(o, (np.ndarray, np.integer, np.floating, np.bool_)) or hasattr(o, "__dict__") or hasattr(o, "__slots__"):
+        return plain(o)
+    raise TypeError("side_keys: no view of %r" % type(o))
+
+
 def canon(value):
-    """A view's bytes: JSON of plain(value), keys sorted."""
-    return json.dumps(plain(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    """A view's bytes: JSON, keys sorted, of the value as it is where JSON takes it (the json module's own walk), else of plain(value)
+    (a dict with tuple keys). One value always takes the same path, so its bytes are one answer."""
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=_default).encode("utf-8")
+    except TypeError:
+        return json.dumps(plain(value), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
 
 # ------------------------------------------------------------------------------------------------------------------------------ views

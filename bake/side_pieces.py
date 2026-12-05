@@ -1918,4 +1918,5 @@ def main(argv=None):
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    from bake import side_pieces as _module      # one module, never a second copy as __main__: its Piece and Geo are the ones side_frames
+    raise SystemExit(_module.main())             # reads and the piece store pickles (bake/side_keys.py)
