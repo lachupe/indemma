@@ -187,7 +187,7 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	var points: Dictionary = view.get_meta(EXIT_POINTS, {})
 	points[direction] = point
 	view.set_meta(EXIT_POINTS, points)
-	var warning: String = MapPresentation.exit_warning(catalogue, view.id, direction)
+	var warning: String = ExitSigns.warning(catalogue, view.id, direction)
 	var side: int = Grid.SIDES.find(direction)
 	var manner: String = str(BakedRooms.exit_value(catalogue, view.id, direction, "manner"))
 	if side < 0 and manner == "climb":
@@ -289,9 +289,9 @@ static func unsigned_manner(manner: String, signs: PackedStringArray) -> PackedS
 
 ## The road signs at the way `direction` out of room `id` (FEAT.11), in the order they stand from the way's line
 ## (sign_kinds()), none at a way to death, whose post says more. With Discovery mode on, only once the way is learned
-## or while "Exit signs before learning" is on (MapPresentation.exit_signs_known()).
+## or while "Exit signs before learning" is on (ExitSigns.signs_known()).
 static func exit_signs(catalogue: MapCatalogue, id: String, direction: String, warning: String, manner: String) -> PackedStringArray:
-	if warning == "DEATH" or not MapPresentation.exit_signs_known(catalogue, id, direction):
+	if warning == "DEATH" or not ExitSigns.signs_known(catalogue, id, direction):
 		return PackedStringArray()
 	return sign_kinds(catalogue, id, direction, manner)
 

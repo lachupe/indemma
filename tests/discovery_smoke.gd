@@ -101,18 +101,18 @@ func policy_checks() -> void:
 	check(not secret["opening"] and not secret["door"] and secret["kind"] == blank["kind"],
 		"a secret door not found is the side a room with no way out has: %s, %s" % [secret, blank])
 	check(not MapPresentation.roads(map, overlay, "2").has("east"), "no road runs through a secret door not found")
-	check(MapPresentation.exit_warning(map, "2", "east").is_empty(), "a secret door not found warns of nothing")
+	check(ExitSigns.warning(map, "2", "east").is_empty(), "a secret door not found warns of nothing")
 	# What a way out says of the room beyond, only for a room entered.
 	# A deathtrap is warned of at a way out of a room entered while "Show deathtraps anyway" is on (FEAT.9's option, on
 	# as shipped; FEAT.11's death post), and not with it off; the room panel names it only once known either way.
-	check(MapPresentation.exit_warning(map, "1", "north") == "DEATH" and not "deathtrap" in MapPresentation.exit_flag_words(map, "1", "north"),
+	check(ExitSigns.warning(map, "1", "north") == "DEATH" and not "deathtrap" in ExitSigns.flag_words(map, "1", "north"),
 		"deathtraps anyway: a deathtrap not entered is warned of at the room entered, and not named in the panel")
 	map.discovery.deathtraps_anyway = false
-	check(MapPresentation.exit_warning(map, "1", "north").is_empty(), "with the option off a deathtrap not entered is not warned of")
+	check(ExitSigns.warning(map, "1", "north").is_empty(), "with the option off a deathtrap not entered is not warned of")
 	map.discovery.deathtraps_anyway = true
-	check(MapPresentation.exit_warning(map, "1", "south").is_empty() and not "oneway" in MapPresentation.exit_flag_words(map, "1", "south"),
+	check(ExitSigns.warning(map, "1", "south").is_empty() and not "oneway" in ExitSigns.flag_words(map, "1", "south"),
 		"a one-way exit into a room not entered is not marked")
-	check(MapPresentation.exit_warning(map, "1", "west").is_empty(), "no return is not told from a room not entered")
+	check(ExitSigns.warning(map, "1", "west").is_empty(), "no return is not told from a room not entered")
 	var mini := Minimap.new()
 	mini.show_map(map, overlay)
 	check(mini.drawn(Vector3i(1, 0, 0)).is_empty(), "a room the eyes see stays off the minimap")
@@ -164,9 +164,9 @@ func policy_checks() -> void:
 	visit(knowledge, map, ["5", "6", "7"])
 	for id: String in ["5", "6", "7"]:
 		map.discovery.visit(id)
-	check(MapPresentation.exit_warning(map, "1", "north") == "DEATH", "a deathtrap entered is warned of")
-	check(MapPresentation.exit_warning(map, "1", "south") == "ONE WAY", "a one-way exit into a room entered is marked")
-	check(MapPresentation.exit_warning(map, "1", "west") == "NO RETURN", "no return is told once the room is entered")
+	check(ExitSigns.warning(map, "1", "north") == "DEATH", "a deathtrap entered is warned of")
+	check(ExitSigns.warning(map, "1", "south") == "ONE WAY", "a one-way exit into a room entered is marked")
+	check(ExitSigns.warning(map, "1", "west") == "NO RETURN", "no return is told once the room is entered")
 	# Found, a secret door is a door, and its road runs through it.
 	knowledge.record_secret(map, "2", "east", "observed-open")
 	map.discovery.learn("2", "east")

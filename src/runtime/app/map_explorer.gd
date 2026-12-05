@@ -685,8 +685,8 @@ func update_room_details(away_first: bool = false) -> void:
 			continue
 		var targets: Array[String] = catalogue.targets(body_view.current, direction)
 		# What is out of the ordinary about the way, for the panel's flags line: its own flags and its
-		# door's, and what the map says of the rooms it leads to (MapPresentation.exit_flag_words()).
-		var flags: PackedStringArray = MapPresentation.exit_flag_words(catalogue, body_view.current, direction)
+		# door's, and what the map says of the rooms it leads to (ExitSigns.flag_words()).
+		var flags: PackedStringArray = ExitSigns.flag_words(catalogue, body_view.current, direction)
 		if targets.is_empty():
 			# An exit MUME has that nobody has mapped: MMapper saw it on the exits line and never went
 			# through it (UNMAPPED), so no room is known at its end. It is drawn -- an opening, a way up or
@@ -709,7 +709,7 @@ func update_room_details(away_first: bool = false) -> void:
 			var suffix: String = ""
 			if BakedRooms.deathtrap(catalogue, target):
 				suffix = " · DEATHTRAP — blocked"
-			elif MapPresentation.says_one_way(catalogue, body_view.current, direction, target):
+			elif ExitSigns.says_one_way(catalogue, body_view.current, direction, target):
 				suffix = " · one way"
 			var road: Dictionary = BakedRooms.road(catalogue, body_view.current, direction)
 			suffix += " · " + str(road["classification"]) if not road.is_empty() else ""

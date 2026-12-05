@@ -85,9 +85,9 @@ func step_target(id: String, side: String) -> String:
 		return ""
 	return BakedRooms.target(_seed, id, side)
 
-## Whether the exit of `id` across `side` to `target` is drawn one way (MapPresentation.says_one_way()).
+## Whether the exit of `id` across `side` to `target` is drawn one way (ExitSigns.says_one_way()).
 func one_way(id: String, side: String, target: String) -> bool:
-	return MapPresentation.says_one_way(_seed, id, side, target)
+	return ExitSigns.says_one_way(_seed, id, side, target)
 
 ## A field of room `id` ("terrain", "area", ...), or `fallback`.
 func field(id: String, key: String, fallback: String = "") -> String:

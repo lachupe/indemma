@@ -25,9 +25,10 @@ const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deat
 	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
 	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
 	"path_rooms": [], "course_kinds": [], "waded": false, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
-	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE}
+	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
-	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}}
+	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
+	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false}
 
 var rooms: Dictionary = {}
 

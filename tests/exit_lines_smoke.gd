@@ -267,7 +267,7 @@ func synthetic() -> void:
 	# Into a deathtrap: no line, and the way says death at the room's side (MAPEDIT.110).
 	for id: String in ["32", "33"]:
 		check(lines_of(lines, id).is_empty() and lines.jumps_of(id).is_empty(), "Room %s's way north is into a deathtrap: no line" % id)
-		check(MapPresentation.exit_warning(map, id, "north") == "DEATH", "and its way north warns of death")
+		check(ExitSigns.warning(map, id, "north") == "DEATH", "and its way north warns of death")
 		var view: MapRoomView = window.view_of(id)
 		var post: Node = view.get_node_or_null("ExitWarning_north/" + RoomExits.POST_NAME) if view != null else null
 		check(post != null, "Room %s's way north has its death post" % id)

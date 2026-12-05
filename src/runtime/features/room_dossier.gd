@@ -378,7 +378,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 			parts.append("door%s%s" % [" \"" + door + "\"" if not door.is_empty() else "", state])
 			if not (entry.get("door_flags", []) as Array).is_empty():
 				whys.append("door flags " + JSON.stringify(entry["door_flags"]))
-		var words: PackedStringArray = MapPresentation.exit_flag_words(catalogue, id, direction)
+		var words: PackedStringArray = ExitSigns.flag_words(catalogue, id, direction)
 		if not words.is_empty():
 			parts.append(", ".join(words))
 		if sources.overlay != null:

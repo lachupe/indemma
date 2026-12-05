@@ -83,7 +83,7 @@ func _initialize() -> void:
 			var taken: String = MapPresentation.step_target(catalogue, id, direction)
 			if not taken.is_empty() and taken != id and MapPresentation.one_way(catalogue, id, direction, taken):
 				e["one_way_kind"] = str(OneWayKind.of(catalogue, id, direction, taken).get("kind", ""))
-				e["says_one_way"] = MapPresentation.says_one_way(catalogue, id, direction, taken, false)
+				e["says_one_way"] = MapPresentation.says_one_way(catalogue, id, direction, taken)
 				# FIX.321: the way back exists but nobody mapped it; said one way before the fix where neither at random nor in a maze.
 				e["back_unmapped"] = MapPresentation.back_unmapped(catalogue, direction, taken)
 				e["was_said_one_way"] = not MapPresentation.shifting_exit(entry) and not MapPresentation.maze_room(catalogue, id)

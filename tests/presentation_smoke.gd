@@ -82,8 +82,8 @@ func run() -> void:
 	hand.set_room_entry("2", {})
 	check(MapPresentation.boundary(fields, hand, "1", 2)["kind"] != "hedge", "Taking the entry out undoes it")
 	map.rooms["5"]["exits"].erase("west")
-	check(MapPresentation.exit_warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
-	check(MapPresentation.exit_warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
+	check(ExitSigns.warning(map, "4", "east") == "ONE WAY", "Directed connection warns at departure")
+	check(ExitSigns.warning(map, "5", "west") == "NO RETURN", "Incoming-only opening warns against reverse movement")
 	check(MapPresentation.boundary(map, overlay, "5", 0)["kind"] == "none", "One-way opening is physically shared")
 	check(map.targets("5", "west").is_empty(), "Visual opening does not invent a reverse exit")
 	add_room(map, "10", Vector3i(3, 2, 0))
@@ -96,7 +96,7 @@ func run() -> void:
 	add_room(map, "11", Vector3i(3, 1, 0))
 	map.rooms["11"]["fields"]["loadflag"] = ["TREASURE", "DEATHTRAP"]
 	link(map, "5", "east", "11")
-	check(MapPresentation.exit_warning(map, "5", "east") == "DEATH", "Death warning takes priority over one way")
+	check(ExitSigns.warning(map, "5", "east") == "DEATH", "Death warning takes priority over one way")
 	# An exit the map gives two rooms, a stray one far off with no way back first: the step takes the
 	# one beside with a way back, and the exit is not called one way (the Old East Road into Bree).
 	add_room(map, "12", Vector3i(9, 9, 0))
@@ -104,7 +104,7 @@ func run() -> void:
 	check(MapPresentation.ranked_targets(map, "7", "west") == ["6", "12"], "The room with a way back comes first")
 	check(MapPresentation.step_target(map, "7", "west") == "6" and not MapPresentation.step_tied(map, "7", "west"),
 		"and a step takes it without asking")
-	check(MapPresentation.exit_warning(map, "7", "west") == "", "A stray destination does not make the exit one way")
+	check(ExitSigns.warning(map, "7", "west") == "", "A stray destination does not make the exit one way")
 	# How a way is gone, from its flags, and the marks it gets.
 	check(MapPresentation.exit_manner({"flags": ["EXIT", "CLIMB"]}) == "climb", "A climb is named")
 	check(MapPresentation.exit_manner({"flags": ["EXIT", "FALL"]}) == "fall", "and a fall")
@@ -117,19 +117,19 @@ func run() -> void:
 	# A way MUME has that nobody has mapped (the way down beside the Brandywine Bridge): drawn, named,
 	# and listed on the room panel, with nowhere to go.
 	map.rooms["2"]["exits"]["down"] = {"flags": ["EXIT", "NO_MATCH", "UNMAPPED"], "door_flags": [], "door_name": "", "outgoing": []}
-	check(MapPresentation.exit_warning(map, "2", "down") == "NOT MAPPED", "A way nobody has mapped is named as such")
-	check(MapPresentation.exit_flag_words(map, "2", "down") == PackedStringArray(["unmapped"]),
+	check(ExitSigns.warning(map, "2", "down") == "NOT MAPPED", "A way nobody has mapped is named as such")
+	check(ExitSigns.flag_words(map, "2", "down") == PackedStringArray(["unmapped"]),
 		"and the room panel's flags line calls it unmapped")
 	# The flags line's words for a way (InfoBar.flag_line()).
-	check("climb" in MapPresentation.exit_flag_words(map, "1", "east"), "A climb is flagged climb")
-	check("deathtrap" in MapPresentation.exit_flag_words(map, "5", "east") and not "oneway" in MapPresentation.exit_flag_words(map, "5", "east"),
+	check("climb" in ExitSigns.flag_words(map, "1", "east"), "A climb is flagged climb")
+	check("deathtrap" in ExitSigns.flag_words(map, "5", "east") and not "oneway" in ExitSigns.flag_words(map, "5", "east"),
 		"a way into a deathtrap deathtrap, and not one way as well")
-	check("oneway" in MapPresentation.exit_flag_words(map, "4", "east"), "a way with no way back oneway")
-	check(MapPresentation.exit_flag_words(map, "8", "east").has("hidden"), "and a secret door hidden")
-	check(MapPresentation.exit_flag_words(map, "7", "west").has("2 rooms"), "and an exit the map gives two rooms says so")
+	check("oneway" in ExitSigns.flag_words(map, "4", "east"), "a way with no way back oneway")
+	check(ExitSigns.flag_words(map, "8", "east").has("hidden"), "and a secret door hidden")
+	check(ExitSigns.flag_words(map, "7", "west").has("2 rooms"), "and an exit the map gives two rooms says so")
 	map.rooms["0"]["fields"]["ridable"] = ["RIDABLE"]
 	map.rooms["1"]["fields"]["ridable"] = ["NOT_RIDABLE"]
-	check(MapPresentation.exit_flag_words(map, "0", "east").has("noride") and not MapPresentation.exit_flag_words(map, "1", "west").has("noride"),
+	check(ExitSigns.flag_words(map, "0", "east").has("noride") and not ExitSigns.flag_words(map, "1", "west").has("noride"),
 		"From a room a horse is ridden in to one it is not: noride; the other way round, nothing")
 	# Which way a climb goes, from the heights the rooms stand at.
 	LayoutLand.apply_elevation(map.layout, {"heights": {"2": 3.0}})

@@ -939,7 +939,7 @@ static func thing_name(object: Dictionary) -> String:
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
 ## One entry per way out, as {"direction", "door", "door_name", "open", "flags"}, `flags` being the short words
-## MapPresentation.exit_flag_words() gives. Two lines on the card, the first always there, the second only where there is
+## ExitSigns.flag_words() gives. Two lines on the card, the first always there, the second only where there is
 ## a secret door (door_line()), and a third, the map's raw flags, in the Details window while the Developer menu is on:
 ##
 ##   Exits: north, [east], (west), down

@@ -3,6 +3,11 @@ extends RefCounted
 
 const SCHEMA: int = 1
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
+const EXIT_FLAG_WORDS: Dictionary = {"CLIMB": "climb", "RANDOM": "random", "SPECIAL": "special", "FLOW": "flow",
+	"NO_FLEE": "noflee", "DAMAGE": "damage", "FALL": "fall", "GUARDED": "guarded", "UNMAPPED": "unmapped"}
+const DOOR_FLAG_WORDS: Dictionary = {"HIDDEN": "hidden", "NEED_KEY": "needkey", "NO_BLOCK": "noblock",
+	"NO_BREAK": "nobreak", "NO_PICK": "nopick", "NO_BASH": "nobash", "DELAYED": "delayed", "ACTION": "action",
+	"CALLABLE": "callable", "KNOCKABLE": "knockable", "MAGIC": "magic"}
 
 static func all_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var rooms: Dictionary = {}
@@ -70,6 +75,7 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"course_kinds": Array(WaterRooms.course_kinds(catalogue, overlay, id)),
 		"waded": WaterRooms.waded(catalogue, overlay, id),
 		"roads": MapPresentation.roads(catalogue, overlay, id),
+		"maze": MapPresentation.maze_room(catalogue, id),
 	}
 	facts.merge(sides)
 	return facts
@@ -80,6 +86,14 @@ static func four(value: Vector4) -> Array:
 static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, entry: Dictionary) -> Dictionary:
 	var ranked: Array[String] = MapPresentation.ranked_targets(catalogue, id, direction)
 	var target: String = ranked[0] if not ranked.is_empty() else ""
+	var targets: Array[String] = catalogue.targets(id, direction)
+	var one_way: Dictionary = {}
+	var back_unmapped: Dictionary = {}
+	var said: Dictionary = {}
+	for each: String in targets:
+		one_way[each] = MapPresentation.one_way(catalogue, id, direction, each)
+		back_unmapped[each] = MapPresentation.back_unmapped(catalogue, direction, each)
+		said[each] = MapPresentation.says_one_way(catalogue, id, direction, each)
 	var named: Dictionary = MapPresentation.named_door(catalogue, id, direction, entry)
 	return {
 		"visible": MapPresentation.visible_exit(entry),
@@ -95,4 +109,22 @@ static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, di
 		"into_noride": not target.is_empty() and MapPresentation.rides_into_noride(catalogue, id, target),
 		"far_end": RoomWays.far_end(catalogue, id, direction),
 		"road": MapPresentation.road(catalogue, overlay, id, direction, true),
+		"flag_words": flag_words(entry),
+		"targets": targets,
+		"one_way": one_way,
+		"back_unmapped": back_unmapped,
+		"said": said,
+		"shifting": MapPresentation.shifting_exit(entry),
 	}
+
+static func flag_words(entry: Dictionary) -> Array[String]:
+	var words: Array[String] = []
+	var flags: Array = entry.get("flags", [])
+	for flag: String in EXIT_FLAG_WORDS:
+		if flag in flags:
+			words.append(EXIT_FLAG_WORDS[flag])
+	if "DOOR" in flags:
+		for flag: String in DOOR_FLAG_WORDS:
+			if flag in entry.get("door_flags", []):
+				words.append(DOOR_FLAG_WORDS[flag])
+	return words

@@ -357,14 +357,14 @@ func run() -> void:
 		knowledge.record_visit(hidden, id, "live")
 	hidden.discovery.configure(hidden, knowledge.data, true)
 	check(hidden.discovery.deathtraps_anyway and not hidden.discovery.signs_early, "Discovery's options as shipped: deathtraps anyway on, signs early off")
-	check(MapPresentation.exit_warning(hidden, "1", "north") == "DEATH", "Deathtraps anyway: a deadly exit of a room entered is warned of")
+	check(ExitSigns.warning(hidden, "1", "north") == "DEATH", "Deathtraps anyway: a deadly exit of a room entered is warned of")
 	var fogged := MapWindow.new()
 	root.add_child(fogged)
 	fogged.configure(hidden, MapOverlay.new(), "1")
 	fogged.settle_now()
 	check(post_of(fogged, "1", "north") != null and post_of(fogged, "1", "down") != null, "and its posts stand, the deathtraps not entered")
 	hidden.discovery.deathtraps_anyway = false
-	check(MapPresentation.exit_warning(hidden, "1", "north") != "DEATH", "With the option off a deathtrap not entered is not warned of")
+	check(ExitSigns.warning(hidden, "1", "north") != "DEATH", "With the option off a deathtrap not entered is not warned of")
 	fogged.rebuild_rooms(["1"])
 	fogged.settle_now()
 	var unknown: Node3D = marker_of(fogged, "1", "north")
@@ -374,7 +374,7 @@ func run() -> void:
 	hidden.discovery.visit("D1")
 	fogged.rebuild_rooms(["1"])
 	fogged.settle_now()
-	check(MapPresentation.exit_warning(hidden, "1", "north") == "DEATH" and post_of(fogged, "1", "north") != null
+	check(ExitSigns.warning(hidden, "1", "north") == "DEATH" and post_of(fogged, "1", "north") != null
 		and post_of(fogged, "1", "down") == null, "Known as deathly, the way has its post; the other, not known, has none")
 
 	# The road signs once that way was used, or at once with "Exit signs before learning" on.

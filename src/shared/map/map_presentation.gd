@@ -1249,17 +1249,6 @@ static func opposite(direction: String) -> String:
 static func one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
 	return not id in catalogue.targets(target, opposite(direction))
 
-## one_way() as the character may know it: with Discovery mode on only for a room it has entered, and
-## by the ways back it knows, so that a room not yet entered says nothing of itself.
-## Not where the room beyond has a way back in the opposite direction that nobody mapped (FIX.321): the way back is
-## "not known", not "none" (back_unmapped()).
-static func shown_one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
-	if back_unmapped(catalogue, direction, target):
-		return false
-	if not catalogue.discovery.enabled:
-		return one_way(catalogue, id, direction, target)
-	return catalogue.mapped(target) and not id in catalogue.known_targets(target, opposite(direction))
-
 ## Whether room `target`, reached by `direction`, has an exit back the opposite way that leads to no room of the map
 ## (UNMAPPED, or a room nobody has): in MUME the way back exists (FIX.321, the one-ways study's reverse-unmapped, 152
 ## exits, 1707 At the End of the Pier east> 1653).
@@ -1275,10 +1264,9 @@ static func back_unmapped(catalogue: MapCatalogue, direction: String, target: St
 ## own (shifting_exit()), nor out of a maze's room (maze_room()), whose exits out of order are the maze.
 ## `as_known` false asks it of the whole map, Discovery aside (the road signs, RoomExits.sign_kinds(), which Discovery
 ## then shows or not by its own rule).
-static func says_one_way(catalogue: MapCatalogue, id: String, direction: String, target: String, as_known: bool = true) -> bool:
-	var said: bool = shown_one_way(catalogue, id, direction, target) if as_known \
-		else (one_way(catalogue, id, direction, target) and not back_unmapped(catalogue, direction, target))
-	return said and not shifting_exit(catalogue.exits_of(id).get(direction, {})) and not maze_room(catalogue, id)
+static func says_one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
+	return one_way(catalogue, id, direction, target) and not back_unmapped(catalogue, direction, target) \
+		and not shifting_exit(catalogue.rooms[id]["exits"].get(direction, {})) and not maze_room(catalogue, id)
 
 ## The rooms an exit leads to, the one a step takes first. MMapper keeps every room it has seen an
 ## exit lead to, and a stray one is as much the exit as the true one: the Old East Road's way east
@@ -1347,42 +1335,6 @@ static func exit_manner(entry: Dictionary) -> String:
 		return "climb, hurts" if climb else "hurts"
 	return "climb" if climb else ""
 
-## Whether the road signs of the way `direction` out of room `id` (RoomExits.exit_signs(): one-way, climb, no-ride)
-## may stand (FEAT.11, decision 1): always outside Discovery mode; with it on, once that way was learned, or at once
-## while the Discovery option "Exit signs before learning" is on.
-static func exit_signs_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return catalogue.discovery.signs_shown(id, direction)
-
-## The warning over a way out: "DEATH" into a deathtrap, "ONE WAY" where the room it takes to has no
-## way back, "NOT MAPPED" where nobody mapped its end, "NO RETURN" on a side the room beside comes in by
-## with no way back; "" for none. With Discovery mode on, what a warning says of the room beyond counts
-## only for a room the character has entered, a deathtrap too (docs/current/hud-and-input.md, "Discovery mode") -- but for death at a way out
-## of a room entered while Discovery's "Show deathtraps anyway" is on (FEAT.9, FEAT.11:
-## DiscoveryPolicy.deathtrap_warned()) --, and a secret not found warns of nothing. A way that leads at random or by MUME's own rule (shifting_exit()) is neither one
-## way nor the far side of one, and no room of a maze (maze_room()) says either of its ways, nor is it said
-## of a maze's room beside; death is said everywhere, in a maze too.
-static func exit_warning(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction): return ""
-	for target: String in catalogue.targets(id, direction):
-		if is_deathtrap(catalogue, target) and (catalogue.mapped(target) or catalogue.discovery.deathtrap_warned(id)): return "DEATH"
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	# One way where the room a step goes to has no way back: a stray destination beside the true one
-	# (ranked_targets()) does not make the exit one.
-	var taken: String = step_target(catalogue, id, direction)
-	if not taken.is_empty() and says_one_way(catalogue, id, direction, taken):
-		return "ONE WAY"
-	# An exit MUME has and nobody has mapped (UNMAPPED): it is drawn, but no room is known at its end
-	# -- 348 exits of adra.xml, among them the way down beside the Brandywine Bridge.
-	if taken.is_empty() and visible_exit(entry): return "NOT MAPPED"
-	var side: int = SIDES.find(direction)
-	if side >= 0 and catalogue.targets(id, direction).is_empty():
-		var back: String = opposite(direction)
-		for neighbor: String in catalogue.layout.beside(id, side):
-			if catalogue.mapped(neighbor) and id in catalogue.known_targets(neighbor, back) \
-					and says_one_way(catalogue, neighbor, back, id, false) and not maze_room(catalogue, id):
-				return "NO RETURN"
-	return ""
-
 ## Whether a way leads at random or by a rule of MUME's own (RANDOM, SPECIAL): where it takes is not the map's to
 ## say, so it is neither one way nor the far side of one (says_one_way(), exit_warning()), as it is no line
 ## (ExitLines.jumps_of()).
@@ -1418,54 +1370,6 @@ static func mark_rooms(catalogue: MapCatalogue, id: String) -> Dictionary[String
 	for from: String in layout.frames.incoming.get(id, []):
 		found[from] = true
 	return found
-
-## MMapper's exit and door flags as the room panel's flags line writes them (InfoBar.flag_line()):
-## short, lower case, no underscores, as a player says them. EXIT, DOOR and ROAD are left out -- the
-## exits line and the doors line say the first two, the road is drawn -- and so is NO_MATCH, which is
-## about how MMapper matches MUME's exits line and says nothing to a player.
-const EXIT_FLAG_WORDS: Dictionary = {"CLIMB": "climb", "RANDOM": "random", "SPECIAL": "special", "FLOW": "flow",
-	"NO_FLEE": "noflee", "DAMAGE": "damage", "FALL": "fall", "GUARDED": "guarded", "UNMAPPED": "unmapped"}
-const DOOR_FLAG_WORDS: Dictionary = {"HIDDEN": "hidden", "NEED_KEY": "needkey", "NO_BLOCK": "noblock",
-	"NO_BREAK": "nobreak", "NO_PICK": "nopick", "NO_BASH": "nobash", "DELAYED": "delayed", "ACTION": "action",
-	"CALLABLE": "callable", "KNOCKABLE": "knockable", "MAGIC": "magic"}
-
-## What is out of the ordinary about a way out, as the short words the room panel's flags line
-## groups by: the exit's flags and its door's (EXIT_FLAG_WORDS, DOOR_FLAG_WORDS), and what the map
-## says of the rooms it leads to -- "deathtrap" where one of them is one, "oneway" where the room a
-## step takes has no way back (says_one_way(): not of a way at random nor in a maze), "noride" from a room a horse can be ridden in to one it cannot, and
-## "2 rooms" and the like where the map gives it several. Empty for an ordinary opening. With
-## Discovery mode on, the words about the rooms beyond count only the rooms the character has entered.
-static func exit_flag_words(catalogue: MapCatalogue, id: String, direction: String) -> PackedStringArray:
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	var words: PackedStringArray = []
-	var flags: Array = entry.get("flags", [])
-	for flag: String in EXIT_FLAG_WORDS:
-		if flag in flags:
-			words.append(EXIT_FLAG_WORDS[flag])
-	if "DOOR" in flags:
-		for flag: String in DOOR_FLAG_WORDS:
-			if flag in entry.get("door_flags", []):
-				words.append(DOOR_FLAG_WORDS[flag])
-	var targets: Array[String] = catalogue.targets(id, direction)
-	if targets.is_empty():
-		# A way MUME lists that nobody has walked, flagged or not.
-		if visible_exit(entry) and not "unmapped" in words:
-			words.append("unmapped")
-		return words
-	var known: Array[String] = targets.filter(func(target: String) -> bool: return catalogue.mapped(target))
-	for target: String in known:
-		if is_deathtrap(catalogue, target):
-			words.append("deathtrap")
-			break
-	var taken: String = step_target(catalogue, id, direction)
-	if not taken.is_empty() and catalogue.mapped(taken) and not is_deathtrap(catalogue, taken):
-		if says_one_way(catalogue, id, direction, taken):
-			words.append("oneway")
-		if rides_into_noride(catalogue, id, taken):
-			words.append("noride")
-	if known.size() > 1:
-		words.append("%d rooms" % known.size())
-	return words
 
 ## Whether a step from room `id` into room `taken` goes from where a horse can be ridden to where it cannot, by
 ## MMapper's `ridable` field of the two rooms (the map's flag, never words read here): the "noride" of the room panel's

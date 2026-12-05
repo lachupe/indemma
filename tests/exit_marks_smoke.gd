@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 # and in a maze's room, where death is still marked and a climb still drawn. A maze's room is the map's one rule's
 # (MazeRule, MapCatalogue.maze): a wilderness of one name joined out of order under the open sky is one, a hall under
 # rock drawn stretched is not and keeps its warnings; the room panel's "oneway" and the minimap's stroke follow the
-# same rule (MapPresentation.says_one_way()); and what the rule worked out is forgotten with the overlay or the layout.
+# same rule (ExitSigns.says_one_way()); and what the rule worked out is forgotten with the overlay or the layout.
 
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
 
@@ -96,7 +96,7 @@ func made_up_map() -> MapCatalogue:
 func warnings_of(map: MapCatalogue, p: String) -> String:
 	var said: PackedStringArray = []
 	for way: Array in [["0", "north"], ["1", "east"], ["1", "south"], ["P", "north"], ["Q", "north"], ["2", "south"], ["2", "north"]]:
-		var warning: String = MapPresentation.exit_warning(map, p + str(way[0]), way[1])
+		var warning: String = ExitSigns.warning(map, p + str(way[0]), way[1])
 		said.append(warning if not warning.is_empty() else "-")
 	return ", ".join(said)
 
@@ -176,34 +176,34 @@ func run() -> void:
 	var street: Array = ["0", "1", "2", "3", "4", "5", "6", "B"]
 
 	# --- What a warning says, off the map alone.
-	check(MapPresentation.exit_warning(map, "20", "east") == "ONE WAY" and MapPresentation.exit_warning(map, "21", "west") == "NO RETURN",
+	check(ExitSigns.warning(map, "20", "east") == "ONE WAY" and ExitSigns.warning(map, "21", "west") == "NO RETURN",
 		"A way with no way back is one way, and no return from the room beyond")
 	# FIX.321: the way back exists, unmapped: no ONE WAY, no one-way sign, no minimap stroke (says_one_way()); B keeps NOT MAPPED.
 	check(MapPresentation.back_unmapped(map, "east", "51") and not MapPresentation.back_unmapped(map, "east", "21"),
 		"A way back nobody mapped is told from no way back")
-	check(MapPresentation.exit_warning(map, "50", "east").is_empty() and MapPresentation.exit_warning(map, "51", "west") == "NOT MAPPED",
+	check(ExitSigns.warning(map, "50", "east").is_empty() and ExitSigns.warning(map, "51", "west") == "NOT MAPPED",
 		"A way whose way back is only unmapped is not one way, and the way back is NOT MAPPED: %s, %s" % [
-			MapPresentation.exit_warning(map, "50", "east"), MapPresentation.exit_warning(map, "51", "west")])
-	check(not MapPresentation.says_one_way(map, "50", "east", "51") and not MapPresentation.says_one_way(map, "50", "east", "51", false)
-		and not "oneway" in MapPresentation.exit_flag_words(map, "50", "east"),
+			ExitSigns.warning(map, "50", "east"), ExitSigns.warning(map, "51", "west")])
+	check(not ExitSigns.says_one_way(map, "50", "east", "51") and not ExitSigns.says_one_way(map, "50", "east", "51", false)
+		and not "oneway" in ExitSigns.flag_words(map, "50", "east"),
 		"nor is it said one way anywhere: no panel flag, no minimap stroke")
-	check(MapPresentation.says_one_way(map, "20", "east", "21", false) and not "one_way" in RoomExits.sign_kinds(map, "20", "east"),
+	check(ExitSigns.says_one_way(map, "20", "east", "21", false) and not "one_way" in RoomExits.sign_kinds(map, "20", "east"),
 		"A way with no way back at all is unchanged, and has no warning sign (2026-10-29)")
-	check(MapPresentation.exit_warning(map, "30", "east").is_empty() and MapPresentation.exit_warning(map, "31", "west").is_empty(),
-		"A way that leads at random is neither: %s, %s" % [MapPresentation.exit_warning(map, "30", "east"), MapPresentation.exit_warning(map, "31", "west")])
-	check(MapPresentation.exit_warning(map, "32", "east").is_empty() and MapPresentation.exit_warning(map, "33", "west").is_empty(),
-		"nor one that leads by MUME's own rule: %s, %s" % [MapPresentation.exit_warning(map, "32", "east"), MapPresentation.exit_warning(map, "33", "west")])
-	check(not MapPresentation.maze_room(map, "32") and MapPresentation.exit_warning(map, "32", "down").is_empty(),
+	check(ExitSigns.warning(map, "30", "east").is_empty() and ExitSigns.warning(map, "31", "west").is_empty(),
+		"A way that leads at random is neither: %s, %s" % [ExitSigns.warning(map, "30", "east"), ExitSigns.warning(map, "31", "west")])
+	check(ExitSigns.warning(map, "32", "east").is_empty() and ExitSigns.warning(map, "33", "west").is_empty(),
+		"nor one that leads by MUME's own rule: %s, %s" % [ExitSigns.warning(map, "32", "east"), ExitSigns.warning(map, "33", "west")])
+	check(not MapPresentation.maze_room(map, "32") and ExitSigns.warning(map, "32", "down").is_empty(),
 		"nor a way down at random, in a room that is no maze's")
 	check(MapPresentation.maze_room(map, "30") and MapPresentation.maze_room(map, "40") and MapPresentation.maze_room(map, "43")
 		and MapPresentation.maze_room(map, "44") and not MapPresentation.maze_room(map, "20") and not MapPresentation.maze_room(map, "42"),
 		"A maze's room: a way at random, a name that says so, a way that loops back; and no other")
-	check(MapPresentation.exit_warning(map, "40", "east").is_empty() and MapPresentation.exit_warning(map, "41", "west").is_empty(),
-		"A maze's room has no one way, nor the room beyond a no return: %s, %s" % [MapPresentation.exit_warning(map, "40", "east"), MapPresentation.exit_warning(map, "41", "west")])
-	check(MapPresentation.exit_warning(map, "44", "east").is_empty(), "nor has a room whose way loops back to itself")
-	check(MapPresentation.exit_warning(map, "42", "east") == "ONE WAY" and MapPresentation.exit_warning(map, "43", "west").is_empty(),
-		"A way with no way back into a maze is one way, and the maze's room says nothing: %s, %s" % [MapPresentation.exit_warning(map, "42", "east"), MapPresentation.exit_warning(map, "43", "west")])
-	check(MapPresentation.exit_warning(map, "40", "north") == "DEATH", "Death is said in a maze too")
+	check(ExitSigns.warning(map, "40", "east").is_empty() and ExitSigns.warning(map, "41", "west").is_empty(),
+		"A maze's room has no one way, nor the room beyond a no return: %s, %s" % [ExitSigns.warning(map, "40", "east"), ExitSigns.warning(map, "41", "west")])
+	check(ExitSigns.warning(map, "44", "east").is_empty(), "nor has a room whose way loops back to itself")
+	check(ExitSigns.warning(map, "42", "east") == "ONE WAY" and ExitSigns.warning(map, "43", "west").is_empty(),
+		"A way with no way back into a maze is one way, and the maze's room says nothing: %s, %s" % [ExitSigns.warning(map, "42", "east"), ExitSigns.warning(map, "43", "west")])
+	check(ExitSigns.warning(map, "40", "north") == "DEATH", "Death is said in a maze too")
 	check(not MapPresentation.maze_room(map, "no such room"), "A room the map does not hold is no maze's")
 
 	# --- A wilderness of one name joined out of order, and a hall under rock drawn the same.
@@ -213,13 +213,13 @@ func run() -> void:
 	check(mazes_of(map, "H").is_empty(), "A hall under rock drawn stretched is no maze: %s" % mazes_of(map, "H"))
 	check(warnings_of(map, "H") == "ONE WAY, ONE WAY, ONE WAY, NO RETURN, ONE WAY, NO RETURN, DEATH", "and keeps its warnings: %s" % warnings_of(map, "H"))
 	# The room panel's word and the minimap's stroke follow the same rule.
-	check(not "oneway" in MapPresentation.exit_flag_words(map, "W0", "north") and not "oneway" in MapPresentation.exit_flag_words(map, "40", "east")
-		and "oneway" in MapPresentation.exit_flag_words(map, "H0", "north") and "oneway" in MapPresentation.exit_flag_words(map, "20", "east"),
+	check(not "oneway" in ExitSigns.flag_words(map, "W0", "north") and not "oneway" in ExitSigns.flag_words(map, "40", "east")
+		and "oneway" in ExitSigns.flag_words(map, "H0", "north") and "oneway" in ExitSigns.flag_words(map, "20", "east"),
 		"The room panel says oneway of the hall's way and the plain one, not of the maze's")
-	check(not "oneway" in MapPresentation.exit_flag_words(map, "30", "east") and not "oneway" in MapPresentation.exit_flag_words(map, "32", "east")
-		and "random" in MapPresentation.exit_flag_words(map, "30", "east"), "nor of a way at random or by MUME's own rule, which it calls that")
-	check(MapPresentation.says_one_way(map, "H1", "south", "HP") and not MapPresentation.says_one_way(map, "W1", "south", "WP")
-		and MapPresentation.shown_one_way(map, "W1", "south", "WP"), "A maze's way with no way back is one, and is not said to be")
+	check(not "oneway" in ExitSigns.flag_words(map, "30", "east") and not "oneway" in ExitSigns.flag_words(map, "32", "east")
+		and "random" in ExitSigns.flag_words(map, "30", "east"), "nor of a way at random or by MUME's own rule, which it calls that")
+	check(ExitSigns.says_one_way(map, "H1", "south", "HP") and not ExitSigns.says_one_way(map, "W1", "south", "WP")
+		and ExitSigns.shown_one_way(map, "W1", "south", "WP"), "A maze's way with no way back is one, and is not said to be")
 	var minimap := Minimap.new()
 	minimap.show_map(map, null)
 	check(minimap.one_ways("H0") == [false, true, false, false] and minimap.one_ways("H1") == [false, false, true, true]
@@ -240,7 +240,7 @@ func run() -> void:
 	rocky.set_room_entry("W0", {"sky": RoomSky.UNDERGROUND})
 	rule.adopt(rocky)
 	check(rule.kept() == 0, "Another overlay forgets it all: %d" % rule.kept())
-	check(mazes_of(map, "W").is_empty() and MapPresentation.exit_warning(map, "W0", "north") == "ONE WAY",
+	check(mazes_of(map, "W").is_empty() and ExitSigns.warning(map, "W0", "north") == "ONE WAY",
 		"and the rule reads the new one: the heart under rock, the wilderness is no maze: %s" % mazes_of(map, "W"))
 	rule.adopt(null)
 	check(rule.kept() == 0 and mazes_of(map, "W") == "0,1,2", "Without it it is one again: %s" % mazes_of(map, "W"))
