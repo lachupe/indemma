@@ -83,7 +83,7 @@ from bake.warp import (Coast, CoastWarp, DEM_EXTENT, DEM_LEFT, DEM_TOP, KERNEL_S
 from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, lift_of as lift_of_curve, rasterise, to_mume  # noqa: E402,F401
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
 from bake import arda_cache, arda_rivers, land_codecs, miniature_levels  # noqa: E402
-from bake import course_joins, gem_fronts, gem_nodes, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
+from bake import course_joins, gem_fronts, gem_nodes, land_pieces, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
 from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
@@ -98,7 +98,7 @@ from bake.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERA
                                river_stretches, room_heights, slope_cues)
 from bake.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
                             layer_settings, load_layer, load_relief, sign_of)
-from bake.relief_land import exit_verdict, raise_summits, relief_land  # noqa: E402,F401
+from bake.relief_land import exit_verdict, raise_summits, relief_land, relief_land_kept  # noqa: E402,F401
 from bake.readings import (READINGS_DEFAULTS, READING_MODE_RANK, load_reading_facts, order_states,  # noqa: E402,F401
                            reading_pass, readings_settings)
 from bake.area_solve import (area_land, changed_by_area, collar_texels, drop_land, raise_land,  # noqa: E402,F401
@@ -839,6 +839,7 @@ def land_stage(ctx):
                 for i, j in rect_texels(rect_of(room), box, texels):
                     owned.setdefault(j * width + i, name)
         changed_of = changed_by_area(changed, owned, [area["name"] for area in layer["surface"]], width, rows)
+        pieces = land_pieces.of(ctx.args)   # FEAT.517 R2 G: the relief areas' land read back where all it reads hashes the same
         for number, area in enumerate(layer["surface"]):
             seeds = set(changed_of[area["name"]])
             for room_id in sorted(area["mask"], key=int):
@@ -856,7 +857,7 @@ def land_stage(ctx):
                 cue_rows = [{"at": cue["at"], "height": cue["height"], "kind": cue["kind"],
                              "room": (rooms[cue["room_id"]]["x"], rooms[cue["room_id"]]["y"], height[cue["room_id"]])}
                             for cue in relief["cues"] if cue.get("room_id") in height]
-                surface, region, change, summits = relief_land(surface, prior, rooms_height, seeds, width, rows, texels, area["settings"],
+                surface, region, change, summits = relief_land_kept(pieces, area["name"], surface, prior, rooms_height, seeds, width, rows, texels, area["settings"],
                                                                frame, cue_rows, box, water_cells)
             else:
                 surface, region, change = area_land(surface, prior, fixed, seeds, width, rows, texels, area["settings"])
@@ -894,6 +895,8 @@ def land_stage(ctx):
                     area_reports[area["name"]]["land"]["scarps"] = summits.pop("scarps")
                 area_reports[area["name"]]["land"]["summits"] = summits
             log("  the land of %s: %d texels in %d cells (%.0fs)" % (area["name"], len(region), len(cells), time.time() - started))
+        if pieces is not None:
+            pieces.done(log)
     per_room = box["ground_texels_per_room"]
     # Beyond the ME-DEM grid lies the sea: the deep sea's colour (the DEM's corner, in its blanked frame), no forest, marsh or road, and water (its height is
     # the DEM's 0, the sea's level). (made in fit_stage, bake/arda_cache.py: to_mume() of arda_pictures()'s ground and arda_classes()' masks)

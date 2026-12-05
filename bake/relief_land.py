@@ -636,3 +636,46 @@ def exit_verdict(items):
                 continue
         kept += group
     return kept, dropped, verdict, verdict_rank
+
+
+## relief_land_kept()'s kind in a bake/land_pieces.py StepPieces (`<step>.area`)
+AREA_PIECE = "area"
+
+
+def relief_land_kept(pieces, key, old, prior, fixed, seeds, width, rows, texels, options, frame, cues, box, water_cells):
+    """relief_land(), read back from `pieces` (bake/land_pieces.py, key the area's name) where the hash of what it reads equals its piece's:
+    the old land and the heightmap over the seeds' box widened by the reach and relief_land()'s pad (its region and window lie inside), the
+    fixed texels there, and every other argument whole. The result is the old land with the region's texels laid, so the piece holds
+    those, the last change and the report. `pieces` None: relief_land() itself."""
+    if pieces is None or not seeds:
+        return relief_land(old, prior, fixed, seeds, width, rows, texels, options, frame, cues, box, water_cells)
+    import pickle
+    import numpy as np
+    from bake.surface_pieces import Hasher
+    reach = int(options["relief_reach"] * texels)
+    pad = int(round(options["frame_radius"] * texels)) + int(math.ceil(3 * 1.5 * texels)) + 1
+    xs = [index % width for index in seeds]
+    ys = [index // width for index in seeds]
+    x0, x1 = max(0, min(xs) - reach - pad), min(width - 1, max(xs) + reach + pad)
+    y0, y1 = max(0, min(ys) - reach - pad), min(rows - 1, max(ys) + reach + pad)
+    window = (slice(y0, y1 + 1), slice(x0, x1 + 1))
+    from bake.surface_pieces import code_of
+    d = Hasher("land-relief-1", code_of("bake.relief_land"), key, width, rows, texels, (x0, x1, y0, y1))
+    d.array(np.asarray(old, np.float64).reshape(rows, width)[window])
+    d.array(np.asarray(prior, np.float64).reshape(rows, width)[window])
+    near = sorted((index, value) for index, value in fixed.items() if x0 <= index % width <= x1 and y0 <= index // width <= y1)
+    d.array(np.array([index for index, _ in near], np.int64))
+    d.array(np.array([value for _, value in near], np.float64))
+    d.array(np.array(sorted(seeds), np.int64))
+    d.value((options, frame, cues, box, sorted(water_cells)))
+    digest = d.hexdigest()
+    got = pieces.get(pieces.kind(AREA_PIECE), key, digest)
+    if got is not None:
+        region, values, change, report = pickle.loads(got)
+        surface = list(old)
+        for index, value in zip(region, values):
+            surface[index] = value
+        return surface, region, change, report
+    surface, region, change, report = relief_land(old, prior, fixed, seeds, width, rows, texels, options, frame, cues, box, water_cells)
+    pieces.put_result(pieces.kind(AREA_PIECE), key, digest, pickle.dumps((region, [surface[index] for index in region], change, report), protocol=5))
+    return surface, region, change, report

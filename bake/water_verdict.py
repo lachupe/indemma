@@ -863,12 +863,14 @@ class SheetPieces:
     """sheet_beds()'s tiles as pieces of the surface's store (FEAT.517 water; bake/surface_pieces.py, kind water_sheet, key "y0/x0"): a tile is
     read back where the hash of what it reads equals its piece's: its own land, its padded labels as the reaches' keys (water.json `key`),
     and for those reaches their level, shallow and big flags, which of them one sheet joins and which pairs a fall parts. The tiles read
-    no land but their own, so each is a part of its own."""
+    no land but their own, so each is a part of its own. `pieces` the surface's (surface_pieces.Pieces, kind water_sheet) or another step's
+    (land_pieces.StepPieces, kind `<step>.sheet`: the planes join's, a step of its own, FEAT.517 R2 G)."""
     KIND = "water_sheet"
 
     def __init__(self, pieces, doc, model, origin):
         from bake.surface_pieces import code_of
         self.pieces, self.model, self.origin = pieces, model, tuple(origin)
+        self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
         self.kept = pieces.kept(self.KIND)
         self.code = code_of("bake.water_verdict")
         self.key_of = {int(r["id"]): r.get("key", str(r["id"])) for r in doc["reaches"]}
