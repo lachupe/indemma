@@ -3844,6 +3844,26 @@
    "state": "settled"
   },
   {
+   "id": "frame.held",
+   "sees": "how long a frame held the main thread: its process step whole and the drawing's own CPU, not the GPU's or the display's waits (ADR 0251)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/frame_budget.gd:held_usec",
+   "record": "user://logs/frames.jsonl (held_ms on long frames; a {\"minute\": true} line a minute from HeldMeter); the perf tour's held_* columns",
+   "readers": [
+    "src/runtime/core/held_meter.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/frame_budget_smoke.gd",
+    "tests/test_perf_tour.py"
+   ],
+   "drawn_check": "tests/frame_budget_smoke.gd (held = work + the drawing's own CPU; a frame held past 25 ms is written with held_ms; the minute's median, worst and counts past 15/33/100 ms)",
+   "ticket": "PERF.50",
+   "state": "settled"
+  },
+  {
    "id": "report.engine_errors",
    "sees": "the engine's errors and warnings of the run, with their script backtraces, that a player's bug ticket carries (never a change request; redacted: no quoted value, no home, user or project folder, no user name in a path, no web link)",
    "stage": "game runtime",
