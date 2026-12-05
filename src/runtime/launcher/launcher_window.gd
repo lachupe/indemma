@@ -217,7 +217,7 @@ func _build_reset_dialog() -> void:
 	reset_dialog.add_child(box)
 	reset_game_box = CheckBox.new()
 	reset_game_box.text = "Also delete the downloaded game (re-download everything)"
-	reset_game_box.toggled.connect(func(_on: bool) -> void: _list_reset())
+	reset_game_box.toggled.connect(func(_on: bool) -> void: list_reset())
 	box.add_child(reset_game_box)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(500, 150)
@@ -233,11 +233,11 @@ func _build_reset_dialog() -> void:
 ## Shows the confirmation: what the wipe deletes and where, what stays.
 func ask_reset() -> void:
 	reset_game_box.button_pressed = false
-	_list_reset()
+	list_reset()
 	reset_dialog.popup_centered(Vector2i(540, 280))
 
 
-func _list_reset() -> void:
+func list_reset() -> void:
 	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
 	var gone: PackedStringArray = wipe.targets()
 	var lines: PackedStringArray = ["The next start will be like a first install. This deletes:"]

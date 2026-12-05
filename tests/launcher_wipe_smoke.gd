@@ -95,12 +95,12 @@ func from_the_command_line(install: String) -> void:
 	check(not shown.wipe_from_command_line(PackedStringArray(["--verbose"])), "no flag, no wipe")
 	check(FileAccess.file_exists(install.path_join(LauncherRun.SETTINGS)), "no flag, the settings stay")
 	shown.reset_game_box.button_pressed = true
-	shown._list_reset()
+	shown.list_reset()
 	check("re-download" in shown.reset_game_box.text, "the second box says the game is downloaded again")
 	check(shown.reset_list.text.contains(install.path_join(LauncherRun.SETTINGS)), "the confirmation names the settings' path")
 	check(shown.reset_list.text.contains(install.path_join("indemma.pck")), "with the box, it names the game's packs")
 	shown.reset_game_box.button_pressed = false
-	shown._list_reset()
+	shown.list_reset()
 	check(not shown.reset_list.text.contains(install.path_join("indemma.pck")), "without the box, the packs are kept")
 	shown.queue_free()
 	await settle()
