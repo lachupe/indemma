@@ -1,4 +1,4 @@
-"""FIX.922 (MAPEDIT.1358): a door's leaf fits the opening its side cuts (bake/door_fit.py). Made rows hold the rule; the shipped rows stay under
+"""FIX.922 (MAPEDIT.1358): a door's leaf fits the opening its side cuts (tools/door_fit.py). Made rows hold the rule; the shipped rows stay under
 tests/door_fit_ratchet.json (only falls)."""
 import gzip
 import json
@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import door_fit  # noqa: E402
+from tools import door_fit  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 

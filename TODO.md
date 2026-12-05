@@ -73,10 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
 - [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
 - [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
-- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
-- … 10 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 11 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2850 records; blocked=7; done=1377; needs-decision=8; needs-review=6; needs-verification=114; open=1163; parked=16; superseded=159.
-Accounting: 2842 records; blocked=7; done=1377; needs-decision=8; needs-review=6; needs-verification=108; open=1161; parked=16; superseded=159.
+Accounting: 2851 records; blocked=7; done=1377; needs-decision=8; needs-review=6; needs-verification=114; open=1164; parked=16; superseded=159.

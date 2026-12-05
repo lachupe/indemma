@@ -21,7 +21,7 @@ wall kit's own gate, a look's built square gate 2.7 x 3.41). The way's window an
 1.2 x 2.2 for men) and the leaf's shape from DoorLook (leaf "kit": the dungeon kit's arched plain leaf) whatever the doorway was. First
 case: MAPEDIT.1358, 5089:north|103448:south: a narrow 1.3 x 2.5 arched leaf in a 2.7 x 3.4 opening, a square one (look/rough/gate) after r8a.
 
-Count on the world baked before the fix (bake/door_fit.py, read only): 1904 leaves drawn by WayObject do not fit; all 1344 in a doorway
+Count on the world baked before the fix (tools/door_fit.py, read only): 1904 leaves drawn by WayObject do not fit; all 1344 in a doorway
 piece (1106 width and height, 129 also a square leaf in an arch, 73 width only, 35 a kit model in a pack's arch), and 560 in ways with no
 piece, whose opening nobody owns yet.
 
@@ -30,7 +30,7 @@ tools/doorway_openings.py; a look's built gate WayOpening.LOOK_CLEAR_*), written
 
 ## Acceptance
 
-- The count (bake/door_fit.py misfits() on the shipped rows) reaches 0, held by tests/door_fit_ratchet.json (only falls) and by a rule test
+- The count (tools/door_fit.py misfits() on the shipped rows) reaches 0, held by tests/door_fit_ratchet.json (only falls) and by a rule test
   on made rooms (tests/way_sides_smoke.gd door_fit(), tests/test_door_fit.py Rule), never by a list of rooms.
 - Every drawn leaf is as wide and as tall as its opening (tolerance door_fit.TOLERANCE, 0.02), and an arched leaf hangs only in an arched
   opening; the window is the opening.

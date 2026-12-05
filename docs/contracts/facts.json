@@ -4112,7 +4112,7 @@
    "owner": "src/shared/rooms/way_opening.gd:of",
    "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls",
    "readers": [
-    "bake/door_fit.py",
+    "tools/door_fit.py",
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/way_records.py",
@@ -4174,7 +4174,7 @@
     "tests/way_sides_smoke.gd",
     "tests/test_side_kits.py"
    ],
-   "drawn_check": "tests/test_door_fit.py Ratchet: bake/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
+   "drawn_check": "tests/test_door_fit.py Ratchet: tools/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
    "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",
    "state": "open"
   },
