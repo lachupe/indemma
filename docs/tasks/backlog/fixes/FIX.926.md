@@ -5,14 +5,14 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains"
 ---
 
 # FIX.926 — Exits with several targets pair on the first target, not the one that leads back (12 of 62; 6919 up)
 Area: exit pairing (`src/shared/rooms/edge_ways.gd`, the pairing of a face with its partner; Python readers that take `to[0]`)
 Depends on: none
-Owner: unassigned
-Branch / worktree: records/exits-1205 (this record only)
+Owner: Blue Mountains
+Branch / worktree: fix/several-targets-926 (stacked on fix/door-faces-928)
 
 ## Goal and scope
 
@@ -34,11 +34,19 @@ The contract test; tools/quick_gate.sh; an edge bake compared with today's (only
 
 - 2026-12-05, coordinator: filed as a clear bug (no user decision needed); starts after Cities' doorfit (P0) lands, which touches the same edge files.
 
+- 2026-12-05, Blue Mountains: one owner, ExitRule.far() (src/shared/map/exit_rule.gd; mirror bake/exit_rule.py far(), parity rows `far`
+  in tests/fixtures/parity/exit_rule.*, rooms 7 and 8 the case). RoomWays.far_end() is the catalogue's view (its exits as discovery
+  shows them) and asks the owner; EdgeWays._faces()/_pairs() pair through it unchanged. Facts row exit.far forbids taking the first of
+  ExitRule.targets()/of_room()/exit_rule.targets(). Drawn check MapDoors.test_the_baked_edges_pair_an_exit_with_the_room_leading_back():
+  on c55264ec7's edges it finds the 12 (skipped NEEDS BAKE while 6919 up pairs with 6923).
+- Left for a ticket: bake/room_reading.py (readings' neighbours, mm letter graph) takes `targets[0]` of a several-target exit too;
+  the readings, not the edges, and a stamp input: not changed here.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (local time)
-Commit: text only (this record)
-Implemented: nothing
-Validation: none
-Next action: the pairing function and its readers; the test over the map's 62
+Commit: fix/several-targets-926
+Implemented: ExitRule.far() in both languages; far_end() asks it.
+Validation: test_exit_rule (parity, drawn check skipped until the bake), test_fact_owners, exit_rule_smoke (gate).
+Next action: the bake; then the drawn check must pass (6919:up|119854:down).
 Blockers / unverified: none

@@ -50,6 +50,7 @@ func run() -> void:
 				targets.append(target)
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
 			check_eq(ExitRule.door_face(map.rooms, id, direction), bool(row["door"]), "Whether %s is a door (FIX.928)" % key)
+			check_eq(RoomWays.far_end(map, id, direction), str(row["far"]), "The one room %s pairs with (FIX.926)" % key)
 	seen.sort()
 	var keys: Array = rows.keys()
 	keys.sort()

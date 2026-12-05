@@ -154,4 +154,19 @@
             <exitflag>DOOR</exitflag>
         </exit>
     </room>
+    <room id="7" name="Room 7">
+        <coord x="4" y="0" z="0"/>
+        <terrain>CAVERN</terrain>
+        <exit dir="up">
+            <to>2</to>
+            <to>8</to>
+        </exit>
+    </room>
+    <room id="8" name="Room 8">
+        <coord x="4" y="0" z="1"/>
+        <terrain>CAVERN</terrain>
+        <exit dir="down">
+            <to>7</to>
+        </exit>
+    </room>
 </map>

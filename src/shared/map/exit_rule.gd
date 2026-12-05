@@ -69,6 +69,20 @@ static func of_room(rooms: Dictionary, id: String, direction: String) -> Array[S
 	return targets(exits.get(direction, {}), rooms)
 
 ## Whether a side is a door from its two faces (FIX.928): `near_flags` and `far_flags` the faces' flags, `near_leads`/`far_leads`
+## The one room exit `entry` of room `id` by `direction` leads to, of its targets (targets(), in the file's order): the first whose exit
+## the opposite way leads back to `id` (its mirror), else the first (FIX.926: an exit to several rooms paired on its first target, 12 of
+## the map's 62 such exits had their way back in another: 6919 up -> [6923, 119854], 119854 down -> 6919). "" where it leads to no room.
+## `rooms` a catalogue's or a layout's rooms, read for the ways back. RoomWays.far_end() asks it of the catalogue's exits.
+static func far(entry: Dictionary, id: String, direction: String, rooms: Dictionary) -> String:
+	var found: Array[String] = targets(entry, rooms)
+	if found.size() > 1:
+		var back: String = str(BACK.get(direction, ""))
+		for target: String in found:
+			var way: Dictionary = ((rooms[target] as Dictionary).get("exits", {}) as Dictionary).get(back, {})
+			if not back.is_empty() and id in targets(way, rooms):
+				return target
+	return found[0] if not found.is_empty() else ""
+
 ## whether that face's exit leads to the other room. Two-way: both faces flag DOOR. One-way: the face that leads.
 static func side_door(near_flags: Array, near_leads: bool, far_flags: Array, far_leads: bool) -> bool:
 	if near_leads and far_leads:

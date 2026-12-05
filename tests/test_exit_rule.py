@@ -45,6 +45,7 @@ class ExitRuleParity(unittest.TestCase):
             self.assertEqual(exit_rule.unlisted(flags), row["unlisted"], key)
             self.assertEqual(exit_rule.targets(flags, to, self.rooms), row["targets"], key)
             self.assertEqual(exit_rule.door_face(self.exits_of(), key.split(":")[0], key.split(":")[1]), row["door"], key)
+            self.assertEqual(exit_rule.far(self.exits_of(), key.split(":")[0], key.split(":")[1]), row["far"], key)
 
     def exits_of(self):
         """The raw rows of the map (as the file writes them, before read_map() takes a door off)."""
@@ -136,6 +137,34 @@ class MapDoors(unittest.TestCase):
         if "6919:west|116313:east" in found:
             self.skipTest("the world was baked before FIX.928: %d one-face doors drawn (NEEDS BAKE)" % len(found))
         self.assertEqual(found[:12], [], "an edge drawn as a door from one face's DOOR")
+
+    def test_the_baked_edges_pair_an_exit_with_the_room_leading_back(self):
+        """The drawn check (docs/contracts/facts.json `exit.far`, FIX.926): an exit with several targets of which one leads back is one
+        edge with that room's face (data/world/edges.json.gz), not with its first target. Skipped as NEEDS BAKE while 6919 up still pairs
+        with Dark Dip 6923 (the world baked before FIX.926)."""
+        path = os.path.join(ROOT, "data", "world", "edges.json.gz")
+        if not os.path.exists(path):
+            self.skipTest("no baked world")
+        with gzip.open(path) as handle:
+            edges = json.load(handle).get("edges") or []
+        exits_of = {rid: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for rid, r in ((r.id, r) for r in mapxml.rooms_of(self.map))}
+        drawn = {}
+        for e in edges:
+            drawn["%s:%s" % (e["a"], e["dir_a"])] = e.get("b") or e.get("far") or ""
+            if e.get("b"):
+                drawn["%s:%s" % (e["b"], e["dir_b"])] = e["a"]
+        found = []
+        for rid, rows in exits_of.items():
+            for direction, to, flags in rows:
+                if direction not in exit_rule.BACK or len(exit_rule.targets(flags, to, exits_of)) < 2:
+                    continue
+                want = exit_rule.far(exits_of, rid, direction)
+                face = "%s:%s" % (rid, direction)
+                if face in drawn and drawn[face] != want:
+                    found.append("%s -> %s, not %s" % (face, drawn[face], want))
+        if any(f.startswith("6919:up ->") for f in found):
+            self.skipTest("the world was baked before FIX.926: %d exits paired on their first target (NEEDS BAKE)" % len(found))
+        self.assertEqual(found[:12], [], "an exit paired with a target that does not lead back")
 
 
 if __name__ == "__main__":
