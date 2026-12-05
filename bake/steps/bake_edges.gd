@@ -198,9 +198,9 @@ static func view_of(layout: MapLayout, id: String) -> String:
 		beside.append(layout.beside(id, side))
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
 
-## The answers a land question may have (LandAsk): a bank "", "cut" or "bar"; land and sea false or true. The first is "no land".
+## The answers a land question may have, "no land" first (LandAsk.answers_of()).
 static func answers_of(question: String) -> Array:
-	return ["", "cut", "bar"] if question.begins_with(LandAsk.BANK + "|") else [false, true]
+	return LandAsk.answers_of(question)
 
 ## {record key: {"questions": [..], "if": [{"answers": {question: answer}, "record": .., "row": ..}]}} for every record of `made` that asked
 ## the land while it was made, its looks laid, annotated or its side row made (EdgeWays.land_questions): the record and its side row made
