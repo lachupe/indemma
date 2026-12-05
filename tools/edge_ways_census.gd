@@ -240,7 +240,7 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay) -> voi
 		var opening: String = BarrierOpening.opening_at(catalogue, overlay, id, int(face[1]), str(closure["accent"]),
 			PlaceFloor.terrain_of(catalogue, id))
 		openings[id] = opening if not opening.is_empty() else "open"
-		if str(closure.get("path", "")) == "bands" and edge.way_kind in OPENINGS:
+		if RoomDossier.land_path(catalogue.layout, id) == "bands" and edge.way_kind in OPENINGS:
 			note(edge, "bands_gap", {"face": id, "accent": str(closure["accent"]), "record": edge.way_kind})
 	var answered: Array = openings.values()
 	if (answered.size() == 2 and answered[0] != answered[1]) or (answered.size() > 0 and not edge.way_kind in answered):

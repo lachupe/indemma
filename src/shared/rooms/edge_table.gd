@@ -21,7 +21,9 @@ static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeW
 	var edges: Array = []
 	var counts: Dictionary = {}
 	for edge: EdgeWay in made:
+		LandAsk.begin()
 		edges.append(record_of(owner, edge))
+		owner.note_questions(edge.key, LandAsk.end())
 		counts[edge.kind] = int(counts.get(edge.kind, 0)) + 1
 	var doors: Dictionary = {}
 	var ids: Array = []

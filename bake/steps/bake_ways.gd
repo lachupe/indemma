@@ -39,6 +39,10 @@ func run() -> void:
 		WayRules.shell_given = true
 		for id: Variant in listed:
 			WayRules.shell_rooms[str(id)] = true
+	if not FileAccess.file_exists(BakeFolder.named(FrontStairs.NAME)):
+		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairs.NAME])
+		quit(1)
+		return
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, "", true)
 	if not laid.error.is_empty():
 		push_error(laid.error)
@@ -126,26 +130,25 @@ static func unfitted(ends: Dictionary) -> PackedStringArray:
 				str((end as Dictionary).get("way", ""))])
 	return out
 
-## {room: {"up" | "down": record}} of every room with a way up or down: the ways its exits show, placed together as its view asks for
-## them, and each other way it has (a hidden one, a space's entrance asked for alone) as a caller asking for it alone gets it.
-## `counts` gets the ends by the rule that placed them.
 static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictionary) -> Dictionary:
 	var cache: Dictionary = {}
 	var result: Dictionary = {}
-	# The way a space is entered by, asked of its front room as the layout seats the space (Storeys.vertical_ways()), whatever its exits show.
-	var fronts: Dictionary = {}
-	for space: StringName in Storeys.vertical_seating(catalogue.layout):
-		var front: Dictionary = catalogue.layout.front_way(space)
-		fronts["%s:%s" % [front.get("room", ""), front.get("dir", "")]] = true
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
+		var front: Dictionary = FrontStairs.records_of(catalogue, id)
+		if not front.is_empty():
+			result[id] = front.duplicate(true)
+			for direction: String in front:
+				var named: String = str((front[direction] as Dictionary).get("placed_by", ""))
+				counts[named] = int(counts.get(named, 0)) + 1
+			continue
 		var exits: Dictionary = catalogue.exits_of(id)
 		var own: Dictionary = {}
 		var shown: Dictionary = WayRules.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
-			if not exits.has(direction) and not fronts.has(id + ":" + direction):
+			if not exits.has(direction):
 				continue
 			var anchor: Dictionary = shown.get(direction, {})
 			if anchor.is_empty():
@@ -156,8 +159,6 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 			own[direction]["room_name"] = str(catalogue.rooms[id].get("name", ""))
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			own[direction]["far"] = far
-			# A way into a space a hand placed (its frame stands where the hand put it, so the two ends meet only where the rules put
-			# them): the cave shell does not seat it off that spot (bake/way_records.py shell_spots()).
 			if WayRules.into_hand_space(catalogue.layout, id, far):
 				own[direction]["keep_spot"] = true
 			var by: String = str(anchor.get("placed_by", ""))
