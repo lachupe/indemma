@@ -1228,10 +1228,7 @@
      "paths": [
       "bake/*.py"
      ],
-     "known": [
-      "bake/side_frames.py"
-     ],
-     "removed_by": "FIX.792 step 3 follow-up: side_frames.flat_ground() drops `ground.rooms_flat = True` (nothing reads it)"
+     "removed_by": "FIX.792 step 3 follow-up: side_frames.flat_ground() drops `ground.rooms_flat = True` (nothing reads it); gone with wide7/cities-ways"
     }
    ],
    "guards": [
