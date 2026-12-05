@@ -19,6 +19,12 @@
    "shape": "arch",
    "width": 2.7
   },
+  "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
+   "depth": 1.4,
+   "height": 3.55,
+   "shape": "arch",
+   "width": 1.3
+  },
   "wallkits/dwarven/gate": {
    "depth": 1.4,
    "height": 3.05,

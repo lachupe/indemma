@@ -532,9 +532,10 @@ func check_lookup() -> void:
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
 		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
-		var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
-		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it.
-		check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
+		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
+		if WallKitRule.has_piece(kit, "gate"):
+			var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKitRule.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
 		for piece: String in (WallKitRule.KITS[kit] as Dictionary).get("variants", {}):

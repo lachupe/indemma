@@ -29,7 +29,8 @@ STEP = 0.05                      # CaveKit.OPENING_STEP
 ARCH_SHARE = 0.8                 # the run at ARCH_AT of the height narrower than this share of the width: an arch
 ARCH_AT = 0.9
 # The doorway pieces: the packs' (KitFace.WAY_FILES in CaveRule.FAMILIES' packs) and every wall kit's (WallKitRule.KITS' gate files).
-PATTERNS = ("dungeonkit/gate.glb", "dungeonkit/gate-rock.glb", "cavekit/gate.glb", "cavekit/gate-rock.glb", "wallkits/*/gate*.glb")
+PATTERNS = ("dungeonkit/gate.glb", "dungeonkit/gate-rock.glb", "cavekit/gate.glb", "cavekit/gate-rock.glb", "wallkits/*/gate*.glb",
+            "props/meshy-desolation-models/Ruin_Doorway_*.glb")      # a ruined kit's doorway from the desolation pack (WallKitRule.DESOLATION)
 
 
 def triangles(path):

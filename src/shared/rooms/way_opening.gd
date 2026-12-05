@@ -24,6 +24,7 @@ static var _openings: Dictionary = {}
 ## The opening the doorway piece of file `file` (under assets/, no extension; a look's "look/<look>/gate") cuts: {width, height, shape},
 ## {} for no piece or a piece the table does not know (the table is remade by tools/doorway_openings.py; a missing piece is its red).
 static func of(file: String) -> Dictionary:
+	file = file.simplify_path()       # a kit's file may reach out of wallkits/ (WallKitRule.DESOLATION: "wallkits/../props/...")
 	if file.is_empty():
 		return {}
 	if file.begins_with("look/"):
