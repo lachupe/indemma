@@ -117,8 +117,7 @@ def held_points(C, workers):
     from its rasters: the cores the tile solve gave (C.tile_held, surface_tile.held_core(), read back with a tile piece; taken and
     cleared here), the others rastered again (_keep_job())."""
     keep = np.zeros((C.rows, C.columns), np.uint8)
-    given = getattr(C, "tile_held", None) or {}
-    C.tile_held = None
+    given = vars(C).pop("tile_held", None) or {}
     left = [t for t in C.active if t not in given]
     for ty, tx in C.active:
         if (ty, tx) in given:

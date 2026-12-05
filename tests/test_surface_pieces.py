@@ -82,6 +82,15 @@ class SurfacePieces(unittest.TestCase):
         self.assertLess(moved[surface_pieces.TILE], len(p1[surface_pieces.TILE]))
         self.assertLess(moved[surface_pieces.DRAIN], len(p1[surface_pieces.DRAIN]), "the east network keeps its piece")
 
+    def test_the_pieces_leave_nothing_on_the_context(self):
+        # the run's pieces (kept bytes, digests, held cores) stay off the fork context: its snapshot (the surface's resume, the constraints
+        # cache) and the next build are the same with a store or without one
+        from bake import ctx
+        sb.before_notch(sb.synthetic(BOX, rooms(), land=10.0, rivers=[dict(r) for r in RIVERS]), "release", 1, lambda m: None, None, None, None)
+        plain = set(vars(ctx.fork_context()))
+        surface(self.store("names"), self.dir.name, rooms())
+        self.assertEqual(set(vars(ctx.fork_context())), plain)
+
 
 if __name__ == "__main__":
     unittest.main()
