@@ -20,6 +20,7 @@ from bake.transform import PER_CALL
 
 NAME = "people"
 REACH = PER_CALL
+POOLED = True       # compute() reads `got` only, a room's people are its own (finding 4): the rooms in the bake's one pool (bake/transform.py)
 INPUTS = ("room.rr", "entry")
 OUTPUT = "people"
 ## the sections whose entries are keyed by the room they speak for

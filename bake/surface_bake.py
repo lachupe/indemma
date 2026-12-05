@@ -48,9 +48,10 @@ from bake.grid import rects_meet, rects_overlap  # noqa: E402,F401
 from bake import ctx  # noqa: E402
 from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake import surface_resume  # noqa: E402
+from bake import piece_runner  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake import open_sides as OS  # noqa: E402
-from bake.ctx import CORE, SurfaceContext, OVERLAP, _pool, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
+from bake.ctx import CORE, SurfaceContext, OVERLAP, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
 from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,
                                  radius_at, rim_of, wet_at)
@@ -514,7 +515,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     C.tile_held = {}                        # {(ty, tx): its core's held points}: surface_blades.held_points() takes them
     solved = 0
     capped = []
-    with _pool(workers) as pool:
+    with piece_runner.pooled(workers, "surface_tiles", isolate=True) as pool:     # the bake's one fork pool
         for ty, tx, win, h, ch, cv, st, held in pool.imap(tile_job, jobs, chunksize=1):
             digest = st.pop("digest", None)
             if C.kept_tiles is not None and digest is not None:

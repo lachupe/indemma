@@ -650,20 +650,17 @@ def world_storeys(world, storeys, edges, taken=frozenset(), own=frozenset()):
 def lay_storeys(base, common, jobs, memo=None):
     """[{"frame", "storey", "deck", "result"}] of lay_storey() for each (frame, storey, deck, rooms) of `jobs` with a result, in their order;
     `common` the frames' rows and models by frame, edges_of, city and own. The storeys are independent of one another (each composes and lays its
-    own world): with BAKE_JOBS > 1 they run in a fork pool (bake/ctx.py pmap_shared: `base` and `common` set before the fork, only the jobs
-    pickled), the same results as one after another. Each storey is laid against a look list of its own (side_kits.LOOKS) and renumbered in
+    own world): they run in the bake's one fork pool (bake/piece_runner.py: `base`, `common` and the jobs inherited by the fork, nothing
+    pickled in), the same results as one after another. Each storey is laid against a look list of its own (side_kits.LOOKS) and renumbered in
     job order, its prop depths (side_kits.PROPS) and the model sizes it read registered here, pooled or not (storey_alone()). `memo`: a
     bake.side_keys.Memo: a storey from the piece store where its view (storey_view()) is the same."""
-    from bake import ctx
     if base.get("city_rooms") is None:          # storey_world()'s one lazy fact of the base, made once before any fork
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
     shared = dict(common, base=base)
 
-    def compute(js):
-        workers = ctx.machine_jobs() if len(js) >= 8 else 1
-        if workers > 1:
-            return list(ctx.pmap_shared(_pooled_storey, js, workers, shared))
-        return [storey_alone(shared, job) for job in js]
+    def compute(js):        # the bake's one pool (bake/piece_runner.py): `shared` and the jobs inherited by the fork, nothing pickled in
+        from bake import piece_runner
+        return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, piece_runner.workers_for("frame_storeys", len(js)), "frame_storeys")
     if memo is None:
         packed = compute(jobs)
     else:
@@ -715,28 +712,9 @@ def _storey_job(shared, job):
 def storey_alone(shared, job):
     """One storey laid against a look list of its own: (result, its looks in order of first use, the prop depths it registered, the model sizes
     it read {"boxes", "sizes"}); the process's LOOKS and PROPS as they were before (lay_storeys() registers them in job order)."""
-    saved, props = list(sk.LOOKS), dict(sk.PROPS)
-    boxes, sizes = set(sk._BOXES), set(side_small._BOUNDS)
-    sk.LOOKS[:] = []
-    try:
-        result = _storey_job(shared, job)
-        looks = list(sk.LOOKS)
-    finally:
-        sk.LOOKS[:] = saved
-    added = {f: d for f, d in sk.PROPS.items() if props.get(f, None) != d}
-    for f in added:
-        if f in props:
-            sk.PROPS[f] = props[f]
-        else:
-            del sk.PROPS[f]
-    models = {"boxes": {f: v for f, v in sk._BOXES.items() if f not in boxes}, "sizes": {f: v for f, v in side_small._BOUNDS.items() if f not in sizes}}
+    from bake import side_keys
+    result, looks, added, models = side_keys.isolated(lambda: _storey_job(shared, job))
     return result, looks, added, models
-
-
-def _pooled_storey(_, shared, job):
-    """storey_alone() in a pool worker: its prop depths and model sizes come back with it (a house row laid only in a worker had no prop depth
-    in the header before: the pool returned LOOKS alone)."""
-    return storey_alone(shared, job)
 
 
 def renumber_looks(result, looks):

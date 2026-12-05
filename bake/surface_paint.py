@@ -11,7 +11,8 @@ import numpy as np
 
 from bake import ctx, trail_rooms
 from bake.common import log
-from bake.ctx import _pool, tiles_of
+from bake import piece_runner
+from bake.ctx import tiles_of
 from bake.grid import FINE, east_cells, north_cells
 from bake.noise import smoothstep, value_noise
 from bake.surface_math import bilinear, blur
@@ -761,7 +762,7 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
         paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
         ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
     if todo:
-        with _pool(workers) as pool:
+        with piece_runner.pooled(workers, "paint_tiles", isolate=True) as pool:     # the bake's one fork pool
             for (y0, y1, x0, x1), block, way_block in pool.imap(paint_tile, todo, chunksize=4):
                 paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
                 ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block

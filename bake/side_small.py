@@ -89,6 +89,8 @@ _BOUNDS = {}
 
 def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
+    if sk.READ is not None:
+        sk.READ.add(("size", path))      # side_keys.isolated(): the sizes a key read, cached or not
     if path in _BOUNDS:
         return _BOUNDS[path]
     import json
