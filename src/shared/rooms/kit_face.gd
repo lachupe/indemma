@@ -381,6 +381,21 @@ static func doorway(record: Dictionary) -> Dictionary:
 	return {"piece": named, "file": str(stands["file"]), "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
 		"of": str(stands["piece"]), "opening": WayOpening.of(str(stands["file"]))}
 
+## FIX.922 review F3: the edge records whose doorway names a piece's file and no measured opening (WayOpening.of() knows none): one line
+## each, naming the file. The edge bake stops on them (bake/steps/bake_edges.gd), so a piece the table lacks is a red, never a leaf sized
+## from the folk's door in its place (WaySides.row() falls back to door_window() only where no piece stands). [] when every piece is known.
+static func doorway_problems(records: Array) -> PackedStringArray:
+	var found := PackedStringArray()
+	for record: Variant in records:
+		var doorway: Variant = (record as Dictionary).get("doorway") if record is Dictionary else null
+		if not doorway is Dictionary or str((doorway as Dictionary).get("file", "")).is_empty():
+			continue
+		var opening: Variant = (doorway as Dictionary).get("opening")
+		if not opening is Dictionary or (opening as Dictionary).is_empty():
+			found.append("%s: doorway piece %s has no measured opening (data/doorway_openings.json: run tools/doorway_openings.py; FIX.922)"
+				% [str((record as Dictionary).get("key", "")), str((doorway as Dictionary)["file"])])
+	return found
+
 ## Whether the way's words stand a doorway prop in its gap (`doorway_prop`, an archway: FEAT.144) that is not dropped: it is the doorway, no
 ## arch of the kit round it, no mouth (doorway()).
 static func doorway_prop_stands(record: Dictionary) -> bool:

@@ -48,13 +48,14 @@ const LEATHER := Color("78624b")
 ## Models that stand for the built pieces where they are installed (docs/current/assets-and-models.md, "Semantic kits", made
 ## 2026-10-08 with Meshy): look -> piece -> file. Each is fitted to the built piece's own module, the doorway's
 ## opening spread to the kit arch's (tools/blender/fit_box.py, widen_opening.py), so RoomMaterials swaps it in as it
-## swaps the built one. A piece with no file, or whose file is not there, is built.
+## swaps the built one. A piece with no file, or whose file is not there, is built. The doorway ("gate") is not here: which look's
+## doorway is a model is WayOpening.LOOK_MODELS alone (FIX.922 review F1), the list its leaf is sized from.
 const MODELS: Dictionary = {
 	"timber": {"wall": "res://assets/wallkits/timber/wall.glb", "wall_half": "res://assets/wallkits/timber/wall-half.glb",
-		"wall_detail": "res://assets/wallkits/timber/wall-braced.glb", "gate": "res://assets/wallkits/timber/gate.glb"},
+		"wall_detail": "res://assets/wallkits/timber/wall-braced.glb"},
 	# The rough stone set (Meshy image-to-3D meshy-t2.5, 2026-11-15, module:rough-stone-wall-set), each fitted by one uniform scale.
 	"rough": {"wall": "res://assets/wallkits/rough/wall.glb", "wall_half": "res://assets/wallkits/rough/wall-half.glb",
-		"wall_detail": "res://assets/wallkits/rough/wall-variant.glb", "gate": "res://assets/wallkits/rough/gate.glb"},
+		"wall_detail": "res://assets/wallkits/rough/wall-variant.glb"},
 }
 ## A look's plain upper course by piece, what a wall raised with its ceiling is carried up in (course()): the timber
 ## wall without its rails and sill (the Towering Stable's wall repeated them up the wall like storeys).
@@ -96,8 +97,12 @@ static func mesh(piece: String, look: String) -> Mesh:
 
 ## The installed model of a piece (MODELS), its own copy so that the name it is told by is not the file's, or null.
 static func model(piece: String, look: String) -> Mesh:
-	var path: String = str((MODELS.get(look, {}) as Dictionary).get(piece, ""))
-	if path.is_empty() or not ResourceLoader.exists(path):
+	var path: String = WayOpening.look_gate(look) if piece == "gate" else str((MODELS.get(look, {}) as Dictionary).get(piece, ""))
+	if path.is_empty():
+		return null
+	if not ResourceLoader.exists(path):
+		if piece == "gate":       # the leaf is sized from the model's opening (WayOpening.of()): a built gate in its place would not fit it
+			push_error("WallPieces: the doorway model %s of look %s is not installed (WayOpening.LOOK_MODELS; tools/store.sh pull)" % [path, look])
 		return null
 	var node: Node = (KitLoad.scene(path)).instantiate()
 	var found: Mesh = null

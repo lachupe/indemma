@@ -74,3 +74,31 @@ Implemented: slices 1 and 2 (see Decisions).
 Validation: see the branch report (Python tests; Godot smokes after the 12-05 bake landed).
 Next action: land with the next bake; measure the ratchet on it; MAPEDIT.1358 picture on the whole room.
 Blockers / unverified: the Godot smokes and the drawn leaf in the room are not run yet.
+
+Slice 3 (2026-12-05, the Fable review of 31ab41538, <storage>/coordinator/FABLE-REVIEW-doorfit-1205.md):
+- F1 done: WayOpening.LOOK_MODELS is the one list of the looks whose doorway is a model (timber and rough); WallPieces.model() draws
+  WayOpening.look_gate(), its MODELS lost the "gate" entries (the copy that left rough out); a listed model not installed is an error, never
+  the built gate. The facts row forbids a second list. The Cloak Room (5089 north, look/rough/gate) now gets the rough model's measured hole,
+  2.1 x 3.15 square, depth 0.68 (was 2.7 x 3.41, the built gate); tests/way_sides_smoke.gd asserts the table's row.
+- F2 done: tests/test_door_fit.py Table runs tools/doorway_openings.py's measure against the table (skips with no assets/).
+- F3 done: tests/doorway_openings_smoke.gd measures every file KitFace.doorway() can name (packs, every kit's gate/gate_open/gate_rock and
+  gate variants, every look's gate) against the drawn mesh; doors_smoke's three-piece check moved there. KitFace.doorway_problems(): the
+  edge bake (and a patch) stops on a doorway piece with no measured opening, naming the file.
+- Fable's design call (recorded as Fable's): the leaf is scaled to the opening, no frame infill; it hangs at the room face of the opening.
+  WayOpening.PAIR_WIDTH (2.0) and leaves(): a board ("plank") in a wider opening is a pair, each on its own jamb
+  (WayLooks.build_box_doorway(), which also hangs at the opening's depth now); a kit's own leaf model pairs by its shape (WayLid.hang_own_leaf());
+  the plain arched leaf stays one (two arched tops do not fill one arch).
+- To follow (ticket lines):
+  - Model request: a narrower house-door doorway piece per kit (about 1.3 x 2.4) for a folk-sized door, chosen by the side stage
+    (KitFace.doorway()), so that the opening, and with it the leaf, is a house door's (307 mannish doors are 2.75 x 3.4 today).
+  - F4: a ruin's variant gate is chosen by the bake after the opening was written for the base file (bake/side_kits.py door_mesh() by seed;
+    dwarven_defiled/gate 1.6 x 3.2 against dwarven/gate 1.5 x 3.05 leaves a slit). KitFace.doorway() names the variant
+    (WallKitRule.variant(kit, "gate", key)), door_mesh() reads the file as given.
+  - F5: WayLid.shut_clear() still measures at run time (CaveKit.opening()) and takes the larger of that and WayOpening's;
+    WayLid.hang_way_leaf() (a climbing way's door) and the bars (RoomArches.hang_bars()) size their leaf from it, not the row. shut_clear()
+    reads WayOpening only; CaveKit.opening() stays the tests' measure.
+  - F1b (found in slice 3): bake/side_kits.py LOOK_GATE {"": (4.4, 4.15), "timber": (4.4, 4.4)} is the side stage's own list of the looks'
+    gate slot sizes, keyed by the modelled look. The rough model is 4.4 x 4.15, the default's size, so nothing misfits today; but it is a
+    copy of WayOpening.LOOK_MODELS by another name. Make the edge's doorway carry the drawn model's file (or the piece's bounds) and delete it.
+  - F6 (Coordinator, at the bake): lower tests/door_fit_ratchet.json to the count on the new bake.
+  - F7 done in the facts row: bake/side_pieces.py:cut_of() named as the owner for a way with no doorway piece (a disjoint domain).

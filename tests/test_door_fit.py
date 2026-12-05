@@ -1,5 +1,6 @@
 """FIX.922 (MAPEDIT.1358): a door's leaf fits the opening its side cuts (tools/door_fit.py). Made rows hold the rule; the shipped rows stay under
 tests/door_fit_ratchet.json (only falls)."""
+import glob
 import gzip
 import json
 import os
@@ -9,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from tools import door_fit  # noqa: E402
+from tools import doorway_openings  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -105,6 +107,21 @@ class Ratchet(unittest.TestCase):
             most = json.load(handle)["most"]["misfits"]
         found = door_fit.misfits(rows, by_key)
         self.assertLessEqual(len(found), most, sorted(found.items())[:10])
+
+
+
+class Table(unittest.TestCase):
+    """FIX.922 review F2: data/doorway_openings.json is what the doorway models measure (tools/doorway_openings.py --check, run here): a
+    re-exported or refitted gate model (fit_box.py, widen_opening.py) with the table left stale would size every leaf in it wrong."""
+
+    def test_the_table_is_what_the_models_measure(self):
+        if not glob.glob(os.path.join(ROOT, "assets", "wallkits", "*", "gate*.glb")):
+            self.skipTest("no assets/ here (the store's models are not installed): the table cannot be measured")
+        with open(os.path.join(ROOT, doorway_openings.OUT)) as handle:
+            kept = json.load(handle)["openings"]
+        made = doorway_openings.table(ROOT)
+        wrong = {k: (kept.get(k), made.get(k)) for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)}
+        self.assertEqual(wrong, {}, "the table differs from the models (table, model): run tools/doorway_openings.py")
 
 
 if __name__ == "__main__":
