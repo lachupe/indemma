@@ -1,0 +1,142 @@
+"""bake/side_keys.py (the land pass's keys in the piece store) and side_stretches.Lines: rules over synthetic inputs.
+
+A key is computed again exactly where what it reads changed (its own view, a land or world tile within MARGIN of its line); every
+other key comes from the store with the same output, its kit looks numbered as a computed key's would be. Lines answers what the
+per-key scans answered (the keys on one line, never another's).
+
+    python3 -m unittest tests.test_side_keys
+"""
+import os
+import sys
+import tempfile
+import types
+import unittest
+
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import coarse_bodies as cb  # noqa: E402
+from bake import side_keys, side_kits as sk, side_pieces as sp, side_stretches as st  # noqa: E402
+from bake.store import Store  # noqa: E402
+
+
+def shared(a, da, b, db):
+    return {"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "dir_a": da, "b": b, "dir_b": db}
+
+
+class Pc:
+    def __init__(self, x, y, role="core", ar=2.0):
+        self.x, self.y, self.role, self.ar, self.z, self.h = x, y, role, ar, 0.0, 1.0
+
+
+class LinesAnswersAsTheScan(unittest.TestCase):
+    """others(), covered(), way_spans() and unclosed() through one Lines equal a scan of every key's line_of()."""
+
+    def setUp(self):
+        self.rooms = {r: {"x": x, "y": 0} for r, x in (("a", 0), ("b", 1), ("c", 2))}
+        self.rooms.update({r: {"x": x, "y": 1} for r, x in (("d", 0), ("e", 1), ("f", 2))})
+        edges = [shared("a", "north", "d", "south"), shared("b", "north", "e", "south"), shared("c", "north", "f", "south"),
+                 shared("a", "east", "b", "west")]
+        self.by_key = {e["key"]: e for e in edges}
+        ka, kb, kc = (e["key"] for e in edges[:3])
+        self.pieces = {kb: [Pc(16.0 + t, 8.0) for t in (-6.0, -2.0, 2.0, 6.0)], kc: [Pc(32.0, 8.0)], edges[3]["key"]: [Pc(8.0, 0.0)]}
+        self.ways = {kc: {"cx": 32.0, "cy": 8.0, "hw": 2.0}}
+        self.keys = (ka, kb, kc)
+
+    def test_one_index_equals_fresh_scans(self):
+        lines = st.Lines(self.rooms, self.by_key)
+        for k in self.keys:
+            self.assertEqual(st.others(self.rooms, self.by_key, self.pieces, k, lines), st.others(self.rooms, self.by_key, self.pieces, k))
+            self.assertEqual(st.covered(self.rooms, self.by_key, self.pieces, k, 0.5, self.ways, (), lines),
+                             st.covered(self.rooms, self.by_key, self.pieces, k, 0.5, self.ways))
+            self.assertEqual(lines.of(k), st.line_of(self.rooms, self.by_key[k]))
+
+    def test_keys_on_a_line_only(self):
+        lines = st.Lines(self.rooms, self.by_key)
+        line = lines.of(self.keys[0])[0]
+        self.assertEqual(list(lines.on(line)), sorted(self.keys))
+        self.assertNotIn("a:east|b:west", lines.on(line))
+        self.assertEqual(st.unclosed(self.rooms, self.by_key, self.pieces, {self.keys[0]: [(0.0, 1.0)]}, self.ways),
+                         [(self.keys[0], (0.0, 1.0))])      # nobody else's piece stands on a's own stretch: its ceded span is open
+
+
+class Place(unittest.TestCase):
+    def test_entries_find_their_tile(self):
+        cells = side_keys.cells_of({"rooms": {"7": {"x": 9, "y": -5}}, "stands": {"p1": [40.5, 3.5, 42.5, 5.5, -1]}})
+        self.assertEqual(side_keys.place(cells, "7"), (2, -2))
+        self.assertEqual(side_keys.place(cells, (9, -5)), (2, -2))
+        self.assertEqual(side_keys.place(cells, ("7", "north")), (2, -2))
+        self.assertEqual(side_keys.place(cells, "7:north|8:south"), (2, -2))
+        self.assertEqual(side_keys.place(cells, "p1:east|p2:west"), (10, 1))      # a frame's room by its stand
+        self.assertEqual(side_keys.place(cells, ((140.0, -84.0, 150.0, -76.0), "front 7:south")), (2, -2))      # a world box's middle
+        self.assertIsNone(side_keys.place(cells, "plate 3"))
+
+    def test_canon_is_one_answer(self):
+        a = side_keys.canon({"s": {3, 1, 2}, "t": (1, (2, 3)), (4, 5): np.float32(1.5)})
+        b = side_keys.canon({(4, 5): 1.5, "t": [1, [2, 3]], "s": {2, 3, 1}})
+        self.assertEqual(a, b)
+
+
+class MemoComputesWhatChanged(unittest.TestCase):
+    """Two keys far apart; a key's record or the land under it changes: that key alone is computed again."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.store = Store(os.path.join(self.tmp.name, "p.sqlite"))
+        self.calls = []
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def context(self, recs, fine):
+        geos = {}
+        for k, x in (("near", 0.0), ("far", 400.0)):
+            geos[k] = sp.Geo(k, (x, 0.0), (x + 16.0, 0.0), (0.0, 1.0), -2.0, 2.0, {"wave": 9.0, "swell": 13.0, "phase": 0.0, "amp": 0.5})
+        ground = sp.Ground(fine, 0, 10, 40, 20, 8)
+        return types.SimpleNamespace(world={"rooms": {}}, ground=ground, geos=geos, by_key={k: {"key": k} for k in geos}, sides=recs,
+                                     trimmed={}, taken={}, towered={}, gate_yield=frozenset(), tower_gate=frozenset(), materials={},
+                                     index={}, walls={})
+
+    def module(self):
+        calls = self.calls
+
+        def candidates(c, key, given=()):
+            calls.append(key)
+            look = sk.look_of(["p", 1.0, c.sides[key]["look"], [1.0, 1.0, 1.0]])
+            p = types.SimpleNamespace(mesh="kit:wall", tint=(look << 8) | 3)
+            return {"stones": [p], "rec": c.sides[key], "given": list(given)}
+        return types.SimpleNamespace(candidates=candidates, box_of=sp.box_of, RUIN_MAKE={})
+
+    def run_memo(self, recs, fine):
+        c, mod = self.context(recs, fine), self.module()
+        memo = side_keys.Memo(self.store, code="c1")
+        memo.view(c, mod)
+        del self.calls[:]
+        out = memo.first(c, mod, sorted(c.geos))
+        return out, list(self.calls)
+
+    def test_reuse_and_recompute(self):
+        fine = np.zeros((160, 320), np.float32)
+        recs = {"near": {"look": "x"}, "far": {"look": "y"}}
+        sk.LOOKS[:] = []
+        cold, calls = self.run_memo(recs, fine)
+        self.assertEqual(calls, ["far", "near"])
+        cold_tints = {k: v["stones"][0].tint for k, v in cold.items()}
+        sk.LOOKS[:] = []
+        again, calls = self.run_memo(recs, fine)
+        self.assertEqual(calls, [])
+        self.assertEqual({k: v["stones"][0].tint for k, v in again.items()}, cold_tints)      # looks numbered as when computed
+        sk.LOOKS[:] = []
+        _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, fine)
+        self.assertEqual(calls, ["near"])
+        raised = fine.copy()
+        raised[80:90, 200:210] += 1.0      # land under "far"'s line (x 400..416: east 25..26, points 203-212; y 0: row 83)
+        sk.LOOKS[:] = []
+        _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
+        self.assertEqual(calls, ["far"])
+
+
+if __name__ == "__main__":
+    unittest.main()
