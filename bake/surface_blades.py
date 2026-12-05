@@ -411,7 +411,9 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
         fade = smoothstep(CRAG_CLEAR[0], CRAG_CLEAR[1], dist)
         hb = h[a:b].astype(np.float64)
         gy, gx = np.gradient(hb, UNIT)
-        steep = smoothstep(CRAG_STEEP[0], CRAG_STEEP[1], np.hypot(gx, gy))
+        # the slope eased over about a cell like the stony weight: read point by point it carried every bump of the land into the crags'
+        # amplitude (a third to whole from one point to the next), and the crags stood up as needles one point wide
+        steep = blur(smoothstep(CRAG_STEEP[0], CRAG_STEEP[1], np.hypot(gx, gy)), 3, passes=2)
         x = east_units(C.box, np.arange(columns))[None, :]
         z = -north_units(C.box, np.arange(a, b))[:, None]
         crag = np.zeros(hb.shape)
