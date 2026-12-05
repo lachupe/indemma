@@ -10,7 +10,7 @@ recomputes no spot):
                       of the shell's floor or rock cap over its plan point is above the arrow (clearance < 0: MAPEDIT.1260 118893, MAPEDIT.1262
                       118904, arrows in the stone). Shell rooms only (cave_shell.bin); a land room's arrow needs the land mesh, not read here;
   piece_into_neighbour the way piece's box (its record's `footprint`, RoomLayout.stairwell_rect()) crosses the rectangle of another room of the
-                      same frame and storey by more than PIECE_CROSS units on both axes (a ladder of the room north sticking through this room:
+                      same frame and storey by more than PIECE_CROSS units on both axes, a room that holds this room's whole rectangle aside (a ladder of the room north sticking through this room:
                       MAPEDIT.1211 109518).
 
 Reads the world's own files (ways.json.gz, edges.json.gz, cave_shell.bin) and the map. Writes nothing.
@@ -46,6 +46,7 @@ from bake.grid import CELL_UNITS as GRID  # noqa: E402
 ARROW_UP = 0.35          # units over the floor a way's arrow stands (map_room_view.gd: the point + Vector3.UP * 0.35)
 CAP_OVER = 6.0           # units over the floor, the highest a shell top counts as the ground of the way's cell
 PIECE_CROSS = 0.3        # units a piece's box must cross another room's rectangle on both axes to count
+ENCLOSE_SLACK = 0.01     # cells a room's rectangle may fall short of another's and count as drawn inside it (not a neighbour)
 FLAT = 0.4               # |normal's up| of a floor or cap triangle, at least
 FLOOR, WALLS, RIM_CAP, HIGH, DARK = 0, 1, 2, 3, 4
 
@@ -110,6 +111,14 @@ def tops_over(view, x, z, floor):
     return best
 
 
+def holds(outer, inner):
+    """Whether the rectangle `outer` (west, south, width, height, cells) holds `inner`'s whole, ENCLOSE_SLACK aside: a room drawn inside
+    another is no neighbour of it (piece_into_neighbour; WayRules.crossed_rooms(), FIX.930)."""
+    ow, os_, owd, oht = outer
+    kw, ks, kwd, kht = inner
+    return ow - ENCLOSE_SLACK <= kw and os_ - ENCLOSE_SLACK <= ks and ow + owd + ENCLOSE_SLACK >= kw + kwd and os_ + oht + ENCLOSE_SLACK >= ks + kht
+
+
 def census(world_dir, rooms=None, say=None):
     """{"counts": {class: rooms}, "rows": [...], "ends": n, "shell_ends": n, "plated_ends": n} over every vertical way end the records hold."""
     sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -160,10 +169,13 @@ def census(world_dir, rooms=None, say=None):
                                           "arrow": [round(ex, 2), round(ny, 2)]}})
         b = way_records.piece_box(direction, anchor, w.way_frame(k))
         hit = []
+        _f, kw, ks, kwd, kht, _st = w.rect[k]
         for o in w.by_frame.get((frame, storey), ()):
             if o == k:
                 continue
             _f, ow, os_, owd, oht, _st = w.rect[o]
+            if holds((ow, os_, owd, oht), (kw, ks, kwd, kht)):
+                continue
             ox0, oy0, ox1, oy1 = ow * GRID, os_ * GRID, (ow + owd) * GRID, (os_ + oht) * GRID
             if min(b[2], ox1) - max(b[0], ox0) > PIECE_CROSS and min(b[3], oy1) - max(b[1], oy0) > PIECE_CROSS:
                 hit.append(o)
@@ -184,6 +196,12 @@ def ceilings(path=RATCHET):
     with open(path, encoding="utf-8") as handle:
         most = json.load(handle).get("most", {})
     return {k: int(most.get(k, 0)) for k in GATED}
+
+
+def failing(path=RATCHET):
+    """The counts that fail above their ceiling without --gate (the ratchet's `fail`: FIX.930 piece_into_neighbour); the rest report only."""
+    with open(path, encoding="utf-8") as handle:
+        return set(json.load(handle).get("fail", []))
 
 
 def over(out, held):
@@ -214,7 +232,7 @@ def main(argv=None):
     out["seconds"] = round(time.time() - started, 1)
     if args.json:
         print(json.dumps(out, indent=1))
-        return 1 if args.gate and over(out, ceilings()) else 0
+        return 1 if any(args.gate or k in failing() for k, _n, _m in over(out, ceilings())) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
     for line in bands(out["counts"]):
         print("  " + line)
@@ -223,9 +241,10 @@ def main(argv=None):
         ids = sorted({r["room"] for r in out["rows"] if r["class"] == c}, key=lambda s: (len(s), s))
         print("%s: %s" % (c, " ".join(ids[:400]) + (" ..." if len(ids) > 400 else "")))
     rose = over(out, ceilings())
+    fail = failing()
     for k, n, most in rose:
-        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate else "WARNING", k, n, most))
-    return 1 if args.gate and rose else 0
+        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate or k in fail else "WARNING", k, n, most))
+    return 1 if any(args.gate or k in fail for k, _n, _m in rose) else 0
 
 
 if __name__ == "__main__":

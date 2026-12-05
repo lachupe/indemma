@@ -470,14 +470,11 @@ func press_alertness() -> void:
 		expect("alertness")
 
 func press_wimpy() -> void:
-	var to: int = wimpy_after()
-	if to < 0 or waiting("wimpy") or not allowed("wimpy", wimpy):
-		return
-	if dispatch("change wimpy %d" % to):
-		expect("wimpy")
+	ask_wimpy(wimpy_after())
 
-## `change wimpy N` for a wimpy chosen elsewhere (the hero's wimpy line dragged on the hit-point bar, UnitFrame),
-## asked of the action model and waited for like the pill's own click. Says whether it went.
+## `change wimpy N`, the one place it is written (facts row char.wimpy.ask): the pill's click, the hero's wimpy line
+## clicked or dragged on the hit-point bar (UnitFrame), `#change wimpy N` and the flee-at-once button; asked of the
+## action model and waited for. Says whether it went.
 func ask_wimpy(to: int) -> bool:
 	if to < 0 or waiting("wimpy") or not allowed("wimpy", wimpy):
 		return false

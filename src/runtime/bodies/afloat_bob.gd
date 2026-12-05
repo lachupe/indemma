@@ -14,7 +14,13 @@ var phase: float = 0.0
 func _ready() -> void:
 	phase = fposmod(global_position.x * 0.37 + global_position.z * 0.61, TAU)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.afloat_bob")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.afloat_bob")
+
+func process_frame_work(_delta: float) -> void:
 	var t: float = Time.get_ticks_msec() * 0.001 + phase
 	position.y = HEAVE * sin(t * 1.1)
 	rotation.z = ROLL * sin(t * 0.7)

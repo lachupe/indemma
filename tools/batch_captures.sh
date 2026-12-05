@@ -21,8 +21,9 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 out="${1:?give the output directory}"; shift
-renderer="fp"
+renderer=""
 if [[ "${1:-}" == fp || "${1:-}" == gl ]]; then renderer="$1"; shift; fi
+[[ -n "$renderer" ]] || { [[ "$(tools/game_renderer.sh)" == gl_compatibility ]] && renderer=gl || renderer=fp; }   # PERF.46: the game's own
 source ./map.conf; map="$MUME_MAP"   # the store's current map (map.conf, S1)
 only=""
 rest=()

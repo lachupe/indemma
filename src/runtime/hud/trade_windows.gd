@@ -472,7 +472,13 @@ func start_redraw() -> void:
 	set_process(true)
 
 ## An open shop's receipts count down, and its purse's dot ages.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.trade_windows")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.trade_windows")
+
+func process_frame_work(delta: float) -> void:
 	_since_redraw += delta
 	if _since_redraw >= REDRAW_S:
 		_since_redraw = 0.0

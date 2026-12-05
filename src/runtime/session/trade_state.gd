@@ -287,7 +287,13 @@ func offers(action: String) -> bool:
 	return supported and not unsupported.has(action)
 
 ## Gives up a request MMapper has not answered in time.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.trade_state")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.trade_state")
+
+func process_frame_work(_delta: float) -> void:
 	expire()
 
 func expire() -> void:

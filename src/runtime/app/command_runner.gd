@@ -312,6 +312,8 @@ func setup() -> void:
 		cells.run_cell = run_cell
 		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
 	ports.ui.hud.action_bar.engine = engine
+	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
+	ports.ui.hud.frame.run = func(command: String) -> void: run(command)
 	# The command line reads Escape before the explorer does (its own _input): it asks the contexts here.
 	ports.ui.console.dismiss_foreground = escape_contexts
 	_poll.name = "RulesPoll"

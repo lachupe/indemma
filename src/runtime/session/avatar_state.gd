@@ -190,7 +190,13 @@ func _ready() -> void:
 	set_process(not _dead_at.is_empty())
 
 ## A hold run out: the views read again.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.avatar_state")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.avatar_state")
+
+func process_frame_work(_delta: float) -> void:
 	expire()
 
 ## Drops the holds that ran out, and says so.
