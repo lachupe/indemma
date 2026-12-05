@@ -29,7 +29,7 @@ extends RefCounted
 
 ## The found layer's path, the lowest of MapOverlay.DEFAULTS since R.4's landing 4 (SpaceRulesLoad.for_load() reads it).
 const PATH: String = "res://data/overlays/found.json"
-## A find's fields for the matcher alone (same_family()): once a space has its stored id, renamed() (the file) and
+## A find's fields for the matcher alone (FoundMatch.same_family()): once a space has its stored id, renamed() (the file) and
 ## renamed_entries() (a load's spaces, the found tool's reference) leave them out, so the stored and the computed spaces
 ## are equal field by field (FIX.746: the rules' `family_read` made 40 fresh spaces read as changed).
 const MATCHER_ONLY: Array[String] = ["family_read"]
@@ -222,178 +222,7 @@ static func present(keys: Variant, catalogue: MapCatalogue) -> Array[String]:
 
 # --- The matcher (section 3) ----------------------------------------------------------------------------------------
 
-## Gives each of a run's finds its stored id, by their members (FEAT.83 step 4: an id holds no room, DESIGN 2.4). `finds`
-## are by today's id (as SpaceRules names them: minted from the name), each with its `rooms` (keys), its `front` (the main
-## way, "<outside room> <direction>"), its `family` and its `parent` by today's id; `stored` is the found file.
-## `reserved` are ids used elsewhere that a new find must not take (a hand layer's own ids). Only stored spaces of
-## `origin: "rule"` (or none said) take part. In order:
-##   1. exact: a find and a stored space of the same front way and family (what the rules' id said before step 4), with
-##      Jaccard(members) >= SpaceIds.KEEP_SHARE or the find holding PART_SHARE of the stored space's rooms (a space grown round
-##      its old rooms, as S-18's places are), the highest Jaccard first;
-##   2. overlap: every other pair sharing a member is scored J (+FRONT_BONUS for the same front way) and taken greedily,
-##      highest first, ties to the lower stored id and then the lower find id; a pair matches when J >= SpaceIds.KEEP_SHARE, or
-##      J >= FRONT_SHARE with the same front way. Each find and each stored space once, so of a split the larger part
-##      keeps the id and of a merge the larger part gives it;
-##   3. split and merge below SpaceIds.KEEP_SHARE: of the pairs left, by overlap, largest first, one whose smaller side lies
-##      PART_SHARE inside the larger and covers PART_LEAST of it matches ("split" where the find is the smaller,
-##      "merge" where it is the larger);
-##   4. new: today's id, unless it is stored, retired, reserved or given already this run: then `#2`, `#3` ... on its
-##      base (a `#n` it carries replaced), the first free. Ids are never reused. With `mint` (a found file of schema 4),
-##      mint.call(today's id, the ids taken) gives it instead;
-##   5. gone: a stored space no find matched.
-## Returns {"ids": {today: id}, "how": {today: exact|overlap|split|merge|new}, "gone": [stored ids], "into": {gone id:
-## the id now holding most of its rooms}, "from": {new id: the stored id it split from}, "parents": {id: parent id},
-## "families": {id: family} for every stored id kept (stored_family()): a space keeps its family with its id}.
-static func match_ids(finds: Dictionary, stored: Dictionary, reserved: Array = [], mint: Callable = Callable()) -> Dictionary:
-	var spaces: Dictionary = stored.get("spaces", {})
-	var olds: Array[String] = []
-	for id: Variant in spaces:
-		if str((spaces[id] as Dictionary).get("origin", "rule")) == "rule":
-			olds.append(str(id))
-	olds.sort()
-	var news: Array[String] = []
-	for id: Variant in finds:
-		news.append(str(id))
-	news.sort()
-	var old_sets: Dictionary[String, Dictionary] = {}
-	for id: String in olds:
-		old_sets[id] = member_set(spaces[id])
-	var new_sets: Dictionary[String, Dictionary] = {}
-	for id: String in news:
-		new_sets[id] = member_set(finds[id])
-	var ids: Dictionary = {}
-	var how: Dictionary = {}
-	var used: Dictionary[String, String] = {}
-	# 1. Exact: the same front way and family, through the stored spaces by their front ways.
-	var by_front: Dictionary[String, Array] = {}
-	for s: String in olds:
-		var way: String = front_way(spaces[s])
-		if not way.is_empty():
-			if not by_front.has(way):
-				by_front[way] = []
-			by_front[way].append(s)
-	for n: String in news:
-		var best: String = ""
-		var best_share: float = -1.0
-		for s: Variant in by_front.get(front_way(finds[n]), []):
-			if used.has(str(s)) or not same_family(finds[n], str(s), spaces[s]):
-				continue
-			var share: float = jaccard(new_sets[n], old_sets[str(s)])
-			if (share >= SpaceIds.KEEP_SHARE or inside(old_sets[str(s)], new_sets[n]) >= PART_SHARE) and share > best_share:
-				best = str(s)
-				best_share = share
-		if not best.is_empty():
-			ids[n] = best
-			how[n] = "exact"
-			used[best] = n
-	# 2. Overlap: the pairs that share a member, through an index of the stored spaces by room.
-	var holders: Dictionary[String, Array] = {}
-	for s: String in olds:
-		if used.has(s):
-			continue
-		for room: String in old_sets[s]:
-			if not holders.has(room):
-				holders[room] = []
-			holders[room].append(s)
-	var pairs: Array[Dictionary] = []
-	for n: String in news:
-		if ids.has(n):
-			continue
-		var met: Dictionary[String, bool] = {}
-		for room: String in new_sets[n]:
-			for s: Variant in holders.get(room, []):
-				met[str(s)] = true
-		for s: String in met:
-			var shared: int = overlap(new_sets[n], old_sets[s])
-			var union: int = new_sets[n].size() + old_sets[s].size() - shared
-			var share: float = float(shared) / float(maxi(union, 1))
-			var same_front: bool = front_way(finds[n]) != "" and front_way(finds[n]) == front_way(spaces[s])
-			pairs.append({"n": n, "s": s, "shared": shared, "share": share, "front": same_front,
-				"score": share + (FRONT_BONUS if same_front else 0.0)})
-	pairs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if not is_equal_approx(float(a["score"]), float(b["score"])):
-			return float(a["score"]) > float(b["score"])
-		if a["s"] != b["s"]:
-			return str(a["s"]) < str(b["s"])
-		return str(a["n"]) < str(b["n"]))
-	for pair: Dictionary in pairs:
-		var n: String = pair["n"]
-		var s: String = pair["s"]
-		if ids.has(n) or used.has(s):
-			continue
-		if float(pair["share"]) >= SpaceIds.KEEP_SHARE or (float(pair["share"]) >= FRONT_SHARE and bool(pair["front"])):
-			ids[n] = s
-			how[n] = "overlap"
-			used[s] = n
-	# 3. Split and merge below SpaceIds.KEEP_SHARE, the largest overlap first.
-	pairs.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		if int(a["shared"]) != int(b["shared"]):
-			return int(a["shared"]) > int(b["shared"])
-		if bool(a["front"]) != bool(b["front"]):
-			return bool(a["front"])
-		if a["s"] != b["s"]:
-			return str(a["s"]) < str(b["s"])
-		return str(a["n"]) < str(b["n"]))
-	for pair: Dictionary in pairs:
-		var n: String = pair["n"]
-		var s: String = pair["s"]
-		if ids.has(n) or used.has(s):
-			continue
-		var shared: float = float(pair["shared"])
-		var in_old: float = shared / float(maxi(new_sets[n].size(), 1))
-		var in_new: float = shared / float(maxi(old_sets[s].size(), 1))
-		if (in_old >= PART_SHARE and in_new >= PART_LEAST) or (in_new >= PART_SHARE and in_old >= PART_LEAST):
-			ids[n] = s
-			how[n] = "split" if new_sets[n].size() < old_sets[s].size() else "merge"
-			used[s] = n
-	# 4. New, on ids nothing has used.
-	var taken: Dictionary[String, bool] = {}
-	for id: Variant in spaces:
-		taken[str(id)] = true
-	for id: Variant in stored.get("retired", []):
-		taken[str(id)] = true
-	for id: Variant in reserved:
-		taken[str(id)] = true
-	var from: Dictionary = {}
-	for n: String in news:
-		if ids.has(n):
-			continue
-		# A found file of schema 4 (FEAT.83) mints a new space's id from its name (SpaceIds.mint(), the caller's `mint`).
-		var id: String = str(mint.call(n, taken)) if mint.is_valid() else fresh_id(n, taken)
-		taken[id] = true
-		ids[n] = id
-		how[n] = "new"
-		# A part of a stored space that kept its id elsewhere: where it came from, for the review.
-		var best: String = most_shared(new_sets[n], old_sets, used.keys())
-		if not best.is_empty():
-			from[id] = best
-	# 5. Gone, and where most of each one's rooms went.
-	var gone: Array = []
-	var into: Dictionary = {}
-	var final_sets: Dictionary[String, Dictionary] = {}
-	for n: String in news:
-		final_sets[str(ids[n])] = new_sets[n]
-	for s: String in olds:
-		if used.has(s):
-			continue
-		gone.append(s)
-		var best: String = most_shared(old_sets[s], final_sets, final_sets.keys())
-		if not best.is_empty():
-			into[s] = best
-	var parents: Dictionary = {}
-	var families: Dictionary = {}
-	for n: String in news:
-		var parent: String = str((finds[n] as Dictionary).get("parent", ""))
-		parents[ids[n]] = str(ids.get(parent, parent)) if not parent.is_empty() else ""
-		if how[n] != "new":
-			families[ids[n]] = FoundFamily.refine(stored_family(spaces[ids[n]]), str((finds[n] as Dictionary).get("family_read", "")))
-	return {"ids": ids, "how": how, "gone": gone, "into": into, "from": from, "parents": parents, "families": families}
-
-## The `family` a stored space keeps (FEAT.83): its own, which every stored space says since the rekey; "" for none.
-static func stored_family(stored: Dictionary) -> String:
-	return str(stored.get("family", ""))
-
-## The finds under the ids `matched` (match_ids()) gave them, each `parent` by its matched id and with the family its
+## The finds under the ids `matched` (FoundMatch.match_ids()) gave them, each `parent` by its matched id and with the family its
 ## stored id keeps (refined by the find's words, FoundFamily.refine()): the spaces of the next found file. A find's
 ## `family_read` (what its words said, for the matcher) is not stored.
 static func renamed(finds: Dictionary, matched: Dictionary) -> Dictionary:
@@ -413,7 +242,7 @@ static func renamed(finds: Dictionary, matched: Dictionary) -> Dictionary:
 		result[id] = entry
 	return result
 
-## What renames an id of a layout or of the rules' result to the one `matched` (match_ids()) gave it: a Callable
+## What renames an id of a layout or of the rules' result to the one `matched` (FoundMatch.match_ids()) gave it: a Callable
 ## func(String) -> String. `portable` turns the id into the form `matched` was made in, and `bind` the matched id back
 ## (the found tool's file form and SpaceIds.bound_space_id(); none where `matched` was made on map ids already, as
 ## SpaceRulesLoad.adopt_found_ids() makes it). An id `matched` keeps, or does not know, comes back as it is.
@@ -435,7 +264,7 @@ static func renamer(matched: Dictionary, portable: Callable = Callable(), bind: 
 		return memo[id]
 
 ## The rules' `entries` (SpaceRules.entries, by StringName id) under the ids `rename` (renamer()) gives them, each
-## `parent_id` renamed too and the `family` `families` keeps for its new id (match_ids()' "families", by the ids
+## `parent_id` renamed too and the `family` `families` keeps for its new id (FoundMatch.match_ids()' "families", by the ids
 ## `rename` gives), in the same order, without the matcher's fields (MATCHER_ONLY); each entry a shallow copy, the given
 ## ones left as they were.
 static func renamed_entries(entries: Dictionary, rename: Callable, families: Dictionary = {}) -> Dictionary:
@@ -502,15 +331,6 @@ static func jaccard(a: Dictionary, b: Dictionary) -> float:
 static func front_way(entry: Dictionary) -> String:
 	return str(entry["front"]) if entry.get("front") is String else ""
 
-## Whether a find and the stored space `id` are of one family (stored_family()); a find that says none is of any. Both are
-## compared as the find's words refine them (its `family_read`, FoundFamily.refine()): a stored house the words now call a den
-## is the den's, and keeps its id (FIX.664).
-static func same_family(find: Dictionary, id: String, space: Dictionary) -> bool:
-	if not find.has("family"):
-		return true
-	var said: String = str(find.get("family_read", ""))
-	return FoundFamily.refine(str(find["family"]), said) == FoundFamily.refine(stored_family(space), said)
-
 ## Of `candidates` (ids of `sets`), the one sharing most members with `members`, ties to the lower id; "" for none.
 static func most_shared(members: Dictionary, sets: Dictionary, candidates: Array) -> String:
 	var best: String = ""
@@ -548,46 +368,11 @@ static func land_stamp(dir: String = "") -> String:
 			sums.append(name + ":" + FileAccess.get_md5(path))
 	return "none" if sums.is_empty() else ";".join(sums).md5_text().left(12)
 
-## The answers of `layout`'s placement searches, by space id as `portable` turns a layout's id into a file's, as
-## found_land.json's `spaces` keep them: for a space entered across a side, the fit search's rectangle
-## (LayoutPlacement.place(): [left, right, deep, free], or [] where no column beside the front room was free) with its
-## scale for the reader, with its `was`, what the load checks the answer still applies to (placed_holds()). A space entered
-## up or down keeps nothing here: its two way spots are the way records' (fact way.vertical, WayRecords through
-## RoomLayout.placed_ways()), read by every load and relayout alike, never a copy of them.
-static func placements(layout: MapLayout, portable: Callable) -> Dictionary:
-	var answers: Dictionary = {}
-	for id: StringName in layout.fit_answers:
-		var fit: Array = layout.fit_answers[id]["fit"]
-		var placed: Dictionary = {"by": "fit", "fit": fit.duplicate(), "was": placed_was(layout, layout.space(id))}
-		if fit.size() == 4:
-			placed["scale"] = snappedf(float(layout.fit_answers[id]["scale"]), 0.001)
-		answers[str(portable.call(str(id)))] = placed
-	return answers
-
-## What a stored placement answer applies to (placements(), placed_holds()): the cell of the room its main way is taken
-## from (`front`), in its frame, the side or the way it is entered by, how many rooms the space has, and its box.
-static func placed_was(layout: MapLayout, record: Dictionary) -> Dictionary:
-	var front_room: String = SpaceEntries.front_room(record)
-	var cell: Vector3i = layout.cell_of(front_room)
-	var low: Vector3i = (record.get("box", {}) as Dictionary).get("low", Vector3i.ZERO)
-	var high: Vector3i = (record.get("box", {}) as Dictionary).get("high", Vector3i.ZERO)
-	var was: Dictionary = {"front": [cell.x, cell.y, cell.z], "rooms": (record.get("members", []) as Array).size(),
-		"box": [[low.x, low.y, low.z], [high.x, high.y, high.z]]}
-	if SpaceEntries.front_stair(record).is_empty():
-		was["side"] = SpaceEntries.front_side(record)
-	else:
-		was["way"] = SpaceEntries.front_stair(record)
-	return was
-
-## Whether a stored answer's `was` holds for the space as the layout has it now (placed_was()).
-static func placed_holds(layout: MapLayout, record: Dictionary, placed: Dictionary) -> bool:
-	return OverlayIO.same(placed.get("was"), placed_was(layout, record))
-
 ## The shipped answers file's name, in the bake folder (BakeFolder.folder()): found_land.json, a bake OUTPUT of the world pack.
 const LAND_FILE: String = "found_land.json"
 const LAND_FORMAT: int = 1
 
-## found_land.json for `answers` (placements()): the baked land it was searched on (land_stamp()),
+## found_land.json for `answers` (FoundMatch.placements()): the baked land it was searched on (land_stamp()),
 ## the statements of the layers it was made with (placement_inputs(), `placements`, read by the editor's relayout), and each
 ## space's answer by its file id. Land-dependent, so it is written after the bake and never lives in found.json.
 static func land_file(answers: Dictionary, inputs: String, land: String) -> Dictionary:
@@ -621,7 +406,7 @@ static func write_land(dir: String, file: Dictionary) -> Error:
 ## The placement answers found_land.json keeps (overlay.found_land), for a load whose rule's moves are `moves` (RoomPositions.stored_moves()),
 ## as MapLayout.found_placed takes them: {"state", "why", "warn", "fits": {space id: placed}}, bound to map ids, the state one of
 ##   "stored"    the moves are stored and found.json was run with step 6: the searches are skipped where a space's `was`
-##               holds (placed_holds()), whatever the layers say since (TODO 2.22: found.json is frozen base data; a
+##               holds (FoundMatch.placed_holds()), whatever the layers say since (TODO 2.22: found.json is frozen base data; a
 ##               stored answer that no longer fits fails its own space's `was` and that space is searched);
 ##   "live"      the moves are worked out live, or, with `live_edits` (the editor's relayout), the edited layer says
 ##               anything otherwise than found.json's placements were made with: the searches run, as before;

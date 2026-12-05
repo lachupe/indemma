@@ -42,7 +42,7 @@ func item_in(items: Array[Dictionary], id: String) -> Dictionary:
 
 func first_of(items: Array[Dictionary], kind: String) -> String:
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == kind:
+		if PropNames.kind_of(str(item["prop"])) == kind:
 			return str(item["id"])
 	return ""
 
@@ -474,7 +474,7 @@ func check_fingerprints(editor: OverlayEditor, map: MapCatalogue, overlay: MapOv
 	editor.adopt_stale("4")
 	check(overlay.stale_edits(map, "4").is_empty() and bool(item_in(overlay.room_items(map, "4"), chest)["by_hand"]),
 		"Keeping it applies it to the chest the id names now")
-	overlay.data["rooms"]["4"]["baked_props"] = layer.filter(func(item: Dictionary) -> bool: return RoomProps.kind_of(str(item["prop"])) != "chest")
+	overlay.data["rooms"]["4"]["baked_props"] = layer.filter(func(item: Dictionary) -> bool: return PropNames.kind_of(str(item["prop"])) != "chest")
 	overlay.forget_resolved()
 	stale = overlay.stale_edits(map, "4")
 	check(stale.size() == 1 and stale[0]["state"] == "missing", "A change whose id names nothing is caught too: " + str(stale))

@@ -120,7 +120,7 @@ static func bridge_is_the_arch(catalogue: MapCatalogue, overlay: MapOverlay, id:
 	if catalogue.layout != null and not LayoutLand.deck_over(catalogue.layout, id).is_empty():
 		return true
 	for item: Dictionary in overlay.room_items(catalogue, id, false):
-		if RoomProps.kind_of(str(item["prop"])) == "bridge":
+		if PropNames.kind_of(str(item["prop"])) == "bridge":
 			return true
 	return false
 

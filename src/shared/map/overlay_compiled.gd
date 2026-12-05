@@ -9,7 +9,7 @@ const MERGE_CODE: Array[String] = ["res://src/shared/map/overlay_compiled.gd", "
 	"res://src/shared/map/map_overlay.gd", "res://src/shared/map/overlay_keys.gd", "res://src/shared/map/overlay_schema.gd",
 	"res://src/shared/map/space_schema.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/found_layer.gd",
 	"res://src/shared/map/overlay_provenance.gd", "res://src/shared/map/room_key.gd", "res://src/shared/map/map_catalogue.gd",
-	"res://bake/rooms/room_props.gd", "res://src/shared/core/json_file.gd", "res://src/shared/core/load_product.gd"]
+	"res://src/shared/map/prop_names.gd", "res://src/shared/core/json_file.gd", "res://src/shared/core/load_product.gd"]
 const RELEASE_FIELDS: Array[String] = ["version", "layers_named"]
 const BOUND_GROUPS: Array[String] = ["rooms", "spaces"]
 

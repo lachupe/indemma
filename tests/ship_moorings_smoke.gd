@@ -181,7 +181,7 @@ func check_ferry(catalogue: MapCatalogue) -> void:
 			return
 	check(layout.cell_of(FERRY) == layout.cell_of(FERRY_RIVER) and layout.frame_of(FERRY) == MapLayout.WORLD,
 		"The ferry (111275) stands in the Anduin's cell (98125): %s, the river %s" % [layout.cell_of(FERRY), layout.cell_of(FERRY_RIVER)])
-	check(LayoutLand.river_under(layout, FERRY) == FERRY_RIVER, "The Anduin (98125) runs under the ferry's deck: %s" % LayoutLand.river_under(layout, FERRY))
+	check(MapLayout.river_under(layout, FERRY) == FERRY_RIVER, "The Anduin (98125) runs under the ferry's deck: %s" % MapLayout.river_under(layout, FERRY))
 	check(layout.centre_of("98121").is_equal_approx(layout.centre_of(FERRY) + Vector2(-1, 0))
 			and layout.centre_of("98049").is_equal_approx(layout.centre_of(FERRY) + Vector2(1, 0)),
 		"Its banks meet it west and east: %s, %s, the ferry %s" % [layout.centre_of("98121"), layout.centre_of("98049"), layout.centre_of(FERRY)])

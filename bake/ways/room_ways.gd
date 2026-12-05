@@ -476,11 +476,3 @@ static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String)
 	if terrain in ["CITY", "INDOORS"] or catalogue == null:
 		return false
 	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
-
-static func valid_ways(value: Variant) -> bool:
-	if not value is Dictionary:
-		return false
-	for key: Variant in value:
-		if not key in ["up", "down"] or not value[key] in WayShape.KINDS:
-			return false
-	return true

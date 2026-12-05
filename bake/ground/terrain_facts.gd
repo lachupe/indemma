@@ -114,7 +114,7 @@ static func way_room(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	var cell: Vector3i = layout.cell_of(id)
 	return cell.z == 0 and layout.rooms_at(MapLayout.WORLD, cell).size() == 1 and not layout.is_bridge(id) and not layout.is_deck(id) \
-		and LayoutLand.river_under(layout, id).is_empty() and LayoutLand.under_bridge(layout, id).is_empty()
+		and MapLayout.river_under(layout, id).is_empty() and LayoutLand.under_bridge(layout, id).is_empty()
 
 static func way_marked(entry: Dictionary) -> bool:
 	return "ROAD" in (entry.get("flags", []) as Array)

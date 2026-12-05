@@ -4,7 +4,6 @@ extends RefCounted
 
 const GEM_WALL_KINDS: Array[String] = ["palisade", "town_wall"]
 const GEM_WALL_STEP: Dictionary = {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
-const RULES_PATH: String = "res://data/props/rules.json"
 
 const BUILT: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "CITY"]
 const SOURCES: Array[String] = ["name", "contents", "description", "note"]
@@ -12,11 +11,6 @@ const CONTEXT: int = 40
 
 const DIRECTION_PATTERN: String = "(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])"
 const DIRECTION_REACH: int = 48
-const DOORWAY_KINDS: Array[String] = ["archway", "portcullis"]
-const WAY_ONLY_KINDS: Array[String] = ["portcullis"]
-static func side_owned(name: String) -> bool:
-	var kind: String = kind_of(name)
-	return kind in WAY_ONLY_KINDS or (kind in DOORWAY_KINDS and not side_of(name).is_empty())
 
 const LEADS_BREAKS: Array[String] = [" and ", "; ", " while ", " whereas ", " but ", " where ", " which "]
 const LEADS_REACH: int = 60
@@ -24,8 +18,6 @@ const NAME_STOPWORDS: Array[String] = ["room", "rooms", "the", "and", "with", "i
 
 static var error: String = ""
 static var _loaded: bool = false
-static var _kinds: Dictionary = {}
-static var _limits: Dictionary = {"max_props": 6, "max_same": 2}
 static var loadflags_off: Array[String] = []
 static var _rules: Array[Dictionary] = []
 static var _variant_rules: Array[Dictionary] = []
@@ -46,18 +38,16 @@ static func _read_rules() -> bool:
 		"through": WordLists.rx("room_props.THROUGH_PATTERN"),
 		"placed": WordLists.rx("room_props.PLACED_PATTERN"),
 	}
-	var parsed: Variant = JsonFile.read_quiet(RULES_PATH) if FileAccess.file_exists(RULES_PATH) else null
+	var parsed: Variant = JsonFile.read_quiet(PropNames.RULES_PATH) if FileAccess.file_exists(PropNames.RULES_PATH) else null
 	if not parsed is Dictionary:
-		error = "Invalid prop rules: " + RULES_PATH
+		error = "Invalid prop rules: " + PropNames.RULES_PATH
 		push_error(error)
 		return false
 	var data: Dictionary = parsed
 	if int(data.get("schema", 0)) != 1:
-		error = "Expected prop rules schema 1 in " + RULES_PATH
+		error = "Expected prop rules schema 1 in " + PropNames.RULES_PATH
 		push_error(error)
 		return false
-	_kinds = data.get("kinds", {})
-	_limits.merge(data.get("limits", {}), true)
 	loadflags_off.clear()
 	for flag: Variant in data.get("loadflags_off", []):
 		loadflags_off.append(str(flag))
@@ -96,7 +86,7 @@ static func compile_rule(raw: Variant) -> Dictionary:
 		"patterns": {},
 	}
 	for name: Variant in rule["props"]:
-		if not _kinds.has(kind_of(str(name))):
+		if not PropNames.kinds().has(PropNames.kind_of(str(name))):
 			push_error("Prop rule %s names unknown kind %s" % [id, name])
 			return {}
 	if source.has("appearance"):
@@ -130,30 +120,12 @@ static func compile_rule(raw: Variant) -> Dictionary:
 		return {}
 	return rule
 
-static func kinds() -> Dictionary:
-	load_rules()
-	return _kinds
-
 static func rule_pattern(id: String, source: String) -> RegEx:
 	load_rules()
 	for rule: Dictionary in _rules:
 		if str(rule["id"]) == id:
 			return (rule["patterns"] as Dictionary).get(source) as RegEx
 	return null
-
-static func limits() -> Dictionary:
-	load_rules()
-	return _limits
-
-static func kind_of(name: String) -> String:
-	return name.get_slice("@", 0).get_slice(":", 0)
-
-static func appearance_of(name: String) -> String:
-	var base: String = name.get_slice("@", 0)
-	return base.get_slice(":", 1) if base.contains(":") else ""
-
-static func side_of(name: String) -> String:
-	return name.get_slice("@", 1) if name.contains("@") else ""
 
 static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kind: String, spec: Dictionary, toward: String) -> bool:
 	var side: int = MapPresentation.SIDES.find(toward)
@@ -163,7 +135,7 @@ static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var facing: String = MapPresentation.SIDES[(side + 2) % 4]
 	for other: Variant in across:
 		if str(other) != id and int(str(other)) < int(id) and overlay.room_props(catalogue, str(other)).any(
-				func(name: Variant) -> bool: return kind_of(str(name)) == kind and side_of(str(name)) == facing):
+				func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == kind and PropNames.side_of(str(name)) == facing):
 			return true
 	var style: String = str(spec["edge"])
 	return str(MapPresentation.side_style(catalogue, overlay, id, side, across, str(MapPresentation.SIDE_STYLE_KIND[style])).get("kind", "")) == style
@@ -181,22 +153,6 @@ static func walled_across(catalogue: MapCatalogue, id: String, kind: String, sid
 					return true
 	return false
 
-static func names(records: Array[Dictionary]) -> Array[String]:
-	var result: Array[String] = []
-	for record: Dictionary in records:
-		result.append(name_of(record))
-	return result
-
-static func name_of(record: Dictionary) -> String:
-	var name: String = str(record["kind"])
-	var appearance: String = str(record.get("appearance", ""))
-	if not appearance.is_empty():
-		name += ":" + appearance
-	var side: String = str(record.get("side", ""))
-	if not side.is_empty():
-		name += "@" + side
-	return name
-
 static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	if not load_rules():
@@ -207,7 +163,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 	var mobflags: Array = catalogue.rooms[id]["fields"].get("mobflag", [])
 	var counts: Dictionary[String, int] = {}
 	var drawn_elsewhere: Dictionary[String, bool] = {}
-	var cap: int = int(_limits["max_props"])
+	var cap: int = int(PropNames.limits()["max_props"])
 	for rule: Dictionary in _rules:
 		if not applies(rule, terrain):
 			continue
@@ -263,13 +219,13 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 		for firing: Array in firings:
 			var evidence: String = firing[1]
 			for name: Variant in rule["props"]:
-				var kind: String = kind_of(str(name))
-				var appearance: String = appearance_of(str(name))
+				var kind: String = PropNames.kind_of(str(name))
+				var appearance: String = PropNames.appearance_of(str(name))
 				if appearance.is_empty() and rule["appearance"] != null:
 					var seen: RegExMatch = (rule["appearance"] as RegEx).search(evidence)
 					if seen != null:
 						appearance = seen.get_string(1)
-				var spec: Dictionary = _kinds[kind]
+				var spec: Dictionary = PropNames.kinds()[kind]
 				var sided: bool = bool(spec.get("sided", false))
 				var where: Dictionary = firing[3] if firing.size() > 3 else {}
 				var sides: Array[String] = []
@@ -277,7 +233,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 					for side: String in firing[2]:
 						if exits_towards(catalogue, id, side):
 							sides.append(side)
-				if sides.is_empty() and kind in DOORWAY_KINDS and bool(where.get("leads", false)):
+				if sides.is_empty() and kind in PropNames.DOORWAY_KINDS and bool(where.get("leads", false)):
 					var way: String = doorway_side(catalogue, id, where)
 					var outcome: String = "doorway: on its side"
 					if way.is_empty():
@@ -299,7 +255,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 				if sides.is_empty():
 					sides.append("")
 				for side: String in sides:
-					var allowed: int = int(_kinds[kind].get("max", _limits["max_same"]))
+					var allowed: int = int(PropNames.kinds()[kind].get("max", PropNames.limits()["max_same"]))
 					if counts.get(kind, 0) >= allowed:
 						break
 					counts[kind] = counts.get(kind, 0) + 1

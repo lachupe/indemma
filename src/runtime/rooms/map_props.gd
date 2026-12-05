@@ -88,8 +88,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			continue
 		if not hosts.has(str(item["prop"])):
 			hosts[str(item["prop"])] = laid
-		var laid_kind: String = RoomProps.kind_of(str(item["prop"]))
-		var footprint: Array[Vector3] = PropSlots.footprints(RoomProps.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
+		var laid_kind: String = PropNames.kind_of(str(item["prop"]))
+		var footprint: Array[Vector3] = PropSlots.footprints(PropNames.kinds().get(laid_kind, {}), {"position": laid.position, "yaw": laid.rotation.y})
 		taken.append_array(footprint)
 		firm.append_array(footprint)
 		records.append({"name": item["prop"], "kind": laid_kind, "position": laid.position, "yaw": laid.rotation.y,
@@ -113,11 +113,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		for index: int in range(items.size()):
 			if items[index].has("art"):
 				continue
-			if items[index].has("at") == fixed and (fixed or RoomProps.kind_of(str(items[index]["prop"])) != PropWallArt.MURAL):
+			if items[index].has("at") == fixed and (fixed or PropNames.kind_of(str(items[index]["prop"])) != PropWallArt.MURAL):
 				order.append(index)
 	# The wall art last: it takes the stretch of wall nothing stands in front of (fresco_slot()).
 	for index: int in range(items.size()):
-		if not items[index].has("at") and not items[index].has("art") and RoomProps.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:
+		if not items[index].has("at") and not items[index].has("art") and PropNames.kind_of(str(items[index]["prop"])) == PropWallArt.MURAL:
 			order.append(index)
 	# What the words put on another thing of the room (a baked prop's `on`, FIX.786) goes down after its host has stood.
 	var hosts_first: Array[int] = []
@@ -137,9 +137,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		var item: Dictionary = items[index]
 		var name: String = item["prop"]
 		var seeded: bool = item["origin"] == "seeded"
-		var kind: String = name if seeded else RoomProps.kind_of(name)
+		var kind: String = name if seeded else PropNames.kind_of(name)
 		# An archway or a portcullis named on a side is the side's own look (RoomArches), never a prop standing in the room (FEAT.144 T2).
-		if not seeded and RoomProps.side_owned(name):
+		if not seeded and PropNames.side_owned(name):
 			fates[str(item["id"])] = "a side's own arch or portcullis, not a prop"
 			continue
 		# Drawn as a part of what carries it (the body under the gallows' noose), not on a place of its own.
@@ -148,14 +148,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			fates[str(item["id"])] = "drawn as a part of what carries it"
 			continue
 		var size: float = float(item.get("scale", 1.0))
-		var spec: Dictionary = PropLooks.piece_spec(name, float(item.get("height", 1.0)), ground) if seeded else RoomProps.kinds().get(kind, {})
+		var spec: Dictionary = PropLooks.piece_spec(name, float(item.get("height", 1.0)), ground) if seeded else PropNames.kinds().get(kind, {})
 		if spec.is_empty():
 			fates[str(item["id"])] = "no kind spec for %s" % name
 			continue
 		# A kind that is another thing under a roof or rock (its `indoor`): a lamp is a post beside the way in a street
 		# and a lantern hung at a wall in a house or a cave.
 		if not seeded:
-			spec = PropSlots.under_roof(spec, room.sky, PropLooks.culture_appearance(spec, RoomProps.appearance_of(name), room.things_culture))
+			spec = PropSlots.under_roof(spec, room.sky, PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture))
 			# The kit-trees trial (NatureKit.tree_trial(), off as shipped): a `tree` in its one wood is a kit's tree.
 			spec = NatureKit.trial_spec(kind, spec, room.id)
 		if not is_equal_approx(size, 1.0):
@@ -167,7 +167,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			spec = spec.duplicate()
 			var with: Array = (spec.get("pieces", []) as Array).duplicate()
 			for carried_kind: Variant in carries:
-				with.append_array(((RoomProps.kinds()[kind] as Dictionary)["carries"] as Dictionary)[carried_kind].get("pieces", []))
+				with.append_array(((PropNames.kinds()[kind] as Dictionary)["carries"] as Dictionary)[carried_kind].get("pieces", []))
 			spec["pieces"] = with
 		# FIX.786: a thing the words put on another of the room's things (its `on`: the lantern on 116785's mine cart) stands on that
 		# thing's top in its kind's `on_top` form, neither set along the walls nor hung, where its host stood and the top holds it
@@ -182,8 +182,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# else the side or the corner named (`lumber@north`, `pot@southeast`) is where in the room it stands, as the
 		# room's words put it ("charred pieces of lumber lie against the northern wall"): toward_slots().
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
-		var side: int = BakedRooms.SIDES.find(RoomProps.side_of(name)) if way else -1
-		var toward: String = "" if way or seeded else RoomProps.side_of(name)
+		var side: int = BakedRooms.SIDES.find(PropNames.side_of(name)) if way else -1
+		var toward: String = "" if way or seeded else PropNames.side_of(name)
 		# What the words set out as architecture (a kind's `arranged`: columns) stands as they say, as many as they say
 		# (arrange()), under the first of the kind's items; the others of the kind are part of it. A hand's place stays.
 		if not seeded and spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])) and not item.has("at") and on_host.is_empty():
@@ -202,7 +202,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# A way through on a side, or an edge thing the words put on one (RoomProps.edge_shared(): a palisade), is one thing
 		# between two rooms, and both rooms' words may name it. The lower-numbered room builds it, as shared walls are owned
 		# (an edge thing not where its side is drawn as it); the other room lists it as shared and builds nothing.
-		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or RoomProps.edge_shared(catalogue, overlay, room.id, kind, spec, toward) or RoomProps.walled_across(catalogue, room.id, kind, RoomProps.side_of(name)):
+		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or RoomProps.edge_shared(catalogue, overlay, room.id, kind, spec, toward) or RoomProps.walled_across(catalogue, room.id, kind, PropNames.side_of(name)):
 			shared.append(name)
 			fates[str(item["id"])] = "shared: built by the neighbouring room"
 			continue
@@ -265,9 +265,9 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		if item.has("facing") and place_kind != "span":
 			slot["yaw"] = Compass.yaw_of(float(item["facing"]))
 		ArchBearing.face_loose(slot, spec, item, place_kind, catalogue, room.id)
-		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, RoomProps.appearance_of(name), room.things_culture)
+		var appearance: String = "" if seeded else PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 		# A kind whose look goes by what the room says of it and who built the place (its `facets`: a statue).
-		if not seeded and RoomProps.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
+		if not seeded and PropNames.appearance_of(name).is_empty() and spec.get("facets") is Dictionary:
 			appearance = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
 		# A bridge whose own words name no material takes the one the rooms at its ends give it (banks_look()).
 		if appearance.is_empty() and not seeded and kind in PropLooks.BRIDGE_KINDS:
@@ -300,7 +300,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			# No wall in the room: the kind as it stands by itself (its `standing`: a torch a brazier on the ground, a
 			# hanged body its gibbet, ivy a clump on the ground, a banner its pole), where it has such a form.
 			if slot.is_empty():
-				var alone: Dictionary = standing(RoomProps.kinds().get(kind, {}), spec)
+				var alone: Dictionary = standing(PropNames.kinds().get(kind, {}), spec)
 				if alone.is_empty():
 					fates.erase(str(item["id"]))
 					PropAmounts.unplaced(item, name, unplaced, fates, "mounted on a wall and the room has none")
@@ -393,8 +393,8 @@ static func on_top_spec(spec: Dictionary) -> Dictionary:
 ## ground under its origin, upright; a wall or ceiling item hangs at its own height. Nothing else moves, shrinks or drops it.
 static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, item: Dictionary) -> Node3D:
 	var name: String = str(item["prop"])
-	var kind: String = RoomProps.kind_of(name)
-	var kind_spec: Dictionary = RoomProps.kinds().get(kind, {})
+	var kind: String = PropNames.kind_of(name)
+	var kind_spec: Dictionary = PropNames.kinds().get(kind, {})
 	var own: Array = kind_spec.get("pieces", [])
 	var pieces: Array = []
 	for index: int in range((item["pieces"] as Array).size()):
@@ -424,7 +424,7 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
 	holder.set_meta("extent", extent_of(holder))
 	holder.scale = Vector3.ONE * (float(item["height"]) / extent.size.y)
-	mark(holder, kind, name, RoomProps.appearance_of(name), -1, item, float(spec["footprint"]), "")
+	mark(holder, kind, name, PropNames.appearance_of(name), -1, item, float(spec["footprint"]), "")
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
 	holder.set_meta("anchor", str(item["anchor"]))
@@ -440,7 +440,7 @@ const ROCK_KINDS: Array[String] = ["boulder"]
 ## Whether a prop item is a loose rock: a seeded accent of a rock piece (NatureKit.is_rock()) or a kind of ROCK_KINDS.
 static func rock_item(item: Dictionary) -> bool:
 	var name: String = str(item["prop"])
-	return NatureKit.is_rock(name) if item["origin"] == "seeded" else RoomProps.kind_of(name) in ROCK_KINDS
+	return NatureKit.is_rock(name) if item["origin"] == "seeded" else PropNames.kind_of(name) in ROCK_KINDS
 
 ## What the room's things carry of each other (a kind's `carries` in data/props/rules.json, TODO MAPEDIT.18): a gallows
 ## carries the room's hanged body under its noose, and the noose the words name (`rope`), so that the body hangs from
@@ -453,7 +453,7 @@ static func carried(items: Array[Dictionary]) -> Dictionary:
 	for index: int in range(items.size()):
 		if items[index]["origin"] == "seeded" or taken.has(index):
 			continue
-		var spec: Dictionary = RoomProps.kinds().get(RoomProps.kind_of(str(items[index]["prop"])), {})
+		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(items[index]["prop"])), {})
 		if not spec.get("carries") is Dictionary:
 			continue
 		for carried_kind: Variant in spec["carries"]:
@@ -461,7 +461,7 @@ static func carried(items: Array[Dictionary]) -> Dictionary:
 				continue
 			for other: int in range(items.size()):
 				if other == index or taken.has(other) or carriers.has(other) or items[other]["origin"] == "seeded" \
-						or RoomProps.kind_of(str(items[other]["prop"])) != str(carried_kind):
+						or PropNames.kind_of(str(items[other]["prop"])) != str(carried_kind):
 					continue
 				taken[other] = true
 				if not carriers.has(index):
@@ -489,7 +489,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var told: String = ""
 	var told_count: int = 0
 	for other: Dictionary in items:
-		if other["origin"] != "seeded" and RoomProps.kind_of(str(other["prop"])) == kind and str(other["origin"]) != "words":
+		if other["origin"] != "seeded" and PropNames.kind_of(str(other["prop"])) == kind and str(other["origin"]) != "words":
 			text += ". " + RoomWords.normalize(str(other.get("evidence", "")))
 			if other.has("where"):
 				told += " " + RoomWords.normalize(str(other["where"]))
@@ -529,7 +529,7 @@ static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, o
 	var spots: Array[Dictionary] = PropArrangement.spots(plan, room.normals, walled, open, wide, small, catalogue.layout.dims_of(room.id))
 	if spots.is_empty():
 		return 0
-	var appearance: String = PropLooks.culture_appearance(spec, RoomProps.appearance_of(name), room.things_culture)
+	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	var radius: float = float(spec.get("footprint", 0.5))
 	var stood: int = 0
 	for slot: Dictionary in spots:
@@ -596,7 +596,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 		most = mini(roundi(most * maxf(grow.x, grow.z)), PropArrangement.MOST)
 	var radius: float = float(spec.get("footprint", 0.5))
 	var hung: bool = PropSlots.hangs(spec)
-	var appearance: String = PropLooks.culture_appearance(spec, RoomProps.appearance_of(name), room.things_culture)
+	var appearance: String = PropLooks.culture_appearance(spec, PropNames.appearance_of(name), room.things_culture)
 	# Side by side in turn, so that a stated number is spread over the walls.
 	var by_side: Array[Array] = []
 	for side: int in range(4):
@@ -835,7 +835,7 @@ static func waterfront_item(room: MapRoomView, items: Array[Dictionary]) -> Dict
 	if room.deck_front.is_empty():
 		return {}
 	for item: Dictionary in items:
-		if item["origin"] != "seeded" and MapOverlay.is_span(RoomProps.kind_of(str(item["prop"]))):
+		if item["origin"] != "seeded" and MapOverlay.is_span(PropNames.kind_of(str(item["prop"]))):
 			return {}
 	var look: String = PropLooks.deck_look(room.deck_front)
 	# The Elves' pier is edged with the elven jetty (RoomObjectView "elven_pier", TODO FEAT.3); a ruined one keeps its gaps.

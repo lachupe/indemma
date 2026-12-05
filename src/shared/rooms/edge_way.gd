@@ -36,7 +36,7 @@ var way_kind: String = ""
 ## asked ONCE here, of face a), secret (MapPresentation.secret_door()), cover (EdgeRules.cover_of() of the look and
 ## the name, for a hidden one).
 var door: Dictionary = {}
-## The words' doorway on the edge (RoomProps.DOORWAY_KINDS: an archway, a portcullis), or {}: kind, look (its
+## The words' doorway on the edge (PropNames.DOORWAY_KINDS: an archway, a portcullis), or {}: kind, look (its
 ## appearance), room (whose words), dropped (MapOverlay.place_draws_doorway(): a Portal's model draws it), loose_arch
 ## (neither face is closed and no Portal: the arch stands in nothing, FEAT.97 kind 1-3), with_door (the exit's door
 ## draws a doorway too).

@@ -879,7 +879,7 @@ func flag(index: int) -> void:
 ## into (or the room it is shown from), and `into` only where the map would give another room inside. No Portal set: the
 ## layout derives the Portals from the members. Keyed by an id minted from the name (SpaceIds.mint()), the spaces
 ## taken in the order of their sorted member keys so that suffixes and made-up numbers come out the same on every run;
-## the matcher (FoundLayer.match_ids()) gives a space found.json holds its stored id by its members. No id is minted over
+## the matcher (FoundMatch.match_ids()) gives a space found.json holds its stored id by its members. No id is minted over
 ## one of the overlay's own spaces (hand_own_ids()).
 func emit() -> void:
 	var order: Array[int] = []
@@ -952,7 +952,7 @@ func emit() -> void:
 			own_names.append(_name[room])
 		# What kind of space it is, stored with it (FEAT.83): read from here on by `family`, never from the id. A house's own words may
 		# make it a den, a grave's cave, a perch or a patch (FoundFamily, FIX.664): `family_read` is what they said, which the matcher
-		# reads too (FoundLayer.same_family()), so the place keeps its id.
+		# reads too (FoundMatch.same_family()), so the place keeps its id.
 		var said: Dictionary = FoundFamily.read(names[index], own_names)
 		var entry := {"name": names[index], "family": FoundFamily.refine(prefix, str(said.get("family", ""))),
 			"family_read": str(said.get("family", "")), "rule": record["rule"], "rules": record["rules"], "members": members_of[index],

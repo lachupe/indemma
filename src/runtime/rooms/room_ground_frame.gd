@@ -8,7 +8,7 @@ static func ground_here(view: MapRoomView, point: Vector3) -> float:
 	return GroundHeight.in_room(view, view.segment * point)
 
 static func ground_basis(relief: float) -> Basis:
-	if relief >= 1.0 - ReliefScale.NONE_EPSILON or relief <= 0.0:
+	if relief >= 1.0 - ReliefMaths.NONE_EPSILON or relief <= 0.0:
 		return Basis.IDENTITY
 	return Basis.from_scale(Vector3(1.0 / relief, 1.0, 1.0 / relief))
 

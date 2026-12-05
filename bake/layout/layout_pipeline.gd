@@ -202,7 +202,7 @@ static func commit(result: LayoutResult) -> void:
 		result.catalogue.layout = result.layout
 	result.overlay.claim()
 	result.overlay.forget_resolved()
-	result.layout.seat_vertical(result.catalogue, result.overlay, result.vertical)
+	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
 	MazeRule.of(result.catalogue).adopt(result.overlay)
 
 static func warm() -> void:

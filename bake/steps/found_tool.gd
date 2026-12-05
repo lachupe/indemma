@@ -345,7 +345,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		if not taken.has(today):
 			return today
 		return SpaceIds.mint(find_name(finds[today]), taken)
-	var matched: Dictionary = FoundLayer.match_ids(finds, stored, reserved, mint if v4 else Callable())
+	var matched: Dictionary = FoundMatch.match_ids(finds, stored, reserved, mint if v4 else Callable())
 	var next: Dictionary = stored.duplicate(true)
 	next["spaces"] = FoundLayer.renamed(kept_frames(finds, today, matched, stored.get("spaces", {})), matched)
 	carry_numbers(next["spaces"], stored.get("spaces", {}), layers)
@@ -736,7 +736,7 @@ func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionar
 	overlay.found_land = kept_land
 	return laid
 
-## The run's own spaces (`rules`) under the ids `matched` (FoundLayer.match_ids() in run()) gave them, every `parent_id`
+## The run's own spaces (`rules`) under the ids `matched` (FoundMatch.match_ids() in run()) gave them, every `parent_id`
 ## with them: what the reference layout is laid out from (TODO FIX.88). The rules name a space by today's anchor
 ## (`<prefix>:<anchor key>`); the file, and so every hand statement written since the first run (a rejection of
 ## `keep:mume:8041985`, a `frame`, a hand entry laid over a rule's space), names it by the id the matcher keeps for it.
@@ -1165,7 +1165,7 @@ func land(map_path: String) -> Dictionary:
 	var searched: LayoutPipeline.LayoutResult = land_search(stored)
 	if not searched.error.is_empty():
 		return refusal("found land could not lay the map out on the land: " + searched.error)
-	var answers: Dictionary = FoundLayer.placements(searched.layout, portable_id)
+	var answers: Dictionary = FoundMatch.placements(searched.layout, portable_id)
 	# Only the spaces found.json holds, as found.json's `placed` always did: a space only a hand's layer states is searched at load.
 	for id: Variant in answers.keys():
 		if not (stored.get("spaces", {}) as Dictionary).has(id):
@@ -1196,7 +1196,7 @@ func write_layout(map_path: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
-	laid.catalogue.layout.grounds = (laid.catalogue.layout.ground as GroundChoice).records()
+	laid.catalogue.layout.grounds = (laid.catalogue.layout.ground as GroundChoice).records(laid.overlay)
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
 	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
 		return "Could not write " + BakedLayout.path_in(land_dir)

@@ -339,10 +339,10 @@ static func shape_back(stretch: Vector2, scale: float = 1.0, relief: float = 1.0
 	return Basis.from_scale(Vector3(scale / stretch.x, scale, scale / stretch.y))
 
 static func shape_back_of(layout: MapLayout, id: String) -> Basis:
-	return shape_back(layout.dims_of(id), clampf(layout.scale_of(id), 0.01, 1.0), ReliefScale.of(layout, id))
+	return shape_back(layout.dims_of(id), clampf(layout.scale_of(id), 0.01, 1.0), layout.ground.relief_scale(id))
 
 static func size_basis(layout: MapLayout, id: String) -> Basis:
-	var size: Vector2 = layout.dims_of(id) * ReliefScale.of(layout, id)
+	var size: Vector2 = layout.dims_of(id) * layout.ground.relief_scale(id)
 	return Basis.IDENTITY if size == Vector2.ONE else Basis.from_scale(Vector3(size.x, 1.0, size.y))
 
 static func above(layout: MapLayout, id: String) -> Array:
@@ -483,7 +483,7 @@ static func flat(vector: Vector3, unit: bool = true) -> Vector3:
 
 static func clear_between(layout: MapLayout, frame: StringName, level: int, start: Vector3, end: Vector3, aside: Vector3, except: Array[String]) -> bool:
 	var count: int = ceili(flat(end - start, false).length() / MapLayout.WALK_SAMPLE)
-	var masses: Array[Vector3i] = SpaceNesting.holes(layout, frame)
+	var masses: Array[Vector3i] = layout.ground.holes_in(frame)
 	for i: int in range(1, count):
 		if stands_at(layout, frame, level, start.lerp(end, float(i) / count) + aside, except, masses):
 			return false
@@ -501,7 +501,7 @@ static func stands_at(layout: MapLayout, frame: StringName, level: int, at: Vect
 		var record: Dictionary = layout.frames.spaces[space]
 		if record["display"] == "miniature":
 			var local: Vector3 = (record["transform"] as Transform3D).affine_inverse() * at
-			if stands_at(layout, space, roundi(local.y / Grid.LEVEL_HEIGHT), local, except, SpaceNesting.holes(layout, space)):
+			if stands_at(layout, space, roundi(local.y / Grid.LEVEL_HEIGHT), local, except, layout.ground.holes_in(space)):
 				return true
 		elif footprint_holds(record, at) and not str(layout.front_way(space).get("to", "")) in except:
 			return true
@@ -551,7 +551,7 @@ static func pick(layout: MapLayout, active: StringName, hit: Vector3, origin: Ve
 		var land: float = layout.ground.at(at.x, at.z) if active == MapLayout.WORLD else 0.0
 		var under := Vector3i(column.x, column.y, roundi((at.y - land) / Grid.LEVEL_HEIGHT))
 		if not layout.land.elevation.is_empty():
-			under = LayoutLand.raised_cell(layout, active, under, at.y)
+			under = raised_cell(layout, active, under, at.y)
 		var found: String = pick_in_spaces(layout, MapLayout.spaces_over(layout, active, under), at, prefer)
 		if not found.is_empty():
 			return found
@@ -561,7 +561,7 @@ static func pick(layout: MapLayout, active: StringName, hit: Vector3, origin: Ve
 	if layout.has_land() and layout.rooms.has(prefer) and layout.frame_of(prefer) == active:
 		cell.z = layout.cell_of(prefer).z
 	elif not layout.land.elevation.is_empty() or layout.has_land():
-		cell = LayoutLand.raised_cell(layout, active, cell, hit.y + origin.z * Grid.LEVEL_HEIGHT, "" if layout.has_land() else prefer)
+		cell = raised_cell(layout, active, cell, hit.y + origin.z * Grid.LEVEL_HEIGHT, "" if layout.has_land() else prefer)
 	var point := Vector2(hit.x / Grid.SIZE + origin.x, -hit.z / Grid.SIZE + origin.y)
 	var column: Vector3i = cell_at(point, cell.z)
 	if column.x != cell.x or column.y != cell.y:
@@ -624,3 +624,17 @@ static func level_of(layout: MapLayout, id: String) -> int:
 
 static func side_name(side: int) -> String:
 	return MapLayout.HORIZONTAL[side] if side >= 0 and side < 4 else ""
+
+static func raised_cell(layout: MapLayout, frame: StringName, cell: Vector3i, height: float, prefer: String = "") -> Vector3i:
+	if not prefer.is_empty() and layout.rooms.has(prefer):
+		return Vector3i(cell.x, cell.y, roundi((height - layout.ground.room_floor(prefer)) / Grid.LEVEL_HEIGHT))
+	var best: Vector3i = cell
+	var nearest: float = INF
+	for level: int in [cell.z, cell.z - 1, cell.z + 1]:
+		var at := Vector3i(cell.x, cell.y, level)
+		for room: String in layout.rooms_at(frame, at):
+			var off: float = absf(height - (level * Grid.LEVEL_HEIGHT + layout.ground.room_floor(room)))
+			if off < nearest and off < Grid.LEVEL_HEIGHT * 0.5:
+				nearest = off
+				best = at
+	return best

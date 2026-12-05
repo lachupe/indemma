@@ -70,7 +70,7 @@ func run() -> void:
 		if section[id] is Dictionary and str((section[id] as Dictionary).get("state", "")) == "rejected":
 			turned_down[str(id)] = true
 	# The rules' ids are today's (the rule's prefix and the anchor's key); found.json keeps the id it first gave a space
-	# (FoundLayer.match_ids()), so a space the found tool renamed is matched to its stored one by its rooms: in a fresh
+	# (FoundMatch.match_ids()), so a space the found tool renamed is matched to its stored one by its rooms: in a fresh
 	# file each stored space holds exactly the rooms of the rules' space it was matched to.
 	var by_rooms: Dictionary[String, StringName] = {}
 	for id: StringName in stored.entries:

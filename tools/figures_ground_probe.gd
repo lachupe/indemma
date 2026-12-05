@@ -391,7 +391,7 @@ static func obstacles_of(room: MapRoomView) -> Array[Vector3]:
 			var placed := holder as Node3D
 			if placed == null:
 				continue
-			var spec: Dictionary = RoomProps.kinds().get(str(placed.get_meta("kind", "")), {})
+			var spec: Dictionary = PropNames.kinds().get(str(placed.get_meta("kind", "")), {})
 			if spec.is_empty() or str(spec.get("place", "")) == "span":
 				continue
 			for spot: Vector3 in PropSlots.footprints(spec, {"position": placed.position, "yaw": placed.rotation.y}):
@@ -569,7 +569,7 @@ static func figure_kind(explorer: Node3D, id: String) -> String:
 		return ""
 	if not LayoutLand.under_bridge(layout, id).is_empty():
 		return "under a bridge"
-	if not LayoutLand.river_under(layout, id).is_empty():
+	if not MapLayout.river_under(layout, id).is_empty():
 		return "bridge deck"
 	# A pier, jetty, dock or landing (FIX.73): its people stand on its deck over the water, not on the water room's floor
 	# (A Ruined Log Dock in the River Anduin, 105885, sampled as a creek's run, its figures 1.20 "over the ground").

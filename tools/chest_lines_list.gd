@@ -9,7 +9,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	RoomProps.load_rules()
-	var spec: Dictionary = RoomProps.kinds()["chest"]
+	var spec: Dictionary = PropNames.kinds()["chest"]
 	var looks: Dictionary = spec["appearances"]
 	var lines: Dictionary = (JSON.parse_string(FileAccess.get_file_as_string("res://data/items/room_objects.json")) as Dictionary)["lines"]
 	var names: Array = lines.keys()

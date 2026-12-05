@@ -63,7 +63,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 		return
 	if layout.ground.deck_arch(view.id) > 0.0:
 		var record: Dictionary = apply(view, catalogue)
-		var river: String = LayoutLand.river_under(layout, view.id)
+		var river: String = MapLayout.river_under(layout, view.id)
 		if not record.is_empty() and not river.is_empty():
 			for other: MapRoomView in siblings(view, river):
 				link(view, other)

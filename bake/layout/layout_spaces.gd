@@ -115,7 +115,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 		SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout._world_cells)
 		layout.surface_version += 1
 		if rules != null and layout.story != null:
-			layout.story.settle_storeys(layout)
+			StoryStoreys.settle_storeys(layout.story, layout)
 		layout.apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "total": snappedf(settled_ms, 0.1)}
 		return
 	layout._world_cells = layout.cells.duplicate()
@@ -146,7 +146,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 	layout.surface_version += 1
 	LayoutPlacement.place_spaces(layout)
 	if rules != null and layout.story != null:
-		layout.story.settle_storeys(layout)
+		StoryStoreys.settle_storeys(layout.story, layout)
 	var total_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	layout.apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "settle": snappedf(settled_ms - resolved_ms, 0.1),
 		"lay_out": snappedf(laid_ms - settled_ms, 0.1), "place": snappedf(total_ms - laid_ms, 0.1), "total": snappedf(total_ms, 0.1)}

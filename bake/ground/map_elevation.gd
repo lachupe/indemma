@@ -58,7 +58,7 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var climb: bool = false
 	for direction: String in ["up", "down"]:
 		climb = climb or other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction)
-	var open_air: bool = not joined and not LayoutLand.river_under(layout, id).is_empty()
+	var open_air: bool = not joined and not MapLayout.river_under(layout, id).is_empty()
 	return {"room": other, "rise": rise, "ground": ground, "joined": joined, "face": not joined and not open_air and (absf(rise) > SAME or cliff),
 		"climb": climb, "held": "", "plinth": false, "ledge": ledge,
 		"rocky": ledge or LayoutLand.has_ledge(layout, id) or LayoutLand.has_ledge(layout, other)}
@@ -191,7 +191,7 @@ static func abutment(catalogue: MapCatalogue, id: String, side: int, other: Stri
 	if watery or other.is_empty():
 		return false
 	var layout: MapLayout = catalogue.layout
-	if LayoutLand.river_under(layout, other).is_empty() and not layout.is_deck(other) and not layout.is_bridge(other):
+	if MapLayout.river_under(layout, other).is_empty() and not layout.is_deck(other) and not layout.is_bridge(other):
 		return false
 	return continuous(catalogue, id, side, other)
 
@@ -214,7 +214,7 @@ static func side_height(catalogue: MapCatalogue, id: String, side: int, other: S
 		return 0.0
 	if not continuous(catalogue, id, side, other):
 		return 0.0
-	if not watery and (holds_level(layout, other) or not LayoutLand.river_under(layout, other).is_empty() or layout.is_deck(other)
+	if not watery and (holds_level(layout, other) or not MapLayout.river_under(layout, other).is_empty() or layout.is_deck(other)
 			or layout.is_bridge(other)):
 		return layout.ground.room_floor(other) - own
 	if watery != water_level(layout, other):

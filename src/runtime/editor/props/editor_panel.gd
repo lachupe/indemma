@@ -315,7 +315,7 @@ func fill_kinds() -> void:
 	if (typed.contains(":") or typed.contains("@")) and OverlaySchema.valid_prop(typed):
 		kinds.add_item(typed + " · as typed")
 		kinds.set_item_metadata(kinds.item_count - 1, typed)
-	var all: Dictionary = RoomProps.kinds()
+	var all: Dictionary = PropNames.kinds()
 	var names: Array = all.keys()
 	names.sort()
 	for kind: String in names:

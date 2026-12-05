@@ -15,7 +15,7 @@ const NODE_NAME: String = "Abutments"
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	var layout: MapLayout = catalogue.layout
 	var id: String = view.id
-	var river: String = LayoutLand.river_under(layout, id)
+	var river: String = MapLayout.river_under(layout, id)
 	if river.is_empty() or not layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(layout.cell_of(id))):
 		return
 	var deck: float = layout.ground.room_floor(id)
@@ -65,7 +65,7 @@ static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> Strin
 	var back: int = (side + 2) % 4
 	for other: Variant in layout.beside(id, side):
 		var bank: String = str(other)
-		if bank == LayoutLand.river_under(layout, id) or not MapElevation.whole_cells(layout, bank) or layout.water(bank) \
+		if bank == MapLayout.river_under(layout, id) or not MapElevation.whole_cells(layout, bank) or layout.water(bank) \
 				or not MapElevation.joined_across(catalogue, id, side, bank):
 			continue
 		if MapElevation.abutment(catalogue, bank, back, id, MapElevation.water_level(layout, bank)):

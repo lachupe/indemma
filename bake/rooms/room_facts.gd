@@ -14,7 +14,7 @@ static func _stands_aloft_body(catalogue: MapCatalogue, overlay: MapOverlay, roo
 	if MapPresentation.is_indoor(catalogue, overlay, room_id, layout):
 		return false
 	for prop: String in overlay.room_props(catalogue, room_id):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return false
 	return up_a_tree(catalogue, overlay, room_id)
 
@@ -82,7 +82,7 @@ static func land_cell(layout: MapLayout, room_id: String) -> bool:
 	if not layout.rect_of(room_id).size.is_equal_approx(Vector2.ONE):
 		return false
 	var relief: float = ReliefScale.of(layout, room_id)
-	return is_equal_approx(MapLayout.room_scale(layout, room_id), 1.0 if relief >= ReliefScale.HIGHEST - ReliefScale.NONE_EPSILON else relief)
+	return is_equal_approx(MapLayout.room_scale(layout, room_id), 1.0 if relief >= ReliefScale.HIGHEST - ReliefMaths.NONE_EPSILON else relief)
 
 static func elsewhere_way(catalogue: MapCatalogue, neighbor: String, back: int, id: String, laid: MapLayout) -> bool:
 	var way: Dictionary = catalogue.exits_of(neighbor).get(Grid.SIDES[back], {})
@@ -262,11 +262,11 @@ static func portcullis_on(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 	if catalogue == null or overlay == null or side < 0 or side > 3 or not catalogue.rooms.has(id):
 		return false
 	var direction: String = MapPresentation.SIDES[side]
-	if RoomProps.kind_of(str(overlay.opening_on(catalogue, id, direction).get("prop", ""))) == "portcullis":
+	if PropNames.kind_of(str(overlay.opening_on(catalogue, id, direction).get("prop", ""))) == "portcullis":
 		return true
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	return not far.is_empty() and far != id and catalogue.rooms.has(far) \
-		and RoomProps.kind_of(str(overlay.opening_on(catalogue, far, MapPresentation.opposite(direction)).get("prop", ""))) == "portcullis"
+		and PropNames.kind_of(str(overlay.opening_on(catalogue, far, MapPresentation.opposite(direction)).get("prop", ""))) == "portcullis"
 
 static func arch_reading(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	if catalogue == null or side < 0 or side > 3 or not catalogue.rooms.has(id):

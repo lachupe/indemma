@@ -58,7 +58,7 @@ func _initialize() -> void:
 				ways[direction] = targets
 		var spans: Array = []
 		for prop: String in overlay.room_props(catalogue, id):
-			if MapOverlay.is_span(RoomProps.kind_of(prop)):
+			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				spans.append(prop)
 		out.store_line(JSON.stringify({"id": id, "key": SpaceNesting.key_of(layout, id),
 			"name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", "FIELD"),
@@ -132,7 +132,7 @@ func aloft_branch(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layo
 	if MapPresentation.is_indoor(catalogue, overlay, id, layout):
 		return "veto:indoor"
 	for prop: String in overlay.room_props(catalogue, id):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return "veto:span"
 	var said: Variant = RoomFacts.said_up_a_tree(overlay, id)
 	if said != null:

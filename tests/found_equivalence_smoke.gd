@@ -34,7 +34,7 @@ extends "res://tests/test_support.gd"
 # Landing 6's part, the placement answers (each space's fit beside its anchor; a way's spots are the way records', which
 # the file keeps no copy of), read from the bake folder's found_land.json (FoundLayer.stored_placements()), "in full":
 #
-# - an answers file made as the tool makes it (FoundLayer.placements() of the computed load, FoundLayer.land_file(), given as
+# - an answers file made as the tool makes it (FoundMatch.placements() of the computed load, FoundLayer.land_file(), given as
 #   Options.found_land) is read ("stored"), and every load here works the ways out ahead as the game does
 #   (Options.prepare_vertical) and is committed;
 # - the stored load lays the map out exactly as the computed one: the fingerprint, every space field by field, the fit
@@ -183,7 +183,7 @@ func placements(map_path: String) -> void:
 	if computed == null:
 		return
 	var catalogue: MapCatalogue = computed.catalogue
-	var answers: Dictionary = FoundLayer.placements(computed.layout,
+	var answers: Dictionary = FoundMatch.placements(computed.layout,
 		func(id: String) -> String: return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue), catalogue))
 	var land: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(computed.overlay.data), "test")
 	var counted: Dictionary = {"fit": 0}

@@ -147,10 +147,10 @@ func made_up_under() -> void:
 	PathRules.find_all(layout, map, overlay, null)
 	var record: PathRecord = layout.path_of("10", "east")
 	check(record != null and record.kind == PathRecord.UNDER and record.pivot == "11", "A east to B is an UNDER path under the bridge: %s" % record)
-	check(LayoutLand.river_under(layout, "11").is_empty(), "No river room is placed under the bridge")
+	check(MapLayout.river_under(layout, "11").is_empty(), "No river room is placed under the bridge")
 	var bridge_cell: Array = layout.rooms_at(MapLayout.WORLD, layout.cell_of("11"))
 	layout.paths_drawn = false
-	check(LayoutLand.waters_under(layout, "11").is_empty(), "Off, the bridge is registered for nobody")
+	check(MapLayout.waters_under(layout, "11").is_empty(), "Off, the bridge is registered for nobody")
 	check(LayoutLand.facing_in(layout, "", bridge_cell) == "11", "Off, the bridge's cell is the bridge's ground")
 	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on into the bridge's cell: %s" % a_off)
@@ -160,7 +160,7 @@ func made_up_under() -> void:
 	check(off[3] and is_equal_approx(float(off[0]), expected) and (off[1] == null or off[1] == Vector4.ZERO) and (off[2] as PackedColorArray).is_empty(),
 		"Off, the bridge lays a flat square sheet at %.2f with no course: %s" % [expected, off])
 	layout.paths_drawn = true
-	check(LayoutLand.waters_under(layout, "11") == ["10", "12"], "On, the bridge is registered over A and B: %s" % [LayoutLand.waters_under(layout, "11")])
+	check(MapLayout.waters_under(layout, "11") == ["10", "12"], "On, the bridge is registered over A and B: %s" % [MapLayout.waters_under(layout, "11")])
 	check(LayoutLand.facing_in(layout, "", bridge_cell) == "10", "On, the bridge's cell is the river's ground")
 	check(LayoutLand.facing_in(layout, "10", bridge_cell) == "12" and LayoutLand.facing_in(layout, "12", bridge_cell) == "10",
 		"On, A meets B in the bridge's cell and B meets A")

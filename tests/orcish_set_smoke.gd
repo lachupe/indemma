@@ -88,13 +88,13 @@ func box_of(holder: Node3D) -> AABB:
 func stood(kind: String, appearance: String) -> Node3D:
 	var group := Node3D.new()
 	root.add_child(group)
-	return MapProps.place(group, RoomProps.kinds()[kind], appearance, {"position": Vector3.ZERO, "yaw": 0.0}, null)
+	return MapProps.place(group, PropNames.kinds()[kind], appearance, {"position": Vector3.ZERO, "yaw": 0.0}, null)
 
 ## The models a kind's orcish look may be, its own first: read from the rule itself (rules.json, kinds.<kind>.appearances
 ## .orcish: `piece`, then `any`), so the test follows the rules when a kit is retired (the old "chest" went with
 ## FEAT.399 and the rule's chest_wooden failed the copy kept here). `fallback` (the row's list) where the rule names none.
 func orcish_pieces(kind: String, fallback: Array) -> Array:
-	var row: Variant = RoomProps.kinds().get(kind)
+	var row: Variant = PropNames.kinds().get(kind)
 	if not row is Dictionary:
 		return fallback
 	var row_data: Dictionary = row
@@ -125,7 +125,7 @@ func draws(holder: Node3D, piece: String) -> bool:
 func check_props() -> void:
 	if not NatureKit.available():
 		return
-	check(RoomProps.kinds().has("barricade"), "A barricade is a prop kind")
+	check(PropNames.kinds().has("barricade"), "A barricade is a prop kind")
 	var barricade: Node3D = stood("barricade", "")
 	var box: AABB = box_of(barricade)
 	check(draws(barricade, "orc_barricade") and absf(box.size.x - 4.6) < 0.05 and box.size.y > 1.7 and box.size.y < 2.1 and box.size.z < 3.6,
@@ -170,7 +170,7 @@ func check_props() -> void:
 	# What hangs on a wall, where there is none (a kind's `standing`): the gibbet with the body in its cage, the torch
 	# on its post, the banner on its pole, ivy on the ground; and a gallows by word.
 	for row: Array in [["hanged", "night_gibbet", 3.4], ["torch", "night_torch_post", 2.7], ["banner", "night_banner_pole", 3.0], ["vine", "night_ground_ivy", 0.5]]:
-		var spec: Dictionary = MapProps.standing(RoomProps.kinds()[row[0]], RoomProps.kinds()[row[0]])
+		var spec: Dictionary = MapProps.standing(PropNames.kinds()[row[0]], PropNames.kinds()[row[0]])
 		var group := Node3D.new()
 		root.add_child(group)
 		var thing: Node3D = MapProps.place(group, spec, "", {"position": Vector3.ZERO, "yaw": 0.0}, null)
@@ -189,7 +189,7 @@ func check_props() -> void:
 	gallows.get_parent().free()
 	# A gallows carrying the hanged (MapProps.carried()): the corpse in its noose, its feet just over the platform's top
 	# (0.196 of the gallows' 4.6, measured in Blender), the whole within the gallows' height.
-	var carrying: Dictionary = (RoomProps.kinds()["gallows"] as Dictionary).duplicate(true)
+	var carrying: Dictionary = (PropNames.kinds()["gallows"] as Dictionary).duplicate(true)
 	carrying["pieces"] = (carrying["pieces"] as Array) + (carrying["carries"]["hanged"]["pieces"] as Array)
 	var carrier_group := Node3D.new()
 	root.add_child(carrier_group)
@@ -275,14 +275,14 @@ func check_map(map_path: String) -> void:
 		var builders: String = PlacePeople.kit_culture(map, id)
 		var holds: bool = builders == "orcish" or (said is Dictionary and str(said.get("state", "")) == "defiled" and builders != "trollish")
 		for name: String in result.overlay.room_props(map, id):
-			var thing_kind: String = RoomProps.kind_of(name)
-			if holds and RoomProps.appearance_of(name).is_empty() and (RoomProps.kinds()[thing_kind].get("appearances", {}) as Dictionary).has("orcish"):
+			var thing_kind: String = PropNames.kind_of(name)
+			if holds and PropNames.appearance_of(name).is_empty() and (PropNames.kinds()[thing_kind].get("appearances", {}) as Dictionary).has("orcish"):
 				looks[thing_kind] = int(looks.get(thing_kind, 0)) + 1
 			if name.begins_with("bones:skulls"):
 				pyramids.append(label)
-			if RoomProps.kind_of(name) == "barricade":
+			if PropNames.kind_of(name) == "barricade":
 				barricades.append(label)
-			elif RoomProps.kind_of(name) == "archway" and RoomProps.appearance_of(name) == "skulls":
+			elif PropNames.kind_of(name) == "archway" and PropNames.appearance_of(name) == "skulls":
 				skull_arches.append(label)
 	print("orcish set: props in the orcs' looks, by kind: %s; pyramids of skulls: %s" % [looks, pyramids])
 	# How many rooms stand each prop in the orcs' look, how many a barricade and how many an archway of skulls are printed above, no

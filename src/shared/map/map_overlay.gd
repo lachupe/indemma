@@ -368,8 +368,8 @@ func forget_resolved() -> void:
 	forgotten += 1
 
 func place_draws_doorway(catalogue: MapCatalogue, id: String, name: String) -> bool:
-	var side: String = RoomProps.side_of(name)
-	if side.is_empty() or not RoomProps.kind_of(name) in RoomProps.DOORWAY_KINDS or catalogue.layout == null:
+	var side: String = PropNames.side_of(name)
+	if side.is_empty() or not PropNames.kind_of(name) in PropNames.DOORWAY_KINDS or catalogue.layout == null:
 		return false
 	for portal: Dictionary in catalogue.layout.portals_from(id):
 		if str(portal.get("dir", "")) == side and str(portal.get("look", "")) == "model" and str(portal.get("icon", "")) != "path":
@@ -391,7 +391,7 @@ func baked_items(catalogue: MapCatalogue, id: String, patch: Dictionary) -> Arra
 func opening_on(catalogue: MapCatalogue, id: String, side: String) -> Dictionary:
 	for item: Dictionary in _shown_items(catalogue, id, false, true):
 		var name: String = str(item["prop"])
-		if RoomProps.kind_of(name) in RoomProps.DOORWAY_KINDS and RoomProps.side_of(name) == side:
+		if PropNames.kind_of(name) in PropNames.DOORWAY_KINDS and PropNames.side_of(name) == side:
 			var found: Dictionary = item.duplicate()
 			found["dropped"] = bool(item.get("by_place", false))
 			return found
@@ -528,7 +528,7 @@ func _shown_items(catalogue: MapCatalogue, id: String, seeded: bool, with_by_pla
 		var name: String = item["prop"]
 		var stale: bool = prints.has(item["id"]) and str(prints[item["id"]]) != str(item.get("print", ""))
 		var hand: bool = item.get("origin") == "hand"
-		if not hand and ((item["id"] in removed and not stale) or name in suppressed or RoomProps.kind_of(name) in suppressed):
+		if not hand and ((item["id"] in removed and not stale) or name in suppressed or PropNames.kind_of(name) in suppressed):
 			continue
 		if bool(item.get("by_place", false)) and not with_by_place:
 			continue
@@ -551,10 +551,10 @@ func collect_items(catalogue: MapCatalogue, id: String, patch: Dictionary, seede
 	var note: String = str(patch.get("note", ""))
 	var listed: Array[Dictionary] = []
 	for added: Dictionary in listed_items("reading", patch.get("add", []), "reading"):
-		var kind: String = RoomProps.kind_of(added["prop"])
+		var kind: String = PropNames.kind_of(added["prop"])
 		var kept: Array[Dictionary] = []
 		for item: Dictionary in items:
-			var other: String = RoomProps.kind_of(item["prop"])
+			var other: String = PropNames.kind_of(item["prop"])
 			if (other == kind or (is_span(kind) and is_span(other))) and not listed.has(item):
 				continue
 			kept.append(item)
@@ -637,7 +637,7 @@ func room_places(catalogue: MapCatalogue, id: String) -> Dictionary:
 	return resolve(catalogue, id).get("place", {})
 
 static func is_span(kind: String) -> bool:
-	return RoomProps.kinds().get(kind, {}).get("place", "") == "span"
+	return PropNames.kinds().get(kind, {}).get("place", "") == "span"
 
 static func entry_of(value: Variant) -> Dictionary:
 	if value is Dictionary:

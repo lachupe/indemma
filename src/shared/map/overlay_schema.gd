@@ -1096,7 +1096,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not entry.get("evidence", "") is String:
 					return false
 			return true
-		"ways": return RoomWays.valid_ways(value)
+		"ways": return WayShape.valid_ways(value)
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
 		"house_in_place":
@@ -1533,11 +1533,11 @@ static func valid_filler(value: Variant) -> bool:
 ## the same as an unknown field.
 static func valid_prop(entry: Variant) -> bool:
 	if entry is String:
-		return RoomProps.kinds().has(RoomProps.kind_of(entry))
+		return PropNames.kinds().has(PropNames.kind_of(entry))
 	if not entry is Dictionary:
 		return false
 	var placed: Dictionary = entry
-	if not placed.get("prop") is String or not RoomProps.kinds().has(RoomProps.kind_of(placed["prop"])):
+	if not placed.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(placed["prop"])):
 		return false
 	if placed.has("origin") and not placed["origin"] in ORIGINS:
 		return false
@@ -1595,7 +1595,7 @@ static func exact_hand_error(line: Dictionary) -> String:
 	for key: Variant in line:
 		if not str(key) in wanted:
 			return "`%s` is not a field of a %s line" % [key, anchor]
-	if not line["prop"] is String or not RoomProps.kinds().has(RoomProps.kind_of(line["prop"])):
+	if not line["prop"] is String or not PropNames.kinds().has(PropNames.kind_of(line["prop"])):
 		return "`prop` names no known kind"
 	var pieces: Variant = line["pieces"]
 	if not pieces is Array or (pieces as Array).is_empty():
@@ -1648,7 +1648,7 @@ static func valid_baked(entry: Variant) -> bool:
 	if not entry is Dictionary:
 		return false
 	var baked: Dictionary = entry
-	if not baked.get("prop") is String or not RoomProps.kinds().has(RoomProps.kind_of(baked["prop"])):
+	if not baked.get("prop") is String or not PropNames.kinds().has(PropNames.kind_of(baked["prop"])):
 		return false
 	for key: Variant in baked:
 		if not key in BAKED_KEYS:
@@ -1657,7 +1657,7 @@ static func valid_baked(entry: Variant) -> bool:
 		return false
 	if baked.has("amount") and not str(baked["amount"]) in BAKED_AMOUNTS:
 		return false
-	if baked.has("on") and (not baked["on"] is String or not RoomProps.kinds().has(RoomProps.kind_of(str(baked["on"])))):
+	if baked.has("on") and (not baked["on"] is String or not PropNames.kinds().has(PropNames.kind_of(str(baked["on"])))):
 		return false
 	return not baked.has("n") or (finite_number(baked["n"]) and float(baked["n"]) >= 1.0 and float(baked["n"]) <= 99.0)
 

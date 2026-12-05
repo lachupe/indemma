@@ -450,7 +450,7 @@ func check_hand_places(layout: MapLayout, map: MapCatalogue, spaces: Dictionary 
 	check(layout.space_of("2480") == space_holding(layout, "mume:3511474") and layout.space_of("2481") == space_holding(layout, "mume:3511474")
 		and layout.space_of("17722") == space_holding(layout, "mume:3511474") and layout.space_of("2482") == space_holding(layout, "mume:3511474"),
 		"the Green Dragon holds the Ivy Bush, its Reception and the Inn Stables")
-	check(layout.frame_of("2434") == MapLayout.WORLD and layout.cell_of("2434") == Vector3i(162, -75, 0) and LayoutLand.river_under(layout, "2434") == "2466",
+	check(layout.frame_of("2434") == MapLayout.WORLD and layout.cell_of("2434") == Vector3i(162, -75, 0) and MapLayout.river_under(layout, "2434") == "2466",
 		"The bridge stands in the world over Under the Bridge: %s" % [layout.cell_of("2434")])
 	check(street.get("display", "") == "miniature" and street.get("parent", &"") == space_holding(layout, "mume:4824327")
 		and layout.front_way(space_holding(layout, "mume:8135276")).get("room", "") == "2432" and layout.front_way(space_holding(layout, "mume:8135276")).get("to", "") == "2428"

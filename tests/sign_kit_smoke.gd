@@ -161,7 +161,7 @@ func check_outlines() -> void:
 	check(absf(top_x) < 0.05, "A gabled board comes to a point at its top's middle: %.2f" % top_x)
 
 func check_signposts() -> void:
-	var kinds: Dictionary = RoomProps.kinds()
+	var kinds: Dictionary = PropNames.kinds()
 	var post: Dictionary = kinds.get("signpost", {})
 	check(str(JSON.stringify(post.get("pieces", []))).contains("\"procedural\":\"fingerpost\""), "The signpost kind is SignKit's fingerpost: %s" % [post.get("pieces")])
 	var old: Array[String] = []
@@ -201,7 +201,7 @@ func check_signposts() -> void:
 ## Every emblem a rule names is one SignKit paints; each trade sign hangs its board from an iron bracket on its post
 ## and paints the emblem on both faces in brush strokes; a name it does not know paints none.
 func check_trade_signs() -> void:
-	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RoomProps.RULES_PATH))
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PropNames.RULES_PATH))
 	for rule: Dictionary in rules["rules"]:
 		for prop: Variant in rule.get("props", []):
 			var name: String = str(prop).get_slice("@", 0)

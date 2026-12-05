@@ -37,7 +37,7 @@ func arch_of(view: MapRoomView) -> Node:
 func loose_ways(view: MapRoomView) -> int:
 	var count: int = 0
 	for node: Node in view.find_children("*", "Node3D", true, false):
-		if node.has_meta("kind") and str(node.get_meta("kind")) in RoomProps.DOORWAY_KINDS:
+		if node.has_meta("kind") and str(node.get_meta("kind")) in PropNames.DOORWAY_KINDS:
 			count += 1
 	return count
 
@@ -121,7 +121,7 @@ func run() -> void:
 		var yard: MapRoomView = built(map, overlay, loose)
 		MapProps.build(yard, map, overlay)
 		check(loose_ways(yard) == 0, "a portcullis without a side stands no loose prop (room %s: %d)" % [loose, loose_ways(yard)])
-	check(RoomProps.side_owned("portcullis") and RoomProps.side_owned("portcullis:iron") and not RoomProps.side_owned("archway"),
+	check(PropNames.side_owned("portcullis") and PropNames.side_owned("portcullis:iron") and not PropNames.side_owned("archway"),
 		"a portcullis is a way's look with or without a side; a lone archway may stand")
 
 	# The choice, by material

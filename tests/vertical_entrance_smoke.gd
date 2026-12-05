@@ -87,7 +87,7 @@ func synthetic_checks() -> void:
 	var closet_before: Transform3D = layout.frame_transform(&"closet")
 	var version: int = layout.version
 
-	var met: int = layout.seat_vertical(catalogue, overlay)
+	var met: int = LayoutSeat.seat_vertical(layout, catalogue, overlay)
 	check(met == 2 and layout.version > version, "Seated, the storey's and the cellar's ways meet, and the layout is newer: %d, version %d to %d" % [
 		met, version, layout.version])
 	for record: Dictionary in [tower, cellar]:
@@ -120,7 +120,7 @@ func synthetic_checks() -> void:
 	check(not bool(loft["seated"]) and (LayoutPlacement.fit_in_units(loft)["at"] as Vector2).is_equal_approx(Vector2(-2.0, -3.0)),
 		"A footprint a hand stood stays where the hand put it: %s" % [LayoutPlacement.fit_in_units(loft)["at"]])
 	var placed: Transform3D = layout.frame_transform(&"tower")
-	check(layout.seat_vertical(catalogue, overlay) == 2 and layout.frame_transform(&"tower").is_equal_approx(placed),
+	check(LayoutSeat.seat_vertical(layout, catalogue, overlay) == 2 and layout.frame_transform(&"tower").is_equal_approx(placed),
 		"Seating again stands the storey where it stood")
 
 func map_checks() -> void:
@@ -163,7 +163,7 @@ func map_checks() -> void:
 		shown[id] = "%s %.2f" % [record["display"], float(record["scale"])]
 		total += float(before[id])
 	var started: int = Time.get_ticks_usec()
-	var met: int = layout.seat_vertical(catalogue, overlay)
+	var met: int = LayoutSeat.seat_vertical(layout, catalogue, overlay)
 	var seat_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	var after: Dictionary = {}
 	var apart_met: Array[String] = []

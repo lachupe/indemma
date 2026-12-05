@@ -198,26 +198,6 @@ static func facing_in(layout: MapLayout, asker: String, there: Array) -> String:
 			return str(room)
 	return str(there[0]) if not there.is_empty() else ""
 
-static func register_paths(layout: MapLayout) -> void:
-	layout.land.under_paths.clear()
-	layout.land.river_cells.clear()
-	for record: PathRecord in layout.paths.values():
-		if not record.river:
-			continue
-		if record.kind == PathRecord.UNDER:
-			if not record.pivot.is_empty() and river_under(layout, record.pivot).is_empty():
-				layout.land.under_paths[record.pivot] = [record.from, record.to]
-		elif record.kind == PathRecord.W and layout.rooms.has(record.from):
-			var storey: int = layout.cell_of(record.from).z
-			for cell: Vector2i in record.cells:
-				layout.land.river_cells[Vector3i(cell.x, cell.y, storey)] = record.from
-
-static func waters_under(layout: MapLayout, bridge: String) -> Array:
-	return layout.land.under_paths.get(bridge, []) if layout.paths_drawn else []
-
-static func river_cell(layout: MapLayout, cell: Vector3i) -> String:
-	return layout.land.river_cells.get(cell, "") if layout.paths_drawn else ""
-
 static func land_sampler(layout: MapLayout) -> Callable:
 	return layout.land.sampler
 
@@ -253,12 +233,6 @@ static func deck_over(layout: MapLayout, id: String) -> String:
 	return ""
 
 const UNDER_DECK_LEAST: float = 1.2
-
-static func river_under(layout: MapLayout, bridge: String) -> String:
-	for id: String in layout.land.under:
-		if str(layout.land.under[id][0]) == bridge:
-			return id
-	return ""
 
 static func bank_side(layout: MapLayout, id: String) -> int:
 	var entry: Array = layout.land.under[id]
@@ -321,7 +295,7 @@ static func apply_elevation(layout: MapLayout, solved: Dictionary) -> void:
 	var started: int = Time.get_ticks_usec()
 	var ground: Variant = solved.get("ground")
 	LayoutPlacement.stand_spaces(layout, ground if ground is Callable else Callable())
-	layout.realise()
+	LayoutSeat.realise(layout)
 	layout.version += 1
 	layout.apply_ms["stand"] = snappedf((Time.get_ticks_usec() - started) / 1000.0, 0.1)
 
@@ -585,7 +559,7 @@ static func decks_among(catalogue: MapCatalogue, overlay: MapOverlay, banks: Dic
 	var decks: Dictionary = {}
 	for id: Variant in banks:
 		for prop: String in overlay.room_props(catalogue, str(id)):
-			if MapOverlay.is_span(RoomProps.kind_of(prop)):
+			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				decks[str(id)] = banks[id]
 				break
 	return decks
@@ -606,12 +580,12 @@ static func bridges_among(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 					continue
 				for value: Variant in values:
 					var named: String = str((value as Dictionary).get("prop", "")) if value is Dictionary else str(value)
-					if MapOverlay.is_span(RoomProps.kind_of(named)):
+					if MapOverlay.is_span(PropNames.kind_of(named)):
 						may = true
 		if not may:
 			continue
 		for prop: String in overlay.room_props(catalogue, id):
-			if MapOverlay.is_span(RoomProps.kind_of(prop)):
+			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				found.append(id)
 				break
 	return found
@@ -653,17 +627,3 @@ static func border_way(layout: MapLayout, id: String, direction: String) -> Dict
 	if layout.land.border_ways.is_empty():
 		return {}
 	return layout.land.border_ways.get(id + ":" + direction, {})
-
-static func raised_cell(layout: MapLayout, frame: StringName, cell: Vector3i, height: float, prefer: String = "") -> Vector3i:
-	if not prefer.is_empty() and layout.rooms.has(prefer):
-		return Vector3i(cell.x, cell.y, roundi((height - layout.ground.room_floor(prefer)) / Grid.LEVEL_HEIGHT))
-	var best: Vector3i = cell
-	var nearest: float = INF
-	for level: int in [cell.z, cell.z - 1, cell.z + 1]:
-		var at := Vector3i(cell.x, cell.y, level)
-		for room: String in layout.rooms_at(frame, at):
-			var off: float = absf(height - (level * Grid.LEVEL_HEIGHT + layout.ground.room_floor(room)))
-			if off < nearest and off < Grid.LEVEL_HEIGHT * 0.5:
-				nearest = off
-				best = at
-	return best

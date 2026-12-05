@@ -8,7 +8,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(view.id)
 	var scale: float = MapLayout.room_scale(layout, view.id)
-	var relief: float = maxf(ReliefScale.of(layout, view.id), 0.01)
+	var relief: float = maxf(layout.ground.relief_scale(view.id), 0.01)
 	var storey: int = layout.storey_of(view.id)
 	var span: Vector2 = RoomFacts.side_span(rect, side)
 	var shell := Node3D.new()

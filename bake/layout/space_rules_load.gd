@@ -61,7 +61,7 @@ static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: Map
 			var entry: Dictionary = rules.entries.get(StringName(today), {})
 			var name: String = str(entry.get("name", "")).strip_edges()
 			return SpaceIds.mint(name if not name.is_empty() else SpaceIds.made_up_name(str(entry.get("family", "")), "", 1), taken)
-	var matched: Dictionary = FoundLayer.match_ids(finds, {"spaces": found.get("spaces", {}), "retired": retired}, reserved, mint)
+	var matched: Dictionary = FoundMatch.match_ids(finds, {"spaces": found.get("spaces", {}), "retired": retired}, reserved, mint)
 	var result := SpaceRules.new(null, null)
 	result.entries.assign(FoundLayer.renamed_entries(rules.entries, FoundLayer.renamer(matched), matched.get("families", {})))
 	var stored: Dictionary = found.get("spaces", {})

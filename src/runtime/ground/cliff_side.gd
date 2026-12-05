@@ -91,8 +91,7 @@ static func owner_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 ## Whether the land holds room `id` and draws its ground (MapRoomView.surfaced, set the same way): not indoors, or a natural place
 ## under its shelter, and a room of the land (GroundHeight.land_holds()).
 static func surfaced(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	var indoor: bool = overlay != null and BakedRooms.indoor(catalogue, id)
-	return (not indoor or not PlaceFloor.natural_terrain(catalogue, id).is_empty()) and catalogue.layout.ground.land_holds(id)
+	return catalogue.layout.ground.surfaced(id)
 
 ## The bake's letters, read in the frame of `id` (owner_of()'s): kind UPPER where `id` is the top. A climb letter on either room of
 ## the edge opens it; else a C letter on either closes it; else open.

@@ -12,7 +12,7 @@ func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
 	check(RoomProps.load_rules(), "Rules load: " + RoomProps.error)
-	var spec: Dictionary = RoomProps.kinds()["chest"]
+	var spec: Dictionary = PropNames.kinds()["chest"]
 	var looks: Dictionary = spec["appearances"]
 	var facets: Dictionary = spec["facets"]
 	# look "" is the base piece, the wooden chest: a wooden line keeps it in a dwarven or elven place too

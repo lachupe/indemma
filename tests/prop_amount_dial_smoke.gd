@@ -18,7 +18,7 @@ func run() -> void:
 	if not DistanceDial.on(dial):
 		skip("the distance dial is off")
 		return
-	var kinds: Dictionary = RoomProps.kinds()
+	var kinds: Dictionary = PropNames.kinds()
 	var unowned: Array[String] = []
 	var still: Array[String] = []
 	var scattering: int = 0

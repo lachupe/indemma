@@ -107,7 +107,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	WaterFlow.field(map_data)
 	var stale: Dictionary = visuals.check_edits(map_data)
 	var dead: Array[Dictionary] = visuals.dead_positions(map_data.layout)
-	map_data.layout.seat_vertical(map_data, visuals)
+	LayoutSeat.seat_vertical(map_data.layout, map_data, visuals)
 	return {"catalogue": map_data, "overlay": visuals, "stale": stale, "dead_positions": dead, "surface": surface,
 		"on_land": on_land}
 

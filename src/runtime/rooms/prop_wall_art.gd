@@ -10,13 +10,13 @@ const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 ## its words gave none: a room whose props a reading lists does not read the rules' words (MapOverlay.collect_items()),
 ## and Osse's Temple's frescoes, Celepharn's carvings or the Graven Throne's arches are what the room is about.
 static func mural_item(key: String, items: Array[Dictionary]) -> Dictionary:
-	if not RoomProps.load_rules() or not RoomProps.kinds().has(MURAL):
+	if not RoomProps.load_rules() or not PropNames.kinds().has(MURAL):
 		return {}
-	var look: String = str((((RoomProps.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
+	var look: String = str((((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).get(key, ""))
 	if look.is_empty():
 		return {}
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == MURAL:
+		if PropNames.kind_of(str(item["prop"])) == MURAL:
 			return {}
 	return {"prop": MURAL + ":" + look, "id": "reading:mural#hand", "origin": "reading",
 		"evidence": "FEAT.17, the prominent rooms' wall art by hand (data/props/rules.json, mural facets.rooms)", "authored": false}
@@ -60,17 +60,17 @@ static func settle_wall_art(room: MapRoomView, catalogue: MapCatalogue, overlay:
 		return read_wall_art(reading, items)
 	var mural: Dictionary = {}
 	for item: Dictionary in items:
-		if RoomProps.kind_of(str(item["prop"])) == MURAL:
+		if PropNames.kind_of(str(item["prop"])) == MURAL:
 			mural = item
 			break
 	if mural.is_empty():
 		return items
 	var kept: Array[Dictionary] = []
-	var by_hand: bool = (((RoomProps.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
+	var by_hand: bool = (((PropNames.kinds()[MURAL] as Dictionary).get("facets", {}) as Dictionary).get("rooms", {}) as Dictionary).has(key)
 	var overhead: bool = not by_hand and not bool(mural.get("authored", false)) and catalogue != null \
 		and ceiling_only(catalogue.field(room.id, "description", ""))
 	for item: Dictionary in items:
-		var kind: String = RoomProps.kind_of(str(item["prop"]))
+		var kind: String = PropNames.kind_of(str(item["prop"]))
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
 		if kind == "wall_painting" and not hands:
 			continue
@@ -97,8 +97,8 @@ static func ceiling_only(description: String) -> bool:
 ## The picture a mural item of the room shows (its look's first flat picture, assets/murals/<name>.jpg), "" for a relief
 ## model or none.
 static func mural_picture(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, key: String, item: Dictionary) -> String:
-	var spec: Dictionary = RoomProps.kinds()[MURAL]
-	var look: String = RoomProps.appearance_of(str(item["prop"]))
+	var spec: Dictionary = PropNames.kinds()[MURAL]
+	var look: String = PropNames.appearance_of(str(item["prop"]))
 	if look.is_empty():
 		look = PropLooks.facet_appearance(spec, room, catalogue, overlay, key)
 	var piece: Dictionary = (spec.get("appearances", {}) as Dictionary).get(look, (spec["pieces"] as Array)[0])
@@ -390,7 +390,7 @@ static func read_wall_art(entry: Dictionary, items: Array[Dictionary]) -> Array[
 	var kept: Array[Dictionary] = []
 	for item: Dictionary in items:
 		var hands: bool = bool(item.get("authored", false)) or bool(item.get("by_hand", false))
-		var kind: String = RoomProps.kind_of(str(item["prop"]))
+		var kind: String = PropNames.kind_of(str(item["prop"]))
 		if not hands and (kind in WALL_ART_KINDS or str(item["id"]) in off):
 			continue
 		if not hands and moved.has(str(item["id"])):
@@ -569,7 +569,7 @@ static func place_wall_art(group: Node3D, room: MapRoomView, sides: Array[Dictio
 		taken: Array[Vector3], records: Array[Dictionary], unplaced: Array[String] = [], catalogue: MapCatalogue = null,
 		overlay: MapOverlay = null) -> Array[Dictionary]:
 	var covered: Array[Dictionary] = []
-	var spec: Dictionary = RoomProps.kinds().get(MURAL, {})
+	var spec: Dictionary = PropNames.kinds().get(MURAL, {})
 	for index: int in range(items.size()):
 		var item: Dictionary = items[index]
 		if not item.has("art"):

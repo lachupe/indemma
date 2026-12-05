@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # A river's channel over free cells (path rules package P6, docs/current/ground-and-ways.md, "Trodden paths", W-river): water A and water B
 # two cells apart with no room between, an exit east from A to B, are a W path with `river`. With MapLayout.paths_drawn
-# on, the free cell reads as the river's (LayoutLand.river_cell(), GroundEdges.cell_room()), so A's and B's channels
+# on, the free cell reads as the river's (MapLayout.river_cell(), GroundEdges.cell_room()), so A's and B's channels
 # open towards it (MapTerrain.course_sides() 1.0) and A's shore does not turn round it as land (MapTerrain.land_cells());
 # off, the cell is the land between the rooms as before. A made-up map, no map file, the fast tier.
 #
@@ -40,14 +40,14 @@ func run() -> void:
 	var east_bit: int = 1 << 5
 	# Off: the land between the rooms.
 	layout.paths_drawn = false
-	check(LayoutLand.river_cell(layout, free).is_empty(), "Off, the free cell is no river's")
+	check(MapLayout.river_cell(layout, free).is_empty(), "Off, the free cell is no river's")
 	check(GroundEdges.cell_room(layout, "10", 1, 0).is_empty(), "Off, A has no room's ground east")
 	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on east: %s" % a_off)
 	check(MapTerrain.land_cells(map, "10") & east_bit != 0, "Off, the cell east of A is land its shore turns round")
 	# On: the channel.
 	layout.paths_drawn = true
-	check(LayoutLand.river_cell(layout, free) == "10", "On, the free cell is A's river: '%s'" % LayoutLand.river_cell(layout, free))
+	check(MapLayout.river_cell(layout, free) == "10", "On, the free cell is A's river: '%s'" % MapLayout.river_cell(layout, free))
 	check(GroundEdges.cell_room(layout, "10", 1, 0) == "10" and GroundEdges.cell_room(layout, "12", -1, 0) == "10",
 		"On, A's ground east and B's west are the river's")
 	var a_on: Vector4 = MapTerrain.course_sides(map, overlay, "10")

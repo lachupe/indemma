@@ -217,17 +217,17 @@ func drawn_scale(id: String) -> float:
 func in_room(id: String, local: Vector3) -> Vector3:
 	var up: float = drawn_scale(id)
 	if catalogue != null and catalogue.rooms.has(id):
-		up /= maxf(ReliefScale.of(catalogue.layout, id), 0.01)
+		up /= maxf(catalogue.layout.ground.relief_scale(id), 0.01)
 	return placement(id) * Vector3(local.x, local.y * minf(up, 1.0), local.z)
 
 func in_ground(id: String, local: Vector3) -> Vector3:
-	var relief: float = ReliefScale.of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else 1.0
-	if relief >= 1.0 - ReliefScale.NONE_EPSILON:
+	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.rooms.has(id) else 1.0
+	if relief >= 1.0 - ReliefMaths.NONE_EPSILON:
 		return in_room(id, local)
 	return ground_placement(id) * local
 
 func ground_placement(id: String) -> Transform3D:
-	var relief: float = ReliefScale.of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else 1.0
+	var relief: float = catalogue.layout.ground.relief_scale(id) if catalogue != null and catalogue.rooms.has(id) else 1.0
 	return placement(id) * Transform3D(RoomGroundFrame.ground_basis(relief), Vector3.ZERO)
 
 func spot(id: String, name: String) -> Vector3:

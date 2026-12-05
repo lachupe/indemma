@@ -361,7 +361,7 @@ func label_of(item: String) -> String:
 		if item.begins_with("spot:"):
 			return item.trim_prefix("spot:") + "'s spot"
 		return item.trim_prefix("slot:").replace(":", " ") + " slot"
-	return RoomProps.kind_of(OverlaySchema.item_name(item)).replace("_", " ")
+	return PropNames.kind_of(OverlaySchema.item_name(item)).replace("_", " ")
 
 func facing_of(room: String, item: String) -> float:
 	return float((places(room).get(item, {}) as Dictionary).get("facing", 0.0))
@@ -491,7 +491,7 @@ func affected_rooms(room: String, names: Array[String]) -> Array[String]:
 	var result: Array[String] = [room]
 	var reaching: bool = false
 	for name: String in names:
-		if not RoomProps.side_of(name).is_empty() or MapOverlay.is_span(RoomProps.kind_of(name)):
+		if not PropNames.side_of(name).is_empty() or MapOverlay.is_span(PropNames.kind_of(name)):
 			reaching = true
 	if not reaching:
 		return result
@@ -609,14 +609,14 @@ func add_prop(prop: String) -> void:
 	add_target.clear()
 	var hand: Array = ctx.overlay().room_entry(room).get("hand", [])
 	var ordinal: int = MapOverlay.names_in(hand).count(prop)
-	edit_room(room, "Add " + RoomProps.kind_of(prop).replace("_", " "), func(entry: Dictionary) -> void:
+	edit_room(room, "Add " + PropNames.kind_of(prop).replace("_", " "), func(entry: Dictionary) -> void:
 		var values: Array = (entry.get("hand", []) as Array).duplicate(true)
 		values.append(MapOverlay.stored(written, "hand"))
 		entry["hand"] = values
 		if entry.has("suppress"):
 			var kept: Array = []
 			for suppressed: Variant in entry["suppress"]:
-				if str(suppressed) != prop and str(suppressed) != RoomProps.kind_of(prop):
+				if str(suppressed) != prop and str(suppressed) != PropNames.kind_of(prop):
 					kept.append(suppressed)
 			entry["suppress"] = kept
 	, "hand:%s#%d" % [prop, ordinal])

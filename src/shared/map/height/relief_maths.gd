@@ -402,3 +402,5 @@ static func edge_target(edge: PackedFloat32Array, local: Vector2) -> float:
 	var ty: float = fy - j0
 	var at := func(i: int, j: int) -> float: return edge[2 + j * EDGE_LATTICE + i]
 	return lerpf(lerpf(at.call(i0, j0), at.call(i0 + 1, j0), tx), lerpf(at.call(i0, j0 + 1), at.call(i0 + 1, j0 + 1), tx), ty)
+
+const NONE_EPSILON: float = 0.0005

@@ -519,7 +519,7 @@ static func band_across(view: MapRoomView, side: int) -> Dictionary:
 	elif layout.cell_of(other) != there_cell:
 		return {}
 	for prop: String in view.room_build.overlay.room_props(view.room_build.catalogue, other):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return {}
 	var indoors: bool = BakedRooms.indoor(view.room_build.catalogue, other)
 	var relief: PackedFloat32Array = PackedFloat32Array() if layout.realised(other) \

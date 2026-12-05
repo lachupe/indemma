@@ -360,7 +360,7 @@ static func town_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if laid != null and laid.is_deck(id):
 		return "bridge"
 	for prop: String in overlay.room_props(catalogue, id):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return "bridge"
 	return ""
 

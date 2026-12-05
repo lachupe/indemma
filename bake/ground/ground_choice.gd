@@ -7,7 +7,10 @@ const MapElevation = preload("res://bake/ground/map_elevation.gd")
 static func take(map: MapLayout) -> void:
 	map.ground = GroundChoice.new(map)
 
-func records() -> Dictionary:
+var overlay: MapOverlay = null
+
+func records(with_overlay: MapOverlay) -> Dictionary:
+	overlay = with_overlay
 	var map: MapLayout = layout()
 	var result: Dictionary = {}
 	for key: Variant in map.rooms:
@@ -19,11 +22,23 @@ func records() -> Dictionary:
 		var lift: float = entrance_lift(id)
 		if lift != 0.0:
 			record["e"] = lift
-		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)]]:
+		var scale: float = relief_scale(id)
+		if scale != 1.0:
+			record["s"] = scale
+		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)], ["H", house(id)], ["O", own_ground(id)], ["S", surfaced(id)]]:
 			if flag[1]:
 				record[flag[0]] = true
 		result[id] = record
+	holes_in(MapLayout.WORLD)
+	for space: StringName in map.frames.spaces:
+		holes_in(space)
 	return result
+
+func relief_scale(id: String) -> float:
+	return ReliefScale.of(layout(), id)
+
+func holes_in(frame: StringName) -> Array[Vector3i]:
+	return SpaceNesting.holes(layout(), frame)
 
 func built(id: String) -> bool:
 	var map: MapLayout = layout()
@@ -37,7 +52,7 @@ static func built_by_rule(map: MapLayout, id: String) -> bool:
 	var terrain: String = map.terrain_of(id)
 	if not terrain in PLATE_TERRAINS:
 		return false
-	if not map.natural_terrain(id).is_empty():
+	if not PlaceFloor.natural_terrain(map.catalogue(), id).is_empty():
 		return false
 	return true
 
@@ -94,3 +109,24 @@ func entrance_lift(id: String) -> float:
 static func write_elevation(layout: MapLayout, solved: Dictionary) -> void: LayoutLand.apply_elevation(layout, solved)
 
 static func drop_elevation(layout: MapLayout) -> void: LayoutLand.clear_elevation(layout)
+
+func house(id: String) -> bool:
+	var map: MapLayout = layout()
+	var catalogue: MapCatalogue = map.catalogue() if map != null else null
+	return catalogue != null and catalogue.house_floors.has(id) and map.rooms.has(id) and own_ground(id)
+
+func own_ground(id: String) -> bool:
+	var map: MapLayout = layout()
+	if map == null or map.frame_of(id) != MapLayout.WORLD or map.storey_of(id) != 0:
+		return false
+	if not map.realised(id):
+		return true
+	return LayoutLand.miniature_on_land(map, map.space_of(id)) and not off_land(id)
+
+func surfaced(id: String) -> bool:
+	var map: MapLayout = layout()
+	var catalogue: MapCatalogue = map.catalogue() if map != null else null
+	if catalogue == null or overlay == null:
+		return false
+	var indoor: bool = MapPresentation.is_indoor(catalogue, overlay, id)
+	return (not indoor or not PlaceFloor.natural_terrain(catalogue, id).is_empty() or house(id)) and land_holds(id)

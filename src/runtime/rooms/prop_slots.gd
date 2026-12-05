@@ -79,7 +79,7 @@ static func built_across(room: MapRoomView, catalogue: MapCatalogue, overlay: Ma
 		if neighbor == room.id or int(neighbor) >= int(room.id):
 			continue
 		for other: String in overlay.room_props(catalogue, neighbor):
-			if RoomProps.kind_of(other) == kind and RoomProps.side_of(other) == facing_side:
+			if PropNames.kind_of(other) == kind and PropNames.side_of(other) == facing_side:
 				return true
 	return false
 
@@ -131,7 +131,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 	memo[memo_key] = result
 	var mine: Array[Dictionary] = []
 	for item: Dictionary in overlay.room_items(catalogue, id):
-		if item["origin"] != "seeded" and RoomProps.kind_of(str(item["prop"])) == kind:
+		if item["origin"] != "seeded" and PropNames.kind_of(str(item["prop"])) == kind:
 			mine.append(item)
 	if mine.is_empty():
 		return result
@@ -144,7 +144,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			if item.has("at") != fixed:
 				continue
 			var name: String = item["prop"]
-			var spec: Dictionary = under_roof(RoomProps.kinds().get(kind, {}), sky, RoomProps.appearance_of(name))
+			var spec: Dictionary = under_roof(PropNames.kinds().get(kind, {}), sky, PropNames.appearance_of(name))
 			if fixed:
 				var pinned: Vector3 = pinned_slot(item["at"])["position"]
 				result.append(Vector2(pinned.x, pinned.z))
@@ -156,7 +156,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 				key = OverlayKeys.stable_key(catalogue, id)
 				for side: int in range(4):
 					sides.append(BakedEdges.closure_on(catalogue, id, side))
-			var toward: String = "" if bool(spec.get("sided", false)) else RoomProps.side_of(name)
+			var toward: String = "" if bool(spec.get("sided", false)) else PropNames.side_of(name)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = MapProps.slot_seed(key, item)
 			var slot: Dictionary = spaced_slot(id, catalogue, overlay, null, sides, kind, spec, taken, rng, MapProps.slot_seed(key, item),

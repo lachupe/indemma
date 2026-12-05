@@ -1,9 +1,6 @@
 class_name MapLayout
 extends RefCounted
 
-
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
-
 const WORLD: StringName = &""
 
 const DISPLAYS: Array[String] = ["portal", "miniature", "hidden", "group", "legendhome"]
@@ -61,7 +58,7 @@ var paths: Dictionary[String, PathRecord] = {}:
 	set(value):
 		paths = value
 		_path_rooms.clear()
-		LayoutLand.register_paths(self)
+		register_paths(self)
 var paths_drawn: bool = true
 var _path_rooms: Dictionary[String, Array] = {}
 
@@ -79,7 +76,6 @@ func paths_touching(room: String) -> Array:
 				if not record in _path_rooms[id]:
 					_path_rooms[id].append(record)
 	return _path_rooms.get(room, [])
-
 
 func _init(map: MapCatalogue) -> void:
 	settings = map.rule_settings if map != null and map.rule_settings != null else RuleSettings.new()
@@ -153,7 +149,6 @@ func rooms_at(frame: StringName, cell: Vector3i) -> Array:
 		return NOBODY
 	var here: Dictionary = frames.cells[frame]
 	return here[cell] if here.has(cell) else NOBODY
-
 
 const BESIDE_GAP: float = 0.02
 const BESIDE_OVERLAP: float = 0.25
@@ -302,7 +297,6 @@ const NO_CROSSING := Vector2(NAN, NAN)
 const CROSSING_SHIFT: float = 2.0
 const CROSSING_ROOM: float = 5.8
 
-
 func hand_position(id: String) -> Dictionary:
 	var entry: Variant = places.hand.get(id)
 	if not entry is Dictionary:
@@ -365,12 +359,10 @@ func diff_tables() -> Dictionary:
 		"realised": rects.realised, "subs": lifted.subs, "lifts": lifted.lifts},
 		"spaces": frames.spaces, "claims": claimed.cells.get(WORLD, {}), "children": frames.children.get(WORLD, []), "fronts_from": frames.fronts_from, "side_doors": doors.side_doors}
 
-
 func stacks(target: String) -> bool:
 	if built_or_dug(target) or terrain_of(target) in Vocab.terrain("water_and_under"):
 		return true
 	return settings.regex("stacked_words").search(str(rooms[target].get("name", "")).to_lower()) != null
-
 
 func water(id: String) -> bool:
 	return terrain_of(id) in Vocab.terrain("water")
@@ -389,8 +381,7 @@ const WALK_REACH: float = Grid.SIZE
 const WALK_FACING: float = 0.7
 const WALK_SAMPLE: float = 1.0
 const WALK_ASIDE: float = 0.25
-const WALK_RISE: float = MapElevationScript.HAND_REACH
-
+const WALK_RISE: float = 2.0 * Grid.LEVEL_HEIGHT
 
 func has_land() -> bool:
 	return land.sampler.is_valid()
@@ -421,7 +412,7 @@ func set_decks(decks: Dictionary) -> void:
 	surface_version += 1
 
 func is_deck(id: String) -> bool:
-	return land.decks.has(id) and LayoutLand.river_under(self, id).is_empty()
+	return land.decks.has(id) and river_under(self, id).is_empty()
 
 func deck_water(id: String) -> float:
 	if not is_deck(id) and not (ground.surface != null and ground.surface.water_decks.has(id)):
@@ -435,19 +426,13 @@ func built_or_dug(id: String) -> bool:
 var _catalogue_ref: WeakRef = null
 
 func house_floor(id: String) -> bool:
-	var map: MapCatalogue = _catalogue_ref.get_ref() as MapCatalogue if _catalogue_ref != null else null
-	return map != null and map.house_floors.has(id) and rooms.has(id) and on_its_ground(id)
+	return ground.house(id)
+
+func catalogue() -> MapCatalogue:
+	return _catalogue_ref.get_ref() as MapCatalogue if _catalogue_ref != null else null
 
 func on_its_ground(id: String) -> bool:
-	if frame_of(id) != WORLD or storey_of(id) != 0:
-		return false
-	if not realised(id):
-		return true
-	return LayoutLand.miniature_on_land(self, space_of(id)) and not GroundHeight.lifted_off_land(self, id)
-
-func natural_terrain(id: String) -> String:
-	var map: MapCatalogue = _catalogue_ref.get_ref() as MapCatalogue if _catalogue_ref != null else null
-	return PlaceFloor.natural_terrain(map, id) if map != null else ""
+	return ground.own_ground(id)
 
 func terrain_of(id: String) -> String:
 	var fields: Dictionary = (rooms[id] as Dictionary).get("fields", {})
@@ -463,7 +448,6 @@ func has_elevation() -> bool:
 
 func elevation_record(id: String) -> Dictionary:
 	return land.elevation_records.get(id, {})
-
 
 func space(id: StringName) -> Dictionary:
 	if frames.spaces.has(id):
@@ -488,7 +472,6 @@ func covered(frame: StringName, cell: Vector3i) -> bool:
 func mmapper_cell(id: String) -> Vector3i:
 	var p: Array = rooms[id]["map_position_enu"]
 	return Vector3i(p[0], p[1], p[2])
-
 
 var doors := SpaceDoors.new()
 
@@ -564,7 +547,6 @@ func build_incoming() -> void:
 					frames.incoming[target] = []
 				(frames.incoming[target] as Array).append(room)
 
-
 func miniature_space(space: StringName) -> bool:
 	if space == WORLD or not frames.spaces.has(space):
 		return false
@@ -586,91 +568,6 @@ func drawn_frame(space: StringName) -> StringName:
 func realised_any() -> bool:
 	return not rects.realised.is_empty()
 
-func unrealise() -> void:
-	if rects.realised.is_empty():
-		lifted.lifts.clear()
-		return
-	for room: String in rects.realised:
-		var frame: StringName = rects.realised[room]
-		var index: Dictionary = own_world_cells() if frame == WORLD else frames.cells.get(frame, {})
-		RectIndex.leave(index, room, cells_under(room))
-		var authored: Dictionary = rects.authored[room]
-		places.local[room] = authored["cell"]
-		if authored["centre"] is Vector2:
-			rects.centres[room] = authored["centre"]
-		else:
-			rects.centres.erase(room)
-		if authored["size"] is Vector2:
-			rects.sizes[room] = authored["size"]
-		else:
-			rects.sizes.erase(room)
-		if not is_nan(float(authored["scale"])):
-			rects.scales[room] = float(authored["scale"])
-		else:
-			rects.scales.erase(room)
-	rects.realised.clear()
-	rects.authored.clear()
-	lifted.reset()
-
-func realise() -> void:
-	unrealise()
-	for id: StringName in frames.order:
-		var record: Dictionary = frames.spaces[id]
-		if not miniature_space(id):
-			record.erase("drawn")
-			continue
-		var parent: StringName = record["parent"]
-		var front_room: String = str(front_way(id)["room"])
-		var frame: StringName = drawn_frame(parent)
-		var into: Transform3D = RectIndex.frame_in(self, id, frame)
-		var height: float = into.basis.get_scale().y
-		var front_level: int = int(record.get("front_level", 0))
-		var drawn: Dictionary
-		if miniature_space(parent) and (frames.spaces[parent] as Dictionary).has("drawn"):
-			drawn = (frames.spaces[parent]["drawn"] as Dictionary).duplicate()
-		else:
-			drawn = {"frame": frame, "storey": storey_of(front_room), "ground": float(record.get("land", 0.0)) + float(record.get("relief", 0.0))}
-		record["drawn"] = drawn
-		if frame != WORLD and not frames.cells.has(frame):
-			frames.cells[frame] = {}
-		var index: Dictionary = own_world_cells() if frame == WORLD else frames.cells[frame]
-		for room: String in record["members"]:
-			if not places.local.has(room):
-				continue
-			var own_scale: float = scale_of(room)
-			var authored: Dictionary = {"cell": places.local[room], "centre": rects.centres.get(room), "size": rects.sizes.get(room),
-				"scale": float(rects.scales.get(room, NAN))}
-			rects.authored[room] = authored
-			var rect: Rect2 = RectIndex.authored_rect(self, room)
-			var cell: Vector3i = authored["cell"]
-			var middle: Vector2 = rect.get_center()
-			var at: Vector3 = into * Vector3(middle.x * Grid.SIZE, cell.z * Grid.LEVEL_HEIGHT + self.ground.entrance_lift(room),
-				-middle.y * Grid.SIZE)
-			var east: Vector3 = into.basis * Vector3(rect.size.x, 0.0, 0.0)
-			var north: Vector3 = into.basis * Vector3(0.0, 0.0, -rect.size.y)
-			var size := Vector2(absf(east.x) + absf(north.x), absf(east.z) + absf(north.z))
-			var centre := Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)
-			var storey: int = drawn["storey"]
-			var floor_height: float = at.y - storey * Grid.LEVEL_HEIGHT
-			var scale: float = clampf(own_scale * height, 0.01, 1.0)
-			var at_cell: Vector3i = RectIndex.centre_cell(centre, storey)
-			places.local[room] = at_cell
-			if centre.is_equal_approx(Vector2(at_cell.x, at_cell.y)):
-				rects.centres.erase(room)
-			else:
-				rects.centres[room] = centre
-			if size.is_equal_approx(Vector2.ONE):
-				rects.sizes.erase(room)
-			else:
-				rects.sizes[room] = size
-			rects.scales[room] = scale
-			rects.realised[room] = frame
-			lifted.lifts[room] = floor_height - float(drawn["ground"])
-			lifted.subs[room] = cell.z - front_level
-			RectIndex.enter(index, room, cells_under(room))
-	Storeys.group_lifts(self)
-	Storeys.frame_hand_floors(self)
-
 func storey_in_space(id: String) -> int:
 	return int(lifted.subs.get(id, 0)) if not lifted.subs.is_empty() else 0
 
@@ -680,45 +577,6 @@ func in_open_space(id: String) -> bool:
 
 func room_name(id: String) -> String:
 	return "%s (%s)" % [str(rooms[id].get("name", "")), id]
-
-func seat_vertical(catalogue: MapCatalogue, overlay: MapOverlay, prepared: Dictionary = {}) -> int:
-	if catalogue.layout != self:
-		push_warning("MapLayout.seat_vertical(): not the catalogue's layout, whose rooms RoomLayout would read; left as laid out")
-		return 0
-	var seating: Array[StringName] = Storeys.vertical_seating(self)
-	if seating.is_empty():
-		return 0
-	var started: int = Time.get_ticks_usec()
-	var ways: Dictionary[StringName, Dictionary] = {}
-	var taken: bool = not prepared.is_empty() and Storeys.prepared_holds(self, catalogue, overlay, prepared, seating)
-	if not prepared.is_empty():
-		prepared["used"] = taken
-	seat_took_prepared = taken
-	if taken:
-		ways = prepared["ways"]
-	else:
-		ways = Storeys.resolve_vertical(self, catalogue, overlay, seating)
-	var drawn: bool = realised_any()
-	if drawn:
-		unrealise()
-	claimed.vertical.clear()
-	var met: int = 0
-	for id: StringName in seating:
-		var record: Dictionary = frames.spaces[id]
-		Storeys.place_vertical(self, record, ways[id])
-		LayoutPlacement.stand(self, record, Callable())
-		if bool(record["ways_meet"]):
-			met += 1
-	frames.chain.clear()
-	frames.chain[WORLD] = Transform3D.IDENTITY
-	for id: StringName in frames.order:
-		frames.chain[id] = chain_of(frames.spaces[id]["parent"]) * (frames.spaces[id]["transform"] as Transform3D)
-	SpaceEntries.list_portals(self, seating)
-	if drawn:
-		realise()
-	version += 1
-	seat_ms = (Time.get_ticks_usec() - started) / 1000.0
-	return met
 
 func in_miniature(frame: StringName, cell: Vector3i) -> bool:
 	if frame == WORLD or not frames.spaces.has(frame) or frames.spaces[frame].get("display", "") != "miniature":
@@ -759,3 +617,29 @@ static func spaces_over(layout: MapLayout, frame: StringName, cell: Vector3i) ->
 			if not found.has(space) and layout.frames.spaces[space]["parent"] == frame and layout.frames.spaces[space]["display"] != "hidden":
 				found.append(space)
 	return found
+
+static func register_paths(layout: MapLayout) -> void:
+	layout.land.under_paths.clear()
+	layout.land.river_cells.clear()
+	for record: PathRecord in layout.paths.values():
+		if not record.river:
+			continue
+		if record.kind == PathRecord.UNDER:
+			if not record.pivot.is_empty() and river_under(layout, record.pivot).is_empty():
+				layout.land.under_paths[record.pivot] = [record.from, record.to]
+		elif record.kind == PathRecord.W and layout.rooms.has(record.from):
+			var storey: int = layout.cell_of(record.from).z
+			for cell: Vector2i in record.cells:
+				layout.land.river_cells[Vector3i(cell.x, cell.y, storey)] = record.from
+
+static func river_under(layout: MapLayout, bridge: String) -> String:
+	for id: String in layout.land.under:
+		if str(layout.land.under[id][0]) == bridge:
+			return id
+	return ""
+
+static func waters_under(layout: MapLayout, bridge: String) -> Array:
+	return layout.land.under_paths.get(bridge, []) if layout.paths_drawn else []
+
+static func river_cell(layout: MapLayout, cell: Vector3i) -> String:
+	return layout.land.river_cells.get(cell, "") if layout.paths_drawn else ""

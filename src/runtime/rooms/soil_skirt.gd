@@ -355,7 +355,7 @@ static func room_ground(ctx: Dictionary, other: String, spot: Vector3) -> float:
 	var layout: MapLayout = ctx["layout"]
 	if not known.has(other):
 		var placed: Transform3D = RectIndex.room_transform(layout, other, MapLayout.WORLD, Vector3i.ZERO)
-		known[other] = {"place": placed * Transform3D(RoomGroundFrame.ground_basis(ReliefScale.of(layout, other)), Vector3.ZERO)}
+		known[other] = {"place": placed * Transform3D(RoomGroundFrame.ground_basis(layout.ground.relief_scale(other)), Vector3.ZERO)}
 	var facts: Dictionary = known[other]
 	if facts.has("none"):
 		return NAN
@@ -400,7 +400,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 
 static func bridge(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	for prop: String in overlay.room_props(catalogue, id):
-		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span":
+		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span":
 			return true
 	return not BakedRooms.record(catalogue, id, "waterfront_deck").is_empty()
 

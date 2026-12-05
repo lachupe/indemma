@@ -302,7 +302,7 @@ static func cell_room(layout: MapLayout, id: String, east: int, south: int) -> S
 	var there: Array = on_ground(layout, layout.rooms_at(layout.frame_of(id), layout.around_cell(id, east, -south)))
 	var other: String = LayoutLand.facing_in(layout, "", there)
 	if other.is_empty() and layout.paths_drawn:
-		return LayoutLand.river_cell(layout, layout.around_cell(id, east, -south))
+		return MapLayout.river_cell(layout, layout.around_cell(id, east, -south))
 	if not other.is_empty() and not layout.water(other) and not LayoutLand.under_bridge(layout, other).is_empty() \
 			and LayoutLand.facing_in(layout, id, there) != other:
 		return ""

@@ -37,4 +37,4 @@ static func one_deck(items: Array[Dictionary], fates: Dictionary) -> Array[Dicti
 ## Whether a room's item is a deck (DECKS) by its kind.
 static func is_deck(item: Dictionary) -> bool:
 	var name: String = str(item.get("prop", ""))
-	return (name if str(item.get("origin", "")) == "seeded" else RoomProps.kind_of(name)) in DECKS
+	return (name if str(item.get("origin", "")) == "seeded" else PropNames.kind_of(name)) in DECKS

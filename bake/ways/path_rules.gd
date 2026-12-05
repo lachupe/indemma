@@ -362,7 +362,7 @@ static func is_bridge(ctx: Context, id: String) -> bool:
 	var found: bool = ctx.layout.is_deck(id)
 	if not found and ctx.overlay != null:
 		for prop: String in ctx.overlay.room_props(ctx.catalogue, id):
-			if MapOverlay.is_span(RoomProps.kind_of(prop)):
+			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				found = true
 				break
 	ctx.bridges[id] = found

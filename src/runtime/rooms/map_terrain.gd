@@ -9,13 +9,13 @@ const LIFT_SHADE: float = 0.35
 const STYLE_IDS: Dictionary = {"trail": 0.0, "dirt": 1.0, "gravel": 2.0, "paved": 3.0}
 
 static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary, tint: Color, overlay: MapOverlay = null) -> void:
-	var relief_scale: float = ReliefScale.of(catalogue.layout, room.id)
+	var relief_scale: float = catalogue.layout.ground.relief_scale(room.id)
 	room.ground_facts.relief_scale = relief_scale if relief_scale < 1.0 else 1.0
 	if room.bridge:
 		if BakedRooms.flag(catalogue, room.id, "over_lava"):
 			lay_floor(room, catalogue, Color(0.72, 0.24, 0.07), GroundEdges.TYPES["WATER"], -2.5, false)
 			return
-		if not LayoutLand.river_under(catalogue.layout, room.id).is_empty() or (not room.deck_front.is_empty() and RectIndex.below(catalogue.layout,
+		if not MapLayout.river_under(catalogue.layout, room.id).is_empty() or (not room.deck_front.is_empty() and RectIndex.below(catalogue.layout,
 				room.id).any(func(under: Variant) -> bool: return catalogue.field(str(under), "terrain", "") in Vocab.terrain("water_and_under"))):
 			return
 		if catalogue.layout.ground != null and catalogue.layout.ground.land_under_deck(room.id):
@@ -33,7 +33,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			drop = waterfront_drop(catalogue, room.id, overlay)
 		elif water:
 			drop = minf(beside - deck_floor, -BRIDGE_SHEET) if not is_nan(beside) else -BRIDGE_SHEET
-		var waters: Array = LayoutLand.waters_under(catalogue.layout, room.id) if water and overlay != null else []
+		var waters: Array = MapLayout.waters_under(catalogue.layout, room.id) if water and overlay != null else []
 		if not waters.is_empty():
 			var grounds := PackedColorArray()
 			for south: int in range(-1, 2):

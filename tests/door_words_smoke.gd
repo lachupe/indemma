@@ -96,7 +96,7 @@ func run() -> void:
 	if WayLid.bars_leaf() != null:
 		var bars_mesh: Mesh = CaveKit.loaded("look/leaf/%s" % WayLid.bars_leaf().path.get_file(), WayLid.bars_leaf().path)
 		check(bars_mesh != null and WayFixture.pieces(way).any(func(leaf: MeshInstance3D) -> bool: return leaf.mesh == bars_mesh), "hangs the barred leaf")
-	check(overlay.opening_on(map, bars, "east").is_empty() and RoomProps.derive(map, bars).filter(func(item: Dictionary) -> bool: return RoomProps.kind_of(str(item.get("name", item.get("prop", "")))) in RoomProps.DOORWAY_KINDS).is_empty(),
+	check(overlay.opening_on(map, bars, "east").is_empty() and RoomProps.derive(map, bars).filter(func(item: Dictionary) -> bool: return PropNames.kind_of(str(item.get("name", item.get("prop", "")))) in PropNames.DOORWAY_KINDS).is_empty(),
 		"and draws no portcullis prop")
 	view.free()
 

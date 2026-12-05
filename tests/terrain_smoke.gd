@@ -294,10 +294,10 @@ func check_lorien() -> void:
 	check(own_ground["Lorien"] > counts["Lorien"] / 2, "and Lórien keeps its gold: %d of %d rooms" % [own_ground["Lorien"], counts["Lorien"]])
 
 func deck_over_water(id: String) -> bool:
-	if not LayoutLand.river_under(app.layout, id).is_empty() or not MapPresentation.over_water(app.catalogue, id) or MapPresentation.over_lava(app.catalogue, id):
+	if not MapLayout.river_under(app.layout, id).is_empty() or not MapPresentation.over_water(app.catalogue, id) or MapPresentation.over_lava(app.catalogue, id):
 		return false
 	for prop: String in app.overlay.room_props(app.catalogue, id):
-		if MapOverlay.is_span(RoomProps.kind_of(prop)):
+		if MapOverlay.is_span(PropNames.kind_of(prop)):
 			return true
 	return false
 
@@ -449,11 +449,11 @@ func check_river_banks() -> void:
 				"and the Nan Duin at %s draws it so, running on into its channel" % river)
 	var standing: Array = []
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) != MapLayout.WORLD or not LayoutLand.river_under(layout, id).is_empty() or not is_nan(layout.deck_water(id)):
+		if layout.frame_of(id) != MapLayout.WORLD or not MapLayout.river_under(layout, id).is_empty() or not is_nan(layout.deck_water(id)):
 			continue
 		var spans: bool = false
 		for prop: String in overlay.room_props(catalogue, id):
-			spans = spans or MapOverlay.is_span(RoomProps.kind_of(prop))
+			spans = spans or MapOverlay.is_span(PropNames.kind_of(prop))
 		if not spans or MapPresentation.over_lava(catalogue, id) or not MapPresentation.over_water(catalogue, id):
 			continue
 		var beside: float = MapTerrain.water_beside(catalogue, id)

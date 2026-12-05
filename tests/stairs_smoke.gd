@@ -360,7 +360,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	if props != null:
 		for prop: Node in props.get_children():
 			var item: String = str(prop.get_meta("item", ""))
-			if not item.is_empty() and MapOverlay.is_span(RoomProps.kind_of(OverlaySchema.item_name(item))):
+			if not item.is_empty() and MapOverlay.is_span(PropNames.kind_of(OverlaySchema.item_name(item))):
 				continue
 			if prop is Node3D:
 				var piece: AABB = boxed(view, prop as Node3D)

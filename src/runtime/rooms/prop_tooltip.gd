@@ -175,10 +175,10 @@ static func describe(holder: Node3D, _room_id: String, _catalogue: MapCatalogue,
 	var title: String = kind.replace("_", " ").capitalize()
 	if not appearance.is_empty():
 		title += " (%s)" % appearance
-	var side: String = RoomProps.side_of(str(holder.get_meta("name", kind)))
+	var side: String = PropNames.side_of(str(holder.get_meta("name", kind)))
 	if not side.is_empty():
 		# A span's side is the axis it runs along; anything else stands in that side's doorway.
-		if str(RoomProps.kinds().get(kind, {}).get("place", "")) == "span":
+		if str(PropNames.kinds().get(kind, {}).get("place", "")) == "span":
 			title += ", running %s" % ("west-east" if side in ["west", "east"] else "north-south")
 		else:
 			title += ", %s side" % side

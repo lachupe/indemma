@@ -56,10 +56,10 @@ static func solve(catalogue: MapCatalogue, overlay: MapOverlay, on: MapLayout = 
 	var solved_on: MapLayout = on if on != null else catalogue.layout
 	var drawn: bool = solved_on != null and solved_on.realised_any()
 	if drawn:
-		solved_on.unrealise()
+		LayoutSeat.unrealise(solved_on)
 	var result: Dictionary = work.run()
 	if drawn:
-		solved_on.realise()
+		LayoutSeat.realise(solved_on)
 	result["ground"] = func(room: String, at: Vector2) -> float: return work.ground_at(room, at)
 	return result
 

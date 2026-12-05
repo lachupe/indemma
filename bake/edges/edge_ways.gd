@@ -945,7 +945,7 @@ func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 		if opening.is_empty():
 			continue
 		var name: String = str(opening["prop"])
-		edge.doorway_prop = {"kind": RoomProps.kind_of(name), "look": RoomProps.appearance_of(name),
+		edge.doorway_prop = {"kind": PropNames.kind_of(name), "look": PropNames.appearance_of(name),
 			"room": room, "dropped": bool(opening["dropped"]),
 			"loose_arch": not EdgeWay.closed(edge.closure_a) and not EdgeWay.closed(edge.closure_b) and edge.passage != "into-space",
 			"with_door": not edge.door.is_empty()}

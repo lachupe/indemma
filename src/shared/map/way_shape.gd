@@ -270,3 +270,11 @@ static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
 static func stairwell_rect(direction: String, anchor: Dictionary) -> Rect2:
 	var reach: Rect2 = WayShape.footprint(anchor) if anchor.has("way") else STAIRWELL[direction]
 	return turned_rect(reach, point(anchor), exit_turn(direction, anchor))
+
+static func valid_ways(value: Variant) -> bool:
+	if not value is Dictionary:
+		return false
+	for key: Variant in value:
+		if not key in ["up", "down"] or not value[key] in WayShape.KINDS:
+			return false
+	return true

@@ -43,7 +43,7 @@ func run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var story: HeightStory = HeightStory.read(path)
 	check(not story.loaded, "no file is not loaded")
-	check(story.apply_storeys(map.layout) == 0 and map.layout.cell_of("3").z == -1, "without a heights.json no room is moved")
+	check(StoryStoreys.apply_storeys(story, map.layout) == 0 and map.layout.cell_of("3").z == -1, "without a heights.json no room is moved")
 	var sources := RoomDossier.Sources.new()
 	sources.story = story
 	sources.catalogue = map
@@ -70,11 +70,11 @@ func run() -> void:
 	sources.story = story
 	check(story.loaded, "the file is read")
 
-	check(story.apply_storeys(map.layout) == 1, "one room is put on storey 0: the one whose storey is the one the bake saw")
+	check(StoryStoreys.apply_storeys(story, map.layout) == 1, "one room is put on storey 0: the one whose storey is the one the bake saw")
 	check(map.layout.cell_of("3") == Vector3i(3, 0, 0), "room 3 stands on storey 0 with its x and y untouched: %s" % map.layout.cell_of("3"))
 	check(map.layout.cell_of("2") == Vector3i(0, 0, 1) and map.layout.cell_of("1") == Vector3i(0, 0, 0),
 		"room 2, stacked for a reason, stays on storey 1, and data for another layout (was 5) moves nothing")
-	check(story.apply_storeys(map.layout) == 0, "applying it again moves nothing")
+	check(StoryStoreys.apply_storeys(story, map.layout) == 0, "applying it again moves nothing")
 	check(str(map.layout.moved("3").get("rule", "")) == "storeys", "and the layout says why room 3 was moved")
 
 	var yard: Dictionary = RoomDossier.build(sources, "1")

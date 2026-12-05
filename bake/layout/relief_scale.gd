@@ -4,7 +4,6 @@ extends RefCounted
 
 const LOWEST: float = 0.70
 const HIGHEST: float = 1.0
-const NONE_EPSILON: float = 0.0005
 
 static func asked(entry: Variant) -> float:
 	if not entry is Dictionary or not OverlaySchema.finite_number((entry as Dictionary).get("relief_scale")):
@@ -26,18 +25,18 @@ static func apply(layout: MapLayout, overlay: MapOverlay) -> void:
 	var rooms: Dictionary = overlay.rooms()
 	for key: Variant in rooms:
 		var scale: float = asked(rooms[key])
-		if scale >= HIGHEST - NONE_EPSILON:
+		if scale >= HIGHEST - ReliefMaths.NONE_EPSILON:
 			continue
 		var id: String = str(key)
 		if eligible(layout, id):
 			layout.rects.scales[id] = scale
 
 static func lone(layout: MapLayout, id: String) -> bool:
-	if of(layout, id) >= HIGHEST - NONE_EPSILON:
+	if of(layout, id) >= HIGHEST - ReliefMaths.NONE_EPSILON:
 		return false
 	for side: int in range(4):
 		for other: Variant in layout.beside(id, side):
-			if of(layout, str(other)) < HIGHEST - NONE_EPSILON and layout.storey_of(str(other)) == layout.storey_of(id):
+			if of(layout, str(other)) < HIGHEST - ReliefMaths.NONE_EPSILON and layout.storey_of(str(other)) == layout.storey_of(id):
 				return false
 	return true
 

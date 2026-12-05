@@ -101,13 +101,12 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	room_build = RoomBuild.begin(self, catalogue, overlay)
 	open_over = catalogue != null and catalogue.rooms.has(id) and Storeys.open_above(catalogue.layout, id)
 	_overlay = overlay
-	RoomGroundFrame.make_ground(self, ReliefScale.of(catalogue.layout, id))
+	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
 	shape_back = RectIndex.shape_back_of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else Basis.IDENTITY
 	var patch: Dictionary = overlay.resolve(catalogue, id)
 	terrain = PlaceFloor.terrain_of(catalogue, id)
 	indoor = BakedRooms.indoor(catalogue, id)
-	surfaced = (not indoor or not PlaceFloor.natural_terrain(catalogue, id).is_empty() or catalogue.layout.house_floor(id)) \
-		and catalogue.layout.ground.land_holds(id)
+	surfaced = catalogue.layout.ground.surfaced(id)
 	if surfaced:
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
@@ -143,7 +142,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			vertical_exits.erase(direction)
 	RoomExits.keep_clear_of_spaces(self, catalogue)
 	for prop: String in overlay.room_props(catalogue, id):
-		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span": bridge = true
+		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span": bridge = true
 	deck_front = BakedRooms.record(catalogue, id, "waterfront_deck")
 	if not deck_front.is_empty(): bridge = true
 	if terrain == "CITY" and not bridge and not indoor and not BakedRooms.flag(catalogue, id, "roofed_city") \

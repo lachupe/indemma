@@ -24,7 +24,7 @@ static func place_spaces(layout: MapLayout) -> void:
 		(layout.frames.children[frame] as Array).sort_custom(func(a: StringName, b: StringName) -> bool: return str(a) < str(b))
 	stand_spaces(layout, Callable())
 	SpaceEntries.place_side_doors(layout)
-	layout.realise()
+	LayoutSeat.realise(layout)
 
 static func placing_order(layout: MapLayout) -> Array[StringName]:
 	var depths: Dictionary[StringName, int] = {}
@@ -921,7 +921,7 @@ static func set_door(layout: MapLayout, record: Dictionary, door: int) -> void:
 
 static func stored_fit(layout: MapLayout, record: Dictionary, across: int, widest: int, deepest: int) -> Array:
 	var placed: Variant = (layout.found_placed.get("fits", {}) as Dictionary).get(StringName(str(record["id"])))
-	if not placed is Dictionary or not FoundLayer.placed_holds(layout, record, placed):
+	if not placed is Dictionary or not FoundMatch.placed_holds(layout, record, placed):
 		return []
 	var fit: Variant = (placed as Dictionary).get("fit")
 	if not fit is Array:

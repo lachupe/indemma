@@ -911,6 +911,25 @@ func water_sheet(x: float, z: float, id: String) -> float:
 	var at: Vector2 = quad_index(x, z)
 	return surface.water_sheet_at(at.x, at.y, reach)
 
+func relief_scale(id: String) -> float:
+	return float(_record(id).get("s", 1.0))
+
+func holes_in(frame: StringName) -> Array[Vector3i]:
+	var kept: Array[Vector3i] = []
+	var map: MapLayout = layout()
+	if map != null:
+		kept.assign(map.claimed.holes.get(frame, []))
+	return kept
+
+func house(id: String) -> bool:
+	return bool(_record(id).get("H", false))
+
+func own_ground(id: String) -> bool:
+	return bool(_record(id).get("O", false))
+
+func surfaced(id: String) -> bool:
+	return bool(_record(id).get("S", false))
+
 var _unbaked_told: bool = false
 
 func _record(id: String) -> Dictionary:

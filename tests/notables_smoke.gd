@@ -374,7 +374,7 @@ func prop_checks() -> void:
 			continue
 		var records: Array[Dictionary] = RoomProps.derive(app.catalogue, id)
 		var record: Dictionary = record_of(records, case[2])
-		check(not record.is_empty(), "%s earns a %s: %s" % [case[0], case[2], RoomProps.names(records)])
+		check(not record.is_empty(), "%s earns a %s: %s" % [case[0], case[2], PropNames.names(records)])
 		if record.is_empty():
 			continue
 		check(str(record["appearance"]) == case[3], "%s's %s is %s: %s" % [case[0], case[2], case[3], record["appearance"]])
@@ -383,7 +383,7 @@ func prop_checks() -> void:
 	var kennels: String = room_named("Warg Kennels")
 	check(not kennels.is_empty(), "the map has a room named %s" % "Warg Kennels")
 	if not kennels.is_empty():
-		var kinds: Array[String] = RoomProps.names(RoomProps.derive(app.catalogue, kennels))
+		var kinds: Array[String] = PropNames.names(RoomProps.derive(app.catalogue, kennels))
 		check(not "target" in kinds or not "weapon_rack" in kinds, "a guild nothing names is not furnished as a warriors' guild: %s" % [str(kinds)])
 	# The guild's colour reaches the banner's material.
 	var room := MapRoomView.new()

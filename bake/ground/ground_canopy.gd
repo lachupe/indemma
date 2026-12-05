@@ -50,7 +50,7 @@ static func one_tree(catalogue: MapCatalogue, id: String) -> bool:
 
 static func is_bridge(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	for prop: String in overlay.room_props(catalogue, id):
-		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span":
+		if str(PropNames.kinds().get(PropNames.kind_of(prop), {}).get("place", "")) == "span":
 			return true
 	return not MapPresentation.waterfront_deck(catalogue, overlay, id).is_empty()
 

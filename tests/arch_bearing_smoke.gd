@@ -33,4 +33,4 @@ func check_arch_bearing() -> void:
 		"Toward the north exit it lies north-south")
 	check(ArchBearing.way_bearing(east_west, Vector3(0.0, 0.0, -5.0)) == 90.0, "Toward a side with no exit it keeps the exits' axis")
 	for kind: String in ["archway", "opening_grown_arch_living", "opening_grown_arch_dead", "opening_root_arch"]:
-		check(bool((RoomProps.kinds().get(kind, {}) as Dictionary).get("along_way", false)), "Arch kind %s faces its way" % kind)
+		check(bool((PropNames.kinds().get(kind, {}) as Dictionary).get("along_way", false)), "Arch kind %s faces its way" % kind)

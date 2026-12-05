@@ -624,7 +624,7 @@ static func pair_kind(catalogue: MapCatalogue, own: MapRoomView, other: MapRoomV
 	var layout: MapLayout = catalogue.layout
 	var ids: Array = [own.id] if other == null else [own.id, other.id]
 	for id: String in ids:
-		if not LayoutLand.under_bridge(layout, id).is_empty() or not LayoutLand.river_under(layout, id).is_empty():
+		if not LayoutLand.under_bridge(layout, id).is_empty() or not MapLayout.river_under(layout, id).is_empty():
 			return "bridge/bank"
 	if own.bridge or (other != null and other.bridge):
 		return "bridge/bank"

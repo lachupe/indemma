@@ -50,7 +50,7 @@ static func expand(items: Array[Dictionary], key: String, cells: float) -> Array
 		result.append(item)
 		if item["origin"] == "seeded" or item.has("at"):
 			continue
-		var spec: Dictionary = RoomProps.kinds().get(RoomProps.kind_of(str(item["prop"])), {})
+		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {})
 		if spec.has("arranged") and (spec["arranged"] is Dictionary or bool(spec["arranged"])):
 			continue
 		var how: Dictionary = of(item)
@@ -170,7 +170,7 @@ static func arranged_count(items: Array[Dictionary], kind: String, spec: Diction
 		catalogue: MapCatalogue, item: Dictionary) -> int:
 	var how: Dictionary = PiecePlacer.amount(PiecePlacer.COUNTED, 1)
 	for other: Dictionary in items:
-		if other["origin"] != "seeded" and RoomProps.kind_of(str(other["prop"])) == kind and how["class"] == PiecePlacer.COUNTED:
+		if other["origin"] != "seeded" and PropNames.kind_of(str(other["prop"])) == kind and how["class"] == PiecePlacer.COUNTED:
 			how = of({"amount": other.get("amount", "one")})
 	if how["class"] == PiecePlacer.COUNTED:
 		return 0
