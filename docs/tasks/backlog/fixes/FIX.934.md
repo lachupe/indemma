@@ -50,6 +50,19 @@ python3 -m pytest tests/test_door_fit.py tests/test_way_sides_carried.py; the me
   - walled (FIX.935): 101674, 106446, 15689, 17235, 2224.
 - The Coordinator (2026-12-05): A1 holds only where condition 3 is measured true; "not allowed: dropping the leaf" rules out the other 14.
 
+## Question for the user
+
+Hand-picked (house_model) and Dunland hut models over rooms that are no ruin, so ADR 0259 ("ruin models - i guess let ruins stand
+chosen models") does not cover them: 27 rooms whose chosen model stands nowhere (probe on 046365b4b). Standing a house model over open
+ground or a cellar puts the body inside the model; slice 1c took 15690 (an open camp) off for that. Should a chosen model stand over
+such a room too? Recommended: no; the hand line goes on the building's own room instead. Asked through the Coordinator at its next report.
+- Open ground (sky open): 3029 Farmhouse (In a Farm), 6563 and 17770 Numenorean_Tower_Ruined_Shell, 7810 and 96013 Village_Timber,
+  9212 Single_Tree_Hollow_Old, 12591 Ruined_Stone_Cottage, 13235 Dunland_Round_House (hut), 18071 and 119961 Hobbit_Low_Thatch.
+- Cellar or underground sky: 6562 Numenorean_Tower_Ruined_Shell, 13394-13396 Dunland_Round_House (hut), 15690 and 79965 Village_Timber,
+  18762 and 110999 House_Ruined, 101675 Tower_Small_Mannish, 102652 and 110628 Farmhouse, 105039 Hobbit_Thatched_Cottage, 107566 and
+  119050 Ruined_Cabin, 119764 Elven_House, 119959 Hobbit_Low_Thatch.
+- Roofed, standing nowhere for another reason: 13397 Dunland_Round_House (hut).
+
 ## Handoff / resume
 
 Updated: 2026-12-05
