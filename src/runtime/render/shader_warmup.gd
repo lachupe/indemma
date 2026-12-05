@@ -17,7 +17,7 @@ extends Node3D
 #     frame anything; shown in the frame it is made, all of its compiling.
 #   - A material bound to a mesh whose shader is still being compiled (source to SPIR-V) holds the next frame too. A
 #     material made and bound to nothing starts that compiling and waits for nothing.
-#   - The engine's counters (pipelines_asked()) count a pipeline when it is asked for, not when it is done, and
+#   - The engine's counters (CompileWait.pipelines_asked()) count a pipeline when it is asked for, not when it is done, and
 #     nothing says when the workers are through. Their queue is first in, first out, so a task of ours put behind
 #     them (the marker, one at each priority) has run only once every compile asked for before it was taken up;
 #     taken up is not done, and one pipeline of a large shader takes a thread seconds, so after the marker the
@@ -136,8 +136,6 @@ const STEP_MOST: int = 16
 const BATCH_FIRST: int = 8
 const BATCH_LEAST: int = 4
 const BATCH_MOST: int = 32
-## The longest wait after a marker (_settle_ms()).
-const SETTLE_MOST_MS: int = 5000
 ## The bits of a surface's format that make its vertex format: the arrays but the index, their custom formats, and
 ## how they are packed.
 const FORMAT_BITS: int = Mesh.ARRAY_FORMAT_VERTEX | Mesh.ARRAY_FORMAT_NORMAL | Mesh.ARRAY_FORMAT_TANGENT \
@@ -310,7 +308,6 @@ var tail_done: bool = false
 ## "marker" the wait for the marker; "quiet" the wait after it (the settle and WorkerClock.compiled()); "paused" the
 ## waits after a long frame of showing; "least" the batches at BATCH_LEAST.
 var pace: Dictionary[String, Dictionary] = {"set": pace_zero(), "tail": pace_zero()}
-var _marker_done_ms: int = -1
 var _tail_started_ms: int = 0
 var _tail_pipelines0: int = 0
 ## The files of the engine's shader cache when the pass began, -1 where it cannot be read.
@@ -337,18 +334,10 @@ var _bind_ms: float = SLOW_MS
 var _show: int = 1
 var _showed: bool = false
 var _pause_until_ms: int = 0
-## Since when the step in hand runs and what the renderer had been asked for by then (_settle_ms()); whether the
-## marker is followed by that wait, and until when (-1: not waiting).
 var _since_ms: int = 0
 var _asked_since: int = 0
 var _settle: bool = false
-var _settle_until_ms: int = -1
-## The worker threads' clocks: whether they stand still, the one rule for "compiled" (LandBake waits on it too).
-var _clock: WorkerClock = null
-## The marker (see the header): the task's id, -1 for none; the frames still to wait before it is posted; the stage
-## that follows it.
-var _marker: int = -1
-var _marker_low: int = -1
+var _wait: CompileWait = null
 var _marker_wait: int = 0
 var _after_mark: Stage = Stage.OFF
 var _wait_since_ms: int = 0
@@ -751,16 +740,9 @@ func adopt(method: String, vendor: String, adapter: String, arguments: PackedStr
 static func is_intel(vendor: String, adapter: String) -> bool:
 	return vendor.to_lower().contains("intel") or adapter.to_lower().contains("intel")
 
-## How many pipelines the renderer has been asked for since the program started by a mesh loaded, a surface built
-## and a draw that found none: the ones a frame may wait for. 0 headless and on Compatibility.
-static func pipelines_asked() -> int:
-	return RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_MESH) \
-		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SURFACE) \
-		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW)
-
 ## Those, the 2D canvas's and the specialised ones made in the background: MapLighting.pipelines_compiled()'s sum.
 static func pipelines_all() -> int:
-	return pipelines_asked() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS) \
+	return CompileWait.pipelines_asked() + RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_CANVAS) \
 		+ RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_SPECIALIZATION)
 
 func _init() -> void:
@@ -783,7 +765,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
-	_asked_seen = pipelines_asked()
+	_asked_seen = CompileWait.pipelines_asked()
 	get_tree().node_added.connect(_node_added)
 	if known.is_empty():
 		read_kinds()
@@ -796,7 +778,8 @@ func _exit_tree() -> void:
 	_unscale()
 	restore_chunk()
 	_remove_pending()
-	_finish_marker()
+	if _wait != null:
+		_wait.finish()
 
 # --- The kinds ----------------------------------------------------------------------------------------------------
 
@@ -1045,7 +1028,7 @@ func _node_added(node: Node) -> void:
 ## since they did (or every one, `record_all`): their kinds not known yet are recorded. At most a millisecond or so
 ## of it a frame; the rest waits.
 func _examine() -> void:
-	var asked: int = pipelines_asked()
+	var asked: int = CompileWait.pipelines_asked()
 	if asked > _asked_seen:
 		_rise_frame = _frame
 		if stage == Stage.OFF:
@@ -1165,7 +1148,8 @@ func begin(force: bool = false) -> void:
 	if pass_mode == Pass.PLAIN:
 		# Each material is made with its piece, in the piece's frame.
 		_kick.clear()
-	_clock = WorkerClock.new()
+	_wait = CompileWait.new()
+	_wait.cap_ms = VIEW_CAP_MS
 	_cache_files0 = cache_files.call()
 	_started_ms = Time.get_ticks_msec()
 	_pipelines0 = pipelines_all()
@@ -1315,7 +1299,7 @@ func view_opening(viewport: Viewport) -> void:
 		_view_built = false
 		_hold_started_ms = Time.get_ticks_msec()
 		_since_ms = _hold_started_ms
-		_asked_since = pipelines_asked()
+		_asked_since = CompileWait.pipelines_asked()
 		_wait_since_ms = _hold_started_ms
 		_piece = "the first view"
 		stage = Stage.HOLD
@@ -1477,7 +1461,7 @@ func process_frame_work(_delta: float) -> void:
 			# `--warm-trace`: a line for every frame over 50 ms and every change of step, the frame's length being the
 			# last step's.
 			print("WARM t=%d frame_ms=%.0f after=[%s] shown=%d/%d left=%d asked=%d all=%d piece=%s" % [Time.get_ticks_msec() - _started_ms,
-				frame_ms, _step_name, shown, total, _queue.size(), pipelines_asked(), pipelines_all(), _piece])
+				frame_ms, _step_name, shown, total, _queue.size(), CompileWait.pipelines_asked(), pipelines_all(), _piece])
 			_traced = _step_name
 		_step_name = STAGE_NAMES[stage] if stage != Stage.MARK else "waiting for the compiler, before %s" % STAGE_NAMES[_after_mark]
 		_building = true
@@ -1530,28 +1514,17 @@ func _advance(frame_ms: float) -> void:
 			if _marker_wait > 0:
 				_marker_wait -= 1
 			elif _overlaps():
-				# Proven warm: the pipelines come from the caches as the batch is bound, so the next batch goes on without
-				# the marker and the threads' check; the last batch keeps both, which covers every batch before it.
 				stage = _after_mark
-			elif _marker < 0 and _settle_until_ms < 0:
+			elif not _wait.begun():
 				_paced("marks", 1)
-				_marker = Workers.start(_noop, null, true, "ShaderWarmup marker")
-				_marker_low = Workers.start(_noop, null, false, "ShaderWarmup marker (low priority)")
-			elif _marker >= 0 and WorkerThreadPool.is_task_completed(_marker) and WorkerThreadPool.is_task_completed(_marker_low):
-				_finish_marker()
-				_marker_done_ms = now
-				_paced("marker", now - _wait_since_ms)
-				_settle_until_ms = now + (_settle_ms(now) if _settle and not _clock.readable() else 0)
-				_clock.restart()
-			elif _marker < 0 and now >= _settle_until_ms and (_compiles_through() or now - _wait_since_ms > VIEW_CAP_MS):
-				_settle_until_ms = -1
-				if _marker_done_ms >= 0:
-					_paced("quiet", now - _marker_done_ms)
-					_marker_done_ms = -1
+				_wait.begin(_since_ms, _asked_since, _wait_since_ms, _settle, _after_mark == Stage.ATTACH, warm_start)
+			elif _wait.through(now):
+				_paced("marker", _wait.marker_ms)
+				_paced("quiet", _wait.quiet_ms)
 				stage = _after_mark
 		Stage.ATTACH:
 			_since_ms = now
-			_asked_since = pipelines_asked()
+			_asked_since = CompileWait.pipelines_asked()
 			if _bind_ms > SLOW_MS:
 				_batch_size = maxi(_batch_size / 2, BATCH_LEAST)
 			elif _bind_ms < QUICK_MS:
@@ -1683,49 +1656,17 @@ func _pace(frame_ms: float) -> void:
 	elif frame_ms > SLOW_MS:
 		_step = maxi(_step / 2, 1)
 
-## Waits for the marker, `wait` frames from now, then goes on to `next`; with `settle`, after the wait _settle_ms()
-## gives as well.
 func _mark(next: Stage, wait: int, settle: bool = false) -> void:
 	_after_mark = next
 	_marker_wait = wait
 	_settle = settle
-	_settle_until_ms = -1
 	_wait_since_ms = Time.get_ticks_msec()
 	stage = Stage.MARK
-
-## How long to wait once the marker has run, where nothing more is queued behind it to give the compiler time: the
-## marker running means every compile asked for before it was taken up, not that it is done, and as many as there
-## are worker threads may still be at it. Three times what one took, by the time since the step began (_since_ms)
-## and what was asked for in it; where no pipeline was asked for (the materials made, whose shaders are compiled
-## from their source), as long again as it took. Between 0 and SETTLE_MOST_MS.
-func _settle_ms(now: int) -> int:
-	var took: int = now - _since_ms
-	var asked: int = pipelines_asked() - _asked_since
-	if asked <= 0:
-		return mini(took, SETTLE_MOST_MS) if _after_mark == Stage.ATTACH else 0
-	var each: float = float(took) * minf(OS.get_processor_count(), asked) / asked
-	return clampi(int(each * 3.0), 100, SETTLE_MOST_MS)
 
 ## Whether a batch goes on to the next without waiting for the marker (FIX.821 P2): on a start proven warm by its
 ## stamp, between batches only (not after the last, not before the materials are bound, and never with `--warm-trace`).
 func _overlaps() -> bool:
 	return warm_start and not trace and _after_mark == Stage.REVEAL and not _settle
-
-## Whether what the last batch asked for is through: where the stamp proves the caches warm, every worker thread having
-## broken off once since the marker (WorkerClock.through()); on a cold start, no thread in a long run for CLEAR_MS
-## (WorkerClock.compiled()), the guard for compiles that pause in the driver.
-func _compiles_through() -> bool:
-	return _clock.through() if warm_start else _clock.compiled()
-
-func _finish_marker() -> void:
-	if _marker >= 0:
-		WorkerThreadPool.wait_for_task_completion(_marker)
-		WorkerThreadPool.wait_for_task_completion(_marker_low)
-		_marker = -1
-		_marker_low = -1
-
-func _noop() -> void:
-	pass
 
 ## Whether the set is cold as far as is known while it runs: a set with no stamp for this device is (cold_by()).
 func _cold_so_far() -> bool:

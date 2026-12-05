@@ -782,3 +782,4 @@ wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
 effect_events_smoke fast
 exit_rule_smoke fast
+figure_stage_smoke fast

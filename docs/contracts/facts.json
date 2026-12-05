@@ -4033,20 +4033,54 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when a warm-up batch's pipelines are through and the next batch may go: every worker thread broken off once since the marker on a start proven warm, no long run for CLEAR_MS on a cold one",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
-   "owner": "src/runtime/render/shader_warmup.gd:_compiles_through",
+   "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
    "readers": [
+    "src/runtime/render/figure_stage.gd",
     "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/shader_warmup_smoke.gd"
+    "tests/shader_warmup_smoke.gd",
+    "tests/figure_stage_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
-   "ticket": "FIX.821",
+   "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on)",
+   "state": "settled"
+  },
+  {
+   "id": "figure.stage",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/figure_stage.gd:present",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/hud/profile_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
+     "paths": [
+      "src/runtime/hud/*.gd",
+      "src/runtime/bodies/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.52: the profile editor's and the equipment doll's own SubViewport setups (MSAA 4x, a pipeline key no warm-up draw covers) deleted for FigureStage"
+    }
+   ],
+   "guards": [
+    "tests/figure_stage_smoke.gd",
+    "tests/inventory_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body ProfileRaces lists draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "ticket": "PERF.52",
    "state": "settled"
   },
   {
