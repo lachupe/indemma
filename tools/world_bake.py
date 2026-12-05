@@ -109,6 +109,7 @@ from bake import landform_field, paint_stage; import land_compile  # noqa: E401,
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
 from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver, stale  # noqa: E402
+from bake import ctx as bake_ctx, solve_regions  # noqa: E402  (R2-C: the heights by regions)
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
@@ -516,9 +517,12 @@ def fit_stage(ctx):
     ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid
 
 
-def solve_stage(ctx):
+def solve_stage(ctx, region=None):
     """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and laid() and blended(), which
-    lay them on the land."""
+    lay them on the land. Every room of the main body takes its heights from its block's window (bake/solve_regions.py: the same
+    solve over the rooms drawn in the window only, in forked workers), so an edit moves no room outside the blocks round it; the
+    whole-map solve beside them gives the stage's reports and everything else it hands on. `region` (a block): this call is one
+    window's solve, which returns its heights after the story's solve and stops."""
     (args, started, story_shifts, recipe, dem_path, gis_root, rooms, spaces, spaces_source, paths, moved, shaped, arda, box, grid,
      mark) = (
         ctx.args, ctx.started, ctx.story_shifts, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.spaces, ctx.spaces_source,
@@ -548,6 +552,12 @@ def solve_stage(ctx):
 
     body, groups = main_body(rooms, heights["displaced_cut"])
     log("  the map's main body: %d of %d rooms; %d patches drawn away from it" % (len(body), len(rooms), groups - 1))
+    regions = None
+    if region is not None:
+        body = solve_regions.window_body(rooms, body, region)
+    elif solve_regions.REGION_CELLS:
+        # forked here, before anything below changes the rooms, the spaces or the recipe: each window starts from the stage's inputs
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, bake_ctx.machine_workers())
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
@@ -641,7 +651,7 @@ def solve_stage(ctx):
     clock.lap("readings_load")
     from bake import solve_pieces
     solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
-    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only
+    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only and region is None
     stored_first = solve_pieces.load_first() if pieces_first else None
     rh_clock = stage_clocks.Laps()
     height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
@@ -668,6 +678,16 @@ def solve_stage(ctx):
         solver.on_grid(solve["first"])
     solve["beds"] = gem_nodes.strip(bed_nodes, rooms, height, neighbours, solve, story); solve["house_rooms"], solve["house_spaces"] = house_rooms, all_spaces     # the nodes out again; the houses' rooms stay
     clock.lap("strip")
+    if region is not None:
+        return {"height": dict(height), "first": dict(solve.get("first") or {}), "first_solve": dict(solve["first_solve"]),
+                "solved": dict(story["solved"]) if story is not None else {}}
+    if regions is not None:
+        said = solve_regions.merge(rooms, regions.take(), {"height": height, "first": solve.get("first"), "first_solve": solve["first_solve"],
+                                                          "solved": story["solved"] if story is not None else None})
+        clock.lap("regions")
+        log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks; %s" % (
+            solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks),
+            ", ".join("%s %d rooms, %d off the whole-map solve (max %.4f)" % (name, put, moved, most) for name, (put, moved, most) in said.items())))
     if story is not None:
         log(story_clock.line("story_enforce") + "; story_solve calls (sweeps, rounds): %s" % story_solves)
     log(clock.line("solve stage"))
