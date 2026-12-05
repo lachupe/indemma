@@ -701,13 +701,15 @@ def shared_ways(world, row, edges):
 
 
 def clear(pieces, ways, ground):
-    """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's)."""
+    """`pieces` without those that stand in a way's corridor (verify()'s T3; a gate's own piece is the way's), each way at its own clear height:
+    a bridge's deck and approaches at BRIDGE_CLEAR_H (T9, side_pieces.bridges_of()), as side_pieces.clear_ways() and verify() read them. Before
+    2026-12-05 every way was cleared at CLEAR_H, so a course's tuft stood on a bridge's approach (bridge:2434, the FIX.922 slice 5 trial)."""
     from bake import side_checks as chk
     import numpy as np
     keep = []
     for p in pieces:                                              # a way's corridor stays clear (verify()'s T3): the side's own gate's, another room's
         hit = p.role != "kit_door" and any(len(chk.corridor_hits(np.array([p.x]), np.array([p.y]), np.array([p.wr]), np.array([p.h]), np.array([p.z]), ground.at,
-                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"])) for w in ways)
+                                                                  w["cx"], w["cy"], w["ax"], w["ay"], w["hw"], w["hl"], w.get("h", chk.CLEAR_H))) for w in ways)
         if not hit:
             keep.append(p)
     return keep
