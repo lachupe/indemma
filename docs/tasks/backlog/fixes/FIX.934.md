@@ -73,7 +73,7 @@ Slice 1 (Cities worker, 2026-12-05, branch wide12/model-leaf-934 from wide11/doo
   side_pieces.face_walls() puts it on each "model:" face; way_records.set_walls() writes face.model {file, face} (the open point: the seat
   names its model file) and, where the answer's leaf is true, drawer "model:<space>" with by.drawer MODEL_LEAF_BY. Elsewhere WayObject keeps
   the leaf in the way's opening (a doorway piece's or the side stage's cut).
-- Trial (edge step + side stage --stamp on a world copy, <storage>/tmp/w12b/df): door_fit misfits 5 (all unowned), model-drawn 292.
+- Trial (edge step + side stage --stamp on a world copy, the storage scratch trial w12b/df): door_fit misfits 5 (all unowned), model-drawn 292.
   Of the 17 model seats: model-drawn 15689|15690 (Village_Timber front), 2224|2227 (Ruined_Stone_Cottage front), 707:west (Small_Cabin),
   7298|99911 (Small_Cabin); WayObject's leaf in a measured opening: 12 (706:south|707:north meets the cabin's right face: no leaf).
   Still unowned: 101674|101675 (inside the tower: both rooms one model, no face of it; walled, FIX.935) and 9083|9211 (the hollow tree:
@@ -90,7 +90,7 @@ Implemented: the table and its measurer, bake/model_doors.py, set_walls() drawer
 Validation: Python test_door_fit (ModelSeat, ModelFaces), test_way_sides_carried, test_fact_owners, test_code_stages pass (Ratchet red on the
 pre-bake shipped rows, 468 > 6, as on the base branch); facts check ok; Godot way_sides, way_object, doors, doorway_openings, door_leaf_kits,
 scripts_compile, architecture smokes pass; trial and model_door_check in <storage>/wide-1203/w12b-STATE.md.
-model_door_check --seat-only on the trial world (MUME_WORLD_FINE=<storage>/tmp/w12b/df/world; <storage>/tmp/w12b/mdc.json): 17 ways, 3 pass.
+model_door_check --seat-only on the trial world (MUME_WORLD_FINE=the storage scratch trial w12b/df/world; its mdc.json): 17 ways, 3 pass.
 Model-drawn by the table: 707:west|709:east PASS, 7298:north|99911:south PASS (the cabin's leaves move); 15689|15690 and 2224|2227 FAIL:
 walled (FIX.935's list) and secret on both faces (HouseDoor hands no leaf until the way is found, by design), so the state check reads none.
 118096:north (unsure, WayObject's leaf) still has the model's leaves moving too: a double door until the front is one decider's.
