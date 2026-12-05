@@ -160,7 +160,7 @@ func _init() -> void:
 	var quad := ShapeLibrary.make_quad(Vector2.ONE)
 	_mesh.mesh = quad
 	_mesh.material_override = _material
-	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(_mesh)
 	add_child(_mesh)
 	_apply()
 

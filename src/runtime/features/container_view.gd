@@ -579,7 +579,7 @@ func show_state(record: Dictionary, view: Node3D) -> void:
 	var strength: float = EMPTY_STRENGTH if state.get("empty") == true else RING_STRENGTH
 	material.albedo_color = Color(RING_COLOUR, strength)
 	ring.material_override = material
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(ring)
 	ring.set_meta("strength", strength)
 	_holder.add_child(ring)
 	var centre: Vector3 = node.global_transform * extent.get_center() if node.is_inside_tree() else node.position
@@ -617,7 +617,7 @@ func padlock_for(node: Node3D, pickproof: bool) -> MeshInstance3D:
 	material.metallic = 0.6
 	material.roughness = 0.45
 	padlock.material_override = material
-	padlock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(padlock)
 	padlock.set_meta("pickproof", pickproof)
 	return padlock
 

@@ -201,7 +201,7 @@ func run() -> void:
 ## and no layer key a closing piece can take has a hide distance.
 func check_closing_unhidden(node: Node3D, closing: int) -> void:
 	for mesh_name: String in SideDraw.SMALL:
-		check(SideDraw.range_of(mesh_name + SideDraw.CLOSING) == 0.0, "a closing %s has no hide distance" % mesh_name)
+		check(not SideDraw.ranged(mesh_name + SideDraw.CLOSING), "a closing %s has no hide distance" % mesh_name)
 	var drawn: int = 0
 	var hidden: int = 0
 	for child: Node in node.find_children("*", "MultiMeshInstance3D", true, false):   # in the tile's parts (SideDraw.PART)

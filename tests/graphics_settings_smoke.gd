@@ -34,6 +34,7 @@ func run() -> void:
 	check_presets()
 	check_command_line()
 	check_readers()
+	check_follow()
 	check_sizes()
 	await check_menu()
 	Engine.max_fps = fps_own
@@ -189,13 +190,15 @@ func check_command_line() -> void:
 func check_readers() -> void:
 	var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 	var trees: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
-	check(is_equal_approx(PropDetail.DISTANCES["normal"], PropDetail.THIN_END) and PropDetail.DISTANCES["near"] < PropDetail.THIN_END
-		and PropDetail.DISTANCES["far"] > PropDetail.THIN_END, "props: near 45, normal the 70 m of P.1 L2, far 110")
-	ProjectSettings.set_setting(props, null)
-	check(is_equal_approx(PropDetail.thin_end(), PropDetail.THIN_END), "nothing stored: small props end at 70 m")
+	# How far a small piece is drawn follows the small-prop detail (DrawReach: near the shortest, far the longest).
 	ProjectSettings.set_setting(props, "near")
-	check(is_equal_approx(PropDetail.thin_end(), 45.0), "props near: they end at 45 m")
+	var near: float = DrawReach.reach_of(PropDetail.PIECE)
 	ProjectSettings.set_setting(props, null)
+	var normal: float = DrawReach.reach_of(PropDetail.PIECE)
+	ProjectSettings.set_setting(props, "far")
+	var far: float = DrawReach.reach_of(PropDetail.PIECE)
+	ProjectSettings.set_setting(props, null)
+	check(0.0 < near and near < normal and normal < far, "props: a small piece is drawn farther from near to far (%.0f, %.0f, %.0f)" % [near, normal, far])
 	var env: String = OS.get_environment(NatureKit.TREE_TRIAL_ENV)
 	OS.set_environment(NatureKit.TREE_TRIAL_ENV, "")
 	var json: JSON = load(NatureKit.TREE_TRIAL_PATH) as JSON
@@ -221,12 +224,6 @@ func check_readers() -> void:
 	check(NatureKit.path_of("m1121_tussock") == NatureKit.path_of("m1121_tussock") and not ModelSet.LIGHT_OF.has("m1121_tussock"),
 		"the tussock keeps its full model on both levels")
 	ProjectSettings.set_setting(trees, null)
-	# The kit trees' draw distance follows the small-prop detail: 120 under near and normal (Kit (light), Balanced), none
-	# under far (Kit (full), Full).
-	for row: Array in [["near", 120.0], ["normal", 120.0], ["far", 0.0]]:
-		ProjectSettings.set_setting(props, row[0])
-		check(is_equal_approx(NatureKit.trial_range(), float(row[1])), "props %s: kit trees drawn to %s" % [row[0], str(NatureKit.trial_range())])
-	ProjectSettings.set_setting(props, null)
 	# Every tree swapped while the trial is on: the classic broadleaves, conifers and firs for the kit's broadleaf; the classic setting keeps them low poly.
 	ProjectSettings.set_setting(trees, "full")
 	var looks: Dictionary = NatureKit.trial_looks()
@@ -256,9 +253,9 @@ func check_readers() -> void:
 	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
 		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
 
-## Tree shadows on a tree's node (NatureKit.cast_tree_shadow()): off none, all its own, near none of its own but from a
-## twin that shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR off (or sooner, where the
-## tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
+## Tree shadows on a tree's node (DrawReach.tree()): off none, all its own, near none of its own but from a twin that
+## shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR from the body (the camera's distance
+## to it added; sooner where the tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
 func check_tree_shadows() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREE_SHADOWS_KEY]
 	var shadows: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
@@ -270,37 +267,61 @@ func check_tree_shadows() -> void:
 	check(GraphicsSettings.live_tree_shadows() == "off", "nothing stored, Shadows off: none")
 	ProjectSettings.set_setting(shadows, shadows_own)
 	var material := StandardMaterial3D.new()
+	var near: float = DrawReach.camera_range(DrawReach.TREE_SHADOW_NEAR)
 	for word: String in GraphicsSettings.TREE_SHADOW_CHOICES:
 		ProjectSettings.set_setting(key, word)
 		var batch := MultiMeshInstance3D.new()
 		batch.multimesh = MultiMesh.new()
 		batch.material_override = material
-		NatureKit.cast_tree_shadow(batch)
-		var twin := batch.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MultiMeshInstance3D
+		DrawReach.tree(batch)
+		var twin := batch.get_node_or_null(DrawReach.TREE_SHADOW_TWIN) as MultiMeshInstance3D
+		var shadow_twin: bool = twin != null and twin.multimesh == batch.multimesh and twin.material_override == material \
+			and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		match word:
 			"off":
 				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin == null, "tree shadows off: none")
 			"all":
 				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and twin == null, "tree shadows all: its own")
 			"near":
-				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and twin != null
-					and twin.multimesh == batch.multimesh and twin.material_override == material
-					and twin.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-					and is_equal_approx(twin.visibility_range_end, NatureKit.TREE_SHADOW_NEAR),
-					"tree shadows near: a shadow-only twin to %d m" % roundi(NatureKit.TREE_SHADOW_NEAR))
+				check(batch.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and shadow_twin
+					and is_equal_approx(twin.visibility_range_end, near),
+					"tree shadows near: a shadow-only twin to %d m from the camera" % roundi(near))
 		batch.free()
 	ProjectSettings.set_setting(key, "near")
 	var lone := MeshInstance3D.new()
 	lone.mesh = BoxMesh.new()
-	lone.visibility_range_end = 20.0
-	NatureKit.cast_tree_shadow(lone)
-	var lone_twin := lone.get_node_or_null(NatureKit.TREE_SHADOW_TWIN) as MeshInstance3D
-	check(lone_twin != null and lone_twin.mesh == lone.mesh and is_equal_approx(lone_twin.visibility_range_end, 20.0),
+	DrawReach.within(lone, 5.0)
+	DrawReach.tree(lone)
+	var lone_twin := lone.get_node_or_null(DrawReach.TREE_SHADOW_TWIN) as MeshInstance3D
+	check(lone_twin != null and lone_twin.mesh == lone.mesh and is_equal_approx(lone_twin.visibility_range_end, DrawReach.camera_range(5.0)),
 		"a lone tree's twin, ending where the tree does when that is nearer")
 	lone.free()
 	check(NatureKit.is_tree("tree_broadleaf") and NatureKit.is_tree("fir_small") and NatureKit.is_tree("trees_1119_broad_oak")
 		and not NatureKit.is_tree("rock") and not NatureKit.is_tree("bush"), "which pieces are trees")
 	ProjectSettings.set_setting(key, null)
+
+## The ranges DrawReach lays are reaches from the body: when the camera's distance to the body changes (the zoom),
+## follow() sets them again, a piece's reach plus the new distance; no end stays no end; a node is never left behind.
+func check_follow() -> void:
+	var eye_own: float = DrawReach.eye
+	var lod_own: float = root.mesh_lod_threshold
+	var piece := MeshInstance3D.new()
+	var kept := MeshInstance3D.new()
+	root.add_child(piece)
+	root.add_child(kept)
+	DrawReach.small(piece, 0.3)
+	DrawReach.no_end(kept)
+	var reach: float = DrawReach.reach_of(0.3)
+	for distance: float in [DrawReach.eye + 60.0, 4.0]:
+		DrawReach.follow(self, distance)
+		check(is_equal_approx(piece.visibility_range_end, reach + distance) and kept.visibility_range_end == 0.0,
+			"zoom to %.0f: a small piece ends %.0f from the camera (%.0f from the body), the kept one nowhere"
+			% [distance, piece.visibility_range_end, reach])
+	check(is_equal_approx(root.mesh_lod_threshold, DrawReach.lod_pixels()), "the level-of-detail threshold follows the preset")
+	DrawReach.follow(self, eye_own)
+	root.mesh_lod_threshold = lod_own
+	piece.free()
+	kept.free()
 
 func check_sizes() -> void:
 	var sizes: Array[Vector2i] = GraphicsSettings.window_sizes(Vector2i(1920, 1080))

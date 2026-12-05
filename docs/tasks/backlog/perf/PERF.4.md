@@ -1,7 +1,7 @@
 ---
 id: "PERF.4"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.332"]
@@ -43,9 +43,6 @@ Terrain3D's instancer keeps one MultiMesh instance per kind per fixed 32 m cell,
 
 ## Handoff / resume
 
-Updated: 2026-11-21
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: refine, then measure with the tour
-Blockers / unverified: the tour (PERF.1)
+Updated: 2026-12-05
+Folded into PERF.41 (with PERF.40 and PERF.41 on branch perf/41-visibility): the same work, one rule for every decorative piece's draw distance by size and preset, following the zoom (src/runtime/render/draw_reach.gd). This record stays for
+its evidence; the numbers are in PERF.41.

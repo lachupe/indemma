@@ -1329,6 +1329,9 @@ func frame(camera_size: float, eye: float = -1.0, in_eye: bool = false) -> void:
 	var reach: float = shadow_reach(eye_distance)
 	if absf(sun.directional_shadow_max_distance - reach) > 0.5:
 		sun.directional_shadow_max_distance = reach
+	# The decorative ranges are reaches from the body: they follow the camera's distance to it (PERF.41).
+	if is_inside_tree():
+		DrawReach.follow(get_tree(), eye_distance)
 
 ## How far the sun's shadow should reach with the camera this far from what it looks at.
 static func shadow_reach(eye: float) -> float:

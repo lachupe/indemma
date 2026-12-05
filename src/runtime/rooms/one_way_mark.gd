@@ -42,7 +42,7 @@ static func stand(parent: Node3D, look: String, at: Vector3, normal: Vector3, ve
 	mark.material_override = paint
 	mark.set_meta("opaque_material", paint)
 	mark.set_meta("one_way_mark", look)
-	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mark)
 	mark.position = at
 	if vertical == 0:
 		mark.rotation.y = Vector3.FORWARD.signed_angle_to(Vector3(normal.x, 0.0, normal.z), Vector3.UP)

@@ -522,7 +522,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		view.name = "Land"
 		view.mesh = land
 		view.material_override = ground_material
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		view.layers = RenderLayers.OUTSIDE_LAYER
 		root.add_child(view)
 	var e: Dictionary = file.entry(frame)
@@ -537,7 +537,7 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 			water.material_override = SurroundSea.sea_material()
 		else:
 			water.material_override = MaterialLibrary.shaded_with(WATER_SURFACE_SHADER, BODY_LOOK)
-		water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(water)
 		water.layers = RenderLayers.OUTSIDE_LAYER
 		water.set_meta("decorative", true)
 		water.set_meta("body_level", water_level(e, int(id)))

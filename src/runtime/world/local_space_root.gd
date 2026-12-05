@@ -1127,7 +1127,7 @@ func build_shell() -> void:
 	var ground: Color = GroundEdges.ground_colour(catalogue, overlay, outside_room()) if catalogue.rooms.has(outside_room()) \
 		else Color(str(GroundModel.COLOURS["CITY"]))
 	plate.material_override = Palette.shade(null, ground, float(look()["saturation"]), 0.0, Palette.DETAIL_NONE)
-	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(plate)
 	made.add_child(plate)
 	made.set_meta("shell", true)
 	shell = made
@@ -1643,7 +1643,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	view.name = "FootprintGround"
 	SightLand.mark(view)
 	view.material_override = material
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	# A little under the rooms' floors, where it meets them at their edges.
 	view.position = RectIndex.units(cell) + Vector3(0.0, GROUND_DROP, 0.0)
 	return view

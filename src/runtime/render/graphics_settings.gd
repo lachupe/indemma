@@ -17,8 +17,8 @@ extends RefCounted
 #     running game reads them there (live_*()) without a file read and without a static var; a write to the game's own
 #     file sets the setting too.
 # What reads them: ShaderWarmup.wanted() (warm_up, at the start; `--warm-up=` on the command line wins), MapLighting
-# (the sun's shadow), PropDetail.thin_end() (props built from then on), ModelSet.light() (the models' level, pieces
-# built from then on), NatureKit.cast_tree_shadow() and MapFiller (every tree's shadow, trees built from then on). The
+# (the sun's shadow), DrawReach (how far props and small pieces are drawn, pieces built from then on), ModelSet.light() (the models' level, pieces
+# built from then on), DrawReach.tree() and MapFiller (every tree's shadow, trees built from then on). The
 # presets (PRESETS) are not stored: the dialog names the one the rows match, or Custom.
 
 const CFG: String = RendererChoice.CFG
@@ -136,7 +136,7 @@ const TREE_CHOICES: Array[String] = ["light", "full"]
 ## The words stored before PERF.35: classic (the low-poly trees) reads as light, 2k and high as full.
 const TREE_WORDS_BEFORE: Dictionary[String, String] = {"classic": "light", "2k": "full", "high": "full"}
 ## Tree shadows, every tree's, kit or classic, apart from the Shadows row (which, off, still turns every shadow off):
-## none, only the trees near the camera (NatureKit.TREE_SHADOW_NEAR), or all.
+## none, only the trees near the body (DrawReach.TREE_SHADOW_NEAR), or all.
 const TREE_SHADOW_CHOICES: Array[String] = ["off", "near", "all"]
 ## What a missing or unreadable value is.
 const WARM_DEFAULT: String = "auto"

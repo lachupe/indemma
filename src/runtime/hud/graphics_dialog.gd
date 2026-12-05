@@ -301,7 +301,7 @@ func refresh() -> void:
 	fill("shadows", [true, false], ["On", "Off"], GraphicsSettings.shadows_in(path))
 	notes["shadows"].text = NOTE_AT_ONCE
 	fill("props", GraphicsSettings.PROP_CHOICES, GraphicsSettings.PROP_CHOICES.map(func(word: String) -> String:
-		return "%s (%d m)" % [word.capitalize(), roundi(float(PropDetail.DISTANCES[word]))]), GraphicsSettings.prop_detail_in(path))
+		return "%s (%d m)" % [word.capitalize(), roundi(DrawReach.reach_of(PropDetail.PIECE, word))]), GraphicsSettings.prop_detail_in(path))
 	notes["props"].text = NOTE_PROPS
 	var trees: String = GraphicsSettings.tree_kit_in(path)
 	if trees.is_empty():
@@ -313,7 +313,7 @@ func refresh() -> void:
 		notes["trees"].text = noted(NOTE_FOR_THIS_RUN, DEV_TREES_ENV + "; " + DEV_TREES % woods)
 	else:
 		notes["trees"].text = noted(NOTE_TREES_LIGHT if trees == "light" else NOTE_TREES, DEV_TREES % woods)
-	fill("tree_shadows", GraphicsSettings.TREE_SHADOW_CHOICES, ["Off", "Near (%d m)" % roundi(NatureKit.TREE_SHADOW_NEAR), "All"],
+	fill("tree_shadows", GraphicsSettings.TREE_SHADOW_CHOICES, ["Off", "Near (%d m)" % roundi(DrawReach.TREE_SHADOW_NEAR), "All"],
 		GraphicsSettings.tree_shadows_in(path))
 	notes["tree_shadows"].text = NOTE_TREE_SHADOWS
 	fill("features", [true, false], ["On", "Off"], GraphicsSettings.land_features_in(path))

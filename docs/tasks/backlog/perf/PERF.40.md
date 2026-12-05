@@ -6,6 +6,8 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/41-visibility"
 ---
 
 # PERF.40 — far shadows cut and the LOD threshold per preset (HLOD study, package 1)
@@ -29,8 +31,31 @@ stated in this ticket.
 
 The tour (PERF.1) before and after on both machines; quick gate. No bake.
 
+## Findings 2026-12-05 (worker, branch perf/41-visibility; PERF.5 folded in here)
+
+Measured on the tour's Mirkwood leg (road_crack_mirkwood) on the test machine, off screen, Mobile 1920x1080, through
+the slot (PERF.45's draws_cfg.sh; notes <storage>/perf/perf41-1205/notes.md). Draw calls / primitives, the leg's median:
+
+| Full, main 745 / 3.05M | draws | prims |
+|---|---|---|
+| tree shadows' twin ends where the sun's shadow does (+16) | 742 | 3.08M |
+| twin ends 48 from the body (+ the camera's distance) | 743 | 3.01M |
+| twin drawn coarser into the shadow map (lod_bias 0.1 / 0.02) | 742 | 2.91M / 2.37M |
+| sun's reach 1.45 x the camera's distance (was 1.8) | 742 | 2.99M |
+| sun with 2 cascades (PARALLEL_2_SPLITS, was 4) | 742 | 2.46M |
+
+- The tour walks this leg zoomed out: the camera stands 47 to 127 from the body, so the sun's shadow reaches 85-180.
+- **Far casters are not the cost.** Cutting tree shadows past the sun's reach, or past 48 from the body, gains nothing;
+  the 1.4M primitives of "tree shadows all" are the trees near the body, drawn into each of the sun's four cascades.
+- The one lever that bites on Full is the cascade count (2 splits: -0.62M, -20 %), a change in how near shadows look:
+  a design call for the user, not taken. The user's measure (2026-12-04) is the blocked frame time (main thread), which
+  primitives do not move; Full keeps its look.
+- Done on perf/41-visibility: the mesh LOD threshold per preset (DrawReach.LOD_PIXELS: laptop 2 px, balanced and full
+  1 px, set by DrawReach.follow()); "near" tree shadows end 20 from the BODY and follow the zoom (before: 48 from the
+  camera, so from about zoom 30 no tree cast at all on Balanced).
+
 ## Handoff / resume
 
-Updated: 2026-11-27
-Implemented: nothing (study)
-Next action: arch rows of the study probe
+Updated: 2026-12-05
+Implemented: LOD threshold per preset and the tree shadow rule (in PERF.41's branch perf/41-visibility)
+Next action: the user's call on 2 shadow cascades (Full and/or Balanced); else close with the findings above

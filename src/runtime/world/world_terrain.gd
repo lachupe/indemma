@@ -538,7 +538,7 @@ func build_rings() -> void:
 		ring.name = "Ring%d" % index
 		ring.mesh = mesh
 		ring.material_override = material
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(ring)
 		add_child(ring)
 		rings.append(ring)
 		materials.append(material)
