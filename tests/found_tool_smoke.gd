@@ -314,7 +314,11 @@ func refresh_leg(map_path: String) -> void:
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
 	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
-	# Nothing changed: nothing proposed, the file byte for byte as it was.
+	# The first refresh after an accept brings the run's facts in (FIX.816: facts arrive by a run with nothing to review, never by an
+	# accept, check above); then nothing changed: nothing proposed, the file byte for byte as it was (FIX.932).
+	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
+	var read_errors: Array[String] = []
+	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("ways"), "and it brought the run's facts in")
 	var bytes: String = FileAccess.get_file_as_string(found_path)
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]
 	check(answer["code"] == FoundTool.DONE and FileAccess.get_file_as_string(found_path) == bytes and str(answer["out"]).contains("byte for byte as it was"),
