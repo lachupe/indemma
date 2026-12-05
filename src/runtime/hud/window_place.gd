@@ -35,6 +35,9 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 	&"compact": {"least": 320.0, "preferred": 400.0, "most": 480.0, "tall": 0.7},
 	&"list": {"least": 480.0, "preferred": 640.0, "most": 760.0, "tall": 0.8},
 	&"workspace": {"least": 720.0, "preferred": 920.0, "most": 1080.0, "tall": 0.8},
+	# A window around one figure (WindowStage; FIX.918, the Fable review of 2026-12-05): it takes the room the HUD gives,
+	# up to `most` wide and the whole height; its stage, not a width of the class, decides its size (apply_class()).
+	&"stage": {"least": 920.0, "preferred": 1400.0, "most": 1400.0, "tall": 1.0},
 }
 ## A list in a window shows at least this many rows (guide 8.3).
 const LEAST_ROWS: int = 6
@@ -109,6 +112,10 @@ static func apply_class(panel: Control, room_size: Vector2) -> void:
 	if not panel.has_meta(SIZE_CLASS):
 		return
 	var size_class: Dictionary = CLASSES[StringName(panel.get_meta(SIZE_CLASS))]
+	if StringName(panel.get_meta(SIZE_CLASS)) == &"stage":
+		# Its WindowStage sizes it to the room (fit_to()).
+		panel.custom_minimum_size.x = 0.0
+		return
 	var preferred: float = float(size_class["preferred"])
 	var least: float = float(CLASSES[&"compact"]["least"]) if panel.has_meta(MAY_FOLD) else float(size_class["least"])
 	var width: float = preferred if room_size.x <= 0.0 else clampf(room_size.x, least, preferred)
@@ -330,9 +337,21 @@ func fit_to(panel: Control, room_now: Vector2) -> Vector2:
 	var tall: float = room_now.y
 	if panel.has_meta(SIZE_CLASS):
 		tall *= float(CLASSES[StringName(panel.get_meta(SIZE_CLASS))]["tall"])
+	stage(panel, Vector2(room_now.x, tall))
 	spread(panel, Vector2(room_now.x, tall))
 	fit_bodies(panel, tall)
 	return panel.get_combined_minimum_size()
+
+## A window around one figure (WindowStage, size class &"stage"): its stage told the room it has, up to the class's
+## most width, less what the window takes around the stage (its head, foot and margins).
+static func stage(panel: Control, room: Vector2) -> void:
+	for node: Node in panel.find_children("*", "Container", true, false):
+		var found := node as WindowStage
+		if found == null or not shown_within(found, panel):
+			continue
+		var around: Vector2 = panel.get_combined_minimum_size() - found.get_combined_minimum_size()
+		var most: float = float(CLASSES[&"stage"]["most"])
+		found.fit(Vector2(minf(room.x, most), room.y) - around)
 
 ## The width before the height (FIX.918; the user, 2026-12-05: "There is enough horizontal space, but somehow we scroll
 ## down"): lays every WindowColumns shown in `panel` out in as few columns as keep the window within `room`'s height,

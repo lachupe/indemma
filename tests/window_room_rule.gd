@@ -4,9 +4,11 @@ extends RefCounted
 # sections you have to scroll into", "I'd like to fix dialogs sizes. There is enough horizontal space, but somehow we
 # scroll down"): every HUD window (found by its ground, tests/hud_windows.gd), the profile editor's creation form bound
 # to the real races, and a Settings page of many groups, opened at the game's least logical room and at 1280x720,
-# 1536x864 (1920x1080 at 125 %) and 1920x1080 under the UI scale "auto". A window fails when something in it scrolls
+# 1536x864 (1920x1080 at 125 %), 1920x1080 and 2560x1440 under the UI scale "auto". A window fails when something in it scrolls
 # vertically while the room beside it still holds another column (WindowColumns, WindowPlace.spread()), or when it or
-# anything in it outside a scroll stands cut off (beyond the window or the screen). Synthetic, no map.
+# anything in it outside a scroll stands cut off (beyond the window or the screen). The profile editor's create and edit
+# pages hold the stage's rule besides (WindowStage, stage_rule(); WindowStage.sizes() alone in stage_sizes()). Synthetic,
+# no map.
 #
 # The least room: the game sets no least window size; under the project's stretch (canvas_items, aspect expand) and
 # UiScale (ADR 0225) the interface never has less logical room than the design size, UiScale.DESIGN (1280x800).
@@ -23,7 +25,8 @@ const HudWindows = preload("res://tests/hud_windows.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
 
-const SIZES: Array[Vector2i] = [Vector2i(UiScale.DESIGN), Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080)]
+const SIZES: Array[Vector2i] = [Vector2i(UiScale.DESIGN), Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080),
+	Vector2i(2560, 1440)]
 ## Windows kept to one column by the user's word, with it: checked for nothing cut off, not for their scroll.
 const ONE_COLUMN: Dictionary[String, String] = {
 	"graphics_dialog": "the user, 2026-12-05: \"Windows - graphics shouldstay as it was - one column\"",
@@ -41,6 +44,7 @@ func run(on: SceneTree) -> Array[String]:
 	tree = on
 	root = on.root
 	base = "user://window-room-rule-%d" % OS.get_process_id()
+	stage_sizes()
 	for screen: Vector2i in SIZES:
 		root.size = screen
 		UiScale.apply(root, UiScale.DEFAULT)
@@ -66,9 +70,11 @@ func wait_frames(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await tree.process_frame
 
-## The profile editor's creation form, as the start shows it: bound to a store and the shipped races.
+## The profile editor's creation and edit pages, as the start shows them: bound to a store and the shipped races; the
+## stage's rule (WindowStage; the Fable review of 2026-12-05, section 4) on each.
 func profile_form(hud: Hud, label: String) -> void:
-	var store := Store.new(base.path_join("profiles"), true)
+	var store := Store.new(base.path_join("profiles-%s" % label), true)
+	store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger"})
 	var screen := ProfileScreen.new()
 	screen.visible = false
 	hud.add_popup(screen, true)
@@ -76,13 +82,66 @@ func profile_form(hud: Hud, label: String) -> void:
 	screen.visible = true
 	screen.show_creation()
 	await measure(hud, screen, label + " creation", hud.windows.room())
-	# FIX.918's acceptance: the profile editor shows every section with no scroll at every size tried.
+	await stage_rule(hud, screen, label + " creation")
+	screen.show_picker()
+	screen.edit_selected()
+	await stage_rule(hud, screen, label + " edit")
+	screen.get_parent().queue_free()
+
+## The profile editor's stage at `label`: no scroll, the room used, the figure in the middle at 8:11 within its limits,
+## its selector and poses under it, the sections in their zones, the foot's primary in sight.
+func stage_rule(hud: Hud, screen: ProfileScreen, label: String) -> void:
 	screen.show()
-	await wait_frames(4)
+	await wait_frames(6)
+	var at: String = "ProfileScreen at %s" % label
 	var scrolling: String = scrolls(screen)
 	if not scrolling.is_empty():
-		problems.append("ProfileScreen at %s creation: %s scrolls; the form must stand whole" % [label, scrolling])
-	screen.get_parent().queue_free()
+		problems.append("%s: %s scrolls; the form must stand whole" % [at, scrolling])
+	var rect: Rect2 = screen.get_global_rect()
+	var room: Vector2 = hud.windows.room()
+	var most: float = float(WindowPlace.CLASSES[&"stage"]["most"])
+	var figure: Rect2 = screen.preview.get_global_rect()
+	if rect.size.x < minf(room.x, most) - 4.0 and rect.size.y < room.y - 4.0 and figure.size.y < WindowStage.FIGURE_MOST_TALL - 1.0:
+		problems.append("%s: does not use its room: %s in %s, the figure %s" % [at, rect.size, room, figure.size])
+	if absf(figure.get_center().x - rect.get_center().x) > 2.0:
+		problems.append("%s: the figure is not in the window's middle: %.0f, the window's %.0f" % [at, figure.get_center().x,
+			rect.get_center().x])
+	var left: Rect2 = screen.stage.left.get_global_rect()
+	var right: Rect2 = screen.stage.right.get_global_rect()
+	if not bool(screen.stage.chosen["stacked"]) and absf(left.size.x - right.size.x) > 2.0:
+		problems.append("%s: the sides differ: %.0f and %.0f" % [at, left.size.x, right.size.x])
+	if absf(figure.size.x / maxf(figure.size.y, 1.0) - WindowStage.ASPECT) > 0.01 \
+			or figure.size.y < WindowStage.FIGURE_LEAST_TALL - 1.0 and figure.size.x > WindowStage.FIGURE_LEAST_WIDE + 1.0 \
+			or figure.size.y > WindowStage.FIGURE_MOST_TALL + 1.0:
+		problems.append("%s: the figure %s is not 8:11 within its limits" % [at, figure.size])
+	for under: Control in [screen.body_row, screen.pose_row] as Array[Control]:
+		var part: Rect2 = under.get_global_rect()
+		if part.position.x < figure.position.x - 1.0 or part.end.x > figure.end.x + 1.0 or part.position.y < figure.end.y - 1.0:
+			problems.append("%s: %s is not under the figure: %s, the figure %s" % [at, under.name, part, figure])
+	for heading: Control in [screen.character_heading, screen.portrait_heading] as Array[Control]:
+		if heading.is_visible_in_tree() and not left.grow(1.0).encloses(heading.get_global_rect()):
+			problems.append("%s: %s is not in the left zone" % [at, heading.text])
+	for heading: Control in [screen.discovery_heading, screen.start_heading] as Array[Control]:
+		if heading.is_visible_in_tree() and not right.grow(1.0).encloses(heading.get_global_rect()):
+			problems.append("%s: %s is not in the right zone" % [at, heading.text])
+	if not screen.create_button.is_visible_in_tree() or not rect.grow(1.0).encloses(screen.create_button.get_global_rect()):
+		problems.append("%s: the primary button is not in sight" % at)
+
+## WindowStage.sizes() alone: the largest room gives the figure at its most and the sides at theirs; a room too narrow
+## for both sides and the least figure stacks; a growing room never shrinks the figure.
+func stage_sizes() -> void:
+	var big: Dictionary = WindowStage.sizes(Vector2(1500.0, 900.0), 80.0)
+	if (big["figure"] as Vector2).y != WindowStage.FIGURE_MOST_TALL or float(big["side"]) != WindowStage.SIDE_MOST or bool(big["stacked"]):
+		problems.append("WindowStage.sizes(): a large room gives %s, not the figure and sides at their most" % big)
+	if not bool(WindowStage.sizes(Vector2(860.0, 700.0), 80.0)["stacked"]):
+		problems.append("WindowStage.sizes(): an 860 wide room does not stack")
+	for wide: int in range(700, 1700, 50):
+		for tall: int in range(500, 1000, 100):
+			var figure: Vector2 = WindowStage.sizes(Vector2(wide, tall), 80.0)["figure"]
+			var smaller: Vector2 = WindowStage.sizes(Vector2(wide - 50, tall), 80.0)["figure"]
+			var lower: Vector2 = WindowStage.sizes(Vector2(wide, tall - 100), 80.0)["figure"]
+			if figure.y + 0.5 < smaller.y or figure.y + 0.5 < lower.y:
+				problems.append("WindowStage.sizes(): the figure shrinks as the room grows at %dx%d" % [wide, tall])
 
 ## A Settings page of many groups (the Interface tab as it grows), in the region the game gives it.
 func settings_page(hud: Hud, label: String) -> void:

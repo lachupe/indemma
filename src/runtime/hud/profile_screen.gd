@@ -31,25 +31,20 @@ const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const AvatarPicker = preload("res://src/runtime/hud/avatar_picker.gd")
 const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
-## The list's width; the creation and edit view is a workspace (HudStyle.WORKSPACE_WIDTH, FEAT.436), fitted to the room
-## (fit_room()).
+## The list's width; the creation and edit view is a stage (WindowStage, size class &"stage": FIX.918), as large as the
+## room the HUD gives (fit_width()).
 const WIDTH: float = 540.0
-const CREATION_WIDTH: float = HudStyle.WORKSPACE_WIDTH.x
-## The least width of a column of the form's rows (a section of `sections`).
-const FORM_WIDTH: float = 340.0
 ## What an existing profile's edit view says under its fixed race, sex and side (the user, 2026-12-01: "There should be
 ## not much selection for an existing char btw - race, sex, side are chosen").
 const FIXED_WORDS: String = "Race, sex and side stay as the profile was made. For another, make a new profile."
-## The preview's size, left of the fields (the user, 2026-12-01: "Make the window bigger, model take some different poses
-## and do some more tricks"); the small one where the room is narrow (fit_width()).
+## The preview's size before the stage gives it one (WindowStage.fit(): it scales with the room, the user, 2026-12-01:
+## "Make the window bigger, model take some different poses and do some more tricks").
 const PREVIEW_SIZE := Vector2i(320, 440)
-const PREVIEW_SMALL := Vector2i(160, 220)
-## The least room height, in large stages, the large stage stands in (fit_width()).
-const TALL_ROOM: float = 1.75
-## Render above the display size so the face and thin trim survive UI scaling: four pixels a displayed one for the small
-## stage, two for the large (fewer pixels than the small stage at four, per displayed area).
+## Render above the display size so the face and thin trim survive UI scaling: four pixels a displayed one under
+## PREVIEW_SIZE's width, two above it, never more than RENDER_MOST.
 const RENDER_SCALE_SMALL: float = 4.0
 const RENDER_SCALE_LARGE: float = 2.0
+const RENDER_MOST := Vector2(960.0, 1320.0)
 ## The poses the preview's buttons show, in their order (show_pose()).
 const POSES: PackedStringArray = ["Stand", "Walk", "Sit", "Rest", "Guard", "Strike", "Cast"]
 ## What the preview shows by itself while nobody clicks: one step every CYCLE_SECONDS, once IDLE_SECONDS have passed
@@ -96,8 +91,11 @@ var _fixed_controls: Array[Control] = []
 ## An existing profile's race, sex and side as words ("Orc · Male · Shadow").
 var identity_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
 var identity_note := HudStyle.text(FIXED_WORDS, HudStyle.TINY_SIZE, &"text_dim")
-## The heading over the appearance (portraits) under the stage; Discovery and the start stand beside it, under Body.
-var appearance_heading := HudStyle.text("Appearance", HudStyle.SMALL_SIZE, &"title")
+## The creation form's four sections' headings (FIX.918, the Fable review of 2026-12-05).
+var character_heading := HudStyle.text("Character", HudStyle.SMALL_SIZE, &"title")
+var portrait_heading := HudStyle.text("Portrait", HudStyle.SMALL_SIZE, &"title")
+var discovery_heading := HudStyle.text("Discovery", HudStyle.SMALL_SIZE, &"title")
+var start_heading := HudStyle.text("Start", HudStyle.SMALL_SIZE, &"title")
 ## The most room the window has (WindowPlace.room(), fit_room()), or zero before it is told.
 var _room := Vector2.ZERO
 var delete_button := Button.new()
@@ -114,8 +112,12 @@ var asked_slug: String = ""
 var _slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
-## The creation form's sections, side by side where the window is wide enough (WindowPlace.spread()).
-var sections := WindowColumns.new()
+## The creation form's stage (FIX.918; the user, 2026-12-05: "Figure selector up or below fogure the rest in sections
+## left and right"): left who the character is (Character, Portrait), the figure in the middle with the body selector and
+## the poses under it, right how the profile starts (Discovery, Start).
+var stage := WindowStage.new()
+## The body selector under the figure: `< Body n of m >`.
+var body_row := HBoxContainer.new()
 var name_field := LineEdit.new()
 ## The MUME character the profile plays, where it is not called by the profile's name. Left empty,
 ## the profile's name is taken to be the character's (see map_explorer.check_observed()).
@@ -260,15 +262,13 @@ func build_picker() -> void:
 	continue_button.focus_mode = Control.FOCUS_ALL
 
 func build_creation() -> void:
-	# The form's sections (FIX.918; the user, 2026-12-05: "Profile editor still has some strange lower sections you have
-	# to scroll into"): the stage, who the character is, Discovery and the start, the portraits, in WindowColumns, which
-	# WindowPlace lays out side by side as the window's width allows before anything scrolls.
+	# Three zones by meaning (FIX.918, WindowStage): left the character and its portrait, the figure in the middle with
+	# its own controls under it, right Discovery and the start; the foot across the whole window.
 	creation.add_theme_constant_override("separation", 8)
-	sections.name = "Sections"
-	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Where no column more fits (the smallest windows) the sections scroll, the one body WindowPlace shortens.
-	creation.add_child(HudStyle.scroll_body(sections))
-	var grid: GridContainer = form_grid("Identity")
+	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	creation.add_child(stage)
+	stage.left.add_child(character_heading)
+	var grid: GridContainer = form_grid("Identity", stage.left)
 	name_field.placeholder_text = "Your MUME name"
 	name_field.max_length = ProfileStoreScript.NAME_MAX
 	# A name Enter could not create a profile from is still being corrected: the field keeps taking
@@ -301,7 +301,7 @@ func build_creation() -> void:
 		add_field(grid, str(pair[0]), pair[1] as Control)
 		_identity_controls.append_array([grid.get_child(grid.get_child_count() - 2), pair[1] as Control])
 	add_field(grid, "Class", klass)
-	var body_row := HBoxContainer.new()
+	body_row.name = "BodyRow"
 	body_row.add_theme_constant_override("separation", 4)
 	HudStyle.window_button(body_previous, "<", &"", func() -> void: step_body(-1))
 	HudStyle.window_button(body_next, ">", &"", func() -> void: step_body(1))
@@ -311,19 +311,20 @@ func build_creation() -> void:
 	body_row.add_child(body_previous)
 	body_row.add_child(body_label)
 	body_row.add_child(body_next)
-	add_field(grid, "Body", body_row)
+	stage.left.add_child(portrait_heading)
+	avatar_picker.selected.connect(follow_avatar_body)
+	stage.left.add_child(avatar_picker)
+	# The figure, then what changes it under it: the body selector, then the poses.
 	build_preview()
-	var stage := VBoxContainer.new()
-	stage.name = "Stage"
-	stage.add_theme_constant_override("separation", 4)
-	stage.add_child(preview)
-	stage.add_child(pose_row)
-	sections.add_child(stage)
-	sections.move_child(stage, 0)
-	# Discovery and the start, a section of their own beside the identity where the width allows (FIX.857 point 4:
-	# "Move it beside").
-	grid = form_grid("Start")
-	add_field(grid, "Discovery", discovery, true)
+	stage.centre.add_child(preview)
+	stage.figure = preview
+	stage.centre.add_child(body_row)
+	stage.centre.add_child(pose_row)
+	stage.right.add_child(discovery_heading)
+	stage.right.add_child(discovery)
+	stage.right.add_child(start_heading)
+	_start_controls.append(start_heading)
+	grid = form_grid("Start", stage.right)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
 	start_from.item_selected.connect(func(_index: int) -> void: update_start(true))
@@ -352,13 +353,6 @@ func build_creation() -> void:
 	grid.add_child(Control.new())
 	grid.add_child(start_note)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_note])
-	var appearance := VBoxContainer.new()
-	appearance.name = "Appearance"
-	appearance.add_theme_constant_override("separation", 8)
-	appearance.add_child(appearance_heading)
-	avatar_picker.selected.connect(follow_avatar_body)
-	appearance.add_child(avatar_picker)
-	sections.add_child(appearance)
 	side.item_selected.connect(func(_index: int) -> void: fill_races())
 	race.item_selected.connect(func(_index: int) -> void: fill_race_choices())
 	klass.item_selected.connect(func(_index: int) -> void: class_changed())
@@ -383,16 +377,15 @@ func build_creation() -> void:
 		gap.size_flags_stretch_ratio = 0.01
 	creation.add_child(foot)
 
-## A two-column grid of the form's rows (words, control), a section of `sections`.
-func form_grid(called: String) -> GridContainer:
+## A two-column grid of the form's rows (words, control), in `zone` (a side of the stage).
+func form_grid(called: String, zone: Container) -> GridContainer:
 	var grid := GridContainer.new()
 	grid.name = called
 	grid.columns = 2
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 5)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	grid.custom_minimum_size.x = FORM_WIDTH
-	sections.add_child(grid)
+	zone.add_child(grid)
 	return grid
 
 ## A row of the form: `text` dim in the words' column, `control` beside it. `tall`: a control of several lines (the
@@ -471,26 +464,24 @@ func build_preview() -> void:
 	_cycle.timeout.connect(cycle_pose)
 	add_child(_cycle)
 
-## Match the stage's aspect and framing while drawing four pixels per displayed pixel.
+## Match the stage's aspect and framing, drawing two or four pixels per displayed one, never above RENDER_MOST.
 func resize_preview() -> void:
 	var shown: Vector2 = preview.size.max(preview.custom_minimum_size)
 	var scale: float = RENDER_SCALE_LARGE if shown.x >= float(PREVIEW_SIZE.x) else RENDER_SCALE_SMALL
-	preview_viewport.size = Vector2i(shown * scale)
+	preview_viewport.size = Vector2i((shown * scale).min(RENDER_MOST))
 
-## Told the most room the window has before it is placed (WindowPlace, FIX.739): the list keeps a list's width, the
-## creation and edit view a workspace's, each fitted to the room.
+## Told the most room the window has before it is placed (WindowPlace, FIX.739): the list keeps a list's width; the
+## creation and edit view is a stage (size class &"stage"), which WindowPlace fits to the room (WindowStage).
 func fit_room(room: Vector2) -> void:
 	_room = room
 	fit_width()
 
 func fit_width() -> void:
-	var preferred: float = CREATION_WIDTH if creation.visible else WIDTH
-	var wanted: float = HudStyle.fitted_width(preferred, _room.x, HudStyle.COMPACT_WIDTH.x) if _room.x > 0.0 else preferred
-	# Below a workspace's narrow width the stage shrinks to the small one, so the fields keep their room; and in a room
-	# too short for the large stage, its poses and the foot under it (FIX.918: at 1280x720 the form scrolled with no
-	# column more to give), so that the form stands whole.
-	var short: bool = _room.y > 0.0 and _room.y < PREVIEW_SIZE.y * TALL_ROOM
-	preview.custom_minimum_size = Vector2(PREVIEW_SMALL if wanted < HudStyle.NARROW_WIDTH or short else PREVIEW_SIZE)
+	if creation.visible:
+		WindowPlace.fit(self, &"stage")
+		return
+	remove_meta(WindowPlace.SIZE_CLASS)
+	var wanted: float = HudStyle.fitted_width(WIDTH, _room.x, HudStyle.COMPACT_WIDTH.x) if _room.x > 0.0 else WIDTH
 	if not is_equal_approx(custom_minimum_size.x, wanted):
 		custom_minimum_size.x = wanted
 		reset_size()

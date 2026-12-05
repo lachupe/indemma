@@ -4478,6 +4478,27 @@
    "drawn_check": "tests/request_picture_smoke.gd (the grab draws only the 3D view; a held request asks on Join and carries the view as typed)",
    "ticket": "FIX.919",
    "state": "settled"
+  },
+  {
+   "id": "ui.window_stage",
+   "sees": "how a window around one figure lays out (the profile editor): the figure in the window's middle, 8:11, as large as the room the HUD gives allows (275-660 tall), its body selector and poses under it, two equal sides (320-420) with the sections by meaning (Character and Portrait left, Discovery and Start right), the foot across; the right side under the left only where the room is too narrow (FIX.918)",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/window_stage.gd:sizes",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/window_stage.gd:fit",
+    "src/runtime/hud/window_place.gd:stage",
+    "src/runtime/hud/window_place.gd:apply_class",
+    "src/runtime/hud/profile_screen.gd:build_creation"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/window_fit_smoke.gd"
+   ],
+   "drawn_check": "tests/window_room_rule.gd (run by tests/window_fit_smoke.gd; stage_rule(): the profile editor's create and edit pages at 1280x800, 1280x720, 1536x864, 1920x1080 and 2560x1440 drawn: no scroll, the room used, the figure centred at 8:11 within its limits, its selector and poses under it, the sections in their zones, the primary in sight)",
+   "ticket": "FIX.918",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

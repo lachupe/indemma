@@ -286,6 +286,18 @@ least.
 | Compact | 320 - 400 - 480 | content, at most 0.7 of the screen | login, start, log off, inn, loot, prompts, confirmations |
 | List | 480 - 640 - 760 | content, at most 0.8 | trophies, skills, guild, offline profiles, graphics |
 | Workspace | 720 - 920 - 1080 | 0.8 of the region | character select, inventory and sheet, shop, settings, keys, room details |
+| Stage | 920 - 1400 (its stage decides) | the whole room | the profile editor's create and edit pages |
+
+A **stage** window (FIX.918; the user, 2026-12-05: "There is space left and right of the figure. Figure selector up or
+below fogure the rest in sections left and right"; the Fable review of that day) stands around one figure:
+`WindowStage` lays out three zones by meaning, the figure in the middle with its own controls under it (the selector,
+the poses, as wide as the figure), and two equal sides (320-420) for the sections; the profile editor has Character
+and Portrait left, Discovery and Start right, the foot across the whole width.
+
+The figure scales with the room the HUD gives (`WindowPlace.fit_to()` tells the stage, up to the class's 1400 wide),
+keeping 8:11, between 275 and 660 tall; where the sides at their least leave too little, the figure gives way (down to
+200 wide), and under that the right zone goes under the left. Lists of sections use `WindowColumns` (columns before a
+scroll, `WindowColumns.spread()`); a stage holds none.
 
 8.3 **Content-sized within the class:** a window is as wide as its content's preferred width and as tall as its
 content, between the class's least and most; then clamped to its region. A body taller than its room scrolls
