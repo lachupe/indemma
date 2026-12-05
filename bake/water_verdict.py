@@ -33,7 +33,7 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import land_codecs, side_record, vocab, water_model  # noqa: E402
+from bake import land_codecs, side_record, solver, vocab, water_model  # noqa: E402
 from bake.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 
@@ -451,7 +451,7 @@ def levels(heights, doc, plates, level_array):
         r = rooms.get(rid)
         if r is None or not (0 < int(reach) < len(level_array)) or not np.isfinite(level_array[int(reach)]):
             continue
-        level = round(float(level_array[int(reach)]), 4)
+        level = solver.grid_value(float(level_array[int(reach)]))      # a reach's level on the heights' grid (ADR 0260)
         if abs(float(r["floor"]) - level) > LEVEL_TOL:
             moved += 1
         r["floor"] = level
