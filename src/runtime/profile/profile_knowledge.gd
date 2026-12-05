@@ -197,8 +197,8 @@ func rekey(catalogue: MapCatalogue) -> Dictionary:
 			found = id
 		else:
 			# The profile matches a room by what it shows (its own records' `fp`, not a room key; a follow-up of FIX.915).
-			var alike: Array[String] = catalogue.rooms_with_fingerprint(recorded)
-			found = alike[0] if alike.size() == 1 else ""
+			var shown: Array[String] = catalogue.rooms_with_fingerprint(recorded)
+			found = shown[0] if shown.size() == 1 else ""
 			if found.is_empty():
 				if not legacy_ready:
 					for room: String in catalogue.rooms:
