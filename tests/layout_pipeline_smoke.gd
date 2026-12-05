@@ -289,8 +289,7 @@ func table_bytes(table: GroundTable) -> Array:
 	if table == null:
 		return []
 	return [table.version, table.ids, table.rows, table.rects, table.colours, table.kinds, table.roads, table.secret,
-		table.secret_sides, table.ranks, table.rank_count, table.level_rooms, table.rank_of, table.realised,
-		table.realised_storey, table.ground_overlay.data if table.ground_overlay != null else {}]
+		table.secret_sides, table.ranks, table.rank_count, table.level_rooms, table.rank_of]
 
 func keys_of(map: MapCatalogue) -> PackedStringArray:
 	var keys: PackedStringArray = []

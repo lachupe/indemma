@@ -278,7 +278,6 @@ func ground_made(window: Node) -> void:
 		return
 	perf("level0_batches", (horizon as Node).get("level0_batches"))
 	perf("level0_builds", (horizon as Node).get("level0_builds"))
-	perf("tables_refused", (horizon as Node).get("tables_refused"))
 	perf("batch_worker_ms", int((horizon as Node).get("last_batch_us")) / 1000.0)
 	perf("batch_take_ms", int((horizon as Node).get("last_take_us")) / 1000.0)
 	var terrain: Variant = app.get("world_terrain")

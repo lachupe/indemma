@@ -16,7 +16,7 @@ extends "res://tests/test_support.gd"
 #
 # Without a map: GroundModel's copies of the room view's constants are the room view's.
 # On the map given:
-# - GroundModel.room_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
+# - the baked tile ground, layout.ground.tile_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
 #   MapPresentation.road() say (the function it took the place of, kept here);
 # - the table's levels and ranks are MapHorizon.rooms_on()'s and room_ranks()';
 # - a load as the game's (MapExplorer.finish_load() with the pipeline's result): the distant map makes its level 0
