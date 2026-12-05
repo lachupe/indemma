@@ -26,18 +26,18 @@ static func resolve(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ve
 	var plate: Dictionary = {}
 	var on: MapLayout = layout if layout != null else catalogue.layout
 	if on != null and on.ground != null and on.ground.owns_any() and on.ground.land_holds(id):
-		plate = RoomGround.plate_of(on, id)
+		plate = PlateRim.plate_of(on, id)
 	var kept: Array[Rect2] = RoomSpots.ways_kept(result, vertical_exits)
 	for spot: String in RoomSpots.SPOTS:
 		if spot in SET_BY_HAND:
 			continue
-		var stand: Vector2 = Vector2.ZERO if plate.is_empty() else RoomGround.clip_slot(plate, Vector2.ZERO)
+		var stand: Vector2 = Vector2.ZERO if plate.is_empty() else PlateRim.clip_slot(plate, Vector2.ZERO)
 		stand = RoomSpots.clear_of_ways(stand, plate, kept)
 		result["spot:" + spot] = {"at": [stand.x, stand.y], "facing": 0.0}
 	for slot: String in SLOTS:
 		var spot: Array = (SLOTS[slot] as Array).duplicate()
 		if not plate.is_empty():
-			var clipped: Vector2 = RoomGround.clip_slot(plate, Vector2(float(spot[0]), float(spot[1])))
+			var clipped: Vector2 = PlateRim.clip_slot(plate, Vector2(float(spot[0]), float(spot[1])))
 			spot = [clipped.x, clipped.y]
 		result["slot:" + slot] = {"at": spot, "facing": 0.0}
 	var placed: Dictionary = overlay.room_places(catalogue, id)

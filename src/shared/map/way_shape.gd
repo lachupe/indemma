@@ -278,3 +278,7 @@ static func valid_ways(value: Variant) -> bool:
 		if not key in ["up", "down"] or not value[key] in WayShape.KINDS:
 			return false
 	return true
+
+const WIDTH: float = 1.6
+
+const MODEL_WIDEST: float = 9.0

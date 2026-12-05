@@ -1006,7 +1006,7 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 	var entry: Variant = ground.surface.plates.get(id)
 	if not entry is Dictionary or ((entry as Dictionary).get("rim", []) as Array).size() != PlateRim.BEARINGS:
 		return placed
-	var plate: Dictionary = RoomGround.plate_from(entry, layout.centre_of(id))
+	var plate: Dictionary = PlateRim.plate_from(entry, layout.centre_of(id))
 	var fitted: Dictionary = _fit_on(plate, placed)
 	if str(fitted["plate_fit"]) != NOWHERE:
 		return fitted
@@ -1029,7 +1029,7 @@ static func small_plate_reach() -> float:
 		var outline: Rect2 = opening_outline({"way": str(small["way"]), "size": [size.x, size.y], "at": [0.0, 0.0]}, Vector2.ZERO)
 		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
 			most = maxf(most, corner.length())
-	return most + RoomGround.HOLE_MARGIN
+	return most + PlateRim.HOLE_MARGIN
 
 const NOWHERE: String = "nowhere"
 const SOUTH: int = 3
@@ -1056,11 +1056,11 @@ static func _fit_on(plate: Dictionary, placed: Dictionary) -> Dictionary:
 	var spot := Vector2(float(at[0]), float(at[1]))
 	var outline: Rect2 = opening_outline(placed, spot)
 	var how: String = "kept"
-	if not RoomGround.opening_on(plate, outline):
+	if not PlateRim.opening_on(plate, outline):
 		var reach: float = 0.0
 		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
 			reach = maxf(reach, corner.distance_to(spot))
-		var room: float = max_radius(plate) - reach - RoomGround.HOLE_MARGIN
+		var room: float = max_radius(plate) - reach - PlateRim.HOLE_MARGIN
 		how = NOWHERE
 		if room >= 0.0:
 			var found: Variant = nearest_opening(plate, outline, spot, room, (1.0 if spot.y > 0.0 else -1.0) if spot.y != 0.0 else 1.0)
@@ -1099,7 +1099,7 @@ static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, ro
 			var p: Vector2 = (spot + Vector2.from_angle(inward + turn) * ring).snappedf(0.01)
 			if half != 0.0 and p.y * half < 0.0:
 				continue
-			if p.distance_to(c) <= room + 0.0001 and RoomGround.opening_on(plate, Rect2(outline.position + p - spot, outline.size)):
+			if p.distance_to(c) <= room + 0.0001 and PlateRim.opening_on(plate, Rect2(outline.position + p - spot, outline.size)):
 				return p
 		ring += HOLE_STEP
 	return null

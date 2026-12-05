@@ -8,8 +8,6 @@ const FACE_LEAST: float = 1.2
 const FLAT: float = 0.3
 const SAMPLE: float = 0.5
 const REACH_CELLS: float = 2.5
-const WIDTH: float = 1.6
-const MODEL_WIDEST: float = 9.0
 const STAIR_MOST: float = Grid.LEVEL_HEIGHT * 1.5
 
 const MODEL_GRADE: float = 0.6
@@ -253,11 +251,11 @@ static func beside_ends(layout: MapLayout, deck: String, under: String, side: in
 	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
 	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 	var across := Vector3(-along.z, 0.0, along.x)
-	var out: float = WayShape.DECK_WIDTH * 0.5 + WIDTH * 0.5
+	var out: float = WayShape.DECK_WIDTH * 0.5 + WayShape.WIDTH * 0.5
 	var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN) + across * out
 	head.y = ground.stand_height(deck)
 	var low: float = ground.at(head.x, head.z) if ground.land_holds(under) else ground.stand_height(under)
-	var run: float = clampf(absf(head.y - low) / BESIDE_GRADE, WIDTH, Grid.SIZE * 0.5 - BESIDE_IN)
+	var run: float = clampf(absf(head.y - low) / BESIDE_GRADE, WayShape.WIDTH, Grid.SIZE * 0.5 - BESIDE_IN)
 	var foot: Vector3 = head - along * run
 	foot.y = ground.at(foot.x, foot.z) if ground.land_holds(under) else ground.stand_height(under)
 	return [head, foot]
@@ -735,7 +733,7 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 		bearing = fposmod(rad_to_deg(atan2(-out.x, out.z)), 360.0)
 	var piece: String = str(way["piece"])
 	return {"at": [snappedf(east, 0.01), snappedf(north, 0.01), snappedf(here.y - layout.ground.stand_height(id), 0.01)],
-		"facing": snappedf(bearing, 0.1), "size": [WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
+		"facing": snappedf(bearing, 0.1), "size": [WayShape.WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
 		"drawn_here": str(way["builder"]) == id and piece != "arrow", "facing_way": "arrow" if piece == "arrow" or str(way["builder"]) != id else "ground",
 		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": route(layout, id, way)}
 

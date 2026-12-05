@@ -30,7 +30,7 @@ static func build_ground(view: MapRoomView, well: Node3D, direction: String, anc
 				var two: PackedVector3Array = GroundWays.local_points(catalogue.layout, view.id, PackedVector3Array([stage[0], stage[1]]))
 				stages.append([two[0], two[1]])
 			GroundWayBuilder.build(land, points, piece, GroundWays.local_faces(catalogue.layout, view.id, planned),
-				GroundWays.WIDTH, GroundWays.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
+				WayShape.WIDTH, GroundWays.local_points(catalogue.layout, view.id, planned.get("course", PackedVector3Array())),
 				GroundWayBuilder.rock_for(view, piece), stages, str(planned.get("look", "")), str(planned.get("look_by", "")),
 				view.kit_tint)
 	return WayShape.point(anchor) + Vector3.UP * 0.35 + WayShape.exit_pivot(direction)

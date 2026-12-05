@@ -19,7 +19,7 @@ static func route_kept(anchor: Dictionary) -> Array[Rect2]:
 	var boxes: Array[Rect2] = []
 	var route: PackedVector3Array = anchor.get("ground_route", PackedVector3Array())
 	var half: float = Grid.SIZE * 0.5 + 1.0
-	var wide: float = (GroundWays.MODEL_WIDEST if (anchor.get("ground_way", {}) as Dictionary).has("model") else GroundWays.WIDTH) * 0.5 + WAY_KEPT
+	var wide: float = (WayShape.MODEL_WIDEST if (anchor.get("ground_way", {}) as Dictionary).has("model") else WayShape.WIDTH) * 0.5 + WAY_KEPT
 	for i: int in range(route.size() - 1):
 		var a := Vector2(route[i].x, route[i].z)
 		var b := Vector2(route[i + 1].x, route[i + 1].z)
@@ -42,13 +42,13 @@ static func clear_of_ways(stand: Vector2, plate: Dictionary, kept: Array[Rect2])
 	if kept.is_empty() or spot_clear(stand, kept):
 		return stand
 	var centre: Vector2 = Vector2.ZERO if plate.is_empty() else plate["c"]
-	var room_reach: float = Grid.SIZE * 0.5 - RoomGround.PROP_RADIUS - RoomGround.RIM_MARGIN
+	var room_reach: float = Grid.SIZE * 0.5 - PlateRim.PROP_RADIUS - PlateRim.RIM_MARGIN
 	var best: Vector2 = stand
 	var best_distance: float = INF
 	for ring: int in range(1, 9):
 		for bearing: int in range(16):
 			var toward: Vector2 = centre + Vector2.from_angle(TAU * bearing / 16.0) * ring
-			var at: Vector2 = toward.clampf(-room_reach, room_reach) if plate.is_empty() else RoomGround.clip_slot(plate, toward)
+			var at: Vector2 = toward.clampf(-room_reach, room_reach) if plate.is_empty() else PlateRim.clip_slot(plate, toward)
 			if spot_clear(at, kept) and at.distance_to(stand) < best_distance:
 				best = at
 				best_distance = at.distance_to(stand)

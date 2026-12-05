@@ -69,7 +69,7 @@ class Spot:
 	## SLOPE with `lean`: lean only along this horizontal direction (parent's frame), pitched to the ground's rise along it and never
 	## rolled across it, at most MAX_PITCH: a wall's or a fence's piece following the land along its line. ZERO leans every way.
 	var lean_along := Vector3.ZERO
-	## STAND: the stand area (RoomGround.plate_of()), the spot kept inside it; its units are the parent frame's.
+	## STAND: the stand area (PlateRim.plate_of()), the spot kept inside it; its units are the parent frame's.
 	var stand: Dictionary = {}
 	## EDGE: the point it faces (parent's frame); INF faces as it is.
 	var facing := Vector3.INF
@@ -98,7 +98,7 @@ static func place(node: Node3D, where: Spot, footing: Footing) -> Dictionary:
 	if where.xz != Vector2.INF:
 		var at: Vector2 = where.xz
 		if footing == Footing.STAND and not where.stand.is_empty():
-			at = RoomGround.clip_slot(where.stand, Vector2(at.x, -at.y)) * Vector2(1.0, -1.0)
+			at = PlateRim.clip_slot(where.stand, Vector2(at.x, -at.y)) * Vector2(1.0, -1.0)
 		node.position = Vector3(at.x, node.position.y, at.y)
 	var done := {"y": node.position.y, "low": NAN, "high": NAN, "foot": 0.0}
 	if not where.ground.is_valid() and footing in [Footing.LEVEL, Footing.SLOPE, Footing.STAND, Footing.EDGE]:

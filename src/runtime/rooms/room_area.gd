@@ -90,10 +90,10 @@ static func walked_in(layout: MapLayout, places: Dictionary, id: String, local: 
 	if layout != null and layout.ground != null and layout.ground.owns_any() and layout.ground.land_holds(id) and layout.frame_of(id) == MapLayout.WORLD:
 		var middle: Vector2 = layout.centre_of(id) * Grid.SIZE
 		if absf(layout.ground.at(middle.x + local.x, -middle.y + local.z) - layout.ground.stand_height(id)) > OFF_FLOOR:
-			plate = RoomGround.plate_of(layout, id)
+			plate = PlateRim.plate_of(layout, id)
 	var at := Vector2(local.x, -local.z)
 	if not plate.is_empty():
-		at = RoomGround.clip_slot(plate, at)
+		at = PlateRim.clip_slot(plate, at)
 	at = RoomSpots.clear_of_ways(at, plate, RoomSpots.ways_kept(places, ["up", "down"]))
 	return Vector3(at.x, local.y, -at.y)
 

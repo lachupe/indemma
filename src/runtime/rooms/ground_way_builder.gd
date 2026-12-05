@@ -87,7 +87,7 @@ static func looks(catalogue: MapCatalogue, overlay: MapOverlay, cache: Dictionar
 ## `tint`: the region's wash of the room that draws it (MapRoomView.kit_tint), on its timber as on a room's way (WayBuilder.timber()).
 ## Its timber -- a ladder, a rope ladder, a rope -- is the rooms' own (RoomWaysBuilder.Mesher, WayPalette): one look of each
 ## whichever planner made the way (ARCH.15).
-static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = GroundWays.WIDTH,
+static func build(parent: Node3D, points: PackedVector3Array, piece: String, faces: Array, width: float = WayShape.WIDTH,
 		course: PackedVector3Array = PackedVector3Array(), rock: Material = null, stages: Array = [], look: String = "",
 		look_by: String = "", tint: Color = Color.WHITE) -> Node3D:
 	var node := Node3D.new()
@@ -459,7 +459,7 @@ static func scree(st: SurfaceTool, points: PackedVector3Array, first: int, last:
 		var across: Vector3 = along.normalized().cross(Vector3.UP) if along.length() > 0.01 else Vector3.RIGHT
 		for k: int in range(2):
 			var t: float = (k + noise(a, 10.0 + k)) * 0.5
-			var at: Vector3 = a.lerp(b, t) + across * (noise(a, 12.0 + k) - 0.5) * GroundWays.WIDTH
+			var at: Vector3 = a.lerp(b, t) + across * (noise(a, 12.0 + k) - 0.5) * WayShape.WIDTH
 			var size := Vector3(lerpf(0.3, 0.8, noise(at, 14.0)), lerpf(0.15, 0.4, noise(at, 15.0)), lerpf(0.3, 0.75, noise(at, 16.0)))
 			lump(st, at + Vector3.DOWN * size.y * 0.2, size, noise(at, 17.0) * TAU, Color.WHITE * lerpf(0.8, 0.95, noise(at, 18.0)))
 
@@ -812,7 +812,7 @@ static func quads(st: SurfaceTool, c: Vector3, x: Vector3, y: Vector3, z: Vector
 ## How far a laid stair model's foot is sunk into the ground under it, and how wide a hand's model is laid at most (under the
 ## room's 16, with ground either side: the marble stair's 9 before part E, RoomWaysBuilder.ledge_stair() then).
 const MODEL_BED: float = 0.25
-const MODEL_WIDEST: float = GroundWays.MODEL_WIDEST
+const MODEL_WIDEST: float = WayShape.MODEL_WIDEST
 
 ## The stair model that draws the way over the ground of `anchor` (the room's way `direction`, GroundWays.anchor_for()), "" for the
 ## plain pieces: a hand's model (GroundWays' "model" piece, the marble stair of Moria's east gate), else for steps whose way the
@@ -834,12 +834,12 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 	if pieces.is_empty():
 		return ""
 	var words: String = RoomWords.joined(view._catalogue, view.id)
-	return RoomWaysBuilder.pick_model(pieces, "stairs", absf(float(way["rise"])), Vector2(GroundWays.WIDTH, float(way["run"])), words,
+	return RoomWaysBuilder.pick_model(pieces, "stairs", absf(float(way["rise"])), Vector2(WayShape.WIDTH, float(way["run"])), words,
 		"%s|%s" % [view.id, direction])
 
 ## The stair model `piece` laid on the way's profile `points` (the drawing room's Ground frame, GroundWays.local_profile()) as
 ## children of `parent`: from the lower end, standing on the ground there (Placement, SLOPE, sunk MODEL_BED), up to the upper
-## end's floor; as long as the way, as wide as GroundWays.WIDTH, or for a hand's model (`hand`) as wide as its own
+## end's floor; as long as the way, as wide as WayShape.WIDTH, or for a hand's model (`hand`) as wide as its own
 ## proportions make it up to MODEL_WIDEST. The node "GroundWay" (meta "piece" "model", "model" the piece) holds
 ## "GroundStair" (the foot) and its "StairModel"; null where the piece has no mesh or the way no length.
 static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3Array, piece: String, hand: bool) -> Node3D:
@@ -872,7 +872,7 @@ static func laid_stair(view: MapRoomView, parent: Node3D, points: PackedVector3A
 	var rise: float = head.y - holder.position.y
 	var across: float = float(way.get("across", NatureKit.width_of(piece)))
 	var model_run: float = float(way.get("run", 1.0))
-	var width: float = minf(run * across / model_run, MODEL_WIDEST) if hand else GroundWays.WIDTH
+	var width: float = minf(run * across / model_run, MODEL_WIDEST) if hand else WayShape.WIDTH
 	var along_x: bool = str(way.get("run_axis", "z")) == "x"
 	var toward: float = float(way.get("rise_toward", 1.0))
 	# Basis(UP, φ) takes +X to (cos φ, 0, -sin φ): -90° brings +X to +Z, 90° brings -X there, 180° turns -Z to +Z: the model rising

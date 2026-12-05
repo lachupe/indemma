@@ -317,7 +317,7 @@ func plate_holds_north(plate: Dictionary, anchor: Dictionary) -> bool:
 	while east <= half:
 		var north: float = 0.0
 		while north <= half:
-			if RoomGround.opening_on(plate, WayRules.opening_outline(anchor, Vector2(east, north))):
+			if PlateRim.opening_on(plate, WayRules.opening_outline(anchor, Vector2(east, north))):
 				return true
 			north += HOLE_SAMPLE
 		east += HOLE_SAMPLE
@@ -358,7 +358,7 @@ func map_checks() -> void:
 			if not str(anchor.get("stepped", "")).is_empty():
 				stepped += 1
 			if rule == "default" and WayShape.stairwell_rect(direction, anchor).get_center().y > 0.0:
-				if direction == "down" and not plate_holds_north(RoomGround.plate_of(layout, id), anchor):
+				if direction == "down" and not plate_holds_north(PlateRim.plate_of(layout, id), anchor):
 					plate_south.append(id + ":" + direction)
 				else:
 					south.append(id + ":" + direction)
@@ -386,7 +386,7 @@ func map_checks() -> void:
 			supported.append(id)
 		elif str((end as Dictionary).get("plate_fit", "")) != "nowhere":
 			var anchor: Dictionary = records.anchor_of(id, "down")
-			check(RoomGround.opening_on(RoomGround.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
+			check(PlateRim.opening_on(PlateRim.plate_of(layout, id), WayRules.opening_outline(anchor, Vector2(float(at[0]), float(at[1])))),
 				"%s's way down holds its opening on its plate where the bake stood it" % id)
 			seated += 1
 		else:

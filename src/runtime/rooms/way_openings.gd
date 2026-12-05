@@ -129,7 +129,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 			# A flight's steps are that much narrower than its floor (RoomWaysBuilder.way_model(), Mesher.flight()).
 			width -= 0.2
 		if ledge:
-			width = GroundWays.WIDTH
+			width = WayShape.WIDTH
 		# A door on the way's own exit (the rocks over the Collapsed Mineshaft, a trapdoor): the doorway takes the door
 		# where the character knows the exit (a secret not found is left out by exits_of(), and way_between() above has
 		# already answered {"hidden": true} for it).

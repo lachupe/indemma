@@ -46,7 +46,7 @@ func run() -> void:
 			continue
 		var solids: Dictionary = Figures.solid_triangles(view)
 		var cache: Dictionary = {}
-		var plate: Dictionary = RoomGround.plate_of(app.catalogue.layout, id)
+		var plate: Dictionary = PlateRim.plate_of(app.catalogue.layout, id)
 		print("ROOM %s %s origin %s plate %s spot:player %s" % [id, str(app.catalogue.rooms[id].get("name", "")),
 			view.global_transform.origin, plate.get("c", "none"), view.anchors.get("spot:player", {})])
 		var ways: Array[String] = [""]

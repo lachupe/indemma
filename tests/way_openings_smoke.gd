@@ -16,7 +16,7 @@ func disc(radius: float) -> Dictionary:
 	var rim: Array = []
 	rim.resize(PlateRim.BEARINGS)
 	rim.fill(radius)
-	return RoomGround.plate_from({"rim": rim, "c": [0.0, 0.0]}, Vector2.ZERO)
+	return PlateRim.plate_from({"rim": rim, "c": [0.0, 0.0]}, Vector2.ZERO)
 
 func run() -> void:
 	var stairs: Dictionary = {"at": [0.4, 0.3], "facing": 0.0, "way": "stairs", "size": [1.8, 5.0]}
@@ -27,7 +27,7 @@ func run() -> void:
 	check(str(small["way"]) == WayRules.SMALL_KIND and str(small.get("small_kind", "")) == "stairs" and str(small["plate_fit"]) != WayRules.NOWHERE,
 		"A plate too small for a flight's opening takes the small kind, recorded: %s" % [small])
 	var at: Array = small["at"]
-	check(RoomGround.opening_on(disc(2.0), WayRules.opening_outline(small, Vector2(float(at[0]), float(at[1])))),
+	check(PlateRim.opening_on(disc(2.0), WayRules.opening_outline(small, Vector2(float(at[0]), float(at[1])))),
 		"and the small kind's opening fits the plate")
 	# A natural room's small kind is a hole with the same small opening (no square frame, the user's "square form, unnatural").
 	var natural: Dictionary = WayRules.fit_on(disc(2.0), stairs, WayRules.small_kind(WayShape.FINISH_NATURAL))
