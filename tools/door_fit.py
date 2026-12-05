@@ -42,14 +42,13 @@ MODEL_DRAWN = "model-drawn"
 
 
 def model_drawn(row):
-    """Whether side row `row` has a leaf a model draws (drawer "model:<...>": a way-in model, a house, a miniature, an icon or a gem whose
-    door it is; FIX.922 slice 5, A1: the stage's seat a model holds, way_records.set_walls()): WayObject draws no leaf there and nothing here
-    measures it."""
+    """Whether side row `row` has a leaf a model draws (drawer "model:<...>" as the edge step or ring_gates() gave it: an entrance model's or
+    a house model's own door, a gem's gate): WayObject draws no leaf there and nothing here measures it (tools/model_door_check.gd does)."""
     return (row.get("leaf") or {}).get("kind", "none") not in ("none", "") and str(row.get("drawer", "")).startswith("model:")
 
 
 def report(rows, edges):
-    """misfits() and, beside them, every leaf way a model draws as MODEL_DRAWN: they stay in view, never silently dropped (A1's condition)."""
+    """misfits() and, beside them, every leaf way a model draws as MODEL_DRAWN: they stay in view, never silently dropped."""
     out = misfits(rows, edges)
     out.update({key: MODEL_DRAWN for key, row in rows.items() if model_drawn(row)})
     return out

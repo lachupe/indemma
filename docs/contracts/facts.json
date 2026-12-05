@@ -4310,7 +4310,7 @@
       "src/shared/rooms/way_sides.gd"
      ],
      "known": [],
-     "removed_by": "FIX.922 slice 5 (A1, Fable 2026-12-05): who draws a way's leaf is written by the edge step (WaySides.drawer_of()) and, after the side stage, by way_records alone (set_walls(): a seat a model holds is the model's, its own door; ring_gates()); no third writer, and no leaf of WayObject's in a model's way by a special case"
+     "removed_by": "FIX.922 slice 5: who draws a way's leaf is written by the edge step (WaySides.drawer_of()) and, after the stages, by way_records alone (ring_gates(): a gem's gate); no third writer (the Coordinator, 2026-12-05: a seat a model holds gives no drawer until the model's own leaf per face is measured)"
     }
    ],
    "guards": [

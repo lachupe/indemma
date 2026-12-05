@@ -52,31 +52,27 @@ class Rule(unittest.TestCase):
 
 
 class ModelSeat(unittest.TestCase):
-    """Slice 5, A1 (Fable, 2026-12-05): a way whose seat a model holds is drawn by that model; WayObject draws no leaf there (the contract:
-    set_walls() gives the row the model's drawer), and the report names it "model-drawn"."""
+    """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
+    leaf's drawer: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf"). set_walls()
+    writes no drawer; WayObject keeps the leaf until the model's own leaf per face is a measured fact (the follow-up ticket). A row the edge step
+    gave a model (an entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
 
-    def test_a_way_whose_seat_a_model_holds_has_no_way_object_leaf(self):
+    def test_a_way_whose_seat_a_model_holds_keeps_way_objects_leaf(self):
         from bake import way_records
         key = "1:west|2:east"
         row = {"key": key, "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
                "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
                "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
-        doc = {"sides": {"rows": {key: row}}}
-        way_records.set_walls(doc, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6}, "b": {"wall": "none", "depth": 0.0}},
-                                          "hinge": "a"}})
-        self.assertEqual(row["drawer"], "model:space:hut")
-        self.assertFalse(door_fit.leaf_row(row), "WayObject draws no leaf in a model's way")
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6},
+                                                                                "b": {"wall": "none", "depth": 0.0}}, "hinge": "a"}})
+        self.assertEqual(row["drawer"], "way_object")
+        self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
+
+    def test_a_row_a_model_draws_is_reported_model_drawn(self):
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "model:space:hut", "kind": "door", "leaf": {"kind": "plank", "hinge": "a"}, "faces": {"a": {}, "b": {}}}
         self.assertEqual(door_fit.misfits({key: row}, {}), {})
         self.assertEqual(door_fit.report({key: row}, {}), {key: door_fit.MODEL_DRAWN})
-
-    def test_a_seat_in_a_wall_keeps_way_object(self):
-        from bake import way_records
-        key = "1:west|2:east"
-        row = {"key": key, "drawer": "way_object", "kind": "door", "leaf": {"kind": "plank", "hinge": "a", "size": [1.2, 2.2]},
-               "faces": {"a": {"room": "1"}, "b": {"room": "2"}}}
-        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "kit", "depth": 0.6},
-                                                                                "b": {"wall": "model:space:hut", "depth": 0.6}}, "hinge": "a"}})
-        self.assertEqual(row["drawer"], "way_object")
 
 
 class NoLeafInNothing(unittest.TestCase):

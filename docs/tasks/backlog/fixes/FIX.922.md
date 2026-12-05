@@ -101,6 +101,13 @@ shipped rows (expected: the unowned ways only, slice 2 takes them to 0).
   - Conditions for Cities: leaf_seat_ratchet most.unseated stays 0 and T8 stays a failure, not relaxed; if a ring cannot be laid
     in this slice, the way is a named hold with its ticket, not a quiet skip; measure the six on a world copy before handing over.
 
+- Coordinator, applying Fable's conditions to the measured 17 (2026-12-05): A1 (the model draws its own door) holds only where condition 3 is
+  measured true; "not allowed: dropping the leaf" rules out the other 14, which keep WayObject's leaf. The drawer change in set_walls() is taken
+  out until a model's own leaf per face is a measured fact (FIX.934: a tool measures each model's door nodes and doorway per face; set_walls()
+  gives drawer "model:<space>" only where true; elsewhere WayObject draws the leaf in the model's measured doorway). The five walled ways
+  (101674 N, 106446 N, 15689 S, 17235 S, 2224 S: a space's rooms or shell stand across a way into it): FIX.935. The city keys 115146 N,
+  115198 S, 13228 E: the named hold FIX.933.
+
 ## Handoff / resume
 
 Updated: 2026-12-05
@@ -209,3 +216,15 @@ Slice 5b (2026-12-05, same branch; Fable's A conditions 3 and 4 measured, B's ci
 - Python: test_door_fit, test_side_city_stacked, test_city_ring, test_side_pieces, test_leaf_seat, test_fact_owners, test_code_stages 226 passed;
   tools/facts.py check ok. Godot (after tools/worktree_setup.sh, one at a time): way_sides, doorway_openings, doors, edge_kinds, scripts_compile,
   architecture smokes pass (architecture first named the check's own ground write; it stands the window by WayObject.stand_on() now).
+
+Slice 5c (2026-12-05, same branch; the Coordinator's decision above):
+- A1 taken out by hand (no revert of f45e8bc8a, whose ring and interface work stays): set_walls() writes no drawer; WayObject keeps the leaf of
+  a seat a model holds. tests/test_door_fit.py ModelSeat now holds that contract (the leaf stays WayObject's; a row the edge step gives a model
+  is reported "model-drawn"); test_way_sides_carried accepts only the gem's drawer again; the facts forbid on a third drawer writer stays
+  (allow: way_records, way_sides), its reason reworded. tools/door_fit.py report()'s "model-drawn" now names the rows the edge step or
+  ring_gates() give a model (the entrance models' own doors, a gem's gate). Kept: 794 W plank, F4/F5/F1b and their forbids, ring gates and
+  courses, the interface way, tools/model_door_check.gd.
+- Filed: FIX.934 (a model's own leaf per face, measured), FIX.935 (the five walled ways).
+  Waits on: FIX.934, FIX.935, FIX.933
+- Python 230 passed (door_fit, way_sides_carried, side_city*, city_ring, side_pieces, leaf_seat, fact_owners, code_stages); facts check ok;
+  Godot, one at a time: way_sides, way_object, doors, edge_kinds, scripts_compile, architecture smokes pass. No gate, no world copy (a package ran).
