@@ -101,6 +101,7 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"ceiling_art": RoomProps.ceiling_only(str(catalogue.field(id, "description", ""))),
 		"edge_styles": edge_styles(catalogue, overlay, id),
 		"rock": MapPresentation.cave_masonry(catalogue, overlay, id, 0, []),
+		"sides": RoomFacts.side_records(catalogue, id),
 		"spiral": SpiralStair.applies(catalogue, id),
 		"smial": Settlements.is_smial(catalogue, overlay, [id]),
 		"home": Settlements.is_home(catalogue, overlay, [id]),

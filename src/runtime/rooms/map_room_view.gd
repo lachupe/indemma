@@ -156,7 +156,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
-	sides_known = RoomFacts.side_facts(catalogue, id)
+	sides_known = BakedRooms.side_facts(catalogue, id)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 	FrameBudget.begin(&"room.ground", id)
 	spiral_share = RoomAnchors.spiral(catalogue, id)
@@ -910,9 +910,6 @@ func build_boundary(side: int, opening: bool, door: bool) -> void:
 var soil: Dictionary = {}
 
 
-static func toward_way(layout: MapLayout, room_id: String, side: int, targets: Array, partner: String = "") -> Vector3:
-	return RoomSpots.toward_at(layout, room_id, side, RoomFacts.way_along(layout, room_id, side, targets, partner))
-
 static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, present: bool,
 		facts: Dictionary = {}) -> Array[Dictionary]:
 	var layout: MapLayout = catalogue.layout
@@ -928,8 +925,7 @@ static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, tar
 			opens.append(key)
 	var way: float = NAN
 	if present:
-		way = float(facts["along"]) if not facts.is_empty() else RoomFacts.way_along(layout, room_id, side, targets,
-			RoomFacts.way_partner(catalogue, room_id, side, targets))
+		way = float((facts if not facts.is_empty() else BakedRooms.side_facts(catalogue, room_id)[side])["along"])
 	var pieces: Array[Dictionary] = plan_side(RoomSpots.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
 	if catalogue.field(room_id, "terrain", "") == "CITY":
 		return SideGaps.mark(pieces, SideGaps.runs(layout, room_id, side, catalogue.drawn))

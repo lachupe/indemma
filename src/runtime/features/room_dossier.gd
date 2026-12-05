@@ -514,7 +514,7 @@ static func height(sources: Sources, id: String) -> Dictionary:
 			add(found, label, float(steps[label]), "MapLayout")
 	if layout.is_bridge(id):
 		add(found, "Bridge", "deck over water at %.2f" % layout.deck_water(id), "MapLayout")
-	for climb: Dictionary in RoomFacts.climbs_of(layout, id):
+	for climb: Dictionary in LandRead.climbs_of(layout, id):
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
 			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())

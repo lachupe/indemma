@@ -76,43 +76,8 @@ static func climb_side(layout: MapLayout, id: String) -> int:
 	return int(climb_of(layout, id).get("side", -1))
 
 static func climb_of(layout: MapLayout, id: String) -> Dictionary:
-	var found: Array[Dictionary] = climbs_of(layout, id)
+	var found: Array[Dictionary] = LandRead.climbs_of(layout, id)
 	return found[0] if not found.is_empty() else {}
-
-static func climbs_of(layout: MapLayout, id: String) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	if layout == null or not LandRead.has_ledge(layout, id):
-		return found
-	for direction: String in ["up", "down"]:
-		var way: Dictionary = LandRead.border_way(layout, id, direction)
-		if bool(way.get("ledge", false)):
-			found.append({"side": int(way["side"]), "to": str(way["to"]), "rise": float(way["rise"]),
-				"run": float(way.get("run", 0.0)), "along": float(way.get("along", 0.0)), "flank": int(way.get("flank", -1)),
-				"kind": str(way.get("kind", "path")), "by": str(way.get("by", "")), "why": str(way.get("why", "")),
-				"lay": str(way.get("lay", "flank")), "lanes": int(way.get("lanes", 1))})
-	return found
-
-static func way_along(layout: MapLayout, room_id: String, side: int, targets: Array, partner: String = "",
-		lists: Array = []) -> float:
-	var span: Vector2 = RoomSpots.side_span(layout.rect_of(room_id), side)
-	var next: Array = lists[side] if lists.size() == 4 else layout.beside(room_id, side)
-	var through: String = partner if partner in next else ""
-	for target: Variant in targets:
-		if through.is_empty() and str(target) in next:
-			through = str(target)
-	if not through.is_empty():
-		var at: Vector2 = RectIndex.way_crossing(layout, room_id, through, lists)
-		if not is_nan(at.x):
-			return clampf(at.y if side % 2 == 0 else at.x, span.x, span.y)
-	for target: Variant in targets:
-		if RectIndex.stair_across(layout, room_id, str(target), side):
-			var shared: Vector2 = RectIndex.overlap(layout, room_id, str(target), side)
-			return clampf((shared.x + shared.y) * 0.5, span.x, span.y)
-	var cells: Array[Vector3i] = layout.edge_cells(room_id, side)
-	if cells.size() > 1:
-		var cell: Vector3i = cells[clampi(RectIndex.way_cell(layout, room_id, side, targets), 0, cells.size() - 1)]
-		return clampf(float(cell.y if side % 2 == 0 else cell.x), span.x, span.y)
-	return (span.x + span.y) * 0.5
 
 static func way_partner(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, lists: Array = []) -> String:
 	var next: Array = lists[side] if lists.size() == 4 else catalogue.layout.beside(room_id, side)
@@ -143,7 +108,7 @@ static func _side_facts_body(catalogue: MapCatalogue, room_id: String) -> Array[
 	for side: int in range(4):
 		var targets: Array = (exits.get(Grid.SIDES[side], {}) as Dictionary).get("outgoing", [])
 		var partner: String = way_partner(catalogue, room_id, side, targets, lists)
-		var along: float = way_along(layout, room_id, side, targets, partner, lists)
+		var along: float = RoomSpots.way_along(layout, room_id, side, targets, partner, lists)
 		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": partner, "along": along,
 			"toward": RoomSpots.toward_at(layout, room_id, side, along)})
 	return facts
@@ -270,3 +235,46 @@ static func side_runs_of(layout: MapLayout, id: String, side: int, beside: Array
 	for other: Variant in beside:
 		others.append([str(other), RectIndex.overlap(layout, id, str(other), side)])
 	return RoomSpots.side_runs(RoomSpots.side_span(layout.rect_of(id), side), others)
+
+static func side_records(catalogue: MapCatalogue, room_id: String) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var exits: Dictionary = catalogue.exits_of(room_id)
+	var lists: Array = []
+	for side: int in range(4):
+		lists.append(layout.beside(room_id, side))
+	var found: Array = []
+	var hidden: Array = []
+	var secrets: Array = []
+	for side: int in range(4):
+		var entry: Variant = exits.get(Grid.SIDES[side], {})
+		var targets: Array = (entry as Dictionary).get("outgoing", []) if entry is Dictionary else []
+		var own_secret: bool = entry is Dictionary and not (entry as Dictionary).is_empty() and MapPresentation.secret_door(entry)
+		var back: String = Grid.SIDES[(side + 2) % 4]
+		var depends: Array = [[room_id, Grid.SIDES[side]]] if own_secret else []
+		var open_back: Array = []
+		for other: Variant in lists[side]:
+			var theirs: Variant = catalogue.exits_of(str(other)).get(back, {})
+			if not theirs is Dictionary or not room_id in ((theirs as Dictionary).get("outgoing", []) as Array):
+				continue
+			if MapPresentation.secret_door(theirs):
+				depends.append([str(other), back])
+			else:
+				open_back.append(str(other))
+		var partner: String = way_partner(catalogue, room_id, side, targets, lists)
+		var all: Dictionary = {"targets": targets, "partner": partner,
+			"along": RoomSpots.way_along(layout, room_id, side, targets, partner, lists)}
+		found.append(all)
+		secrets.append(depends)
+		if depends.is_empty():
+			hidden.append(all)
+			continue
+		var shown: Array = [] if own_secret else targets
+		var shut: String = ""
+		for target: Variant in shown:
+			if str(target) in lists[side]:
+				shut = str(target)
+				break
+		if shut.is_empty() and not open_back.is_empty():
+			shut = str(open_back[0])
+		hidden.append({"targets": shown, "partner": shut, "along": RoomSpots.way_along(layout, room_id, side, shown, shut, lists)})
+	return {"found": found, "hidden": hidden, "secrets": secrets}

@@ -276,3 +276,25 @@ static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, v
 		result[key] = by_hand(key, result.get(key, {"at": [0.0, 0.0], "facing": 0.0}), placed[key])
 	SpiralShape.lay_spots(spiral, result)
 	return result
+
+static func way_along(layout: MapLayout, room_id: String, side: int, targets: Array, partner: String = "",
+		lists: Array = []) -> float:
+	var span: Vector2 = RoomSpots.side_span(layout.rect_of(room_id), side)
+	var next: Array = lists[side] if lists.size() == 4 else layout.beside(room_id, side)
+	var through: String = partner if partner in next else ""
+	for target: Variant in targets:
+		if through.is_empty() and str(target) in next:
+			through = str(target)
+	if not through.is_empty():
+		var at: Vector2 = RectIndex.way_crossing(layout, room_id, through, lists)
+		if not is_nan(at.x):
+			return clampf(at.y if side % 2 == 0 else at.x, span.x, span.y)
+	for target: Variant in targets:
+		if RectIndex.stair_across(layout, room_id, str(target), side):
+			var shared: Vector2 = RectIndex.overlap(layout, room_id, str(target), side)
+			return clampf((shared.x + shared.y) * 0.5, span.x, span.y)
+	var cells: Array[Vector3i] = layout.edge_cells(room_id, side)
+	if cells.size() > 1:
+		var cell: Vector3i = cells[clampi(RectIndex.way_cell(layout, room_id, side, targets), 0, cells.size() - 1)]
+		return clampf(float(cell.y if side % 2 == 0 else cell.x), span.x, span.y)
+	return (span.x + span.y) * 0.5

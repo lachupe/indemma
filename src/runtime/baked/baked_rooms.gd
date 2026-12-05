@@ -28,7 +28,7 @@ const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "flo
 	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
 	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
 	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
-	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []]}
+	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []], "sides": {}}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
@@ -233,3 +233,23 @@ static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across:
 		if not theirs.is_empty():
 			return theirs
 	return ""
+
+static func side_facts(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
+	var layout: MapLayout = catalogue.layout
+	var held: Dictionary = value(catalogue, id, "sides")
+	var lists: Array = []
+	for side: int in range(4):
+		lists.append(layout.beside(id, side))
+	var facts: Array[Dictionary] = []
+	for side: int in range(4):
+		var pick: Dictionary = {}
+		if not held.is_empty():
+			var known: bool = (held["secrets"][side] as Array).all(func(pair: Variant) -> bool:
+				return catalogue.discovery == null or not catalogue.discovery.secret_unknown(catalogue, str(pair[0]), str(pair[1])))
+			pick = held["found" if known else "hidden"][side]
+		var targets: Array = pick.get("targets", [])
+		var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
+		var along: float = float(pick.get("along", (span.x + span.y) * 0.5))
+		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": str(pick.get("partner", "")),
+			"along": along, "toward": RoomSpots.toward_at(layout, id, side, along)})
+	return facts

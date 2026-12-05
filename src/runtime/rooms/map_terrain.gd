@@ -159,14 +159,10 @@ static func road_leaves(catalogue: MapCatalogue, room_id: String, side: int, fac
 	var partner: String
 	var toward: Vector3
 	var lists: Array = []
-	if not facts.is_empty():
-		partner = facts["partner"]
-		toward = facts["toward"]
-		lists = facts["lists"]
-	else:
-		var targets: Array = (catalogue.exits_of(room_id).get(BakedRooms.SIDES[side], {}) as Dictionary).get("outgoing", [])
-		partner = RoomFacts.way_partner(catalogue, room_id, side, targets)
-		toward = MapRoomView.toward_way(layout, room_id, side, targets, partner)
+	var held: Dictionary = facts if not facts.is_empty() else BakedRooms.side_facts(catalogue, room_id)[side]
+	partner = held["partner"]
+	toward = held["toward"]
+	lists = held["lists"]
 	return {"offset": toward.z * dims.y if side % 2 == 0 else toward.x * dims.x, "partner": partner,
 		"room": INF if partner.is_empty() else RectIndex.crossing_width(layout, room_id, partner, lists)}
 

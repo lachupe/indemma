@@ -69,3 +69,16 @@ static func standing_miniatures(layout: MapLayout) -> Array[Dictionary]:
 		if record.has("mg"):
 			found.append({"space": StringName(str(space)), "rect": FootRead.footprint_rect(layout, StringName(str(space))), "terrain": str(record["mg"])})
 	return found
+
+static func climbs_of(layout: MapLayout, id: String) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	if layout == null or not LandRead.has_ledge(layout, id):
+		return found
+	for direction: String in ["up", "down"]:
+		var way: Dictionary = LandRead.border_way(layout, id, direction)
+		if bool(way.get("ledge", false)):
+			found.append({"side": int(way["side"]), "to": str(way["to"]), "rise": float(way["rise"]),
+				"run": float(way.get("run", 0.0)), "along": float(way.get("along", 0.0)), "flank": int(way.get("flank", -1)),
+				"kind": str(way.get("kind", "path")), "by": str(way.get("by", "")), "why": str(way.get("why", "")),
+				"lay": str(way.get("lay", "flank")), "lanes": int(way.get("lanes", 1))})
+	return found
