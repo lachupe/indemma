@@ -355,6 +355,24 @@ Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() th
   PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
 - Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
 
+Slice r8c (Cities worker, 2026-12-05, wide8/cities-stacked): one rule for "these two rooms are one over the other" (Fable review finding 7).
+- Owner: bake/coarse_bodies.py (fact room.stacked, facts.json, drawn_check the census --stretches). Its levels, each defined once:
+  above() (not at one floor, side_stand.FLOOR_AGREE), way_apart() (a way's storey, WAY_APART 2.0, was side_small.STOREY_APART),
+  storey_apart() (a wall's height of the lower room at its scale, wall_of()); drawn_rect() and rects_share() (grid.rects_overlap(), the
+  one rectangle overlap). stacked() = one rectangle + a storey apart; drawn_apart() = one rectangle + not at one floor.
+- Readers: decks_of() asks stacked() (its separate `f - base >= DECK_APART` test gone: rooms of one cell on rectangles that do not
+  overlap are no longer split into decks); side_stretches.drawn_together() asks drawn_apart() on the overlapping pair itself (was any
+  overlapping pair + below()/storey_apart() over the edges' other rooms); side_small.storey_apart() and same_place() ask way_apart();
+  below() asks above(). Deleted: one_rect(), side_stretches over()/rect(), STOREY_APART and same_place()'s inline overlap (forbidden).
+- Tried and kept out: a way's storey at the wall's height (the one "storey" for all) fails T3 in Moria storey -5 (95999:south|96000:north,
+  a thicket of a room 2-4 units off in the way): the 2.0 level stays, now named. Whether that thicket really stands in the way is a finding.
+- Measured (world copy, side stage, before 4ca1051a7 / after 326718e5b, one census code): T0-T10 0, failures 0, holds unproven 4 -> 4;
+  double 0 -> 0, one_floor 9 -> 9, end_meet 169 -> 167, own_corner 3929 -> 3938, pseudo 505 -> 499; T0 listing twin 12 -> 16.
+  Pieces changed on 164 of 39902 keys: 29 in Moria (37315-37325, 37371, 37391, 37886/37911, 96671/96971/96979, 96672|116587), 135 on
+  the land (112954-113193, 113726/113727, 101908-101929, 111407/111687/112026-112028); not yet attributed to decks_of() vs
+  drawn_together(), no picture. Tests: tests/test_rooms_stacked.py (made rooms: one over the other, side by side, overlapping
+  rectangles a storey apart, corners touching, same floor, half a storey at full and half scale; every reader agrees with the rule).
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
