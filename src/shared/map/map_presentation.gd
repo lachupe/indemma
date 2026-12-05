@@ -172,8 +172,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			for neighbor: String in across:
 				if not catalogue.field(neighbor, "terrain", "") in WATERY and not rocky_bank(catalogue, neighbor):
 					kind = "hedge"
-			if across.is_empty() and laid.has_land() and laid.frame_of(id) == MapLayout.WORLD \
-					and laid.ground.at_cell(laid.cell_of(id) + OFFSETS[side]) > 0.5:
+			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and LandAsk.land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
 				kind = "hedge"
 	# A palisaded settlement's one ring on its footprint (FEAT.201): an open room of it drawn as a miniature looks out up to that
 	# ring (a hut keeps its walls), and a room of the land looks onto it (Settlements.palisade_inner(), faces_ring()): open.
@@ -298,21 +297,7 @@ static func natural_city(catalogue: MapCatalogue, id: String) -> bool:
 ## The bank the river's bend made of a side (FEAT.91 package 12, WorldSurface.banks: surface.json borders `banks` {land room: {side
 ## letter: "cut" | "bar"}}), from the room's own record or the record of a room across it on the side back; "" where none says.
 static func river_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if laid == null or laid.ground == null or laid.ground.surface == null:
-		return ""
-	var banks: Dictionary = laid.ground.surface.banks
-	if banks.is_empty():
-		return ""
-	var letter: String = SIDES[side].substr(0, 1)
-	var own: Variant = (banks.get(id, {}) as Dictionary).get(letter)
-	if own != null:
-		return str(own)
-	var back: String = SIDES[(side + 2) % 4].substr(0, 1)
-	for neighbor: Variant in neighbours:
-		var theirs: Variant = (banks.get(str(neighbor), {}) as Dictionary).get(back)
-		if theirs != null:
-			return str(theirs)
-	return ""
+	return LandAsk.bank(laid, id, side, neighbours)
 
 ## Whether room `id` is walled in: a cave or a tunnel, or a room under a roof (is_indoor()).
 static func walled_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:

@@ -41,6 +41,7 @@ func run() -> void:
 		push_error("bake_edges: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_edges.py)")
 		quit(2)
 		return
+	LandAsk.asking({})      # every land question answered "no land" and noted against its record (land_if())
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
@@ -68,7 +69,9 @@ func run() -> void:
 	Prof.begin("bake.edge_facts")
 	# Each face's kit facts on a closed side (KitFace, FEAT.67 P2.2 S3.3): what bake/side_kits.py lays kit modules from.
 	for record: Dictionary in table["edges"]:
+		LandAsk.begin()
 		KitFace.annotate(laid.catalogue, laid.overlay, record)
+		owner.note_questions(str(record["key"]), LandAsk.end())
 	table["kit_table"] = KitFace.table()
 	# Each local frame's rooms in the frame's own coordinates (FrameGeometry, FEAT.67 P2.2 S3.4 B): what bake/side_frames.py lays their sides from.
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
@@ -82,7 +85,24 @@ func run() -> void:
 	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
 	# Every way through a side, decided once (WaySides, FIX.794 / FIX.793 S3): the windows the side plans of both stages keep open, read from
 	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.
-	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {}, laid.catalogue)}
+	var rows: Dictionary = {}
+	for record: Dictionary in table["edges"]:
+		LandAsk.begin()
+		var row: Dictionary = WaySides.row(laid.catalogue.layout, record, laid.catalogue)
+		owner.note_questions(str(record["key"]), LandAsk.end())
+		if not row.is_empty():
+			rows[str(record["key"])] = row
+	table["sides"] = {"schema": WaySides.SCHEMA, "rows": rows}
+	# Each record that asked the land, made again under every answer the land could give (land_if()): the bake's own land picks one
+	# (bake/transform_edge_land.py, between its two land stages).
+	var land_from: int = Time.get_ticks_msec()
+	var asked: Dictionary = land_if(owner, laid, made, table)
+	if asked.has("error"):
+		push_error("bake_edges: %s" % asked["error"])
+		quit(1)
+		return
+	table["land_if"] = asked
+	times["land_if"] = (Time.get_ticks_msec() - land_from) / 1000.0
 	Prof.end("bake.edge_facts")
 	times["facts"] = (Time.get_ticks_msec() - facts_from) / 1000.0
 	var checks_from: int = Time.get_ticks_msec()
@@ -123,9 +143,9 @@ func run() -> void:
 	times["checks"] = (Time.get_ticks_msec() - checks_from) / 1000.0
 	# The clock of the step's parts (SLICE2-PLAN section 9 (3)): load and layout, the table (sides(), record_of), the facts (KitFace,
 	# FrameGeometry, WaySides), the checks and the write.
-	print("bake_edges: %d edges, %d doors -> %s (%.1f s; load %.1f, table %.1f, facts %.1f, checks %.1f)" % [edges.size(),
-		(table["doors"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0, times["load"], times["table"],
-		times["facts"], times["checks"]])
+	print("bake_edges: %d edges, %d doors, %d asking the land -> %s (%.1f s; load %.1f, table %.1f, facts %.1f (land_if %.1f), checks %.1f)" % [
+		edges.size(), (table["doors"] as Dictionary).size(), (table["land_if"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0,
+		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
 	quit(0)
 
 ## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
@@ -177,3 +197,68 @@ static func view_of(layout: MapLayout, id: String) -> String:
 	for side: int in range(EdgeWays.SIDE_DIRS.size()):
 		beside.append(layout.beside(id, side))
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
+
+## The answers a land question may have (LandAsk): a bank "", "cut" or "bar"; land and sea false or true. The first is "no land".
+static func answers_of(question: String) -> Array:
+	return ["", "cut", "bar"] if question.begins_with(LandAsk.BANK + "|") else [false, true]
+
+## {record key: {"questions": [..], "if": [{"answers": {question: answer}, "record": .., "row": ..}]}} for every record of `made` that asked
+## the land while it was made, its looks laid, annotated or its side row made (EdgeWays.land_questions): the record and its side row made
+## again (EdgeWays.remake()) under each combination of answers but "no land", listed where it differs from the table's. Every record is
+## first made again under "no land" and must equal the table's (else {"error"}: remake() is not the way it was made); a combination that
+## asks a question the record did not ask under "no land" is an error too (the list would be short).
+static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
+	var records: Dictionary = {}
+	for record: Dictionary in table["edges"]:
+		records[str(record["key"])] = record
+	var rows: Dictionary = table["sides"]["rows"]
+	var out: Dictionary = {}
+	for edge: EdgeWay in made:
+		var questions: Array = owner.land_questions.get(edge.key, [])
+		if questions.is_empty():
+			continue
+		var combos: Array = [{}]
+		for question: String in questions:
+			var grown: Array = []
+			for combo: Dictionary in combos:
+				for answer: Variant in answers_of(question):
+					grown.append(combo.merged({question: answer}))
+			combos = grown
+		var alternatives: Array = []
+		for combo: Dictionary in combos:
+			var hypothesis: Dictionary = {}
+			for question: String in combo:
+				if combo[question] != answers_of(question)[0]:
+					hypothesis[question] = combo[question]
+			var again: Array = made_under(owner, laid, edge, hypothesis)
+			if again.is_empty():
+				return {"error": "%s could not be made again" % edge.key}
+			var more: Array = (again[2] as Array).filter(func(q: Variant) -> bool: return not q in questions)
+			if not more.is_empty():
+				return {"error": "%s asked %s under %s, not under no land" % [edge.key, str(more), str(hypothesis)]}
+			if hypothesis.is_empty():
+				if again[0] != records[edge.key] or again[1] != rows.get(edge.key, {}):
+					return {"error": "%s made again under no land differs from the table's (EdgeWays.remake())" % edge.key}
+				continue
+			if again[0] != records[edge.key] or again[1] != rows.get(edge.key, {}):
+				alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
+		if not alternatives.is_empty():
+			out[edge.key] = {"questions": questions, "if": alternatives}
+	LandAsk.asking({})
+	return out
+
+## [record, side row, the questions asked] of `edge` made again under `hypothesis` as the table makes it (record_of(), KitFace.annotate(),
+## WaySides.row()); [] where it cannot be.
+static func made_under(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, hypothesis: Dictionary) -> Array:
+	LandAsk.asking(hypothesis)
+	LandAsk.begin()
+	var again: EdgeWay = owner.remake(edge)
+	var record: Dictionary = {}
+	var row: Dictionary = {}
+	if again != null:
+		record = EdgeTable.record_of(owner, again)
+		KitFace.annotate(laid.catalogue, laid.overlay, record)
+		row = WaySides.row(laid.catalogue.layout, record, laid.catalogue)
+	var asked: Array = LandAsk.end()
+	LandAsk.asking({})
+	return [] if again == null else [record, row, asked]

@@ -70,6 +70,9 @@ var _sources: Dictionary = {}
 ## {face: the key of the way's record record() first gave it}: what all() reads, kept when _make_closed() later lays a closed record on
 ## the face (rank_of()).
 var _way_keys: Dictionary[String, String] = {}
+## {record key: the land's questions (LandAsk) asked while the record was made}: the edge step's producer asks with no land, so these are
+## what the record would read of a land (bake/steps/bake_edges.gd land_if()). Filled only while LandAsk.is_asking().
+var land_questions: Dictionary = {}
 ## The rooms sides_of() decided every face of (its `ids` and the rooms their closed pairing reaches).
 var sides_rooms: Array[String] = []
 var _baked: Dictionary[String, EdgeWay] = {}
@@ -221,7 +224,9 @@ func record(id: String, direction: String) -> EdgeWay:
 		return kept
 	if not _baked.is_empty() and _baked_stamp == _stamp and _baked.has(face):
 		return _baked[face]
+	LandAsk.begin()
 	var made: EdgeWay = _compute(id, direction)
+	note_questions(made.key if made != null else "", LandAsk.end())
 	if made == null:
 		return null
 	_lock.lock()
@@ -740,7 +745,10 @@ func _make_closed(only: Dictionary = {}) -> void:
 				continue
 			var entry: Dictionary = exits.get(direction, {})
 			if MapPresentation.visible_exit(entry):
-				_keep(_single(id, direction, true), id + ":" + direction)
+				LandAsk.begin()
+				var void_edge: EdgeWay = _single(id, direction, true)
+				note_questions(void_edge.key, LandAsk.end())
+				_keep(void_edge, id + ":" + direction)
 				continue
 			var side: int = SIDE_DIRS.find(direction)
 			if side < 0:
@@ -759,7 +767,9 @@ func _make_closed(only: Dictionary = {}) -> void:
 					break
 				if touching.is_empty():
 					touching = other
+			LandAsk.begin()
 			var edge: EdgeWay = _pair(id, direction, partner)
+			note_questions(edge.key, LandAsk.end())
 			if partner.is_empty():
 				edge.beside = touching
 			_keep(edge, id + ":" + direction)
@@ -913,6 +923,37 @@ func _sources_of(id: String) -> Array:
 					if not str(room) in (_sources[str(target)] as Array):
 						(_sources[str(target)] as Array).append(str(room))
 	return _sources.get(id, [])
+
+## The land's questions asked while record `key` was made, kept with the record's (land_questions).
+func note_questions(key: String, questions: Array) -> void:
+	if key.is_empty() or questions.is_empty():
+		return
+	_lock.lock()
+	var held: Array = land_questions.get(key, [])
+	for question: Variant in questions:
+		if not question in held:
+			held.append(question)
+	held.sort()
+	land_questions[key] = held
+	_lock.unlock()
+
+## Record `edge` made again the way it was made (a way's: _compute() of its face a, its looks laid as record() lays them; a closed one:
+## _single() or _pair() from the face _make_closed() made it from, with its `beside`), for the edge step's land_if() under a land
+## hypothesis (LandAsk.asking()). Nothing is kept: the records held stay. null where it cannot be made again.
+func remake(edge: EdgeWay) -> EdgeWay:
+	var made_from: String = _made_from.get(edge.key, "")
+	if made_from.is_empty():
+		var made: EdgeWay = _compute(edge.a, edge.dir_a)
+		if made != null:
+			_carry_looks(made)
+		return made
+	var parts: PackedStringArray = made_from.rsplit(":", true, 1)
+	if edge.b.is_empty() and edge.unmapped:
+		return _single(parts[0], parts[1], true)
+	var other: String = edge.b if edge.a == parts[0] else edge.a
+	var again: EdgeWay = _pair(parts[0], parts[1], other)
+	again.beside = edge.beside
+	return again
 
 ## Whether the face is one of its record's own (record() may hand a face the record of the room across whose way leads here).
 func _has_face(id: String, direction: String) -> bool:

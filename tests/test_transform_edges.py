@@ -55,7 +55,9 @@ def full_table(edit=None):
     table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
              "unplaced": [], "kit_table": {"cut_rock": {"wall": "res://x.glb"}}, "frames": {"space:hall": {"rooms": {"1": [0.5, 1.5]}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
-             "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}}}
+             "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}},
+             "land_if": {edges[1]["key"]: {"questions": ["sea|2|2|3,0"], "if": [{"answers": {"sea|2|2|3,0": True},
+                                                                                  "record": dict(edges[1], kind="opening"), "row": {}}]}}}
     if edit:
         edit(table)
     table["edges"].sort(key=lambda r: (int(r["a"]), DIRS.index(r["dir_a"])))
@@ -80,6 +82,7 @@ class Producer:
             t["doors"] = {f: v for f, v in t["doors"].items() if f.rsplit(":", 1)[0] in only}
             keys = {r["key"] for r in t["edges"]}
             t["sides"]["rows"] = {k: v for k, v in t["sides"]["rows"].items() if k in keys}
+            t["land_if"] = {k: v for k, v in t["land_if"].items() if k in keys}
             made.recount(t)
         ids = [str(i) for i in range(1, 6)]
         view = {"rooms": ids, "sorted": ids, "done": sorted(rooms or []), "views": {i: self.views.get(i, "v") for i in ids},
@@ -171,6 +174,7 @@ class TransformEdges(unittest.TestCase):
 
         def opened(t):           # 2 east | 3 west becomes two one-face records
             t["edges"] = [r for r in t["edges"] if r["key"] != "2:east|3:west"]
+            t["land_if"].pop("2:east|3:west")
             t["edges"] += [made.edge(2, "east", kind="closed"), made.edge(3, "west", kind="closed")]
         table = full_table(opened)
         copy_store = os.path.join(folder, "s.sqlite")

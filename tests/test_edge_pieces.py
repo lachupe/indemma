@@ -43,7 +43,7 @@ def base_table():
              "unplaced": [{"room": "3", "dir": "unknown", "to": ["1"]}], "kit_table": {"cut_rock": {"wall": "res://x.glb"}},
              "frames": {"space:hall": {"kind": "space", "rooms": {"1": [0.5, 1.5], "2": [1.5, 1.5]}, "models": {}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
-             "sides": {"schema": 2, "rows": {}}}
+             "sides": {"schema": 2, "rows": {}}, "land_if": {}}
     for record in edges[:3]:
         table["sides"]["rows"][record["key"]] = row(record)
     return recount(table)
