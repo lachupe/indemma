@@ -1584,7 +1584,7 @@ def water_reaches(C, h, say=print):
     sills = find_steps(final, levels)
     doc = documents(C, h, final, reaches, reach_of, levels, P["courses"], stats, say, sills, P, docks)
     # per marsh room, its rect's points left water after each of the shape's steps (marsh.guard(); the 57 marsh reaches of 0 points, 2026-11-12)
-    doc["marsh_steps"] = {rid: dict(c) for rid, c in sorted(marsh_steps.items(), key=lambda kv: int(kv[0]))}
+    doc["marsh_steps"] = {rid: dict(sorted(c.items())) for rid, c in sorted(marsh_steps.items(), key=lambda kv: int(kv[0]))}
     stats["sheet_bed_lowered"] = water_verdict.sheet_beds(h, final, doc)
     # the open sides (D3) as the bake leaves them here: no land over the room's water along the side (verify reads the final grid again)
     level_of = {r["id"]: r["level"] for r in doc["reaches"]}
@@ -1798,7 +1798,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
             "deck_fronts": dict(C.deck_fronts),
             "decks": decks, "docks": [{"room": rid, **{k_: (round(v, 4) if isinstance(v, float) else v) for k_, v in d.items() if k_ != "rect"}}
                                       for rid, d in sorted(docks.items(), key=lambda kv: int(kv[0]))],
-            "courses": course_reports, "stats": dict(stats), "checks": checks,
+            "courses": course_reports, "stats": dict(sorted(stats.items())), "checks": checks,
             # each marsh's water share and the words it was read from (FEAT.93, bake/marsh.py), for the developer
             "marsh": marsh.listing(C.rooms),
             "constants": {"course_depth": COURSE_DEPTH, "step_q": STEP_Q, "bed_least": BED_LEAST, "bank_over": BANK_OVER, "cascade_least": CASCADE_LEAST,
