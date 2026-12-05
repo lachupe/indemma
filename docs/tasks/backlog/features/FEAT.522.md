@@ -65,7 +65,7 @@ Dependencies: none to start (parallel with FEAT.521); blocks FEAT.523, FEAT.524,
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: indemma-libs feat/fx-events-522 @ 27a0eae4; MMapper feat/fx-events-522 @ 9ef66f26 (submodule to that libs
+Commit: indemma-libs feat/fx-events-522 @ 4975322c; MMapper feat/fx-events-522 @ f464c02e (submodule to that libs
   commit); Indemma feat/fx-events-522 (this branch).
 Implemented: watch-room prefix read once before every reader (WatchRoomLines, both hosts: MMapper and mumecore), the
   line to the terminal and the Log only (route `watch`, field `watch`); MMapper.Room.Event (travel, create, stealth,
@@ -76,7 +76,7 @@ Implemented: watch-room prefix read once before every reader (WatchRoomLines, bo
   signal (stub) and own spell on done, ImportantLog `watch_line` (stub; the line stays in the Log until the panel),
   decoder shape, vocabulary, golden frame; spec and game-messages updated.
 Validation: indemma-libs ctest 32/32; MMapper ctest 23/23 (TestClient with a clean XDG_CONFIG_HOME); Indemma
-  tests/effect_events_smoke.gd, quick_gate (see the hand-over).
+  tests/effect_events_smoke.gd 8/8; quick_gate (see the hand-over).
 Next action: land the three branches together (libs first, then MMapper's submodule, then Indemma); rebuild
   libmumecore_godot from the libs branch. Looks: FEAT.523-526.
 Blockers / unverified: no MUME line for others' icy rings wearing thin (only "X's icy ring shatters." for the room);

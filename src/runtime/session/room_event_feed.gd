@@ -13,9 +13,9 @@ const STUB_UNTIL: Dictionary[String, String] = {
 	Protocol.ROOM_EVENT_STEALTH: "FEAT.524",
 	Protocol.ROOM_EVENT_WARD: "FEAT.523",
 }
-const PHASES: Dictionary[String, PackedStringArray] = {
-	Protocol.ROOM_EVENT_TRAVEL: ["portal-open", "portal", "portal-sense", "depart", "arrive", "summoned", "transferred",
-		"recalled"],
+const PHASES: Dictionary[String, Array] = {
+	Protocol.ROOM_EVENT_TRAVEL: ["portal-open", "portal", "portal-sense", "depart", "arrive", "summoned",
+		"transferred", "recalled"],
 	Protocol.ROOM_EVENT_CREATE: ["mushroom"],
 	Protocol.ROOM_EVENT_STEALTH: ["sneak-move", "sneak-arrive", "hide-leave"],
 	Protocol.ROOM_EVENT_WARD: ["thinner", "shatter"],
