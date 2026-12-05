@@ -1196,14 +1196,34 @@
    "id": "ground.under_point",
    "sees": "the ground under a point: what a figure, prop or way stands on",
    "stage": "3-4 bake",
-   "owner": "planned: bake/support.py Support.at() (FIX.792)",
-   "record": "",
-   "readers": [],
+   "owner": "bake/support.py:of_folder",
+   "record": "data/world/height_fine.bin (with cuts.bin and water_sheet.bin: the drawn land)",
+   "readers": [
+    "bake/side_pieces.py",
+    "bake/side_checks.py",
+    "bake/side_small.py",
+    "tools/pieces_hang.py",
+    "tools/world_bake.py"
+   ],
    "mirrors": [],
-   "forbid": [],
-   "guards": [],
-   "drawn_check": "",
-   "ticket": "FIX.792 (21 game ground functions to classify)",
+   "forbid": [
+    {
+     "pattern": "\\brooms_flat\\b",
+     "paths": [
+      "bake/*.py"
+     ],
+     "known": [
+      "bake/side_frames.py"
+     ],
+     "removed_by": "FIX.792 step 3 follow-up: side_frames.flat_ground() drops `ground.rooms_flat = True` (nothing reads it)"
+    }
+   ],
+   "guards": [
+    "tests/test_support_surface.py",
+    "tests/test_pieces_on_support.py"
+   ],
+   "drawn_check": "tools/pieces_hang.py hanging() over the folder's side_pieces.bin (world_bake.py --verify, pieces_on_support())",
+   "ticket": "FIX.792 (bake side settled: steps 1-5; the game's ground functions, way-in seats and frame land are steps 6-8)",
    "state": "open"
   },
   {
@@ -1319,6 +1339,39 @@
    "guards": [],
    "drawn_check": "",
    "ticket": "FIX.797 (the game picks nothing)",
+   "state": "open"
+  },
+  {
+   "id": "space.kind",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave ...): a hand's icon, a hand's settlement family, its name's settlement noun over a house or a hut, the rules' icon, the rooms' guess",
+   "stage": "1 layout (GDScript)",
+   "owner": "src/shared/map/space_kind.gd:of",
+   "record": "MapLayout space record icon, icon_by, icon_rung",
+   "readers": [
+    "src/shared/map/layout_placement.gd:describe",
+    "src/shared/map/space_rules.gd:kind_of",
+    "tools/place_by_hand.py:kind_disagreements"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^static func settlement_icon\\(",
+     "paths": [
+      "src/shared/map/space_rules*.gd",
+      "src/shared/map/layout_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 4: one kind for a place, SpaceKind"
+    }
+   ],
+   "guards": [
+    "tests/space_kind_smoke.gd",
+    "tests/test_place_by_hand.py",
+    "tests/local_spaces_smoke.gd"
+   ],
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut, save tests/space_kind_ratchet.json's unsettled hand lines)",
+   "ticket": "FIX.797 step 4",
    "state": "open"
   },
   {
@@ -2685,7 +2738,7 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (DoorLook.fitting(), its mirror model_pool.fitting(): no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback; FIX.797 step 3)",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
@@ -2735,8 +2788,8 @@
     "tests/test_gate_not_towers.py",
     "tests/entrance_models_smoke.gd"
    ],
-   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws)",
-   "ticket": "FIX.797 steps 3c, 3d",
+   "drawn_check": "tests/entrance_models_smoke.gd (every look has an installed piece the game draws); tests/portal_icons_smoke.gd entrances() (no piece of more storeys than its place, unless its look has none that low)",
+   "ticket": "FIX.797 steps 3, 3c, 3d",
    "state": "open"
   },
   {
@@ -3938,6 +3991,24 @@
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "land.plate_cut",
+   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included",
+   "stage": "shared rule",
+   "owner": "src/shared/map/height/ground_height.gd:plate_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/world/instance_surround.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/plate_cut_smoke.gd"
+   ],
+   "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
+   "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
@@ -3971,5 +4042,5 @@
    "tools/space_ids.py"
   ]
  },
- "unchecked_ceiling": 28
+ "unchecked_ceiling": 27
 }
