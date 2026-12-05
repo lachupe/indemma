@@ -102,3 +102,8 @@ Slice 3 (2026-12-05, the Fable review of 31ab41538, <storage>/coordinator/FABLE-
     copy of WayOpening.LOOK_MODELS by another name. Make the edge's doorway carry the drawn model's file (or the piece's bounds) and delete it.
   - F6 (Coordinator, at the bake): lower tests/door_fit_ratchet.json to the count on the new bake.
   - F7 done in the facts row: bake/side_pieces.py:cut_of() named as the owner for a way with no doorway piece (a disjoint domain).
+
+Slice 4 (Cities, 2026-12-05, fix/door-fit-ratchet-922): measured on the bake of wide9bake (87fd74e4b): misfits 1904 -> 15, the ratchet
+lowered to 15 (F6). 5089 north: look/rough/gate, opening 2.1x3.15 square depth 0.68, leaf plank 2.1x3.15 (a pair past PAIR_WIDTH).
+Left: 14 unowned (no entrance row): 101674 N, 11493 E, 115146 N, 115198 S, 117094 W, 13228 E, 13235 W, 14423 E, 15547 E, 15689 S,
+18174 W, 1919 N, 3902 W, 9083 N; 1 arched leaf in a square opening: 794 W|795 E. With F4, F5, F1b and the model request: the next round.
