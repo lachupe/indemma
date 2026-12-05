@@ -133,3 +133,7 @@ Slice 1c (Cities worker, 2026-12-05, same branch; the Coordinator: no leaf may b
 - The waits list is empty; its slice-2 section and the checker's path for it are deleted.
 - Left: Settlements.turf_house() (edge_ways: arch suppression and a legend home's face) still asks has_building_model() without the stand
   test; FEAT.271's ruin models over rooms named ruined never stand (FIX.652: no lid over a ruin); 118096's front stays slice 2.
+- Validation (slice 1c): model_door_check --seat-only on the world copy: 2 ways, 2 PASS (707:west, 7298:north), 0 wait, 0 fail. Python
+  test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (shipped rows);
+  facts check ok; Godot scripts_compile, architecture, way_sides, way_object, doors, buildings, entrance_models, smial_roofs,
+  building_fronts, legend_home, house_door, lid_height_map smokes pass.
