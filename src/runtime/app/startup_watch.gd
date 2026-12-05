@@ -9,6 +9,7 @@ extends RefCounted
 # `loading` stay the explorer's, which the rest reads.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 ## The explorer's ports (Contexts, ARCH.17): the map, the body, the HUD, the session and the load's own state.
@@ -86,6 +87,9 @@ func begin_load(path: String, visual_path: String = "") -> void:
 			return false
 		SidePieces.read_ahead(ways)
 		return true
+	# The land's two pictures of the map (the mountains' country, the regions' rock), 180 ms in the view's frame before (PERF.54).
+	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		var none: Array[String] = []
@@ -207,6 +211,7 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.set_world_surface(loaded_surface)
 	# Only the map the land was baked for gets it: a made-up map or another world stays as it was.
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
+	ports.map.terrain.take_pictures(laid.land_pictures)
 	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	Prof.end("terrain.configure")
