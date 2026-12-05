@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 
+from bake import exit_rule
+
 BLOCK = 1000
 SERVER_PREFIX = "mume:"
 LINEAGE_PREFIX = "mm:"
@@ -401,7 +403,7 @@ def read_cached(folder):
 
 
 def _exit_flags(flags):
-    return [f for f in flags if f != "NO_EXIT"] if "NO_EXIT" in flags else list(flags) + ["EXIT"]
+    return [f for f in flags if f != exit_rule.NO_EXIT] if not exit_rule.is_exit(flags) else list(flags) + ["EXIT"]
 
 
 def _marker(items):
