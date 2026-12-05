@@ -19,10 +19,12 @@ tests/fixtures/parity/exit_rule.xml, one exit for each flag MMapper writes.
 """
 from __future__ import annotations
 
+from bake import vocab
+
 NO_EXIT = "NO_EXIT"       # MMapper's inverted EXIT: the one flag that says "no exit"
 NO_MATCH = "NO_MATCH"     # MMapper's mismatch hint: the way is not in MUME's exits line; still an exit
 DOOR = "DOOR"             # MMapper's door flag of an exit: a door on that face, which door_face() weighs against the way back
-BACK = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
+BACK = vocab.opposite(6)     # the six ways' opposites (data/vocab/directions.json)
 
 
 def is_exit(flags) -> bool:
