@@ -116,7 +116,9 @@ GULLY_K = 0.75                   # depth = K * sqrt(area in points) * slope (ris
 GULLY_MOST = 9.0
 TALUS = 1.5                      # rise a unit: steeper than this the thermal pass lets the top down
 TALUS_ITERATIONS = 6
-FINEST = (6.5, 1.6)              # the finest octave at the fine points: wavelength (units), amplitude (units)
+FINEST_WAVE = 13.0               # units: the finest octave's wavelength (the user, 2026-12-05, "coarser": "lets try this. We can change back if
+                                 # needed"; was 6.5, 3.25 points: its one-point crests stood up as needles)
+FINEST = (FINEST_WAVE, 1.6)      # the finest octave at the fine points: wavelength (units), amplitude (units)
 BLADE_EXTRA = 10.0               # the blade passes allow this much more drop where the share is whole (a crest is not a blade)
 KNIFE_EXTRA = 8.0                # ... and the planes stage's unknife() this much more
 FALL_DEPTH = (9.0, 20.0)         # the cliffs: units the land falls beside a mountain room (least, most; by noise)
