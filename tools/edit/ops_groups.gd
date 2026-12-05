@@ -20,7 +20,7 @@ extends RefCounted
 ## frame's: its footprint is written where it was drawn, in the frame's units (nested_footprint()). Refused for a
 ## space that is not a miniature entered across a side of its anchor, one nested in another miniature (group that
 ## one first), and one drawn turned, whose rooms would not stand as rectangles where they were drawn.
-static func group_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
 	if ops.layout.is_group(id):
@@ -195,7 +195,7 @@ static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, fa
 ## away from or toward the middle of the rectangle round them all, its size and any `scale` a hand gave its
 ## contents grow or shrink by as much. Refused where a room would be smaller than a quarter of a cell or larger
 ## than six, or would stand where a room not of the group does (place_rects()).
-static func scale_group(ops: GeometryOps, id: StringName, factor: float, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func scale_group(ops: GeometryOps, id: StringName, factor: float, sel: EditSelection) -> GeometryOps.OpResult:
 	var rooms: Array[String] = SpaceNesting.members_of(ops.layout, id)
 	if rooms.is_empty():
 		return GeometryOps.refused(&"nothing_selected", "%s has no rooms." % ops.space_name(id), [id], sel)

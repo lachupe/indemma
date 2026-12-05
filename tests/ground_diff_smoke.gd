@@ -163,7 +163,7 @@ func make_map() -> void:
 func lay_out(with_overlay: MapOverlay) -> MapLayout:
 	var layout := MapLayout.new(map)
 	layout.share_caches(map.layout)
-	layout.apply_spaces(with_overlay.spaces(), SpaceRulesLoad.derive(map, with_overlay, false), with_overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, with_overlay.spaces(), SpaceRulesLoad.derive(map, with_overlay, false), with_overlay.room_positions())
 	return layout
 
 ## A copy of `from` with `change` applied to its data.

@@ -162,7 +162,7 @@ func check_whole_cells() -> void:
 		LayoutOrder.add_room(map, id, Vector3i(["plain", "narrow", "off", "two", "two_off", "small", "untouched"].find(id) * 5, 0, 0), "FIELD")
 	var layout: MapLayout = map.layout
 	check(MapElevation.whole_cells(layout, "plain"), "A room on MMapper's grid is one whole cell before anything is laid out")
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"narrow": {"at": [4.875, 0, 0], "size": {"cells": [0.75, 1]}},
 		"off": {"at": [10.25, 0.25, 0]},
 		"two": {"at": [15.5, 0, 0], "size": {"cells": [2, 1]}},
@@ -270,7 +270,7 @@ func check_relief_of() -> void:
 	add_room(map, "up_e", Vector3i(41, 0, 0), "HILLS")
 	add_room(map, "up_field", Vector3i(45, 0, 0), "FIELD")
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"r0": {"at": [59.875, 0, 3], "size": {"cells": [0.75, 1]}},
 		"r1": {"at": [60.625, 0, 3], "size": {"cells": [0.75, 1]}},
 		"r2": {"at": [61.375, 0, 3], "size": {"cells": [0.75, 1]}},
@@ -370,7 +370,7 @@ func check_land() -> void:
 	add_room(map, "w1", Vector3i(5, 5, 0), "WATER")
 	add_room(map, "bank", Vector3i(5, 6, 0), "FIELD")
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {"sized": {"at": [10.5, -8, 3], "size": {"cells": [2, 1]}}})
+	LayoutSpaces.apply_spaces(layout, {}, null, {"sized": {"at": [10.5, -8, 3], "size": {"cells": [2, 1]}}})
 	check(TerrainFacts.land_cells_round(layout, "lone") == 0 and TerrainFacts.land_cells_round(layout, "a") == 0,
 		"Without the land no cell round a room is open land")
 	# Land rising east by half a unit a cell, the sea from x = 20.

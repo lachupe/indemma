@@ -101,7 +101,7 @@ func lay_out(path: String) -> Dictionary:
 	if surface.loaded and surface.fits(map_data):
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
-	map_data.layout.apply_spaces(visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
 	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	WaterFlow.field(map_data)
 	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": MapSource.OVERLAY,

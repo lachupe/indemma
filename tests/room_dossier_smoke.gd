@@ -57,7 +57,7 @@ func run() -> void:
 	add_room(map, "3", [0, 1, 0], "A Street", {"terrain": ["ROAD"], "description": ["Cobbles."]}, {"south": exit_to("1")})
 	var overlay := MapOverlay.new()
 	overlay.data["rooms"]["1"] = {"elevation": 2.0, "hand": ["anvil"]}
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 
 	var sources := RoomDossier.Sources.new()

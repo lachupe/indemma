@@ -69,7 +69,7 @@ static func footprint_now(ops: GeometryOps, id: StringName) -> Dictionary:
 ## Changes one key of the front Portal of the space a step acts on, which is laid out: "at" given in room units round
 ## the room its way leaves from (as footprint_now() reads it, and the drag works it out) and written absolute, in cells
 ## of the frame it stands in; "size" given in room units and written in cells; "facing" in degrees.
-static func set_footprint_key(ops: GeometryOps, key: String, value: Variant, label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func set_footprint_key(ops: GeometryOps, key: String, value: Variant, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -99,7 +99,7 @@ static func set_footprint_key(ops: GeometryOps, key: String, value: Variant, lab
 
 ## Moves the front Portal of the space a step acts on: sincx and sincy by a number of cells, ssetx and ssety to where
 ## its middle stands on the frame's own cells. From where the steps not laid out yet put it (footprint_now()).
-static func move_footprint(ops: GeometryOps, verb: String, value: float, other: float, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func move_footprint(ops: GeometryOps, verb: String, value: float, other: float, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -140,7 +140,7 @@ static func far_door_warning(ops: GeometryOps, id: StringName, at: Vector2, size
 		ops.space_name(id), roundi(off / Grid.SIZE), ops.label_of([door]) if ops.catalogue.rooms.has(door) else door]
 
 ## ssize: the front Portal's size in room units (the overlay's footprint `size`).
-static func size_footprint(ops: GeometryOps, size: Vector2, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func size_footprint(ops: GeometryOps, size: Vector2, sel: EditSelection) -> GeometryOps.OpResult:
 	if size.x <= 0.0 or size.y <= 0.0:
 		return GeometryOps.refused(&"invalid_value", "a footprint's size must be more than nothing.", [], sel)
 	if size.x > OverlaySchema.FOOTPRINT_REACH or size.y > OverlaySchema.FOOTPRINT_REACH:
@@ -166,7 +166,7 @@ static func portal_line(ops: GeometryOps, portal: Dictionary) -> String:
 		portal["dir"], portal["look"], portal.get("by", ""), snappedf(at.x, 0.01), snappedf(at.y, 0.01)]
 
 ## sportal with no way: every Portal of the space a step acts on, the front first, one a line.
-static func list_portals(ops: GeometryOps, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func list_portals(ops: GeometryOps, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -182,19 +182,19 @@ static func list_portals(ops: GeometryOps, sel: GeometryOps.Selection) -> Geomet
 
 ## sportal ROOM DIR: selects that Portal of the space a step acts on, which the editor marks and the footprint verbs act
 ## on where it is the front one.
-static func select_portal(ops: GeometryOps, room: String, direction: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func select_portal(ops: GeometryOps, room: String, direction: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	var portal: Dictionary = portal_of(ops, id, room, direction)
 	if portal.is_empty():
 		return no_portal(ops, id, room, direction, sel)
-	var chosen: GeometryOps.Selection = sel.copy()
+	var chosen: EditSelection = sel.copy()
 	chosen.space = id
 	chosen.portal = str(portal["key"])
 	return GeometryOps.done("selected the Portal %s" % portal_line(ops, portal), chosen)
 
 ## The Portal selected where it is not the front one -- another way's, which the footprint verbs move and turn by its
 ## hand entrance (move_side(), place_side()) -- else {}.
-static func side_portal(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> Dictionary:
+static func side_portal(ops: GeometryOps, id: StringName, sel: EditSelection) -> Dictionary:
 	if sel.portal.is_empty():
 		return {}
 	var portal: Dictionary = ops.layout.portal(id, sel.portal)
@@ -216,7 +216,7 @@ static func side_entrance(ops: GeometryOps, id: StringName, portal: Dictionary) 
 
 ## The steps and sset on another way's Portal: its model's middle moved by cells, or put on a cell of the frame it stands
 ## in, as the front Portal's.
-static func move_side(ops: GeometryOps, id: StringName, portal: Dictionary, verb: String, value: float, other: float, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func move_side(ops: GeometryOps, id: StringName, portal: Dictionary, verb: String, value: float, other: float, sel: EditSelection) -> GeometryOps.OpResult:
 	var at: Vector2 = side_at_now(ops, id, portal)
 	match verb:
 		"sincx": at.x += value
@@ -230,7 +230,7 @@ static func move_side(ops: GeometryOps, id: StringName, portal: Dictionary, verb
 ## it) into the space's Portal at that way, its look kept: alone they keep the rules' model there, placed
 ## (SpaceSchema.said_ways()). Refused for a way drawn by its room (a door, a stair) or not at all: only a model stands
 ## somewhere of its own.
-static func place_side(ops: GeometryOps, id: StringName, portal: Dictionary, at: Variant, facing: Variant, label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func place_side(ops: GeometryOps, id: StringName, portal: Dictionary, at: Variant, facing: Variant, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if str(portal["look"]) != "model":
 		return GeometryOps.refused(&"invalid_value", "the Portal at %s is drawn as %s, by its room, not a model of its own: there is nothing to move or turn." % [
 			portal["key"], portal["look"]], [str(portal["key"])], sel)
@@ -252,7 +252,7 @@ static func place_side(ops: GeometryOps, id: StringName, portal: Dictionary, at:
 	return result
 
 ## The refusal where a space has no Portal at a way: its Portals named.
-static func no_portal(ops: GeometryOps, id: StringName, room: String, direction: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func no_portal(ops: GeometryOps, id: StringName, room: String, direction: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
 	var keys: PackedStringArray = []
@@ -264,7 +264,7 @@ static func no_portal(ops: GeometryOps, id: StringName, room: String, direction:
 ## sfront ROOM DIR: the way the space is entered by first -- discovery, its name, a miniature's window -- is that one of its
 ## Portals. A front Portal a hand placed stays where it stands (its `at`, absolute); one the layout fits follows the new
 ## way. What a hand said of the Portal at that way goes: the front Portal is the main way's, its other fields its own.
-static func set_front(ops: GeometryOps, room: String, direction: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func set_front(ops: GeometryOps, room: String, direction: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -306,7 +306,7 @@ static func set_front(ops: GeometryOps, room: String, direction: String, sel: Ge
 ## `sized`) and `sink`; auto drops what the hand said, reset all of it. The front Portal takes `look` none or auto
 ## (nothing drawn at the main way; a legend's home's door stays) and `icon` (smodel's); its place, size and facing are
 ## the footprint verbs'.
-static func style_portal(ops: GeometryOps, room: String, direction: String, field: String, value: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func style_portal(ops: GeometryOps, room: String, direction: String, field: String, value: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	var not_laid: GeometryOps.OpResult = ops.unlaid(id, sel) if not id.is_empty() else null
 	if not_laid != null:

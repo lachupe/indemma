@@ -17,7 +17,7 @@ What the overlay's sections mean is in `docs/current/map-layout.md`.
 | `src/runtime/editor/props/overlay_editor.gd` | The PROP editor, `OverlayEditor`: selection, drag, undo stack, recovery file; props and the room's places. No geometry-editor class is left (`tests/test_prop_editor_split.py` forbids the names) |
 | `src/runtime/editor/props/editor_panel.gd` | `OverlayEditorPanel`: the prop editor's panel down the left side |
 | `src/runtime/editor/selection_marker.gd` | The rings drawn on what is selected |
-| `src/runtime/features/edit/geometry_ops.gd` | `GeometryOps`: every geometry operation once, no scene; `run`, `plan`, `apply`, the verbs and help |
+| `tools/edit/geometry_ops.gd` | `GeometryOps`: every geometry operation once, no scene; `run`, `plan`, `apply`, the verbs and help |
 | `src/runtime/features/edit/ops_*.gd` | The verbs by family: rooms, occupancy, space fields, membership, groups, macros, relax, lift, clashes, where, heights |
 | `src/runtime/features/edit/mapedit_request.gd` | `#createticket` (was `mrequest`): a request's context captured and queued for the Worker |
 | `src/runtime/features/drawn_place.gd` | `DrawnPlace`: where a room is drawn (its space, group, storey) for the room panel and the dossier |
@@ -358,7 +358,7 @@ through its file watch.
 | `query room KEY`, `query space ID` | A room (ids, cells, frame chain, size, scale, height and why, stale, exits with jumps) or a space, as JSON |
 | `query box X0 Y0 X1 Y1 [--frame=ID]`, `query area NAME` | Every room and space there, and the exits between them |
 | `plan FILE\|-`, `apply FILE\|- [--area=NAME ...]` | `GeometryOps.plan()` / `apply()` of a script; apply writes atomically with a journal entry |
-| `verify [--area=NAME ...]` | The map report (`src/runtime/map/map_measures.gd`) |
+| `verify [--area=NAME ...]` | The map report (`tools/edit/map_measures.gd`) |
 | `undo` | Takes the newest journal entry back where the file still is as it left it; a spent entry becomes `.undone` |
 | `rekey [FILE ...] [--dry-run]` | Re-keys overlay files to stable keys; converts schema 2 to 3 (`MapOverlay.convert_v2()`) |
 | `normalise SPACE [--dry-run]` | `sselect SPACE`, `sdraw group`, with a journal entry |

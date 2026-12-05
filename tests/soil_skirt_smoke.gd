@@ -69,7 +69,7 @@ func run() -> void:
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return land(x, y))
 
 	var window := MapWindow.new()

@@ -66,7 +66,7 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 ## where the overlay takes that word (OverlaySchema.space_error()); where it does not, it is refused, since a
 ## field left out of the file is not saved (MapOverlay.difference()) and the layer's word would come back at
 ## the next load.
-static func set_space_field(ops: GeometryOps, field: String, value: Variant, label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func set_space_field(ops: GeometryOps, field: String, value: Variant, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -102,7 +102,7 @@ static func set_space_field(ops: GeometryOps, field: String, value: Variant, lab
 ## the troll place west of the Slag Pit, where the vellum scroll loads), kept in the hand's layer as its `aliases`; every
 ## space lookup -- sselect, mframe, the map's search -- finds the space by it as by its name (SpaceNames). The list is the
 ## edited file's, over whatever a layer under it says.
-static func set_alias(ops: GeometryOps, id: StringName, alias: String, add: bool, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func set_alias(ops: GeometryOps, id: StringName, alias: String, add: bool, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
 	if ops.layout.space(id).is_empty() and not ops.known_space(id):
@@ -133,7 +133,7 @@ static func set_alias(ops: GeometryOps, id: StringName, alias: String, add: bool
 ## sreject: turns a rule's space, or one a layer under the file names, down, or dissolves a hand's own, its
 ## rooms handed back to the space round it (hand_back()). One turned down stays selected, so that srestore
 ## takes it straight back; one dissolved is no longer selected.
-static func reject_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func reject_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ".", [], sel)
 	if ops.layout.space(id).is_empty():
@@ -150,7 +150,7 @@ static func reject_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Sele
 ## srestore: takes a space turned down back. Where the file being edited turned it down its line goes; where a
 ## layer under the file did -- the spaces that ship turn seven down -- the file says `accepted` over it, since a
 ## field taken out is not saved and the layer's rejection would come back at the next load.
-static func restore_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func restore_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + "; sselect ID selects one turned down as well.", [], sel)
 	var before: Dictionary = ops.overlay.space_entry(str(id))
@@ -163,7 +163,7 @@ static func restore_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Sel
 		after.erase("state")
 	return ops.written("Take %s back" % ops.space_name(id), {}, {id: [before, after]}, sel)
 
-static func reset_space(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func reset_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ".", [], sel)
 	return ops.written("Reset %s" % ops.space_name(id), {}, {id: [ops.overlay.space_entry(str(id)), ops.overlay.space_under(str(id))]}, sel)

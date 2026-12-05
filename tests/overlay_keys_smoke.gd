@@ -302,13 +302,13 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var rules := SpaceRules.new(null, null)
 	rules.entries = {&"house:4": {"rule": "house", "members": ["5", "6"], "front": "4 north", "into": "5",
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
-	edited.layout.apply_spaces(again.spaces(), rules, again.room_positions())
+	LayoutSpaces.apply_spaces(edited.layout, again.spaces(), rules, again.room_positions())
 	check(edited.layout.frame_of("6") == &"house:4" and edited.layout.cell_of("6") == Vector3i(1, 3, 0)
 		and edited.layout.space(&"house:4").get("display") == "portal" and edited.layout.space_of("8") == &"space:hand"
 		and edited.layout.places.stale.is_empty(),
 		"and laid out, the house there takes the hand's word and position, and the hand's space its room: %s %s %s" % [
 			edited.layout.frame_of("6"), edited.layout.cell_of("6"), edited.layout.places.stale])
-	edited.layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(edited.layout, {})
 	# The old file against an export numbered afresh: its map ids name nothing there, and are kept and said.
 	var stale := MapOverlay.new()
 	check(OverlayIO.load_files(stale, [old_file], second), stale.error)
@@ -409,7 +409,7 @@ func dead_checks(first: MapCatalogue) -> void:
 	rules.entries = {&"house:4": {"rule": "house", "members": ["5", "6"], "front": "4 north", "into": "5",
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
 	var layout: MapLayout = first.layout
-	layout.apply_spaces(overlay.spaces(), rules, overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, overlay.room_positions())
 	check(layout.superseded.get(&"house:4", &"") == &"space:hand", "The hand's space stands in for the rules' one at the same door: %s" % [layout.superseded])
 	var repointed: Array[String] = []
 	for line: Dictionary in layout.repointed_positions:
@@ -453,7 +453,7 @@ func dead_checks(first: MapCatalogue) -> void:
 	check(OverlayKeys.repoint_frame(overlay, "space:hand", "").size() == 3 and overlay.room_entry("4").get("position") == {"at": [0, 5, 0]}
 		and not overlay.room_entry("4").has("local") and SpaceSchema.size_frame(overlay.room_entry("8")) == "",
 		"and to the world when the new frame is none")
-	layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(layout, {})
 
 # -- "auto" over a layer under ----------------------------------------------------------------------------
 
@@ -466,7 +466,7 @@ func auto_checks(first: MapCatalogue) -> void:
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
 	var layout: MapLayout = first.layout
 	# What the space is with no layer saying anything of it: what "auto" must bring back.
-	layout.apply_spaces({}, rules, {})
+	LayoutSpaces.apply_spaces(layout, {}, rules, {})
 	var plain: Dictionary = layout.space(&"house:4").duplicate()
 	var shipped_file: String = "user://overlay-keys-shipped-%d.json" % OS.get_process_id()
 	var user_file: String = "user://overlay-keys-user-%d.json" % OS.get_process_id()
@@ -477,13 +477,13 @@ func auto_checks(first: MapCatalogue) -> void:
 		"The schema takes \"auto\" for a space's display, icon and scale, and nowhere else")
 	var shipped := MapOverlay.new()
 	check(OverlayIO.load_files(shipped, [shipped_file], first, false), shipped.error)
-	layout.apply_spaces(shipped.spaces(), rules, {})
+	LayoutSpaces.apply_spaces(layout, shipped.spaces(), rules, {})
 	check(layout.space(&"house:4")["display"] == "portal" and layout.space(&"house:4")["display_by"] == "hand",
 		"The shipped layer's display holds on its own: %s" % [layout.space(&"house:4").get("display")])
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [shipped_file, user_file], first), overlay.error)
 	var laid_out := func(which: MapOverlay) -> Dictionary:
-		layout.apply_spaces(which.spaces(), rules, which.room_positions())
+		LayoutSpaces.apply_spaces(layout, which.spaces(), rules, which.room_positions())
 		return layout.space(&"house:4").duplicate()
 	var alike := func(laid: Dictionary) -> bool:
 		return laid.get("display") == plain.get("display") and laid.get("display_by") == plain.get("display_by") \
@@ -506,7 +506,7 @@ func auto_checks(first: MapCatalogue) -> void:
 	var bare := MapOverlay.new()
 	check(OverlayIO.load_files(bare, [user_file], first), bare.error)
 	check((OverlayIO.portable(bare)["spaces"] as Dictionary).is_empty(), "\"auto\" over nothing is not written: %s" % [OverlayIO.portable(bare)["spaces"]])
-	layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(layout, {})
 
 # -- The rekey tool -------------------------------------------------------------------------------------
 
@@ -637,7 +637,7 @@ func real_map_checks(map_path: String) -> void:
 	# The hand's positions over the shipped layers and the fixture.
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(HAND), map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay), overlay.room_positions())
 	var dead: Array[Dictionary] = overlay.dead_positions(map.layout)
 	var positions: int = 0
 	for key: Variant in overlay.data["rooms"]:

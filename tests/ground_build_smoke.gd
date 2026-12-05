@@ -222,8 +222,6 @@ func check_map(map_path: String) -> void:
 	OS.low_processor_usage_mode_sleep_usec = 0
 	var opts := LayoutPipeline.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	opts.check_edits = false
 	var loader := Thread.new()
 	loader.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
@@ -233,7 +231,7 @@ func check_map(map_path: String) -> void:
 		return
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
-	var input: GroundModel.GroundInput = laid.ground
+	var input: GroundModel.GroundInput = GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)
 	var table: GroundModel.GroundTable = input.table if input != null else null
 	check(table != null and is_same(table.layout, laid.layout) and table.ids.size() > 1000,
 		"the ground stage made the level's table on the loader thread: %s" % [input.stats if input != null else {}])
@@ -251,7 +249,7 @@ func check_map(map_path: String) -> void:
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout
@@ -428,17 +426,16 @@ func relayout_whole(map_overlays: Array[String]) -> void:
 	var kept_layout: MapLayout = horizon.ground_layout()
 	var kept_overlay: MapOverlay = horizon.ground_overlay()
 	check(kept_layout != null and kept_overlay != null, "the ground kept says what it stands for")
-	opts.ground_prep = GroundModel.relayout_prep(kept_layout, kept_overlay)
 	var worker := Thread.new()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.relayout(catalogue, candidate, opts))
 	var relaid: LayoutPipeline.LayoutResult = worker.wait_to_finish()
-	var relaid_ground: GroundModel.GroundInput = relaid.ground
+	var relaid_ground: GroundModel.GroundInput = GroundModel.prepare(relaid.catalogue, relaid.layout, relaid.overlay)
 	check(relaid_ground != null and relaid_ground.table != null, "the relayout made the ground's input on its thread: %s" % [relaid.timings])
 	app.overlay = candidate
 	app.window.overlay = candidate
 	LayoutPipeline.commit(relaid)
 	app.window.spread_distant = true
-	var kept: bool = terrain.discovery.take_relayout(catalogue, candidate, app.window, relaid.ground)
+	var kept: bool = terrain.discovery.take_relayout(catalogue, candidate, app.window, relaid_ground)
 	check(not kept and int(terrain.stats.get("relayout_grounds", 0)) >= 1, "the ground is not kept, and the relayout's input is taken up")
 	app.window.reload_visuals(kept)
 	check(horizon.building and horizon.making_table() == relaid_ground.table, "the level 0 is being made from the relayout's table")

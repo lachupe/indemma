@@ -98,7 +98,7 @@ func run() -> void:
 	overlay.set_room_entry("5", {"materials": {"roof": "stone", "how": {"roof": "desc"}}})
 	# The kitchen drawn at half scale, as a hand scales a room or a miniature draws its rooms (MapLayout.scale_of()):
 	# its walls stand half as tall, and its ceiling has to come down with them (TODO FIX.17).
-	catalogue.layout.apply_spaces({}, null, {"4": {"scale": 0.5}})
+	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {"4": {"scale": 0.5}})
 	check(is_equal_approx(catalogue.layout.scale_of("4"), 0.5), "Room 4 is drawn at half scale: %f" % catalogue.layout.scale_of("4"))
 
 	var window := MapWindow.new()

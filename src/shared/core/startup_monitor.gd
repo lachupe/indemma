@@ -54,26 +54,11 @@ const STAGES: Array[Dictionary] = [
 		"explain": "The shipped layers and your own edits laid over the map and checked against it."},
 	{"id": "land", "name": "Reading the land", "part": LOADING,
 		"explain": "The heights of the whole world's land and sea: read once per run, kept for the next map."},
-	{"id": "place", "name": "Placing the rooms on the land", "part": LOADING,
-		"explain": "Bridges set on their banks, every room given the height of the land under it."},
-	{"id": "spaces", "name": "Working out the local spaces", "part": LOADING, "unit": "spaces",
-		"explain": "Villages, buildings and caves drawn at their own scale. Quick from the cache; worked out from"
-			+ " the rules, the slowest step, only after the map or the rules changed.",
-		"why": "Villages and caves are worked out from the rules after the map or the rules changed; later starts"
-			+ " read them from the cache."},
-	{"id": "elevation", "name": "Raising the ways up and down", "part": LOADING,
-		"explain": "The rooms a way up or down leads to, lifted off their level inside their space."},
-	{"id": "water", "name": "Setting the water's flow", "part": LOADING,
-		"explain": "Which way the water runs in every river and lake room, for the ground to draw."},
-	{"id": "edits", "name": "Checking the hand's changes", "part": LOADING,
-		"explain": "Whether each hand edit still names the room it was made for: reads the words of those rooms."},
+	{"id": "layout", "name": "Reading the layout", "part": LOADING, "unit": "spaces",
+		"explain": "Where every room and space stands, as the bake laid them out."},
 	{"id": "ground", "name": "Working out the roads of the ground", "part": LOADING, "unit": "roads",
 		"explain": "Where each road of the world's ground floor crosses into the room beside it, for the land to draw:"
 			+ " worked out here once, not on the first step out."},
-	{"id": "seat", "name": "Seating the ways up and down", "part": LOADING, "unit": "spaces",
-		"explain": "Where the two ways of each space entered from above or below meet, worked out here so that the"
-			+ " view's frame need not.",
-		"unrun": "in Discovery mode the ways are found as the view opens"},
 	{"id": "edges", "name": "Reading the sides of the rooms", "part": LOADING,
 		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
 			+ " built does not stop the screen to read it."},
@@ -119,8 +104,8 @@ const SOURCES: Dictionary[String, String] = {
 }
 ## What each step typically takes, in ms, before the log has runs to tell (typical_ms()): a warm start of adra.xml
 ## (27,000 rooms) on the NVIDIA machine, 2026-09-30.
-const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "place": 400,
-	"spaces": 1100, "elevation": 500, "water": 200, "edits": 50, "ground": 150, "seat": 850, "edges": 3000, "view": 1500, "rooms": 3000, "distant": 3000,
+const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "layout": 1000,
+	"ground": 150, "edges": 3000, "view": 1500, "rooms": 3000, "distant": 3000,
 	"mask": 600, "graphics": 1000, "horizon": 1500, "renderer": 0}
 ## How many of the log's last runs typical_ms() takes its medians from.
 const TYPICAL_RUNS: int = 20

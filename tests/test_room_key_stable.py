@@ -163,7 +163,7 @@ KNOWN_MAP_HASH_CODE = {
     "src/runtime/features/edit/mapedit_request.gd",
     "src/runtime/session/sync_map.gd",
     "src/shared/map/map_catalogue.gd",
-    "src/shared/map/space_rules_load.gd",
+    "bake/layout/space_rules_load.gd",
     "tools/geo_tool.gd",
     "tools/map_report.gd",
     "tools/migrate_tasks.py",

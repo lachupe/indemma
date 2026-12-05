@@ -221,7 +221,7 @@ const CONTAINER_VERBS: Array[String] = ["has", "is_empty", "clear", "size"]
 ## layout order in LayoutPipeline, shared materials made in MaterialLibrary.
 const OWNERS: Dictionary[String, String] = {
 	"protocol": "res://src/runtime/session/protocol.gd",
-	"load_order": "res://src/shared/map/layout_pipeline.gd",
+	"load_order": "res://bake/layout/layout_pipeline.gd",
 	"material_new": "res://src/runtime/render/material_library.gd",
 	"group_task": "res://src/shared/core/fan_out.gd",
 	"add_task": "res://src/shared/core/workers.gd",
@@ -282,7 +282,7 @@ const TEST_KINDS: Array[String] = ["fake_link"]
 const HEIGHT_IMPL: Array = [
 	"res://src/shared/map/height/ground_height.gd", "res://src/shared/map/height/terrain_facts.gd", "res://src/shared/map/height/room_relief.gd",
 	"res://src/runtime/ground/land_height.gd", "res://src/shared/map/height/near_window.gd", "res://src/shared/map/height/relief_height.gd",
-	"res://src/runtime/rooms/ground_field.gd", "res://src/shared/map/height/map_elevation.gd", "res://src/shared/map/height/space_elevation.gd",
+	"res://src/runtime/rooms/ground_field.gd", "res://src/shared/map/height/map_elevation.gd", "res://bake/layout/space_elevation.gd",
 	"res://src/shared/map/height/layout_land.gd",
 	"res://src/runtime/world/figure_walk.gd",
 ]

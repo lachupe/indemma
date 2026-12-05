@@ -31,12 +31,12 @@ static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = f
 ## `drawn`, from where the layout draws them, for a drag. Refused where a room of the frame not moving with
 ## them, a space's footprint or the model at a side way into a space stands in a cell they would take
 ## (blocker()).
-static func move_by(ops: GeometryOps, group: Array[String], delta: Vector3i, label: String, sel: GeometryOps.Selection, drawn: bool = false) -> GeometryOps.OpResult:
+static func move_by(ops: GeometryOps, group: Array[String], delta: Vector3i, label: String, sel: EditSelection, drawn: bool = false) -> GeometryOps.OpResult:
 	return move_centres(ops, group, Vector3(delta), label, sel, drawn)
 
 ## move_by() by a float delta in cells: the centres of the rooms' rectangles move by it (schema 3), the storey
 ## by its whole part.
-static func move_centres(ops: GeometryOps, group: Array[String], delta: Vector3, label: String, sel: GeometryOps.Selection, drawn: bool = false) -> GeometryOps.OpResult:
+static func move_centres(ops: GeometryOps, group: Array[String], delta: Vector3, label: String, sel: EditSelection, drawn: bool = false) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	if delta.is_zero_approx():
@@ -50,7 +50,7 @@ static func move_centres(ops: GeometryOps, group: Array[String], delta: Vector3,
 
 ## Sets one coordinate of the first room of a group -- x and y its rectangle's centre, floats; z its storey --
 ## and the rest move with it.
-static func set_axis(ops: GeometryOps, group: Array[String], axis: int, value: float, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func set_axis(ops: GeometryOps, group: Array[String], axis: int, value: float, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var first: Vector3 = ops.centre_now(group[0])
@@ -78,7 +78,7 @@ static func cells_from(cell: Vector3i, size: Vector2i) -> Array[Vector3i]:
 ## Refused where a room not being sized on the same storey band, a space's footprint or a side way's model
 ## stands where they would take (a room not where the sizing is rough, GeometryOps.rough: a Clash), or for a size out
 ## of bounds.
-static func size_rooms(ops: GeometryOps, group: Array[String], size: Vector2, sel: GeometryOps.Selection, keep: Vector2 = Vector2.ZERO) -> GeometryOps.OpResult:
+static func size_rooms(ops: GeometryOps, group: Array[String], size: Vector2, sel: EditSelection, keep: Vector2 = Vector2.ZERO) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	if not RectIndex.valid_dims(size):
@@ -127,7 +127,7 @@ static func size_rooms(ops: GeometryOps, group: Array[String], size: Vector2, se
 ## Sets how large the rooms' contents are drawn -- walls' height, props, the door -- as one step: the room's own
 ## `scale` (docs/current/map-layout.md, "Rooms as rectangles"), over 0 and up to 1; null takes it off, and the layout draws them at
 ## the square root of its width times its depth, up to 1 (MapLayout.scale_of()). A space's scale is sscale's.
-static func scale_rooms(ops: GeometryOps, group: Array[String], value: Variant, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func scale_rooms(ops: GeometryOps, group: Array[String], value: Variant, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var entries: Dictionary = {}
@@ -145,7 +145,7 @@ static func scale_rooms(ops: GeometryOps, group: Array[String], value: Variant, 
 
 ## Writes where each room stands, as one step. `wanted` is each room's cell in its own frame; a room between
 ## cells keeps where it stands in its cell (apply_centres()).
-static func apply_moves(ops: GeometryOps, wanted: Dictionary[String, Vector3i], label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func apply_moves(ops: GeometryOps, wanted: Dictionary[String, Vector3i], label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var centres: Dictionary[String, Vector3] = {}
 	for room: String in wanted:
 		var now: Vector3 = ops.centre_now(room)
@@ -157,7 +157,7 @@ static func apply_moves(ops: GeometryOps, wanted: Dictionary[String, Vector3i], 
 ## frame, in cells, and its storey (schema 3). Refused where a room not moving with them on the same storey
 ## band, a space's footprint or the model at a side way into a space stands where it would go (rect_blocker()); a
 ## rough move (GeometryOps.rough) may stand it on a room all the same, a Clash.
-static func apply_centres(ops: GeometryOps, wanted: Dictionary[String, Vector3], label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func apply_centres(ops: GeometryOps, wanted: Dictionary[String, Vector3], label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	for room: String in wanted:
 		var frame: StringName = ops.layout.space_of(room)
 		var size: Vector2 = ops.dims_now(room)
@@ -197,7 +197,7 @@ static func write_centre(ops: GeometryOps, room: String, entry: Dictionary, at: 
 
 ## Takes the hand's positions off rooms: back where the map and the rules put them, or, with `keep`, where
 ## MMapper has them with no rule moving them.
-static func reset_rooms(ops: GeometryOps, group: Array[String], keep: bool, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func reset_rooms(ops: GeometryOps, group: Array[String], keep: bool, sel: EditSelection) -> GeometryOps.OpResult:
 	var entries: Dictionary = {}
 	for room: String in group:
 		var before: Dictionary = ops.overlay.room_entry(room)
@@ -217,7 +217,7 @@ static func reset_rooms(ops: GeometryOps, group: Array[String], keep: bool, sel:
 ## Stands rooms a number of room units off their level by hand -- the overlay's `elevation`, which the raised
 ## rooms' solve takes over what the words would say -- or, with null, keeps them on it; "auto" takes the
 ## hand's word out, handing the height back to the solve (MapElevation).
-static func raise_rooms(ops: GeometryOps, group: Array[String], value: Variant, label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func raise_rooms(ops: GeometryOps, group: Array[String], value: Variant, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var entries: Dictionary = {}
 	for room: String in group:
 		var before: Dictionary = ops.overlay.room_entry(room)
@@ -236,7 +236,7 @@ static func raise_rooms(ops: GeometryOps, group: Array[String], value: Variant, 
 ## `scale` of the rooms it names. Refused, writing nothing, where a size is out of bounds, where two of them would
 ## overlap, or where a room not among them on the same storey band, a space's footprint or a side way's model
 ## stands where one would go (rect_blocker()): never rough, so the macros, the groups and mrelax make no Clash.
-static func place_rects(ops: GeometryOps, wanted: Dictionary, label: String, sel: GeometryOps.Selection, evidence: String = "", scales: Dictionary = {}, origin: String = "macro") -> GeometryOps.OpResult:
+static func place_rects(ops: GeometryOps, wanted: Dictionary, label: String, sel: EditSelection, evidence: String = "", scales: Dictionary = {}, origin: String = "macro") -> GeometryOps.OpResult:
 	if wanted.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var moving: Dictionary = {}

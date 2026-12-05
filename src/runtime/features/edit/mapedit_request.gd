@@ -24,7 +24,7 @@ var send: Callable = Callable()
 ## The engine's errors of this run (FEAT.505 slice 5b), wired by ExplorerRoot; null leaves requests without them.
 var errors: ErrorRing = null
 
-static func capture(description: String, catalogue: MapCatalogue, selected: GeometryOps.Selection,
+static func capture(description: String, catalogue: MapCatalogue, selected: EditSelection,
 		overlay_path: String = "", kind: String = KIND_CHANGE) -> Dictionary:
 	if kind not in [KIND_CHANGE, KIND_BUG]:
 		return {"ok": false, "message": "a request is a change request or a bug ticket, not %s." % kind}
@@ -34,7 +34,7 @@ static func capture(description: String, catalogue: MapCatalogue, selected: Geom
 		return {"ok": false, "message": "keep the mapedit description under %d characters." % DESCRIPTION_LIMIT}
 	if catalogue == null or catalogue.layout == null:
 		return {"ok": false, "message": "no map is loaded for a mapedit request."}
-	var chosen: GeometryOps.Selection = selected if selected != null else GeometryOps.Selection.new()
+	var chosen: EditSelection = selected if selected != null else EditSelection.new()
 	var ids: Array[String] = chosen.rooms.duplicate()
 	var selection_kind: String = "selected"
 	if ids.is_empty():
@@ -114,7 +114,7 @@ static func attach_errors(request: Dictionary, ring: ErrorRing) -> void:
 	if not report.is_empty():
 		request["engine_errors"] = report
 
-func submit(description: String, catalogue: MapCatalogue, selected: GeometryOps.Selection,
+func submit(description: String, catalogue: MapCatalogue, selected: EditSelection,
 		overlay_path: String = "", kind: String = KIND_CHANGE) -> Dictionary:
 	var captured: Dictionary = capture(description, catalogue, selected, overlay_path, kind)
 	if not bool(captured["ok"]):

@@ -174,7 +174,7 @@ func build_map() -> MapCatalogue:
 ## not the one plain board.
 func check_looks() -> void:
 	var map: MapCatalogue = build_map()
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	overlay.data["regions"]["delving"] = {"culture": "dwarven", "masonry": "worked", "sky": "underground"}
 	overlay.data["areas"]["Delving"] = {"region": "delving"}

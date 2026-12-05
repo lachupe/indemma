@@ -192,6 +192,7 @@ OUTPUTS = {
     "cover.json": ("world", False),             # each open room's cover record and why, the census (the room dossier, checks)
     "found_land.json": ("world", True),         # the placement answers on this bake's land (BAKE.16 step 1): written after the bake by the
                                                 # found tool's `land` verb (release.sh), then the manifest again; read by MapOverlay.found_land
+    "layout.json": ("world", True),             # the layout the game draws (BakedLayout): written by the found tool's `land` verb, twinned by the manifest again
     "ground.bin": ("world", True),
     "height.bin": ("world", True),
     "height_fine.bin": ("world", True),         # a file of the world pack since the world branch (store_check.py, FIX.327)

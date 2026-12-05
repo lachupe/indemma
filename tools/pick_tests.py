@@ -93,7 +93,7 @@ ALWAYS = ["architecture_smoke", "overlay_source_smoke"]
 # Rule code (ARCH.16 S2): a change to a script RulesHash hashes (its SOURCES), or to rules_hash.gd itself, makes these map-tier
 # tests REQUIRED (named with the picked ones, so a landing runs them), not suggested: a rule edit that moves found.json's
 # output is otherwise caught only by the nightly run.
-RULES_HASH = "src/shared/map/rules_hash.gd"
+RULES_HASH = "bake/layout/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
 # The overlay's merge code (PERF.51): a change to a script OverlayCompiled.MERGE_CODE names makes the compiled overlay's
 # contract REQUIRED, as rule code makes the found smokes: a compiled overlay that differs from a fresh merge is read by

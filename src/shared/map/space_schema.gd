@@ -25,7 +25,7 @@ extends RefCounted
 
 ## The table of the rekey (FEAT.83 step 3): each id a file wrote before it, by the form a file writes it and the
 ## map's, to the id the space has now.
-## The overlay schema's number (OverlaySchema.SCHEMA), kept under this name for src/shared/map/space_rules.gd, whose text keys found.json
+## The overlay schema's number (OverlaySchema.SCHEMA), kept under this name for bake/layout/space_rules.gd, whose text keys found.json
 ## (RulesHash.SOURCES); other code says OverlaySchema.SCHEMA.
 const SCHEMA: int = OverlaySchema.SCHEMA
 const IDS: String = "res://data/overlays/space_ids.json"

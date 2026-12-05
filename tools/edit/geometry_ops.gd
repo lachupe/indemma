@@ -7,7 +7,7 @@ extends RefCounted
 # geometry editor was retired (FEAT.364).
 #
 # It is built from the map, the overlay, the layout and the land's sampler, and takes one command line in
-# the editor's words (mincx 5, sdraw miniature, docs/current/editor-and-map-edits.md, "The commands") with a Selection: the rooms and
+# the editor's words (mincx 5, sdraw miniature, docs/current/editor-and-map-edits.md, "The commands") with a EditSelection: the rooms and
 # the space selected, the room looked at and the room the body stands in. It answers with an OpResult:
 # done or refused, a code (CODES) and the ids that stood in the way, the overlay entries it would write,
 # before and after, and whether the map must be laid out again. run() writes nothing itself: the caller
@@ -34,29 +34,6 @@ extends RefCounted
 # writing, plan() and apply(), and the pending reads; callers call the families directly (FEAT.83 step 6 deleted the forwarders, R8).
 
 ## What a room or a space was selected as, and where the character is: what a command acts on.
-class Selection:
-	## The rooms selected, by map id (the catalogue's key), in the order they were selected: the first is
-	## the room whose cell ssquash takes and the one sinto squashes into.
-	var rooms: Array[String] = []
-	## The space selected, or &"".
-	var space: StringName = &""
-	## The room the view is on: what the room commands act on with nothing selected.
-	var looked_at: String = ""
-	## The room the body stands in: with the room looked at, the last tie-breaker between doors.
-	var body: String = ""
-	## The Portal of the space selected (sportal, a click on its marker), by its way's key "<outside room> <direction>",
-	## or "": the editor marks it; the footprint verbs act on it where it is the front one.
-	var portal: String = ""
-
-	func copy() -> Selection:
-		var result := Selection.new()
-		result.rooms = rooms.duplicate()
-		result.space = space
-		result.portal = portal
-		result.looked_at = looked_at
-		result.body = body
-		return result
-
 ## What one command did or would do.
 class OpResult:
 	var ok: bool = false
@@ -72,7 +49,7 @@ class OpResult:
 	## Whether the map must be laid out again: whether anything is written.
 	var relayout: bool = false
 	## The selection after the command: mselect, sselect, snew and the rest change it.
-	var selection: Selection
+	var selection: EditSelection
 
 ## Why a command was refused.
 const CODES: Array[StringName] = [&"no_map", &"no_such_room", &"no_such_space", &"nothing_selected", &"cell_taken",
@@ -83,7 +60,6 @@ const CODES: Array[StringName] = [&"no_map", &"no_such_room", &"no_such_space", 
 const HEIGHTS_FILE: String = "res://data/overlays/heights_hand.json"
 ## The groups a diff holds, in the order EditStep writes them: the one list the undo paths and the journal are tested by
 ## (tests/edit_step_smoke.gd). A group added to the diff goes here, and EditStep.walk() gets its case.
-const DIFF_GROUPS: Array[String] = ["spaces", "rooms", "heights"]
 
 ## The verbs run() takes.
 const VERBS: Array[String] = ["mincx", "mincy", "mincz", "mdecx", "mdecy", "mdecz", "msetx", "msety", "msetz", "mset", "msize",
@@ -104,7 +80,6 @@ const READS_LAYOUT: Array[String] = ["snew", "ssquash", "sinto", "sadd", "sremov
 const SETTLES: Array[String] = ["mstale", "sdraw", "smodel", "sreject", "srestore", "sreset", "sadd", "sremove",
 	"snew", "ssquash", "sinto", "mframe", "smerge", "ssplit", "sfront", "sportal", "mput"]
 ## The words the panel and the room panel use for how a space is drawn, by the overlay's `display`.
-const DRAWN_AS: Dictionary = {"miniature": "Miniature", "portal": "Instance", "hidden": "Hidden", "group": "Group", "legendhome": "Legend home"}
 ## How deep the front of a room is that squash_into() stands the other rooms in: half the room.
 const FRONT_DEPTH: float = 8.0
 ## What a space's step says where no space is selected and none is here.
@@ -169,18 +144,18 @@ const HELP: Dictionary = {
 	"sset": ["Footprints", "sset X Y", "put the selected Portal's middle (the front one's, else) on that cell of its frame"],
 	"ssize": ["Footprints", "ssize W H", "the front Portal's size in cells"],
 	"sface": ["Footprints", "sface DEG", "the way the selected Portal (the front one, else) faces, a compass bearing"],
-	"mselect": ["Selection", "mselect [ID...]", "select rooms by id, or the room looked at"],
-	"madd": ["Selection", "madd [ID...]", "add rooms by id, or the room looked at, to the selection"],
-	"mdrop": ["Selection", "mdrop [ID...]", "take rooms by id, or the room looked at, out of the selection"],
-	"mclear": ["Selection", "mclear", "select no rooms: the room commands act on the room looked at"],
-	"mcarry": ["Selection", "mcarry on|off", "whether the rooms over and under a moved room go with it"],
-	"sselect": ["Selection", "sselect [ID|NAME]", "select a space by id, name or nickname, one turned down too"],
-	"shere": ["Selection", "shere", "select the space the room looked at is in, or else the one entered from it"],
-	"sclear": ["Selection", "sclear", "select no space: the space commands act on the one here"],
+	"mselect": ["EditSelection", "mselect [ID...]", "select rooms by id, or the room looked at"],
+	"madd": ["EditSelection", "madd [ID...]", "add rooms by id, or the room looked at, to the selection"],
+	"mdrop": ["EditSelection", "mdrop [ID...]", "take rooms by id, or the room looked at, out of the selection"],
+	"mclear": ["EditSelection", "mclear", "select no rooms: the room commands act on the room looked at"],
+	"mcarry": ["EditSelection", "mcarry on|off", "whether the rooms over and under a moved room go with it"],
+	"sselect": ["EditSelection", "sselect [ID|NAME]", "select a space by id, name or nickname, one turned down too"],
+	"shere": ["EditSelection", "shere", "select the space the room looked at is in, or else the one entered from it"],
+	"sclear": ["EditSelection", "sclear", "select no space: the space commands act on the one here"],
 }
 ## The kinds the verbs are listed under, in order, with what it adds after the list.
 const HELP_KINDS: Array[Array] = [["Rooms", ""], ["Spaces", "msquash, mpack preferred"], ["Footprints", ""],
-	["Selection", "With nothing selected, room commands act on the room looked at, space commands on its space or the one it opens into."],
+	["EditSelection", "With nothing selected, room commands act on the room looked at, space commands on its space or the one it opens into."],
 	["Frames", "mlift takes the rooms up with their arrangement, mput puts them down in another frame (FEAT.80)"],
 	["Clashes", "The editor's moves may stand a room on another (FEAT.78); each clash is resolved before the pack closes"],
 	["Heights", "The world's heights are the bake's: these write data/overlays/heights_hand.json, drawn after the next bake (FEAT.81). -- WORDS gives the reason"]]
@@ -301,9 +276,9 @@ func describe(verb: String) -> String:
 
 ## Runs one command line against the overlay and the layout, writing nothing: what it would write is the
 ## result's diff. `allow_bare_ids` lets a bare number name a room, as the explorer's command line does.
-func run(line: String, sel: Selection, allow_bare_ids: bool = false) -> OpResult:
+func run(line: String, sel: EditSelection, allow_bare_ids: bool = false) -> OpResult:
 	warning = ""
-	var chosen: Selection = sel.copy() if sel != null else Selection.new()
+	var chosen: EditSelection = sel.copy() if sel != null else EditSelection.new()
 	var words: PackedStringArray = canonical(line).split(" ", false)
 	if words.is_empty():
 		return refused(&"bad_args", "an empty line is no command.", [], chosen)
@@ -681,7 +656,7 @@ func run(line: String, sel: Selection, allow_bare_ids: bool = false) -> OpResult
 
 ## What cannot be done, in the one form every refusal takes: "Refused: why [the ids in the way]", the ids
 ## left out where nothing stands in the way.
-static func refused(code: StringName, why: String, ids: Array, sel: Selection) -> OpResult:
+static func refused(code: StringName, why: String, ids: Array, sel: EditSelection) -> OpResult:
 	var result := OpResult.new()
 	result.code = code
 	var named: PackedStringArray = []
@@ -694,7 +669,7 @@ static func refused(code: StringName, why: String, ids: Array, sel: Selection) -
 	return result
 
 ## What a command says that writes nothing: mwhere, "Nothing to change".
-static func said(text: String, sel: Selection) -> OpResult:
+static func said(text: String, sel: EditSelection) -> OpResult:
 	var result := OpResult.new()
 	result.ok = true
 	result.message = text
@@ -702,7 +677,7 @@ static func said(text: String, sel: Selection) -> OpResult:
 	return result
 
 ## What a command did that writes nothing, as "Done: ...": a selection, mcarry.
-static func done(what: String, sel: Selection) -> OpResult:
+static func done(what: String, sel: EditSelection) -> OpResult:
 	return said("Done: " + what, sel)
 
 ## The label a written step was made under, from its message ("Done: label.").
@@ -712,7 +687,7 @@ static func label_of_done(message: String) -> String:
 ## A step that writes each room's and each space's entry, [before, after]: the entries that change, as the
 ## diff, and "Done: label."; "Nothing to change: ..." where none does. Refused where a space's entry would
 ## not be one the overlay reads.
-func written(label: String, rooms_changed: Dictionary, spaces_changed: Dictionary, sel: Selection) -> OpResult:
+func written(label: String, rooms_changed: Dictionary, spaces_changed: Dictionary, sel: EditSelection) -> OpResult:
 	var diff: Dictionary = {"rooms": {}, "spaces": {}}
 	for id: Variant in spaces_changed:
 		var pair: Array = spaces_changed[id]
@@ -746,7 +721,7 @@ static func merge_diff(merged: Dictionary, diff: Dictionary) -> void:
 ## Writes a diff into the overlay, each entry's `after`, or its `before` with `back`: the doing and the undoing
 ## of a step (EditStep.apply(), the one walk over the diff's groups).
 func write(diff: Dictionary, back: bool = false) -> void:
-	EditStep.of(diff).apply(self, back)
+	apply_step(EditStep.of(diff), back)
 
 ## Writes a room's entry, noting that the layout does not show it yet (note_entry()).
 func write_room(room: String, entry: Dictionary) -> void:
@@ -817,15 +792,15 @@ func copy_on(copied: MapOverlay) -> GeometryOps:
 ## reads the layout while a step is not laid out yet (hold_for()) -- the copy is laid out first, as the
 ## explorer's worker lays it out, so that a space made by one line is there for the next. Then, where none was
 ## refused, the map laid out once more and measured with the map report
-## (src/runtime/map/map_measures.gd): {"ok", "steps": [{"line", "result": OpResult, "warning"}], "diff": the
+## (tools/edit/map_measures.gd): {"ok", "steps": [{"line", "result": OpResult, "warning"}], "diff": the
 ## steps' diffs merged, "selection": the selection after them, "laid_out": how many times the copy was laid out
 ## between lines, "after": {"warnings", "stale", "dead", "dead_measured", "jumps", "report"} or {} where a line
 ## was refused}. `areas` narrows the measures.
-func plan(lines: Array[String], sel: Selection, allow_bare_ids: bool = false, areas: PackedStringArray = PackedStringArray()) -> Dictionary:
+func plan(lines: Array[String], sel: EditSelection, allow_bare_ids: bool = false, areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var trial: GeometryOps = copy_on(overlay.snapshot())
 	var steps: Array[Dictionary] = []
 	var merged: Dictionary = {"rooms": {}, "spaces": {}}
-	var chosen: Selection = sel.copy() if sel != null else Selection.new()
+	var chosen: EditSelection = sel.copy() if sel != null else EditSelection.new()
 	var ok: bool = true
 	var relaid: int = 0
 	for line: String in lines:
@@ -870,13 +845,13 @@ func fresh_layout() -> MapLayout:
 ## after the other, laid out between them where the plan was: one group, whose merged diff is the result's
 ## "diff" for the caller's undo stack or journal. "applied" says whether anything was written. The layout this
 ## object holds is then the last one laid out, which is the caller's to take up or leave: the tool leaves it.
-func apply(lines: Array[String], sel: Selection, allow_bare_ids: bool = false, areas: PackedStringArray = PackedStringArray()) -> Dictionary:
+func apply(lines: Array[String], sel: EditSelection, allow_bare_ids: bool = false, areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var planned: Dictionary = plan(lines, sel, allow_bare_ids, areas)
 	planned["applied"] = false
 	if not bool(planned["ok"]):
 		return planned
 	var merged: Dictionary = {"rooms": {}, "spaces": {}}
-	var chosen: Selection = sel.copy() if sel != null else Selection.new()
+	var chosen: EditSelection = sel.copy() if sel != null else EditSelection.new()
 	for line: String in lines:
 		if hold_for(line):
 			laid_out_again(fresh_layout())
@@ -916,7 +891,7 @@ func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary
 # --- The selection, and naming rooms -------------------------------------------------------------------------
 
 ## The selected rooms the map still has.
-func selected_rooms(sel: Selection) -> Array[String]:
+func selected_rooms(sel: EditSelection) -> Array[String]:
 	var found: Array[String] = []
 	for room: String in sel.rooms:
 		if catalogue.rooms.has(room):
@@ -925,7 +900,7 @@ func selected_rooms(sel: Selection) -> Array[String]:
 
 ## The rooms a step acts on: the selected ones, else the one being looked at. "the mset sset etc commands
 ## should per default, if nothing else selected, apply to the current rooms values".
-func targets(sel: Selection) -> Array[String]:
+func targets(sel: EditSelection) -> Array[String]:
 	var found: Array[String] = selected_rooms(sel)
 	if found.is_empty() and not sel.looked_at.is_empty():
 		found.append(sel.looked_at)
@@ -933,7 +908,7 @@ func targets(sel: Selection) -> Array[String]:
 
 ## The space a space's step acts on: the selected one, else the one the room looked at is in, or else the one
 ## entered from it (space_here()); &"" where there is none.
-func target_space(sel: Selection) -> StringName:
+func target_space(sel: EditSelection) -> StringName:
 	if not sel.space.is_empty():
 		return sel.space
 	return space_here(sel.looked_at) if not sel.looked_at.is_empty() else &""
@@ -1141,7 +1116,7 @@ func space_name(id: StringName) -> String:
 	return str((layout.derived.get(id, {}) as Dictionary).get("name", id))
 
 func drawn_word(id: StringName) -> String:
-	return str(DRAWN_AS.get(str(layout.space(id).get("display", "")), "?"))
+	return str(DrawnPlace.DRAWN_AS.get(str(layout.space(id).get("display", "")), "?"))
 
 ## The space a room is in, or else the first entered from it.
 func space_here(room: String) -> StringName:
@@ -1170,7 +1145,7 @@ func space_named(text: String) -> StringName:
 
 ## The way a Portal serves, as sfront and sportal name it: the room outside and a direction, or a direction alone from
 ## the room looked at: {"room", "dir", "rest": the words after it}, or {"refused", "code", "ids"}.
-func way_named(words: PackedStringArray, sel: Selection, allow_bare: bool) -> Dictionary:
+func way_named(words: PackedStringArray, sel: EditSelection, allow_bare: bool) -> Dictionary:
 	var directions: Array = MapLayout.HORIZONTAL + MapLayout.VERTICAL
 	if not words.is_empty() and words[0].to_lower() in directions:
 		if sel.looked_at.is_empty():
@@ -1208,7 +1183,7 @@ func unlaid_reason(id: StringName) -> String:
 
 ## null where a space is laid out, which a step on its footprint, its door or its rooms needs; else the
 ## refusal saying why it is not.
-func unlaid(id: StringName, sel: Selection) -> OpResult:
+func unlaid(id: StringName, sel: EditSelection) -> OpResult:
 	if not layout.space(id).is_empty():
 		return null
 	return refused(&"no_such_space", "%s is not laid out: %s." % [space_name(id), unlaid_reason(id)], [id], sel)
@@ -1231,3 +1206,14 @@ func group_rect(rooms: Array[String]) -> Rect2:
 	return bounds
 
 # --- Relax (docs/current/map-layout.md, "Groups, macros and the relax solver"): rooms laid out again inside a box by RelaxSolver -----------------
+
+func apply_step(step: EditStep, back: bool = false) -> void:
+	step.walk(back, {"spaces": func(id: StringName, entry: Dictionary) -> void: write_space(id, entry),
+		"rooms": func(room: String, entry: Dictionary) -> void: write_room(room, entry),
+		"heights": func(list: Array) -> void: OpsHeights.store(self, list)})
+
+func step_files(step: EditStep) -> PackedStringArray:
+	var found: PackedStringArray = []
+	if step.diff.has("heights") and not heights_path.is_empty():
+		found.append(ProjectSettings.globalize_path(heights_path))
+	return found

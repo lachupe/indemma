@@ -69,7 +69,7 @@ func check_town_space() -> void:
 	var moved: String = id_at(1, 1)
 	var inn: String = id_at(3, 1)
 	town_rooms.erase(inn)
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"space:town": {"rooms": town_rooms, "front": "100 north", "origin": "hand", "display": "instance"},
 		"space:inn": {"rooms": [inn], "front": "%s north" % id_at(3, 0), "origin": "hand", "display": "instance"},
 	}), null, {moved: {"local": {"at": [1, 4, 0], "space": "space:town"}}})
@@ -90,7 +90,7 @@ func run() -> void:
 	var moved: String = id_at(1, 1)
 	var mini: String = id_at(3, 1)
 	var kept: String = id_at(2, 2)
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"space:yard": {"rooms": [mini], "front": "%s east" % id_at(2, 1), "origin": "hand", "display": "miniature",
 			"portals": {"%s east" % id_at(2, 1): {"at": [30, 35], "size": [1, 1]}}},
 		"space:house": {"rooms": [kept], "front": "%s north" % id_at(2, 1), "origin": "hand", "display": "instance"},

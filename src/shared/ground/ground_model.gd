@@ -4,7 +4,7 @@ extends RefCounted
 # What the land's ground of level 0 is made from that can be worked out off the main thread
 # (docs/current/world-streaming.md, "Level 0 residency"):
 #
-# - LayoutPipeline.load()'s "ground" stage makes a GroundInput (LayoutResult.ground) on the loader thread: the roads'
+# - the game's load (BakedMapLoad) makes a GroundInput on the loader thread: the roads'
 #   offsets of level 0 (RoadFacts), which the base build worked out on the main thread (0.31 s on adra.xml), and the
 #   level's table (GroundTable): its rooms in the map's order, each with its rectangle, colour, kind and roads, which
 #   MapHorizon.make_rooms() made a room at a time on the main thread (21,418 rooms, 0.3-0.6 s over frames).
@@ -263,28 +263,13 @@ class FrameMeter:
 		over = 0
 		total = 0
 
-## The ground's input for a laid-out result (LayoutPipeline.load()): see the header. Null for a result without a layout.
-static func prepare(result: LayoutPipeline.LayoutResult) -> GroundInput:
-	if result == null or result.layout == null or result.catalogue == null:
+static func prepare(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay) -> GroundInput:
+	if layout == null or catalogue == null:
 		return null
-	var input: GroundInput = prepare_for(result.catalogue, result.layout)
-	if result.overlay != null:
-		add_table(input, result.overlay)
+	var input: GroundInput = prepare_for(catalogue, layout)
+	if overlay != null:
+		add_table(input, overlay)
 	return input
-
-## What a relayout gives LayoutPipeline.Options.ground_prep: the ground's input for the result where the ground kept
-## would be made whole again (GroundDiff.whole() of the change from `kept_layout` and `kept_overlay`, what the ground
-## kept stands for: MapHorizon.ground_layout() and ground_overlay(), read on the main thread before the worker
-## starts), and null where it is taken up a room at a time. An invalid Callable where no ground is kept: none is asked
-## for then, and the ground is made when next wanted. The reload from disk, the editor's relayout and their test gave
-## this as three copies of one lambda.
-static func relayout_prep(kept_layout: MapLayout, kept_overlay: MapOverlay) -> Callable:
-	if kept_layout == null:
-		return Callable()
-	return func(laid: LayoutPipeline.LayoutResult) -> RefCounted:
-		if not GroundDiff.whole(GroundDiff.changed_level0(kept_layout, laid.layout, kept_overlay, laid.overlay, laid.catalogue)):
-			return null
-		return GroundModel.prepare(laid)
 
 ## Makes the level's table for an input's layout and `overlay` (table_for()) and keeps it in the input, unless a room
 ## could not be made from data. The thread that owns the layout and the overlay.

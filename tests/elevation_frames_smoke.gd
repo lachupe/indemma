@@ -56,7 +56,7 @@ func check_made_up() -> void:
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, land)
-	layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	var solved: Dictionary = SpaceElevation.solve(map, overlay)
 	check((solved["heights"] as Dictionary).is_empty(), "The solve raises no room of the world's frame: %s" % [solved["heights"]])
 	check(int(solved["counts"].get("world_frame", 0)) == 2, "and counts the way up it left to the grid: %s" % [solved["counts"].get("world_frame")])

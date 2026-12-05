@@ -78,7 +78,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
-	layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces())
 	var yard: StringName = &"yard:test"
 	check(layout.miniature_space(yard) and LayoutLand.miniature_on_land(layout, yard),
 		"The yard is a miniature standing on the land: %s" % layout.space(yard).get("display"))

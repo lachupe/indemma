@@ -17,7 +17,7 @@ static func macro_evidence(ops: GeometryOps, verb: String, group: Array[String],
 
 ## Refused where the rooms are not of one frame, their lines written in two (MapLayout.space_of(): a group's rooms
 ## are the frame's round it); null where they are.
-static func one_frame(ops: GeometryOps, group: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func one_frame(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	var frame: StringName = ops.layout.space_of(group[0])
 	for room: String in group:
 		if ops.layout.space_of(room) != frame:
@@ -58,7 +58,7 @@ static func halves(rect: Rect2, side: int) -> Array[Rect2]:
 ## by. msquash A B C side: A keeps the half away from `side`, and B and C share the half toward it, B at its west or
 ## south end. One step; A's storey for all; refused writing nothing where no way across says the side, where the
 ## rooms are not of one frame, or where a room not among them stands in A's rectangle (place_rects()).
-static func squash_macro(ops: GeometryOps, group: Array[String], side_word: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func squash_macro(ops: GeometryOps, group: Array[String], side_word: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var wanted_count: int = 2 if side_word.is_empty() else 3
 	if group.size() != wanted_count:
 		return GeometryOps.refused(&"nothing_selected", "msquash takes two rooms, A and B, or three and a side, A B C north: %d given." % group.size(), group, sel)
@@ -92,7 +92,7 @@ static func squash_macro(ops: GeometryOps, group: Array[String], side_word: Stri
 ## mpack A B C ...: the rooms in a row in A's rectangle, in the order given, from its west edge, each 1/n of its width
 ## and all its depth, on A's storey. One step; refused writing nothing where one would be narrower than a quarter
 ## of a cell, where the rooms are not of one frame, or where a room not among them stands in A's rectangle.
-static func pack_macro(ops: GeometryOps, group: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func pack_macro(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	if group.size() < 2:
 		return GeometryOps.refused(&"nothing_selected", "mpack takes two rooms or more, the first the one whose rectangle they share: %d given." % group.size(), group, sel)
 	var not_one: GeometryOps.OpResult = one_frame(ops, group, sel)

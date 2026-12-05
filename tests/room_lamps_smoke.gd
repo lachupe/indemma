@@ -54,7 +54,7 @@ func run() -> void:
 	check(map.load_map(map_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapOverlay.DEFAULTS, map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var plain_layers: Array[String] = []
 	for path: String in MapOverlay.DEFAULTS:
 		if path != OverlaySchema.READINGS_LIGHT_LAYER:

@@ -86,7 +86,7 @@ func synthetic_checks() -> void:
 	catalogue.index_room(room("40", "INDOORS", "Loft", "A loft.", [60, 0, 1], {"down": "3"}))
 	var layout: MapLayout = catalogue.layout
 	# The loft's front Portal a hand put an eighth of a room west and three sixteenths south of the yard's middle (12, 0).
-	layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(layout, SpaceFixture.section({
 		"tower": {"rooms": ["10", "11", "12"], "front": "1 up", "origin": "hand"},
 		"closet": {"rooms": ["12"], "front": "11 east", "origin": "hand"},
 		"cellar": {"rooms": ["20"], "front": "2 down", "origin": "hand"},
@@ -183,7 +183,7 @@ func map_checks() -> void:
 		first_ms, unseated.slice(0, 8)])
 	# Laid out again in place (adopt_overlay()'s way before D6), but not seated: as the loader's thread leaves it.
 	layout.set_decks(LayoutLand.find_decks(layout, catalogue, overlay))
-	layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(catalogue, overlay), overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), SpaceRulesLoad.derive(catalogue, overlay), overlay.room_positions())
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(catalogue, overlay))
 	var before: Dictionary = {}
 	var shown: Dictionary = {}

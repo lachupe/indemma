@@ -80,7 +80,7 @@ func check_distant_rects() -> void:
 		if x < 3: exits["east"] = str(x + 2)
 		LayoutOrder.add_room(map, str(x + 1), Vector3i(x, 0, 0), "FIELD", exits)
 	# Room 3 sized 2 by 1 over cells 2 and 3; room 4 moved out of cell 3 to (2, 2).
-	map.layout.apply_spaces({}, null, {"3": {"size": {"cells": [2, 1], "grow": "ne"}}, "4": {"at": [2, 2, 0]}})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"3": {"size": {"cells": [2, 1], "grow": "ne"}}, "4": {"at": [2, 2, 0]}})
 	var horizon := MapHorizon.new()
 	horizon.build_level(map, MapOverlay.new(), "1", Vector3i.ZERO)
 	var ok: bool = horizon.indices.has("3") and horizon.indices.has("1")

@@ -77,7 +77,7 @@ func layout_checks() -> void:
 			"portals": {"2 north": {"at": [1, 1], "size": [1, 1]}}}})))
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [file], map), "the layer with the model loads: %s" % overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
 	var tower: Dictionary = map.layout.space(&"tower:test")
 	var house: Dictionary = map.layout.space(&"house:test")
 	check(str(tower.get("model", "")) == MODEL and str(tower.get("display", "")) == "portal",

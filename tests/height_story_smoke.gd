@@ -36,7 +36,7 @@ func run() -> void:
 	add_room(map, "2", [0, 0, 1], "The Loft", {"down": exit_to("1")})
 	add_room(map, "3", [3, 0, -1], "A Hollow", {"west": exit_to("1")})
 	var overlay := MapOverlay.new()
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 
 	# No heights.json: nothing is applied, and the panel says so.
 	var path: String = "user://height_story_smoke_%d.json" % OS.get_process_id()

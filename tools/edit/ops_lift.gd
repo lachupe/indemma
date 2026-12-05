@@ -16,7 +16,7 @@ const FRONT_REACH: int = 8
 
 ## mlift: takes up the rooms, the rooms over and under them with them where mcarry says, as they stand once the steps not
 ## laid out yet are (centre_now(), dims_now()), all of one frame. Writes nothing: mput puts them down.
-static func lift(ops: GeometryOps, group: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func lift(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var rooms: Array[String] = OpsRooms.with_carried(ops, group)
@@ -45,7 +45,7 @@ static func lifted_rooms(ops: GeometryOps) -> Array[String]:
 
 ## mput X Y [Z] [in SPACE|world]: the rooms lifted put down in `frame`, the first with its centre at `at` (x, y and, where
 ## given, the storey z; null: every room at the numbers it had when lifted), the rest where they stood beside it.
-static func put(ops: GeometryOps, frame: StringName, at: Variant, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func put(ops: GeometryOps, frame: StringName, at: Variant, sel: EditSelection) -> GeometryOps.OpResult:
 	var rooms: Array[String] = lifted_rooms(ops)
 	if rooms.is_empty():
 		return GeometryOps.refused(&"nothing_selected", "nothing is lifted: select the rooms and mlift them first.", [], sel)
@@ -62,7 +62,7 @@ static func put(ops: GeometryOps, frame: StringName, at: Variant, sel: GeometryO
 ## space's parent): beside the Portal on the side its way comes from -- the room outside, or against the way's direction
 ## where the Portal stands on that room -- centred on it, the nearest place within FRONT_REACH cells where nothing stands,
 ## shifted by whole cells so they keep their places on the grid, the first on the storey of the room outside.
-static func put_front(ops: GeometryOps, id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func put_front(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	var rooms: Array[String] = lifted_rooms(ops)
 	if rooms.is_empty():
 		return GeometryOps.refused(&"nothing_selected", "nothing is lifted: select the rooms and mlift them first.", [], sel)
@@ -159,7 +159,7 @@ static func leaving(ops: GeometryOps, room: String, frame: StringName) -> Array[
 ## anyway -- and a size made in the frame it leaves is made in `frame`. Put down in the frame they were lifted from, they
 ## move as mset moves rooms. Refused where something stands where one would go (blocker()); a rough drop
 ## (GeometryOps.rough) may stand them on rooms, each a Clash to resolve.
-static func put_by(ops: GeometryOps, rooms: Array[String], frame: StringName, delta: Vector3, label: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func put_by(ops: GeometryOps, rooms: Array[String], frame: StringName, delta: Vector3, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if frame != MapLayout.WORLD:
 		var not_laid: GeometryOps.OpResult = ops.unlaid(frame, sel)
 		if not_laid != null:

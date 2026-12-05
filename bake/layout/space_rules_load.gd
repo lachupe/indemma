@@ -270,7 +270,7 @@ static func carry_numbers(rules: SpaceRules, found: Dictionary) -> void:
 			copy["number"] = said["number"]
 			rules.entries[id] = copy
 
-## The stored spaces in the shape MapLayout.apply_spaces() reads from SpaceRules (section 5): `entries` by id, each with
+## The stored spaces in the shape LayoutSpaces.apply_spaces() reads from SpaceRules (section 5): `entries` by id, each with
 ## its `members` (the file's `rooms`) and `parent_id` (its `parent`), `census`, `dropped`, and `source` "found". `found`
 ## is a layer as a load holds it (MapOverlay.found, its keys bound to map ids); a member `catalogue` lacks is left out,
 ## and a space with none left goes to `dropped`.

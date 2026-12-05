@@ -146,7 +146,7 @@ func small_rooms_on_land() -> void:
 	LayoutOrder.add_room(map, "9", Vector3i(1, 2, 0), "ROAD", {"north": "2"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"20": {"at": [-0.125, 0, 0], "size": {"cells": [0.75, 1]}},
 		"21": {"at": [0.625, 0, 0], "size": {"cells": [0.75, 1]}},
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
@@ -213,7 +213,7 @@ func river_corner() -> void:
 	LayoutOrder.add_room(map, "47", Vector3i(9, 2, 0), "WATER", {"east": "46"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	LayoutLand.set_land(layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	var views: Dictionary = {}
 	for id: String in ["41", "45"]:

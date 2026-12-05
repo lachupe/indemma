@@ -20,7 +20,7 @@ extends "res://tests/test_support.gd"
 const DRAWING: String = "res://src/shared/map/map_buildings.gd"
 ## The scripts that hold the hash and load the result (the cache, found.json's reading, the ids adopted): not rules, so
 ## not hashed, and the rules name neither.
-const LOADING: Array[String] = ["res://src/shared/map/rules_hash.gd", "res://src/shared/map/space_rules_load.gd"]
+const LOADING: Array[String] = ["res://bake/layout/rules_hash.gd", "res://bake/layout/space_rules_load.gd"]
 ## How many classes RULE_READS may declare "after" (keyed by found_fresh_smoke's re-run, not the hash): none. The ids,
 ## naming and shape code the rules call is in the hashed SpaceIds and RoomKey.
 const AFTER_MAX: int = 0
@@ -94,7 +94,7 @@ func run() -> void:
 	check(hash_in(root) == real, "the copy has the ledger of the scripts")
 
 	# Not a rule change: a comment in a rule module, a drawing edit in MapBuildings.
-	var map_rules: String = "res://src/shared/map/space_rules_map.gd"
+	var map_rules: String = "res://bake/layout/space_rules_map.gd"
 	var map_text: String = FileAccess.get_file_as_string(map_rules)
 	write(root, map_rules, map_text.replace("## Whether a room is the inside of a building", "## Whether a room (said again) is the inside of a building"))
 	check(hash_in(root) == real, "a comment's edit in a rule module leaves the hash")

@@ -608,7 +608,6 @@ offline_link_smoke fast
 space_schema_predicates_smoke fast
 land_codecs_smoke fast
 body_view_smoke fast
-overlay_relayout_smoke fast
 full_textures_smoke fast
 group_rules_smoke fast
 protocol_frames_contract_smoke fast

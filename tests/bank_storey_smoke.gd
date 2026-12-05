@@ -71,7 +71,7 @@ func made_up_map() -> MapCatalogue:
 		add_room(map, "t-" + name, Vector3i(10 + int(at[0]), int(at[1]), int(at[2])), ways, "town %s" % name, str(row[1]), str(WORDS.get(name, "")))
 		positions["t-" + name] = {"local": {"space": "town", "at": at, "origin": "hand"}}
 		rooms.append("t-" + name)
-	map.layout.apply_spaces(SpaceFixture.section({"town": {"rooms": rooms, "front": "1 east", "origin": "hand",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"town": {"rooms": rooms, "front": "1 east", "origin": "hand",
 		"display": "instance", "name": "town"}}), null, positions)
 	return map
 

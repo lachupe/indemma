@@ -334,7 +334,7 @@ func synthetic() -> void:
 	# The room far west made a local space: the way into it is the space's door now, and no line. The
 	# lines follow the layout as it is, not a list made before.
 	check(lines_of(lines, "16").size() == 1, "Before the space, the way west is a line")
-	map.layout.apply_spaces(SpaceFixture.section({"closet": {"rooms": ["17"], "front": "16 west", "origin": "hand"}}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"closet": {"rooms": ["17"], "front": "16 west", "origin": "hand"}}))
 	check(map.layout.space_of("17") == &"closet" and RectIndex.main_door(map.layout, "16", "17"), "The way west is the closet's door now")
 	window.reload_visuals()
 	# Under load the rebuild can take more than a few frames (the land of 2026-10-04 at load 12-13 counted a stale 7th

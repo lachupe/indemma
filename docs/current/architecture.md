@@ -17,7 +17,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 | `src/runtime/app/*.gd` | The explorer's controllers: `SessionController`, `OverlayDocument`, `StartupWatch`, `Walker`, `Navigator`, `CameraController`, `InputController`, `MainMenu`, `RoomMenu`, `DiscoveryController`, `ProfilesController`, `StartController`, `LogOffController`, `ZoneController`, `CommandRunner` |
 | `src/runtime/features/contexts.gd` | `Contexts`: the typed contexts handed to features |
 | `src/shared/core/*.gd`, `src/runtime/core/*.gd` | Leaves with no project imports: `Grid`, `AtomicFile`, `JsonFile`, `SavedStore`, `IoQueue`/`IoJob`, `Workers`, `JobQueue`, `FanOut`, `FrameBudget`/`FrameMarks`/`MainThreadWaits`, `FastRooms`, `BuildClock`, `QuitClock`/`QuitExit`, `script_keeper.gd` |
-| `src/shared/map/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
+| `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
 | `src/runtime/session/protocol.gd` | `Protocol`: every MMapper frontend-protocol package name, and the one Room.Info id parse |
 | `src/runtime/render/material_library.gd`, `src/runtime/render/layers.gd` | `MaterialLibrary` (shared materials), `RenderLayers` (visual layers and node groups) |
 | `native/` | C++ GDExtensions with GDScript twins: `band_body/`, `gags/`; [native/README.md](../../native/README.md) |
@@ -75,7 +75,7 @@ skipped), and compares each count with `tests/architecture_allowlist.json`.
 | `material_new` | `StandardMaterial3D`/`ShaderMaterial`/`ORMMaterial3D.new(` | `src/runtime/render/material_library.gd` |
 | `protocol` | a written-out package name (`"MMapper.X"`, `"Room.X"`, `"Char.X"` ...) | `src/runtime/session/protocol.gd` |
 | `grid_const` | `MapRoomView.SIZE` and its other grid constants | |
-| `load_order` | `set_decks(`, `SpaceRules.derive(`, `seat_vertical(`, `apply_spaces(` | `src/shared/map/layout_pipeline.gd` |
+| `load_order` | `set_decks(`, `SpaceRules.derive(`, `seat_vertical(`, `apply_spaces(` | `bake/layout/layout_pipeline.gd` |
 | `group_task` | `WorkerThreadPool.add_group_task(` / `wait_for_group_task_completion(` | `src/shared/core/fan_out.gd` |
 | `add_task` | `WorkerThreadPool.add_task(` | `src/shared/core/workers.gd` |
 | `thread_new` | `Thread.new(` | `src/shared/core/workers.gd` |
@@ -200,7 +200,7 @@ spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`)
 | `Workers` | `src/shared/core/workers.gd` | The one way GDScript reaches a thread: `Workers.start(work, key, high, description)` on the pool, `Workers.thread(work)` for a thread of its own. A key's first start runs alone (godot#124010; `start` answers -1 until it has finished); JobQueue keys its jobs by script and method (`Workers.key_of`). The ground's and the room plans' lanes stay: they serialise whole bodies. |
 | `FanOut` | `src/shared/core/fan_out.gd` | The one place that hands a numbered group of items to the pool. Item 0 runs on the caller first (the godot#124010 first-run race); never called from a pool task |
 | `FrameBudget` | `src/runtime/core/frame_budget.gd` | One streaming budget a frame: 6 ms at rest, 12 ms while filling, 3 ms in a step's frame (`CAP_USEC`). Work asks `take()` and reports `spent()`. Frames over 25 ms of work are logged to `user://logs/frames.jsonl` with their owners. `FrameMarks` brackets the frame's `_process`; `MainThreadWaits` names what a long frame waited on (Linux) |
-| `LayoutPipeline` | `src/shared/map/layout_pipeline.gd` | `load()` and `relayout()` from any thread, in the game's order: map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
+| `LayoutPipeline` | `bake/layout/layout_pipeline.gd` | `load()` and `relayout()` from any thread, in the game's order: map, overlay stack, land, decks, spaces (`found.json` or the rules), elevation, paths, water, the hand's checks, optional ground input. `commit()` on the main thread seats the vertical spaces. `fingerprint()` names a layout in one string. `Options.parallel` fans the independent stages out |
 | `CommandSink` | `src/runtime/session/command_sink.gd` | The one way a line or package goes to MMapper: the open/driving guard and its notices (`driving()`, `refusal()`), the echo, the taps, `send_auto()`/`note_auto()` (the one Log line per automatic send), `send_package()`. Session layer; made by `SessionController`. Ratchet kinds `command_sink`, `link_driving`, `auto_note` |
 | `ClientVerbs` | `src/runtime/session/client_verbs.gd` | The client's only bare words, the offline door and the offline step (`ClientVerbs.ALLOWED`, FEAT.364), asked once by `SessionController.run_line()`; `client_verbs_smoke` holds the list. Every other client command (`#goto`, `#createticket`, `#socials`, `#collect`, `#scouting` ...) is a `#` command in `CommandRunner` |
 | `Protocol` | `src/runtime/session/protocol.gd` | Package names as String constants, `MumeLink`'s subscriptions, `room_id_of()` |

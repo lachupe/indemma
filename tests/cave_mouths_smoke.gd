@@ -200,7 +200,7 @@ func made_up() -> void:
 	room(map, "10", Vector3i(40, 40, 0), "CAVERN", {"south": "1", "east": "11"})
 	room(map, "11", Vector3i(41, 40, 0), "CAVERN", {"west": "10", "south": "2"})
 	room(map, "20", Vector3i(5, 0, 0), "INDOORS", {})
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave:test": {"rooms": ["10", "11"], "front": "1 north", "origin": "hand", "display": "instance"},
 		"house:test": {"rooms": ["20"], "front": "2 east", "origin": "hand", "display": "instance"}}))
 	var holder := Node3D.new()

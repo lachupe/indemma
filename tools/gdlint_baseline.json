@@ -44,25 +44,25 @@
   "src/runtime/features/console_panel.gd": {
    "max-line-length": 1
   },
-  "src/runtime/features/edit/geometry_ops.gd": {
+  "tools/edit/geometry_ops.gd": {
    "max-line-length": 11
   },
-  "src/runtime/features/edit/ops_groups.gd": {
+  "tools/edit/ops_groups.gd": {
    "max-line-length": 1
   },
-  "src/runtime/features/edit/ops_membership.gd": {
+  "tools/edit/ops_membership.gd": {
    "max-line-length": 2
   },
-  "src/runtime/features/edit/ops_relax.gd": {
+  "tools/edit/ops_relax.gd": {
    "max-line-length": 4
   },
-  "src/runtime/features/edit/ops_rooms.gd": {
+  "tools/edit/ops_rooms.gd": {
    "max-line-length": 2
   },
-  "src/runtime/features/edit/ops_space_fields.gd": {
+  "tools/edit/ops_space_fields.gd": {
    "max-line-length": 1
   },
-  "src/runtime/features/edit/ops_where.gd": {
+  "tools/edit/ops_where.gd": {
    "max-line-length": 1
   },
   "src/runtime/features/room_dossier.gd": {
@@ -296,7 +296,7 @@
   "src/shared/map/height_story.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/layout_pipeline.gd": {
+  "bake/layout/layout_pipeline.gd": {
    "max-line-length": 2
   },
   "src/shared/map/layout_placement.gd": {
@@ -327,13 +327,13 @@
   "src/shared/map/rule_settings.gd": {
    "max-line-length": 11
   },
-  "src/shared/map/space_rules.gd": {
+  "bake/layout/space_rules.gd": {
    "max-line-length": 2
   },
-  "src/shared/map/space_rules_finds.gd": {
+  "bake/layout/space_rules_finds.gd": {
    "max-line-length": 1
   },
-  "src/shared/map/space_rules_load.gd": {
+  "bake/layout/space_rules_load.gd": {
    "max-line-length": 1
   },
   "src/shared/map/wall_kit_rule.gd": {

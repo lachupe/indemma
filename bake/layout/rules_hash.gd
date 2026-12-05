@@ -7,8 +7,8 @@ extends RefCounted
 
 ## The scripts whose code decides what the rules find (ARCH.16), and no drawing script (MapBuildings was, unread, and an
 ## eave's fix made found.json stale): a code change in one is a new key, as is one of the values in rules_constants().
-const SOURCES: Array[String] = ["res://src/shared/map/space_rules.gd", "res://src/shared/map/space_rules_map.gd",
-	"res://src/shared/map/space_rules_frames.gd", "res://src/shared/map/space_rules_finds.gd", "res://src/shared/map/sky_rule.gd",
+const SOURCES: Array[String] = ["res://bake/layout/space_rules.gd", "res://bake/layout/space_rules_map.gd",
+	"res://bake/layout/space_rules_frames.gd", "res://bake/layout/space_rules_finds.gd", "res://src/shared/map/sky_rule.gd",
 	"res://src/shared/map/room_words.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/room_key.gd",
 	"res://src/shared/map/found_family.gd", "res://src/shared/map/space_kind.gd"]
 

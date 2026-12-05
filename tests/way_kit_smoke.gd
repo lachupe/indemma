@@ -368,7 +368,7 @@ func laid_out() -> Array:
 		ids.append(id)
 		var cell: Vector3i = map.layout.cell_of(id)
 		positions[id] = {"local": {"space": "caves", "at": [cell.x, cell.y, cell.z], "origin": "hand"}}
-	map.layout.apply_spaces(SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"caves": {"rooms": ids, "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Caves"}}), null, positions)
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	return [map, overlay]

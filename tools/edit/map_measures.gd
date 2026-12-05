@@ -4,7 +4,7 @@ extends RefCounted
 # The measures of the map report (tools/map_report.gd; each is defined in docs/current/testing-and-tools.md, "The map report", which
 # this follows): what the laid-out geometry of a map still gets wrong, per area and in total, so
 # that reshaping the map can be measured and one run diffed against the next. It has no scene, no
-# renderer and no file. It reads a catalogue, the layout MapLayout.apply_spaces() left on it and the
+# renderer and no file. It reads a catalogue, the layout LayoutSpaces.apply_spaces() left on it and the
 # overlay that was laid, and changes none of them. It is the seed of a later `geo verify`
 # (docs/current/editor-and-map-edits.md, "From the shell: tools/geo.gd").
 #

@@ -58,7 +58,7 @@ func make_map() -> Array:
 	add_room(map, "31", [31, 0, 0], "FIELD", "A stony field.", {"west": exit_to("30", "rocks", ["HIDDEN"])})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	return [map, overlay]
 
@@ -126,7 +126,7 @@ func check_kinds() -> void:
 		"the slide keeps its cue, its words and no way back: %s" % slide)
 	# On the edge's record: the kind, the face it leaves from, the cue; "" on a way both ways.
 	var overlay := MapOverlay.new()
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var edge: EdgeWay = owner.record("103", "west")

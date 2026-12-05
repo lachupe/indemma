@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The map report (tools/map_report.gd, src/runtime/map/map_measures.gd, docs/current/testing-and-tools.md, "The map report").
+# The map report (tools/map_report.gd, tools/edit/map_measures.gd, docs/current/testing-and-tools.md, "The map report").
 #
 # A made-up map of two areas, loaded the way the tool loads a map, the rules' spaces and all, with
 # a user's overlay over the shipped layers: a street of Testland joined across a gap of two cells to

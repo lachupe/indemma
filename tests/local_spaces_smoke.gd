@@ -252,7 +252,7 @@ func check_tool_on_made_up_map() -> void:
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check_tool(map, overlay_path)
 
 ## One geo script on the made-up map: the overlay read again, the script applied (a journal entry, the file written as the game
@@ -281,7 +281,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	check(differing_lines(before, after) == 1, "Setting a display writes one line: %d" % differing_lines(before, after))
 	var reread := MapOverlay.new()
 	check(OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map), reread.error)
-	map.layout.apply_spaces(reread.spaces())
+	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check(map.layout.space(&"cottage:test")["display"] == "portal" and map.layout.space(&"cottage:test")["display_by"] == "hand",
 		"and the cottage is a portal by hand")
 	said = geo(tool, "space cottage:test\nsdraw auto")
@@ -290,7 +290,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	after = FileAccess.get_file_as_string(overlay_path)
 	check(bool(said.get("ok", false)) and differing_lines(before, after) == 1 and '"size": [2.0, 1.0]' in after, "Sizing a footprint writes one line: %s" % [said])
 	OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map)
-	map.layout.apply_spaces(reread.spaces())
+	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check((LayoutPlacement.fit_in_units(map.layout.space(&"house:test"))["size"] as Vector2).is_equal_approx(Vector2(32.0, 16.0))
 		and map.layout.space(&"house:test")["footprint_by"] == "hand", "and the house stands as large as it was sized")
 	tool.reload_overlay()
@@ -299,7 +299,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 	# geo's sreject dissolves a space a hand wrote (the closet); `geo undo` gives it back.
 	said = geo(tool, "space closet:test\nsreject")
 	OverlayIO.load_files(reread, OverlayIO.stack(overlay_path), map)
-	map.layout.apply_spaces(reread.spaces())
+	LayoutSpaces.apply_spaces(map.layout, reread.spaces())
 	check(bool(said.get("ok", false)) and map.layout.space(&"closet:test").is_empty() and map.layout.frame_of("56") == &"tower:test",
 		"A rejected space is gone and its room back in the tower: %s" % [said])
 	tool.reload_overlay()
@@ -320,7 +320,7 @@ func check_tool(map: MapCatalogue, overlay_path: String) -> void:
 		for name: String in dir.get_files():
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(journal + "/" + name))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(journal))
-	map.layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(map.layout, {})
 
 ## The four places as the layout lays them out.
 func check_real_layout(layout: MapLayout) -> void:
@@ -449,7 +449,7 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 		layout.share_caches(beside)
 		if LayoutLand.land_sampler(beside).is_valid():
 			LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
-		layout.apply_spaces(visuals.spaces(), rules, positions)
+		LayoutSpaces.apply_spaces(layout, visuals.spaces(), rules, positions)
 		centres.append(layout.space(square).get("footprint_centre", Vector3.INF))
 		rooms.append(layout.centre_of(entrance))
 		var fit: Dictionary = layout.space(square)["front_fit"]
@@ -470,7 +470,7 @@ func shipped_layout(map: MapCatalogue, shipped: MapOverlay, beside: MapLayout) -
 	layout.share_caches(beside)
 	if LayoutLand.land_sampler(beside).is_valid():
 		LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
-	layout.apply_spaces(shipped.spaces(), SpaceRulesLoad.derive(map, shipped), shipped.room_positions())
+	LayoutSpaces.apply_spaces(layout, shipped.spaces(), SpaceRulesLoad.derive(map, shipped), shipped.room_positions())
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(map, shipped, layout))
 	return layout
 
