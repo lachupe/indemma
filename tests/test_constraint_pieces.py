@@ -272,6 +272,27 @@ class FillReach(unittest.TestCase):
             hj, hi = np.array([p[0] for p in hole]), np.array([p[1] for p in hole])
             self.assertTrue(np.array_equal(again[hj, hi], filled[hj, hi]), "hole %s read land outside its window" % (first,))
 
+    def test_a_fill_raises_no_needle_and_digs_no_pit(self):
+        # the fill is smooth inside a hole (pull-push, then Laplace sweeps): no filled texel stands over all of its neighbours, or under all
+        # of them, by more than a small share of the land's own step round it (a needle or a pit of land is never right)
+        inputs = made_up()
+        rows, cols = inputs["coarse"].shape
+        rng = np.random.default_rng(5)
+        inputs["coarse"] = (inputs["coarse"] + rng.normal(0.0, 3.0, (rows, cols))).astype(np.float32)
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        filled, _ = sb.fill_coarse(C, inputs, C.covers)
+        k = sb.FINE // C.texels
+        mask = np.zeros((C.rows, C.columns), np.uint8)
+        for (i0, i1, j0, j1) in C.covers:
+            mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
+        unknown = mask.reshape(C.rows // k, k, C.columns // k, k).mean(axis=(1, 3)) >= 0.5
+        f = np.pad(filled.astype(np.float64), 1, mode="edge")
+        nbs = np.stack([f[1 + dj:f.shape[0] - 1 + dj, 1 + di:f.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])
+        over = (filled - nbs.max(axis=0))[unknown]
+        under = (nbs.min(axis=0) - filled)[unknown]
+        self.assertLess(float(over.max()), 0.5, "a filled texel stands %.2f over all its neighbours" % over.max())
+        self.assertLess(float(under.max()), 0.5, "a filled texel lies %.2f under all its neighbours" % under.max())
+
     def test_fill_pieces_primed_equals_empty(self):
         inputs = made_up()
         C = sb.build_constraints(inputs, 1, lambda m: None)
