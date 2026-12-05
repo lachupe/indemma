@@ -1,0 +1,4 @@
+{
+ "what": "Files under tools/ that read a frame or draw measurement on the booted world scene without HeadlessWorld.require_land() after the load (tests/test_measured_land.py; PERF.45: the perf train measured three commits with no land and called the land's cost a +55 % regression). Only falls: lower it in the branch that guards a file; never raise it without the user's word. Started 2026-12-05 at 11 (perf_tour.gd through long_frames_probe.gd, and perf_probe.gd, guarded).",
+ "ceiling": 11
+}
