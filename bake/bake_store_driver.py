@@ -17,7 +17,8 @@ goes on the debug list (`debug.jsonl` beside the store). The journal since `begi
     end    --work DIR [--label L]              the change log per kind since `begin` (changes-<label>.json beside the store)
     replay --from-store S --work W --out O     Proof 1: the bake's kept files into a fresh store (MUME_BAKE_STORE) == S's pieces
     roundtrip PATH...                          Proof 0: join(split(f)) == f for every file (folders: their files)
-    compare A_WORK A_OUT B_WORK B_OUT          Proof 1: two bakes file by file, in bake order; the files that differ
+    compare A_WORK A_OUT B_WORK B_OUT          Proof 1: two bakes file by file, in bake order; the files that differ (heights.json:
+                                               HOLDS when its heights differ within threshold + margin, bake/solver.py)
 
 Not wrapped: the edge step (a transformer of its own, FEAT.516: its edge kinds own work/edges.json.gz); (Fable F11) found pass 1, the manifest written again, the verify, the store push. The step folders that are a step's private
 scratch (runs/ snapshots, surface/ resume state, planes and surface tile keeps) are not pieces: hidden channels, listed in PRIVATE.
@@ -384,8 +385,44 @@ def roundtrip(paths):
     return 1 if bad else 0
 
 
+HEIGHT_FIELDS = ("floor", "level")     # the solved heights of a room in heights.json (ADR 0260: on the 1/1024 grid)
+
+
+def heights_hold(rel, da, db):
+    """(holds, line) of two heights.json: every field but the rooms' solved heights (HEIGHT_FIELDS) equal, and those holding by
+    bake/solver.py same_holding() (the user: "same holding given threshold and deviations margin": no room's height differs by more than
+    DEVIATION_MARGIN, the same rooms). None for a file this rule does not judge."""
+    if os.path.basename(rel) != "heights.json":
+        return None
+    from bake import solver
+    try:
+        a, b = json.loads(da), json.loads(db)
+    except ValueError:
+        return None
+    ra, rb = a.get("rooms") or {}, b.get("rooms") or {}
+    if ra.keys() != rb.keys():
+        return False, "rooms differ: %d only in A, %d only in B" % (len(ra.keys() - rb.keys()), len(rb.keys() - ra.keys()))
+    worst = (True, "")
+    for field in HEIGHT_FIELDS:
+        va = {k: float(r[field]) for k, r in ra.items() if isinstance(r.get(field), (int, float))}
+        vb = {k: float(r[field]) for k, r in rb.items() if isinstance(r.get(field), (int, float))}
+        holds, drift = solver.same_holding(va, vb)
+        line = "%s: %d of %d rooms differ, max %.6f, %d at the threshold, %d over the margin %.6f%s" % (
+            field, drift["differ"], drift["rooms"], drift["max"], drift["at_threshold"], drift["over_margin"], drift["margin"],
+            ("; worst " + ", ".join("%s %.4f" % kv for kv in drift["worst"][:4])) if drift["differ"] else "")
+        worst = (worst[0] and holds, (worst[1] + "; " if worst[1] else "") + line)
+    for doc in (a, b):
+        for r in (doc.get("rooms") or {}).values():
+            for field in HEIGHT_FIELDS:
+                r.pop(field, None)
+    if a != b:
+        return False, "fields other than the heights differ; " + worst[1]
+    return worst
+
+
 def compare(a_work, a_out, b_work, b_out, exclude=()):
-    """Proof 1: the files of two bakes (work + out), in bake order of the steps that own them; content (a .gz decompressed)."""
+    """Proof 1: the files of two bakes (work + out), in bake order of the steps that own them; content (a .gz decompressed). A heights.json
+    whose rooms' heights differ but hold (heights_hold(): threshold and margin) is HOLDS, not a difference."""
     a, b = _listing(a_work, a_out), _listing(b_work, b_out)
     differ = 0
     for rel in sorted(set(a) | set(b)):
@@ -403,8 +440,12 @@ def compare(a_work, a_out, b_work, b_out, exclude=()):
         if file_pieces.content(rel, da) == file_pieces.content(rel, db):
             print("EQUAL    %s%s" % (rel, "" if da == db else " (container differs)"))
             continue
+        held = heights_hold(rel, file_pieces.content(rel, da), file_pieces.content(rel, db))
+        if held is not None and held[0]:
+            print("HOLDS    %s: %s" % (rel, held[1]))
+            continue
         differ += 1
-        print("DIFFERS  %s: %s" % (rel, file_pieces.first_difference(rel, da, db)))
+        print("DIFFERS  %s: %s%s" % (rel, file_pieces.first_difference(rel, da, db), "" if held is None else " (" + held[1] + ")"))
     print("compare: %d files differ" % differ)
     return 1 if differ else 0
 

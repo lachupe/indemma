@@ -186,5 +186,22 @@ class OneOwner(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+class StoreCompare(unittest.TestCase):
+    """bake_store_driver compare's heights rule: heights.json holds when only the rooms' heights differ, each within the margin."""
+
+    def doc(self, floors, extra=None):
+        import json
+        return json.dumps({"schema": 1, "rooms": {k: dict({"floor": v, "core": [1, 2, 3, 4]}, **(extra or {})) for k, v in floors.items()}}).encode()
+
+    def test_heights_within_the_margin_hold_and_other_fields_do_not(self):
+        from bake import bake_store_driver as d
+        a = self.doc({"1": 10.0, "2": 5.0})
+        self.assertTrue(d.heights_hold("out/heights.json", a, self.doc({"1": 10.0 + 2 * solver.THRESHOLD, "2": 5.0}))[0])
+        self.assertFalse(d.heights_hold("out/heights.json", a, self.doc({"1": 10.0 + 4 * solver.THRESHOLD, "2": 5.0}))[0])
+        self.assertFalse(d.heights_hold("out/heights.json", a, self.doc({"1": 10.0, "2": 5.0}, {"faces": "x"}))[0])
+        self.assertFalse(d.heights_hold("out/heights.json", a, self.doc({"1": 10.0}))[0])
+        self.assertIsNone(d.heights_hold("out/world.json", a, a))
+
+
 if __name__ == "__main__":
     unittest.main()
