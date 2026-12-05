@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The bake's people and reading facts steps run on a local piece store (ADR 0256): a map or hand edit recomputes only the rooms it reaches.
+
 ## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
 
 ## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — Buildings drawn where they stand take their model from their words as every house does; in the Shire a hole only where the words say hole, burrow, bank or smial
 
 ## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
-
-## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)
