@@ -1,11 +1,14 @@
 ---
 id: "FIX.942"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Blue Mountains"
+owner: "unassigned"
+landed: "82e2eb8fe8f6 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.942 — A vertical space seated with its entrance's way past its cell claims the ways meet (vertical_entrance_smoke red)

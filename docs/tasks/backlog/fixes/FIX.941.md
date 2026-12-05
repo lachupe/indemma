@@ -1,11 +1,14 @@
 ---
 id: "FIX.941"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "4487f2f58032 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.941 — The shipped layers' mm: keys bind to a made-up map's rooms (body_scale_smoke red)

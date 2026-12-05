@@ -1,13 +1,15 @@
 ---
 id: "FIX.947"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "78da4f6c1e36 2026-12-05"
+stage: "shots"
 branch: "fix/instance-cache-1205"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.947 — instance_cache_smoke red: side pieces judged on the loader's layout before commit (PERF.54)
