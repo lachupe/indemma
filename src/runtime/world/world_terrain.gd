@@ -792,6 +792,8 @@ var _cuts_version: int = 0
 var _cuts_pushed: Array = []
 ## The window's marked rooms (LandHoles.marked_ids()) and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
 var _holes_key: Array = []
+## How many cuts the shader could not hold at the last cuts_for_shader() (cuts_dropped()).
+var _cuts_over: int = 0
 var _window: WeakRef = null
 
 ## THE one way to cut the land (the land discards inside, the shader's land_cuts): `rects` in the map's plan units (cells,
@@ -849,7 +851,19 @@ func cuts_for_shader() -> Array:
 		var world: Rect2 = all[at][1]
 		rects[at] = Vector4(world.position.x, world.position.y, world.end.x, world.end.y)
 		rounds[at] = float(all[at][2])
+	# More cuts than the shader holds: the farthest go uncut (their land drawn whole over their wells), said once per count, never
+	# dropped in silence (Fable's review of FIX.879): the nearest stay, as the camera sees them.
+	var over: int = maxi(all.size() - MOST_CUTS, 0)
+	if over != _cuts_over:
+		_cuts_over = over
+		if over > 0:
+			push_warning("WorldTerrain: %d land cuts, the shader holds %d: the %d farthest (nearest dropped %.0f m from the focus) drawn uncut"
+				% [all.size(), MOST_CUTS, over, sqrt(float(all[MOST_CUTS][0]))])
 	return [rects, rounds, mini(all.size(), MOST_CUTS)]
+
+## How many cuts the last cuts_for_shader() left out (more than MOST_CUTS): 0 when every cut is drawn.
+func cuts_dropped() -> int:
+	return _cuts_over
 
 ## Hands the cuts to the rings' materials, only when they or the land's frame changed.
 func push_cuts() -> void:
