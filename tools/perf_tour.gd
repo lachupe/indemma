@@ -14,7 +14,9 @@ extends "res://tools/long_frames_probe.gd"
 #
 # TOUR <label> leg=<name> start=<room> rooms=<walked> arrive_s settle_s steps late_steps step_median step_worst
 #   walk_fps stay_fps median p90 worst over50 over250 stay_median gpu_ms draws prims kit_ms kit_worst pipelines
-#   rss_mb swap_mb majflt io_wait_s main_cpu_s worker_cpu_s land_stage owners=<frames over 50 ms summed by top owner>
+#   rss_mb swap_mb majflt io_wait_s main_cpu_s worker_cpu_s land_stage held_median held_p99 held_worst held_over15
+#   held_over33 held_over100 owners=<frames over 50 ms summed by top owner>. held_*: how long each frame held the main
+#   thread (PERF.50, FrameBudget.held_usec()), in the walk and the stay.
 # A step's latency: from the step until the window is quiet again (HeadlessWorld.busy() false for 3 frames), or the
 # next step; a late step is one the next step came before. Headless: gpu_ms, draws and prims are 0 (nothing is drawn).
 # STAMP lines at the start and end: CPU temperature and clock, AC power, load average (a throttled run is thrown away).
@@ -84,7 +86,7 @@ func apply_preset(name: String) -> bool:
 	return true
 
 func new_stats() -> Dictionary:
-	return {"walk": [], "stay": [], "gpu": [], "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
+	return {"walk": [], "stay": [], "held": [], "gpu": [], "draws": [], "prims": [], "lat": [], "late": 0, "steps": 0, "over50": 0, "over250": 0, "owners": {},
 		"kit_usec": 0, "kit_worst": 0, "walk_s": 0.0, "stay_s": 0.0, "arrive_s": 0.0, "settle_s": 0.0, "rooms": 0,
 		"pipelines0": pipelines(), "proc0": proc_numbers(), "io0": io_total_usec()}
 
@@ -202,6 +204,10 @@ func sample(part: String) -> void:
 	var ms: float = int(last.get("frame_usec", 0)) / 1000.0
 	if not part.is_empty():
 		(_leg[part] as Array).append(ms)
+		# PERF.50: how long the frame held the main thread (FrameBudget.held_usec()), where it was measured.
+		var held: int = int(last.get("held_usec", -1))
+		if held >= 0:
+			(_leg["held"] as Array).append(held / 1000.0)
 	if _step_at >= 0:
 		_quiet_run = 0 if HeadlessWorld.busy(app) else _quiet_run + 1
 		if _quiet_run >= QUIET_RUN:
@@ -223,7 +229,7 @@ func sample(part: String) -> void:
 		(_leg["prims"] as Array).append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
 
 func merge_total(leg: Dictionary) -> void:
-	for key: String in ["walk", "stay", "gpu", "draws", "prims", "lat"]:
+	for key: String in ["walk", "stay", "held", "gpu", "draws", "prims", "lat"]:
 		(_total[key] as Array).append_array(leg[key])
 	for key: String in ["late", "steps", "over50", "over250", "kit_usec", "rooms"]:
 		_total[key] = int(_total[key]) + int(leg[key])
@@ -246,7 +252,7 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 	for owner: Variant in names.slice(0, 4):
 		owner_words.append("%s:%.0f" % [owner, float(owners[owner])])
 	var bake: Node = app.world_terrain.land_bake
-	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d owners=%s" % [
+	print("TOUR %s leg=%s start=%s rooms=%d arrive_s=%.1f settle_s=%.1f steps=%d late_steps=%d step_median=%.0f step_worst=%.0f walk_fps=%.1f stay_fps=%.1f median=%.1f p90=%.1f p99=%.1f worst=%.1f over50=%d over250=%d stay_median=%.1f gpu_ms=%.2f draws=%.0f prims=%.0f kit_ms=%.0f kit_worst=%.0f pipelines=%d rss_mb=%.0f swap_mb=%.0f majflt=%d io_wait_s=%.1f main_cpu_s=%.1f worker_cpu_s=%.1f land_stage=%d %s owners=%s" % [
 		label, name, start, int(s["rooms"]), float(s["arrive_s"]), float(s["settle_s"]), int(s["steps"]), int(s["late"]),
 		pct(s["lat"], 0.5), pct(s["lat"], 1.0), fps(s["walk"], float(s["walk_s"])), fps(s["stay"], float(s["stay_s"])),
 		pct(frames, 0.5), pct(frames, 0.9), pct(frames, 0.99), pct(frames, 1.0), int(s["over50"]), int(s["over250"]),
@@ -254,7 +260,15 @@ func print_leg(name: String, start: String, s: Dictionary) -> void:
 		int(s["kit_worst"]) / 1000.0, pipelines() - int(s["pipelines0"]), rss_mb(), swap_mb(),
 		int(proc["majflt"]) - int(proc0["majflt"]), (io_total_usec() - int(s["io0"])) / 1000000.0,
 		float(proc["main"]) - float(proc0["main"]), float(proc["workers"]) - float(proc0["workers"]),
-		int(bake.warm_stage) if bake != null else -1, ",".join(owner_words) if not owner_words.is_empty() else "-"])
+		int(bake.warm_stage) if bake != null else -1, held_words(s["held"]),
+		",".join(owner_words) if not owner_words.is_empty() else "-"])
+
+## The held times' fields of a TOUR line (PERF.50): median, p99, worst, and how many past 15, 33 and 100 ms.
+static func held_words(held: Array) -> String:
+	var counts: PackedStringArray = []
+	for mark: int in HeldMeter.OVER_MS:
+		counts.append("held_over%d=%d" % [mark, held.filter(func(value: Variant) -> bool: return float(value) > mark).size()])
+	return "held_median=%.1f held_p99=%.1f held_worst=%.1f %s" % [pct(held, 0.5), pct(held, 0.99), pct(held, 1.0), " ".join(counts)]
 
 static func pct(values: Array, share: float) -> float:
 	if values.is_empty():

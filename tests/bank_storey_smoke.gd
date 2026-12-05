@@ -13,7 +13,9 @@ extends "res://tests/test_support.gd"
 #     own reading of "beside or over in plan" (rectangles within half a cell), not by the rule's;
 #   - the river's storey is kept under the streets' key (no switch from the street down to the water), drawn from the
 #     banks' storey (the distant map's level, the highest drawn) down to its own; the street draws its own storey alone,
-#     as before; the cellar draws its storey alone.
+#     as before; the cellar draws its storey alone;
+#   - the deck over the body (WallFade.decks_over()): the bridge, a room of the banks' storey over a room of the river in
+#     plan, is seen through from the water under it and solid from the deck and from the water beside it.
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 var failed: bool = false
@@ -90,6 +92,11 @@ func drawn() -> Dictionary[String, bool]:
 		if view.visible and view.is_inside_tree():
 			found[id] = true
 	return found
+
+## Whether the room's view is seen through as a deck over the body (WallFade.update_bridge()).
+func deck_faded(id: String) -> bool:
+	var view: Node3D = app.window.views.get(id) as Node3D
+	return view != null and bool(view.get_meta("deck_faded", false))
 
 ## The test's own reading of a room's banks: the rooms of the next storey up of its frame under the open sky whose
 ## rectangle lies within half a cell of its own in plan.
@@ -173,6 +180,21 @@ func run() -> void:
 		check(window.drawn_storey == key and window.active_frame == town, "and nothing was switched: the frame is kept under the key %d" % key)
 		check(window.horizon.level == street and window.lowest_storey == river and window.storeys_drawn() == [river, street],
 			"the distant map is the banks' level (%d), drawn down to the river's (%d)" % [window.horizon.level, window.lowest_storey])
+	# The deck over the body (WallFade.decks_over(), update_bridge()): the bridge B, a room of the banks' storey drawn over the
+	# river's middle room R2 in its own cell, is seen through while the body is in R2, and solid again once it is on the deck
+	# or in water with nothing over it: from the water the deck drawn with its banks hid the body (11530 over 11595).
+	await go("t-R2")
+	var over: Array[String] = WallFade.decks_over(layout, "t-R2", window.shown_storey("t-R2"))
+	check(over.has("t-B") and WallFade.decks_over(layout, "t-R1", window.shown_storey("t-R1")).is_empty(),
+		"Over R2 stands the deck B, over R1 nothing: %s" % [over])
+	check(deck_faded("t-B") and drawn().has("t-B"), "From the water under it the deck is drawn and seen through")
+	await go("t-B")
+	check(not deck_faded("t-B") and WallFade.decks_over(layout, "t-B", window.shown_storey("t-B")).is_empty(),
+		"On the deck it is solid: nothing is over the body there")
+	await go("t-R2")
+	check(deck_faded("t-B"), "Back in the water under it, seen through again")
+	await go("t-R1")
+	check(not deck_faded("t-B"), "In the water beside it, solid again")
 	await go("t-C")
 	var cellar: Dictionary[String, bool] = drawn()
 	check(cellar.has("t-C") and not cellar.has("t-N1") and window.horizon.level == river, "The cellar draws its own storey alone: %s" % [cellar.keys()])

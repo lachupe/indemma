@@ -1518,8 +1518,8 @@ icons/Backpack.png
 icons/Bag.png
 icons/Bone.png
 icons/Book1_Closed.png
-icons/Book1_Open.png
-icons/Book2_Closed.png
+icons/Book1_Open.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+icons/Book2_Closed.png  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 icons/Bow_Wooden.png
 icons/Chalice.png
 icons/Chest_Closed.png

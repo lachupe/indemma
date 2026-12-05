@@ -147,15 +147,15 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 	return edge != null and bool(edge.way.get("mine", false))
 
 ## The doorway a way through a side that wears a wall kit of its own takes, in the same rock: the kit's own
-## archway where it has one (open_arch_kit(), the elven kits), else the family's rock with a hole in it
-## (gate_rock, as a cave's mouth) or its arch in worked stone (CaveKit.mouth_piece()). "" for a side with no kit
-## of its own, where the way kit's own piece stands in the gap instead.
-static func doorway_piece(view: MapRoomView, side: int, family: String) -> String:
+## archway where it has one (open_arch_kit(), the elven kits), else a mouth's piece (KitFace.mouth_piece(): the rock
+## with a hole in it, or the arch in worked stone), its file KitFace.way_piece()'s (`source`, CaveKit.way_source(): {}
+## where the side's answer is none). {} for a side with no kit of its own, where the way kit's own piece stands in the
+## gap instead.
+static func doorway_piece(view: MapRoomView, side: int, family: String) -> Dictionary:
 	if side >= view.side_kits.size() or str(view.side_kits[side]).is_empty():
-		return ""
-	if not view.open_arch_kit(side, family).is_empty():
-		return "gate_open"
-	return CaveKit.mouth_piece(family)
+		return {}
+	var piece: String = "gate_open" if not view.open_arch_kit(side, family).is_empty() else KitFace.mouth_piece(family)
+	return CaveKit.way_source(view.way_answer(side, family, piece), family)
 
 ## The piece for a way through a wall, or "" for the bare gap. Pure:
 ## - `family`: what the wall is built of (CaveKit.FAMILIES): dressed stone takes the arch; natural rock the rest;
@@ -202,15 +202,14 @@ static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) 
 	# plain rock, timber or stone (which would clash with the kit): the kit's own archway where it has one, else the
 	# family's rock with a hole in it. The rock wall and the way's stairs are untouched; only the gap is finished
 	# (the user, 2026-10-12: "the same rock wall, the same stairs, but just a door or a doorway").
-	var kit: String = view.side_kits[side] if side < view.side_kits.size() else ""
-	var doorway: String = doorway_piece(view, side, family)
+	var doorway: Dictionary = doorway_piece(view, side, family)
 	if not doorway.is_empty():
-		var doorway_mesh: Mesh = CaveKit.mesh(doorway, family, kit)
+		var doorway_mesh: Mesh = CaveKit.mesh(str(doorway["piece"]), str(doorway["family"]), str(doorway["kit"]))
 		var doorway_width: float = doorway_mesh.get_aabb().size.x if doorway_mesh != null else BARE_GAP
 		var doorway_box: float = clampf(along_side(view, side, float(way.get("along", 0.0))),
 			-half + doorway_width * 0.5, half - doorway_width * 0.5)
-		return {"piece": doorway, "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
-			"doorway": true, "kit": kit, "family": family, "door": str(way.get("door", "")),
+		return {"piece": str(doorway["piece"]), "gap": Vector2(doorway_box, doorway_width), "at": doorway_box,
+			"doorway": true, "kit": str(doorway["kit"]), "family": str(doorway["family"]), "door": str(way.get("door", "")),
 			"secret": bool(way.get("secret", false))}
 	var piece: String = choose(family, bool(way.get("mine", false)),
 		float(way.get("rise", 0.0)), bool(way.get("on_face", false)), float(way.get("width", 0.0)))

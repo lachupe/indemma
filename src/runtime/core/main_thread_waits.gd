@@ -13,7 +13,10 @@ extends RefCounted
 # main thread and ended by stop(); nothing where /proc is missing.
 
 const PERIOD_USEC: int = 10000
-const AFTER_USEC: int = 50000
+## Waits are read in a frame that has lasted past this: PERF.50's budget (15 ms), so a frame held past it names what
+## it waited on. The reads are this thread's, one every PERIOD_USEC (a /proc read of a few microseconds); the main
+## thread pays only take()'s lock once a frame, as before (was 50 ms until 2026-12-04).
+const AFTER_USEC: int = 15000
 ## The kernel's waits in words, by the start of their name; the first that matches.
 const WORDS: Array = [
 	["drm_syncobj", "the GPU"], ["dma_fence", "the GPU"], ["amdgpu", "the GPU"], ["i915", "the GPU"], ["xe_", "the GPU"],

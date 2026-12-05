@@ -185,7 +185,7 @@ static func open_sides(app: Node, id: String) -> Array:
 			var across: Array = layout.beside(id, side)
 			if view.boundary_styles[side] != "none" or view.open_sides[side] or Grid.SIDES[side] in view.doors:
 				continue
-			if view.bridge or reached(map, id, side, across):
+			if view.bridge or walked(id, side):
 				continue
 			# Inside a palisaded settlement drawn as a miniature its ring stands on the footprint (FEAT.201): open up to it.
 			if Settlements.palisade_inner(map, app.overlay, id, side, layout):
@@ -209,7 +209,7 @@ static func open_sides(app: Node, id: String) -> Array:
 			if gaps.any(func(gap: Vector2) -> bool: return gap.x - 0.001 <= middle and middle <= gap.y + 0.001):
 				continue
 			var across: Array = window.across_piece(id, side, piece, layout.beside(id, side))
-			if view.bridge or reached(map, id, side, across) or closed_from(app, across, back, id) or onto_water(app, id, side) \
+			if view.bridge or walked(id, side) or closed_from(app, across, back, id) or onto_water(app, id, side) \
 					or modelled_open(app, id, side, across) or not open_by_rule(app, id, side, across).is_empty():
 				continue
 			found.append([side, across])
@@ -265,13 +265,28 @@ static func hand_model_open(app: Node, id: String, side: int) -> bool:
 static func onto_water(app: Node, id: String, side: int) -> bool:
 	return bool(MapPresentation.boundary(app.catalogue, app.overlay, id, side).get("sea", false))
 
-## Whether a room across has a way into `id` by the side (a one-way way in opens the side too).
-static func reached(map: MapCatalogue, id: String, side: int, across: Array) -> bool:
-	for other: Variant in across:
-		var theirs: Dictionary = map.exits_of(str(other)).get(Grid.SIDES[(side + 2) % 4], {})
-		if MapPresentation.visible_exit(theirs) and id in theirs.get("outgoing", []):
-			return true
-	return false
+## Whether a way is walked through room `id`'s side `side`: the side stage held a corridor on its face (bake/side_frames.py ways_doc(),
+## side_ways.json.gz `ways`, FIX.833 d: every flagged way's window), its own way's or another room's way in. A one-way in opens the side,
+## whether its room stands across (a door's one-way) or not (FIX.834 batch 3: the way down off Tharbad's roof 11581 lands in the Old Tower
+## Street 11541 through its south side, the Grocery 11537 moved half a cell off it, nobody across). The stage's own fact, read once; until
+## 2026-12-04 the test listed the rooms across with an exit into `id` instead, and missed a way in from a room not beside it.
+static var _walked: Dictionary = {}
+
+static func walked(id: String, side: int) -> bool:
+	if _walked.is_empty():
+		_walked[""] = false   # read once, found or not
+		var path: String = BakeFolder.named("side_ways.json.gz")
+		if FileAccess.file_exists(path):
+			var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_bytes(path).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP).get_string_from_utf8())
+			for row: Variant in (parsed as Dictionary).get("ways", []) if parsed is Dictionary else []:
+				for face: String in str((row as Array)[0]).split("|", false):
+					_walked[face] = true
+	return _walked.has("%s:%s" % [id, Grid.SIDES[side]])
+
+## Whether the side stage's corridors were read (walked()): a bake before FIX.833 d wrote none, and every way in would read as a side left open.
+static func corridors_read() -> bool:
+	walked("", 0)
+	return _walked.size() > 1
 
 ## Whether a room across builds a closing piece of its own towards `id`.
 static func closed_from(app: Node, across: Array, back: int, id: String) -> bool:

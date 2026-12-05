@@ -1,0 +1,11 @@
+{
+  "_comment": "FIX.797 step 4: hand spaces whose family (village) and icon (house or hut) disagree, kept as the hand drew them (the icon wins, ADR 0216) until the user settles each (Coordinator 2026-12-04, option A). Rows only leave: by the user's word, or once the line agrees. tools/place_by_hand.py check --kinds; tests/test_place_by_hand.py.",
+  "known": [
+    "space:centre-of-a-village",
+    "space:middle-of-a-camp",
+    "space:secluded-village",
+    "space:the-burned-down-village",
+    "space:the-inn-at-the-last-bridge",
+    "space:trail-to-a-farm-2"
+  ]
+}

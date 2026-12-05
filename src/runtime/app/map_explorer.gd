@@ -392,7 +392,8 @@ func _ready() -> void:
 	contexts.map.host_starting = func() -> bool: return loading or not startup.is_settled()
 	contexts.map.host_world_ready = func() -> bool:
 		# No run in progress: none begun (nothing to wait for), or settled, a failed load included.
-		return not loading and not startup.is_active() and startup_watch.warmup.done()
+		# ADR 0242 item 9: the warm-up holds Play only while it compiles (ShaderWarmup.holds_play()); a warm start's pass runs on.
+		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.ui.combat = combat
