@@ -26,7 +26,7 @@ import zlib
 
 TABLE = "edge_table"
 KINDS = ("edge", "door", "side_row", "frame", "world_moved", "model", TABLE)
-SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "sides")
+SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides")
 
 
 class NoRoomKey(ValueError):
@@ -68,8 +68,6 @@ def _face(face, K):
 
 
 def split(table, keys):
-    """{(kind, key): value} of the table (the module's kinds). Raises NoRoomKey for an id with no room key, ValueError for a table
-    that is not the edge step's (a section missing or unknown, two edges on one key, a side row of no edge)."""
     if set(table) != set(SECTIONS):
         raise ValueError("edge table: sections %s, expected %s" % (sorted(table), sorted(SECTIONS)))
     K = _key_of(keys)
@@ -101,6 +99,7 @@ def split(table, keys):
     put(TABLE, "order", order)
     put(TABLE, "kit_table", table["kit_table"])
     put(TABLE, "models_inside", table["models_inside"])
+    put(TABLE, "houses", table["houses"])
     put(TABLE, "unplaced", table["unplaced"])
     put(TABLE, "meta", {"schema": table["schema"], "rooms": table["rooms"], "sides_schema": table["sides"]["schema"]})
     if set(table["sides"]) != {"schema", "rows"}:
@@ -109,7 +108,6 @@ def split(table, keys):
 
 
 def table_of(pieces, keys):
-    """The table (a dict) from its pieces: the inverse of split()."""
     one_room_a_key(keys)
     ids = {k: str(i) for i, k in keys.items()}
 
@@ -138,7 +136,7 @@ def table_of(pieces, keys):
             "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
             "world": {room_of(k): v for k, v in by["world_moved"].items()},
             "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
-            "sides": {"schema": meta["sides_schema"], "rows": rows}}
+            "houses": table["houses"], "sides": {"schema": meta["sides_schema"], "rows": rows}}
 
 
 def text(table):
