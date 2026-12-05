@@ -212,6 +212,7 @@ WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:
 DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
 HINGES = ("a", "b")
 OPENING_SHAPES = ("arch", "square", "open")     # WayOpening.ARCH, SQUARE, OPEN
+MODEL_SEAT_BY = "bake/side_pieces.py:face_walls(): the seat face is held by a model, which draws its own door (FIX.922 slice 5, A1)"
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -272,6 +273,13 @@ def set_walls(doc, answers):
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
             leaf["hinge"] = hinge
+            seat = str((faces.get(hinge) or {}).get("wall") or "")
+            if seat.startswith("model:") and row.get("drawer") == "way_object":
+                # FIX.922 slice 5 (A1, Fable 2026-12-05): a way whose seat a model holds (face_walls(): a way-in model, a miniature, an icon,
+                # a gem, a way walked through a house) is drawn by that model, its own door: WayObject draws no leaf there, and nothing
+                # sizes one (the edge step's drawer_of() runs before the stage and cannot know; this is the stage's answer, written once)
+                row["drawer"] = seat
+                row.setdefault("by", {})["drawer"] = MODEL_SEAT_BY
         changed += json.dumps(row, sort_keys=True) != before
     return changed
 

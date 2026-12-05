@@ -66,6 +66,41 @@ shipped rows (expected: the unowned ways only, slice 2 takes them to 0).
   on the meshes (MEASURE 0.1).
 - The ratchet ceiling stays 1904 until a measurement shows it lower; lowering it after the bake is the Coordinator's.
 
+- Fable's decisions on slice 5's two open calls (2026-12-05, the user away; recorded as Fable's, copied whole from <storage>/coordinator/FABLE-DECISIONS-922-r2.md):
+  Read: FIX.922 "Slice 5" on origin/wide10/doorfit-r2, FIX.907 (seat rules, face.wall owner), FIX.928 (a door needs both faces).
+  Not run or probed: decided from the records only.
+
+  ## (A) Way-in model faces (101674 N, 9083 N, 15689 S, 13235 W): A1, the model draws its own door
+
+  - Decision: the drawer is "model:<space>"; WayObject draws no leaf there; the misfit check does not measure it.
+  - Why: the side stage already holds these faces as "model" (entrance type "model"), FIX.907's seat check counts "a model seat
+    counting closed", and the owner rule gives a miniature or instance the ownership. A2 would add a second measurer of a doorway
+    the record does not even name: two deciders again.
+  - Conditions for Cities:
+    1. One decider: WaySides.drawer_of() reads the stage's held "model" from the record and decides nothing itself; WayObject's
+       leaf path for such a way is removed, not skipped by a special case. A forbid plus a contract test (a way held "model" has
+       no WayObject leaf).
+    2. The misfit check counts these ways as "model-drawn" in its output, so they stay visible, not silently dropped.
+    3. The model must really show a doorway on that face and the player must walk through it, not through its wall. 13235 W
+       (walked through the hut model) is not closed by A1 alone: turn or re-seat the model, or file a model request. No
+       WayObject leaf as a patch.
+    4. The shut or open state stays readable from the way's marker (PortalIcon reads the way), since the model's door does not move.
+
+  ## (B) Leaf ways with nothing laid on the side (6 ways): no leaf in nothing; the line's owner lays the seat course
+
+  - First, for all six: apply FIX.928. A door flagged on one face of a two-way side is no door (the user: "there is no door,
+    for sure") and leaves the list. Only what remains needs a seat.
+  - Rings not laid (117094 W hedge, 1919 N fence): the ring lays its course with the gap and the cut (gate_cut(), as for the
+    four laid ring gates). Why: FIX.907 "the seat's side always closes; an unlaid seat course is a T8 failure".
+  - City keys (115146 N, 115198 S, 13228 E): the city's own wall lays the course and carries the opening. Same rule; the city
+    holds the key, so the city is the owner.
+  - Interface (15547 E): seat rule (2), the face with a wall of its own or whose side closes; if neither city face closes, it is
+    composed as a land way (side_pieces.land_way_course()), the existing path, no new one.
+  - Not allowed: dropping the leaf (FIX.907, Fable 12-04: keep the door, "a shut door stops the player in MUME"), a leaf
+    standing free, or WayObject inventing an opening.
+  - Conditions for Cities: leaf_seat_ratchet most.unseated stays 0 and T8 stays a failure, not relaxed; if a ring cannot be laid
+    in this slice, the way is a named hold with its ticket, not a quiet skip; measure the six on a world copy before handing over.
+
 ## Handoff / resume
 
 Updated: 2026-12-05
@@ -127,3 +162,25 @@ Slice 5 (2026-12-05, branch wide10/doorfit-r2; the 15 misfits on the landed bake
 - Model request filed: docs/model-requests.md `module:house-doorway-per-kit` (P1).
   Waits on model: module:house-doorway-per-kit
 - Not run: the Godot smokes (a quiet window); the count on a world copy (not asked).
+- Slice 5, Fable's decisions applied (same branch):
+  - (A) A1: set_walls() (way_records.py, the one writer of the stage's answers into the rows) gives a leaf way whose seat a model holds the
+    model's drawer ("model:<space>", by.drawer MODEL_SEAT_BY); WayObject draws only drawer "way_object", so no leaf of its own there and no
+    special case. WaySides.drawer_of() runs in the edge step, before the stage, and cannot read its held "model": the stage's answer is
+    written after it, once (Fable's "drawer_of() reads the held model" taken as: one decider of this case, the stage's). On the landed bake
+    17 leaf ways have a model seat (13 of them with an opening today). tools/door_fit.py report() names them "model-drawn"; a forbid on a
+    third writer of a row's drawer; contract test tests/test_door_fit.py ModelSeat.
+  - (A) open: condition 3, the model shows a doorway on that face and the player walks through it (13235 W through the hut model; the 17
+    ways' models): needs a look in Godot; a model that shows none gets turned or re-seated by its rule, or a model request. Condition 4 (the
+    way's marker shows shut or open, PortalIcon): not checked yet.
+  - (B) FIX.928 applied to the six first: none is a one-face door (117094, 115146, 115198, 13228, 15547: DOOR on both faces; 1919: no DOOR
+    flag on either face, a legend home's door, LegendHomeWay.is_door()). The global FIX.928 rule is that ticket's (not implemented here).
+  - (B) rings: a hedge, fence or low-wall ring's gate now lays its course with the way's gap (it laid nothing: 117094 Bree's hedge, 1919's
+    fence) where the city holds the key, and the gap is the opening (city_ring.course_cut(), open, as tall as the course); a ring gate in
+    the apart path (stone and course) now reaches cut_of() too (the slice's first gate_cuts took only owned keys). Nothing stood: no cut,
+    the way stays "unowned" in the report (no leaf invented, T8 not relaxed).
+  - (B) interface: a door's way is never the interface's (side_city.interface_keys()); the side pass composes it as any land way
+    (side_kits.decide() None: its course and gap), and its entrance row is the opening (15547 E).
+  - (B) open: the city keys 115146 N, 115198 S, 13228 E (held by the city, no ring row): "the city's own wall lays the course and carries
+    the opening" is not built in this slice; they stay "unowned" in the report, named here (a hold of this ticket).
+  - Measure: run_df.sh in the storage scratch folder doorfit-r2 (edge step on a world copy, the coarse marks merged, the side stage, door_fit report on
+    the 15 ways); waits for the Coordinator's word (Godot).

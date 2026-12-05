@@ -51,6 +51,55 @@ class Rule(unittest.TestCase):
         self.assertEqual(list(door_fit.misfits(rows, {k: edge for k in rows})), ["k"])
 
 
+class ModelSeat(unittest.TestCase):
+    """Slice 5, A1 (Fable, 2026-12-05): a way whose seat a model holds is drawn by that model; WayObject draws no leaf there (the contract:
+    set_walls() gives the row the model's drawer), and the report names it "model-drawn"."""
+
+    def test_a_way_whose_seat_a_model_holds_has_no_way_object_leaf(self):
+        from bake import way_records
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
+               "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
+        doc = {"sides": {"rows": {key: row}}}
+        way_records.set_walls(doc, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6}, "b": {"wall": "none", "depth": 0.0}},
+                                          "hinge": "a"}})
+        self.assertEqual(row["drawer"], "model:space:hut")
+        self.assertFalse(door_fit.leaf_row(row), "WayObject draws no leaf in a model's way")
+        self.assertEqual(door_fit.misfits({key: row}, {}), {})
+        self.assertEqual(door_fit.report({key: row}, {}), {key: door_fit.MODEL_DRAWN})
+
+    def test_a_seat_in_a_wall_keeps_way_object(self):
+        from bake import way_records
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "way_object", "kind": "door", "leaf": {"kind": "plank", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1"}, "b": {"room": "2"}}}
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "kit", "depth": 0.6},
+                                                                                "b": {"wall": "model:space:hut", "depth": 0.6}}, "hinge": "a"}})
+        self.assertEqual(row["drawer"], "way_object")
+
+
+class NoLeafInNothing(unittest.TestCase):
+    """Slice 5, B (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course")."""
+
+    class P:
+        def __init__(self, h):
+            self.h = h
+
+    def test_a_course_rings_gate_cuts_the_gap_as_tall_as_its_course(self):
+        from bake import city_ring
+        self.assertEqual(city_ring.course_cut([self.P(1.1), self.P(1.6)], 2.6), {"width": 2.6, "height": 1.6, "shape": "open"})
+        self.assertIsNone(city_ring.course_cut([], 2.6), "nothing stood: no seat, no opening (the way stays unowned, never a leaf in nothing)")
+
+    def test_a_doors_way_is_never_the_interfaces(self):
+        from unittest import mock
+        from bake import side_city
+        edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
+        with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
+                mock.patch.object(side_city, "city_keys", return_value=set()):
+            self.assertEqual(side_city.interface_keys({"rooms": {}}, edges), {"3:east|4:west"})
+
+
 class Cut(unittest.TestCase):
     """Slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written into the row once
     (way_records.set_walls()); the window and the leaf follow it. No entrance row: no cut, the folk's door stays."""
@@ -117,7 +166,8 @@ class Ratchet(unittest.TestCase):
         with open(os.path.join(ROOT, "tests", "door_fit_ratchet.json")) as handle:
             most = json.load(handle)["most"]["misfits"]
         found = door_fit.misfits(rows, by_key)
-        self.assertLessEqual(len(found), most, sorted(found.items())[:10])
+        drawn = [k for k, why in door_fit.report(rows, by_key).items() if why == door_fit.MODEL_DRAWN]
+        self.assertLessEqual(len(found), most, "%s; model-drawn (no leaf of WayObject's): %d" % (sorted(found.items())[:10], len(drawn)))
 
 
 

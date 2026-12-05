@@ -531,6 +531,13 @@ def gate_cut(row, kind, wide, k):
     return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
 
 
+def course_cut(pieces, wide):
+    """FIX.922 slice 5: the opening a hedge, fence or low-wall ring's gate cuts: the way's gap `wide`, as tall as the tallest piece of the
+    course laid beside it, open to the top; None where nothing stood (no seat: the way stays unowned, a T8 failure, never a leaf in nothing)."""
+    tall = max((float(p.h) for p in pieces if float(getattr(p, "h", 0.0) or 0.0) > 0.0), default=0.0)
+    return {"width": round(float(wide), 2), "height": round(tall, 2), "shape": "open"} if tall > 0.0 else None
+
+
 def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_rooms=1, chain=(), roofs=frozenset()):
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `chain`: the gate's room and the rooms inward along its way, `roofs` the
@@ -547,7 +554,17 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             far = row["out"] * (OUT * k + row["front"][2])
             legs = ((g.xy(0.0, off), g.xy(0.0, far), (-g.dx, -g.dy)), (g.xy(0.0, far), g.xy(g.L, far), out), (g.xy(g.L, far), g.xy(g.L, off), (g.dx, g.dy)))
             return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b))], ways, ground)
-        return [] if row["gate"] else clear(lay_course(P, e, g, kind, out, off, ground), ways, ground)
+        ps = clear(lay_course(P, e, g, kind, out, off, ground), ways, ground)
+        if row["gate"]:
+            # FIX.922 slice 5 (B, Fable 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"): a hedge, fence or low-wall
+            # ring's gate is its course with the way's gap (clear() keeps the way's corridor), and that gap is the way's opening (course_cut());
+            # it laid nothing before (Bree's west gate 117094, 1919's fence), so the leaf stood in nothing. place_rings() takes it only where
+            # the city holds the key (nobody else lays it).
+            from bake import side_checks as chk
+            own = [w for w in ways if w.get("key") == e["key"]]
+            wide = max(float(own[0].get("w") or 0.0) if own else 0.0, chk.CLEAR_WAY * k)
+            row["cut"] = course_cut(ps, wide)
+        return ps
     reach = [OUT if t > 0 else min(OUT - MODULE[PALISADE if kind == PALISADE else STONE][3] / 2.0, INWARD_MOST) if t < 0 else 0.0 for t in ends]
     lo, hi = -ends[0] * reach[0] * k, g.L + ends[1] * reach[1] * k      # outwards: to the corner of the two lines; inwards: into the body of the run it meets
     spans, pieces = [(lo, hi)], []
@@ -954,6 +971,8 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
             result["laid"].append(key)                           # the side pass's own course of the town's stated edge stands on the side (side_compose.town_courses());
                                                                   # the side's main piece one of the course's: a field edge's rocks with a few mounds is no hedge (Bree 117619 N, m1115bb)
             continue
+        if row["kind"] in COURSE and row["gate"] and key not in city:
+            continue                                         # FIX.922 slice 5: a course ring's gate the side pass lays itself (its field-gate posts)
         if key in city or row["gate"] or row["roofed"] or own_closure(e) and ringed(world, row["room"]) or held.get(key) == "model" or row["kind"] in COURSE \
                 or any(side_houses.is_row_piece(p) for p in own_stones):      # FEAT.271 1b: a town side's row of houses stays, the ring behind its backs
             if before:                                       # a way's ring (its flanks and its gate, beside whatever draws the way itself) and the ring behind a building's own wall

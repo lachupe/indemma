@@ -4180,6 +4180,7 @@
    "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of()",
    "readers": [
     "bake/city_ring.py",
+    "bake/side_city.py",
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/steps/bake_edges.gd",
@@ -4296,6 +4297,20 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.922 slice 5 (F1b): bake/side_kits.py kept its own table of the looks' doorway sizes keyed by the modelled look (a copy of WayOpening.LOOK_MODELS); the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file()) and the stage measures that"
+    },
+    {
+     "pattern": "^[^#]*\\[\\s*[\"']drawer[\"']\\s*\\]\\s*=",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (A1, Fable 2026-12-05): who draws a way's leaf is written by the edge step (WaySides.drawer_of()) and, after the side stage, by way_records alone (set_walls(): a seat a model holds is the model's, its own door; ring_gates()); no third writer, and no leaf of WayObject's in a model's way by a special case"
     }
    ],
    "guards": [

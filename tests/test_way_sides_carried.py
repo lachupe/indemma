@@ -30,9 +30,9 @@ def section(name):
 def gem_drawn(decided, carried):
     """Whether `carried` differs from `decided` only by the one change take_in() may write: a way_object row given to a ringed gem
     (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer)."""
-    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith(way_records.GEM_DRAWER):
-        return False
-    if (carried.get("by") or {}).get("drawer") != way_records.GEM_BY:
+    gem = str(carried.get("drawer", "")).startswith(way_records.GEM_DRAWER) and (carried.get("by") or {}).get("drawer") == way_records.GEM_BY
+    seat = str(carried.get("drawer", "")).startswith("model:") and (carried.get("by") or {}).get("drawer") == way_records.MODEL_SEAT_BY
+    if decided.get("drawer") != "way_object" or not (gem or seat):      # or set_walls()'s: a seat a model holds (FIX.922 slice 5, A1)
         return False
     strip = lambda r: {k: ({x: y for x, y in v.items() if x != "drawer"} if k == "by" else v) for k, v in r.items() if k != "drawer"}  # noqa: E731
     return strip(decided) == strip(carried)
