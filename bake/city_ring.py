@@ -554,7 +554,10 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             far = row["out"] * (OUT * k + row["front"][2])
             legs = ((g.xy(0.0, off), g.xy(0.0, far), (-g.dx, -g.dy)), (g.xy(0.0, far), g.xy(g.L, far), out), (g.xy(g.L, far), g.xy(g.L, off), (g.dx, g.dy)))
             return clear([p for a, b, o in legs for p in lay_course(P, e, g, kind, o, 0.0, ground, (a, b))], ways, ground)
-        ps = clear(lay_course(P, e, g, kind, out, off, ground), ways, ground)
+        laid = lay_course(P, e, g, kind, out, off, ground)
+        ps = clear(laid, ways, ground)
+        if laid and not ps and clear(laid, [w for w in ways if not w.get("bridge")], ground):
+            row["bridge_held"] = True                             # every stone stood in a bridge's way (T9): the bridge's exception, not "no ground"
         if row["gate"]:
             # FIX.922 slice 5 (B, Fable 2026-12-05: "no leaf in nothing; the line's owner lays the seat course"): a hedge, fence or low-wall
             # ring's gate is its course with the way's gap (clear() keeps the way's corridor), and that gap is the way's opening (course_cut());
@@ -967,7 +970,7 @@ def place_rings(P, R, stones_of, world, city, held, why, counts, extra=None):
         before, ps, g = R["stones"][key]
         own_stones = stones_of(key)
         if not before and (row.get("wet") or row["kind"] in COURSE and not row["gate"]):
-            row["why"] = "water" if row.get("wet") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
+            row["why"] = "water" if row.get("wet") else "bridge" if row.get("bridge_held") else "no ground"      # the ring's whole line lies in the water, or no piece of its course found footing: the land's fact, no exception of the words
             continue
         if row["kind"] in COURSE and not row["gate"] and (Counter(str(p.mesh) for p in own_stones if not str(p.mesh).startswith("kit:")).most_common(1) or [("",)])[0][0] in {str(p.mesh) for p in before} if before else False:
             result["laid"].append(key)                           # the side pass's own course of the town's stated edge stands on the side (side_compose.town_courses());
