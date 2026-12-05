@@ -107,7 +107,7 @@ def layout_views(catalogue):
                                       "side_door": [False] * 4, "door_only": [""] * 4, "outer_portal": [""] * 4,
                                       "inner_footprint": [False] * 4, "side_models": [], "incoming": [], "steps": steps, "paths": [],
                                       "under": [], "level": [], "deck_over": "", "under_bridge": "", "river_under": "", "deck_banks": [],
-                                      "flow": [0.0, 0.0], "by_cell": True,
+                                      "flow": [0.0, 0.0], "by_cell": True, "edge_rooms": [[list(b)] for b in beside],
                                       "cell_rooms": [rid if (a, b) == (0, 0) else next(iter(catalogue.cells.get((x + a, y - b, z), [""])))
                                                      for b in (-1, 0, 1) for a in (-1, 0, 1)]}
     views["meta"] = {"paths_drawn": True}
@@ -179,6 +179,21 @@ class Rules(unittest.TestCase):
         facts.room_of(self.w, "2")
         found = reads.end()
         self.assertTrue({"1", "2", "3"} <= found)
+
+    def test_a_secret_door_is_hidden_until_found_and_its_way_crosses_inside_the_side(self):
+        from bake.sides import side_records
+        w = world(self.tmp)
+        west = w.catalogue.rooms["9"]["exits"]["west"]
+        west["flags"] = list(west["flags"]) + ["DOOR"]
+        west["door_flags"] = ["HIDDEN"]
+        held = side_records.side_records(w, "9")
+        self.assertEqual(held["found"][0]["targets"], ["7"])
+        self.assertEqual(held["found"][0]["partner"], "7")
+        self.assertEqual(held["hidden"][0]["targets"], [])
+        self.assertEqual(held["secrets"][0], [["9", "west"]])
+        for side, record in list(enumerate(held["found"])) + list(enumerate(held["hidden"])):
+            middle = 0.0 if side % 2 == 0 else 41.0
+            self.assertTrue(middle - 0.5 <= record["along"] <= middle + 0.5)
 
     def test_memo_gives_its_reads_again(self):
         from bake.room_facts import facts
