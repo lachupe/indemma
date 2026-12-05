@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "wide7/caves-arrow"
 ---
 
 # FIX.931 — A way's arrow stands under a cave shell's top (the closed shell raised it over 6 arrows)
@@ -33,11 +35,19 @@ Rule test; tools/vertical_ways_census.py on the baked world; quick_gate.
   jagged boulders, hole, clearance -1.91), 115686, 115782, 115842 (Dol Guldur: slope -2.23, stairs -1.33, stairs -2.21), 14554 (natural
   entryway, slope -2.15), 60833 (Dunland, hole -0.68). Notes in storage/caves/wide6/FIX930.md.
 
+- Cause (2026-12-05): all 6 are ways down whose arrow stands 0.18 to 0.25 units past the way's opening (hole_box()); 5 of them lie
+  under the rock's rim (rim_cap), and 60833 under the floor. The shaft's cut (ways.cut_shafts() over shaft_boxes()) opens only the
+  opening's box, so the closed shell's rim stood over the arrow. Fix: ways.arrow_boxes() cuts the rim and cap (ARROW_PARTS) within
+  ARROW_CLEAR round each shown way down's arrow, and leaves the ground under it; the boxes are declared openings to the hole check.
+- Dry run of the shell step, Dol Guldur alone (storage/caves/wide6/dry-dg): 0 holes, 2 folds as before; the census over it gives
+  arrow_buried 0 for 115686, 115782 and 115842 (3 before).
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (Europe)
-Commit: none
-Implemented: nothing yet (filed).
-Validation: none.
-Next action: after FIX.930 slice 2: read 115782 in the shell and the records, then find which writer moved.
+Commit: wide7/caves-arrow
+Implemented: ways.arrow_boxes() and the cut in step.built_parts(); rule test in tests/test_cave_shell_ways.py.
+Validation: tests/test_cave_shell_ways.py 25 passed; the Dol Guldur dry run as above. 60833 (under the floor, not the rim) is not covered
+by this cut: see after the bake.
+Next action: gate, hand over; after the bake, the census's arrow_buried and 60833.
 Blockers / unverified: none.
