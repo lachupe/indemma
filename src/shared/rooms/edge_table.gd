@@ -127,11 +127,6 @@ static func inside_models(catalogue: MapCatalogue, overlay: MapOverlay, models: 
 			out.append(str(room))
 	return out
 
-## The stamp of an edges file: the sha256 of its bytes, "" where there is none. A door patch (bake/edge_patch.py) made over one file is
-## laid over that file alone (a new release bake supersedes it).
-static func base_of(path: String) -> String:
-	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
-
 ## `data` without the fields EdgeWay.from_dict() fills by default (empty, false, "none") and the evidence: the file stays small.
 static func compact(data: Dictionary) -> Dictionary:
 	var kept: Dictionary = {}

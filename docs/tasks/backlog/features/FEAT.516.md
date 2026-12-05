@@ -61,6 +61,13 @@ one slot, 4 runs at B, 3 at C). Then the whole Python suite vs origin/main; quic
   (the owner) and ignores coarse_bodies.MARKS only (imported, no copy); `--map` is required. S1 tools/edges_proof.py has no proof 1
   (the old --out is gone; default 2,3,4). S2 two map ids on one room key stop split/join. S3 the step checks join(split(emit)) ==
   the emit's bytes every run (NotTheEmit, exit 1).
+- The user, 2026-12-05, verbatim: "Retire it" (the door re-bake with the props editor's door hook). Done on this branch: deleted
+  tools/door_rebake.sh, bake/edge_patch.py (+ tests/test_edge_patch.py, tests/fixtures/door_patch_pair.json), bake/side_refit.py and
+  `side_compose refit` (+ its tests), src/runtime/features/edit/door_rebake.gd and the hook in OverlayDocument (save, rebase, poll),
+  the client's patch layer (EdgeWays.lay_patch(), lay_refit(), refit_header(), patched_faces(), PATCH_PATH, use_baked()'s patch
+  path; SidePieces.look_of()'s refit), EdgeTable.base_of(), tests/door_rebake_smoke.gd, tests/test_door_rebake_sh.py. A door edit
+  takes effect at the next bake. Forbid: tests/test_transform_edges.py (ratchet 0). ADR 0257 D8 superseded. The decisions above about
+  door_rebake.sh / edge_patch (kept, F1) are history.
 - Evidence: storage bake-model/SLICE2-STATE.md (proof output, SHAs).
 
 ## Handoff / resume

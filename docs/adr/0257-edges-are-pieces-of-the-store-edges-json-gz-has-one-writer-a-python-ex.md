@@ -4,6 +4,10 @@ Date: 2026-12-05   Decided by: the user (Fable's decisions D1-D11 while the user
 Tags: bake, architecture, store, edges   Tickets: FEAT.516
 
 ## The user's words
+> Retire it
+
+(2026-12-05, to the coordinator's question: delete the door re-bake together with the props editor's door hook.)
+
 > Consult with fable and implement this switch, please. Be careful, but persistent
 
 > results do not have to know which inputs exactly caused them
@@ -34,11 +38,13 @@ reach breaking on run order and on untracked inputs; FIX.924-928 are about to ch
   so the export is byte-equal. An id with no room key stops the step.
 - **D6** The kit facts stay inside the edge record (no kind of their own yet).
 - **D7** The edges' order is one piece (`edge_table/order`), not a number in each edge (one insertion would change every later edge).
-- **D8** The door patch is a difference of two tables, not a reach: tools/door_rebake.sh runs the producer whole with the hand
-  overlay, bake/edge_patch.py marks the emit as the land bake marks the kept file (the gem fronts, bake/gem_fronts.py apply(); Fable's review of slice 2, F1) and gives every face whose edge or door differs from the kept file (the coarse marks ignored, coarse_bodies.MARKS). Exact by
-  construction, also when a room moved. It does not touch the store. The patch's `base` (sha256 of the kept file) stays: it is the
-  client's check, not a map hash (FIX.936 later). Kept, not deleted: the props editor's save still calls it (DoorRebake from
-  OverlayDocument); only the geometry editor was retired (FEAT.364). Cost: about 4 minutes instead of 2.3.
+- **D8 (superseded the same day by the user: the door re-bake is retired).** Fable's D8 kept the props editor's door re-bake as a
+  difference of two tables (tools/door_rebake.sh, bake/edge_patch.py). Asked whether to delete it with the props editor's door hook,
+  the user answered: "Retire it". Deleted: tools/door_rebake.sh, bake/edge_patch.py, bake/side_refit.py (its entrances' refit) and
+  `side_compose refit`, DoorRebake and its hook in OverlayDocument's save, the client's patch layer (EdgeWays.lay_patch(),
+  lay_refit(), refit_header(), patched_faces(), PATCH_PATH, the patch path of use_baked()), EdgeTable.base_of(), their tests. A door
+  edit takes effect at the next bake. tests/test_transform_edges.py forbids a door patch path coming back (ratchet 0). With it goes
+  the one input stamp this branch still wrote (the patch's `base`).
 - **D9** Equality is judged on the decompressed bytes; the .gz bytes are checked and reported (they depend on the zlib build).
 - **D10** The file names stay: bake/steps/bake_edges.gd, tools/edges_bake.sh, the step's title "edges".
 - **D11** The release probe stays: bake/stale.py's hold-by-content is the bake's one freshness answer; the probe now also updates
@@ -63,7 +69,7 @@ the sides() pass are separated (the producer now prints its parts' times) and sp
 - The step's output is byte-equal to the producer's own file (tools/edges_proof.py, proof 1 at commit B) and checks it every run:
   join(split(emit)) must be the emit's bytes, else the step stops. Two map ids on one room key stop it too; each bake pays the ingest and the put
   of about 125,000 pieces (about 45 s cold, less when few change) and the store grows by the table (about 0.5 GB a checkout).
-- The door re-bake takes the whole edge step (about 4 minutes instead of 2.3) and is exact where a room moved.
+- No door re-bake: a hand door edit shows after the next bake.
 - A preview of an edge change runs the whole step (no `--rooms`).
 
 ## Sources

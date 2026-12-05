@@ -598,15 +598,12 @@ func under_tower(ways: EdgeWays, id: String, side: int) -> bool:
 	var key: String = key_of(ways, id, side)
 	return not key.is_empty() and tower_ways.has(key)
 
-## The bake's fitted look of the entrance on room `id`'s side `side` (the row's 5th element, or a door re-bake's refit of it: frame, leaf, material, leaf_size [w, h] or []
+## The bake's fitted look of the entrance on room `id`'s side `side` (the row's 5th element: frame, leaf, material, leaf_size [w, h] or []
 ## for the leaf's own size; FEAT.217), {} where the side has no entrance or the row is an older bin's of four.
 func look_of(ways: EdgeWays, id: String, side: int) -> Dictionary:
 	var key: String = key_of(ways, id, side)
 	if key.is_empty():
 		return {}
-	var refit: Variant = ways.refit_header(key) if ways != null else null
-	if refit is Dictionary:
-		return refit
 	if not draws(key) or not entrances.has(key):
 		return {}
 	var row: Array = entrances[key]

@@ -9,8 +9,7 @@ extends SceneTree
 #
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
 #
-# --overlay: a hand overlay laid over the shipped layers (tools/door_rebake.sh: the door patch is the difference to the kept file,
-# bake/edge_patch.py). Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
+# --overlay: a hand overlay laid over the shipped layers. Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
 # today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
 
 func _initialize() -> void:
@@ -50,6 +49,7 @@ func run() -> void:
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
 	# ... and its lone pools, which the floor draws: no body of the frame's land (MAPEDIT.799).
 	WaterRooms.mark_pools(laid.catalogue, laid.overlay, table["frames"])
+	mark_fronts(laid.catalogue.layout, table["frames"])
 	# The world's rooms drawn off their MMapper cell (FIX.411): where the land's side passes lay their sides.
 	table["world"] = FrameGeometry.world_moved(laid.catalogue)
 	# The rooms drawn as a building model (a hut, a hand's house): the model is their walls, the side bake lays none (side_small.model_rooms()).
@@ -94,3 +94,17 @@ func run() -> void:
 		(table["doors"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0, times["load"], times["table"],
 		times["facts"], times["checks"]])
 	quit(0)
+
+## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
+## not lead from its room into the space (a space with no way in, its front across its way out, SpaceEntries.resolve_entry(); or none at
+## all): bake/mouth_choice.py drawn_table() gives such a front the word `none` (the user, MAPEDIT.83: "Remove the instance 'entrance',
+## its a one way out. This may be a general rule btw"), so every front the game draws has its word (fact wayin.drawn).
+static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
+	for space: StringName in layout.frames.spaces:
+		var way: Dictionary = layout.front_way(space)
+		var room: String = str(way.get("room", ""))
+		if room.is_empty() or not frames.has(str(space)) or not layout.rooms.has(room):
+			continue
+		var direction: String = str(way.get("dir", ""))
+		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
+		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}

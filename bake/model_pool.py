@@ -64,8 +64,10 @@ def piece_storeys(piece, recs=None):
 
 
 def fitting(pool, storeys, recs=None):
-    """Of `pool`, the pieces a place of `storeys` storeys may take: those no taller in storeys, else the lowest (DoorLook.fitting(), its
-    mirror; FIX.797 step 3). `storeys` 0 or less: not known, the whole pool."""
+    """Of `pool`, the pieces a place of `storeys` storeys may take: those no taller in storeys, else the lowest (FIX.797 step 3). The filter
+    of every bake pick (pick(): building_fronts' towers, gates, ruined and burned houses, by the place's storeys, entrance_fronts.levels()),
+    as DoorLook.fitting() is of the game's way-in pick: one rule, both held to tests/fixtures/pool_fitting.json (DoorLook.fit_by()).
+    `storeys` 0 or less: not known, the whole pool."""
     if storeys <= 0 or not pool:
         return list(pool)
     least = min(piece_storeys(p, recs) for p in pool)

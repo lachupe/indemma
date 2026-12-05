@@ -34,7 +34,7 @@ from bake import edge_pieces, paths, transform, transform_edges, transform_peopl
 from bake.store import Store  # noqa: E402
 
 MOVED = "11998"
-LIMIT = 600            # seconds: a Godot run over 10 minutes is killed and reported (stop rule 5)
+LIMIT = 1200           # seconds: the slot's wait (minutes beside a bake) plus a Godot run of 4-6; past this it is killed and reported
 failures = []
 
 

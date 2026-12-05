@@ -330,6 +330,18 @@ static func way_mesh(piece: String) -> Mesh:
 ## a look's doorway ("look/<look>/gate") is the side's family's arch, which RoomMaterials.dress_walls() dresses in the look; a pack's is that
 ## pack's family's. The mesh is of the piece the file is (`of`: a mouth in a kit with a doorway of its own is that doorway, "gate"; a doorway
 ## the room builds itself, "client", is the arch).
+## The mesh of the doorway piece `source` (way_source()) names: a wall kit's piece drawn from the record's own file (KitFace.doorway() chose it,
+## a ruin's variant included, FIX.922 F4: no second pick here by the edge), else mesh() of its piece and family.
+static func doorway_mesh(source: Dictionary) -> Mesh:
+	var kit: String = str(source.get("kit", ""))
+	var file: String = str(source.get("file", ""))
+	var piece: String = str(source.get("piece", ""))
+	var family: String = str(source.get("family", DEFAULT_FAMILY))
+	if kit.is_empty() or file.is_empty() or WallKitRule.base(kit) != family or "res://assets/%s.glb" % file == WallKitRule.path_of(kit, piece):
+		return mesh(piece, family, kit)
+	var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file.trim_prefix("wallkits/")], "res://assets/%s.glb" % file)
+	return varied if varied != null else mesh(piece, family, kit)
+
 static func way_source(doorway: Dictionary) -> Dictionary:
 	var file: String = str(doorway.get("file", ""))
 	var piece: String = str(doorway.get("of", ""))
@@ -337,7 +349,7 @@ static func way_source(doorway: Dictionary) -> Dictionary:
 		return {}
 	var kit: String = str(doorway.get("kit", ""))
 	if not kit.is_empty():
-		return {"piece": piece, "family": WallKitRule.base(kit), "kit": kit}
+		return {"piece": piece, "family": WallKitRule.base(kit), "kit": kit, "file": file}
 	if file.begins_with("look/"):
 		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": ""}
 	for pack_family: String in FAMILIES:

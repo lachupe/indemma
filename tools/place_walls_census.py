@@ -32,7 +32,8 @@ stands, a gate, laid]) against the pieces:
   ring_on_exception  a ring's piece on a side whose words or stated facts except it (a pier, the sea, a bridge, water): WRONG
   gate_missing       a way out of a walled town with no gate or flank of the ring: WRONG
   town_no_ring       a town, village or camp (the header's `ring_towns`) with an outline and no side of it carrying its ring (FIX.536; the
-                     user, 2026-11-15: "It is in general always a ring, except for exceptions"): WRONG
+                     user, 2026-11-15: "It is in general always a ring, except for exceptions"): WRONG; a town whose every side is a gate or an
+                     exception (a bridge's way, the waterfront, no ground) is towns_all_excepted, printed, not wrong
   exit_bare          a way out of a miniature (its room's way to a room that is not the place's) with nothing drawn on it: no piece,
                      no entrance row, not the city's own, no held reason: WRONG (the place's outer walls show its exits)
 and prints the towns' rings by kind and the exceptions by reason.
@@ -399,12 +400,13 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
         count[name] += 1
         keys[name].append(key)
 
-    by_town = collections.defaultdict(lambda: [0, 0])     # place -> [outline sides, of them with the ring laid]
+    by_town = collections.defaultdict(lambda: [0, 0, 0])  # place -> [outline sides, of them with the ring laid, of them that may carry it]
     for key, row in sorted(ring.items()):
         kind, why, gate, laid = row[:4]
         if len(row) > 4:
             by_town[row[4]][0] += 1
             by_town[row[4]][1] += int(bool(laid))
+            by_town[row[4]][2] += int(not why and not gate)   # an exception (bridge, waterfront, ...) or a gate carries no ring
         count["outline"] += 1
         count["kind:" + kind] += 1
         if kind in RING_LAID and laid and (row[5] if len(row) > 5 and row[5] else key) not in with_ring:
@@ -422,8 +424,10 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
     for place, (kind, _by, _rooms) in sorted((head.get("ring_towns") or {}).items()):      # FIX.536: "It is in general always a ring"
         count["towns"] += 1
         count["town_kind:" + (kind or "none")] += 1
-        if not by_town.get(place, [0, 0])[0]:
+        if not by_town.get(place, [0, 0, 0])[0]:
             count["towns_no_outline"] += 1                # every room of it up a tree or under the ground, or none of this bake's: nothing to ring
+        elif kind and not by_town[place][1] and not by_town[place][2]:
+            count["towns_all_excepted"] += 1              # every side of its outline a gate or an exception ("always a ring, except for exceptions")
         elif not kind or not by_town[place][1]:
             hit("town_no_ring", place)
     for key in sorted(with_ring):

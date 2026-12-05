@@ -75,7 +75,7 @@ as a typed one does; `#walk` only adds the camera-relative turn. The bare words 
 stay as they are.
 
 The geometry editor is retired as a typed and pointer tool only: `src/runtime/editor/` also holds the prop editor
-(`OverlayEditor`), and `src/runtime/features/edit/` (`GeometryOps`, `OverlayRelayout`, `DoorRebake`) is the shell
+(`OverlayEditor`), and `src/runtime/features/edit/` (`GeometryOps`, `OverlayRelayout`) is the shell
 route for map edits (`tools/geo_tool.gd`) and is used by play code (`GeometryEditor.place_of`) and contract tests.
 Only the typed entry, its pointer editing, panel and help go (FEAT.364). The prop editor (`OverlayEditor`) is
 kept and split out of the geometry editor first (the user, 2026-11-27: "Split it out and keep for now"), in FEAT.371.

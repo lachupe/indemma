@@ -643,7 +643,6 @@ elven_ways_smoke fast
 earth_bank_smoke fast
 wall_fade_same_smoke fast
 offline_doors_smoke fast
-door_rebake_smoke fast
 door_look_smoke fast
 mouth_rule_smoke fast
 frame_land_made_up_smoke fast
@@ -779,3 +778,4 @@ plate_cut_smoke fast
 space_kind_smoke fast
 subviewport_jobs_smoke map
 wimpy_bar_smoke fast
+way_piece_rooms_smoke fast

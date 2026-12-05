@@ -4,7 +4,9 @@ base store) == the cold export (an empty store) == join(split()) of the edited t
 pieces whose value changed, appeared or went; an equal run moves no seq; `mume:` and `mm:` rooms key right; an id with no room key
 stops the step and a producer exit 1 or 75 stops it before the store: nothing put, no cursor moved, no file written. And principle 1
 (ratchet 0): edges.json.gz is written by the step's export and the coarse marks' writer (bake/coarse_bodies.py) only; the rooms mode
-(EdgeTable.patch(), touched_faces(), bake_edges.gd --rooms) and tools/edges_merge.py stay deleted.
+(EdgeTable.patch(), touched_faces(), bake_edges.gd --rooms) and tools/edges_merge.py stay deleted; and the door re-bake stays retired
+(the user, 2026-12-05: "Retire it"): no door patch path (door_rebake, DoorRebake, edge_patch, lay_patch, lay_refit, side_refit, a
+door_patch file) comes back. A door edit takes effect at the next bake.
 
     python3 -m unittest tests.test_transform_edges
 """
@@ -172,6 +174,7 @@ class OneWriter(unittest.TestCase):
     touched_faces() or --rooms to bake_edges.gd anywhere."""
     WRITERS = {os.path.join("bake", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
     OPENERS = ("open", "GzipFile")
+    DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
 
     @staticmethod
@@ -208,7 +211,7 @@ class OneWriter(unittest.TestCase):
                     continue
                 with open(path, encoding="utf-8", errors="replace") as handle:
                     for n, line in enumerate(handle, 1):
-                        if self.ROOMS_MODE.search(line) and not line.lstrip().startswith("#"):
+                        if (self.ROOMS_MODE.search(line) and not line.lstrip().startswith("#")) or self.DOOR_PATCH.search(line):
                             out.append("%s:%d %s" % (os.path.relpath(path, ROOT), n, line.strip()[:100]))
         self.assertEqual(out, [])
 
