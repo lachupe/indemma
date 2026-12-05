@@ -117,7 +117,7 @@ func check_map(map_path: String) -> void:
 	var loader := Thread.new()
 	loader.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
 	var laid: LayoutPipeline.LayoutResult = loader.wait_to_finish()
-	var input: GroundModel.GroundInput = GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)
+	var input: GroundInput = GroundInput.of(laid.catalogue, laid.layout, laid.overlay)
 	check(laid.error.is_empty() and input != null and input.table != null, "the map is laid out with its ground %s" % laid.error)
 	if not laid.error.is_empty() or input == null or input.table == null:
 		return
@@ -130,7 +130,7 @@ func check_map(map_path: String) -> void:
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay)})
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	check(is_same(terrain.takeup.ground_jobs, horizon.ground_jobs) and horizon.ground_jobs._warm,
@@ -148,7 +148,7 @@ func check_map(map_path: String) -> void:
 		await held_textures()
 	await cold_rounds(catalogue, input)
 
-func held_level(input: GroundModel.GroundInput) -> void:
+func held_level(input: GroundInput) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var batches: int = horizon.level0_batches
@@ -219,7 +219,7 @@ func held_textures() -> void:
 var rows: Dictionary = {}
 var whole_rows: Dictionary = {}
 
-func rows_of(table: GroundModel.GroundTable, picked: PackedInt32Array, given: GroundRaster.BaseInput, box: Rect2i) -> Dictionary:
+func rows_of(table: GroundTable, picked: PackedInt32Array, given: GroundRaster.BaseInput, box: Rect2i) -> Dictionary:
 	var ids := PackedStringArray()
 	var rects := PackedVector2Array()
 	var colours := PackedColorArray()
@@ -249,7 +249,7 @@ func rows_of(table: GroundModel.GroundTable, picked: PackedInt32Array, given: Gr
 		"width": box.size.x, "height": box.size.y}
 
 func make(data: Dictionary, ground: Dictionary, visited: Dictionary, secrets: Dictionary) -> GroundRaster.BaseInput:
-	var table := GroundModel.GroundTable.new()
+	var table := GroundTable.new()
 	table.ids = data["ids"]
 	table.rects = data["rects"]
 	table.colours = data["colours"]
@@ -261,7 +261,7 @@ func make(data: Dictionary, ground: Dictionary, visited: Dictionary, secrets: Di
 	table.rank_count = data["rank_count"]
 	for row: int in range(table.ids.size()):
 		table.rows[table.ids[row]] = row
-	var offsets := GroundModel.GroundInput.new()
+	var offsets := GroundInput.new()
 	offsets.offsets.assign(ground["offsets"])
 	offsets.cells.assign(ground["cells"])
 	offsets.sensitive.assign(ground["sensitive"])
@@ -305,13 +305,13 @@ func start_jobs(queue: JobQueue, guard: GroundJobs, data: Dictionary, ground: Di
 		layout: MapLayout, mask: PackedByteArray, chain: PackedByteArray, into: Dictionary) -> void:
 	var input: GroundRaster.BaseInput = make(data, ground, visited, secrets)
 	var dropped: GroundRaster.BaseInput = make(data, ground, visited, secrets)
-	var table: GroundModel.GroundTable = input.table
+	var table: GroundTable = input.table
 	var across: int = int(data["width"]) * GroundRaster.MASK_TEXELS
 	var down: int = int(data["height"]) * GroundRaster.MASK_TEXELS
 	var tiles: Array[Vector2i] = [Vector2i(0, 0), Vector2i((across - 1) / GroundRaster.MIP_TILE, (down - 1) / GroundRaster.MIP_TILE)]
 	var none: Array[Vector2i] = []
 	var works: Array = [
-		[&"level0", GroundModel.batch.bind(table, Vector3i(int(data["west"]), int(data["north"]), 0), true, visited, secrets),
+		[&"level0", GroundTable.batch.bind(table, Vector3i(int(data["west"]), int(data["north"]), 0), true, visited, secrets),
 			func(result: Variant) -> void: into["batch"] = batch_digest(result)],
 		[&"ground_base", GroundRaster.build.bind(dropped), func(result: Variant) -> void: into["stale"] = base_digest(result)],
 		[&"ground_base", GroundRaster.build.bind(input), func(result: Variant) -> void: into["base"] = base_digest(result)],
@@ -329,22 +329,22 @@ func start_jobs(queue: JobQueue, guard: GroundJobs, data: Dictionary, ground: Di
 
 func alone(data: Dictionary, ground: Dictionary, visited: Dictionary, secrets: Dictionary, layout: MapLayout) -> Dictionary:
 	var input: GroundRaster.BaseInput = make(data, ground, visited, secrets)
-	var table: GroundModel.GroundTable = input.table
+	var table: GroundTable = input.table
 	var built: Dictionary = GroundRaster.build(input)
 	var mask: PackedByteArray = (built["base"] as GroundRaster.Base).mask
 	var across: int = int(data["width"]) * GroundRaster.MASK_TEXELS
 	var down: int = int(data["height"]) * GroundRaster.MASK_TEXELS
 	var chain: PackedByteArray = GroundRaster.chain_of(mask, across, down)
-	return {"batch": batch_digest(GroundModel.batch(table, Vector3i(int(data["west"]), int(data["north"]), 0), true, visited, secrets)),
+	return {"batch": batch_digest(GroundTable.batch(table, Vector3i(int(data["west"]), int(data["north"]), 0), true, visited, secrets)),
 		"base": base_digest(built), "index": index_digest(GroundRaster.index_work(layout, table.ids)),
 		"mipmaps": md5(chain), "tiles": md5(chain), "mask": mask, "chain": chain}
 
-func cold_rounds(catalogue: MapCatalogue, load_ground: GroundModel.GroundInput) -> void:
+func cold_rounds(catalogue: MapCatalogue, load_ground: GroundInput) -> void:
 	var rounds: int = int(argument("rounds", "400"))
 	var whole_rounds: int = int(argument("whole", "6"))
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout
-	var table: GroundModel.GroundTable = load_ground.table
+	var table: GroundTable = load_ground.table
 	var given: GroundRaster.BaseInput = terrain.takeup.base_input(catalogue, table)
 	var visited: Dictionary = {}
 	var secrets: Dictionary = {}

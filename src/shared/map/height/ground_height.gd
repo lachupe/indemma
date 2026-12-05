@@ -922,16 +922,88 @@ func holes_in(frame: StringName) -> Array[Vector3i]:
 	return kept
 
 func relief(id: String) -> PackedFloat32Array:
-	var found: Variant = _record(id).get("rl")
-	return found if found is PackedFloat32Array else PackedFloat32Array()
+	return _floats(id, "rl")
 
 func edge(id: String) -> PackedFloat32Array:
-	var found: Variant = _record(id).get("ed")
-	return found if found is PackedFloat32Array else PackedFloat32Array()
+	return _floats(id, "ed")
 
 func plain_relief(id: String) -> PackedFloat32Array:
-	var found: Variant = _record(id).get("rf")
-	return found if found is PackedFloat32Array else relief(id)
+	return _floats(id, "rf") if _record(id).has("rf") else relief(id)
+
+func _floats(id: String, key: String) -> PackedFloat32Array:
+	var found: Variant = _record(id).get(key)
+	if found is PackedFloat32Array or found is PackedFloat64Array or found is Array:
+		return PackedFloat32Array(found)
+	return PackedFloat32Array()
+
+func ground_colour(id: String) -> Color:
+	return _record(id).get("gc", Color(GroundKinds.COLOUR_NONE))
+
+func ground_type(id: String) -> int:
+	return int(_record(id).get("gt", 0))
+
+func marshiness(id: String) -> float:
+	return float(_record(id).get("mh", 0.0))
+
+func lies_open(id: String) -> bool:
+	return bool(_record(id).get("lo", false))
+
+func world_grid(id: String) -> bool:
+	return bool(_record(id).get("wg", false))
+
+func cell_grounds(id: String) -> PackedColorArray:
+	var found: Variant = _record(id).get("cg")
+	return found if found is PackedColorArray else PackedColorArray()
+
+func land_spans(id: String) -> Array:
+	var found: Variant = _record(id).get("sp")
+	return found if found is Array else [[], [], [], []]
+
+func floor_spans(id: String) -> Array:
+	var spans: Array = land_spans(id).duplicate()
+	for _side: int in range(4):
+		spans.append([])
+	return spans
+
+func ground_rects(id: String) -> Dictionary:
+	var found: Variant = _record(id).get("gr")
+	if not found is Dictionary:
+		return {}
+	var rects: Array[Vector4] = []
+	rects.assign((found as Dictionary).get("rects", []))
+	return {"rects": rects, "grounds": (found as Dictionary).get("grounds", PackedColorArray())}
+
+func blend_ground(id: String) -> Array:
+	var found: Variant = _record(id).get("bg")
+	return found if found is Array else []
+
+func cell_room(id: String, east: int, south: int) -> String:
+	var found: Variant = _record(id).get("cr")
+	if not found is PackedStringArray or (found as PackedStringArray).size() != 9:
+		return ""
+	return (found as PackedStringArray)[(south + 1) * 3 + east + 1]
+
+func tile_ground(id: String) -> Array:
+	var record: Dictionary = _record(id)
+	return [record.get("tt", Color(GroundKinds.COLOUR_NONE)), int(record.get("tk", 0)), record.get("tw", Color(0, 0, 0, 0)), record.has("ts")]
+
+func secret_sides(id: String) -> int:
+	return int(_record(id).get("ts", 0))
+
+func road_offsets(id: String) -> PackedByteArray:
+	var found: Variant = _record(id).get("ro")
+	return found if found is PackedByteArray else PackedByteArray()
+
+func road_cell(id: String) -> Variant:
+	return _record(id).get("rc")
+
+func road_snapshot(id: String) -> Dictionary:
+	var found: Variant = _record(id).get("rs")
+	return found if found is Dictionary else {}
+
+static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
+	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
+		and is_nan(layout.footprint_level(cell)) and layout.ground.at_cell(cell) > 0.5
 
 func land_side(id: String, side: int) -> int:
 	var sides: Variant = _record(id).get("ls")

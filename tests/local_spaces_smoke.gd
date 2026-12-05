@@ -461,7 +461,7 @@ func check_hand_places(layout: MapLayout, map: MapCatalogue, spaces: Dictionary 
 		picked[id] = RectIndex.pick(layout, MapLayout.WORLD, RectIndex.room_transform(layout, id, MapLayout.WORLD, Vector3i.ZERO).origin, Vector3i.ZERO)
 	check(picked.keys().all(func(id: String) -> bool: return picked[id] == id),
 		"A point on a room of a miniature, nested or not, picks that room: %s" % [picked])
-	var street_ground: String = GroundEdges.ground_terrain(map, street, str(layout.front_way(StringName(str(street.get("id", "")))).get("room", ""))) \
+	var street_ground: String = FootRead.ground_terrain(map, street, str(layout.front_way(StringName(str(street.get("id", "")))).get("room", ""))) \
 		if not street.is_empty() else "(no street)"
 	check(street_ground == "CITY", "A space that says nothing of its ground takes the room outside its main way's: %s" % street_ground)
 
@@ -651,7 +651,7 @@ func side_doors_drawn() -> void:
 	var wrong: Array[String] = []
 	for id: StringName in SpaceRead.space_ids(app.layout):
 		var record: Dictionary = app.layout.space(id)
-		if not GroundEdges.blends_with_land(app.layout, id):
+		if not FootRead.blends_with_land(app.layout, id):
 			continue
 		blending += 1
 		if str(record.get("display", "")) == "miniature" or StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD \

@@ -32,7 +32,6 @@ var _kept_overlay: MapOverlay
 var _kept_origin := Vector3i.ZERO
 var _kept_version: int = -1
 var _kept_layout: MapLayout
-var _ground_overlay: MapOverlay
 var last_snapshot_us: int = 0
 var _kept_spaces: Dictionary[String, Dictionary] = {}
 var _level_rooms_version: int = -1
@@ -89,26 +88,22 @@ var building: bool = false
 var jobs := JobQueue.new()
 const LEVEL_JOBS: StringName = &"level0"
 var ground_jobs := GroundJobs.new()
-var _table: GroundModel.GroundTable = null
+var _table: GroundTable = null
 var _table_version: int = -1
-signal ground_started(table: GroundModel.GroundTable)
+signal ground_started(table: GroundTable)
 var ground_wait: Callable = Callable()
 const GROUND_WAIT_USEC: int = 1500000
-var meter := GroundModel.FrameMeter.new()
+var meter := FrameMeter.new()
 var level0_batches: int = 0
-var tables_refused: int = 0
 var last_batch_us: int = 0
 var last_take_us: int = 0
 
-func take_ground(input: GroundModel.GroundInput) -> void:
+func take_ground(input: GroundInput) -> void:
 	_table = null
 	_table_version = -1
 	if input == null or input.table == null:
 		return
-	var table: GroundModel.GroundTable = input.table
-	if not GroundModel.holds(table):
-		tables_refused += 1
-		return
+	var table: GroundTable = input.table
 	_table = table
 	_table_version = table.layout.version
 	_level_rooms.clear()
@@ -120,19 +115,15 @@ func take_ground(input: GroundModel.GroundInput) -> void:
 	_ranks = table.rank_of
 	_ranks_of = table.catalogue
 
-func table_for(catalogue: MapCatalogue, overlay: MapOverlay, in_frame: StringName, in_level: int) -> GroundModel.GroundTable:
+func table_for(catalogue: MapCatalogue, overlay: MapOverlay, in_frame: StringName, in_level: int) -> GroundTable:
 	if _table == null or in_frame != MapLayout.WORLD or in_level != 0:
 		return null
 	if not is_same(_table.catalogue, catalogue) or not is_same(_table.layout, catalogue.layout) \
 			or catalogue.layout.version != _table_version:
 		return null
-	var changed: Dictionary[String, bool] = {}
-	if not GroundDiff.overlay_rooms(_table.ground_overlay, overlay, catalogue, changed) or not changed.is_empty():
-		_table = null
-		return null
 	return _table
 
-func ground_table(catalogue: MapCatalogue) -> GroundModel.GroundTable:
+func ground_table(catalogue: MapCatalogue) -> GroundTable:
 	var record: Dictionary = _kept.get(0, {})
 	if record.is_empty() or not record.has("kinds") or not record.has("rects") or catalogue == null:
 		return null
@@ -140,7 +131,7 @@ func ground_table(catalogue: MapCatalogue) -> GroundModel.GroundTable:
 		return record["table"]
 	var indices: Dictionary = record["indices"]
 	var count: int = (record["transforms"] as Array).size()
-	var table := GroundModel.GroundTable.new()
+	var table := GroundTable.new()
 	table.catalogue = catalogue
 	table.layout = catalogue.layout
 	table.version = catalogue.layout.version
@@ -160,14 +151,14 @@ func ground_table(catalogue: MapCatalogue) -> GroundModel.GroundTable:
 	for id: String in record["secret_roads"]:
 		var slot: int = indices[id]
 		table.secret[slot] = 1
-		table.secret_sides[slot] = GroundModel.secret_sides(catalogue, id)
+		table.secret_sides[slot] = catalogue.layout.ground.secret_sides(id)
 	table.rank_count = catalogue.rooms.size()
 	table.stats = {"rooms": indices.size(), "of": "record"}
 	record["table"] = table
 	record["table_version"] = record.get("ground_version", 0)
 	return table
 
-func making_table() -> GroundModel.GroundTable:
+func making_table() -> GroundTable:
 	return _job.get("table") if not _job.is_empty() else null
 
 func build_level(catalogue: MapCatalogue, overlay: MapOverlay, id: String, origin: Vector3i, spread: bool = false, shown: int = ROOM_LEVEL) -> void:
@@ -316,7 +307,7 @@ func finish_making() -> bool:
 	return make_some(-1)
 
 func start_level(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i, in_frame: StringName, in_level: int) -> Dictionary:
-	var table: GroundModel.GroundTable = table_for(catalogue, overlay, in_frame, in_level)
+	var table: GroundTable = table_for(catalogue, overlay, in_frame, in_level)
 	if table != null:
 		return start_batch(catalogue, overlay, origin, table)
 	var ids: PackedStringArray = rooms_on(catalogue, in_level) if in_frame == MapLayout.WORLD \
@@ -325,7 +316,6 @@ func start_level(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i,
 		"ids": ids, "next": 0}
 	start_rooms(job)
 	if in_frame == MapLayout.WORLD and in_level == 0:
-		job["ground_overlay"] = snapshot_overlay(overlay)
 	return job
 
 func start_rooms(job: Dictionary) -> void:
@@ -357,13 +347,13 @@ static func new_batch(count: int) -> MultiMesh:
 	batch.instance_count = count
 	return batch
 
-func start_batch(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i, table: GroundModel.GroundTable) -> Dictionary:
+func start_batch(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i, table: GroundTable) -> Dictionary:
 	var policy: DiscoveryPolicy = catalogue.discovery
 	var job: Dictionary = {"catalogue": catalogue, "overlay": overlay, "origin": origin, "frame": MapLayout.WORLD, "level": 0,
-		"ids": table.ids, "next": 0, "table": table, "ground_overlay": table.ground_overlay,
+		"ids": table.ids, "next": 0, "table": table,
 		"fog_revision": policy.map_revision, "fog_configured_at": policy.configured_at}
 	var visited: Dictionary = policy.visited.duplicate() if policy.enabled else {}
-	var work: Callable = GroundModel.batch.bind(table, origin, policy.enabled, visited, policy.secrets.duplicate(true))
+	var work: Callable = GroundTable.batch.bind(table, origin, policy.enabled, visited, policy.secrets.duplicate(true))
 	var take: Callable = func(result: Variant) -> void:
 		if result is Dictionary:
 			job["result"] = result
@@ -375,7 +365,7 @@ func start_batch(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i,
 func take_batch(job: Dictionary) -> void:
 	var started: int = Time.get_ticks_usec()
 	var result: Dictionary = job["result"]
-	var table: GroundModel.GroundTable = job["table"]
+	var table: GroundTable = job["table"]
 	var count: int = table.ids.size()
 	var batch: MultiMesh = new_batch(count)
 	if count > 0:
@@ -393,12 +383,6 @@ func take_batch(job: Dictionary) -> void:
 	job.erase("result")
 	last_batch_us = int(result["us"])
 	last_take_us = Time.get_ticks_usec() - started
-
-func snapshot_overlay(overlay: MapOverlay) -> MapOverlay:
-	var started: int = Time.get_ticks_usec()
-	var copy: MapOverlay = GroundDiff.overlay_snapshot(overlay)
-	last_snapshot_us = Time.get_ticks_usec() - started
-	return copy
 
 func make_rooms(job: Dictionary, until_usec: int) -> bool:
 	if job.has("table"):
@@ -439,14 +423,14 @@ func make_rooms(job: Dictionary, until_usec: int) -> bool:
 		var rect: Rect2 = layout.rect_of(key)
 		rects.append(rect.position)
 		rects.append(rect.size)
-		var pose: Transform3D = GroundModel.pose_of(rect, layout.storey_of(key), origin)
+		var pose: Transform3D = GroundTable.pose_of(rect, layout.storey_of(key), origin)
 		made_transforms.append(pose)
 		batch.set_instance_transform(i, pose)
-		var half: Vector3 = GroundModel.half_extent(pose)
+		var half: Vector3 = GroundTable.half_extent(pose)
 		var center: Vector3 = pose.origin
 		low = low.min(center - half)
 		high = high.max(center + half)
-		var ground: Array = GroundModel.room_ground(catalogue, overlay.data, key)
+		var ground: Array = catalogue.layout.ground.tile_ground(key)
 		var tint: Color = ground[0]
 		var widths: Color = ground[2]
 		batch.set_instance_color(i, tint)
@@ -497,7 +481,6 @@ func keep_level(job: Dictionary) -> void:
 		_kept[int(job["level"])] = record
 		if int(job["level"]) == 0:
 			level0_builds += 1
-			_ground_overlay = job.get("ground_overlay")
 			var digest: int = int(job["digest"]) if job.has("digest") else [job["ids"], job["colours"], job["roads"],
 				job["kinds"], (job["secret_roads"] as Dictionary).keys()].hash()
 			if digest != _ground_digest:
@@ -517,7 +500,7 @@ func keep_level(job: Dictionary) -> void:
 	show_ground_below()
 
 static func room_pose(layout: MapLayout, id: String, origin: Vector3i) -> Transform3D:
-	return GroundModel.pose_of(layout.rect_of(id), layout.storey_of(id), origin)
+	return GroundTable.pose_of(layout.rect_of(id), layout.storey_of(id), origin)
 
 static func known_roads(catalogue: MapCatalogue, id: String, widths: Color) -> Color:
 	var known: Color = widths
@@ -581,7 +564,7 @@ func fog_now(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, 
 					var index: int = ids[id]
 					if not detailed.has(id):
 						batch.set_instance_transform(index, poses[index])
-					grow(record, (poses[index] as Transform3D).origin, GroundModel.half_extent(poses[index]))
+					grow(record, (poses[index] as Transform3D).origin, GroundTable.half_extent(poses[index]))
 			elif secret_roads.has(id):
 				batch.set_instance_custom_data(int(ids[id]), known_roads(catalogue, id, secret_roads[id]))
 	else:
@@ -637,7 +620,7 @@ func fog_spaces(record: Dictionary, catalogue: MapCatalogue, spaces: Array, deta
 		if shows:
 			for index: int in owned[space]:
 				var shown: Transform3D = tile_poses[index]
-				grow(record, shown.origin, GroundModel.half_extent(shown))
+				grow(record, shown.origin, GroundTable.half_extent(shown))
 		if shows != hidden_spaces.has(space):
 			continue
 		if shows:
@@ -739,7 +722,7 @@ func make_tiles(catalogue: MapCatalogue, origin: Vector3i, in_frame: StringName,
 		batch.set_instance_transform(i, pose)
 		batch.set_instance_color(i, colours[i])
 		batch.set_instance_custom_data(i, Color(0, 0, 0, 0))
-		var half: Vector3 = GroundModel.half_extent(pose)
+		var half: Vector3 = GroundTable.half_extent(pose)
 		low = low.min(pose.origin - half)
 		high = high.max(pose.origin + half)
 	tiles.material_override = material
@@ -802,208 +785,6 @@ func room_ranks(catalogue: MapCatalogue) -> Dictionary[String, int]:
 var _ranks: Dictionary[String, int] = {}
 var _ranks_of: MapCatalogue
 
-var level0_adopts: int = 0
-var last_adopt_us: int = 0
-
-func ground_layout() -> MapLayout:
-	return _kept_layout if not _kept.get(0, {}).is_empty() else null
-
-func ground_overlay() -> MapOverlay:
-	return _ground_overlay if not _kept.get(0, {}).is_empty() else null
-
-func adopt_layout(catalogue: MapCatalogue, overlay: MapOverlay, ids: PackedStringArray) -> Dictionary:
-	meter.begin()
-	var taken: Dictionary = adopt_layout_now(catalogue, overlay, ids)
-	meter.end()
-	return taken
-
-func adopt_layout_now(catalogue: MapCatalogue, overlay: MapOverlay, ids: PackedStringArray) -> Dictionary:
-	var started: int = Time.get_ticks_usec()
-	var record: Dictionary = _kept.get(0, {})
-	var named: PackedStringArray = GroundDiff.rooms(ids)
-	var job_level0: bool = not _job.is_empty() and _job["frame"] == MapLayout.WORLD and int(_job["level"]) == 0
-	var in_place: bool = catalogue != null and is_same(catalogue.layout, _kept_layout) and catalogue.layout.version != _kept_version
-	if record.is_empty() or not record.has("kinds") or catalogue == null or not is_same(catalogue, _kept_catalogue) \
-			or overlay == null or job_level0 or in_place or GroundDiff.whole(ids) or named.size() > GroundDiff.MOST:
-		forget_levels()
-		return {}
-	var layout: MapLayout = catalogue.layout
-	var policy: DiscoveryPolicy = catalogue.discovery
-	var before: MapLayout = _kept_layout
-	var before_version: int = _kept_version
-	for z: int in _kept.keys():
-		if z != 0:
-			_kept.erase(z)
-	_kept_spaces.clear()
-	if not _job.is_empty():
-		drop_job()
-		building = false
-	var drawn: bool = is_same(record, _record)
-	var batch: MultiMesh = record["multimesh"]
-	var indices: Dictionary = record["indices"]
-	var poses: Array = record["transforms"]
-	var colours: PackedColorArray = record["colours"]
-	var roads: PackedColorArray = record["roads"]
-	var kinds: PackedByteArray = record["kinds"]
-	var rects: PackedVector2Array = record.get("rects", PackedVector2Array())
-	rects.resize(poses.size() * 2)
-	var secret: Dictionary = record["secret_roads"]
-	var hidden: Dictionary = record["fogged"]
-	var free: PackedInt32Array = record.get("free", PackedInt32Array())
-	var rooms_low: Vector3 = record.get("rooms_minimum", Vector3.INF)
-	var rooms_high: Vector3 = record.get("rooms_maximum", -Vector3.INF)
-	var shown_low: Vector3 = record["low"]
-	var shown_high: Vector3 = record["high"]
-	var none := Basis.from_scale(Vector3.ONE * 0.000001)
-	var refit: bool = not record.has("rooms_minimum")
-	var refog: bool = false
-	var left: PackedStringArray = []
-	var joined: PackedStringArray = []
-	var coming: int = 0
-	for id: String in named:
-		if not indices.has(id) and GroundDiff.level0(layout, catalogue, id):
-			coming += 1
-	var wanted: int = poses.size() + maxi(coming - free.size(), 0)
-	if wanted > batch.instance_count:
-		grow_level(record, catalogue, wanted + maxi(64, wanted / 16), drawn)
-	for id: String in named:
-		var now: bool = GroundDiff.level0(layout, catalogue, id)
-		var was: bool = indices.has(id)
-		var slot: int = int(indices[id]) if was else -1
-		if was:
-			var old: Transform3D = poses[slot]
-			var half: Vector3 = GroundModel.half_extent(old)
-			refit = refit or on_edge(old.origin - half, old.origin + half, rooms_low, rooms_high)
-			refog = refog or (policy.enabled and not hidden.has(id) and on_edge(old.origin - half, old.origin + half,
-				shown_low, shown_high))
-		if not now:
-			if was:
-				indices.erase(id)
-				free.append(slot)
-				var gone: Transform3D = poses[slot]
-				gone.basis = none
-				batch.set_instance_transform(slot, gone)
-				colours[slot] = Color(0, 0, 0, 0)
-				roads[slot] = Color(0, 0, 0, 0)
-				kinds[slot] = 0
-				secret.erase(id)
-				hidden.erase(id)
-				if drawn:
-					hidden_ids.erase(id)
-				left.append(id)
-			continue
-		if not was:
-			if not free.is_empty():
-				slot = free[free.size() - 1]
-				free.remove_at(free.size() - 1)
-			else:
-				slot = poses.size()
-				poses.append(Transform3D())
-				colours.append(Color(0, 0, 0, 0))
-				roads.append(Color(0, 0, 0, 0))
-				kinds.append(0)
-				rects.append(Vector2.ZERO)
-				rects.append(Vector2.ZERO)
-			indices[id] = slot
-			joined.append(id)
-		var rect: Rect2 = layout.rect_of(id)
-		rects[slot * 2] = rect.position
-		rects[slot * 2 + 1] = rect.size
-		var pose: Transform3D = GroundModel.pose_of(rect, layout.storey_of(id), _kept_origin)
-		poses[slot] = pose
-		var ground: Array = GroundModel.room_ground(catalogue, overlay.data, id)
-		colours[slot] = ground[0]
-		kinds[slot] = int(ground[1])
-		roads[slot] = ground[2]
-		batch.set_instance_color(slot, ground[0])
-		if ground[3]:
-			secret[id] = ground[2]
-			batch.set_instance_custom_data(slot, known_roads(catalogue, id, ground[2]))
-		else:
-			secret.erase(id)
-			batch.set_instance_custom_data(slot, ground[2])
-		var half: Vector3 = GroundModel.half_extent(pose)
-		rooms_low = rooms_low.min(pose.origin - half)
-		rooms_high = rooms_high.max(pose.origin + half)
-		var fogged: bool = not policy.mapped(id)
-		if fogged:
-			hidden[id] = true
-		else:
-			hidden.erase(id)
-			grow(record, pose.origin, half)
-		var shown: Transform3D = pose
-		if fogged or (drawn and hidden_ids.has(id)):
-			shown.basis = none
-		batch.set_instance_transform(slot, shown)
-	record["colours"] = colours
-	record["roads"] = roads
-	record["kinds"] = kinds
-	record["rects"] = rects
-	record["free"] = free
-	if refit:
-		rooms_low = Vector3.INF
-		rooms_high = -Vector3.INF
-		for id: String in indices:
-			var pose: Transform3D = poses[int(indices[id])]
-			var half: Vector3 = GroundModel.half_extent(pose)
-			rooms_low = rooms_low.min(pose.origin - half)
-			rooms_high = rooms_high.max(pose.origin + half)
-	record["rooms_minimum"] = rooms_low
-	record["rooms_maximum"] = rooms_high
-	var spaces: bool = GroundDiff.spaces_changed(ids)
-	if spaces:
-		if policy.enabled:
-			var old_poses: Array = record["tile_transforms"]
-			var old_hidden: Dictionary = record["fogged_tiles"]
-			var owned: Dictionary = record["tile_indices"]
-			for space: StringName in owned:
-				if old_hidden.has(space):
-					continue
-				for index: int in owned[space]:
-					var tile: Transform3D = old_poses[index]
-					var extent: Vector3 = GroundModel.half_extent(tile)
-					refog = refog or on_edge(tile.origin - extent, tile.origin + extent, shown_low, shown_high)
-		var made: Dictionary = make_tiles(catalogue, _kept_origin, MapLayout.WORLD, 0, Vector3.INF, -Vector3.INF)
-		record["tiles"] = made["tiles"]
-		record["tile_indices"] = made["tile_indices"]
-		record["tile_transforms"] = made["tile_transforms"]
-		record["tiles_minimum"] = made["minimum"]
-		record["tiles_maximum"] = made["maximum"]
-		var fresh_fog_tiles: Dictionary[StringName, bool] = {}
-		record["fogged_tiles"] = fresh_fog_tiles
-		if drawn:
-			var no_tiles: Dictionary[StringName, bool] = {}
-			hidden_tiles = no_tiles
-		if policy.enabled and not refog:
-			fog_spaces(record, catalogue, (record["tile_indices"] as Dictionary).keys(), {})
-	var low: Vector3 = rooms_low.min(record.get("tiles_minimum", Vector3.INF))
-	var high: Vector3 = rooms_high.max(record.get("tiles_maximum", -Vector3.INF))
-	if low == Vector3.INF:
-		low = Vector3.ZERO
-		high = Vector3.ZERO
-	record["full_minimum"] = low
-	record["full_maximum"] = high
-	if refog:
-		record["fog_revision"] = -1
-	else:
-		settle_corners(record, policy)
-	ground_version += 1
-	record["ground_version"] = ground_version
-	_ground_digest = 0
-	_kept_version = layout.version
-	_kept_layout = layout
-	_kept_overlay = overlay
-	_ground_overlay = snapshot_overlay(overlay)
-	adopt_rooms_on(catalogue, before_version, left, joined)
-	if drawn:
-		adopt(record)
-		apply_discovery(catalogue)
-	else:
-		_drawn_stale = built
-		show_ground_below()
-	level0_adopts += 1
-	last_adopt_us = Time.get_ticks_usec() - started
-	return {"rooms": named, "left": left, "joined": joined, "spaces": spaces, "layout": before}
 
 static func on_edge(box_low: Vector3, box_high: Vector3, low: Vector3, high: Vector3) -> bool:
 	return box_low.x <= low.x or box_low.z <= low.z or box_high.x >= high.x or box_high.z >= high.z
@@ -1047,39 +828,6 @@ func grow_level(record: Dictionary, catalogue: MapCatalogue, count: int, drawn: 
 	count_grow += 1
 
 var count_grow: int = 0
-
-func adopt_rooms_on(catalogue: MapCatalogue, before_version: int, left: PackedStringArray, joined: PackedStringArray) -> void:
-	var layout: MapLayout = catalogue.layout
-	if not (is_same(catalogue, _level_rooms_of) and _level_rooms_version == before_version and _level_rooms.has(0)):
-		_level_rooms_version = -1
-		_level_rooms_partial = false
-		return
-	var list: PackedStringArray = _level_rooms[0]
-	if not left.is_empty():
-		var gone: Dictionary[String, bool] = {}
-		for id: String in left:
-			gone[id] = true
-		var kept: PackedStringArray = []
-		for id: String in list:
-			if not gone.has(id):
-				kept.append(id)
-		list = kept
-	var ranks: Dictionary[String, int] = room_ranks(catalogue)
-	for id: String in joined:
-		var rank: int = ranks[id]
-		var low: int = 0
-		var high: int = list.size()
-		while low < high:
-			var middle: int = (low + high) >> 1
-			if ranks[list[middle]] < rank:
-				low = middle + 1
-			else:
-				high = middle
-		list.insert(low, id)
-	_level_rooms.clear()
-	_level_rooms[0] = list
-	_level_rooms_version = layout.version
-	_level_rooms_partial = true
 
 func sync_details(views: Dictionary[String, MapRoomView]) -> void:
 	for id: String in hidden_ids.keys():

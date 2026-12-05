@@ -277,12 +277,12 @@ func real_map() -> void:
 	check_eased_edges(catalogue)
 
 ## Seam 3, the roads (landing L2): the land paints a footprint's cells with the roads of the rooms beside them
-## (GroundEdges.foot_roads(), GroundRaster.Base.add_foot()). The base worked out from the load's input with the feet's
+## (GroundTable.foot_roads(), GroundRaster.Base.add_foot()). The base worked out from the load's input with the feet's
 ## roads and without them: the mask, the grounds and the offsets the same bytes, and every road byte that differs in a
 ## cell a footprint claims.
 func check_foot_roads(catalogue: MapCatalogue) -> void:
 	await await_until(func() -> bool: return app.window.horizon.ground_table(catalogue) != null, 120.0, "the level's table")
-	var table: GroundModel.GroundTable = app.window.horizon.ground_table(catalogue)
+	var table: GroundTable = app.window.horizon.ground_table(catalogue)
 	check(table != null, "The level's table is to hand")
 	if table == null:
 		return
@@ -329,8 +329,7 @@ func check_streets(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		var terrain: String = catalogue.field(id, "terrain", "")
 		if not terrain in ["CITY", "INDOORS"]:
 			continue
-		var spans: Array = GroundEdges.land_spans(catalogue, id, GroundEdges.ground_type(catalogue, id),
-			GroundEdges.lies_open(catalogue, overlay, id), overlay)
+		var spans: Array = catalogue.layout.ground.land_spans(id)
 		var any: bool = spans.any(func(s: Array) -> bool: return not s.is_empty())
 		# an INDOORS room that is a natural place (a pen, a roofless ruin under the open sky: PlaceFloor, FIX.266) is the land's ground
 		if terrain == "INDOORS" and not PlaceFloor.natural_terrain(catalogue, id).is_empty():

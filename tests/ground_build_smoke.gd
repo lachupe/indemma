@@ -16,7 +16,7 @@ extends "res://tests/test_support.gd"
 #
 # Without a map: GroundModel's copies of the room view's constants are the room view's.
 # On the map given:
-# - the table (GroundModel.GroundTable) the pipeline's ground stage makes before commit() still holds after it
+# - the table (GroundTable) the pipeline's ground stage makes before commit() still holds after it
 #   (GroundModel.holds()) and is the table made after it; a table whose room commit() moved does not hold;
 # - GroundModel.room_ground() from the overlay's data is, for every room of the map, what MapOverlay.resolve() and
 #   MapPresentation.road() say (the function it took the place of, kept here);
@@ -62,7 +62,7 @@ func run() -> void:
 	check(GroundRaster.MASK_TEXELS == WorldTerrainScript.MASK_TEXELS and GroundRaster.COVER_ALL == WorldTerrainScript.COVER_ALL
 		and GroundRaster.FOOT_BLEND == WorldTerrainScript.FOOT_BLEND and GroundRaster.FOOTPRINT_MARK == WorldTerrainScript.FOOTPRINT_MARK
 		and GroundRaster.ROOM_KIND_STEP == WorldTerrainScript.ROOM_KIND_STEP and GroundRaster.ROAD_STEP == WorldTerrainScript.ROAD_STEP
-		and GroundRaster.OFFSET_ZERO == WorldTerrainScript.OFFSET_ZERO and RoadFacts.OFFSET_ZERO == WorldTerrainScript.OFFSET_ZERO,
+		and GroundRaster.OFFSET_ZERO == WorldTerrainScript.OFFSET_ZERO and RoadOffsets.OFFSET_ZERO == WorldTerrainScript.OFFSET_ZERO,
 		"GroundRaster's constants are the land's")
 	var map_path: String = argument("map", "")
 	if map_path.is_empty():
@@ -84,7 +84,7 @@ func settle(frames: int = 4) -> void:
 # --- The table -------------------------------------------------------------------------------------------------------
 
 ## A table's columns, for comparing two.
-func table_parts(table: GroundModel.GroundTable) -> Dictionary:
+func table_parts(table: GroundTable) -> Dictionary:
 	return {"ids": table.ids, "rows": table.rows, "rects": table.rects, "colours": table.colours, "kinds": table.kinds,
 		"roads": table.roads, "secret": table.secret, "secret_sides": table.secret_sides, "ranks": table.ranks,
 		"rank_count": table.rank_count, "level_rooms": table.level_rooms, "rank_of": table.rank_of,
@@ -198,7 +198,7 @@ func main_record() -> Dictionary:
 
 ## The level 0 made again as a load makes it: from the table, on a worker, the land's base beside it. `meanwhile` is
 ## called while the workers are at it.
-func worker_level(input: GroundModel.GroundInput, meanwhile: Callable = Callable()) -> void:
+func worker_level(input: GroundInput, meanwhile: Callable = Callable()) -> void:
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	horizon.take_ground(input)
@@ -231,8 +231,8 @@ func check_map(map_path: String) -> void:
 		return
 	var catalogue: MapCatalogue = laid.catalogue
 	var overlay: MapOverlay = laid.overlay
-	var input: GroundModel.GroundInput = GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)
-	var table: GroundModel.GroundTable = input.table if input != null else null
+	var input: GroundInput = GroundInput.of(laid.catalogue, laid.layout, laid.overlay)
+	var table: GroundTable = input.table if input != null else null
 	check(table != null and is_same(table.layout, laid.layout) and table.ids.size() > 1000,
 		"the ground stage made the level's table on the loader thread: %s" % [input.stats if input != null else {}])
 	if table == null:
@@ -249,7 +249,7 @@ func check_map(map_path: String) -> void:
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay)})
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	var layout: MapLayout = catalogue.layout
@@ -270,10 +270,10 @@ func check_map(map_path: String) -> void:
 
 	# The table after commit().
 	check(GroundModel.holds(table), "the table still holds after commit()")
-	var after: GroundModel.GroundTable = GroundModel.table_for(catalogue, layout, overlay)
+	var after: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
 	check(same_parts(before, table_parts(after)).is_empty(), "the table made after commit() is the table made before it: %s" %
 		same_parts(before, table_parts(after)))
-	var moved: GroundModel.GroundTable = GroundModel.table_for(catalogue, layout, overlay)
+	var moved: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
 	moved.version = -1
 	var tampered: bool = false
 	for id: String in moved.realised:
@@ -285,7 +285,7 @@ func check_map(map_path: String) -> void:
 		check(not GroundModel.holds(moved), "a table one of whose miniatures' rooms stood elsewhere does not hold")
 	else:
 		print("  no room of a miniature on level 0: the guard's refusal is not tried")
-	var lost: GroundModel.GroundTable = GroundModel.table_for(catalogue, layout, overlay)
+	var lost: GroundTable = GroundModel.table_for(catalogue, layout, overlay)
 	lost.version = -1
 	if not lost.realised.is_empty():
 		lost.realised.erase(lost.realised.keys()[0])
@@ -294,7 +294,7 @@ func check_map(map_path: String) -> void:
 	# room_ground() from data, against resolve() and road(), for every room of the map.
 	var wrong: PackedStringArray = []
 	for id: String in catalogue.rooms:
-		if GroundModel.room_ground(catalogue, overlay.data, id) != room_ground_resolved(catalogue, overlay, id):
+		if catalogue.layout.ground.tile_ground(id) != room_ground_resolved(catalogue, overlay, id):
 			wrong.append(id)
 	check(wrong.is_empty(), "room_ground() from the overlay's data is resolve()'s and road()'s for all %d rooms: %d differ %s" % [
 		catalogue.rooms.size(), wrong.size(), wrong.slice(0, 6)])
@@ -429,7 +429,7 @@ func relayout_whole(map_overlays: Array[String]) -> void:
 	var worker := Thread.new()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.relayout(catalogue, candidate, opts))
 	var relaid: LayoutPipeline.LayoutResult = worker.wait_to_finish()
-	var relaid_ground: GroundModel.GroundInput = GroundModel.prepare(relaid.catalogue, relaid.layout, relaid.overlay)
+	var relaid_ground: GroundInput = GroundInput.of(relaid.catalogue, relaid.layout, relaid.overlay)
 	check(relaid_ground != null and relaid_ground.table != null, "the relayout made the ground's input on its thread: %s" % [relaid.timings])
 	app.overlay = candidate
 	app.window.overlay = candidate
@@ -464,8 +464,8 @@ func compare(what: String, make: Callable) -> void:
 	var version: int = horizon.ground_version
 	# The worker's buffer, as it is made for the policy as it stands now, against the main thread's instances.
 	var holder: Dictionary = {}
-	var table: GroundModel.GroundTable = worker_record["table"]
-	var work: Callable = GroundModel.batch.bind(table, app.window.origin, policy.enabled,
+	var table: GroundTable = worker_record["table"]
+	var work: Callable = GroundTable.batch.bind(table, app.window.origin, policy.enabled,
 		policy.visited.duplicate() if policy.enabled else {}, policy.secrets.duplicate(true))
 	var task: int = WorkerThreadPool.add_task(func() -> void: holder["result"] = work.call())
 	WorkerThreadPool.wait_for_task_completion(task)

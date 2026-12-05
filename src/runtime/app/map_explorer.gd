@@ -391,9 +391,6 @@ func _fill_editor_context(ed: Contexts.EditorContext) -> void:
 	ed.host_can_navigate = func() -> bool: return navigator != null
 	ed.host_request_room = func(id: String, relocate: bool) -> bool: return navigator.request_room(id, relocate)
 	ed.host_focus_room = func() -> void: camera_controller.reset_view()
-	ed.host_take_up_ground = func(ground: GroundModel.GroundInput) -> bool:
-		return world_terrain.discovery.take_relayout(catalogue, overlay, window, ground)
-	ed.host_follow_ground = func() -> void: world_terrain.follow(catalogue, window, str(body_view.current))
 	ed.host_show_minimap = func() -> void:
 		hud.minimap.registry = read_landmarks()
 		hud.minimap.show_map(catalogue, overlay)

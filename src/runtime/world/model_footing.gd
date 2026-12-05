@@ -640,13 +640,13 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	where.no_foot = entrance and not stood
 	var was: float = icon.position.y
 	var on_floor: float = NAN
-	# A model that is its own ground where the land is cut away under it (GroundEdges.cuts_land(), FIX.308: Rivendell's valley,
+	# A model that is its own ground where the land is cut away under it (FootRead.cuts_land(), FIX.308: Rivendell's valley,
 	# its river in a gorge of its own) sinks till the top of its banks (`model_rim`, a share of its height) meets the land along
 	# its footprint's edge (rim_ground()): no foot, nothing of its sides over the land round it. At its lowest land it sank
 	# under the land's own river, whose water covered it.
 	# A hand's footing "draped" (Fornost's tile under the Downs) lays its ground on the land's slope over the hole, as a town's is.
 	var said: String = str(root.record.get("footing", ""))
-	var cut: bool = not stood and said == "cut" and GroundEdges.cuts_land(root.catalogue.layout, root.space) and may_drop(root) and where.ground.is_valid()
+	var cut: bool = not stood and said == "cut" and FootRead.cuts_land(root.catalogue.layout, root.space) and may_drop(root) and where.ground.is_valid()
 	# A model with a ground layer (its piece's `ground_line`, WayModel.ground_line(): the ruined catacomb's paving over its narrow
 	# base) sinks alike till that layer meets the land along its footprint's edge, a little under it: the base in the ground, never on
 	# a plinth and a foot of rock (the user, 2026-11-05).
@@ -729,7 +729,7 @@ static func seat(root: LocalSpaceRoot, origin: Vector3i, look: Dictionary) -> Di
 	return done
 
 ## The mean height of the land along the edge of `box` (the model's bounds in its own frame) as `icon` stands, RIM_POINTS a side:
-## what the banks of a model set into a hole cut in the land meet (seat(), GroundEdges.cuts_land()).
+## what the banks of a model set into a hole cut in the land meet (seat(), FootRead.cuts_land()).
 const RIM_POINTS: int = 6
 static func rim_ground(icon: Node3D, box: AABB, ground: Callable) -> float:
 	var total: float = 0.0

@@ -256,7 +256,7 @@ func take_up(overlay: MapOverlay) -> void:
 func take_up_now(overlay: MapOverlay) -> void:
 	ports.map.set_overlay(overlay)
 	ports.map.window().overlay = ports.map.overlay()
-	OverlayRelayout.take_up(ports.editor, overlay, true, true)
+	ports.ui.tell("The overlay changed; the map shows it after the next bake.")
 
 func reload_overlay_from_disk() -> void:
 	editor.confirm_discard(func() -> void: take_overlay_from_disk(), "reload the overlay from disk")

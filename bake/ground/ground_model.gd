@@ -2,233 +2,47 @@ class_name GroundModel
 extends RefCounted
 
 
-class GroundInput:
-	extends RefCounted
-	var layout: MapLayout = null
-	var catalogue: MapCatalogue = null
-	var offsets: Dictionary[String, PackedByteArray] = {}
-	var cells: Dictionary[String, Vector2i] = {}
-	var sensitive: Dictionary[String, Dictionary] = {}
-	var stats: Dictionary = {}
-	var table: GroundTable = null
-
-	func offsets_at(id: String, cell: Vector2i, enabled: bool, secrets: Dictionary) -> PackedByteArray:
-		if not offsets.has(id):
-			return PackedByteArray()
-		if not cells.has(id) or cells[id] != cell:
-			return PackedByteArray([RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO])
-		if sensitive.has(id):
-			return RoadFacts.offsets(sensitive[id], enabled, secrets)
-		return offsets[id]
-
-	func carried(to: MapLayout, ids: PackedStringArray) -> GroundInput:
-		var next := GroundInput.new()
-		next.layout = to
-		next.catalogue = catalogue
-		next.offsets = offsets.duplicate()
-		next.cells = cells.duplicate()
-		next.sensitive = sensitive.duplicate()
-		for id: String in ids:
-			next.offsets.erase(id)
-			next.cells.erase(id)
-			next.sensitive.erase(id)
-		next.stats = stats
-		return next
-
-class GroundTable:
-	extends RefCounted
-	var catalogue: MapCatalogue = null
-	var layout: MapLayout = null
-	var version: int = -1
-	var overlay: MapOverlay = null
-	var ground_overlay: MapOverlay = null
-	var ids: PackedStringArray = []
-	var rows: Dictionary[String, int] = {}
-	var rects: PackedVector2Array = []
-	var colours: PackedColorArray = []
-	var kinds: PackedByteArray = []
-	var roads: PackedColorArray = []
-	var secret: PackedByteArray = []
-	var secret_sides: PackedByteArray = []
-	var ranks: PackedInt32Array = []
-	var rank_count: int = 0
-	var level_rooms: Dictionary[int, PackedStringArray] = {}
-	var rank_of: Dictionary[String, int] = {}
-	var realised: Dictionary[String, int] = {}
-	var realised_storey: Dictionary[String, int] = {}
-	var stats: Dictionary = {}
-
-	func rect(row: int) -> Rect2:
-		return Rect2(rects[row * 2], rects[row * 2 + 1])
-
-class PathRow:
-	extends RefCounted
-	var from: String = ""
-	var to: String = ""
-	var doors: Array = []
-	var cells: Array[Vector2i] = []
-	var roads: PackedColorArray = []
-	var offsets: Array[PackedByteArray] = []
-
-static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[PathRow]:
-	var rows: Array[PathRow] = []
-	var seen: Dictionary[PathRecord, bool] = {}
-	var width: float = float(WayShape.TRAIL["width"])
-	for key: String in layout.paths:
-		var record: PathRecord = layout.paths[key]
-		if seen.has(record):
-			continue
-		seen[record] = true
-		if record.river or record.cells.is_empty() or record.crossings.size() != record.cells.size() + 1:
-			continue
-		if not catalogue.rooms.has(record.from) or not catalogue.rooms.has(record.to) \
-				or listed_storey(layout, record.from) != 0 or listed_storey(layout, record.to) != 0:
-			continue
-		var row := PathRow.new()
-		row.from = record.from
-		row.to = record.to
-		if MapPresentation.secret_door((catalogue.rooms[record.from]["exits"] as Dictionary).get(record.dir, {})):
-			row.doors.append([record.from, record.dir])
-		for index: int in range(record.cells.size()):
-			var coming: PathRecord.Crossing = record.crossings[index]
-			var leaving: PathRecord.Crossing = record.crossings[index + 1]
-			var widths := Color(0, 0, 0, 0)
-			var bytes := PackedByteArray([RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO])
-			var into: int = (coming.side + 2) % 4
-			widths[into] = width
-			bytes[into] = path_offset_byte(into, coming.offset, width)
-			widths[leaving.side] = width
-			bytes[leaving.side] = path_offset_byte(leaving.side, leaving.offset, width)
-			row.cells.append(record.cells[index])
-			row.roads.append(widths)
-			row.offsets.append(bytes)
-		rows.append(row)
-	return rows
-
-const PATH_CORNER_CLEAR: float = PathRecord.CORNER_CLEAR
-
-static func path_offset_byte(side: int, offset: float, width: float) -> int:
-	var units: float = offset * Grid.SIZE
-	if side % 2 == 0:
-		units = -units
-	var reach: float = maxf(Grid.SIZE * 0.5 - width * 0.5 - PATH_CORNER_CLEAR, 0.0)
-	units = clampf(units, -reach, reach)
-	return clampi(roundi(units * RoadFacts.OFFSET_STEP) + RoadFacts.OFFSET_ZERO, 0, 255)
-
-static func path_shown(row: PathRow, enabled: bool, visited: Dictionary, secrets: Dictionary) -> bool:
-	if not enabled:
-		return true
-	if not visited.has(row.from) or not visited.has(row.to):
-		return false
-	for door: Array in row.doors:
-		if not (secrets.get(str(door[0]), {}) as Dictionary).has(str(door[1])):
-			return false
-	return true
-
-class FrameMeter:
-	extends RefCounted
-	const LIMIT_USEC: int = 25000
-	var frame: int = -1
-	var spent: int = 0
-	var most: int = 0
-	var over: int = 0
-	var total: int = 0
-	var _depth: int = 0
-	var _started: int = 0
-
-	func begin() -> void:
-		if _depth == 0:
-			_started = Time.get_ticks_usec()
-		_depth += 1
-
-	func end() -> void:
-		_depth -= 1
-		if _depth == 0:
-			add(Time.get_ticks_usec() - _started)
-
-	func add(usec: int) -> void:
-		var now: int = Engine.get_process_frames()
-		if now != frame:
-			frame = now
-			spent = 0
-		var was_over: bool = spent > LIMIT_USEC
-		spent += usec
-		total += usec
-		most = maxi(most, spent)
-		if spent > LIMIT_USEC and not was_over:
-			over += 1
-
-	func reset() -> void:
-		frame = -1
-		spent = 0
-		most = 0
-		over = 0
-		total = 0
-
-static func prepare(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay) -> GroundInput:
-	if layout == null or catalogue == null:
-		return null
-	var input: GroundInput = prepare_for(catalogue, layout)
-	if overlay != null:
-		add_table(input, overlay)
-	return input
-
-static func add_table(input: GroundInput, overlay: MapOverlay) -> void:
-	var table: GroundTable = table_for(input.catalogue, input.layout, overlay)
-	input.stats["table_ms"] = table.stats.get("ms", 0.0)
-	if table.stats.has("error"):
-		input.stats["table_error"] = table.stats["error"]
-		return
-	input.table = table
-
-const WARM_ROOMS: int = 64
-
-static func warm_stage(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay) -> void:
-	var data: Dictionary = overlay.data if overlay != null else {}
-	var left: int = WARM_ROOMS
-	for id: String in catalogue.rooms:
-		listed_storey(layout, id)
-		layout.rect_of(id)
-		room_ground(catalogue, data, id)
-		secret_sides(catalogue, id)
-		RoadFacts.has_secret(catalogue, id)
-		if not is_same(RoadFacts.centred_cell(layout, id), null):
-			var shot: Dictionary = RoadFacts.snapshot(catalogue, layout, id)
-			if not shot.is_empty():
-				RoadFacts.offsets(shot)
-		left -= 1
-		if left <= 0:
-			break
-
-static func prepare_for(catalogue: MapCatalogue, layout: MapLayout) -> GroundInput:
-	var input := GroundInput.new()
-	input.layout = layout
-	input.catalogue = catalogue
-	var started: int = Time.get_ticks_usec()
-	var zero := PackedByteArray([RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO])
-	var facts: Array[Dictionary] = []
-	var left: int = 0
+static func road_records(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
+	var found: Dictionary = {}
 	for id: String in road_rooms(catalogue, layout):
 		var cell: Variant = RoadFacts.centred_cell(layout, id)
 		if cell == null:
-			input.offsets[id] = zero
+			found[id] = {"ro": RoadOffsets.zero()}
 			continue
 		var shot: Dictionary = RoadFacts.snapshot(catalogue, layout, id)
 		if shot.is_empty():
-			left += 1
 			continue
-		input.cells[id] = cell
-		facts.append(shot)
-	var snapshot_us: int = Time.get_ticks_usec() - started
-	started = Time.get_ticks_usec()
-	for shot: Dictionary in facts:
-		var id: String = shot["id"]
-		input.offsets[id] = RoadFacts.offsets(shot)
+		var record: Dictionary = {"ro": RoadOffsets.offsets(shot), "rc": cell}
 		if not (shot["near"] as PackedStringArray).is_empty():
-			input.sensitive[id] = shot
-	input.stats = {"rooms": input.offsets.size(), "centred": facts.size(), "sensitive": input.sensitive.size(), "left": left,
-		"snapshot_ms": snapshot_us / 1000.0, "offsets_ms": (Time.get_ticks_usec() - started) / 1000.0}
-	return input
+			record["rs"] = kept_snapshot(shot)
+		found[id] = record
+	return found
+
+static func kept_snapshot(shot: Dictionary) -> Dictionary:
+	var sides: Array = []
+	for here: Dictionary in shot["sides"]:
+		var kept: Dictionary = here.duplicate()
+		var crossings: Array = []
+		for at: Vector2 in here["crossing"] as PackedVector2Array:
+			crossings.append(null if is_nan(at.x) or is_nan(at.y) else at)
+		kept["crossing"] = crossings
+		sides.append(kept)
+	var result: Dictionary = shot.duplicate()
+	result["sides"] = sides
+	return result
+
+static func tile_record(catalogue: MapCatalogue, data: Dictionary, id: String) -> Dictionary:
+	var ground: Array = room_ground(catalogue, data, id)
+	var widths: Color = ground[2]
+	if is_nan(widths.r + widths.g + widths.b + widths.a):
+		push_error("GroundModel: room %s has a road style the land does not know" % id)
+		widths = Color(0, 0, 0, 0)
+	var record: Dictionary = {"tt": ground[0], "tk": int(ground[1])}
+	if widths != Color(0, 0, 0, 0):
+		record["tw"] = widths
+	if ground[3]:
+		record["ts"] = secret_sides(catalogue, id)
+	return record
 
 static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -236,7 +50,7 @@ static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStri
 		var exits: Dictionary = catalogue.rooms[id]["exits"]
 		var any: bool = false
 		var road: int = -1
-		for side: String in RoadFacts.SIDES:
+		for side: String in RoadOffsets.SIDES:
 			if not exits.has(side):
 				continue
 			var entry: Dictionary = exits[side]
@@ -255,11 +69,6 @@ static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStri
 			found.append(id)
 	return found
 
-
-static func listed_storey(layout: MapLayout, id: String) -> int:
-	if layout.frame_of(id) != MapLayout.WORLD or layout.deathtrap(id) or layout.storey_in_space(id) != 0:
-		return GroundKinds.NOT_LISTED
-	return layout.storey_of(id)
 
 static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) -> Array:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, key)
@@ -337,171 +146,3 @@ static func secret_sides(catalogue: MapCatalogue, id: String) -> int:
 		if MapPresentation.secret_door(exits.get(Grid.SIDES[side], {})):
 			bits |= 1 << side
 	return bits
-
-static func known_roads(widths: Color, id: String, sides: int, enabled: bool, secrets: Dictionary) -> Color:
-	if not enabled or sides == 0:
-		return widths
-	var known: Color = widths
-	var found: Dictionary = secrets.get(id, {})
-	for side: int in range(4):
-		if sides & (1 << side) and not found.has(Grid.SIDES[side]):
-			known[side] = 0.0
-	return known
-
-static func pose_of(rect: Rect2, storey: int, origin: Vector3i) -> Transform3D:
-	var middle: Vector2 = rect.get_center() - Vector2(origin.x, origin.y)
-	var center := Vector3(middle.x * Grid.SIZE, (storey - origin.z) * Grid.LEVEL_HEIGHT, -middle.y * Grid.SIZE)
-	var basis: Basis = Basis.IDENTITY if rect.size == Vector2.ONE else Basis.from_scale(Vector3(rect.size.x, 1.0, rect.size.y))
-	return Transform3D(basis, center)
-
-static func half_extent(pose: Transform3D) -> Vector3:
-	return (pose.basis * Vector3(Grid.SIZE / 2.0, 0.0, Grid.SIZE / 2.0)).abs()
-
-static func table_for(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay) -> GroundTable:
-	var started: int = Time.get_ticks_usec()
-	var table := GroundTable.new()
-	table.catalogue = catalogue
-	table.layout = layout
-	table.version = layout.version
-	table.overlay = overlay
-	table.ground_overlay = GroundDiff.overlay_snapshot(overlay)
-	var sorted: Dictionary[int, Array] = {}
-	var rank: int = 0
-	for candidate: String in catalogue.rooms:
-		table.rank_of[candidate] = rank
-		rank += 1
-		var storey: int = listed_storey(layout, candidate)
-		if storey == GroundKinds.NOT_LISTED:
-			continue
-		if not sorted.has(storey):
-			sorted[storey] = []
-		sorted[storey].append(candidate)
-	table.rank_count = rank
-	for z: int in sorted:
-		table.level_rooms[z] = PackedStringArray(sorted[z])
-	var ids := PackedStringArray(sorted.get(0, []))
-	table.ids = ids
-	var data: Dictionary = overlay.data
-	var count: int = ids.size()
-	table.rects.resize(count * 2)
-	table.colours.resize(count)
-	table.kinds.resize(count)
-	table.roads.resize(count)
-	table.secret.resize(count)
-	table.secret_sides.resize(count)
-	table.ranks.resize(count)
-	for row: int in range(count):
-		var id: String = ids[row]
-		table.rows[id] = row
-		var rect: Rect2 = layout.rect_of(id)
-		table.rects[row * 2] = rect.position
-		table.rects[row * 2 + 1] = rect.size
-		var ground: Array = room_ground(catalogue, data, id)
-		var widths: Color = ground[2]
-		if is_nan(widths.r + widths.g + widths.b + widths.a):
-			table.stats["error"] = "room %s has a road style the land does not know" % id
-			break
-		table.colours[row] = ground[0]
-		table.kinds[row] = int(ground[1])
-		table.roads[row] = widths
-		table.secret[row] = 1 if ground[3] else 0
-		table.secret_sides[row] = secret_sides(catalogue, id) if ground[3] else 0
-		table.ranks[row] = table.rank_of[id]
-	var realised: Dictionary = layout.diff_tables()["rooms"]["realised"]
-	for id: String in realised:
-		table.realised[id] = int(table.rows.get(id, -1))
-		table.realised_storey[id] = listed_storey(layout, id)
-	table.stats["rooms"] = count
-	table.stats["ms"] = (Time.get_ticks_usec() - started) / 1000.0
-	return table
-
-static func holds(table: GroundTable) -> bool:
-	if table == null or table.layout == null or table.catalogue == null or table.stats.has("error"):
-		return false
-	var layout: MapLayout = table.layout
-	if not is_same(table.catalogue.layout, layout):
-		return false
-	if layout.version == table.version:
-		return true
-	var realised: Dictionary = layout.diff_tables()["rooms"]["realised"]
-	if realised.size() != table.realised.size():
-		return false
-	for id: String in realised:
-		if not table.realised.has(id) or listed_storey(layout, id) != table.realised_storey[id]:
-			return false
-		var row: int = table.realised[id]
-		if row < 0:
-			continue
-		var rect: Rect2 = layout.rect_of(id)
-		if rect.position != table.rects[row * 2] or rect.size != table.rects[row * 2 + 1]:
-			return false
-	return true
-
-static func batch(table: GroundTable, origin: Vector3i, enabled: bool, visited: Dictionary, secrets: Dictionary) -> Dictionary:
-	var started: int = Time.get_ticks_usec()
-	var ids: PackedStringArray = table.ids
-	var rects: PackedVector2Array = table.rects
-	var colours: PackedColorArray = table.colours
-	var roads: PackedColorArray = table.roads
-	var secret: PackedByteArray = table.secret
-	var count: int = ids.size()
-	var buffer := PackedFloat32Array()
-	buffer.resize(count * GroundKinds.STRIDE)
-	var transforms: Array[Transform3D] = []
-	transforms.resize(count)
-	var fogged: Dictionary[String, bool] = {}
-	var secret_roads: Dictionary[String, Color] = {}
-	var low := Vector3.INF
-	var high := -Vector3.INF
-	var shown_low := Vector3.INF
-	var shown_high := -Vector3.INF
-	var none := Basis.from_scale(Vector3.ONE * GroundKinds.HIDDEN_SCALE)
-	for row: int in range(count):
-		var id: String = ids[row]
-		var pose: Transform3D = pose_of(Rect2(rects[row * 2], rects[row * 2 + 1]), 0, origin)
-		transforms[row] = pose
-		var half: Vector3 = half_extent(pose)
-		var centre: Vector3 = pose.origin
-		low = low.min(centre - half)
-		high = high.max(centre + half)
-		var basis: Basis = pose.basis
-		if enabled and not visited.has(id):
-			fogged[id] = true
-			basis = none
-		else:
-			shown_low = shown_low.min(centre - half)
-			shown_high = shown_high.max(centre + half)
-		var widths: Color = roads[row]
-		if secret[row] != 0:
-			secret_roads[id] = widths
-			widths = known_roads(widths, id, table.secret_sides[row], enabled, secrets)
-		var tint: Color = colours[row]
-		var at: int = row * GroundKinds.STRIDE
-		buffer[at] = basis.x.x
-		buffer[at + 1] = basis.y.x
-		buffer[at + 2] = basis.z.x
-		buffer[at + 3] = centre.x
-		buffer[at + 4] = basis.x.y
-		buffer[at + 5] = basis.y.y
-		buffer[at + 6] = basis.z.y
-		buffer[at + 7] = centre.y
-		buffer[at + 8] = basis.x.z
-		buffer[at + 9] = basis.y.z
-		buffer[at + 10] = basis.z.z
-		buffer[at + 11] = centre.z
-		buffer[at + 12] = tint.r
-		buffer[at + 13] = tint.g
-		buffer[at + 14] = tint.b
-		buffer[at + 15] = tint.a
-		buffer[at + 16] = widths.r
-		buffer[at + 17] = widths.g
-		buffer[at + 18] = widths.b
-		buffer[at + 19] = widths.a
-	var kept_colours: PackedColorArray = colours.duplicate()
-	var kept_roads: PackedColorArray = roads.duplicate()
-	var kept_kinds: PackedByteArray = table.kinds.duplicate()
-	var digest: int = [ids, kept_colours, kept_roads, kept_kinds, secret_roads.keys()].hash()
-	return {"buffer": buffer, "transforms": transforms, "indices": table.rows.duplicate(), "colours": kept_colours,
-		"roads": kept_roads, "kinds": kept_kinds, "rects": rects.duplicate(), "secret_roads": secret_roads,
-		"minimum": low, "maximum": high, "low": shown_low, "high": shown_high, "fogged": fogged, "digest": digest,
-		"us": Time.get_ticks_usec() - started}

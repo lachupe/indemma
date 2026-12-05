@@ -91,7 +91,7 @@ const FACE_NOTCH: float = 1.3
 const FACE_HORN: float = 0.6
 
 func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
-	return GroundEdges.land_spans(catalogue, id, terrain_type, not miniature and not has_meta("aloft") and not indoor and sky == BakedRooms.OPEN, _overlay)
+	return catalogue.layout.ground.land_spans(id)
 
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
 		index: MapBuildings = null, ways_cache: Dictionary = {}) -> void:
@@ -151,7 +151,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			and BakedRooms.flag(catalogue, id, "street_like"):
 		frontage = 2 if BakedRooms.flag(catalogue, id, "many_buildings") else 1
 	if not bridge:
-		ground_across = GroundEdges.cell_grounds(catalogue, overlay, id)
+		ground_across = catalogue.layout.ground.cell_grounds(id)
 	aloft = RoomFacts.stands_aloft(catalogue, overlay, id)
 	if aloft:
 		set_meta("canopy", true)

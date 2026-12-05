@@ -207,7 +207,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		var diagonal: Vector3i = cell + GroundKinds.CORNER_WAYS[corner]
 		var there: Array = layout.rooms_at(MapLayout.WORLD, diagonal)
 		if there.size() > 1 or (there.size() == 1 and layout.ground.room_floor(view.id) - layout.ground.room_floor(str(there[0])) <= CLIFF_LOOK_LEAST) \
-				or (there.is_empty() and not GroundEdges.open_cell(layout, diagonal)):
+				or (there.is_empty() and not GroundHeight.open_cell(layout, diagonal)):
 			continue
 		var corner_at := Vector3(at2.x, 0.0, at2.y)
 		var hip: Vector3 = hip_x["top"]
@@ -847,7 +847,7 @@ static func land_lean(view: MapRoomView, point: Vector3, normal: Vector3) -> flo
 	return absf(RoomFaces.face_land(view, point + normal * CLIFF_LEAN_ACROSS) - RoomFaces.face_land(view, point - normal * CLIFF_LEAN_ACROSS)) / (2.0 * CLIFF_LEAN_ACROSS)
 
 static func cell_lean(view: MapRoomView, east: int, north: int) -> float:
-	if view._catalogue == null or not GroundEdges.open_cell(view._catalogue.layout, view.cell() + Vector3i(east, north, 0)):
+	if view._catalogue == null or not GroundHeight.open_cell(view._catalogue.layout, view.cell() + Vector3i(east, north, 0)):
 		return 0.0
 	var middle := Vector3(east * Grid.SIZE, 0.0, -north * Grid.SIZE)
 	var steepest: float = 0.0
@@ -872,8 +872,8 @@ static func cliff_steeps(view: MapRoomView, side: int, cliffed: int, plane: Vect
 	for end: int in range(2):
 		var along: Vector3i = Grid.OFFSETS[([1, 3] if side % 2 == 0 else [0, 2])[end]]
 		var past: Vector3 = plane + tangent * run * (-1.0 if end == 0 else 1.0) * (Grid.SIZE / 2.0 + CLIFF_LEAN_ACROSS)
-		var steepest: float = maxf(land_lean(view, past, normal) if GroundEdges.open_cell(view._catalogue.layout, view.cell() + lower + along) \
-			or GroundEdges.open_cell(view._catalogue.layout, view.cell() + upper + along) else 0.0,
+		var steepest: float = maxf(land_lean(view, past, normal) if GroundHeight.open_cell(view._catalogue.layout, view.cell() + lower + along) \
+			or GroundHeight.open_cell(view._catalogue.layout, view.cell() + upper + along) else 0.0,
 			maxf(cell_lean(view, lower.x + along.x, lower.y + along.y), cell_lean(view, upper.x + along.x, upper.y + along.y)))
 		found[end] = cliff_steep(steepest)
 	return found

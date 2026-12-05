@@ -156,7 +156,7 @@ func reference(_paths_on: bool) -> Dictionary:
 
 ## What the base of level 0 is worked out from just now (WorldTerrain.base_input()), as one md5.
 func input_digest(terrain: Node3D, catalogue: MapCatalogue) -> String:
-	var table: GroundModel.GroundTable = app.window.horizon.ground_table(catalogue)
+	var table: GroundTable = app.window.horizon.ground_table(catalogue)
 	if table == null:
 		return ""
 	var input: GroundRaster.BaseInput = terrain.takeup.base_input(catalogue, table)
@@ -174,7 +174,7 @@ func input_digest(terrain: Node3D, catalogue: MapCatalogue) -> String:
 	# The paths, where they are painted: with them off the digest is FROZEN's input.
 	if input.paths_on:
 		var paths: Array = []
-		for row: GroundModel.PathRow in input.paths:
+		for row: GroundPath in input.paths:
 			paths.append([row.from, row.to, row.doors, row.cells, row.roads, row.offsets])
 		parts.append(paths)
 	return md5(var_to_bytes(parts))
@@ -345,7 +345,7 @@ func paths_turned_on(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var after: Dictionary = snapshot(terrain)
 	var base: GroundRaster.Base = terrain.takeup.base
 	var cells: Dictionary[Vector2i, bool] = {}
-	for row: GroundModel.PathRow in base.paths:
+	for row: GroundPath in base.paths:
 		for cell: Vector2i in row.cells:
 			cells[cell] = true
 	var outside: int = 0
@@ -917,7 +917,7 @@ func layout_edits(terrain: Node3D, catalogue: MapCatalogue) -> void:
 					edit_room(catalogue, rng, plain[rng.randi_range(0, plain.size() - 1)], "move")
 				"beside":
 					# A room moved beside a footprint that does not change gives the footprint's cell its road
-					# (GroundEdges.foot_roads()): the Old East Road (2707) beside the Small Lonely House's yard
+					# (GroundTable.foot_roads()): the Old East Road (2707) beside the Small Lonely House's yard
 					# (enclosed:mume:13200751) on adra.xml. Taken up a room at a time, that cell was left without it.
 					# Moved there, or back to its own cell where an earlier round moved it there: either way the yard's
 					# cell gains or loses the road.
@@ -985,7 +985,7 @@ func layout_edits(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	terrain.ways._offsets_key = ""
 	# The roads' offsets as the load worked them out (take_ground(), step 6) -- this layout is not the load's any more, so
 	# the input is made again for it here, as the load would -- then worked out on the main thread as before.
-	var input: GroundModel.GroundInput = GroundModel.prepare_for(catalogue, catalogue.layout)
+	var input: GroundInput = GroundModel.prepare_for(catalogue, catalogue.layout)
 	terrain.take_ground(input)
 	var worked_before: int = int(terrain.stats.get("offsets_worked_out", 0))
 	started = Time.get_ticks_usec()

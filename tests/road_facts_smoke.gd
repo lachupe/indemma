@@ -16,7 +16,7 @@ func run() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
-	check(RoadFacts.offsets({"id": "1", "rect": Rect2(-0.5, -0.5, 1, 1), "dims": Vector2.ONE, "sides": [
+	check(RoadOffsets.offsets({"id": "1", "rect": Rect2(-0.5, -0.5, 1, 1), "dims": Vector2.ONE, "sides": [
 		{"next": PackedStringArray(), "targets": PackedStringArray(), "secret": false, "back": PackedByteArray(), "crossing": PackedVector2Array()},
 		{"next": PackedStringArray(), "targets": PackedStringArray(), "secret": false, "back": PackedByteArray(), "crossing": PackedVector2Array()},
 		{"next": PackedStringArray(), "targets": PackedStringArray(), "secret": false, "back": PackedByteArray(), "crossing": PackedVector2Array()},
@@ -42,7 +42,7 @@ func check_map(map_path: String) -> void:
 	if not result.error.is_empty():
 		return
 	check(monitor.state_of("ground") == "done", "the monitor saw the ground stage done")
-	var input: GroundModel.GroundInput = GroundModel.prepare(result.catalogue, result.layout, result.overlay)
+	var input: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
 	check(input != null and is_same(input.layout, result.layout), "the result carries the ground's input for its layout")
 	if input == null:
 		return
@@ -53,7 +53,7 @@ func check_map(map_path: String) -> void:
 	var layout: MapLayout = catalogue.layout
 	var overlay: MapOverlay = result.overlay
 	var started: int = Time.get_ticks_usec()
-	var after: GroundModel.GroundInput = GroundModel.prepare_for(catalogue, layout)
+	var after: GroundInput = GroundModel.prepare_for(catalogue, layout)
 	var main_prepare_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	check(after.offsets == input.offsets and after.cells == input.cells and after.sensitive.keys() == input.sensitive.keys(),
 		"the input made after commit() is the one made before it (%d rooms)" % after.offsets.size())
@@ -88,7 +88,7 @@ func check_map(map_path: String) -> void:
 					policy.learn(door[0], door[1])
 		compare(catalogue, overlay, rooms, input, states[state], state == 0)
 
-func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringArray, input: GroundModel.GroundInput,
+func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringArray, input: GroundInput,
 		what: String, timed: bool) -> void:
 	var layout: MapLayout = catalogue.layout
 	var policy: DiscoveryPolicy = catalogue.discovery
@@ -110,7 +110,7 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringAr
 	live.free()
 	var widths: Dictionary[String, Color] = {}
 	for id: String in rooms:
-		var ground: Array = GroundModel.room_ground(catalogue, overlay.data, id)
+		var ground: Array = catalogue.layout.ground.tile_ground(id)
 		widths[id] = MapHorizon.known_roads(catalogue, id, ground[2]) if ground[3] else ground[2]
 	var before: Node3D = WorldTerrainScript.new()
 	var took: Node3D = WorldTerrainScript.new()
@@ -137,13 +137,13 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, rooms: PackedStringAr
 
 static func view_offsets(catalogue: MapCatalogue, id: String, cell: Vector2i, widths: Color) -> PackedByteArray:
 	var layout: MapLayout = catalogue.layout
-	var values := PackedByteArray([RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO, RoadFacts.OFFSET_ZERO])
+	var values := PackedByteArray([RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO, RoadOffsets.OFFSET_ZERO])
 	if MapLayout.unit_room(layout, id) and layout.rect_of(id).get_center().is_equal_approx(Vector2(cell)):
 		var facts: Array[Dictionary] = RoomFacts.side_facts(catalogue, id)
 		for side: int in range(4):
 			if widths[side] > 0.0:
 				var leaves: Dictionary = MapTerrain.road_leaves(catalogue, id, side, facts[side])
-				values[side] = clampi(roundi(float(leaves["offset"]) * RoadFacts.OFFSET_STEP) + RoadFacts.OFFSET_ZERO, 0, 255)
+				values[side] = clampi(roundi(float(leaves["offset"]) * RoadOffsets.OFFSET_STEP) + RoadOffsets.OFFSET_ZERO, 0, 255)
 	return values
 
 static func painted_cell(layout: MapLayout, id: String) -> Vector2i:

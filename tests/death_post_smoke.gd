@@ -224,7 +224,7 @@ func run() -> void:
 
 	# --- The ground: no red, no tile.
 	for id: String in ["D1", "D2", "D3"]:
-		var ground: Array = GroundModel.room_ground(map, {}, id)
+		var ground: Array = map.layout.ground.tile_ground(id)
 		var terrain: String = map.field(id, "terrain", "FIELD")
 		check((ground[0] as Color).is_equal_approx(Color(str(GroundKinds.COLOURS[terrain]))) and not reddish(ground[0]),
 			"A deathtrap's ground is its terrain's, no red: %s is %s" % [id, (ground[0] as Color).to_html(false)])

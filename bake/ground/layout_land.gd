@@ -458,11 +458,6 @@ static func baked_floor(ground: GroundHeight, id: String) -> float:
 	var entry: Dictionary = ground.surface.room_heights[id]
 	return float(entry.get("stand", entry["floor"]))
 
-static func footprint_of(layout: MapLayout, space: StringName) -> Rect2:
-	var fit: Dictionary = layout.space(space).get("front_fit", {})
-	var half: Vector2 = (fit.get("size", Vector2.ZERO) as Vector2) * 0.5
-	return Rect2((fit.get("at", Vector2.ZERO) as Vector2) - half, half * 2.0)
-
 static func miniature_ground(layout: MapLayout, record: Dictionary) -> String:
 	var stated: String = str((record.get("entry", {}) as Dictionary).get("ground", ""))
 	if not stated.is_empty():
@@ -504,7 +499,7 @@ static func standing_miniatures(layout: MapLayout) -> Array[Dictionary]:
 			dry = true
 			break
 		if dry:
-			found.append({"space": space, "rect": footprint_of(layout, space), "terrain": miniature_ground(layout, record)})
+			found.append({"space": space, "rect": FootRead.footprint_rect(layout, space), "terrain": miniature_ground(layout, record)})
 	return found
 
 static func miniature_share(rect: Rect2, point: Vector2, reach: float) -> float:

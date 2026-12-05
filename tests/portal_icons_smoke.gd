@@ -181,7 +181,7 @@ func real_map() -> void:
 		if str(candidate.get("kind", "")) == "barrow" and str(candidate.get("icon", "")) == "door" and str(candidate.get("display", "")) == "portal" \
 				and not bool(candidate.get("inside", false)) and SpaceEntries.front_stair(candidate).is_empty() \
 				and layout.frame_of(str(layout.front_way(id).get("room", ""))) == MapLayout.WORLD \
-				and GroundEdges.land_owns_foot(layout, id, []):
+				and FootRead.land_owns_foot(layout, id, []):
 			barrow_id = id
 			break
 	if barrow_id.is_empty():
@@ -386,7 +386,7 @@ func homes_outside(map: MapCatalogue) -> void:
 			"%s is a hobbit's home outside the Shire (%s)" % [case[3], Settlements.region_around(map, app.overlay, members)])
 		check(str(record.get("display", "")) == "portal" and SpaceEntries.front_stair(record).is_empty() and str(record.get("icon", "")) in ["house", "hut"],
 			"and an instance entered through its model: %s by %s, icon %s, way '%s'" % [record.get("display"), record.get("display_by"), record.get("icon"), SpaceEntries.front_stair(record)])
-		var grass: String = GroundEdges.ground_terrain(map, record, str(map.layout.front_way(StringName(str(record["id"]))).get("room", "")))
+		var grass: String = FootRead.ground_terrain(map, record, str(map.layout.front_way(StringName(str(record["id"]))).get("room", "")))
 		check(grass == "FIELD", "on grass: %s" % grass)
 		app.navigator.request_room(anchor, true)
 		await settle_scene()
@@ -499,7 +499,7 @@ func place_models(map: MapCatalogue) -> void:
 func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 	var layout: MapLayout = app.layout
 	var record: Dictionary = layout.space(space)
-	check(GroundEdges.blends_with_land(layout, space), "The barrow's footprint blends with the land")
+	check(FootRead.blends_with_land(layout, space), "The barrow's footprint blends with the land")
 	check(is_equal_approx(GroundKinds.LAND_ROUND, 16.0 / WorldTerrainScript.MASK_TEXELS),
 		"The ground's corner is rounded by a texel of the land's mask, as the land's is: %.1f" % GroundKinds.LAND_ROUND)
 	var level: float = float(record.get("land", 0.0)) + LocalSpaceRoot.GROUND_DROP
@@ -575,7 +575,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 		land_sides, wander_range, worst_rim, worst_middle])
 	print("Barrow's footprint: %d sides meet a room as one ground, their edge %.3f off the room's height; %d pieces blend their colour" % [
 		ground_sides, worst_ground, blended])
-	var owned: bool = GroundEdges.land_owns_foot(layout, space, [])
+	var owned: bool = FootRead.land_owns_foot(layout, space, [])
 	if not owned:
 		check(ground_sides > 0, "It meets its front room as one ground: %d sides" % ground_sides)
 		check(blended > 0, "The rooms' colour runs on across: %d pieces blend" % blended)
@@ -592,7 +592,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			"not there" if surface == null else "not loaded" if not surface.loaded else "not shown"))
 	if surface != null and surface.loaded and terrain.visible:
 		var t: int = WorldTerrainScript.MASK_TEXELS
-		var rect: Rect2 = GroundEdges.footprint_rect(layout, space)
+		var rect: Rect2 = FootRead.footprint_rect(layout, space)
 		var values: Dictionary = {}
 		for j: int in range(roundi((surface.north + 0.5 - rect.end.y) * t), roundi((surface.north + 0.5 - rect.position.y) * t)):
 			for i: int in range(roundi((rect.position.x - surface.west + 0.5) * t), roundi((rect.end.x - surface.west + 0.5) * t)):

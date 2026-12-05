@@ -138,7 +138,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 	var readable: bool = layout.frame_of(view.id) == MapLayout.WORLD and layout.has_land() and not open and RoomFacts.land_cell(layout, view.id)
 	var own_spans: Array = []
 	if readable:
-		own_spans = GroundEdges.land_spans(catalogue, view.id, GroundEdges.ground_type(catalogue, view.id), GroundEdges.lies_open(catalogue, overlay, view.id), overlay).duplicate()
+		own_spans = catalogue.layout.ground.land_spans(view.id).duplicate()
 		for _side: int in range(4):
 			own_spans.append([])
 		view.side_facts.face_spans = own_spans
@@ -168,7 +168,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 		step["runs_on"] = face_runs_on(catalogue, view.id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
 		if readable and RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:
-			step["spans"] = GroundEdges.floor_spans(catalogue, overlay, other, GroundEdges.lies_open(catalogue, overlay, other))
+			step["spans"] = catalogue.layout.ground.floor_spans(other)
 
 static func cliff_facts(_view: MapRoomView, _catalogue: MapCatalogue) -> Array:
 	return [Vector4.ZERO, [[], [], [], []], Vector4.ZERO]

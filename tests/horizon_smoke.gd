@@ -66,7 +66,7 @@ func check_distant_rects() -> void:
 		check(sized.origin.is_equal_approx(Vector3(2.5 * Grid.SIZE, 0.0, 0.0)) and sized.basis.get_scale().is_equal_approx(Vector3(2.0, 1.0, 1.0)),
 			"R2c: the sized room's tile stands over both its cells: %s" % sized)
 		check(single.origin.is_zero_approx() and single.basis == Basis.IDENTITY, "R2c: a room of one cell keeps its tile: %s" % single)
-		check(horizon.maximum.x >= 3.5 * Grid.SIZE - 0.01 and is_equal_approx(GroundModel.half_extent(sized).x, Grid.SIZE),
+		check(horizon.maximum.x >= 3.5 * Grid.SIZE - 0.01 and is_equal_approx(GroundTable.half_extent(sized).x, Grid.SIZE),
 			"R2c: and the batch's box takes in its far end: %s" % horizon.maximum)
 	horizon.free()
 
@@ -162,7 +162,7 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 			(by_space.get_or_add(StringName(str(claims[cell])), []) as Array).append(cell)
 	var seen: int = 0
 	for space: StringName in by_space:
-		if not GroundEdges.land_owns_foot(layout, space, by_space[space]):
+		if not FootRead.land_owns_foot(layout, space, by_space[space]):
 			continue
 		for from: Vector3i in by_space[space]:
 			var drawn: Array[String] = []
@@ -186,7 +186,7 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 				if built or at.x < 0 or at.y < 0 or at.x >= box.z or at.y >= box.w:
 					continue
 				check(detail.get_pixelv(at).r < 0.5, "MAPEDIT.1117: %s, a footprint the land owns, cuts no hole at %s seen from %s" % [space, cell, drawn[0]])
-			var foot: Rect2 = GroundEdges.footprint_rect(layout, space)
+			var foot: Rect2 = FootRead.footprint_rect(layout, space)
 			for hook: Node in app.window.get_children():
 				if foot.has_area() and hook.get_script() != null and str(hook.get_script().resource_path).ends_with("cover_clutter.gd"):
 					var middle: Vector2 = foot.get_center()

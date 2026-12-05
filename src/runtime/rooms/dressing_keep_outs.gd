@@ -27,12 +27,12 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 					if rect.grow(reach).has_point(Vector2(at.origin.x, at.origin.z)):
 						return false
 				return true)
-	# Nor over a place whose model is its ground where the land is cut away under it (GroundEdges.cuts_land(), FIX.308): the pines of
+	# Nor over a place whose model is its ground where the land is cut away under it (FootRead.cuts_land(), FIX.308): the pines of
 	# Stony Hill and the Forested Valley stood on the edge of Fornost's tile, their crowns over its walls. Each piece by its reach.
 	if catalogue.layout.frame_of(room.id) == MapLayout.WORLD:
 		var home: Vector3i = catalogue.layout.cell_of(room.id)
 		var middle: Vector2 = catalogue.layout.centre_of(room.id)    # (a room set off the grid: its middle, not its cell's)
-		var cut: Array[Rect2] = GroundEdges.cut_feet_near(catalogue.layout, home)
+		var cut: Array[Rect2] = FootRead.cut_feet_near(catalogue.layout, home)
 		if not cut.is_empty():
 			for group: String in groups:
 				groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:

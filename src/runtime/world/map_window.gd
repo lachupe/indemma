@@ -184,7 +184,6 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -
 	if follow_memory:
 		MemoryBudget.apply(cache, MemoryBudget.read())
 		_budget_wait = MemoryBudget.REFRESH_SECONDS
-	note_built_from()
 	refresh(first)
 
 func center(id: String) -> Vector3:
@@ -1555,7 +1554,6 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	surround.key = ""
 	_town_bases.clear()
 	_bank_rooms.clear()
-	note_built_from()
 	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)
@@ -1563,24 +1561,8 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		horizon.apply_discovery(catalogue)
 		horizon.sync_details(views)
 
-const ALL: StringName = FrameDiff.ALL
-const ALL_FRAMES: Array[StringName] = [FrameDiff.ALL]
-
-var _built_layout: MapLayout
-var _built_version: int = -1
-var _built_overlay: MapOverlay
-
-func note_built_from() -> void:
-	_built_layout = catalogue.layout if catalogue != null else null
-	_built_version = _built_layout.version if _built_layout != null else -1
-	_built_overlay = OverlayCopies.said_snapshot(overlay) if overlay != null else null
-
-func relayout_frames() -> Array[StringName]:
-	if catalogue == null or cache.entries.is_empty():
-		return ALL_FRAMES
-	if is_same(_built_layout, catalogue.layout) and _built_version != catalogue.layout.version:
-		return ALL_FRAMES
-	return FrameDiff.changed_frames(_built_layout, catalogue.layout, _built_overlay, overlay, catalogue)
+const ALL: StringName = &"*"
+const ALL_FRAMES: Array[StringName] = [ALL]
 
 func update_boundaries() -> void:
 	var none: Dictionary[String, MapRoomView] = {}

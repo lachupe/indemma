@@ -103,7 +103,7 @@ func old_castle() -> void:
 	var hall: String = room("mume:14617128")
 	var keep: String = room("mume:16191827")
 	check(keep in layout.beside(hall, Grid.SIDES.find("north")), "the keep's Great Hall stands north of the Great Hall, in one frame")
-	var foot: Rect2 = LayoutLand.footprint_of(layout, id)
+	var foot: Rect2 = FootRead.footprint_rect(layout, id)
 	check(foot.has_point(Vector2(217.0, -28.0)) and not SpaceNesting.holes(layout, MapLayout.WORLD).has(Vector3i(217, -28, 0)),
 		"the Old Castle's footprint takes (217,-28), no vacated block there: %s" % [foot])
 

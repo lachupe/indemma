@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # Steep paths and sideways climbs (docs/current/ground-and-ways.md, "Trodden paths"; package P8): a course the path rules allow by position
 # but too steep for a level path (PathRecord.steep), and an up or down exit to a room a free cell or three aside on the
 # same storey (a sideways climb, a steep W keyed by the exit's own up or down), are drawn as paths that climb: the
-# floors' arms (MapPresentation.path_arms()), the land's cells (GroundModel.path_rows()), the walk (Walker), and one
+# floors' arms (MapPresentation.path_arms()), the land's cells (GroundPath.rows()), the walk (Walker), and one
 # piece (PathClimbs) at the steepest side crossing that touches a room, a way over the ground (GroundWays since part E,
 # 2026-10-17): the piece follows from the ground's profile (a path, steps, a ladder), no longer from the rooms' words. On a made-up map in the game itself; needs no map file, the fast tier.
 #
@@ -139,7 +139,7 @@ func run() -> void:
 	check(MapPresentation.roads(map, overlay, "520").has("east") and MapPresentation.roads(map, overlay, "521").has("west"),
 		"on: the sideways climb's arms on the sides its course crosses: %s %s" % [MapPresentation.roads(map, overlay, "520"), MapPresentation.roads(map, overlay, "521")])
 	var cells: Array[Vector2i] = []
-	for row: GroundModel.PathRow in GroundModel.path_rows(map, layout):
+	for row: GroundPath in GroundPath.rows(map, layout):
 		cells.append_array(row.cells)
 	check(Vector2i(1, 0) in cells and Vector2i(1, 4) in cells and Vector2i(41, 0) in cells, "on: the land paints their free cells: %s" % [cells])
 	var pieces: Array[Dictionary] = PathClimbPieces.pieces(map, overlay, "500")

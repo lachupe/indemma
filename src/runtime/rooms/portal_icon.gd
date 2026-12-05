@@ -1038,8 +1038,8 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(outside):
 		found["tint"] = (look.get("tint", Palette.COUNTRY) as Color) * Color(0.6, 0.66, 0.5)
 		return found
-	var terrain: String = GroundEdges.ground_terrain(catalogue, record, outside)
-	found["tint"] = Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if GroundEdges.stated_ground(record) \
+	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
+	found["tint"] = Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
 	found["type"] = int(GroundKinds.TYPES.get(terrain, 0))
 	found["land"] = int(found["type"]) in GroundKinds.LAND_TYPES and not BakedRooms.indoor(catalogue, outside)

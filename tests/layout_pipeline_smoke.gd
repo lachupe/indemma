@@ -297,7 +297,7 @@ func check_memo_owner(map: MapCatalogue, overlay: MapOverlay) -> void:
 func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 	var map: MapCatalogue = result.catalogue
 	var layout: MapLayout = result.layout
-	var ground: GroundModel.GroundInput = GroundModel.prepare(result.catalogue, result.layout, result.overlay)
+	var ground: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
 	var water: Dictionary = layout.get_meta("water_flow", {}) if layout.has_meta("water_flow") else {}
 	return {
 		"rooms": var_to_bytes(map.rooms), "cells": var_to_bytes(map.cells), "server_ids": var_to_bytes(map.server_ids),
@@ -313,7 +313,7 @@ func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 		"stale": var_to_bytes(result.stale), "dead": var_to_bytes(result.dead),
 	}
 
-func table_bytes(table: GroundModel.GroundTable) -> Array:
+func table_bytes(table: GroundTable) -> Array:
 	if table == null:
 		return []
 	return [table.version, table.ids, table.rows, table.rects, table.colours, table.kinds, table.roads, table.secret,

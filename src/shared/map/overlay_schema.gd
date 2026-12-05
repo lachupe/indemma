@@ -598,7 +598,7 @@ const MODEL_BUILT: String = "built"
 ## none says one: the client's own rule (SpaceElevation.Solver.find_pairs()) raises no room of it. For a space placed
 ## from a map that knows the heights (tools/pandora_place.py), where that rule raised rooms on top of Pandora's storeys.
 const HEIGHTS: Array[String] = ["stated"]
-## What a space's `footing` may say, the land cut away under its footprint and its model its ground there (GroundEdges.cuts_land()):
+## What a space's `footing` may say, the land cut away under its footprint and its model its ground there (FootRead.cuts_land()):
 ## "cut", the model sunk level by its banks (ModelFooting.seat()); "draped", its ground laid on the land's slope.
 const FOOTINGS: Array[String] = ["cut", "draped"]
 ## What a town's main gate may be drawn as (TownModel.walled()): "great", a great gatehouse.

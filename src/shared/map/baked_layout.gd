@@ -8,7 +8,7 @@ const FIELDS: Array[StringName] = [
 	&"_world_cells", &"frames", &"claimed", &"places", &"lifted", &"land", &"rects", &"derived", &"rules_census", &"rules_dropped",
 	&"rules_source", &"found_moves", &"found_placed", &"fit_answers", &"superseded", &"rejected", &"in_world", &"story", &"warnings",
 	&"version", &"surface_version", &"elevation_groups", &"elevation_counts", &"elevation_version", &"paths", &"paths_drawn", &"doors",
-	&"repointed_positions", &"seat_took_prepared", &"falls", &"grounds",
+	&"repointed_positions", &"seat_took_prepared", &"falls", &"grounds", &"space_grounds",
 ]
 const METAS: Array[StringName] = [&"water_flow", &"water_pace"]
 const CATALOGUE_FIELDS: Array[StringName] = [&"open_skies", &"house_floors", &"rock_floors"]
@@ -82,6 +82,22 @@ static func encode(value: Variant, typed: bool = false) -> Variant:
 			return {TAG: "v3", "v": [value.x, value.y, value.z]}
 		TYPE_VECTOR3I:
 			return {TAG: "v3i", "v": [value.x, value.y, value.z]}
+		TYPE_VECTOR4:
+			return {TAG: "v4", "v": [value.x, value.y, value.z, value.w]}
+		TYPE_COLOR:
+			return {TAG: "c", "v": [value.r, value.g, value.b, value.a]}
+		TYPE_PACKED_BYTE_ARRAY:
+			return {TAG: "pb", "v": Array(value)}
+		TYPE_PACKED_COLOR_ARRAY:
+			var colours: Array = []
+			for colour: Color in value:
+				colours.append_array([colour.r, colour.g, colour.b, colour.a])
+			return {TAG: "pc", "v": colours}
+		TYPE_PACKED_VECTOR2_ARRAY:
+			var points: Array = []
+			for point: Vector2 in value:
+				points.append_array([point.x, point.y])
+			return {TAG: "pv2", "v": points}
 		TYPE_RECT2:
 			return {TAG: "r2", "v": [value.position.x, value.position.y, value.size.x, value.size.y]}
 		TYPE_TRANSFORM3D:
@@ -157,6 +173,22 @@ static func decode(value: Variant) -> Variant:
 			return Vector3i(int(v[0]), int(v[1]), int(v[2]))
 		"r2":
 			return Rect2(v[0], v[1], v[2], v[3])
+		"v4":
+			return Vector4(v[0], v[1], v[2], v[3])
+		"c":
+			return Color(v[0], v[1], v[2], v[3])
+		"pb":
+			return PackedByteArray(v)
+		"pc":
+			var colours := PackedColorArray()
+			for at: int in range(0, (v as Array).size() - 3, 4):
+				colours.append(Color(v[at], v[at + 1], v[at + 2], v[at + 3]))
+			return colours
+		"pv2":
+			var points := PackedVector2Array()
+			for at: int in range(0, (v as Array).size() - 1, 2):
+				points.append(Vector2(v[at], v[at + 1]))
+			return points
 		"t3":
 			return Transform3D(Basis(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3(v[6], v[7], v[8])), Vector3(v[9], v[10], v[11]))
 		"ps":

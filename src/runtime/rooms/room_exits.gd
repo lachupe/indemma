@@ -554,7 +554,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 			view.kept_clear.append(reach)
 	if frame == MapLayout.WORLD:
 		var home: Vector3i = layout.cell_of(view.id)
-		for foot: Rect2 in GroundEdges.cut_feet_near(layout, home):
+		for foot: Rect2 in FootRead.cut_feet_near(layout, home):
 			var near := Rect2(Vector2((foot.position.x - home.x) * Grid.SIZE, -(foot.end.y - home.y) * Grid.SIZE), foot.size * Grid.SIZE)
 			view.kept_clear.append(near.grow(CUT_MARGIN))
 

@@ -238,7 +238,7 @@ static func land_fields(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var numbers: PackedStringArray = []
 	for value: float in edge:
 		numbers.append("%.4f" % value)
-	var spans: Array = GroundEdges.land_spans(catalogue, id, GroundEdges.ground_type(catalogue, id), GroundEdges.lies_open(catalogue, overlay, id), overlay)
+	var spans: Array = catalogue.layout.ground.land_spans(id)
 	return {"cell": "%d,%d,%d" % [cell.x, cell.y, cell.z], "eases": "1" if TerrainFacts.eases(catalogue, id) else "0",
 		"land_edge": NOT_BUILT if edge.is_empty() else short(" ".join(numbers)), "land_spans": short(str(spans))}
 

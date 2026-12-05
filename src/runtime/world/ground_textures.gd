@@ -224,7 +224,7 @@ func update_detail() -> void:
 				GroundRaster.mark_in(bytes, rect, partial, west, north, DETAIL_CELLS, DETAIL_CELLS)
 		for space: StringName in terrain._horizon.hidden_tiles:
 			var cells: Array = takeup.base.space_cells.get(space, [])
-			if surfaced and GroundEdges.land_owns_foot(layout, space, cells):
+			if surfaced and FootRead.land_owns_foot(layout, space, cells):
 				continue
 			for cell: Vector3i in cells:
 				GroundRaster.mark_in(bytes, RectIndex.cell_rect(cell), partial, west, north, DETAIL_CELLS, DETAIL_CELLS)

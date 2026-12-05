@@ -210,7 +210,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 					slope_sides.append(side)
 			dress_high_country(groups, room, rng, positions, density, massif, slope_sides)
 		"SHALLOW":
-			var marsh: float = GroundEdges.marshiness(catalogue, room.id)
+			var marsh: float = catalogue.layout.ground.marshiness(room.id)
 			var reeds: int = int(round(lerpf(8.0, 22.0, marsh)))
 			var stones: int = int(round(lerpf(7.0, 1.0, marsh)))
 			var bed: Array[String] = pool_or(NatureKit.pick("water", rng, 3), ["rock_small"])

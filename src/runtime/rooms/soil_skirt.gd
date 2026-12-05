@@ -125,7 +125,7 @@ static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 static func skirt_tint(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> Color:
 	if view.terrain in Vocab.terrain("water_and_under") or view.sky == BakedRooms.UNDERGROUND:
 		return EARTH
-	return GroundEdges.ground_colour(catalogue, overlay, view.id)
+	return catalogue.layout.ground.ground_colour(view.id)
 
 
 static func outline(ctx: Dictionary) -> Array[Dictionary]:
@@ -391,8 +391,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 	var spans: Array = [[], [], [], []]
 	var land_any: bool = false
 	if RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:
-		spans = GroundEdges.land_spans(catalogue, other, GroundEdges.ground_type(catalogue, other),
-			GroundEdges.lies_open(catalogue, overlay, other), overlay)
+		spans = catalogue.layout.ground.land_spans(other)
 		for side: int in range(4):
 			land_any = land_any or not (spans[side] as Array).is_empty()
 	return {"map": Vector2(place.origin.x, place.origin.z), "relief": relief, "edge": edge, "heights": {},

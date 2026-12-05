@@ -77,9 +77,9 @@ static func build_band(view: MapRoomView, surface: Node3D, side: int, kind: Stri
 	ctx["style"] = str(style.get("kind", ""))
 	ctx["tall"] = style_tall(style)
 	if ctx["style"] == "bank":
-		var tone: Color = GroundEdges.ground_colour(view.room_build.catalogue, view.room_build.overlay, view.id)
+		var tone: Color = view.room_build.catalogue.layout.ground.ground_colour(view.id)
 		ctx["ground_tone"] = tone if beside.is_empty() \
-			else tone.lerp(GroundEdges.ground_colour(view.room_build.catalogue, view.room_build.overlay, str(beside[0])), 0.5)
+			else tone.lerp(view.room_build.catalogue.layout.ground.ground_colour(str(beside[0])), 0.5)
 	ctx["floors_apart"] = absf(layout.ground.room_floor(str(beside[0])) - layout.ground.room_floor(view.id)) \
 		if layout != null and not beside.is_empty() else 0.0
 	clock = BuildClock.lap(&"band.setup.facts", clock)

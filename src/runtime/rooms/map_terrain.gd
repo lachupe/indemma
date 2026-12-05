@@ -38,21 +38,20 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			var grounds := PackedColorArray()
 			for south: int in range(-1, 2):
 				for east: int in range(-1, 2):
-					var ground: Array = GroundEdges.blend_ground(catalogue, overlay,
-						str(waters[0]) if east == 0 and south == 0 else GroundEdges.cell_room(catalogue.layout, room.id, east, south))
+					var ground: Array = catalogue.layout.ground.blend_ground(str(waters[0]) if east == 0 and south == 0 else catalogue.layout.ground.cell_room(room.id, east, south))
 					var colour: Color = ground[1] if not ground.is_empty() else Color(0.0, 0.0, 0.0, 0.0)
 					grounds.append(Color(0.0, 0.0, 0.0, 0.0) if ground.is_empty() \
 						else Color(colour.r, colour.g, colour.b, float(int(ground[0]) + 1) + float(ground[2]) * 0.4))
 			var course := Vector4.ZERO
 			for side: int in range(4):
-				var other: String = GroundEdges.cell_room(catalogue.layout, room.id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
+				var other: String = catalogue.layout.ground.cell_room(room.id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
 				if other in waters:
 					course[side] = 1.0 if not course_wet(catalogue, overlay, other).is_empty() else 2.0
 			room.ground_across = grounds
 			room.set_meta("course", course)
 			var roads: Dictionary = room.road_data
 			room.road_data = {}
-			lay_floor(room, catalogue, GroundEdges.ground_colour(catalogue, overlay, str(waters[0])), GroundKinds.TYPES["WATER"], 0.0, true)
+			lay_floor(room, catalogue, catalogue.layout.ground.ground_colour(str(waters[0])), GroundKinds.TYPES["WATER"], 0.0, true)
 			room.road_data = roads
 			var laid: Node = RoomGroundFrame.ground_node(room)
 			(laid.get_child(laid.get_child_count() - 1) as Node3D).position.y += drop
@@ -75,10 +74,10 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			if room.ground_facts.shaped != null:
 				(room.ground_facts.shaped as ShapedRooms).add(room)
 		register_deck(room, catalogue)
-	var by_rect: Dictionary = GroundEdges.ground_rects(catalogue, overlay, room.id)
+	var by_rect: Dictionary = catalogue.layout.ground.ground_rects(room.id)
 	if not by_rect.is_empty():
 		room.set_meta("ground_rects", by_rect)
-	if GroundEdges.ground_type(catalogue, room.id) in GroundKinds.WATER_TYPES and overlay != null and not room.ground_across.is_empty():
+	if catalogue.layout.ground.ground_type(room.id) in GroundKinds.WATER_TYPES and overlay != null and not room.ground_across.is_empty():
 		room.set_meta("course", course_sides(catalogue, overlay, room.id))
 	else:
 		room.remove_meta("course")
@@ -88,7 +87,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	else:
 		room.remove_meta("pool")
 	var plans: RoomPlans = room.plans if room.plans != null and room.plans.deferring else null
-	lay_floor(room, catalogue, tint, GroundEdges.ground_type(catalogue, room.id), 0.0, true, plans)
+	lay_floor(room, catalogue, tint, catalogue.layout.ground.ground_type(room.id), 0.0, true, plans)
 	if room.terrain == "UNDERWATER":
 		build_water_over(room, catalogue)
 	if not ZoneDressing.dressed(room.id): return
@@ -434,7 +433,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		material.set_shader_parameter("water_near", water_round(room.ground_across))
 		material.set_shader_parameter("course", room.get_meta("course", Vector4.ZERO))
 		material.set_shader_parameter("pool", room.get_meta("pool", Vector4.ZERO))
-		if GroundEdges.world_grid(catalogue.layout, room.id):
+		if catalogue.layout.ground.world_grid(room.id):
 			var shift: Vector3 = RectIndex.size_offset(catalogue.layout, room.id)
 			material.set_shader_parameter("world_grid", true)
 			material.set_shader_parameter("grid_shift", Vector2(shift.x, shift.z))
@@ -512,7 +511,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 		for east: int in range(-1, 2):
 			if east == 0 and south == 0:
 				continue
-			var other: String = GroundEdges.cell_room(layout, id, east, south)
+			var other: String = layout.ground.cell_room(id, east, south)
 			var natural: bool = not other.is_empty() and catalogue.field(other, "terrain", "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
 			if other.is_empty():
@@ -625,9 +624,9 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 			land = true
 	if sides.size() != 1 or not land:
 		return wet
-	var other: String = GroundEdges.cell_room(catalogue.layout, id, [-1, 0, 1, 0][sides[0]], [0, -1, 0, 1][sides[0]])
+	var other: String = catalogue.layout.ground.cell_room(id, [-1, 0, 1, 0][sides[0]], [0, -1, 0, 1][sides[0]])
 	if kinds[[3, 1, 5, 7][sides[0]]] == GroundKinds.TYPES["SHALLOW"]:
-		if GroundEdges.marshiness(catalogue, other) <= MARSH_STREAM:
+		if catalogue.layout.ground.marshiness(other) <= MARSH_STREAM:
 			wet.append(sides[0])
 	elif not course_through(BakedRooms.kinds(catalogue, other, "course_kinds")).is_empty():
 		wet.append(sides[0])
@@ -641,7 +640,7 @@ static func course_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	for side: int in course_wet(catalogue, overlay, id, kinds):
 		result[side] = 2.0
 		if kinds[[3, 1, 5, 7][side]] in GroundKinds.WATER_TYPES:
-			var other: String = GroundEdges.cell_room(catalogue.layout, id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
+			var other: String = catalogue.layout.ground.cell_room(id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
 			if not course_wet(catalogue, overlay, other).is_empty():
 				result[side] = 1.0
 	return result
@@ -660,7 +659,7 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 		height = (ground.transform * floor.transform).origin.y
 		floor.visible = false
 	room.set_meta("see_through", true)
-	if GroundEdges.ground_type(catalogue, room.id) in GroundKinds.WATER_TYPES:
+	if catalogue.layout.ground.ground_type(room.id) in GroundKinds.WATER_TYPES:
 		var sheet: MeshInstance3D = build_water_sheet(room, catalogue, height, "WaterSeen")
 		if sea_look(catalogue, room.id, room._overlay, room.sky):
 			var material := sheet.material_override as ShaderMaterial
@@ -691,7 +690,7 @@ static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: Ma
 	material.set_shader_parameter("flow_direction", WaterFlow.flow(catalogue, room.id))
 	set_corner_flows(material, room, catalogue)
 	material.set_shader_parameter("edge_kinds", BakedRooms.vector(catalogue, room.id, "water_kinds"))
-	material.set_shader_parameter("marsh", GroundEdges.marshiness(catalogue, room.id))
+	material.set_shader_parameter("marsh", catalogue.layout.ground.marshiness(room.id))
 	if GroundKinds.TYPES.get(room.terrain, 0) in GroundKinds.WATER_TYPES:
 		material.set_shader_parameter("quay_corners", quay_corners(catalogue, room))
 		set_sea(material, room, catalogue)
@@ -705,7 +704,7 @@ static func set_sea(material: ShaderMaterial, room: MapRoomView, catalogue: MapC
 		for east: int in [-1, 0, 1]:
 			if east == 0 and south == 0:
 				continue
-			var code: float = sea_code(catalogue, room._overlay, GroundEdges.cell_room(catalogue.layout, room.id, east, south))
+			var code: float = sea_code(catalogue, room._overlay, catalogue.layout.ground.cell_room(room.id, east, south))
 			codes.append(code)
 			any = any or code == 1.0
 	material.set_shader_parameter("open_sea", 1.0 if own else 0.0)

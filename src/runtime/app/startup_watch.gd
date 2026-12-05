@@ -53,7 +53,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	opts.surface = known_surface
 	opts.progress = monitor
 	opts.seeding = RoomSeeding.seeded_items
-	opts.ground_prep = GroundModel.prepare
+	opts.ground_prep = GroundInput.of
 	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
 		var ways: BakedEdges = BakedEdges.of(on_map)
 		if ways == null or not ways.loaded():
@@ -134,16 +134,16 @@ func finish_load(result: Dictionary) -> void:
 	if first.is_empty(): first = live
 	if first.is_empty(): first = discovery.latest_discovered()
 	if first.is_empty(): first = "1" if ports.map.catalogue().rooms.has("1") else ports.map.catalogue().rooms.keys()[0]
-	var ground_input := result.get("ground") as GroundModel.GroundInput
+	var ground_input := result.get("ground") as GroundInput
 	ports.map.window().horizon.take_ground(ground_input)
 	ports.map.window().configure(ports.map.catalogue(), ports.map.overlay(), first)
 	ports.map.window().maze_mist.lighting = ports.ui.lighting
-	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay()) # horizon: once per map, its meshes on a worker
+	ports.map.horizon_view.build(ports.map.catalogue(), ports.map.overlay())
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
 	ports.map.terrain.take_pictures(result.get("land_pictures", {}))
-	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
+	Prof.begin("terrain.configure")
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	Prof.end("terrain.configure")
 	ports.map.terrain.take_ground(ground_input)

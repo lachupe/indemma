@@ -109,10 +109,6 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 	return spans
 
 
-static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
-	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
-		and is_nan(layout.footprint_level(cell)) and layout.ground.at_cell(cell) > 0.5
-
 static func floor_spans(catalogue: MapCatalogue, overlay: MapOverlay, id: String, standing: bool) -> Array:
 	var spans: Array = land_spans(catalogue, id, ground_type(catalogue, id), standing, overlay).duplicate()
 	for _side: int in range(4):
@@ -338,29 +334,6 @@ static func ground_room(layout: MapLayout, frame: StringName, cell: Vector3i) ->
 	return over if not over.is_empty() else own
 
 
-static func cuts_land(layout: MapLayout, space: StringName) -> bool:
-	return str(layout.space(space).get("footing", "")) == "cut"
-
-static func cut_feet_near(layout: MapLayout, cell: Vector3i) -> Array[Rect2]:
-	var near: Array[Rect2] = []
-	if not layout.has_meta(GroundKinds.CUT_FEET_META):
-		var feet: Array[Rect2] = []
-		for space: StringName in SpaceRead.space_ids(layout):
-			if cuts_land(layout, space) and StringName(str(layout.space(space).get("parent", MapLayout.WORLD))) == MapLayout.WORLD:
-				feet.append(footprint_rect(layout, space))
-		layout.set_meta(GroundKinds.CUT_FEET_META, feet)
-	var around := Rect2(cell.x - 1.5, cell.y - 1.5, 3.0, 3.0)
-	for foot: Rect2 in layout.get_meta(GroundKinds.CUT_FEET_META) as Array[Rect2]:
-		if foot.size != Vector2.ZERO and around.intersects(foot):
-			near.append(foot)
-	return near
-
-static func blends_with_land(layout: MapLayout, space: StringName) -> bool:
-	var record: Dictionary = layout.space(space)
-	return layout.has_land() and not record.is_empty() and str(record.get("display", "")) != "miniature" and not cuts_land(layout, space) \
-		and not bool(record.get("inside", true)) and not record.has("cells") \
-		and StringName(str(record.get("parent", MapLayout.WORLD))) == MapLayout.WORLD
-
 static func land_sides_of(layout: MapLayout, cell: Vector3i, claimed: Dictionary) -> Vector4:
 	var sides := Vector4.ZERO
 	for side: int in range(4):
@@ -383,7 +356,7 @@ static func land_sides_of(layout: MapLayout, cell: Vector3i, claimed: Dictionary
 
 static func land_owns_foot(layout: MapLayout, space: StringName, cells: Array) -> bool:
 	if layout.ground == null or not layout.ground.owns_any() or layout.miniature_space(space) \
-			or layout.space(space).get("parent", MapLayout.WORLD) != MapLayout.WORLD or cuts_land(layout, space):
+			or layout.space(space).get("parent", MapLayout.WORLD) != MapLayout.WORLD or FootRead.cuts_land(layout, space):
 		return false
 	if SpaceNesting.house_apart(layout, space): return true
 	var asked: Array = cells.duplicate()
@@ -405,31 +378,6 @@ static func lays_ground(layout: MapLayout, space: StringName, cell: Vector3i) ->
 
 static func stands_on_land(layout: MapLayout, space: StringName) -> bool:
 	return LayoutLand.miniature_on_land(layout, space) or str(layout.space(space).get("footing", "")) == "draped"
-
-static func under_land(layout: MapLayout, space: StringName, cells: Array) -> bool:
-	if not layout.miniature_space(space) or layout.ground == null or not layout.ground.has_land():
-		return false
-	var entrance: int = int(layout.space(space).get("front_level", 0))
-	var floor_y: float = (layout.frame_transform(space) * Vector3(0.0, RectIndex.units(Vector3i(0, 0, entrance)).y, 0.0)).y
-	for cell: Vector3i in cells:
-		for j: int in range(5):
-			for i: int in range(5):
-				var land: float = layout.ground.land_at_point((cell.x - 0.5 + i * 0.25) * Grid.SIZE, -(cell.y - 0.5 + j * 0.25) * Grid.SIZE)
-				if land - ReliefMaths.LAND_UNDER - floor_y > Grid.LEVEL_HEIGHT:
-					return true
-	return false
-
-static func ground_terrain(catalogue: MapCatalogue, record: Dictionary, outside: String) -> String:
-	if stated_ground(record):
-		return str((record["entry"] as Dictionary)["ground"])
-	return catalogue.field(outside, "terrain", "FIELD")
-
-static func stated_ground(record: Dictionary) -> bool:
-	return not str((record.get("entry", {}) as Dictionary).get("ground", "")).is_empty()
-
-static func footprint_rect(layout: MapLayout, space: StringName) -> Rect2:
-	return LayoutLand.footprint_of(layout, space)
-
 
 static func owner(catalogue: MapCatalogue, cell: Vector3i, memo: Dictionary = {}) -> Array:
 	var layout: MapLayout = catalogue.layout
@@ -466,8 +414,8 @@ static func cell_ground(catalogue: MapCatalogue, overlay: MapOverlay, cell: Vect
 			var space := StringName(str(here[1]))
 			var record: Dictionary = layout.space(space)
 			result["level"] = float(record.get("land", 0.0))
-			var kind: int = int(GroundKinds.TYPES.get(ground_terrain(catalogue, record, str(layout.front_way(space).get("room", ""))), 0))
-			if blends_with_land(layout, space) and kind in GroundKinds.BLENDED_TYPES:
+			var kind: int = int(GroundKinds.TYPES.get(FootRead.ground_terrain(catalogue, record, str(layout.front_way(space).get("room", ""))), 0))
+			if FootRead.blends_with_land(layout, space) and kind in GroundKinds.BLENDED_TYPES:
 				result["kind"] = kind
 	return result
 
@@ -541,7 +489,7 @@ static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: Strin
 	var layout: MapLayout = catalogue.layout
 	match int(across[0]):
 		GroundKinds.OPEN:
-			if not blends_with_land(layout, space):
+			if not FootRead.blends_with_land(layout, space):
 				return GroundKinds.STRAIGHT
 			if not memo.has("claimed"):
 				memo["claimed"] = SpaceRead.footprints(layout, MapLayout.WORLD)
@@ -559,15 +507,15 @@ static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: Strin
 static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var record: Dictionary = layout.space(space)
-	if record.is_empty() or not blends_with_land(layout, space):
+	if record.is_empty() or not FootRead.blends_with_land(layout, space):
 		return []
 	var outside: String = str(layout.front_way(space).get("room", ""))
-	var terrain: String = ground_terrain(catalogue, record, outside)
+	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
 	var kind: int = int(GroundKinds.TYPES.get(terrain, 0))
 	if not kind in GroundKinds.BLENDED_TYPES:
 		return []
 	var fallback: String = str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))
-	var colour := Color(fallback) if stated_ground(record) or overlay == null or outside.is_empty() \
+	var colour := Color(fallback) if FootRead.stated_ground(record) or overlay == null or outside.is_empty() \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", fallback)))
 	return [kind, colour, 0.0]
 
@@ -664,35 +612,3 @@ static func room_side_level(catalogue: MapCatalogue, id: String, cell: Vector3i,
 		memo[key] = [TerrainFacts.flat_relief(catalogue, id) if relief.is_empty() and not edge.is_empty() else relief, edge]
 	return layout.ground.room_floor(id) + GroundHeight.room_ground_at(memo[key][0], memo[key][1], local)
 
-static func foot_roads(layout: MapLayout, cells: Array, roads_of: Callable, frame: StringName = MapLayout.WORLD) -> Dictionary:
-	var result: Dictionary = {}
-	for cell: Vector3i in cells:
-		var widths := Color(0, 0, 0, 0)
-		for side: int in range(4):
-			for room: Variant in layout.rooms_at(frame, cell + Grid.OFFSETS[side]):
-				var theirs: Color = roads_of.call(str(room))
-				var width: float = theirs[(side + 2) % 4]
-				if not is_nan(width) and width > 0.0:
-					widths[side] = width
-		if widths != Color(0, 0, 0, 0):
-			result[cell] = widths
-	return result
-
-static func table_roads(table: GroundModel.GroundTable, hidden: bool = false, visited: Dictionary = {}) -> Callable:
-	var rows: Dictionary = table.rows
-	if rows.is_empty():
-		rows = {}
-		for row: int in range(table.ids.size()):
-			rows[table.ids[row]] = row
-	return func(id: String) -> Color:
-		var row: int = int(rows.get(id, -1))
-		if row < 0 or table.secret[row] != 0 or (hidden and not visited.has(id)):
-			return Color(0, 0, 0, 0)
-		return table.roads[row]
-
-static func data_roads(catalogue: MapCatalogue, data: Dictionary) -> Callable:
-	return func(id: String) -> Color:
-		if not catalogue.rooms.has(id):
-			return Color(0, 0, 0, 0)
-		var ground: Array = GroundModel.room_ground(catalogue, data, id)
-		return Color(0, 0, 0, 0) if bool(ground[3]) else ground[2]

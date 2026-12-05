@@ -166,7 +166,7 @@ func made_up_under() -> void:
 		"On, A meets B in the bridge's cell and B meets A")
 	check(LayoutLand.facing_in(layout, "13", bridge_cell) == "11" and LayoutLand.facing_in(layout, "14", bridge_cell) == "11",
 		"On, the deck's road banks still meet the deck")
-	check(GroundEdges.cell_room(layout, "10", 1, 0) == "10", "On, A's ground east is the river's: '%s'" % GroundEdges.cell_room(layout, "10", 1, 0))
+	check(layout.ground.cell_room("10", 1, 0) == "10", "On, A's ground east is the river's: '%s'" % layout.ground.cell_room("10", 1, 0))
 	var a_on: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	var b_on: Vector4 = MapTerrain.course_sides(map, overlay, "12")
 	check(a_on[2] == 1.0 and b_on[0] == 1.0, "On, A's and B's channels open towards the bridge's cell: %s %s" % [a_on, b_on])

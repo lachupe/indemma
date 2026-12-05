@@ -13,6 +13,7 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 	overlay = with_overlay
 	var map: MapLayout = layout()
 	var result: Dictionary = {}
+	var roads: Dictionary = GroundModel.road_records(map.catalogue(), map)
 	for key: Variant in map.rooms:
 		var id: String = str(key)
 		var record: Dictionary = {"f": room_floor(id)}
@@ -39,11 +40,110 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)], ["H", house(id)], ["O", own_ground(id)], ["S", surfaced(id)]]:
 			if flag[1]:
 				record[flag[0]] = true
+		record.merge(ground_facts(id))
+		record.merge(GroundModel.tile_record(map.catalogue(), with_overlay.data, id))
+		record.merge(roads.get(id, {}))
 		result[id] = record
 	holes_in(MapLayout.WORLD)
 	for space: StringName in map.frames.spaces:
 		holes_in(space)
 	return result
+
+func space_records(with_overlay: MapOverlay) -> Dictionary:
+	overlay = with_overlay
+	var map: MapLayout = layout()
+	var catalogue: MapCatalogue = map.catalogue()
+	var claimed: Dictionary = SpaceRead.footprints(map, MapLayout.WORLD)
+	var feet: Dictionary[StringName, Array] = {}
+	for cell: Variant in claimed:
+		var owner := StringName(str(claimed[cell]))
+		if not feet.has(owner):
+			feet[owner] = []
+		feet[owner].append(cell)
+	var memo: Dictionary = {}
+	var result: Dictionary = {}
+	for space: StringName in SpaceRead.space_ids(map):
+		var record: Dictionary = {}
+		if GroundEdges.stands_on_land(map, space):
+			record["on"] = true
+		if not map.miniature_space(space) and map.space(space).get("parent", MapLayout.WORLD) == MapLayout.WORLD \
+				and not FootRead.cuts_land(map, space):
+			record["may_own"] = true
+		if SpaceNesting.house_apart(map, space):
+			record["apart"] = true
+		if str(map.space(space).get("display", "")) == "miniature":
+			var taken: Array = []
+			for rect: Rect2 in LayoutLand.room_rects(map, space):
+				for cell: Vector3i in RectIndex.rect_cells(rect, 0):
+					if not taken.has(Vector2i(cell.x, cell.y)):
+						taken.append(Vector2i(cell.x, cell.y))
+			record["taken"] = taken
+		if FootRead.blends_with_land(map, space):
+			var rims: Dictionary = {}
+			for cell: Vector3i in feet.get(space, []):
+				rims[cell] = rim_of(catalogue, space, cell, claimed, memo)
+			record["rim"] = rims
+		if not record.is_empty():
+			result[str(space)] = record
+	return result
+
+func rim_of(catalogue: MapCatalogue, space: StringName, cell: Vector3i, claimed: Dictionary, memo: Dictionary) -> Dictionary:
+	var map: MapLayout = layout()
+	var sides: Vector4 = GroundEdges.land_sides_of(map, cell, claimed)
+	var owners: Array = []
+	var joins: Array = []
+	var levels: Array = []
+	var rooms: Array = []
+	for side: int in range(4):
+		var across: Array = GroundEdges.owner(catalogue, cell + Grid.OFFSETS[side], memo)
+		var join: int = GroundEdges.join(catalogue, overlay, cell, side, memo)
+		var level := PackedFloat32Array()
+		var room := PackedFloat32Array()
+		if sides[side] <= 0.5:
+			for k: int in range(FootRead.RIM_STEPS + 1):
+				var along: float = -8.0 + 16.0 * k / FootRead.RIM_STEPS
+				if join == GroundKinds.GROUND:
+					level.append(GroundEdges.join_level(catalogue, overlay, cell, side, along, memo))
+				elif int(across[0]) == GroundKinds.ROOM:
+					room.append(GroundEdges.room_side_level(catalogue, str(across[1]), cell, side, along, memo))
+		owners.append(across)
+		joins.append(join)
+		levels.append(level)
+		rooms.append(room)
+	return {"s": sides, "o": owners, "j": joins, "l": levels, "r": rooms,
+		"g": GroundEdges.foot_cell_grounds(catalogue, overlay, space, cell, memo)}
+
+func ground_facts(id: String) -> Dictionary:
+	var catalogue: MapCatalogue = layout().catalogue()
+	var kind: int = GroundEdges.ground_type(catalogue, id)
+	var open: bool = GroundEdges.lies_open(catalogue, overlay, id)
+	var record: Dictionary = {"gc": GroundEdges.ground_colour(catalogue, overlay, id), "gt": kind}
+	var marsh: float = GroundEdges.marshiness(catalogue, id)
+	if marsh != 0.0:
+		record["mh"] = marsh
+	if open:
+		record["lo"] = true
+	if GroundEdges.world_grid(layout(), id):
+		record["wg"] = true
+	var grounds: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, id)
+	if not grounds.is_empty():
+		record["cg"] = grounds
+	var spans: Array = GroundEdges.land_spans(catalogue, id, kind, open, overlay)
+	if spans.any(func(side: Array) -> bool: return not side.is_empty()):
+		record["sp"] = spans
+	var rects: Dictionary = GroundEdges.ground_rects(catalogue, overlay, id)
+	if not rects.is_empty():
+		record["gr"] = rects
+	var blend: Array = GroundEdges.blend_ground(catalogue, overlay, id)
+	if not blend.is_empty():
+		record["bg"] = blend
+	var around := PackedStringArray()
+	for south: int in range(-1, 2):
+		for east: int in range(-1, 2):
+			around.append(GroundEdges.cell_room(layout(), id, east, south))
+	if Array(around).any(func(room: String) -> bool: return not room.is_empty()):
+		record["cr"] = around
+	return record
 
 func relief_scale(id: String) -> float:
 	return ReliefScale.of(layout(), id)

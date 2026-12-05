@@ -41,14 +41,14 @@ func run() -> void:
 	# Off: the land between the rooms.
 	layout.paths_drawn = false
 	check(MapLayout.river_cell(layout, free).is_empty(), "Off, the free cell is no river's")
-	check(GroundEdges.cell_room(layout, "10", 1, 0).is_empty(), "Off, A has no room's ground east")
+	check(layout.ground.cell_room("10", 1, 0).is_empty(), "Off, A has no room's ground east")
 	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on east: %s" % a_off)
 	check(MapTerrain.land_cells(map, "10") & east_bit != 0, "Off, the cell east of A is land its shore turns round")
 	# On: the channel.
 	layout.paths_drawn = true
 	check(MapLayout.river_cell(layout, free) == "10", "On, the free cell is A's river: '%s'" % MapLayout.river_cell(layout, free))
-	check(GroundEdges.cell_room(layout, "10", 1, 0) == "10" and GroundEdges.cell_room(layout, "12", -1, 0) == "10",
+	check(layout.ground.cell_room("10", 1, 0) == "10" and layout.ground.cell_room("12", -1, 0) == "10",
 		"On, A's ground east and B's west are the river's")
 	var a_on: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	var b_on: Vector4 = MapTerrain.course_sides(map, overlay, "12")

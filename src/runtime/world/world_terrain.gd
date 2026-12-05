@@ -1022,7 +1022,7 @@ func build_mask_base(catalogue: MapCatalogue, window: MapWindow, ground: bool) -
 	_build_us += Time.get_ticks_usec() - build_started
 	Prof.end("terrain.build_mask_base")
 
-static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dictionary, bare: PackedByteArray) -> GroundModel.GroundTable:
+static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dictionary, bare: PackedByteArray) -> GroundTable:
 	var layout: MapLayout = catalogue.layout
 	var policy: DiscoveryPolicy = catalogue.discovery
 	var hidden: bool = policy.enabled
@@ -1061,7 +1061,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 		rects[row * 2 + 1] = rect.size
 		if secrets and secret.has(id):
 			row_secret[row] = 1
-			row_sides[row] = GroundModel.secret_sides(catalogue, id)
+			row_sides[row] = catalogue.layout.ground.secret_sides(id)
 		if not painted:
 			bare[row] = 1
 			continue
@@ -1073,7 +1073,7 @@ static func level_rows(catalogue: MapCatalogue, horizon: MapHorizon, record: Dic
 		row_colours[row] = colours[slot]
 		row_kinds[row] = kinds[slot]
 		row_roads[row] = roads[slot]
-	var table := GroundModel.GroundTable.new()
+	var table := GroundTable.new()
 	table.catalogue = catalogue
 	table.layout = layout
 	table.version = layout.version
@@ -1121,9 +1121,9 @@ var _mask_base: PackedByteArray:
 	get:
 		return takeup.base.mask
 
-var meter := GroundModel.FrameMeter.new()
+var meter := FrameMeter.new()
 
-func seek_base(table: GroundModel.GroundTable) -> void:
+func seek_base(table: GroundTable) -> void:
 	if table == null:
 		return
 	meter.begin()
@@ -1158,7 +1158,7 @@ func ask_later(catalogue: MapCatalogue, window: MapWindow) -> bool:
 	if not record.has("kinds") or (record["indices"] as Dictionary).size() <= MapHorizon.SPREAD_ROOMS \
 			or takeup.base.mask.size() != surface.width * surface.height * MASK_TEXELS * MASK_TEXELS or not takeup._mask_ready:
 		return false
-	var table: GroundModel.GroundTable = window.horizon.ground_table(catalogue)
+	var table: GroundTable = window.horizon.ground_table(catalogue)
 	if table == null:
 		return false
 	var policy: DiscoveryPolicy = catalogue.discovery
@@ -1179,7 +1179,7 @@ func drop_built(made_frame: StringName, made_level: int) -> void:
 
 var ways := SecretWays.new()
 
-func take_ground(input: GroundModel.GroundInput) -> void:
+func take_ground(input: GroundInput) -> void:
 	ways._ground = input
 	ways._ground_key = "" if input == null or input.layout == null else SecretWays.offsets_key_for(input.catalogue, input.layout)
 	if input != null and _horizon != null:

@@ -101,7 +101,7 @@ func run() -> void:
 	await process_frame
 	app.initial_reference = "local:101"
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": "",
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundInput.of(laid.catalogue, laid.layout, laid.overlay)})
 	app.window.radius = WINDOW_RADIUS
 	await settle()
 	var terrain: Node3D = app.world_terrain
@@ -117,7 +117,7 @@ func run() -> void:
 ## raised by hand and one raised by the land; the miniature, the portal and a space the rules found for the cave.
 func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
-	var table: GroundModel.GroundTable = app.window.horizon.ground_table(catalogue)
+	var table: GroundTable = app.window.horizon.ground_table(catalogue)
 	check(table != null, "the level's table is made")
 	if table == null:
 		return
@@ -133,7 +133,7 @@ func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var base: GroundRaster.Base = terrain.takeup.base
 	var spaces: Array = (base.space_cells as Dictionary).keys()
 	var path_cells: int = 0
-	for row: GroundModel.PathRow in base.paths:
+	for row: GroundPath in base.paths:
 		path_cells += row.cells.size()
 	var land_rise: float = layout.ground.room_floor("171") - layout.ground.room_floor("101")
 	print("Ground model fixture: %d rooms on level 0, kinds %s, %d with roads, %d secret, %d paths over %d cells, footprints %s, spaces %s, %d texels marked; floors: road %.2f, hills %.2f, outcrop %.2f (elevation %.2f)" % [

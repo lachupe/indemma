@@ -147,8 +147,7 @@ func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Ve
 				PackedFloat32Array() if indoor or layout.realised(other) else TerrainFacts.land_edge(catalogue, other)]
 		var in_other := Vector2(local.x - (there.x - cell.x) * Grid.SIZE, local.y + (there.y - cell.y) * Grid.SIZE)
 		if not spans_of.has(other):
-			spans_of[other] = GroundEdges.land_spans(catalogue, other, GroundEdges.ground_type(catalogue, other),
-				GroundEdges.lies_open(catalogue, app.overlay, other), app.overlay) if MapLayout.unit_room(layout, other) else []
+			spans_of[other] = catalogue.layout.ground.land_spans(other) if MapLayout.unit_room(layout, other) else []
 		if to_land(spans_of[other], in_other) < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):
 			return land
 		return layout.ground.room_floor(other) - layout.ground.room_floor(id) + GroundHeight.room_drawn_at(reliefs[other][0], reliefs[other][1], in_other)
@@ -238,7 +237,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 		var wheres: PackedStringArray = PackedStringArray(["everywhere", "inside the box"] if inside else ["everywhere"])
 		var cut: Array = []
 		if MapLayout.unit_room(layout, id):
-			cut = GroundEdges.land_spans(catalogue, id, GroundEdges.ground_type(catalogue, id), GroundEdges.lies_open(catalogue, app.overlay, id), app.overlay)
+			cut = catalogue.layout.ground.land_spans(id)
 		for side: int in range(mini(4, view.wall_groups.size())):
 			var normal: Vector3 = view.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)

@@ -812,7 +812,7 @@ func build_shell() -> void:
 	var plane := ShapeLibrary.make_plane(Vector2(size.y if quarter else size.x, deep))
 	plate.mesh = plane
 	plate.position = Vector3(0.0, 0.03, 0.0) - shift
-	var ground: Color = GroundEdges.ground_colour(catalogue, overlay, outside_room()) if catalogue.rooms.has(outside_room()) \
+	var ground: Color = catalogue.layout.ground.ground_colour(outside_room()) if catalogue.rooms.has(outside_room()) \
 		else Color(str(GroundKinds.COLOURS["CITY"]))
 	plate.material_override = Palette.shade(null, ground, float(look()["saturation"]), 0.0, Palette.DETAIL_NONE)
 	DrawReach.none(plate)
@@ -882,9 +882,9 @@ func build_ground() -> void:
 		return
 	var layout: MapLayout = catalogue.layout
 	var outside: String = outside_room()
-	if display == "miniature" and GroundEdges.stands_on_land(layout, space):
+	if display == "miniature" and FootRead.stands_on_land(layout, space):
 		return
-	if GroundEdges.cuts_land(layout, space) or str(record.get("footing", "")) == "draped":
+	if FootRead.cuts_land(layout, space) or str(record.get("footing", "")) == "draped":
 		return
 	var parent: StringName = record["parent"]
 	var outside_cell: Vector3i = RectIndex.authored_cell(layout, outside)
@@ -896,8 +896,8 @@ func build_ground() -> void:
 	add_child(ground)
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
-	var terrain: String = GroundEdges.ground_terrain(catalogue, record, outside)
-	var tint := Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if GroundEdges.stated_ground(record) \
+	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
+	var tint := Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
 	var holes: Array[Rect2] = []
 	if display == "miniature":
@@ -914,8 +914,7 @@ func build_ground() -> void:
 				low = low.min(Vector2(at.x, at.z))
 				high = high.max(Vector2(at.x, at.z))
 			holes.append(Rect2(low, high - low))
-	var blend: bool = display != "miniature" and GroundEdges.blends_with_land(layout, space)
-	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD) if blend else {}
+	var blend: bool = display != "miniature" and FootRead.blends_with_land(layout, space)
 	var cells: Array[Vector3i] = []
 	if record.has("cells"):
 		cells.assign(record["cells"])
@@ -923,9 +922,9 @@ func build_ground() -> void:
 		for y: int in range(floori(centre.y - half.y + 0.5), ceili(centre.y + half.y - 0.5) + 1):
 			for x: int in range(floori(centre.x - half.x + 0.5), ceili(centre.x + half.x - 0.5) + 1):
 				cells.append(Vector3i(x, y, outside_cell.z))
-	cells = LayoutLand.ground_cells(layout, space, cells)
+	cells = FootRead.ground_cells(layout, space, cells)
 	var roads: Dictionary = {} if display == "miniature" \
-		else GroundEdges.foot_roads(layout, cells, GroundEdges.data_roads(catalogue, overlay.data), parent)
+		else GroundTable.foot_roads(layout, cells, GroundTable.data_roads(catalogue), parent)
 	var level: float = float(record.get("land", 0.0)) + GROUND_DROP
 	var memo: Dictionary = {}
 	var seated: bool = blend and seated_space(layout, space, memo)
@@ -954,28 +953,33 @@ func build_ground() -> void:
 		var rim := PackedFloat32Array()
 		var grounds := PackedColorArray()
 		if blend:
-			sides = GroundEdges.land_sides_of(layout, cell, claimed)
+			var baked: Dictionary = FootRead.rim(layout, space, cell)
+			sides = baked.get("s", Vector4.ZERO)
 			var targets: Array[PackedFloat32Array] = []
 			var lower: Array[PackedFloat32Array] = []
 			var joined: bool = false
 			for side: int in range(4):
 				targets.append(PackedFloat32Array())
 				lower.append(PackedFloat32Array())
-				if sides[side] > 0.5:
+				if sides[side] > 0.5 or baked.is_empty():
 					continue
-				var across: Array = GroundEdges.owner(catalogue, cell + Grid.OFFSETS[side], memo)
+				var across: Array = baked["o"][side]
 				if int(across[0]) == GroundKinds.FOOT and StringName(str(across[1])) == space:
 					continue
-				if GroundEdges.join(catalogue, overlay, cell, side, memo) != GroundKinds.GROUND:
-					if int(across[0]) in [GroundKinds.ROOM, GroundKinds.FOOT]:
+				if int(baked["j"][side]) != GroundKinds.GROUND:
+					if int(across[0]) == GroundKinds.ROOM:
+						for value: float in PackedFloat32Array(baked["r"][side]):
+							lower[side].append(value - level)
+						joined = true
+					elif int(across[0]) == GroundKinds.FOOT:
 						for k: int in range(RIM_STEPS + 1):
-							lower[side].append(across_level(catalogue, across, cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
+							lower[side].append(foot_level(layout, StringName(str(across[1])), cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
 						joined = true
 					continue
-				for k: int in range(RIM_STEPS + 1):
-					targets[side].append(GroundEdges.join_level(catalogue, overlay, cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
+				for value: float in PackedFloat32Array(baked["l"][side]):
+					targets[side].append(value - level)
 				joined = true
-			grounds = GroundEdges.foot_cell_grounds(catalogue, overlay, space, cell, memo)
+			grounds = baked.get("g", PackedColorArray())
 			if sides != Vector4.ZERO or joined or seated:
 				rim = edge_heights(layout, cell, sides, targets, level, lower, seated)
 		for part: Rect2 in parts:
@@ -1046,7 +1050,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 		return bool(memo[key])
 	var record: Dictionary = layout.space(space)
 	var seated: bool = false
-	if GroundEdges.blends_with_land(layout, space):
+	if FootRead.blends_with_land(layout, space):
 		var level: float = float(record.get("land", 0.0)) + GROUND_DROP
 		var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 		for cell: Variant in claimed:
@@ -1059,11 +1063,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 	memo[key] = seated
 	return seated
 
-static func across_level(catalogue: MapCatalogue, across: Array, cell: Vector3i, side: int, along: float, memo: Dictionary) -> float:
-	var layout: MapLayout = catalogue.layout
-	if int(across[0]) == GroundKinds.ROOM:
-		return GroundEdges.room_side_level(catalogue, str(across[1]), cell, side, along, memo)
-	var other := StringName(str(across[1]))
+static func foot_level(layout: MapLayout, other: StringName, cell: Vector3i, side: int, along: float, memo: Dictionary) -> float:
 	if seated_space(layout, other, memo):
 		var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 		var point: Vector2 = Vector2(cell.x, cell.y) + normal * 0.5 \
@@ -1080,7 +1080,7 @@ const LAND_UNDER: float = ReliefMaths.LAND_UNDER
 const RIM_REACH: float = 7.6
 const RIM_EASE: float = 6.0
 const GROUND_EASE: float = 5.0
-const RIM_STEPS: int = 16
+const RIM_STEPS: int = FootRead.RIM_STEPS
 
 static func rim_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, level: float) -> PackedFloat32Array:
 	var heights := PackedFloat32Array()

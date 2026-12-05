@@ -82,7 +82,7 @@ static func t3(app: Node, fade: bool) -> Dictionary:
 			continue
 		if not fade and relief.size() > ReliefMaths.LAND_AT:
 			relief[ReliefMaths.LAND_AT] = 0.0
-		var spans: Array = view.land_spans_of(catalogue, GroundEdges.ground_type(catalogue, id))
+		var spans: Array = view.land_spans_of(catalogue, catalogue.layout.ground.ground_type(id))
 		view.free()
 		var cell: Vector3i = layout.cell_of(id)
 		var floor_height: float = layout.ground.room_floor(id)
@@ -652,7 +652,7 @@ static func audit_edges(audit: Audit, catalogue: MapCatalogue, index: Dictionary
 	var rect: Rect2 = floor[1]
 	var spans: Array = [[], [], [], []]
 	if layout.frame_of(view.id) == MapLayout.WORLD and MapLayout.unit_room(layout, view.id):
-		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue, GroundEdges.ground_type(catalogue, view.id))
+		spans = view.ground_facts.land_spans if view.ground_facts.has_land_spans() else view.land_spans_of(catalogue, catalogue.layout.ground.ground_type(view.id))
 	var land_any: bool = false
 	for stretches: Array in spans:
 		land_any = land_any or not stretches.is_empty()
@@ -1159,7 +1159,7 @@ static func scaled_cliff_rooms(app: Node3D, audit: Audit) -> void:
 			continue
 		audit.seen("i", "in a group")
 		if layout.frame_of(id) != MapLayout.WORLD or layout.cell_of(id).z != 0 or layout.rooms_at(MapLayout.WORLD, layout.cell_of(id)).size() != 1 \
-				or layout.deathtrap(id) or not GroundEdges.lies_open(catalogue, app.overlay, id):
+				or layout.deathtrap(id) or not catalogue.layout.ground.lies_open(id):
 			audit.seen("i", "in a group, not qualifying otherwise")
 			continue
 		audit.seen("i", "in a group, kept from the cliff look")

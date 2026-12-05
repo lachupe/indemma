@@ -33,7 +33,7 @@ static func drawn(catalogue: MapCatalogue, layout: MapLayout, with_overlay: MapO
 	for id: String in catalogue.rooms:
 		if not GroundDiff.level0(layout, catalogue, id):
 			continue
-		var ground: Array = GroundModel.room_ground(catalogue, with_overlay.data, id)
+		var ground: Array = catalogue.layout.ground.tile_ground(id)
 		var widths: Color = ground[2]
 		var leaves: PackedStringArray = []
 		if widths != Color(0, 0, 0, 0) and MapLayout.unit_room(layout, id):
@@ -61,7 +61,7 @@ static func footprints(layout: MapLayout) -> String:
 		lines.append("%s|%s|%s|%s|%s|%s|%s" % [space, SpaceEntries.front_room(record), record.get("footprint_centre"),
 			record.get("front_fit", {}), record.get("terrain"), record.get("land"), record.get("cells")])
 	for space: String in cells:
-		lines.append("claims %s %s %s" % [space, cells[space], GroundEdges.footprint_rect(layout, StringName(space))])
+		lines.append("claims %s %s %s" % [space, cells[space], FootRead.footprint_rect(layout, StringName(space))])
 	lines.sort()
 	return "\n".join(lines)
 
