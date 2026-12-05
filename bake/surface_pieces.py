@@ -1,5 +1,6 @@
-"""The surface's results as pieces of the bake store (FEAT.517 B1; bake/dirty.py, bake/store.py): the release tiles, the borders' relief
-per room, the crags' and the blades' row bands. One step, `surface`, owns their kinds.
+"""The surface's results as pieces of the bake store (FEAT.517 B1; bake/dirty.py, bake/store.py): the release tiles (with their cores'
+held points), the borders' relief per room, the hand courses, the FLOW networks' drains, the crags' and the blades' row bands. One step,
+`surface`, owns their kinds.
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed." / "we expect the
 blast radius of changes to be rational and small".
@@ -25,6 +26,8 @@ TILE = "surface_tile"           # key "ty/tx" (bake/surface_tile.py)
 BORDER = "surface_border"       # key the room id (bake/surface_borders.py)
 CRAG = "surface_crag_band"      # key the band's first row (bake/surface_blades.py crag_all())
 BLADE = "surface_blade_band"    # key the band's first row (bake/surface_blades.py unblade_all())
+RIVER = "surface_river"         # key the hand course's id (bake/surface_rivers.py finish_rivers(); a canyon's course is made every time)
+DRAIN = "surface_drain"         # key the network's first FLOW exit "up>down" (bake/surface_rivers.py drain_flows())
 LAND_BLOCK = "land_block"       # key "by/bx": the land as it leaves the tiles, 8 x 8 cells on the 1/1024 grid (surface_bake.put_land_blocks())
 _MAGIC = b"surface-piece-1\0"
 
@@ -58,6 +61,23 @@ class Hasher:
 
     def hexdigest(self):
         return self.h.hexdigest()
+
+
+def objects_digest(C, idx):
+    """One hash text of the plates and corridors `idx` names (objects_for_window()'s {"plates": [k], "corridors": [k]}): each by its index
+    and its value's hash, the values hashed once a run (C.plates / C.corridors' own lists: a new build is new lists)."""
+    cache = getattr(C, "object_digests", None)
+    if cache is None or cache["plates"] is not C.plates or cache["corridors"] is not C.corridors:
+        cache = C.object_digests = {"plates": C.plates, "corridors": C.corridors, "plate": {}, "corridor": {}}
+    out = []
+    for kind, objects, seen in (("plates", C.plates, cache["plate"]), ("corridors", C.corridors, cache["corridor"])):
+        for k in idx.get(kind, ()):
+            if k not in seen:
+                hx = Hasher()
+                hx.value(objects[k])
+                seen[k] = hx.hexdigest()
+            out.append("%s %d %s" % (kind, k, seen[k]))
+    return "\n".join(out)
 
 
 def wrap(digest, result):
