@@ -24,7 +24,12 @@ COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "le
            "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
            # PERF.50: how long the frames held the main thread (FrameBudget.held_usec()), median, p99, worst, and the
            # frames held past 15, 33 and 100 ms. Rows from before them have these cells empty.
-           "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100"]
+           "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100",
+           # The renderer the run drew with (perf_tour.sh --method). Rows from before it have it empty: those ran Mobile,
+           # perf_tour.sh's default until PERF.46 (method_of()). Runs of two renderers are never compared or ratcheted together.
+           "method"]
+# The renderer of the rows from before the method column: perf_tour.sh's default then.
+OLD_METHOD = "mobile"
 # The deciding numbers and which way is better: (column, lower is better).
 DECIDING = [("stay_median", True), ("gpu_ms", True), ("walk_fps", False), ("step_median", True), ("late_steps", True),
             ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True), ("held_p99", True),
@@ -70,13 +75,19 @@ def add(args: argparse.Namespace) -> int:
         # The header follows COLUMNS (a column added at the end leaves the older rows' last cells empty).
         text = re.sub(r"^\| date \|.*\n\|(?:---\|)+\n", lambda _: head, text, count=1, flags=re.M)
     known = {"date": datetime.date.today().isoformat(), "commit": args.commit, "label": label, "machine": args.machine,
-             "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines)}
+             "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines),
+             "method": args.method}
     for tour in tours:
         row = [known.get(column, tour.get(column, "")) for column in COLUMNS]
         text += "| " + " | ".join(row) + " |\n"
     table.write_text(text)
     print("perf_tour.py: %d rows to %s" % (len(tours), table))
     return 0
+
+
+def method_of(row: dict[str, str]) -> str:
+    """The renderer a row's run drew with (OLD_METHOD for a row from before the column)."""
+    return row.get("method", "") or OLD_METHOD
 
 
 def rows(table: Path) -> list[dict[str, str]]:
@@ -105,6 +116,10 @@ def compare(args: argparse.Namespace) -> int:
     if not before or not after:
         print("perf_tour.py: no rows for %s or %s" % (args.before, args.after), file=sys.stderr)
         return 1
+    if method_of(before[-1]) != method_of(after[-1]):
+        print("perf_tour.py: %s drew with %s, %s with %s: two renderers are not compared" % (
+            args.before, method_of(before[-1]), args.after, method_of(after[-1])), file=sys.stderr)
+        return 1
     legs_before = {row["leg"]: row for row in before}
     threshold = max(2 * args.noise, 5.0)
     print("%s -> %s (%s); counts beyond %.0f %%, grey band %.0f-%.0f %%" % (args.before, args.after,
@@ -127,7 +142,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     one = sub.add_parser("add")
     one.add_argument("run")
-    for name in ["commit", "machine", "mode", "preset", "caches"]:
+    for name in ["commit", "machine", "mode", "preset", "caches", "method"]:
         one.add_argument("--" + name, required=True)
     one.add_argument("--table", default=TABLE)
     two = sub.add_parser("compare")

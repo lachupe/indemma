@@ -16,8 +16,9 @@ import perf_tour  # noqa: E402
 
 
 def key_of(row):
-    """The ratchet's key of a table row: machine, preset and mode."""
-    return '%s|%s|%s' % (row['machine'], row['preset'], row['mode'])
+    """The ratchet's key of a table row: machine, preset, mode and renderer (a Forward+ run is never held to a Mobile
+    run's ceiling)."""
+    return '%s|%s|%s|%s' % (row['machine'], row['preset'], row['mode'], perf_tour.method_of(row))
 
 
 def latest_totals(table_rows):
@@ -42,15 +43,17 @@ def read():
 
 class HeldFramesRatchet(unittest.TestCase):
     def test_the_rule_on_made_up_rows(self):
-        made = [{'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'total', 'held_over100': '7'},
+        made = [{'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'total', 'held_over100': '7', 'method': 'forward_plus'},
+                {'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'total', 'held_over100': '1', 'method': 'mobile'},
                 {'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'shire', 'held_over100': '90'},
                 {'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'total', 'held_over100': '4'},
                 {'machine': 'm', 'preset': 'full', 'mode': 'gpu', 'leg': 'total', 'held_over100': ''}]
         totals = latest_totals(made)
-        self.assertEqual(totals['m|full|gpu']['held_over100'], '4')       # the latest with held columns; a leg is not the total
-        self.assertEqual(over({'m|full|gpu': 5}, totals), [])
-        self.assertEqual(over({'m|full|gpu': 3}, totals), [('m|full|gpu', 4, 3)])
-        self.assertEqual(over({'other|full|gpu': 0}, totals), [])          # a kind no run has yet passes
+        self.assertEqual(totals['m|full|gpu|mobile']['held_over100'], '4')       # the latest with held columns; a leg is not the total; no method = Mobile
+        self.assertEqual(totals['m|full|gpu|forward_plus']['held_over100'], '7')  # a renderer's rows apart
+        self.assertEqual(over({'m|full|gpu|mobile': 5}, totals), [])
+        self.assertEqual(over({'m|full|gpu|mobile': 3}, totals), [('m|full|gpu|mobile', 4, 3)])
+        self.assertEqual(over({'other|full|gpu|mobile': 0}, totals), [])          # a kind no run has yet passes
 
     def test_no_tour_passes_its_ceiling(self):
         ceilings = read()['held_over100']
