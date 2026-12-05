@@ -26,6 +26,15 @@ class Geometry(unittest.TestCase):
         self.assertIsNone(W.hole_box(a, cell))
 
 
+class Neighbours(unittest.TestCase):
+    def test_a_room_round_the_ways_room_is_no_neighbour(self):
+        """FIX.930: a room whose rectangle holds the way's room's whole (the room drawn inside it) is no neighbour; one over part of it is."""
+        room = (0.0, 0.0, 1.0, 1.0)
+        self.assertTrue(V.holds((-1.0, -1.0, 3.0, 3.0), room))
+        self.assertTrue(V.holds(room, room), "the same rectangle")
+        self.assertFalse(V.holds((0.0, 0.8, 1.0, 1.0), room), "over part of it")
+
+
 class ShellTops(unittest.TestCase):
     def view(self, top):
         v = np.array([(-5, top, -5), (5, top, -5), (5, top, 5), (-5, top, 5)], float)
