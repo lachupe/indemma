@@ -43,6 +43,10 @@ Fact and owner: the river's fall (the channel cut, water_rules.cut_channel); loo
   the steps that run after the cut).
 - The fix lowers the room that must be lower (the user's words), never raises the upper end.
 
+The river rule check is plain: no FLOW pair rises, no list of exceptions (a list of today's nine would be a map-state test). It is
+expected red until this ticket is fixed; this record is the only place that says so. Fable's reading (12-05 review): an order fault,
+the knowledge layer's area solves and the canyons' sinking run after the channel cut and undo it.
+
 ## Validation
 
 The solve-only probe of FEAT.518 (storage/bake-model/pc-grid/probe.py) on the kept snapshot: river rule 0 rising pairs.
@@ -57,5 +61,5 @@ Updated: 2026-12-05 (CET)
 Commit: filed on feat/pc-grid
 Implemented: nothing yet (filed only)
 Validation: none
-Next action: cut the channel again after the area solves and the canyons (or hold the channel in both), lowering the lower end.
+Next action: put the channel cut after the area solves and the canyons (or hold the channel in both), lowering the lower end.
 Blockers / unverified: whether the later stages (story, fine field, water stage) keep or undo the same rises is not measured.

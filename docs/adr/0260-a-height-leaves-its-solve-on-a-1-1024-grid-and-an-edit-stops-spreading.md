@@ -58,7 +58,8 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
 7. **Ties (the user: the river profile "If the room has to be lower to let the river flow, it has to be lower"; step limits and
    the story: "go with bands").** The river profile and the clamps are continuous (no band; rounding keeps order, so the grid never
    makes a river rise). A yes/no test of a step against its limit has a dead band, `STEP_BAND` (= DEVIATION_MARGIN): a step within it
-   of its limit is on the limit and kept, the same in every run, and is listed as a near tie in the story's report. The story's sweeps
+   of its limit is on the limit and kept, the same in every run, and is listed as a near tie in the story's report; a face, a canyon
+   wall or a hand drop within it under its need stands (`stands()`, the rows the story's solve holds). The story's sweeps
    wake a room that moved more than `STORY_WAKE` (1e-6; at 1e-4 they stalled where the wake stopped and a one-step input moved a
    statement's rooms by 0.5).
 
