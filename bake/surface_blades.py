@@ -261,7 +261,8 @@ def _fins(h, keep, wet, lev, j0, j1):
             top = np.fmax(left, right) + BLADE_BANK
             fin = both & (hb > np.fmax(left, right) + WATER_FIN_DROP)
             fins += int(fin.sum())
-            hb[fin] = top[fin]
+            land_mask.write(h, np.where(fin, top, hb), fin, win=(j0, j1, 0, hb.shape[1]), keep=held_now | core_wet,
+                            floor=np.where(both, top, np.nan))
     return fins
 
 
