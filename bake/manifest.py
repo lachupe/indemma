@@ -169,17 +169,17 @@ GODOT_CODE = {
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
 KNOBS = (
     "BAKE_STOP_AFTER", "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
-    "PF_LAND_FEATURES", "PF_MAPXML", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
+    "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
     "PF_SIDE_FACTS", "PF_SIDE_STRIPS", "PF_STEPS", "PF_STEP_DEBUG", "PF_TERRAIN_MASS",
     "PF_WORD_CLIFFS",
-    "PF_WORLD", "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_MOUNTAIN_CACHE", "MUME_BAKE_CALL_CACHE",
+    "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
 # made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
-             "MUME_BAKE_MOUNTAIN_CACHE", "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS")
+             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
 OUTPUTS = {
@@ -252,6 +252,7 @@ from bake import godot_variant  # noqa: E402
 
 for _name in godot_variant.TWINNED:
     OUTPUTS[godot_variant.twin_name(_name)] = ("world", True)
+    OUTPUTS[_name] = (OUTPUTS[_name][0], False)
 # The outputs only the bake's own checks read, never the client: kept "bake", so never in the store's world pack (tests/test_bake_manifest.py).
 CHECK_ONLY = frozenset({"corridors.bin", "rock.bin", "far_rivers.bin"})
 RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays/readings_sides.json")

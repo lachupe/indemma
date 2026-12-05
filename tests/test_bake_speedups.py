@@ -768,8 +768,7 @@ class StampResume(unittest.TestCase):
         solved["resume"] = folder
         handed, said = [], []
         stub = lambda solved_, *rest: handed.append(surface_resume._pickled([dict(solved_), list(rest)])) or {"fine": rest[-2]}
-        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.common.log", said.append), \
-                mock.patch.dict(os.environ, {"MUME_BAKE_MOUNTAIN_CACHE": "off"}):
+        with mock.patch.object(fs, "surface_stage", stub), mock.patch("bake.common.log", said.append):
             out = fs.fine_stage(*args, solved)
         return handed, surface_resume._pickled([solved, list(out)]), said
 
@@ -784,8 +783,7 @@ class StampResume(unittest.TestCase):
             self.assertEqual(after_hit, after_miss)        # solved after the stage and its return
         args, solved = self.inputs()
         from bake import fine_stage as fs
-        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.common.log", lambda m: None), \
-                mock.patch.dict(os.environ, {"MUME_BAKE_MOUNTAIN_CACHE": "off"}):
+        with mock.patch.object(fs, "surface_stage", lambda solved_, *rest: {"fine": rest[-2]}), mock.patch("bake.common.log", lambda m: None):
             fs.fine_stage(*args, solved)
         self.assertEqual(solved.get("sea_water"), ["5"])   # the case tested is one with sea water to lose
 
@@ -821,7 +819,7 @@ class StampResume(unittest.TestCase):
                 return dict.__contains__(self, key)
         solved = Recording(plain)
         before = dict(solved)
-        with mock.patch("bake.common.log", lambda m: None), mock.patch.dict(os.environ, {"MUME_BAKE_MOUNTAIN_CACHE": "off"}):
+        with mock.patch("bake.common.log", lambda m: None):
             state = fs.fine_stamp(*args, solved)
         self.assertEqual(dict(solved), before)
         self.assertLessEqual(read, set(fs.STAMP_READS))

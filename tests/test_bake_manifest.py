@@ -72,7 +72,7 @@ class NoBytes(unittest.TestCase):
     ALLOWED = {"bake.verify": {"verify_fine", "statement_faults", "STATEMENT_SHORT"},
                "manifest": {"ARGUMENT_INPUTS", "input_sums", "write", "NO_BYTES", "code_files", "code_key", "source_bytes",
                             "INPUTS", "knobs", "PROJECT", "_file_sha", "_kernels",   # the last five: what bake/story_cache.py's key holds
-                            "CODE_STOP"},    # the piece store's step code keys (ADR 0256, D8): which modules a key holds, no byte
+                            "CODE_STOP", "CODE"},    # the piece store's step code keys (ADR 0256, D8): which modules a key holds, no byte
                # FIX.680: the snapshot runs' folder and their retention (bake/snapshots.py takes these and is itself counted)
                "snapshot_retention": {"STATE_FILES", "keep_count", "resumable", "named_runs", "needed_runs", "parents", "prune", "runs", "runs_root"}}
 
