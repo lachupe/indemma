@@ -493,21 +493,21 @@ static func in_piece(catalogue: MapCatalogue, overlay: MapOverlay, id: String, d
 	# A model on the room's floor that is itself this way (a gem row's `is_way`: the orc guard tower, whose stair is the way up): only the arrow.
 	if catalogue.layout.ground != null and catalogue.layout.ground.surface != null and catalogue.layout.ground.surface.floor_gem_is_way(id, direction):
 		return true
-	var portal: Dictionary = EdgeWays.portal_on(catalogue, overlay, id, direction, catalogue.layout)
+	var portal: Dictionary = BakedEdges.portal_on(catalogue, id, direction)
 	return not str(portal.get("in_piece", "")).is_empty() and str(catalogue.layout.space_of(id)) != str(portal.get("space", ""))
 
 ## Whether the lid of the secret way `direction` up or down out of `view`'s room is left undrawn: a secret the character has not found
 ## shows nothing, no lid and no rails (ADR 0039: invisible until found; MAPEDIT.1239, the user, 2026-11-26, at 11214: "secret exit down
 ## pegs", the hidden trapdoor of the sentry house 93651), in either mode, unless its room's words describe it openly (ADR 0145: the
-## baked record's `described`, EdgeWays). A found one is drawn as before (lid_material(): its found look).
+## baked record's `described`, BakedEdges). A found one is drawn as before (lid_material(): its found look).
 static func hidden_hatch(view: MapRoomView, entry: Dictionary, direction: String) -> bool:
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
 	if catalogue == null or not MapPresentation.secret_door(entry):
 		return false
 	if catalogue.discovery != null and catalogue.discovery.secret_found(view.id, direction):
 		return false
-	var owner: EdgeWays = EdgeWays.of(catalogue, view.room_build.overlay if view.room_build != null else null)
-	return owner == null or not owner.baked_described(view.id, direction)
+	var owner: BakedEdges = BakedEdges.of(catalogue)
+	return owner == null or not owner.described(view.id, direction)
 
 ## Whether the way down `direction` of `view`'s room is hidden and not found (hidden_hatch(), a way down only): it is drawn as its cover
 ## alone until found (MapRoomView.build_vertical_exit(), cover_until_found()).
@@ -646,7 +646,7 @@ const STONE_LIDS: Array[String] = ["stone", "marble", "granite", "rock"]
 ## How far a carpet over a way down is turned back when the way opens: over onto the floor beyond its hinge.
 const CARPET_SWING: float = PI - 0.12
 
-## The lid of a way up or down the record names (`lid`, EdgeWays.lid_on(): hatch, trapdoor, carpet, growth, boulder, coffin, altar): a clump of the hedge's
+## The lid of a way up or down the record names (`lid`, BakedEdges.lid_on(): hatch, trapdoor, carpet, growth, boulder, coffin, altar): a clump of the hedge's
 ## plants for growth and a boulder of the banks' rocks for rock (roots over a hole, a boulder over a shaft), a coffin
 ## or an altar for furniture, a carpet or a rug for cloth, each lying over the opening with no rails and hinged
 ## along its far edge as the plank lid is (hang_leaf()), so that DoorState lifts it the same way. False for any

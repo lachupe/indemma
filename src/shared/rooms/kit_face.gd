@@ -228,40 +228,6 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 static func void_way(record: Dictionary) -> bool:
 	return str(record.get("kind", "")) == EdgeWay.VOID and str(record.get("b", "")).is_empty() and bool(record.get("exit_a", false))
 
-## The keys annotate() writes on an edge record: what EdgeWay.from_dict() keeps of the baked file's edge (`kit_facts`), so the game reads the
-## bake's answer (its `doorway` above all) and never works it out again (r8a, the Fable review of FIX.793: the game re-ran annotate()).
-const ANNOTATED: PackedStringArray = ["outdoors_a", "outdoors_b", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit",
-	"narrows", "doorway"]
-
-static var _memo_lock := Mutex.new()
-
-## w7a/r8a: room `id`'s side `side` as the edge bake records it, annotated: the record the room's own kit builders read the piece in its way
-## through from (its `doorway`: MapRoomView.side_doorway(), WayOpenings), so the game and the bake answer from one record. A baked edge
-## carries annotate()'s facts from the file (EdgeWay.kit_facts) and is read as it is. An edge made live (EdgeWays.record() under a stamp the
-## baked table was not taken under: a hand edit of the overlay, a find; a made-up map with no table) has no baked facts that hold for it, so
-## annotate() runs on it here, once for the edge object (both faces share it; a new stamp makes new objects). {} where no edge record is known.
-static func side_record(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> Dictionary:
-	var ways: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var edge: EdgeWay = ways.record(id, Grid.SIDES[side]) if ways != null and side >= 0 and side < Grid.SIDES.size() else null
-	if edge == null:
-		return {}
-	_memo_lock.lock()
-	var annotated: bool = edge.annotated
-	var facts: Dictionary = edge.kit_facts
-	_memo_lock.unlock()
-	if not annotated:
-		var record: Dictionary = edge.to_dict()
-		annotate(catalogue, overlay, record)
-		facts = {}
-		for key: String in ANNOTATED:
-			if record.has(key):
-				facts[key] = record[key]
-		_memo_lock.lock()
-		edge.kit_facts = facts
-		edge.annotated = true
-		_memo_lock.unlock()
-	return edge.to_dict().merged(facts, true)
-
 ## The doorway of a way that climbs through kit-walled edge `record` to a raised room beside (WayOpenings.plan(): the side itself may be closed):
 ## doorway()'s answer for it as the rock's mouth (the kit's own doorway where it has one, else the family's rock with a hole in it, the arch in
 ## worked stone), with no door or prop of the side's own; the way's own door hangs in it (WayOpenings.hang_way_door()). One chooser: doorway().

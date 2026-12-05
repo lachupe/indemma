@@ -623,7 +623,7 @@ class Gate(Scratch):
         self.assertEqual(code, 1, "a fresh world: the map test's red is a failure")
 
     def test_only_godot_code_changed_the_probe_decides_whether_a_red_waits_for_the_bake(self):
-        """2026-12-04: a change of an edges script (src/shared/rooms/way_sides.gd) made stale.py say 3, unknown until probed, and the
+        """2026-12-04: a change of an edges script (bake/edges/way_sides.gd) made stale.py say 3, unknown until probed, and the
         gate could not class the baked world's red. Now the first such red asks stale.py --decide (the probe's one owner)."""
         self.git("checkout", "-q", "-b", "work")
         fake = ("import sys\nif '--decide' in sys.argv:\n    print('bake data/world: ' + %r)\n    sys.exit(%d)\n"

@@ -26,8 +26,7 @@ func run() -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	var times: Dictionary = {"load": (started - begun) / 1000.0}
-	var owner := EdgeWays.new(laid.catalogue, laid.overlay, laid.catalogue.layout)
-	laid.catalogue.layout.edge_ways = owner
+	var owner: EdgeWays = EdgeWays.owner_for(laid.catalogue, laid.overlay)
 	var only: Array = []
 	var only_file: String = BakeLoad.argument("only")
 	if not only_file.is_empty():
@@ -53,7 +52,7 @@ func run() -> void:
 	# Each local frame's rooms in the frame's own coordinates (FrameGeometry, FEAT.67 P2.2 S3.4 B): what bake/side_frames.py lays their sides from.
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
 	# ... and its lone pools, which the floor draws: no body of the frame's land (MAPEDIT.799).
-	WaterRooms.mark_pools(laid.catalogue, laid.overlay, table["frames"])
+	FrameGeometry.mark_pools(laid.catalogue, laid.overlay, table["frames"])
 	mark_fronts(laid.catalogue.layout, table["frames"])
 	# The world's rooms drawn off their MMapper cell (FIX.411): where the land's side passes lay their sides.
 	table["world"] = FrameGeometry.world_moved(laid.catalogue)

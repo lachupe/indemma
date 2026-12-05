@@ -72,7 +72,7 @@ func run() -> void:
 	check(not bool(closed["opening"]) and str(closed["kind"]) != "none", "a side with no way out stays closed: %s" % closed)
 
 	# The owner's record says the same, on both faces of the edge.
-	var owner: EdgeWays = EdgeWays.of(map, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var edge: EdgeWay = owner.record("2", "east")
 	check(edge != null and not EdgeWay.closed(edge.closure_of("2")), "EdgeWay: the instance's field face of 2 east is not closed: %s" %
 		(edge.to_dict() if edge != null else {}))

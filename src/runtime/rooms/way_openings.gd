@@ -142,7 +142,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 
 ## Whether the bake called the higher room of the way room `id` leaves by `direction` a mine's (the edge's `way.mine`): the timbered opening.
 static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	var owner: EdgeWays = catalogue.layout.edge_ways as EdgeWays
+	var owner: BakedEdges = BakedEdges.of(catalogue)
 	var edge: EdgeWay = owner.record(id, direction) if owner != null else null
 	return edge != null and bool(edge.way.get("mine", false))
 
@@ -297,10 +297,10 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 		surface.add_child(backing)
 	return node
 
-## The lid of the door room `room` leaves by `direction` (up or down), as its edge holds it with its baked leaf (EdgeWays.lid_on()); {} once the room is built.
+## The lid of the door room `room` leaves by `direction` (up or down), as its edge holds it with its baked leaf (BakedEdges.lid_on()); {} once the room is built.
 static func lid_on(view: MapRoomView, room: String, direction: String) -> Dictionary:
 	var build: RoomBuild = view.room_build
-	return EdgeWays.lid_on(build.catalogue, build.overlay, room, direction) if build != null and build.catalogue != null and build.overlay != null else {}
+	return BakedEdges.lid_on(build.catalogue, room, direction) if build != null and build.catalogue != null and build.overlay != null else {}
 
 ## Hangs the door a way's own exit names in the doorway `stand()` built, `doorway`, as a side's door hangs its own in
 ## its arch: by the one choice both make (RoomDoors.hang_arch_leaf()), so a door called the same hangs the same leaf --

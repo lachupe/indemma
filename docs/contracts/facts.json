@@ -489,11 +489,11 @@
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",
-   "owner": "src/shared/rooms/edge_ways.gd:_faces",
+   "owner": "bake/edges/edge_ways.gd:_faces",
    "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/transform_edges.py export from the piece store, ADR 0257)",
    "readers": [
-    "src/shared/rooms/edge_table.gd",
-    "src/shared/rooms/way_sides.gd",
+    "bake/edges/edge_table.gd",
+    "bake/edges/way_sides.gd",
     "bake/side_pieces.py",
     "bake/side_stretches.py",
     "bake/instance_rules.py"
@@ -509,7 +509,7 @@
    "guards": [
     "tests/edge_kinds_smoke.gd"
    ],
-   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: src/shared/rooms/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), side_checks.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: bake/edges/edge_table.gd exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -1054,7 +1054,7 @@
    "id": "way.side",
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
-   "owner": "src/shared/rooms/way_sides.gd:rows",
+   "owner": "bake/edges/way_sides.gd:rows",
    "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; written by bake/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
@@ -1067,7 +1067,7 @@
      "pattern": "\\[\\s*\"drawer\"\\s*\\]\\s*=",
      "allow": [
       "bake/way_records.py",
-      "src/shared/rooms/way_sides.gd"
+      "bake/edges/way_sides.gd"
      ],
      "known": [],
      "removed_by": "FIX.794: a way's drawer is chosen by WaySides.drawer_of(), and for a way through a gem's palisade ring gate by bake/socket_bed.py gates_of() alone, written into the carried rows by bake/way_records.py ring_gates() (the Coordinator, 2026-12-03)"
@@ -1133,13 +1133,13 @@
       "bake/way_records.py"
      ],
      "known": [],
-     "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (src/shared/rooms/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
+     "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (bake/edges/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
     },
     {
      "pattern": "\\bDEPTHS\\b|(^|[{,])\\s*\"(wall|hinge)\"\\s*:|\\[\\s*\"(wall|hinge|depth)\"\\s*\\]\\s*=[^=]",
      "paths": [
-      "src/shared/rooms/way_sides.gd",
-      "src/shared/rooms/edge_ways.gd",
+      "bake/edges/way_sides.gd",
+      "bake/edges/edge_ways.gd",
       "src/shared/map/way_records.gd",
       "src/runtime/rooms/way_object.gd",
       "src/runtime/rooms/way_looks/*.gd"
@@ -2156,7 +2156,7 @@
    "owner": "data/folk_sizes.json",
    "record": "data/world/ways.json.gz#sides (a door's window)",
    "readers": [
-    "src/shared/rooms/way_sides.gd:door_window",
+    "bake/edges/way_sides.gd:door_window",
     "bake/folk.py",
     "src/shared/core/folk_size.gd",
     "src/runtime/rooms/room_doors.gd",
@@ -2262,7 +2262,7 @@
      "allow": [
       "src/shared/map/sky_rule.gd",
       "src/runtime/rooms/room_hedges.gd",
-      "src/shared/map/one_way_kind.gd",
+      "bake/edges/one_way_kind.gd",
       "src/runtime/world/water_reaches.gd",
       "src/runtime/map/flee_risk.gd",
       "src/shared/map/height/ground_height.gd",
@@ -2956,7 +2956,7 @@
    "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
-    "src/shared/rooms/edge_table.gd",
+    "bake/edges/edge_table.gd",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/steps/bake_facts.gd",
     "bake/house_pads.py"
@@ -4015,7 +4015,7 @@
     "src/shared/map/place_people.gd",
     "src/shared/map/map_overlay.gd:_resolve_body",
     "src/shared/rooms/kit_face.gd:room_kit",
-    "src/shared/rooms/edge_ways.gd",
+    "bake/edges/edge_ways.gd",
     "src/shared/map/settlements.gd",
     "src/shared/map/complex_rule.gd:verdict",
     "src/shared/map/masonry_rule.gd:of",
@@ -4076,7 +4076,7 @@
       "src/runtime/rooms/palisade_ring.gd",
       "src/runtime/rooms/prop_looks.gd",
       "src/runtime/rooms/prop_wall_art.gd",
-      "src/shared/rooms/way_sides.gd"
+      "bake/edges/way_sides.gd"
      ],
      "known": [],
      "removed_by": "O1 slice 3 (the Coordinator, 2026-12-03): no `culture` word of a room's patch or readings (`materials.culture`) decides a room's look; MaterialRule.masonry_of/wall_tint/street_floor and Settlements' orc-camp count take PlacePeople.read_culture() (the record's people where a word of the room or its site named them). Allowed, none a room's people: map_overlay.gd (the resolved culture, PlacePeople's), complex_rule.gd (the complex's AREA culture and the basis word `how.culture`), map_roof.gd (a house cluster's culture, LegendHouse from PlacePeople), palisade_ring.gd (the bake's enclosure record), prop_looks.gd and prop_wall_art.gd (a thing's own culture)"
@@ -4183,7 +4183,7 @@
    "owner": "src/shared/map/settlements.gd:hobbit_house",
    "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
    "readers": [
-    "src/shared/rooms/edge_ways.gd",
+    "bake/edges/edge_ways.gd",
     "src/shared/rooms/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
     "tools/model_usage.gd"
@@ -4431,13 +4431,13 @@
    "owner": "src/shared/map/map_buildings.gd:stands",
    "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): DoorLook.standing_model(), DoorLook.building_model() where MapBuildings.stands(): key_of(), or a legend's home's house; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
    "readers": [
-    "src/shared/rooms/edge_table.gd",
+    "bake/edges/edge_table.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/world/local_space_root.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/legend_house.gd",
     "src/shared/rooms/door_look.gd",
-    "src/shared/rooms/edge_ways.gd"
+    "bake/edges/edge_ways.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4515,7 +4515,7 @@
     "src/runtime/rooms/way_looks/way_looks.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/shared/rooms/kit_face.gd",
-    "src/shared/rooms/way_sides.gd",
+    "bake/edges/way_sides.gd",
     "tools/door_fit.py"
    ],
    "mirrors": [],
@@ -4538,7 +4538,7 @@
       "bake/**/*.gd"
      ],
      "allow": [
-      "src/shared/rooms/way_sides.gd"
+      "bake/edges/way_sides.gd"
      ],
      "known": [],
      "removed_by": "FIX.922 form: one chooser of a leaf's form, asked once, by WaySides.fitted() in the edge step; a second caller would choose a leaf's form again elsewhere (two deciders)"
@@ -4560,7 +4560,7 @@
       "bake/**/*.gd"
      ],
      "allow": [
-      "src/shared/rooms/way_sides.gd"
+      "bake/edges/way_sides.gd"
      ],
      "known": [],
      "removed_by": "FIX.922: the folk's door sizes a window only where no doorway piece cuts one (WaySides.row())"
@@ -4650,7 +4650,7 @@
      ],
      "allow": [
       "bake/way_records.py",
-      "src/shared/rooms/way_sides.gd"
+      "bake/edges/way_sides.gd"
      ],
      "known": [],
      "removed_by": "FIX.922 slice 5: who draws a way's leaf is written by the edge step (WaySides.drawer_of()) and, after the stages, by way_records alone (ring_gates(): a gem's gate); no third writer (the Coordinator, 2026-12-05: a seat a model holds gives no drawer until the model's own leaf per face is measured)"

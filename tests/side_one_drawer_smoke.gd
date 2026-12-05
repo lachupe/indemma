@@ -78,8 +78,8 @@ func drawers_of(window: MapWindow, view: MapRoomView, id: String, side: int, pre
 ## The index of room `id`'s side `side`'s edge in the bake's file, where SideDraw draws it (SidePieces.draws()); -1 where it does not. The
 ## face's own key where the bake keyed that face alone (SidePieces.key_of(): a plank door's wall, a kit wall whose room across keeps its side).
 func edge_of(window: MapWindow, id: String, side: int) -> int:
-	var ways: EdgeWays = EdgeWays.of(window.catalogue, window.overlay)
-	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.baked_loaded() else null
+	var ways: BakedEdges = BakedEdges.of(window.catalogue)
+	var pieces: SidePieces = SidePieces.of(ways) if ways != null and ways.loaded() else null
 	var key: String = pieces.key_of(ways, id, side) if pieces != null else ""
 	return pieces.edge_index[key] if not key.is_empty() and pieces.draws(key) else -1
 
@@ -185,7 +185,7 @@ func on_cell_edge(map: MapCatalogue, id: String, side: int) -> bool:
 
 ## Check (k) over every room of the map: the faces whose own exit is a door not HIDDEN that the edge table or the bake makes a secret, and
 ## the ways into a place with its model off still kind `drawn`.
-func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: EdgeWays) -> Array[String]:
+func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: BakedEdges) -> Array[String]:
 	var found: Array[String] = []
 	var faces: int = 0
 	var per_face: bool = false
@@ -194,7 +194,7 @@ func secret_walls(map: MapCatalogue, pieces: SidePieces, ways: EdgeWays) -> Arra
 		for side: int in range(Grid.SIDES.size()):
 			var direction: String = Grid.SIDES[side]
 			var own: Dictionary = exits.get(direction, {})
-			var edge: EdgeWay = ways.baked_record(id, direction)
+			var edge: EdgeWay = ways.record(id, direction)
 			per_face = per_face or edge != null and edge.discovery.has("secret_a")
 			if edge != null and EdgeWays.unmodelled(edge) and edge.kind == EdgeWay.DRAWN:
 				found.append("%s:%s a way in with its model off is still drawn" % [id, direction])
@@ -259,11 +259,11 @@ func run() -> void:
 	var left_out: Array[String] = []
 	# The edges the bake closes with no piece, as nothing is meant to stand there: the raised land's own cut, a city's interface (SidePieces._mark_closed()).
 	var bare: Dictionary[int, bool] = {}
-	var all_pieces: SidePieces = SidePieces.of(EdgeWays.of(map, window.overlay))
+	var all_pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
 	for key: String in all_pieces.land_edges + all_pieces.interface + PackedStringArray(all_pieces.held.keys()):   # held: a twin's pieces on its line show it (S4 K2)
 		if all_pieces.edge_index.has(key):
 			bare[all_pieces.edge_index[key]] = true
-	var open_walled: Array[String] = secret_walls(map, all_pieces, EdgeWays.of(map, window.overlay))
+	var open_walled: Array[String] = secret_walls(map, all_pieces, BakedEdges.of(map))
 	check(open_walled.is_empty(), "(k) A face whose own exit is a door not HIDDEN is no secret's whole wall, and no way in is left to a model that is off (%d are): %s" % [
 		open_walled.size(), open_walled.slice(0, SHOWN)])
 	for place: String in PLACES:
@@ -299,12 +299,12 @@ func run() -> void:
 					ways_seen[id + ":" + str(side)] = true
 					ways_baked += 1
 					var old: PackedStringArray = old_course(view, side)
-					var pieces: SidePieces = SidePieces.of(EdgeWays.of(map, window.overlay))
-					if not pieces.drawn_side(EdgeWays.of(map, window.overlay), id, side):
+					var pieces: SidePieces = SidePieces.of(BakedEdges.of(map))
+					if not pieces.drawn_side(BakedEdges.of(map), id, side):
 						old.append("not drawn by SideDraw")
 					if not old.is_empty():
 						ways_old.append("%s:%s (%s) %s" % [id, Grid.SIDES[side], map.rooms[id].get("name", ""), ", ".join(old)])
-					var way: String = pieces.kit_way(EdgeWays.of(map, window.overlay), id, side)
+					var way: String = pieces.kit_way(BakedEdges.of(map), id, side)
 					kit_doors += 1 if view.doors.has(Grid.SIDES[side]) and not way in ["", "-"] else 0
 					var why: String = leaf_off_arch(view, side, way)
 					if not why.is_empty():
@@ -324,7 +324,7 @@ func run() -> void:
 				if category == "open":
 					open_count += 1
 					var own_nodes: Array = wall_nodes(view, side).filter(func(n: Node) -> bool: return not under_named(n, view, "SeaCliff"))
-					var open_record: EdgeWay = EdgeWays.of(map, window.overlay).baked_record(id, Grid.SIDES[side])
+					var open_record: EdgeWay = BakedEdges.of(map).record(id, Grid.SIDES[side])
 					if not (shown.size() == 1 and shown[0] == "room" and own_nodes.is_empty()) and (not shown.is_empty() or (open_record != null and all_pieces.draws(open_record.key))):
 						open_built.append(label + " " + ", ".join(own_nodes.slice(0, 4).map(func(n: Node) -> String: return str(view.get_path_to(n)))))
 				if category == "bake" and not wall_nodes(view, side).is_empty():

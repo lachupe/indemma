@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 #   T10  every side of every room is an edge with exactly one kind; no way across a side is CLOSED, a through-way (R2: a ROAD,
 #        a RANDOM way, water) is never CLOSED, a side with no way is CLOSED, a way up or down is VERTICAL, a Portal's way in is
 #        DRAWN (EdgeTable.problems() on the made map, the same checker the bake stops on);
-#   the kind function's order on made-up facts (EdgeWay.kind_from());
+#   the kind function's order on made-up facts (EdgeWays.kind_from());
 #   B4   the edge bake's `outdoors_a`/`outdoors_b` (KitFace.annotate(), FEAT.67 S4 B4): a face whose INDOORS room the game draws under the
 #        open sky (a deathtrap's fall) is marked, a roofed room's face is not; `eased` only where the ground eases across;
 #   FIX.616 a building under the open sky (a ruin, a sun-flagged hut: INDOORS by the map, its name a building's) is no outdoors face and
@@ -130,22 +130,22 @@ func asked_in_any_order(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(differ.is_empty(), "the same records whatever the order the faces are asked in: %s" % [differ.slice(0, 6)])
 
 func kind_order() -> void:
-	check_eq(EdgeWay.kind_from({})["kind"], EdgeWay.CLOSED, "no exit: closed")
-	check_eq(EdgeWay.kind_from({"exit": true})["kind"], EdgeWay.OPEN, "an exit: open")
-	check_eq(EdgeWay.kind_from({"exit": true, "opening": true})["kind"], EdgeWay.OPENING, "an exit with a door: opening")
-	check_eq(EdgeWay.kind_from({"exit": true, "opening": true, "through": true})["kind"], EdgeWay.OPEN, "a through-way beats an opening (R2)")
-	check_eq(EdgeWay.kind_from({"exit": true, "through": true, "void": true})["kind"], EdgeWay.VOID, "void beats through")
-	check_eq(EdgeWay.kind_from({"exit": true, "void": true, "drawn": true})["kind"], EdgeWay.DRAWN, "drawn beats void")
-	check_eq(EdgeWay.kind_from({"exit": true, "drawn": true, "vertical": true})["kind"], EdgeWay.VERTICAL, "vertical beats drawn")
-	check_eq(EdgeWay.kind_from({"vertical": true, "hand": "none"})["kind"], EdgeWay.OPEN, "a hand layer beats all: border off")
-	check_eq(EdgeWay.kind_from({"hand": "closed", "exit": true})["kind"], EdgeWay.CLOSED, "a hand layer beats all: border stood")
+	check_eq(EdgeWays.kind_from({})["kind"], EdgeWay.CLOSED, "no exit: closed")
+	check_eq(EdgeWays.kind_from({"exit": true})["kind"], EdgeWay.OPEN, "an exit: open")
+	check_eq(EdgeWays.kind_from({"exit": true, "opening": true})["kind"], EdgeWay.OPENING, "an exit with a door: opening")
+	check_eq(EdgeWays.kind_from({"exit": true, "opening": true, "through": true})["kind"], EdgeWay.OPEN, "a through-way beats an opening (R2)")
+	check_eq(EdgeWays.kind_from({"exit": true, "through": true, "void": true})["kind"], EdgeWay.VOID, "void beats through")
+	check_eq(EdgeWays.kind_from({"exit": true, "void": true, "drawn": true})["kind"], EdgeWay.DRAWN, "drawn beats void")
+	check_eq(EdgeWays.kind_from({"exit": true, "drawn": true, "vertical": true})["kind"], EdgeWay.VERTICAL, "vertical beats drawn")
+	check_eq(EdgeWays.kind_from({"vertical": true, "hand": "none"})["kind"], EdgeWay.OPEN, "a hand layer beats all: border off")
+	check_eq(EdgeWays.kind_from({"hand": "closed", "exit": true})["kind"], EdgeWay.CLOSED, "a hand layer beats all: border stood")
 
 func run() -> void:
 	kind_order()
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	var owner: EdgeWays = EdgeWays.of(map, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var edges: Array[EdgeWay] = owner.sides()
 	var problems: PackedStringArray = EdgeTable.problems(edges, map.rooms.keys(), map)
 	check(problems.is_empty(), "T10: the rules hold on the made map, its exits too (FIX.833): %s" % ", ".join(problems))
@@ -192,8 +192,8 @@ func run() -> void:
 	file.store_buffer(EdgeTable.encode(table))
 	file.close()
 	var again: Array = make_map()
-	var reader: EdgeWays = EdgeWays.of(again[0], again[1])
-	check(reader.use_baked(path), "the table reads for the same map")
+	var reader: BakedEdges = BakedEdges.of(again[0])
+	check(reader.read(path), "the table reads for the same map")
 	var same: bool = true
 	for edge: EdgeWay in edges:
 		var held: EdgeWay = reader.record(edge.a, edge.dir_a)
@@ -205,8 +205,10 @@ func run() -> void:
 		for direction: String in EdgeWays.SIDE_DIRS:
 			doors_same = doors_same and JSON.stringify(reader.door(str(id), direction)) == as_read(EdgeTable.door_of(owner, str(id), direction))
 	check(doors_same, "T11: every face's door is the live one with its baked look (EdgeTable.door_of())")
-	check_eq(reader.door_looks, 0, "T11: the reader never asks door_look(); the bake asked once per edge")
-	check_eq(reader.sides().size(), edges.size(), "the reader holds every side")
+	var keys: Dictionary = {}
+	for held: EdgeWay in reader.records.values():
+		keys[held.key] = true
+	check_eq(keys.size(), edges.size(), "the reader holds every side")
 	DirAccess.remove_absolute(path)
 	end_test(1 if failed else 0)
 
@@ -288,7 +290,7 @@ func outdoors_faces() -> void:
 	var overlay: MapOverlay = made[1]
 	check(KitFace.outdoors(map, overlay, "50"), "B4: a deathtrap's fall under the open sky is outdoors")
 	check(not KitFace.outdoors(map, overlay, "3") and not KitFace.outdoors(map, overlay, "10"), "B4: a roofed closet and a meadow are not")
-	var table: Dictionary = EdgeTable.build(EdgeWays.of(map, overlay), map)
+	var table: Dictionary = EdgeTable.build(EdgeWays.owner_for(map, overlay), map)
 	var marked: int = 0
 	var wrong: PackedStringArray = []
 	for record: Dictionary in table["edges"]:
@@ -449,18 +451,20 @@ func baked_kit_facts() -> void:
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	var ways: EdgeWays = EdgeWays.of(map, overlay)
+	var ways: EdgeWays = EdgeWays.owner_for(map, overlay)
+	var baked: BakedEdges = EdgeFixture.bake(map, overlay)
 	var asked: int = 0
 	for id: String in map.rooms:
 		for side: int in range(4):
 			var edge: EdgeWay = ways.record(id, Grid.SIDES[side])
 			if edge == null:
 				continue
-			var record: Dictionary = KitFace.side_record(map, overlay, id, side)
+			var held: EdgeWay = baked.record_at(id, side)
+			var record: Dictionary = held.to_dict().merged(held.kit_facts, true) if held != null else {}
 			var again: Dictionary = edge.to_dict()
 			KitFace.annotate(map, overlay, again)
-			check(edge.annotated and record.get("doorway", {}) == again.get("doorway", {}) and record.get("kit_a", {}) == again.get("kit_a", {}),
-				"r8a: %s %s's live record is annotate()'s, kept on the edge" % [id, Grid.SIDES[side]])
+			check(record.get("doorway", {}) == again.get("doorway", {}) and record.get("kit_a", {}) == again.get("kit_a", {}),
+				"r8a: %s %s's baked record is annotate()'s" % [id, Grid.SIDES[side]])
 			asked += 1
 	check(asked > 4, "r8a: the made map's sides were asked (%d)" % asked)
 

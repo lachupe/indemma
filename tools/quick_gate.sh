@@ -161,7 +161,7 @@ in_phase() {
 # (tools/land_package.sh). The landing holds every one of them after its bake (land.sh's `after` phase), so nothing is let
 # through; the record says needs_bake and bake_reds, which tools/handover_check.py prints in the hand-over line.
 # Where only the Godot code the bake runs changed (stale.py exit 3, "unknown until probed": a change of an edges script such as
-# src/shared/rooms/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
+# bake/edges/way_sides.gd, 2026-12-04), the first red that reads the baked world asks stale.py --decide, the probe's one owner (about
 # a minute; a passed probe is remembered): stale, the reds wait for the bake; fresh, they are red; the probe FAILED (4: a Godot step of the
 # bake fails with this code), the gate fails with the probe's log named; unknown (3: no kept release, or a package runs), they wait for the
 # bake with that said, and the landing's own probe or bake decides before its gate holds them.

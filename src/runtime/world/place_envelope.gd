@@ -468,7 +468,7 @@ static func gather(catalogue: MapCatalogue, overlay: MapOverlay, entries: Dictio
 ## open floor. The rock over it
 ## (brows_of()) hides the wall's top in the dark. Main thread.
 static func kept_side(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, place: String) -> bool:
-	var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
+	var boundary: Dictionary = BakedEdges.closure_on(catalogue, id, side)
 	if str(boundary.get("kind", "none")) == "none":
 		return false
 	if bool(boundary.get("door", false)):

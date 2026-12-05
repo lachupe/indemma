@@ -260,10 +260,6 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 		at = _begin(progress, "seat")
 		result.vertical = Storeys.prepare_vertical(catalogue, overlay)
 		_end(result, progress, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
-	# The bake's edge table (EdgeWays.use_baked(): edges.json.gz, every side of every room), read here on the pool and held on
-	# the layout commit() makes the catalogue's. Before, the first room the window built read it in its frame on the main
-	# thread: 5 s on the test machine, the 7.5 s frame of the user's start on Windows (PERF.54). EdgeWays.of() keeps it on
-	# result.layout for this catalogue and overlay, which are the ones the window asks it with (Options.edges_read).
 	if opts.edges_read.is_valid():
 		at = _begin(progress, "edges")
 		var edges_held: bool = bool(opts.edges_read.call(catalogue, result.layout, overlay))

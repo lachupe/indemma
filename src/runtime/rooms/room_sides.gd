@@ -96,7 +96,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		view.building_sides[side] = view.neighbouring_building(catalogue, index, side, neighbours)
 		view.wide_sides[side] = view.open_wide(catalogue, overlay, boundary, neighbours)
 		view.door_entries[side] = MapPresentation.door_entry(catalogue, view.id, side, overlay) if here else {}
-		view.door_faces[side] = int(EdgeWays.door_on(catalogue, overlay, view.id, side).get("faces", 3))
+		view.door_faces[side] = int(BakedEdges.door_on(catalogue, view.id, side).get("faces", 3))
 		var joined: bool = false
 		for other: Variant in neighbours:
 			joined = joined or MapElevation.joined_across(catalogue, view.id, side, str(other))

@@ -38,7 +38,7 @@ func _initialize() -> void:
 					continue
 				seen[key] = true
 				var back: int = (side + 2) % 4
-				var record: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+				var record: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 				if record == null or not record.door.is_empty():
 					continue
 				var said: String = MapPresentation.named_opening(map, room, side, true)

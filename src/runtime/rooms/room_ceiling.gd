@@ -494,7 +494,7 @@ static func outline_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var vast: bool = overlay != null and overlay.resolve(catalogue, id).get("envelope") is Dictionary
 	for side: int in range(4):
 		var style: String = str(styles[side]) if side < styles.size() \
-			else str(MapPresentation.boundary(catalogue, overlay, id, side)["kind"])
+			else str(BakedEdges.closure_on(catalogue, id, side)["kind"])
 		var beyond: String = "" if style != "none" else beside_one(catalogue, id, side)
 		var theirs: String = "" if beyond.is_empty() else ceiling_kind(catalogue, overlay, beyond)
 		sides.append(WALL if style != "none" else OPEN if vast or not theirs.is_empty() else MOUTH)
@@ -801,7 +801,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 		var kind: String = ceiling_kind(catalogue, overlay, id)
 		for side: int in range(4):
 			# No wall between: the side drawn open (its boundary "none"), as the ceiling's own sides are (outline_of()).
-			if str(MapPresentation.boundary(catalogue, overlay, id, side)["kind"]) != "none":
+			if str(BakedEdges.closure_on(catalogue, id, side)["kind"]) != "none":
 				continue
 			var other: String = beside_one(catalogue, id, side)
 			if other.is_empty() or not catalogue.rooms.has(other) or joined.has(other) or (of_room.has(other) and int((halls[of_room[other]] as Dictionary)["rooms"]) > 1):

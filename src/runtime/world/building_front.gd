@@ -196,7 +196,7 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 	if root.catalogue == null:
 		return false
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
-	var portal: Dictionary = EdgeWays.portal_on(root.catalogue, root.overlay, str(way.get("room", "")), str(way.get("dir", "")), null, str(root.record.get("id", "")))
+	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
 	return str(portal.get("piece", "")) == DoorLook.PIECE_COURSE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for

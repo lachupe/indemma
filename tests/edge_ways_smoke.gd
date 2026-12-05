@@ -128,7 +128,7 @@ func check_kinds() -> void:
 	var overlay := MapOverlay.new()
 	map.layout.apply_spaces(overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
-	var owner: EdgeWays = EdgeWays.of(map, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var edge: EdgeWay = owner.record("103", "west")
 	check(edge != null and edge.one_way and edge.one_way_kind == "slide-or-slope" and edge.high_face == "a" and edge.a == "102"
 		and edge.cue.contains("scree") and (edge.evidence["one_way"] as Dictionary)["reason"] != "",
@@ -141,8 +141,8 @@ func run() -> void:
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
-	var owner: EdgeWays = EdgeWays.of(map, overlay)
-	check(owner != null and EdgeWays.of(map, overlay) == owner, "one owner per layout")
+	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
+	check(owner != null and EdgeWays.owner_for(map, overlay) == owner, "one owner per layout")
 
 	# T2: the same record from both rooms, and the same whichever asks first.
 	var from_1: EdgeWay = owner.record("1", "east")
@@ -151,7 +151,7 @@ func run() -> void:
 	check(from_1.a == "1" and from_1.b == "2" and from_1.dir_a == "east" and from_1.dir_b == "west" and from_1.key == "1:east|2:west",
 		"the faces are sorted: a is the lower room: %s" % from_1.key)
 	var again: Array = make_map()
-	var other: EdgeWays = EdgeWays.of(again[0], again[1])
+	var other: EdgeWays = EdgeWays.owner_for(again[0], again[1])
 	var first_2: EdgeWay = other.record("2", "west")
 	check_eq(JSON.stringify(first_2.to_dict()), JSON.stringify(from_1.to_dict()), "T2: asked first from the other room, the record is equal")
 	for direction: String in ["north", "south", "up", "east"]:
@@ -185,7 +185,7 @@ func run() -> void:
 	check(from_1.passage == "level" and from_1.class_pair == "indoors>indoors/level", "a level door indoors: %s" % from_1.class_pair)
 	check(owner.record("3", "south") == closet, "the far face of a one-way edge is the same edge, once asked from the near one")
 	var fresh: Array = make_map()
-	check_eq(JSON.stringify(EdgeWays.of(fresh[0], fresh[1]).record("3", "south").to_dict()), JSON.stringify(closet.to_dict()),
+	check_eq(JSON.stringify(EdgeWays.owner_for(fresh[0], fresh[1]).record("3", "south").to_dict()), JSON.stringify(closet.to_dict()),
 		"T2: the far face of a one-way edge asked first gets the same record")
 	check(owner.record("2", "north") == null, "no record where no way leads")
 
@@ -214,13 +214,13 @@ func run() -> void:
 	# A new layout is a new owner.
 	var old_layout: MapLayout = map.layout
 	map.layout = MapLayout.new(map)
-	check(EdgeWays.of(map, overlay) != owner, "a new layout has its own owner")
+	check(EdgeWays.owner_for(map, overlay) != owner, "a new layout has its own owner")
 	map.layout = old_layout
 
 	# D1: the faces name the door "secret" and "rocks"; the look is read from the name that says what it is made of.
-	var stony: Dictionary = EdgeWays.of(map, overlay).door("30", "east")
+	var stony: Dictionary = EdgeWays.owner_for(map, overlay).door("30", "east")
 	check(str(stony.get("called", "")) == "secret" and str(stony.get("named", "")) == "rocks" and str(stony.get("look", "")) == "rock"
-		and EdgeWays.of(map, overlay).door("31", "west") == stony, "D1: one door for both faces, its look by \"rocks\" over \"secret\": %s" % stony)
+		and EdgeWays.owner_for(map, overlay).door("31", "west") == stony, "D1: one door for both faces, its look by \"rocks\" over \"secret\": %s" % stony)
 	check(stony.is_read_only(), "the door handed to both faces cannot be changed by either")
 
 	# The dossier shows each edge.
@@ -249,7 +249,7 @@ func builders_once() -> void:
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
 	var door_edges: Dictionary[String, bool] = {}
-	var owner: EdgeWays = EdgeWays.of(map, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
 	var leaves: Dictionary[String, Array] = {}
 	for round: int in range(2):
 		for id: Variant in map.rooms:
@@ -281,7 +281,7 @@ func sources_scan() -> void:
 		if not path.ends_with("/edge_ways.gd"):
 			askers.append_array(asks_door_look(path))
 	check(askers.is_empty(), "T5: only EdgeWays asks MapPresentation.door_look() in src/: %s" % [askers])
-	check(asks_door_look("res://src/shared/rooms/edge_ways.gd").size() >= 2, "the scan finds EdgeWays' own asks")
+	check(asks_door_look("res://bake/edges/edge_ways.gd").size() >= 2, "the scan finds EdgeWays' own asks")
 	# FEAT.144 T1a: no leaf is hung by a name read afresh: door_family() is called by MapPresentation, EdgeWays and DoorLook (the bake's
 	# door look, FEAT.217) alone (ratchet 0).
 	var families: PackedStringArray = []
@@ -289,7 +289,7 @@ func sources_scan() -> void:
 		if not path.ends_with("/edge_ways.gd") and not path.ends_with("/map_presentation.gd") and not path.ends_with("/door_look.gd"):
 			families.append_array(asks_door_look(path, "door_family("))
 	check(families.is_empty(), "FEAT.144 T1a: only EdgeWays, MapPresentation and the bake's DoorLook call door_family() in src/: %s" % [families])
-	check(asks_door_look("res://src/shared/rooms/edge_ways.gd", "door_family(").size() >= 2, "the scan finds EdgeWays' own door_family() calls")
+	check(asks_door_look("res://bake/edges/edge_ways.gd", "door_family(").size() >= 2, "the scan finds EdgeWays' own door_family() calls")
 
 ## The lines of a script that call `call` (door_look()), its strings and comments left out.
 func asks_door_look(path: String, call: String = "door_look(") -> PackedStringArray:

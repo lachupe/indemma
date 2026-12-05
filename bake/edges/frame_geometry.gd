@@ -189,3 +189,15 @@ static func cause_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 		if CaveRule.available(masonry):
 			return "building" if indoors else "stone"
 	return ""
+
+## Marks, in FrameGeometry.of()'s `frames`, the `water` of every room of water whose own floor draws it as a lone pool or a creek's run
+## (floor_pool()) POOL: bake/frame_land.py makes no body of such a row (the edge bake, bake/steps/bake_edges.gd, calls it on its frames).
+static func mark_pools(catalogue: MapCatalogue, overlay: MapOverlay, frames: Dictionary) -> void:
+	for key: String in frames:
+		var rows: Dictionary = frames[key]["rooms"]
+		for id: String in rows:
+			var row: Array = rows[id]
+			if str(row[ROW_WATER]).is_empty():
+				continue
+			if WaterRooms.floor_pool(catalogue, overlay, id, GroundEdges.cell_grounds(catalogue, overlay, id)) != Vector4.ZERO:
+				row[ROW_WATER] = WaterRooms.POOL

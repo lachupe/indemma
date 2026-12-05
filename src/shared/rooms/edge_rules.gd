@@ -243,16 +243,6 @@ static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
 			return true
 	return layout.side_models_of(far).has((side + 2) % 4)
 
-## The cover a hidden door on the side is: the edge's (EdgeWays.door_on(), cover_of() of its one look and its name, FEAT.141
-## package 2), "" for a door that is not hidden from this face or not such cover. Whether this face's door is hidden is still
-## its own entry's (FEAT.141 package 6 makes secrets the edge's).
-static func hidden_cover(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary) -> String:
-	if not "HIDDEN" in entry.get("flags_both", entry.get("door_flags", [])):
-		return ""
-	var owner: EdgeWays = EdgeWays.of(catalogue, overlay)
-	var door: Dictionary = owner.door(id, EdgeWays.SIDE_DIRS[side]) if owner != null else {}
-	return cover_of(str(door.get("look", "")), str(door.get("named", "")))
-
 ## A hidden door's cover by its look (MapPresentation.door_look()) and name: "curtain" for a hanging of growth (CURTAIN_NAMES: lichen,
 ## moss, ivy, creepers), "rocks" for any other of rock (loose rocks, a boulder, a crack, a hillside); else "": bushes, branches and
 ## the rest of growth keep package 4's screen (GrowthDoorway), a burrow its mound.

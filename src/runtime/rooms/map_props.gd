@@ -73,7 +73,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	var firm: Array[Vector3] = PropSlots.occupied(room, false)
 	var sides: Array[Dictionary] = []
 	for side: int in range(4):
-		sides.append(MapPresentation.boundary(catalogue, overlay, room.id, side))
+		sides.append(BakedEdges.closure_on(catalogue, room.id, side))
 	var group := Node3D.new()
 	group.name = "Props"
 	room.add_child(group)

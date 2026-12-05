@@ -531,7 +531,7 @@ func update_openings() -> void:
 			var side: int = Grid.SIDES.find(direction)
 			if side < 0 or MapPresentation.visible_exit(catalogue.rooms[local]["exits"].get(direction, {})):
 				continue
-			if bool(MapPresentation.boundary(catalogue, ctx.map.overlay(), local, side)["opening"]):
+			if bool(BakedEdges.closure_on(catalogue, local, side)["opening"]):
 				continue
 			wanted[local + ":" + str(side)] = true
 			for other: String in catalogue.layout.beside(local, side):

@@ -82,11 +82,10 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	opts.prepare_vertical = not discovery.discovery_enabled()
 	# The bake's edge table and side pieces read on the thread too, kept on the layout for the first room built (PERF.54).
 	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
-		var ways: EdgeWays = EdgeWays.of(on_map, on_overlay, laid)
-		if ways == null or not ways.baked_loaded():
+		var ways: BakedEdges = BakedEdges.of(on_map)
+		if ways == null or not ways.loaded():
 			return false
-		# And the bake's side pieces read through it (SidePieces.of(): side_pieces.bin, 0.66 s in the first room's frame before).
-		SidePieces.of(ways)
+		SidePieces.of(ways, laid)
 		return true
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:

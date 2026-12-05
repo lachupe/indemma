@@ -170,7 +170,7 @@ static func fronts(layout: MapLayout, space: String) -> bool:
 ## What way_piece() gives for a way the drawn gem draws itself: no piece stands there.
 const FRONTED: String = "<gem>"
 
-## The piece at a way from room `room` into local space `space` whose Portal is `portal` (EdgeWays.portal_on()): FRONTED where the drawn
+## The piece at a way from room `room` into local space `space` whose Portal is `portal` (BakedEdges.portal_on()): FRONTED where the drawn
 ## gem of `space` (surface.json `sockets`, laid and drawn: the bake's verdict) is entered from `room` -- the way bake/gem_fronts.py marks,
 ## read from the row itself, so no record that lost the mark draws the old way-in model (MAPEDIT.1089: a live edge record, made again
 ## after the overlay moved, kept `piece` "" without `gem`, and LocalSpaceRoot.configure_portal() stood its fallback hut at the Blackened

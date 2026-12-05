@@ -77,7 +77,7 @@ func _initialize() -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
-	var owner: EdgeWays = EdgeWays.of(catalogue, overlay)
+	var owner: EdgeWays = EdgeWays.owner_for(catalogue, overlay)
 	var edges: Array[EdgeWay] = owner.all()
 	# T5 on the whole map: what the owner asked making every record, before this tool asks the old rule of each face.
 	var looks_asked: int = owner.door_looks
@@ -193,7 +193,7 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay) -> voi
 			var door: Dictionary = EdgeWays.door_on(catalogue, overlay, id, side, catalogue.layout)
 			var leaf: String = DoorLook.made_of({"door": door, "side_kind": kind})
 			leaves.append(leaf)
-			var cover_now: String = EdgeRules.hidden_cover(catalogue, overlay, id, side, entry) if not entry.is_empty() else ""
+			var cover_now: String = EdgeWays.hidden_cover(catalogue, overlay, id, side, entry) if not entry.is_empty() else ""
 			covers.append(cover_now)
 			if not entry.is_empty():
 				old_rule(catalogue, overlay, edge, id, side, entry, kind, look, leaf, cover_now)

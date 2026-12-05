@@ -482,7 +482,7 @@ func _boundary(side: int) -> Dictionary:
 	var overlay: MapOverlay = ctx.map.overlay() if ctx != null else null
 	if catalogue == null or overlay == null or not catalogue.rooms.has(shown_room):
 		return {"kind": "stone", "opening": false}
-	return MapPresentation.boundary(catalogue, overlay, shown_room, side)
+	return BakedEdges.closure_on(catalogue, shown_room, side)
 
 ## What stands for a container with no prop of its own: the chest for a chest, a barrel, a bag, a
 ## corpse's built shape for the rest, and the chest for anything else listed.

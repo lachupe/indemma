@@ -340,7 +340,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			guides.append(RoomExits.build_guide(self, side))
 			if phases != null: phases.lap(RoomPhases.MARKERS)
 			continue
-		var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
+		var boundary: Dictionary = BakedEdges.closure_on(catalogue, id, side)
 		# A way out MUME lists and the map walls (DoorState): a doorway in the wall as it stands, with no leaf.
 		if listed_openings.has(id + ":" + str(side)):
 			boundary["opening"] = true
@@ -363,7 +363,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
 		if boundary["door"]: doors.append(Grid.SIDES[side])
 		door_entries.append(MapPresentation.door_entry(catalogue, id, side, overlay))
-		door_faces.append(int(EdgeWays.door_on(catalogue, overlay, id, side).get("faces", 3)))
+		door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
 		# Whether the door leads to the room across the side, or elsewhere -- a storey down, a few cells
 		# off, behind the falls -- where it stands in a short piece of wall of its own (build_boundary()).
 		var across: bool = false
@@ -521,13 +521,15 @@ func build_vessel_rails(catalogue: MapCatalogue) -> void:
 		rail.rotation.y = atan2(normals[side].x, normals[side].z)
 		add_child(rail)
 
-## Side `side`'s edge record as the edge bake annotated it (KitFace.side_record(): the baked file's own facts; a record made live annotated once),
+## Side `side`'s edge record as the edge bake annotated it (BakedEdges, with its kit facts),
 ## kept for the build (r8a: each builder of the side asked it again, up to three full evaluations a side). {} with no catalogue.
 func side_record(side: int) -> Dictionary:
 	if _catalogue == null:
 		return {}
 	if not _side_records.has(side):
-		_side_records[side] = KitFace.side_record(_catalogue, _overlay, id, side)
+		var ways: BakedEdges = BakedEdges.of(_catalogue)
+		var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
+		_side_records[side] = edge.to_dict().merged(edge.kit_facts, true) if edge != null else {}
 	return _side_records[side]
 
 ## What stands in the way through `side`: the edge's `doorway` (KitFace.doorway(), the one chooser of the piece and its file, the bake's too),

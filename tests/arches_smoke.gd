@@ -48,7 +48,7 @@ func with_prop(overlay: MapOverlay, id: String, prop: String) -> void:
 	overlay.set_room_entry(id, {"props": [{"prop": prop, "origin": "words", "evidence": "test"}]})
 
 func kind(map: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	return EdgeWays.of(map, overlay).record(id, "east").way_kind
+	return EdgeWays.owner_for(map, overlay).record(id, "east").way_kind
 
 func run() -> void:
 	var map := MapCatalogue.new()

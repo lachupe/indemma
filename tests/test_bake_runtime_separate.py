@@ -1,0 +1,85 @@
+"""The bake decides, the game draws (the user, 2026-12-05: "it is NOT HAPPENING IN TWO PLACES"; "keep decision making in bake,
+completelly separated from the runtime code. And keep the pretty drawin code in runtime"). Three rules over the word graph the bake's
+code keys use (bake/manifest.py gd_files()): no script of src/runtime reaches a script under bake/; no Godot step of the bake reaches a
+script of src/runtime; no script of src/shared names a class defined under bake/. Ratchet 0, no allowlist."""
+from __future__ import annotations
+
+import os
+import re
+import unittest
+
+from bake import manifest
+
+ROOT = manifest.PROJECT
+
+
+def _scripts(folder):
+    out = []
+    for base, dirs, files in os.walk(os.path.join(ROOT, folder)):
+        dirs.sort()
+        out += [os.path.relpath(os.path.join(base, name), ROOT).replace(os.sep, "/") for name in sorted(files) if name.endswith(".gd")]
+    return out
+
+
+def _named(rel, classes):
+    with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+        text = handle.read()
+    code = manifest._gd_strip(text, False)
+    found = {classes[word] for word in set(re.findall(r"\b[A-Za-z_]\w+\b", code)) if word in classes}
+    found |= set(manifest._GD_LOAD.findall(manifest._gd_strip(text, True)))
+    found |= set(manifest._GD_EXTENDS.findall(manifest._gd_strip(text, True)))
+    return {path for path in found if path.endswith(".gd") and path != rel}
+
+
+def reach(entries, classes, stop=()):
+    """{script: the script that named it first} from `entries`, not going past a script under `stop`."""
+    parent = {rel: None for rel in entries}
+    stack = list(entries)
+    while stack:
+        rel = stack.pop()
+        if rel.startswith(stop) or not os.path.isfile(os.path.join(ROOT, rel)):
+            continue
+        for named in sorted(_named(rel, classes)):
+            if named not in parent:
+                parent[named] = rel
+                stack.append(named)
+    return parent
+
+
+def chain(parent, rel):
+    out = [rel]
+    while parent.get(out[-1]) is not None:
+        out.append(parent[out[-1]])
+    return " <- ".join(out)
+
+
+class BakeRuntimeSeparate(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.classes = manifest._gd_classes(ROOT)
+
+    def test_the_game_reaches_no_bake_script(self):
+        parent = reach(_scripts("src/runtime"), self.classes, stop=("bake/",))
+        crossing = sorted(rel for rel in parent if rel.startswith("bake/"))
+        self.assertEqual([], [chain(parent, rel) for rel in crossing])
+
+    def test_the_bake_reaches_no_runtime_script(self):
+        entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
+        entries += [rel for rel in _scripts("bake") if rel not in entries]
+        parent = reach(entries, self.classes, stop=("src/runtime/",))
+        crossing = sorted(rel for rel in parent if rel.startswith("src/runtime/"))
+        self.assertEqual([], [chain(parent, rel) for rel in crossing])
+
+    def test_shared_names_no_bake_class(self):
+        bake = {name for name, rel in self.classes.items() if rel.startswith("bake/")}
+        found = []
+        for rel in _scripts("src/shared"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
+                code = manifest._gd_strip(handle.read(), False)
+            words = sorted(set(re.findall(r"\b[A-Za-z_]\w+\b", code)) & bake)
+            found += ["%s names %s" % (rel, word) for word in words]
+        self.assertEqual([], found)
+
+
+if __name__ == "__main__":
+    unittest.main()

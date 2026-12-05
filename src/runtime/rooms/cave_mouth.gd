@@ -44,7 +44,7 @@ static func mouth_of(catalogue: MapCatalogue, record: Dictionary, way: Dictionar
 	var outside: String = str(way.get("room", ""))
 	if not catalogue.rooms.has(outside):
 		return ""
-	var mouth: String = str(EdgeWays.portal_on(catalogue, overlay, outside, str(way.get("dir", "")), null, str(record.get("id", ""))).get("mouth", ""))
+	var mouth: String = str(BakedEdges.portal_on(catalogue, outside, str(way.get("dir", "")), str(record.get("id", ""))).get("mouth", ""))
 	return laid_value(mouth, JsonFile.cached(BakeFolder.named(SEATS)), "%s:%s" % [outside, str(way.get("dir", ""))])
 
 ## The mouth `mouth` of the way "room:side" `key` as the land stage laid it (the SEATS file `seats`): a raising one in its `hill` list
@@ -67,7 +67,7 @@ static func front_shown(map: MapCatalogue, visuals: MapOverlay, record: Dictiona
 	# a model the place's line names stands as itself, set in or not (never dropped: FIX.851, the Blue Mountains hold at 86 W)
 	if front.is_empty() or str(record.get("icon", "")) == "cave" or not PortalIcon.named_model(record).is_empty():
 		return record
-	var piece: String = str(EdgeWays.portal_on(map, visuals, str(front.get("room", "")), str(front.get("dir", "")), null, str(record.get("id", ""))).get("piece", ""))
+	var piece: String = str(BakedEdges.portal_on(map, str(front.get("room", "")), str(front.get("dir", "")), str(record.get("id", ""))).get("piece", ""))
 	if not piece in SET_IN_PIECES:
 		return record
 	var shown: Dictionary = record.duplicate()
@@ -413,7 +413,7 @@ static func build_cave(icon: PortalIcon, record: Dictionary, across: float, deep
 		FALLS, NONE:
 			pass    # the waterfall draws the way in (the falling water and its dark opening, Waterfalls); `none`: the bake's reason
 		HOLE:
-			var portal: Dictionary = EdgeWays.portal_on(catalogue, icon.overlay_of(), str(way.get("room", "")), str(way.get("dir", "")), null, str(record.get("id", ""))) if catalogue != null else {}
+			var portal: Dictionary = BakedEdges.portal_on(catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(record.get("id", ""))) if catalogue != null else {}
 			build_hole(icon, across, deep, look, aside, bool(portal.get("ramp", false)))
 			icon.earthen = true
 		_:

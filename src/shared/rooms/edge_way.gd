@@ -112,27 +112,8 @@ const DRAWN: String = "drawn"
 const VERTICAL: String = "vertical"
 const VOID: String = "void"
 const KINDS: Array[String] = [CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID]
-
-## {"kind", "by"} of the facts: hand ("", "none", "closed"), vertical, drawn, void, through, opening, exit (bools).
-static func kind_from(facts: Dictionary) -> Dictionary:
-	var hand: String = str(facts.get("hand", ""))
-	if hand == "none":
-		return {"kind": OPEN, "by": "hand layer: border off"}
-	if hand == "closed":
-		return {"kind": CLOSED, "by": "hand layer: border stood"}
-	if bool(facts.get("vertical", false)):
-		return {"kind": VERTICAL, "by": "a way up or down"}
-	if bool(facts.get("drawn", false)):
-		return {"kind": DRAWN, "by": "a Portal's way in"}
-	if bool(facts.get("void", false)):
-		return {"kind": VOID, "by": "no destination"}
-	if bool(facts.get("through", false)):
-		return {"kind": OPEN, "by": "through-way (R2)"}
-	if bool(facts.get("opening", false)):
-		return {"kind": OPENING, "by": "door, named opening, doorway, ford or named enclosure"}
-	if bool(facts.get("exit", false)):
-		return {"kind": OPEN, "by": "exit with nothing on the line"}
-	return {"kind": CLOSED, "by": "no exit"}
+const KIT_FIELDS: PackedStringArray = ["outdoors_a", "outdoors_b", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit",
+	"narrows", "doorway"]
 
 ## The record as plain data: for the census, the dossier and the tests' comparisons.
 func to_dict() -> Dictionary:
@@ -181,7 +162,7 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.unmapped = bool(data.get("unmapped", false))
 	edge.also = PackedStringArray(data.get("also", []))
 	# The edge bake annotated every edge it wrote (bake/steps/bake_edges.gd, a patch's too): its kit facts are the record's, read as they are.
-	for field: String in KitFace.ANNOTATED:
+	for field: String in KIT_FIELDS:
 		if data.has(field):
 			edge.kit_facts[field] = data[field]
 	edge.annotated = true
@@ -211,21 +192,3 @@ func closure_of(id: String) -> Dictionary:
 ## Whether a face is closed: something stands across it where nothing passes (a wall, rock, a hedge, a fence).
 static func closed(closure: Dictionary) -> bool:
 	return not closure.is_empty() and str(closure.get("kind", "none")) != "none"
-
-## This edge's record in a baked table (`baked`: "room:dir" -> EdgeWay), whose looks a record made live carries
-## (EdgeWays._carry_looks()): the one of the same two faces; where a way leads to two rooms (117097 east to 117094 and
-## 117096, Bree's way in) the bake may have paired a face with the other room, so then the one at either face that holds
-## a portal, else the first there is. FIX.601: the record at face `a` was taken, 117094's own west way with no `piece`,
-## and Bree's way in stood as a hut or a waymark by which face was asked first; the frame cache kept the other.
-func baked_in(baked: Dictionary) -> EdgeWay:
-	var found: Array[EdgeWay] = []
-	for key: String in [a + ":" + dir_a, b + ":" + dir_b]:
-		if baked.get(key) is EdgeWay:
-			found.append(baked[key])
-	for held: EdgeWay in found:
-		if (held.a == a and held.b == b) or (held.a == b and held.b == a):
-			return held
-	for held: EdgeWay in found:
-		if not held.portal.is_empty():
-			return held
-	return found[0] if not found.is_empty() else null

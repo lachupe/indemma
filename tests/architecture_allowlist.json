@@ -256,7 +256,7 @@
 			"res://src/shared/map/overlay_io.gd": 3,
 			"res://src/shared/map/overlay_provenance.gd": 1,
 			"res://src/shared/map/way_records.gd": 1,
-			"res://src/shared/rooms/edge_ways.gd": 1
+			"res://src/runtime/rooms/baked_edges.gd": 1
 		},
 		"json_write": {
 			"res://src/runtime/render/shader_warmup.gd": 2
@@ -728,7 +728,7 @@
 			"res://src/shared/map/overlay_io.gd": "A layer file's text and its own patched text read back; a key of the layer's own lines.",
 			"res://src/shared/map/overlay_provenance.gd": "An object cut out of a layer file's own text.",
 			"res://src/shared/map/way_records.gd": "The bake's way records (gz).",
-			"res://src/shared/rooms/edge_ways.gd": "The bake's edges.json.gz."
+			"res://src/runtime/rooms/baked_edges.gd": "The bake's edges.json.gz."
 		},
 		"upward_edge": {
 			"res://src/runtime/rooms/side_dressing.gd": "SideFalloff (world): the one falloff of a soft side, ported from the land shader, read here for a wood's trees and the open room's spill (FEAT.306); it reads the cover map the world holds.",

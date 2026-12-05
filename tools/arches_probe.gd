@@ -39,10 +39,10 @@ func _initialize() -> void:
 				seen[key] = true
 				var back: int = (side + 2) % 4
 				if not RoomFacts.arch_word(map, room, side).is_empty():
-					var any: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+					var any: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 					var tag: String = "worded %s/%s" % [any.way_kind if any != null else "none", "door" if any != null and not any.door.is_empty() else "-"]
 					counts[tag] = int(counts.get(tag, 0)) + 1
-				var record: EdgeWay = EdgeWays.of(map, overlay).record(room, Grid.SIDES[side])
+				var record: EdgeWay = EdgeWays.owner_for(map, overlay).record(room, Grid.SIDES[side])
 				if record == null or not record.way_kind in ["arch", "gateway"] or not record.doorway_prop.is_empty() \
 						or RoomFacts.arch_word(map, room, side).is_empty():
 					continue

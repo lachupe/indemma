@@ -209,7 +209,7 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 			if sides.is_empty():
 				key = OverlayKeys.stable_key(catalogue, id)
 				for side: int in range(4):
-					sides.append(MapPresentation.boundary(catalogue, overlay, id, side))
+					sides.append(BakedEdges.closure_on(catalogue, id, side))
 			var toward: String = "" if bool(spec.get("sided", false)) else RoomProps.side_of(name)
 			var rng := RandomNumberGenerator.new()
 			rng.seed = MapProps.slot_seed(key, item)
