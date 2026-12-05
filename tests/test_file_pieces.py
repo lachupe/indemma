@@ -19,36 +19,28 @@ def _doc():
 
 
 class RoundTrip(unittest.TestCase):
+    """The table over bake/piece_formats.py (its own tests: tests/test_piece_formats.py)."""
+
     def check(self, name, data):
         fmt, pieces = file_pieces.split(name, data)
         self.assertEqual(file_pieces.join(fmt, pieces), data, name)
         return fmt, pieces
 
-    def test_json_in_any_spacing(self):
-        for dump in (dict(indent=1, sort_keys=True), dict(separators=(",", ":")), dict(indent="\t", ensure_ascii=False)):
-            data = (json.dumps(_doc(), **dump) + "\n").encode("utf-8")
-            fmt, pieces = self.check("x.json", data)
-            self.assertEqual(fmt["splitter"], "json")
-            self.assertIn("/rooms/mume:7", pieces, "a room is a piece")
-            self.assertIn("/edges/#3", pieces, "a list of records: a piece a member")
-            self.assertIn("/scalars", pieces, "a list of numbers stays one piece")
+    def test_json_gz_and_binary(self):
+        raw = json.dumps(_doc(), indent=1).encode()
+        self.check("x.json", raw)
+        self.check("x.json.gz", gzip.compress(raw, 9, mtime=0))
+        self.check("x.bin", os.urandom(300 * 1024))
+        self.check("odd.txt", b"anything")
 
     def test_one_member_changed_is_one_piece_changed(self):
         doc = _doc()
         a = file_pieces.split("x.json", json.dumps(doc, indent=1).encode())[1]
         doc["rooms"]["mume:5"]["x"] = 9
         b = file_pieces.split("x.json", json.dumps(doc, indent=1).encode())[1]
-        self.assertEqual([k for k in a if a[k] != b.get(k)], ["/rooms/mume:5"])
-
-    def test_gz_and_binary_and_broken_json(self):
-        raw = json.dumps(_doc(), separators=(",", ":")).encode()
-        for level in (9, 6, 1):
-            fmt, _ = self.check("x.json.gz", gzip.compress(raw, level, mtime=0))
-            self.assertIsNotNone(fmt["level"])
-        self.check("x.bin", os.urandom(file_pieces.CHUNK * 2 + 17))
-        self.check("x.bin", b"")
-        fmt, _ = self.check("x.json", b'{"a": [1, 2,')
-        self.assertEqual(fmt["splitter"], "chunks")
+        changed = [k for k in set(a) | set(b) if a.get(k) != b.get(k)]
+        self.assertEqual(len(changed), 1, changed)
+        self.assertIn("mume:5", changed[0])
 
 
 if __name__ == "__main__":

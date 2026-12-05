@@ -267,10 +267,9 @@ def roundtrip(paths):
         content = same or file_pieces.content(path, made) == file_pieces.content(path, data)
         verdict = "EQUAL" if same else "CONTENT EQUAL (container differs)" if content else "DIFFERS"
         bad += not content
-        inner = head.get("inner", head)
-        print("%-9s %-70s %10d bytes %7d pieces %-7s %s%s (%.1fs)" % (
-            verdict.split()[0], path, len(data), len(pieces), head["splitter"], inner["splitter"],
-            " " + inner["why"] if "why" in inner else "", time.time() - t0))
+        why = json.loads(pieces[file_pieces.piece_formats.FORMAT]).get("why", "")
+        print("%-9s %-70s %10d bytes %7d pieces %-8s %s (%.1fs)" % (
+            verdict.split()[0], path, len(data), len(pieces), head["format"], why, time.time() - t0))
     print("roundtrip: %d files differ" % bad)
     return 1 if bad else 0
 
