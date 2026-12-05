@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- FIX.925: a made-up map, one exit for each exit flag MMapper writes and each shape of target; the answers are exit_rule.json. -->
+<!-- FIX.925: a made-up map, one exit for each exit flag MMapper writes and each shape of target; the answers are exit_rule.json.
+     FIX.928: rooms 5 and 6 add the doors of two faces (a hidden door on one face of a two-way side, 6919 west; a door on both; a one-way door). -->
 <map type="mmapper2xml" version="1.0.0">
     <room id="1" name="Room 1">
         <coord x="0" y="0" z="0"/>
@@ -113,6 +114,44 @@
             <to>2</to>
             <exitflag>ROAD</exitflag>
             <exitflag>NO_MATCH</exitflag>
+        </exit>
+    </room>
+    <room id="5" name="Room 5">
+        <coord x="2" y="0" z="0"/>
+        <terrain>CAVERN</terrain>
+        <exit dir="west" doorname="rock">
+            <to>6</to>
+            <exitflag>DOOR</exitflag>
+            <doorflag>HIDDEN</doorflag>
+        </exit>
+        <exit dir="up" doorname="hatch">
+            <to>6</to>
+            <exitflag>DOOR</exitflag>
+        </exit>
+        <exit dir="north" doorname="brush">
+            <to>6</to>
+            <exitflag>DOOR</exitflag>
+            <exitflag>DAMAGE</exitflag>
+            <doorflag>DELAYED</doorflag>
+        </exit>
+        <exit dir="south" doorname="grate">
+            <exitflag>DOOR</exitflag>
+            <exitflag>UNMAPPED</exitflag>
+        </exit>
+    </room>
+    <room id="6" name="Room 6">
+        <coord x="3" y="0" z="0"/>
+        <terrain>CAVERN</terrain>
+        <exit dir="east">
+            <to>5</to>
+        </exit>
+        <exit dir="down" doorname="hatch">
+            <to>5</to>
+            <exitflag>DOOR</exitflag>
+        </exit>
+        <exit dir="west">
+            <to>5</to>
+            <exitflag>DOOR</exitflag>
         </exit>
     </room>
 </map>

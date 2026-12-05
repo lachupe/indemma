@@ -92,15 +92,19 @@ def rooms_of(path):
 
 def hidden_ways(rooms):
     """{(room id, direction)} of the HIDDEN ways among MapRooms `rooms`: an exit flagged HIDDEN (exit or door flag), and the way back of it, since
-    the map often flags only one face (the crack: 8438 north, not 8439 south). The one reading of "this way is hidden" for the gems' rules."""
-    from bake import vocab
+    the map often flags only one face (the crack: 8438 north, not 8439 south). The one reading of "this way is hidden" for the gems' rules.
+    A HIDDEN of a DOOR that is no door (exit_rule.door_face(), FIX.928: a DOOR on one face of a two-way side, 6919 west) hides nothing."""
+    from bake import exit_rule, vocab
     back = vocab.opposite(6)
     rooms = list(rooms)
     by_id = {r.id: r for r in rooms}
+    doors = exit_rule.door_faces({r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in rooms})
     out = set()
     for r in rooms:
         for e in r.exits:
             if "HIDDEN" not in e.flags and "HIDDEN" not in e.doorflags:
+                continue
+            if exit_rule.DOOR in e.flags and (r.id, e.dir) not in doors:
                 continue
             out.add((r.id, e.dir))
             for t in e.to:
@@ -111,15 +115,18 @@ def hidden_ways(rooms):
 
 
 def read_map(path):
-    """Every room of an MMapper XML map: name, terrain, cell, area, exits, its HIDDEN ways' directions (hidden_ways()) and description (the
-    bake's view)."""
+    """Every room of an MMapper XML map: name, terrain, cell, area, exits (a DOOR that is no door taken off: exit_rule.finish_doors()), its
+    HIDDEN ways' directions (hidden_ways()) and description (the bake's view)."""
+    from bake import exit_rule
     parsed = rooms_of(path)
     hidden = {}
     for room, direction in hidden_ways(parsed):
         hidden.setdefault(room, []).append(direction)
+    # A door needs both faces of a two-way side, a one-way's its own (FIX.928): exit_rule's, as MapCatalogue reads it.
+    exits = exit_rule.finish_doors({r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in parsed})
     return {r.id: {
         "name": r.name, "server": r.server, "terrain": r.terrain, "x": r.x, "y": r.y, "z": r.z, "area": r.area,
-        "exits": [(e.dir, list(e.to), list(e.flags)) for e in r.exits], "hidden": sorted(hidden.get(r.id, ())),
+        "exits": exits[r.id], "hidden": sorted(hidden.get(r.id, ())),
         "desc": r.desc, "sundeath": r.sundeath, "loadflags": list(r.loadflags)} for r in parsed}
 
 

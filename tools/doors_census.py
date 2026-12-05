@@ -50,7 +50,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
-from bake import mapxml  # noqa: E402
+from bake import exit_rule, mapxml  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 ROOT = store_paths.ROOT
 
@@ -198,7 +198,7 @@ def across(edge: dict | None, targets: list) -> bool:
 
 def classify(face: str, exit_: dict, edge: dict | None, door: dict | None) -> tuple[str, str]:
     """(class, why) of one face with an exit, "" where it is drawn as MUME has it."""
-    has_door = "DOOR" in exit_["flags"]
+    has_door = exit_["door"]
     kind = (edge or {}).get("kind", "")
     vertical = exit_["dir"] in VERTICAL
     if has_door:
@@ -244,12 +244,14 @@ def census(map_path: str, world: str) -> dict:
         if e.get("b"):
             by_face["%s:%s" % (e["b"], e.get("dir_b", ""))] = e
     rows, counts, faces, coords = [], collections.Counter(), {}, {}
+    # A door of the map is exit_rule.door_face()'s (FIX.928): a DOOR on one face of a two-way side is none.
+    door_faces = exit_rule.door_faces({r.id: [(x.dir, list(x.to), list(x.flags)) for x in r.exits] for r in mapxml.rooms_of(map_path)})
     for r in mapxml.rooms_of(map_path):
         coords[r.id] = (r.x, r.y)
         for x in r.exits:
             targets = [t.strip() for t in x.to if (t or "").strip()]
             face = "%s:%s" % (r.id, x.dir)
-            if x.dir in SIDES and "DOOR" in {(f or "").strip() for f in x.flags} and not str((doors.get(face) or {}).get("leaf") or ""):
+            if x.dir in SIDES and (r.id, x.dir) in door_faces and not str((doors.get(face) or {}).get("leaf") or ""):
                 counts["a_door_no_leaf"] += 1
                 rows.append(["a_door_no_leaf", r.id, x.dir, ",".join(targets), x.doorname or "", "", "", "", (by_face.get(face) or {}).get("kind", ""),
                              "no door record" if face not in doors else "record with no leaf"])
@@ -257,7 +259,7 @@ def census(map_path: str, world: str) -> dict:
             if not targets:
                 continue
             exit_ = {"dir": x.dir, "flags": {(f or "").strip() for f in x.flags}, "doorflags": {(f or "").strip() for f in x.doorflags},
-                     "name": x.doorname or "", "to": targets}
+                     "name": x.doorname or "", "to": targets, "door": (r.id, x.dir) in door_faces}
             face = "%s:%s" % (r.id, x.dir)
             edge, door = by_face.get(face), doors.get(face)
             cls, why = classify(face, exit_, edge, door)
@@ -284,7 +286,7 @@ def census(map_path: str, world: str) -> dict:
     for key in sorted(open_sides):
         rows.append(["d_open_no_exit", key.split(":")[0], key.split(":")[1].split("|")[0], "", "", "", "", "", "closed", json.dumps(open_sides[key])[:80]])
     return {"counts": {c: (counts.get(c, 0) if c != "b_sunk" and counts.get(c, 0) >= 0 else "-") for c in CLASSES}, "rows": rows, "faces": faces,
-            "doors": sum(1 for f in faces.values() if "DOOR" in f[2]["flags"]), "exits": len(faces)}
+            "doors": sum(1 for f in faces.values() if f[2]["door"]), "exits": len(faces)}
 
 
 def main(argv=None) -> int:

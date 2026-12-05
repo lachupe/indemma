@@ -1521,6 +1521,9 @@ static func climb_way(catalogue: MapCatalogue, id: String, direction: String) ->
 
 ## The door on one side of a room, from whichever of the two rooms maps it, with its name.
 ##
+## Which faces are doors is ExitRule.door_face()'s (FIX.928), applied as the map is read: a DOOR on one face of a two-way side is taken
+## off there, so the look across below finds only a one-way's door (a room across whose way leads here, with no way back).
+##
 ## MMapper keeps a door's name on each side's exit separately, and a map often names it on one
 ## side only: in adra.xml 36 hidden doors are named from the far side and not from the near one.
 ## The entry is therefore a copy with the name filled in from the far side when the near one has

@@ -262,6 +262,8 @@ func load_xml(path: String, counter: Callable = Callable(), parallel: bool = tru
 		if reading.end != ERR_FILE_EOF or not reading.stack.is_empty() or not reading.closed_map or rooms.is_empty():
 			return fail("Incomplete or malformed map XML")
 	place_mob_marks()
+	# A door needs both faces of a two-way side, a one-way's its own (FIX.928): ExitRule's, once over the whole map.
+	ExitRule.finish_doors(rooms)
 	if not hashed:
 		source_hash = FileAccess.get_sha256(path)
 	# The keys of the rooms without a MUME id, here on the loader thread: about 80 ms for the 2,611 of adra.xml.

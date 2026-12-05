@@ -13,8 +13,14 @@ extends RefCounted
 ## unlisted() names the hint for the rules that read it. The rooms an exit leads to are its <to> rooms that are rooms of the
 ## map, in the file's order.
 ##
-## A rule of the two faces of one side (which face's door makes the side a door, FIX.928) belongs beside these, here and in
-## the mirror.
+## A door is a rule of the two faces of one side (FIX.928, the user 2026-12-05: "This does not exits, unless a oneway, really"):
+## door_face() is the one answer to "is this face's way a door"; the map's reader (MapCatalogue.load_xml()) asks it of every DOOR
+## once the rooms are read (finish_doors()) and takes the door off a face that is none, so every reader of a DOOR flag (the edges'
+## door_entry(), the side looks, the secrets of Discovery mode, the minimap, the tools) reads this rule. A way
+## with a way back (two-way) is a door only where both faces flag DOOR; a way with none (one-way, a door to no room of the map)
+## takes its door from its own face. A DOOR on one face of a two-way passage is a map inconsistency, not a door (6919 west, the
+## Thorny Brush belt: 56 sides of the map). The way back is today's pairing: a room it leads to whose exit the opposite way
+## leads here (FIX.926 will pair on the target the step takes).
 
 ## The catalogue's flag for an exit, written by finish_flags() and read by exit_of().
 const EXIT: String = "EXIT"
@@ -22,6 +28,10 @@ const EXIT: String = "EXIT"
 const NO_EXIT: String = "NO_EXIT"
 ## MMapper's mismatch hint: the way is not in MUME's exits line. Still an exit.
 const NO_MATCH: String = "NO_MATCH"
+## MMapper's door flag of an exit: a door on that face, which door_face() weighs against the way back.
+const DOOR: String = "DOOR"
+## The way back of each direction (none for "unknown").
+const BACK: Dictionary = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
 ## Whether an exit with these flags, as the map file writes them, is an exit.
 static func is_exit(raw_flags: Array) -> bool:
@@ -51,3 +61,46 @@ static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
 		if rooms.has(str(target)):
 			result.append(str(target))
 	return result
+
+## Whether a side is a door from its two faces (FIX.928): `near_flags` and `far_flags` the faces' flags, `near_leads`/`far_leads`
+## whether that face's exit leads to the other room. Two-way: both faces flag DOOR. One-way: the face that leads.
+static func side_door(near_flags: Array, near_leads: bool, far_flags: Array, far_leads: bool) -> bool:
+	if near_leads and far_leads:
+		return near_flags.has(DOOR) and far_flags.has(DOOR)
+	if near_leads:
+		return near_flags.has(DOOR)
+	return far_leads and far_flags.has(DOOR)
+
+## Whether room `id`'s exit `direction` is a door (side_door()): its own face flags DOOR and every way back (an exit the opposite
+## way of a room it leads to, leading here) flags DOOR too; with no way back (one-way, or to no room of the map) its own DOOR.
+## `rooms` is MapCatalogue.rooms ({id: {"exits": {direction: entry}}}).
+static func door_face(rooms: Dictionary, id: String, direction: String) -> bool:
+	var own: Dictionary = ((rooms.get(id, {}) as Dictionary).get("exits", {}) as Dictionary).get(direction, {})
+	if not exit_of(own) or not (own.get("flags", []) as Array).has(DOOR):
+		return false
+	var back: String = str(BACK.get(direction, ""))
+	if back.is_empty():
+		return true
+	for target: String in targets(own, rooms):
+		var way: Dictionary = ((rooms[target] as Dictionary).get("exits", {}) as Dictionary).get(back, {})
+		if exit_of(way) and (way.get("outgoing", []) as Array).has(id) and not side_door(own.get("flags", []), true, way.get("flags", []), true):
+			return false
+	return true
+
+## Takes the door off every exit of `rooms` (MapCatalogue.rooms, read whole) that door_face() calls none: its DOOR flag, its door
+## flags and its name, which stay under "map_door" ({"door_flags", "door_name"}) for the tools that list the map's
+## inconsistencies. Decided over the map as read, then changed. The number of faces changed.
+static func finish_doors(rooms: Dictionary) -> int:
+	var none: Array[Array] = []
+	for id: String in rooms:
+		var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
+		for direction: String in exits:
+			if ((exits[direction] as Dictionary).get("flags", []) as Array).has(DOOR) and not door_face(rooms, id, direction):
+				none.append([id, direction])
+	for face: Array in none:
+		var entry: Dictionary = rooms[face[0]]["exits"][face[1]]
+		(entry["flags"] as Array).erase(DOOR)
+		entry["map_door"] = {"door_flags": entry.get("door_flags", []), "door_name": entry.get("door_name", "")}
+		entry["door_flags"] = []
+		entry["door_name"] = ""
+	return none.size()

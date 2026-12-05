@@ -45,6 +45,7 @@ from bake import shape_checks
 from bake import side_facts
 from bake import words
 from bake import side_record as sr
+from bake import exit_rule
 from bake.grid import FINE, STEEP_MIN, STEP_MAX
 from bake.common import ENCLOSED   # noqa: F401  (side_record's exit rule names it)
 
@@ -488,7 +489,7 @@ def stage(rooms, world, map_path, canyons=None):
     kinds, curated = side_kinds(keys)
     all_rooms = mapxml.rooms_of(map_path)
     terrain_of = {room.id: room.terrain for room in all_rooms}
-    exits_of = {str(room.id): [(e.dir, list(e.to), list(e.flags), list(e.doorflags)) for e in room.exits] for room in all_rooms}
+    exits_of = exit_rule.finish_doors({str(room.id): [(e.dir, list(e.to), list(e.flags), list(e.doorflags)) for e in room.exits] for room in all_rooms})
     levels = {str(room.id): room.z for room in all_rooms}
     listing = []
     barriers = {str(room.id): barrier_sides(room.desc) for room in all_rooms}

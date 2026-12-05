@@ -16,7 +16,7 @@ import doors_census as dc  # noqa: E402
 
 
 def exit_(direction="west", door=True, hidden=False, to="2"):
-    return {"dir": direction, "flags": {"DOOR"} if door else set(), "doorflags": {"HIDDEN"} if hidden else set(), "name": "", "to": [to]}
+    return {"dir": direction, "flags": {"DOOR"} if door else set(), "doorflags": {"HIDDEN"} if hidden else set(), "name": "", "to": [to], "door": door}
 
 
 EDGE = {"a": "1", "b": "2", "kind": "opening"}

@@ -970,7 +970,8 @@ func _entry_between(id: String, side: int, other: String) -> Dictionary:
 	return entry if other in leads or id in leads or (other.is_empty() and not entry.is_empty() and leads.all(func(to: Variant) -> bool: return str(to) == id)) else {}
 
 ## The door of the edge `faces` (door()): read from face a's door entry, or b's where a has none there (the far face
-## of a one-way door, a Portal's way in); its look asked once (T5), of the name door_named() picks.
+## of a one-way door, a Portal's way in); its look asked once (T5), of the name door_named() picks. A one-face DOOR of a two-way
+## side is none: the map's reading took it off (ExitRule.door_face(), FIX.928).
 func _door(faces: PackedStringArray) -> Dictionary:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue

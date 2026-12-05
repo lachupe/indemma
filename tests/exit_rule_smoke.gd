@@ -38,6 +38,9 @@ func run() -> void:
 			var raw: Array = (row["flags"] as Array).filter(func(flag: Variant) -> bool: return str(flag) != ExitRule.NO_EXIT)
 			if bool(row["exit"]):
 				raw.append(ExitRule.EXIT)
+			if not bool(row["door"]):   # a DOOR that is no door is taken off as the map is read (FIX.928)
+				raw.erase(ExitRule.DOOR)
+			check_eq(entry.has("map_door"), (row["flags"] as Array).has(ExitRule.DOOR) and not bool(row["door"]), "Whether %s's door was taken off" % key)
 			check_eq(flags, raw, "The catalogue's flags of %s" % key)
 			check_eq(ExitRule.is_exit(row["flags"] as Array), bool(row["exit"]), "ExitRule.is_exit() of %s's flags as written" % key)
 			check_eq(MapPresentation.visible_exit(entry), bool(row["exit"]), "Whether %s is an exit" % key)
@@ -46,6 +49,7 @@ func run() -> void:
 			for target: String in map.targets(id, direction):
 				targets.append(target)
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
+			check_eq(ExitRule.door_face(map.rooms, id, direction), bool(row["door"]), "Whether %s is a door (FIX.928)" % key)
 	seen.sort()
 	var keys: Array = rows.keys()
 	keys.sort()
