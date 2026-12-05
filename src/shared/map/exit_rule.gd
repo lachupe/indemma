@@ -1,0 +1,53 @@
+class_name ExitRule
+extends RefCounted
+
+## What an exit of the map is: the one owner (FIX.925, ADR 0212; docs/contracts/facts.json `exit.is_exit`). The map's reader
+## (MapCatalogue.finish_exit()) asks is_exit() once per <exit> and writes the answer as the catalogue's EXIT flag, which every
+## reader then asks through exit_of() (MapPresentation.visible_exit()) and targets(). bake/exit_rule.py is its mirror for the
+## bake; tests/exit_rule_smoke.gd and tests/test_exit_rule.py hold both to tests/fixtures/parity/exit_rule.xml, a made-up map
+## with one exit for each flag MMapper writes.
+##
+## An exit is every <exit> MMapper does not flag NO_EXIT (MMapper keeps EXIT inverted, as NO_EXIT). NO_MATCH is an exit like
+## any other: MMapper sets it when MUME's exits line did not list a way it has mapped (a dark room, a stale exit, a way MUME
+## keeps quiet), a mismatch hint, not "no exit" and not "concealed" (the exits audit's F3, Fable's review, 2026-12-05);
+## unlisted() names the hint for the rules that read it. The rooms an exit leads to are its <to> rooms that are rooms of the
+## map, in the file's order.
+##
+## A rule of the two faces of one side (which face's door makes the side a door, FIX.928) belongs beside these, here and in
+## the mirror.
+
+## The catalogue's flag for an exit, written by finish_flags() and read by exit_of().
+const EXIT: String = "EXIT"
+## MMapper's inverted EXIT: the one flag that says "no exit".
+const NO_EXIT: String = "NO_EXIT"
+## MMapper's mismatch hint: the way is not in MUME's exits line. Still an exit.
+const NO_MATCH: String = "NO_MATCH"
+
+## Whether an exit with these flags, as the map file writes them, is an exit.
+static func is_exit(raw_flags: Array) -> bool:
+	return not raw_flags.has(NO_EXIT)
+
+## The catalogue's flags of an exit read with `raw_flags`: NO_EXIT taken out, EXIT added to an exit. In place.
+static func finish_flags(raw_flags: Array) -> void:
+	if is_exit(raw_flags):
+		raw_flags.append(EXIT)
+	else:
+		raw_flags.erase(NO_EXIT)
+
+## Whether a catalogue exit entry ({"flags", "outgoing", ...}) is an exit.
+static func exit_of(entry: Dictionary) -> bool:
+	return (entry.get("flags", []) as Array).has(EXIT)
+
+## Whether MUME's exits line leaves this exit out (MMapper's NO_MATCH): a hint, the exit stays an exit.
+static func unlisted(flags: Array) -> bool:
+	return flags.has(NO_MATCH)
+
+## The rooms a catalogue exit entry leads to: none for no exit, else its targets in order that are keys of `rooms`.
+static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	if not exit_of(entry):
+		return result
+	for target: Variant in entry.get("outgoing", []):
+		if rooms.has(str(target)):
+			result.append(str(target))
+	return result

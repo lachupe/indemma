@@ -824,14 +824,7 @@ func mmapper_cell(id: String) -> Vector3i:
 
 ## The rooms an exit leads to, as MapCatalogue.targets() gives them.
 func targets(id: String, direction: String) -> Array[String]:
-	var result: Array[String] = []
-	var entry: Dictionary = rooms[id]["exits"].get(direction, {})
-	if not entry.get("flags", []).has("EXIT"):
-		return result
-	for target: String in entry["outgoing"]:
-		if rooms.has(target):
-			result.append(target)
-	return result
+	return ExitRule.targets(rooms[id]["exits"].get(direction, {}), rooms)
 
 # --- Applying the overlay's spaces ------------------------------------------------------------
 

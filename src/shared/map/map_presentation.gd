@@ -9,8 +9,9 @@ const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3,
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
 
+## Whether a catalogue exit entry is an exit (ExitRule.exit_of(), FIX.925).
 static func visible_exit(entry: Dictionary) -> bool:
-	return "EXIT" in entry.get("flags", [])
+	return ExitRule.exit_of(entry)
 
 ## The layout a question about the rooms' sides is asked of: `layout` where the caller names one, else the
 ## catalogue's. A layout laid out again on a worker thread is not the catalogue's until LayoutPipeline.commit(), and
@@ -1586,7 +1587,7 @@ static func delayed_door(entry: Dictionary) -> bool:
 ## NO_MATCH, which MUME's exits line leaves out.
 static func concealed_exit(entry: Dictionary) -> bool:
 	return visible_exit(entry) and "DOOR" in entry.get("flags", []) and "HIDDEN" in entry.get("door_flags", []) \
-		and "NO_MATCH" in entry.get("flags", [])
+		and ExitRule.unlisted(entry.get("flags", []))
 
 ## Where a door through a side is a secret from one side only -- concealed from one room (concealed_exit()) and an
 ## ordinary way from the room across, whose way back is no hidden door -- the face of the wall it is a door on: 1
