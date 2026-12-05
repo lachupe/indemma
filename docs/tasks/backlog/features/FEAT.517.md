@@ -68,3 +68,9 @@ Implemented: Wave 0, the Wave 1 wiring, slice 2 merged
 Validation: Proof 0 0 of 90 files differ (3 Python-gzip files: content equal, container level not found)
 Next action: Wave 1 proof bakes (Proof 1)
 Blockers / unverified: the bakes wait for the coordinator's window
+
+Slice C (per change, edges; feat/pc-c): the edge step computes the rooms its changed inputs wake (bake/transform_edges.py on
+bake/dirty.py; bake_edges.gd --only/--view; EdgeWays.sides_of(), closed_reach(), rank_of()). Proofs (tools/edges_proof.py 2, 3 on the
+real map): incremental == cold == whole emit, byte for byte; 8 rooms decided each; producer 30 s (whole 293-436 s), the step's Python
+15-18 s. Open: the producer reads the last release's land from data/world (open() trace), which D3 of ADR 0257 says it does not;
+per change it is caught only through the rooms' views (layout, ledge, border way).

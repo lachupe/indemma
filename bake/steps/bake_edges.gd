@@ -79,8 +79,11 @@ func run() -> void:
 	times["facts"] = (Time.get_ticks_msec() - facts_from) / 1000.0
 	var checks_from: int = Time.get_ticks_msec()
 	var edges: Array[EdgeWay] = made
-	# A per-change run checks its own records; that every face of the map is in one record is the step's check on the joined table.
-	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys() if only_file.is_empty() else [], laid.catalogue)
+	# A per-change run holds every record of the rooms it decided (EdgeWays.sides_rooms): the checks hold for those rooms; the joined table's
+	# faces are the step's check (bake/transform_edges.py faces_checked()).
+	var problems := PackedStringArray()
+	if only_file.is_empty() or not owner.sides_rooms.is_empty():
+		problems = EdgeTable.problems(edges, laid.catalogue.rooms.keys() if only_file.is_empty() else owner.sides_rooms, laid.catalogue)
 	problems.append_array(owner.clashes)      # FIX.833: a face decided twice (EdgeWays.record())
 	problems.append_array(KitFace.doorway_problems(table["edges"]))      # FIX.922 F3: a doorway piece with no measured opening
 	if not problems.is_empty():
