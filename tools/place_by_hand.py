@@ -8,7 +8,7 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
     tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
-    tools/place_by_hand.py check --kinds             # hand spaces whose family and icon disagree, placement words no field carries (FIX.797 step 4)
+    tools/place_by_hand.py check --kinds             # hand spaces whose family and icon disagree (the icon wins), placement words no field carries (FIX.797 step 4)
     tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
                                                      # tools/hand_move.py: each tie to the room decided, or refused
 
@@ -976,8 +976,6 @@ def check(spec, overlay):
 SPECS = os.path.join(ROOT, "tools", "place_by_hand")
 # One kind for a place (FIX.797 step 4): the settlement families and the icons each agrees with, the file SpaceKind.of() reads.
 SPACE_KINDS = os.path.join(ROOT, "data", "vocab", "space_kinds.json")
-# The hand lines whose family and icon disagree that the user has yet to settle (a ratchet: rows only leave, the user's word).
-KIND_RATCHET = os.path.join(ROOT, "tests", "space_kind_ratchet.json")
 # Placement words a hand line's evidence may quote that no field of it carries: a corner, a side, a size, storeys, a people.
 PLACEMENT_WORDS = re.compile(r"\b(?:corner|north-?west|north-?east|south-?west|south-?east|bigger|smaller|storeys?|stories|"
                              r"numenor(?:ean)?|elven)\b", re.I)
@@ -1014,24 +1012,15 @@ def unfielded_placements(layer):
     return found
 
 
-def check_kinds(layer=None, ratchet=None):
-    """`check --kinds`: prints every family/icon disagreement and every unfielded placement word; the number of disagreements
-    not in the ratchet's known list (tests/space_kind_ratchet.json), which fail."""
+def check_kinds(layer=None):
+    """`check --kinds`: prints every family/icon disagreement (the hand's icon wins, SpaceKind.of()'s top rung: the user, 2026-12-05,
+    "Keep mine, i guess.") and every unfielded placement word. Notes only: returns 0."""
     layer = load_layer() if layer is None else layer
-    if ratchet is None:
-        with open(KIND_RATCHET) as handle:
-            ratchet = json.load(handle)
-    known = set(ratchet.get("known", []))
-    bad = 0
     for id, family, icon in kind_disagreements(layer):
-        if id in known:
-            print("KNOWN %s: family %s, icon %s (the user decides; the icon is drawn)" % (id, family, icon))
-        else:
-            print("KIND DISAGREES %s: family %s, icon %s" % (id, family, icon))
-            bad += 1
+        print("HAND ICON WINS %s: family %s, icon %s (drawn as the icon)" % (id, family, icon))
     for section, id, word in unfielded_placements(layer):
         print("warning: %s %s: evidence says \"%s\", no field carries it" % (section, id, word))
-    return bad
+    return 0
 
 
 def differences(held, wrote, ignore=("was",)):

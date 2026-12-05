@@ -399,7 +399,13 @@ func context() -> Dictionary:
 
 # -- The ranking, taken afresh ------------------------------------------------------------------------------------
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.smart_panel")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.smart_panel")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 
 func refresh() -> void:

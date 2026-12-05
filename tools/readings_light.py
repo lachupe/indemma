@@ -114,8 +114,8 @@ NAMED = {
 # the 261 DARK rooms' sources): the light is in the next room, carried, or out. Keyed as the readings are.
 DARK_NOT_LIT = {
     # The light comes from another room.
-    'fp:35761716f470': ('Dim Mines 20787', 'elsewhere: "light from the torches arrives from the northern and southern parts"'),
-    'fp:48ac621d0ebf': ('Mines 20793', 'elsewhere: "the flickering torchlight reaches this section of the tunnel from afar"'),
+    'mm:20787': ('Dim Mines 20787', 'elsewhere: "light from the torches arrives from the northern and southern parts"'),
+    'mm:20793': ('Mines 20793', 'elsewhere: "the flickering torchlight reaches this section of the tunnel from afar"'),
     'mume:3281220': ('Game Room 119282', 'elsewhere: "torch-light spilling in from the east"'),
     'mume:1334904': ('Cavern 9237', 'elsewhere: "the light of torches comes from an opening in the west wall"'),
     'mume:16748377': ('A Little, Rocky Stairway 6914', 'elsewhere: "the light of a torch to the east shows a little, empty room"'),
@@ -124,8 +124,8 @@ DARK_NOT_LIT = {
     'mume:4733859': ('A Descending Passage 119804', 'elsewhere: "to the south, a flickering torch can be seen"'),
     'mume:8041985': ('In a Long, Dark Corridor 93648', 'elsewhere: "empty brackets ... further along the passageway a faint, '
                                                        'flickering torchlight can be seen"'),
-    'fp:d3e8d44ade7d': ('Mines 20789', 'elsewhere: "the light that flickers from the bonfire in the north"'),
-    'fp:e091d84ef879': ('Mines 20791', 'elsewhere: "the light glows brightly to the south where tongues of a bonfire can be seen"'),
+    'mm:20789': ('Mines 20789', 'elsewhere: "the light that flickers from the bonfire in the north"'),
+    'mm:20791': ('Mines 20791', 'elsewhere: "the light glows brightly to the south where tongues of a bonfire can be seen"'),
     'mume:12899769': ('Filthy Hall 37948', 'elsewhere: "west, where a small fire dissipates the gloom"'),
     'mume:3742334': ('Dark Road 37952', 'elsewhere: "faint light, coming from a small fire in the hall beyond"'),
     'mume:568552': ('Filthy Hall 37950', 'elsewhere: "flickering rays of light from a small fire to the south"'),

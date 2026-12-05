@@ -36,7 +36,7 @@
    "quote": "a narrow tunnel leading down into the darkness"
   },
   {
-   "key": "fp:d53a198b9505",
+   "key": "mm:747",
    "name": "Forgotten Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -45,7 +45,7 @@
    "quote": "The tunnel here branches in a Y junction."
   },
   {
-   "key": "fp:11e99c131637",
+   "key": "mm:750",
    "name": "Forgotten Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -54,7 +54,7 @@
    "quote": "You are standing in a narrow, dark tunnel."
   },
   {
-   "key": "fp:73df117f8639",
+   "key": "mm:748",
    "name": "Forgotten Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -63,7 +63,7 @@
    "quote": "This part of the tunnel is hotter"
   },
   {
-   "key": "fp:0f2b3829887f",
+   "key": "mm:751",
    "name": "Dark Chamber",
    "setting": "under_rock",
    "made": "natural",
@@ -72,7 +72,7 @@
    "quote": "a narrow crack in the tunnel"
   },
   {
-   "key": "fp:fb27ba0370bd",
+   "key": "mm:749",
    "name": "Forgotten Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -81,7 +81,7 @@
    "quote": "You are standing in a narrow, dark tunnel."
   },
   {
-   "key": "fp:e31857810923",
+   "key": "mm:752",
    "name": "Platform over the Fiery Pit",
    "setting": "under_rock",
    "made": "built",
@@ -90,7 +90,7 @@
    "quote": "climbing down from the hole above"
   },
   {
-   "key": "fp:b2502ddc3fab",
+   "key": "mm:753",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -99,7 +99,7 @@
    "quote": "near:Platform over the Fiery Pit"
   },
   {
-   "key": "fp:49142058e834",
+   "key": "mm:755",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -108,7 +108,7 @@
    "quote": "near:Platform over the Fiery Pit"
   },
   {
-   "key": "fp:d3aec580e6c9",
+   "key": "mm:756",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -117,7 +117,7 @@
    "quote": "near:Platform over the Fiery Pit"
   },
   {
-   "key": "fp:3f31db09d529",
+   "key": "mm:754",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -150,9 +150,9 @@
    "quote": "To the west, the tunnel climbs"
   },
   {
-   "from": "fp:11e99c131637",
+   "from": "mm:750",
    "exit": "west",
-   "to": "fp:d53a198b9505",
+   "to": "mm:747",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -161,9 +161,9 @@
    "quote": "it descends slowly, and north"
   },
   {
-   "from": "fp:d53a198b9505",
+   "from": "mm:747",
    "exit": "south",
-   "to": "fp:73df117f8639",
+   "to": "mm:748",
    "run": "along",
    "bearing": "south",
    "bearing_by": "text",
@@ -172,9 +172,9 @@
    "quote": "The cavern steeply slopes"
   },
   {
-   "from": "fp:fb27ba0370bd",
+   "from": "mm:749",
    "exit": "west",
-   "to": "fp:73df117f8639",
+   "to": "mm:748",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -183,9 +183,9 @@
    "quote": "The terrain ascends to the west"
   },
   {
-   "from": "fp:e31857810923",
+   "from": "mm:752",
    "exit": "up",
-   "to": "fp:73df117f8639",
+   "to": "mm:748",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -194,9 +194,9 @@
    "quote": "climbing down from the hole above"
   },
   {
-   "from": "fp:e31857810923",
+   "from": "mm:752",
    "exit": "down",
-   "to": "fp:fb27ba0370bd",
+   "to": "mm:749",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -227,8 +227,8 @@
   "The mine's end (mume:6542944) lies a storey below the entrance only because its text says the tunnel climbs west towards the surface; a second look may judge it a gentle slope (step) and give it level 0.",
   "The Forgotten Tunnels are written natural, but no room says whether they were dug or are natural rock passages; check whether they should be drawn hewn like the mine above.",
   "The Platform over the Fiery Pit is written built for its frail-looking platform, while the pit and cavern round it are natural rock; the drawing should keep a built deck in a natural cavern.",
-  "The tunnel east of the Y junction (fp:11e99c131637) is put a storey lower from 'descends slowly' so that the one-way drop from the platform down the shaft lands below it; check that heights hold: the hot room is above the junction, the platform below the hot room, the lower tunnel below the platform.",
-  "The climb from the lower tunnel (fp:fb27ba0370bd) west to the hot room spans two levels in this order and is written deep; the text only says the terrain ascends, so the height is open.",
+  "The tunnel east of the Y junction (mm:750) is put a storey lower from 'descends slowly' so that the one-way drop from the platform down the shaft lands below it; check that heights hold: the hot room is above the junction, the platform below the hot room, the lower tunnel below the platform.",
+  "The climb from the lower tunnel (mm:749) west to the hot room spans two levels in this order and is written deep; the text only says the terrain ascends, so the height is open.",
   "The four nameless INDOORS deathtrap rooms round the platform are written under rock at the lava's level; their terrain INDOORS does not fit a cavern, and they should be drawn only as death exits off the platform's edges.",
   "The found layer holds only 2 rooms underground for this place, while the hidden slab joins the 11 rooms of the Forgotten Tunnels and the fiery pit; check that the found layer takes them in."
  ]

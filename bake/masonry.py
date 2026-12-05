@@ -74,7 +74,7 @@ class Masonries:
 
     @classmethod
     def for_map(cls, mm, found_path=FOUND, source_hash=""):
-        return cls(keys.overlay_keys(mm, source_hash), recorded(found_path), recorded_chambers(found_path))
+        return cls(keys.overlay_keys(mm), recorded(found_path), recorded_chambers(found_path))
 
     def key(self, i):
         return self.keys.get(int(i), self.keys.get(i, ""))

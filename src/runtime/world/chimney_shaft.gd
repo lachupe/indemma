@@ -71,7 +71,13 @@ var _key: String = ""
 func _init() -> void:
 	name = "ChimneyShaft"
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"world.chimney_shaft")
+	process_frame_work(_delta)
+	FrameBudget.end(&"world.chimney_shaft")
+
+func process_frame_work(_delta: float) -> void:
 	var window: MapWindow = attached
 	if window == null:
 		return

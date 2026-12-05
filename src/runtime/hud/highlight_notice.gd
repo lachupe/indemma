@@ -67,7 +67,13 @@ func advance(delta: float) -> void:
 	if lines.is_empty():
 		set_process(false)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.highlight_notice")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.highlight_notice")
+
+func process_frame_work(delta: float) -> void:
 	advance(delta)
 
 ## How tall the rows stand.

@@ -250,7 +250,13 @@ func follow_offset() -> Vector3:
 func resume_follow() -> void:
 	follow_enabled = is_instance_valid(follow_target)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"world.camera_rig")
+	process_frame_work(delta)
+	FrameBudget.end(&"world.camera_rig")
+
+func process_frame_work(delta: float) -> void:
 	var easing: bool = keep_lift != _keep_want.x or keep_share != _keep_want.y
 	keep_ease(delta)
 	if follow_enabled and is_instance_valid(follow_target):

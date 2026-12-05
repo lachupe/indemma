@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "private-tomb-12401207",
  "space": "space:private-tomb",
- "bundle_hash": "4913ca02b770",
+ "bundle_hash": "5af7a929b025",
  "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 4, underground 3 -> underground 7), which this reading's own stated skies changed when they were applied through the found layer (branch found, TODO B.6); the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
@@ -64,7 +64,7 @@
    "quote": "cut out of the surrounding rock"
   },
   {
-   "key": "fp:b5a4995db54a",
+   "key": "mm:13977",
    "name": "A Small Chamber",
    "setting": "under_rock",
    "made": "hewn",

@@ -83,7 +83,13 @@ func markup() -> PackedStringArray:
 			out.append((child as RichTextLabel).text)
 	return out
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.floating_messages")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.floating_messages")
+
+func process_frame_work(delta: float) -> void:
 	for line: RichTextLabel in ages.keys():
 		var age: float = float(ages[line]) + delta
 		ages[line] = age

@@ -305,14 +305,16 @@ func entrances(map: MapCatalogue) -> void:
 	for look: String in by_look:
 		print("Entrances of the look %s: %d\n  %s" % [look, by_look[look].size(), "\n  ".join(by_look[look])])
 	# FIX.797 step 4, one kind for a place (SpaceKind.of()): no space a hand's family or its own name calls a village or a town is drawn
-	# as a house or a hut, save the hand lines the user has yet to settle (tests/space_kind_ratchet.json: the hand's icon stands)
-	var unsettled: Array = TypedRead.dict_of(JsonFile.fixed("res://tests/space_kind_ratchet.json")).get("known", [])
+	# as a house or a hut, unless the hand's own icon says so: the hand's icon is the top rung and wins over its family (the user,
+	# 2026-12-05: "Keep mine, i guess.")
 	var housed: PackedStringArray = []
 	for id: StringName in SpaceNesting.space_ids(layout):
 		var record: Dictionary = layout.space(id)
+		if str(record.get("icon_rung", "")) == "hand":
+			continue
 		var said: bool = (record.get("hand", {}) as Dictionary).get("family", "") in ["village", "town"] \
-			or (not SpaceKind.named_icon(str(record.get("name", ""))).is_empty() and str(record.get("icon_rung", "")) != "hand")
-		if said and str(record.get("icon", "")) in SpaceKind.NAMED_OVER and not str(id) in unsettled:
+			or not SpaceKind.named_icon(str(record.get("name", ""))).is_empty()
+		if said and str(record.get("icon", "")) in SpaceKind.NAMED_OVER:
 			housed.append("%s \"%s\" (%s by %s)" % [id, record.get("name", ""), record.get("icon", ""), record.get("icon_rung", "")])
 	check(housed.is_empty(), "No village or town is drawn as a house or a hut (FIX.797 step 4): %s" % [housed])
 	check(wrong.is_empty(), "Every Meshy entrance on the map is where its look belongs: %s" % [wrong])
@@ -554,7 +556,7 @@ func shire_holes(map: MapCatalogue) -> void:
 ## The lighthouses of the Grey Havens, Harlond's and Forlond's, stand as the elven lighthouse's model file (their
 ## `model`, PortalIcon.build_model()), on a cell's footprint and as tall as a lighthouse, not as the round tower.
 func lighthouses(map: MapCatalogue) -> void:
-	for id: StringName in [space_holding(map.layout, "fp:f7b5ab51fdb1"), space_holding(map.layout, "mume:8271050")]:
+	for id: StringName in [space_holding(map.layout, "mm:1648"), space_holding(map.layout, "mume:8271050")]:
 		var record: Dictionary = map.layout.space(id)
 		check(str(record.get("model", "")) == "res://assets/town/meshy-elven/Elven_Lighthouse.glb" and record.get("display", "") == "portal",
 			"The lighthouse %s is drawn as the elven lighthouse: %s, %s" % [id, record.get("model"), record.get("display")])

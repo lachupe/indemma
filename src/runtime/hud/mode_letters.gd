@@ -211,7 +211,13 @@ func command_of(letter: String) -> String:
 func has_mount() -> bool:
 	return rode or (modes != null and not modes.word("mount-moves").is_empty())
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.mode_letters")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.mode_letters")
+
+func process_frame_work(delta: float) -> void:
 	var show: bool = gate != null and gate.playing()
 	if show != visible:
 		visible = show

@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "mossy-cellar-11391820",
  "space": "space:mossy-cellar",
- "bundle_hash": "08f5d0b8f939",
+ "bundle_hash": "4a7ba018ced3",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "The cellar of a ruined stone building in the woods by the Road to Tharbad: one drops through a small hole in the roof onto a pile of rotting leaves into a dry, mossy earth cellar with one wall of ancient masonry. Behind a hidden loose stone in that wall a crawl-high earthen tunnel runs east to a small domed chamber packed with the skeletons of women and children who tried to dig their way out, haunted by spirits.",
@@ -18,7 +18,7 @@
    "quote": "The walls are hard earth"
   },
   {
-   "key": "fp:6b6db867f296",
+   "key": "mm:122733",
    "name": "Low Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -27,7 +27,7 @@
    "quote": "The earthen roof\nhangs low"
   },
   {
-   "key": "fp:b3a1183b891a",
+   "key": "mm:122734",
    "name": "Mass Grave",
    "setting": "under_rock",
    "made": "hewn",

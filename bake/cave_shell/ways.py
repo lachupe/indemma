@@ -39,6 +39,26 @@ def shaft_boxes(place, storey):
     return out
 
 
+ARROW_PARTS = ("rim", "cap")     # what a way down's arrow is cut clear of: the rock's rim and top over it; the ground under it stays
+ARROW_CLEAR = 0.6                # units round a way down's arrow kept clear of the rock over it (a cut box's half side)
+
+
+def arrow_boxes(place, storey):
+    """[(room id, (x0, y0, x1, y1))] in plan units: ARROW_CLEAR round the arrow of each way down of the shell rooms on `storey` that shows
+    (its record's `arrow_off` at its spot, way_records.arrow_spot()). The arrow stands at the way's mouth, just past its opening (0.2 to 0.25
+    units past hole_box()): the shaft's cut (shaft_boxes()) left the rock's rim standing over it, 1.7 to 2.6 over the floor (FIX.931:
+    105888, Dol Guldur's 115686, 115782, 115842, 14554, the arrows in the stone of MAPEDIT.1260 and 1262)."""
+    from bake import way_records
+    out = []
+    for (k, direction), anchor in place.way_spots.items():
+        room = place.rooms[k]
+        if direction != "down" or room.storey != storey or anchor.get("hidden") or anchor.get("seat_only"):
+            continue
+        x, y = way_records.arrow_spot(anchor, room.way_frame)
+        out.append((k, (x - ARROW_CLEAR, y - ARROW_CLEAR, x + ARROW_CLEAR, y + ARROW_CLEAR)))
+    return out
+
+
 CEILING_PARTS = ("ceiling", "dark", "cap")      # what a way up is cut through (ADR 0185): the rock's ceiling, its dark sheet and its top, the lid
 
 

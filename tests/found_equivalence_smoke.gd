@@ -185,7 +185,7 @@ func placements(map_path: String) -> void:
 	var catalogue: MapCatalogue = computed.catalogue
 	var answers: Dictionary = FoundLayer.placements(computed.layout,
 		func(id: String) -> String: return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue), catalogue))
-	var land: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(computed.overlay.data), "test", catalogue.source_hash)
+	var land: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(computed.overlay.data), "test")
 	var counted: Dictionary = {"fit": 0}
 	for id: Variant in land["spaces"]:
 		var placed: Variant = land["spaces"][id]

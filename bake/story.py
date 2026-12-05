@@ -710,7 +710,7 @@ def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
     from bake import pandora_match
     from bake import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path), room_keys.file_hash(map_path, "sha256"))
+    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
 
 

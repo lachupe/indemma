@@ -250,14 +250,14 @@
 					]
 				},
 				"rooms": {
-					"fp:cf32749d290d": "bm_aule_fathers",
-					"fp:b1753a934845": "bm_weaving",
-					"fp:a42ef1396951": "bm_weaving",
-					"fp:e4cca61016a7": "bm_tanning",
-					"fp:8225d95c5f41": "bm_tanning",
+					"mm:119451": "bm_aule_fathers",
+					"mm:3": "bm_weaving",
+					"mm:4": "bm_weaving",
+					"mm:6": "bm_tanning",
+					"mm:12": "bm_tanning",
 					"mume:3540722": "bm_smithing",
 					"mume:6720696": "bm_smithing",
-					"fp:a7bb7236ab6f": "bm_smithing",
+					"mm:97415": "bm_smithing",
 					"mume:6331292": "bm_smithing",
 					"mume:8855258": "bm_meadow",
 					"mume:10958360": "bm_forest",
@@ -272,7 +272,7 @@
 					"mume:11696219": "mirdain_court",
 					"mume:6709027": "mellyrn",
 					"mume:16615730": "aule_weeping",
-					"fp:d16ff54ea449": "aule_relief",
+					"mm:37527": "aule_relief",
 					"mume:6628812": "king_relief",
 					"mume:2945736": "weathertop_tomb",
 					"mume:6494719": "early_men_frieze",
@@ -321,10 +321,10 @@
 					"mume:16513628": "dwarven",
 					"mume:1594003": "orcish",
 					"mume:7986050": "mannish",
-					"fp:a34275cbdcc5": "elven_wood",
-					"fp:e1093a36545b": "elven_wood",
-					"fp:3f98d1fd59a3": "elven_wood",
-					"fp:166fb5b9983e": "elven_wood"
+					"mm:17840": "elven_wood",
+					"mm:17841": "elven_wood",
+					"mm:17842": "elven_wood",
+					"mm:17843": "elven_wood"
 				}
 			},
 			"appearances": {

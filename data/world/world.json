@@ -11,13 +11,12 @@
 		"bytes": 29888471
 	},
 	"found": {
-		"sha": "541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb",
-		"rules": "28364828eaa552cdf3ab152dab79acdf",
+		"rules": "e65163506d073bc3a4ac3f69ab6028c9",
 		"layers": {
-			"layout_inputs": "37866df8899a",
-			"placements": "3a35738b3824",
+			"layout_inputs": "df5452a8fcdb",
+			"placements": "68e649494e58",
 			"rule_inputs": "801015515e5a",
-			"bake": "37866df8899a"
+			"bake": "df5452a8fcdb"
 		}
 	},
 	"spaces_from": "found",
@@ -81,8 +80,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "8c8fe50174def4c51adf0da3a444267c1cbb0c701a62c421ebddfd22e26a8822",
-		"bytes": 52448230
+		"sha256": "e323f0e7a1dba51998d106fa98ae3062a2a7fc2fd96b7332c21f347dff2294d4",
+		"bytes": 52448117
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -3398,7 +3397,7 @@
 				"space": "space:gates-of-a-ruined-farm",
 				"room": "117006",
 				"side": "south",
-				"icon": "village",
+				"icon": "gate",
 				"x": 362.0,
 				"y": -121.5,
 				"cx": 362.0,
@@ -7397,7 +7396,7 @@
 		"held": {
 			"doors": 508,
 			"held": 439,
-			"points_moved": 6507,
+			"points_moved": 6491,
 			"most": 43.87
 		}
 	},
@@ -7452,7 +7451,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.1,
+			"seconds": 9.5,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7500,20 +7499,20 @@
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 1.6,
-			"cuts: cut_cover": 0.3,
+			"cuts: side cuts": 1.0,
+			"cuts: cut_cover": 0.2,
 			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 2.0,
+			"cuts: lip_cuts": 1.4,
 			"tile_index": 0.1,
-			"read_back": 2.7,
+			"read_back": 6.2,
 			"blades": 0.0,
 			"notch": 0.0,
 			"outputs": 0.6,
 			"paint": 0.6,
-			"total": 4.0,
+			"total": 7.5,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 283.6,
+			"tile_seconds_sum": 231.4,
 			"cg_iterations_mean": 511.7,
 			"cg_residual_max": 3.6499315664695734e-06
 		},
@@ -10287,7 +10286,7 @@
 					"a kind the first solve does not read (peak)": 1782,
 					"a kind the first solve does not read (storey)": 1252,
 					"a kind the first solve does not read (valley)": 3525,
-					"held (context, the long-range tier)": 36550
+					"held (context, the long-range tier)": 36552
 				}
 			},
 			"facts": {
@@ -208409,7 +208408,7 @@
 					},
 					"relief": {
 						"file": "relief.json",
-						"sha1": "8347063f0f4e6a130396251185d5375d1e975585",
+						"sha1": "b7452da4f3028b2c50dacb556e4ca6245d425412",
 						"rooms_held": 884,
 						"ring_rooms_held": 503,
 						"rooms_of_the_reading_not_on_the_land": 37,
@@ -224043,12 +224042,12 @@
 							"reading",
 							2.192
 						],
-						"fp:6001131f8362": [
+						"mm:15272": [
 							106.46,
 							"reading",
 							3.6
 						],
-						"fp:c8fdc00012cd": [
+						"mm:15273": [
 							106.46,
 							"reading",
 							3.6

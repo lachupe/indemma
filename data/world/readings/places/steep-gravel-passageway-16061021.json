@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "steep-gravel-passageway-16061021",
  "space": "space:steep-gravel-passageway",
- "bundle_hash": "6a40dd8b5fe4",
+ "bundle_hash": "c70e2622dd43",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A door in the top of the Steep Knoll opens onto a steep gravel slide running down beneath the mound to an old cobwebbed corridor and chamber, once furnished with tapestries and shields, which lead east to an ancient round pillared hall lit by magical coals and strewn with skeletons. A hidden granite plate in the hall's floor drops into a flooded chamber, whose west side runs into a collapsed, wet corridor; from the corridor, the hall's north shaft and the collapsed corridor, ways climb back to the gravel passage, and hidden doors let out to the Dried-up Channel and the Stunted Hummocks.",
  "kind": "barrow",
  "rooms": [
   {
-   "key": "fp:695e87a4a0ce",
+   "key": "mm:119770",
    "name": "Steep Gravel Passageway",
    "setting": "under_rock",
    "made": "hewn",
@@ -18,7 +18,7 @@
    "quote": "leading further beneath the mound"
   },
   {
-   "key": "fp:807c55edb9b9",
+   "key": "mm:98603",
    "name": "Cobwebbed Corridor",
    "setting": "under_rock",
    "made": "built",
@@ -27,7 +27,7 @@
    "quote": "covers the stony ground of this old corridor"
   },
   {
-   "key": "fp:834fa5ea1f5d",
+   "key": "mm:98604",
    "name": "A Cobwebbed Chamber",
    "setting": "under_rock",
    "made": "built",
@@ -36,7 +36,7 @@
    "quote": "The floor is made of large flagstones"
   },
   {
-   "key": "fp:1733da095d1d",
+   "key": "mm:101339",
    "name": "A Round Hall",
    "setting": "under_rock",
    "made": "built",
@@ -45,7 +45,7 @@
    "quote": "a narrow shaft winds upwards into the darkness"
   },
   {
-   "key": "fp:a69c5895534d",
+   "key": "mm:98606",
    "name": "Underwater Chamber",
    "setting": "under_rock",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "Clear, cold water now fills the entire chamber."
   },
   {
-   "key": "fp:3628be153339",
+   "key": "mm:98607",
    "name": "Collapsed Underground Corridor",
    "setting": "under_rock",
    "made": "hewn",
@@ -65,9 +65,9 @@
  ],
  "ways": [
   {
-   "from": "fp:807c55edb9b9",
+   "from": "mm:98603",
    "exit": "up",
-   "to": "fp:695e87a4a0ce",
+   "to": "mm:119770",
    "run": "along",
    "bearing": "north",
    "bearing_by": "text",
@@ -76,9 +76,9 @@
    "quote": "A dark hole is visible high above"
   },
   {
-   "from": "fp:1733da095d1d",
+   "from": "mm:101339",
    "exit": "north",
-   "to": "fp:695e87a4a0ce",
+   "to": "mm:119770",
    "run": "along",
    "bearing": "north",
    "bearing_by": "text",
@@ -87,9 +87,9 @@
    "quote": "a narrow shaft winds upwards into the darkness"
   },
   {
-   "from": "fp:a69c5895534d",
+   "from": "mm:98606",
    "exit": "up",
-   "to": "fp:1733da095d1d",
+   "to": "mm:101339",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -98,9 +98,9 @@
    "quote": "terrain:UNDERWATER"
   },
   {
-   "from": "fp:3628be153339",
+   "from": "mm:98607",
    "exit": "up",
-   "to": "fp:695e87a4a0ce",
+   "to": "mm:119770",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -121,19 +121,19 @@
  },
  "openings": [
   {
-   "room": "fp:695e87a4a0ce",
+   "room": "mm:119770",
    "exit": "up",
    "to": "Steep Knoll",
    "what": "a door in the top of the grassy knoll by its toppled marker stones"
   },
   {
-   "room": "fp:807c55edb9b9",
+   "room": "mm:98603",
    "exit": "west",
    "to": "Dried-up Channel",
    "what": "a secret door behind a hanging shield"
   },
   {
-   "room": "fp:3628be153339",
+   "room": "mm:98607",
    "exit": "north",
    "to": "Stunted Hummocks",
    "what": "a hidden passage out through the rubble to the hummocks"

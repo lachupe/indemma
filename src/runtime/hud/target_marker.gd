@@ -93,7 +93,13 @@ static func states_of(view: EntityView, mob: Dictionary) -> PackedStringArray:
 		found.append("Casting")
 	return found
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.target_marker")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.target_marker")
+
+func process_frame_work(_delta: float) -> void:
 	var shown: bool = step()
 	if shown != visible:
 		visible = shown

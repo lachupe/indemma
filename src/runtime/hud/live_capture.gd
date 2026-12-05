@@ -335,7 +335,13 @@ func say(text: String) -> void:
 		ctx.ui.hud.console.write_to("info", text, HudStyle.markup_colour(&"text_dim"))
 
 ## The profile played says whether the mode is on; looked at as it changes, so that nobody has to tell.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.live_capture")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.live_capture")
+
+func process_frame_work(_delta: float) -> void:
 	if _all_due_ms >= 0 and Time.get_ticks_msec() >= _all_due_ms:
 		write_all()
 	if mark.visible != mark_wanted():

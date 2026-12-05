@@ -462,12 +462,13 @@ def face_of(hd, out, along, at, width, depth, floor):
     return max(float(hd[box].max()) - floor, 0.0) if box.any() else 0.0
 
 
-def pick_house(piece, culture, state, key=""):
-    """The installed ruined model of a house or a hut (HOUSE_LOOK's look, model_pool.pick()) by its culture and state, "" for none."""
+def pick_house(piece, culture, state, key="", storeys=0):
+    """The installed ruined model of a house or a hut (HOUSE_LOOK's look, model_pool.pick()) by its culture and state, of the pieces that fit
+    its place's `storeys` (model_pool.fitting(); 0: not known), "" for none."""
     culture = folk.people_word(culture)
     if piece not in HOUSES or culture not in HOUSE_LOOK:
         return ""
-    return model_pool.pick(HOUSE_LOOK[culture].get(STATE_OF.get(state, state), ""), key)
+    return model_pool.pick(HOUSE_LOOK[culture].get(STATE_OF.get(state, state), ""), key, storeys=storeys)
 
 
 def look_of(piece, culture, state, look=""):
@@ -486,9 +487,10 @@ def look_of(piece, culture, state, look=""):
     return row.get(state, row.get("", ""))
 
 
-def pick(piece, culture, state, look="", key=""):
-    """The installed model of a tower or a city's gate: model_pool.pick() of look_of() by the front's `key`, "" for none."""
-    return model_pool.pick(look_of(piece, culture, state, look), key)
+def pick(piece, culture, state, look="", key="", storeys=0):
+    """The installed model of a tower or a city's gate: model_pool.pick() of look_of() by the front's `key`, of the pieces that fit its
+    place's `storeys` (model_pool.fitting(), the rule DoorLook.portal_of() picks a way in's piece by; 0: not known), "" for none."""
+    return model_pool.pick(look_of(piece, culture, state, look), key, storeys=storeys)
 
 
 def deck_texels(out, jj, ii):
@@ -937,7 +939,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             continue
         if m["piece"] == CITY:
             culture, state = people_of_front(people, m), state_of(sites, m["key"])
-            gate = pick("gate", culture, "", "", m["key"])
+            gate = pick("gate", culture, "", "", m["key"], m.get("storeys", 0))
             rows.append(dict(m, along=0.0, width=GATE_SIZE[0], depth=GATE_SIZE[1], gate=gate, tall=GATE_TALL, culture=culture, state=state,
                              unlaid="a city's gate stands on the city's own land"))
             continue
@@ -1009,13 +1011,13 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
             wide = float(size_of(m)[0]) or 1.0
             row["tall"] = round(float(m["near_tall"]) * min(1.0, float(row.get("width", wide)) / wide), 2)
         culture, state = people_of_front(people, m), state_of(sites, m["key"])
-        model = "" if m.get("only") else pick(m["piece"], culture, state, m.get("look", ""), m["key"])
+        model = "" if m.get("only") else pick(m["piece"], culture, state, m.get("look", ""), m["key"], m.get("storeys", 0))
         if model:
             row.update(model=model, tall=GATE_TALL if m["piece"] == "gate" else TOWER_TALL)
         said, marks = (states or {}).get(str(m["room"]), ("kept", ()))
         if m["piece"] in HOUSES and not m.get("look") and not m.get("only") and not (m.get("hand") or {}).get("model"):
-            model = pick_house(m["piece"], culture, state or said, m["key"])   # the room's record where the site says no state (none does today)
-            burned = model_pool.pick(BURNED_LOOK, m["key"]) if model and "burned" in marks else ""
+            model = pick_house(m["piece"], culture, state or said, m["key"], m.get("storeys", 0))   # the room's record where the site says no state
+            burned = model_pool.pick(BURNED_LOOK, m["key"], storeys=m.get("storeys", 0)) if model and "burned" in marks else ""
             if burned:
                 row.update(model=burned, tall=BURNED_TALL)                  # burned: the shell, charred as made
             elif model:
@@ -1076,7 +1078,7 @@ def one_house(fronts):
 # (facts.json `building.front_row`): a whitelist of the written ones dropped `on_water`, so the boathouse of 21446 E stood on the river
 # bed under the water (FIX.785 slice 2 never reached the game; MAPEDIT.1122, the user 2026-12-01: "Now it's gone again").
 INTERNAL = frozenset(("key", "room", "side", "dir", "look", "into", "space", "by", "lean", "only", "size", "model_file", "footprint",
-                      "unlaid", "by_land", "near_tall"))
+                      "unlaid", "by_land", "near_tall", "storeys"))
 
 
 def written(row):
@@ -1125,10 +1127,11 @@ def hand_ignored(row, hand):
 
 
 def census(rows):
-    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, moved, leaned, shrunk}: the census line. `moved`: every front no
-    seat held, stood at its doorway at its least share and named with the reason (ADR 0216). `leaned`: the houses stood against
+    """{fronts, laid, unlaid, by_piece, hand, hand_ignored, no_ground, moved, leaned, shrunk, storeys_fallback}: the census line. `moved`:
+    every front no seat held, stood at its doorway at its least share and named with the reason (ADR 0216). `leaned`: the houses stood against
     their plot's closed flank (lean_of()); `shrunk`: the laid houses the land made smaller than their hand's size (seat()'s SHRINK on a
-    slope: the steep plots the 0.8 houses of FEAT.271's plot step do not fit, the user, 2026-12-02)."""
+    slope: the steep plots the 0.8 houses of FEAT.271's plot step do not fit, the user, 2026-12-02). `storeys_fallback`: the fronts whose look
+    has no piece as low as their place, the lowest taken (model_pool.fitting(): counted, never silent, as DoorLook's `entrance_fallback`)."""
     by = {}
     for r in rows:
         by[r["piece"]] = by.get(r["piece"], 0) + 1
@@ -1139,7 +1142,10 @@ def census(rows):
             "moved": sorted("%s:%s (%s)" % (r["room"], r["side"], r["moved"]) for r in rows if r.get("moved")),
             "leaned": sum(1 for r in rows if r.get("lean")),
             "shrunk": sorted("%s:%s" % (r["room"], r["side"]) for r in rows if r.get("piece") in HOUSES and r.get("footprint")
-                             and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01)}
+                             and "width" in (r.get("hand") or {}) and float(r["width"]) < float(r["hand"]["width"]) - 0.01),
+            "storeys_fallback": sorted("%s:%s %s" % (r["room"], r["side"], r.get("model") or r.get("gate")) for r in rows
+                                       if int(r.get("storeys") or 0) > 0 and (r.get("model") or r.get("gate"))
+                                       and model_pool.piece_storeys(r.get("model") or r.get("gate")) > int(r["storeys"]))}
 
 
 def on_water_words(text):
@@ -1172,12 +1178,18 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     people = folk.ids_of(world.load(folk.PEOPLE_FILE))    # this bake's (the people step's record, held and copied by world_bake.hold_people())
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")      # noqa: E731  the building's people: the near rule's folk (FIX.797 slice 2, O1)
+    # the place's storeys (the span of its rooms' levels, the edge bake's portal `storeys`): every pick of a front's model takes the pieces that
+    # fit them (model_pool.fitting(), the rule DoorLook.portal_of() picks a way in's piece by; facts.json building.pool_pick)
+    frames = json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}
+    storeys = entrance_fronts.levels(frames)
     fronts = fit_models(entrance_fronts.fit_fronts(fronts_of(edges), entrance_fronts.table(edges), size_of, plates=plates, culture_of=culture),
                         plates=plates, culture_of=culture)    # a house's seat is its model's own fit (113777 N), near its plot's size
     rooms_at = {(int(round(x)), int(round(y))): str(rid) for rid, plate in plates.items() if "c" in plate and plate.get("kind") != "bridge"
                 for x, y in (ml.middle(plate),)}
     exits = {(str(e[f]), str(e.get("dir_" + f, "")).lower()) for e in edges for f in ("a", "b") if e.get("exit_" + f) and e.get(f)}
     for m in fronts:
+        if m.get("space") in storeys:
+            m["storeys"] = storeys[m["space"]]
         if m["room"] in plates and "c" in plates[m["room"]]:
             m["lean"] = lean_of(m, plates[m["room"]], rooms_at, exits)       # against its plot's closed flank (along_of())
     mark_on_water(fronts)
@@ -1185,7 +1197,7 @@ def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corr
     mouth_keys = {(m["room"], m["side"]) for m in mouths}
     fronts += entrance_fronts.extra_fronts(edges, {(f["room"], f["side"]) for f in fronts} | mouth_keys
                                            | {(str(r.get("room")), str(r.get("side"))) for r in mouths_rows},
-                                           storeys=entrance_fronts.levels(json.loads(gzip.decompress(world.read_bytes("edges.json.gz"))).get("frames") if world.exists("edges.json.gz") else {}),
+                                           storeys=storeys,
                                            plates=plates, culture_of=culture)
     held = np.zeros(fine.shape, bool)
     for r in mouths_rows:

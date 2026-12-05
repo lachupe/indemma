@@ -2925,7 +2925,7 @@ def main(argv=None):
         import world_bake
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
-    key_of = pm.overlay_keys(rooms, pm.file_hash(map_path, "sha256"))
+    key_of = pm.overlay_keys(rooms)
     with open(args.match) as handle:
         match = json.load(handle)
     map_sha = sha1_file(map_path)

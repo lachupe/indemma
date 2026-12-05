@@ -673,7 +673,13 @@ func stale() -> String:
 		return "the camera moved"
 	return ""
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.thing_card")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.thing_card")
+
+func process_frame_work(delta: float) -> void:
 	step(delta)
 
 ## One frame's work, `delta` seconds after the last: puts a stale card away, or makes its lines again.

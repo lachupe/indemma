@@ -394,8 +394,10 @@ for order in "${orders[@]+"${orders[@]}"}"; do while read -r s; do
 for s in "${really[@]+"${really[@]}"}"; do [[ " ${specs[*]} " == *" $s "* ]] || specs+=("$s"); done
 if (( ${#specs[@]} )); then
   step "apply ${#specs[@]} specs --force"
+  # apply.log is kept across a package's resumes: count only the lines this attempt writes (each resume counted them all again: 1, 2, 3, 4)
+  apply_from=$(( $(wc -l < "$log_dir/apply.log" 2>/dev/null || echo 0) + 1 ))
   for s in "${specs[@]}"; do python3 tools/place_by_hand.py apply --force "$s" >> "$log_dir/apply.log" 2>&1 || fail "apply $s (apply.log)"; done
-  kept="$(grep -c '(newer: ' "$log_dir/apply.log" || true)"
+  kept="$(tail -n "+$apply_from" "$log_dir/apply.log" | grep -c '(newer: ' || true)"
   (( kept == 0 )) || step "kept $kept newer hand lines an older spec would have taken (apply.log, '(newer: ')"
   git add data/overlays/layout_hand.json tools/place_by_hand/applied && git -c user.email=lachupe@gmail.com commit -q -m "Apply the package's map edits to the hand layer ($name)" || step "hand layer unchanged"
 fi

@@ -61,6 +61,16 @@ func run() -> void:
 		found_plate = found_plate or (near(world, land.global_of(plate[0])) and rounded == 0.0)
 	check(found_way, "the way's opening is cut where it stands, its corners rounded")
 	check(found_plate, "a plate's rectangle, off the cells, is cut sharp beside it")
+	var many: Array[Rect2] = []
+	for i: int in range(WorldTerrainScript.MOST_CUTS + 3):
+		many.append(Rect2(200.0 + i * 2.0, 7.0, 1.0, 1.0))
+	land.set_cuts(&"plates", many)
+	var full: Array = land.cuts_for_shader()
+	check(int(full[2]) == WorldTerrainScript.MOST_CUTS and land.cuts_dropped() == 4,
+		"more cuts than the shader holds (%d with the way's): the nearest %d drawn, the %d left out said" % [WorldTerrainScript.MOST_CUTS + 4, int(full[2]), land.cuts_dropped()])
+	land.set_cuts(&"plates", plate)
+	land.cuts_for_shader()
+	check(land.cuts_dropped() == 0, "back under the limit, none left out")
 	land.set_cuts(&"plates", [] as Array[Rect2])
 	check(int(land.cuts_for_shader()[2]) == 1 and land.cuts_of(&"plates").is_empty(), "an empty set drops that key's cuts alone")
 

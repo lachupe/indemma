@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "escape-route-6305685",
  "space": "space:escape-route",
- "bundle_hash": "3a7dd2ee7c8c",
+ "bundle_hash": "aee6bb830b35",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "The dwarves' mine under the eastern Blue Mountains, with the secret escape route that names it: from the Foothills a metal ladder leads down into a small working mine, a hidden door opens on Thrain's Escape, and a half-natural tunnel and a fissure climbed on footholds lead down to a wooden platform over a cavern, through whose hole a stair descends into the mines. There the whole mine lies on one floor: working, old and propped mine tunnels and halls in the north and west, natural twisting passages, wet fissures and moist caverns in the south round a dark underground lake with flooded caverns beneath it, and a spiders' lair whose hidden cover drops into a watery chute. In the north-west a broad shaft with ladders rises to a ledge by Theddin's Smithy and the rock-grinder and goes on up to the dwarf city.",
@@ -63,7 +63,7 @@
    "quote": "The narrow fissure twisting through the underground"
   },
   {
-   "key": "fp:6f2dd9ef9556",
+   "key": "mm:120163",
    "name": "Wooden Platform",
    "setting": "under_rock",
    "made": "built",
@@ -72,7 +72,7 @@
    "quote": "The roof of grey rock, chiselled"
   },
   {
-   "key": "fp:2a398c3430c9",
+   "key": "mm:120162",
    "name": "Circular Cavern",
    "setting": "under_rock",
    "made": "hewn",
@@ -81,7 +81,7 @@
    "quote": "Near the roof of the cavern"
   },
   {
-   "key": "fp:b2925680b7d4",
+   "key": "mm:120160",
    "name": "Narrow Hall",
    "setting": "under_rock",
    "made": "hewn",
@@ -90,7 +90,7 @@
    "quote": "rise high reaching to conjoin with the ceiling"
   },
   {
-   "key": "fp:a027fd2fa7b0",
+   "key": "mm:120161",
    "name": "Storage Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -99,7 +99,7 @@
    "quote": "cut into the hard mountain rock"
   },
   {
-   "key": "fp:78d8dcc278b4",
+   "key": "mm:120158",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -108,7 +108,7 @@
    "quote": "the eastern part of the dwarven mines"
   },
   {
-   "key": "fp:5d7b2b80b022",
+   "key": "mm:120155",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -117,7 +117,7 @@
    "quote": "Scars and chips bulge out from the sides"
   },
   {
-   "key": "fp:10ccc79233c7",
+   "key": "mm:120159",
    "name": "Dark Side Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -126,7 +126,7 @@
    "quote": "A narrow passage winds its way through the mountain"
   },
   {
-   "key": "fp:fe935156e66f",
+   "key": "mm:120116",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -135,7 +135,7 @@
    "quote": "dug through the mountain in search of ore"
   },
   {
-   "key": "fp:2e060221689c",
+   "key": "mm:120154",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -144,7 +144,7 @@
    "quote": "The tunnel passes through the heart"
   },
   {
-   "key": "fp:cee318771554",
+   "key": "mm:120156",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -153,7 +153,7 @@
    "quote": "Through cracks and scars in the walls"
   },
   {
-   "key": "fp:f99120c5bb02",
+   "key": "mm:120126",
    "name": "Twisting Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -162,7 +162,7 @@
    "quote": "contract into a narrow crawlspace"
   },
   {
-   "key": "fp:f79ce676200f",
+   "key": "mm:120117",
    "name": "Old Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -171,7 +171,7 @@
    "quote": "The solid rock in which these mines are excavated"
   },
   {
-   "key": "fp:f90b7cf7930f",
+   "key": "mm:120115",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -180,7 +180,7 @@
    "quote": "this part of the tunnels has been long empty"
   },
   {
-   "key": "fp:b8d89ab8d7ff",
+   "key": "mm:120153",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -189,7 +189,7 @@
    "quote": "deep inside the Blue Mountains"
   },
   {
-   "key": "fp:8f79b2c4947b",
+   "key": "mm:120157",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -198,7 +198,7 @@
    "quote": "Rock bound together for ages by the weight"
   },
   {
-   "key": "fp:78c8abaf462e",
+   "key": "mm:120114",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -207,7 +207,7 @@
    "quote": "The tunnel bears marks of heavy mining."
   },
   {
-   "key": "fp:16fcccf9096f",
+   "key": "mm:120125",
    "name": "Watery Fissure",
    "setting": "under_rock",
    "made": "natural",
@@ -216,7 +216,7 @@
    "quote": "A dark cleft inside the mountain"
   },
   {
-   "key": "fp:38256251515a",
+   "key": "mm:120118",
    "name": "Twisting Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -225,7 +225,7 @@
    "quote": "a twisting passage leads through the dark underground"
   },
   {
-   "key": "fp:3bc864af88cd",
+   "key": "mm:120105",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "built",
@@ -234,7 +234,7 @@
    "quote": "trickle down from the ceiling"
   },
   {
-   "key": "fp:b5c71f3c5d88",
+   "key": "mm:120106",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -243,7 +243,7 @@
    "quote": "the Dwarven excavation of the Blue Mountains"
   },
   {
-   "key": "fp:b4293eb39828",
+   "key": "mm:120152",
    "name": "Dwarven Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -252,7 +252,7 @@
    "quote": "the busy workmen who formed the tunnel"
   },
   {
-   "key": "fp:d5845c9ad07f",
+   "key": "mm:120113",
    "name": "Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -261,7 +261,7 @@
    "quote": "Carved out of bluish rock, this tunnel"
   },
   {
-   "key": "fp:da7b82e421af",
+   "key": "mm:120111",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -270,7 +270,7 @@
    "quote": "carved and mined this tunnel in the past"
   },
   {
-   "key": "fp:b061d0844f4d",
+   "key": "mm:120123",
    "name": "A Dark, Twisting Fissure",
    "setting": "under_rock",
    "made": "natural",
@@ -279,7 +279,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:2d01d42efd9a",
+   "key": "mm:120119",
    "name": "Watery Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -288,7 +288,7 @@
    "quote": "As the ceiling dives low"
   },
   {
-   "key": "fp:de6b3f9b7686",
+   "key": "mm:120128",
    "name": "Twisting Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -297,7 +297,7 @@
    "quote": "Confined by cracked walls of hard rock"
   },
   {
-   "key": "fp:e6737b64fbe7",
+   "key": "mm:120104",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "built",
@@ -306,7 +306,7 @@
    "quote": "the unadorned tunnel walls"
   },
   {
-   "key": "fp:c79058b12ab6",
+   "key": "mm:120107",
    "name": "Worn Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -315,7 +315,7 @@
    "quote": "lean inwards to a crumbling ceiling"
   },
   {
-   "key": "fp:9d5e16a2560a",
+   "key": "mm:120151",
    "name": "Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -324,7 +324,7 @@
    "quote": "A low ceiling, cracked and torn"
   },
   {
-   "key": "fp:0113404c1aab",
+   "key": "mm:120112",
    "name": "Worn Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -333,7 +333,7 @@
    "quote": "keep the tunnel from caving in"
   },
   {
-   "key": "fp:e87179eca040",
+   "key": "mm:120110",
    "name": "Worn Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -342,7 +342,7 @@
    "quote": "the worn appearance of this tunnel"
   },
   {
-   "key": "fp:31a090a5d819",
+   "key": "mm:120025",
    "name": "On a Dark Underground Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -351,7 +351,7 @@
    "quote": "High above looms a vast ceiling"
   },
   {
-   "key": "fp:94ba08cacde7",
+   "key": "mm:120120",
    "name": "Dark and Watery Fissure",
    "setting": "under_rock",
    "made": "natural",
@@ -360,7 +360,7 @@
    "quote": "Examining the roof closer"
   },
   {
-   "key": "fp:0d26cba54274",
+   "key": "mm:120127",
    "name": "Twisting Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -369,7 +369,7 @@
    "quote": "Fierce spikes of rock, rooted in the ceiling"
   },
   {
-   "key": "fp:dae6c9dd02e1",
+   "key": "mm:120129",
    "name": "Narrow Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -378,7 +378,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:e3dbe83fb37b",
+   "key": "mm:120103",
    "name": "Collapsed Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -387,7 +387,7 @@
    "quote": "the vast mines beneath the Blue Mountains"
   },
   {
-   "key": "fp:9c0d44972c58",
+   "key": "mm:120101",
    "name": "Worn Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -396,7 +396,7 @@
    "quote": "into a crumbling ceiling above"
   },
   {
-   "key": "fp:7657537916b3",
+   "key": "mm:120150",
    "name": "Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -405,7 +405,7 @@
    "quote": "Beneath the Dwarven Homes lies the vast complex"
   },
   {
-   "key": "fp:e5a456b36e0d",
+   "key": "mm:120109",
    "name": "Worn Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -414,7 +414,7 @@
    "quote": "The barren ceiling is supported"
   },
   {
-   "key": "fp:68ac27077366",
+   "key": "mm:120102",
    "name": "Worn Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -423,7 +423,7 @@
    "quote": "Scars and chips in the sides of the tunnel"
   },
   {
-   "key": "fp:81bf37cb7fa6",
+   "key": "mm:120026",
    "name": "On a Dark Underground Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -432,7 +432,7 @@
    "quote": "Above the dark lake rises a vast stone ceiling"
   },
   {
-   "key": "fp:c8a8c8c9e0aa",
+   "key": "mm:120017",
    "name": "On a Dark Underground Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -441,7 +441,7 @@
    "quote": "this hole in the mountain"
   },
   {
-   "key": "fp:156915299b44",
+   "key": "mm:17667",
    "name": "Underwater",
    "setting": "under_rock",
    "made": "natural",
@@ -450,7 +450,7 @@
    "quote": "near:On a Dark Underground Lake"
   },
   {
-   "key": "fp:e2940c3d9a8d",
+   "key": "mm:120121",
    "name": "Vast Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -459,7 +459,7 @@
    "quote": "Arching across the ceiling vast stone constructions"
   },
   {
-   "key": "fp:4964ac7f95d5",
+   "key": "mm:120130",
    "name": "Twisting Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -468,7 +468,7 @@
    "quote": "a ledge under a low ceiling"
   },
   {
-   "key": "fp:8ddc4bfc601c",
+   "key": "mm:120148",
    "name": "Narrow Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -477,7 +477,7 @@
    "quote": "twists through the underground of black rock"
   },
   {
-   "key": "fp:f100a272ebd6",
+   "key": "mm:120100",
    "name": "Cavern in the Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -486,7 +486,7 @@
    "quote": "conjoin with the cavern ceiling"
   },
   {
-   "key": "fp:70c7080ce175",
+   "key": "mm:120073",
    "name": "Abandoned Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -495,7 +495,7 @@
    "quote": "one of the first excavations"
   },
   {
-   "key": "fp:6dcc0f414da6",
+   "key": "mm:120149",
    "name": "Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -504,7 +504,7 @@
    "quote": "the ceiling in the tunnel is supported"
   },
   {
-   "key": "fp:3602ce717836",
+   "key": "mm:120108",
    "name": "Worn Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -513,7 +513,7 @@
    "quote": "strong oak beams that span across the ceiling"
   },
   {
-   "key": "fp:7918b7a04e4e",
+   "key": "mm:120074",
    "name": "Worn Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -522,7 +522,7 @@
    "quote": "The ceiling however looks quite strong."
   },
   {
-   "key": "fp:0eb05c121687",
+   "key": "mm:120020",
    "name": "On a Dark Underground Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -531,7 +531,7 @@
    "quote": "A vast stone ceiling looms above the lake."
   },
   {
-   "key": "fp:384a0c7f03b1",
+   "key": "mm:17670",
    "name": "Underwater",
    "setting": "under_rock",
    "made": "natural",
@@ -540,7 +540,7 @@
    "quote": "near:On a Dark Underground Lake"
   },
   {
-   "key": "fp:eb676d418c73",
+   "key": "mm:120018",
    "name": "Moist Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -549,7 +549,7 @@
    "quote": "The misty air in the cavern"
   },
   {
-   "key": "fp:0eaf25f820e2",
+   "key": "mm:17668",
    "name": "Underwater",
    "setting": "under_rock",
    "made": "natural",
@@ -558,7 +558,7 @@
    "quote": "Beneath the lake is a floor"
   },
   {
-   "key": "fp:26412c546f1b",
+   "key": "mm:120131",
    "name": "Vast Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -567,7 +567,7 @@
    "quote": "an incline that leads upwards heading for the ceiling"
   },
   {
-   "key": "fp:6c7263d27cbe",
+   "key": "mm:120147",
    "name": "Narrow Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -576,7 +576,7 @@
    "quote": "Beneath a curving ceiling a narrow passage"
   },
   {
-   "key": "fp:0ea02f982e54",
+   "key": "mm:120099",
    "name": "Narrow Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -585,7 +585,7 @@
    "quote": "The ruined roof covers the tunnel"
   },
   {
-   "key": "fp:17d6e5df6cf3",
+   "key": "mm:120072",
    "name": "Abandoned Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -594,7 +594,7 @@
    "quote": "The walls and ceiling are held in place"
   },
   {
-   "key": "fp:b5bd8293d813",
+   "key": "mm:120069",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -603,7 +603,7 @@
    "quote": "to extract the ore from the mountain"
   },
   {
-   "key": "fp:d51427605566",
+   "key": "mm:120078",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -612,7 +612,7 @@
    "quote": "The old tunnel plunges through the underground"
   },
   {
-   "key": "fp:788af46c801d",
+   "key": "mm:120067",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -621,7 +621,7 @@
    "quote": "The well-crafted tunnel is used mainly"
   },
   {
-   "key": "fp:5ebc040ececd",
+   "key": "mm:120068",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -630,7 +630,7 @@
    "quote": "Beneath a broad ceiling the old tunnel"
   },
   {
-   "key": "fp:546e5ccfb88c",
+   "key": "mm:120164",
    "name": "Moist Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -639,7 +639,7 @@
    "quote": "trickle down from the ceiling"
   },
   {
-   "key": "fp:2838ad8f0d4e",
+   "key": "mm:17669",
    "name": "Underwater",
    "setting": "under_rock",
    "made": "natural",
@@ -648,7 +648,7 @@
    "quote": "Beneath the surface of the dark underground lake"
   },
   {
-   "key": "fp:21bc42fb5250",
+   "key": "mm:120166",
    "name": "Moist Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -657,7 +657,7 @@
    "quote": "The dark cavern ceiling curves slightly above"
   },
   {
-   "key": "fp:aa8d1e5c4e0e",
+   "key": "mm:120132",
    "name": "Wet Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -666,7 +666,7 @@
    "quote": "extends its arching ceiling over"
   },
   {
-   "key": "fp:4c2bce919527",
+   "key": "mm:120146",
    "name": "Low Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -675,7 +675,7 @@
    "quote": "Stooping low beneath a ceiling of fierce rocks"
   },
   {
-   "key": "fp:a4cf6d4c733c",
+   "key": "mm:120098",
    "name": "Sloping Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -684,7 +684,7 @@
    "quote": "passing under a low ceiling of dark rock"
   },
   {
-   "key": "fp:6aa026ecd712",
+   "key": "mm:120070",
    "name": "Abandoned Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -693,7 +693,7 @@
    "quote": "extracted the iron ore from the mountain"
   },
   {
-   "key": "fp:0d755f2be6d0",
+   "key": "mm:120084",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -702,7 +702,7 @@
    "quote": "their first explorations into the depths of the mountain"
   },
   {
-   "key": "fp:702b4ee25645",
+   "key": "mm:120075",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -711,7 +711,7 @@
    "quote": "supporting a broad ceiling that is full"
   },
   {
-   "key": "fp:f572afdf0246",
+   "key": "mm:120066",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -720,7 +720,7 @@
    "quote": "The old tunnel leads onward through the underground"
   },
   {
-   "key": "fp:1a596f394e01",
+   "key": "mm:120083",
    "name": "Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -729,7 +729,7 @@
    "quote": "strong beams of wood supporting the ceiling"
   },
   {
-   "key": "fp:000d49d78415",
+   "key": "mm:120165",
    "name": "Moist Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -738,7 +738,7 @@
    "quote": "cringe up towards a dark ceiling"
   },
   {
-   "key": "fp:0ac2220b2bb6",
+   "key": "mm:17671",
    "name": "Water Filled Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -747,7 +747,7 @@
    "quote": "form a curving ceiling of hard rock"
   },
   {
-   "key": "fp:22269543aa96",
+   "key": "mm:120135",
    "name": "Broken Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -756,7 +756,7 @@
    "quote": "a gaping hole in the ceiling"
   },
   {
-   "key": "fp:07ede9a9b3d8",
+   "key": "mm:120133",
    "name": "Moist Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -765,7 +765,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:569fe5d51ea9",
+   "key": "mm:120145",
    "name": "Low Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -774,7 +774,7 @@
    "quote": "continues up and down through the underground"
   },
   {
-   "key": "fp:2bfbb20e54d4",
+   "key": "mm:120097",
    "name": "Sloping Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -783,7 +783,7 @@
    "quote": "cobwebs hanging from the ceiling"
   },
   {
-   "key": "fp:e4c20b62599b",
+   "key": "mm:120071",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -792,7 +792,7 @@
    "quote": "This unfinished tunnel seems to have been abandoned"
   },
   {
-   "key": "fp:06ab0f5b0e66",
+   "key": "mm:120085",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -801,7 +801,7 @@
    "quote": "across the ceiling of the tunnel"
   },
   {
-   "key": "fp:8f4fc88e2baf",
+   "key": "mm:120076",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "built",
@@ -819,7 +819,7 @@
    "quote": "a broad shaft looming above the tunnel"
   },
   {
-   "key": "fp:37e625eb294e",
+   "key": "mm:120082",
    "name": "Mine Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -828,7 +828,7 @@
    "quote": "the broad ceiling that spans across the tunnel"
   },
   {
-   "key": "fp:8db6fb27a87f",
+   "key": "mm:120037",
    "name": "Moist Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -837,7 +837,7 @@
    "quote": "Water drips from the ceiling all around you"
   },
   {
-   "key": "fp:d5dc5322be60",
+   "key": "mm:17674",
    "name": "Water Filled Depression",
    "setting": "under_rock",
    "made": "natural",
@@ -846,7 +846,7 @@
    "quote": "the dark depression in the underground"
   },
   {
-   "key": "fp:2a9b4e8e55c9",
+   "key": "mm:120134",
    "name": "Moist Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -855,7 +855,7 @@
    "quote": "irregularity in the stone ceiling"
   },
   {
-   "key": "fp:d58b4d2a8021",
+   "key": "mm:120142",
    "name": "Low Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -864,7 +864,7 @@
    "quote": "Beneath a low ceiling of sharp rocks"
   },
   {
-   "key": "fp:6edc7b6dbdfa",
+   "key": "mm:120144",
    "name": "Narrow Crawlspace",
    "setting": "under_rock",
    "made": "natural",
@@ -873,7 +873,7 @@
    "quote": "Cramped between the rough surfaces"
   },
   {
-   "key": "fp:2dcb79c9e56a",
+   "key": "mm:120096",
    "name": "Crumbling Incline",
    "setting": "under_rock",
    "made": "natural",
@@ -882,7 +882,7 @@
    "quote": "The ground rises steeply under a low ceiling."
   },
   {
-   "key": "fp:367f57203d8e",
+   "key": "mm:120086",
    "name": "Old Mine",
    "setting": "under_rock",
    "made": "hewn",
@@ -891,7 +891,7 @@
    "quote": "to mine the underground of the Blue Mountains"
   },
   {
-   "key": "fp:e84c31b8b83d",
+   "key": "mm:120079",
    "name": "Corridor",
    "setting": "under_rock",
    "made": "hewn",
@@ -900,7 +900,7 @@
    "quote": "beneath the vast bulk of the Blue Mountains"
   },
   {
-   "key": "fp:0b22bd34fa45",
+   "key": "mm:120077",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -909,7 +909,7 @@
    "quote": "through the depths of the mountain"
   },
   {
-   "key": "fp:7b08775094a8",
+   "key": "mm:120081",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -927,7 +927,7 @@
    "quote": "its vertical journey through the underground"
   },
   {
-   "key": "fp:af9aa46d1e73",
+   "key": "mm:120038",
    "name": "Webbed Passageway",
    "setting": "under_rock",
    "made": "natural",
@@ -936,7 +936,7 @@
    "quote": "behind cracks and fissures in the broken rock"
   },
   {
-   "key": "fp:932de53a1dc1",
+   "key": "mm:120137",
    "name": "Moist Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -945,7 +945,7 @@
    "quote": "the ceiling rests heavily on the surrounding walls"
   },
   {
-   "key": "fp:2e902953f51f",
+   "key": "mm:120141",
    "name": "Damp Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -954,7 +954,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:9dae4ada6b39",
+   "key": "mm:120143",
    "name": "Dark Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -963,7 +963,7 @@
    "quote": "The passage seems natural, formed long ago"
   },
   {
-   "key": "fp:1b0c75b81f09",
+   "key": "mm:120095",
    "name": "Climbing Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -972,7 +972,7 @@
    "quote": "digging up through the mountain"
   },
   {
-   "key": "fp:9b2273503203",
+   "key": "mm:120087",
    "name": "Twisting Fissure",
    "setting": "under_rock",
    "made": "natural",
@@ -981,7 +981,7 @@
    "quote": "a narrow fissure in the mountain"
   },
   {
-   "key": "fp:18bddadd8cfa",
+   "key": "mm:120167",
    "name": "Thrain's Anvil",
    "setting": "under_rock",
    "made": "hewn",
@@ -990,7 +990,7 @@
    "quote": "forming a spherical ceiling around an anvil"
   },
   {
-   "key": "fp:7074a690db29",
+   "key": "mm:120080",
    "name": "Old Dwarven Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -1008,7 +1008,7 @@
    "quote": "into the very heart of the Blue Mountains"
   },
   {
-   "key": "fp:2fa2c55ef700",
+   "key": "mm:120052",
    "name": "Cobweb Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -1017,7 +1017,7 @@
    "quote": "In the narrow tunnel black walls surround you"
   },
   {
-   "key": "fp:ec940310ad69",
+   "key": "mm:120138",
    "name": "Wet Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -1026,7 +1026,7 @@
    "quote": "rocks protruding from the ceiling"
   },
   {
-   "key": "fp:cf56350066b6",
+   "key": "mm:120140",
    "name": "Damp Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -1035,7 +1035,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:3ecef79d91ee",
+   "key": "mm:120094",
    "name": "Dark Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -1044,7 +1044,7 @@
    "quote": "A rough ceiling above can barely be seen"
   },
   {
-   "key": "fp:303efca235a9",
+   "key": "mm:120088",
    "name": "Dark Fissure",
    "setting": "under_rock",
    "made": "natural",
@@ -1071,7 +1071,7 @@
    "quote": "in the underground beneath the Blue Mountains"
   },
   {
-   "key": "fp:47df556ce604",
+   "key": "mm:120053",
    "name": "Entrance of a Dark Lair",
    "setting": "under_rock",
    "made": "natural",
@@ -1080,7 +1080,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:86ad42871057",
+   "key": "mm:120139",
    "name": "Low Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -1089,7 +1089,7 @@
    "quote": "many rocks protruding from the ceiling"
   },
   {
-   "key": "fp:a9e7b872fe06",
+   "key": "mm:120093",
    "name": "A Supply Room within the Mines",
    "setting": "under_rock",
    "made": "hewn",
@@ -1098,7 +1098,7 @@
    "quote": "Hanging from the ceiling is a simple torch"
   },
   {
-   "key": "fp:9f1624b1c82c",
+   "key": "mm:120089",
    "name": "Broken Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -1107,7 +1107,7 @@
    "quote": "In the inner depths of the Blue Mountains"
   },
   {
-   "key": "fp:350a6e3816e1",
+   "key": "mm:120054",
    "name": "Lair of the Spiders",
    "setting": "under_rock",
    "made": "natural",
@@ -1116,7 +1116,7 @@
    "quote": "deep in the underground beneath the Blue Mountains"
   },
   {
-   "key": "fp:fe07d9fa9fb4",
+   "key": "mm:120092",
    "name": "Low Tunnel",
    "setting": "under_rock",
    "made": "natural",
@@ -1125,7 +1125,7 @@
    "quote": "the ceiling descends, bearing closer and closer"
   },
   {
-   "key": "fp:bf81129c4ab0",
+   "key": "mm:120090",
    "name": "Broken Passage",
    "setting": "under_rock",
    "made": "natural",
@@ -1134,7 +1134,7 @@
    "quote": "holds a rocky ceiling far above your head"
   },
   {
-   "key": "fp:5485428d706b",
+   "key": "mm:120057",
    "name": "Lair of the Spiders",
    "setting": "under_rock",
    "made": "natural",
@@ -1143,7 +1143,7 @@
    "quote": "outcrop in the walls and ceiling"
   },
   {
-   "key": "fp:ac12809a3281",
+   "key": "mm:120055",
    "name": "Lair of the Spiders",
    "setting": "under_rock",
    "made": "natural",
@@ -1152,7 +1152,7 @@
    "quote": "cobwebs strung from the ceiling to the floor"
   },
   {
-   "key": "fp:9d78fb876448",
+   "key": "mm:120091",
    "name": "Dark Corner",
    "setting": "under_rock",
    "made": "natural",
@@ -1161,7 +1161,7 @@
    "quote": "reflections in the rock"
   },
   {
-   "key": "fp:18a59f824c83",
+   "key": "mm:120058",
    "name": "Lair of the Spiders",
    "setting": "under_rock",
    "made": "natural",
@@ -1170,7 +1170,7 @@
    "quote": "fills every corner and crack in the cavern"
   },
   {
-   "key": "fp:840a659c6270",
+   "key": "mm:120056",
    "name": "Back of the Lair",
    "setting": "under_rock",
    "made": "natural",
@@ -1179,7 +1179,7 @@
    "quote": "The rocky cavern walls, covered by layers"
   },
   {
-   "key": "fp:afc5b79107cf",
+   "key": "mm:17672",
    "name": "Watery Chute",
    "setting": "under_rock",
    "made": "natural",
@@ -1188,7 +1188,7 @@
    "quote": "an opening in the stone ceiling"
   },
   {
-   "key": "fp:91a6d60171b7",
+   "key": "mm:17673",
    "name": "Bottom of the Chute",
    "setting": "under_rock",
    "made": "natural",
@@ -1210,9 +1210,9 @@
    "quote": "The fissure takes a sudden plunge upwards"
   },
   {
-   "from": "fp:2a398c3430c9",
+   "from": "mm:120162",
    "exit": "up",
-   "to": "fp:6f2dd9ef9556",
+   "to": "mm:120163",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1221,9 +1221,9 @@
    "quote": "a cavern some fifteen feet below"
   },
   {
-   "from": "fp:156915299b44",
+   "from": "mm:17667",
    "exit": "up",
-   "to": "fp:31a090a5d819",
+   "to": "mm:120025",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1232,9 +1232,9 @@
    "quote": "terrain:UNDERWATER"
   },
   {
-   "from": "fp:384a0c7f03b1",
+   "from": "mm:17670",
    "exit": "up",
-   "to": "fp:81bf37cb7fa6",
+   "to": "mm:120026",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1243,9 +1243,9 @@
    "quote": "terrain:UNDERWATER"
   },
   {
-   "from": "fp:0eaf25f820e2",
+   "from": "mm:17668",
    "exit": "up",
-   "to": "fp:c8a8c8c9e0aa",
+   "to": "mm:120017",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1254,9 +1254,9 @@
    "quote": "terrain:UNDERWATER"
   },
   {
-   "from": "fp:2838ad8f0d4e",
+   "from": "mm:17669",
    "exit": "up",
-   "to": "fp:0eb05c121687",
+   "to": "mm:120020",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1276,9 +1276,9 @@
    "quote": "ascend into the shaft above"
   },
   {
-   "from": "fp:d5dc5322be60",
+   "from": "mm:17674",
    "exit": "up",
-   "to": "fp:0ac2220b2bb6",
+   "to": "mm:17671",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -1287,9 +1287,9 @@
    "quote": "The depression opens into a dome-shaped cavern above"
   },
   {
-   "from": "fp:18a59f824c83",
+   "from": "mm:120058",
    "exit": "down",
-   "to": "fp:afc5b79107cf",
+   "to": "mm:17672",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1298,9 +1298,9 @@
    "quote": "an opening in the stone ceiling about fifteen feet"
   },
   {
-   "from": "fp:91a6d60171b7",
+   "from": "mm:17673",
    "exit": "north",
-   "to": "fp:afc5b79107cf",
+   "to": "mm:17672",
    "run": "along",
    "bearing": "north",
    "bearing_by": "passage",
