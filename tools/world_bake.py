@@ -635,6 +635,7 @@ def solve_stage(ctx):
     # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
     # only round what changed (solver.local_solve(), ADR 0260)
     from bake import solve_pieces
+    solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
     pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only
     stored_first = solve_pieces.load_first() if pieces_first else None
     height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,

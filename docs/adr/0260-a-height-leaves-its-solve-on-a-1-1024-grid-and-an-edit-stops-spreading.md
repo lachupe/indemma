@@ -63,6 +63,12 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    wake a room that moved more than `STORY_WAKE` (1e-6; at 1e-4 they stalled where the wake stopped and a one-step input moved a
    statement's rooms by 0.5).
 
+8. **Release bakes start clean (the user: "we always start clean, from clean inputs. Changes only manifest themself from the first
+   and further steps, when they arise").** The bands (`STEP_BAND` in the kept steps and the face, canyon and drop rows) and the
+   story's fine wake (`STORY_WAKE`) only protect the stored-state trial mode (`world_bake --solve-states`, `solver.TRIAL`);
+   a release keeps the old tests (STEP_TIE 1e-6, no band, wake 1e-4). The grid, the per-part stops, the near-tie report and the
+   planes per part hold in both. An incremental trial is compared with a cold run in the same mode.
+
 ## Why
 The user's: the spread should stop "when changes drip below certain threshold" and the blast radius be "rational and small", so
 the change log shows what changed. The grid turns the last-bit tail into nothing and a far change into a rare one-step flip; the
@@ -71,7 +77,9 @@ local solve and the per-part stops keep the work and the waking near the edit.
 ## Consequences
 - Incremental is no longer bit-equal to cold: equality is "same holding" under the threshold and the margin, checked by
   `same_holding()` and reported by `drift()`.
-- The first landing is a new baseline: every floor moves at most half a grid step (0.5 mm) once.
+- The first landing is a new baseline. Not only half a grid step: on the kept snapshot the grid alone (release mode, gridded vs not)
+  moves 4070 of 27579 final heights by more than half a step, up to 1.27, where a later yes/no test (a face, a kept step) sits at a
+  near tie.
 - Still to do in the final merge with the piece-store workers: wire `same_heights()` into the store's compare of the heights,
   planes and levels pieces, then delete touched.py's TOLERANCE and PLANE_TOLERANCE compares and the heights-sha seal
   (bake/tile_keep.py); the stored first solve as a store piece instead of a snapshot.
