@@ -36,7 +36,9 @@ def room(x, y, terrain="FIELD", floor=10.0):
 
 
 def face(family="natural", plain=True, built=True, palette="afab98", hewn=False):
-    return {"family": family, "plain": plain, "built": built, "palette": palette, "saturation": 0.2, "hewn": hewn}
+    """A face as the edge bake writes it; its `pack` KitFace.face_pack()'s (natural rock: the cave kit)."""
+    return {"family": family, "plain": plain, "built": built, "palette": palette, "saturation": 0.2, "hewn": hewn,
+            "pack": sk.CAVE_PACK if family == "natural" else ""}
 
 
 def closed(a, side, b="", dir_b="", **more):
@@ -63,6 +65,7 @@ def stone(cause="stone", kit="", look="", built=None, roofed=False):
             "face_kit": kit, "roofed": roofed, "look": look, "tint": [1.0, 1.0, 1.0], "palette": "", "saturation": -1.0, "hewn": False}
     if not kit and not look:
         face["walls"] = "dungeon"
+        face["pack"] = sk.DUNGEON_PACK      # KitFace.face_pack(): a stated dungeon's
     return face
 
 
@@ -335,10 +338,11 @@ class NoFallbackKit(unittest.TestCase):
             sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": ""}, "a:east|", "a", 0)
 
     def test_a_stated_dungeon_is_the_dungeon_kit_and_rock_the_cave_kit(self):
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon"}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
+        # the face's pack as the edge bake writes it (KitFace.face_pack(), r8a)
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "walls": "dungeon", "pack": sk.DUNGEON_PACK}, "k", "a", 0).startswith(sk.DUNGEON_PACK + "/"))
         self.assertTrue(sk.file_of("natural", sk.WALL, {"look": self.PLAIN, "kit": ""}, "k", "a", 0).startswith(sk.CAVE_PACK + "/"))
         # a rock face on a side laid worked (a house cut into a cave) is its own rock, not the dungeon kit
-        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural"}, "k", "b", 0).startswith(sk.CAVE_PACK + "/"))
+        self.assertTrue(sk.file_of("worked", sk.WALL, {"look": self.PLAIN, "kit": "", "family": "natural", "pack": sk.CAVE_PACK}, "k", "b", 0).startswith(sk.CAVE_PACK + "/"))
 
     def test_a_look_only_walls_outer_face_wears_the_look_outside_too(self):
         world, edges = house_map(kit="", look="timber")
@@ -726,7 +730,8 @@ class Ways(unittest.TestCase):
     def test_an_open_way_in_a_stone_wall_is_a_doorway_with_no_leaf(self):
         rooms, edges = way_map("open", door=False, piece="", file="", kit="")
         edges[0]["closure_a"] = {"kind": "stone"}
-        edges[0]["doorway"]["arch"] = "dungeonkit/gate"        # the edge bake's arch (KitFace.way_piece(): here a place stating dungeon, FIX.793 T2)
+        # the edge bake's answer (KitFace.doorway(): the side's arch, here a place stating dungeon's, FIX.793 T2); the side stage lays it as given (r8a)
+        edges[0]["doorway"].update(piece="gate", file="dungeonkit/gate", arch="dungeonkit/gate", of="gate")
         composed, result = self.flat((rooms, edges))
         rec, ps = composed["sides"][self.KEY], result["pieces"][self.KEY]
         doors = [p for p in ps if p.role == "kit_door"]
@@ -741,17 +746,14 @@ class Ways(unittest.TestCase):
             e = {"kind": "open", "door": False, "doorway": {"piece": "gate_rock", "file": file, "family": "natural", "kit": "orcish", "arch": "wallkits/orcish/gate"}}
             self.assertEqual((sk.doorless(e)["piece"], sk.doorless(e)["file"]), ("gate_rock", file))
 
-    def test_a_road_through_a_dwarven_wall_gets_the_kits_doorway_piece(self):
-        # S4b B11b: a way with no leaf through a kit's wall (a road, water, plain, even with a doorway prop in it) is the KIT's arch when the kit has one;
-        # FIX.793 T2: which file is the edge bake's (the doorway's `arch`, KitFace.way_piece()), never the kit table's
-        for extra in ({"through": True}, {"doorway_prop": {"kind": "archway", "dropped": False}}, {"through": True, "doorway_prop": {"kind": "archway", "dropped": False}}):
-            e = {"kind": "open", "door": False, "doorway": {"piece": "", "file": "", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate"}, **extra}
-            way = sk.doorless(e)
-            self.assertEqual((way["piece"], way["file"]), ("gate", "wallkits/dwarven/gate"), extra)
-        bare = {"kind": "open", "door": False, "doorway": {"piece": "", "file": "", "family": "worked", "kit": "none", "arch": ""}, "doorway_prop": {"kind": "archway", "dropped": False}}
-        self.assertEqual(sk.doorless(bare)["piece"], "")        # a kit with no doorway of its own keeps the prop as the only arch
-        stone = {"kind": "open", "door": False, "doorway": {"piece": "", "file": "", "family": "worked", "kit": ""}, "closure_a": {"kind": "stone"}}
-        self.assertEqual(sk.doorless(stone)["file"], "")        # no arch given: the gap stays, never the dungeon kit's gate
+    def test_a_road_through_a_dwarven_wall_is_laid_as_the_edge_gives_it(self):
+        # S4b B11b: a way with no leaf through a kit's wall is the KIT's arch, a doorway prop's gap the prop alone: KitFace.doorway() decides both
+        # (tests/edge_kinds_smoke.gd doorway_owner()); the side stage reads the edge's doorway and decides neither again (r8a)
+        for way in ({"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"},
+                    {"piece": "", "file": "", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate"}):
+            for extra in ({}, {"through": True}, {"doorway_prop": {"kind": "archway", "dropped": False}}):
+                e = {"kind": "open", "door": False, "doorway": dict(way), **extra}
+                self.assertEqual(sk.doorless(e), way, extra)
 
     def test_a_kit_ways_leaf_is_the_kits_fitted_to_its_doorway(self):
         """FEAT.217: the door's baked look (DoorLook: a kit leaf) hangs in the kit's doorway at the size of its clear opening, never wider than the gap;

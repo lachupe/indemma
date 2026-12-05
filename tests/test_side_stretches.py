@@ -130,6 +130,45 @@ class Owners(unittest.TestCase):
         self.assertEqual(list(mine), [e1["key"]])       # ... but a miniature or instance behind the other side owns it before any kit (ADR 0234)
 
 
+class Outside(unittest.TestCase):
+    """plan()'s `outside`: a drawer that lays no stone in the pass (a way-in model, an instance's icon, a gem) owns its held key's stretch
+    before any key of the pass (the user's owner rule, ADR 0234): the key across or beside it on one line never lays a second course there."""
+
+    def test_an_outside_drawer_owns_its_stretch_before_a_kit_wall(self):
+        rs = rooms(**{"80": (0, 0, 2, 1), "81": (0, 1, 2, 2)})
+        held, laid = lone("80", "north"), lone("81", "south")       # back to back: the model's side and a room's own kit wall
+        by = {e["key"]: e for e in (held, laid)}
+        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
+        self.assertEqual(got, {laid["key"]: [(0.0, 2.0)]})          # the kit wall cedes the line; the drawer's own key never appears
+        self.assertEqual(st.outside_of(rs, by, laid["key"], got[laid["key"]], {held["key"]}), (held["key"], [(0.0, 2.0)]))
+
+    def test_an_outside_drawer_owns_only_its_own_stretch(self):
+        rs = rooms(**{"82": (0, 0, 1, 1), "83": (0, 1, 3, 2)})
+        held, laid = lone("82", "north"), lone("83", "south")
+        by = {e["key"]: e for e in (held, laid)}
+        got = st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, lambda a, b: True, lambda k: (), {held["key"]})
+        self.assertEqual(got, {laid["key"]: [(0.0, 1.0)]})          # the rest of 83's side is its own course
+        self.assertEqual(st.outside_of(rs, by, laid["key"], [(0.0, 3.0)], {held["key"]})[1], [(0.0, 1.0)])
+
+    def test_two_outside_drawers_and_rooms_apart_keep_their_own(self):
+        rs = {"84": {"rect": (0, 0, 2, 1), "floor": 0.0}, "85": {"rect": (0, 0, 2, 1), "floor": 6.0}}       # one over the other, a storey apart
+        held, laid = lone("85", "north"), lone("84", "north")
+        by = {e["key"]: e for e in (held, laid)}
+        together = st.drawn_together({"rooms": rs})
+        self.assertEqual(st.plan(rs, by, {held["key"]: COURSE, laid["key"]: KIT}, built, None, together, lambda k: (), {held["key"]}), {})
+        self.assertEqual(st.outside_of(rs, by, laid["key"], [(0.0, 2.0)], {held["key"]}, together), (None, []))
+
+    def test_the_census_finds_a_course_on_an_outside_drawers_stretch(self):
+        from tools import place_walls_census as pw
+        rs = rooms(**{"86": (0, 0, 2, 1), "87": (0, 1, 2, 2), "88": (5, 0, 6, 1)})
+        edges = {e["key"]: e for e in (lone("86", "north"), lone("87", "south"), lone("88", "north"))}
+        held = {"86:north|": "model", "88:north|": "miniature"}
+        stones = {"87:south|": row(0, 2, 1)}
+        got = pw.shared_holds(rs, edges, held, stones, lambda a, b: True)
+        self.assertEqual(got["counts"], {"model": 1})               # a miniature's land side is handed to the miniature's own sides in the pass
+        self.assertEqual(pw.shared_holds(rs, edges, held, {}, lambda a, b: True)["counts"], {})
+
+
 class Assert(unittest.TestCase):
     """owners() on the laid pieces: T10, the assert that one stretch carries one course."""
 

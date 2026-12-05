@@ -4,7 +4,7 @@ extends RefCounted
 ## A way with no door whose words put an arch on its side (the bake's `arch` on the edge, the bake's door look) has an arch standing in the opening, in the place's own stone: the elven kit's `gate_open` where
 ## the room is elven, a ruined arch where the words say ruin, else the dressed-stone doorway of the existing kits (the side's wall
 ## kit where it has a doorway, the dungeon kit's `gate`, as a door's). No new model. The walls either side of a free-standing arch
-## are the bake's (FEAT.67 R2-walls); a side whose kit already draws an open archway (MapRoomView.open_arch_kit()) is left to it.
+## are the bake's (FEAT.67 R2-walls); a side whose kit already stands an archway in the way (the edge's doorway, KitFace.doorway(): build_cave_boundary()'s piece, the bake's kit_way) is left to it.
 
 ## The ruined doorway a named ruin shows (a file, not a variant: a named ruin always shows broken): the desolation models' Mannish doorway, its
 ## opening empty and broken wall steps either side (FEAT.318), in place of the dwarven kit's cracked hall door, which stood in farmsteads.

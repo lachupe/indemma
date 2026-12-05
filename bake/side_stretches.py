@@ -146,7 +146,7 @@ def merged(spans):
     return out
 
 
-def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key: ()):
+def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, first=lambda key: (), outside=frozenset()):
     """{key: [(lo, hi)]}: the spans of each key's line (lattice units along it) another key owns, decided BEFORE anything is laid (FIX.793
     S4b; Fable's review 2026-12-03: owners asked before laying, each layer lays only the stretches it owns, owners() on the laid pieces the
     assert). `recs` {key: the side record the stage will lay}; `built(rec)`: whether the record lays a built line (plan_rank());
@@ -154,7 +154,11 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
     `trimmed`, in lattice units): it owns nothing there. Only keys with an edge in `by_key` and a line take part; `together(e1, e2)` as
     owners()'s. `first(key)`: the precedence before plan_rank() (side_pieces.owners_before(): a miniature or instance behind, ADR 0234; then
     the ring where it is the line's closure). side_pieces passes as `spared` the spans its candidate stones stand nothing on (bare()): a key
-    owns nothing where it would lay nothing."""
+    owns nothing where it would lay nothing.
+    `outside`: the keys whose stretch a drawer outside this pass closes (a way-in or building model, an instance's icon, a gem: held for it
+    before the pass, side_pieces.OUTSIDE_HELD; they lay no stone here): each owns its whole stretch before any key of the pass (the user's
+    owner rule, 2026-12-03: "the miniatore or instance should always take ownership"), so a key drawn together with it on its line cedes
+    that stretch and lays round it (outside_of() names the drawer). Their own entries are left out of the result: they lay nothing."""
     spared = spared or {}
     lines = {}
     for key, rec in recs.items():
@@ -176,12 +180,34 @@ def plan(rooms, by_key, recs, built, spared=None, together=lambda a, b: True, fi
             if len(laying) < 2:
                 continue
             kept = []       # the owners of this stretch: one for every set of keys drawn together (together())
-            for k in sorted(laying, key=lambda k: tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
+            for k in sorted(laying, key=lambda k: (k in outside,) + tuple(first(k)) + plan_rank(by_key[k], rooms, recs[k], built), reverse=True):
                 if any(together(by_key[k], by_key[o]) for o in kept):
                     ceded.setdefault(k, []).append((a, b))
                 else:
                     kept.append(k)
-    return {k: merged(v) for k, v in ceded.items()}
+    return {k: merged(v) for k, v in ceded.items() if k not in outside}
+
+
+def outside_of(rooms, by_key, key, spans, outside, together=lambda a, b: True):
+    """(drawer key, share) of the spans `spans` (lattice units) key `key` ceded (plan()) that keys of `outside` own: the outside key drawn
+    together with it whose stretch on its line covers most of them, and the merged spans all such keys cover; (None, []) where none does. The view
+    side_pieces reads a key's hold from: held for that drawer (its reason), never a second reason decided beside the plan."""
+    e = by_key.get(key)
+    ln = line_of(rooms, e) if e else None
+    if ln is None:
+        return None, []
+    best, most, share = None, 0.0, []
+    for o in sorted(outside):
+        f = by_key.get(o)
+        lo = line_of(rooms, f) if f else None
+        if o == key or lo is None or lo[0] != ln[0] or not together(e, f):
+            continue
+        got = merged([(max(a, lo[1]), min(b, lo[2])) for a, b in spans if min(b, lo[2]) - max(a, lo[1]) > EPS])
+        n = sum(b - a for a, b in got)
+        if n > most + EPS:
+            best, most = o, n
+        share = merged(share + got)
+    return best, share
 
 
 def bare(rooms, e, ps):
