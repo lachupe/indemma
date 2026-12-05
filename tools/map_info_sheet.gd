@@ -44,6 +44,9 @@ var grounds: Array[Color] = []
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	if not HeadlessWorld.require_drawing("tools/map_info_sheet.gd"):
+		quit(1)
+		return
 	var map_path: String = HeadlessWorld.require()
 	out = HeadlessWorld.argument("out")
 	if map_path.is_empty() or out.is_empty():
@@ -209,7 +212,7 @@ func draw_info(canvas: CanvasItem) -> void:
 		if tint != &"":
 			MapInfoGlyphs.draw_room_mark(canvas, box, tint, SETS[current][2], minimap.ink, minimap.look(id)["colour"])
 		if first.call("ridable") == "NOT_RIDABLE":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink)
+			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink, Color.WHITE)
 		var exits: Dictionary = room.get("exits", {})
 		for side: String in SIDES:
 			var kind: StringName = &""
