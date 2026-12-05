@@ -38,6 +38,7 @@ of the cell beyond stands RISE or more over it (bake/verify.py verify_mouth_land
 world folder (SEATS), and the report is mouth_land.json beside word_cliffs.json."""
 from __future__ import annotations
 
+import functools
 import gzip
 import json
 import math
@@ -737,9 +738,28 @@ def taken_beyond(m, plate, plates):
 
 def across_of(m):
     """The room across the mouth's own way (its edge key "a:dir|b:dir", the other end from `m["room"]`), "" for none."""
-    ends = [t.split(":")[0] for t in str(m.get("key", "")).split("|")]
-    rest = [e for e in ends if e and e != str(m["room"])]
+    return _across(str(m.get("key", "")), str(m["room"]))
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def _across(key, room):
+    """across_of() by its two strings (building_fronts.lay_all() asks it once a corridor a mouth: 7 million times a join, FEAT.517 R2 A)."""
+    ends = [t.split(":")[0] for t in key.split("|")]
+    rest = [e for e in ends if e and e != room]
     return rest[0] if rest else ""
+
+
+_BEYOND = [None, None]      # (plates, {(floor(x), floor(y)): [(order, room id, x, y)]}) while lay_all() runs: beyond_of() by cell, not over every plate
+
+
+def _beyond_index(plates):
+    index = {}
+    for order, (rid, other) in enumerate(plates.items()):
+        if "c" not in other or other.get("kind") == "bridge":
+            continue
+        ox, oy = middle(other)
+        index.setdefault((math.floor(ox), math.floor(oy)), []).append((order, str(rid), ox, oy))
+    return index
 
 
 def beyond_of(m, plate, plates):
@@ -752,6 +772,10 @@ def beyond_of(m, plate, plates):
     sx, sy = {"e": (1, 0), "w": (-1, 0), "n": (0, 1), "s": (0, -1)}[m["side"]]
     half = (pw if m["side"] in "ew" else ph) / 2.0
     bx, by = cx + sx * (half + CELL / 2.0) / CELL, cy + sy * (half + CELL / 2.0) / CELL
+    if _BEYOND[0] is plates:        # the same answer from the plates near the cell: the first in the plates' order that lies in it
+        found = [(order, rid) for gx in {math.floor(bx - 0.5), math.floor(bx + 0.5)} for gy in {math.floor(by - 0.5), math.floor(by + 0.5)}
+                 for order, rid, ox, oy in _BEYOND[1].get((gx, gy), ()) if rid != str(m["room"]) and abs(ox - bx) < 0.5 and abs(oy - by) < 0.5]
+        return min(found)[1] if found else None
     for rid, other in plates.items():
         if str(rid) == str(m["room"]) or "c" not in other or other.get("kind") == "bridge":
             continue
@@ -1104,10 +1128,37 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
     area or of a walk the mouth moved (E12's ratchet: 0). `roof`: deck_roof() of the whole grid (None: worked out from `plates`). `ways`:
     bool over the grid, the other portals' doors' thresholds (held at their floors before the mouths, bake/doors.py): kept as walks.
     `canyon`: int8 over the grid, the canyons' held parts (FEAT.227; canyon_rim()); a row's `canyon`: those beside its footprint ({part: runs})."""
+    _BEYOND[:] = [plates, _beyond_index(plates)]
+    try:
+        return _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon)
+    finally:
+        _BEYOND[:] = [None, None]
+
+
+def corridor_boxes(corridors):
+    """Each corridors.bin row's extent in cells (x_lo, x_hi, y_lo, y_hi), None for a row with no points: corridor_lines() skips a row off its
+    window by the same test, so passing only the rows near a window lays the same points (FEAT.517 R2 A: every row was read a mouth)."""
+    out = []
+    for row in corridors:
+        xs, ys = row[8][0::3], row[8][1::3]
+        out.append((min(xs), max(xs), min(ys), max(ys)) if xs else None)
+    return out
+
+
+def near_rows(corridors, boxes, win, box):
+    """The rows of `corridors` whose extent comes within two cells of the window (a superset of those corridor_lines() reads)."""
+    j0, j1, i0, i1 = win
+    x_lo, x_hi = east_cells(box, np.array([i0, i1 - 1])) + np.array([-2.0, 2.0])
+    y_hi, y_lo = north_cells(box, np.array([j0, j1 - 1])) + np.array([2.0, -2.0])
+    return [r for r, b in zip(corridors, boxes) if b is not None and not (b[1] < x_lo or b[0] > x_hi or b[3] < y_lo or b[2] > y_hi)]
+
+
+def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof, ways, mouth_doors, canyon):
     rows, laid = [], 0
     if roof is None:
         roof = deck_roof(plates, box, fine.shape)
     held = np.zeros(fine.shape, bool)
+    boxes = corridor_boxes(corridors)
     for m in mouths:
         plate = plates.get(m["room"])
         row = {"key": m["key"], "room": m["room"], "side": m["side"], "value": m["value"]}
@@ -1137,8 +1188,9 @@ def lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts=None, rock=No
         shore = 0 if banked else SHORE_ROCK if water else SHORE_DRY   # a bank mouth's terrace is cut into the shore itself: only the water is kept
         strip = dist_points(w_, shore + 1) <= shore
         across = across_of(m)
-        own = [r for r in corridors if {str(r[0]), str(r[1])} == {str(m["room"]), across}]
-        walks = corridor_lines([r for r in corridors if r not in own], win, box)
+        near = near_rows(corridors, boxes, win, box)
+        own = [r for r in near if {str(r[0]), str(r[1])} == {str(m["room"]), across}]
+        walks = corridor_lines([r for r in near if r not in own], win, box)
         if ways is not None:
             walks = walks | ways[j0:j1, i0:i1]
         for owner, (a0, a1, b0, b1), mask in mouth_doors or ():      # another mouth's own door: its threshold is a walk here (2034 S)

@@ -931,6 +931,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
     mains = main_models(fronts)
+    boxes = ml.corridor_boxes(corridors)    # (each corridor row's extent once: the rows near a front's window, FEAT.517 R2 A)
     for m in one_house(fronts):
         space = house_key(m, mains)
         if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one
@@ -965,7 +966,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
         if classes_wet is not None and reads_class_water(dict(zip(("width", "depth"), size_of(m)))):
             wet_here = wet_here | classes_wet[j0:j1, i0:i1]       # the water the game reads under this model (FIX.708)
         keep = held[j0:j1, i0:i1] | wet_here | ml.corridor_lines(
-            [r for r in corridors if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
+            [r for r in ml.near_rows(corridors, boxes, win, box) if {str(r[0]), str(r[1])} != {str(m["room"]), ml.across_of({"key": m["key"], "room": m["room"]})}], win, box)
         for oid, (c0, c1, d0, d1) in cores:
             if str(oid) != str(m["room"]) and c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 keep[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0] = True

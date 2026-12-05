@@ -17,8 +17,20 @@ def canyon_beds_to_raise(faces, final):
     if not bed.any():
         return bed
     wet = final > 0
-    reach = water_verdict.BANK_REACH / water_verdict.POINT_UNITS
-    near = surface_math.circle_extreme(wet.astype(np.float64), int(np.ceil(reach)), True) > 0
+    radius = int(np.ceil(water_verdict.BANK_REACH / water_verdict.POINT_UNITS))
+    # block by block with a halo of the radius, only blocks holding a bed point (FEAT.517 R2 A: the whole map's disc was 10-30 s; a window's
+    # edge is replicated only at the map's own edge, where the whole grid's is too: the same mask)
+    near = np.zeros(bed.shape, bool)
+    rows, columns = bed.shape
+    B = 512
+    for a0 in range(0, rows, B):
+        for b0 in range(0, columns, B):
+            a1, b1 = min(a0 + B, rows), min(b0 + B, columns)
+            if not bed[a0:a1, b0:b1].any():
+                continue
+            y0, y1, x0, x1 = max(a0 - radius, 0), min(a1 + radius, rows), max(b0 - radius, 0), min(b1 + radius, columns)
+            got = surface_math.circle_extreme(wet[y0:y1, x0:x1].astype(np.float64), radius, True) > 0
+            near[a0:a1, b0:b1] = got[a0 - y0:a1 - y0, b0 - x0:b1 - x0]
     return bed & ~wet & near
 
 
@@ -81,12 +93,18 @@ def lower_lone_tops(h, band, relief=2.0):
     return np.where(band & np.isfinite(way), np.minimum(h, way + relief), h)
 
 
-def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=()):
+def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
+               store=None, store_base=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
     at their rooms' floors (bake/doors.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
     stage's, held) or its path. `held_faces`: the tiles' held points of the sharp faces (bake/canyon_planes.py result(): the canyons'
-    beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go."""
+    beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go.
+
+    `store`: the stage's step in the piece store (planes_faces_stage keep["store"]: planes.land, planes.world), None for none. With it the
+    passes' objects are pieces (bake/join_pieces.py, kinds `<store>.join.<pass>`; objects in, patches out): an object whose input is
+    byte-equal lays its stored patch, else it is computed. `store_base`: the step read where this one has no equal piece (stage 2: stage 1's,
+    the same land wherever no notch lies)."""
     import json
     import numpy as np
     from bake import abrupt_face
@@ -95,6 +113,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     from bake.water_model import step_kind
     from bake import house_solve, mouth_land
     clock = Clock()                 # one lap per step of the join (FEAT.223 J0), one summary line at the end
+    from bake import join_pieces
+    opened = []
+
+    def pieces(name):
+        """The pass `name`'s objects as pieces (join_pieces.Patches), all put when the join ends."""
+        got = join_pieces.Patches(None if store is None else store + ".join", name, None if store_base is None else store_base + ".join")
+        opened.append((name, got))
+        return got
     sc = pf.sc
     world = as_folder(world)
     fine = np.array(sc.load_fine(world)).astype(np.float32)
@@ -120,7 +146,11 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     have = {(st["upper"], st["lower"]) for st in doc["steps"]}
     pairs = collections.defaultdict(list)
     rows, columns = final.shape
-    for x, y, ku, kl in wbk.find_steps(final, lev0):
+    W = wbk.WIN                     # (find_steps() reads core by core since FEAT.517 water: every window that holds water)
+    wet_cells = np.zeros(((rows + W - 1) // W * W, (columns + W - 1) // W * W), bool)
+    wet_cells[:rows, :columns] = final > 0
+    wet_cells = wet_cells.reshape(wet_cells.shape[0] // W, W, -1, W).any(axis=(1, 3))
+    for x, y, ku, kl in wbk.find_steps(final, lev0, wbk.Cores(map(tuple, np.argwhere(wet_cells).tolist()), rows, columns)):
         if (ku, kl) in have or (ku <= reaches_before and kl <= reaches_before):
             continue
         for dy, dx in wbk.N8:
@@ -185,7 +215,11 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("closed_side_banks")
 
     from bake import deck_ends, miniature_levels, water_verdict
-    lowered = int(water_verdict.sheet_beds(fine, final, doc))
+    from bake import land_pieces           # the sheet's tiles as pieces of a step of the join's own (bake/land_pieces.py, worker G)
+    sheet_tiles = land_pieces.StepPieces(store + ".join_sheet") if store else None
+    lowered = int(water_verdict.sheet_beds(fine, final, doc, pieces=sheet_tiles))
+    if sheet_tiles is not None:
+        sheet_tiles.done()
     lap("sheet_beds")
     # the rooms of water waded, not swum (PlanesContext.waded, carved WADE_DEPTH deep): the client stands their figures on the bed
     # (GroundHeight.swum_level()), tests/water_depth_smoke.gd holds the list to MapTerrain.waded()
@@ -304,7 +338,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
     held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
-    bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs)       # (a hand course's banks gentle: bake/valleys.py, FIX.372)
+    bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))       # (a hand course's banks gentle: bake/valleys.py, FIX.372)
     print("planes and faces: banks: %(raised)d points raised (the most %(most).2f), %(held)d kept by plates, doors and decks, %(ledge)d on ledges" % bank_report, flush=True)
     lap("banks, valleys.settle_courses")
     bank_report["outlines"] = outlines_.polish_stage(fine, final, sheet, held, surface_doc, meta["box"])      # the outline rule's polish (water track S7)
@@ -402,6 +436,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("world.json")
     if guard.restored:
         print("planes and faces: cave mouths' land put back after %s" % ", ".join("%s %d" % kv for kv in sorted(guard.restored.items())), flush=True)
+    if store is not None:
+        print("planes and faces: join pieces (%s): %s" % (store, ", ".join("%s %s" % (name, p.done()) for name, p in opened)), flush=True)
     print("planes and faces:" + clock.line("join (steps between reaches, sheet beds, pits, doors, banks, land, decks, water verdicts)"), flush=True)
     return {"steps_added": dict(added), "sheet_bed_lowered": lowered, "pits": pit_report, "banks": {k: v for k, v in bank_report.items() if k != "cells"}, "doors": door_report, "mouth_land": mouths_report, "mouths_held": dict(guard.restored), "faces_held": dict(faces.restored), "land_under_decks": under_decks, "walked_beds_raised": walked_raised, "side_land": {k: v for k, v in land_report.items() if k not in ("still_steep", "steep_pairs")},
             "socket_fails": [[g, f["rule"], f["room"], f["detail"]] for g, f in socket_fails],
