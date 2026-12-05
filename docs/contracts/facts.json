@@ -1086,26 +1086,6 @@
    "state": "settled"
   },
   {
-   "id": "way.front_stair",
-   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/steps/bake_edges.gd",
-   "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
-   "readers": [
-    "src/shared/map/front_stairs.gd",
-    "src/shared/map/room_layout.gd",
-    "bake/steps/bake_ways.gd"
-   ],
-   "mirrors": [],
-   "forbid": [],
-   "guards": [
-    "tests/test_front_stairs.py"
-   ],
-   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
-   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
-   "state": "settled"
-  },
-  {
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
@@ -4053,20 +4033,54 @@
   },
   {
    "id": "start.batch_through",
-   "sees": "when a warm-up batch's pipelines are through and the next batch may go: every worker thread broken off once since the marker on a start proven warm, no long run for CLEAR_MS on a cold one",
+   "sees": "when the pipelines asked for are through: the warm-up's next batch may go, a figure stage may show its new figure; every worker thread broken off once since the marker where the caches are proven warm (or, for a figure, nothing new was asked), no long run for CLEAR_MS otherwise, a timed settle where the threads' clocks cannot be read",
    "stage": "game runtime",
-   "owner": "src/runtime/render/shader_warmup.gd:_compiles_through",
+   "owner": "src/runtime/render/compile_wait.gd:through",
    "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
    "readers": [
+    "src/runtime/render/figure_stage.gd",
     "src/runtime/render/shader_warmup.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/shader_warmup_smoke.gd"
+    "tests/shader_warmup_smoke.gd",
+    "tests/figure_stage_smoke.gd"
    ],
    "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
-   "ticket": "FIX.821",
+   "ticket": "FIX.821; PERF.52 (moved out of ShaderWarmup into CompileWait, the one owner both wait on)",
+   "state": "settled"
+  },
+  {
+   "id": "figure.stage",
+   "sees": "the stage a figure preview draws on (the profile editor's body, the equipment doll's figure): a world of its own, its light and ambient, no multisampling (the warm-up's sample count), and when a newly chosen figure is shown: once its pipelines are through, the figure before it staying until then (PERF.52)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/figure_stage.gd:present",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/equipment_doll.gd",
+    "src/runtime/hud/profile_screen.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "own_world_3d\\s*=\\s*true|msaa_3d\\s*=\\s*Viewport\\.MSAA_(2X|4X|8X)",
+     "paths": [
+      "src/runtime/hud/*.gd",
+      "src/runtime/bodies/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.52: the profile editor's and the equipment doll's own SubViewport setups (MSAA 4x, a pipeline key no warm-up draw covers) deleted for FigureStage"
+    }
+   ],
+   "guards": [
+    "tests/figure_stage_smoke.gd",
+    "tests/inventory_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body ProfileRaces lists draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "ticket": "PERF.52",
    "state": "settled"
   },
   {
@@ -5024,6 +5038,67 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
+  },
+  {
+   "id": "launcher.fresh_start",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "stage": "launcher",
+   "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
+   "record": "",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd:ask_reset",
+    "src/runtime/launcher/launcher_window.gd:wipe_from_command_line"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/launcher_wipe_smoke.gd",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
+   "ticket": "FEAT.510",
+   "state": "settled"
+  },
+  {
+   "id": "start.logo_screen",
+   "sees": "the logo screen's look (ADR 0209 decision 1): INDEMMA in Cinzel Decorative, the tengwar under it and smaller, the one Quenya line in italic Cormorant Garamond, the short start-up bar, on the warm vignette; the launcher's window backdrop and the boot splash's picture",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/logo_screen.gd",
+   "record": "assets/boot/splash.png and assets/brand/indemma-tengwar.png (drawn by tools/make_boot_splash.py from the owner's constants)",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd",
+    "tools/make_boot_splash.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/logo_screen_smoke.gd",
+    "tests/test_logo_screen.py",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
+   "ticket": "FEAT.441",
+   "state": "settled"
+  },
+  {
+   "id": "way.front_stair",
+   "sees": "where the ways of a space's front room and entrance stand when the space is entered up or down: the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step",
+   "stage": "4 bake Godot steps",
+   "owner": "bake/steps/bake_edges.gd",
+   "record": "front_stairs.json (the edge step's, beside edges.json.gz; shipped as data/world/front_stairs.json)",
+   "readers": [
+    "src/shared/map/front_stairs.gd",
+    "src/shared/map/room_layout.gd",
+    "bake/steps/bake_ways.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_front_stairs.py"
+   ],
+   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
+   "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land",
+   "state": "settled"
   },
   {
    "id": "land.tile_blend",

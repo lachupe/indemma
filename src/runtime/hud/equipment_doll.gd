@@ -104,8 +104,7 @@ var both_target: Control
 ## For the cells' selected look; the inventory window keeps its own.
 var selected_source: Dictionary = {}
 var figure_frame := TextureRect.new()
-var figure_stage := SubViewport.new()
-var figure_camera := Camera3D.new()
+var figure_stage := FigureStage.new()
 var figure: EntityView = null
 var figure_model: String = ""
 var _belt_count: int = 0
@@ -179,8 +178,6 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 # -- The figure -------------------------------------------------------------------------------------
 
-## A world of its own for the figure, as the profile screen's preview has, lit from the front; its picture is drawn
-## darkened behind the slots.
 func build_stage() -> void:
 	figure_frame.name = "Figure"
 	figure_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -189,29 +186,12 @@ func build_stage() -> void:
 	figure_frame.modulate = FIGURE_SHADE
 	add_child(figure_frame)
 	figure_stage.size = Vector2i(FIGURE_RECT.size * 2.0)
-	figure_stage.own_world_3d = true
-	figure_stage.transparent_bg = true
-	figure_stage.msaa_3d = Viewport.MSAA_4X
-	figure_stage.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	figure_stage.lit(Vector3(-0.5, 0.4, 0.0), 1.0, Color(0.62, 0.64, 0.68), 0.4)
 	figure_frame.add_child(figure_stage)
 	figure_frame.texture = figure_stage.get_texture()
-	figure_camera.fov = 30.0
-	# Framed to the one height every race is drawn at, so the slots stand at the same body parts for all.
+	figure_stage.camera.fov = 30.0
 	var at := Vector3(0.0, FIGURE_HEIGHT * 0.52, FIGURE_HEIGHT * 2.25)
-	figure_camera.transform = Transform3D(Basis.looking_at(Vector3(0.0, FIGURE_HEIGHT * 0.5, 0.0) - at), at)
-	figure_stage.add_child(figure_camera)
-	var light := DirectionalLight3D.new()
-	light.rotation = Vector3(-0.5, 0.4, 0.0)
-	light.light_energy = 1.0
-	figure_stage.add_child(light)
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_CLEAR_COLOR
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.62, 0.64, 0.68)
-	environment.ambient_light_energy = 0.4
-	var world := WorldEnvironment.new()
-	world.environment = environment
-	figure_stage.add_child(world)
+	figure_stage.camera.transform = Transform3D(Basis.looking_at(Vector3(0.0, FIGURE_HEIGHT * 0.5, 0.0) - at), at)
 
 ## Stands the character's body in the doll: `model` is the body's scene, as the player's profile chose it, or "" for
 ## none. Every race at FIGURE_HEIGHT (decision 10). The same model again keeps the figure as it is.
@@ -219,17 +199,15 @@ func set_body(model: String) -> void:
 	if model == figure_model and (figure != null or model.is_empty()):
 		return
 	figure_model = model
-	if figure != null:
-		figure.queue_free()
-		figure = null
+	figure = null
 	if model.is_empty() or not ResourceLoader.exists(model):
+		figure_stage.clear()
 		return
 	figure = EntityView.new()
 	figure.high_quality_preview = true
-	figure_stage.add_child(figure)
+	figure_stage.present(figure)
 	figure.configure_creature({"model": model, "height": FIGURE_HEIGHT, "tint": Color(0.5, 0.5, 0.5)}, "")
 	figure.rotation.y = FIGURE_TURN
-	# The doll is not a figure of the room: no ring under it, no plate over it.
 	for child: Node in figure.get_children():
 		if child is MeshInstance3D and (child as MeshInstance3D).mesh is TorusMesh:
 			(child as MeshInstance3D).visible = false
