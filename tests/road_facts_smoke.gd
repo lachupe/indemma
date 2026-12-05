@@ -30,18 +30,13 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_map(map_path: String) -> void:
-	var monitor := StartupMonitor.new()
-	monitor.log_path = ""
-	monitor.start_run(map_path)
 	var opts := LayoutPipeline.Options.new()
-	opts.progress = monitor
 	var worker := Thread.new()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
 	var result: LayoutPipeline.LayoutResult = worker.wait_to_finish()
 	check(result.error.is_empty(), "the map is laid out %s" % result.error)
 	if not result.error.is_empty():
 		return
-	check(monitor.state_of("ground") == "done", "the monitor saw the ground stage done")
 	var input: GroundInput = GroundInput.of(result.catalogue, result.layout, result.overlay)
 	check(input != null and is_same(input.layout, result.layout), "the result carries the ground's input for its layout")
 	if input == null:

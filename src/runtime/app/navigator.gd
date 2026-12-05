@@ -144,6 +144,8 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 		discovery.note_live_visit(id, ports.body_view.body_room)
 	ports.ui.room_context.hide()
 	if id == ports.body_view.body_room: return true # A repeated look does not restart animation.
+	if not BakedLayout.baked_room(ports.map.catalogue(), id):
+		ports.ui.flash("This room is new since the last bake: drawn plain, its exits unknown, until the next bake.")
 	var way: String = "" if relocate else walker.step_way(ports.body_view.body_room, id)
 	var walk: bool = not way.is_empty()
 	# Into or out of a local space: a step, but cut rather than walked in phase 1.

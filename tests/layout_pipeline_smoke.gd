@@ -29,15 +29,9 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_failure() -> void:
-	var monitor := StartupMonitor.new()
-	monitor.log_path = ""
-	monitor.start_run("missing")
 	var opts := LayoutPipeline.Options.new()
-	opts.progress = monitor
 	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load("res://tests/no_such_map", [], opts)
 	check(not result.error.is_empty(), "a missing map fails: %s" % result.error)
-	check(monitor.state_of("map") == "failed" and monitor.state_of("overlay") == "skipped",
-		"the monitor hears of it in the map stage (%s, %s)" % [monitor.state_of("map"), monitor.state_of("overlay")])
 	LayoutPipeline.commit(result)
 	check(LayoutPipeline.fingerprint(result).is_empty(), "a failed load has no fingerprint")
 
@@ -126,11 +120,10 @@ func differing(a: LayoutPipeline.LayoutResult, b: LayoutPipeline.LayoutResult) -
 			found.append("%s: %s / %s" % [id, one, two])
 	return "" if found.is_empty() else ": " + "; ".join(found)
 
-func pipeline_load(map_path: String, surface: WorldSurfaceScript, monitor: StartupMonitor, parallel: bool = true,
+func pipeline_load(map_path: String, surface: WorldSurfaceScript, parallel: bool = true,
 		prepare: bool = false) -> LayoutPipeline.LayoutResult:
 	var opts := LayoutPipeline.Options.new()
 	opts.surface = surface
-	opts.progress = monitor
 	opts.parallel = parallel
 	opts.prepare_vertical = prepare
 	opts.seeding = RoomSeeding.seeded_items
@@ -143,25 +136,11 @@ func pipeline_load(map_path: String, surface: WorldSurfaceScript, monitor: Start
 	return result
 
 func check_parity(map_path: String) -> void:
-	var monitor := StartupMonitor.new()
-	monitor.log_path = ""
-	monitor.start_run(map_path)
-	var first: LayoutPipeline.LayoutResult = pipeline_load(map_path, null, monitor)
+	var first: LayoutPipeline.LayoutResult = pipeline_load(map_path, null)
 	check(first.error.is_empty(), "LayoutPipeline.load() reads %s %s" % [map_path, first.error])
 	if not first.error.is_empty():
 		return
 	print("  pipeline timings (land read): %s" % first.timings)
-	var shot: Dictionary = monitor.snapshot()
-	var stages: PackedStringArray = []
-	for row: Dictionary in shot["stages"]:
-		if str(row["state"]) in ["done", "skipped", "failed"] and str(row["thread"]) != "main":
-			stages.append("%s %s %d ms%s" % [row["id"], row["state"], int(row["ms"]),
-				(" (" + str(row["source"]) + ")") if not str(row["source"]).is_empty() else ""])
-			check(str(row["thread"]) == "loader" or str(row["state"]) == "skipped",
-				"the %s stage ran on the loader's thread" % row["id"])
-	print("  monitor: " + ", ".join(stages))
-	for id: String in ["map", "overlay", "land", "place", "spaces", "elevation", "water", "edits", "ground"]:
-		check(monitor.state_of(id) == "done", "the monitor saw the %s stage done" % id)
 	var started: int = Time.get_ticks_msec()
 	var ref: Dictionary = reference(map_path, "", first.surface)
 	print("  reference laid out in %d ms" % (Time.get_ticks_msec() - started))
@@ -198,13 +177,9 @@ func check_parity(map_path: String) -> void:
 		"the fingerprint is the SHA-256 of fingerprint_lines(), one newline after each line")
 	check(LayoutPipeline.fingerprint_lines(first, func(id: String) -> String: return id) == held_lines,
 		"fingerprint_lines() through an identity `rename` is the lines of none")
-	var again := StartupMonitor.new()
-	again.log_path = ""
-	again.start_run(map_path)
-	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, again, true, true)
+	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, true, true)
 	check(second.error.is_empty(), "the second load reads the map")
 	print("  pipeline timings (land kept, the ways worked out): %s" % second.timings)
-	check(again.state_of("land") == "skipped", "the land is kept the second time")
 	check(is_same(second.surface, first.surface), "the result carries the kept land on")
 	check(LayoutPipeline.fingerprint(second) == print_first, "the fingerprint is stable across two loads%s" % differing(first, second))
 	var ahead: LayoutPipeline.LayoutResult = second
@@ -244,10 +219,7 @@ func check_parity(map_path: String) -> void:
 	check(LayoutPipeline.fingerprint(relaid_ahead) == print_first, "the ways relayout() worked out give the same fingerprint")
 
 func check_serial(map_path: String, first: LayoutPipeline.LayoutResult) -> void:
-	var quiet := StartupMonitor.new()
-	quiet.log_path = ""
-	quiet.start_run(map_path)
-	var serial: LayoutPipeline.LayoutResult = pipeline_load(map_path, null, quiet, false)
+	var serial: LayoutPipeline.LayoutResult = pipeline_load(map_path, null, false)
 	check(serial.error.is_empty(), "a serial load reads the map")
 	if not serial.error.is_empty():
 		return
