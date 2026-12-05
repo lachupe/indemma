@@ -37,6 +37,12 @@ DEVIATION_MARGIN = 3.0 / GRID   # the largest |incremental - cold| of one height
                                 # on the first solve (FEAT.518 probe): 15 one-room edits at most 3 steps, ten edits in a row at most 2
 SLOPE_MARGIN = 8.0 / SLOPE_GRID  # the same for a room plane's slope (same_planes_holding()): B2's one-room edit, incremental against cold, moved
                                 # two slopes by 7 steps of 1/8192 (under 2 mm over a room's half width), the heights by at most 2/1024
+STEP_BAND = DEVIATION_MARGIN    # the dead band round a step limit where a yes/no test picks which steps a later solve holds (story_enforce()'s
+                                # kept steps): a step within it of its limit is on the limit (kept), the same in every run; the first solve's
+                                # clamps leave many steps exactly at their limit, where the grid's step would flip the test (the user: "go
+                                # with bands"). Never round a continuous move (the clamps, the rivers' profile): a band there would add a jump
+STORY_WAKE = 1e-6               # the story's sweeps wake a room that moved more than this (story_solve()); at 1e-4 the sweeps stalled where the
+                                # wake stopped, and an edit's one grid step moved a statement's rooms by 0.5 (FEAT.518 probe, the bank edit)
 STOP = THRESHOLD / 16           # a local window's or a part's sweeps stop when no node moved by this much: the rest of the error is about
                                 # the last move times rate/(1 - rate), 4 here, so the stop is under a quarter of the grid step
 
@@ -339,6 +345,11 @@ def same_planes_holding(incremental, cold, margin=DEVIATION_MARGIN, slope_margin
         reports[part] = drift({i: v[k] for i, v in incremental.items()}, {i: v[k] for i, v in cold.items()},
                               margin if k == 0 else slope_margin, THRESHOLD if k == 0 else 1.0 / SLOPE_GRID)
     return all(r["one_side_only"] == 0 and r["over_margin"] == 0 for r in reports.values()), reports
+
+
+def near_tie(excess, band=STEP_BAND):
+    """A yes/no test against a limit within the dead band: |excess| (the value less its limit) no more than `band`."""
+    return abs(excess) <= band
 
 
 def parts(order, around):

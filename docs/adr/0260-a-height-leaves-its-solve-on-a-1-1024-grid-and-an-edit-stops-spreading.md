@@ -55,6 +55,13 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    h within DEVIATION_MARGIN and each slope within `SLOPE_MARGIN` (8/8192, measured on the planes workers' one-room edit). The
    stored state is unrounded: on the grid the slopes' rows leave a residue over their threshold in every room.
 
+7. **Ties (the user: the river profile "If the room has to be lower to let the river flow, it has to be lower"; step limits and
+   the story: "go with bands").** The river profile and the clamps are continuous (no band; rounding keeps order, so the grid never
+   makes a river rise). A yes/no test of a step against its limit has a dead band, `STEP_BAND` (= DEVIATION_MARGIN): a step within it
+   of its limit is on the limit and kept, the same in every run, and is listed as a near tie in the story's report. The story's sweeps
+   wake a room that moved more than `STORY_WAKE` (1e-6; at 1e-4 they stalled where the wake stopped and a one-step input moved a
+   statement's rooms by 0.5).
+
 ## Why
 The user's: the spread should stop "when changes drip below certain threshold" and the blast radius be "rational and small", so
 the change log shows what changed. The grid turns the last-bit tail into nothing and a far change into a rare one-step flip; the

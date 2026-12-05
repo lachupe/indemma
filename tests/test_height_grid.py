@@ -54,6 +54,19 @@ class Grid(unittest.TestCase):
             self.assertEqual(solver.grid_value(value), value)
             self.assertEqual(solver.grid_value(-value), -value)
 
+    def test_the_grid_keeps_order_so_no_river_rises_by_it(self):
+        """on_grid() never reverses two heights: a river room at or under the one upstream of it stays so (ADR 0260)."""
+        rng = random.Random(2)
+        for _ in range(5000):
+            up = rng.uniform(-20, 200)
+            down = up - rng.choice([0.0, rng.uniform(0, 1e-3), rng.uniform(0, 3)])
+            self.assertLessEqual(solver.grid_value(down), solver.grid_value(up))
+
+    def test_a_near_tie_is_inside_the_band(self):
+        self.assertTrue(solver.near_tie(solver.STEP_BAND))
+        self.assertTrue(solver.near_tie(-solver.STEP_BAND / 2))
+        self.assertFalse(solver.near_tie(solver.STEP_BAND * 1.01))
+
     def test_same_heights_is_a_compare_under_the_threshold(self):
         old = {"1": 10.0, "2": (3.0, 0.1, 0.0)}
         self.assertTrue(solver.same_heights(old, {"1": 10.0 + 0.4 * solver.THRESHOLD, "2": (3.0, 0.1 + 1e-6, 0.0)}))
