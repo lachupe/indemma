@@ -48,11 +48,20 @@ Rule test; tools/vertical_ways_census.py on the baked world; quick_gate.
   blend, -3.57 against the floor -4.6. Fix: mesh.way_floors(): over a way's footprint and WAY_APRON round it the ground's base is its own
   room's floor, easing back over WAY_LEVEL. Probe on the landed world's space:dunland: -4.57 at the arrow now.
 
+- After wide12bake (census over 6382f829c): arrow_buried 92; the floor rule cleared 60833 only. The census's measure was checked first
+  (the Coordinator): no face facing down lies between any buried arrow and the top over it, so no ceiling or plate above is counted; the
+  92 are real. 56 stand 0.1 to 0.9 under a rolled floor, 36 under the rock rim (2.2 to 2.9 over the floor).
+- Slice 3 (2026-12-05): the ways up the shell only seats (`seat_only`: placed by another rule, way_records.shell_spots()) were left out
+  of way_boxes(), so of stands_flat() and way_floors() too (since FIX.795 steps 1 and 2, no reason given): their ground rolled. Now in.
+  Estimate on the landed world with the change (floor_field at each arrow, <storage>/caves/wide6/probe_estimate.py): of the 75 buried ends
+  with a shell spot, 64 clear; 11 stand past the hollow in the rock (field > 0: 3160, 99388, 8595, 104828, 108048, 116782, 117166,
+  117169, 119374 up; 111037, 118674 down hidden). 18 more have no shell spot (ways down another rule placed).
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (Europe)
 Commit: wide7/caves-arrow (landed in wide11bake); slice 2 on wide12/caves-wayfloor.
 Implemented: the rim cut round a way down's arrow; a way's ground at its own room's floor (mesh.way_floors()).
 Validation: tests/test_cave_shell_ways.py (the new rule fails without the change); probe of 60833 as above.
-Next action: after the bake, the census's arrow_buried (how many of the other 92 were the blend) and a view of 60833.
+Next action: after the bake, the census (arrow_buried about 28); then the 11 arrows past the hollow (the hollow to reach a way's arrow) and the 18 with no shell spot.
 Blockers / unverified: none.
