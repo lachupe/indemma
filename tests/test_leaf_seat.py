@@ -109,7 +109,6 @@ class OpenLand(unittest.TestCase):
 
 
 class Owner(unittest.TestCase):
-    """face_walls() on made stage results: the model, the walled face, the T8 of an unlaid seat."""
 
     def test_a_model_owned_face_is_the_seat(self):
         res = passes(pieces={"a:east|": ["core", "core"]}, held={"b:west|": "model"})
@@ -142,7 +141,6 @@ class Owner(unittest.TestCase):
         self.assertEqual(unseated, [])
 
     def test_two_frames_each_face_laid_in_its_own(self):
-        # 8044 E (FIX.907's probe): a way between two frames, each face laid by its own pass; the face that lays is the seat
         res = passes(sides={"a:east|": {"blocker": "kit_wall", "family": "worked", "entrance": {}}})
         frame = passes(pieces={"b:west|": ["kit_wall", "kit_door"]})
         answers, unseated, unlaid = walls(res, framed=[frame])
@@ -157,7 +155,6 @@ class Owner(unittest.TestCase):
         self.assertEqual(unlaid, [(KEY, "seat unlaid")])
 
     def test_a_way_marking_another_rooms_wall_stands_in_that_wall(self):
-        # FIX.833 call A: the wall wins and the way is its marker; no seat course of its own is asked
         res = passes(pieces={"c:east|": ["core", "core"]}, held={KEY: "over_wall"}, over_wall={KEY: "c:east|"},
                      sides={KEY: {"enclosure": {"kind": "fence"}, "entrance": {}}, "c:east|": {"blocker": "drystone_wall"}})
         answers, unseated, unlaid = walls(res)
@@ -170,7 +167,7 @@ class Owner(unittest.TestCase):
         self.assertIsNone(answers[KEY]["hinge"])
         self.assertEqual((unseated, unlaid), ([], []))
         rec = {"entrance": {"type": "gap"}, "enclosure": {"kind": "fence", "run": {"to_corner": True}}}
-        self.assertFalse(fr.frame_stands(rec, []))      # frame_stands() unchanged: no course beside the way, no frame
+        self.assertFalse(fr.frame_stands(rec, []))
 
     def test_the_answers_fit_the_row_shape(self):
         res = passes(pieces={KEY: ["core"]}, sides={KEY: {"enclosure": {"kind": "fence"}}})
