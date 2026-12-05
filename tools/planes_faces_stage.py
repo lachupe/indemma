@@ -371,9 +371,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
     wdoc_today = pf.load_today(pc.keep)[1]
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
+    # FEAT.517/518: under the store the planes solve starts from the last one's state (bake/solve_pieces.py; stage 2 from stage 1's where
+    # it has none) and refines only round what moved; else cold
+    store_step = (keep or {}).get("store")
+    if store_step:
+        from bake import solve_pieces
+    stored = solve_pieces.load_planes(store_step, (keep or {}).get("base")) if store_step else None
     pc.global_planes.update(room_planes.solve(inputs, descs, pc.hold, pc.side_facts, say, water_levels=water_today,
                                                  orders=room_planes.story_orders(map_path, readings),
-                                                 hill_faces=hill_faces, canyon_walls=canyon_walls))
+                                                 hill_faces=hill_faces, canyon_walls=canyon_walls, stored=stored))
+    if store_step:
+        solve_pieces.put_planes(store_step, room_planes.solve.state)
     planes_rep = room_planes.solve.report
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],

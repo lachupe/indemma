@@ -110,17 +110,6 @@ def load_ctx(cls, args, folder):
     return ctx
 
 
-def stored_first_solve(run_path):
-    """The first solve's heights ({room: height}, on the grid) an earlier bake's solve snapshot in the run folder `run_path` holds, for the
-    incremental first solve (world_bake --heights-incremental, solver.local_solve()); None when it has none."""
-    folder = Run.open(run_path).folder("solve")
-    if folder is None:
-        return None
-    with open(os.path.join(folder, "ctx.pkl"), "rb") as handle:
-        fields = pickle.load(handle)
-    return (fields.get("solve") or {}).get("first_solve")
-
-
 class Pixels:
     """An image's pixel access (image.load()) that a snapshot can keep: it pickles as the image and reads the same values."""
 

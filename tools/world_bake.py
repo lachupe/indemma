@@ -311,8 +311,6 @@ def bake(argv, made):
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
-    parser.add_argument("--heights-incremental", default=None, metavar="RUN", help="the first solve from the heights the solve snapshot of the "
-                        "run folder RUN holds, relaxed only round what changed (bake/solver.py local_solve(), ADR 0260); default: cold, the whole map")
     parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: stage 2 read nothing that changed)")
     parser.add_argument("--force", action="store_true", help="--from-stage: run even when an input the snapshot was made from has changed (bake/manifest.py)")
     parser.add_argument("--status", nargs="?", const=os.path.join(PROJECT, "data", "world"), default=None, metavar="DIR",
@@ -634,11 +632,15 @@ def solve_stage(ctx):
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
-    stored_first = snapshots.stored_first_solve(args.heights_incremental) if args.heights_incremental else None
-    if args.heights_incremental and stored_first is None:
-        sys.exit("--heights-incremental: %s has no solve snapshot with the first solve's heights" % args.heights_incremental)
+    # FEAT.517/518: under the store (--tile-pieces) the real pass's first solve starts from the last one's (bake/solve_pieces.py) and relaxes
+    # only round what changed (solver.local_solve(), ADR 0260); a story trial pass and a bake without the store solve cold
+    from bake import solve_pieces
+    pieces_first = bool(getattr(args, "tile_pieces", None)) and not args.story_shifts_only
+    stored_first = solve_pieces.load_first() if pieces_first else None
     height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
                                                             stored_first=stored_first)
+    if pieces_first:
+        solve_pieces.put_first(solve["first_solve"])
     if solve["first_solve_local"] is not None:
         r = solve["first_solve_local"]
         log("  the first solve, incremental: %d rooms changed, a window of %d, %d rounds, %d sweeps (%.1fs)" % (r["seeds"], r["window"], r["rounds"], r["sweeps"], r["seconds"]))
