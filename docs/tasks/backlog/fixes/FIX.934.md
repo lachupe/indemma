@@ -94,3 +94,24 @@ model_door_check --seat-only on the trial world (MUME_WORLD_FINE=the storage scr
 Model-drawn by the table: 707:west|709:east PASS, 7298:north|99911:south PASS (the cabin's leaves move); 15689|15690 and 2224|2227 FAIL:
 walled (FIX.935's list) and secret on both faces (HouseDoor hands no leaf until the way is found, by design), so the state check reads none.
 118096:north (unsure, WayObject's leaf) still has the model's leaves moving too: a double door until the front is one decider's.
+
+Slice 1b (Cities worker, 2026-12-05, same branch): why 15689 S and 2224 S have no leaf the door state moves.
+- Read from code and data, then probed (one Godot on the trial world: MapBuildings.key_of(), the drawn MapRoof's named model, front, leaves). The front is not the cause: 15690 (Hidden
+  Camp) and 2227 (A Ruined Cottage) each have one way out (north, a hidden door); house_front() and MapRoof.entrance() pick it alike.
+- The cause is one step earlier, whether the house model stands at all, decided twice: the bake's EdgeTable.building_models()
+  (DoorLook.building_model() minus a lidless room) gives the way to the model; at run time the model stands only as a MapRoof lid's
+  named_model, and a lid exists only where MapBuildings.key_of() registers a building (encloses(), not lidless, not aloft, not streets,
+  sunk, under rock or ruined()). 2227's name says ruined: no lid, no model, no adopt_door(). 15690 is not enclosed (encloses() false: a camp whose
+  portal is a cave's mouth): no lid. The world faces show the miniatures' portal icons (a hut, a cave), not the house models.
+- Option (a) taken: both rows move to tests/model_door_waits.json section "FIX.934 slice 2" (shrink-only, WalledOnlyShrink); model_door_check
+  excuses them only while no leaf moves. Their leaves are not handed to WayObject in this slice: any rule for it in the bake would be a
+  third copy of MapBuildings.key_of(); the one decider is slice 2's.
+- Slice 2 (one decider for whether and where a house model stands): the bake's edge step asks MapBuildings (key_of(), and the front as
+  MapRoof.entrance() picks it, moved to shared) once and writes {rooms, model, front} per house; MapRoof reads that record instead of
+  key_of()+entrance() for a named model; bake/model_doors.py reads the same record (house_front() and its UNSURE deleted). Bigger than half a
+  day: the lid grouping is per drawn level and footprint (MapBuildings.on_level(), main_footprint()), the 125+ house models' walls and
+  pads move with it, and it needs an edge re-bake to verify.
+- 118096:north|118097:south (Log Collection Area, Village_Timber over 118095+118096, door ways out of both rooms): the bake says "unsure"
+  (WayObject's leaf), the run time's lid (Roof_118095, rooms 118096 then 118095) fronts the model north of 118096 and its own leaves move too: a double door. Slice 2 removes it.
+- 9083:north|9211:south (the hollow tree, space inside-the-belly-of-an-old-tree, leaf "roots"): no leaf node and no doorway measured on the
+  model, so no opening on the record; needs a doorway measure for leafless models (tools/model_doors.py) or a model request.

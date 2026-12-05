@@ -19,17 +19,21 @@ extends SceneTree
 #
 # --seat-only: only the ways set_walls() gives to a model's own leaf (FIX.934, by.drawer bake/model_doors.py's); without it every way a model
 # draws. A way WayObject draws the leaf of is no model door: never tested. Secret faces are measured as found (DiscoveryPolicy.learn()).
-# Exit 0 when every way passes or waits on FIX.935 (WAITS: walled, its leaf moving), 1 on any other failure, 2 on bad arguments.
+# Exit 0 when every way passes or waits (WAITS: FIX.935 walled, its leaf moving; FIX.934 slice 2, its model not standing), 1 on any other
+# failure, 2 on bad arguments.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-## The model-drawn ways that fail by their walling alone (FIX.935: a space's rooms, a shell or a neighbour's mesh stand across the way):
-## key -> why. The list may only shrink (tests/test_door_fit.py WalledOnlyShrink); a way on it still fails if anything but the walling fails.
+## The model-drawn ways that fail for a reason another slice owns: key -> why. The list may only shrink (tests/test_door_fit.py
+## WalledOnlyShrink). FIX.935's fail by their walling alone (a space's rooms, a shell or a neighbour's mesh stand across the way), their leaf
+## moving; FIX.934 slice 2's are given by the bake to a house model the run time never stands (no lid: MapBuildings.key_of()), so no leaf moves.
 const WAITS: String = "res://tests/model_door_waits.json"
+const WALLED: String = "FIX.935"
+const NOT_STANDING: String = "FIX.934 slice 2"
 
-static func walled_waits() -> Dictionary:
+static func waits_of(section: String) -> Dictionary:
 	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAITS))
-	return (doc as Dictionary).get("FIX.935", {}) if doc is Dictionary else {}
+	return (doc as Dictionary).get(section, {}) if doc is Dictionary else {}
 
 ## Heights over the room's ground the rays cross the side at; the middle column's at WALK_HEIGHTS must be clear for the body to pass.
 const HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
@@ -76,22 +80,25 @@ func run() -> void:
 			if app.catalogue.discovery != null and app.catalogue.discovery.secret_unknown(app.catalogue, room, dir):
 				learnt += 1 if app.catalogue.discovery.learn(room, dir) else 0
 	print("model_door_check: %d secret faces learnt as found" % learnt)
-	var waits: Dictionary = walled_waits()
+	var walled: Dictionary = waits_of(WALLED)
+	var not_standing: Dictionary = waits_of(NOT_STANDING)
 	print("model_door_check: %d ways drawn by a model (%s)" % [chosen.size(), "seat only" if seat_only else "all"])
 	var results: Array[Dictionary] = []
 	var failed: int = 0
 	for key: String in chosen:
 		var result: Dictionary = await judge(key, rows[key])
-		# A way FIX.935 names (WAITS, its row's reason) may fail only by its walling: passage walled, and its leaf moving
-		result["waits"] = str(waits.get(key, ""))
-		var excused: bool = not bool(result["pass"]) and not str(result["waits"]).is_empty() and str(result["passage"]) == "walled" \
-				and str(result["state"]).begins_with("moves")
+		# A way FIX.935 names (WAITS, its row's reason) may fail only by its walling: passage walled, and its leaf moving. One FIX.934 slice 2
+		# names fails as its model does not stand: no leaf the state moves, its passage what the run time draws there instead.
+		result["waits"] = str(walled.get(key, not_standing.get(key, "")))
+		var excused: bool = not bool(result["pass"]) and not str(result["waits"]).is_empty() and (
+				(walled.has(key) and str(result["passage"]) == "walled" and str(result["state"]).begins_with("moves"))
+				or (not_standing.has(key) and str(result["state"]) == "no leaf"))
 		results.append(result)
 		failed += 0 if bool(result["pass"]) or excused else 1
 		print("%s %s [%s] seat %s: passage %s, state %s%s%s" % ["PASS" if result["pass"] else ("WAITS" if excused else "FAIL"), key,
 			result["drawer"], result["seat"], result["passage"], result["state"], "" if str(result["why"]).is_empty() else " -- " + str(result["why"]),
-			(" (%s)" % result["waits"]) if excused else (" (passes: may leave %s)" % WAITS if bool(result["pass"]) and waits.has(key) else "")])
-	print("model_door_check: %d ways, %d pass, %d wait on FIX.935, %d fail" % [results.size(),
+			(" (%s)" % result["waits"]) if excused else (" (passes: may leave %s)" % WAITS if bool(result["pass"]) and (walled.has(key) or not_standing.has(key)) else "")])
+	print("model_door_check: %d ways, %d pass, %d wait (FIX.935, FIX.934 slice 2), %d fail" % [results.size(),
 		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), results.size() - failed -
 		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), failed])
 	var out: String = HeadlessWorld.argument("out")

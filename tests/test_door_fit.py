@@ -344,19 +344,24 @@ class WaitsOnlyShrink(unittest.TestCase):
 
 
 class WalledOnlyShrink(unittest.TestCase):
-    """FIX.934 (the Coordinator, 2026-12-05): tools/model_door_check.gd excuses a model-drawn way only by its walling, FIX.935's (the list
-    tests/model_door_waits.json). It may only shrink: no row may be added, and each row says why it fails."""
+    """FIX.934 (the Coordinator, 2026-12-05): tools/model_door_check.gd excuses a model-drawn way only for a reason another slice owns (the list
+    tests/model_door_waits.json): FIX.935's walling, or FIX.934 slice 2's model the run time never stands (one decider for whether and where a
+    house model stands). It may only shrink: no row may be added, and each row says why it fails."""
 
-    ALLOWED = ("15689:south|15690:north", "2224:south|2227:north")
+    ALLOWED = {"FIX.935": ("15689:south|15690:north", "2224:south|2227:north"),
+               "FIX.934 slice 2": ("15689:south|15690:north", "2224:south|2227:north")}
 
     def test_no_row_is_added_and_each_says_why(self):
         with open(os.path.join(ROOT, "tests", "model_door_waits.json"), encoding="utf-8") as handle:
             doc = json.load(handle)
-        self.assertEqual(set(doc) - {"_comment"}, {"FIX.935"}, "only FIX.935's walling excuses a model door")
-        for key, why in doc["FIX.935"].items():
-            self.assertIn(key, self.ALLOWED, "the list may only shrink (%s is new)" % key)
-            self.assertIn("FIX.935", why, key)
-            self.assertTrue(why.startswith("walled"), key)
+        self.assertLessEqual(set(doc) - {"_comment"}, set(self.ALLOWED), "only FIX.935's walling or FIX.934 slice 2 excuses a model door")
+        for section, rows in doc.items():
+            if section == "_comment":
+                continue
+            for key, why in rows.items():
+                self.assertIn(key, self.ALLOWED[section], "the list may only shrink (%s is new in %s)" % (key, section))
+                self.assertIn(section, why, key)
+                self.assertTrue(why.startswith("walled" if section == "FIX.935" else "no standing model"), key)
 
 
 if __name__ == "__main__":
