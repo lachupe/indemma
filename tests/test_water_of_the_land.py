@@ -24,8 +24,8 @@ class WaterOfTheLand(unittest.TestCase):
     rooms = {"1": room("A Gulf", "WATER", 0), "2": room("A Grotto", "SHALLOW", 3), "3": room("A House", "INDOORS", 6),
              "4": room("A Hidden River", "WATER", 9), "5": room("A Loft Pool", "WATER", 12)}
     realised = {"1": cell(0), "2": cell(3), "3": cell(6), "4": cell(9), "5": cell(12, storey=1)}
-    offsets = {"1": {"space": "a", "offset": 0, "lift": 0}, "2": {"space": "b", "offset": 1.238, "lift": 1.238}, "3": {"space": "c", "offset": 0, "lift": 0},
-               "4": {"space": "d", "offset": -7.667, "lift": -7.667}, "5": {"space": "e", "offset": 0, "lift": 0}}
+    offsets = {"1": {"space": "a", "lift": 0}, "2": {"space": "b", "lift": 1.238}, "3": {"space": "c", "lift": 0},
+               "4": {"space": "d", "lift": -7.667}, "5": {"space": "e", "lift": 0}}
 
     def test_only_water_on_its_ground_of_storey_zero_is_the_waters(self):
         self.assertEqual(fine.water_of_the_land(self.rooms, self.realised, self.offsets), {"1"})
@@ -48,7 +48,7 @@ class WaterOfTheLand(unittest.TestCase):
         for offset, moved in ((0, 1), (1.238, 0)):
             specs = [{"id": "1", "rect": (-0.5, -0.5, 1, 1), "f": 0.7, "words": False, "exits": {}},
                      {"id": "2", "rect": (0.5, -0.5, 1, 1), "f": 0.5, "words": False, "exits": {}}]
-            got = hand.water_floors(specs, rooms, {"1": cell(0)}, {}, set(), {"lakes": []}, [], offsets={"1": {"space": "a", "offset": offset, "lift": offset}})
+            got = hand.water_floors(specs, rooms, {"1": cell(0)}, {}, set(), {"lakes": []}, [], offsets={"1": {"space": "a", "lift": offset}})
             self.assertEqual(got, moved)
             self.assertEqual(specs[0]["f"] == specs[1]["f"], bool(moved))
 

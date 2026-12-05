@@ -1317,6 +1317,7 @@ func _portal_facts(edge: EdgeWay, into_space: Dictionary) -> Dictionary:
 	model.merge(DoorLook.mouth_facts(catalogue, layout, record, room, direction, way_out, inside if front_way else into, _closure))
 	model["hand"] = DoorLook.hand_mouth(str(space), room, direction)      # the hand's site picks the mouth (instances_hand.json: 4957's hump)
 	model["seed"] = SpaceSchema.seed_of(layout, str(space))      # what its look's piece is picked by (DoorLook.pick_piece(), FIX.797 step 3d)
+	model["storeys"] = int(record.get("storeys", 0))      # the storeys its piece may stand (DoorLook.fitting(), FIX.797 step 3)
 	# The way-in piece's facts (DoorLook.piece_of()): the Portal's look, who drew it and its icon, and the room entered: dug, under rock.
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	model.merge({"look": str(into_space.get("look", "")), "by": str(into_space.get("by", "")), "way_icon": str(into_space.get("icon", "")),

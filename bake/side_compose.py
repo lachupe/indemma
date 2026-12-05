@@ -813,17 +813,14 @@ def void_way(e):
     """Edge `e` as the side stage lays it: a void face with an exit there (an exit to no room of the map, `unmapped`: the edge table's one VOID
     with an exit, FIX.833) is a way of its one face, an opening at its window (WaySides' row; the drawer, WayObject, already draws it a way),
     its closure laid either side of it, never the face's closure run whole over the exit nor the face left bare (FIX.833 hole 2c: held open
-    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face gets the doorway KitFace.doorway() gives a doorless way in
-    that wall (its family's, no piece: side_kits.doorless() makes it the kit's arch where the kit has one, else the gap with its half walls),
-    as any kit way's: the edge bake gives a void no `doorway`, and kit_edge() lays a way through a kit wall only with one (the catacombs' 95233
-    north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). The one rule: compose() and the side stage (side_pieces.stage(),
+    whole, 48 kit walls of frames and 122 land sides lost every piece). A kit face's doorway is the edge bake's (KitFace.annotate() decides a void
+    way's as an opening's, its arch KitFace.way_piece()'s), as any kit way's: kit_edge() lays a way through a kit wall only with one (the
+    catacombs' 95233 north, the Last Bridge fortress's 123186 north, the study of 2026-11-11). w7a: this made up a doorway with no `arch` of its
+    own, and the way stayed a gap where its kit has an arch. The one rule: compose() and the side stage (side_pieces.stage(),
     side_frames.lay_storey()) both ask it."""
     if e.get("kind") != "void" or e.get("b") or not e.get("exit_a"):
         return e
-    way = dict(e, kind="opening")
-    if e.get("kit_a") and not e.get("doorway"):
-        way["doorway"] = {"piece": "", "file": "", "family": sk.family_of([e["kit_a"]]), "kit": str(e.get("side_kit") or "")}
-    return way
+    return dict(e, kind="opening")
 
 
 def compose(world, edges):

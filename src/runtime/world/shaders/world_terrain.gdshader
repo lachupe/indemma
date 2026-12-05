@@ -204,6 +204,37 @@ uniform vec4 bake_rect_0 = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 bake_rect_1 = vec4(0.0, 0.0, 1.0, 1.0);
 uniform vec4 bake_rect_2 = vec4(0.0, 0.0, 1.0, 1.0);
 #endif
+// The land's cuts (WorldTerrain.set_cuts(), the one owner; ADR 0247): rectangles in the world (min x, min z, max x, max z), the
+// land discarded inside. `land_cut_round` per cut: 0 a sharp rectangle (a room's plate drawn off its cells), else the share of
+// the rectangle's smaller half its corners are rounded by, its edge wandering inward by the noise (a way down's opening: no
+// straight lines in nature), never past the rectangle, so the well's lining under it is all that shows.
+uniform vec4 land_cuts[16];
+uniform float land_cut_round[16];
+uniform int land_cut_count = 0;
+
+bool in_land_cut(vec2 p) {
+	for (int i = 0; i < land_cut_count; i++) {
+		vec4 r = land_cuts[i];
+		if (p.x <= r.x || p.y <= r.y || p.x >= r.z || p.y >= r.w) {
+			continue;
+		}
+		float round_by = land_cut_round[i];
+		if (round_by <= 0.0) {
+			return true;
+		}
+		vec2 half_size = (r.zw - r.xy) * 0.5;
+		float small = min(half_size.x, half_size.y);
+		float radius = round_by * small;
+		vec2 q = abs(p - (r.xy + r.zw) * 0.5) - half_size + radius;
+		float inside = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
+		float wander = textureLod(noise_map, p / 1.7, 0.0).a * 0.18 * small;
+		if (inside + wander < 0.0) {
+			return true;
+		}
+	}
+	return false;
+}
+
 varying vec2 world_xz;
 varying vec3 world_at;
 varying float ground;
@@ -1396,6 +1427,11 @@ void fragment() {
 	if (inner.z > inner.x && world_xz.x > inner.x && world_xz.x < inner.z && world_xz.y > inner.y && world_xz.y < inner.w) {
 		discard;
 	}
+#ifndef LAND_BAKE
+	if (land_cut_count > 0 && in_land_cut(world_xz)) {
+		discard;
+	}
+#endif
 	vec2 uv = world_uv(world_xz);
 	// The land gives way to the rooms' rectangles exactly: the point's own texel of the mask, unfiltered -- the rooms
 	// built in detail (built_in_detail()); the others it draws, as ground in their colours (FIX.22).

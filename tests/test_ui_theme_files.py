@@ -179,6 +179,20 @@ class TheFiles(unittest.TestCase):
         self.assertEqual(self.files[DEFAULT]["label"], "Claude")
         self.assertNotIn("extends", self.files[DEFAULT], "the default stands alone")
 
+    def test_room_tints_are_the_mappers_defaults(self):
+        """The minimap's dark and no-sundeath tints are MMapper's own defaults (configuration.cpp DEFAULT_DARK_COLOR,
+        DEFAULT_NO_SUNDEATH_COLOR), opaque, in every theme that sets them; the glyph code multiplies them over the
+        square and lets dark win (MapInfoGlyphs.room_tint)."""
+        for name, theme in self.files.items():
+            for token, wanted in (("map_info_dark", "#A19494"), ("map_info_nosun", "#D4C7C7")):
+                if token in theme.get("tokens", {}):
+                    got = parse_colour(theme["tokens"][token])
+                    self.assertEqual(got, parse_colour(wanted), (name, token))
+        self.assertIn("map_info_dark", self.files[DEFAULT]["tokens"])
+        with open(os.path.join(ROOT, "src", "runtime", "hud", "map_info_glyphs.gd"), encoding="utf-8") as handle:
+            src = handle.read()
+        self.assertIn('return &"dark" if dark else (&"nosun" if nosun else &"")', src, "dark wins over no-sundeath")
+
     def test_every_file_has_every_token_and_no_other(self):
         for name, data in self.files.items():
             with self.subTest(theme=name):

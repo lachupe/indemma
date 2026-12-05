@@ -238,5 +238,58 @@ class RealWorld(unittest.TestCase):
                 self.assertEqual(piece, p.get("entrance_piece"), "the edge bake's pick, read and never picked again")
 
 
+
+# The looks DoorLook.house_look() and entrance_model() give a house or a hut (a building a place's storeys must fit; towers, gates, arches,
+# ruins and trees stand by their own rules).
+HOUSE_LOOKS = ("cottage", "named_house", "inn", "cabin", "elven_house", "hobbit_house", "smial", "farm", "barn", "boathouse", "mill", "tent",
+               "shelter", "dunland_house", "ruined_house")
+
+
+class Storeys(unittest.TestCase):
+    """FIX.797 step 3: "A one-room, one-level place cannot take a piece of more than one storey" (REQ-51's five-storey house on the
+    one-storey Bee-keeper's Abode). DoorLook.fitting() and its mirror model_pool.fitting(): a place takes pieces of no more storeys than
+    it has, else the lowest of its look (named on the portal as `entrance_fallback`, never nothing)."""
+
+    RECS = {"low": {"entrance": {"looks": ["cottage"], "storeys": 1}}, "mid": {"entrance": {"looks": ["cottage"], "storeys": 2}},
+            "tall": {"entrance": {"looks": ["cottage"], "storeys": 3}}, "bare": {"entrance": {"looks": ["cottage"]}},
+            "two": {"entrance": {"looks": ["inn"], "storeys": 2}}, "two_b": {"entrance": {"looks": ["inn"], "storeys": 2}},
+            "three": {"entrance": {"looks": ["inn"], "storeys": 3}}}
+
+    def test_a_place_takes_no_piece_taller_in_storeys(self):
+        pool = ["bare", "low", "mid", "tall"]
+        self.assertEqual(model_pool.fitting(pool, 1, self.RECS), ["bare", "low"])
+        self.assertEqual(model_pool.fitting(pool, 2, self.RECS), ["bare", "low", "mid"])
+        self.assertEqual(model_pool.fitting(pool, 5, self.RECS), pool)
+
+    def test_unknown_storeys_keep_the_whole_pool(self):
+        self.assertEqual(model_pool.fitting(["low", "tall"], 0, self.RECS), ["low", "tall"])
+
+    def test_where_none_fits_the_lowest_stand_never_none(self):
+        self.assertEqual(model_pool.fitting(["two", "two_b", "three"], 1, self.RECS), ["two", "two_b"])
+        self.assertEqual(model_pool.fitting([], 1, self.RECS), [])
+
+    def test_every_chosen_piece_fits_or_is_the_lowest(self):
+        pool = ["bare", "low", "mid", "tall", "two", "three"]
+        for storeys in range(1, 5):
+            for key in ("a", "b", "c", "d", "e"):
+                piece = model_pool.pool_pick(model_pool.fitting(pool, storeys, self.RECS), key)
+                least = min(model_pool.piece_storeys(p, self.RECS) for p in pool)
+                self.assertLessEqual(model_pool.piece_storeys(piece, self.RECS), max(storeys, least), (storeys, key, piece))
+
+    def test_every_house_looks_piece_says_its_storeys(self):
+        recs = model_pool.records()
+        missing = sorted(name for name, rec in recs.items() if set((rec.get("entrance") or {}).get("looks") or ()) & set(HOUSE_LOOKS)
+                         and not isinstance((rec.get("entrance") or {}).get("storeys"), int))
+        self.assertEqual(missing, [], "a building piece is matched on its storeys (data/props/imported_pieces.json entrance.storeys)")
+
+    def test_a_one_storey_place_of_a_house_look_has_a_one_storey_piece_or_names_the_fallback(self):
+        # the looks a one-level house can take: each holds a one-storey piece, or its fallback is one of a known few (a mill, an inn,
+        # a ruined tall house: model requests, not silent swaps)
+        recs = model_pool.records()
+        none_low = sorted(look for look in HOUSE_LOOKS
+                          if model_pool.pieces_of(look) and min(model_pool.piece_storeys(p, recs) for p in model_pool.pieces_of(look)) > 1)
+        self.assertLessEqual(set(none_low), {"inn", "mill"}, "looks with no one-storey piece (a model request each): %s" % none_low)
+
+
 if __name__ == "__main__":
     unittest.main()

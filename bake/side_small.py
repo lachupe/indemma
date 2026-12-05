@@ -1027,15 +1027,6 @@ def settle(P, g, rec, laid, kind, ground, counts):
     return [], "land" if P.sb.land_closes(P, g, ground) else "water" if P.sw.wholly_wet(g, ground) else "small_room"
 
 
-def twins_held(world, sides, by_key, city, pieces, lone=None):
-    """K2: an edge on a side another edge already owns (side_compose's `same_as`: two rooms on one line) shows its twin's pieces: {key: "twin"}, or
-    the pieces of its twin's faced wall laid alone (`lone`: {key laid: its edge}, S4 B2). Not a tree room's: its own canopy keeps its side (the
-    twin's pieces stand on the ground under it)."""
-    walls = {edge for key, edge in (lone or {}).items() if pieces.get(key)}
-    return {k: "twin" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in city and (pieces.get(rec["same_as"]) or rec["same_as"] in walls)
-            and not up_tree(world, by_key[k])}
-
-
 def up_tree(world, e):
     """Whether a face of edge `e` is a room up a tree (side_canopy's aloft rooms: found.json bake.aloft, RoomFacts.canopy_of())."""
     aloft = world.get("aloft")

@@ -1,0 +1,4 @@
+{
+ "what": "Files under tools/ and tests/ that await RenderingServer.frame_post_draw without asking HeadlessWorld.require_drawing() first (tests/test_drawn_frames.py; FIX.913: a --headless capture waited for a frame that never comes). Only falls: lower it in the branch that guards a file; never raise it without the user's word. Started 2026-12-04 at 34 (tools/hud_capture.gd guarded).",
+ "ceiling": 34
+}

@@ -66,6 +66,22 @@ func language() -> void:
 	var alt_down: InputEventKey = down("Alt")
 	alt_down.alt_pressed = true
 	check(alt != null and alt.matches(alt_down) and alt.matches(alt_up), "Alt alone is a key: its press and its release")
+	# A modifier is named in the files' words on every system, whatever Godot calls it there (FIX.912: on macOS Alt is
+	# "Option" to Godot, so a bare `Alt` was no key and the shipped bindings lost the peeks and the ghost's way home).
+	for code: Key in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
+		var named: String = InputBindings.key_name(code)
+		check(InputBindings.keycode_named(named) == code and InputBindings.parse(named) != null
+			and InputBindings.parse(named).text == named and InputBindings.parse("release:" + named) != null,
+			"%s alone is a key under its own name, and its release" % named)
+	check(InputBindings.parse("Option+Keypad 8") != null and InputBindings.parse("Option+Keypad 8").text == InputBindings.parse("Alt+Keypad 8").text
+		and InputBindings.parse("Command+T") != null and InputBindings.parse("Command+T").text == "Meta+T"
+		and InputBindings.parse("Option") != null and InputBindings.parse("Option").text == "Alt",
+		"the system's own words for a modifier are read as the files' (Option is Alt, Command is Meta)")
+	# Every line of every shipped profile file is taken: no binding, alias or button the game ships is refused.
+	for path: String in shipped_profile_files("res://data/profiles"):
+		var shipped := InputProfile.new()
+		var refused: PackedStringArray = shipped.read_text(FileAccess.get_file_as_string(path), path.get_file())
+		check(refused.is_empty(), "%s: every line is taken: %s" % [path, refused])
 	# #list and #cycle lines parse (slice 2 gives them their use).
 	var file := InputProfile.new()
 	var errors: PackedStringArray = file.read_text("#list view=world, log, transcript\n#bind Ctrl+T=#cycle view\n#bind hold:Alt=#hints\n#bind release:Alt=#ghost home\n", "test")
@@ -84,6 +100,16 @@ func language() -> void:
 	check(resolver.press_binding(InputBindings.PLAY, down("W")) == {"command": "south", "when": "press"}
 		and resolver.release_command(InputBindings.PLAY, down("W")) == "say up" and resolver.command_for(InputBindings.PLAY, down("W")) == "south",
 		"press:W takes W's press slot; its release slot stays: %s" % [resolver.press_binding(InputBindings.PLAY, down("W"))])
+
+## The profile files the game ships (.txt under data/profiles, the presets and includes among them).
+func shipped_profile_files(folder: String) -> Array[String]:
+	var found: Array[String] = []
+	for sub: String in DirAccess.get_directories_at(folder):
+		found.append_array(shipped_profile_files(folder.path_join(sub)))
+	for file: String in DirAccess.get_files_at(folder):
+		if file.get_extension() == "txt":
+			found.append(folder.path_join(file))
+	return found
 
 ## The resolver of the pure checks: W, E, D, Q, A walk, two combos, the event words.
 func resolver_of(lines: String) -> InputBindings:

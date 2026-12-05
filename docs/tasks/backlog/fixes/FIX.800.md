@@ -211,3 +211,15 @@ two together. The game's sky copies, B: WallKitRule.roofed(), RoomProps.applies(
 terrain, so they ask terrain_sky(), with the same answer as before. KitWarmer asks roofed() with the room's patch. PathRules.under_cover()
 asks the room's sky (RoomSky), plus UNDERWATER: the 147 INDOORS/TUNNEL/CAVERN rooms the rule opens are no longer under cover there.
 SpaceRulesFinds asks terrain_sky() plus UNDERWATER. Still known: room_props BUILT, which is a C question (terrain.class).
+
+### Step 8 (worker, 2026-12-04)
+
+Switched (on wide5/ui-fixes, over FIX.798 step 4): bake/spaces.py's rect_of() is deleted (the same rule as rect_points.rect_of(): rects
+are float tuples of four, the own cell otherwise); its importers (tools/world_bake.py, bake/fine.py, fine_stage.py, hand.py, set_in.py,
+surface_io.py, rect_points.world_room_cells(), tests/test_bake_rules.py) import bake.rect_points. bake/spaces.py imports the name back
+for its own reads and for bake/story.py and bake/settle.py, which another session writes tonight: move those two imports to
+bake.rect_points, then drop the name from spaces.py. Three were other questions, renamed, not deleted: bake/reach.py rect_of(entry) is
+a hand layer entry's cell box [x0, y0, x1, y1] from `at`/`radius` or `points`/`width` (entry_box()); bake/ctx.py cell_of(i, j) is a fine
+point's place in cells, pt_of()'s inverse (point_cell(), seven bake importers and water_bake's S.cell_of); tools/river_ends.py
+cell_of(grid, target, near) is the warp's inverse search, km to cells (cell_at_km()). Still `known` in room.rect_python: bake/city_ring.py
+and bake/side_frames.py rect_of(), tools/place_walls_census.py cell_of() (another session's files tonight).
