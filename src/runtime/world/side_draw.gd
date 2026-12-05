@@ -222,13 +222,29 @@ func _process(_delta: float) -> void:
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
-			if fade != null and is_instance_valid(fade.last_camera):
-				if SideKitDraw.fade(built, fade.last_camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms):
-					fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
-			if window.catalogue.rooms.has(window.current):
-				SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)
+			var camera: Camera3D = fade.last_camera if fade != null and is_instance_valid(fade.last_camera) else null
+			var key: Array = fade_key(camera, fade.last_focus if camera != null else Vector3.ZERO, window.transparent_walls, here, window.current)
+			if key != _fade_key:
+				_fade_key = key
+				if camera != null:
+					if SideKitDraw.fade(built, camera, fade.last_focus, window.transparent_walls, fade.kit_faded_rooms):
+						fade.kit_walls_changed()   # a room's kit wall faded or came back: its lid is looked at again
+				if window.catalogue.rooms.has(window.current):
+					SideKitDraw.fade_over(built, window.to_global(here))   # a gate tower the body stands in (FIX.540)
 			FrameBudget.end(&"side_draw.fade")
 	FrameBudget.end(&"side_draw")
+
+## What the kit walls were last faded for (fade_key()): while it stays the same nothing is looked at again, so that a
+## still view does not walk every wall of every tile each frame (PERF.53: a still frame's work on the user's machine).
+var _fade_key: Array = []
+## Counts every tile built or freed: a part of fade_key(), as a tile replaced under the same key is new walls.
+var _tiles_version: int = 0
+
+## What the walls' fade depends on: the camera's place and lens, the body's point and room, the see-through switch,
+## the frame, storeys and origin drawn, and the tiles built.
+func fade_key(camera: Camera3D, focus: Vector3, transparent: bool, here: Vector3, room: String) -> Array:
+	var lens: Array = [camera.global_transform, camera.projection, camera.size, camera.fov] if camera != null else []
+	return [lens, focus, transparent, here, room, _frame, _storeys, _origin, _tiles_version]
 
 ## The frame drawn and its storeys: the tiles of that frame and of those storeys show, every other tile built stays hidden. The world is
 ## frame 0: its land's storey 0 and a storey off it (a cellar, a cave under the land, an attic: FEAT.67 S4 B2) while the window draws them
@@ -560,6 +576,7 @@ func free_tile(tile: Vector4i) -> void:
 			if attached != null and attached.wall_fade != null:
 				SideKitDraw.count_faded(holder, false, attached.wall_fade.kit_faded_rooms)   # its rooms' faded walls go with it
 	built.erase(tile)
+	_tiles_version += 1
 	_shown.erase(tile)
 	_rebuild.erase(tile)
 	remove_child(node)
@@ -885,6 +902,7 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 	add_child(node)
 	FrameBudget.end(&"side_draw.add")
 	built[tile] = node
+	_tiles_version += 1
 
 ## The earth bank records round tile `tile` that show (shows(), main thread): those of the tile and its eight neighbours, [Vector2i tile, record]
 ## each, for pose_tile()'s bank (bank_of()).
