@@ -48,7 +48,7 @@ func run() -> void:
 		same(twin, parsed, name, diffs)
 		check(diffs.is_empty(), "%s: the twin is what JSON.parse gives (%s)" % [name, "; ".join(diffs.slice(0, 5)) if not diffs.is_empty() else "equal"])
 		print("  %s: JSON parse %.0f ms, twin read %.0f ms%s" % [name, parse_ms, read_ms,
-			", %d numbers past Godot's JSON parse's 17 digits (the twin holds the bake's exact value)" % _ulp_off if _ulp_off > 0 else ""])
+			", %d numbers past the 17 digits Godot's JSON parse keeps (the twin holds the bake's exact value)" % _ulp_off if _ulp_off > 0 else ""])
 		_ulp_off = 0
 		compared += 1
 	print("  %d files: JSON parse %.0f ms, twin read %.0f ms in all" % [compared, json_ms, twin_ms])
@@ -69,7 +69,7 @@ func run() -> void:
 
 var failed: bool = false
 
-## Floats a twin holds a few units in the last place from Godot's JSON parse of the same text (same()).
+## Floats where Godot's JSON parse of the same text dropped digits past the 17th (same()).
 static var _ulp_off: int = 0
 
 ## Type and value, key by key and item by item; floats exactly, but where Godot's own parse drops digits past the 17th.
@@ -101,10 +101,10 @@ static func same(a: Variant, b: Variant, at: String, diffs: Array[String]) -> vo
 		var fa: float = a
 		var fb: float = b
 		if not (fa == fb or (is_nan(fa) and is_nan(fb))):
-			if absf(fa - fb) <= 1.0e-14 * absf(fa):
-				# Godot's JSON parse keeps about 17 significant digits (core/io/json.cpp: String::to_float, the built-in strtod):
-				# a number written with more (0.000995635986328125, a float32 value printed whole, in ways.json.gz) comes out a
-				# few units in the last place off. The twin holds the value the bake wrote, Python's correctly rounded parse
+			if absf(fa - fb) <= maxf(1.0e-17, 1.0e-15 * absf(fa)):
+				# Godot's JSON parse keeps about 17 digits, the zeros after the point counted (core/io/json.cpp: String::to_float):
+				# a number written with more (0.000661849975585938, a float32 value printed whole, in ways.json.gz) loses its last
+				# digits (0.00066184997558593). The twin holds the value the bake wrote, Python's correctly rounded parse
 				# (bake/godot_variant.py check holds it so); here it is counted and said, any larger difference fails.
 				_ulp_off += 1
 				return
