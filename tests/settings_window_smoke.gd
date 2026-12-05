@@ -81,19 +81,20 @@ func run() -> void:
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
 	check(window.visible and window.current() == SettingsWindow.INTERFACE, "opens on the tab asked for")
-	# The categories (FEAT.432): a rail of the seven beside the page where the window is wide, the tab bar hidden.
-	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
-		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
-	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
+	# The categories as tabs along the top (ADR 0263; the user, 2026-12-05: "Shall we go back to tabs above?" - "Yes").
+	check(window.tabs.tabs_visible and window.tabs.get_tab_bar().is_visible_in_tree()
+		and window.tabs.get_tab_count() == SettingsWindow.TABS.size(), "the seven categories are tabs along the top")
+	check(window.tabs.get_tab_bar().current_tab == SettingsWindow.TABS.find(SettingsWindow.INTERFACE), "the tab bar marks the category shown")
+	check(window.tabs.get_tab_bar().get_global_rect().end.y <= window.tabs.get_current_tab_control().get_global_rect().position.y + 1.0,
+		"the tabs stand above the page")
 	await process_frame
 	var interface_rect: Rect2 = window.get_rect()
-	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
+	window.tabs.current_tab = SettingsWindow.TABS.find(SettingsWindow.COMFORT)
 	await process_frame
 	await process_frame
 	check(window.get_rect().is_equal_approx(interface_rect), "the window keeps its size and place across categories: %s, was %s"
 		% [window.get_rect(), interface_rect])
-	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
-		"a rail button shows its category, and the selector follows")
+	check(window.current() == SettingsWindow.COMFORT, "a tab shows its category")
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	# ST1: the Workspace class's width within the region, from its top left; short pages leave the rest to the game.
@@ -107,29 +108,28 @@ func run() -> void:
 	window.place()
 	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["preferred"]),
 		"a wide region does not stretch it past the class's preferred width: %s" % window.size)
-	# Narrow: the selector in place of the rail; each page keeps its place (its own scroll) when another is shown.
+	# Narrow: the tabs still along the top; each page keeps its place (its own scroll) when another is shown.
 	region_now[0] = Rect2(400, 40, 600, 300)
 	window.place()
 	await process_frame
-	check(window.selector.visible and not window.rail.visible, "a narrow window shows the category selector instead")
+	check(window.tabs.tabs_visible, "a narrow window keeps the tabs along the top")
 	var page_scroll := window.tabs.get_node(NodePath(SettingsWindow.INTERFACE)) as ScrollContainer
 	page_scroll.custom_minimum_size = Vector2.ZERO
 	await process_frame
 	var most: int = int(page_scroll.get_v_scroll_bar().max_value - page_scroll.get_v_scroll_bar().page)
 	page_scroll.scroll_vertical = mini(40, most)
 	var kept: int = page_scroll.scroll_vertical
-	window.selector.select(SettingsWindow.TABS.find(SettingsWindow.DATA))
-	window.selector.item_selected.emit(SettingsWindow.TABS.find(SettingsWindow.DATA))
+	window.tabs.current_tab = SettingsWindow.TABS.find(SettingsWindow.DATA)
 	await process_frame
-	check(window.current() == SettingsWindow.DATA, "the selector shows its category")
+	check(window.current() == SettingsWindow.DATA, "the tab shows its category")
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	check(page_scroll.scroll_vertical == kept, "the page kept its place: %d, was %d" % [page_scroll.scroll_vertical, kept])
-	# At 1280 wide the region beside the room panel is about 750: the rail stands there, every category in sight.
+	# At 1280 wide the region beside the room panel is about 750: the tabs along the top there too.
 	region_now[0] = Rect2(528, 40, 750, 900)
 	window.place()
 	await process_frame
-	check(window.rail.visible and not window.selector.visible, "a 1280-wide screen's region shows the category rail")
+	check(window.tabs.tabs_visible, "a 1280-wide screen's region shows the tabs along the top")
 	# The rule: every page's control column stands at one x (pages with keys, pages without, a page of its own rows).
 	var cell_x: Dictionary[String, float] = {}
 	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.LOG, &""]]:

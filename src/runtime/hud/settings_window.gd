@@ -22,11 +22,11 @@ extends PanelContainer
 # and Transcript pages draw their rows with the same row() and group_heading(), so a setting looks one way in every
 # tab. Every change applies at once unless its note says when it does.
 #
-# The categories (FEAT.432, the dialogs review pages 2 and 6): a rail of the seven at a reserved width left of the page,
-# a rule between them, where the region is at least RAIL_WINDOW wide, else one compact selector above it; the shown
-# category is "on" (an `accent` edge and `title` words, and a 2 px `accent` bar at its left, as a picked row has: ST4).
-# The title and × stay, and each page scrolls on its own and keeps its place when another is shown (its own
-# ScrollContainer in the TabContainer, whose tab bar is hidden).
+# The categories: the seven as tabs along the top at every width, the TabContainer's own tab bar (themed by UiTheme), the
+# page under it the window's full width (ADR 0263; the user, 2026-12-05: "Where did the tabs go from the graphics and
+# settiongs? This takes too much horizontal space? Shall we go back to tabs above?" - "Yes"; it replaces FEAT.432's
+# rail and compact selector). The title and × stay, and each page scrolls on its own and keeps its place when another
+# is shown (its own ScrollContainer in the TabContainer).
 #
 # Its size (ST1, the guide's 8.2): the Workspace class's width (WindowPlace.class_width()), within the region given
 # (`region`: the HUD's settings_region(), right of the room info panel, which no window covers), and as tall as its
@@ -52,11 +52,6 @@ const ROW_MOST: float = 560.0
 const WORDS_LEAST: float = 130.0
 const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
-## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
-## 1280 wide the region beside the room panel is about 750, and the rail stands there (the 2026-12-03 picture verdict:
-## the selector hid every category behind a click, where the old window showed them all as tabs).
-const RAIL_WIDTH: float = 144.0
-const RAIL_WINDOW: float = 640.0
 ## The window's size class (guide 8.2).
 const SIZE_CLASS: StringName = &"workspace"
 const REFRESH_SECONDS: float = 0.5
@@ -94,11 +89,6 @@ var region: Callable
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var tabs := TabContainer.new()
-## The categories (FEAT.432): the rail's buttons by tab, and the narrow window's selector.
-var rail := VBoxContainer.new()
-var rail_rule: Control = HudStyle.rule(true)
-var rail_buttons: Dictionary[String, Button] = {}
-var selector := OptionButton.new()
 var body := HBoxContainer.new()
 ## The embedded pages by tab.
 var pages: Dictionary[String, Control] = {}
@@ -133,33 +123,11 @@ func _init() -> void:
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(tabs)
 	tabs.get_tab_bar().focus_mode = Control.FOCUS_NONE
-	tabs.tabs_visible = false
-	selector.name = "CategorySelector"
-	selector.visible = false
-	HudStyle.keep_keys_away(selector)
-	frame.add_child(selector)
+	tabs.tabs_visible = true
 	body.name = "Body"
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	frame.add_child(body)
-	rail.name = "CategoryRail"
-	rail.custom_minimum_size.x = RAIL_WIDTH
-	rail.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
-	body.add_child(rail)
-	rail_rule.name = "RailRule"
-	body.add_child(rail_rule)
-	var group := ButtonGroup.new()
-	for tab: String in TABS:
-		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
-		button.name = tab
-		button.toggle_mode = true
-		button.button_group = group
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		mark_on(button)
-		rail.add_child(button)
-		rail_buttons[tab] = button
-		selector.add_item(tab)
-	selector.item_selected.connect(func(index: int) -> void: show_category(TABS[index]))
 	body.add_child(tabs)
 	for tab: String in TABS:
 		var scroll := ScrollContainer.new()
@@ -174,18 +142,8 @@ func _init() -> void:
 		tabs.add_child(scroll)
 		_boxes[tab] = box
 	tabs.tab_changed.connect(func(_index: int) -> void:
-		mark_category()
 		if visible:
 			show_tab_content())
-	mark_category()
-
-## The rail's "on" mark (ST4, guide 5.1 and 9.3): a 2 px `accent` bar at the left of the shown category's button, over
-## the theme's on look (its `accent` edge and `title` words).
-static func mark_on(button: Button) -> void:
-	button.draw.connect(func() -> void:
-		if button.button_pressed:
-			button.draw_rect(Rect2(0.0, 0.0, 2.0, button.size.y), HudStyle.ink(button, &"accent")))
-	button.toggled.connect(func(_on: bool) -> void: button.queue_redraw())
 
 ## One settings row (ST2): `words` left at SMALL, `control` right-aligned in the one control column (a drop-down fills
 ## it), `key` at the far right in TINY dim (its column kept on every row, keys or none), `note` under the words
@@ -316,27 +274,10 @@ func toggle(tab: String) -> void:
 func close() -> void:
 	visible = false
 
-## Shows category `tab` (the rail or the selector).
+## Shows category `tab` (as its tab does).
 func show_category(tab: String) -> void:
 	if tab in TABS:
 		tabs.current_tab = TABS.find(tab)
-
-## The rail and the selector mark the tab in front.
-func mark_category() -> void:
-	var tab: String = current()
-	if rail_buttons.has(tab):
-		rail_buttons[tab].set_pressed_no_signal(true)
-		for button: Button in rail_buttons.values():
-			button.queue_redraw()
-	selector.select(TABS.find(tab))
-
-## The rail where the region given is wide enough, else the selector (FEAT.432). The region, not the window: the rail
-## itself holds the window wider than a narrow region.
-func fit_categories(width: float) -> void:
-	var wide: bool = width >= RAIL_WINDOW
-	rail.visible = wide
-	rail_rule.visible = wide
-	selector.visible = not wide
 
 ## The tab in front.
 func current() -> String:
@@ -350,7 +291,6 @@ func place() -> void:
 	var area: Rect2 = region.call() if region.is_valid() else Rect2()
 	if area.size.x < 120.0 or area.size.y < 80.0:
 		area = get_viewport_rect()
-	fit_categories(area.size.x)
 	HudStyle.window_type(self)
 	var width: float = minf(WindowPlace.class_width(SIZE_CLASS, area.size), area.size.x)
 	fit_rows(width)
@@ -361,8 +301,8 @@ func place() -> void:
 	for tab: String in TABS:
 		if _boxes.get(tab) is WindowColumns:
 			pages_now.append(_boxes[tab] as WindowColumns)
-	# What the window takes beside a page: its margins, the rail and the gaps (fit_rows()'s own sum).
-	var around: float = 2.0 * HudStyle.WINDOW_MARGIN + HudStyle.GAP_GROUP + (RAIL_WIDTH + 1.0 + 2.0 * HudStyle.GAP_GROUP if rail.visible else 0.0)
+	# What the window takes beside a page: its margins (fit_rows()'s own sum).
+	var around: float = 2.0 * HudStyle.WINDOW_MARGIN
 	var wide := func() -> float:
 		var widest: float = width
 		for page: WindowColumns in pages_now:
@@ -382,9 +322,7 @@ func place() -> void:
 
 ## The groups' column: ROW_MOST wide at most, narrower where the page is (ST2).
 func fit_rows(width: float) -> void:
-	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN - HudStyle.GAP_GROUP
-	if rail.visible:
-		page -= RAIL_WIDTH + 1.0 + 2.0 * HudStyle.GAP_GROUP
+	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN
 	var column: float = roundf(clampf(page, 0.0, ROW_MOST))
 	for tab: String in TABS:
 		if pages.has(tab) and pages[tab].is_in_group(ROWS_PAGE):
@@ -403,7 +341,8 @@ func wanted_height() -> float:
 		if _boxes.has(tab):
 			tallest = maxf(tallest, _boxes[tab].get_combined_minimum_size().y)
 	var around: float = get_combined_minimum_size().y - body.get_combined_minimum_size().y
-	return around + maxf(body.get_combined_minimum_size().y, tallest)
+	var tab_row: float = tabs.get_tab_bar().get_combined_minimum_size().y
+	return around + maxf(body.get_combined_minimum_size().y, tab_row + tallest)
 
 func show_tab_content() -> void:
 	var tab: String = current()

@@ -59,3 +59,6 @@ Slice 9 (branch feat/keys-editor-432), the last: Keys and aliases' editor says w
 Landed: slice 9 as f0f38d3a9 (2026-12-01); all nine slices on main.
 Next action: none; done
 Blockers / unverified: the rail not seen in a capture (the capture runs at 1280 x 800, where the selector shows)
+
+Replaced 2026-12-05 (ADR 0263, on FIX.918's branch): the Settings rail and its compact selector are gone; the seven
+categories are tabs along the top at every width (the user: "Shall we go back to tabs above?" - "Yes").

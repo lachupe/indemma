@@ -299,6 +299,9 @@ keeping 8:11, between 275 and 660 tall; where the sides at their least leave too
 200 wide), and under that the right zone goes under the left. Lists of sections use `WindowColumns` (columns before a
 scroll, `WindowColumns.spread()`); a stage holds none.
 
+The Settings window shows its seven categories as tabs along the top at every width (ADR 0263; it replaces FEAT.432's
+rail), the page under them the window's full width for its columns of groups.
+
 8.3 **Content-sized within the class:** a window is as wide as its content's preferred width and as tall as its
 content, between the class's least and most; then clamped to its region. A body taller than its room scrolls
 (`HudStyle.scroll_body()`), head and foot staying; a window never scrolls sideways. A list shows at least 6 rows and
