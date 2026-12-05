@@ -377,9 +377,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if store_step:
         from bake import solve_pieces
     stored = solve_pieces.load_planes(store_step, (keep or {}).get("base")) if store_step else None
-    pc.global_planes.update(room_planes.solve(inputs, descs, pc.hold, pc.side_facts, say, water_levels=water_today,
-                                                 orders=room_planes.story_orders(map_path, readings),
-                                                 hill_faces=hill_faces, canyon_walls=canyon_walls, stored=stored))
+    # FEAT.517 R2 A: with the store and no stored state, the solve's result is a piece read back on byte-equal inputs (stage 2: stage 1's)
+    from bake import join_pieces
+    pc.global_planes.update(join_pieces.solved_planes(room_planes, None if stored is not None or store_step else keep, inputs, descs, pc.hold,
+                                                      pc.side_facts, say, water_levels=water_today,
+                                                      orders=room_planes.story_orders(map_path, readings),
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls, stored=stored))
     if store_step:
         solve_pieces.put_planes(store_step, room_planes.solve.state)
     planes_rep = room_planes.solve.report
@@ -632,7 +635,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     from bake import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
     report["joined"] = planes_join.join_tiles(pf, sb, folder, pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, falls=getattr(sb.ctx.fork_context(), "falls", None) or [], map_path=map_path,
-                                             held_faces=held_faces)
+                                             held_faces=held_faces, store=(keep or {}).get("store"), store_base=(keep or {}).get("base"))
     report["mouth_land"] = report["joined"].pop("mouth_land", None)
     say("planes and faces: doors: %(doors)d portal doors, %(held)d thresholds held at their floors (%(points_moved)d points, the most "
         "%(most).2f)" % report["joined"]["doors"])

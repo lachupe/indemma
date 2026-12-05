@@ -114,7 +114,7 @@ def clear_under_decks(fine, wet, box, plates, per_cell=8, doors=()):
     return out
 
 
-def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, sheet_of=None):
+def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, sheet_of=None, pieces=None):
     """The rule "a carved bed point is wet, or not carved", for the land let down under a deck (FIX.345: clear_under_decks() lowers the dry
     land of a deck's cell to DECK_CLEAR under its top, and a deck standing less than DECK_CLEAR over the river leaves that under the water's
     level: 110702 under 110559 had dry bed points at -0.48 in a river at 0.0, the walked surface averaging 0.12 off). In each bridge's cell
@@ -150,7 +150,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
             out[bid] = int(under.sum())
     if out and held is not None and sheet_of is not None:
         from bake import banks
-        banks.settle(fine, final, sheet_of(final), held)
+        banks.settle(fine, final, sheet_of(final), held, pieces=pieces)        # (`pieces`: the bands as the join's objects, FEAT.517 R2 A)
     return out
 
 

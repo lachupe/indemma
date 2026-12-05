@@ -28,7 +28,8 @@ DIGEST = 20
 
 
 def feed(h, part):
-    """One part of an object's input into the hash `h`: an array by dtype, shape and bytes; bytes as they are; anything else by canon()."""
+    """One part of an object's input into the hash `h`: an array by dtype, shape and bytes; bytes as they are; a list, tuple or dict part
+    by part (keys sorted as strings); anything else by canon()."""
     if isinstance(part, np.ndarray):
         h.update(b"a%s%s" % (part.dtype.str.encode(), repr(part.shape).encode()))
         h.update(np.ascontiguousarray(part).data)
@@ -37,6 +38,17 @@ def feed(h, part):
         h.update(part)
     elif part is None:
         h.update(b"n")
+    elif isinstance(part, (list, tuple)):
+        h.update(b"l%d:" % len(part))
+        for p in part:
+            feed(h, p)
+    elif isinstance(part, dict):
+        h.update(b"d%d:" % len(part))
+        for k in sorted(part, key=str):
+            feed(h, str(k))
+            feed(h, part[k])
+    elif isinstance(part, np.generic):
+        feed(h, np.asarray(part))
     else:
         data = canon(part)
         h.update(b"j%d:" % len(data))
@@ -51,9 +63,10 @@ def digest(*parts):
 
 
 def code_key():
-    """The join's code (tools/planes_join.py and everything it imports): one key for every pass's patches."""
+    """The planes stage's code (tools/planes_faces_stage.py, the join and everything they import; the tiles' pieces' key, so one process
+    reads the files once): one key for every pass's patches."""
     from bake import manifest
-    return manifest.code_key("planes_join", stop=manifest.CODE_STOP["planes"])
+    return manifest.code_key("planes_faces_stage", stop=manifest.CODE_STOP["planes"])
 
 
 class Patches:
@@ -115,3 +128,34 @@ class Patches:
         finally:
             self.d.close()
         return "%d/%d kept%s" % (self.hits, self.hits + self.misses, " (%d from the base)" % self.from_base if self.from_base else "")
+
+
+SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")       # what room_planes.solve() leaves in its module for the stage after it
+
+
+def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print, **kw):
+    """room_planes.solve() of the planes stage, its result a piece (FEAT.517 R2 A): kind `<store>.room_planes.solve`, key "all", read back
+    where the digest of every argument (pickled), the planes' tuning and the stage's code key is equal: this stage's own from the last
+    run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
+    leaves: its planes, its report and state, and the module's tables (SOLVE_GLOBALS). `keep` None (no store, or a stored state given):
+    solved as always."""
+    if not (keep or {}).get("store"):
+        return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
+    from bake.grid import TUNING
+    dig = digest(pickle.dumps((inputs, descs, hold, side_facts, {k: v for k, v in sorted(kw.items())}), protocol=4), dict(TUNING))
+    pieces = Patches(keep["store"] + ".room_planes", "solve", (keep["base"] + ".room_planes") if keep.get("base") else None)
+    got = pieces.get("all", dig)
+    if got is None:
+        planes = room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
+        pieces.put("all", dig, {"planes": planes, "report": room_planes.solve.report, "state": getattr(room_planes.solve, "state", None),
+                                "globals": {name: getattr(room_planes, name) for name in SOLVE_GLOBALS}})
+    else:
+        planes = got["planes"]
+        room_planes.solve.report, room_planes.solve.state = got["report"], got["state"]
+        for name, value in got["globals"].items():
+            table = getattr(room_planes, name)
+            table.clear()
+            table.update(value)
+        say("room planes: the solve read back from the store (its inputs byte-equal)")
+    say("room planes: piece %s" % pieces.done())
+    return planes

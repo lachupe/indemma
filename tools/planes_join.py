@@ -117,7 +117,9 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     opened = []
 
     def pieces(name):
-        """The pass `name`'s objects as pieces (join_pieces.Patches), all put when the join ends."""
+        """The pass `name`'s objects as pieces (join_pieces.Patches), all put when the join ends; None without a store."""
+        if store is None:
+            return None
         got = join_pieces.Patches(None if store is None else store + ".join", name, None if store_base is None else store_base + ".join")
         opened.append((name, got))
         return got
@@ -352,7 +354,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             row[0] += n
             row[1] = max(row[1], most)
     bank_report["rooms"] = {k: [v[0], round(v[1], 2)] for k, v in sorted(by_room.items(), key=lambda kv: -kv[1][1])}
-    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True))  # P1.8: the ways across the sides walkable (bake/side_land.py)
+    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True), pieces=pieces("ways"))  # P1.8: the ways across the sides walkable (bake/side_land.py)
     lap("side_land.apply")
     # the cave mouths' land (FEAT.224, bake/mouth_land.py): the rock face, outcrop or knoll a mouth is set into, laid once the terrain and
     # the water are done (the rooms of water at their reach's level, the closed sides' banks, the beds, the doors, the banks and the side
@@ -365,7 +367,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                     extra={"wet": mouth_wet, "canyon_part": np.where(faces.mask, faces.part, 0).astype(np.int8)})
     house_solve.leave(world)        # FEAT.271: the houses' rooms have held the land to here; their pads are cut on it next, with no room in them
     mouths_report = mouth_land.apply(world, lambda m: print("planes and faces: " + m, flush=True), fine=fine,
-                                     wet=mouth_wet, doors=list(door_list), canyon=faces)
+                                     wet=mouth_wet, doors=list(door_list), canyon=faces, pieces=pieces("mouths"))
     guard = mouth_land.Held(world, fine)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)
@@ -395,7 +397,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     # doors' hold and the faces' wander, which raised it again under 12132, 13669, 15265 and 120627 in the trial of 2026-10-25)
     from bake import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down
-    under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path)
+    under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path,
+                                    pieces=pieces("decks_banks"))
     guard.roof(mouth_land.deck_roof(surface_doc["plates"], meta["box"], fine.shape))     # the mouths' land under a deck at its clearance
     lap("decks_stage")
     # the rooms whose figures stand on the bed (SHALLOW, the waded): their walk areas wading deep at most under the drawn sheet, the last

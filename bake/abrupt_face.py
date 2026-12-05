@@ -354,6 +354,18 @@ class Guard:
         return wall_points(self.part, self.mask)
 
     def hold(self, fine, name):
+        # read at the held points only (FEAT.517 R2 A: the whole grid's difference was a second a pass, 17 passes a join): the same points
+        if getattr(self, "_flat", None) is None:
+            self._flat = np.flatnonzero(self.mask)
+        flat = self._flat
+        if fine.flags.c_contiguous and fine.shape == self.mask.shape:
+            values = self.values.ravel()[flat]
+            moved = flat[np.abs(fine.ravel()[flat].astype(np.float64) - values) > 0.01]
+            n = int(len(moved))
+            if n:
+                fine.ravel()[moved] = self.values.ravel()[moved].astype(fine.dtype)
+                self.restored[name] = self.restored.get(name, 0) + n
+            return n
         moved = self.mask & (np.abs(fine.astype(np.float64) - self.values) > 0.01)
         n = int(moved.sum())
         if n:
@@ -363,6 +375,7 @@ class Guard:
 
     def release(self, mask):
         self.mask &= ~np.asarray(mask, bool)
+        self._flat = None
 
     def add(self, mask, values, parts, lower_wins=True, soft=False):
         """More held points (`mask` over the grid at `values`, sweep()'s `parts`; `soft`: they yield to the pits' rule, pit_keep()): a
@@ -381,6 +394,7 @@ class Guard:
         self.part[new] = np.asarray(parts, np.int8)[new]
         self.soft[new] = soft
         self.mask |= new
+        self._flat = None
         return int(new.sum())
 
 

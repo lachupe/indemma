@@ -242,7 +242,7 @@ def _pass(land, final, sheet, held, base, soft, away=None, pieces=None, k=0):
         if not len(flat):
             continue
         block = land[r0:r1]
-        block.ravel()[flat] = values
+        block[np.unravel_index(flat, block.shape)] = values
         raised += len(flat)
         for key, n, d in b_cells:
             c = cells.setdefault(key, [0, 0.0])

@@ -553,11 +553,64 @@ def _grade(land, way, seed):
     return outcome, 0
 
 
-def grade_all(land, ways):
-    """Every way, in key order (seeded by its key). Returns {by: outcomes by kind (made, wild, water), points, steep: the ways left steep}."""
+def way_window(land, way):
+    """(j0, j1, i0, i1): the fine points grade_way() can read for `way` (FEAT.517 R2 A): its strip at LONG_LEN with the steps' wide shoulders,
+    the notch's third rooms beside its line (own_loose()), the bank rule's reach round every point it lays (Fine.bank_want()) and the
+    triangles' corners, with a margin."""
+    from bake import banks
+    reach_units = math.hypot(LONG_LEN + 1.0, STEPS_HALF_W + STEPS_SHOULDER) + 2.0 + HALF_W + SHOULDER + 1.0
+    pad = int(math.floor(banks.V.BANK_REACH / banks.V.POINT_UNITS + 1e-6)) + 1 + 4
+    i0, j0 = land.ij(way["cx"] - reach_units, way["cy"] + reach_units)
+    i1, j1 = land.ij(way["cx"] + reach_units, way["cy"] - reach_units)
+    rows, columns = land.fine.shape
+    return (max(int(math.floor(j0)) - pad, 0), min(int(math.ceil(j1)) + pad + 1, rows),
+            max(int(math.floor(i0)) - pad, 0), min(int(math.ceil(i1)) + pad + 1, columns))
+
+
+def _way_digest(land, way, win):
+    from bake.join_pieces import digest
+    j0, j1, i0, i1 = win
+    sl = (slice(j0, j1), slice(i0, i1))
+    owners = None if not land.owners else sorted((room, r) for room, r in land.owners.items() if r[1] > j0 and r[0] < j1 and r[3] > i0 and r[2] < i1)
+    return digest(win, land.fine.shape, land.west, land.north, land.per, {k: v for k, v in way.items() if not k.startswith("_")},
+                  land.fine[sl], land.held[sl], land.wet[sl], None if land.sheet is None else land.sheet[sl],
+                  None if land.loose is None else land.loose[sl], None if land.bank is None else land.bank[sl], owners)
+
+
+def grade_kept(land, way, seed, pieces):
+    """grade_way() as an object of `pieces` (bake/join_pieces.Patches): read back where the way and all it reads in its window are
+    byte-equal, else graded and put. The patch: the window's points it set, its outcome, and what it added to the way (steps, notch)."""
+    if pieces is None or not steep(profile(land, way, HALF_LEN)[1], way_limits(way)[0]):
+        return grade_way(land, way, seed)
+    win = way_window(land, way)
+    j0, j1, i0, i1 = win
+    dig = _way_digest(land, way, win)
+    got = pieces.get(way["key"], dig)
+    if got is None:
+        before = land.fine[j0:j1, i0:i1].copy()
+        old = dict(way)
+        outcome, moved = grade_way(land, way, seed)
+        after = np.ascontiguousarray(land.fine[j0:j1, i0:i1])
+        flat = np.flatnonzero(before.view("u%d" % before.itemsize) != after.view("u%d" % after.itemsize))     # (by bits: a -0.0 or NaN too)
+        got = (outcome, moved, flat, after.ravel()[flat].copy(), {k: way[k] for k in way if k not in old or way[k] is not old[k]},
+               sorted(set(old) - set(way)))
+        pieces.put(way["key"], dig, got)
+        return outcome, moved
+    outcome, moved, flat, values, added, gone = got
+    sub = land.fine[j0:j1, i0:i1]
+    sub[np.unravel_index(flat, sub.shape)] = values
+    for k in gone:
+        way.pop(k, None)
+    way.update(added)
+    return outcome, moved
+
+
+def grade_all(land, ways, pieces=None):
+    """Every way, in key order (seeded by its key). Returns {by: outcomes by kind (made, wild, water), points, steep: the ways left steep}.
+    `pieces`: bake/join_pieces.Patches: each way left steep by the walk rule an object (grade_kept())."""
     out = {"by": Counter(), "points": 0, "steep": [], "steps": []}
     for w in sorted(ways, key=lambda w_: w_["key"]):
-        outcome, moved = grade_way(land, w, seed=zlib.crc32(w["key"].encode("utf-8")))
+        outcome, moved = grade_kept(land, w, zlib.crc32(w["key"].encode("utf-8")), pieces)
         out["by"]["%s:%s" % ("water" if w["water"] else ("made" if w["made"] else "wild"), outcome)] += 1
         out["points"] += moved
         if outcome.startswith("steep"):
@@ -635,7 +688,7 @@ def bank_strips(shape, box, plates, doc):
     return out
 
 
-def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=None, say=print):
+def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=None, say=print, pieces=None):
     """tools/planes_faces_stage.py join_tiles(): grade every walked way of `world` on `fine` (float32, edited in place). `held`, `wet`: boolean
     masks on the fine grid; `sheet`: the water's level per point (NaN dry); `firm`: the held points no notch lets go (doors, decks, open sides;
     None: all held are firm); `water`: the stage's water doc with its `closed_sides` (the disk's water.json has none yet in a bake).
@@ -649,7 +702,7 @@ def apply(world, fine, box, held, wet, sheet, map_path=None, firm=None, water=No
                 owners=None if loose is None else owners_of(plates, box, fine.shape))
     ways, exempt = ways_of_folder(world, map_path)
     before = faults(land, ways)
-    rep = grade_all(land, ways)
+    rep = grade_all(land, ways, pieces)
     after = faults(land, ways)
     report = {"ways": len(ways), "exempt": dict(sorted(exempt.items())), "steep_before": len(before), "steep_after": len(after), "points": rep["points"],
               "by": dict(sorted(rep["by"].items())), "still_steep": after[:300], "made_steep": sorted(set(after) - set(before)),
