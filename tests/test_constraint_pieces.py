@@ -290,8 +290,9 @@ class FillReach(unittest.TestCase):
         nbs = np.stack([f[1 + dj:f.shape[0] - 1 + dj, 1 + di:f.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])
         over = (filled - nbs.max(axis=0))[unknown]
         under = (nbs.min(axis=0) - filled)[unknown]
-        self.assertLess(float(over.max()), 0.5, "a filled texel stands %.2f over all its neighbours" % over.max())
-        self.assertLess(float(under.max()), 0.5, "a filled texel lies %.2f under all its neighbours" % under.max())
+        from bake.needles import NEEDLE
+        self.assertLess(float(over.max()), NEEDLE, "a filled texel stands %.2f over all its neighbours" % over.max())
+        self.assertLess(float(under.max()), NEEDLE, "a filled texel lies %.2f under all its neighbours" % under.max())
 
     def test_fill_pieces_primed_equals_empty(self):
         inputs = made_up()

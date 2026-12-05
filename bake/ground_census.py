@@ -27,9 +27,9 @@ import numpy as np
 
 from bake import vocab
 from bake.doorways import LINE_MOST, doorway_box, walk_points
+from bake.needles import NEEDLE          # a needle: this much over all land two points round it (the one owner, bake/needles.py)
 
 ZONE = 4              # a cell peak is looked for within this many points of the cell (a tilted plane's corner runs over its side)
-NEEDLE = 2.4        # or this much over all land two points round it (a needle: a storey over its own foot, narrower than a body)
 PROM = 1.0          # a cell peak stands this much over every point of the ring round its cell (land held up from beyond is no peak)
 FAR = LINE_MOST       # an exit whose cores lie further apart (points between their boxes) is a long way: no straight walk (bake/doorways.py)
 UNIT_PT = 2.0       # world units between two fine points (bake/grid.py UNIT)
