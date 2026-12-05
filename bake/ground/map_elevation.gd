@@ -316,7 +316,7 @@ static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Di
 	var any: bool = layout.has_land() or absf(layout.ground.raise_of(id)) > 0.0001
 	for side: int in range(4):
 		var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
-		var span: Vector2 = RoomFacts.side_span(rect, side)
+		var span: Vector2 = RoomSpots.side_span(rect, side)
 		var line: float = [rect.position.x, rect.end.y, rect.end.x, rect.position.y][side]
 		var across: Array = []
 		var seen: Dictionary[String, bool] = {}

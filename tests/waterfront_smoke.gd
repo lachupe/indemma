@@ -177,7 +177,7 @@ func check_pier(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(map.layout.frame_of("1618") != MapLayout.WORLD, "Fishing Pier stands in the Grey Havens' own frame")
 	var frame: StringName = map.layout.frame_of("1618")
 	var level: float = SeaLevel.sea_level(map, frame, RectIndex.authored_cell(map.layout, "1618").z, overlay)
-	var deck_y: float = SeaLevel.floor_in_frame(map.layout, "1618", frame)
+	var deck_y: float = SpaceRead.floor_in_frame(map.layout, "1618", frame)
 	var drop: float = MapTerrain.waterfront_drop(map, "1618", overlay)
 	check(not is_nan(level) and is_equal_approx(drop, minf(level - deck_y, -MapTerrain.BRIDGE_SHEET)) and drop <= -MapTerrain.BRIDGE_SHEET,
 		"Its water lies at the frame's sea, %.2f under the deck (the sea %.2f, the deck %.2f)" % [-drop, level, deck_y])

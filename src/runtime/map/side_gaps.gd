@@ -75,7 +75,7 @@ static func mark(pieces: Array[Dictionary], gaps: Array[Vector2]) -> Array[Dicti
 		for gap: Vector2 in gaps:
 			at_gaps.append(gap.x)
 			at_gaps.append(gap.y)
-		var cuts: Array[float] = RoomFacts.cut_points(at_gaps, TypedRead.num(piece, "from"), TypedRead.num(piece, "to"), MapLayout.RECT_EPSILON)
+		var cuts: Array[float] = RoomSpots.cut_points(at_gaps, TypedRead.num(piece, "from"), TypedRead.num(piece, "to"), MapLayout.RECT_EPSILON)
 		for k: int in range(cuts.size() - 1):
 			var split: Dictionary = piece.duplicate()
 			split["from"] = cuts[k]

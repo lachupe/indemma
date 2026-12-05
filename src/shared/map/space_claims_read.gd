@@ -79,3 +79,15 @@ static func spaces_held_by(layout: MapLayout, frame: StringName) -> Dictionary:
 	var index: Dictionary = {"order": order, "by_room": by_room}
 	layout.claimed.held_by[frame] = index
 	return index
+
+static func is_ship(layout: MapLayout, id: StringName) -> bool:
+	return str(layout.space(id).get("icon", "")) == "ship"
+
+static func is_wreck(layout: MapLayout, id: StringName) -> bool:
+	return is_ship(layout, id) and str(layout.space(id).get("kind", "")) == "wreck"
+
+static func floor_in_frame(layout: MapLayout, id: String, space: StringName) -> float:
+	return RectIndex.room_transform(layout, id, space, Vector3i.ZERO).origin.y
+
+static func world_floor(layout: MapLayout, id: String) -> float:
+	return layout.ground.room_floor(id)

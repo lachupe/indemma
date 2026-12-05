@@ -930,13 +930,13 @@ static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, tar
 	if present:
 		way = float(facts["along"]) if not facts.is_empty() else RoomFacts.way_along(layout, room_id, side, targets,
 			RoomFacts.way_partner(catalogue, room_id, side, targets))
-	var pieces: Array[Dictionary] = plan_side(RoomFacts.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
+	var pieces: Array[Dictionary] = plan_side(RoomSpots.side_span(layout.rect_of(room_id), side), others, opens, way, MapLayout.room_scale(layout, room_id))
 	if catalogue.field(room_id, "terrain", "") == "CITY":
 		return SideGaps.mark(pieces, SideGaps.runs(layout, room_id, side, catalogue.drawn))
 	return pieces
 
 static func plan_side(span: Vector2, others: Array, opens: Array[String], way: float, scale: float) -> Array[Dictionary]:
-	var segments: Array[Dictionary] = RoomFacts.side_runs(span, others)
+	var segments: Array[Dictionary] = RoomSpots.side_runs(span, others)
 	var pieces: Array[Dictionary] = []
 	var way_taken: bool = is_nan(way)
 	for run: Dictionary in segments:
@@ -951,10 +951,10 @@ static func plan_side(span: Vector2, others: Array, opens: Array[String], way: f
 			joined = true
 			var shared: Vector2 = entry[1]
 			var middle: float = (shared.x + shared.y) * 0.5
-			if middle >= from - RoomFacts.ALONG_EPSILON and middle <= to + RoomFacts.ALONG_EPSILON:
+			if middle >= from - RoomSpots.ALONG_EPSILON and middle <= to + RoomSpots.ALONG_EPSILON:
 				centre = middle
 				break
-		var holds_way: bool = not way_taken and way >= from - RoomFacts.ALONG_EPSILON and way <= to + RoomFacts.ALONG_EPSILON
+		var holds_way: bool = not way_taken and way >= from - RoomSpots.ALONG_EPSILON and way <= to + RoomSpots.ALONG_EPSILON
 		if is_nan(centre) and holds_way and not joined:
 			centre = way
 		if is_nan(centre):
@@ -971,9 +971,9 @@ static func plan_side(span: Vector2, others: Array, opens: Array[String], way: f
 
 static func split_run(pieces: Array[Dictionary], from: float, to: float, rooms: Array[String], scale: float,
 		closed: bool) -> void:
-	if to - from <= RoomFacts.ALONG_EPSILON:
+	if to - from <= RoomSpots.ALONG_EPSILON:
 		return
-	var count: int = maxi(1, ceili((to - from) / maxf(scale, 0.01) - RoomFacts.ALONG_EPSILON))
+	var count: int = maxi(1, ceili((to - from) / maxf(scale, 0.01) - RoomSpots.ALONG_EPSILON))
 	var step: float = (to - from) / count
 	for k: int in range(count):
 		pieces.append({"from": from + step * k, "to": from + step * (k + 1) if k < count - 1 else to, "rooms": rooms,

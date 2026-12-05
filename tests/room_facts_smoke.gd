@@ -46,10 +46,10 @@ func check_side_span() -> void:
 	for rect: Rect2 in rects:
 		for side: int in range(4):
 			var want := Vector2(rect.position.y, rect.end.y) if side % 2 == 0 else Vector2(rect.position.x, rect.end.x)
-			var got: Vector2 = RoomFacts.side_span(rect, side)
-			if got != want or RoomFacts.side_span(rect, side) != got:
+			var got: Vector2 = RoomSpots.side_span(rect, side)
+			if got != want or RoomSpots.side_span(rect, side) != got:
 				check(false, "side_span(%s, %d) is %s, through MapRoomView %s, wanted %s"
-					% [rect, side, got, RoomFacts.side_span(rect, side), want])
+					% [rect, side, got, RoomSpots.side_span(rect, side), want])
 				return
 	check(true, "side_span() gives each side's interval, the same through MapRoomView")
 
@@ -105,7 +105,7 @@ func check_map(map_path: String) -> void:
 			differ.append("%s room_scale" % room)
 		var rect: Rect2 = layout.rect_of(room)
 		for side: int in range(4):
-			if RoomFacts.side_span(rect, side) != RoomFacts.side_span(rect, side):
+			if RoomSpots.side_span(rect, side) != RoomSpots.side_span(rect, side):
 				differ.append("%s side_span %d" % [room, side])
 		if str(RoomFacts.side_facts(catalogue, room)) != str(RoomFacts.side_facts(catalogue, room)):
 			differ.append("%s side_facts" % room)

@@ -40,7 +40,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 	for side: int in range(4):
 		if not sides_open[side]:
 			continue
-		var span: Vector2 = RoomFacts.side_span(rect, side)
+		var span: Vector2 = RoomSpots.side_span(rect, side)
 		var strip: Rect2 = RectIndex.side_strip(rect, side)
 		var taken: Array[Vector2] = []
 		var cuts: Array[float] = [span.x, span.y]

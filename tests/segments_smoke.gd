@@ -278,7 +278,7 @@ func real_map(map_path: String) -> void:
 			if pieces.is_empty():
 				continue
 			sided += 1
-			var span: Vector2 = RoomFacts.side_span(layout.rect_of(id), side)
+			var span: Vector2 = RoomSpots.side_span(layout.rect_of(id), side)
 			check(covers(pieces.map(func(piece: Array) -> Vector2: return piece[4]), span),
 				"Room %s side %d: its pieces cover the side end to end: %s" % [id, side, pieces.map(func(piece: Array) -> Vector2: return piece[4])])
 		view.free()

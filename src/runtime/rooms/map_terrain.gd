@@ -128,7 +128,7 @@ static func waterfront_drop(catalogue: MapCatalogue, id: String, overlay: MapOve
 		return -WATERFRONT_DROP
 	var level: float = SeaLevel.of_room(catalogue, id, overlay)
 	if not is_nan(level):
-		return minf(level - SeaLevel.floor_in_frame(layout, id, frame), -BRIDGE_SHEET)
+		return minf(level - SpaceRead.floor_in_frame(layout, id, frame), -BRIDGE_SHEET)
 	return -WATERFRONT_DROP
 
 const BRIDGE_SHEET: float = 0.6

@@ -10,7 +10,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	var scale: float = MapLayout.room_scale(layout, view.id)
 	var relief: float = maxf(layout.ground.relief_scale(view.id), 0.01)
 	var storey: int = layout.storey_of(view.id)
-	var span: Vector2 = RoomFacts.side_span(rect, side)
+	var span: Vector2 = RoomSpots.side_span(rect, side)
 	var shell := Node3D.new()
 	view.add_child(shell)
 	view.wall_shells.append(shell)
@@ -110,7 +110,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		opened = opened or bool(boundary["opening"])
 		with_door = with_door or bool(boundary["door"])
 		var rank: int = 3 if own_way else 2 if bool(piece["open"]) \
-			else 1 if from <= middle_of_side + RoomFacts.ALONG_EPSILON and middle_of_side <= to + RoomFacts.ALONG_EPSILON else 0
+			else 1 if from <= middle_of_side + RoomSpots.ALONG_EPSILON and middle_of_side <= to + RoomSpots.ALONG_EPSILON else 0
 		if rank > summary_rank:
 			summary_rank = rank
 			summary = {"kind": view.boundary_styles[side], "cave": view.cave_sides[side], "mouth": view.mouth_sides[side],

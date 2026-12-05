@@ -233,7 +233,7 @@ func sea_cliff_checks() -> void:
 		if frame != MapLayout.WORLD:
 			var level: float = SeaLevel.of_room(app.catalogue, id, app.overlay)
 			if not is_nan(level):
-				sea = level - SeaLevel.floor_in_frame(layout, id, frame)
+				sea = level - SpaceRead.floor_in_frame(layout, id, frame)
 		else:
 			for other: String in layout.beside(id, side):
 				if app.catalogue.field(other, "terrain", "") in ["WATER", "SHALLOW", "RAPIDS"]:

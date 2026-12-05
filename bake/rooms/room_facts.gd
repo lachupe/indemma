@@ -63,21 +63,6 @@ static func climbed_into_tree(catalogue: MapCatalogue, room_id: String) -> bool:
 	return WordLists.rx("room_facts.FOREST_GROUND_NAME").search(name) == null or WordLists.rx("room_facts.ALOFT_NAME").search(name) != null
 
 
-const ALONG_EPSILON: float = 0.0001
-
-static func cut_points(cuts: Array[float], from: float, to: float, epsilon: float) -> Array[float]:
-	var inside: Array[float] = []
-	for at: float in cuts:
-		if at > from + epsilon and at < to - epsilon:
-			inside.append(at)
-	inside.sort()
-	var points: Array[float] = [from]
-	for at: float in inside:
-		if at - points.back() > epsilon:
-			points.append(at)
-	points.append(to)
-	return points
-
 static func land_cell(layout: MapLayout, room_id: String) -> bool:
 	if not layout.rect_of(room_id).size.is_equal_approx(Vector2.ONE):
 		return false
@@ -113,12 +98,9 @@ static func climbs_of(layout: MapLayout, id: String) -> Array[Dictionary]:
 				"lay": str(way.get("lay", "flank")), "lanes": int(way.get("lanes", 1))})
 	return found
 
-static func side_span(rect: Rect2, side: int) -> Vector2:
-	return Vector2(rect.position.y, rect.end.y) if side % 2 == 0 else Vector2(rect.position.x, rect.end.x)
-
 static func way_along(layout: MapLayout, room_id: String, side: int, targets: Array, partner: String = "",
 		lists: Array = []) -> float:
-	var span: Vector2 = side_span(layout.rect_of(room_id), side)
+	var span: Vector2 = RoomSpots.side_span(layout.rect_of(room_id), side)
 	var next: Array = lists[side] if lists.size() == 4 else layout.beside(room_id, side)
 	var through: String = partner if partner in next else ""
 	for target: Variant in targets:
@@ -139,8 +121,8 @@ static func way_along(layout: MapLayout, room_id: String, side: int, targets: Ar
 	return (span.x + span.y) * 0.5
 
 static func toward_at(layout: MapLayout, room_id: String, side: int, at: float) -> Vector3:
-	var span: Vector2 = side_span(layout.rect_of(room_id), side)
-	var along: float = ((at - span.x) / maxf(span.y - span.x, ALONG_EPSILON) - 0.5) * Grid.SIZE
+	var span: Vector2 = RoomSpots.side_span(layout.rect_of(room_id), side)
+	var along: float = ((at - span.x) / maxf(span.y - span.x, RoomSpots.ALONG_EPSILON) - 0.5) * Grid.SIZE
 	if is_zero_approx(along):
 		return Vector3.ZERO
 	return Vector3(0.0, 0.0, -along) if side % 2 == 0 else Vector3(along, 0.0, 0.0)
@@ -296,29 +278,8 @@ static func arch_reading(catalogue: MapCatalogue, id: String, side: int) -> Dict
 					"wood": wood_rx.search(clause) != null}
 	return {}
 
-static func side_runs(span: Vector2, others: Array) -> Array[Dictionary]:
-	var at_rooms: Array[float] = []
-	for entry: Array in others:
-		var shared: Vector2 = entry[1]
-		at_rooms.append(shared.x)
-		at_rooms.append(shared.y)
-	var cuts: Array[float] = cut_points(at_rooms, span.x, span.y, ALONG_EPSILON)
-	var runs: Array[Dictionary] = []
-	for k: int in range(cuts.size() - 1):
-		var middle: float = (cuts[k] + cuts[k + 1]) * 0.5
-		var rooms: Array[String] = []
-		for entry: Array in others:
-			var shared: Vector2 = entry[1]
-			if shared.x <= middle and middle <= shared.y:
-				rooms.append(str(entry[0]))
-		if not runs.is_empty() and runs.back()["rooms"] == rooms:
-			runs.back()["to"] = cuts[k + 1]
-		else:
-			runs.append({"from": cuts[k], "to": cuts[k + 1], "rooms": rooms})
-	return runs
-
 static func side_runs_of(layout: MapLayout, id: String, side: int, beside: Array) -> Array[Dictionary]:
 	var others: Array = []
 	for other: Variant in beside:
 		others.append([str(other), RectIndex.overlap(layout, id, str(other), side)])
-	return side_runs(side_span(layout.rect_of(id), side), others)
+	return RoomSpots.side_runs(RoomSpots.side_span(layout.rect_of(id), side), others)

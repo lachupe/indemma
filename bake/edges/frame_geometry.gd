@@ -12,7 +12,7 @@ extends RefCounted
 ## The wall a side of a room has, as RoomSides.build_side() would build it (wall_of()): the land's course where none of these holds.
 const COURSE: String = "course"
 
-## Every local frame: {frame id: {"kind": the frame's display (portal, hidden, legendhome, ...), "vessel": true for a ship's frame (SeaLevel.is_ship(),
+## Every local frame: {frame id: {"kind": the frame's display (portal, hidden, legendhome, ...), "vessel": true for a ship's frame (SpaceRead.is_ship(),
 ## bake/frame_land.py lays it no land), "rooms": {room id: [west, south, width,
 ## height, storey, floor, scale, walls, sky, terrain, water, opens]}, "models": models_of()}}. west/south/width/height the room's rectangle in cells of the frame (MapLayout.rect_of()), floor in
 ## units off the storey's level, walls one letter per side in Grid.SIDES order ("-" course, "k" a kit's, "a" up a tree, "r" a palisade ring:
@@ -34,7 +34,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 		var key: String = str(frame)
 		if not out.has(key):
 			out[key] = {"kind": str(layout.space(frame).get("display", "portal")), "rooms": {}}
-			if SeaLevel.is_ship(layout, frame):
+			if SpaceRead.is_ship(layout, frame):
 				out[key]["vessel"] = true
 		var rect: Rect2 = layout.rect_of(id)
 		var walls: String = ""

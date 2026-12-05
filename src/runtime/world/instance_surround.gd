@@ -427,7 +427,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 				var seas: Array[String] = []
 				if sky == OPEN and not bool(state["land"]):
 					seas = GroundKinds.sea_sides(resolved)
-				elif SeaLevel.is_ship(layout, space) and not SeaLevel.is_wreck(layout, space):
+				elif SpaceRead.is_ship(layout, space) and not SpaceRead.is_wreck(layout, space):
 					seas = GroundKinds.SEA_SIDES.duplicate()
 					fronts = seas
 				for side: String in seas:
@@ -478,7 +478,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	for cell: Vector3i in claims:
 		if cell.z == storey and catalogue.discovery.space_drawn(catalogue, StringName(str(claims[cell]))):
 			var rect: Rect2 = SurroundMesh.window_rect(RectIndex.cell_rect(cell), origin)
-			if SeaLevel.is_ship(layout, StringName(str(claims[cell]))):
+			if SpaceRead.is_ship(layout, StringName(str(claims[cell]))):
 				(state["seeds"] as Array).append({"rect": rect, "floor": RectIndex.units(cell - origin).y, "sky": OPEN,
 					"sea": true, "virtual": true})
 				state["has_sea"] = true
@@ -515,7 +515,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 			look["sea_y"] = level - RectIndex.units(origin).y
 	var seed: int = hash(str(space))
 	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
-	if SeaLevel.is_wreck(layout, space):
+	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
 		var level: float = SeaLevel.sea_level(catalogue, space, storey, overlay)
 		if not is_nan(level):
