@@ -5,16 +5,15 @@
     cave_of(folk)   {"height", "plan", "way", "head"} a hollow dug for them is drawn over the plain cave (1.0 each where none is said)
     folk_of(word)   the row a culture word names (`words`, else the word itself where it is a row), "" for none
 
-The people of a room (place.people, O1): the release's people step, before the Godot steps:
-    python3 -m bake.folk write [--map M] [--out FILE]     people.json (default data/world/people.json)
-    python3 -m bake.folk check [--map M] [--record FILE]  exit 1 where the record is missing or its inputs moved
+The people of a room (place.people, O1): the rules (build_people()); the release's people step runs them on the piece store and
+writes people.json (bake/transform_people.py, ADR 0256). Its freshness is the bake's one answer (bake/stale.py, `arg:people` held by
+content); the record carries no input stamps.
 """
 from __future__ import annotations
 
 import functools
 import json
 import os
-import sys
 
 from bake.common import PROJECT
 
@@ -87,7 +86,7 @@ BUILT_SITES = ("house", "hut", "inn", "shop", "farm", "barn", "mill", "temple", 
 NATURAL = "natural"
 SHIRE = ("shire", "buckland")
 HAND = ("hand", "site hand")
-## The step's inputs, under the project (besides the map): each one's sha is recorded in people.json and checked by every reader.
+## The step's inputs, under the project (besides the map and found.json's `spaces`, hand_space_rooms()).
 def _rel(path):
     return os.path.relpath(path, PROJECT).replace(os.sep, "/")
 
@@ -101,12 +100,11 @@ def _inputs():
 
 INPUTS = _inputs()
 RECORD = os.path.join(PROJECT, "data", "world", PEOPLE_FILE)
-SPACES_INPUT = "data/overlays/found.json#spaces of instances_hand"     # the hand spaces' rooms (hand_space_rooms())
 
 
 class PeopleStale(RuntimeError):
-    """people.json is missing, or was written from other inputs than the ones here now: the reader refuses rather than read no
-    people (the 5 Shire houses that turned to Men's timber, 2026-12-03, read a missing file as "no people")."""
+    """people.json is missing: the reader refuses rather than read no people (the 5 Shire houses that turned to Men's timber,
+    2026-12-03, read a missing file as "no people"). Whether it is current is the bake's question (bake/stale.py), not the reader's."""
 
 
 def people_word(word, doc=None):
@@ -171,29 +169,6 @@ def layers(project=PROJECT):
     return {rel: _read(rel, project) for rel in INPUTS}
 
 
-def _sha(path):
-    import hashlib
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for block in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(block)
-    return digest.hexdigest()[:16]
-
-
-def input_sums(map_path, project=PROJECT):
-    """{"map": sha, input path: sha or "missing"}: what a people.json was written from (held by every reader)."""
-    import hashlib
-    sums = {"map": _sha(map_path)}
-    for rel in INPUTS:
-        path = os.path.join(project, rel)
-        sums[rel] = _sha(path) if os.path.exists(path) else "missing"
-    # of the found layer only the room lists of the spaces the hand's sites speak for (found.json changes with every found pass)
-    hand = _read(INPUTS[3], project).get("spaces") or {}
-    text = json.dumps(hand_space_rooms(hand), sort_keys=True).encode("utf-8")
-    sums[SPACES_INPUT] = hashlib.sha256(text).hexdigest()[:16]
-    return sums
-
-
 def hand_space_rooms(hand_rows, index=None):
     """{space: [overlay key]} of the spaces the hand's sites speak for: the space's own rooms as the found layer and the hand's
     layout spaces list them (instance_rules.load_spaces(): stage 2, no edge table, no frame). `index`: {overlay key: MMapper id}."""
@@ -246,34 +221,51 @@ def _site_words(hand_rows, reading_rows, space_rooms):
     return order(hand), order(read), unseated
 
 
-def build_people(mm, docs=None, space_rooms=None, source_hash=""):
+def _space_rooms(docs, keys):
+    """{space: [overlay key]} of the hand's spaces (hand_space_rooms()) with `keys` {MMapper id: overlay key} of the whole map."""
+    return hand_space_rooms((docs.get(INPUTS[3]) or {}).get("spaces"), {v: k for k, v in keys.items()})
+
+
+def unseated(docs, keys, space_rooms=None):
+    """[why] of the hand's lines no room takes: a hand site whose space lists no room, a layout_hand culture on a room not on the map
+    (`keys`: {MMapper id: overlay key} of the whole map) or naming no people. Reads only the layers and the set of keys."""
+    get = lambda rel: docs.get(rel) or {}       # noqa: E731
+    if space_rooms is None:
+        space_rooms = _space_rooms(docs, keys)
+    out = list(_site_words(get(INPUTS[3]).get("spaces"), get("data/overlays/readings_instances.json").get("rows"), space_rooms)[2])
+    hand_rooms = get(INPUTS[0]).get("rooms") or {}
+    known = set(keys.values())
+    for key in sorted(hand_rooms):
+        word = _culture(hand_rooms[key])
+        if word and key not in known:
+            out.append("layout_hand %s: culture %r on a room not on this map" % (key, word))
+        elif word and word.strip().lower() != NATURAL and not people_word(word):
+            out.append("layout_hand %s: culture %r names no people (data/folk_sizes.json)" % (key, word))
+    return out
+
+
+def build_people(mm, docs=None, space_rooms=None, keys=None):
     """{"people": {overlay key: people}, "ids": {MMapper id: people}, "by": {overlay key: the chain's level that named it}, "census":
-    {source: rooms}, "unseated": [why]} of every room some
-    source names a people for (the chain, decide()). `mm`: the map (room_reading.load()); `docs`: {input path: document} (layers());
-    `space_rooms`: {space: [overlay key]} of the hand's spaces (default hand_space_rooms())."""
+    {source: rooms}, "unseated": [why]} of every room of `mm` some source names a people for (the chain, decide()). `mm`: the map, or
+    some of its rooms (room_reading.load()); `docs`: {input path: document} (layers()); `space_rooms`: {space: [overlay key]} of the
+    hand's spaces (default hand_space_rooms()); `keys`: {MMapper id: overlay key} of the whole map (default: of `mm`), which the hand's
+    spaces and the unseated lines read."""
     from bake import keys as keys_mod, regions as regions_mod
     docs = layers() if docs is None else docs
     get = lambda rel: docs.get(rel) or {}       # noqa: E731
     rooms_of = lambda rel: get(rel).get("rooms") or {}      # noqa: E731
     regions_doc = get("data/overlays/regions.json")
-    keys = keys_mod.overlay_keys(mm)
-    hand_rows = get(INPUTS[3]).get("spaces")
+    keys = keys_mod.overlay_keys(mm) if keys is None else keys
     if space_rooms is None:
-        space_rooms = hand_space_rooms(hand_rows, {v: k for k, v in keys.items()})
-    hand_sites, read_sites, unseated = _site_words(hand_rows, get("data/overlays/readings_instances.json").get("rows"), space_rooms)
+        space_rooms = _space_rooms(docs, keys)
+    hand_sites, read_sites, _lines = _site_words(get(INPUTS[3]).get("spaces"), get("data/overlays/readings_instances.json").get("rows"),
+                                                 space_rooms)
     site_hand, site_read = {}, {}
     for into, rows in ((site_hand, hand_sites), (site_read, read_sites)):
         for rooms, word, _space in rows:
             for key in rooms:
                 into.setdefault(key, word)
     hand_rooms = rooms_of(INPUTS[0])
-    known = set(keys.values())
-    for key in sorted(hand_rooms):
-        word = _culture(hand_rooms[key])
-        if word and key not in known:
-            unseated.append("layout_hand %s: culture %r on a room not on this map" % (key, word))
-        elif word and word.strip().lower() != NATURAL and not people_word(word):
-            unseated.append("layout_hand %s: culture %r names no people (data/folk_sizes.json)" % (key, word))
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
     out, ids, census, by = {}, {}, {}, {}
@@ -295,59 +287,29 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
             ids[str(i)] = people
             by[key] = source
             census[source] = census.get(source, 0) + 1
-    return {"people": dict(sorted(out.items())), "ids": ids, "by": dict(sorted(by.items())), "census": census, "unseated": unseated}
+    return {"people": dict(sorted(out.items())), "ids": ids, "by": dict(sorted(by.items())), "census": census,
+            "unseated": unseated(docs, keys, space_rooms)}
 
 
-def write_people(map_path, out_path, mm=None, project=PROJECT, say=print):
-    """`out_path` (people.json): {"inputs": {input: sha}, "people": {overlay key: people}, "ids", "census", "unseated"}; the one writer
-    of the fact. A hand line no room takes is listed and said, never dropped silently (the Coordinator's condition 2)."""
-    if mm is None:
-        from bake import room_reading
-        mm = room_reading.load(map_path)
-    built = build_people(mm, layers(project))
-    document = {"schema": SCHEMA, "tool": "bake/folk.py", "what": "which people built each room (facts.json place.people, ADR 0231), "
-                "decided before the edge bake from stage 0-2 inputs; `ids`: the same by this map's MMapper id; `by`: the chain's level that named "
-                "each room; `inputs`: the sha of each "
-                "input it was written from (a reader refuses a record whose inputs moved)", "inputs": input_sums(map_path, project)}
-    document.update(built)
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-        handle.write("\n")
-    say("people: %d rooms (%s)" % (len(built["people"]), ", ".join("%s %d" % kv for kv in sorted(built["census"].items(), key=lambda kv: -kv[1]))))
-    for line in built["unseated"]:
-        say("people: NOT SEATED: " + line)
-    return document
-
-
-def load_record(path=None, map_path=None, project=PROJECT):
-    """A people.json document, held: it raises PeopleStale where the file is missing or any input it records (the map at `map_path`,
-    default the project's map; INPUTS) has moved since. The one door every Python reader goes through."""
+def load_record(path=None):
+    """A people.json document: it raises PeopleStale where the file is missing. The one door every Python reader goes through."""
     path = path or RECORD
     if not os.path.exists(path):
-        raise PeopleStale("no %s: run `python3 -m bake.folk write` (the release's people step) before reading a room's people" % path)
+        raise PeopleStale("no %s: run the release's people step before reading a room's people" % path)
     with open(path, encoding="utf-8") as handle:
-        document = json.load(handle)
-    if map_path is None:
-        from bake import paths
-        map_path = paths.map_path()
-    now = input_sums(map_path, project)
-    moved = sorted(k for k, v in now.items() if (document.get("inputs") or {}).get(k) != v)
-    if moved:
-        raise PeopleStale("%s is stale: %s moved since it was written; run `python3 -m bake.folk write`" % (path, ", ".join(moved)))
-    return document
+        return json.load(handle)
 
 
 @functools.lru_cache(maxsize=None)
-def recorded(path=None, map_path=None):
-    """data/world/people.json's {overlay key: people}, held (load_record())."""
-    return dict(load_record(path, map_path).get("people") or {})
+def recorded(path=None):
+    """data/world/people.json's {overlay key: people} (load_record())."""
+    return dict(load_record(path).get("people") or {})
 
 
 @functools.lru_cache(maxsize=None)
-def recorded_ids(path=None, map_path=None):
-    """data/world/people.json's {MMapper id (str): people}, held (load_record())."""
-    return ids_of(load_record(path, map_path))
+def recorded_ids(path=None):
+    """data/world/people.json's {MMapper id (str): people} (load_record())."""
+    return ids_of(load_record(path))
 
 
 def people_of_id(room_id, recorded=None):
@@ -363,32 +325,3 @@ def ids_of(document):
 def people_of(key, recorded_people=None):
     """The people who built the room of overlay key `key` ("" for none): the one question every Python reader asks (O1)."""
     return (recorded_people if recorded_people is not None else recorded()).get(key, "")
-
-
-def main(argv=None):
-    import argparse
-    parser = argparse.ArgumentParser(description="The people of every room (facts.json place.people): the release's people step.")
-    sub = parser.add_subparsers(dest="what", required=True)
-    one = sub.add_parser("write", help="write people.json from the map and the stage 0-2 inputs")
-    one.add_argument("--map", default=None)
-    one.add_argument("--out", default=RECORD)
-    two = sub.add_parser("check", help="exit 1 where people.json is missing or stale")
-    two.add_argument("--map", default=None)
-    two.add_argument("--record", default=RECORD)
-    a = parser.parse_args(argv)
-    from bake import paths
-    map_path = a.map or paths.map_path()
-    if a.what == "write":
-        write_people(map_path, a.out)
-        return 0
-    try:
-        load_record(a.record, map_path)
-    except PeopleStale as error:
-        print(error)
-        return 1
-    print("people: %s is current" % a.record)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

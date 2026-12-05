@@ -1,5 +1,5 @@
 """bake/folk.py people (facts.json place.people, O1, ADR 0231): one people per room, decided once by the chain, before the edge bake,
-from stage 0-2 inputs only; its readers refuse a missing or stale record.
+from stage 0-2 inputs only; its readers refuse a missing record.
 
     python3 -m unittest tests/test_folk_people.py
 """
@@ -114,21 +114,15 @@ class Freshness(unittest.TestCase):
             self.assertIn(rel, manifest.INPUTS, rel)
             self.assertEqual(stale.stage_of(rel), "read", rel)
 
-    def test_a_reader_refuses_a_missing_or_stale_record(self):
+    def test_a_reader_refuses_a_missing_record_and_the_record_carries_no_stamps(self):
         with tempfile.TemporaryDirectory() as tmp:
-            map_path, record = os.path.join(tmp, "map.xml"), os.path.join(tmp, "people.json")
-            with open(map_path, "w") as handle:
-                handle.write("<map/>")
+            record = os.path.join(tmp, "people.json")
             with self.assertRaises(folk.PeopleStale):
-                folk.load_record(record, map_path)
+                folk.load_record(record)
             with open(record, "w") as handle:
-                json.dump({"inputs": folk.input_sums(map_path), "people": {"mume:1": "elven"}, "ids": {"1": "elven"}}, handle)
-            self.assertEqual(folk.load_record(record, map_path)["people"], {"mume:1": "elven"})
-            with open(map_path, "w") as handle:
-                handle.write("<map moved='1'/>")
-            with self.assertRaises(folk.PeopleStale):
-                folk.load_record(record, map_path)
-
+                json.dump({"people": {"mume:1": "elven"}, "ids": {"1": "elven"}}, handle)
+            self.assertEqual(folk.load_record(record)["people"], {"mume:1": "elven"})
+        self.assertFalse(hasattr(folk, "input_sums"), "people.json's freshness is bake/stale.py's one answer (D2)")
 
 if __name__ == "__main__":
     unittest.main()

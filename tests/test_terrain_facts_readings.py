@@ -245,13 +245,14 @@ class MistyBlock(unittest.TestCase):
 
 
 class Everywhere(unittest.TestCase):
-    """--readings-everywhere (TODO Y.1 option A): the whole map's readings in one file for the bake's first solve, the
-    context and long-range facts still held, every id once, and terrain_facts.json left alone."""
+    """The whole map's readings for the bake's first solve (reading_facts() with every room the mask, area "*"; the bake's reading
+    facts step, tools/transform_facts.py): the context and long-range facts still held, every id once."""
 
     def setUp(self):
         mm, keys, readings = made_up()
         readings[4]["features"].append(["view", "north", "a hilltop", "stated", "you stand below the hilltop"])
-        self.data = tf.readings_everywhere(mm, keys, readings, "rev")
+        facts, _info = tf.reading_facts(set(keys.values()), mm, keys, readings, "", tf.EVERYWHERE)
+        self.data = {"facts": facts}
 
     def test_no_context_or_long_fact_unheld(self):
         facts = self.data["facts"]
@@ -269,18 +270,6 @@ class Everywhere(unittest.TestCase):
         taken = [f for f in self.data["facts"] if not f.get("held") and f["kind"] in ("rise", "order")
                  and f.get("tier", "exit") == "exit"]
         self.assertTrue(any(f["kind"] == "order" for f in taken) and any(f["kind"] == "rise" for f in taken))
-
-    def test_the_same_as_the_area_of_every_room(self):
-        mm, keys, readings = made_up()
-        facts, _ = tf.reading_facts(set(keys.values()), mm, keys, readings, "rev", "*")
-        self.assertEqual(facts, tf.readings_everywhere(mm, keys, readings, "rev")["facts"])
-
-    def test_the_cli_writes_only_its_file(self):
-        import inspect
-        source = inspect.getsource(tf.readings_everywhere_main)
-        self.assertIn("reading_facts.json", source)
-        self.assertNotIn("terrain_facts.json", source)
-
 
 if __name__ == "__main__":
     unittest.main()

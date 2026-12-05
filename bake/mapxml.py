@@ -123,6 +123,61 @@ def read_map(path):
         "desc": r.desc, "sundeath": r.sundeath, "loadflags": list(r.loadflags)} for r in parsed}
 
 
+RAW_TEXT = ("area", "terrain", "description", "contents", "note")
+
+
+def raw_rooms(path):
+    """The map as written, for the piece store's ingest (bake/ingest.py; the seed of the exits review, FABLE-REVIEW.md section 3):
+    ({map id: room}, {map id: [exit]}). A room: map_id, server_id, name, x, y, z, its plain text children of RAW_TEXT once each, every
+    other attribute as "@name" and every other child under `more` {tag: [text, or [text, attributes]]}. An exit: dir, to (the <to>
+    texts in order), flags (<exitflag> in order), door_flags, door_name, and anything else under `more`. Nothing interpreted:
+    no synthetic EXIT, `unknown` and NO_EXIT exits kept."""
+    rooms, exits = {}, {}
+    for _, el in ET.iterparse(path):
+        if el.tag != "room":
+            continue
+        rid = el.get("id")
+        row = {"map_id": int(rid), "server_id": el.get("server_id") or "", "name": el.get("name") or ""}
+        for k, v in el.attrib.items():
+            if k not in ("id", "server_id", "name"):
+                row["@" + k] = v
+        more, ways = {}, []
+        for c in el:
+            if c.tag == "coord":
+                row["x"], row["y"], row["z"] = int(c.get("x")), int(c.get("y")), int(c.get("z"))
+                extra = {k: v for k, v in c.attrib.items() if k not in ("x", "y", "z")}
+                if extra:
+                    more.setdefault("coord", []).append(extra)
+            elif c.tag == "exit":
+                e = {"dir": c.get("dir"), "to": [], "flags": [], "door_flags": [], "door_name": c.get("doorname")}
+                rest = {}
+                for k, v in c.attrib.items():
+                    if k not in ("dir", "doorname"):
+                        rest["@" + k] = v
+                for x in c:
+                    if x.tag == "to":
+                        e["to"].append(x.text or "")
+                    elif x.tag == "exitflag":
+                        e["flags"].append(x.text or "")
+                    elif x.tag == "doorflag":
+                        e["door_flags"].append(x.text or "")
+                    else:
+                        rest.setdefault(x.tag, []).append([x.text or "", dict(x.attrib)] if x.attrib else x.text or "")
+                if rest:
+                    e["more"] = rest
+                ways.append(e)
+            elif c.tag in RAW_TEXT and c.tag not in row and not c.attrib:
+                row[c.tag] = c.text or ""
+            else:
+                more.setdefault(c.tag, []).append([c.text or "", dict(c.attrib)] if c.attrib else c.text or "")
+        if more:
+            row["more"] = more
+        rooms[int(rid)] = row
+        exits[int(rid)] = ways
+        el.clear()
+    return rooms, exits
+
+
 def read_pandora(path):
     """The rooms of a Pandora map (a different file than the MMapper export: <room region= x= y= z=>), by Pandora id."""
     rooms = {}
