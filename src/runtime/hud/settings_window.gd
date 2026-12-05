@@ -47,8 +47,6 @@ const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
-## The least width of a column of groups where a page stands in more than one (FIX.918).
-const COLUMN_LEAST: float = 360.0
 const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
 ## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
@@ -358,14 +356,17 @@ func place() -> void:
 	for tab: String in TABS:
 		if _boxes.get(tab) is WindowColumns:
 			pages_now.append(_boxes[tab] as WindowColumns)
-	var around: float = width - (_boxes[current()].get_combined_minimum_size().x if _boxes.has(current()) else 0.0)
-	WindowColumns.spread(pages_now, Vector2(area.size.x, most), func() -> Vector2:
-		var widest: float = 0.0
+	# What the window takes beside a page: its margins, the rail and the gaps (fit_rows()'s own sum).
+	var around: float = 2.0 * HudStyle.WINDOW_MARGIN + HudStyle.GAP_GROUP + (RAIL_WIDTH + 1.0 + 2.0 * HudStyle.GAP_GROUP if rail.visible else 0.0)
+	var wide := func() -> float:
+		var widest: float = width
 		for page: WindowColumns in pages_now:
-			widest = maxf(widest, page.get_combined_minimum_size().x)
-		return Vector2(maxf(width, around + widest), wanted_height()))
-	for page: WindowColumns in pages_now:
-		width = maxf(width, minf(around + page.get_combined_minimum_size().x, area.size.x))
+			if page.columns > 1:
+				widest = maxf(widest, around + page.get_combined_minimum_size().x)
+		return widest
+	WindowColumns.spread(pages_now, Vector2(area.size.x, most), func() -> Vector2:
+		return Vector2(float(wide.call()), wanted_height()))
+	width = minf(float(wide.call()), area.size.x)
 	position = area.position.round()
 	var was: Vector2 = size
 	size = Vector2(width, minf(wanted_height(), most)).round()
@@ -385,7 +386,9 @@ func fit_rows(width: float) -> void:
 			pages[tab].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			pages[tab].custom_minimum_size.x = column
 		elif _boxes.get(tab) is WindowColumns:
-			(_boxes[tab] as WindowColumns).column_least = minf(column, COLUMN_LEAST)
+			# Every column the rows' one width, however many there are: the words wrap alike whatever the count
+			# (a narrower column wraps them taller, and the count chosen at it would hold itself).
+			(_boxes[tab] as WindowColumns).column_least = column
 
 ## The height the window wants: its head and navigation, and its tallest page.
 func wanted_height() -> float:

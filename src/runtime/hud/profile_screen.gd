@@ -44,6 +44,8 @@ const FIXED_WORDS: String = "Race, sex and side stay as the profile was made. Fo
 ## and do some more tricks"); the small one where the room is narrow (fit_width()).
 const PREVIEW_SIZE := Vector2i(320, 440)
 const PREVIEW_SMALL := Vector2i(160, 220)
+## The least room height, in large stages, the large stage stands in (fit_width()).
+const TALL_ROOM: float = 1.75
 ## Render above the display size so the face and thin trim survive UI scaling: four pixels a displayed one for the small
 ## stage, two for the large (fewer pixels than the small stage at four, per displayed area).
 const RENDER_SCALE_SMALL: float = 4.0
@@ -484,8 +486,11 @@ func fit_room(room: Vector2) -> void:
 func fit_width() -> void:
 	var preferred: float = CREATION_WIDTH if creation.visible else WIDTH
 	var wanted: float = HudStyle.fitted_width(preferred, _room.x, HudStyle.COMPACT_WIDTH.x) if _room.x > 0.0 else preferred
-	# Below a workspace's narrow width the stage shrinks to the small one, so the fields keep their room.
-	preview.custom_minimum_size = Vector2(PREVIEW_SMALL if wanted < HudStyle.NARROW_WIDTH else PREVIEW_SIZE)
+	# Below a workspace's narrow width the stage shrinks to the small one, so the fields keep their room; and in a room
+	# too short for the large stage, its poses and the foot under it (FIX.918: at 1280x720 the form scrolled with no
+	# column more to give), so that the form stands whole.
+	var short: bool = _room.y > 0.0 and _room.y < PREVIEW_SIZE.y * TALL_ROOM
+	preview.custom_minimum_size = Vector2(PREVIEW_SMALL if wanted < HudStyle.NARROW_WIDTH or short else PREVIEW_SIZE)
 	if not is_equal_approx(custom_minimum_size.x, wanted):
 		custom_minimum_size.x = wanted
 		reset_size()

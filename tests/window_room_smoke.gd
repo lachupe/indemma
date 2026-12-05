@@ -13,7 +13,8 @@ extends "res://tests/test_support.gd"
 # UiScale (ADR 0225) the interface never has less logical room than the design size, UiScale.DESIGN (1280x800).
 #
 # What scrolls: a window's scrolling body (HudStyle.scroll_body(), shrinkable()) shortened below its full height, or a
-# ScrollContainer that takes the room it is given (no height of its own) with content taller than it. A list or
+# ScrollContainer that takes the room it is given (no height of its own) with content taller than it. "Another column":
+# what the window's WindowColumns grow by with one more; a window with none fails on any scroll with COLUMN_SPARE left. A list or
 # gallery the window gives a fixed height (the portraits' strip) is a list, not the window scrolling.
 #
 #   ./run.sh --headless --script tests/window_room_smoke.gd
@@ -68,6 +69,12 @@ func profile_form(hud: Hud, label: String) -> void:
 	screen.visible = true
 	screen.show_creation()
 	await measure(hud, screen, label + " creation", hud.windows.room())
+	# FIX.918's acceptance: the profile editor shows every section with no scroll at every size tried.
+	screen.show()
+	await settle(4)
+	var scrolling: String = scrolls(screen)
+	if not scrolling.is_empty():
+		problems.append("ProfileScreen at %s creation: %s scrolls; the form must stand whole" % [label, scrolling])
 	screen.get_parent().queue_free()
 
 ## A Settings page of many groups (the Interface tab as it grows), in the region the game gives it.
@@ -130,16 +137,19 @@ static func scrolls(window: Control) -> String:
 			return "%s (%.0f of %.0f)" % [scroll.name, scroll.size.y, content.get_combined_minimum_size().y]
 	return ""
 
-## The width one more column of `window` needs: its WindowColumns' narrowest section, else COLUMN_SPARE.
+## The width one more column of `window` needs: what its WindowColumns grow by with one more (INF where they stand in
+## all they can), else COLUMN_SPARE for a window with none.
 static func spare(window: Control) -> float:
 	var least: float = INF
+	var any: bool = false
 	for found: Node in window.find_children("*", "Container", true, false):
 		var sections := found as WindowColumns
 		if sections == null or not sections.is_visible_in_tree():
 			continue
-		for section: Control in sections.sections():
-			least = minf(least, maxf(section.get_combined_minimum_size().x, sections.column_least) + sections.gap)
-	return least if least < INF else COLUMN_SPARE
+		any = true
+		if sections.columns < sections.columns_possible():
+			least = minf(least, sections.width_for(sections.columns + 1) - sections.width_for(sections.columns))
+	return least if any else COLUMN_SPARE
 
 ## A shown part of `window`, outside any scroll, that stands beyond the window's rect, or "".
 static func cut_part(window: Control, rect: Rect2) -> String:

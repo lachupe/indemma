@@ -26,25 +26,34 @@ var columns: int = 1:
 ## The most columns spread() may give (the sections there are, at most).
 var most_columns: int = 4
 ## The least width of one column.
-var column_least: float = 0.0
+var column_least: float = 0.0:
+	set(value):
+		if not is_equal_approx(value, column_least):
+			column_least = value
+			update_minimum_size()
+			queue_sort()
 ## The gap between two columns, and between two sections of one column.
 var gap: float = float(HudStyle.GAP_COLUMN)
 var gap_rows: float = float(HudStyle.GAP_GROUP)
 
 ## The one rule for how many columns (FIX.918): `sets` (a window's WindowColumns) one column more, together, while the
 ## window `measure` gives (Callable() -> Vector2, the window's least size) is taller than `room` and with one more it
-## still stands within `room`'s width. WindowPlace.spread() for the windows it places, the Settings window for its pages.
+## still stands within `room`'s width and is lower for it. WindowPlace.spread() for the windows it places, the
+## Settings window for its pages.
 static func spread(sets: Array[WindowColumns], room: Vector2, measure: Callable) -> void:
 	var most: int = 1
 	for sections: WindowColumns in sets:
 		sections.columns = 1
 		most = maxi(most, sections.columns_possible())
 	for count: int in range(2, most + 1):
-		if (measure.call() as Vector2).y <= room.y + 0.5:
+		var was: Vector2 = measure.call()
+		if was.y <= room.y + 0.5:
 			return
 		for sections: WindowColumns in sets:
 			sections.columns = count
-		if (measure.call() as Vector2).x > room.x + 0.5:
+		var now: Vector2 = measure.call()
+		# Too wide for the room, or no lower for it (the height is something else's): back to one fewer.
+		if now.x > room.x + 0.5 or now.y >= was.y - 0.5:
 			for sections: WindowColumns in sets:
 				sections.columns = count - 1
 			return
