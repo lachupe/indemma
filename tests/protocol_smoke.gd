@@ -67,6 +67,7 @@ func check_vocabulary() -> void:
 	var modules: Dictionary[String, bool] = names_of(vocab.get("modules", []))
 	var kinds: Dictionary[String, bool] = names_of((vocab.get("enums", {}) as Dictionary).get("CombatKindEnum", []), "wire")
 	var tags: Dictionary[String, bool] = names_of(vocab.get("xml_tags", []), "wire")
+	var room_kinds: Dictionary[String, bool] = names_of((vocab.get("enums", {}) as Dictionary).get("RoomEventKindEnum", []), "wire")
 	var constants: Dictionary = (Protocol as Script).get_script_constant_map()
 	var missing: PackedStringArray = []
 	var kind_constants: Dictionary[String, bool] = {}
@@ -82,6 +83,9 @@ func check_vocabulary() -> void:
 			kind_constants[word] = true
 			if not kinds.has(word):
 				missing.append("%s (CombatKindEnum \"%s\")" % [name, word])
+		elif name.begins_with("ROOM_EVENT_"):
+			if not room_kinds.has(word):
+				missing.append("%s (RoomEventKindEnum \"%s\")" % [name, word])
 		elif name.begins_with("XML_TAG_"):
 			if not tags.has(word):
 				missing.append("%s (xml tag \"%s\")" % [name, word])

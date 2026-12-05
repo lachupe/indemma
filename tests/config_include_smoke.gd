@@ -81,6 +81,7 @@ func read_only_gags(engine: CommandEngine) -> void:
 	engine.run_typed("#ungag noise")
 	var rain: Dictionary = InputProfile.parse_gag(">rain It starts to rain")
 	engine.shipped[0].actions[InputProfile.action_key(rain)] = rain
+	engine.rules_edited()
 	check(engine.set_action_on("rain", false) and engine.core.actions.has(">rain") and not bool(engine.core.actions[">rain"]["on"]),
 		"a shipped Gag is switched off in the Core profile")
 	check(str(engine.gags()[0]["label"]) == "rain", "the shipped Gag lists first")

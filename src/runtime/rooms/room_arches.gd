@@ -4,7 +4,7 @@ extends RefCounted
 ## A way with no door whose words put an arch on its side (the bake's `arch` on the edge, the bake's door look) has an arch standing in the opening, in the place's own stone: the elven kit's `gate_open` where
 ## the room is elven, a ruined arch where the words say ruin, else the dressed-stone doorway of the existing kits (the side's wall
 ## kit where it has a doorway, the dungeon kit's `gate`, as a door's). No new model. The walls either side of a free-standing arch
-## are the bake's (FEAT.67 R2-walls); a side whose kit already draws an open archway (MapRoomView.open_arch_kit()) is left to it.
+## are the bake's (FEAT.67 R2-walls); a side whose kit already stands an archway in the way (the edge's doorway, KitFace.doorway(): build_cave_boundary()'s piece, the bake's kit_way) is left to it.
 
 ## The ruined doorway a named ruin shows (a file, not a variant: a named ruin always shows broken): the desolation models' Mannish doorway, its
 ## opening empty and broken wall steps either side (FEAT.318), in place of the dwarven kit's cracked hall door, which stood in farmsteads.
@@ -69,12 +69,18 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 		surface.add_child(grown)
 		return grown
 	var mesh: Mesh = null
+	var file: String = ""      # the arch's file, whose opening the bars fill (WayOpening, FIX.922 F5)
 	if bool(picked["ruin"]):
 		mesh = CaveKit.loaded("ruin/doorway", RUIN_FILE)
+		file = RUIN_FILE
 	elif bool(picked.get("wood", false)):
 		mesh = CaveKit.loaded("timber/gate", TIMBER_FILE)
+		file = TIMBER_FILE
 	if mesh == null:
 		mesh = CaveKit.mesh(str(picked["piece"]), "worked", str(picked["kit"]))
+		var kit: String = str(picked["kit"])
+		file = WallKitRule.path_of(kit, str(picked["piece"])) if not kit.is_empty() and WallKitRule.base(kit) == "worked" \
+				and WallKitRule.has_piece(kit, str(picked["piece"])) else CaveKit.path_of(str(picked["piece"]), "worked")
 	if mesh == null:
 		return null
 	var arch := MeshInstance3D.new()
@@ -92,16 +98,16 @@ static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, s
 	surface.add_child(arch)
 	RoomGroundFrame.reach_to_ground(view, arch)
 	if bool(picked["bars"]):
-		hang_bars(view, surface, arch, side)
+		hang_bars(view, surface, arch, side, file.trim_prefix("res://assets/").trim_suffix(".glb"))
 	return arch
 
 ## A portcullis: the barred leaf (WayLid.bars_leaf()) raised in the top of the arch's opening, never shut across the way.
-static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int) -> void:
+static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, side: int, file: String) -> void:
 	var bars: WallKitRule.Leaf = WayLid.bars_leaf()
 	if bars == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
-	var clear: Vector3 = WayLid.shut_clear(arch, turn, CaveKit.clear_of("gate"))
+	var clear: Vector3 = WayLid.shut_clear(arch, turn, WayOpening.clear(file))       # the arch's opening (WayOpening, measured once on its model)
 	var before: Array[Node] = surface.get_children()
 	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
 	for child: Node in surface.get_children():

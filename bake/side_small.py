@@ -213,7 +213,7 @@ def table_over(table):
 
 def legend_house_face(e):
     """Whether side `e` is the street's face before a legend home's house that is a hobbit's hill or a model (the edge bake's `home.house`
-    "model": LayoutPlacement.legend_house() and Settlements.turf_house()): the house is its own front with its own door, so that face lays no
+    "model": LayoutPlacement.legend_house() and EdgeWays.house_stands()): the house is its own front with its own door, so that face lays no
     wall and no doorway (held "model"). Only the face of the room the home is entered from, a way split into its faces (side_portals.one_face():
     `edge` the pair's key); the home's own face inside its frame keeps its wall. MAPEDIT.907 (decided by Fable, 2026-11-26): the Courtyard of the
     Waterside Inn 17235's south, a kit wall and doorway before Rael's Alcove's hobbit hill, "south still has city wall blocking model entrance"."""
@@ -728,21 +728,16 @@ def in_way(world, e, way, g=None):
     return way.get("to") not in rooms_of(e) and g is not None and crosses(g, way)
 
 
-STOREY_APART = 2.0          # floors this far apart are two storeys: a way of the one is no way through the other's wall
-
-
 def storey_apart(world, e, way):
-    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands STOREY_APART or
-    more from every room of `e` (their floors), so their height ranges do not meet and the way never crosses the wall (the coordinator's rule,
-    2026-12-03, from FIX.834's batch 1: a closed face counts against a way only on the way's own storey; 101441 west, the Tower Workshop a
-    storey up over the Dusty Hall's way, the user's own miniature; 102847 east, Angmar's keep balcony over the Burning Stakes). False where a
-    floor is unknown."""
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands a way's storey
+    from every room of `e` (coarse_bodies.way_apart(), the one rule), so the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
+    way only on the way's own storey; 101441 west, the Tower Workshop a storey up over the Dusty Hall's way, the user's own miniature; 102847
+    east, Angmar's keep balcony over the Burning Stakes). False where a floor is unknown."""
+    from bake import coarse_bodies as cb
     every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
-    mine = [(every.get(r) or {}).get("floor") for r in rooms_of(e)]
-    theirs = [(every.get(r) or {}).get("floor") for r in rooms_of(way) - rooms_of(e)]
-    if not mine or not theirs or any(f is None for f in mine + theirs):
-        return False
-    return all(abs(float(a) - float(b)) >= STOREY_APART for a in mine for b in theirs)
+    mine = [every.get(r) for r in rooms_of(e)]
+    theirs = [every.get(r) for r in rooms_of(way) - rooms_of(e)]
+    return bool(mine) and bool(theirs) and all(cb.way_apart(a, b) for a in mine for b in theirs)
 
 
 def stand_of(world, rid):
@@ -758,20 +753,17 @@ def stand_of(world, rid):
 def same_place(world, e, way):
     """Whether exit `way` is a way of a room drawn on the rectangle of a room of side `e`, on its floor (two rooms the layout draws as one
     place: a twin, FIX.532): that way is a real exit of the place the wall stands in, so the wall opens for it (side_kits.lay()). A room
-    beside it, a storey apart (STOREY_APART), on another storey of its miniature (way_unseen()) or unknown to the world is another place."""
+    beside it, a way's storey apart (coarse_bodies.way_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
+    world is another place."""
+    from bake import coarse_bodies as cb
     if way_unseen(world, e, way):
         return False
     every = dict(world.get("plates") or {}, **world["rooms"])
-    for mine in rooms_of(e):
-        a = stand_of(world, mine)
-        for other in rooms_of(way) - rooms_of(e):
-            b = stand_of(world, other)
-            if a is None or b is None or min(a[2], b[2]) - max(a[0], b[0]) <= 0.01 or min(a[3], b[3]) - max(a[1], b[1]) <= 0.01:
-                continue
-            fa, fb = (every.get(mine) or {}).get("floor"), (every.get(other) or {}).get("floor")
-            if fa is None or fb is None or abs(float(fa) - float(fb)) < STOREY_APART:
-                return True
-    return False
+    return any(cb.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not cb.way_apart(every.get(mine), every.get(other))
+               for mine in rooms_of(e) for other in rooms_of(way) - rooms_of(e))
+
+
+STAND_TOUCH = 0.01          # cells: two stands overlapping by no more than this along an axis only touch (same_place())
 
 
 ON_LINE = 0.25              # a way's middle this near a side's line (world units) is on it
@@ -1044,9 +1036,9 @@ def barrier_first(named):
 
 
 def below(rooms, e, twin):
-    """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room by more than FLOOR_AGREE (B5 step 5, side_stand.py's one rule: a wall at
-    another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small room's floor to hold the side, the census
-    saw the room open): a side along a lower room's lone wall is the room's own."""
-    floor = (rooms.get(e["a"]) or {}).get("floor")
-    others = [(rooms.get(r) or {}).get("floor") for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
-    return floor is not None and bool(others) and all(f is not None and float(floor) - float(f) > sstand.FLOOR_AGREE for f in others)
+    """Whether twin edge `twin`'s rooms all stand under edge `e`'s first room, not at one floor (coarse_bodies.above(): more than FLOOR_AGREE; B5
+    step 5, side_stand.py's one rule: a wall at another floor is no wall at this room's; the old half storey left a twin's wall 1.0 under a small
+    room's floor to hold the side, the census saw the room open): a side along a lower room's lone wall is the room's own."""
+    from bake import coarse_bodies as cb
+    others = [rooms.get(r) for r in (twin.get("a"), twin.get("b")) if r and r not in (e.get("a"), e.get("b"))]
+    return bool(others) and all(cb.above(rooms.get(e["a"]), o) for o in others)

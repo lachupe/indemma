@@ -174,12 +174,12 @@ static func put_front(entry: Dictionary, room: String, side: String, inside: Str
 
 # --- A space's entry as a layer says it (held so in memory) --------------------------------------------------------
 
-## Whether a key is one only the map can resolve (MapCatalogue.room_of_key()): a fingerprint's, or an old
-## key by an export's hash and map id.
+## Whether a key is one only the map can resolve (MapCatalogue.room_of_key()): any key with a prefix but the game's id
+## (`mume:`, which the layout resolves itself): `mm:<MMapper id>`, and any other form, which names no room and is said so.
 static func stored_key(key: String) -> bool:
-	return key.begins_with(MapCatalogue.FINGERPRINT_PREFIX) or key.begins_with(MapCatalogue.LOCAL_PREFIX)
+	return key.contains(":") and not key.begins_with(RoomKey.SERVER_PREFIX)
 
-## The map id a stored key names in `catalogue`: for `fp:` and `local:` keys the room they name there,
+## The map id a stored key names in `catalogue`: for `mm:` keys the room they name there,
 ## where it has one. Anything else -- `mume:<server id>`, a map id, a key the map cannot resolve -- comes
 ## back as it is: the layout resolves `mume:` keys itself (SpaceNesting.resolve_key()).
 static func bound_key(key: String, catalogue: MapCatalogue) -> String:

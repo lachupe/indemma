@@ -63,7 +63,7 @@
    "quote": "the walls of the tunnel have been smoothed"
   },
   {
-   "key": "fp:0e4c3bdf019b",
+   "key": "mm:116037",
    "name": "Noisy, Cramped Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -141,7 +141,7 @@
   {
    "from": "mume:7816356",
    "exit": "up",
-   "to": "fp:0e4c3bdf019b",
+   "to": "mm:116037",
    "run": "along",
    "bearing": "",
    "bearing_by": "",

@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/512-wimpy"
 ---
 
 # FEAT.512 — Wimpy from the HP bar: a click on the bar sets wimpy to that level; a button and a binding set wimpy 999
@@ -31,11 +33,25 @@ quick_gate; the related smoke.
 
 Filed 2026-12-05 by hand from the Worker request (not a map edit, so not through finds.py accept).
 
+- The wimpy line on the hero's hit-point bar was already draggable (2026-10-15) and MUME's wimpy already reaches the
+  client (MMapper.Char.Wimpy, .Stat, .Score through CharVitals.wimpy(); the session asks for it at login), so the bar
+  marks MUME's own wimpy, not only the one set in this session. A press anywhere on the bar now takes the line there
+  (VitalBar.grabs()), so a click is a drag that went nowhere: `change wimpy N`, N = round(share x max hit points).
+  Like the drag, a click works once MUME has said the wimpy (no line to set before that).
+- One path: the click and the drag call ModeBadges.ask_wimpy(), which `#change wimpy N` also reaches (facts row
+  `char.wimpy.ask`, owner mode_badges.gd:ask_wimpy).
+- The button: a small wimpy glyph (assets/ui/icons/buttons/wimpy-hp.svg) right after the hero's hit-point track,
+  running the Command `#change wimpy 999` (UnitFrame.FLEE_AT_ONCE) through CommandRunner.run, as a cell or key does.
+  The frame is 19 px wider for it. The same Command ships on no key; the Keys window binds it.
+- MUME's help (https://mume.org/help/wimpy, read 2026-12-05) gives `change wimpy <value>` and `<value>%`, no upper
+  bound; whether MUME takes 999 as is or caps it is not seen live. A wimpy over the full hit points is marked at the
+  bar's right end.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: look at the picture and reproduce
-Blockers / unverified: none
+Commit: branch feat/512-wimpy
+Implemented: click-to-level on the hit-point bar; the flee-at-once button and its unbound Command; tests/wimpy_bar_smoke.gd
+Validation: wimpy_bar_smoke, status_line_smoke, unit_frame_smoke, badges_smoke, client_bindings_smoke pass on the laptop; quick_gate see the hand-over
+Next action: coordinator: show the user the pictures (storage feat512), land
+Blockers / unverified: MUME's answer to `change wimpy 999` not seen live; the button's look not yet judged by the user

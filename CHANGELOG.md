@@ -6,6 +6,68 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
+
+## 2026-12-05 — Seven tickets for spell, skill and command effects (study in indemma-knowledge)
+
+## 2026-12-05 — Headless probes stop after 200 script errors instead of filling the disk with the same error.
+
+## 2026-12-05 — The vertical-ways census holds buried cave arrows at 44 rooms, down from 92.
+
+## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
+
+## 2026-12-05 — Arrows of ways up in caves no longer sink into the rolled cave floor
+
+## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
+
+## 2026-12-05 — The ways census's ceilings fall to the landed world's counts
+
+## 2026-12-05 — A way at the side of a sloping cave stands on its own room's floor, its arrow no longer under the ground
+
+## 2026-12-05 — The game no longer freezes for several seconds when the first rooms around your character appear: the walls and doors table is read while the game loads.
+
+## 2026-12-05 — Game > Graphics has a Shadow cascades row: 2 draws the sun's shadows faster, 4 keeps them sharpest near you; Laptop and Balanced use 2, Full 4.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
+
+## 2026-12-05 — The game starts faster: the world's shipped edits are read as one ready file instead of being merged every start.
+
+## 2026-12-05 — Way-out-only fronts carry an allowed reason for drawing nothing
+
+## 2026-12-05 — A way down's arrow in a cave no longer hides in the rock
+
+## 2026-12-05 — Stairs and ladders no longer stick into a room drawn over part of their own
+
+## 2026-12-05 — No more blue strips beside rooms placed off their cell on the world's land
+
+## 2026-12-05 — A place whose name says village or town is drawn as one by the same words everywhere; a ruined farm's gate stays a gate
+
+## 2026-12-05 — A place you can only leave (the Lonely Hill and 20 others) no longer shows an entrance outside
+
+## 2026-12-05 — Places you set by hand as a house or hut keep that look even where their group says village
+
+## 2026-12-05 — Walking past walls and hedges stutters less: their pieces are prepared off the main thread.
+
+## 2026-12-05 — A press on your hit-point bar that you let go off the bar, or end with a right click or Escape, now changes nothing.
+
+## 2026-12-05 — A click on your hit-point bar sets your wimpy to the hit points at that point, and a new button beside the bar (bindable to a key) sets wimpy 999 to flee at the first blow.
+
+## 2026-12-05 — Developer tools: every part of the game that works each frame is named in the frame log.
+
+## 2026-12-05 — The bake's people and reading facts steps run on a local piece store (ADR 0256): a map or hand edit recomputes only the rooms it reaches.
+
+## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
+
+## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
+
+## 2026-12-05 — Developer tools only: perf tours and quick perf probes stop when the world loaded without its land, instead of measuring a world far lighter than the game's.
+
+## 2026-12-05 — A game window you are not using (another window has the keyboard and the pointer is outside it) now draws only 10 frames a second, so the graphics card rests; the game keeps reading MUME and the transcript as before, and draws fully again the moment you click, type or move the pointer into it.
+
 ## 2026-12-05 — Developer tests only: the profile and HUD checks read the transcript the current way again.
 
 ## 2026-12-05 — Closed doors and the rock covers of secret ways fade with their wall again when they stand between the camera and you
@@ -235,65 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
 
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
-
-## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
-
-## 2026-12-04 — A horse (or any figure) no longer keeps running on the spot after quick moves: every way a walk ends now stops its gait.
-
-## 2026-12-04 — Normal-mapped models shade without tangents and without the renderer's warning; their bumps face the right way under every renderer.
-
-## 2026-12-04 — Effects no longer float words over the character, except armour, shield or sanctuary wearing off; hunger and thirst say nothing.
-
-## 2026-12-04 — After being thrown by a mount (ZBLAM) the character gets up at once instead of after about 15 seconds.
-
-## 2026-12-04 — The Ride letter (R) can be clicked right after leading a horse.
-
-## 2026-12-04 — Before login the start windows stand in the middle again, and the start-up Details window no longer jumps as its lines change.
-
-## 2026-12-04 — The embedded core's binding catches in one place, and a test forbids a method that skips it (FIX.823)
-
-## 2026-12-04 — Tests: a stale quick bake, a compile error or an unready worktree each give one clear line instead of many reds; found_equivalence_smoke no longer crashes now and then
-
-## 2026-12-04 — The console no longer fills with "requires tangents" warnings, and normal-mapped models shade with a right surface frame on walls and pieces the game builds itself.
-
-## 2026-12-04 — A broken or unknown message from MUME no longer crashes the game: the embedded core ignores it, or closes the link with the reason (FIX.823)
-
-## 2026-12-04 — A long script or line no longer fails the gate; gdlint only warns about it.
-
-## 2026-12-04 — The cave shell's kept tasks are found again whatever number of processes baked them (a busy machine baked two storeys twice).
-
-## 2026-12-04 — Cave halls get their masonry facts from a plain found run
-
-## 2026-12-04 — Bake: stage 2 reads stage 1's surface back again and the cave shell keeps its unchanged caves (about 4 minutes less a release once warm).
-
-## 2026-12-04 — Walls: each stretch of a side is laid by one owner chosen before anything is laid, a miniature or instance behind it first; no double walls and no wall taken away after laying.
-
-## 2026-12-04 — The house models a rule chose now live in their own census layer under the user's hand layer; pictures unchanged.
-
-## 2026-12-04 — A found run may record masonry and chamber facts (FIX.816).
-
-## 2026-12-04 — The cave drawer's word lists are named whole, so the word-list check sees them (FIX.816).
-
-## 2026-12-04 — Moria's passages and mines read as hewn rock are drawn as cut rock; its halls keep the dwarven kit (FIX.816).
-
-## 2026-12-04 — Who draws a cave room (the rock shell or its builder's walls) is decided once, by the masonry rule, and recorded; tunnels whose readings say hewn rock or dug are cut rock where no place states its walls
-
-## 2026-12-04 — Buildings drawn where they stand take their model from their words as every house does; in the Shire a hole only where the words say hole, burrow, bank or smial
-
-## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
-
-## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)
-
-## 2026-12-03 — Hold Alt to see when each line of the Transcript and the Log arrived; the times blend in at the left and go when you let go. Settings › Log and Transcript › Always show times keeps them.
-
-## 2026-12-03 — The HUD palette menu names today's palette "Claude"; palettes are now files in data/ui/themes, and a user's own can go in user://themes.
-
-## 2026-12-03 — Your own key bindings to the old transcript toggle and key hints keep working after the bindings update.
-
-## 2026-12-03 — The minimap reads where rooms stand through one source, ready for a player's own MMapper map (no visible change)

@@ -538,7 +538,7 @@ func build_rings() -> void:
 		ring.name = "Ring%d" % index
 		ring.mesh = mesh
 		ring.material_override = material
-		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(ring)
 		add_child(ring)
 		rings.append(ring)
 		materials.append(material)
@@ -782,6 +782,8 @@ func follow_point(at: Vector2) -> void:
 # --- The land's cuts (ADR 0247, fact way.land_hole) ---------------------------------------------------------------------------
 ## The most cuts the land's shader takes (world_terrain.gdshader's land_cuts): the nearest the character are kept.
 const MOST_CUTS: int = 16
+## How near a plate's edge must lie to a cell's edge for the plate to stand on whole cells (show_owned()); else it is cut by its rectangle.
+const CELL_EDGE: float = 0.01
 ## How much of a way's opening's smaller half its corners are rounded by (the shader's land_cut_round).
 const HOLE_ROUND: float = 0.6
 ## The cuts by their owner's key (set_cuts()): [rectangles in plan units, rounded].
@@ -792,6 +794,8 @@ var _cuts_version: int = 0
 var _cuts_pushed: Array = []
 ## The window's marked rooms (LandHoles.marked_ids()) and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
 var _holes_key: Array = []
+## How many cuts the shader could not hold at the last cuts_for_shader() (cuts_dropped()).
+var _cuts_over: int = 0
 var _window: WeakRef = null
 
 ## THE one way to cut the land (the land discards inside, the shader's land_cuts): `rects` in the map's plan units (cells,
@@ -849,7 +853,48 @@ func cuts_for_shader() -> Array:
 		var world: Rect2 = all[at][1]
 		rects[at] = Vector4(world.position.x, world.position.y, world.end.x, world.end.y)
 		rounds[at] = float(all[at][2])
+	# More cuts than the shader holds: the farthest go uncut (their land drawn whole over their wells), said once per count, never
+	# dropped in silence (Fable's review of FIX.879): the nearest stay, as the camera sees them.
+	var over: int = maxi(all.size() - MOST_CUTS, 0)
+	if over != _cuts_over:
+		_cuts_over = over
+		if over > 0:
+			push_warning("WorldTerrain: %d land cuts, the shader holds %d: the %d farthest (nearest dropped %.0f m from the focus) drawn uncut"
+				% [all.size(), MOST_CUTS, over, sqrt(float(all[MOST_CUTS][0]))])
 	return [rects, rounds, mini(all.size(), MOST_CUTS)]
+
+## The land's cut by the plates `plates` (GroundHeight.plate_rects(): id -> its plate's rectangle in cells, x east, y north): [the cells a
+## plate covers whole {Vector2i: true}, cut by the mask (show_owned()), and the rectangles of the plates drawn off their cells, cut by
+## themselves (set_cuts(&"plates"))]. The one rule of where the world's land gives way to the plates (fact land.plate_cut, FIX.893),
+## which the drawn check (tools/plate_cut_check.gd) asks too.
+static func plate_cut(plates: Dictionary[String, Rect2]) -> Array:
+	var whole: Dictionary = {}
+	var partial: Array[Rect2] = []
+	for id: String in plates:
+		var rect: Rect2 = plates[id]
+		var low := Vector2i(roundi(rect.position.x + 0.5), roundi(rect.position.y + 0.5))
+		var high := Vector2i(roundi(rect.end.x - 0.5), roundi(rect.end.y - 0.5))
+		if rect.position.distance_to(Vector2(low) - Vector2(0.5, 0.5)) >= CELL_EDGE \
+				or rect.end.distance_to(Vector2(high) + Vector2(0.5, 0.5)) >= CELL_EDGE:
+			partial.append(rect)
+			continue
+		for x: int in range(low.x, high.x + 1):
+			for y: int in range(low.y, high.y + 1):
+				whole[Vector2i(x, y)] = true
+	return [whole, partial]
+
+## Whether the land is cut at `point` (cells, x east, y north) by plate_cut()'s answer `cut`.
+static func cut_at(cut: Array, point: Vector2) -> bool:
+	if (cut[0] as Dictionary).has(Vector2i(roundi(point.x), roundi(point.y))):
+		return true
+	for rect: Rect2 in cut[1]:
+		if rect.has_point(point):
+			return true
+	return false
+
+## How many cuts the last cuts_for_shader() left out (more than MOST_CUTS): 0 when every cut is drawn.
+func cuts_dropped() -> int:
+	return _cuts_over
 
 ## Hands the cuts to the rings' materials, only when they or the land's frame changed.
 func push_cuts() -> void:
@@ -941,20 +986,22 @@ func show_owned(catalogue: MapCatalogue) -> void:
 		return
 	_owned_key = key
 	var started: int = Time.get_ticks_usec()
-	var layout: MapLayout = catalogue.layout
 	var bytes := PackedByteArray()
 	bytes.resize(surface.width * surface.height)
 	var marked: int = 0
+	# The plates of the world's rooms (GroundHeight.plate_rects(), fact land.plate_cut: the one rule for where the land gives way to a
+	# room's own floor; FIX.893): a cell a plate covers whole is cut here, by the mask, a texel a cell; a plate drawn off its cells (a room a
+	# hand placed off its cell, a stretched one) leaves the cells it only touches to the land and is cut by its own rectangle (set_cuts(),
+	# the one cutter of the land), so no strip of a cell has neither ground nor plate (the backdrop's flat blue).
+	var cut: Array = plate_cut(ground.plate_rects())
+	var whole: Dictionary = cut[0]
+	var partial: Array[Rect2] = []
+	partial.assign(cut[1])
+	set_cuts(&"plates", partial)
 	for index: int in range(surface.owned.size()):
 		if surface.owned[index] == 0:
 			continue
-		var cell := Vector3i(surface.west + index % surface.width, surface.north - index / surface.width, 0)
-		var plated: bool = false
-		for id: String in layout.rooms_at(MapLayout.WORLD, cell):
-			if layout.storey_of(id) == 0 and not layout.ground.land_draws(id):
-				plated = true
-				break
-		if not plated:
+		if not whole.has(Vector2i(surface.west + index % surface.width, surface.north - index / surface.width)):
 			bytes[index] = 255
 			marked += 1
 	var image := Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_R8, bytes)

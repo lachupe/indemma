@@ -4,7 +4,7 @@
 # only if so, run a bake tests suite"). Bake what the branch changed into the worktree's scratch, look at it with ONE smoke or ONE
 # capture, and only then run the bake's checks and suite on that same output.
 #
-#   tools/preview_bake.sh [--steps=edges,sides,land|--stale] [--rooms=ID,ID|--area=NAME] [--then=SMOKE|capture[:ROOMS[:DIR]]]
+#   tools/preview_bake.sh [--steps=edges,sides,land|--stale] [--area=NAME] [--then=SMOKE|capture[:ROOMS[:DIR]]]
 #                         [--verify] [--out=DIR] [--map=MAP] [--no-bake] [--dry-run]
 #
 # It builds on what is kept: the land step is bake/release.sh --out (a kept trial, seeded from the release's keep: each stage starts
@@ -18,13 +18,11 @@
 #   --stale       the default: the steps bake/stale.py says the branch's changes make stale (fresh: nothing is baked; the
 #                 output is the shipped data/world, linked). Only side rules changed: sides; the edge step's code: edges,sides;
 #                 a Godot-only change (the probe is a release.sh matter): edges,sides; any input (a hand layer, layout_hand): land.
-#   --rooms=ID,ID the edit's rooms (MMapper ids). Limits the edge step only: bake_edges.gd's rooms mode re-bakes the faces touching
-#                 them and tools/edges_merge.py lays them into the shipped table (about half the edge step); where a room moved
-#                 (frames or world differ) it falls back to the whole edge step. The side pass and the land bake are map-wide (the
-#                 land limits itself to the touched tiles for a height edit, whatever --rooms says). Also the capture's rooms.
-#   --area=NAME   the rooms of an MMapper area (<area> of the map, case ignored, "the " optional), as --rooms.
+#   --rooms       refused (FEAT.516, ADR 0257): the edge step is the whole map, on the piece store; its rooms mode is gone. Every
+#                 step is map-wide (the land limits itself to the touched tiles for a height edit). Name a capture's rooms in --then.
+#   --area=NAME   the rooms of an MMapper area (<area> of the map, case ignored, "the " optional): the capture's rooms.
 #   --then=SPEC   after the bake, ONE look: a smoke (NAME or NAME_smoke, tests/NAME.gd) on the output, or an off-screen capture
-#                 `capture[:ROOM,ROOM[:DIR]]` (tools/render_capture_set.sh; rooms default to the first four of --rooms/--area, DIR
+#                 `capture[:ROOM,ROOM[:DIR]]` (tools/render_capture_set.sh; rooms default to the first four of --area, DIR
 #                 to OUT/capture; views CAPTURE_VIEWS, default play,wide). Off screen only; it is the request CAPTURES=ask waits for.
 #   --verify      the bake's checks and the bake test suite on the SAME output, no new bake: world_bake.py --verify where a land bake
 #                 stands there, then the map tier against it (what land.sh and the old quick_gate --auto ran after a bake) compared
@@ -61,7 +59,7 @@ for argument in "$@"; do
     --steps=*) steps="${argument#--steps=}" ;;
     --stale) stale=1 ;;
     --then=*) then="${argument#--then=}" ;;
-    --rooms=*) rooms="${argument#--rooms=}" ;;
+    --rooms=*) echo "preview_bake.sh: --rooms is gone (FEAT.516: the edge step is whole-map); name a capture's rooms with --then=capture:ID,ID" >&2; exit 2 ;;
     --area=*) area="${argument#--area=}" ;;
     --verify) verify=1 ;;
     --out=*) out="${argument#--out=}" ;;
@@ -71,8 +69,6 @@ for argument in "$@"; do
     *) echo "preview_bake.sh: unknown argument $argument (see the head of the script)" >&2; exit 2 ;;
   esac
 done
-[[ -z "$rooms" || -z "$area" ]] || { echo "preview_bake.sh: --rooms and --area are exclusive" >&2; exit 2; }
-[[ -z "$rooms" || "$rooms" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "preview_bake.sh: --rooms is a comma list of room ids, got '$rooms'" >&2; exit 2; }
 [[ -z "$steps" || "$stale" == 0 ]] || { echo "preview_bake.sh: --steps and --stale are exclusive" >&2; exit 2; }
 (( ! nobake )) || [[ -z "$steps" && "$stale" == 0 ]] || { echo "preview_bake.sh: --no-bake takes no --steps/--stale" >&2; exit 2; }
 
@@ -166,7 +162,7 @@ case "$then" in
     cap_room="${spec%%:*}"
     [[ "$spec" == *:* ]] && cap_dir="${spec#*:}"
     [[ -n "$cap_room" ]] || cap_room="$(cut -d, -f1-4 <<< "$rooms")"
-    [[ -n "$cap_room" ]] || { echo "preview_bake.sh: --then=capture needs rooms: capture:ID,ID or --rooms" >&2; exit 2; }
+    [[ -n "$cap_room" ]] || { echo "preview_bake.sh: --then=capture needs rooms: capture:ID,ID or --area" >&2; exit 2; }
     [[ "$cap_room" =~ ^[0-9]+(,[0-9]+)*$ ]] || { echo "preview_bake.sh: --then=capture:ROOMS[:DIR] takes room ids, got '$cap_room'" >&2; exit 2; }
     capture=1 ;;
   *)
@@ -179,10 +175,8 @@ esac
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
 cmd_edges=(tools/edges_bake.sh "--map=$map" "--out=$out/edges.json.gz")
-cmd_edge_rooms=(tools/godot_slot.sh ./run.sh --headless --script bake/steps/bake_edges.gd -- "--map=$map" "--rooms=$rooms" "--out=$logs/edges.patch.json" "--base=$root/data/world/edges.json.gz" --whole)
-cmd_edge_merge=(python3 tools/edges_merge.py "$root/data/world/edges.json.gz" "$logs/edges.patch.json" "$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
-cmd_edge_marks=(python3 tools/edges_merge.py --marks "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
+cmd_edge_marks=(python3 -m bake.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
 cmd_pieces=(python3 -m bake.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin")
 cmd_smoke=(tools/godot_slot.sh ./run.sh --quiet --headless --script "tests/$smoke_name.gd" -- "--map=$map")
@@ -206,8 +200,7 @@ else echo "preview_bake: bake: ${plan:-nothing} ($reason)"; fi
 if (( dry )); then
   echo "preview_bake: dry run, planned commands (nothing is written):"
   if (( land )); then plain "${cmd_land[@]}"; fi
-  if (( edges )) && [[ -n "$rooms" ]]; then plain "${cmd_edge_rooms[@]}"; plain "${cmd_edge_merge[@]}"; echo "     (a room moved: the whole edge step instead)"
-  elif (( edges )); then plain "${cmd_edges[@]}"; plain "${cmd_edge_marks[@]}"; fi
+  if (( edges )); then plain "${cmd_edges[@]}"; plain "${cmd_edge_marks[@]}"; fi
   if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_pieces[@]}"; fi
   [[ -n "$smoke_name" ]] && show "${cmd_smoke[@]}"
   [[ -n "$capture" ]] && { printf '    CAPTURE_VIEWS=%q MUME_WORLD_FINE=%q' "${CAPTURE_VIEWS:-play,wide}" "$out"; printf ' %q' "${cmd_capture[@]}"; echo; }
@@ -312,21 +305,12 @@ run_step() {   # run_step NAME COMMAND...: timed, logged
 if (( land || edges || sides || play )); then
   rm -f "$out/preview.stamp" "$out/preview.verified"
   if (( land )); then
-    [[ -z "$rooms" ]] || echo "preview_bake: --rooms does not narrow the land bake (map-wide; a height edit alone solves only its tiles)"
     find "$out" -maxdepth 1 -type l -delete
     run_step land "${cmd_land[@]}"
     link_world
   else
     link_world
-    if (( edges )) && [[ -n "$rooms" ]]; then
-      # the faces touching the rooms, laid into the shipped table; a moved room needs the whole table (edges_merge.py exit 3)
-      run_step edges_rooms "${cmd_edge_rooms[@]}"
-      echo "[edges_merge] $(printf '%q ' "${cmd_edge_merge[@]}")"
-      "${cmd_edge_merge[@]}" > "$logs/edges_merge.log" 2>&1; code=$?
-      sed 's/^/    /' "$logs/edges_merge.log"
-      if (( code == 3 )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"
-      elif (( code != 0 )); then fail "edges_merge (exit $code, $logs/edges_merge.log)"; fi
-    elif (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
+    if (( edges )); then unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
       unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin

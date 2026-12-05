@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "a-green-pasture-9089232",
  "space": "space:a-green-pasture",
- "bundle_hash": "c8b55bdde115",
+ "bundle_hash": "78ca18a6e4c9",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "A fenced farm pasture with a part-roofed livestock shelter and a manure heap, all under the open sky. It is entered through a hidden gap from the barn yard to the north, or through a thorny rose thicket behind the shelter that opens by a hidden door.",
@@ -27,7 +27,7 @@
    "quote": "The grass here is short"
   },
   {
-   "key": "fp:f77b87ae4528",
+   "key": "mm:123209",
    "name": "A Wild Bush behind a Shelter",
    "setting": "outdoor_level",
    "made": "natural",
@@ -45,7 +45,7 @@
    "quote": "Grass grows in a variety of shades"
   },
   {
-   "key": "fp:e4e5dcc13c41",
+   "key": "mm:123210",
    "name": "Thorny Bushes",
    "setting": "outdoor_level",
    "made": "natural",
@@ -79,7 +79,7 @@
    "what": "a hidden gap in the livestock fence beside the barn"
   },
   {
-   "room": "fp:e4e5dcc13c41",
+   "room": "mm:123210",
    "exit": "west",
    "to": "Dense Bushes behind a House",
    "what": "a hidden way through the rose bushes"

@@ -32,7 +32,8 @@ stands, a gate, laid]) against the pieces:
   ring_on_exception  a ring's piece on a side whose words or stated facts except it (a pier, the sea, a bridge, water): WRONG
   gate_missing       a way out of a walled town with no gate or flank of the ring: WRONG
   town_no_ring       a town, village or camp (the header's `ring_towns`) with an outline and no side of it carrying its ring (FIX.536; the
-                     user, 2026-11-15: "It is in general always a ring, except for exceptions"): WRONG
+                     user, 2026-11-15: "It is in general always a ring, except for exceptions"): WRONG; a town whose every side is a gate or an
+                     exception (a bridge's way, the waterfront, no ground) is towns_all_excepted, printed, not wrong
   exit_bare          a way out of a miniature (its room's way to a room that is not the place's) with nothing drawn on it: no piece,
                      no entrance row, not the city's own, no held reason: WRONG (the place's outer walls show its exits)
 and prints the towns' rings by kind and the exceptions by reason.
@@ -399,12 +400,13 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
         count[name] += 1
         keys[name].append(key)
 
-    by_town = collections.defaultdict(lambda: [0, 0])     # place -> [outline sides, of them with the ring laid]
+    by_town = collections.defaultdict(lambda: [0, 0, 0])  # place -> [outline sides, of them with the ring laid, of them that may carry it]
     for key, row in sorted(ring.items()):
         kind, why, gate, laid = row[:4]
         if len(row) > 4:
             by_town[row[4]][0] += 1
             by_town[row[4]][1] += int(bool(laid))
+            by_town[row[4]][2] += int(not why and not gate)   # an exception (bridge, waterfront, ...) or a gate carries no ring
         count["outline"] += 1
         count["kind:" + kind] += 1
         if kind in RING_LAID and laid and (row[5] if len(row) > 5 and row[5] else key) not in with_ring:
@@ -422,8 +424,10 @@ def ring_census(table, head, with_ring, rows, places, of, terrain):
     for place, (kind, _by, _rooms) in sorted((head.get("ring_towns") or {}).items()):      # FIX.536: "It is in general always a ring"
         count["towns"] += 1
         count["town_kind:" + (kind or "none")] += 1
-        if not by_town.get(place, [0, 0])[0]:
+        if not by_town.get(place, [0, 0, 0])[0]:
             count["towns_no_outline"] += 1                # every room of it up a tree or under the ground, or none of this bake's: nothing to ring
+        elif kind and not by_town[place][1] and not by_town[place][2]:
+            count["towns_all_excepted"] += 1              # every side of its outline a gate or an exception ("always a ring, except for exceptions")
         elif not kind or not by_town[place][1]:
             hit("town_no_ring", place)
     for key in sorted(with_ring):
@@ -1319,6 +1323,70 @@ def two_key_census(path, examples=12, world=None):
     return {"positions": len(seen), "counts": {c: counts[c] for c in TWO_KEY_CLASSES}, "examples": dict(out), "pairs": pairs_of}
 
 
+class _Stone:       # a closing piece as side_stretches reads it (along(), cover()): its place, role and half length
+    __slots__ = ("x", "y", "role", "ar")
+
+    def __init__(self, x, y, ar):
+        self.x, self.y, self.role, self.ar = x, y, "core", ar
+
+
+def held_shared(path, world, examples=12):
+    """FIX.793 (the owner rule, ADR 0234): shared_holds() on side_pieces.bin at `path`, the land frame's closing pieces, `world`
+    load_census_world()'s. A miniature's land side (held "miniature") is left out: its taker, the miniature's own sides, lays in the pass, and
+    two keys of the pass on one stretch are two_key_census()'s."""
+    from bake import side_stretches as ss  # noqa: PLC0415
+    import numpy as np
+    head, rec = read_pieces(path)
+    tile = float(head["tile"])
+    n = len(rec)
+    x, y, frame = np.zeros(n), np.zeros(n), np.zeros(n, int)
+    for tx, ty, first, count, fr, _st in head["tiles"]:
+        x[first:first + count], y[first:first + count], frame[first:first + count] = tx * tile, ty * tile, fr
+    x += rec["x"] / 65535.0 * tile
+    y += rec["y"] / 65535.0 * tile
+    roles = head["roles"]
+    way = np.array([r in OPENING_ROLES for r in roles], bool)[rec["role"] & 0x7F]
+    kit = np.array([str(m).startswith("kit:") for m in head["meshes"]])[rec["mesh"]]
+    keys = head["edges"]
+    stones = collections.defaultdict(list)
+    for i in np.nonzero((((rec["role"] & 0x80) != 0) | kit) & ~way & (frame == 0))[0]:
+        stones[keys[rec["edge"][i]]].append(_Stone(float(x[i]), float(y[i]), rec["w"][i] / 200.0))
+    from bake import side_pieces as sp  # noqa: PLC0415
+    edges = world.get("census_edges") or {}
+    held = dict({k: sp.CITY_DRAWN for k in head.get("city") or () if (edges.get(k) or {}).get("kind") in sp.CITY_LINES}, **(head.get("held") or {}))      # the city's own lines: the city draws them
+    return shared_holds(world["rooms"], world.get("census_edges") or {}, held, stones, ss.drawn_together(world), examples)
+
+
+def shared_holds(rooms, edges, held, stones, together, examples=12):
+    """The keys held for a drawer outside the side pass (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem; the
+    city's own sides, side_pieces.CITY_DRAWN) whose
+    stretch another key's closing pieces `stones` {key: [piece]} stand on, drawn together with it (`together`), over more than
+    side_stretches.LEAST: the outside drawer and that course both close one stretch, a double the two-key census (one frame at a time) cannot
+    see. {"counts": {reason: keys}, "examples": [(held key, reason, laying key, lattice length)]}. The owner rule's number is 0
+    (side_stretches.plan()'s `outside`)."""
+    from bake import side_pieces as sp, side_stretches as ss  # noqa: PLC0415
+    held = {k: r for k, r in held.items() if r in sp.OUTSIDE_HELD or r == sp.CITY_DRAWN}
+    eo = ss.edges_of(edges, dict(stones, **{k: () for k in held}))
+    lines = collections.defaultdict(list)
+    for k in stones:
+        ln = ss.line_of(rooms, eo[k]) if k in eo and k not in held else None
+        if ln is not None:
+            lines[ln[0]].append((k, ln[1], ln[2]))
+    counts, out = collections.Counter(), []
+    for key, why in sorted(held.items()):
+        ln = ss.line_of(rooms, eo[key]) if key in eo else None
+        if ln is None:
+            continue
+        for k, lo, hi in lines.get(ln[0], ()):
+            got = sum(b - a for a, b in ss.islands(ln[0][0], stones[k], max(lo, ln[1]), min(hi, ln[2])))
+            if got > ss.LEAST and together(eo[key], eo[k]):
+                counts[why] += 1
+                if len(out) < examples:
+                    out.append((key, why, k, round(float(got), 2)))
+                break
+    return {"counts": dict(counts), "examples": out}
+
+
 def run(world, map_path, found_path, ring=False, buildings=False):
     from bake import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
@@ -1356,15 +1424,20 @@ def main(argv=None):
     args = ap.parse_args(argv)
     world = world_dir(args.world)
     if args.stretches:
-        got = two_key_census(args.pieces or os.path.join(world, "side_pieces.bin"), args.examples, load_census_world(world, args.map or mapxml.default_map(), args.overlays))
+        cw = load_census_world(world, args.map or mapxml.default_map(), args.overlays)
+        got = two_key_census(args.pieces or os.path.join(world, "side_pieces.bin"), args.examples, cw)
+        shared = held_shared(args.pieces or os.path.join(world, "side_pieces.bin"), cw, args.examples)
         if args.json:
-            print(json.dumps({"positions": got["positions"], "counts": got["counts"],
+            print(json.dumps({"positions": got["positions"], "counts": got["counts"], "held_shared": shared,
                               "pairs": {c: sorted([list(k) + [n] for k, n in v.items()], key=lambda r: -r[-1]) for c, v in got["pairs"].items()}}, indent=1))
             return 0
         print("two keys' pieces at one position (FIX.793 T3): %d positions; %s" % (got["positions"], ", ".join("%s %d" % kv for kv in got["counts"].items())))
         for c in ("double", "one_floor"):
             for k, n in got["pairs"].get(c, collections.Counter()).most_common(args.examples):
                 print("   %-9s %3d  %s + %s  [%s storey %s]" % ((c, n) + k))
+        print("held for a drawer outside the pass, laid by another key too (the owner rule: 0): %s" % (", ".join("%s %d" % kv for kv in sorted(shared["counts"].items())) or "none"))
+        for row in shared["examples"]:
+            print("   %s (%s) + %s  %.2f cells" % row)
         return 0
     if args.miniatures:
         minis, mrows = run_miniatures(world, args.found, args.map)

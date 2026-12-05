@@ -332,11 +332,9 @@ func hole_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 ## A short fingerprint of what the room says it is: the map's own (MapCatalogue.room_fingerprint()), and
 ## for a room without a MUME id whose fingerprint another such room shares, the one with their neighbours'
 ## descriptions counted that tells them apart -- the fingerprint the overlay keys the room by
-## (MapCatalogue.fingerprint_key()).
+## (MapCatalogue.told_fingerprint()).
 static func fingerprint(catalogue: MapCatalogue, id: String) -> String:
 	if not catalogue.rooms.has(id):
 		return ""
-	var key: String = catalogue.fingerprint_key(id)
-	if key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
-		return key.trim_prefix(MapCatalogue.FINGERPRINT_PREFIX)
-	return catalogue.room_fingerprint(id)
+	var told: String = catalogue.told_fingerprint(id)
+	return told if not told.is_empty() else catalogue.room_fingerprint(id)

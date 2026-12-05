@@ -508,7 +508,13 @@ func refresh_shown() -> void:
 	shown.size = wanted
 	shown.position = Vector2((screen.x - wanted.x) * 0.5, band_top() - LIFT - wanted.y)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.group_calls")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.group_calls")
+
+func process_frame_work(_delta: float) -> void:
 	if banner.visible or line.visible or now() < maxf(banner_until, line_until):
 		refresh_shown()
 	if not list.visible:

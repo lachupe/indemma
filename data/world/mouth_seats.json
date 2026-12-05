@@ -885,6 +885,7 @@
 		"116934:north": "1747:4584-4590 1748:4585-4591 1749:4584-4589 1749:4590-4591",
 		"116953:west": "1750:4589-4590 1750:4593-4595 1751:4583-4594 1752:4582-4595 1753:4582-4595 1754:4582-4587 1755:4582-4586 1756:4582-4586",
 		"116960:east": "1823:4592-4595 1824:4589-4595 1825:4589-4595 1826:4589-4594 1827:4589-4594 1828:4589-4594 1829:4589-4594 1830:4589-4594 1831:4590-4594 1832:4593-4594",
+		"117006:south": "2423:5777-5781 2424:5776-5785 2425:5777-5784 2426:5778-5784",
 		"117008:west": "2399:5773-5775 2400:5772-5778 2401:5773-5779 2402:5774-5779 2403:5774-5779 2404:5774-5779 2405:5773-5778 2406:5774-5778 2407:5774-5778 2408:5774-5775",
 		"117032:east": "2312:5848-5849 2313:5848-5851 2314:5848-5850 2315:5847-5850 2316:5847-5850 2317:5848-5850 2318:5848-5850",
 		"117032:west": "2312:5839-5841 2313:5838-5840 2314:5837-5840 2315:5837-5841 2316:5837-5841 2317:5837-5841 2318:5836-5840 2319:5839-5841 2320:5840-5841",
@@ -4522,6 +4523,17 @@
 			"state": "",
 			"laid": true
 		},
+		"117006:south": {
+			"piece": "gate",
+			"along": 0.0,
+			"width": 9.0,
+			"depth": 4.5,
+			"fill_most": 0.0,
+			"cut_most": 1.22,
+			"culture": "mannish",
+			"state": "ruined",
+			"laid": true
+		},
 		"117032:east": {
 			"piece": "house",
 			"along": 0.0,
@@ -7708,6 +7720,7 @@
 		"116704:east": "stair_passageway_ruin",
 		"116888:west": "mapedit_models_shelter_leaning_logs_woodsman",
 		"116934:north": "entrance_stone_archway",
+		"117006:south": "single_arch_stone_mossy",
 		"117032:west": "houses_ruined_stone_cottage",
 		"117054:south": "houses_timbered_house",
 		"117131:west": "houses_cosy_hut",
@@ -7887,7 +7900,7 @@
 		"9944:west": "houses_ruined_cabin"
 	},
 	"entrance_unseated": {
-		"101635:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 101638",
+		"101635:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)",
 		"103000:south": "the room has no plate on the land",
 		"103004:west": "the room has no plate on the land",
 		"10359:north": "the room has no plate on the land",
@@ -7926,7 +7939,7 @@
 		"116888:west": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 116897",
 		"117131:west": "the land beyond falls away 4.9 under the floor; nor inside against the wall: its box would stand over the miniature house of 117162",
 		"117487:east": "the room has no plate on the land",
-		"117588:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: its box would stand over the miniature house of 117589",
+		"117588:east": "another's land under it (a walk, water or a stand area); nor inside against the wall: another's land under it (a walk, a door or a stand area)",
 		"117632:east": "the room has no plate on the land",
 		"117639:west": "the room has no plate on the land",
 		"117651:west": "the room has no plate on the land",
@@ -8658,6 +8671,10 @@
 		"110719:south": {
 			"drawn": "model"
 		},
+		"110754:up": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"110774:north": {
 			"drawn": "model"
 		},
@@ -9278,6 +9295,10 @@
 		"115161:east": {
 			"drawn": "knob"
 		},
+		"115161:up": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"115163:west": {
 			"drawn": "pocket"
 		},
@@ -9304,6 +9325,10 @@
 		},
 		"115326:west": {
 			"drawn": "knob"
+		},
+		"11532:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"115363:east": {
 			"drawn": "knob"
@@ -9350,6 +9375,10 @@
 		"11595:north": {
 			"drawn": "abutment_opening"
 		},
+		"116022:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"116126:west": {
 			"drawn": "pocket"
 		},
@@ -9373,6 +9402,10 @@
 		},
 		"116566:west": {
 			"drawn": "front"
+		},
+		"116642:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"116650:south": {
 			"drawn": "front"
@@ -9424,7 +9457,7 @@
 			"drawn": "front"
 		},
 		"117006:south": {
-			"drawn": "model"
+			"drawn": "front"
 		},
 		"117008:west": {
 			"drawn": "pocket"
@@ -9732,6 +9765,10 @@
 		"119060:west": {
 			"drawn": "front"
 		},
+		"119099:up": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"119109:north": {
 			"drawn": "none",
 			"why": "a gem is its front"
@@ -9835,6 +9872,10 @@
 		"120333:west": {
 			"drawn": "knob"
 		},
+		"120481:down": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"120483:north": {
 			"drawn": "pocket"
 		},
@@ -9918,6 +9959,10 @@
 		},
 		"12216:south": {
 			"drawn": "model"
+		},
+		"123122:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"12330:east": {
 			"drawn": "model"
@@ -10141,6 +10186,10 @@
 		"14095:west": {
 			"drawn": "model"
 		},
+		"14098:east": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"14103:south": {
 			"drawn": "front"
 		},
@@ -10179,6 +10228,10 @@
 		},
 		"14430:west": {
 			"drawn": "front"
+		},
+		"14455:east": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"14565:east": {
 			"drawn": "pocket"
@@ -10340,6 +10393,10 @@
 		},
 		"16624:north": {
 			"drawn": "front"
+		},
+		"16649:down": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"16692:north": {
 			"drawn": "front"
@@ -10679,6 +10736,10 @@
 		},
 		"2070:west": {
 			"drawn": "front"
+		},
+		"20712:east": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"2072:north": {
 			"drawn": "model"
@@ -11258,6 +11319,10 @@
 		"637:west": {
 			"drawn": "knob"
 		},
+		"6383:up": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
+		},
 		"6383:west": {
 			"drawn": "front"
 		},
@@ -11308,6 +11373,10 @@
 		},
 		"7255:east": {
 			"drawn": "pocket"
+		},
+		"7268:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"7270:north": {
 			"drawn": "knob"
@@ -11360,6 +11429,10 @@
 		},
 		"7630:north": {
 			"drawn": "pocket"
+		},
+		"7642:down": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"7642:north": {
 			"drawn": "front"
@@ -11590,6 +11663,10 @@
 		},
 		"8859:south": {
 			"drawn": "pocket"
+		},
+		"8896:north": {
+			"drawn": "none",
+			"why": "a way out only (MAPEDIT.83)"
 		},
 		"9020:west": {
 			"drawn": "pocket"

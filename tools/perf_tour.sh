@@ -3,13 +3,14 @@
 # off screen, then tools/perf_tour.py adds its rows to docs/perf/tour-results.md (--no-table: not).
 #
 #   tools/perf_tour.sh --mode=gpu|headless [--preset=laptop|balanced|full] [--cold] [--label=PERF.7-before] \
-#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=mobile] [--display=window]
+#       [--legs=shire,mirkwood] [--no-table] [--size=1920x1080] [--method=forward_plus|mobile|gl_compatibility] [--display=window]
 #
 # --mode=gpu (the deciding one): a real renderer off screen through tools/headless_gpu_run.sh, cage on the Intel render
 #   node where cage is installed (the ThinkPad), else Xvfb with the NVIDIA ICD (arch). --display=window instead: a
 #   full-screen window on the caller's desktop (DISPLAY / WAYLAND_DISPLAY), the way the game is played; it shows on the
 #   user's screen, so only with their yes. Arch's PERF runs use it: Xvfb caps arch near 50 fps (PERF.1). --mode=headless: draws nothing,
 #   the scripts' cost alone.
+# --method: the renderer; without it the game's own (tools/game_renderer.sh, project.godot), and the first line says which.
 # --preset: the preset's rows written into the tour's own user:// (default laptop; a PERF ticket runs the machine's own:
 #   laptop on the ThinkPad, full on arch). The frame cap is off in every run.
 # Caches: <storage>/perf/tour/state/<host>-<preset>-<mode> holds the run's user:// and shader caches. --cold empties it
@@ -20,7 +21,7 @@
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="mobile" window=0
+mode="" preset="laptop" cold=0 label="run" legs="" table=1 size="1920x1080" method="" window=0
 for arg in "$@"; do
   case "$arg" in
     --mode=*) mode="${arg#*=}" ;;
@@ -44,6 +45,7 @@ if "$root/tools/job.sh" list 2>/dev/null | grep -q " RUNNING "; then
   exit 75
 fi
 
+[[ -n "$method" ]] || method="$("$root/tools/game_renderer.sh")" || exit 2
 storage="$(python3 "$root/tools/store_paths.py" storage)"
 map="$(python3 "$root/tools/store_paths.py" map)"
 host="$(uname -n | cut -d. -f1)"
@@ -56,7 +58,7 @@ mkdir -p "$state/data" "$state/cache" "$out"
 export INDEMMA_TOUR_DATA="$state/data"
 args=(--map="$map" --tour=res://tools/perf_tour.json --preset="$preset" --label="$label")
 [[ -n "$legs" ]] && args+=(--legs="$legs")
-echo "perf_tour: $mode $preset $caches -> $out"
+echo "perf_tour: renderer $([[ $mode == gpu ]] && echo "$method" || echo "none (headless draws nothing; the game runs $method)") $mode $preset $caches -> $out"
 
 if [[ "$mode" == gpu ]]; then
   if (( window )) && [[ -f /usr/share/vulkan/icd.d/nvidia_icd.json ]]; then
@@ -90,5 +92,5 @@ if ! grep -q "leg=total" "$out/tour.txt"; then
 fi
 if (( table )); then
   python3 "$root/tools/perf_tour.py" add "$out/tour.txt" --commit="$(git -C "$root" rev-parse --short HEAD)" \
-    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --table="$root/docs/perf/tour-results.md"
+    --machine="$host" --mode="$mode" --preset="$preset" --caches="$caches" --method="$method" --table="$root/docs/perf/tour-results.md"
 fi

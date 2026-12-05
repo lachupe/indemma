@@ -29,6 +29,14 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 
 The user's rules, with the reason; each came from a day that went wrong.
 
+The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do not quick fi, solve the root cause."
+
+- **No comments in the code.** Write none in code (GDScript, Python, shell, shaders, tests); delete the ones in code you
+  change. The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
+  stay (a test's `# tier:` header, a shebang, a lint or type directive).
+- **No quick fixes: solve the root cause.** Find why it broke and change that; never a patch, a special case, a clamp,
+  a retry or a loosened check that makes the symptom go away. Principle 1 says how.
+
 1. **Remove a class of bug at its source.** When a kind of bug appears, change the code so it cannot occur: one API, the
    old path deleted, a contract test that forbids the old way (ratchet to 0). Never fix one case at a time with captures,
    and never leave two systems side by side. A new stage, layer or feature is a writer too: look the fact up in

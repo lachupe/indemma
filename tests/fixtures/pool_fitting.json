@@ -1,0 +1,160 @@
+{
+ "_comment": [
+  "FIX.797 step 3 follow-up (Fable review 2026-12-05): the storeys filter of a look's pool, a declared mirror (facts.json building.pool_pick). bake/model_pool.py fitting() and DoorLook.fit_by() (src/shared/rooms/door_look.gd; DoorLook.fitting() calls it with the catalogue's storeys) each read these made-up pools, each piece's storeys (`heights`, a piece not named stands 1, a 0 stands 1) and the place's `storeys`, and must give `fit` in the pool's own order: tests/test_entrance_fronts.py runs the Python side, tests/entrance_models_smoke.gd the game's. Storeys 0 or less: not known, the whole pool; where no piece is that low, the lowest of them."
+ ],
+ "rows": [
+  {
+   "pool": [
+    "tall",
+    "low",
+    "mid",
+    "bare"
+   ],
+   "heights": {
+    "low": 1,
+    "mid": 2,
+    "tall": 3
+   },
+   "storeys": 1,
+   "fit": [
+    "low",
+    "bare"
+   ]
+  },
+  {
+   "pool": [
+    "tall",
+    "low",
+    "mid",
+    "bare"
+   ],
+   "heights": {
+    "low": 1,
+    "mid": 2,
+    "tall": 3
+   },
+   "storeys": 2,
+   "fit": [
+    "low",
+    "mid",
+    "bare"
+   ]
+  },
+  {
+   "pool": [
+    "tall",
+    "low",
+    "mid",
+    "bare"
+   ],
+   "heights": {
+    "low": 1,
+    "mid": 2,
+    "tall": 3
+   },
+   "storeys": 5,
+   "fit": [
+    "tall",
+    "low",
+    "mid",
+    "bare"
+   ]
+  },
+  {
+   "pool": [
+    "tall",
+    "low"
+   ],
+   "heights": {
+    "low": 1,
+    "tall": 3
+   },
+   "storeys": 0,
+   "fit": [
+    "tall",
+    "low"
+   ]
+  },
+  {
+   "pool": [
+    "tall",
+    "low"
+   ],
+   "heights": {
+    "low": 1,
+    "tall": 3
+   },
+   "storeys": -1,
+   "fit": [
+    "tall",
+    "low"
+   ]
+  },
+  {
+   "pool": [
+    "three",
+    "two_b",
+    "two"
+   ],
+   "heights": {
+    "two": 2,
+    "two_b": 2,
+    "three": 3
+   },
+   "storeys": 1,
+   "fit": [
+    "two_b",
+    "two"
+   ]
+  },
+  {
+   "pool": [
+    "Mill_B",
+    "mill_a"
+   ],
+   "heights": {
+    "Mill_B": 2,
+    "mill_a": 4
+   },
+   "storeys": 1,
+   "fit": [
+    "Mill_B"
+   ]
+  },
+  {
+   "pool": [],
+   "heights": {},
+   "storeys": 1,
+   "fit": []
+  },
+  {
+   "pool": [
+    "zero",
+    "one"
+   ],
+   "heights": {
+    "zero": 0,
+    "one": 1
+   },
+   "storeys": 1,
+   "fit": [
+    "zero",
+    "one"
+   ]
+  },
+  {
+   "pool": [
+    "five",
+    "four"
+   ],
+   "heights": {
+    "five": 5,
+    "four": 4
+   },
+   "storeys": 3,
+   "fit": [
+    "four"
+   ]
+  }
+ ]
+}

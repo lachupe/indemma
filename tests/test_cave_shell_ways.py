@@ -29,14 +29,14 @@ def record(direction, kind, at=(0.0, 3.5), placed_by="shell", **flags):
                  "shell_rule": placed_by == "shell", "ground": False, "arrow": False}, **shape, **flags)
 
 
-def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0):
+def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0, placed_by="shell"):
     """A shell room "1" (`dims` cells wide and deep, its middle at cell 10, 10) with one way going `direction` to room "2"."""
     r = R.Room("1", "Cavern", "CAVERN", 10.0 - dims[0] / 2.0, 10.0 - dims[1] / 2.0, dims[0], dims[1], 0, 0.0, "", "natural", True,
                scale=scale)
     far = R.Room("2", "Cavern", "CAVERN", 9.5, 10.5 + dims[1] / 2.0, 1.0, 1.0, -1 if direction == "down" else 1, 0.0, "", "natural", True)
     p = R.Place("test", {"1": r, "2": far})
     p.vertical.append(("1", direction, "2", kind))
-    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind, at=at)}}}, {("1", direction)} if hidden else set())
+    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind, at=at, placed_by=placed_by)}}}, {("1", direction)} if hidden else set())
     return p
 
 
@@ -101,6 +101,26 @@ class Cut(unittest.TestCase):
         self.assertGreater(ground_over(parts, x, z), 0.35)
         cut = ways.cut_shafts(parts, [box for _k, box in ways.shaft_boxes(p, 0)])
         self.assertIsNone(ground_over(cut, x, z))
+
+    def test_the_rock_over_a_way_downs_arrow_is_cut_its_ground_kept(self):
+        """FIX.931: the arrow stands at the way's mouth just past its opening; the rock's rim and top over it are cut, the ground stays."""
+        p = cave()
+        a = p.way_spots[("1", "down")]
+        a["arrow_off"] = [0.0, SIZE["hole"][1] / 2.0 + 0.25]      # as the game writes it: past the opening
+        from bake import way_records
+        e, n = way_records.arrow_spot(a, p.rooms["1"].way_frame)
+        x, z = e, -n
+        box = ways.hole_box(a, p.rooms["1"])
+        self.assertFalse(box[0] <= e <= box[2] and box[1] <= n <= box[3], "the arrow stands past the opening")
+        tri = np.array([[0, 1, 2]])
+        cap = np.array([[x - 1.0, 2.0, z - 1.0], [x + 1.0, 2.0, z - 1.0], [x, 2.0, z + 1.0]], float)
+        floor = np.array([[x - 1.0, 0.0, z - 1.0], [x + 1.0, 0.0, z - 1.0], [x, 0.0, z + 1.0]], float)
+        parts = {"cap": (cap, np.zeros_like(cap), tri), "floor": (floor, np.zeros_like(floor), tri)}
+        self.assertEqual(ground_over(parts, x, z), 2.0)
+        cut = ways.cut_shafts(parts, [b for _k, b in ways.arrow_boxes(p, 0)], ways.ARROW_PARTS)
+        self.assertEqual(ground_over(cut, x, z), 0.0, "the rock over the arrow is cut, the ground under it stays")
+        p.way_spots[("1", "down")]["hidden"] = True
+        self.assertEqual(ways.arrow_boxes(p, 0), [], "a hidden way's arrow: no cut, as its opening")
 
     def test_the_stage_cuts_the_shaft_whole_run_path(self):
         p = cave()
@@ -312,6 +332,24 @@ class WaysStandLevel(unittest.TestCase):
             ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
+
+    def test_a_way_at_a_side_stands_at_its_own_rooms_floor(self):
+        """FIX.931: the storey's floors blend between rooms (heights()), inside a room too: a way at the side of a sloping cave's room stood on
+        the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor; a way up
+        the shell only seats (`seat_only`, placed by another rule) too: 56 arrows stood 0.1 to 0.9 under its rolled ground."""
+        for direction, kind, placed_by in (("down", "hole", "shell"), ("up", "climb", "shell"), ("up", "ladder", "default")):
+            p = cave(direction, kind, at=(6.5, 0.0), placed_by=placed_by)
+            high = R.Room("3", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 1.5, "", "natural", True)    # east of 1, a storey's slope higher
+            p.rooms["3"] = high
+            r = p.rooms["1"]
+            f = StoreyField(p, 0)
+            a = p.way_spots[("1", direction)]
+            x0, y0, x1, y1 = ways.hole_box(a, r) if direction == "down" else ways.piece_box("up", a, r)
+            X, Y = np.meshgrid(np.linspace(x0, x1, 7), np.linspace(y0, y1, 7))
+            inside = f(X, Y) < 0.0
+            self.assertTrue(inside.any(), direction)
+            ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER).max()), 0.02, (direction, kind, float(ground.max())))
 
     def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
         """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the

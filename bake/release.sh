@@ -56,11 +56,11 @@
 # points here):
 #   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only)
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
-#   2. people (python3 -m bake.folk write)       the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
+#   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
 #   3. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
 #                                                 the bake's --settle and --census (there was no step 4 after BAKE.7: two starts became one)
-#   4. edges (bake/steps/bake_edges.gd, Godot)   data/world/edges.json.gz's table in the scratch folder: every side one edge (borders P1.1); the land reads it
+#   4. edges (bake.transform_edges, Godot + store) data/world/edges.json.gz's table in the scratch folder: every side one edge (borders P1.1); the land reads it
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
 #   6. ledge courses (ledge_input.gd on that land) the ledges planned on it
 #   7. world bake (stage 2)                       the same inputs with the notch, ledges.json shipped, --from-stage fine_field on stage 1's

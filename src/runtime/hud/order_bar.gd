@@ -844,7 +844,13 @@ func whom_text() -> String:
 	return (UNGROUPED_TEXT if needs_group() else UNLABELLED_TEXT) % GroupFrames.follower_name(member)
 
 ## Read afresh every frame, as the fight line: the target's word changes with whoever comes and goes.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.order_bar")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.order_bar")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 
 func refresh() -> void:

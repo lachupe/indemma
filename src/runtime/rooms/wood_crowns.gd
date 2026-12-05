@@ -72,7 +72,7 @@ static func hang(room: MapRoomView, catalogue: MapCatalogue, placements: Array[T
 	BatchPoses.keep(batch, kept)
 	batch.set_meta(FEET, feet)
 	if not shadows:
-		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(batch)
 	batch.set_meta("decorative", true)
 	batch.set_meta("overhead", true)
 	batch.lod_bias = FarLevels.bias_of(kept)   # its far levels at the crowns' drawn size (TerrainDressing.lay_groups(), FEAT.319)

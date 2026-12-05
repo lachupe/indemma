@@ -50,7 +50,13 @@ func saved_shown() -> bool:
 		return true
 	return bool(config.get_value("frame_stats", "shown", true))
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.frame_stats")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.frame_stats")
+
+func process_frame_work(_delta: float) -> void:
 	# The wall clock between frames, not `delta` (which the engine smooths and caps).
 	var at_usec: int = Time.get_ticks_usec()
 	var took: float = (at_usec - _last_usec) / 1000.0

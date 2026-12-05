@@ -205,7 +205,7 @@ the height field only (`snapshots.probe()`). Nothing goes into the repo.
 | Settle finds | `tools/found.gd bake-input --facts=FILE` with `INDEMMA_HEIGHTS=off`, as `--settle` | `fine_stage()`, story |
 | Layout census | `tools/found.gd bake-input --census=FILE` (story off, the same start), as `--census` | heights.json `parity` |
 | Ledge courses | `bake/steps/ledge_input.gd`, as `--ledges` (optional) | `surface_bake.notch_ledges()` |
-| Reading facts | `data/world/reading_facts.json` from `tools/terrain_facts.py --readings-everywhere` (gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
+| Reading facts | `data/world/reading_facts.json` from `tools/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
 | Knowledge layer | `data/world/{pandora_areas,pandora_match,terrain_facts,terrain_facts_hand,relief}.json`; `bake.json` `facts.areas` | `load_layer()`. Pandora's two files give only the areas' room masks (where the hand's `terrain_facts_hand` lines attach) and no height; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
 | Hand statements | `data/overlays/heights_hand.json` (`--statements`) | `story_begin()`, `pf.HOLD` |
 | Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/hand.py`, `massifs.py`, `side_facts.py` |
@@ -276,7 +276,7 @@ code; the quick world and the baseline read it too), so this page does not copy 
 push); `--no-found`, `--no-push` and `--from=N` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
-2. The readings' facts (`terrain_facts.py --readings-everywhere`; a trial writes them into its scratch folder).
+2. The readings' facts (`tools/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
 3. The story-off Godot inputs: the settle input and the census, one start (`INDEMMA_HEIGHTS=off`, `tools/found.gd bake-input --facts --census`, `BakeFacts`).
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
    `bake/steps/ledge_input.gd` plans the ledges' zigzags on that land; stage 2 bakes the same inputs again with `--ledges` (a notch under each
@@ -371,17 +371,16 @@ What it bakes (by default what `bake/stale.py` says the change makes stale, or `
 
 | Step | What runs | Limited to the edit? |
 |---|---|---|
-| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself, not by `--rooms`.** A hand height statement alone (`stale.py heights-only`) solves only the surface and planes tiles its touched area meets (FEAT.163/223); every other change bakes its stages from the first one it reaches. The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
-| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT, then the shipped land's coarse marks carried onto it (`tools/edges_merge.py --marks`) | **Yes, with `--rooms`/`--area`:** `bake_edges.gd --rooms --whole` re-bakes the faces touching those rooms and `tools/edges_merge.py` lays them into the shipped table (the same records the whole step writes: checked byte-equal on an unedited tree). Where a room moved (the table's `frames` or `world` differ) it falls back to the whole step. |
+| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself.** A hand height statement alone (`stale.py heights-only`) solves only the surface and planes tiles its touched area meets (FEAT.163/223); every other change bakes its stages from the first one it reaches. The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
+| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the step on the piece store, ADR 0257), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **No**: the whole map (FEAT.516 deleted the rooms mode and `edges_merge.py`; `--rooms` is refused). The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 
-`--rooms=ID,ID` and `--area=NAME` (an MMapper `<area>`, its rooms) therefore narrow the edge step and name the capture's rooms; they do not
-narrow the side pass, the land bake or a smoke. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
+`--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
 must move land (a body, a height, a moved room) needs the land step, which `stale.py` picks for any input.
 
 Measured on the desktop (2026-11-10, other sessions' gates running beside it): the whole edge step 219 s (195 s inside Godot), the
-rooms mode for two rooms 122 s (95 s inside Godot), the side compose 9 s, the side pieces 51-54 s, a smoke 6 s: a light preview 3-5
+side compose 9 s, the side pieces 51-54 s, a smoke 6 s: a light preview 3-5
 minutes. The land step (desktop, 2026-11-10, another session's gates beside it; per step: reading facts, settle and census, edges,
 stage 1, ledges, stage 2, found land, manifest):
 

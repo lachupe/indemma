@@ -19,7 +19,7 @@ extends RefCounted
 ##   per-room builders still draw (RoomSides, SidePieces.city_draws()); earth banks (one land mesh, BankMesh); a ridge lip's crag
 ##   (the cliff's, land); a tree platform's crowns and limbs; the trees of a side (they close nothing; their size is the woods'
 ##   question); the kit walls (SideKitDraw: a cave's rock face and a building's walls, with their door and arch modules).
-## - The pivot: the land under the piece's middle (SideDraw.bank_land(), the world's land at storey 0). What stands over it comes
+## - The pivot: the land under the piece's middle (SideDraw.land_of(), the world's land at storey 0). What stands over it comes
 ##   down towards it, what is under it (a foot sunk in a slope) stays: a foot never moves, a wall's stacked stones over the same
 ##   land stay stacked. Where there is no land field (a frame's or another storey's tile) a piece stays off the dial.
 

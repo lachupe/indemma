@@ -192,7 +192,13 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	WindowPlace.set_bottom_band(0.0)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.loading_panel")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.loading_panel")
+
+func process_frame_work(delta: float) -> void:
 	if monitor == null:
 		return
 	_tick += delta

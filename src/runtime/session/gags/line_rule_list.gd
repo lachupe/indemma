@@ -71,7 +71,13 @@ func _ready() -> void:
 	load_state()
 	reload()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"gags.line_rule_list")
+	process_frame_work(delta)
+	FrameBudget.end(&"gags.line_rule_list")
+
+func process_frame_work(delta: float) -> void:
 	if watching:
 		_poll_left -= delta
 		if _poll_left <= 0.0:

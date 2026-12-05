@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "inside-the-farmstead-12408278",
  "space": "space:inside-the-farmstead",
- "bundle_hash": "15b2a3e1ba94",
+ "bundle_hash": "d4c8c7ee2458",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Beorn's farmstead inside its high thorn hedge: through the hidden gate in the west a walker comes onto a gardened meadow that slopes gently southeast, past beehive fields, a stable and outbuildings to a courtyard before the long wooden house. The hall is roofed timber with a door south onto a veranda over the flower gardens, from which a garden path loops back north past the barn.",
@@ -99,7 +99,7 @@
    "quote": "the sides\nof this little courtyard"
   },
   {
-   "key": "fp:64b689d048a2",
+   "key": "mm:9709",
    "name": "Flowered Gardens",
    "setting": "outdoor_level",
    "made": "natural",
@@ -117,7 +117,7 @@
    "quote": "support the roof that, like the walls"
   },
   {
-   "key": "fp:27013cc6a1a8",
+   "key": "mm:103153",
    "name": "A Veranda by the Gardens",
    "setting": "indoors",
    "made": "built",

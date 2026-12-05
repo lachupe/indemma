@@ -1,0 +1,9 @@
+{
+ "_what": "tests/test_held_frames_ratchet.py (PERF.50, ADR 0251): per machine|preset|mode|renderer of the load test tour, the most frames of a run's total that may hold the main thread past 100 ms. A ceiling that may only fall; python3 tests/test_held_frames_ratchet.py --lower-ratchet. It rises only by the user's word. The first ceiling is the PERF.50 baseline tour's count.",
+ "held_over100": {
+  "archalpha|full|gpu|mobile": 349,
+  "archalpha|laptop|gpu|mobile": 244,
+  "archalpha|full|gpu|forward_plus": 348,
+  "archalpha|laptop|gpu|forward_plus": 235
+ }
+}

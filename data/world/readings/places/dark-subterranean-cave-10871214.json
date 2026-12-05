@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "dark-subterranean-cave-10871214",
  "space": "space:dark-subterranean-cave",
- "bundle_hash": "79d6a28dc621",
+ "bundle_hash": "1827e14129b4",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A cave under a bare clearing in the lowlands on the road to Fornost. From the clearing a small path winds down between rocks and bushes into a dark, damp cave; behind a hidden rock slab lies a cavern flooded by a stagnant lake under a low ceiling, with a small rocky beach on its west side, and one can dive into the still, cold water down to the grey rocks of its bottom.",
@@ -18,7 +18,7 @@
    "quote": "In this dark cave the damp walls"
   },
   {
-   "key": "fp:3276772fce88",
+   "key": "mm:117164",
    "name": "Subterranean Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "A large cavern is filled with stagnant murky water."
   },
   {
-   "key": "fp:6428c039845e",
+   "key": "mm:117165",
    "name": "Dark Underwater Cave",
    "setting": "under_rock",
    "made": "natural",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:6428c039845e",
+   "from": "mm:117165",
    "exit": "up",
-   "to": "fp:3276772fce88",
+   "to": "mm:117164",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

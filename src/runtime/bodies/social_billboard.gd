@@ -131,7 +131,7 @@ func _init() -> void:
 	texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	no_depth_test = true
 	render_priority = 3
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(self)
 
 ## Raises the stamp for `social_name` on `holder` -- the actor's figure, or a stage node where the
 ## stamp belongs to no figure -- or restarts the one already there with the new social. `height` is
@@ -224,7 +224,13 @@ func progress(time: float) -> float:
 	var linear: float = clampf((time - launch_time()) / flight_seconds(), 0.0, 1.0)
 	return 0.5 - 0.5 * cos(PI * linear)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"bodies.social_billboard")
+	process_frame_work(delta)
+	FrameBudget.end(&"bodies.social_billboard")
+
+func process_frame_work(delta: float) -> void:
 	age += delta
 	if age >= lifetime():
 		queue_free()
@@ -408,7 +414,7 @@ func _prepare_trail() -> void:
 		_trail = MultiMeshInstance3D.new()
 		_trail.name = "Trail"
 		_trail.top_level = true
-		_trail.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(_trail)
 		var dot := ShapeLibrary.make_sphere(0.5, 1.0, 8, 4)
 		var material := StandardMaterial3D.new()
 		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -473,7 +479,7 @@ func _prepare_glow() -> void:
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		material.albedo_color = GLOW_COLOUR
 		_glow.material_override = material
-		_glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(_glow)
 		add_child(_glow)
 	_glow.visible = true
 

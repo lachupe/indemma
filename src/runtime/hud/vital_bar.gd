@@ -42,8 +42,8 @@ var estimated: bool = false
 ## hit points (UnitFrame.set_wimpy(), from MMapper.Char.Stat or .Score through
 ## CharVitals.wimpy()). Below it the fill turns to the warning colour.
 var marker: float = -1.0
-## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press within GRAB of it, or of the
-## bar's left end where the pool is known and the marker is 0 (wimpy 0, no line), takes it; while held it follows
+## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press anywhere on the bar takes it
+## there (FEAT.512: a click sets the level under the pointer; grabs()); while held it follows
 ## the pointer and the bar says `drag_text` of the share instead of its figures; let go, `marker_dropped` gives the
 ## share. The marker itself stays what the owner says (MUME's value) until the owner says otherwise.
 signal marker_dropped(share: float)
@@ -86,6 +86,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Not reported yet"
 	set_process(false)
+	set_process_input(false)
 
 func configure(colour: Color, tip: String) -> void:
 	fill = colour
@@ -158,10 +159,14 @@ func x_of(share: float) -> float:
 	var inner := Rect2(Vector2.ZERO, size).grow(-1.0)
 	return inner.position.x + inner.size.x * share
 
-## Whether a press at local x `at` takes the marker.
-func grabs(at: float) -> bool:
-	if not marker_draggable or dragging >= 0.0:
-		return false
+## Whether a press at local x `at` takes the marker: anywhere on the bar (FEAT.512, the user's request of 2026-12-03: "clicking on HP
+## bar should set wimpy to this level"), so that a click is a drag that went nowhere: the marker jumps to the press
+## and the release drops it there.
+func grabs(_at: float) -> bool:
+	return marker_draggable and dragging < 0.0
+
+## Whether local x `at` is within GRAB of the marker: the pointer there shows the drag's cursor, elsewhere a click's.
+func near_marker(at: float) -> bool:
 	return absf(at - x_of(maxf(marker, 0.0))) <= GRAB
 
 func _gui_input(event: InputEvent) -> void:
@@ -174,26 +179,44 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 			accept_event()
 		else:
-			mouse_default_cursor_shape = Control.CURSOR_HSIZE if grabs(motion.position.x) else Control.CURSOR_ARROW
+			mouse_default_cursor_shape = Control.CURSOR_HSIZE if near_marker(motion.position.x) else Control.CURSOR_POINTING_HAND
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		# A right click while held lets the line go, nothing sent.
+		if (event as InputEventMouseButton).pressed and dragging >= 0.0:
+			cancel_drag()
+			accept_event()
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var button := event as InputEventMouseButton
 		if button.pressed and grabs(button.position.x):
 			dragging = share_at(button.position.x)
+			set_process_input(true)
 			queue_redraw()
 			accept_event()
 		elif not button.pressed and dragging >= 0.0:
+			accept_event()
+			# Let go off the bar: the press is dropped, nothing sent (a share clamped to an end would send 0 or the most).
+			if not Rect2(Vector2.ZERO, size).has_point(button.position):
+				cancel_drag()
+				return
 			var share: float = share_at(button.position.x)
 			dragging = -1.0
+			set_process_input(false)
 			if not is_equal_approx(share, maxf(marker, 0.0)):
 				ghost = share
 				ghost_until = Time.get_ticks_msec() / 1000.0 + GHOST_SECONDS
 				set_process(true)
 			queue_redraw()
-			accept_event()
 			marker_dropped.emit(share)
 
-## Lets the marker go without a drop (the pointer left the window, the bar was hidden).
+## Escape (Godot's ui_cancel) while the line is held lets it go, nothing sent (listened to only while held).
+func _input(event: InputEvent) -> void:
+	if dragging >= 0.0 and event is InputEventKey and event.is_action_pressed(&"ui_cancel"):
+		cancel_drag()
+		get_viewport().set_input_as_handled()
+
+## Lets the marker go without a drop (the pointer left the window or the bar, a right click, Escape, the bar was hidden).
 func cancel_drag() -> void:
+	set_process_input(false)
 	if dragging >= 0.0:
 		dragging = -1.0
 		queue_redraw()
@@ -212,7 +235,13 @@ func set_dying(on: bool) -> void:
 		dying = on
 		queue_redraw()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.vital_bar")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.vital_bar")
+
+func process_frame_work(delta: float) -> void:
 	level = lerpf(level, target, 1.0 - exp(-EASE * delta))
 	if near_enough():
 		level = target

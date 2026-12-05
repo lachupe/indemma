@@ -116,7 +116,13 @@ func pulse(key: Variant) -> bool:
 			return true
 	return false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.room_list")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.room_list")
+
+func process_frame_work(delta: float) -> void:
 	for key: Variant in pulses.keys():
 		pulses[key] = float(pulses[key]) - delta / PULSE_SECONDS
 		if float(pulses[key]) <= 0.0:

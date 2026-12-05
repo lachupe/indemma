@@ -404,9 +404,9 @@
 {"run": "R045", "from": "mume:10079044", "exit": "south", "to": "mume:295201", "change": "down", "how": "gentle", "basis": "implied", "quote": "appears to be its lowest section,"}
 {"run": "R045", "from": "mume:295201", "exit": "east", "to": "mume:15208506", "change": "up", "how": "gentle", "basis": "implied", "quote": "appears to be its lowest section,"}
 {"run": "R045", "rise": "unclear", "quote": ""}
-{"run": "R046", "from": "fp:d4dfa5fb5259", "exit": "west", "to": "fp:984d0b49ba16", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
+{"run": "R046", "from": "mm:38540", "exit": "west", "to": "mm:38539", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
 {"run": "R046", "rise": "unclear", "quote": ""}
-{"run": "R047", "from": "mume:5520713", "exit": "east", "to": "fp:6492378c53e9", "change": "down", "how": "gentle", "basis": "implied", "quote": "A small natural passage slopes downward, continues"}
+{"run": "R047", "from": "mume:5520713", "exit": "east", "to": "mm:38156", "change": "down", "how": "gentle", "basis": "implied", "quote": "A small natural passage slopes downward, continues"}
 {"run": "R047", "rise": "unclear", "quote": ""}
 {"run": "R048", "from": "mume:3676498", "exit": "west", "to": "mume:3458460", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
 {"run": "R048", "rise": "unclear", "quote": ""}
@@ -480,7 +480,7 @@
 {"run": "R079", "rise": "unclear", "quote": ""}
 {"run": "R080", "from": "mume:9495168", "exit": "east", "to": "mume:10755500", "change": "unclear", "how": "", "basis": "guess", "quote": ""}
 {"run": "R080", "rise": "unclear", "quote": ""}
-{"run": "R081", "from": "mume:10278925", "exit": "south", "to": "fp:1f5dc9a29ef1", "change": "down", "how": "gentle", "basis": "stated", "quote": "The floor must slope imperceptibly toward the south,"}
+{"run": "R081", "from": "mume:10278925", "exit": "south", "to": "mm:37775", "change": "down", "how": "gentle", "basis": "stated", "quote": "The floor must slope imperceptibly toward the south,"}
 {"run": "R081", "rise": "unclear", "quote": ""}
 {"run": "R082", "from": "mume:11205108", "exit": "west", "to": "mume:3854666", "change": "down", "how": "steep", "basis": "stated", "quote": "passage drops down both east and west."}
 {"run": "R082", "rise": "unclear", "quote": ""}

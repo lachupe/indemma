@@ -1023,16 +1023,25 @@ static func pool_pick(pool: Array[String], key: String) -> String:
 ## than one storey"; REQ-51's five-storey house on the one-storey Bee-keeper's Abode): those of no more storeys than the place (a piece's
 ## `entrance.storeys` in imported_pieces.json, piece_storeys()); where none is that low, the lowest of them, so a hand-made look never draws
 ## nothing (ADR 0216) and the portal names the fallback (portal_of()). `storeys` 0: the place's storeys are not known, the whole pool.
-## bake/model_pool.py fitting() is its mirror (facts.json building.pool_pick).
+## bake/model_pool.py fitting() is its mirror, the filter of the bake's own picks (building_fronts: towers, gates, ruined and burned houses;
+## facts.json building.pool_pick); both are held to tests/fixtures/pool_fitting.json through fit_by().
 static func fitting(pool: Array[String], storeys: int) -> Array[String]:
+	var heights: Dictionary = {}
+	for piece: String in pool:
+		heights[piece] = piece_storeys(piece)
+	return fit_by(pool, storeys, heights)
+
+## fitting() of `pool` with each piece's storeys given (`heights` {piece: storeys}; a piece not in it stands 1): the rule itself, read of no
+## catalogue, so the mirror's rows (tests/fixtures/pool_fitting.json) hold it and model_pool.fitting() alike. Pure.
+static func fit_by(pool: Array[String], storeys: int, heights: Dictionary) -> Array[String]:
 	if storeys <= 0 or pool.is_empty():
 		return pool
 	var least: int = 1 << 30
 	for piece: String in pool:
-		least = mini(least, piece_storeys(piece))
+		least = mini(least, maxi(1, int(heights.get(piece, 1))))
 	var fit: Array[String] = []
 	for piece: String in pool:
-		if piece_storeys(piece) <= maxi(storeys, least):
+		if maxi(1, int(heights.get(piece, 1))) <= maxi(storeys, least):
 			fit.append(piece)
 	return fit
 
@@ -1282,6 +1291,14 @@ static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 		return building_in_place(catalogue, overlay, room, in_place)
 	var one: Array[String] = [room]
 	return Settlements.hut_model(catalogue, overlay, one)
+
+## The building model that stands over `room`, "" for none (fact house.model_stands, FIX.934): its model (building_model()) only where the
+## run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test). The edge step's model rooms
+## (EdgeTable.building_models()) and a way's house (EdgeWays.house_stands(): a legend home's house, no read arch before a house) read it.
+static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+	if buildings == null or not buildings.stands(room):
+		return ""
+	return building_model(catalogue, overlay, room)
 
 ## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
 ## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every

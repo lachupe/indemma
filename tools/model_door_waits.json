@@ -1,0 +1,4 @@
+{
+ "_comment": "tools/model_door_check.gd WAITS: model-drawn ways that fail only because something stands across the way (FIX.935), the model's leaf moving. May only shrink (tests/test_door_fit.py WalledOnlyShrink); each row says why.",
+ "FIX.935": {}
+}

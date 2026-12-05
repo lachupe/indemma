@@ -122,6 +122,11 @@ class Options:
 	## (MapExplorer.finish_load()), or is on (a relayout: its catalogue is the one the window draws). Whoever starts
 	## either on a thread calls warm() before, on its own thread.
 	var prepare_vertical: bool = false
+	## For load(): what reads the bake's edge table on its thread and keeps it on the layout (the "edges" stage), so that the
+	## first room built need not on the main thread (PERF.54): func(MapCatalogue, MapLayout, MapOverlay) -> bool (whether a
+	## table was read). The caller's to give -- StartupWatch gives EdgeWays.of(), which this layer may not name --; empty,
+	## no stage (a tool that never builds a room).
+	var edges_read: Callable
 	## For load(): what scatters the region's accents in a room, given to the overlay it makes (MapOverlay.seeding) before
 	## the check of the hand's changes reads them on this thread. The caller's to give -- RoomSeeding.seeded_items, which
 	## this layer may not name --; empty, the overlay seeds none (fine for a tool that only resolves rooms).
@@ -255,6 +260,14 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 		at = _begin(progress, "seat")
 		result.vertical = Storeys.prepare_vertical(catalogue, overlay)
 		_end(result, progress, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
+	# The bake's edge table (EdgeWays.use_baked(): edges.json.gz, every side of every room), read here on the pool and held on
+	# the layout commit() makes the catalogue's. Before, the first room the window built read it in its frame on the main
+	# thread: 5 s on the test machine, the 7.5 s frame of the user's start on Windows (PERF.54). EdgeWays.of() keeps it on
+	# result.layout for this catalogue and overlay, which are the ones the window asks it with (Options.edges_read).
+	if opts.edges_read.is_valid():
+		at = _begin(progress, "edges")
+		var edges_held: bool = bool(opts.edges_read.call(catalogue, result.layout, overlay))
+		_end(result, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	result.timings["total_ms"] = _ms_since(started)
 	return result
 

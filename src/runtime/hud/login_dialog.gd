@@ -295,7 +295,13 @@ func press() -> void:
 	notice.text = ""
 	refresh()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.login_dialog")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.login_dialog")
+
+func process_frame_work(_delta: float) -> void:
 	check_wait()
 
 ## Gives the button back, with NO_ANSWER_WORDS, once MUME has not answered for WAIT_GIVE_UP_MS.

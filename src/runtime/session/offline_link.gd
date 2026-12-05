@@ -67,7 +67,13 @@ func send_package(package: String, payload: Variant = null) -> void:
 	frames.append([package, payload])
 
 ## No socket to poll.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.offline_link")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.offline_link")
+
+func process_frame_work(_delta: float) -> void:
 	pass
 
 ## Takes `incoming` as the wire brings them, in order. A frame is the text itself ("Char.Vitals {\"hp\":5}") or a

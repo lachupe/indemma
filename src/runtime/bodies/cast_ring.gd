@@ -160,7 +160,7 @@ func _init() -> void:
 	var quad := ShapeLibrary.make_quad(Vector2.ONE)
 	_mesh.mesh = quad
 	_mesh.material_override = _material
-	_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(_mesh)
 	add_child(_mesh)
 	_apply()
 
@@ -228,7 +228,13 @@ func _end(how: String) -> void:
 	ending = 0.0
 	_apply()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"bodies.cast_ring")
+	process_frame_work(delta)
+	FrameBudget.end(&"bodies.cast_ring")
+
+func process_frame_work(delta: float) -> void:
 	if not is_instance_valid(view) or not view.is_inside_tree():
 		clear()
 		return

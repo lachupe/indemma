@@ -1266,6 +1266,7 @@
 				"Raw downloads, requests and task records are kept outside git in /home/db/mume/storage/meshy (HANDOVER.md there). 106 credits in all, including a first soldier that came out a bust and was dropped.",
 				"Axe of Durin: Meshy image-to-3D (30 credits) of MumeDB's illustration of it (mumedb.org, archived in data/imports/mumedb/images/axe-of-durin.png) -> normalise_weapon.py --source meshy --kind greataxe -> meshy_finish.py. 582 triangles. docs/meshy.md has the route.",
 				"Bejewelled shield: text-to-image (6) from MumeDB's examine text, image-to-3D (30), normalise_weapon.py --kind shield, meshy_finish.py; 509 triangles. Kraken: text-to-image (6), image-to-3D (30), meshy_finish.py; 2,913 triangles, static, named Fornost_Cephalopod so the beast archetype's word 'kraken' does not pool it.",
+				"2026-12-05: the Meshy barmaid townsfolk body was dropped from the project (the user: a broken-looking model); files and their Low copies removed, the raw download stays in keep/meshy.",
 				"2026-10-22 re-finish (branch assets/refinish-1024): every flat or under-1024 px creature body here that meshy_finish.py alone made was finished again from its original download in keep/ with family.json's creature finish (--smooth --texture 1024) plus the flags its recipe recorded; image names kept, the extracted sidecars and the 256 px Low copy rebuilt from the new model; no credits."
 			]
 		},
@@ -12324,16 +12325,6 @@
 			],
 			"files": [
 				{
-					"path": "assets/creatures/meshy/Townsfolk_Barmaid_Female_Meshy.glb",
-					"bytes": 321672,
-					"sha256": "62fee21aceaa9ee9c67dc7398124cb1ce94b2cd94bc30b204a011ab6c4c2ce14"
-				},
-				{
-					"path": "assets/creatures/meshy/Townsfolk_Barmaid_Female_Meshy_Image_0.jpg",
-					"bytes": 135639,
-					"sha256": "b548560ed2ecd7c6b5b5b166038c1da0d09d26f0fdf3f1a17ae3fddc97cedc08"
-				},
-				{
 					"path": "assets/creatures/meshy/Townsfolk_Beggar_Female_Meshy.glb",
 					"bytes": 339488,
 					"sha256": "1ba415d70b918c056d3755174ce52d8a700556b592f102177d4d676f5aa7b60b"
@@ -14688,16 +14679,6 @@
 					"path": "assets/texture_variants/meshy/low/creatures/meshy/Tom_Bombadil_Male_Meshy_Image_0.jpg",
 					"bytes": 26580,
 					"sha256": "06f3b991203fdead5c0fa66be6bf5b81c809a6011c598b1db273219ba93ec77d"
-				},
-				{
-					"path": "assets/texture_variants/meshy/low/creatures/meshy/Townsfolk_Barmaid_Female_Meshy.glb",
-					"bytes": 214352,
-					"sha256": "a95f9f13999c2bc610f690bfc7add52de43cd3b678a2a3beec2d213354d1448e"
-				},
-				{
-					"path": "assets/texture_variants/meshy/low/creatures/meshy/Townsfolk_Barmaid_Female_Meshy_Image_0.jpg",
-					"bytes": 28318,
-					"sha256": "d0dd4fa4b64fdccafd4c713baf7a297ee6f54bca76d82c2d4e310aea63b6294f"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/creatures/meshy/Townsfolk_Beggar_Female_Meshy.glb",

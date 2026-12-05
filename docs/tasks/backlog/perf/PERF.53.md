@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/53-idle"
 ---
 
 # PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
@@ -51,3 +53,15 @@ Implemented: nothing
 Validation: none
 Next action: measure the GPU passes of a still view on arch at the preset the 5060 Ti gets
 Blockers / unverified: none
+
+Slice idle (branch perf/53-idle, parts a and b), 2026-12-05:
+- (a) UnseenWindow (fact window.unseen_draw, its one owner) dims a window out of use: once it had the keyboard and lost
+  it, with the pointer outside, it draws DIM_FPS (10) frames a second in low-processor mode; the loop's process (the
+  link, MUME's lines, the transcript) goes on every frame at the cap. The keyboard, the pointer, a key or a click: every
+  frame drawn again at once. Minimised the engine draws nothing by itself. FrameBudget untouched. Guard:
+  tests/unseen_window_smoke.gd.
+- (b) Every SubViewport in src already follows its job (the warm-up views are freed at the pass's end, the minimap's
+  cache and a request's picture UPDATE_ONCE, the land bake's DISABLED/ONCE, the figure previews WHEN_VISIBLE); the
+  rule test tests/subviewport_jobs_smoke.gd walks the whole tree (any owner, any name) after the warm-up's pass and in
+  the settled game scene and fails on any UPDATE_ALWAYS left. The warm-up's API untouched.
+- Unverified: the GPU load of an unfocused window on the user's Windows machine.

@@ -214,7 +214,13 @@ func tell_rows() -> void:
 	for row: ActionButtons in rows:
 		row.casting_slot = ring_row != null
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.fight_keys")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.fight_keys")
+
+func process_frame_work(_delta: float) -> void:
 	listen()
 	if ring_row == null:
 		return

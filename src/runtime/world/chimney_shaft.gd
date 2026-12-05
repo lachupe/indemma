@@ -71,7 +71,13 @@ var _key: String = ""
 func _init() -> void:
 	name = "ChimneyShaft"
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"world.chimney_shaft")
+	process_frame_work(_delta)
+	FrameBudget.end(&"world.chimney_shaft")
+
+func process_frame_work(_delta: float) -> void:
 	var window: MapWindow = attached
 	if window == null:
 		return
@@ -144,7 +150,7 @@ static func build_tower(found: Dictionary, origin: Vector3i) -> Node3D:
 		var part := MeshInstance3D.new()
 		part.name = "Section%d" % k
 		part.mesh = mesh
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(part)
 		var bottom: float = k * SECTION
 		part.transform = Transform3D(Basis(Vector3.UP, posmod(k, 4) * PI * 0.5).scaled(Vector3.ONE * scale),
 			Vector3(0.0, bottom, 0.0))
@@ -256,7 +262,7 @@ static func build_walls(catalogue: MapCatalogue, found: Dictionary, origin: Vect
 	var node := MeshInstance3D.new()
 	node.name = "Walls"
 	node.mesh = tool.commit()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	# Out of the fog: the fog by depth would turn the dark under the level its own colour, not black.
 	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS | MaterialLibrary.CULL_OFF | MaterialLibrary.NO_FOG | MaterialLibrary.MATTE)
 	return node

@@ -74,7 +74,13 @@ func aim(transport: LinkTransport) -> void:
 	samples.clear()
 	changed.emit()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"session.link_quality")
+	process_frame_work(delta)
+	FrameBudget.end(&"session.link_quality")
+
+func process_frame_work(delta: float) -> void:
 	tick(delta)
 
 ## The clock: a running ping is read, and while live a new one starts every INTERVAL.

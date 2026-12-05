@@ -202,6 +202,8 @@ def floor_field(f, X, Y, CF, seed):
     meet the wall, and past the rooms of a vast place it heaps into mounds. Never under the walked level. Level at a side a way crosses into
     a built room (OPEN_LEVEL), whose floor it meets there, and at a way out's flat end."""
     base, _ = heights(f, X, Y)
+    share, own = way_floors(f, X, Y)
+    base = base + share * (own - base)      # a way stands at its own room's floor, not at the blend of its neighbours' (FIX.931, 60833)
     free = f.clearance(X, Y)
     cut = getattr(f, "cut_lines", [])
     if cut:            # a hidden way's patch: its way walked flat, as the tiles' ways are (it is no walking line to the wander, fields.StoreyField)
@@ -247,18 +249,46 @@ WAY_LEVEL = 1.5
 WAY_APRON = 1.2
 
 
+def way_boxes(f):
+    """[(the way's room, (x0, y0, x1, y1))]: the footprint of every way up or down of the storey, hidden ones and those only seated here
+    (`seat_only`, way_records.shell_spots()) too (Place.way_spots: ways.piece_box(), ways.hole_box())."""
+    from bake.cave_shell import ways
+    out = []
+    for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
+        room = f.place.rooms[k]
+        if room.storey != f.storey:     # a way only seated here (`seat_only`) too: the game draws it on this ground (FIX.931)
+            continue
+        out.append((room, ways.hole_box(anchor, room) if direction == "down" else ways.piece_box("up", anchor, room)))
+    return out
+
+
+def past_box(box, X, Y):
+    """How far plan points lie past the box (0 inside it)."""
+    x0, y0, x1, y1 = box
+    return np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
+
+
+# FIX.931: heights() blends the floors of a storey's rooms, inside a room too. A way at the side of a sloping cave's room stood on that blend:
+# 60833's way down, 0.05 inside its west side where 60837 (1.53 higher) and 60838 (3.07) meet it, had its ground 1.03 over its floor and
+# its arrow under it. Over a way's footprint and WAY_APRON round it the ground's base is its own room's floor, easing back over WAY_LEVEL.
+def way_floors(f, X, Y):
+    """(share, floor) at plan points: share 1 over every way's footprint and WAY_APRON round it, falling to 0 WAY_LEVEL past; floor the
+    floor of the way's own room (the nearest way's where two reach)."""
+    share, own = np.zeros(X.shape), np.zeros(X.shape)
+    for room, box in way_boxes(f):
+        s = 1.0 - np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0)
+        take = s > share
+        own = np.where(take, room.floor, own)
+        share = np.maximum(share, s)
+    return share, own
+
+
 def stands_flat(f, X, Y):
     """0 over the footprint of every way up or down of the storey, hidden ones too (Place.way_spots: ways.piece_box(), ways.hole_box()), and
     over every door's threshold (thresholds()), rising to 1 at WAY_LEVEL from them: the share of the ground's roll and rise that shows."""
-    from bake.cave_shell import ways
     out = np.ones(X.shape)
-    for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
-        room = f.place.rooms[k]
-        if room.storey != f.storey or anchor.get("seat_only"):
-            continue
-        x0, y0, x1, y1 = ways.hole_box(anchor, room) if direction == "down" else ways.piece_box("up", anchor, room)
-        past = np.hypot(np.maximum(np.maximum(x0 - X, X - x1), 0.0), np.maximum(np.maximum(y0 - Y, Y - y1), 0.0))
-        out = np.minimum(out, np.clip((past - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
+    for _room, box in way_boxes(f):
+        out = np.minimum(out, np.clip((past_box(box, X, Y) - WAY_APRON) / WAY_LEVEL, 0.0, 1.0))
     for r, foot, head, span in getattr(f, "passages", []):     # a side passage (FIX.795 step 3): its whole hollow is its ramp, no roll on it
         _ramp, off = fields.passage_ramp(X, Y, foot, head, span)
         out = np.minimum(out, np.clip((off - fields.WAY_NARROW * r.size.way) / WAY_LEVEL, 0.0, 1.0))

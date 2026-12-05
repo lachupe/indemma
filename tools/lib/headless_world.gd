@@ -8,6 +8,8 @@ extends RefCounted
 
 ## The overlay file the explorer's begin_load() takes for "none": the shipped layers alone (MapOverlay.stack("")).
 const OVERLAY: String = ""
+## The baked land (src/shared/map/world_surface.gd), for require_land().
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 # -- The command line -----------------------------------------------------------------------------------------------
 
@@ -71,6 +73,26 @@ static func require_drawing(tool: String) -> bool:
 	if DisplayServer.get_name() != "headless":
 		return true
 	push_error("%s takes pictures, and a --headless run draws no frame: run it through tools/headless_gpu_run.sh" % tool)
+	return false
+
+## Whether the game `app` (a MapExplorer, its load finished) stands on its baked land, for a tool that measures frames
+## (PERF.45): a world whose land failed to load (data/world/height.bin not matching world.json: a pack pulled for another
+## commit) draws no land rings, crags or ground and runs far faster, and the game says so only in a warning. The perf
+## train of 2026-11-27 measured every "before" point that way and reported the land's cost as a +55 % regression. False,
+## with a pushed error naming the land's own error, where there is no fitting land. Every tool that measures frames
+## asks this after the load (tests/test_measured_land.py).
+static func require_land(app: MapExplorer, tool: String) -> bool:
+	var surface: WorldSurfaceScript = app.world_surface
+	var why: String = ""
+	if surface == null:
+		why = "no land was read"
+	elif not surface.loaded:
+		why = surface.error
+	elif not surface.fits(app.catalogue):
+		why = "the land was baked for another map"
+	if why.is_empty():
+		return true
+	push_error("%s measures the world on its land, and this load has none (%s): pull the store for this commit (tools/store.sh pull)" % [tool, why])
 	return false
 
 ## The overlay files named by --overlay=PATH among `arguments` (the words after --), in the order given and each once,
@@ -164,7 +186,46 @@ static func load(map_path: String, layers: Array[String], edited: String = "") -
 
 ## The game's scene in `tree` on `link` (an OfflineLink where none is given), its map and `overlay` loaded: no auto-load,
 ## nothing written to the player's settings, the readers on the link's clock. Awaited; the scene is the current one.
+## A tool's run quits (exit FLOOD_EXIT) once it has raised FLOOD_MOST script errors: a game that failed to build (a script
+## that does not parse leaves the explorer without its parts) raises the same error every frame until the tool's own limit,
+## and five such probe runs of 2026-12-05 wrote 20-27 GB of log each and filled the test machine's disk. boot() adds it.
+const FLOOD_MOST: int = 200
+const FLOOD_EXIT: int = 3
+
+class ErrorFlood extends Logger:
+	var tree: SceneTree
+	var script_errors: int = 0
+	var _mutex: Mutex = Mutex.new()
+	var _quitting: bool = false
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_SCRIPT:
+			return
+		_mutex.lock()
+		script_errors += 1
+		var quit_now: bool = script_errors >= FLOOD_MOST and not _quitting
+		if quit_now:
+			_quitting = true
+		_mutex.unlock()
+		if quit_now and tree != null:
+			# Nothing printed here (a print in a logger can raise again): the tool's last line names why.
+			tree.call_deferred("quit", FLOOD_EXIT)
+			(func() -> void: push_warning("headless run stopped: %d script errors (a flood; see the first above)" % FLOOD_MOST)).call_deferred()
+
+## Adds the ErrorFlood logger to `tree`, once a run (the tree holds it, as its meta FLOOD_META).
+const FLOOD_META: StringName = &"headless_error_flood"
+
+static func guard_errors(tree: SceneTree) -> void:
+	if tree.has_meta(FLOOD_META):
+		return
+	var flood := ErrorFlood.new()
+	flood.tree = tree
+	tree.set_meta(FLOOD_META, flood)
+	OS.add_logger(flood)
+
 static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
+	guard_errors(tree)
 	var app: MapExplorer = (ResourceLoader.load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
 	app.auto_load = false
 	app.persist_settings = false
@@ -192,11 +253,14 @@ static func settled(tree: SceneTree, app: MapExplorer, frames: int = 3) -> void:
 # Each waits for one named thing; a tool takes the one that is the condition it measures.
 
 ## Whether anything is still being built, freed or made: the window's streaming (MapWindow.settled()), the surround's
-## mesh, the distant map's level, the land's base worked out ahead, the overlay laid out again.
+## mesh, the distant map's level, the land's base worked out ahead, the overlay laid out again, the side tiles out with a worker.
 static func busy(app: MapExplorer) -> bool:
 	var window: MapWindow = app.window
 	if not window.settled() or window.surround.building or window.horizon.building:
 		return true
+	var sides := window.get_node_or_null(^"SideDraw") as SideDraw
+	if sides != null and sides.building():
+		return true   # PERF.14: side tiles posed on workers, not yet taken up
 	if app.world_terrain.progress().y > 0:
 		return true
 	return app.document.overlay_worker != null

@@ -3,7 +3,7 @@
  "place": "dunland-7103648",
  "space": "space:dunland",
  "bundle_hash": "60539f896d57",
- "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 3, underground 84 -> underground 87): three rooms of the chasm of Unqalome (fp:a65c72b30db3, mume:8368279, mume:9049025) were stated underground by hand in data/overlays/pandora.json (branch mountains, 8c23d1c8) and taken through the found refresh. Nothing else of the bundle differs; the reading passes the tool's check against today's bundle. It was not read again.",
+ "restamped": "2026-10-08: the stored hash was brought up to today's rooms. What changed since the place was read is the found layer's count of skies (roofed 3, underground 84 -> underground 87): three rooms of the chasm of Unqalome (mm:60816, mume:8368279, mume:9049025) were stated underground by hand in data/overlays/pandora.json (branch mountains, 8c23d1c8) and taken through the found refresh. Nothing else of the bundle differs; the reading passes the tool's check against today's bundle. It was not read again.",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "A chiselled pass in the Misty Mountains leads to a crater with a black lake; under the lake flooded caverns lead to an underground lake, a granite door and the top of an immense chasm inside the mountain. A trail cut into the chasm's walls winds down round it, past side caverns, pits, a beasts' den and the rounded bed of a vanished river, by steps and slopes to the frozen floor, where an ice mound covers the way into a crypt. A step off the trail anywhere is a fall into the chasm.",
@@ -244,7 +244,7 @@
    "quote": "a low corridor heading east through"
   },
   {
-   "key": "fp:1fa54027d324",
+   "key": "mm:60809",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -307,7 +307,7 @@
    "quote": "Water drips from the ceiling"
   },
   {
-   "key": "fp:a1e53707eb56",
+   "key": "mm:60814",
    "name": "Silhouettes on the Trail",
    "setting": "under_rock",
    "made": "natural",
@@ -343,7 +343,7 @@
    "quote": "a passage deep inside the Misty Mountains"
   },
   {
-   "key": "fp:872ed4cebab5",
+   "key": "mm:60815",
    "name": "Chasm Trail",
    "setting": "under_rock",
    "made": "hewn",
@@ -361,7 +361,7 @@
    "quote": "The cavern is damp and gloomy"
   },
   {
-   "key": "fp:a65c72b30db3",
+   "key": "mm:60816",
    "name": "Chasm Trail",
    "setting": "under_rock",
    "made": "hewn",
@@ -397,7 +397,7 @@
    "quote": "the roof and floor of the cavern"
   },
   {
-   "key": "fp:298657fa1c91",
+   "key": "mm:60817",
    "name": "Chasm Trail",
    "setting": "under_rock",
    "made": "hewn",
@@ -433,7 +433,7 @@
    "quote": "Deep inside the cavern"
   },
   {
-   "key": "fp:038f4b5f83d5",
+   "key": "mm:60818",
    "name": "Chasm Trail",
    "setting": "under_rock",
    "made": "hewn",
@@ -469,7 +469,7 @@
    "quote": "the ceiling of a cavern below"
   },
   {
-   "key": "fp:bc728ad45815",
+   "key": "mm:60820",
    "name": "A Pit",
    "setting": "under_rock",
    "made": "natural",
@@ -514,7 +514,7 @@
    "quote": "a flat segment of a circular tunnel"
   },
   {
-   "key": "fp:4997ef6b2228",
+   "key": "mm:60844",
    "name": "A Pit",
    "setting": "under_rock",
    "made": "natural",
@@ -532,7 +532,7 @@
    "quote": "by the southern wall of the cavern"
   },
   {
-   "key": "fp:ebaf6dfb482c",
+   "key": "mm:60823",
    "name": "Bloody Corner",
    "setting": "under_rock",
    "made": "natural",
@@ -550,7 +550,7 @@
    "quote": "a junction in the dark cavern"
   },
   {
-   "key": "fp:adf106d4a2a5",
+   "key": "mm:60822",
    "name": "Smelly Corner",
    "setting": "under_rock",
    "made": "natural",
@@ -568,7 +568,7 @@
    "quote": "The smooth tunnel makes a bend here"
   },
   {
-   "key": "fp:19ef8986d82f",
+   "key": "mm:60836",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -586,7 +586,7 @@
    "quote": "along the northern wall of the chasm"
   },
   {
-   "key": "fp:baf92a95c597",
+   "key": "mm:60826",
    "name": "Dark Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -604,7 +604,7 @@
    "quote": "dug into the granite rock"
   },
   {
-   "key": "fp:1ab3b8523373",
+   "key": "mm:60825",
    "name": "Dark Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -613,7 +613,7 @@
    "quote": "littered with icy stalactites"
   },
   {
-   "key": "fp:eb9ec70c77f8",
+   "key": "mm:60829",
    "name": "Sewage",
    "setting": "under_rock",
    "made": "natural",
@@ -640,7 +640,7 @@
    "quote": "confluence of two underground rivers"
   },
   {
-   "key": "fp:8d9c5ebabb76",
+   "key": "mm:60835",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -658,7 +658,7 @@
    "quote": "dug into the solid granite floor"
   },
   {
-   "key": "fp:58e8e589d70e",
+   "key": "mm:60827",
    "name": "Dark Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -694,7 +694,7 @@
    "quote": "Looping around in the darkness"
   },
   {
-   "key": "fp:7d87e84b123e",
+   "key": "mm:60234",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -712,7 +712,7 @@
    "quote": "etched into the rough granite"
   },
   {
-   "key": "fp:3676c4fbdd49",
+   "key": "mm:60840",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -775,7 +775,7 @@
    "quote": "leads into a crumbling cavern"
   },
   {
-   "key": "fp:c373e9b01fb4",
+   "key": "mm:60831",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -997,7 +997,7 @@
    "quote": "exit:down"
   },
   {
-   "from": "fp:eb9ec70c77f8",
+   "from": "mm:60829",
    "exit": "down",
    "to": "mume:9432134",
    "run": "fall",
@@ -1010,7 +1010,7 @@
   {
    "from": "mume:151169",
    "exit": "down",
-   "to": "fp:8d9c5ebabb76",
+   "to": "mm:60835",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1021,7 +1021,7 @@
   {
    "from": "mume:10835512",
    "exit": "down",
-   "to": "fp:8d9c5ebabb76",
+   "to": "mm:60835",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1032,7 +1032,7 @@
   {
    "from": "mume:2491122",
    "exit": "down",
-   "to": "fp:8d9c5ebabb76",
+   "to": "mm:60835",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1065,7 +1065,7 @@
   {
    "from": "mume:7122024",
    "exit": "down",
-   "to": "fp:c373e9b01fb4",
+   "to": "mm:60831",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1118,9 +1118,9 @@
    "quote": "meets the bitter coldness of the crypt"
   },
   {
-   "from": "fp:038f4b5f83d5",
+   "from": "mm:60818",
    "exit": "west",
-   "to": "fp:298657fa1c91",
+   "to": "mm:60817",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -1129,9 +1129,9 @@
    "quote": "the trail slopes sharply downwards towards the east"
   },
   {
-   "from": "fp:bc728ad45815",
+   "from": "mm:60820",
    "exit": "west",
-   "to": "fp:038f4b5f83d5",
+   "to": "mm:60818",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",
@@ -1140,7 +1140,7 @@
    "quote": "some eleven feet deep"
   },
   {
-   "from": "fp:4997ef6b2228",
+   "from": "mm:60844",
    "exit": "south",
    "to": "mume:2862251",
    "run": "along",
