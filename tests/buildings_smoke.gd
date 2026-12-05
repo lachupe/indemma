@@ -105,6 +105,15 @@ func run() -> void:
 	catalogue.index_room(ruin)
 	catalogue.index_room(inside("62", [32, 0, 0], {"west": "61"}))
 	catalogue.index_room(inside("63", [30, -1, 0], {"south": "60"}))
+	# FIX.934 slice 2 (fact house.front): a house model over two rooms, a door out of each (118095/118096, the Log Collection Area).
+	catalogue.index_room(street("72", [40, 1, 0], {"south": "71"}))
+	catalogue.index_room(street("73", [40, -2, 0], {"north": "70"}))
+	var hall: Dictionary = inside("70", [40, -1, 0], {"north": "71", "south": "73"})
+	var porch: Dictionary = inside("71", [40, 0, 0], {"south": "70", "north": "72"})
+	(hall["exits"]["south"] as Dictionary)["flags"] = ["EXIT", "DOOR"]
+	(porch["exits"]["north"] as Dictionary)["flags"] = ["EXIT", "DOOR"]
+	catalogue.index_room(hall)
+	catalogue.index_room(porch)
 	var overlay := MapOverlay.new()
 	var index := MapBuildings.new()
 	index.configure(catalogue, overlay)
@@ -129,6 +138,7 @@ func run() -> void:
 
 	var cluster: Dictionary = index.building("2")
 	check(cluster["rooms"].size() == 2, "The building knows its rooms")
+	house_record_checks(catalogue)
 
 	# FIX.85: what stands in a room under a lid stays under the eaves. A tree the room's list names (Ranger's Quarters,
 	# #8040, whose words list one) is drawn smaller in the shop; in the street it stands at its full height.
@@ -345,6 +355,32 @@ func run() -> void:
 ## middle is not clear, why is it here?"): the keep's tower is a building, not a mound of rock; its halls off the streets,
 ## the keep and the citadel's floor have lids; the plaza of the stakes, the Fountain Court, the streets and the gates
 ## stay open on top.
+## FIX.934 slice 2 (fact house.front): one house record whichever room is asked first; every lid of it carries the record, and the lid
+## turns the model to the record's front (a door out of the first room in id order), never to its own pick: the bake reads the same record.
+func house_record_checks(catalogue: MapCatalogue) -> void:
+	var cabin: String = "res://assets/props/meshy-houses/Small_Cabin.glb"
+	if not ResourceLoader.exists(cabin):
+		print("SKIP house record checks: no assets")
+		return
+	var modelled := MapOverlay.new()
+	modelled.data["rooms"]["71"] = {"house_model": cabin}
+	var records: Array[Dictionary] = []
+	for first: String in ["71", "70"]:
+		var asked := MapBuildings.new()
+		asked.configure(catalogue, modelled)
+		var key: String = asked.key_of(first)
+		records.append(asked.building(key).get("house", {}))
+		check(key == "70" and str(asked.building(key)["rooms"]) == str(["70", "71"]), "A building's rooms in id order whichever room is asked first")
+		var lid: Dictionary = MapBuildings.on_level(asked.building(key), 0, 0, catalogue.layout)
+		check(lid.get("house", {}) == records.back(), "Every lid of a building carries its house record")
+	var front: Array = records[0].get("front", [])
+	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
+	check(front.size() > 4 and str(front[4]) == "70" and int(front[1]) == 3 and str(front[2]) == "73" and bool(front[3]),
+		"The house's front is the first door out in id order (70 south), not the lid's pick: %s" % [front])
+	var empty := MapBuildings.new()
+	empty.configure(catalogue, MapOverlay.new())
+	check(empty.building(empty.key_of("70")).get("house", {}).is_empty(), "No house record where no model stands")
+
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:
 		check(RoomSky.look_sky_of(world, visuals, id) == RoomSky.ROOFED and index.key_of(id) == "102812",

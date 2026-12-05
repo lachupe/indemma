@@ -244,8 +244,11 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	dug_in = catalogue != null and Settlements.is_smial(catalogue, overlay, rooms)
 	if dug_in:
 		covering = "turf"
-	# A room's `house_model` stands over its rooms as a smial's does (build_turf_model()), off inside unless `house_inside` (ADR 0093).
-	named_model = named_house_model(catalogue, overlay)
+	# A room's `house_model` stands over its rooms as a smial's does (build_turf_model()), off inside unless `house_inside` (ADR 0093):
+	# the building's house record (MapBuildings.house_record(), fact house.front: its model and its front, the one the bake reads), which
+	# the window's and a miniature's lids carry (MapBuildings.on_level()); a lid built from rooms alone asks the same rule of them.
+	house = cluster["house"] if cluster.has("house") else MapBuildings.house_record(catalogue, overlay, rooms, cells)
+	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
 		house_inside = Settlements.house_inside(catalogue, overlay, rooms)
@@ -351,7 +354,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	# rendered" (Small Hobbit Farm, #2811).
 	var opened: Dictionary[String, bool] = {}
 	turf_open.clear()
-	for way: Array in ways_out(catalogue, covered, present):
+	for way: Array in MapBuildings.ways_out(catalogue, rooms, cells, covered):
 		if fronted and way[0] == door_side[0] and int(way[1]) == int(door_side[1]):
 			continue
 		opened["%s:%d" % [way[0], way[1]]] = true
@@ -537,18 +540,11 @@ const TURF_MODEL: String = "TurfModel"
 ## The model a hand gave this house (a room's overlay `house_model`, a res:// .glb), "" for none: the user, 2026-10-10, of the
 ## fairy-tale cottage: "I wanted it to use in full size, for real places like alchemic shop or house" (the garden cottages).
 var named_model: String = ""
+## The building's house record (MapBuildings.house_record()): {rooms, model, front}, {} where no model stands.
+var house: Dictionary = {}
 var house_inside: bool = false
 ## Whether the lid is a hole dug into its hill (Settlements.is_smial()): only then does a model stand in a turf apron (build_turf_model()).
 var dug_in: bool = false
-
-func named_house_model(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
-	if catalogue == null or overlay == null:
-		return ""
-	for room: String in rooms:
-		var path: String = DoorLook.building_model(catalogue, overlay, room)   # a hand's model, a Dunlending hut's round house (FEAT.202)
-		if not path.is_empty():
-			return path
-	return ""
 
 ## The meshes of the model file at `path`, each [mesh, its transform in the file, its material]; [] where it is missing.
 static func file_parts(path: String) -> Array[Array]:
@@ -562,24 +558,18 @@ static func file_parts(path: String) -> Array[Array]:
 	return SmialModel.muted(found)
 
 ## The side of the top storey a smial is entered by: [cell, side, the room it opens onto], the way out
-## through a door first, then any way out to a room that is not the house's; failing both, [] for a hole
+## through a door first, then any way out to a room that is not the house's (MapBuildings.front_of()); failing both, [] for a hole
 ## entered by a way up or down, which shows no door at all, and otherwise [cell, side] alone for the
 ## first side of the anchor's storey with nothing of the house across it, south first -- a hole with no
-## way out anywhere must show its door somewhere.
+## way out anywhere must show its door somewhere. A named model's front is its house record's (MapBuildings.house_record(), fact
+## house.front: the way a way leaves any storey of the whole building by, the farmhouse 13532070's on its ground floor under its loft),
+## never this lid's own pick: the bake gives the model's door to the same way (bake/model_doors.py), so no way has two doors (FIX.934).
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
-	var best: Array = []
-	var rank: int = -1
-	# A named model is the whole building's outside: its door is where a way leaves any storey (the farmhouse 13532070's on its ground
-	# floor, under its loft), and with none it faces its first open side, reported (FRONT_GUESSED), never a hill with no model (FIX.851).
 	var named: bool = not named_model.is_empty()
-	var storeys: Array[Vector3i] = cells.duplicate() if named else covered
-	for way: Array in ways_out(catalogue, storeys, present):
-		var this_rank: int = 2 if bool(way[3]) else 1
-		if this_rank > rank:
-			rank = this_rank
-			best = [way[0], way[1], way[2]]
+	var best: Array = house.get("front", []) if named else MapBuildings.front_of(catalogue, rooms, cells, covered)
 	if not best.is_empty():
-		return best
+		return [best[0], best[1], best[2]]
+	# With no way out a named model faces its first open side, reported (FRONT_GUESSED), never a hill with no model (FIX.851).
 	if named:
 		set_meta(FRONT_GUESSED, true)
 	if catalogue != null and not named:
@@ -595,28 +585,6 @@ func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 			if not present.has(cell + Grid.OFFSETS[side]):
 				return [cell, side]
 	return [covered[0], 3]
-
-## Every side of the top storey a way leads out of the house by, to a room that is not the house's:
-## [cell, side, the room it opens onto, whether the way has a door], in the order of the house's rooms.
-func ways_out(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array[Array]:
-	var found: Array[Array] = []
-	if catalogue == null:
-		return found
-	for i: int in range(rooms.size()):
-		if i >= cells.size() or not covered.has(cells[i]) or not catalogue.rooms.has(rooms[i]):
-			continue
-		var exits: Dictionary = catalogue.exits_of(rooms[i])
-		for side: int in range(4):
-			var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
-			if not MapPresentation.visible_exit(entry) or present.has(cells[i] + Grid.OFFSETS[side]):
-				continue
-			var outward: String = ""
-			for target: String in catalogue.targets(rooms[i], MapPresentation.SIDES[side]):
-				if not target in rooms:
-					outward = target
-			if not outward.is_empty():
-				found.append([cells[i], side, outward, "DOOR" in entry.get("flags", [])])
-	return found
 
 func refresh_extent() -> void:
 	# A smial's banks run out over the rooms round it, where a pitched roof's eaves stop at EAVE, and a

@@ -1276,7 +1276,7 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 
 ## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
 ## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
-## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapRoof.named_house_model()
+## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapBuildings.house_record()
 ## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
 ## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:

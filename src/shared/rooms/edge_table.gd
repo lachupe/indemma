@@ -116,6 +116,38 @@ static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dic
 			out[room] = path
 	return out
 
+## FIX.934 slice 2 (fact house.front): every house record (MapBuildings.house_record(): the building's rooms, the model standing over
+## them, the way out its front faces) as the file holds it, once a house, sorted by its first room: {"rooms", "model", "front": {"room",
+## "dir", "to", "door"}} ("front" left out where no way leads out on a side). A legend home standing as the town's house (LegendHouse)
+## is a house of its way in alone. The side stage reads it (bake/model_doors.py Faces): the model's face a way meets and whether its own
+## leaf is that way's door follow the very front the window turns the model to (MapRoof.entrance()).
+static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:
+	var buildings := MapBuildings.new()
+	buildings.configure(catalogue, overlay)
+	var out: Array = []
+	var seen: Dictionary = {}
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return MapBuildings.by_id(str(x), str(y)))
+	for id: Variant in ids:
+		var room: String = str(id)
+		var key: String = buildings.key_of(room)
+		var house: Dictionary = {}
+		if not key.is_empty():
+			if seen.has(key):
+				continue
+			seen[key] = true
+			house = buildings.building(key).get("house", {})
+		elif buildings.stands(room):
+			house = MapBuildings.house_record(catalogue, overlay, [room], [Vector3i.ZERO])
+		if house.is_empty():
+			continue
+		var record: Dictionary = {"rooms": house["rooms"], "model": house["model"]}
+		var front: Array = house["front"]
+		if not front.is_empty():
+			record["front"] = {"room": front[4], "dir": MapPresentation.SIDES[int(front[1])], "to": front[2], "door": front[3]}
+		out.append(record)
+	return out
+
 ## The rooms of `models` (building_models()) whose model is their own interior (Settlements.house_inside(), ADR 0093: Durin's Tower 38004):
 ## every side of theirs is the model's, inside too, so the side bake lays no kit wall to be seen from inside (bake/side_small.py model_rooms()).
 static func inside_models(catalogue: MapCatalogue, overlay: MapOverlay, models: Dictionary) -> Array[String]:

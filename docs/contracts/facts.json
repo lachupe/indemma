@@ -4386,7 +4386,7 @@
    "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door and WayObject none; elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
    "stage": "5 planes stage (the side stage)",
    "owner": "tools/model_doors.py:measure",
-   "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's turn stays MapRoof.entrance()'s (read by bake/model_doors.py:house_front only where the rooms force it)",
+   "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's file and turn are the house record's (fact house.front, edges.json.gz#houses)",
    "readers": [
     "bake/model_doors.py",
     "bake/side_pieces.py",
@@ -4440,6 +4440,45 @@
     "tests/test_door_fit.py"
    ],
    "drawn_check": "tools/model_door_check.gd",
+   "ticket": "FIX.934",
+   "state": "settled"
+  },
+  {
+   "id": "house.front",
+   "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\")",
+   "stage": "shared rule (the edge step and the window read it alike)",
+   "owner": "src/shared/map/map_buildings.gd:house_record",
+   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's MapBuildings.house_record() over all its rooms and storeys, its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same record (MapBuildings.on_level()) and MapRoof.entrance() turns the model to its front",
+   "readers": [
+    "src/runtime/rooms/map_roof.gd",
+    "src/shared/rooms/edge_table.gd",
+    "bake/model_doors.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdef house_front\\(|\\bUNSURE\\b|\"unsure\"",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.934 slice 2 (bake/model_doors.py house_front() and its UNSURE deleted: the side stage reads the house record)"
+    },
+    {
+     "pattern": "func (ways_out|named_house_model)\\(",
+     "allow": [
+      "src/shared/map/map_buildings.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_record())"
+    }
+   ],
+   "guards": [
+    "tests/test_door_fit.py",
+    "tests/buildings_smoke.gd"
+   ],
+   "drawn_check": "tools/model_door_check.gd (one leaf: a leaf way WayObject draws in a model's wall has none of the model's own leaves on it, from either face's room)",
    "ticket": "FIX.934",
    "state": "settled"
   },

@@ -171,24 +171,37 @@ class ModelFaces(unittest.TestCase):
         return [{"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "b": b, "dir_a": da, "dir_b": db, "exit_a": True, "exit_b": True,
                  "door": {"leaf": "plank"} if door else None} for a, da, b, db, door in ways]
 
-    def test_one_rooms_door_ways_force_the_front_in_sides_order(self):
+    CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
+
+    def test_the_way_the_house_record_fronts_meets_the_front(self):
         from bake import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("7", "west", "9", "east", True), ("7", "south", "5", "north", False))
-        faces = model_doors.Faces({"models": {"7": "res://assets/props/meshy-houses/Small_Cabin.glb"}, "edges": edges})
+        faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [
+            {"rooms": ["7"], "model": self.CABIN, "front": {"room": "7", "dir": "west", "to": "9", "door": True}}]})
         west = faces.of("7:west|9:east", {"room": "7", "dir": "west"})
         north = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
-        self.assertEqual((west["face"], north["face"]), ("front", "right"), "MapRoof.entrance(): one room's sides in SIDES' order")
+        self.assertEqual((west["face"], north["face"]), ("front", "right"), "the record's front, the model's +X to its east")
         self.assertEqual((west["leaf"], north["leaf"]), (True, False), "the cabin's leaf is on its front only (measured)")
         self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
 
-    def test_door_ways_out_of_two_rooms_leave_the_front_unsure(self):
+    def test_a_house_of_two_rooms_has_one_front_the_records(self):
+        """118096 (the Log Collection Area): door ways out of both rooms; the record names one, the other is a wall of the model."""
         from bake import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("8", "south", "5", "north", True), ("7", "east", "8", "west", False))
-        faces = model_doors.Faces({"models": {"7": "res://assets/props/meshy-houses/Small_Cabin.glb",
-                                              "8": "res://assets/props/meshy-houses/Small_Cabin.glb"}, "edges": edges})
-        got = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
-        self.assertEqual((got["face"], got["leaf"]), ("unsure", False), "the lid's room order picks at run time: WayObject keeps the leaf")
+        faces = model_doors.Faces({"models": {"7": self.CABIN, "8": self.CABIN}, "edges": edges, "houses": [
+            {"rooms": ["7", "8"], "model": self.CABIN, "front": {"room": "7", "dir": "north", "to": "6", "door": True}}]})
+        front = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
+        back = faces.of("8:south|5:north", {"room": "8", "dir": "south"})
+        self.assertEqual((front["face"], front["leaf"]), ("front", True), "the model draws the door the window turns it to")
+        self.assertEqual((back["face"], back["leaf"]), ("back", False), "no leaf of the model's there: WayObject draws that door")
         self.assertEqual(faces.of("7:east|8:west", {"room": "7", "dir": "east"})["face"], "inside")
+
+    def test_a_house_with_no_way_out_on_a_side_gives_no_face(self):
+        from bake import model_doors
+        edges = self.edges(("7", "north", "6", "south", True))
+        faces = model_doors.Faces({"models": {"7": self.CABIN}, "edges": edges, "houses": [{"rooms": ["7"], "model": self.CABIN}]})
+        got = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
+        self.assertEqual((got["face"], got["leaf"]), ("", False))
 
     def test_every_model_a_seat_names_is_in_the_table(self):
         from tools import model_doors as measure

@@ -26,7 +26,7 @@ import zlib
 
 TABLE = "edge_table"
 KINDS = ("edge", "door", "side_row", "frame", "world_moved", "model", TABLE)
-SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "sides")
+SECTIONS = ("schema", "rooms", "counts", "edges", "doors", "unplaced", "kit_table", "frames", "world", "models", "models_inside", "houses", "sides")
 
 
 class NoRoomKey(ValueError):
@@ -101,6 +101,7 @@ def split(table, keys):
     put(TABLE, "order", order)
     put(TABLE, "kit_table", table["kit_table"])
     put(TABLE, "models_inside", table["models_inside"])
+    put(TABLE, "houses", table["houses"])
     put(TABLE, "unplaced", table["unplaced"])
     put(TABLE, "meta", {"schema": table["schema"], "rooms": table["rooms"], "sides_schema": table["sides"]["schema"]})
     if set(table["sides"]) != {"schema", "rows"}:
@@ -138,7 +139,7 @@ def table_of(pieces, keys):
             "unplaced": table["unplaced"], "kit_table": table["kit_table"], "frames": dict(by["frame"]),
             "world": {room_of(k): v for k, v in by["world_moved"].items()},
             "models": {room_of(k): v for k, v in by["model"].items()}, "models_inside": table["models_inside"],
-            "sides": {"schema": meta["sides_schema"], "rows": rows}}
+            "houses": table["houses"], "sides": {"schema": meta["sides_schema"], "rows": rows}}
 
 
 def text(table):

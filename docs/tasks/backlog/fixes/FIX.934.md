@@ -159,3 +159,21 @@ Slice 1d (Cities worker, 2026-12-05, same branch; the Coordinator: slice 1c's ce
   test_side_stretches (ThinRooms, 6 new) and every test_side_*, test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages,
   test_side_kits pass but the pre-bake Ratchet (shipped rows); facts check ok; Godot scripts_compile, architecture, way_sides, buildings,
   entrance_models, legend_home, house_door, building_fronts smokes pass.
+
+Slice 2 (Cities worker, 2026-12-05, branch wide13/house-front-934 from fb9ee4008; WIP, checks running at hand-back):
+- One decider, fact house.front (new row; owner src/shared/map/map_buildings.gd:house_record): MapBuildings.register() keeps a building's
+  rooms in id order (they came in the search order from whichever room was asked first: the window's lid order the bake could not know);
+  describe() puts the house record {rooms, model (first room's DoorLook.building_model()), front (front_of(): first door way out, else first
+  way out, over ALL rooms and storeys)} on the building; on_level()/main_footprint() carry it to every lid. MapRoof.build() reads it
+  (named_model, entrance() for a named model); named_house_model() and MapRoof.ways_out() deleted (MapBuildings.ways_out()/front_of()).
+  EdgeTable.house_records() -> edges.json.gz `houses` (edge_pieces section); bake/model_doors.py Faces reads it: houses(), house_front()
+  and UNSURE deleted. Forbids: house_front/UNSURE in bake, ways_out/named_house_model funcs outside map_buildings.gd.
+- What changed at run time: a named model's front is the whole building's (upper-storey lids no longer guess a side; 107263's upper lid now
+  faces 107263 east, not 107264 west); multi-door houses take the first door in id order (2527, 6164, 9757, 78443, 107545, 117320, 118095).
+- 118096:north|118097:south: record front 118095:south (door to 118084); 118096 north is the model's back: WayObject's leaf only.
+- World copy (storage tmp w13/t1 from w12b/df4): edges/doors/sides/models identical, houses 186; T0-T10 0; census identical (double 0);
+  door_fit misfits 2 (101674, 9083 unowned; 115146/115198/13228 gone with the base merge); model-drawn 290 = 290; drawer changes 0;
+  face labels on 19 rows (unsure -> back/front; "" -> front on doorless fronts). model_door_check: 2 seat ways PASS; new "one leaf" pass
+  (every leaf way WayObject draws in a model wall has no model leaf on it) was running at hand-back.
+- Findings, not fixed: bake/house_pads.py groups()/door_sides() and bake/side_small.py building_of() are further copies of the grouping;
+  13764 and 17237 sit under a house model without a model of their own (not in edges `models`: walls laid under the model).

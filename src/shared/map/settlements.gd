@@ -223,7 +223,7 @@ const DUNLAND_HALL_MODEL: String = "res://assets/props/meshy-next/Dunland_Chiefs
 ## A Dunlending hut (FEAT.202, the user 2026-11-06 of the village at 12998: "its houses are all different and look like
 ## Bree's"): a building's room (INDOORS) whose people are the Dunlendings, in a palisaded settlement (palisaded_space()) or
 ## named a hut, a lodge, a hall or a home ("settlements.DUNLAND_BUILDING"), never a tent. It stands as a Dunlending house over its rooms
-## (hut_model(); MapRoof.named_house_model(), as a hand's `house_model` does, off while the body is inside), never as a
+## (hut_model(); MapBuildings.house_record(), as a hand's `house_model` does, off while the body is inside), never as a
 ## walled box under the area's hip roof.
 static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
 	if catalogue.field(room, "terrain", "") != "INDOORS" or catalogue.layout == null:

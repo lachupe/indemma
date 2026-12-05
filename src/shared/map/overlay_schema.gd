@@ -1105,7 +1105,7 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return true
 		"ways": return RoomWays.valid_ways(value)
 		"no_exits": return LayoutPipeline.valid_no_exits(value)
-		# A model a hand gives the house a room is in, standing over its rooms (MapRoof.named_house_model()).
+		# A model a hand gives the house a room is in, standing over its rooms (MapBuildings.house_record()).
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
 		"house_in_place":
