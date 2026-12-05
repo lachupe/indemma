@@ -17,6 +17,7 @@ solver's state; patched == whole, bytes (tests/test_join_pieces.py)."""
 from __future__ import annotations
 
 import hashlib
+import json
 import pickle
 import zlib
 
@@ -60,6 +61,22 @@ def digest(*parts):
     for p in parts:
         feed(h, p)
     return h.digest()[:DIGEST]
+
+
+def _plain_json(o):
+    if isinstance(o, np.ndarray):
+        return {"__ndarray__": [o.dtype.str, list(o.shape), hashlib.sha256(np.ascontiguousarray(o).data).hexdigest()]}
+    if isinstance(o, np.generic):
+        return o.item()
+    if isinstance(o, (set, frozenset)):
+        return {"__set__": sorted(o, key=repr)}
+    raise TypeError("no content digest for %s" % type(o).__name__)
+
+
+def content_digest(value):
+    """The digest of a value's content: JSON with sorted keys (an array by dtype, shape and the sha256 of its bytes, a set sorted). A
+    pickle's bytes are no such digest: they follow which objects are shared, so equal inputs of two stages pickled apart."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True, default=_plain_json, separators=(",", ":")).encode("utf-8")).digest()[:DIGEST]
 
 
 def code_key():
@@ -135,15 +152,18 @@ SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")
 
 def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print, **kw):
     """room_planes.solve() of the planes stage, its result a piece (FEAT.517 R2 A): kind `<store>.room_planes.solve`, key "all", read back
-    where the digest of every argument (pickled), the planes' tuning and the stage's code key is equal: this stage's own from the last
+    where the content digest of every argument (content_digest(); of `inputs` the fields the solve reads: it reads them through the
+    constraints, which read no constraints_cache.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
     run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
     leaves: its planes, its report and state, and the module's tables (SOLVE_GLOBALS). `keep` None (no store, or a stored state given):
     solved as always."""
     if not (keep or {}).get("store"):
         return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
     from bake.grid import TUNING
-    named = dict({"inputs": inputs, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
-    parts = {name: digest(pickle.dumps(value, protocol=4)).hex() for name, value in sorted(named.items())}
+    from bake.constraints_cache import NOT_READ
+    read = {k: v for k, v in inputs.items() if k not in NOT_READ}
+    named = dict({"inputs": read, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
+    parts = {name: content_digest(value).hex() for name, value in sorted(named.items())}
     dig = digest(parts, dict(TUNING))
     pieces = Patches(keep["store"] + ".room_planes", "solve", (keep["base"] + ".room_planes") if keep.get("base") else None)
     got = pieces.get("all", dig)
