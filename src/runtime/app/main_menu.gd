@@ -449,6 +449,7 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.set_renderer_choice(choice)
 			ports.ui.remember_settings())
 		graphics.shadows_chosen.connect(ports.ui.lighting.set_sun_shadows)
+		graphics.cascades_chosen.connect(ports.ui.lighting.set_sun_cascades)
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)

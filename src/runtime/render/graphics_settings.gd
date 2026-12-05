@@ -28,6 +28,13 @@ const SHADOWS_KEY: String = "shadows"
 const PROPS_KEY: String = "prop_detail"
 const TREES_KEY: String = "tree_kit"
 const TREE_SHADOWS_KEY: String = "tree_shadows"
+## Graphics > Shadow cascades (PERF.40): how many slices the sun's shadow map is split into along the view. Four keep the
+## shadows near the figure sharpest; two draw every caster into half as many maps (on the tour's Mirkwood leg 20 % fewer
+## primitives on Full). The user, 2026-12-05: "In game make it a setting? For tests - sure": Laptop and Balanced 2, Full 4
+## (its look as before), and the perf tours run with 2. MapLighting.lay_cascades() is the one writer of the sun's split.
+const CASCADES_KEY: String = "shadow_cascades"
+const CASCADE_CHOICES: Array[int] = [2, 4]
+const CASCADES_DEFAULT: int = 4
 const TEXTURES_KEY: String = "model_textures"
 const CULTURE_FLOORS_KEY: String = "culture_floors"
 const LAND_FEATURES_KEY: String = "land_features"
@@ -170,11 +177,11 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 ## tree shadows.
 const PRESETS: Dictionary[String, Dictionary] = {
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat"},
+		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "clouds": "flat"},
+		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "clouds": "volumetric"},
+		"fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
 }
 const PRESET_NAMES: Dictionary[String, String] = {"laptop": "Laptop", "balanced": "Balanced", "full": "Full",
 	"custom": "Custom"}
@@ -219,6 +226,19 @@ static func live_shadows() -> bool:
 
 static func write_shadows(on: bool, path: String = CFG) -> bool:
 	return store(SHADOWS_KEY, on, path)
+
+## The sun's shadow cascades stored (CASCADE_CHOICES), CASCADES_DEFAULT where none or another number is.
+static func cascades_in(path: String = CFG) -> int:
+	return cascades_count(stored(CASCADES_KEY, CASCADES_DEFAULT, path))
+
+static func live_cascades() -> int:
+	return cascades_count(live(CASCADES_KEY, CASCADES_DEFAULT))
+
+static func write_cascades(count: int, path: String = CFG) -> bool:
+	return count in CASCADE_CHOICES and store(CASCADES_KEY, count, path)
+
+static func cascades_count(value: Variant) -> int:
+	return int(value) if (value is int or value is float) and int(value) in CASCADE_CHOICES else CASCADES_DEFAULT
 
 static func prop_detail_in(path: String = CFG) -> String:
 	return _word(stored(PROPS_KEY, PROPS_DEFAULT, path), PROP_CHOICES, PROPS_DEFAULT)
@@ -590,7 +610,7 @@ static func apply_window(window: Window, word: String, size: Vector2i = Vector2i
 
 ## The rows a preset sets, as they stand in the file at `path` (sky clouds "" where none was chosen, as land detail): the
 ## render scale (1.0 where none is stored), the frame cap (0 where none), the sun's shadow, small-prop detail, trees ("full"
-## where none), tree shadows, land detail, water reflections
+## where none), tree shadows, land detail, water reflections, shadow cascades
 ## ("" where none was chosen: a file of before 2026-10-23, which still reads as its preset).
 static func preset_rows(path: String = CFG) -> Dictionary:
 	var scale: float = RendererChoice.scale_in(path)
@@ -599,7 +619,8 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"shadows": shadows_in(path), "props": prop_detail_in(path), "trees": trees if not trees.is_empty() else TREES_DEFAULT,
 		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
-		"clouds": str(stored(SKY_CLOUDS_KEY, "", path))}
+		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
+		"cascades": cascades_in(path) if stored(CASCADES_KEY, null, path) != null else ""}
 
 ## The preset `rows` (preset_rows()) match, "custom" where none.
 static func preset_of(rows: Dictionary) -> String:
@@ -611,7 +632,8 @@ static func preset_of(rows: Dictionary) -> String:
 				and str(rows.get("land", "")) in ["", preset["land"]] \
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
-				and str(rows.get("clouds", "")) in ["", preset["clouds"]]:
+				and str(rows.get("clouds", "")) in ["", preset["clouds"]] \
+				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]):
 			return name
 	return "custom"
 
@@ -631,4 +653,5 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_ground_fine(bool(preset["fine"]), path) and held
 	held = write_sky_clouds(str(preset["clouds"]), path) and held
 	held = write_water(str(preset["water"]), path) and held
+	held = write_cascades(int(preset["cascades"]), path) and held
 	return write_tree_kit(str(preset["trees"]), path) and held

@@ -2335,6 +2335,38 @@
    "state": "settled"
   },
   {
+   "id": "sun.cascades",
+   "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:lay_cascades",
+   "record": "",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdirectional_shadow_mode\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/map_lighting.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.40"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_cascades() (a sun's shadow mode for each stored count)",
+   "ticket": "PERF.40",
+   "state": "settled"
+  },
+  {
    "id": "figure.spot",
    "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
    "stage": "game runtime",

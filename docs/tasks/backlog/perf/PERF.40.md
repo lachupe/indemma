@@ -54,8 +54,22 @@ the slot (PERF.45's draws_cfg.sh; notes <storage>/perf/perf41-1205/notes.md). Dr
   1 px, set by DrawReach.follow()); "near" tree shadows end 20 from the BODY and follow the zoom (before: 48 from the
   camera, so from about zoom 30 no tree cast at all on Balanced).
 
+## Shadow cascades setting 2026-12-05 (m821, branch perf/40-shadows on perf/41-visibility)
+
+The user, 2026-12-05 09:0x, on 2 cascades instead of 4: "where? In game make it a setting? For tests - sure".
+- Game > Graphics… > Shadow cascades: 2 ("faster") or 4 ("sharper near you"), applied at once. Stored as [indemma]
+  shadow_cascades (GraphicsSettings.CASCADES_KEY); nothing stored reads as 4 (the look before).
+- The presets set it: Laptop 2 (its shadows are off anyway), Balanced 2, Full 4. A look call: Balanced's near shadows
+  are a little softer with 2; Full keeps its look.
+- One writer: MapLighting.lay_cascades() (facts.json row `sun.cascades`, forbids any other `directional_shadow_mode =`
+  in src/; drawn check tests/graphics_settings_smoke.gd check_cascades()).
+- The perf tours always run 2 (tools/perf_tour.gd TOUR_CASCADES; the PRESET line prints cascades=).
+- Far casters by reach and the forest band casting only near: not done, by the findings above (cutting far tree casters
+  gains nothing; Tree shadows "near" already casts the forest band's trees only round the character, MapFiller.lay_shadows()).
+  The mesh LOD threshold per preset is in PERF.41 (DrawReach.LOD_PIXELS).
+
 ## Handoff / resume
 
 Updated: 2026-12-05
-Implemented: LOD threshold per preset and the tree shadow rule (in PERF.41's branch perf/41-visibility)
-Next action: the user's call on 2 shadow cascades (Full and/or Balanced); else close with the findings above
+Implemented: the shadow cascades setting (perf/40-shadows); LOD threshold per preset and the tree shadow rule (PERF.41)
+Next action: before/after tours (Balanced, forward_plus, a quiet slot), then PLEASE LAND

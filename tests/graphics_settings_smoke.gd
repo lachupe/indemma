@@ -34,13 +34,15 @@ func run() -> void:
 	check_presets()
 	check_command_line()
 	check_readers()
+	check_cascades()
 	check_follow()
 	check_sizes()
 	await check_menu()
 	Engine.max_fps = fps_own
 	root.scaling_3d_scale = scale_own
 	root.scaling_3d_mode = mode_own
-	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY]:
+	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY,
+			GraphicsSettings.CASCADES_KEY]:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("graphics_settings_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
@@ -89,6 +91,10 @@ func check_round_trips() -> void:
 		check(GraphicsSettings.write_tree_shadows(word, PATH) and GraphicsSettings.tree_shadows_in(PATH) == word,
 			"tree shadows %s round-trip" % word)
 	check(not GraphicsSettings.write_tree_shadows("some", PATH), "a tree shadows word not offered is refused")
+	check(GraphicsSettings.cascades_in(PATH) == GraphicsSettings.CASCADES_DEFAULT, "nothing stored: the sun's shadow in 4 cascades")
+	for count: int in GraphicsSettings.CASCADE_CHOICES:
+		check(GraphicsSettings.write_cascades(count, PATH) and GraphicsSettings.cascades_in(PATH) == count, "%d cascades round-trip" % count)
+	check(not GraphicsSettings.write_cascades(3, PATH), "a cascade count not offered is refused")
 	check_tree_words_before()
 	for word: String in GraphicsSettings.WINDOW_CHOICES:
 		check(GraphicsSettings.write_window(word, Vector2i.ZERO, PATH) and GraphicsSettings.window_mode_in(PATH) == word,
@@ -140,14 +146,14 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat"},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water")
+		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, 2 cascades")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat"},
-		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low")
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2},
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric"},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds")
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "cascades": 4},
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -155,14 +161,17 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"],
+			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["cascades"] == preset["cascades"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)
 	check(GraphicsSettings.preset_of(GraphicsSettings.preset_rows(PATH)) == "custom", "a row changed after Full reads Custom")
-	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"]]:
+	for row: Array in [["trees", "light"], ["tree_shadows", "all"], ["fine", false], ["water", "high"], ["clouds", "volumetric"],
+			["cascades", 4]]:
 		GraphicsSettings.store_preset("balanced", PATH)
-		if row[0] == "trees":
+		if row[0] == "cascades":
+			GraphicsSettings.write_cascades(int(row[1]), PATH)
+		elif row[0] == "trees":
 			GraphicsSettings.write_tree_kit(str(row[1]), PATH)
 		elif row[0] == "fine":
 			GraphicsSettings.write_ground_fine(bool(row[1]), PATH)
@@ -256,6 +265,20 @@ func check_readers() -> void:
 ## Tree shadows on a tree's node (DrawReach.tree()): off none, all its own, near none of its own but from a twin that
 ## shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR from the body (the camera's distance
 ## to it added; sooner where the tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
+## Shadow cascades (PERF.40) as the sun is drawn: MapLighting.lay_cascades() splits a sun's shadow by the count stored, a
+## count not offered as the default; the running setting is what a new MapLighting's sun takes.
+func check_cascades() -> void:
+	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.CASCADES_KEY]
+	var sun := DirectionalLight3D.new()
+	for row: Array in [[2, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS], [4, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS],
+			[3, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS]]:
+		ProjectSettings.set_setting(key, row[0])
+		MapLighting.lay_cascades(sun, GraphicsSettings.live_cascades())
+		check(sun.directional_shadow_mode == row[1], "%d cascades stored: the sun's shadow in mode %d" % [row[0], row[1]])
+	ProjectSettings.set_setting(key, null)
+	check(GraphicsSettings.live_cascades() == GraphicsSettings.CASCADES_DEFAULT, "nothing stored: 4")
+	sun.free()
+
 func check_tree_shadows() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREE_SHADOWS_KEY]
 	var shadows: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
@@ -357,7 +380,7 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "scale", "textures", "characters", "full_textures", "warm", "shadows", "props", "trees",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
 		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
 		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))

@@ -24,6 +24,8 @@ signal said(words: String)
 signal renderer_chosen(choice: String)
 ## The shadows row, or a preset: the sun casts shadows or not, from now on.
 signal shadows_chosen(on: bool)
+## The shadow cascades row, or a preset: the sun's shadow split into `count`, from now on.
+signal cascades_chosen(count: int)
 ## A Lighting row (FEAT.373) changed: the rows as stored now are to be drawn (MapLighting.refresh_lighting()).
 signal lighting_chosen()
 
@@ -31,7 +33,7 @@ const NOTE_RENDERER: String = "Applies on restart"
 ## No note for a row that applies at once (the 2026-12-03 picture verdict: "Applies at once" under five rows was noise):
 ## every setting applies at once unless its note says when it does (SettingsWindow).
 const NOTE_AT_ONCE: String = ""
-const NOTE_PRESET: String = "Sets scale, frame cap, shadows, props, trees, land detail and sky clouds at once"
+const NOTE_PRESET: String = "Sets scale, frame cap, shadows and their cascades, props, trees, land detail and sky clouds at once"
 const NOTE_SCALE: String = "Lower is faster and softer"
 const NOTE_TEXTURES: String = "Sharper buildings and things; applies on restart"
 ## Character textures (FEAT.102): player-race bodies only; mobs stay at 1024 px, big ones 2048 at most.
@@ -101,7 +103,7 @@ var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 var row_box := VBoxContainer.new()
 var close_button := Button.new()
 ## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "scale",
-## "textures", "characters", "full_textures", "warm", "shadows", "props", "trees", "tree_shadows", "water", "features", "barrier",
+## "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees", "tree_shadows", "water", "features", "barrier",
 ## "land", "land_mesh", "fine", "clouds", and the Lighting rows (GraphicsSettings.LIGHTING_ROWS).
 var pickers: Dictionary[String, OptionButton] = {}
 var notes: Dictionary[String, Label] = {}
@@ -157,6 +159,7 @@ func _init() -> void:
 	add_row("full_textures", "Full-quality textures")
 	add_row("warm", "Shader warm-up")
 	add_row("shadows", "Shadows")
+	add_row("cascades", "Shadow cascades")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
 	add_row("tree_shadows", "Tree shadows")
@@ -300,6 +303,8 @@ func refresh() -> void:
 	notes["warm"].text = NOTE_WARM if forced.is_empty() else noted(NOTE_FOR_THIS_RUN, "--warm-up=%s on the command line wins" % forced)
 	fill("shadows", [true, false], ["On", "Off"], GraphicsSettings.shadows_in(path))
 	notes["shadows"].text = NOTE_AT_ONCE
+	fill("cascades", GraphicsSettings.CASCADE_CHOICES, ["2 (faster)", "4 (sharper near you)"], GraphicsSettings.cascades_in(path))
+	notes["cascades"].text = NOTE_AT_ONCE
 	fill("props", GraphicsSettings.PROP_CHOICES, GraphicsSettings.PROP_CHOICES.map(func(word: String) -> String:
 		return "%s (%d m)" % [word.capitalize(), roundi(DrawReach.reach_of(PropDetail.PIECE, word))]), GraphicsSettings.prop_detail_in(path))
 	notes["props"].text = NOTE_PROPS
@@ -443,6 +448,10 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_shadows(bool(value), path)
 			shadows_chosen.emit(bool(value))
 			said.emit("Shadows: %s" % pickers[key].get_item_text(index))
+		"cascades":
+			GraphicsSettings.write_cascades(int(value), path)
+			cascades_chosen.emit(int(value))
+			said.emit("Shadow cascades: %s" % pickers[key].get_item_text(index))
 		"props":
 			GraphicsSettings.write_prop_detail(str(value), path)
 			said.emit("Small-prop detail: %s. %s" % [pickers[key].get_item_text(index), NOTE_PROPS])
@@ -486,6 +495,7 @@ func choose_preset(name: String) -> void:
 	Engine.max_fps = int(preset["fps"])
 	RendererChoice.apply_scale(get_viewport(), float(preset["scale"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
+	cascades_chosen.emit(int(preset["cascades"]))
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 ## The row `key`'s selected value, for the tests.
