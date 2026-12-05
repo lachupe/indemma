@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import pickle
 
 import numpy as np
@@ -66,6 +67,9 @@ class Reach:
         self.ups = ups
         self.head = _sha(code, C.detail, sorted(C.box.items()) if isinstance(C.box, dict) else C.box, C.rows, C.columns,
                          C.entrances is None)
+        # (a plate's and its cuts' stamps read the same rect at the same reach: each is hashed once a build. The land sources and the
+        # cells' index are made before the first stamp and never replaced in a build, so a hash by (rect, margin) stays true)
+        self._ids, self._land = {}, {}
 
     # --- records --------------------------------------------------------------------------------------------------------------
     def record(self, i):
@@ -94,6 +98,9 @@ class Reach:
     def ids_in(self, rect, margin):
         """Every room, bridge and deathtrap whose cells (C.all_index's buckets) meet the rect (west, south, width, height in cells) grown
         by `margin` cells: what RectIndex.at() and near() can return for a place in it."""
+        memo = (tuple(rect), margin)
+        if memo in self._ids:
+            return self._ids[memo]
         w, s, ww, hh = rect
         x0, x1 = int(math.floor(w - margin + 0.5)), int(math.floor(w + ww + margin + 0.5))
         y0, y1 = int(math.floor(s - margin + 0.5)), int(math.floor(s + hh + margin + 0.5))
@@ -102,7 +109,8 @@ class Reach:
         for cx in range(x0, x1 + 1):
             for cy in range(y0, y1 + 1):
                 out.update(cells.get((cx, cy), ()))
-        return sorted(out, key=int)
+        self._ids[memo] = sorted(out, key=int)
+        return self._ids[memo]
 
     # --- the land ---------------------------------------------------------------------------------------------------------------
     def points(self, rect, margin):
@@ -118,6 +126,9 @@ class Reach:
     def land(self, rect, margin):
         """The hash of every source sample base_points(), wet_at() and the mountains' field read at the fine points of the grown rect: the
         coarse fill and the water share (texels), the relief and the share (the mid grid)."""
+        memo = (tuple(rect), margin)
+        if memo in self._land:
+            return self._land[memo]
         j0, j1, i0, i1 = self.points(rect, margin)
         if j0 >= j1 or i0 >= i1:
             return "outside"
@@ -127,11 +138,14 @@ class Reach:
             sources += [(self.mountain.up, None), (self.mountain.up, self.mountain.share)]
         for up, source in sources:
             c = up.coarse if source is None else source
-            ya, yb = int(min(up.y0[j0:j1].min(), up.y1[j0:j1].min())), int(max(up.y0[j0:j1].max(), up.y1[j0:j1].max()))
-            xa, xb = int(min(up.x0[i0:i1].min(), up.x1[i0:i1].min())), int(max(up.x0[i0:i1].max(), up.x1[i0:i1].max()))
+            # (grid._axis: y0 and y1 = y0 + 1 clamped never fall along the points, so the texels the points read run from y0 of the first
+            # point to y1 of the last: the bounds the slices' min and max gave, without a pass over them)
+            ya, yb = int(min(up.y0[j0], up.y1[j0])), int(max(up.y0[j1 - 1], up.y1[j1 - 1]))
+            xa, xb = int(min(up.x0[i0], up.x1[i0])), int(max(up.x0[i1 - 1], up.x1[i1 - 1]))
             block = np.ascontiguousarray(c[ya:yb + 1, xa:xb + 1])
             parts.append(repr((ya, yb, xa, xb, block.dtype.str)).encode() + block.tobytes())
-        return _sha(*parts)
+        self._land[memo] = _sha(*parts)
+        return self._land[memo]
 
     # --- the stamps -------------------------------------------------------------------------------------------------------------
     def plate_stamp(self, r):
@@ -162,6 +176,53 @@ class Reach:
         rect = self.lip_rect(ln)
         near = self.ids_in(rect, LIP_REACH)
         return _sha(self.head, "lip", _value(ln), [(k, self.plate(plates, k)) for k in near], self.land(rect, LIP_REACH))
+
+
+ENV = "MUME_CONSTRAINT_PIECES"      # the store the owner's pieces are in, for the bake's other processes (announce())
+OWNER = "surface"                   # the one step that puts them (surface_pieces.STEP: bake/store.py's guard, one owner a kind)
+
+
+def announce(keep):
+    """Name the store of the surface's pieces for this bake's processes (surface_io.surface_stage(), beside constraints_cache.announce()):
+    `keep` tile_keep.tile_keep_of()'s {"store": path or None (the checkout's)}, or None: no pieces, nothing named."""
+    if keep:
+        from bake.store import store_path
+        os.environ[ENV] = keep.get("store") or store_path()
+    else:
+        os.environ.pop(ENV, None)
+
+
+class Readback:
+    """The constraint objects as a step that does not own them reads them (land_features, room_planes, paint_stage: constraints_cache on
+    a miss): kept() is the owner's pieces, an object whose stamp is its piece's is read back, any other is built and NOT put (put() and
+    live_key() do nothing: only the owner writes its kinds, and only its own run says which keys are live)."""
+
+    def __init__(self, path):
+        from bake.store import Store, Tx
+        self.store = Store(path)
+        self._read = Tx(self.store.db, 0)
+        self.read = {}
+        self.built = {}
+
+    def kept(self, kind):
+        if kind not in self.read:
+            self.read[kind] = self._read.all_bytes(kind)
+        return self.read[kind]
+
+    def live_key(self, kind, key):
+        pass
+
+    def put(self, kind, key, data):
+        pass
+
+    def close(self):
+        self.store.close()
+
+
+def readback():
+    """A Readback of the store announce() named, or None (no pieces in this bake: every object is built)."""
+    path = os.environ.get(ENV)
+    return Readback(path) if path and os.path.exists(path) else None
 
 
 def take(pieces, kind, stamps):

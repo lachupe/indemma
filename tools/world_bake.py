@@ -268,6 +268,8 @@ def bake(argv, made):
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
                         "the ledges shipped against those planned (with --ledges FILE: against that file too), and no side piece hanging off the support (pieces_on_support())")
+    parser.add_argument("--verify-pieces", action="store_true", help="with --verify: each check's verdict a piece of the store (bake/verify.py "
+                        "Verdicts), reused where every file the check read has the bytes it had; without it every check runs (the nightly run)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
@@ -321,7 +323,15 @@ def bake(argv, made):
         print("bake %s: %s" % (args.status, result["reason"]))
         return 0 if result["fresh"] else 1
     if args.verify:
-        rows = verify_fine(args.verify, args.ledges) + [pieces_on_support(args.verify)]
+        if not args.verify_pieces:
+            rows = verify_fine(args.verify, args.ledges) + [pieces_on_support(args.verify)]
+            return 0 if all(row["ok"] for row in rows) else 1
+        from bake import verify
+        pieces = verify.Verdicts()
+        rows = verify_fine(args.verify, args.ledges, pieces=pieces)
+        pieces.run("support", lambda: rows.append(pieces_on_support(args.verify)), rows, verify.function_code(pieces_on_support, "tools.pieces_hang"))
+        pieces.done()
+        log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
         return 0 if all(row["ok"] for row in rows) else 1
     if args.manifest_only:
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0

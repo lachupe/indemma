@@ -56,28 +56,278 @@ def say(*parts):
         print(*parts)
 
 
-def verify_fine(folder, ledges_file=None, quiet=False):
+class _World:
+    """The files every check reads, decoded once a verify (world.json, heights.json, the fine grid). Each call names the file to the check
+    that asks (_touch()): a check reused (Verdicts) did not decode it, and one that runs after another did is still stamped with it."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        self._memo = {}
+
+    def _json(self, name):
+        _touch(os.path.join(self.folder, name))
+        if name not in self._memo:
+            with open(os.path.join(self.folder, name)) as handle:
+                self._memo[name] = json.load(handle)
+        return self._memo[name]
+
+    def world(self):
+        return self._json("world.json")
+
+    def heights(self):
+        return self._json("heights.json")
+
+    def fine_path(self):
+        return os.path.join(self.folder, self.world()["height_fine"]["file"])
+
+    def fine_flat(self):
+        """height_fine.bin decoded (float16, flat)."""
+        spec, path = self.world()["height_fine"], self.fine_path()
+        _touch(path)
+        if "fine_flat" not in self._memo:
+            self._memo["fine_flat"] = read_fine(path, spec["codec"], spec["bytes"])
+        return self._memo["fine_flat"]
+
+    def fine(self):
+        """The fine grid (rows, columns) of float16, as the client reads it."""
+        box = self.world()["box"]
+        return self.fine_flat().reshape((box["north"] - box["south"] + 1) * FINE, (box["east"] - box["west"] + 1) * FINE)
+
+
+# --- the verdicts as pieces (FEAT.517 round 2; the user: "Transformers shall be allowed to read inputs they need and write outputs they
+# deem as changed") ---------------------------------------------------------------------------------------------------------------------
+# A check's verdict (its records and what it printed) is a piece of the store, kind VERDICT, key the check's name, of the step `verify`.
+# Its stamp is what the check READ, recorded while it runs: every file it opened (sys.addaudithook "open"), every path it asked about
+# (os.stat: exists, isfile, getsize, a Path's exists), every folder it listed, each by its bytes (sha256), and the code (the import graph of
+# bake.verify, bake/manifest.py code_key()). A check whose recorded reads all have the bytes they had gets its verdict back, printed
+# and recorded as it was; any other runs. The same reads give the same verdict: a check is a function of what it reads. Reads of the bake
+# folder are named by their path in it (a copy of a folder reuses its verdicts); every other read (the hand's files, the count bands, what a
+# module reads when imported) goes into one set shared by all checks (OUTSIDE): one of them changed, every check runs (a module's import
+# reads are recorded only by the check that imported it first). Whole verify: verify_fine(pieces=None), the nightly run's.
+VERDICT = "verify_verdict"
+OUTSIDE = "~outside"
+STEP = "verify"
+_REC = []                   # the recordings of the checks running now (one: they run one after another)
+_IGNORED = (".py", ".pyc", ".pyi", ".so")
+_HOOKED = []
+
+
+def _touch(path):
+    """A read the check running now made (a file the loaders hand it from memory)."""
+    if _REC:
+        _REC[-1].add("f", path)
+
+
+def _audit(event, args):
+    if not _REC:
+        return
+    if event == "open":
+        path, mode, flags = args
+        if path is None or isinstance(path, int):
+            return
+        if mode is not None:
+            if any(c in str(mode) for c in "wax+"):
+                return
+        elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
+            return
+        _REC[-1].add("f", os.fsdecode(path))
+    elif event in ("os.listdir", "os.scandir"):
+        path = args[0] if args else "."
+        if path is None or isinstance(path, int):
+            path = "."
+        _REC[-1].add("l", os.fsdecode(path))
+
+
+_REAL_STAT = os.stat
+
+
+def _stat(path, *a, **k):
+    if _REC and not isinstance(path, int) and k.get("dir_fd") is None:
+        _REC[-1].add("s", os.fsdecode(path))
+    return _REAL_STAT(path, *a, **k)
+
+
+def _hook():
+    if not _HOOKED:
+        import sys
+        sys.addaudithook(_audit)
+        _HOOKED.append(True)
+
+
+class _Recording:
+    def __init__(self):
+        self.reads = set()
+
+    def add(self, kind, path):
+        self.reads.add((kind, os.path.abspath(path)))
+
+
+def _plain(value):
+    """`value` as JSON gives it back (tuples as lists, numpy numbers as numbers): a reused record and a fresh one look the same."""
+    def default(o):
+        if isinstance(o, np.generic):
+            return o.item()
+        if isinstance(o, np.ndarray):
+            return o.tolist()
+        if isinstance(o, (set, frozenset)):
+            return sorted(o, key=repr)
+        raise TypeError(type(o))
+    return json.loads(json.dumps(value, default=default))
+
+
+def function_code(fn, *modules):
+    """A check's code outside bake.verify's graph: `fn`'s source and the code key of `modules` (tools/world_bake.py's pieces_on_support)."""
+    import inspect
+    from bake import manifest
+    return hashlib.sha256(inspect.getsource(fn).encode() + manifest.code_key(*modules).encode()).hexdigest() if modules else \
+        hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()
+
+
+class Verdicts:
+    """The checks' verdicts in the store (bake/store.py; store None: the checkout's, store_path()). verify_fine(pieces=Verdicts(...)), then
+    done(). `reused` / `ran` name the checks each way."""
+
+    def __init__(self, store=None, quiet=False):
+        from bake import manifest
+        from bake.dirty import Dirty
+        from bake.store import load
+        self.d = Dirty(STEP, [], store=store)
+        self.kept = {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
+        self.code = manifest.code_key("bake.verify")
+        self.quiet = quiet
+        self.folder = None
+        self.named = {}                     # absolute path -> "arg:<name>" (an argument's file, by its role, not its scratch path)
+        self.digests = {}
+        self.reused, self.ran = [], []
+        old = self.kept.get(OUTSIDE)
+        self.outside = {tuple(r[:2]): r[2] for r in old["reads"]} if old and old.get("code") == self.code else {}
+        self.outside_ok = None
+
+    def args(self, **named):
+        for name, path in named.items():
+            if path:
+                self.named[os.path.abspath(path)] = "arg:" + name
+
+    def _name(self, path):
+        if path in self.named:
+            return self.named[path]
+        if self.folder and (path == self.folder or path.startswith(self.folder + os.sep)):
+            return "@" + os.path.relpath(path, self.folder)
+        return path
+
+    def _path(self, name):
+        if name.startswith("@"):
+            return os.path.join(self.folder, name[1:])
+        if name.startswith("arg:"):
+            return next((p for p, n in self.named.items() if n == name), None)
+        return name
+
+    def digest(self, kind, name):
+        """What a read saw, now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is."""
+        if (kind, name) in self.digests:
+            return self.digests[(kind, name)]
+        path = self._path(name)
+        if path is None:
+            out = "none"
+        elif kind == "f":
+            try:
+                with open(path, "rb") as handle:
+                    out = hashlib.sha256(handle.read()).hexdigest()
+            except OSError:
+                out = "none"
+        elif kind == "s":
+            try:
+                st = _REAL_STAT(path)
+                out = "dir" if os.path.isdir(path) else "file %d" % st.st_size
+            except OSError:
+                out = "none"
+        else:
+            try:
+                out = hashlib.sha256("\0".join(sorted(os.listdir(path))).encode()).hexdigest()
+            except OSError:
+                out = "none"
+        self.digests[(kind, name)] = out
+        return out
+
+    def _ignored(self, path):
+        import sys
+        if path.endswith(_IGNORED) or "__pycache__" in path or path.startswith(("/proc/", "/sys/", "/dev/")):
+            return True
+        return any(path.startswith(p + os.sep) for p in {sys.prefix, sys.base_prefix, sys.exec_prefix} if p)
+
+    def _fresh(self, entry, code):
+        if self.outside_ok is None:
+            self.outside_ok = bool(self.outside) and all(self.digest(k, n) == d for (k, n), d in self.outside.items())
+            if not self.outside_ok:
+                self.outside = {}
+        return (entry is not None and self.outside_ok and entry.get("code") == code
+                and all(self.digest(k, n) == d for k, n, d in entry["reads"]))
+
+    def run(self, name, fn, records, code=""):
+        """The check `name` (fn() appends to `records` and prints): its verdict back where its reads are unchanged, else run and kept."""
+        import contextlib
+        import io
+        import sys
+        code = self.code + code
+        entry = self.kept.get(name)
+        if self._fresh(entry, code):
+            if not self.quiet:
+                sys.stdout.write(entry["out"])
+            records.extend(entry["records"])
+            self.reused.append(name)
+            return
+        _hook()
+        rec, first, buffer = _Recording(), len(records), io.StringIO()
+        _REC.append(rec)
+        os.stat = _stat
+        try:
+            with contextlib.redirect_stdout(buffer):
+                fn()
+        finally:
+            os.stat = _REAL_STAT
+            _REC.pop()
+            if not self.quiet:
+                sys.stdout.write(buffer.getvalue())
+        records[first:] = _plain(records[first:])
+        reads = []
+        for kind, path in sorted(rec.reads):
+            if self._ignored(path):
+                continue
+            n = self._name(path)
+            if n.startswith(("@", "arg:")):
+                reads.append([kind, n, self.digest(kind, n)])
+            else:
+                self.outside[(kind, n)] = self.digest(kind, n)
+        self.d.put(VERDICT, name, {"code": code, "reads": reads, "records": records[first:], "out": buffer.getvalue()})
+        self.ran.append(name)
+
+    def done(self):
+        """Puts the verdicts and the shared reads (one transaction); returns the store's counts."""
+        self.d.put(VERDICT, OUTSIDE, {"code": self.code, "reads": [[k, n, d] for (k, n), d in sorted(self.outside.items())]})
+        counts = self.d.done()
+        self.d.close()
+        return counts
+
+
+def verify_fine(folder, ledges_file=None, quiet=False, pieces=None):
     """--verify DIR: a bake's fine grid read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
     to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges_file`,
     the release's ledge_input.gd file, against it too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
     order (`check` names the land checks stage_bisect.CHECKS lists: pits, doors, plates, floors, statements, banks; None for the rest;
-    `count` its faults; banks, a report, also `share`): the caller reads the records, not the printed words (BAKE.22)."""
+    `count` its faults; banks, a report, also `share`): the caller reads the records, not the printed words (BAKE.22).
+    `pieces` (Verdicts): each check's verdict a piece of the store, reused where every file it read has the bytes it had (FEAT.517);
+    None: every check runs (the whole verify, the nightly run's)."""
     global _QUIET
     _QUIET = quiet
     try:
-        return _verify_fine(folder, ledges_file)
+        return _verify_fine(folder, ledges_file, pieces)
     finally:
         _QUIET = False
 
 
-def _verify_fine(folder, ledges_file):
-    with open(os.path.join(folder, "world.json")) as handle:
-        world = json.load(handle)
-    with open(os.path.join(folder, "heights.json")) as handle:
-        heights_json = json.load(handle)
-    spec = world["height_fine"]
-    path = os.path.join(folder, spec["file"])
+def _verify_fine(folder, ledges_file, pieces):
+    w = _World(folder)
     records = []
 
     def expect(condition, message, check=None, count=None):
@@ -97,165 +347,194 @@ def _verify_fine(folder, ledges_file):
     expect.note = note
     expect.count = counted
 
-    with open(path, "rb") as handle:
-        digest = hashlib.sha256(handle.read()).hexdigest()
-    expect(digest == spec["sha256"], "sha256 %s... matches world.json" % digest[:12], "fine_sha")
-    # every output as manifest.json records it (the sums bake.json's `artifacts` held until BAKE.3 step 3), where the bake wrote one
-    if os.path.exists(os.path.join(folder, "manifest.json")):
-        with open(os.path.join(folder, "manifest.json")) as handle:
-            outputs = json.load(handle).get("outputs", {})
-        off = outputs_off(folder, outputs)
-        expect(not off, "manifest.json: %d outputs as recorded %s" % (len(outputs) - len(off), off[:6]), "manifest")
-    columns, rows = (world["box"]["east"] - world["box"]["west"] + 1) * FINE, (world["box"]["north"] - world["box"]["south"] + 1) * FINE
-    fine = read_fine(path, spec["codec"], spec["bytes"])
-    expect(fine.size == columns * rows == spec["width"] * spec["height"], "%d x %d points = %d, %s, %.1f MB on disk (%.1f MB raw)" % (
-        columns, rows, fine.size, spec["codec"], spec["bytes"] / 1e6, fine.size * 2 / 1e6), "fine_size")
-    fine = fine.reshape(rows, columns)
-    expect(abs(float(fine.min()) - spec["min"]) < 0.01 and abs(float(fine.max()) - spec["max"]) < 0.01, "range %.3f .. %.3f" % (fine.min(), fine.max()), "fine_range")
-    coarse = read_coarse(folder, world)
-    expect(np.array_equal(coarse, derived_coarse(fine, world["height"]["texels_per_room"])), "height.bin is the mean of the points under each texel", "coarse_mean")
-    if world.get("doors") is not None:
-        # the portals' doors (bake/doors.py): each threshold at its room's floor, the water's points apart (water.bin, where written)
-        from bake.doors import faults
-        runs = read_runs(folder)
-        wet = None if runs is None else runs_mask(runs, fine.shape)
-        door_list = world["doors"]["list"]
-        from bake.mouth_land import SEATS, laid_mask
-        # a laid cave mouth's own door is the mouth's: its threshold is the pocket's, checked by mouth_faults() below (threshold clear, floor
-        # at the door's); its walls either side of the pocket stand in the door's threshold window (8320 S, 18518 N: the mouths laid after the doors)
-        mouths, steps = set(), {}
-        if os.path.exists(os.path.join(folder, SEATS)):
-            with open(os.path.join(folder, SEATS)) as handle:
-                seats = json.load(handle)
-            # the second doors of one house the bake levelled to its front room's floor step into it (ADR 0163: "Full size, level to 1855")
-            for row in (seats.get("buildings") or {}).values():
-                steps.update(row.get("steps") or {})
-            # (a laid building front's door stays in the check, and in the thresholds' contest: dropped, a neighbour's door takes the
-            # points the front's held, 116167 S beside 14379 N's levelled strip; its own laid land is `keep`'s)
-            mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
-        from bake.doors import game_floors
-        decks = {}
-        if os.path.exists(os.path.join(folder, "water.json")):
-            with open(os.path.join(folder, "water.json")) as handle:
-                decks = json.load(handle).get("decks") or {}
-        bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], game_floors(heights_json["rooms"], decks), wet,
-                     keep=laid_mask(folder, fine.shape), steps=steps)
-        expect(not bad, "the portals' doors: every threshold at its room's floor: %d of %d off %s" % (len(bad), len(door_list), bad[:5]),
-               "doors", len(bad))
-    skip = {k for pair in heights_json["overlaps"] for k in pair}
-    wrong = 0
-    checked = 0
-    surface = world.get("surface")
-    if surface:
-        # The solved surface: the old flat cores are gone; a plate's floor reads exactly at its centre, the side files have their sizes.
-        with open(os.path.join(folder, surface["document"])) as handle:
-            plates = json.load(handle)["plates"]
-        box = world["box"]
-        off = []
-        for key, plate in plates.items():
-            if plate.get("kind") == "bridge" or key in skip:        # (built plates count: the plates are final, water track 4b)
-                continue
-            if "water" in plate or is_deck(plate):
-                # a room of water: its floor is the water's level, the land under it the bed; a dock: its deck over it (water.json)
-                continue
-            fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
-            fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
-            i0, j0 = int(math.floor(fx)), int(math.floor(fy))
-            block = fine[j0:j0 + 2, i0:i0 + 2].astype(np.float64)
-            tx, ty = fx - i0, fy - j0
-            value = (block[0, 0] * (1 - tx) + block[0, 1] * tx) * (1 - ty) + (block[1, 0] * (1 - tx) + block[1, 1] * tx) * ty
-            checked += 1
-            if abs(value - plate["f"]) > 0.05:
-                off.append((key, plate["f"], round(float(value), 3)))
-        expect(not off, "plate floors exact at the centre (within 0.05): %d of %d off %s" % (len(off), checked, off[:5]),
-               "plates", len(off))
-        for name in ("cuts", "rock"):
-            raw = inflate(os.path.join(folder, surface[name]["file"]))
-            want = surface[name]["width"] * surface[name]["height"] * (2 if name == "rock" else 1)
-            expect(len(raw) == want, "%s.bin %d bytes as %d x %d" % (name, len(raw), surface[name]["width"], surface[name]["height"]), "surface_sizes")
-        faces = surface.get("faces")
-        if faces:
-            # FEAT.91 package 6 (bake/face_kinds.py): the faces' kinds map at its size, and every cut had a kind
-            raw = inflate(os.path.join(folder, faces["file"]))
-            expect(len(raw) == faces["width"] * faces["height"] * 2, "faces.bin %d bytes as %d x %d RG8" % (len(raw), faces["width"], faces["height"]), "faces_size")
-            expect(faces.get("untagged_cuts") == 0, "every cut has a face kind (%s without)" % faces.get("untagged_cuts"), "face_kinds")
-        mask = np.unpackbits(np.frombuffer(inflate(os.path.join(folder, surface["mask"]["file"])), np.uint8), bitorder="little")
-        expect(int(mask.sum()) == surface["mask"]["owned_cells"], "surface_mask.bin: %d owned cells" % int(mask.sum()), "surface_mask")
-        paint = surface.get("paint") or {}
-        if paint.get("written"):
-            west, south, east, north = paint["cells"]
-            for part in ("points", "classes", "ways"):
-                if part not in paint:
-                    continue
-                spec_p = paint[part]
-                with open(os.path.join(folder, spec_p["file"]), "rb") as handle:
-                    data = handle.read()
-                digest_p = hashlib.sha256(data).hexdigest()
-                expect(digest_p == spec_p["sha256"], "%s sha256 %s... matches world.json" % (spec_p["file"], digest_p[:12]), "paint_sha")
-                raw = zlib.decompress(data)
-                per = spec_p["per_cell"]
-                fits = spec_p["width"] == (east - west + 1) * per and spec_p["height"] == (north - south + 1) * per
-                expect(len(raw) == spec_p["width"] * spec_p["height"] * 4 and fits, "%s %d bytes as %d x %d RGBA8 over cells %s" % (
-                    spec_p["file"], len(raw), spec_p["width"], spec_p["height"], paint["cells"]), "paint_size")
-            # the plates read 1 at their centres (the floor's material there is the room's own)
-            pts = read_raster(folder, paint["points"], np.uint8, 4)
-            low = []
+    def run(name, fn, code=""):
+        if pieces is None:
+            fn()
+        else:
+            pieces.run(name, fn, records, code)
+
+    def fine_file():
+        world, spec, path = w.world(), w.world()["height_fine"], w.fine_path()
+        with open(path, "rb") as handle:
+            digest = hashlib.sha256(handle.read()).hexdigest()
+        expect(digest == spec["sha256"], "sha256 %s... matches world.json" % digest[:12], "fine_sha")
+        # every output as manifest.json records it (the sums bake.json's `artifacts` held until BAKE.3 step 3), where the bake wrote one
+        if os.path.exists(os.path.join(folder, "manifest.json")):
+            with open(os.path.join(folder, "manifest.json")) as handle:
+                outputs = json.load(handle).get("outputs", {})
+            off = outputs_off(folder, outputs)
+            expect(not off, "manifest.json: %d outputs as recorded %s" % (len(outputs) - len(off), off[:6]), "manifest")
+        columns, rows = (world["box"]["east"] - world["box"]["west"] + 1) * FINE, (world["box"]["north"] - world["box"]["south"] + 1) * FINE
+        fine = w.fine_flat()
+        expect(fine.size == columns * rows == spec["width"] * spec["height"], "%d x %d points = %d, %s, %.1f MB on disk (%.1f MB raw)" % (
+            columns, rows, fine.size, spec["codec"], spec["bytes"] / 1e6, fine.size * 2 / 1e6), "fine_size")
+        fine = fine.reshape(rows, columns)
+        expect(abs(float(fine.min()) - spec["min"]) < 0.01 and abs(float(fine.max()) - spec["max"]) < 0.01, "range %.3f .. %.3f" % (fine.min(), fine.max()), "fine_range")
+        coarse = read_coarse(folder, world)
+        expect(np.array_equal(coarse, derived_coarse(fine, world["height"]["texels_per_room"])), "height.bin is the mean of the points under each texel", "coarse_mean")
+
+    def doors():
+        world, heights_json, fine = w.world(), w.heights(), w.fine()
+        if world.get("doors") is not None:
+            # the portals' doors (bake/doors.py): each threshold at its room's floor, the water's points apart (water.bin, where written)
+            from bake.doors import faults
+            runs = read_runs(folder)
+            wet = None if runs is None else runs_mask(runs, fine.shape)
+            door_list = world["doors"]["list"]
+            from bake.mouth_land import SEATS, laid_mask
+            # a laid cave mouth's own door is the mouth's: its threshold is the pocket's, checked by mouth_faults() below (threshold clear, floor
+            # at the door's); its walls either side of the pocket stand in the door's threshold window (8320 S, 18518 N: the mouths laid after the doors)
+            mouths, steps = set(), {}
+            if os.path.exists(os.path.join(folder, SEATS)):
+                with open(os.path.join(folder, SEATS)) as handle:
+                    seats = json.load(handle)
+                # the second doors of one house the bake levelled to its front room's floor step into it (ADR 0163: "Full size, level to 1855")
+                for row in (seats.get("buildings") or {}).values():
+                    steps.update(row.get("steps") or {})
+                # (a laid building front's door stays in the check, and in the thresholds' contest: dropped, a neighbour's door takes the
+                # points the front's held, 116167 S beside 14379 N's levelled strip; its own laid land is `keep`'s)
+                mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
+            from bake.doors import game_floors
+            decks = {}
+            if os.path.exists(os.path.join(folder, "water.json")):
+                with open(os.path.join(folder, "water.json")) as handle:
+                    decks = json.load(handle).get("decks") or {}
+            bad = faults(fine, world["box"], [d for d in door_list if "%s:%s" % (d["room"], d["side"]) not in mouths], game_floors(heights_json["rooms"], decks), wet,
+                         keep=laid_mask(folder, fine.shape), steps=steps)
+            expect(not bad, "the portals' doors: every threshold at its room's floor: %d of %d off %s" % (len(bad), len(door_list), bad[:5]),
+                   "doors", len(bad))
+
+    def surface_floors():
+        world, heights_json, fine = w.world(), w.heights(), w.fine()
+        skip = {k for pair in heights_json["overlaps"] for k in pair}
+        wrong = 0
+        checked = 0
+        surface = world.get("surface")
+        if surface:
+            # The solved surface: the old flat cores are gone; a plate's floor reads exactly at its centre, the side files have their sizes.
+            with open(os.path.join(folder, surface["document"])) as handle:
+                plates = json.load(handle)["plates"]
+            box = world["box"]
+            off = []
             for key, plate in plates.items():
-                if plate.get("kind") in ("bridge", "built"):
-                    continue                  # a deck, a miniature's footprint (built ground, not painted as a room's floor)
-                pi = int(round((plate["c"][0] - west + 0.5) * FINE - 0.5))
-                pj = int(round((north + 0.5 - plate["c"][1]) * FINE - 0.5))
-                if 0 <= pj < pts.shape[0] and 0 <= pi < pts.shape[1] and pts[pj, pi, 0] < 250:
-                    low.append(key)
-            expect(not low, "paint.bin: the plates' centres painted as their floors (%d of %d under 250: %s)" % (len(low), len(plates), low[:5]), "paint_plates")
-        heights_json = dict(heights_json, rooms={})
-    for key, room in heights_json["rooms"].items():
-        if key in skip:
-            continue
-        if "core" not in room:
-            continue                      # a room off storey 0 (SPEC section 4) has a floor and a reason, no core
-        i0, i1, j0, j1 = room["core"]
-        core = fine[j0:j1, i0:i1]
-        checked += 1
-        if core.size == 0 or not np.all(core == np.float16(room["floor"])):
-            wrong += 1
-    expect(wrong == 0, "floors flat to 0: %d of %d rooms' cores differ from their floor (%d overlapping rooms skipped)" % (wrong, checked, len(skip)),
-           "floors", wrong)
-    shipped = 0
-    if os.path.exists(os.path.join(folder, "ledges.json")):
-        with open(os.path.join(folder, "ledges.json")) as handle:
-            shipped = len(json.load(handle).get("ledges", []))
-    in_file = len(planned_ledges(ledges_file)) if ledges_file else None
-    bad = ledge_faults(world.get("ledges"), shipped, in_file)
-    entry = world.get("ledges") or {}
-    expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
-        shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the planner's file %d" % in_file, bad), "ledges")
-    parity = heights_json.get("parity")
-    if parity:
-        expect(parity["different"] == 0, "rect parity: %d different of %d compared (bake-only %d, census-only %d)" % (
-            parity["different"], parity["compared"], parity["not_in_the_census"], parity["census_only"]), "parity")
-    verify_pits(folder, fine, expect)
-    if surface:
-        verify_held(folder, fine, expect)
-        verify_straight_faces(folder, fine, expect)
-        verify_open_sides(folder, fine, world, expect)
-        verify_mouth_land(folder, fine, world, expect)
-        verify_water_verdict(folder, expect)
-    verify_planes_tiles(folder, expect)
-    verify_canyon_exits(folder, expect)
-    verify_ground(folder, expect)
-    verify_seats(folder, expect)
-    verify_land_faces(folder, world, expect)
-    faults, held = statement_faults(folder)
-    expect(not faults, "the hand's statements hold in the baked world (0.05 short at most): %d held, %d not %s" % (len(held), len(faults), faults[:6]),
-           "statements", len(faults))
-    for line in refused_statements(folder):
-        expect.note("statements_refused", line)
-    verify_guarantees(folder, expect)
-    verify_gem_thresholds(folder, expect)
-    verify_house_faults(folder, expect)
-    verify_gem_rims(folder, expect)
-    verify_landmarks(folder, expect)
+                if plate.get("kind") == "bridge" or key in skip:        # (built plates count: the plates are final, water track 4b)
+                    continue
+                if "water" in plate or is_deck(plate):
+                    # a room of water: its floor is the water's level, the land under it the bed; a dock: its deck over it (water.json)
+                    continue
+                fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
+                fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
+                i0, j0 = int(math.floor(fx)), int(math.floor(fy))
+                block = fine[j0:j0 + 2, i0:i0 + 2].astype(np.float64)
+                tx, ty = fx - i0, fy - j0
+                value = (block[0, 0] * (1 - tx) + block[0, 1] * tx) * (1 - ty) + (block[1, 0] * (1 - tx) + block[1, 1] * tx) * ty
+                checked += 1
+                if abs(value - plate["f"]) > 0.05:
+                    off.append((key, plate["f"], round(float(value), 3)))
+            expect(not off, "plate floors exact at the centre (within 0.05): %d of %d off %s" % (len(off), checked, off[:5]),
+                   "plates", len(off))
+            for name in ("cuts", "rock"):
+                raw = inflate(os.path.join(folder, surface[name]["file"]))
+                want = surface[name]["width"] * surface[name]["height"] * (2 if name == "rock" else 1)
+                expect(len(raw) == want, "%s.bin %d bytes as %d x %d" % (name, len(raw), surface[name]["width"], surface[name]["height"]), "surface_sizes")
+            faces = surface.get("faces")
+            if faces:
+                # FEAT.91 package 6 (bake/face_kinds.py): the faces' kinds map at its size, and every cut had a kind
+                raw = inflate(os.path.join(folder, faces["file"]))
+                expect(len(raw) == faces["width"] * faces["height"] * 2, "faces.bin %d bytes as %d x %d RG8" % (len(raw), faces["width"], faces["height"]), "faces_size")
+                expect(faces.get("untagged_cuts") == 0, "every cut has a face kind (%s without)" % faces.get("untagged_cuts"), "face_kinds")
+            mask = np.unpackbits(np.frombuffer(inflate(os.path.join(folder, surface["mask"]["file"])), np.uint8), bitorder="little")
+            expect(int(mask.sum()) == surface["mask"]["owned_cells"], "surface_mask.bin: %d owned cells" % int(mask.sum()), "surface_mask")
+            paint = surface.get("paint") or {}
+            if paint.get("written"):
+                west, south, east, north = paint["cells"]
+                for part in ("points", "classes", "ways"):
+                    if part not in paint:
+                        continue
+                    spec_p = paint[part]
+                    with open(os.path.join(folder, spec_p["file"]), "rb") as handle:
+                        data = handle.read()
+                    digest_p = hashlib.sha256(data).hexdigest()
+                    expect(digest_p == spec_p["sha256"], "%s sha256 %s... matches world.json" % (spec_p["file"], digest_p[:12]), "paint_sha")
+                    raw = zlib.decompress(data)
+                    per = spec_p["per_cell"]
+                    fits = spec_p["width"] == (east - west + 1) * per and spec_p["height"] == (north - south + 1) * per
+                    expect(len(raw) == spec_p["width"] * spec_p["height"] * 4 and fits, "%s %d bytes as %d x %d RGBA8 over cells %s" % (
+                        spec_p["file"], len(raw), spec_p["width"], spec_p["height"], paint["cells"]), "paint_size")
+                # the plates read 1 at their centres (the floor's material there is the room's own)
+                pts = read_raster(folder, paint["points"], np.uint8, 4)
+                low = []
+                for key, plate in plates.items():
+                    if plate.get("kind") in ("bridge", "built"):
+                        continue                  # a deck, a miniature's footprint (built ground, not painted as a room's floor)
+                    pi = int(round((plate["c"][0] - west + 0.5) * FINE - 0.5))
+                    pj = int(round((north + 0.5 - plate["c"][1]) * FINE - 0.5))
+                    if 0 <= pj < pts.shape[0] and 0 <= pi < pts.shape[1] and pts[pj, pi, 0] < 250:
+                        low.append(key)
+                expect(not low, "paint.bin: the plates' centres painted as their floors (%d of %d under 250: %s)" % (len(low), len(plates), low[:5]), "paint_plates")
+            heights_json = dict(heights_json, rooms={})
+        for key, room in heights_json["rooms"].items():
+            if key in skip:
+                continue
+            if "core" not in room:
+                continue                      # a room off storey 0 (SPEC section 4) has a floor and a reason, no core
+            i0, i1, j0, j1 = room["core"]
+            core = fine[j0:j1, i0:i1]
+            checked += 1
+            if core.size == 0 or not np.all(core == np.float16(room["floor"])):
+                wrong += 1
+        expect(wrong == 0, "floors flat to 0: %d of %d rooms' cores differ from their floor (%d overlapping rooms skipped)" % (wrong, checked, len(skip)),
+               "floors", wrong)
+
+    def ledges_parity():
+        world, heights_json = w.world(), w.heights()
+        shipped = 0
+        if os.path.exists(os.path.join(folder, "ledges.json")):
+            with open(os.path.join(folder, "ledges.json")) as handle:
+                shipped = len(json.load(handle).get("ledges", []))
+        in_file = len(planned_ledges(ledges_file)) if ledges_file else None
+        bad = ledge_faults(world.get("ledges"), shipped, in_file)
+        entry = world.get("ledges") or {}
+        expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
+            shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the planner's file %d" % in_file, bad), "ledges")
+        parity = heights_json.get("parity")
+        if parity:
+            expect(parity["different"] == 0, "rect parity: %d different of %d compared (bake-only %d, census-only %d)" % (
+                parity["different"], parity["compared"], parity["not_in_the_census"], parity["census_only"]), "parity")
+
+
+    def statements():
+        faults, held = statement_faults(folder)
+        expect(not faults, "the hand's statements hold in the baked world (0.05 short at most): %d held, %d not %s" % (len(held), len(faults), faults[:6]),
+               "statements", len(faults))
+        for line in refused_statements(folder):
+            expect.note("statements_refused", line)
+
+    if pieces is not None:
+        pieces.folder = os.path.abspath(folder)
+        pieces.args(ledges=ledges_file)
+    run("fine_file", fine_file)
+    run("doors", doors)
+    run("surface_floors", surface_floors)
+    run("ledges_parity", ledges_parity)
+    run("pits", lambda: verify_pits(folder, w.fine(), expect))
+    if w.world().get("surface"):
+        run("held", lambda: verify_held(folder, w.fine(), expect))
+        run("straight_faces", lambda: verify_straight_faces(folder, w.fine(), expect))
+        run("open_sides", lambda: verify_open_sides(folder, w.fine(), w.world(), expect))
+        run("mouth_land", lambda: verify_mouth_land(folder, w.fine(), w.world(), expect))
+        run("water_verdict", lambda: verify_water_verdict(folder, expect))
+    run("planes_tiles", lambda: verify_planes_tiles(folder, expect))
+    run("canyon_exits", lambda: verify_canyon_exits(folder, expect))
+    run("ground", lambda: verify_ground(folder, expect))
+    run("seats", lambda: verify_seats(folder, expect))
+    run("land_faces", lambda: verify_land_faces(folder, w.world(), expect))
+    run("statements", statements)
+    run("guarantees", lambda: verify_guarantees(folder, expect))
+    run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
+    run("house_faults", lambda: verify_house_faults(folder, expect))
+    run("gem_rims", lambda: verify_gem_rims(folder, expect))
+    run("landmarks", lambda: verify_landmarks(folder, expect))
     return records
 
 
