@@ -58,8 +58,8 @@ func in_world(keys: Array) -> Array:
 func one_frame_each() -> void:
 	var holder: Dictionary[String, StringName] = {}
 	var twice: Array = []
-	for id: StringName in SpaceNesting.space_ids(layout):
-		for member: String in SpaceNesting.members_of(layout, id):
+	for id: StringName in SpaceRead.space_ids(layout):
+		for member: String in SpaceRead.members_of(layout, id):
 			if holder.has(member):
 				twice.append([member, holder[member], id])
 			holder[member] = id
@@ -134,7 +134,7 @@ func moria() -> void:
 	check(record.get("display", "") == "portal" and record.get("icon", "") == "cave" and not members.is_empty(),
 		"Moria is one instance (the Great Gates, 17903, stand in the world since MAPEDIT.13; Durin's Tower, the peak of Zirakzigil and its three falls since 2026-10-09), its gate a cave mouth: %s %s, %d rooms" % [record.get("display"), record.get("icon"), members.size()])
 	var nested: Array = []
-	for other: StringName in SpaceNesting.space_ids(layout):
+	for other: StringName in SpaceRead.space_ids(layout):
 		if layout.parent_of(other) == id:
 			nested.append(other)
 	check(nested.is_empty(), "nothing is nested in it: one frame: %s" % [nested])

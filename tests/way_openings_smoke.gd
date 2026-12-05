@@ -67,7 +67,7 @@ func run() -> void:
 			check(Vector2(centre.x, centre.z).is_equal_approx(hole.get_center()) and (lid["size"] as Vector2).is_equal_approx(hole.size),
 				"A %s's lid lies over exactly its opening: lid %s %s, opening %s" % [kind, centre, lid["size"], hole])
 			var row: Dictionary = WayRecords.encode("down", anchor)
-			var cut: Rect2 = RoomLayout.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
+			var cut: Rect2 = RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN)
 			var off: Array = row["opening_off"]
 			var here := Vector2(1.0, -2.0)
 			check(absf(float(off[0]) + here.x - cut.position.x) < 0.02 and absf(float(off[2]) + here.x - cut.end.x) < 0.02

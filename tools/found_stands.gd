@@ -64,5 +64,5 @@ func _initialize() -> void:
 		return
 	file.store_string("\n".join(lines) + "\n")
 	file.close()
-	print("found_stands: %d rooms, %d spaces -> %s" % [lines.size(), SpaceNesting.space_ids(layout).size(), out])
+	print("found_stands: %d rooms, %d spaces -> %s" % [lines.size(), SpaceRead.space_ids(layout).size(), out])
 	quit(0)

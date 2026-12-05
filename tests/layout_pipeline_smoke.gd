@@ -113,7 +113,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 
 func differing(a: LayoutPipeline.LayoutResult, b: LayoutPipeline.LayoutResult) -> String:
 	var found: PackedStringArray = []
-	for id: StringName in SpaceNesting.space_ids(a.layout):
+	for id: StringName in SpaceRead.space_ids(a.layout):
 		if found.size() < 6 and str(a.layout.frame_transform(id)) != str(b.layout.frame_transform(id)):
 			found.append("space %s %s / %s" % [id, a.layout.frame_transform(id).origin, b.layout.frame_transform(id).origin])
 	for key: Variant in a.catalogue.rooms:
@@ -340,8 +340,8 @@ func stage_ratios(parallel: Dictionary, serial: Dictionary) -> String:
 	return ", ".join(parts)
 
 func check_spaces(expected: MapLayout, got: MapLayout) -> void:
-	var ids: Array[StringName] = SpaceNesting.space_ids(got)
-	check(ids == SpaceNesting.space_ids(expected), "the same %d spaces" % ids.size())
+	var ids: Array[StringName] = SpaceRead.space_ids(got)
+	check(ids == SpaceRead.space_ids(expected), "the same %d spaces" % ids.size())
 	var differ: PackedStringArray = []
 	for id: StringName in ids:
 		var a: Dictionary = expected.space(id)

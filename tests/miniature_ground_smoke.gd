@@ -83,7 +83,7 @@ func one_ground(layout: MapLayout) -> void:
 	var lifted: int = 0
 	var lifted_wrong: Array[String] = []
 	var floating: Array[String] = []
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not LayoutLand.miniature_on_land(layout, space):
 			continue
 		for member: Variant in layout.space(space).get("members", []):

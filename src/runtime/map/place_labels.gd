@@ -256,7 +256,7 @@ static func space_candidates(catalogue: MapCatalogue, named: Dictionary[StringNa
 	var layout: MapLayout = catalogue.layout
 	var best: Dictionary[String, StringName] = {}
 	var sizes: Dictionary[StringName, int] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if named.has(id):
 			continue
 		var record: Dictionary = layout.space(id)
@@ -322,7 +322,7 @@ static func stand_of(layout: MapLayout, space: StringName) -> Vector2:
 	for _step: int in 16:
 		if at == MapLayout.WORLD:
 			break
-		for claim: Variant in SpaceNesting.claim_rects(layout, MapLayout.WORLD):
+		for claim: Variant in SpaceRead.claim_rects(layout, MapLayout.WORLD):
 			var each: Dictionary = claim
 			if each["space"] == at:
 				var rect: Rect2 = each["rect"]
@@ -346,7 +346,7 @@ static func entrances(catalogue: MapCatalogue) -> Array[Dictionary]:
 	if layout == null:
 		return out
 	var seen: Dictionary[String, bool] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var icon: String = str(layout.space(id).get("icon", ""))
 		if not icon in ENTRANCE_ICONS:
 			continue

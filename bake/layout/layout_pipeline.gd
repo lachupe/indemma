@@ -220,7 +220,7 @@ static func fingerprint_lines(result: LayoutResult, rename: Callable = Callable(
 		return lines
 	var layout: MapLayout = result.layout
 	var named: bool = rename.is_valid()
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var parent: Variant = record.get("parent", "")
 		lines.append("s|%s|%s|%s|%s" % [rename.call(str(id)) if named else id, rename.call(str(parent)) if named else parent,

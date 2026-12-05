@@ -48,7 +48,7 @@ static func drawn(catalogue: MapCatalogue, layout: MapLayout, with_overlay: MapO
 
 static func footprints(layout: MapLayout) -> String:
 	var lines: PackedStringArray = []
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var cells: Dictionary = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:
@@ -230,7 +230,7 @@ func with_map() -> void:
 	for id: String in catalogue.rooms:
 		if GroundDiff.level0(layout, catalogue, id) and layout.space_of(id) == MapLayout.WORLD and not layout.realised(id):
 			plain.append(id)
-			if not SpaceNesting.fronts_from(layout, id).is_empty():
+			if not SpaceRead.fronts_from(layout, id).is_empty():
 				anchors.append(id)
 	var sizes: Array[int] = [1, 10, 100, 1, 10, 100]
 	for round: int in range(rounds):

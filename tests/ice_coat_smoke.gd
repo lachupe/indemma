@@ -94,7 +94,7 @@ func run() -> void:
 		check(str(IceCoat.WORDS[key]) in IceCoat.KINDS, "%s's kind is one of the words' (%s)" % [key, IceCoat.WORDS[key]])
 	check(missing.is_empty(), "Every room whose words win is on the map, in the space: %s" % [missing])
 	var bare: Array[String] = []
-	for id: String in SpaceNesting.members_of(layout, frame):
+	for id: String in SpaceRead.members_of(layout, frame):
 		if IceCoat.amount_of(catalogue, id) <= 0.0:
 			bare.append(id)
 	check(bare.is_empty(), "Every room of the space gets some: %s" % [bare])
@@ -104,7 +104,7 @@ func run() -> void:
 	check(top <= 0.2 and absf(floor_amount - 1.0) < 0.001,
 		"The top of the chasm has a little (%.2f), the Ice Mound all (%.2f)" % [top, floor_amount])
 	var plain: Array[String] = []
-	for id: String in SpaceNesting.members_of(layout, frame):
+	for id: String in SpaceRead.members_of(layout, frame):
 		if IceCoat.kind_of(catalogue, id).is_empty():
 			plain.append(id)
 	plain.sort_custom(func(a: String, b: String) -> bool: return layout.ground.stand_height(a) > layout.ground.stand_height(b))

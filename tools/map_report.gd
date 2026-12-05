@@ -76,7 +76,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, loaded["overlay"], areas)
 	report.merge({"tool": "tools/map_report.gd", "map": map_path.get_file(), "map_sha256": catalogue.source_hash,
 		"map_rooms": catalogue.rooms.size(), "layers": layers, "rules": str((loaded["rules"] as SpaceRules).source),
-		"spaces_laid_out": SpaceNesting.space_ids(catalogue.layout).size()})
+		"spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	var text: String = JSON.stringify(report, "\t", true) + "\n" if as_json else as_text(report, summary)
 	if not out.is_empty():
 		var file := FileAccess.open(out, FileAccess.WRITE)

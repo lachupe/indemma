@@ -115,7 +115,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			(Time.get_ticks_usec() - began) / 1000.0, (GpuReadback.gpu_bytes() - bytes) / 1048576.0, int(GpuReadback.count()["copies"]) - copies])
 	FrameBudget.end(&"room.dressing")
 
-const WATERFRONT_DROP: float = SeaLevel.SEA_DROP
+const WATERFRONT_DROP: float = GroundKinds.SEA_DROP
 const DECK_WATER: Color = Color("425154")
 
 static func waterfront_drop(catalogue: MapCatalogue, id: String, overlay: MapOverlay = null) -> float:
@@ -714,7 +714,7 @@ static func set_sea(material: ShaderMaterial, room: MapRoomView, catalogue: MapC
 	if any:
 		material.set_shader_parameter("sea_color", SEA_COLOUR)
 
-const SEA_COLOUR: Color = SeaLevel.SEA_COLOUR
+const SEA_COLOUR: Color = GroundKinds.SEA_COLOUR
 
 static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if id.is_empty():
@@ -740,7 +740,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 	if overlay == null:
 		return false
 	var resolved: Dictionary = overlay.resolve(catalogue, id)
-	return SeaLevel.sea_sides(resolved).size() > SeaLevel.front_sides(resolved).size()
+	return GroundKinds.sea_sides(resolved).size() > GroundKinds.front_sides(resolved).size()
 
 static func set_corner_flows(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var corners: Array[Vector2] = WaterFlow.corners(catalogue, room.id) if WaterFlow.field(catalogue).has(room.id) \
@@ -843,12 +843,12 @@ static func inner_floors(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var middle_units: Vector3 = RectIndex.units(layout.cell_of(id))
 	var floor_height: float = middle_units.y + layout.ground.room_floor(id)
-	for space: StringName in SpaceNesting.fronts_from(layout, id):
+	for space: StringName in SpaceRead.fronts_from(layout, id):
 		var record: Dictionary = layout.space(space)
 		if not bool(record.get("inside", false)) or str(record.get("display", "")) != "miniature":
 			continue
 		var placed: Transform3D = layout.frame_transform(space)
-		for member: String in SpaceNesting.members_at(layout, space, int(record.get("front_level", 0))):
+		for member: String in SpaceRead.members_at(layout, space, int(record.get("front_level", 0))):
 			if layout.ground.entrance_lift(member) > MapElevation.SAME:
 				continue
 			if not catalogue.drawn(member):

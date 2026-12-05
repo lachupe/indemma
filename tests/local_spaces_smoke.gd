@@ -124,7 +124,7 @@ func real_map(map_path: String) -> void:
 		check(foreign.is_empty(), "At %s the window holds no room of another frame: %s" % [place, foreign])
 		if place == "117063":
 			var bree_rooms: Array[String] = []
-			for id: String in SpaceNesting.members_of(app.layout, space_holding(app.layout, "mume:5449420")):
+			for id: String in SpaceRead.members_of(app.layout, space_holding(app.layout, "mume:5449420")):
 				if window.views.has(id):
 					bree_rooms.append(id)
 			check(bree_rooms.is_empty() and window.local_spaces.space_roots.has(space_holding(app.layout, "mume:5449420")),
@@ -305,7 +305,7 @@ func check_real_layout(layout: MapLayout) -> void:
 		"The Weapon Shop is a miniature: %s at %s" % [shop["display"], shop["scale"]])
 	check(layout.space_of("117079") == space_holding(layout, "mume:11103264") and layout.frame_of("117064") == space_holding(layout, "mume:5449420")
 		and layout.frame_of("117063") == MapLayout.WORLD and layout.space_of("117652") == space_holding(layout, "mume:10977145"), "The four places' rooms are in their spaces")
-	var pony_rooms: Array[String] = SpaceNesting.members_of(layout, space_holding(layout, "mume:11103264"))
+	var pony_rooms: Array[String] = SpaceRead.members_of(layout, space_holding(layout, "mume:11103264"))
 	var pony_wrong: Array[String] = []
 	for id: String in pony_rooms:
 		if not layout.realised(id) or layout.frame_of(id) != space_holding(layout, "mume:5449420") or absf(layout.scale_of(id) - 2.0 / 3.0) > 0.01 \
@@ -418,7 +418,7 @@ func check_hand_places(layout: MapLayout, map: MapCatalogue, spaces: Dictionary 
 		if not Vector2(at.x, at.z).is_equal_approx(Vector2(own.x, own.z)):
 			astray.append(id)
 	check(astray.is_empty(), "each where the map has it: %s" % [astray])
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var taken: int = 0
 	for cell: Vector3i in claimed:
 		if claimed[cell] == space_holding(layout, "mume:15337660"):
@@ -479,12 +479,12 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 	var not_entered: Array[StringName] = []
 	var stairs: int = 0
 	var off_stair: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var rule: String = str((record.get("found", {}) as Dictionary).get("rule", "hand"))
 		var key: String = "%s %s" % [rule, record["display"]]
 		counts[key] = int(counts.get(key, 0)) + 1
-		for room: String in SpaceNesting.members_of(layout, id):
+		for room: String in SpaceRead.members_of(layout, id):
 			if holder.has(room) or layout.space_of(room) != id or (layout.frame_of(room) != id) != layout.miniature_space(id) \
 					or (layout.miniature_space(id) and layout.frame_of(room) != layout.drawn_frame(id)):
 				twice.append(room)
@@ -519,7 +519,7 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 				and is_equal_approx(entrance.y, centre.y + (1.0 if way == "up" else -1.0) * Grid.LEVEL_HEIGHT)
 		if not at_stairwell:
 			off_stair.append(id)
-	print("  %d spaces: %s" % [SpaceNesting.space_ids(layout).size(), counts])
+	print("  %d spaces: %s" % [SpaceRead.space_ids(layout).size(), counts])
 	check(twice.is_empty(), "No room is in two frames: %s" % [twice.slice(0, 5)])
 	check(doorless.is_empty(), "Every space has its entrance among its own rooms: %s" % [doorless.slice(0, 5)])
 	check(not_entered.is_empty(), "Every space drawn is entered from its anchor into its entrance: %s" % [not_entered.slice(0, 5)])
@@ -532,7 +532,7 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 	check(goblins.get("display", "") == "portal" and goblins.get("icon", "") == "cave" and goblins.get("name", "") == "Goblin-town",
 		"Goblin-town's gate is a cave mouth: %s %s" % [goblins.get("display"), goblins.get("icon")])
 	var tharbad: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if record["name"] == "Tharbad" and (tharbad.is_empty() or (record["members"] as Array).size() > (tharbad["members"] as Array).size()):
 			tharbad = record
@@ -649,7 +649,7 @@ func side_doors_drawn() -> void:
 		check(not bool(bound["door"]), "and the room builds no door of its own there: %s" % [bound])
 	var blending: int = 0
 	var wrong: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(app.layout):
+	for id: StringName in SpaceRead.space_ids(app.layout):
 		var record: Dictionary = app.layout.space(id)
 		if not GroundEdges.blends_with_land(app.layout, id):
 			continue

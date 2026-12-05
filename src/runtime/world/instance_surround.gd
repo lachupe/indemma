@@ -363,7 +363,7 @@ static func gather_begin(catalogue: MapCatalogue, overlay: MapOverlay, window: M
 	var under: Array[String] = []
 	var wedges: Array[Dictionary] = []
 	return {"key": name, "catalogue": catalogue, "overlay": overlay, "window": window, "space": space, "storey": storey,
-		"origin": window.origin, "rooms": SpaceNesting.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
+		"origin": window.origin, "rooms": SpaceRead.members_at(catalogue.layout, space, storey), "at": 0, "holes": holes,
 		"under": under, "wedges": wedges, "kinds": {}, "counts": {}, "looking_out": {}, "seeds": [], "has_sea": false, "land": FrameLandFile.has(space)}
 
 static func gather_some(state: Dictionary, until: int) -> bool:
@@ -423,16 +423,16 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 					hole["reach"] = float(envelope["reach"])
 					hole["side_reach"] = PlaceEnvelope.side_reaches(envelope, float(envelope["reach"]))
 					hole["recesses"] = PlaceEnvelope.recesses_of(rect, envelope)
-				var fronts: Array[String] = SeaLevel.front_sides(resolved)
+				var fronts: Array[String] = GroundKinds.front_sides(resolved)
 				var seas: Array[String] = []
 				if sky == OPEN and not bool(state["land"]):
-					seas = SeaLevel.sea_sides(resolved)
+					seas = GroundKinds.sea_sides(resolved)
 				elif SeaLevel.is_ship(layout, space) and not SeaLevel.is_wreck(layout, space):
-					seas = SeaLevel.SIDES.duplicate()
+					seas = GroundKinds.SEA_SIDES.duplicate()
 					fronts = seas
 				for side: String in seas:
 					var front: bool = side in fronts
-					(state["seeds"] as Array).append({"rect": SurroundSea.sea_seed(rect, side, SeaLevel.SEA_FRONT_LIP if front else SeaLevel.SEA_LIP),
+					(state["seeds"] as Array).append({"rect": SurroundSea.sea_seed(rect, side, GroundKinds.SEA_FRONT_LIP if front else GroundKinds.SEA_LIP),
 						"floor": floor_y, "sky": OPEN, "sea": true, "front": front, "virtual": true})
 					state["has_sea"] = true
 				var out: Variant = resolved.get("looks_out", null)
@@ -474,7 +474,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var origin: Vector3i = state["origin"]
 	var holes: Array[Dictionary] = state["holes"]
 	var land: Dictionary = front_land(catalogue, overlay, space)
-	var claims: Dictionary = SpaceNesting.footprints(layout, space)
+	var claims: Dictionary = SpaceRead.footprints(layout, space)
 	for cell: Vector3i in claims:
 		if cell.z == storey and catalogue.discovery.space_drawn(catalogue, StringName(str(claims[cell]))):
 			var rect: Rect2 = SurroundMesh.window_rect(RectIndex.cell_rect(cell), origin)

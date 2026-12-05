@@ -204,7 +204,7 @@ func run() -> void:
 		var anchors: Array[String] = []
 		var named: Array[StringName] = [space_holding(catalogue.layout, "mume:6226422"), space_holding(catalogue.layout, "mume:7647268")]
 		var others: Array[StringName] = []
-		for space: StringName in SpaceNesting.space_ids(catalogue.layout):
+		for space: StringName in SpaceRead.space_ids(catalogue.layout):
 			var record: Dictionary = catalogue.layout.space(space)
 			if str(record.get("display", "")) in ["portal", "hidden"] and not bool(record.get("inside", true)) \
 					and not str(catalogue.layout.front_way(space).get("room", "")).is_empty() and not named.has(space):

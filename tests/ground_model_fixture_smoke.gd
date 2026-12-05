@@ -137,7 +137,7 @@ func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 		path_cells += row.cells.size()
 	var land_rise: float = layout.ground.room_floor("171") - layout.ground.room_floor("101")
 	print("Ground model fixture: %d rooms on level 0, kinds %s, %d with roads, %d secret, %d paths over %d cells, footprints %s, spaces %s, %d texels marked; floors: road %.2f, hills %.2f, outcrop %.2f (elevation %.2f)" % [
-		table.ids.size(), kinds, roads, secret, base.paths.size(), path_cells, spaces, SpaceNesting.space_ids(layout), terrain.takeup.mask_texels,
+		table.ids.size(), kinds, roads, secret, base.paths.size(), path_cells, spaces, SpaceRead.space_ids(layout), terrain.takeup.mask_texels,
 		layout.ground.room_floor("101"), layout.ground.room_floor("171"), layout.ground.room_floor("174"), layout.ground.raise_of("174")])
 	for kind: int in [0, 1, 2, 3, 4, 5]:
 		check(kinds.has(kind), "level 0 has ground of type %d (GroundKinds.TYPES)" % kind)

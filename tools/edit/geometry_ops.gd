@@ -473,8 +473,8 @@ func run(line: String, sel: EditSelection, allow_bare_ids: bool = false) -> OpRe
 				if stepping:
 					shift[axis] = by * (-1.0 if verb.begins_with("sdec") else 1.0)
 				else:
-					shift[axis] = by - group_rect(SpaceNesting.members_of(layout, target)).get_center()[axis]
-				return OpsRooms.move_centres(self, SpaceNesting.members_of(layout, target), shift, "Move %s by %s cells %s" % [space_name(target), str(OverlayIO.whole_or_float(snappedf(shift[axis], 0.001))),
+					shift[axis] = by - group_rect(SpaceRead.members_of(layout, target)).get_center()[axis]
+				return OpsRooms.move_centres(self, SpaceRead.members_of(layout, target), shift, "Move %s by %s cells %s" % [space_name(target), str(OverlayIO.whole_or_float(snappedf(shift[axis], 0.001))),
 					"east" if axis == 0 else "north"], chosen)
 			if not number_at(rest, 0) and not (stepping and rest.is_empty()):
 				return refused(&"bad_args", "%s takes a number of cells, as %s 1 or %s 0.5%s." % [verb, verb, verb, ", or none for one" if stepping else ""], [], chosen)
@@ -486,8 +486,8 @@ func run(line: String, sel: EditSelection, allow_bare_ids: bool = false) -> OpRe
 			if not number_at(rest, 0) or not number_at(rest, 1):
 				return refused(&"bad_args", "sset takes the X and Y of the cell its middle stands on, as sset 162 -76.", [], chosen)
 			if layout.is_group(target):
-				var middle: Vector2 = group_rect(SpaceNesting.members_of(layout, target)).get_center()
-				return OpsRooms.move_centres(self, SpaceNesting.members_of(layout, target), Vector3(float(rest[0]) - middle.x, float(rest[1]) - middle.y, 0.0),
+				var middle: Vector2 = group_rect(SpaceRead.members_of(layout, target)).get_center()
+				return OpsRooms.move_centres(self, SpaceRead.members_of(layout, target), Vector3(float(rest[0]) - middle.x, float(rest[1]) - middle.y, 0.0),
 					"Put the middle of %s at %s, %s" % [space_name(target), rest[0], rest[1]], chosen)
 			return OpsPortals.move_footprint(self, "sset", float(rest[0]), float(rest[1]), chosen)
 		"ssize", "sface":
@@ -709,7 +709,7 @@ func measure_after(areas: PackedStringArray = PackedStringArray()) -> Dictionary
 	var after: Dictionary = {"warnings": Array(fresh.warnings), "stale": [], "dead": [], "dead_measured": false, "jumps": -1, "report": {}}
 	for item: Dictionary in fresh.places.stale:
 		var room: String = str(item.get("room", ""))
-		(after["stale"] as Array).append({"room": room, "key": SpaceNesting.key_of(fresh, room) if catalogue.rooms.has(room) else room, "reason": str(item.get("reason", ""))})
+		(after["stale"] as Array).append({"room": room, "key": SpaceRead.key_of(fresh, room) if catalogue.rooms.has(room) else room, "reason": str(item.get("reason", ""))})
 	var report: Dictionary = MapMeasures.measure(catalogue, fresh, overlay, areas)
 	after["report"] = report
 	after["warnings"] = report.get("warnings", after["warnings"])

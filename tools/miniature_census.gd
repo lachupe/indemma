@@ -19,7 +19,7 @@ const LAND_OVER: float = 0.3
 static func measure(layout: MapLayout) -> Array[Dictionary]:
 	var ground: GroundHeight = layout.ground
 	var found: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(id):
 			continue
 		var record: Dictionary = layout.space(id)

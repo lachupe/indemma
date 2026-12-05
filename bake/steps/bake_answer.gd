@@ -37,7 +37,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 	var layout: MapLayout = laid.layout
 	var spaces: Dictionary = {}
 	var top_of: Dictionary[StringName, StringName] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var top: StringName = id
 		var steps: int = 0
 		while layout.space(top)["parent"] != MapLayout.WORLD and steps < 64:
@@ -48,7 +48,7 @@ static func of(laid: LayoutPipeline.LayoutResult, map_path: String) -> Dictionar
 			var record: Dictionary = layout.space(id)
 			spaces[str(id)] = {"rule": str(record["rule"]), "family": str(record.get("family", "")), "origin": str(record["origin"]),
 				"display": str(record.get("display", "")), "rooms": [], "footprint": []}
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	for cell: Vector3i in claimed:
 		if spaces.has(str(claimed[cell])):
 			(spaces[str(claimed[cell])]["footprint"] as Array).append([cell.x, cell.y, cell.z])

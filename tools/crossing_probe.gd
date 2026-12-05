@@ -130,7 +130,7 @@ func run() -> void:
 		var record: Dictionary = catalogue.layout.space(StringName(space))
 		print("FIND %s display=%s anchor=%s(%s) entrance=%s(%s) rooms=%d parent=%s" % [space, str(record.get("display", "?")),
 			SpaceEntries.front_room(record), room_name(SpaceEntries.front_room(record)), SpaceEntries.front_into(record),
-			room_name(SpaceEntries.front_into(record)), SpaceNesting.members_of(catalogue.layout, StringName(space)).size(),
+			room_name(SpaceEntries.front_into(record)), SpaceRead.members_of(catalogue.layout, StringName(space)).size(),
 			frame_name(StringName(str(record.get("parent", MapLayout.WORLD))))])
 	if app.body_view.current != start:
 		app.navigator.request_room(start, true)

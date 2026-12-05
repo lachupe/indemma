@@ -102,8 +102,8 @@ func _init() -> void:
 	material = ShaderMaterial.new()
 	material.shader = SHADER
 	# The sea's water in the colour a room of the sea takes (FIX.271, MapTerrain.SEA_COLOUR), not a lake's slate green.
-	material.set_shader_parameter("sea_color", SeaLevel.SEA_COLOUR)
-	material.set_shader_parameter("deep_sea_color", SeaLevel.DEEP_SEA_COLOUR)
+	material.set_shader_parameter("sea_color", GroundKinds.SEA_COLOUR)
+	material.set_shader_parameter("deep_sea_color", GroundKinds.DEEP_SEA_COLOUR)
 	fall_material = MaterialLibrary.shaded(FALL_SHADER)
 	cascade_material = MaterialLibrary.shaded_with(FALL_SHADER, {"opacity": 0.5, "speed": 2.2})
 	crash_material = MaterialLibrary.shaded(CRASH_SHADER)

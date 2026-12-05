@@ -112,7 +112,7 @@ func run() -> void:
 		"and leaves the room's side as it is, no door model's: %s" % [layout.side_models_of("9")])
 	check(layout.portal(&"cave:test", "11 down").is_empty(), "A way out is no Portal")
 	# The window holds a space by every Portal's room outside it, not its front way's alone (FEAT.105, A11).
-	var held_by: Dictionary = SpaceNesting.spaces_held_by(layout, MapLayout.WORLD)["by_room"]
+	var held_by: Dictionary = SpaceRead.spaces_held_by(layout, MapLayout.WORLD)["by_room"]
 	check(["2", "3", "4", "5"].all(func(room: String) -> bool: return &"cave:test" in (held_by.get(room, []) as Array)),
 		"The window holds the cave from the room outside each of its Portals: %s" % [["2", "3", "4", "5"].map(func(room: String) -> Array: return held_by.get(room, []))])
 	check(layout.window_of(&"cave:test").is_empty(), "An instance has no window")

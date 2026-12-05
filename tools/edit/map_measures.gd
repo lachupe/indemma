@@ -36,7 +36,7 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 		if not known.has(normal_area(name)):
 			unknown.append(name)
 	var space_area: Dictionary[StringName, String] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		space_area[id] = area_of_space(layout, id, area_of)
 	var sections: Dictionary = {}
 	sections["jumps"] = jumps(catalogue, layout, area_of)
@@ -216,7 +216,7 @@ static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionar
 			kind = "far"
 		var exits: Array = pair["exits"]
 		exits.sort()
-		found.append({"rooms": [a, b], "keys": [SpaceNesting.key_of(layout, a), SpaceNesting.key_of(layout, b)], "names": [room_name(catalogue, a), room_name(catalogue, b)],
+		found.append({"rooms": [a, b], "keys": [SpaceRead.key_of(layout, a), SpaceRead.key_of(layout, b)], "names": [room_name(catalogue, a), room_name(catalogue, b)],
 			"frame": str(layout.space_of(a) if one_space else layout.frame_of(a)), "cells": [cell_json(here), cell_json(there)], "distance": distance, "kind": kind,
 			"exits": exits, "one_way": not leads(catalogue, a, b) or not leads(catalogue, b, a), "special": pair["special"],
 			"areas": distinct([area_of[a], area_of[b]])})
@@ -246,7 +246,7 @@ static func leads(catalogue: MapCatalogue, from: String, to: String) -> bool:
 
 static func unstackable(layout: MapLayout, space_area: Dictionary[StringName, String]) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		for fallback: Dictionary in record.get("fallbacks", []):
 			found.append({"space": str(id), "name": str(record.get("name", "")), "rooms": sorted_ids(TypedRead.arr(fallback, "rooms")),
@@ -290,7 +290,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 		var nearest: int = 1 << 30
 		for room: String in joined:
 			nearest = mini(nearest, manhattan(cell, layout.cell_of(room)))
-		found.append({"room": id, "key": SpaceNesting.key_of(layout, id), "name": room_name(catalogue, id), "frame": str(frame),
+		found.append({"room": id, "key": SpaceRead.key_of(layout, id), "name": room_name(catalogue, id), "frame": str(frame),
 			"cell": cell_json(cell), "joined": sorted_ids(joined), "nearest": nearest, "areas": [area_of[id]]})
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return by_rooms([x["room"]], [y["room"]]))
 	return found
@@ -298,7 +298,7 @@ static func far_rooms(catalogue: MapCatalogue, layout: MapLayout, area_of: Dicti
 
 static func split_places(catalogue: MapCatalogue, layout: MapLayout, space_area: Dictionary[StringName, String]) -> Array[Dictionary]:
 	var groups: Dictionary[String, Array] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var name: String = str(layout.space(id).get("name", "")).strip_edges()
 		if name.is_empty():
 			continue
@@ -316,7 +316,7 @@ static func split_places(catalogue: MapCatalogue, layout: MapLayout, space_area:
 		var owner: Dictionary[String, StringName] = {}
 		var rooms: int = 0
 		for id: StringName in ids:
-			for room: String in SpaceNesting.members_of(layout, id):
+			for room: String in SpaceRead.members_of(layout, id):
 				owner[room] = id
 				rooms += 1
 		var joined: int = 0
@@ -346,7 +346,7 @@ static func holes_and_vacated(catalogue: MapCatalogue, layout: MapLayout, area_o
 		world.append(id)
 		for cell: Vector3i in RoomPositions.covered_cells(layout, id):
 			filled[cell] = true
-	for cell: Vector3i in SpaceNesting.footprints(layout, MapLayout.WORLD):
+	for cell: Vector3i in SpaceRead.footprints(layout, MapLayout.WORLD):
 		filled[cell] = true
 	for id: String in world:
 		var doors: Dictionary = layout.side_doors_of(id)
@@ -459,15 +459,15 @@ static func claimed_twice(catalogue: MapCatalogue, layout: MapLayout, area_of: D
 				for room: Variant in there:
 					entry["rooms"][str(room)] = true
 	var over: Dictionary[String, Dictionary] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		for cell: Vector3i in claimed_cells(layout, record):
 			var entry: Dictionary = claim_entry(over, StringName(str(record.get("parent", MapLayout.WORLD))), cell)
 			entry["spaces"][str(id)] = true
 	var frames: Array[StringName] = [MapLayout.WORLD]
-	frames.append_array(SpaceNesting.space_ids(layout))
+	frames.append_array(SpaceRead.space_ids(layout))
 	for frame: StringName in frames:
-		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+		var claims: Dictionary = SpaceRead.footprints(layout, frame)
 		for cell: Vector3i in claims:
 			var claimed: Dictionary = claim_entry(over, frame, cell)
 			claimed["spaces"][str(claims[cell])] = true
@@ -477,7 +477,7 @@ static func claimed_twice(catalogue: MapCatalogue, layout: MapLayout, area_of: D
 		var cell: Vector3i = claim["cell"]
 		var there: Array = layout.rooms_at(frame, cell).filter(func(room: Variant) -> bool:
 			for space: Variant in claim["spaces"]:
-				if SpaceNesting.within(layout, layout.space_of(str(room)), StringName(str(space))):
+				if SpaceRead.within(layout, layout.space_of(str(room)), StringName(str(space))):
 					return false
 			return true)
 		var claim_spaces: Dictionary = claim["spaces"]
@@ -508,7 +508,7 @@ static func claimed_twice(catalogue: MapCatalogue, layout: MapLayout, area_of: D
 		if areas.is_empty():
 			for space: Variant in spaces:
 				areas.append(space_area.get(StringName(str(space)), NO_AREA))
-		var claimed_by: Variant = SpaceNesting.footprints(layout, frame).get(cell)
+		var claimed_by: Variant = SpaceRead.footprints(layout, frame).get(cell)
 		result.append({"frame": str(frame), "cell": cell_json(cell), "reasons": reasons, "rooms": rooms, "spaces": spaces,
 			"claimed_by": str(claimed_by) if claimed_by != null else "", "areas": distinct(areas)})
 	result.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -555,7 +555,7 @@ static func stale_positions(catalogue: MapCatalogue, layout: MapLayout, area_of:
 	var found: Array[Dictionary] = []
 	for entry: Dictionary in (entries if entries is Array else layout.places.stale):
 		var id: String = str(entry.get("room", ""))
-		found.append({"room": id, "key": SpaceNesting.key_of(layout, id) if catalogue.rooms.has(id) else id,
+		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.rooms.has(id) else id,
 			"name": room_name(catalogue, id), "reason": str(entry.get("reason", "")), "frame": str(entry.get("frame", "")),
 			"text": str(entry.get("text", "")), "areas": [area_of.get(id, NO_AREA)]})
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -590,7 +590,7 @@ static func dead_items(catalogue: MapCatalogue, layout: MapLayout, given: Varian
 		var id: String = named
 		if not catalogue.rooms.has(id):
 			id = MapLayout.resolve_key(layout, named)
-		found.append({"room": id, "key": SpaceNesting.key_of(layout, id) if catalogue.rooms.has(id) else named,
+		found.append({"room": id, "key": SpaceRead.key_of(layout, id) if catalogue.rooms.has(id) else named,
 			"name": room_name(catalogue, id), "reason": str(entry.get("reason", "")),
 			"detail": JSON.stringify(entry, "", true), "areas": [area_of.get(id, NO_AREA)]})
 	found.sort_custom(func(x: Dictionary, y: Dictionary) -> bool:
@@ -600,7 +600,7 @@ static func dead_items(catalogue: MapCatalogue, layout: MapLayout, given: Varian
 
 static func spaces_census(layout: MapLayout, space_area: Dictionary[StringName, String]) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		found.append({"space": str(id), "display": str(record.get("display", "")), "rule": SpaceNesting.record_rule(record),
 			"kind": str(record.get("kind", record.get("icon", ""))), "areas": [space_area[id]]})
@@ -608,12 +608,12 @@ static func spaces_census(layout: MapLayout, space_area: Dictionary[StringName, 
 
 static func instance_candidates(layout: MapLayout, space_area: Dictionary[StringName, String]) -> Array[Dictionary]:
 	var nested: Dictionary[StringName, int] = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var parent: StringName = layout.parent_of(id)
 		if parent != MapLayout.WORLD:
 			nested[parent] = nested.get(parent, 0) + 1
 	var found: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "miniature":
 			continue
@@ -644,7 +644,7 @@ static func normal_area(name: String) -> String:
 
 static func area_of_space(layout: MapLayout, id: StringName, area_of: Dictionary[String, String]) -> String:
 	var counts: Dictionary[String, int] = {}
-	for room: String in SpaceNesting.members_of(layout, id):
+	for room: String in SpaceRead.members_of(layout, id):
 		var area: String = area_of.get(room, NO_AREA)
 		if area != NO_AREA:
 			counts[area] = counts.get(area, 0) + 1

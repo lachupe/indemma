@@ -231,7 +231,7 @@ func begin_drag() -> void:
 	var node: Node3D = null
 	var start: Vector3
 	var facing: float = 0.0
-	if RoomLayout.is_place(item):
+	if RoomSpots.is_place(item):
 		start = WayShape.point(view.anchors[item])
 		facing = float(view.anchors[item].get("facing", 0.0))
 		if item.begins_with("exit:") and view.stair_frames.has(item.trim_prefix("exit:")):
@@ -351,7 +351,7 @@ func selected_holder() -> Node3D:
 	return holder_for(selected_room(), selected_item())
 
 func label_of(item: String) -> String:
-	if RoomLayout.is_place(item):
+	if RoomSpots.is_place(item):
 		match item:
 			"exit:up": return "way up"
 			"exit:down": return "way down"
@@ -391,7 +391,7 @@ func process_frame_work(_delta: float) -> void:
 	var holder: Node3D = selected_holder()
 	if holder != null:
 		marker.show_prop(holder, clampf(float(holder.get_meta("footprint", 0.5)) * holder.scale.x, 0.5, 7.5))
-	elif view != null and RoomLayout.is_place(item) and view.anchors.has(item):
+	elif view != null and RoomSpots.is_place(item) and view.anchors.has(item):
 		var dragging: bool = str(drag.get("item", "")) == item
 		var at: Vector3 = drag["at"] if dragging else WayShape.point(view.anchors[item])
 		var facing: float = float(drag["facing"]) if dragging else facing_of(room, item)
@@ -576,7 +576,7 @@ func release_item(room: String, item: String) -> void:
 	, item)
 
 func remove_item(room: String, item: String) -> void:
-	if RoomLayout.is_place(item) or item.is_empty():
+	if RoomSpots.is_place(item) or item.is_empty():
 		return
 	var print: String = print_of(room, item)
 	edit_room(room, "Remove the " + label_of(item), func(entry: Dictionary) -> void:
@@ -622,7 +622,7 @@ func add_prop(prop: String) -> void:
 	, "hand:%s#%d" % [prop, ordinal])
 
 func replace_item(room: String, item: String, prop: String) -> void:
-	if RoomLayout.is_place(item) or not OverlaySchema.valid_prop(prop):
+	if RoomSpots.is_place(item) or not OverlaySchema.valid_prop(prop):
 		return
 	var current: Dictionary = item_of(room, item)
 	if current.is_empty():
@@ -733,7 +733,7 @@ func turn_selected(degrees: float) -> void:
 	var item: String = selected_item()
 	if item.is_empty():
 		return
-	if RoomLayout.is_place(item):
+	if RoomSpots.is_place(item):
 		var anchor: Dictionary = places(room).get(item, {})
 		if anchor.is_empty():
 			return
@@ -772,7 +772,7 @@ func set_placement(east: float, north: float, facing: float) -> void:
 		return
 	var at: Array = [tidy(clampf(east, -OverlaySchema.ROOM_HALF, OverlaySchema.ROOM_HALF)),
 		tidy(clampf(north, -OverlaySchema.ROOM_HALF, OverlaySchema.ROOM_HALF))]
-	var current: Dictionary = places(room).get(item, {}) if RoomLayout.is_place(item) else item_of(room, item)
+	var current: Dictionary = places(room).get(item, {}) if RoomSpots.is_place(item) else item_of(room, item)
 	var existing: Array = current.get("at", [])
 	if existing.size() > 2:
 		at.append(existing[2])
@@ -782,7 +782,7 @@ func set_placement(east: float, north: float, facing: float) -> void:
 
 func set_scale(value: float) -> void:
 	var item: String = selected_item()
-	if item.is_empty() or RoomLayout.is_place(item):
+	if item.is_empty() or RoomSpots.is_place(item):
 		return
 	place_item(selected_room(), item, {"scale": snappedf(clampf(value, 0.25, 4.0), 0.01)}, "Scale the " + label_of(item))
 
@@ -951,17 +951,17 @@ func context_items(point: Vector2, room: String) -> Array[Array]:
 		result.append([ITEM_ADD_HERE, "Add a prop here…"])
 	if not item.is_empty():
 		var name: String = label_of(item)
-		if not RoomLayout.is_place(item):
+		if not RoomSpots.is_place(item):
 			result.append([ITEM_REMOVE, "Remove the " + name])
-		var by_hand: bool = bool(places(room).get(item, {}).get("by_hand", false)) if RoomLayout.is_place(item) \
+		var by_hand: bool = bool(places(room).get(item, {}).get("by_hand", false)) if RoomSpots.is_place(item) \
 			else bool(item_of(room, item).get("by_hand", false))
 		if by_hand:
-			result.append([ITEM_UNPIN, "Put the %s back where it was" % name if RoomLayout.is_place(item) else "Let the rules place the " + name])
-		elif not RoomLayout.is_place(item):
+			result.append([ITEM_UNPIN, "Put the %s back where it was" % name if RoomSpots.is_place(item) else "Let the rules place the " + name])
+		elif not RoomSpots.is_place(item):
 			result.append([ITEM_PIN, "Pin the %s where it stands" % name])
 	if floor_hit != null:
-		var spots: Array[String] = RoomLayout.SPOTS.duplicate()
-		spots.append_array(RoomLayout.ROLES)
+		var spots: Array[String] = RoomSpots.SPOTS.duplicate()
+		spots.append_array(RoomSpots.ROLES)
 		for index: int in range(spots.size()):
 			result.append([ITEM_SPOT_BASE + index, "Set the %s here" % label_of("spot:" + spots[index])])
 	if ctx.overlay().edits_room(room):
@@ -989,8 +989,8 @@ func context_action(id: int) -> void:
 		ITEM_RESET:
 			reset_room(room)
 		_:
-			var spots: Array[String] = RoomLayout.SPOTS.duplicate()
-			spots.append_array(RoomLayout.ROLES)
+			var spots: Array[String] = RoomSpots.SPOTS.duplicate()
+			spots.append_array(RoomSpots.ROLES)
 			var index: int = id - ITEM_SPOT_BASE
 			if index >= 0 and index < spots.size() and context.get("floor") != null:
 				var spot: String = "spot:" + spots[index]

@@ -86,7 +86,7 @@ func _initialize() -> void:
 		while space != &"" and chain.size() < 8:
 			chain.append(str(space))
 			space = StringName(str(layout.space(space).get("parent", "")))
-		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceNesting.key_of(layout, id),
+		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceRead.key_of(layout, id),
 			"terrain": catalogue.field(id, "terrain", ""), "mm": catalogue.rooms[id]["map_position_enu"],
 			"space": str(layout.space_of(id)), "chain": chain, "frame": str(layout.frame_of(id)), "at": [centre.x, centre.y],
 			"storey": layout.storey_of(id), "size": [dims.x, dims.y], "world": [snappedf(place.x, 0.001), snappedf(place.y, 0.001),

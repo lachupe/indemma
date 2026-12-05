@@ -39,7 +39,7 @@ func _initialize() -> void:
 	var seen: int = 0
 	var insets: Array[Dictionary] = []
 	var doors_seen: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(id).get("display", "")) != "portal" or StringName(str(layout.space(id).get("parent", ""))) != MapLayout.WORLD:
 			continue
 		var made := LocalSpaceRoot.new()

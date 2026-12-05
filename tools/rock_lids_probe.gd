@@ -48,7 +48,7 @@ func run() -> void:
 	var found: Array = []
 	var counts: Dictionary = {}
 	var taken: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "miniature" or not SpaceEntries.front_stair(record).is_empty():
 			continue

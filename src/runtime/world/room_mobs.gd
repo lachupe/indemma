@@ -31,7 +31,7 @@ extends Node
 # crowd's: fact figure.spot, FIX.806): inside the room's active area (RoomArea, FEAT.303) -- a crowd too big for it
 # spills along the area's ways -- off the ways in, off the ways up and down and a space standing in the room, and off
 # what stands on the floor (FigureFloor.taken()). A keeper stands at the room's counter or stall where the live game's
-# keeper does (RoomLayout.counter_spot(): at its front, facing the room), or at the back of the room
+# keeper does (RoomSpots.counter_spot(): at its front, facing the room), or at the back of the room
 # facing the way in; a guard beside a way out, facing into the room; mounts, people and animals where they
 # are furthest from each other, a person facing the way in and an animal any way. Each keeps its own width
 # (radius_of(): by its kind's height), so several spread out and none stack. One with no spot left is not stood
@@ -392,9 +392,9 @@ static func plan(view: MapRoomView, entries: Array, taken: Array[Vector3], ancho
 		var yaw: float = 0.0
 		if role == "keeper" and not counters_left.is_empty():
 			var anchor: Dictionary = counters_left.pop_front()
-			# Where the live game's keeper stands at it (RoomLayout.counter_spot(): at its front, facing the room), where
+			# Where the live game's keeper stands at it (RoomSpots.counter_spot(): at its front, facing the room), where
 			# the floor rule lets it (not held to the active area, as the live keeper is not).
-			var at: Vector3 = RoomLayout.counter_spot(anchor, Vector3.ZERO)
+			var at: Vector3 = RoomSpots.counter_spot(anchor, Vector3.ZERO)
 			if absf(at.x) + radius <= half and absf(at.z) + radius <= half \
 					and FigureFloor.allows(view, at, radius, filled, doors, Transform3D.IDENTITY, false):
 				spot = at

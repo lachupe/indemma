@@ -324,7 +324,7 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 
 ## Who draws the way's leaf, cover and frame: "model:<id>" where a model carries its own doors (WayObject draws nothing there), else
 ## "way_object". The model drawers (Caves, 2026-12-03): a portal's entrance model ("model:<space>"); a free-standing house drawn as a model
-## (SpaceNesting.house_model(): HouseDoor hangs the model's own leaves, "model:<space>"); a kit doorway that carries its own doors
+## (SpaceRead.house_model(): HouseDoor hangs the model's own leaves, "model:<space>"); a kit doorway that carries its own doors
 ## (WallKits.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
 static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: Dictionary) -> String:
 	var model: String = str(portal.get("entrance_model", "")) if not portal.is_empty() else ""
@@ -341,8 +341,8 @@ static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: 
 		if id.is_empty() or not layout.rooms.has(id):
 			continue
 		var space: StringName = layout.space_of(id)
-		if space != &"" and SpaceNesting.house_model(layout, space):
-			by["drawer"] = "SpaceNesting.house_model(): the house model's own leaves (HouseDoor)"
+		if space != &"" and SpaceRead.house_model(layout, space):
+			by["drawer"] = "SpaceRead.house_model(): the house model's own leaves (HouseDoor)"
 			return "model:" + str(space)
 	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
 	var kit: String = str(doorway.get("kit", ""))

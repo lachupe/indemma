@@ -2,13 +2,6 @@ class_name SeaLevel
 extends RefCounted
 
 
-const SEA_DROP: float = 1.2
-const SEA_FLOOR: float = 1.5
-const SEA_LIP: float = 2.0
-const SEA_FRONT_LIP: float = -0.1
-const SEA_EDGE: String = "sea_edge"
-const SEA_COLOUR := Color("3d5a6b")
-const DEEP_SEA_COLOUR := Color("2f5372")
 const SIDES: Array[String] = ["north", "east", "south", "west"]
 
 static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", overlay: MapOverlay = null) -> bool:
@@ -23,7 +16,7 @@ static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", ov
 		return false
 	for side: String in SIDES:
 		for other: String in ExitRule.of_room(catalogue.rooms, id, side):
-			if catalogue.rooms.has(other) and not sea_sides(overlay.resolve(catalogue, other)).is_empty():
+			if catalogue.rooms.has(other) and not GroundKinds.sea_sides(overlay.resolve(catalogue, other)).is_empty():
 				return true
 	return false
 
@@ -37,35 +30,15 @@ static func sea_words(name: String, words: String) -> int:
 		return -1
 	return 1 if WordLists.rx("sea_level.WAVE_WORDS").search(text) != null else 0
 
-static func sea_sides(resolved: Dictionary) -> Array[String]:
-	var sides: Array[String] = front_sides(resolved)
-	var kinds: Variant = resolved.get("side_kinds", null)
-	if kinds is Dictionary:
-		for side: Variant in kinds:
-			var kind: Variant = (kinds as Dictionary)[side]
-			if kind is Dictionary and str((kind as Dictionary).get("kind", "")) == SEA_EDGE and str(side) in SIDES \
-					and not str(side) in sides:
-				sides.append(str(side))
-	return sides
-
-static func front_sides(resolved: Dictionary) -> Array[String]:
-	var sides: Array[String] = []
-	var front: Variant = resolved.get("waterfront", null)
-	if front is Dictionary:
-		for side: Variant in (front as Dictionary).get("water_sides", []):
-			if str(side) in SIDES and not str(side) in sides:
-				sides.append(str(side))
-	return sides
-
 static func sea_level(catalogue: MapCatalogue, space: StringName, storey: int, overlay: MapOverlay = null) -> float:
 	var layout: MapLayout = catalogue.layout
 	var water: Array[float] = []
 	var fronts: Array[float] = []
-	for id: String in SpaceNesting.members_at(layout, space, storey):
+	for id: String in SpaceRead.members_at(layout, space, storey):
 		var floor_y: float = floor_in_frame(layout, id, space)
 		if open_water(catalogue, id, "", overlay):
 			water.append(floor_y)
-		elif overlay != null and not sea_sides(overlay.resolve(catalogue, id)).is_empty() \
+		elif overlay != null and not GroundKinds.sea_sides(overlay.resolve(catalogue, id)).is_empty() \
 				and RoomSky.sky_of(catalogue, overlay, id) == RoomSky.OPEN:
 			fronts.append(floor_y)
 	for ship: StringName in ship_children(layout, space):
@@ -78,18 +51,18 @@ static func sea_level(catalogue: MapCatalogue, space: StringName, storey: int, o
 		level = water[water.size() / 2]
 	if not fronts.is_empty():
 		fronts.sort()
-		var under: float = fronts[fronts.size() / 2] - SEA_DROP
+		var under: float = fronts[fronts.size() / 2] - GroundKinds.SEA_DROP
 		level = under if is_nan(level) else minf(level, under)
 	if is_nan(level) and is_wreck(layout, space):
 		var floors: Array[float] = []
-		for id: String in SpaceNesting.members_at(layout, space, storey):
+		for id: String in SpaceRead.members_at(layout, space, storey):
 			floors.append(floor_in_frame(layout, id, space))
 		if not floors.is_empty():
 			floors.sort()
 			return floors[floors.size() / 2] + UNDER_SURFACE
 	if is_nan(level) and is_ship(layout, space):
 		for up: int in range(storey + 1, storey + SHIP_STOREYS + 1):
-			if not SpaceNesting.members_at(layout, space, up).is_empty():
+			if not SpaceRead.members_at(layout, space, up).is_empty():
 				return sea_level(catalogue, space, up, overlay)
 	return level
 
@@ -105,7 +78,7 @@ const UNDER_SURFACE: float = Grid.LEVEL_HEIGHT * 0.86
 
 static func ship_children(layout: MapLayout, space: StringName) -> Array[StringName]:
 	var found: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if is_ship(layout, id) and not is_wreck(layout, id) and StringName(str(layout.space(id).get("parent", ""))) == space:
 			found.append(id)
 	return found

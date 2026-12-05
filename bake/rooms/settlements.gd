@@ -44,11 +44,11 @@ static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapL
 		return {}
 	var bounds := Rect2()
 	var anchor: String = ""
-	for id: String in SpaceNesting.members_at(laid, space, storey):
+	for id: String in SpaceRead.members_at(laid, space, storey):
 		anchor = id if anchor.is_empty() else anchor
 		var rect: Rect2 = laid.rect_of(id)
 		bounds = rect if bounds.size == Vector2.ZERO else bounds.merge(rect)
-	for cell: Vector3i in SpaceNesting.footprints(laid, space):
+	for cell: Vector3i in SpaceRead.footprints(laid, space):
 		if cell.z == storey and bounds.size != Vector2.ZERO:
 			bounds = bounds.merge(Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE))
 	if bounds.size == Vector2.ZERO:
@@ -95,7 +95,7 @@ static func faces_ring(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	laid = MapPresentation.on(catalogue, laid)
 	if side < 0 or laid == null or not catalogue.rooms.has(id) or laid.frame_of(id) != MapLayout.WORLD:
 		return false
-	var space: Variant = SpaceNesting.footprints(laid, MapLayout.WORLD).get(laid.cell_of(id) + Grid.OFFSETS[side])
+	var space: Variant = SpaceRead.footprints(laid, MapLayout.WORLD).get(laid.cell_of(id) + Grid.OFFSETS[side])
 	return space != null and ring_on_footprint(laid, StringName(str(space))) \
 		and palisaded_space(catalogue, overlay, laid, StringName(str(space)))
 

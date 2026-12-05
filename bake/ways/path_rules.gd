@@ -100,7 +100,7 @@ static func context(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOver
 		ctx.holes[cell] = true
 	if not kept:
 		layout.claimed.holes.erase(MapLayout.WORLD)
-	for claim: Variant in SpaceNesting.claim_rects(layout, MapLayout.WORLD):
+	for claim: Variant in SpaceRead.claim_rects(layout, MapLayout.WORLD):
 		var level: int = int((claim as Dictionary)["level"])
 		if not ctx.claims.has(level):
 			ctx.claims[level] = []
@@ -405,7 +405,7 @@ static func open_room(ctx: Context, at: Vector2i, storey: int, sides: Array[int]
 	var id: String = str(there[0])
 	if layout.cell_of(id) != cell or layout.deathtrap(id) or layout.terrain_of(id) in PIVOT_BARRED or under_cover(ctx, id):
 		return ""
-	if is_bridge(ctx, id) or layout.covered(MapLayout.WORLD, cell) or not SpaceNesting.fronts_from(layout, id).is_empty() \
+	if is_bridge(ctx, id) or layout.covered(MapLayout.WORLD, cell) or not SpaceRead.fronts_from(layout, id).is_empty() \
 			or not layout.side_doors_of(id).is_empty():
 		return ""
 	for side: int in sides:

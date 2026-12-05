@@ -237,7 +237,7 @@ func spot(id: String, name: String) -> Vector3:
 func role_spots(id: String) -> Dictionary:
 	var result: Dictionary = {}
 	var anchors: Dictionary = places(id)
-	for role: String in RoomLayout.ROLES:
+	for role: String in RoomSpots.ROLES:
 		if anchors.has("spot:" + role):
 			result[role] = in_room(id, WayShape.point(anchors["spot:" + role]))
 	return result

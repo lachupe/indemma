@@ -94,7 +94,7 @@ static func walked_in(layout: MapLayout, places: Dictionary, id: String, local: 
 	var at := Vector2(local.x, -local.z)
 	if not plate.is_empty():
 		at = RoomGround.clip_slot(plate, at)
-	at = RoomLayout.clear_of_ways(at, plate, RoomLayout.ways_kept(places, ["up", "down"]))
+	at = RoomSpots.clear_of_ways(at, plate, RoomSpots.ways_kept(places, ["up", "down"]))
 	return Vector3(at.x, local.y, -at.y)
 
 static func doors_of(view: MapRoomView) -> Array[Vector3]:

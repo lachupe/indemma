@@ -73,7 +73,7 @@ func run() -> void:
 				WorldTerrainScript.cut_at(room_cut, Vector2(cell.x, cell.y)), holes_in(cell, plates, room_cut)]
 		# The footprints of spaces standing in the room's frame that claim its cells (InstanceSurround cuts those cells whole).
 		var frame: StringName = layout.frame_of(id)
-		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+		var claims: Dictionary = SpaceRead.footprints(layout, frame)
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id), layout.storey_of(id)):
 			if claims.has(cell):
 				var record: Dictionary = layout.space(StringName(str(claims[cell])))
@@ -129,11 +129,11 @@ static func frame_holes(layout: MapLayout) -> bool:
 	var apart: int = 0
 	var holed: Array[String] = []
 	var points: int = 0
-	for frame: StringName in SpaceNesting.space_ids(layout):
+	for frame: StringName in SpaceRead.space_ids(layout):
 		if not FrameLandFile.has(frame):
 			continue
 		frames += 1
-		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+		var claims: Dictionary = SpaceRead.footprints(layout, frame)
 		for cell: Vector3i in claims:
 			# The game's own cut of the cell, and every plate of a room standing in it (layout.rooms_at(): rooms of the frame and
 			# rooms realised there).

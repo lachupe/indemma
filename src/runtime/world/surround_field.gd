@@ -735,7 +735,7 @@ func sample(at: Vector2) -> void:
 		s_colour = Color(s_colour.r * shade, s_colour.g * shade, s_colour.b * shade)
 	if sea_share > 0.0:
 		# Under the sea its bed, sunk SEA_FLOOR under the water's sheet.
-		s_height = lerpf(s_height, minf(s_height, sea_y - SeaLevel.SEA_FLOOR), sea_share)
+		s_height = lerpf(s_height, minf(s_height, sea_y - GroundKinds.SEA_FLOOR), sea_share)
 		s_colour = s_colour.lerp(SurroundSea.SEA_BED, sea_share)
 	s_colour.a = 1.0
 	# Past a room's opening that looks out, rock and ground fall away over a wedge: a ledge a lip wide,

@@ -345,7 +345,7 @@ static func cut_feet_near(layout: MapLayout, cell: Vector3i) -> Array[Rect2]:
 	var near: Array[Rect2] = []
 	if not layout.has_meta(GroundKinds.CUT_FEET_META):
 		var feet: Array[Rect2] = []
-		for space: StringName in SpaceNesting.space_ids(layout):
+		for space: StringName in SpaceRead.space_ids(layout):
 			if cuts_land(layout, space) and StringName(str(layout.space(space).get("parent", MapLayout.WORLD))) == MapLayout.WORLD:
 				feet.append(footprint_rect(layout, space))
 		layout.set_meta(GroundKinds.CUT_FEET_META, feet)
@@ -388,7 +388,7 @@ static func land_owns_foot(layout: MapLayout, space: StringName, cells: Array) -
 	if SpaceNesting.house_apart(layout, space): return true
 	var asked: Array = cells.duplicate()
 	if asked.is_empty():
-		var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+		var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 		for cell: Variant in claimed:
 			if StringName(str(claimed[cell])) == space:
 				asked.append(cell)
@@ -434,7 +434,7 @@ static func footprint_rect(layout: MapLayout, space: StringName) -> Rect2:
 static func owner(catalogue: MapCatalogue, cell: Vector3i, memo: Dictionary = {}) -> Array:
 	var layout: MapLayout = catalogue.layout
 	if not memo.has("claimed"):
-		memo["claimed"] = SpaceNesting.footprints(layout, MapLayout.WORLD)
+		memo["claimed"] = SpaceRead.footprints(layout, MapLayout.WORLD)
 		memo["on_land"] = {}
 	var claimed: Dictionary = memo["claimed"]
 	var space: Variant = claimed.get(cell)
@@ -544,7 +544,7 @@ static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: Strin
 			if not blends_with_land(layout, space):
 				return GroundKinds.STRAIGHT
 			if not memo.has("claimed"):
-				memo["claimed"] = SpaceNesting.footprints(layout, MapLayout.WORLD)
+				memo["claimed"] = SpaceRead.footprints(layout, MapLayout.WORLD)
 			return GroundKinds.LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else GroundKinds.STRAIGHT
 		GroundKinds.ROOM:
 			return GroundKinds.GROUND if room_meets_foot(catalogue, overlay, str(across[1]), space) else GroundKinds.STRAIGHT
@@ -593,7 +593,7 @@ static func feet_meet(catalogue: MapCatalogue, overlay: MapOverlay, a: StringNam
 
 static func foot_across(catalogue: MapCatalogue, overlay: MapOverlay, id: String, cell: Vector3i) -> Array:
 	var layout: MapLayout = catalogue.layout
-	var space: Variant = SpaceNesting.footprints(layout, MapLayout.WORLD).get(cell)
+	var space: Variant = SpaceRead.footprints(layout, MapLayout.WORLD).get(cell)
 	if space == null or not lays_ground(layout, StringName(str(space)), cell):
 		return []
 	if not room_meets_foot(catalogue, overlay, id, StringName(str(space))):

@@ -60,7 +60,7 @@ func _initialize() -> void:
 		for prop: String in overlay.room_props(catalogue, id):
 			if MapOverlay.is_span(PropNames.kind_of(prop)):
 				spans.append(prop)
-		out.store_line(JSON.stringify({"id": id, "key": SpaceNesting.key_of(layout, id),
+		out.store_line(JSON.stringify({"id": id, "key": SpaceRead.key_of(layout, id),
 			"name": str(catalogue.rooms[id].get("name", "")), "terrain": catalogue.field(id, "terrain", "FIELD"),
 			"sun": catalogue.field(id, "sundeath", ""), "frame": str(layout.frame_of(id)), "space": str(layout.space_of(id)),
 			"sky": sky, "sky_by": by, "sky_stated_by": stated_source(overlay, catalogue, explain, id) if by == "stated" else "", "sky_line": SKY_LINE.get(by, 0), "sky_check": check,

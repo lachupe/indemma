@@ -177,7 +177,7 @@ func check_schema() -> void:
 	check(OverlaySchema.item_name("list:archway:worked@south#2") == "archway:worked@south" and OverlaySchema.item_ordinal("list:archway:worked@south#2") == 2,
 		"An id's name keeps its look and side")
 	var legacy: Array[Rect2] = [Rect2(-8, -8, 1.1, 16), Rect2(-4.3, -8, 12.3, 16), Rect2(-6.9, -8, 2.6, 1.8), Rect2(-6.9, -2.8, 2.6, 10.8)]
-	var around: Array[Rect2] = MapTerrain.floor_around(RoomLayout.hole_rect(WayShape.EXITS["down"]))
+	var around: Array[Rect2] = MapTerrain.floor_around(RoomSpots.hole_rect(WayShape.EXITS["down"]))
 	var same_floor: bool = around.size() == legacy.size()
 	for i: int in range(mini(around.size(), legacy.size())):
 		same_floor = same_floor and around[i].position.is_equal_approx(legacy[i].position) and around[i].size.is_equal_approx(legacy[i].size)
@@ -587,7 +587,7 @@ func check_pointer(editor: OverlayEditor) -> void:
 		push_button(middle, false)
 		await frames(1)
 		taken.append(editor.selected_item())
-	check(RoomLayout.is_place(taken[0]) and taken[1] != taken[0] and taken[2] != taken[1] and taken[4] == taken[0],
+	check(RoomSpots.is_place(taken[0]) and taken[1] != taken[0] and taken[2] != taken[1] and taken[4] == taken[0],
 		"Clicking one point again takes the next thing there, round and back: " + str(taken))
 
 	var floor_point: Vector2 = app.rig.camera.unproject_position(app.window.center("4") + Vector3(-3.0, 0.0, 3.0))

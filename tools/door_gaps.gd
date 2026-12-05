@@ -61,7 +61,7 @@ func _initialize() -> void:
 				found.append(gap)
 			view.free()
 	if not "--no-spaces" in arguments:
-		for id: StringName in SpaceNesting.space_ids(layout):
+		for id: StringName in SpaceRead.space_ids(layout):
 			if str(layout.space(id).get("display", "")) != "portal":
 				continue
 			var made := LocalSpaceRoot.new()

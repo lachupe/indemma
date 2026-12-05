@@ -5,7 +5,7 @@ extends RefCounted
 # and the one reading of what stands on the floor, for the live crowd (RoomOccupantsFloor.clear_floor(), the keepers'
 # spots of NotableMobs) and the mobs where they in theory belong (RoomMobs.plan()). Each placer keeps its own search
 # (which spots it tries, in what order, and how it scores them); whether a spot may be stood on is decided here only.
-# A keeper at its counter stands where RoomLayout.counter_spot() puts it, for both.
+# A keeper at its counter stands where RoomSpots.counter_spot() puts it, for both.
 #
 # The sweep of 2026-12-02 (SWEEP2 S6) found two floor rules side by side -- the theory mobs with a wall margin of 1.6,
 # the roads and no doorways; the live crowd with the active area, the doorways and the wells -- a keeper behind its
@@ -120,7 +120,7 @@ static func band_pieces(view: MapRoomView, frame: Node3D = null) -> Array[Vector
 			result.append(Vector3(middle.x, middle.z, radius))
 	return result
 
-## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomLayout.counter_spot() and keeper_spot() take
+## The room's pieces a role belongs at (KEEPER_ANCHORS), best first, as RoomSpots.counter_spot() and keeper_spot() take
 ## them, in `frame`'s own (the world with none): {at, front (the way it faces into the room), back (how far its back is
 ## behind its middle), reach (how far before its middle a person stands)}.
 static func anchors(view: MapRoomView, role: String, frame: Node3D = null) -> Array[Dictionary]:

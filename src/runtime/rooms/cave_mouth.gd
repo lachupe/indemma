@@ -175,7 +175,7 @@ static func town_across(catalogue: MapCatalogue, way: Dictionary) -> bool:
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(room)
 	var past: Vector2 = (rect.get_center() + Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y) * (rect.size * 0.5 + Vector2(0.5, 0.5))).round()
-	var across: Variant = SpaceNesting.footprints(layout, layout.frame_of(room)).get(Vector3i(int(past.x), int(past.y), layout.cell_of(room).z))
+	var across: Variant = SpaceRead.footprints(layout, layout.frame_of(room)).get(Vector3i(int(past.x), int(past.y), layout.cell_of(room).z))
 	return across != null and str(layout.space(StringName(str(across))).get("icon", "")) in SETTLEMENTS
 
 ## How wide and tall the rock behind a knob's opening stands, and how far behind the opening its middle lies.

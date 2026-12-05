@@ -16,7 +16,7 @@ static func way_key(ops: GeometryOps, entry: Dictionary, room: String, direction
 		var way: PackedStringArray = SpaceIds.way_of(str(key))
 		if way[1] == direction and MapLayout.resolve_key(ops.layout, way[0]) == room:
 			return str(key)
-	return SpaceIds.way_key(SpaceNesting.key_of(ops.layout, room), direction)
+	return SpaceIds.way_key(SpaceRead.key_of(ops.layout, room), direction)
 
 static func origin_now(ops: GeometryOps, id: StringName) -> Vector2:
 	var room: String = front_room(ops, id)

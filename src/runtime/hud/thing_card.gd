@@ -373,14 +373,14 @@ func sync_visit() -> void:
 ## The figure of the room a keeper's name in one of MUME's answers means ("The innkeeper" for "an innkeeper",
 ## "Barliman" for Barliman Butterbur), as its Room.Chars id, or -1.
 func figure_named(keeper: String) -> int:
-	var wanted: PackedStringArray = RoomLayout.name_words(keeper)
+	var wanted: PackedStringArray = RoomSpots.name_words(keeper)
 	var room: RoomChars = chars()
 	if wanted.is_empty() or room == null:
 		return -1
 	for id: int in room.order:
 		var mob: Dictionary = room.occupants.get(id, {})
 		if not mob.is_empty() and not RoomChars.is_player(mob) \
-				and RoomLayout.phrase_at(RoomLayout.name_words(RoomChars.bare_name(mob)), wanted) >= 0:
+				and RoomSpots.phrase_at(RoomSpots.name_words(RoomChars.bare_name(mob)), wanted) >= 0:
 			return id
 	return -1
 

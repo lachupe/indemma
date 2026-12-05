@@ -122,7 +122,7 @@ func real_map() -> void:
 	var layout: MapLayout = map.layout
 	var one_way: Array[String] = []
 	var two_way: StringName = &""
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if SpaceEntries.front_stair(record).is_empty():
 			continue
@@ -174,7 +174,7 @@ func real_map() -> void:
 	check(absf(fit_at.x - hill.x) <= 0.5 and absf(fit_at.y - hill.y) <= 0.5,
 		"and its Portal stands inside the Hill's cell %s: %s" % [hill, fit_at])
 	var barrow_id: StringName = &""
-	var ids: Array = SpaceNesting.space_ids(layout)
+	var ids: Array = SpaceRead.space_ids(layout)
 	ids.sort()
 	for id: StringName in ids:
 		var candidate: Dictionary = layout.space(id)
@@ -211,17 +211,17 @@ func entrances(map: MapCatalogue) -> void:
 	var overlay: MapOverlay = app.overlay
 	var by_look: Dictionary[String, PackedStringArray] = {}
 	var wrong: PackedStringArray = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or not SpaceEntries.front_stair(record).is_empty():
 			continue
 		var icon: String = str(record.get("icon", ""))
-		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceNesting.members_of(layout, id))
+		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceRead.members_of(layout, id))
 		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(map, record, {}))
 		if piece.is_empty():
 			continue
 		var look: String = EntranceModels.look_of_piece(piece)
-		var members: Array[String] = SpaceNesting.members_of(layout, id)
+		var members: Array[String] = SpaceRead.members_of(layout, id)
 		var region: String = Settlements.region_around(map, overlay, members)
 		if not by_look.has(look):
 			by_look[look] = PackedStringArray()
@@ -245,7 +245,7 @@ func entrances(map: MapCatalogue) -> void:
 	for look: String in by_look:
 		print("Entrances of the look %s: %d\n  %s" % [look, by_look[look].size(), "\n  ".join(by_look[look])])
 	var housed: PackedStringArray = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("icon_rung", "")) == "hand":
 			continue
@@ -380,7 +380,7 @@ func homes_outside(map: MapCatalogue) -> void:
 		if not map.rooms.has(room) or record.is_empty():
 			check(false, "%s (%s) and its space %s are on the map" % [case[3], room, id])
 			continue
-		var members: Array[String] = SpaceNesting.members_of(layout, id)
+		var members: Array[String] = SpaceRead.members_of(layout, id)
 		check(room in members and str(layout.front_way(id).get("room", "")) == anchor, "%s is of %s, entered from %s: %s, %s" % [case[3], id, anchor, members, layout.front_way(id).get("room")])
 		check(Settlements.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
 			"%s is a hobbit's home outside the Shire (%s)" % [case[3], Settlements.region_around(map, app.overlay, members)])
@@ -436,7 +436,7 @@ func shire_holes(map: MapCatalogue) -> void:
 	var modelled: Array[String] = []
 	var astray: Array[String] = []
 	var homes: int = 0
-	for id: StringName in SpaceNesting.space_ids(map.layout):
+	for id: StringName in SpaceRead.space_ids(map.layout):
 		var record: Dictionary = map.layout.space(id)
 		if not str(record.get("icon", "house")) in ["house", "hut"] or str(record.get("display", "")) != "portal":
 			continue
@@ -447,7 +447,7 @@ func shire_holes(map: MapCatalogue) -> void:
 			var again := PortalIcon.new()
 			holder.add_child(again)
 			again.build(record, {})
-			var region: String = Settlements.region_around(map, app.overlay, SpaceNesting.members_of(map.layout, id))
+			var region: String = Settlements.region_around(map, app.overlay, SpaceRead.members_of(map.layout, id))
 			modelled.append("%s %s (%s%s)" % [id, icon.get_meta("smial_model"), region, ", a home outside the Shire" if icon.has_meta("smial_home") else ""])
 			var is_home: bool = bool(icon.get_meta("smial_home", false))
 			homes += 1 if is_home else 0
@@ -490,7 +490,7 @@ func place_models(map: MapCatalogue) -> void:
 	check(outsides.size() == 1 and str((outsides[0] as Dictionary).get("model", "")) == "res://assets/town/meshy-elven/Grey_Havens_City.glb",
 		"Forlond's outside at the North Gate is the elven city's model too: %s" % [outsides.map(func(each: Variant) -> String: return str((each as Dictionary).get("model", "none")))])
 	var left: PackedStringArray = []
-	for id: StringName in SpaceNesting.space_ids(map.layout):
+	for id: StringName in SpaceRead.space_ids(map.layout):
 		var record: Dictionary = map.layout.space(id)
 		if str(record.get("display", "")) == "portal" and str(record.get("icon", "")) in ["town", "village"] and not record.has("model"):
 			left.append("%s %s (%s)" % [id, record.get("name", ""), record.get("icon", "")])

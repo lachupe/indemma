@@ -10,7 +10,7 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 		return "%s  (%s)\nNot laid out: %s." % [ops.space_name(id), id, ops.unlaid_reason(id)]
 	if ops.layout.is_group(id):
 		var parent_frame: StringName = record.get("parent", MapLayout.WORLD)
-		var bounds: Rect2 = ops.group_rect(SpaceNesting.members_of(ops.layout, id))
+		var bounds: Rect2 = ops.group_rect(SpaceRead.members_of(ops.layout, id))
 		return "%s  (%s)\nGroup · %d rooms, drawn as rooms of %s · %.2f × %.2f cells, its middle at %.2f, %.2f" % [record["name"], id,
 			(record["members"] as Array).size(), "the world" if parent_frame == MapLayout.WORLD else "%s (%s)" % [ops.space_name(parent_frame), ops.drawn_word(parent_frame).to_lower()],
 			bounds.size.x, bounds.size.y, bounds.get_center().x, bounds.get_center().y]
@@ -22,7 +22,7 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 	if box.has("low") and box.has("high"):
 		span = (box["high"] as Vector3i) - (box["low"] as Vector3i) + Vector3i.ONE
 	var inside: int = 0
-	for other: StringName in SpaceNesting.space_ids(ops.layout):
+	for other: StringName in SpaceRead.space_ids(ops.layout):
 		if ops.layout.space(other).get("parent", &"") == id:
 			inside += 1
 	var miniature: bool = record["display"] == "miniature"
@@ -116,7 +116,7 @@ static func reject_space(ops: GeometryOps, id: StringName, sel: EditSelection) -
 	var label: String = ("Turn %s down" if ops.layout.derived.has(id) else "Dissolve %s") % ops.space_name(id)
 	var spaces_changed: Dictionary[StringName, Array] = {id: [ops.overlay.space_entry(str(id)), OpsMembership.dissolved(ops, id)]}
 	var rooms_changed: Dictionary[String, Array] = {}
-	OpsMembership.hand_back(ops, id, SpaceNesting.members_of(ops.layout, id), true, spaces_changed, rooms_changed)
+	OpsMembership.hand_back(ops, id, SpaceRead.members_of(ops.layout, id), true, spaces_changed, rooms_changed)
 	var result: GeometryOps.OpResult = ops.written(label, rooms_changed, spaces_changed, sel)
 	if not GeometryOps.diff_empty(result.diff) and (spaces_changed[id][1] as Dictionary).is_empty():
 		result.selection.space = &""

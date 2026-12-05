@@ -1,6 +1,6 @@
 class_name HouseDoor
 extends RefCounted
-## The working door of a house drawn as a model (SpaceNesting.house_model(), FEAT.271; the user, 2026-11-23: "working doors"). The model's door is
+## The working door of a house drawn as a model (SpaceRead.house_model(), FEAT.271; the user, 2026-11-23: "working doors"). The model's door is
 ## cut into leaf nodes (tools/house_models.py, tools/blender/door_leaves.py, each on its hinge). They stay pieces of the drawn model, so the door
 ## stands shut wherever the model is drawn, near or far; adopt() hangs them as Doors and keeps them by the way, and WayLid.door_leaves() hands
 ## them to the door state, the one door path: it opens, shuts and swings them. A way hidden from the room outside (DiscoveryPolicy.secret_unknown())
@@ -17,10 +17,10 @@ const OPEN_DEGREES: float = 80.0
 static func group_of(room: String, direction: String) -> StringName:
 	return StringName("house_door:%s:%s" % [room, direction])
 
-## Whether `icon` is the model of a free-standing house (SpaceNesting.house_model()): it fades to its nearest surface (MaterialLibrary.see_through()).
+## Whether `icon` is the model of a free-standing house (SpaceRead.house_model()): it fades to its nearest surface (MaterialLibrary.see_through()).
 static func of_house(icon: PortalIcon) -> bool:
 	var catalogue: MapCatalogue = icon.catalogue_of()
-	return catalogue != null and SpaceNesting.house_model(catalogue.layout, icon.space)
+	return catalogue != null and SpaceRead.house_model(catalogue.layout, icon.space)
 
 ## Hangs the leaf pieces of `icon`, stood at the way `direction` from `room`, as Doors of that way. Returns how many.
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String) -> int:

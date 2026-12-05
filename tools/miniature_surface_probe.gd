@@ -31,7 +31,7 @@ func run() -> void:
 	var found: Array = []
 	var spaces: int = 0
 	var cut: int = 0
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var cells_of: Dictionary[StringName, Array] = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:
@@ -39,7 +39,7 @@ func run() -> void:
 			if not cells_of.has(owner):
 				cells_of[owner] = []
 			cells_of[owner].append(cell)
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if not layout.miniature_space(id) or StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD:
 			continue
@@ -59,7 +59,7 @@ func run() -> void:
 					highest = maxf(highest, land)
 					lowest = minf(lowest, land)
 		var over: float = highest - ReliefMaths.LAND_UNDER - top
-		var members: Array[String] = SpaceNesting.members_of(layout, id)
+		var members: Array[String] = SpaceRead.members_of(layout, id)
 		var entry: Dictionary = {"space": str(id), "anchor": SpaceEntries.front_room(record), "rooms": members.size(),
 			"first": members[0] if not members.is_empty() else "", "cells": (cells_of[id] as Array).map(func(c: Vector3i) -> Array: return [c.x, c.y]),
 			"entrance_floor": snappedf(top, 0.1), "land_high": snappedf(highest, 0.1), "land_low": snappedf(lowest, 0.1),

@@ -181,7 +181,7 @@ func clashes() -> Dictionary:
 	for clash: Dictionary in found:
 		var keys: Array = []
 		for room: Variant in clash["rooms"]:
-			keys.append(SpaceNesting.key_of(catalogue.layout, str(room)))
+			keys.append(SpaceRead.key_of(catalogue.layout, str(room)))
 		listed.append({"rooms": keys, "frame": str(clash["frame"]), "at": GeometryOps.cell_array(clash["at"])})
 	return {"ok": found.is_empty(), "clashes": listed, "report": OpsClashes.report(ops)}
 
@@ -192,7 +192,7 @@ func lost() -> Dictionary:
 	var fresh: int = 0
 	for item: Dictionary in found:
 		var room: String = str(item["room"])
-		var key: String = SpaceNesting.key_of(catalogue.layout, room)
+		var key: String = SpaceRead.key_of(catalogue.layout, room)
 		listed.append({"room": key, "frame": str(item["frame"]), "reason": str(item["reason"]), "known": known.has(room)})
 		fresh += 0 if known.has(room) else 1
 	var report: String = OpsWhere.lost_report(ops)
@@ -222,7 +222,7 @@ func query_room(word: String) -> Dictionary:
 	if room.is_empty():
 		return {"error": "No room %s in this map." % word}
 	var layout: MapLayout = catalogue.layout
-	var key: String = SpaceNesting.key_of(layout, room)
+	var key: String = SpaceRead.key_of(layout, room)
 	var server: String = str(catalogue.rooms[room].get("server_id", ""))
 	var chain: Array = []
 	var scale: float = 1.0
@@ -252,7 +252,7 @@ func query_room(word: String) -> Dictionary:
 				stale = str(item["reason"])
 	var record: Dictionary = layout.elevation_record(room)
 	var spaces: Array = []
-	for id: StringName in SpaceNesting.fronts_from(layout, room):
+	for id: StringName in SpaceRead.fronts_from(layout, room):
 		spaces.append(str(id))
 	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "mm": key if key.begins_with(MapCatalogue.LINEAGE_PREFIX) else null},
 		"name": str(catalogue.rooms[room]["name"]), "area": MapMeasures.room_area(catalogue, room), "mmapper_cell": cell_json(layout.mmapper_cell(room)),
@@ -265,7 +265,7 @@ func exits_of(room: String) -> Array:
 	var found: Array = []
 	for direction: String in MapMeasures.DIRECTIONS:
 		for other: String in ExitRule.of_room(catalogue.rooms, room, direction):
-			var exit: Dictionary = {"dir": direction, "to": SpaceNesting.key_of(layout, other), "to_at": cell_json(layout.cell_of(other)), "beside": false, "jump": 0}
+			var exit: Dictionary = {"dir": direction, "to": SpaceRead.key_of(layout, other), "to_at": cell_json(layout.cell_of(other)), "beside": false, "jump": 0}
 			var cell: Vector3i = layout.cell_of(room)
 			var there: Vector3i = layout.cell_of(other)
 			var apart: int = absi(cell.x - there.x) + absi(cell.y - there.y) + absi(cell.z - there.z)
@@ -292,8 +292,8 @@ func query_space(id: StringName) -> Dictionary:
 			"derived": layout.derived.get(id, {})}
 	var result: Dictionary = record.duplicate()
 	var at: Dictionary = {}
-	for room: String in SpaceNesting.members_of(layout, id):
-		at[SpaceNesting.key_of(layout, room)] = cell_json(layout.cell_of(room))
+	for room: String in SpaceRead.members_of(layout, id):
+		at[SpaceRead.key_of(layout, room)] = cell_json(layout.cell_of(room))
 	result["rooms_at"] = at
 	result["laid_out"] = true
 	return result
@@ -311,7 +311,7 @@ func query_box(low: Vector2, high: Vector2, frame: StringName = &"") -> Dictiona
 				inside.append(room)
 				break
 	var found: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if record.get("parent", MapLayout.WORLD) != frame or SpaceEntries.front_room(record).is_empty():
 			continue
@@ -339,7 +339,7 @@ func query_area(name: String) -> Dictionary:
 	if tag.is_empty():
 		return {"error": "No room of this map is in the area %s." % name}
 	var found: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if MapMeasures.normal_area(MapMeasures.area_of_space(layout, id, area_of)) == wanted:
 			found.append(id)
 	var result: Dictionary = {"area": tag}
@@ -365,7 +365,7 @@ func gathered(inside: Array[String], found: Array[StringName]) -> Dictionary:
 			if other.is_empty():
 				other = str(exit["to"])
 			if chosen.has(other):
-				between.append({"from": SpaceNesting.key_of(layout, room), "dir": exit["dir"], "to": exit["to"], "jump": exit["jump"]})
+				between.append({"from": SpaceRead.key_of(layout, room), "dir": exit["dir"], "to": exit["to"], "jump": exit["jump"]})
 	return {"rooms": rooms, "spaces": spaces, "exits": between}
 
 
@@ -407,7 +407,7 @@ func relax_command(words: PackedStringArray, arguments: PackedStringArray) -> Di
 		var id := StringName(str(flags["--space="]))
 		if layout.space(id).is_empty():
 			return {"ok": false, "error": "No space %s is laid out." % id}
-		members = SpaceNesting.members_of(layout, id)
+		members = SpaceRead.members_of(layout, id)
 		if str(layout.space(id).get("display", "")) == "miniature" and not layout.is_group(id):
 			prefix = ["sselect " + str(id), "sdraw group"]
 	elif not areas.is_empty():
@@ -566,7 +566,7 @@ func shown_plan(planned: Dictionary, entries: Array[Dictionary]) -> Dictionary:
 func keys_of(ids: Array) -> Array:
 	var found: Array = []
 	for id: Variant in ids:
-		found.append(SpaceNesting.key_of(catalogue.layout, str(id)) if catalogue.rooms.has(str(id)) else str(id))
+		found.append(SpaceRead.key_of(catalogue.layout, str(id)) if catalogue.rooms.has(str(id)) else str(id))
 	return found
 
 func keyed(diff: Dictionary, group: String) -> Dictionary:
@@ -576,7 +576,7 @@ func keyed(diff: Dictionary, group: String) -> Dictionary:
 	return found
 
 func overlay_key(id: String) -> String:
-	return SpaceNesting.key_of(catalogue.layout, id) if catalogue.rooms.has(id) else id
+	return SpaceRead.key_of(catalogue.layout, id) if catalogue.rooms.has(id) else id
 
 func files_now() -> Dictionary:
 	var texts: Dictionary = {}
@@ -668,7 +668,7 @@ func undo() -> Dictionary:
 func verify(areas: PackedStringArray = PackedStringArray()) -> Dictionary:
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, overlay, areas)
 	report.merge({"tool": "tools/geo.gd verify", "map": map_path.get_file(), "map_sha256": catalogue.source_hash, "map_rooms": catalogue.rooms.size(),
-		"layers": layers, "spaces_laid_out": SpaceNesting.space_ids(catalogue.layout).size()})
+		"layers": layers, "spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	return report
 
 

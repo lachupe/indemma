@@ -208,7 +208,7 @@ static func across(ops: GeometryOps, rooms: Array[String], frame: StringName, wa
 	for id: StringName in going:
 		var out: Array[String] = []
 		out.assign(going[id])
-		var members: Array[String] = SpaceNesting.members_of(ops.layout, id)
+		var members: Array[String] = SpaceRead.members_of(ops.layout, id)
 		var staying: Array[String] = []
 		staying.assign(members.filter(func(room: String) -> bool: return not room in out))
 		var before: Dictionary = ops.overlay.space_entry(str(id))
@@ -220,7 +220,7 @@ static func across(ops: GeometryOps, rooms: Array[String], frame: StringName, wa
 	# Into the space they go to, its own rooms standing where they stood.
 	var stacked: Dictionary = {}
 	if frame != MapLayout.WORLD:
-		var members: Array[String] = SpaceNesting.members_of(ops.layout, frame)
+		var members: Array[String] = SpaceRead.members_of(ops.layout, frame)
 		var joined: Array[String] = members.duplicate()
 		var joining: Array[String] = []
 		for room: String in rooms:

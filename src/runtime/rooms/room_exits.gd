@@ -632,7 +632,7 @@ static func keep_clear_of_ways(view: MapRoomView) -> void:
 		if anchor.is_empty():
 			continue
 		if anchor.has("ground_route"):
-			view.kept_clear.append_array(RoomLayout.route_kept(anchor))
+			view.kept_clear.append_array(RoomSpots.route_kept(anchor))
 			continue
 		if not anchor.has("way") or WayShape.arrow_only(anchor):
 			continue
@@ -641,7 +641,7 @@ static func keep_clear_of_ways(view: MapRoomView) -> void:
 const GROWN: StringName = &"grown_models"
 
 static func grown_models(layout: MapLayout) -> Array[StringName]:
-	var ids: Array[StringName] = SpaceNesting.space_ids(layout)
+	var ids: Array[StringName] = SpaceRead.space_ids(layout)
 	var kept: Dictionary = layout.get_meta(GROWN, {})
 	if int(kept.get("count", -1)) == ids.size():
 		return kept["spaces"]
@@ -677,7 +677,7 @@ static func stair_hole(view: MapRoomView) -> Rect2:
 		return Rect2()
 	if WayModel.is_way(view, "down"):
 		return Rect2()
-	return RoomLayout.hole_rect(anchor)
+	return RoomSpots.hole_rect(anchor)
 
 static func set_exit_labels_visible(view: MapRoomView, value: bool) -> void:
 	for label: Label3D in view.exit_labels: label.visible = value

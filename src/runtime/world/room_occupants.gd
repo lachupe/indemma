@@ -43,7 +43,7 @@ const WALL_MARGIN: float = 1.0
 
 ## The places on the floor the crowd is spread over (floor_spots()), all in room units at a room's
 ## full size and times room_scale in a smaller one: a lattice this far apart, no nearer the player
-## than a keeper stands (RoomLayout.KEEPER_NEAREST), and seen: from the eyes, within EYES_LIMIT of
+## than a keeper stands (RoomSpots.KEEPER_NEAREST), and seen: from the eyes, within EYES_LIMIT of
 ## where they look less half a body's breadth, so that nobody is cut by the edge of the view (the
 ## first-person camera shows about 0.86 either side at 16:10); on the map, within MAP_LIMIT of the way
 ## the player faces and at least MAP_AHEAD ahead of them, and off CAMERA_SHADOW of the camera's side
@@ -204,7 +204,7 @@ func _notification(what: int) -> void:
 
 var anchor := Vector3.ZERO
 ## Where characters with a role keep to in this room -- a guildmaster, a shopkeeper -- by role,
-## in world space. With none set, everybody stands in the ring. See RoomLayout.ROLES.
+## in world space. With none set, everybody stands in the ring. See RoomSpots.ROLES.
 var role_spots: Dictionary = {}
 ## The room's spot for the player's group (the overlay's `spot:group`, set_spots()). The room's middle unless a
 ## hand placed it; only a hand's is stood at (group_anchored), the group's players round it (party_places()).
@@ -593,7 +593,7 @@ const WALKER_LINES: Array[String] = ["strolling", "wandering", "wanders", "walks
 ## The role whose spot `id` stands on, or "" (FIX.186): one figure to a spot. Its name's word gives the role
 ## (KeeperRoles.role_of()); one whose room line says it walks about keeps none; of several for one point (an inn's
 ## innkeeper and shopkeeper roles share theirs, NotableMobs.SHARED_ROLES) the one whose name says the role itself
-## ("innkeeper", RoomLayout.ROLES or a role remembered) goes before one with only a trade word ("merchant"), and
+## ("innkeeper", RoomSpots.ROLES or a role remembered) goes before one with only a trade word ("merchant"), and
 ## then the first in MUME's order. The rest stand with everyone else. A rider and the player's own mount hold none.
 func spot_role(id: int, mob: Dictionary) -> String:
 	var role: String = KeeperRoles.role_of(RoomChars.bare_name(mob))
@@ -626,7 +626,7 @@ static func keeper_rank(mob: Dictionary, role: String) -> int:
 	for phrase: String in WALKER_LINES:
 		if phrase in line:
 			return -1
-	var words: PackedStringArray = RoomLayout.name_words(RoomChars.bare_name(mob))
+	var words: PackedStringArray = RoomSpots.name_words(RoomChars.bare_name(mob))
 	if role in words or KeeperRoles.known_role(words) == role:
 		return 2
 	return 1

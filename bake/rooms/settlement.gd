@@ -9,7 +9,7 @@ const SETTLED_ICONS: Array[String] = ["town", "village"]
 
 static func settled(layout: MapLayout, cell: Vector3i, frame: StringName = MapLayout.WORLD) -> bool:
 	var city: int = 0
-	var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+	var claims: Dictionary = SpaceRead.footprints(layout, frame)
 	for dx: int in range(-REACH, REACH + 1):
 		for dy: int in range(-REACH, REACH + 1):
 			var near := Vector3i(cell.x + dx, cell.y + dy, cell.z)

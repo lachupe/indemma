@@ -34,7 +34,7 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 	var listed: Array = (after.get("rooms" if own_list else "add", []) as Array).duplicate()
 	var removed: Array = (after.get("remove", []) as Array).duplicate()
 	for room: String in leaving:
-		var key: String = SpaceNesting.key_of(ops.layout, room)
+		var key: String = SpaceRead.key_of(ops.layout, room)
 		removed.erase(key)
 		if not named.has(room) and not key in listed:
 			listed.append(key)
@@ -45,7 +45,7 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 		after["remove"] = removed
 	if not OverlayIO.same(before, after):
 		spaces_changed[parent] = [before, after]
-	var members: Array[String] = SpaceNesting.members_of(ops.layout, parent)
+	var members: Array[String] = SpaceRead.members_of(ops.layout, parent)
 	for room: String in leaving:
 		if not room in members:
 			members.append(room)
@@ -63,7 +63,7 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 			for dx: int in range(-4, 5):
 				var cell: Vector3i = near + Vector3i(dx, dy, 0)
 				var free: bool = not chosen.has(cell) and OpsOccupancy.authoring_rooms(ops, parent, cell).all(func(other: Variant) -> bool: return str(other) in leaving)
-				var claim: Variant = SpaceNesting.footprints(ops.layout, parent).get(cell)
+				var claim: Variant = SpaceRead.footprints(ops.layout, parent).get(cell)
 				free = free and (claim == null or (going and claim == id))
 				var distance: float = Vector2(drawn.x / Grid.SIZE - cell.x, -drawn.z / Grid.SIZE - cell.y).length()
 				if free and distance < best_distance:
@@ -132,7 +132,7 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 		var front: Dictionary = front_of(ops, way, held, stored)
 		SpaceSchema.move_front(after, str(front["key"]), str(front["into"]))
 	for room: String in group:
-		var key: String = SpaceNesting.key_of(ops.layout, room)
+		var key: String = SpaceRead.key_of(ops.layout, room)
 		removed.erase(key)
 		if not key in keys:
 			keys.append(key)
@@ -150,7 +150,7 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 	var label: String = "Put %s into %s" % [ops.label_of(group), ops.space_name(id)]
 	if not whole.is_empty():
 		label += ", %s nested in it whole by the room it is entered from" % ", ".join(whole)
-	var staying: Array[String] = SpaceNesting.members_of(ops.layout, id)
+	var staying: Array[String] = SpaceRead.members_of(ops.layout, id)
 	var joined: Array[String] = staying.duplicate()
 	for room: String in group:
 		if not room in joined:
@@ -200,13 +200,13 @@ static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: EditSe
 	return best
 
 static func front_of(ops: GeometryOps, way: Array, held: Dictionary = {}, base: Variant = null) -> Dictionary:
-	var front: Dictionary = {"key": SpaceIds.way_key(SpaceNesting.key_of(ops.layout, str(way[0])), str(way[1])), "into": ""}
+	var front: Dictionary = {"key": SpaceIds.way_key(SpaceRead.key_of(ops.layout, str(way[0])), str(way[1])), "into": ""}
 	if base is Vector3i and not held.is_empty():
 		var ordered: Array = held.keys()
 		ordered.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 		var cell_of: Callable = func(room: String) -> Variant: return ops.layout.mmapper_cell(room) if ops.layout.rooms.has(room) else null
 		if SpaceIds.way_into(ExitRule.of_room(ops.layout.rooms, str(way[0]), str(way[1])), held, ordered, base, cell_of) != str(way[2]):
-			front["into"] = SpaceNesting.key_of(ops.layout, str(way[2]))
+			front["into"] = SpaceRead.key_of(ops.layout, str(way[2]))
 	return front
 
 static func put_front(entry: Dictionary, front: Dictionary) -> void:
@@ -256,7 +256,7 @@ static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: EditSele
 	for id: StringName in by_space:
 		var leaving: Array[String] = []
 		leaving.assign(by_space[id])
-		var members: Array[String] = SpaceNesting.members_of(ops.layout, id)
+		var members: Array[String] = SpaceRead.members_of(ops.layout, id)
 		var whole: bool = leaving.size() >= members.size()
 		var before: Dictionary = ops.overlay.space_entry(str(id))
 		var after: Dictionary = dissolved(ops, id)
@@ -275,7 +275,7 @@ static func without_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, l
 	var after: Dictionary = entry.duplicate(true)
 	var own_list: bool = after.has("rooms") or not ops.layout.derived.has(id)
 	for room: String in leaving:
-		var key: String = SpaceNesting.key_of(ops.layout, room)
+		var key: String = SpaceRead.key_of(ops.layout, room)
 		if own_list:
 			var listed: Array = (after.get("rooms", layout_keys(ops, id)) as Array).duplicate()
 			listed.erase(key)
@@ -297,7 +297,7 @@ static func with_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, join
 	var keys: Array = (after.get("rooms", layout_keys(ops, id)) as Array).duplicate() if own_list else (after.get("add", []) as Array).duplicate()
 	var removed: Array = (after.get("remove", []) as Array).duplicate()
 	for room: String in joining:
-		var key: String = SpaceNesting.key_of(ops.layout, room)
+		var key: String = SpaceRead.key_of(ops.layout, room)
 		removed.erase(key)
 		if not key in keys:
 			keys.append(key)
@@ -328,8 +328,8 @@ static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel
 	if nested_in(ops, id, gone):
 		return GeometryOps.refused(&"not_in_frame", "%s stands inside %s; merge the other way round (smerge %s %s)." % [
 			ops.space_name(id), ops.space_name(gone), gone, id], [id, gone], sel)
-	var staying: Array[String] = SpaceNesting.members_of(ops.layout, id)
-	var joining: Array[String] = SpaceNesting.members_of(ops.layout, gone)
+	var staying: Array[String] = SpaceRead.members_of(ops.layout, id)
+	var joining: Array[String] = SpaceRead.members_of(ops.layout, gone)
 	var joined: Array[String] = staying.duplicate()
 	for room: String in joining:
 		if not room in joined:
@@ -381,7 +381,7 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 		return GeometryOps.refused(&"not_in_frame", "%s is in no space; snew makes rooms of the world a space." % ops.label_of(group), group, sel)
 	if ops.layout.is_group(old):
 		return GeometryOps.refused(&"invalid_value", "%s is a group, which has no frame to split; snew makes the rooms a space." % ops.space_name(old), [old], sel)
-	var members: Array[String] = SpaceNesting.members_of(ops.layout, old)
+	var members: Array[String] = SpaceRead.members_of(ops.layout, old)
 	if group.size() >= members.size():
 		return GeometryOps.refused(&"invalid_value", "that is every room of %s; sname renames it." % ops.space_name(old), [old], sel)
 	var held: Dictionary[String, bool] = {}
@@ -394,7 +394,7 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else LayoutPlacement.most_common(names)
 	var keys: Array = []
 	for room: String in group:
-		keys.append(SpaceNesting.key_of(ops.layout, room))
+		keys.append(SpaceRead.key_of(ops.layout, room))
 	var record: Dictionary = ops.layout.space(old)
 	var family: String = str(record.get("family", EDITOR_FAMILY))
 	var entry: Dictionary = {"rooms": keys, "family": family if not family.is_empty() else EDITOR_FAMILY, "origin": "hand", "name": title,
@@ -478,7 +478,7 @@ static func pin_others(ops: GeometryOps, id: StringName, before: Array[String], 
 
 static func reparent(ops: GeometryOps, rooms: Array[String], to: StringName, spaces_changed: Dictionary[StringName, Array]) -> void:
 	for room: String in rooms:
-		for space: StringName in SpaceNesting.fronts_from(ops.layout, room):
+		for space: StringName in SpaceRead.fronts_from(ops.layout, room):
 			if space == to:
 				continue
 			var before: Dictionary = spaces_changed[space][0] if spaces_changed.has(space) else ops.overlay.space_entry(str(space))
@@ -490,8 +490,8 @@ static func reparent(ops: GeometryOps, rooms: Array[String], to: StringName, spa
 
 static func layout_keys(ops: GeometryOps, id: StringName) -> Array:
 	var keys: Array = []
-	for room: String in SpaceNesting.members_of(ops.layout, id):
-		keys.append(SpaceNesting.key_of(ops.layout, room))
+	for room: String in SpaceRead.members_of(ops.layout, id):
+		keys.append(SpaceRead.key_of(ops.layout, room))
 	return keys
 
 const EDITOR_FAMILY: String = "space"
@@ -519,7 +519,7 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else LayoutPlacement.most_common(names)
 	var keys: Array = []
 	for room: String in group:
-		keys.append(SpaceNesting.key_of(ops.layout, room))
+		keys.append(SpaceRead.key_of(ops.layout, room))
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "origin": "hand", "name": title, "evidence": "made in the editor from %d rooms" % group.size()}
 	var id: StringName = minted_id(ops, title)
 	var parent: StringName = derived_parent(ops, held)
@@ -572,7 +572,7 @@ static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, 
 		return GeometryOps.refused(&"not_in_frame", "no room of their frame leads into them, so no cell of it is theirs to squash into; snew makes them a space of their own, hidden where no way leads in.", group, sel)
 	var keys: Array = []
 	for room: String in group:
-		keys.append(SpaceNesting.key_of(ops.layout, room))
+		keys.append(SpaceRead.key_of(ops.layout, room))
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else str(ops.catalogue.rooms[first]["name"])
 	var id: StringName = minted_id(ops, title)
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "display": "miniature", "origin": "hand", "name": title,
@@ -608,7 +608,7 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 		return GeometryOps.refused(&"not_in_frame", "%s has no way across into %s, which would be the way into its front." % [ops.label_of([host]), ops.label_of(rest)], [host], sel)
 	var keys: Array = []
 	for room: String in rest:
-		keys.append(SpaceNesting.key_of(ops.layout, room))
+		keys.append(SpaceRead.key_of(ops.layout, room))
 	var normal: Vector3i = Grid.OFFSETS[side]
 	var size: Vector2 = Vector2(Grid.SIZE, GeometryOps.FRONT_DEPTH) if normal.x == 0 else Vector2(GeometryOps.FRONT_DEPTH, Grid.SIZE)
 	var centre: Vector3 = ops.centre_now(host)

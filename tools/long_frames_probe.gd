@@ -407,7 +407,7 @@ func visit(place: String, round: int) -> void:
 		await step(place, "away", id)
 	for index: int in range(60):
 		await frame(place, "after", "")
-	end_stats(place, round, SpaceNesting.members_of(layout, space).size())
+	end_stats(place, round, SpaceRead.members_of(layout, space).size())
 
 func begin_stats() -> void:
 	times = []
@@ -544,7 +544,7 @@ func choose_inside(here: String, visits: Dictionary[String, int], space: StringN
 				continue
 			# In the place, or in a space of it (a house of the town).
 			var at: StringName = layout.space_of(target)
-			if at != space and not SpaceNesting.within(layout, at, space):
+			if at != space and not SpaceRead.within(layout, at, space):
 				continue
 			var count: int = int(visits.get(target, 0))
 			if count < least:

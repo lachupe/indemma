@@ -533,7 +533,7 @@ func map_checks() -> void:
 		check(camera_off() < 0.05, "but is a second after: %.3f" % camera_off())
 
 	var rooms: Array[String] = ["117079"]
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if layout.miniature_space(space) and layout.miniature_space(layout.parent_of(space)):
 			rooms.append(SpaceEntries.front_into(layout.space(space)))
 	var wrong: PackedStringArray = []
@@ -557,10 +557,10 @@ func map_checks() -> void:
 	app = null
 
 func jump_into_miniature(layout: MapLayout) -> Array[String]:
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(space) or layout.parent_of(space) != MapLayout.WORLD:
 			continue
-		for member: String in SpaceNesting.members_of(layout, space):
+		for member: String in SpaceRead.members_of(layout, space):
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
 				for target: Variant in ExitRule.of_room(app.catalogue.rooms, member, direction):
 					var outside: String = str(target)

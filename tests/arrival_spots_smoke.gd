@@ -7,9 +7,9 @@ extends "res://tests/test_support.gd"
 #   - a plate's centre is measured from the room's middle, the centre of its rectangle (the bake's `middle`), never from the integer
 #     cell: a room put between cells reads its plate where the bake laid it (RoomGround.plate_from());
 #   - a stand spot keeps off the floor a way takes even where its plate is too small to hold it clear: then off the plate
-#     (RoomLayout.clear_of_ways());
+#     (RoomSpots.clear_of_ways());
 #   - a hand's stair model, laid up to GroundWays.MODEL_WIDEST wide, keeps that much floor clear, not a plain piece's width
-#     (RoomLayout.route_kept());
+#     (RoomSpots.route_kept());
 #   - a body walking in stands on the plate and off the ways' floor where the land it walked to drops off the floor (RoomArea.walked_in()).
 
 var failed: bool = false
@@ -31,14 +31,14 @@ func run() -> void:
 	# A plate of radius 1 with a way standing at its middle: no clear spot on it, so the nearest clear one of the room.
 	var small: Dictionary = RoomGround.plate_from({"rim": rim.map(func(_r: Variant) -> float: return 1.0), "c": [0.0, 0.0]}, Vector2.ZERO)
 	var kept: Array[Rect2] = [Rect2(-1.0, -1.0, 2.0, 2.0)]
-	var clear: Vector2 = RoomLayout.clear_of_ways(Vector2.ZERO, small, kept)
-	check(RoomLayout.spot_clear(clear, kept), "A plate too small for a clear spot: the spot keeps off the way's floor, at %s" % clear)
+	var clear: Vector2 = RoomSpots.clear_of_ways(Vector2.ZERO, small, kept)
+	check(RoomSpots.spot_clear(clear, kept), "A plate too small for a clear spot: the spot keeps off the way's floor, at %s" % clear)
 	check(clear.length() < Grid.SIZE * 0.5, "and stays in the room: %s" % clear)
 
 	# A way over the ground across the room's middle, east to west: a plain piece's floor, and a hand's model's.
 	var route := PackedVector3Array([Vector3(-6.0, 0.0, 0.0), Vector3(6.0, 0.0, 0.0)])
-	var narrow: Array[Rect2] = RoomLayout.route_kept({"ground_route": route, "ground_way": {}})
-	var wide: Array[Rect2] = RoomLayout.route_kept({"ground_route": route, "ground_way": {"model": "stair_marble"}})
+	var narrow: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {}})
+	var wide: Array[Rect2] = RoomSpots.route_kept({"ground_route": route, "ground_way": {"model": "stair_marble"}})
 	check(narrow.size() == 1 and narrow[0].size.y < GroundWays.MODEL_WIDEST, "A plain piece keeps its own width clear: %s" % [narrow])
 	check(wide.size() == 1 and wide[0].size.y >= GroundWays.MODEL_WIDEST, "A hand's stair model keeps its widest clear: %s" % [wide])
 
@@ -48,7 +48,7 @@ func run() -> void:
 	check(away.is_equal_approx(Vector3(0.0, 0.0, -3.0)), "With no land holding it and no way, it stands where it walked: %s" % away)
 	var places: Dictionary = {"exit:up": {"at": [0.0, 0.0], "facing": 0.0}}
 	var walked: Vector3 = RoomArea.walked_in(null, places, "1", Vector3(0.0, 0.0, -0.5))
-	check(RoomLayout.spot_clear(Vector2(walked.x, -walked.z), RoomLayout.ways_kept(places, ["up", "down"])),
+	check(RoomSpots.spot_clear(Vector2(walked.x, -walked.z), RoomSpots.ways_kept(places, ["up", "down"])),
 		"A body walking in onto a way's floor stops off it: %s" % walked)
 
 	# A way down to a room beside, whose way up leads elsewhere and whose north side leads back (MAPEDIT.924: 4732 down to

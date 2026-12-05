@@ -71,7 +71,7 @@ func find_rooms() -> void:
 		var layout: MapLayout = ports.map.catalogue().layout
 		for space: StringName in SpaceNames.find(layout, query, true).slice(0, 10):
 			var room: String = str(layout.front_way(space).get("to", ""))
-			var members: Array[String] = SpaceNesting.members_of(layout, space)
+			var members: Array[String] = SpaceRead.members_of(layout, space)
 			if not room in members:
 				room = members[0] if not members.is_empty() else ""
 			if not room.is_empty() and ports.map.catalogue().mapped(room):

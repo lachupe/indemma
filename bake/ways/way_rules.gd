@@ -1084,7 +1084,7 @@ static func max_radius(plate: Dictionary) -> float:
 static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var moved: Dictionary = placed.duplicate()
 	moved["at"] = [spot.x, spot.y]
-	var cut: Rect2 = RoomLayout.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
+	var cut: Rect2 = RoomSpots.hole_rect(moved).grow(WayShape.OPENING_MARGIN)
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
 static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, room: float, half: float) -> Variant:

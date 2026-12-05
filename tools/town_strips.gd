@@ -29,7 +29,7 @@ func go() -> void:
 		if rect.end.x < x0 - 1 or rect.position.x > x1 + 1 or rect.end.y < y0 - 1 or rect.position.y > y1 + 1:
 			continue
 		rects.append({"who": id, "rect": rect})
-	for claim: Dictionary in SpaceNesting.claim_rects(L, frame):
+	for claim: Dictionary in SpaceRead.claim_rects(L, frame):
 		if int(claim["level"]) == 0:
 			rects.append({"who": "space " + str(claim["space"]), "rect": claim["rect"]})
 	var partial := 0
@@ -74,7 +74,7 @@ func go() -> void:
 			if wa.begins_with("space ") != wb.begins_with("space "):
 				var room := wb if wa.begins_with("space ") else wa
 				var space := StringName((wa if wa.begins_with("space ") else wb).substr(6))
-				if SpaceNesting.within(L, L.space_of(room), space):
+				if SpaceRead.within(L, L.space_of(room), space):
 					continue
 			if not wa.begins_with("space ") and not wb.begins_with("space ") and L.space_of(wa) == L.space_of(wb) \
 					and str(L.space_of(wa)) != str(frame):

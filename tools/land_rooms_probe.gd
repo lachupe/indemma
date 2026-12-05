@@ -31,7 +31,7 @@ func run() -> void:
 	var built_bad: int = 0
 	var worst_built: float = 0.0
 	var not_baked: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(id) or not LayoutLand.land_rooms(layout, id):
 			continue
 		spaces += 1

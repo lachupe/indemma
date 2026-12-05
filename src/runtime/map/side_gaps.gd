@@ -16,7 +16,7 @@ static func runs(layout: MapLayout, id: String, side: int, visible: Callable = C
 	cuts.sort()
 	var frame: StringName = layout.frame_of(id)
 	var level: int = layout.storey_of(id)
-	var footprints: Dictionary = SpaceNesting.footprints(layout, frame)
+	var footprints: Dictionary = SpaceRead.footprints(layout, frame)
 	var candidates: Array[String] = []
 	for k: int in range(cuts.size() - 1):
 		var mid: float = (cuts[k] + cuts[k + 1]) * 0.5

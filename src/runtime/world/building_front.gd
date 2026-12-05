@@ -181,7 +181,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	root.add_icon(shown_of(shown, front))
 	if not root.icon.earthen and stand(root, front, origin):
 		ModelFooting.seat(root, origin, root.look())
-		if SpaceNesting.house_model(root.catalogue.layout, StringName(str(root.space))):
+		if SpaceRead.house_model(root.catalogue.layout, StringName(str(root.space))):
 			HouseDoor.adopt(root.catalogue, root.icon, str(root.entry.get("room", "")), str(root.entry.get("dir", "")))
 		return true
 	root.remove_child(root.icon)
@@ -234,7 +234,7 @@ static func dial_class_of(root: LocalSpaceRoot) -> int:
 	var outside: String = root.outside_room()
 	var scaled: bool = not outside.is_empty() and root.catalogue.layout.scale_of(outside) < 0.999
 	var front: Dictionary = of(root.entry)
-	return dial_class(str(front.get("piece", "")), SpaceNesting.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
+	return dial_class(str(front.get("piece", "")), SpaceRead.house_model(root.catalogue.layout, root.space), root.icon.earthen, scaled)
 
 ## Puts `root`'s model on the dial where dial_class_of() says it is a STRUCTURE: its transform as stood and its door's foot, the middle
 ## of its front (-Z, PortalIcon.place_model()) at its base, which the land laid to the door's floor meets at every size.

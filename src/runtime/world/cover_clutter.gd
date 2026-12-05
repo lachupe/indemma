@@ -334,7 +334,7 @@ func cell_open(window: MapWindow, cell: Vector2i) -> Array:
 	# The piece of a space whose footprint claims the cell (an entrance set between two rooms: FIX.566, the farm by 117432): nothing grows
 	# through its floor where the land runs on under it.
 	if not _claims_read:
-		_claims = SpaceNesting.footprints(layout, MapLayout.WORLD)
+		_claims = SpaceRead.footprints(layout, MapLayout.WORLD)
 		_claims_read = true
 	var feet: Array[Rect2] = []
 	if _claims.has(at):

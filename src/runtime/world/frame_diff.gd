@@ -80,9 +80,9 @@ static func changed_frames(old_layout: MapLayout, new_layout: MapLayout, old_ove
 		for id: String in spaces:
 			add_way_out(layout, StringName(id), found)
 		# And the spaces standing in a space that changed.
-		for id: StringName in SpaceNesting.space_ids(layout):
+		for id: StringName in SpaceRead.space_ids(layout):
 			for other: String in spaces:
-				if SpaceNesting.within(layout, id, StringName(other)):
+				if SpaceRead.within(layout, id, StringName(other)):
 					add_way_out(layout, id, found)
 					break
 	var frames: Array[StringName] = []

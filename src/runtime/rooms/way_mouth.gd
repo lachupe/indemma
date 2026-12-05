@@ -83,7 +83,7 @@ static func finish_of(anchor: Dictionary) -> String:
 
 ## Whether the opening is round (the ring and its stones): in natural rooms, and wherever the cave shell cut it (its ring is round).
 static func round_opening(anchor: Dictionary) -> bool:
-	return finish_of(anchor) == NATURAL or RoomLayout.baked(anchor)
+	return finish_of(anchor) == NATURAL or RoomSpots.baked(anchor)
 
 ## The ring variant of room `id`'s way `direction`.
 static func seed_of(id: String, direction: String) -> int:
@@ -160,7 +160,7 @@ static func opening(m: RoomWaysBuilder.Mesher, kind: String, material: String, l
 		tops = PackedFloat32Array()
 		tops.resize(outline.size())
 	# The cave shell cut this opening and lined it round (its record's shell_cut): its lining is the well.
-	if not RoomLayout.baked(anchor):
+	if not RoomSpots.baked(anchor):
 		well(m, cut, outline, tops, lining_stuff, floored)
 	for corners: Array[Vector3] in stones(outline, tops, cut.get_center(), int(anchor.get(SEED, 0))):
 		m.hexa(corners, "rock")

@@ -52,7 +52,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	var buildings := MapBuildings.new()
 	buildings.configure(catalogue, overlay)
 	var rows: Array[Dictionary] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or StringName(str(record.get("parent", ""))) != MapLayout.WORLD:
 			continue

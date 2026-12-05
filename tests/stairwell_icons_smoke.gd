@@ -47,7 +47,7 @@ func map_checks(map_path: String) -> void:
 	var vertical: int = 0
 	var banks: int = 0
 	var wrong: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(catalogue.layout):
+	for id: StringName in SpaceRead.space_ids(catalogue.layout):
 		var record: Dictionary = catalogue.layout.space(id)
 		if LocalSpaceRoot.vertical_of(catalogue.layout.front_way(id)).is_empty() or LayoutPlacement.door_only(record):
 			continue

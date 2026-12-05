@@ -138,7 +138,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 	# MOUTH: the plain entrances' ways down, and the Slag Pit.
 	# 518 Foothills (FIX.524): a mine shaft on a hill's slope, whose way down the user saw as a black square standing up.
 	var rooms: Array[String] = ["101262", "8551", "518"]
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		for entrance: Variant in layout.portals_of(space):
 			if str((entrance as Dictionary).get("by", "")) == "way" and str(entrance["dir"]) == "down" and rooms.size() < 15 and not str(entrance["room"]) in rooms:
 				rooms.append(str(entrance["room"]))

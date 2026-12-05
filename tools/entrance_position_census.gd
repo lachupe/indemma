@@ -63,7 +63,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 	buildings.configure(catalogue, overlay)
 	var rows: Array[Dictionary] = []
 	var skipped: Dictionary = {}
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var display: String = str(record.get("display", ""))
 		if layout.miniature_space(id):

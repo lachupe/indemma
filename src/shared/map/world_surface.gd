@@ -323,7 +323,7 @@ func atop_floor(id: String) -> float:
 ##   water_marsh    by reach id: 1 where the reach is a marsh's (water.json `marsh`: most of its rooms a marsh's by their words,
 ##                  bake/marsh.py), drawn shallow and green (FEAT.93)
 ##   water_sea      by reach id: 1 where the reach is the sea's water (water.json `sea`: at the sea's level, water_bake.sea_reaches(),
-##                  FIX.271), drawn as the sea (SeaLevel.SEA_COLOUR, its calm waves), not as a lake
+##                  FIX.271), drawn as the sea (GroundKinds.SEA_COLOUR, its calm waves), not as a lake
 ##   water_chunks   Vector2i(column / WATER_CHUNK, row / WATER_CHUNK) -> the runs in that chunk, 4 ints each [row, first, length, reach],
 ##                  cut at the chunk's columns
 var water_levels: PackedFloat32Array = PackedFloat32Array()

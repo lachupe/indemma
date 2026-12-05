@@ -475,7 +475,7 @@ func miniatures(gate: String, inside: String) -> void:
 ## 2026-10-27: "Caves become instances"), and a miniature stays one only where its rooms do not stand on their own cells.
 func world_miniature() -> Array:
 	var layout: MapLayout = app.catalogue.layout
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not layout.miniature_space(space):
 			continue
 		var record: Dictionary = layout.space(space)
@@ -496,7 +496,7 @@ func storeys(gate: String) -> void:
 	# apart (MapWindow.key_storey()), not a storey of the world over the ground, kept under the ground's (FIX.211).
 	var pair: Array[String] = []
 	for space: StringName in [bree, MapLayout.WORLD]:
-		for id: String in (SpaceNesting.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
+		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:

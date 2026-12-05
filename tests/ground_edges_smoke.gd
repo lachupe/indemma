@@ -139,7 +139,7 @@ func real_map() -> void:
 		for cell: Vector3i in layout.cells_under(id):
 			if cell.z == 0:
 				cells[cell] = true
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	for cell: Vector3i in claimed:
 		if cell.z == 0:
 			cells[cell] = true
@@ -297,7 +297,7 @@ func check_foot_roads(catalogue: MapCatalogue) -> void:
 	var without: GroundRaster.Base = GroundRaster.build(input)["base"]
 	check(with_roads.mask == without.mask and with_roads.grounds == without.grounds and with_roads.offsets == without.offsets,
 		"The feet's roads change no mask, ground or offset byte")
-	var claimed: Dictionary = SpaceNesting.footprints(catalogue.layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(catalogue.layout, MapLayout.WORLD)
 	var changed: int = 0
 	var outside: Array[Vector2i] = []
 	for at: int in range(with_roads.roads.size()):

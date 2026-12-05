@@ -97,7 +97,7 @@ static func pocket(catalogue: MapCatalogue, found: Dictionary) -> Array[Vector2i
 	var frame: StringName = found["frame"]
 	var storey: int = TypedRead.int_of(found, "storey")
 	var at: Vector2 = found["middle"]
-	var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+	var claims: Dictionary = SpaceRead.footprints(layout, frame)
 	var reach: int = ceili(REACH)
 	for y: int in range(floori(at.y) - reach, ceili(at.y) + reach + 1):
 		for x: int in range(floori(at.x) - reach, ceili(at.x) + reach + 1):

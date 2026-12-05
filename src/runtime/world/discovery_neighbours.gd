@@ -47,7 +47,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 	for id: String in found:
 		if not map.rooms.has(id):
 			continue
-		var spaces: Array[StringName] = SpaceNesting.fronts_from(layout, id)
+		var spaces: Array[StringName] = SpaceRead.fronts_from(layout, id)
 		var own: StringName = layout.space_of(id)
 		if own != MapLayout.WORLD and not spaces.has(own):
 			spaces.append(own)
@@ -60,7 +60,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 				near[inside_of] = true
 			var frames: Array[StringName] = [StringName(str(record.get("parent", MapLayout.WORLD))), layout.drawn_frame(space)]
 			for frame: StringName in frames:
-				var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+				var claims: Dictionary = SpaceRead.footprints(layout, frame)
 				for cell: Variant in claims:
 					if StringName(str(claims[cell])) != space:
 						continue

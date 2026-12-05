@@ -40,7 +40,7 @@ func take(kept: Dictionary, job: Dictionary) -> void:
 
 ## The rectangle of sea a room's water side seeds (FIX.69): a room's worth of it, `lip` past the side (SEA_LIP for a
 ## shore's sea edge, SEA_FRONT_LIP under a waterfront's face), in the window.
-static func sea_seed(rect: Rect2, side: String, lip: float = SeaLevel.SEA_LIP) -> Rect2:
+static func sea_seed(rect: Rect2, side: String, lip: float = GroundKinds.SEA_LIP) -> Rect2:
 	match side:
 		"east":
 			return Rect2(Vector2(rect.end.x + lip, rect.position.y), Vector2(InstanceSurround.TILE, rect.size.y))
@@ -96,7 +96,7 @@ func sea_at_world(x: float, z: float) -> Dictionary:
 	if sea_share(Vector2(local.x, local.z)) < 0.5:
 		return {}
 	var water: float = (surround.global_transform * Vector3(local.x, sea_y, local.z)).y
-	return {"ground_y": water - SeaLevel.SEA_FLOOR, "water_y": water}
+	return {"ground_y": water - GroundKinds.SEA_FLOOR, "water_y": water}
 
 ## A frame with a land (FEAT.231) has no instance sea (InstanceSurround drops it there): its water is the land's bodies (FrameLandFile).
 ## The body at the world's point (x, z): {ground_y (its level less the file's bed), water_y (its level)} in the world, {} on dry land or
@@ -117,4 +117,4 @@ func land_water_at(x: float, z: float) -> Dictionary:
 	if is_nan(height):
 		return {}
 	var water: float = (surround.body.global_transform * Vector3(local.x, height, local.z)).y
-	return {"ground_y": water - float(file.header.get("bed", SeaLevel.SEA_FLOOR)), "water_y": water}
+	return {"ground_y": water - float(file.header.get("bed", GroundKinds.SEA_FLOOR)), "water_y": water}

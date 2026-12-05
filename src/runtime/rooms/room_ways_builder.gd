@@ -73,7 +73,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	var key: String = "%s|%s|%s|%s|%s|%s|%s|%.2f,%.2f|%.2f|%s|%s" % [kind, direction, material, lining, family, kit, door, size.x, size.y,
 		WayShape.reach_of(anchor, direction), model, walled] \
 		+ ("|%s" % [anchor["lining_tops"]] if anchor.has("lining_tops") else "") \
-		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomLayout.baked(anchor), anchor.get(WayMouth.TOPS, ""),
+		+ "|%s|%d|%s|%s|%.2f" % [anchor[WayMouth.FINISH], anchor[WayMouth.SEED], RoomSpots.baked(anchor), anchor.get(WayMouth.TOPS, ""),
 			float(anchor.get(WayMouth.ARROW_Y, 0.0))]
 	if not _meshes.has(key):
 		var mesher := Mesher.new(kit, RoomCeiling.swatch(family) if kit else Vector2.ZERO)
@@ -287,7 +287,7 @@ static func head_room_for(view: MapRoomView, direction: String, anchor: Dictiona
 	if not Rect2(-half, -half, half * 2.0, half * 2.0).encloses(flat):
 		return false
 	var spots: Array[Vector2] = [Vector2.ZERO, Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]
-	for spot: String in RoomLayout.SPOTS:
+	for spot: String in RoomSpots.SPOTS:
 		if view.anchors.has("spot:" + spot):
 			var at: Vector3 = WayShape.point(view.anchors["spot:" + spot])
 			spots.append(Vector2(at.x, at.z))

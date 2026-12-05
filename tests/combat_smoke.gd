@@ -455,7 +455,7 @@ func crowd_checks() -> void:
 	for id: int in occupants.views:
 		var towards: Vector3 = occupants.stand_point(id, occupants.mob_of(id)) - viewer
 		towards.y = 0.0
-		check(towards.angle_to(eyes) <= RoomOccupants.EYES_LIMIT and towards.length() >= RoomLayout.KEEPER_NEAREST - 0.01,
+		check(towards.angle_to(eyes) <= RoomOccupants.EYES_LIMIT and towards.length() >= RoomSpots.KEEPER_NEAREST - 0.01,
 			"from the eyes %d is in view: %.2f rad off, %.1f away" % [id, towards.angle_to(eyes), towards.length()])
 	crowd_spread(occupants, "from the eyes", 5.0, 5.0)
 	var orcs: Array[float] = []

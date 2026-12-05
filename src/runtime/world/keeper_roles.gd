@@ -1,7 +1,7 @@
 class_name KeeperRoles
 extends RefCounted
 
-# Who keeps a role in a room (RoomLayout.ROLES): the words MUME gives its keepers and the names a feature has said keep one.
+# Who keeps a role in a room (RoomSpots.ROLES): the words MUME gives its keepers and the names a feature has said keep one.
 # Moved out of RoomLayout (ARCH.7): NotableMobs, the mob database and TradeState tell it the names, RoomOccupants asks it.
 
 ## What MUME calls its keepers, since hardly any says "guildmaster" or "shopkeeper": an armourer,
@@ -35,8 +35,8 @@ static var known_roles: Dictionary = {}
 ## table's Vig, the mob database's "old wise druid"); and then what MUME calls its keepers
 ## (ROLE_WORDS), unless the name says it is someone else there (NOT_KEEPERS).
 static func role_of(name: String) -> String:
-	var words: PackedStringArray = RoomLayout.name_words(name)
-	for role: String in RoomLayout.ROLES:
+	var words: PackedStringArray = RoomSpots.name_words(name)
+	for role: String in RoomSpots.ROLES:
 		if role in words:
 			return role
 	var known: String = known_role(words)
@@ -53,10 +53,10 @@ static func role_of(name: String) -> String:
 
 ## Says that a name keeps a role, from here on: `role` one of ROLES, or "" to take it back.
 static func remember(name: String, role: String) -> void:
-	var phrase: String = " ".join(RoomLayout.name_words(name))
+	var phrase: String = " ".join(RoomSpots.name_words(name))
 	if phrase.is_empty():
 		return
-	if role in RoomLayout.ROLES:
+	if role in RoomSpots.ROLES:
 		known_roles[phrase] = role
 	else:
 		known_roles.erase(phrase)
@@ -69,7 +69,7 @@ static func known_role(words: PackedStringArray) -> String:
 	var best_length: int = 0
 	for phrase: String in known_roles:
 		var wanted: PackedStringArray = phrase.split(" ", false)
-		var start: int = RoomLayout.phrase_at(words, wanted)
+		var start: int = RoomSpots.phrase_at(words, wanted)
 		if start < 0:
 			continue
 		if start < best_start or (start == best_start and wanted.size() > best_length):

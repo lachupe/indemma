@@ -104,7 +104,7 @@ static func relax_rooms(ops: GeometryOps, group: Array[String], box: Rect2, pins
 	for room: String in sorted:
 		if held.has(room):
 			continue
-		for id: StringName in SpaceNesting.fronts_from(ops.layout, room):
+		for id: StringName in SpaceRead.fronts_from(ops.layout, room):
 			if not OpsOccupancy.footprint_cells_now(ops, id).is_empty():
 				held[room] = true
 				anchors.append(room)

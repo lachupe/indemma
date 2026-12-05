@@ -1,7 +1,7 @@
 class_name StandClear
 extends RefCounted
 ## Where a body may stand in a built room: clear of everything drawn there that a body would stand in -- a way's stair model, a prop,
-## a bush or a fern of the dressing -- not only of the floor its ways take (RoomLayout.clear_of_ways()). The arrival probe
+## a bush or a fern of the dressing -- not only of the floor its ways take (RoomSpots.clear_of_ways()). The arrival probe
 ## (tools/arrival_spots_probe.gd) found bodies put into 16350's marble stair, a fern in 2733 and a bush in 5407. What stands there is
 ## read from what the room drew (its meshes' boxes, its dressing's placements), once a room, and a spot inside one is moved to the
 ## nearest clear point round it.

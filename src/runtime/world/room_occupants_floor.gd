@@ -189,7 +189,7 @@ static func spare_spots(occ: RoomOccupants, lattice: Array[Vector3]) -> PackedVe
 	for point: Vector3 in lattice:
 		var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 		var distance: float = towards.length()
-		if distance < RoomLayout.KEEPER_NEAREST * s or towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s:
+		if distance < RoomSpots.KEEPER_NEAREST * s or towards.dot(axis) < -RoomOccupants.SPARE_BEHIND * s:
 			continue
 		if not occ.eyes and distance < RoomOccupants.CAMERA_SHADOW_REACH * s and towards.angle_to(-occ.look) < RoomOccupants.CAMERA_SHADOW:
 			continue
@@ -214,7 +214,7 @@ static func seen(occ: RoomOccupants, point: Vector3) -> bool:
 	var s: float = occ.room_scale
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
 	var distance: float = towards.length()
-	if distance < RoomLayout.KEEPER_NEAREST * s:
+	if distance < RoomSpots.KEEPER_NEAREST * s:
 		return false
 	if occ.eyes:
 		return towards.angle_to(occ.look) <= RoomOccupants.EYES_LIMIT - atan2(RoomOccupants.BODY_HALF_WIDTH * s, distance)
@@ -231,7 +231,7 @@ const KEEPER_MAP_FAR: float = 7.0
 const KEEPER_MAP_SIDE: float = 3.5
 const KEEPER_MAP_NEAR: float = 4.0
 
-## Whether a keeper standing at `point` is seen as the room is looked at now (RoomLayout.keeper_spot()'s `seen`): no
+## Whether a keeper standing at `point` is seen as the room is looked at now (RoomSpots.keeper_spot()'s `seen`): no
 ## nearer the player than a keeper stands; from the eyes, as anyone else is (seen()); on the map, along the camera's look
 ## and not the way the player faces, beyond the player by MAP_AHEAD to KEEPER_MAP_FAR and within KEEPER_MAP_SIDE aside
 ## (the picture's upper middle) -- or, `at_anchor`, at his counter, anywhere in the map camera's picture
@@ -240,7 +240,7 @@ const KEEPER_MAP_NEAR: float = 4.0
 static func keeper_seen(occ: RoomOccupants, point: Vector3, at_anchor: bool = false) -> bool:
 	var s: float = occ.room_scale
 	var towards := Vector3(point.x - occ.viewer.x, 0.0, point.z - occ.viewer.z)
-	if towards.length() < RoomLayout.KEEPER_NEAREST * s:
+	if towards.length() < RoomSpots.KEEPER_NEAREST * s:
 		return false
 	if occ.eyes:
 		return seen(occ, point)
@@ -252,7 +252,7 @@ static func keeper_seen(occ: RoomOccupants, point: Vector3, at_anchor: bool = fa
 	return along >= RoomOccupants.MAP_AHEAD * s and along <= KEEPER_MAP_FAR * s \
 		and side <= KEEPER_MAP_SIDE * s
 
-## RoomLayout.keeper_spot()'s `seen` for the room as `occ` looks at it now (keeper_seen()).
+## RoomSpots.keeper_spot()'s `seen` for the room as `occ` looks at it now (keeper_seen()).
 static func keeper_seer(occ: RoomOccupants) -> Callable:
 	return func(point: Vector3, at_anchor: bool) -> bool: return keeper_seen(occ, point, at_anchor)
 

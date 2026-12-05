@@ -327,14 +327,14 @@ func loot_slot(view: Node3D, taken: Array[Vector3], order: int) -> Dictionary:
 	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["ahead"]) > float(b["ahead"]))
 	for candidate: Dictionary in candidates:
 		var point: Vector3 = candidate["position"]
-		if not RoomLayout.in_view(viewer, ahead, point):
+		if not RoomSpots.in_view(viewer, ahead, point):
 			continue
 		if view is MapRoomView and RoomExits.in_stairwell(view as MapRoomView, point, STAND_RADIUS):
 			continue
 		if not PropSlots.unoccupied(point, STAND_RADIUS, taken):
 			continue
 		return candidate
-	var far: Vector3 = RoomLayout.far_spot(viewer, ahead, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
+	var far: Vector3 = RoomSpots.far_spot(viewer, ahead, Rect2(-half, -half, Grid.SIZE, Grid.SIZE),
 		LOOT_SPACING * float(order))
 	var back: Vector3 = viewer - far
 	return {"position": Vector3(far.x, 0.0, far.z), "yaw": PropSlots.facing(back) if back.length() > 0.01 else 0.0}

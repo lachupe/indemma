@@ -1357,7 +1357,7 @@ func check_mask_cells() -> void:
 			if surface.contains(cell.x, cell.y):
 				expected[Vector2i(cell.x, cell.y)] = true
 	var on_land: Dictionary = {}
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var by_space: Dictionary = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:
@@ -1591,7 +1591,7 @@ func run() -> void:
 	check(down.has_node("Ground/Descent") and "down" in down.vertical_exits, "Down uses a separate below-floor stairwell")
 	var floor_mesh: ArrayMesh = down.get_node("Ground/TerrainSurface").mesh
 	var vertices: PackedVector3Array = floor_mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
-	var well: Vector2 = RoomLayout.hole_rect(down.anchors["exit:down"]).get_center()
+	var well: Vector2 = RoomSpots.hole_rect(down.anchors["exit:down"]).get_center()
 	var spanning: int = 0
 	for triangle: int in range(0, vertices.size(), 3):
 		var polygon := PackedVector2Array()

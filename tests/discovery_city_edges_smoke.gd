@@ -46,7 +46,7 @@ func find_case(map: MapCatalogue) -> Array:
 		if map.field(id, "terrain", "") != "CITY" or not map.drawn(id):
 			continue
 		var frame: StringName = layout.frame_of(id)
-		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
+		var claims: Dictionary = SpaceRead.footprints(layout, frame)
 		var exits: Dictionary = map.exits_of(id)
 		for side: int in range(4):
 			if MapPresentation.visible_exit(exits.get(Grid.SIDES[side], {})):
@@ -84,7 +84,7 @@ func run() -> void:
 	# Fornost as FIX.135 (1d2112b29) draws it: no footprint south of Guild Street, the guild a room of the town.
 	var fornost: StringName = layout.frame_of(GUILD_STREET)
 	var library_cell: Vector3i = layout.cell_of(GUILD_STREET) + Grid.OFFSETS[SOUTH]
-	check(SpaceNesting.footprints(layout, fornost).get(library_cell) == null and not layout.rooms_at(fornost, library_cell).is_empty(),
+	check(SpaceRead.footprints(layout, fornost).get(library_cell) == null and not layout.rooms_at(fornost, library_cell).is_empty(),
 		"Guild Street's south cell holds the library's rooms drawn in place, no footprint: %s" % [layout.rooms_at(fornost, library_cell)])
 	check(layout.frame_of(GUILD) == fornost, "The Guild of Warriors is a room of Fornost's frame (%s)" % [layout.frame_of(GUILD)])
 	policy.configure(map, {}, false)

@@ -96,7 +96,7 @@ func none_lost() -> void:
 		var room: String = str(item["room"])
 		still[room] = true
 		if not known.has(room):
-			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceNesting.key_of(layout, room)])
+			fresh.append("%s [%s]" % [OpsWhere.lost_line(ops, item), SpaceRead.key_of(layout, room)])
 	check(fresh.is_empty(), "no hand position of the shipped layers is newly lost: %d, %s" % [fresh.size(), "; ".join(fresh.slice(0, 10))])
 	var answered: PackedStringArray = []
 	for room: String in known:

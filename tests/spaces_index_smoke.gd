@@ -113,7 +113,7 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 		for portal: Dictionary in layout.portals_of(space):
 			held = held or holding.has(str(portal["room"]))
 		if not held and miniature and SpaceEntries.front_stair(record).is_empty():
-			for room: String in SpaceNesting.members_of(layout, space):
+			for room: String in SpaceRead.members_of(layout, space):
 				if holding.has(room):
 					held = true
 					break
@@ -171,7 +171,7 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 				var record: Dictionary = catalogue.layout.space(space)
 				var rooms: Array[String] = [SpaceEntries.front_room(record)]
 				if catalogue.layout.miniature_space(space):
-					rooms.append_array(SpaceNesting.members_of(catalogue.layout, space))
+					rooms.append_array(SpaceRead.members_of(catalogue.layout, space))
 				for room: String in rooms:
 					check(not window.views.has(room), "At %s the space %s waits after its room %s was built" % [here, space, room])
 			await process_frame

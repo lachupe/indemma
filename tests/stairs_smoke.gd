@@ -334,7 +334,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var drawn: Rect2 = rect
 	if not ruin:
 		if direction == "down":
-			drawn = drawn.merge(RoomLayout.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.REACH))
+			drawn = drawn.merge(RoomSpots.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.REACH))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	if not Rect2(-8, -8, 16, 16).grow(WayMouth.REACH if direction == "down" and not ruin else 0.0).encloses(flat):
@@ -373,7 +373,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var spots: Array[Vector2] = [Vector2.ZERO]
 	for offset: Vector2 in [Vector2(3, 0), Vector2(-3, 0), Vector2(0, 3), Vector2(0, -3)]:
 		spots.append(offset)
-	for spot: String in RoomLayout.SPOTS:
+	for spot: String in RoomSpots.SPOTS:
 		if view.anchors.has("spot:" + spot):
 			var at: Vector3 = WayShape.point(view.anchors["spot:" + spot])
 			spots.append(Vector2(at.x, at.z))
@@ -403,7 +403,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	if ruin:
 		pass
 	elif direction == "down":
-		var cut: Rect2 = RoomLayout.hole_rect(anchor)
+		var cut: Rect2 = RoomSpots.hole_rect(anchor)
 		var middle: Vector2 = cut.get_center()
 		var open: int = 0
 		for dir: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:

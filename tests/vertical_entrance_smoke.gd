@@ -137,7 +137,7 @@ func map_checks() -> void:
 	var layout: MapLayout = catalogue.layout
 	check_storeys_build_the_town(layout, catalogue, overlay)
 	var ids: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if SpaceEntries.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceEntries.front_room(record)) \
 				and SpaceEntries.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceEntries.front_into(record), "down" if SpaceEntries.front_stair(record) == "up" else "up"):
@@ -210,7 +210,7 @@ func map_checks() -> void:
 func check_storeys_build_the_town(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) -> void:
 	var cut_off: Array[String] = []
 	var towns: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if layout.miniature_space(id):
 			continue
 		var frame: StringName = id

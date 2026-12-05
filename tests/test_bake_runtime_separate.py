@@ -9,6 +9,8 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/room_spots.gd": "maths: spots in a room's frame (keeper, counter, far spot, kept way rects) and the keeper's name words",
+    "src/shared/map/space_claims_read.gd": "reader: a laid-out space's members, fronts, footprints, nesting and keys as the layout holds them",
     "src/shared/map/wall_kits.gd": "format: the wall and cave kit catalogue (pieces, leaves, pillars, tints, files)",
     "src/shared/map/height/ground_kinds.gd": "vocab and maths: ground kinds, their colours, cliff and span distances",
     "src/shared/map/prop_names.gd": "format: a prop name (kind:look@side) and the prop kinds of data/props/rules.json",

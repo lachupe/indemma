@@ -112,7 +112,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Ma
 	if display == "miniature":
 		transform = to_parent * map.layout.frame_transform(id)
 		levels = Vector2i.ONE * int(record.get("front_level", 0))
-		wanted = SpaceNesting.members_at(map.layout, id, levels.x)
+		wanted = SpaceRead.members_at(map.layout, id, levels.x)
 		wanted = wanted.filter(func(room: String) -> bool: return map.drawn(room))
 		natural = NaturalSpace.of(map, record, record.get("members", wanted))
 		var delving: bool = RectIndex.delving(record)
@@ -182,7 +182,7 @@ static func ship_seat(map: MapCatalogue, visuals: MapOverlay, id: StringName) ->
 	if parent != MapLayout.WORLD and not front_room.is_empty():
 		sea = SeaLevel.sea_level(map, parent, RectIndex.authored_cell(layout, front_room).z, visuals)
 	if is_nan(sea) and not front_room.is_empty():
-		sea = RectIndex.room_transform(layout, front_room, parent, Vector3i.ZERO).origin.y - SeaLevel.SEA_DROP
+		sea = RectIndex.room_transform(layout, front_room, parent, Vector3i.ZERO).origin.y - GroundKinds.SEA_DROP
 	return sea - footing if not is_nan(sea) else 0.0
 
 const SIDE_DOOR_SPOT: float = 5.5
@@ -303,7 +303,7 @@ func under_rock() -> bool:
 
 
 func cap_refused() -> bool:
-	if natural or SpaceNesting.house_model(catalogue.layout, StringName(str(record.get("id", "")))):
+	if natural or SpaceRead.house_model(catalogue.layout, StringName(str(record.get("id", "")))):
 		return not natural
 	return in_town() and not words_say_rock()
 
@@ -459,7 +459,7 @@ func cap_door(id: String, side: int, edge: Dictionary) -> bool:
 		return false
 	var layout: MapLayout = catalogue.layout
 	for target: Variant in catalogue.exits_of(id).get(BakedRooms.SIDES[side], {}).get("outgoing", []):
-		if catalogue.rooms.has(str(target)) and not SpaceNesting.within(layout, layout.space_of(str(target)), space):
+		if catalogue.rooms.has(str(target)) and not SpaceRead.within(layout, layout.space_of(str(target)), space):
 			return true
 	return false
 
@@ -470,7 +470,7 @@ func cap_massif(cells: Array[Vector2i], mouths: Array[Dictionary]) -> Array[Vect
 		return massif
 	var placed: Transform3D = layout.frame_transform(space)
 	var floor_height: float = cap_floor()
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var ahead := func(cell: Vector2i) -> int:
 		var most: int = -1 if not mouths.is_empty() else 0
 		for mouth: Dictionary in mouths:
@@ -553,9 +553,9 @@ func cap_parent_cell(placed: Transform3D, flat: Vector2i) -> Vector3i:
 func cap_cell(parent: StringName, there: Vector3i) -> String:
 	var layout: MapLayout = catalogue.layout
 	for room: Variant in layout.rooms_at(parent, there):
-		if not SpaceNesting.within(layout, layout.space_of(str(room)), space):
+		if not SpaceRead.within(layout, layout.space_of(str(room)), space):
 			return "room"
-	var claim: Variant = SpaceNesting.footprints(layout, parent).get(there)
+	var claim: Variant = SpaceRead.footprints(layout, parent).get(there)
 	if claim != null and StringName(str(claim)) != space:
 		return "taken"
 	if claim == null and not layout.cell_free(parent, there):
@@ -567,7 +567,7 @@ func cap_ground(parent: StringName, there: Vector3i, standing: String, own: bool
 	var storey: float = there.z * Grid.LEVEL_HEIGHT
 	if not own and standing == "room":
 		for room: Variant in layout.rooms_at(parent, there):
-			if not SpaceNesting.within(layout, layout.space_of(str(room)), space):
+			if not SpaceRead.within(layout, layout.space_of(str(room)), space):
 				return storey + layout.ground.room_floor(str(room))
 	if not own and parent == MapLayout.WORLD and layout.has_land():
 		return storey + layout.ground.at_cell(there)
@@ -672,7 +672,7 @@ func follow(current: String) -> void:
 	levels = shown
 	wanted.clear()
 	for level: int in range(shown.x, shown.y + 1):
-		wanted.append_array(SpaceNesting.members_at(layout, space, level))
+		wanted.append_array(SpaceRead.members_at(layout, space, level))
 	wanted = wanted.filter(func(id: String) -> bool: return catalogue.drawn(id))
 	for key: String in roofs:
 		remove_child(roofs[key])
@@ -838,7 +838,7 @@ func hides(id: String, current: String) -> bool:
 func under_shell(current: String) -> bool:
 	if shell == null or current.is_empty() or not catalogue.rooms.has(current):
 		return false
-	return SpaceNesting.within(catalogue.layout, catalogue.layout.space_of(current), space)
+	return SpaceRead.within(catalogue.layout, catalogue.layout.space_of(current), space)
 
 func add_lid_for(id: String) -> void:
 	var key: String = buildings.key_of(id) if buildings != null else ""
@@ -915,7 +915,7 @@ func build_ground() -> void:
 				high = high.max(Vector2(at.x, at.z))
 			holes.append(Rect2(low, high - low))
 	var blend: bool = display != "miniature" and GroundEdges.blends_with_land(layout, space)
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD) if blend else {}
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD) if blend else {}
 	var cells: Array[Vector3i] = []
 	if record.has("cells"):
 		cells.assign(record["cells"])
@@ -1048,7 +1048,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 	var seated: bool = false
 	if GroundEdges.blends_with_land(layout, space):
 		var level: float = float(record.get("land", 0.0)) + GROUND_DROP
-		var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+		var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 		for cell: Variant in claimed:
 			if seated or StringName(str(claimed[cell])) != space:
 				continue

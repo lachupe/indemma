@@ -897,7 +897,7 @@ func crossing() -> void:
 	# and drawn with it (FIX.211), so the first such way up (543 to 744, Above a Mine Entrance) switches nothing.
 	var pair: Array[String] = []
 	for space: StringName in [MapLayout.WORLD]:
-		for id: String in (SpaceNesting.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
+		for id: String in (SpaceRead.members_of(layout, space) if space != MapLayout.WORLD else catalogue.rooms.keys()):
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:

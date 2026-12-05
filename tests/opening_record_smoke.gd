@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # A way down's opening stands where the BAKE decided (FIX.518, FIX.606, FIX.795): the rules stand a way down of a room of the land where its
-# plate holds its opening outline (WayRules.fit_on_plate(): the record's `opening`, RoomLayout.hole_rect() grown by WayShape.OPENING_MARGIN,
+# plate holds its opening outline (WayRules.fit_on_plate(): the record's `opening`, RoomSpots.hole_rect() grown by WayShape.OPENING_MARGIN,
 # RoomGround.HOLE_MARGIN inside the rim, RoomGround.opening_on() the one check), and the game reads the record. A made-up plate: a spot the
 # plate holds is kept, one it does not is moved to the nearest that does (in its half of the room first); a plate too small holds it nowhere.
 

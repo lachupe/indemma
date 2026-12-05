@@ -112,7 +112,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 				var record: Dictionary = layout.space(space)
 				var level: Dictionary = record.get("level", {})
 				var cells: Array = []
-				var claims: Dictionary = SpaceNesting.footprints(layout, record.get("parent", MapLayout.WORLD))
+				var claims: Dictionary = SpaceRead.footprints(layout, record.get("parent", MapLayout.WORLD))
 				for cell: Variant in claims:
 					if claims[cell] == space:
 						cells.append([(cell as Vector3i).x, (cell as Vector3i).y, (cell as Vector3i).z])

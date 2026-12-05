@@ -17,7 +17,7 @@ static func eligible(layout: MapLayout, id: String) -> bool:
 		return false
 	if layout.rects.sizes.has(id) or layout.rects.centres.has(id) or layout.rects.scales.has(id):
 		return false
-	return SpaceNesting.fronts_from(layout, id).is_empty()
+	return SpaceRead.fronts_from(layout, id).is_empty()
 
 static func apply(layout: MapLayout, overlay: MapOverlay) -> void:
 	if overlay == null:

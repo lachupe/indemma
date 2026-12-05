@@ -187,7 +187,7 @@ func way_in_known(map: MapCatalogue, space: StringName) -> bool:
 		return TypedRead.arr(map.layout.space(space), "members").any(func(id: String) -> bool: return visited.has(id))
 	if not visited.has(from):
 		return false
-	if SpaceNesting.house_model(map.layout, space):
+	if SpaceRead.house_model(map.layout, space):
 		return true
 	var direction: String = str(front["dir"])
 	if direction.is_empty():
@@ -230,7 +230,7 @@ func hole_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 	var flanks: int = 0
 	for side: int in range(4):
 		var beyond: Vector3i = cell + Grid.OFFSETS[side]
-		var claimed: Variant = SpaceNesting.footprints(layout, frame).get(beyond)
+		var claimed: Variant = SpaceRead.footprints(layout, frame).get(beyond)
 		if claimed != null and space_drawn(map, StringName(str(claimed))):
 			flanks += 1
 			continue

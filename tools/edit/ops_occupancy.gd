@@ -40,7 +40,7 @@ static func moving_spaces(ops: GeometryOps) -> Array[StringName]:
 		found.append(id)
 	for room: String in ops._pending_rooms:
 		if ops.catalogue.rooms.has(room):
-			for id: StringName in SpaceNesting.fronts_from(ops.layout, room):
+			for id: StringName in SpaceRead.fronts_from(ops.layout, room):
 				if not id in found:
 					found.append(id)
 	return found
@@ -82,13 +82,13 @@ static func footprint_rect_now(ops: GeometryOps, id: StringName) -> Dictionary:
 
 ## The rectangles footprints take in a frame on a storey that share some area with `rect` (in cells of the frame)
 ## once the steps not laid out yet are, in the layout's order, each [space, the footprint's rectangle]: the layout's
-## claims (SpaceNesting.claim_rects()), a space whose footprint may move (moving_spaces()) at its rectangle now instead,
+## claims (SpaceRead.claim_rects()), a space whose footprint may move (moving_spaces()) at its rectangle now instead,
 ## one in its own rooms' cells by those whole cells as the layout claims them. A room may stand in a cell a footprint
 ## claims but outside its rectangle (R5b P3).
 static func footprints_over(ops: GeometryOps, frame: StringName, rect: Rect2, storey: int) -> Array:
 	var found: Array = []
 	var moving: Array[StringName] = moving_spaces(ops)
-	for entry: Dictionary in SpaceNesting.claim_rects(ops.layout, frame):
+	for entry: Dictionary in SpaceRead.claim_rects(ops.layout, frame):
 		var id: StringName = entry["space"]
 		if int(entry["level"]) != storey or (id in moving and not ops.layout.space(id).has("cells")):
 			continue
@@ -105,7 +105,7 @@ static func footprints_over(ops: GeometryOps, frame: StringName, rect: Rect2, st
 ## The space whose footprint takes a cell of a frame once the steps not laid out yet are, or &"".
 static func claim_now(ops: GeometryOps, frame: StringName, cell: Vector3i) -> StringName:
 	var moving: Array[StringName] = moving_spaces(ops)
-	var claimed: Variant = SpaceNesting.footprints(ops.layout, frame).get(cell)
+	var claimed: Variant = SpaceRead.footprints(ops.layout, frame).get(cell)
 	if claimed != null and not StringName(str(claimed)) in moving:
 		return StringName(str(claimed))
 	for id: StringName in moving:

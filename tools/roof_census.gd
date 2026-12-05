@@ -59,7 +59,7 @@ func _initialize() -> void:
 			why = "its group is sunk or under rock, or a stretch of street between two ways"
 		var cell: Vector3i = layout.cell_of(id)
 		rows[id] = {"name": str(catalogue.rooms[id].get("name", "")), "area": catalogue.field(id, "area", ""),
-			"key": SpaceNesting.key_of(layout, id), "terrain": catalogue.field(id, "terrain", ""), "mm": mm,
+			"key": SpaceRead.key_of(layout, id), "terrain": catalogue.field(id, "terrain", ""), "mm": mm,
 			"cell": [cell.x, cell.y, cell.z], "frame": str(layout.frame_of(id)), "space": str(layout.space_of(id)),
 			"group": str(layout.group_of(id)), "scale": layout.scale_of(id),
 			"sky": RoomSky.sky_of(catalogue, overlay, id), "look": RoomSky.look_sky_of(catalogue, overlay, id),

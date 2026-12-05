@@ -58,10 +58,10 @@ func run() -> void:
 	check(taken > 0 and taken < 20, "the rules' answer for a few spaces, found.json's for the other %d: %s" % [stored.entries.size() - taken, taken])
 	check(LayoutPipeline.fingerprint(area) == LayoutPipeline.fingerprint(computed), "laid out as the rules lay it out with the layer")
 	var different: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(computed.layout):
+	for id: StringName in SpaceRead.space_ids(computed.layout):
 		if var_to_str(Equivalence.without_scores(computed.layout.space(id))) != var_to_str(Equivalence.without_scores(area.layout.space(id))):
 			different.append(str(id))
-	check(different.is_empty() and SpaceNesting.space_ids(computed.layout) == SpaceNesting.space_ids(area.layout),
+	check(different.is_empty() and SpaceRead.space_ids(computed.layout) == SpaceRead.space_ids(area.layout),
 		"every space laid out is equal: %s" % [different.slice(0, 10)])
 	var now: Dictionary = computed.rules.entries.get(cave_id, {})
 	check(now.is_empty() or not SpaceRulesLoad.same_space(stored.entries[cave_id], now), "the open sky reaches the cave %s" % cave_id)

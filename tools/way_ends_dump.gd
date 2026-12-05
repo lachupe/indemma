@@ -89,7 +89,7 @@ static func row(direction: String, anchor: Dictionary) -> Dictionary:
 	if at.size() > 2:
 		out["h"] = snappedf(float(at[2]), 0.01)
 	if direction == "down" and anchor.has("way"):
-		out["opening"] = rect(RoomLayout.hole_rect(anchor))
+		out["opening"] = rect(RoomSpots.hole_rect(anchor))
 	var ground: Variant = anchor.get("ground_way")
 	if ground is Dictionary:
 		out["ground"] = {"piece": str((ground as Dictionary).get("piece", "")), "builder": str((ground as Dictionary).get("builder", ""))}

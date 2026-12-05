@@ -440,8 +440,8 @@ static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null
 	var group: StringName = layout.group_of(room)
 	if group != MapLayout.WORLD:
 		lines.append("In the group %s (%s): a room of %s, selected and moved with the group's %d rooms." % [layout.space(group).get("name", group), group,
-			"the world" if frame == MapLayout.WORLD else "that space", SpaceNesting.members_of(layout, group).size()])
-	for space: StringName in SpaceNesting.fronts_from(layout, room):
+			"the world" if frame == MapLayout.WORLD else "that space", SpaceRead.members_of(layout, group).size()])
+	for space: StringName in SpaceRead.fronts_from(layout, room):
 		var record: Dictionary = layout.space(space)
 		var way: String = SpaceEntries.front_stair(record)
 		lines.append("%s is entered from here, %s: %s." % [record["name"],
@@ -509,7 +509,7 @@ func check_file() -> void:
 			int(report["missing"]), ", ".join(PackedStringArray((report["rooms"] as Array).slice(0, 5)))])
 
 func show_item(room: String, item: String) -> void:
-	var is_place: bool = RoomLayout.is_place(item)
+	var is_place: bool = RoomSpots.is_place(item)
 	var data: Dictionary = editor.places(room).get(item, {}) if is_place else editor.item_of(room, item)
 	var holder: Node3D = editor.holder_for(room, item)
 	for control: Control in [pin_button, release_button, remove_button, replace_button]:

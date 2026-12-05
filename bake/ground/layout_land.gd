@@ -348,7 +348,7 @@ static func miniature_on_land(layout: MapLayout, space: StringName) -> bool:
 	while k < nested.size():
 		var here: StringName = nested[k]
 		k += 1
-		if not SpaceNesting.members_at(layout, here, int(layout.space(here).get("front_level", 0)) - 1).is_empty():
+		if not SpaceRead.members_at(layout, here, int(layout.space(here).get("front_level", 0)) - 1).is_empty():
 			return false
 		for other: StringName in SpaceNesting.nested_in(layout, here):
 			if not other in nested:
@@ -381,7 +381,7 @@ static func room_rects(layout: MapLayout, space: StringName) -> Array[Rect2]:
 		var here: StringName = nested[k]
 		k += 1
 		var placed: Transform3D = layout.frame_transform(here)
-		for id: String in SpaceNesting.members_of(layout, here):
+		for id: String in SpaceRead.members_of(layout, here):
 			if not layout.rooms.has(id):
 				continue
 			if layout.realised(id):
@@ -488,7 +488,7 @@ static func standing_miniatures(layout: MapLayout) -> Array[Dictionary]:
 	var rivers: Dictionary[String, bool] = {}
 	for river: String in layout.land.under:
 		rivers[str(layout.land.under[river][0])] = true
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		if not miniature_on_land(layout, space):
 			continue
 		var record: Dictionary = layout.space(space)

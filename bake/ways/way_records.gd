@@ -195,7 +195,7 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		var here := Vector2(float(at[0]), float(at[1]))
 		var footprint: Rect2 = WayShape.stairwell_rect(direction, place)
 		row["footprint_off"] = offsets(footprint, here)
-		row["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(WayShape.OPENING_MARGIN), here)
+		row["opening_off"] = offsets((RoomSpots.hole_rect(place) if direction == "down" else footprint).grow(WayShape.OPENING_MARGIN), here)
 		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return row

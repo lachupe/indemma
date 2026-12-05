@@ -239,7 +239,7 @@ func level_rooms(catalogue: MapCatalogue, in_frame: StringName, in_level: int) -
 
 static func space_rooms(layout: MapLayout, in_frame: StringName, in_level: int) -> PackedStringArray:
 	var found: PackedStringArray = []
-	for id: String in SpaceNesting.members_at(layout, in_frame, in_level):
+	for id: String in SpaceRead.members_at(layout, in_frame, in_level):
 		if not layout.deathtrap(id):
 			found.append(id)
 	return found
@@ -573,7 +573,7 @@ func fog_now(record: Dictionary, catalogue: MapCatalogue, detailed: Dictionary, 
 		var layout: MapLayout = catalogue.layout
 		for change: Array in policy.changes_since(since):
 			var id: String = change[2]
-			spaces.append_array(SpaceNesting.fronts_from(layout, id))
+			spaces.append_array(SpaceRead.fronts_from(layout, id))
 			if change[1] == "visit":
 				spaces.append(layout.frame_of(id))
 				if hidden.has(id):

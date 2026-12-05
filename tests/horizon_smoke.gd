@@ -155,7 +155,7 @@ func check_owned_footprint_no_hole(catalogue: MapCatalogue) -> void:
 	var layout: MapLayout = catalogue.layout
 	if layout.ground == null or not layout.ground.owns_any():
 		return
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var by_space: Dictionary = {}
 	for cell: Vector3i in claims:
 		if cell.z == 0:

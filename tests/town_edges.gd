@@ -70,7 +70,7 @@ static func features(map: MapCatalogue, members: Dictionary) -> Dictionary:
 				found["doors"] += 1
 			pieces = pieces or layout.beside(id, side).size() > 1
 		found["long"] += 1 if pieces else 0
-		var claims: Dictionary = SpaceNesting.footprints(layout, layout.frame_of(id))
+		var claims: Dictionary = SpaceRead.footprints(layout, layout.frame_of(id))
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(1.0), layout.cell_of(id).z):
 			var claim: Variant = claims.get(cell)
 			if claim != null and layout.miniature_space(StringName(str(claim))) and layout.space_of(id) != StringName(str(claim)):

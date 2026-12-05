@@ -32,7 +32,7 @@ const LINE: StringName = &"line"
 const MARK: StringName = &"mark"
 const WINDOW: StringName = &"window"
 const REQUEST: StringName = &"request"
-## The keepers' roles (RoomLayout.ROLES), and for the two whose verb opens a window: the verb's id, its word, its
+## The keepers' roles (RoomSpots.ROLES), and for the two whose verb opens a window: the verb's id, its word, its
 ## hint and the name the action model is asked by (opening the window asks MUME for the list, or the table).
 const INNKEEPER: String = "innkeeper"
 const ROLE_WINDOWS: Dictionary[String, Array] = {

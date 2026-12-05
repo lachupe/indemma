@@ -108,7 +108,7 @@ func run() -> void:
 	var space_models: Dictionary = {}
 	var towns: Array[Dictionary] = []
 	var portals: Array[Array] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		var own: String = str(record.get("model", ""))
 		if not own.is_empty() and own != EntranceModels.BUILT:
@@ -118,7 +118,7 @@ func run() -> void:
 		if str(record.get("display", "")) != "portal" or not SpaceEntries.front_stair(record).is_empty():
 			continue
 		var icon: String = str(record.get("icon", ""))
-		var members: Array[String] = SpaceNesting.members_of(layout, id)
+		var members: Array[String] = SpaceRead.members_of(layout, id)
 		portals.append([str(id), str(record.get("name", "")), icon, Settlements.region_around(catalogue, overlay, members), members.size()])
 		if icon in ["town", "village"]:
 			var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)

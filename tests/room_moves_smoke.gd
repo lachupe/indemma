@@ -77,7 +77,7 @@ func hobbiton_group() -> void:
 		"Hobbiton's square ships as a miniature with its Small Street inside it")
 	var before: Dictionary = {}
 	for space: StringName in [village, street]:
-		for room: String in SpaceNesting.members_of(layout, space):
+		for room: String in SpaceRead.members_of(layout, space):
 			before[room] = [layout.rect_of(room), layout.scale_of(room)]
 	var trial: GeometryOps = ops.copy_on(ops.overlay.snapshot())
 	var chosen: EditSelection = trial.run("sselect " + str(village), EditSelection.new()).selection
@@ -111,17 +111,17 @@ func hobbiton_group() -> void:
 		if (rect.position - was.position).length() > MapLayout.RECT_EPSILON or (rect.size - was.size).length() > MapLayout.RECT_EPSILON \
 				or absf(fresh.scale_of(room) - float(before[room][1])) > MapLayout.RECT_EPSILON:
 			moved.append("%s %s at %s -> %s at %s" % [room, was, before[room][1], rect, fresh.scale_of(room)])
-		var in_village: bool = room in SpaceNesting.members_of(layout, village)
+		var in_village: bool = room in SpaceRead.members_of(layout, village)
 		if fresh.frame_of(room) != MapLayout.WORLD or fresh.realised(room) != not in_village \
 				or (in_village and (fresh.group_of(room) != village or fresh.space_of(room) != MapLayout.WORLD)):
 			wrong.append("%s: frame %s, space %s, group %s, realised %s" % [room, fresh.frame_of(room), fresh.space_of(room), fresh.group_of(room), fresh.realised(room)])
 	check(moved.is_empty(), "Laid out again, the square's %d rooms and its Small Street's stand where they stood: %s" % [before.size(), moved])
-	check(wrong.is_empty() and fresh.is_group(village) and SpaceNesting.space_ids(fresh).find(village) < 0 and fresh.space(street).get("parent", &"x") == MapLayout.WORLD,
+	check(wrong.is_empty() and fresh.is_group(village) and SpaceRead.space_ids(fresh).find(village) < 0 and fresh.space(street).get("parent", &"x") == MapLayout.WORLD,
 		"The square's rooms are rooms of the world in the group, and the Small Street a miniature of the world: %s" % [wrong])
 	# No building's mass in a cell a room of the village left, inside the rectangle the village fills: its ground, as the
 	# miniature's footprint was (MapLayout.holes()).
-	var bounds: Rect2 = fresh.rect_of(SpaceNesting.members_of(fresh, village)[0])
-	for room: String in SpaceNesting.members_of(fresh, village):
+	var bounds: Rect2 = fresh.rect_of(SpaceRead.members_of(fresh, village)[0])
+	for room: String in SpaceRead.members_of(fresh, village):
 		bounds = bounds.merge(fresh.rect_of(room))
 	var masses: Array[Vector3i] = SpaceNesting.holes(fresh, MapLayout.WORLD).filter(func(cell: Vector3i) -> bool: return bounds.has_point(Vector2(cell.x, cell.y)))
 	check(masses.is_empty(), "No hole is drawn as a building inside the square's rectangle %s: %s" % [bounds, masses])
@@ -130,7 +130,7 @@ func hobbiton_group() -> void:
 	buildings.configure(ops.catalogue, trial.overlay)
 	ops.catalogue.layout = fresh
 	var lids: Array[String] = []
-	for room: String in SpaceNesting.members_of(fresh, village):
+	for room: String in SpaceRead.members_of(fresh, village):
 		if not buildings.key_of(room).is_empty():
 			lids.append(room)
 	ops.catalogue.layout = layout

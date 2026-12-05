@@ -85,7 +85,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 			# with that room before, and left waiting it stood a frame without its lids and ground
 			# (tests/spaces_index_smoke.gd).
 			if defer and not rebuilt and str(layout.front_way(space).get("room", "")) != window.current \
-					and not SpaceNesting.within(layout, at_body, space) and not space_stands(space):
+					and not SpaceRead.within(layout, at_body, space) and not space_stands(space):
 				spaces_waiting.append(space)
 				continue
 			root = build_space(space, signature)
@@ -131,7 +131,7 @@ func sync_spaces(holding: Dictionary[String, bool], defer: bool = false) -> void
 		for space: StringName in spaces_waiting:
 			var best: int = int(nearest.get(str(layout.front_way(space).get("room", "")), 1 << 30))
 			if layout.miniature_space(space):
-				for room: String in SpaceNesting.members_of(layout, space):
+				for room: String in SpaceRead.members_of(layout, space):
 					best = mini(best, int(nearest.get(room, 1 << 30)))
 			rank[space] = best
 		spaces_waiting.sort_custom(func(a: StringName, b: StringName) -> bool: return rank[a] < rank[b])
@@ -144,7 +144,7 @@ func space_stands(space: StringName) -> bool:
 	if window.views.has(str(layout.front_way(space).get("room", ""))):
 		return true
 	if layout.miniature_space(space):
-		for room: String in SpaceNesting.members_of(layout, space):
+		for room: String in SpaceRead.members_of(layout, space):
 			if window.views.has(room):
 				return true
 	return false
@@ -212,7 +212,7 @@ func space_held_at_rest(space: StringName) -> bool:
 	if resting_pool.resting.has(str(layout.front_way(space).get("room", ""))):
 		return true
 	if layout.miniature_space(space):
-		for room: String in SpaceNesting.members_of(layout, space):
+		for room: String in SpaceRead.members_of(layout, space):
 			if resting_pool.resting.has(room):
 				return true
 	return false
@@ -250,7 +250,7 @@ func flush_resting_spaces() -> void:
 ## nowhere yet: built ahead over the frames after (build_space_ahead()).
 func note_spaces_ahead(id: String, frame: StringName, storey: int) -> void:
 	var layout: MapLayout = window.catalogue.layout
-	var by_room: Dictionary = SpaceNesting.spaces_held_by(layout, frame)["by_room"]
+	var by_room: Dictionary = SpaceRead.spaces_held_by(layout, frame)["by_room"]
 	var here: bool = frame == window.active_frame and storey == window.drawn_storey
 	var kept: Dictionary = {}
 	if not here:
@@ -345,7 +345,7 @@ func build_waiting_spaces(fits: Callable, all: bool = false) -> int:
 			continue
 		var standing: bool = all or window.views.has(str(layout.front_way(space).get("room", "")))
 		if not standing and layout.miniature_space(space):
-			for room: String in SpaceNesting.members_of(layout, space):
+			for room: String in SpaceRead.members_of(layout, space):
 				if window.views.has(room):
 					standing = true
 					break
@@ -383,7 +383,7 @@ func settle_spaces() -> void:
 ## walk of every space of the frame, which was 946 in the world's and about 2-4 ms a step (TODO P.8);
 ## tests/spaces_index_smoke.gd checks the two agree.
 func held_spaces(holding: Dictionary[String, bool], frame: StringName = window.active_frame) -> Array[StringName]:
-	var index: Dictionary = SpaceNesting.spaces_held_by(window.catalogue.layout, frame)
+	var index: Dictionary = SpaceRead.spaces_held_by(window.catalogue.layout, frame)
 	var by_room: Dictionary = index["by_room"]
 	var order: Dictionary = index["order"]
 	var found: Dictionary[StringName, bool] = {}
@@ -405,7 +405,7 @@ func drawn_signature(space: StringName) -> int:
 	var parts: PackedStringArray = ["1" if policy.space_drawn(window.catalogue, space) else "0"]
 	for nested: StringName in RectIndex.spaces_in(layout, space):
 		parts.append("%s=%d" % [nested, int(policy.space_drawn(window.catalogue, nested))])
-	for room: String in SpaceNesting.members_of(layout, space):
+	for room: String in SpaceRead.members_of(layout, space):
 		if window.catalogue.drawn(room):
 			parts.append(room)
 	return hash("|".join(parts))

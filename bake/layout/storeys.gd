@@ -440,7 +440,7 @@ static func place_vertical(layout: MapLayout, record: Dictionary, ways: Dictiona
 		for y: int in range(floori(middle.y - half.y + 0.5), ceili(middle.y + half.y - 0.5) + 1):
 			for x: int in range(floori(middle.x - half.x + 0.5), ceili(middle.x + half.x - 0.5) + 1):
 				SpaceNesting.touch(layout, parent, Vector3i(x, y, front_cell.z), record["id"])
-	var storey: Array[String] = SpaceNesting.members_at(layout, record["id"], int(record["front_level"]))
+	var storey: Array[String] = SpaceRead.members_at(layout, record["id"], int(record["front_level"]))
 	var entrance_cell: Vector3i = layout.places.local[entrance]
 	var low := Vector2i(1 << 30, 1 << 30)
 	var high := -low

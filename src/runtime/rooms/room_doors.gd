@@ -31,7 +31,7 @@ static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	boundary["kind"] = BakedRooms.word(catalogue, view.id, "closed")
 
 ## A stretch of a side with nobody across it that faces the part of a miniature's footprint no room of it covers
-## (`cell`, the cell across, is one a miniature's footprint takes: SpaceNesting.footprints()) is open: the land runs on
+## (`cell`, the cell across, is one a miniature's footprint takes: SpaceRead.footprints()) is open: the land runs on
 ## over that part (WorldTerrain) and a hedge or a bank stood along nothing there, the edge of a map that goes on
 ## ("the anchor's side facing it is open, not a hedge along nothing", docs/current/testing-and-tools.md, "Visual checks", I1). A side with a way
 ## out or a door keeps it, and so does a building's room; a side a hand set keeps what it was given (`boundary` is
@@ -47,7 +47,7 @@ static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overla
 	if BakedRooms.built(catalogue, view.id):
 		return
 	var layout: MapLayout = catalogue.layout
-	var claim: Variant = SpaceNesting.footprints(layout, layout.frame_of(view.id)).get(cell)
+	var claim: Variant = SpaceRead.footprints(layout, layout.frame_of(view.id)).get(cell)
 	# Not a room of the miniature itself, whose own sides close it (close_to_frame()).
 	if claim == null or not layout.miniature_space(StringName(str(claim))) or layout.space_of(view.id) == StringName(str(claim)):
 		return

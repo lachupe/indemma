@@ -1058,7 +1058,7 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var spaces: Array[StringName] = []
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
 		if str(record.get("display", "")) in ["portal", "hidden"]:
 			spaces.append(space)
@@ -1073,7 +1073,7 @@ static func instance_frames(tree: SceneTree, app: Node3D, audit: Audit, limit: i
 		if limit > 0 and asked >= limit:
 			break
 		var space: StringName = spaces[k]
-		var members: Array[String] = SpaceNesting.members_of(layout, space)
+		var members: Array[String] = SpaceRead.members_of(layout, space)
 		members.sort_custom(func(a: String, b: String) -> bool: return int(a) < int(b))
 		var room: String = ""
 		for id: String in members:
@@ -1117,12 +1117,12 @@ static func foreign_frames(app: Node3D, layout: MapLayout, active: StringName, w
 			continue
 		if node is MapRoomView:
 			var frame: StringName = layout.frame_of((node as MapRoomView).id)
-			if frame != active and not SpaceNesting.within(layout, frame, active):
+			if frame != active and not SpaceRead.within(layout, frame, active):
 				var what: String = whats[0] if frame == MapLayout.WORLD else whats[1]
 				shown[what] = (shown.get(what, []) as Array) + [(node as MapRoomView).id]
 		elif node is LocalSpaceRoot:
 			var own: StringName = (node as LocalSpaceRoot).space
-			if own != &"" and own != active and not SpaceNesting.within(layout, own, active) and not SpaceNesting.within(layout, active, own):
+			if own != &"" and own != active and not SpaceRead.within(layout, own, active) and not SpaceRead.within(layout, active, own):
 				shown[whats[2]] = (shown.get(whats[2], []) as Array) + [str(own)]
 	return shown
 

@@ -50,7 +50,7 @@ func load_on_thread(map_path: String) -> LayoutPipeline.LayoutResult:
 ## How many of the layout's spaces have their two ways one over the other.
 func meeting(layout: MapLayout) -> int:
 	var met: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		if bool(layout.space(id).get("ways_meet", false)):
 			met += 1
 	return met

@@ -2,16 +2,10 @@ class_name SpaceNesting
 extends RefCounted
 
 
-static func space_ids(layout: MapLayout) -> Array[StringName]:
-	var ids: Array[StringName] = []
-	ids.assign(layout.frames.spaces.keys())
-	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return str(a) < str(b))
-	return ids
-
 static func nested_in(layout: MapLayout, frame: StringName) -> Array:
 	if layout.claimed.nested_version != layout.version or layout.claimed.nested_count != layout.frames.spaces.size():
 		var index: Dictionary[StringName, Array] = {}
-		for id: StringName in space_ids(layout):
+		for id: StringName in SpaceRead.space_ids(layout):
 			var parent := StringName(str(layout.frames.spaces[id].get("parent", "")))
 			if not index.has(parent):
 				index[parent] = []
@@ -21,68 +15,14 @@ static func nested_in(layout: MapLayout, frame: StringName) -> Array:
 		layout.claimed.nested_count = layout.frames.spaces.size()
 	return layout.claimed.nested.get(frame, [])
 
-static func spaces_held_by(layout: MapLayout, frame: StringName) -> Dictionary:
-	if layout.claimed.held_by_version != layout.version:
-		layout.claimed.held_by.clear()
-		layout.claimed.held_by_version = layout.version
-	if layout.claimed.held_by.has(frame):
-		return layout.claimed.held_by[frame]
-	var order: Dictionary[StringName, int] = {}
-	var by_room: Dictionary[String, Array] = {}
-	var queue: Array[StringName] = RectIndex.spaces_in(layout, frame)
-	var head: int = 0
-	while head < queue.size():
-		var id: StringName = queue[head]
-		head += 1
-		if order.has(id):
-			continue
-		order[id] = order.size()
-		var rooms: Array[String] = [str(layout.front_way(id).get("room", ""))]
-		for portal: Dictionary in layout.portals_of(id):
-			rooms.append(str(portal["room"]))
-		if layout.miniature_space(id):
-			queue.append_array(RectIndex.spaces_in(layout, id))
-			rooms.append_array(members_of(layout, id))
-		for room: String in rooms:
-			if room.is_empty():
-				continue
-			if not by_room.has(room):
-				by_room[room] = []
-			if not (by_room[room] as Array).has(id):
-				(by_room[room] as Array).append(id)
-	var index: Dictionary = {"order": order, "by_room": by_room}
-	layout.claimed.held_by[frame] = index
-	return index
-
-static func members_of(layout: MapLayout, frame: StringName) -> Array[String]:
-	var found: Array[String] = []
-	found.assign(layout.space(frame).get("members", []))
-	return found
-
-static func members_at(layout: MapLayout, frame: StringName, level: int) -> Array[String]:
-	var found: Array[String] = []
-	for room: String in members_of(layout, frame):
-		if RectIndex.authored_cell(layout, room).z == level:
-			found.append(room)
-	return found
-
-static func fronts_from(layout: MapLayout, id: String) -> Array[StringName]:
-	var found: Array[StringName] = []
-	found.assign(layout.frames.fronts_from.get(id, []))
-	return found
-
 static func outer_portal(layout: MapLayout, id: String, side: int) -> StringName:
-	for space: StringName in fronts_from(layout, id):
+	for space: StringName in SpaceRead.fronts_from(layout, id):
 		var record: Dictionary = layout.frames.spaces[space]
 		if SpaceEntries.front_side(record) == side and not bool(record.get("inside", false)) and record["display"] == "portal" \
 				and SpaceEntries.front_stair(record).is_empty() and not LayoutPlacement.door_only(record) \
 				and str(record.get("outside", "")) != "none":
 			return space
 	return &""
-
-static func house_model(layout: MapLayout, space: StringName) -> bool:
-	var record: Variant = layout.frames.spaces.get(space)
-	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("house_model", false))
 
 static func house_apart(layout: MapLayout, space: StringName) -> bool:
 	var record: Variant = layout.frames.spaces.get(space)
@@ -91,15 +31,12 @@ static func house_apart(layout: MapLayout, space: StringName) -> bool:
 static func inner_footprint(layout: MapLayout, id: String, side: int) -> Dictionary:
 	if not layout.frames.fronts_from.has(id):
 		return {}
-	for space: StringName in fronts_from(layout, id):
+	for space: StringName in SpaceRead.fronts_from(layout, id):
 		var record: Dictionary = layout.frames.spaces[space]
 		if SpaceEntries.front_side(record) == side and bool(record.get("inside", false)) and record["display"] != "hidden" and not LayoutPlacement.door_only(record):
 			var fit: Dictionary = record["front_fit"]
 			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
 	return {}
-
-static func key_of(layout: MapLayout, id: String) -> String:
-	return RoomKey.memory(str(layout.rooms[id].get("server_id", "")) if layout.rooms.has(id) else "", id)
 
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	if layout.claimed.holes.has(frame):
@@ -113,11 +50,11 @@ static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 		return none
 	if frame == MapLayout.WORLD:
 		for space: StringName in layout.frames.spaces:
-			if layout.frames.spaces[space]["parent"] == MapLayout.WORLD and not house_model(layout, space):
+			if layout.frames.spaces[space]["parent"] == MapLayout.WORLD and not SpaceRead.house_model(layout, space):
 				for room: String in layout.frames.spaces[space]["claimed"]:
 					if left_for_another_frame(layout, frame, room):
 						candidates[layout.mmapper_cell(room)] = true
-	elif layout.frames.spaces.has(frame) and not house_model(layout, frame):
+	elif layout.frames.spaces.has(frame) and not SpaceRead.house_model(layout, frame):
 		for room: String in layout.frames.spaces[frame]["claimed"]:
 			if left_for_another_frame(layout, frame, room):
 				candidates[layout.mmapper_cell(room)] = true
@@ -178,9 +115,6 @@ static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
 		if not layout.rects.realised.has(str(room)):
 			return false
 	return layout.covered(frame, cell) or holes(layout, frame).has(cell)
-
-static func footprints(layout: MapLayout, frame: StringName) -> Dictionary:
-	return layout.claimed.cells.get(frame, {})
 
 static func touch(layout: MapLayout, frame: StringName, cell: Vector3i, id: StringName) -> void:
 	if not layout.claimed.touching.has(frame):
@@ -251,17 +185,6 @@ static func depth_of(layout: MapLayout, id: StringName) -> int:
 		depth += 1
 	return depth
 
-static func within(layout: MapLayout, inner: StringName, outer: StringName) -> bool:
-	var space: StringName = inner
-	var steps: int = 0
-	while space != MapLayout.WORLD and layout.frames.spaces.has(space) and steps < 64:
-		if space == outer:
-			return true
-		space = layout.frames.spaces[space]["parent"]
-		steps += 1
-	return false
-
-
 static func claim(layout: MapLayout, frame: StringName, id: StringName, centre: Vector2, half: Vector2, level: int) -> Dictionary[StringName, Array]:
 	if not layout.claimed.cells.has(frame):
 		layout.claimed.cells[frame] = {}
@@ -281,9 +204,6 @@ static func claim(layout: MapLayout, frame: StringName, id: StringName, centre: 
 			(layout.claimed.cells[frame] as Dictionary)[cell] = id
 			touch(layout, frame, cell, id)
 	return covered_claims
-
-static func claim_rects(layout: MapLayout, frame: StringName) -> Array:
-	return layout.claimed.rects.get(frame, [])
 
 static func footprints_overlap(layout: MapLayout, other: StringName, cell: Vector3i, rect: Rect2) -> bool:
 	var square := Rect2(Vector2(cell.x - 0.5, cell.y - 0.5), Vector2.ONE)

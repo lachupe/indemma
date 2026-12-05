@@ -205,7 +205,7 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 							continue
 						if field.has_sea and wet[a] + wet[b] + wet[c] >= 1.5:
 							sea_faces.triangle(Vector3(points[a].x, field.sea_y, points[a].z), Vector3(points[b].x, field.sea_y, points[b].z),
-								Vector3(points[c].x, field.sea_y, points[c].z), SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
+								Vector3(points[c].x, field.sea_y, points[c].z), GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, Vector3.UP, Vector3.UP, Vector3.UP)
 						var stony: bool = rocky[a] + rocky[b] + rocky[c] >= 1.5
 						var shade: float = grain if stony else 1.0
 						(rock_faces if stony else ground_faces).triangle(points[a], points[b], points[c],
@@ -253,9 +253,9 @@ static func make(holes: Array[Dictionary], look: Dictionary, seed: int) -> Dicti
 				var level := Vector3(1.0, 0.0, 1.0)
 				var lift := Vector3.UP * field.sea_y
 				add_face(sea_faces, [inner_a * level + away_a * near + lift, inner_b * level + away_b * near + lift, inner_b * level + away_b * far + lift],
-					[SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR])
+					[GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR])
 				add_face(sea_faces, [inner_a * level + away_a * near + lift, inner_b * level + away_b * far + lift, inner_a * level + away_a * far + lift],
-					[SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR, SeaLevel.DEEP_SEA_COLOUR])
+					[GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR, GroundKinds.DEEP_SEA_COLOUR])
 				continue
 			var tone_near: float = lerpf(1.0, InstanceSurround.SKIRT_FAR, near)
 			var tone_far: float = lerpf(1.0, InstanceSurround.SKIRT_FAR, far)

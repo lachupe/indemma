@@ -409,7 +409,7 @@ func check_spaces() -> void:
 	relayout()
 	check(step("sreset").message.begins_with("Nothing to change"), "sreset with nothing changed changes nothing")
 	# The oak put where the house's footprint stands is refused, naming the house.
-	var claims: Dictionary = SpaceNesting.footprints(map.layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(map.layout, MapLayout.WORLD)
 	var claimed := Vector3i.MAX
 	for cell: Vector3i in claims:
 		# No room of the world's own there: the house's rooms are rectangles of the world on it (R3).

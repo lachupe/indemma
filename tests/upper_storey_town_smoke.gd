@@ -494,7 +494,7 @@ func fosse_checks() -> void:
 	check(fosse_by.is_empty(), "No room but the bridge comes within reach of the fosse's line: %s" % [fosse_by])
 	# Nothing walkable falls into it: no room but the bridge stands within the fosse's floor and sides.
 	var in_fosse: Array[String] = []
-	for id: String in SpaceNesting.members_at(layout, space_holding(layout, LORIEN_ROOM), 0):
+	for id: String in SpaceRead.members_at(layout, space_holding(layout, LORIEN_ROOM), 0):
 		if id == LORIEN_BRIDGE or not catalogue.drawn(id):
 			continue
 		var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(id), origin)

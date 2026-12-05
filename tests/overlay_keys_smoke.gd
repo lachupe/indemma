@@ -665,7 +665,7 @@ func real_map_checks(map_path: String) -> void:
 			positions += 1
 	print("%d hand positions over the shipped layers and %s; %s" % [positions, HAND.get_file(), RoomPositions.dead_notice(dead) if not dead.is_empty() else "all match"])
 	for line: Dictionary in dead:
-		print("  %s %s (%s): %s" % [line["field"], SpaceNesting.key_of(map.layout, str(line["room"])), map.rooms[str(line["room"])]["name"], line["text"]])
+		print("  %s %s (%s): %s" % [line["field"], SpaceRead.key_of(map.layout, str(line["room"])), map.rooms[str(line["room"])]["name"], line["text"]])
 	print("re-pointed to the hand's space that stands for the rules': %d %s" % [map.layout.repointed_positions.size(), map.layout.repointed_positions])
 	print("before re-pointing those would have been dead as well: %d in all" % (dead.size() + map.layout.repointed_positions.size()))
 	# What the rekey tool would still change in the shipped layers and the fixture.

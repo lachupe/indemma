@@ -281,7 +281,7 @@ func squashed() -> void:
 	var cellar: StringName = step(world, "ssquash", "ssquash makes a miniature of the cellars in 30's cell").selection.space
 	var entry: Dictionary = overlay.space_entry(str(cellar))
 	check(cellar == &"space:cellar" and entry.get("display") == "miniature" and OverlayIO.same(SpaceSchema.front_said(entry).get("at"), [0, -1])
-		and map.layout.front_way(cellar).get("room") == "1" and SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(Vector3i(0, -1, 0), &"") == cellar,
+		and map.layout.front_way(cellar).get("room") == "1" and SpaceRead.footprints(map.layout, MapLayout.WORLD).get(Vector3i(0, -1, 0), &"") == cellar,
 		"its window is 30's cell, entered from 1 south: %s %s" % [entry, map.layout.front_way(cellar)])
 	var before: Dictionary = cells_of(map.layout, ["31"])
 	select(world, ["30"])

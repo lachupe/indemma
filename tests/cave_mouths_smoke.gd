@@ -307,7 +307,7 @@ func real_map() -> void:
 	var knobs: int = 0
 	var closed: bool = CaveMouth.FREE_FRAMES.any(func(f: String) -> bool:
 		return not MouthFrame.row_of(f).is_empty() and ResourceLoader.exists(str(MouthFrame.row_of(f)["path"])))
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "portal" or str(record.get("icon", "")) != "cave" or str(record.get("kind", "")) != "cave":
 			continue

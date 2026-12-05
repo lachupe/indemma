@@ -89,8 +89,8 @@ func compare(map_path: String, label: String, layers: Array[String], moves: Stri
 	check(state == "stored" and stored.rules.source == "found", "%s: the spaces are read from found.json: %s" % [label, stored.rules.found_state])
 	check(computed.rules.source != "found", "%s: and computed when told not to (%s)" % [label, computed.rules.source])
 	check(LayoutPipeline.fingerprint(stored) == LayoutPipeline.fingerprint(computed), "%s: the layout's fingerprint is equal" % label)
-	var ids: Array[StringName] = SpaceNesting.space_ids(computed.layout)
-	check(ids == SpaceNesting.space_ids(stored.layout), "%s: the same %d spaces are laid out" % [label, ids.size()])
+	var ids: Array[StringName] = SpaceRead.space_ids(computed.layout)
+	check(ids == SpaceRead.space_ids(stored.layout), "%s: the same %d spaces are laid out" % [label, ids.size()])
 	var different: Array[String] = []
 	for id: StringName in ids:
 		if signature(computed.layout.space(id)) != signature(stored.layout.space(id)):
@@ -243,8 +243,8 @@ func lay_from(map_path: String, land: Dictionary) -> LayoutPipeline.LayoutResult
 ## the map report.
 func same_layout(want: LayoutPipeline.LayoutResult, got: LayoutPipeline.LayoutResult, label: String) -> void:
 	check(LayoutPipeline.fingerprint(got) == LayoutPipeline.fingerprint(want), "%s: the layout's fingerprint is equal" % label)
-	var ids: Array[StringName] = SpaceNesting.space_ids(want.layout)
-	check(ids == SpaceNesting.space_ids(got.layout), "%s: the same %d spaces are laid out" % [label, ids.size()])
+	var ids: Array[StringName] = SpaceRead.space_ids(want.layout)
+	check(ids == SpaceRead.space_ids(got.layout), "%s: the same %d spaces are laid out" % [label, ids.size()])
 	var different: Array[String] = []
 	for id: StringName in ids:
 		if signature(want.layout.space(id)) != signature(got.layout.space(id)):

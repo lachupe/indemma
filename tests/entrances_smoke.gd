@@ -127,7 +127,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 	var bare: Array[String] = []
 	var no_exit: Array[String] = []
 	var off_storey: Array[String] = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if record.get("parent", MapLayout.WORLD) != MapLayout.WORLD or str(record.get("display", "")) != "portal":
 			continue

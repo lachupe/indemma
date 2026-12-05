@@ -43,7 +43,7 @@ static func space_of(catalogue: MapCatalogue) -> StringName:
 static func kind_of(catalogue: MapCatalogue, id: String) -> String:
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id):
 		return ""
-	return str(WORDS.get(SpaceNesting.key_of(catalogue.layout, id), ""))
+	return str(WORDS.get(SpaceRead.key_of(catalogue.layout, id), ""))
 
 static func amount_of(catalogue: MapCatalogue, id: String) -> float:
 	if catalogue == null or catalogue.layout == null or not catalogue.rooms.has(id):
@@ -56,7 +56,7 @@ static func amount_of(catalogue: MapCatalogue, id: String) -> float:
 	if kind == "solid":
 		return FLOOR_AMOUNT
 	var top: float = -INF
-	for member: String in SpaceNesting.members_of(layout, space):
+	for member: String in SpaceRead.members_of(layout, space):
 		top = maxf(top, layout.ground.stand_height(member))
 	var floor_id: String = MapLayout.resolve_key(layout, FLOOR_KEY)
 	var bottom: float = layout.ground.stand_height(floor_id) if not floor_id.is_empty() else top - 1.0

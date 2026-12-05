@@ -580,7 +580,7 @@ func road_aside(id: String, side: int, drawn: Dictionary = {}) -> Vector3:
 	var places: Dictionary = ports.map.window().places(id)
 	if TypedRead.flag(TypedRead.dict(places, "spot:mobs"), "by_hand"):
 		return Vector3.ZERO
-	for role: String in RoomLayout.ROLES:
+	for role: String in RoomSpots.ROLES:
 		if places.has("spot:" + role):
 			return Vector3.ZERO
 	var dims: Vector2 = record["scale"]

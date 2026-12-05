@@ -38,7 +38,7 @@ func _initialize() -> void:
 			print(JSON.stringify({"key": key, "error": "no such room"}))
 			continue
 		var record: Dictionary = layout.elevation_record(id)
-		print(JSON.stringify({"key": key, "map_key": SpaceNesting.key_of(layout, id), "name": str(catalogue.rooms[id]["name"]),
+		print(JSON.stringify({"key": key, "map_key": SpaceRead.key_of(layout, id), "name": str(catalogue.rooms[id]["name"]),
 			"sky": RoomSky.sky_of(catalogue, overlay, id, layout),
 			"indoor": MapPresentation.is_indoor(catalogue, overlay, id, layout),
 			"aloft": RoomFacts.stands_aloft(catalogue, overlay, id, layout),

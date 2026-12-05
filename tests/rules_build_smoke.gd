@@ -76,7 +76,7 @@ func check_shell_surrounds(catalogue: MapCatalogue, overlay: MapOverlay, layout:
 	var storeys_made: int = 0
 	for space: StringName in frames:
 		var storeys: Dictionary = {}
-		for id: String in SpaceNesting.members_of(layout, space):
+		for id: String in SpaceRead.members_of(layout, space):
 			storeys[layout.storey_of(id)] = true
 		for storey: int in storeys:
 			var state: Dictionary = InstanceSurround.gather_begin(catalogue, overlay, window, space, storey, "shell census")
@@ -113,7 +113,7 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 	var slope: bool = false
 	var natural_houses: Array[String] = []
 	var roofed: int = 0
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) != "miniature":
 			continue
@@ -152,7 +152,7 @@ func check_masses(layout: MapLayout) -> void:
 	var outside: Array[String] = []
 	var count: int = 0
 	var frames: Array[StringName] = [MapLayout.WORLD]
-	frames.append_array(SpaceNesting.space_ids(layout))
+	frames.append_array(SpaceRead.space_ids(layout))
 	for frame: StringName in frames:
 		var holes: Array[Vector3i] = SpaceNesting.holes(layout, frame)
 		count += holes.size()
@@ -169,7 +169,7 @@ func check_portals(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayo
 	window.add_child(holder)
 	holder.global_transform = Transform3D.IDENTITY
 	var keys: Array = []
-	for id: StringName in SpaceNesting.space_ids(layout):
+	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
 		if str(record.get("display", "")) == "portal" and StringName(str(record.get("parent", MapLayout.WORLD))) == MapLayout.WORLD:
 			keys.append(["space", id, "", -1])

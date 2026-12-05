@@ -90,7 +90,7 @@ static func changed_level0(old_layout: MapLayout, new_layout: MapLayout, old_ove
 	return ids
 
 static func beside_footprint(layout: MapLayout, catalogue: MapCatalogue, id: String) -> bool:
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	if claims.is_empty() or not level0(layout, catalogue, id):
 		return false
 	for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id).grow(1.0), 0):

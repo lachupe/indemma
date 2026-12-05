@@ -64,7 +64,7 @@ func run() -> void:
 				"standing at the stairwell's size: %s" % box)
 	# Every catacomb a hand stood at a space's way down sits in the land by its ground line, from its anchor room.
 	var spaces: int = 0
-	for key: StringName in SpaceNesting.space_ids(layout):
+	for key: StringName in SpaceRead.space_ids(layout):
 		if str(layout.space(key).get("stairwell_model", "")) != CATACOMB:
 			continue
 		var anchor_room: String = str(layout.front_way(key).get("room", ""))

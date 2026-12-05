@@ -292,7 +292,7 @@ func check_rules() -> void:
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
 	LayoutSpaces.apply_spaces(map.layout, {}, rules)
 	var layout: MapLayout = map.layout
-	print("Rules on the made-up map: %s in %.1f ms" % [SpaceNesting.space_ids(layout), rules.elapsed_ms])
+	print("Rules on the made-up map: %s in %.1f ms" % [SpaceRead.space_ids(layout), rules.elapsed_ms])
 	check(layout.warnings.is_empty(), "The rules' spaces apply without warnings: %s" % [layout.warnings])
 	check(int(rules.census["special"]["components"]) == 7 and int(rules.census["special"]["kept_in_world"]) == 5,
 		"Seven parts no exit reaches; the five fields standing among the street's rooms stay in the world: %s" % [rules.census["special"]])
@@ -330,7 +330,7 @@ func check_rules() -> void:
 	var found: SpaceRules = SpaceRulesLoad.derive(second, overlay, false)
 	LayoutSpaces.apply_spaces(second.layout, {}, found)
 	layout = second.layout
-	print("Rules on the rules map: %s" % [SpaceNesting.space_ids(layout)])
+	print("Rules on the rules map: %s" % [SpaceRead.space_ids(layout)])
 	check(layout.warnings.is_empty(), "The rules map applies without warnings: %s" % [layout.warnings])
 	var cellar_id: StringName = space_holding(layout, "20")
 	var platform_id: StringName = space_holding(layout, "40")
@@ -530,14 +530,14 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 		"56": &"tower:test", "90": &"special:test", "80": MapLayout.WORLD, "82": MapLayout.WORLD, "84": MapLayout.WORLD, "70": MapLayout.WORLD}
 	for id: String in drawn_in:
 		check(layout.frame_of(id) == drawn_in[id], "Room %s is drawn in frame '%s', not '%s'" % [id, drawn_in[id], layout.frame_of(id)])
-	check(SpaceNesting.space_ids(layout).size() == 8, "Eight spaces, and the shipped ones this map lacks are left out: %s" % [SpaceNesting.space_ids(layout)])
+	check(SpaceRead.space_ids(layout).size() == 8, "Eight spaces, and the shipped ones this map lacks are left out: %s" % [SpaceRead.space_ids(layout)])
 	for id: String in ["40", "50", "53", "56", "90"]:
 		check(layout.rooms_at(MapLayout.WORLD, layout.mmapper_cell(id)).is_empty(), "Room %s has left the world's cell it was drawn in" % id)
 	for id: String in map.rooms:
 		var frame: StringName = layout.frame_of(id)
 		for cell: Vector3i in layout.cells_under(id):
 			check(id in layout.index_of(frame).get(cell, []), "Room %s is in the index of %s at %s" % [id, frame, cell])
-		for other: StringName in [MapLayout.WORLD] + SpaceNesting.space_ids(layout):
+		for other: StringName in [MapLayout.WORLD] + SpaceRead.space_ids(layout):
 			if other == frame or layout.miniature_space(other):
 				continue
 			for cell: Variant in layout.index_of(other):
@@ -685,10 +685,10 @@ func check_explorer(xml_path: String, overlay_path: String) -> void:
 		&"tower:test"]
 	var missing: Array[StringName] = []
 	for id: StringName in made_up:
-		if not id in SpaceNesting.space_ids(app.layout):
+		if not id in SpaceRead.space_ids(app.layout):
 			missing.append(id)
 	var others: Array[StringName] = []
-	for id: StringName in SpaceNesting.space_ids(app.layout):
+	for id: StringName in SpaceRead.space_ids(app.layout):
 		if not id in made_up:
 			others.append(id)
 	check(missing.is_empty(), "The explorer lays out the made-up spaces: %s missing" % [missing])

@@ -97,7 +97,7 @@ func check_builder() -> void:
 		"and with no sea level neither")
 	# A waterfront's face (FIX.73's quays and piers): its seed starts SEA_FRONT_LIP under the room, and the sea meets the
 	# side with no ground between, all along it, whatever the shore's wandering line does elsewhere.
-	var fronted: Array[Dictionary] = [holes[0], holes[1], {"rect": SurroundSea.sea_seed(quay, "east", SeaLevel.SEA_FRONT_LIP),
+	var fronted: Array[Dictionary] = [holes[0], holes[1], {"rect": SurroundSea.sea_seed(quay, "east", GroundKinds.SEA_FRONT_LIP),
 		"floor": 0.0, "sky": RoomSky.OPEN, "sea": true, "front": true, "virtual": true}]
 	var front_field: SurroundField = SurroundMesh.make(fronted, look, 3).get("field", null)
 	var dry_at: Array[float] = []
@@ -205,7 +205,7 @@ func check_pond_frame() -> void:
 	overlay.data["rooms"]["71"] = {"waterfront": {"kind": "quay", "deck": "stone", "water_sides": ["west"], "evidence": "made up"}}
 	var quayed: float = SeaLevel.sea_level(map, &"inst:harbour", 0, overlay)
 	var quay_floor: float = RectIndex.room_transform(map.layout, "71", &"inst:harbour", Vector3i.ZERO).origin.y
-	check(is_equal_approx(quayed, minf(harbour, quay_floor - SeaLevel.SEA_DROP)),
+	check(is_equal_approx(quayed, minf(harbour, quay_floor - GroundKinds.SEA_DROP)),
 		"With a quay the sea stands SEA_DROP under it: %s (quay %s)" % [quayed, quay_floor])
 	for path: String in [xml_path, overlay_path]:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -233,7 +233,7 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 	# and the gulf has its whole cell back.
 	var gate: Vector3i = layout.cell_of("1122")
 	var west := Vector3i(gate.x - 1, gate.y, gate.z)
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var havens: StringName = space_holding(layout, HAVENS_ROOM)
 	check(gate == Vector3i(62, -76, 0) and str(claims.get(west, "")) == str(havens) and layout.rooms_at(MapLayout.WORLD, west).is_empty(),
 		"The Grey Havens' outside takes the cell west of Harlond East Gate (%s), no room of the world there: %s, %s"
@@ -259,7 +259,7 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 	check(not is_nan(level) and surround.waters.sea != null and absf(surround.waters.sea_y - (level - RectIndex.units(window.origin).y)) < 0.001,
 		"The watery cave's instance has its sea at sea_level(): %.2f, the surround's %.2f" % [level, surround.waters.sea_y])
 	var rects: Array[Rect2] = []
-	for id: String in SpaceNesting.members_at(layout, frame, storey):
+	for id: String in SpaceRead.members_at(layout, frame, storey):
 		if catalogue.drawn(id):
 			rects.append(SurroundMesh.window_rect(layout.rect_of(id), window.origin))
 	var dock: Rect2 = SurroundMesh.window_rect(layout.rect_of(WATERY_DOCK), window.origin)
@@ -289,11 +289,11 @@ func check_watery_cave(catalogue: MapCatalogue) -> void:
 	# MAPEDIT.132 (2026-10-26) made the tunnels one instance with A Watery Cave: its rooms under rock may stand in the
 	# instance itself as well as in a space nested in it.
 	var holders: Array[StringName] = [frame]
-	for sid: StringName in SpaceNesting.space_ids(layout):
+	for sid: StringName in SpaceRead.space_ids(layout):
 		if StringName(str(layout.space(sid).get("parent", ""))) == frame:
 			holders.append(sid)
 	for sid: StringName in holders:
-		for id: String in SpaceNesting.members_of(layout, sid):
+		for id: String in SpaceRead.members_of(layout, sid):
 			if layout.frame_of(id) == frame and catalogue.drawn(id) and RoomSky.sky_of(catalogue, app.overlay, id) == RoomSky.UNDERGROUND:
 				if not cave.has(id):
 					cave.append(id)
@@ -333,7 +333,7 @@ func check_map(map_path: String) -> void:
 	var catalogue: MapCatalogue = app.catalogue
 	var layout: MapLayout = catalogue.layout
 	var havens: StringName = space_holding(layout, HAVENS_ROOM)
-	var members: Array[String] = SpaceNesting.members_at(layout, havens, 0)
+	var members: Array[String] = SpaceRead.members_at(layout, havens, 0)
 	check(not members.is_empty(), "The Grey Havens' storey 0 has rooms")
 	if members.is_empty():
 		return
@@ -393,8 +393,8 @@ func check_map(map_path: String) -> void:
 		var frame: StringName = window.active_frame
 		check(frame != MapLayout.WORLD and frame != havens and frame == layout.frame_of(DRY_CAVE), "In the cave instance of %s (%s): %s" % [DRY_CAVE, catalogue.rooms[DRY_CAVE].get("name", ""), frame])
 		var watery: Array[String] = []
-		for id: String in SpaceNesting.members_at(layout, frame, RectIndex.authored_cell(layout, DRY_CAVE).z):
-			if SeaLevel.open_water(catalogue, id, "", app.overlay) or not SeaLevel.sea_sides(app.overlay.resolve(catalogue, id)).is_empty():
+		for id: String in SpaceRead.members_at(layout, frame, RectIndex.authored_cell(layout, DRY_CAVE).z):
+			if SeaLevel.open_water(catalogue, id, "", app.overlay) or not GroundKinds.sea_sides(app.overlay.resolve(catalogue, id)).is_empty():
 				watery.append(id)
 		check(watery.is_empty(), "It has no room of the sea and no waterfront: %s" % [watery])
 		check(surround.waters.sea == null and is_nan(surround.waters.sea_y), "A cave instance with neither has no sea: %s" % [surround.waters.sea_y])

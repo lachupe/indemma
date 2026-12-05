@@ -80,7 +80,7 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 	spaces_changed[id] = [space_before, space_after]
 	var loose: Array[String] = []
 	var nested: int = 0
-	for other: StringName in SpaceNesting.space_ids(ops.layout):
+	for other: StringName in SpaceRead.space_ids(ops.layout):
 		if ops.layout.space(other).get("parent", &"") != id:
 			continue
 		var change: Dictionary = nested_footprint(ops, other, into)
@@ -157,7 +157,7 @@ static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, fa
 	return Vector3(scale * stretch.x, scale, scale * stretch.y)
 
 static func scale_group(ops: GeometryOps, id: StringName, factor: float, sel: EditSelection) -> GeometryOps.OpResult:
-	var rooms: Array[String] = SpaceNesting.members_of(ops.layout, id)
+	var rooms: Array[String] = SpaceRead.members_of(ops.layout, id)
 	if rooms.is_empty():
 		return GeometryOps.refused(&"nothing_selected", "%s has no rooms." % ops.space_name(id), [id], sel)
 	var middle: Vector2 = ops.group_rect(rooms).get_center()

@@ -397,11 +397,11 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 		check(false, "the world's land is loaded for the miniature's check")
 		return
 	var chosen: StringName = &""
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
 		var anchor: String = SpaceEntries.front_room(record)
 		if not layout.miniature_space(space) or anchor.is_empty() or layout.frame_of(anchor) != MapLayout.WORLD \
-				or not SpaceNesting.members_at(layout, space, int(record.get("front_level", 0)) - 1).is_empty():
+				or not SpaceRead.members_at(layout, space, int(record.get("front_level", 0)) - 1).is_empty():
 			continue
 		var side: int = SpaceEntries.front_side(record)
 		if side < 0 or MapPresentation.secret_door(map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})):
@@ -510,7 +510,7 @@ func space_checks(map_path: String) -> void:
 	var layout: MapLayout = map.layout
 	var plain: StringName = &""
 	var hidden: StringName = &""
-	for space: StringName in SpaceNesting.space_ids(layout):
+	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
 		var anchor: String = SpaceEntries.front_room(record)
 		var side: int = SpaceEntries.front_side(record)

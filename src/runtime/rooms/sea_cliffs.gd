@@ -73,7 +73,7 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 			if lowest != INF and not is_nan(lowest):
 				drop = lowest - own
 	if is_nan(drop):
-		drop = -SeaLevel.SEA_DROP
+		drop = -GroundKinds.SEA_DROP
 	return minf(drop, -LEAST_DROP)
 
 ## The face of side `side` into `surface` (RoomSides.build_side()), and the boulders at its foot. On a piece of a side (`segment`, its

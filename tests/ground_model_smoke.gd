@@ -797,7 +797,7 @@ func editable(catalogue: MapCatalogue) -> Array:
 	for id: String in app.window.horizon.rooms_on(catalogue, 0):
 		if layout.space_of(id) == MapLayout.WORLD and not layout.realised(id):
 			plain.append(id)
-			if not SpaceNesting.fronts_from(layout, id).is_empty():
+			if not SpaceRead.fronts_from(layout, id).is_empty():
 				anchors.append(id)
 	return [plain, anchors]
 

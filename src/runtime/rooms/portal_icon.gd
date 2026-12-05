@@ -311,7 +311,7 @@ func smial(record: Dictionary) -> bool:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	if catalogue == null:
 		return false
-	var members: Array[String] = SpaceNesting.members_of(catalogue.layout, record.get("id", &""))
+	var members: Array[String] = SpaceRead.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
 		members.assign(record["smial_rooms"])
 	if members.is_empty() and catalogue.rooms.has(outside_room()):
@@ -323,7 +323,7 @@ func home(record: Dictionary) -> bool:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	if catalogue == null:
 		return false
-	var members: Array[String] = SpaceNesting.members_of(catalogue.layout, record.get("id", &""))
+	var members: Array[String] = SpaceRead.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
 		members.assign(record["smial_rooms"])
 	return Settlements.is_home(catalogue, root.get("overlay") as MapOverlay, members)

@@ -144,7 +144,7 @@ func base_roads() -> Callable:
 ## each is painted again, as a whole pass paints it after the rooms.
 func feet_beside(catalogue: MapCatalogue, id: String) -> void:
 	var layout: MapLayout = catalogue.layout
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	if claims.is_empty():
 		return
 	var again: Array[StringName] = []
@@ -176,7 +176,7 @@ func paint_ground_room(catalogue: MapCatalogue, id: String, rect: Rect2) -> void
 	takeup.base.paint_room(id, rect, takeup._base_colours[index], takeup._base_kinds[index], widths, secret, int(takeup._ranks[id]))
 
 ## The footprints standing on level 0 that the base cuts and paints, by space, each with the cells the layout claims for
-## it there in the layout's order (SpaceNesting.footprints()); not a miniature standing on the land
+## it there in the layout's order (SpaceRead.footprints()); not a miniature standing on the land
 ## (GroundEdges.stands_on_land()), whose own rooms are cut as rooms are and over the rest of which the land runs on
 ## to meet them along its wandering line (TODO FIX.18, FIX.12). And, by room, the spaces a discovery there may make the
 ## way into known (DiscoveryPolicy.way_in_known()): the two rooms of its main way (MapLayout.front_way()), and for a space entered
@@ -193,7 +193,7 @@ static func spaces_index(catalogue: MapCatalogue) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var space_claims: Dictionary[StringName, Array] = {}
 	var space_watch: Dictionary = {}
-	var claims: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claims: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	var on_land: Dictionary[StringName, bool] = {}
 	for cell: Vector3i in claims:
 		if cell.z != 0:
@@ -409,7 +409,7 @@ func rooms_changed(catalogue: MapCatalogue, window: MapWindow, ids: PackedString
 	for frame_layout: MapLayout in [takeup._base_layout, layout]:
 		if frame_layout == null:
 			continue
-		var claims: Dictionary = SpaceNesting.footprints(frame_layout, MapLayout.WORLD)
+		var claims: Dictionary = SpaceRead.footprints(frame_layout, MapLayout.WORLD)
 		if claims.is_empty():
 			continue
 		for id: String in named:

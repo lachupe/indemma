@@ -10,7 +10,7 @@ extends RefCounted
 static func macro_evidence(ops: GeometryOps, verb: String, group: Array[String], side_word: String = "") -> String:
 	var words: PackedStringArray = [verb]
 	for room: String in group:
-		words.append(SpaceNesting.key_of(ops.layout, room))
+		words.append(SpaceRead.key_of(ops.layout, room))
 	if not side_word.is_empty():
 		words.append(side_word)
 	return " ".join(words)

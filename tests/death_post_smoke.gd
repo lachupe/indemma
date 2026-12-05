@@ -232,7 +232,7 @@ func run() -> void:
 		"No level of the world lists a deathtrap")
 	check(layout.frame_of("D3") == &"cave" and layout.frame_of("10") == &"cave" and layout.deathtrap("D3"),
 		"The crevice stands inside the cave, where a hand put it: %s" % layout.frame_of("D3"))
-	var members: Array[String] = SpaceNesting.members_at(layout, &"cave", layout.storey_of("10"))
+	var members: Array[String] = SpaceRead.members_at(layout, &"cave", layout.storey_of("10"))
 	var listed: PackedStringArray = MapHorizon.space_rooms(layout, &"cave", layout.storey_of("10"))
 	check("D3" in members and not "D3" in listed and "10" in listed and "11" in listed and listed.size() == members.size() - 1,
 		"The cave's storey holds it, and the level made of the storey does not: %s of %s" % [listed, members])

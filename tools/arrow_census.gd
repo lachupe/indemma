@@ -67,7 +67,7 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 						how = "path"
 				ways.append([direction, to, how, flags])
 		var cell: Vector3i = layout.cell_of(id)
-		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceNesting.key_of(layout, id),
+		rooms[id] = {"name": str(catalogue.rooms[id].get("name", "")), "key": SpaceRead.key_of(layout, id),
 			"area": catalogue.field(id, "area", ""), "terrain": catalogue.field(id, "terrain", ""),
 			"mm": catalogue.rooms[id].get("map_position_enu", []), "cell": [cell.x, cell.y, cell.z],
 			"frame": str(frame), "space": str(layout.space_of(id)), "maze": MazeRule.of(catalogue).is_maze(id), "ways": ways,
@@ -75,12 +75,12 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 			"scale": layout.scale_of(id), "realised": layout.realised(id), "sis": layout.storey_in_space(id), "lift": layout.ground.band_lift(id),
 			"elev": layout.ground.raise_of(id), "erec": str(layout.elevation_record(id).get("evidence", ""))}
 	var spaces: Dictionary = {}
-	for space_id: StringName in SpaceNesting.space_ids(layout):
+	for space_id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space_id)
 		spaces[str(space_id)] = {"display": str(record.get("display", "")), "family": str(record.get("family", "")), "parent": str(record.get("parent", "")),
 			"rule": str(record.get("rule", "")), "origin": str(record.get("origin", "")), "name": str(record.get("name", "")), "drawn_frame": str(layout.drawn_frame(space_id)), "miniature": layout.miniature_space(space_id), "placed": record.get("placed", {}), "anchor": SpaceEntries.front_room(record), "at": _v(RectIndex.frame_in(layout, space_id, MapLayout.WORLD).origin)}
 	var claims: Array = []
-	var claimed: Dictionary = SpaceNesting.footprints(layout, MapLayout.WORLD)
+	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	for cell: Variant in claimed:
 		var at: Vector3i = cell
 		claims.append([at.x, at.y, at.z, str(claimed[cell])])

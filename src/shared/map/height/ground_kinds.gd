@@ -139,3 +139,39 @@ const HIDDEN_SCALE: float = 0.000001
 const STRIDE: int = 20
 
 const NOT_LISTED: int = -1000000
+
+const SEA_DROP: float = 1.2
+
+const SEA_FLOOR: float = 1.5
+
+const SEA_LIP: float = 2.0
+
+const SEA_FRONT_LIP: float = -0.1
+
+const SEA_COLOUR := Color("3d5a6b")
+
+const DEEP_SEA_COLOUR := Color("2f5372")
+
+static func sea_sides(resolved: Dictionary) -> Array[String]:
+	var sides: Array[String] = front_sides(resolved)
+	var kinds: Variant = resolved.get("side_kinds", null)
+	if kinds is Dictionary:
+		for side: Variant in kinds:
+			var kind: Variant = (kinds as Dictionary)[side]
+			if kind is Dictionary and str((kind as Dictionary).get("kind", "")) == SEA_EDGE and str(side) in SEA_SIDES \
+					and not str(side) in sides:
+				sides.append(str(side))
+	return sides
+
+static func front_sides(resolved: Dictionary) -> Array[String]:
+	var sides: Array[String] = []
+	var front: Variant = resolved.get("waterfront", null)
+	if front is Dictionary:
+		for side: Variant in (front as Dictionary).get("water_sides", []):
+			if str(side) in SEA_SIDES and not str(side) in sides:
+				sides.append(str(side))
+	return sides
+
+const SEA_EDGE: String = "sea_edge"
+
+const SEA_SIDES: Array[String] = ["north", "east", "south", "west"]

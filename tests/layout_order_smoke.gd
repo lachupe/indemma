@@ -140,7 +140,7 @@ func check_side_doors_again() -> void:
 	check(again.get("footprint_by") == "fit" and again.get("footprint_by") == first.get("footprint_by")
 		and (LayoutPlacement.fit_in_units(again)["at"] as Vector2).is_equal_approx(LayoutPlacement.fit_in_units(first)["at"])
 		and (LayoutPlacement.fit_in_units(again)["size"] as Vector2).is_equal_approx(LayoutPlacement.fit_in_units(first)["size"])
-		and SpaceNesting.footprints(layout, MapLayout.WORLD).get(cell) == &"shed",
+		and SpaceRead.footprints(layout, MapLayout.WORLD).get(cell) == &"shed",
 		"Laid out after the cave, the shed fits the cell the cave's model took, as on a fresh layout: %s against %s" % [
 			[again.get("footprint_by"), again.get("front_fit", {}).get("at")], [first.get("footprint_by"), first.get("front_fit", {}).get("at")]])
 
@@ -176,16 +176,16 @@ func check_order() -> void:
 		var house: Dictionary = map.layout.space(StringName(names[0]))
 		var hut: Dictionary = map.layout.space(StringName(names[1]))
 		check(house.get("footprint_by") == "fit" and hut.get("footprint_by") == "inside"
-			and SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(between) == StringName(names[0]),
+			and SpaceRead.footprints(map.layout, MapLayout.WORLD).get(between) == StringName(names[0]),
 			"The house of more rooms takes the cell both want, named %s and %s: the house %s, the hut %s" % [names[0], names[1],
 				house.get("footprint_by"), hut.get("footprint_by")])
 		check(map.layout.warnings.is_empty(), "and nothing is warned of: %s" % [map.layout.warnings])
 	var map: MapCatalogue = contest_map()
 	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"aaa:house": house_entry(), "zzz:hut": hut_entry({"at": [1, 0], "size": [1, 1]})}))
 	check(map.layout.space(&"zzz:hut").get("footprint_by") == "hand" and map.layout.space(&"aaa:house").get("footprint_by") == "inside"
-		and SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(between) == &"zzz:hut" and map.layout.warnings.is_empty(),
+		and SpaceRead.footprints(map.layout, MapLayout.WORLD).get(between) == &"zzz:hut" and map.layout.warnings.is_empty(),
 		"A hand's footprint takes its cell before the house is fitted, which stands inside its field: %s, %s, %s" % [
-			map.layout.space(&"aaa:house").get("footprint_by"), SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(between), map.layout.warnings])
+			map.layout.space(&"aaa:house").get("footprint_by"), SpaceRead.footprints(map.layout, MapLayout.WORLD).get(between), map.layout.warnings])
 	check(LayoutPlacement.placing_order(map.layout) == [&"zzz:hut", &"aaa:house"], "The order: the hand's footprint first: %s" % [LayoutPlacement.placing_order(map.layout)])
 
 func check_hand_footprints() -> void:

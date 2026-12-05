@@ -115,7 +115,7 @@ func _initialize() -> void:
 		if done % 5000 == 0:
 			print("exits_today: %d rooms" % done)
 	var spaces: Dictionary = {}
-	for space_id: StringName in SpaceNesting.space_ids(layout):
+	for space_id: StringName in SpaceRead.space_ids(layout):
 		var sr: Dictionary = layout.space(space_id)
 		var said: Dictionary = {}
 		for field: String in ["name", "family", "display", "display_by", "icon", "icon_by", "kind", "rule", "origin", "model",

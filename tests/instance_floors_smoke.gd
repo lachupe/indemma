@@ -79,7 +79,7 @@ func check_land_under_floors(layout: MapLayout) -> void:
 		var storeys: Array = e.get("storeys", [0, 0])
 		for shown: int in range(int(storeys[0]), int(storeys[1]) + 1):
 			var holes: Array[Dictionary] = []
-			for id: String in SpaceNesting.members_at(layout, frame, shown):
+			for id: String in SpaceRead.members_at(layout, frame, shown):
 				if layout.frame_of(id) != frame:
 					continue
 				holes.append({"rect": SurroundMesh.window_rect(layout.rect_of(id), Vector3i.ZERO),
