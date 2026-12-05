@@ -73,7 +73,7 @@ func _initialize() -> void:
 	# Each room's dead lines (MapOverlay.dead_positions()) as {field, frame, reason}: what tools/place_by_hand.py takes out
 	# of the hand layer where a spec's space took the room out of the frame an older line was made in (FIX.593).
 	var dead: Dictionary[String, Array] = {}
-	for line: Dictionary in result.overlay.dead_positions(layout):
+	for line: Dictionary in OverlayPositions.dead_positions(result.overlay, layout):
 		if not dead.has(str(line["room"])):
 			dead[str(line["room"])] = []
 		dead[str(line["room"])].append({"field": str(line["field"]), "frame": str(line.get("frame", "")), "reason": str(line.get("reason", ""))})

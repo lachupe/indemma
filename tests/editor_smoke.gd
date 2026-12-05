@@ -157,7 +157,7 @@ func check_group_refusals() -> void:
 	check(JSON.stringify(ops.overlay.data) == before, "and nothing is written")
 
 static func relayout_real(catalogue: MapCatalogue, ops: GeometryOps) -> void:
-	LayoutSpaces.apply_spaces(catalogue.layout, ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), ops.overlay.room_positions())
+	LayoutSpaces.apply_spaces(catalogue.layout, ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), OverlayPositions.room_positions(ops.overlay))
 	ops.laid_out_again(catalogue.layout)
 
 func check_schema() -> void:

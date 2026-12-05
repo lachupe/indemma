@@ -618,7 +618,7 @@ func converted() -> void:
 		and str(overlay.room_entry("3")["size"].get("grow", "")) == "ne",
 		"its sized room's at is the centre, the unsized one's as it was, the size alone grows from the cell: %s %s" % [entry, overlay.room_entry("3")])
 	var layout: MapLayout = map.layout
-	LayoutSpaces.apply_spaces(layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	check(layout.rect_of("1") == Rect2(9.5, -0.5, 2, 3) and layout.cell_of("1") == Vector3i(10, 1, 0) and layout.rect_of("3") == Rect2(4.5, 4.5, 3, 1)
 		and layout.cell_of("3") == Vector3i(6, 5, 0) and layout.rect_of("4") == Rect2(11.5, 11.5, 1, 1),
 		"the rectangles are where schema 2 drew them: %s %s %s %s" % [layout.rect_of("1"), layout.cell_of("1"), layout.rect_of("3"), layout.rect_of("4")])
@@ -637,7 +637,7 @@ func converted() -> void:
 	var second := MapCatalogue.new()
 	for id: String in ["1", "2", "3", "4"]:
 		second.index_room(map.rooms[id].duplicate(true))
-	LayoutSpaces.apply_spaces(second.layout, reread.spaces(), null, reread.room_positions())
+	LayoutSpaces.apply_spaces(second.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(second.layout.rect_of("1") == layout.rect_of("1") and second.layout.rect_of("3") == layout.rect_of("3") and second.layout.rect_of("4") == layout.rect_of("4"),
 		"and read again it gives the same rectangles: %s %s" % [second.layout.rect_of("1"), second.layout.rect_of("3")])
 
@@ -656,7 +656,7 @@ func real_map(map_path: String) -> void:
 	# The layout again, three times, with the rules kept: what laying out costs with the index.
 	var totals: Array[float] = []
 	for attempt: int in range(3):
-		LayoutSpaces.apply_spaces(layout, overlay.spaces(), loaded["rules"], overlay.room_positions())
+		LayoutSpaces.apply_spaces(layout, overlay.spaces(), loaded["rules"], OverlayPositions.room_positions(overlay))
 		totals.append(float(layout.apply_ms.get("total", 0.0)))
 	print("Rectangles smoke: laid out again in %s ms (total)" % [totals])
 	var every: Array = catalogue.rooms.keys()

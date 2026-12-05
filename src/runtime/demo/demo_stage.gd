@@ -69,6 +69,7 @@ static func neighbour(stage: String, side: String) -> String:
 ## Every stage and its neighbours, as a map the game can draw.
 static func catalogue() -> MapCatalogue:
 	var map := MapCatalogue.new()
+	map.discovery = DiscoveryPolicy.new()
 	for index: int in KINDS.size():
 		var kind: Dictionary = KINDS[index]
 		var stage: String = str(FIRST + 10 * index)

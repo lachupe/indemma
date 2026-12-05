@@ -113,7 +113,7 @@ func layout_checks() -> void:
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file(spaces)))
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [file], map), "the layer of made-up spaces loads: %s" % overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	for entry: Array in cases:
 		var record: Dictionary = map.layout.space(StringName("space:test:" + str(entry[0])))
 		check(str(record.get("icon", "")) == str(entry[4]) and str(record.get("variant", "")) == str(entry[5]),

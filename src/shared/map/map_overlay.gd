@@ -1,7 +1,6 @@
 class_name MapOverlay
 extends RefCounted
 
-
 const REGIONS: String = "res://data/overlays/regions.json"
 const READINGS: String = "res://data/overlays/readings.json"
 const SPACES: String = "res://data/overlays/layout_hand.json"
@@ -96,84 +95,7 @@ static func merge_patch(target: Dictionary, patch: Dictionary) -> void:
 		if not (keyed[field] as Dictionary).is_empty():
 			target[field] = keyed[field]
 
-func room_positions() -> Dictionary:
-	var result: Dictionary = {}
-	var rooms: Dictionary = data.get("rooms", {})
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if not entry is Dictionary:
-			continue
-		if (entry as Dictionary).get("position") is Dictionary:
-			result[str(id)] = (entry["position"] as Dictionary).duplicate(true)
-		if (entry as Dictionary).get("local") is Dictionary:
-			if not result.has(str(id)):
-				result[str(id)] = {}
-			result[str(id)]["local"] = (entry["local"] as Dictionary).duplicate(true)
-		if (entry as Dictionary).get("size") is Dictionary:
-			if not result.has(str(id)):
-				result[str(id)] = {}
-			result[str(id)]["size"] = (entry["size"] as Dictionary).duplicate(true)
-		if OverlaySchema.finite_number((entry as Dictionary).get("scale")):
-			if not result.has(str(id)):
-				result[str(id)] = {}
-			result[str(id)]["scale"] = float(entry["scale"])
-		var built: Variant = (entry as Dictionary).get("built_floor")
-		if built is Dictionary or (built is bool and bool(built)):
-			if not result.has(str(id)):
-				result[str(id)] = {}
-			result[str(id)]["built_floor"] = true
-		var places: Variant = (entry as Dictionary).get("place")
-		if places is Dictionary:
-			for side: String in MapPresentation.SIDES:
-				var placed: Variant = (places as Dictionary).get("exit:" + side)
-				if placed is Dictionary and (placed as Dictionary).get("at") is Array and ((placed as Dictionary)["at"] as Array).size() == 2:
-					if not result.has(str(id)):
-						result[str(id)] = {}
-					if not (result[str(id)] as Dictionary).has("exits_at"):
-						result[str(id)]["exits_at"] = {}
-					result[str(id)]["exits_at"][side] = Vector2(float(placed["at"][0]), float(placed["at"][1]))
-	return result
-
 const DEAD_REASONS: Array[String] = ["frame_rejected", "frame_undefined", "room_not_in_frame", "moved_by_map"]
-
-func dead_positions(layout: MapLayout) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var turned_down: Dictionary[String, bool] = {}
-	var section: Dictionary = spaces()
-	for id: Variant in section:
-		if SpaceIds.is_rejected(section[id]):
-			turned_down[str(id)] = true
-	for stale: Dictionary in layout.places.stale:
-		var line: Dictionary = stale.duplicate()
-		line["field"] = str(stale.get("field", "position"))
-		if str(line.get("reason", "")) == "frame_undefined" and turned_down.has(str(line.get("frame", ""))):
-			line["reason"] = "frame_rejected"
-			line["text"] = RoomPositions.stale_text(line)
-		result.append(line)
-	var rooms: Dictionary = data.get("rooms", {})
-	for key: Variant in rooms:
-		var id: String = str(key)
-		var size: Variant = (rooms[key] as Dictionary).get("size") if rooms[key] is Dictionary else null
-		if not size is Dictionary or MapLayout.resolve_key(layout, id) != id:
-			continue
-		var frame: String = SpaceSchema.size_frame(rooms[key])
-		if layout.superseded.has(StringName(frame)):
-			frame = str(layout.superseded[StringName(frame)])
-		var now_in: String = str(layout.space_of(id))
-		if frame == now_in: continue
-		var reason: String = "room_not_in_frame"
-		if not frame.is_empty() and (turned_down.has(frame) or StringName(frame) in layout.rejected):
-			reason = "frame_rejected"
-		elif not frame.is_empty() and layout.space(StringName(frame)).is_empty():
-			reason = "frame_undefined"
-		if RoomPositions.seed_answered(rooms[key], "size", reason): continue
-		var line: Dictionary = {"room": id, "field": "size", "frame": frame, "reason": reason, "was": null,
-			"now": RectIndex.authored_cell(layout, id), "in": now_in, "entry": (size as Dictionary).duplicate(true)}
-		line["text"] = RoomPositions.stale_text(line)
-		result.append(line)
-	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return str(a["field"]) < str(b["field"]) or (a["field"] == b["field"] and str(a["room"]).naturalnocasecmp_to(str(b["room"])) < 0))
-	return result
 
 func region_of(catalogue: MapCatalogue, id: String) -> String:
 	if not BuildClock.on:
@@ -224,114 +146,20 @@ func town_edge(catalogue: MapCatalogue, id: String) -> String:
 	var found: Variant = data["areas"].get(catalogue.field(id, "area", ""))
 	return str((found as Dictionary).get("town_edge", "")) if found is Dictionary else ""
 
+static var resolver: Callable = Callable()
+var looks: Dictionary = {}
+var _unbaked_told: bool = false
+
 func resolve(catalogue: MapCatalogue, id: String) -> Dictionary:
-	if not BuildClock.on:
-		return _resolve_body(catalogue, id)
-	var clock_at: int = BuildClock.enter()
-	var result: Dictionary = _resolve_body(catalogue, id)
-	BuildClock.leave(&"overlay.resolve", clock_at)
-	return result
-
-func _resolve_body(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var own: bool = _owns_memo("resolve")
-	if own and not is_same(catalogue, _resolved_catalogue):
-		_resolved.clear()
-		_resolved_catalogue = catalogue
-	var facts: Array = map_facts(catalogue, id)
-	var terrain: String = facts[0]
-	var area: String = facts[1]
-	var room_patch: Variant = data["rooms"].get(id)
-	var region: String = str(room_patch["region"]) if room_patch is Dictionary and (room_patch as Dictionary).has("region") \
-		else str(data["areas"].get(area, {}).get("region", ""))
-	var terrain_patch: Variant = data["terrain"].get(terrain)
-	var region_patch: Variant = data["regions"].get(region)
-	var builders: String = PlacePeople.kit_culture(catalogue, id)
-	var read_builders: String = PlacePeople.read_culture(catalogue, id)
-	var area_patch: Variant = data["areas"].get(area)
-	var street: String = MaterialRule.street_floor(terrain, area_patch, room_patch, read_builders)
-	var rural: String = "|rural" if bool(facts[2]) else ""
-	var complex: String = ComplexRule.culture_of(area_patch) if terrain in ComplexRule.WALLED and catalogue.rooms.has(id) else ""
-	var key: String = "%s|%s|%s|%s" % [id, builders, read_builders, street] if room_patch != null or not complex.is_empty() \
-		else "%s|%s|%s|%s|%s|%s%s" % [terrain, region, area, builders, read_builders, street, rural]
-	var kept: Array = _resolved.get(key, []) if own else []
-	if not kept.is_empty() and is_same(kept[0], terrain_patch) and is_same(kept[1], region_patch) \
-			and is_same(kept[2], room_patch):
-		return (kept[3] as Dictionary).duplicate(true)
-	var result: Dictionary = {}
-	for patch: Dictionary in [
-		terrain_patch if terrain_patch != null else {},
-		region_patch if region_patch != null else {},
-		room_patch if room_patch != null else {},
-	]:
-		merge_patch(result, patch)
-	var merged_masonry: String = str(result.get("masonry", ""))
-	var before_lay: Variant = result.get("materials")
-	var description: String = catalogue.field(id, "description", "") if catalogue.rooms.has(id) else ""
-	var stated: String = str((room_patch as Dictionary).get("masonry", "")) if room_patch is Dictionary else ""
-	var found: Dictionary = {}
-	if not complex.is_empty():
-		found = ComplexRule.verdict(complex, terrain, str(catalogue.rooms[id].get("name", "")), description, result.get("materials"),
-			stated, read_builders)
-		ComplexRule.lay(result, complex, found)
-	var region_states: bool = region_patch is Dictionary and (region_patch as Dictionary).has("masonry")
-	var masonry: Dictionary = MasonryRule.of(merged_masonry, stated,
-		(room_patch as Dictionary).get("materials") if room_patch is Dictionary else null, before_lay, description,
-		CaveRule.applies_to(terrain) or region_states, found, complex, builders, read_builders,
-		MasonryRule.in_rock(terrain, not complex.is_empty() or region_states,
-			str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else ""))
-	if str(masonry["masonry"]).is_empty():
-		result.erase("masonry")
-	else:
-		result["masonry"] = masonry["masonry"]
-	if bool(masonry["hewn"]):
-		result["hewn"] = true
-	var cut_kit: String = str(masonry["cut_kit"])
-	if not street.is_empty() and not WallKitRule.roofed(terrain, result):
-		var own_said: Dictionary = {}
-		if room_patch is Dictionary and (room_patch as Dictionary).has("ground_color"):
-			own_said["ground_color_own"] = true
-		if room_patch is Dictionary and (room_patch as Dictionary).has("road_style"):
-			own_said["road_style_own"] = true
-		result.merge(MaterialRule.street_patch(street, own_said), true)
-	if builders.is_empty():
-		result.erase("culture")
-	else:
-		result["culture"] = builders
-	var said: Variant = result.get("materials")
-	var kit: String = WallKitRule.kit_for(str(result.get("culture", "")),
-		str((said as Dictionary).get("state", "")) if said is Dictionary else "",
-		str(result.get("masonry", CaveRule.default_family(terrain))), WallKitRule.roofed(terrain, result),
-		MaterialRule.wall_look(said), str((said as Dictionary).get("walls", "")) if said is Dictionary else "")
-	if not cut_kit.is_empty():
-		kit = cut_kit
-	kit = WallKitRule.rural_kit(kit, str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else "", terrain)
-	if kit.is_empty() and bool(result.get("hewn", false)):
-		kit = WallKitRule.hewn_kit(str(result.get("culture", "")))
-	if not kit.is_empty():
-		result["wall_kit"] = kit
-	if own:
-		_resolved[key] = [terrain_patch, region_patch, room_patch, result.duplicate(true)]
-	return result
-
-func map_facts(catalogue: MapCatalogue, id: String) -> Array:
-	if not _owns_memo("map_facts"):
-		return read_map_facts(catalogue, id)
-	var layout: MapLayout = catalogue.layout
-	var stamp := PackedInt64Array([catalogue.get_instance_id(), layout.get_instance_id() if layout != null else 0,
-		layout.version if layout != null else 0, layout.places.version if layout != null else 0])
-	if stamp != _map_facts_stamp:
-		_map_facts.clear()
-		_map_facts_stamp = stamp
-	var found: Array = _map_facts.get(id, [])
-	if found.is_empty():
-		found = read_map_facts(catalogue, id)
-		_map_facts[id] = found
-	return found
-
-static func read_map_facts(catalogue: MapCatalogue, id: String) -> Array:
-	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
-	return [terrain, catalogue.field(id, "area", ""),
-		WallKitRule.rural(str(catalogue.rooms[id].get("name", "")) if catalogue.rooms.has(id) else "", terrain)]
+	if resolver.is_valid():
+		return resolver.call(self, catalogue, id)
+	var look: Variant = looks.get(id)
+	if look is Dictionary:
+		return (look as Dictionary).duplicate(true)
+	if looks.is_empty() and not _unbaked_told:
+		_unbaked_told = true
+		push_error("MapOverlay.resolve: no baked looks (rooms.json.gz `look`): run the bake")
+	return {}
 
 func claim() -> void:
 	_memo_owner = Threads.id()
@@ -676,24 +504,6 @@ func house_models(catalogue: MapCatalogue) -> Dictionary:
 			result[str(id)] = path
 		elif (entry as Dictionary).has("house_in_place") and catalogue != null and catalogue.rooms.has(str(id)):
 			result[str(id)] = IN_PLACE
-	return result
-
-func open_skies() -> Dictionary:
-	var result: Dictionary = {}
-	var rooms: Dictionary = data.get("rooms", {})
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if entry is Dictionary and str((entry as Dictionary).get("sky", "")) == SkyRule.OPEN:
-			result[str(id)] = true
-	return result
-
-func rock_floors() -> Dictionary:
-	var result: Dictionary = {}
-	var rooms: Dictionary = data.get("rooms", {})
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if entry is Dictionary and str((entry as Dictionary).get("masonry", "")) == ComplexRule.NATURAL:
-			result[str(id)] = true
 	return result
 
 func rooms() -> Dictionary:

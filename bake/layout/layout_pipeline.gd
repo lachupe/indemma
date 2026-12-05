@@ -12,7 +12,6 @@ class Options:
 	var surface: WorldSurfaceScript = null
 	var share_from: MapLayout = null
 	var check_edits: bool = true
-	var progress: StartupMonitor = null
 	var use_rules_cache: bool = true
 	var use_found: bool = true
 	var search_placements: bool = false
@@ -43,10 +42,10 @@ class LayoutResult:
 	var error: String = ""
 
 static func load(map_path: String, overlay_paths: Array[String], opts: Options = null) -> LayoutResult:
+	RoomLook.install()
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
-	var progress: StartupMonitor = opts.progress
 	var result := LayoutResult.new()
 	var parsed: MapCatalogue = _parsed_once(map_path) if shared_parse() else null
 	result.catalogue = parsed.sibling() if parsed != null else MapCatalogue.new()
@@ -62,10 +61,8 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	if opts.surface == null and parallel:
 		land["surface"] = WorldSurfaceScript.new()
 		reading_land = Workers.start(LayoutPipeline._read_land.bind(land), null, true, "LayoutPipeline land")
-	var at: int = _begin(progress, "map")
+	var at: int = _begin("map")
 	var counter: Callable = Callable()
-	if progress != null:
-		counter = func(read: int) -> void: progress.count("map", read)
 	var read: bool = true if parsed != null else catalogue.load_map(map_path, counter, parallel)
 	WayRecords.mark_laid(catalogue)
 	if read and parsed == null and shared_parse():
@@ -73,49 +70,47 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	if reading_land >= 0:
 		WorkerThreadPool.wait_for_task_completion(reading_land)
 	if not read:
-		return _failed(result, progress, "map", catalogue.error)
+		return _failed(result, "map", catalogue.error)
 	result.layout = catalogue.layout
 	GroundChoice.take(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
-	_end(result, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
+	_end(result, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	var layers: Array[String] = overlay_paths if not overlay_paths.is_empty() else OverlayIO.stack(opts.edited_path)
-	at = _begin(progress, "overlay")
+	at = _begin("overlay")
 	if not OverlayIO.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
-		return _failed(result, progress, "overlay", overlay.error)
-	_end(result, progress, "overlay", "overlay_ms", at, {"done": overlay.sources.size(), "warnings": overlay.warnings.size()})
-	catalogue.open_skies = overlay.open_skies()
+		return _failed(result, "overlay", overlay.error)
+	_end(result, "overlay", "overlay_ms", at, {"done": overlay.sources.size(), "warnings": overlay.warnings.size()})
+	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
-	catalogue.rock_floors = overlay.rock_floors()
+	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:
-		at = _begin(progress, "land")
+		at = _begin("land")
 		if reading_land >= 0:
 			surface = land["surface"]
 			if not bool(land["loaded"]):
 				push_warning(surface.error)
-			_end(result, progress, "land", "land_ms", at, {"source": "read", "note": "" if surface.loaded else "no land: " + surface.error})
+			_end(result, "land", "land_ms", at, {"source": "read", "note": "" if surface.loaded else "no land: " + surface.error})
 			result.timings["land_ms"] = int(land["ms"])
 		else:
 			surface = WorldSurfaceScript.new()
 			if not surface.load_file():
 				push_warning(surface.error)
-			_end(result, progress, "land", "land_ms", at, {"source": "read", "note": "" if surface.loaded else "no land: " + surface.error})
-	elif progress != null:
-		progress.skip("land", "kept from the map loaded before in this run")
+			_end(result, "land", "land_ms", at, {"source": "read", "note": "" if surface.loaded else "no land: " + surface.error})
 	result.surface = surface
-	at = _begin(progress, "place")
+	at = _begin("place")
 	_set_decks(result, opts)
 	var on_land: bool = surface.loaded and surface.fits(catalogue)
 	if on_land:
 		LayoutLand.set_land(result.layout, surface.height_at)
-	_end(result, progress, "place", "place_ms", at,
+	_end(result, "place", "place_ms", at,
 		{"on_land": on_land, "note": "" if on_land else "the land was not made for this map; the rooms stay flat"})
 	_lay_out(result, opts)
 	if opts.prepare_vertical:
 		warm()
-		at = _begin(progress, "seat")
+		at = _begin("seat")
 		result.vertical = Storeys.prepare_vertical(catalogue, overlay)
-		_end(result, progress, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
+		_end(result, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
 	result.timings["total_ms"] = _ms_since(started)
 	return result
 
@@ -161,36 +156,36 @@ static func _read_only(value: Variant) -> void:
 		(value as Array).make_read_only()
 
 static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options = null) -> LayoutResult:
+	RoomLook.install()
 	if opts == null:
 		opts = Options.new()
 	var started: int = Time.get_ticks_usec()
-	var progress: StartupMonitor = opts.progress
 	var old: MapLayout = opts.share_from if opts.share_from != null else catalogue.layout
 	var result := LayoutResult.new()
 	result.catalogue = catalogue
 	result.overlay = overlay
 	overlay.claim()
-	catalogue.open_skies = overlay.open_skies()
+	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
-	catalogue.rock_floors = overlay.rock_floors()
+	catalogue.rock_floors = RoomLook.rock_floors(overlay)
 	result.layout = MapLayout.new(catalogue)
 	GroundChoice.take(result.layout)
 	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
 	result.layout.share_caches(old)
 	result.layout.story = old.story if old != null else null
-	var at: int = _begin(progress, "place")
+	var at: int = _begin("place")
 	var land: Callable = LayoutLand.land_sampler(old) if old != null else Callable()
 	_set_decks(result, opts)
 	if land.is_valid():
 		LayoutLand.use_land(result.layout, land)
-	_end(result, progress, "place", "place_ms", at, {"on_land": land.is_valid()})
+	_end(result, "place", "place_ms", at, {"on_land": land.is_valid()})
 	_lay_out(result, opts)
 	if opts.prepare_vertical:
 		warm()
-		at = _begin(progress, "seat")
+		at = _begin("seat")
 		result.vertical = Storeys.prepare_vertical(catalogue, overlay, result.layout)
-		_end(result, progress, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
+		_end(result, "seat", "seat_ms", at, {"done": (result.vertical.get("seating", []) as Array).size()})
 	result.timings["total_ms"] = _ms_since(started)
 	return result
 
@@ -206,6 +201,7 @@ static func commit(result: LayoutResult) -> void:
 	MazeRule.of(result.catalogue).adopt(result.overlay)
 
 static func warm() -> void:
+	RoomLook.install()
 	RoomWays.warm()
 	RoomProps.warm()
 
@@ -249,14 +245,13 @@ static func _set_decks(result: LayoutResult, opts: Options) -> void:
 		result.layout.set_decks(LayoutLand.find_decks(result.layout, result.catalogue, result.overlay))
 
 static func _lay_out(result: LayoutResult, opts: Options) -> void:
-	var progress: StartupMonitor = opts.progress
 	var parallel: bool = opts.parallel and FanOut.may_fan_out()
 	var catalogue: MapCatalogue = result.catalogue
 	var overlay: MapOverlay = result.overlay
 	var layout: MapLayout = result.layout
 	if layout.story == null and opts.apply_story:
 		layout.story = HeightStory.read()
-	var at: int = _begin(progress, "spaces")
+	var at: int = _begin("spaces")
 	var rules: SpaceRules = opts.rules
 	if rules == null:
 		rules = SpaceRulesLoad.for_load(catalogue, overlay, opts.use_rules_cache, opts.live_edits) if opts.use_found \
@@ -277,44 +272,41 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
 	result.placed = {"state": placed["state"], "why": placed["why"]}
 	if opts.hand_spaces:
-		LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, overlay.room_positions())
+		LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
 	else:
 		LayoutSpaces.apply_spaces(layout, {}, rules, {})
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
 	result.timings["rules_ms"] = roundi(rules.elapsed_ms)
-	_end(result, progress, "spaces", "spaces_ms", at,
+	_end(result, "spaces", "spaces_ms", at,
 		{"source": rules.source, "done": rules.entries.size(), "rules_ms": snappedf(rules.elapsed_ms, 0.1), "moves": moves["state"],
 			"placed": placed["state"],
 			"note": "" if rules.found_state.is_empty() else "%s%s" % [rules.found_state["state"],
 				"" if str(rules.found_state["why"]).is_empty() else ": " + str(rules.found_state["why"])]})
-	at = _begin(progress, "elevation")
+	at = _begin("elevation")
 	GroundChoice.write_elevation(layout, SpaceElevation.solve(catalogue, overlay, layout, parallel))
-	_end(result, progress, "elevation", "elevation_ms", at, {})
+	_end(result, "elevation", "elevation_ms", at, {})
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	result.timings["paths_ms"] = _ms_since(at)
-	at = _begin(progress, "water")
+	at = _begin("water")
 	WaterFlow.give_paces(layout, WaterFlow.paces(catalogue, overlay))
 	WaterFlow.field(catalogue, layout)
-	_end(result, progress, "water", "water_ms", at, {})
+	_end(result, "water", "water_ms", at, {})
 	_check(result, opts)
 
 static func _check(result: LayoutResult, opts: Options) -> void:
-	var progress: StartupMonitor = opts.progress
 	var catalogue: MapCatalogue = result.catalogue
 	var overlay: MapOverlay = result.overlay
 	var layout: MapLayout = result.layout
 	if not opts.check_edits:
-		if progress != null:
-			progress.skip("edits", "not asked for")
 		return
-	var at: int = _begin(progress, "edits")
+	var at: int = _begin("edits")
 	result.stale = overlay.check_edits(catalogue)
-	result.dead = overlay.dead_positions(layout)
+	result.dead = OverlayPositions.dead_positions(overlay, layout)
 	if not result.dead.is_empty():
 		print(RoomPositions.dead_notice(result.dead))
-	_end(result, progress, "edits", "edits_ms", at, {"stale": result.stale.size(), "dead_positions": result.dead.size(),
+	_end(result, "edits", "edits_ms", at, {"stale": result.stale.size(), "dead_positions": result.dead.size(),
 		"base_moved": result.base_moved.size()})
 
 
@@ -324,23 +316,17 @@ static func _read_land(into: Dictionary) -> void:
 	into["loaded"] = surface.load_file()
 	into["ms"] = _ms_since(started)
 
-static func _begin(progress: StartupMonitor, id: String) -> int:
+static func _begin(id: String) -> int:
 	Prof.begin("load." + id)
-	if progress != null:
-		progress.begin(id)
 	return Time.get_ticks_usec()
 
-static func _end(result: LayoutResult, progress: StartupMonitor, id: String, key: String, started: int, extra: Dictionary) -> void:
+static func _end(result: LayoutResult, id: String, key: String, started: int, extra: Dictionary) -> void:
 	result.timings[key] = _ms_since(started)
 	Prof.end("load." + id)
-	if progress != null:
-		progress.end(id, extra)
 
-static func _failed(result: LayoutResult, progress: StartupMonitor, id: String, why: String) -> LayoutResult:
+static func _failed(result: LayoutResult, id: String, why: String) -> LayoutResult:
 	result.error = why
 	Prof.end("load." + id)
-	if progress != null:
-		progress.fail(id, why)
 	return result
 
 static func _ms_since(started: int) -> int:

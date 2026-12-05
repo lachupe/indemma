@@ -152,7 +152,7 @@ func map_checks() -> void:
 	check(first_ms > 0.0 and unseated.is_empty(), "The explorer seats every such space as it takes the map up (%.0f ms): unseated %s" % [
 		first_ms, unseated.slice(0, 8)])
 	layout.set_decks(LayoutLand.find_decks(layout, catalogue, overlay))
-	LayoutSpaces.apply_spaces(layout, overlay.spaces(), SpaceRulesLoad.derive(catalogue, overlay), overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), SpaceRulesLoad.derive(catalogue, overlay), OverlayPositions.room_positions(overlay))
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(catalogue, overlay))
 	var before: Dictionary = {}
 	var shown: Dictionary = {}

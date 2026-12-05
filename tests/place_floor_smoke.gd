@@ -39,7 +39,7 @@ func run() -> void:
 	for k: int in names.size():
 		overlay.set_room_entry(str(10 + k), {"sky": "open"})
 	overlay.set_room_entry("20", {"sky": "roofed"})
-	var open: Dictionary = overlay.open_skies()
+	var open: Dictionary = RoomLook.open_skies(overlay)
 	check(open.has("10") and open.has("14") and open.has("15") and not open.has("20"), "MapOverlay.open_skies(): the rooms stated under the open sky: %s" % [open.keys()])
 	for k: int in names.size():
 		check(PlaceFloor.natural_terrain(catalogue, str(10 + k)).is_empty(), "with no sky stated, %s is a built floor" % names[k])
@@ -116,7 +116,7 @@ func run() -> void:
 	var rock_overlay := MapOverlay.new()
 	rock_overlay.set_room_entry("40", {"masonry": "natural"})
 	rock_overlay.set_room_entry("41", {"masonry": "dressed_stone"})
-	var rock: Dictionary = rock_overlay.rock_floors()
+	var rock: Dictionary = RoomLook.rock_floors(rock_overlay)
 	check(rock.has("40") and not rock.has("41"), "MapOverlay.rock_floors(): the rooms stated natural rock: %s" % [rock.keys()])
 	check(PlaceFloor.terrain_of(hall, "40") == "CITY", "with no overlay read, the cavern is the map's CITY")
 	hall.rock_floors = rock

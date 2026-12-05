@@ -34,6 +34,9 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		sides["climb"].append(MapPresentation.climb_side(catalogue, id, side))
 		sides["inlaid"].append(MapPresentation.inlaid_door(patch, side))
 	var facts: Dictionary = {
+		"look": patch,
+		"floor_terrain": floor_terrain,
+		"natural_terrain": PlaceFloor.natural_terrain(catalogue, id),
 		"indoor": MapPresentation.is_indoor(catalogue, overlay, id),
 		"sky": RoomSky.sky_of(catalogue, overlay, id),
 		"look_sky": RoomSky.look_sky_of(catalogue, overlay, id),

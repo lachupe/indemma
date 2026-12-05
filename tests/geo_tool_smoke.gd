@@ -90,7 +90,7 @@ func run_all() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
 	for id: StringName in rules.entries:
 		if "40" in ((rules.entries[id] as Dictionary).get("members", []) as Array):
 			house_id = id

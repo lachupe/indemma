@@ -45,7 +45,7 @@ func fresh(rooms: Dictionary) -> Dictionary:
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [path]
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()
 	sel.body = "1"
@@ -90,7 +90,7 @@ func listed_and_answered() -> void:
 	ops.write(dropped.diff)
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 	check(OpsWhere.lost(ops).is_empty(), "none is lost once they are answered: %d" % OpsWhere.lost(ops).size())
 	var closed: Dictionary = geo_lost(world)

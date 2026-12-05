@@ -322,7 +322,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var rules := SpaceRules.new(null, null)
 	rules.entries = {&"house:4": {"rule": "house", "members": ["5", "6"], "front": "4 north", "into": "5",
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
-	LayoutSpaces.apply_spaces(edited.layout, again.spaces(), rules, again.room_positions())
+	LayoutSpaces.apply_spaces(edited.layout, again.spaces(), rules, OverlayPositions.room_positions(again))
 	check(edited.layout.frame_of("6") == &"house:4" and edited.layout.cell_of("6") == Vector3i(1, 3, 0)
 		and edited.layout.space(&"house:4").get("display") == "portal" and edited.layout.space_of("8") == &"space:hand"
 		and edited.layout.places.stale.is_empty(),
@@ -429,7 +429,7 @@ func dead_checks(first: MapCatalogue) -> void:
 	rules.entries = {&"house:4": {"rule": "house", "members": ["5", "6"], "front": "4 north", "into": "5",
 		"name": "A House", "origin": "rule", "evidence": "made up"}}
 	var layout: MapLayout = first.layout
-	LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
 	check(layout.superseded.get(&"house:4", &"") == &"space:hand", "The hand's space stands in for the rules' one at the same door: %s" % [layout.superseded])
 	var repointed: Array[String] = []
 	for line: Dictionary in layout.repointed_positions:
@@ -451,7 +451,7 @@ func dead_checks(first: MapCatalogue) -> void:
 		noted.append("%s %s" % [line["room"], line["reason"]])
 	check(noted == ["1 moved_by_map"] and layout.cell_of("1") == Vector3i(0, -2, 0) and "still applies" in str(layout.places.base_moved[0]["text"]),
 		"the hand's position whose base moved applies, noted in base_moved: %s %s" % [noted, layout.cell_of("1")])
-	var dead: Array[Dictionary] = overlay.dead_positions(layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(overlay, layout)
 	var said: Array[String] = []
 	for line: Dictionary in dead:
 		said.append("%s %s %s" % [line["field"], line["room"], line["reason"]])
@@ -503,7 +503,7 @@ func auto_checks(first: MapCatalogue) -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [shipped_file, user_file], first), overlay.error)
 	var laid_out := func(which: MapOverlay) -> Dictionary:
-		LayoutSpaces.apply_spaces(layout, which.spaces(), rules, which.room_positions())
+		LayoutSpaces.apply_spaces(layout, which.spaces(), rules, OverlayPositions.room_positions(which))
 		return layout.space(&"house:4").duplicate()
 	var alike := func(laid: Dictionary) -> bool:
 		return laid.get("display") == plain.get("display") and laid.get("display_by") == plain.get("display_by") \
@@ -657,8 +657,8 @@ func real_map_checks(map_path: String) -> void:
 	# The hand's positions over the shipped layers and the fixture.
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(HAND), map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay), overlay.room_positions())
-	var dead: Array[Dictionary] = overlay.dead_positions(map.layout)
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay), OverlayPositions.room_positions(overlay))
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(overlay, map.layout)
 	var positions: int = 0
 	for key: Variant in overlay.data["rooms"]:
 		if (overlay.data["rooms"][key] as Dictionary).get("position") is Dictionary:

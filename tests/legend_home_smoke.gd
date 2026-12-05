@@ -64,7 +64,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [file], map), "the layer with the legends' homes loads: %s" % overlay.error)
 	PlacePeople.use_record({"rooms": {"1": ["elven", "spread"]}})
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	var layout: MapLayout = map.layout
 	var west: int = MapLayout.HORIZONTAL.find("west")
 	var north: int = MapLayout.HORIZONTAL.find("north")

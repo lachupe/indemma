@@ -35,6 +35,7 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 	var progress: StartupMonitor = opts.progress
 	var loaded := Loaded.new()
 	loaded.catalogue = MapCatalogue.new()
+	loaded.catalogue.discovery = DiscoveryPolicy.new()
 	loaded.overlay = MapOverlay.new()
 	loaded.overlay.claim()
 	loaded.overlay.seeding = opts.seeding
@@ -67,6 +68,7 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 		LayoutLand.set_land(loaded.layout, surface.height_at)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
 	BakedRooms.of(catalogue)
+	loaded.overlay.looks = BakedRooms.looks(catalogue)
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})

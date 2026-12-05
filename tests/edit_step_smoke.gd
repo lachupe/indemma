@@ -55,7 +55,7 @@ func world(heights_text: String) -> Dictionary:
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [overlay_file]
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var tool := GeoTool.new()
 	tool.journal.dir = journal
 	tool.heights_path = heights_file

@@ -65,7 +65,7 @@ func make_space(rooms: Dictionary = ROOMS) -> Dictionary:
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 3, "world": "mume", "rooms": {}, "spaces": {}}))
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [user_file], map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()
 	sel.body = "2"
@@ -81,7 +81,7 @@ func make_space(rooms: Dictionary = ROOMS) -> Dictionary:
 	return {"map": map, "overlay": overlay, "ops": ops, "sel": made.selection, "id": id, "entry": overlay.space_entry(str(id))}
 
 func relayout(map: MapCatalogue, overlay: MapOverlay, ops: GeometryOps) -> void:
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 
 ## Each room's cell in the frame its space lays it out in (RectIndex.authored_cell(): a miniature's rooms before they are

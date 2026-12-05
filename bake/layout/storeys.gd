@@ -570,7 +570,7 @@ static func spots_text(vertical: Dictionary) -> String:
 
 static func prepare_vertical(catalogue: MapCatalogue, overlay: MapOverlay, on: MapLayout = null) -> Dictionary:
 	var layout: MapLayout = on if on != null else catalogue.layout
-	if layout == null or catalogue.discovery.enabled:
+	if layout == null:
 		return {}
 	var seating: Array[StringName] = Storeys.vertical_seating(layout)
 	return {"key": Storeys.prepared_key(layout, catalogue, overlay), "seating": seating,
@@ -583,7 +583,7 @@ static func prepared_key(layout: MapLayout, catalogue: MapCatalogue, overlay: Ma
 		"surface_version": layout.surface_version, "realised": layout.realised_any()}
 
 static func prepared_holds(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay, prepared: Dictionary, seating: Array[StringName]) -> bool:
-	if catalogue.discovery.enabled or not prepared.has("key") or not prepared.has("ways"):
+	if not prepared.has("key") or not prepared.has("ways"):
 		return false
 	return prepared["key"] == prepared_key(layout, catalogue, overlay) and prepared.get("seating", []) == seating
 

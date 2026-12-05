@@ -89,7 +89,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	WayRecords.mark_laid(map_data)
 	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
-	map_data.open_skies = visuals.open_skies()
+	map_data.open_skies = RoomLook.open_skies(visuals)
 	var surface: WorldSurfaceScript = known_surface
 	if surface == null:
 		surface = WorldSurfaceScript.new()
@@ -101,12 +101,12 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	var rules: SpaceRules = SpaceRulesLoad.for_load(map_data, visuals)
 	map_data.layout.story = HeightStory.read()
-	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
 	ReliefScale.apply(map_data.layout, visuals)
 	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	WaterFlow.field(map_data)
 	var stale: Dictionary = visuals.check_edits(map_data)
-	var dead: Array[Dictionary] = visuals.dead_positions(map_data.layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(visuals, map_data.layout)
 	LayoutSeat.seat_vertical(map_data.layout, map_data, visuals)
 	return {"catalogue": map_data, "overlay": visuals, "stale": stale, "dead_positions": dead, "surface": surface,
 		"on_land": on_land}

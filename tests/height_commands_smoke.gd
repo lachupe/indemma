@@ -37,7 +37,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	var files: Array[String] = []
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var story := HeightStory.new()
 	story.data = {"statements": [{"id": "HS.4", "held": true, "why": ""}]}
 	map.layout.story = story
@@ -50,7 +50,7 @@ func run() -> void:
 	var made: GeometryOps.OpResult = ops.run("snew The Tunnel", tunnel.selection)
 	check(made.ok, "the tunnel is made a space: %s" % made.message)
 	ops.write(made.diff)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 	sel.looked_at = "2"
 

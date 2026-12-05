@@ -105,7 +105,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	for id: String in ids:
 		var area: String = catalogue.field(id, "area", "")
 		# The terrain the rule itself reads (MapOverlay.map_facts(): a natural place is its land's terrain, not a walled room).
-		if not report.has(area) or not str(overlay.map_facts(catalogue, id)[0]) in ComplexRule.WALLED:
+		if not report.has(area) or not str(RoomLook.map_facts(overlay, catalogue, id)[0]) in ComplexRule.WALLED:
 			continue
 		var row: Dictionary = report[area]
 		var patch: Dictionary = overlay.resolve(catalogue, id)

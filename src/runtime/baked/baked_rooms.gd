@@ -18,7 +18,7 @@ const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
 const COURSE_WET: Array[int] = [4, 5, 6]
 const FOUR_FALSE: Array = [false, false, false, false]
 const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
-const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
+const PLAIN: Dictionary = {"look": {}, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
 	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
 	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
 	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "water_kind": "",
@@ -61,6 +61,12 @@ static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
 				hidden[id][direction] = true
 	catalogue.discovery.hidden = hidden
 	catalogue.set_meta(HELD, made)
+
+static func looks(catalogue: MapCatalogue) -> Dictionary:
+	var made: Dictionary = {}
+	for key: Variant in catalogue.rooms:
+		made[str(key)] = record(catalogue, str(key), "look")
+	return made
 
 static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: BakedRooms = of(catalogue)

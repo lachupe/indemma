@@ -764,7 +764,7 @@ static func _roads_body(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var result: Dictionary = {}
 	for side: int in range(4):
 		var direction: String = SIDES[side]
-		if catalogue.discovery.secret_unknown(catalogue, id, direction): continue
+		if secret_unknown(catalogue, id, direction): continue
 		var own: Dictionary = road(catalogue, overlay, id, direction)
 		var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 		for neighbor: String in catalogue.layout.beside(id, side):
@@ -798,7 +798,7 @@ static func path_arms(catalogue: MapCatalogue, id: String) -> Dictionary:
 		if record.river or record.kind == PathRecord.UNDER or record.crossings.is_empty():
 			continue
 		var crossings: Array[PathRecord.Crossing] = record.crossings
-		if id == record.from and not catalogue.discovery.secret_unknown(catalogue, id, record.dir):
+		if id == record.from and not secret_unknown(catalogue, id, record.dir):
 			add_path_arm(arms, layout, id, crossings[0].side, crossings[0], record, true)
 		if not path_shown(catalogue, record):
 			continue
@@ -829,10 +829,7 @@ static func add_path_arm(arms: Dictionary, layout: MapLayout, id: String, side: 
 	arms[SIDES[side]] = arm
 
 static func path_shown(catalogue: MapCatalogue, record: PathRecord) -> bool:
-	if not catalogue.discovery.enabled:
-		return true
-	return catalogue.discovery.visited.has(record.from) and catalogue.discovery.visited.has(record.to) \
-		and not catalogue.discovery.secret_unknown(catalogue, record.from, record.dir)
+	return not secret_unknown(catalogue, record.from, record.dir)
 
 static func path_rooms(layout: MapLayout, id: String) -> Array[String]:
 	var found: Array[String] = []
@@ -846,6 +843,14 @@ static func path_rooms(layout: MapLayout, id: String) -> Array[String]:
 
 static func is_deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return catalogue.deathtrap(id)
+
+static var hide_secrets: bool = false
+
+static func secret_unknown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	if not hide_secrets or not catalogue.rooms.has(id):
+		return false
+	var entry: Variant = (catalogue.rooms[id].get("exits", {}) as Dictionary).get(direction)
+	return entry is Dictionary and secret_door(entry)
 
 static func secret_door(entry: Dictionary) -> bool:
 	if not BuildClock.on:
@@ -903,7 +908,7 @@ static func target_rank(catalogue: MapCatalogue, id: String, direction: String, 
 	return rank
 
 static func step_target(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+	if secret_unknown(catalogue, id, direction):
 		return ""
 	var ranked: Array[String] = ranked_targets(catalogue, id, direction)
 	return ranked[0] if not ranked.is_empty() else ""
@@ -968,7 +973,7 @@ static func climb_way(catalogue: MapCatalogue, id: String, direction: String) ->
 	return "up" if rise >= CLIMB_RISE else "down" if rise <= -CLIMB_RISE else ""
 
 static func door_entry(catalogue: MapCatalogue, id: String, side: int, overlay: MapOverlay = null) -> Dictionary:
-	if catalogue.discovery.secret_unknown(catalogue, id, SIDES[side]):
+	if secret_unknown(catalogue, id, SIDES[side]):
 		return {}
 	var found: Dictionary = {}
 	var entry: Dictionary = catalogue.exits_of(id).get(SIDES[side], {})

@@ -22,7 +22,7 @@ var markers: Array[Dictionary] = []
 var mob_marks: Dictionary[String, PackedStringArray] = {}
 const MARK_REACH: float = 3.5
 var layout: MapLayout
-var discovery: DiscoveryPolicy = DiscoveryPolicy.new()
+var discovery = null
 var maze: RefCounted = null
 
 const FINGERPRINT_LETTERS: Dictionary[String, String] = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}
@@ -73,10 +73,10 @@ func derived_set(table: StringName, key: Variant, value: Variant) -> void:
 	_memo_lock.unlock()
 
 func mapped(id: String) -> bool:
-	return rooms.has(id) and discovery.mapped(id)
+	return rooms.has(id) and (discovery == null or discovery.mapped(id))
 
 func drawn(id: String) -> bool:
-	return rooms.has(id) and discovery.drawn(id) and not deathtrap(id)
+	return rooms.has(id) and (discovery == null or discovery.drawn(id)) and not deathtrap(id)
 
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])
@@ -129,10 +129,14 @@ func exits_of(id: String) -> Dictionary:
 	return result
 
 func _exits_of_body(id: String) -> Dictionary:
-	return discovery.exits(self, id) if rooms.has(id) else {}
+	if not rooms.has(id):
+		return {}
+	return rooms[id]["exits"] if discovery == null else discovery.exits(self, id)
 
 func known_targets(id: String, direction: String) -> Array[String]:
-	return discovery.known_targets(self, id, direction) if rooms.has(id) else []
+	if not rooms.has(id):
+		return []
+	return ExitRule.of_room(rooms, id, direction) if discovery == null else discovery.known_targets(self, id, direction)
 
 var rule_settings: RuleSettings = RuleSettings.load_file()
 

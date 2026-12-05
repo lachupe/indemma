@@ -79,7 +79,7 @@ func fresh(rooms: Dictionary = ROOMS, under: Dictionary = {}) -> Dictionary:
 	files.append(edited)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
 	var sel := EditSelection.new()
 	sel.body = "2"
@@ -106,7 +106,7 @@ func step(world: Dictionary, line: String, what: String, writes: bool = true) ->
 func relayout(world: Dictionary) -> void:
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	(world["ops"] as GeometryOps).laid_out_again(map.layout)
 
 func select(world: Dictionary, rooms: Array) -> void:
@@ -404,7 +404,7 @@ func split_seed_deleted() -> void:
 			if exits[direction] == "11":
 				exits.erase(direction)
 	var map: MapCatalogue = made_up_catalogue(rooms)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, OverlayPositions.room_positions(overlay))
 	check(not map.layout.space(deep).is_empty(), "11 deleted from the map right after ssplit: the space stays: %s" % [map.layout.warnings])
 	kept(map.layout, deep, before, ["12"], "11 deleted from the map after ssplit")
 
@@ -521,7 +521,7 @@ func saved_in_schema_4() -> void:
 	var reread := MapOverlay.new()
 	var again: MapCatalogue = made_up_catalogue(ROOMS)
 	check(OverlayIO.load_files(reread, [world["file"]], again), reread.error)
-	LayoutSpaces.apply_spaces(again.layout, reread.spaces(), null, reread.room_positions())
+	LayoutSpaces.apply_spaces(again.layout, reread.spaces(), null, OverlayPositions.room_positions(reread))
 	check(cells_of(again.layout, TUNNEL + ["30", "31"]) == before and (again.layout.front_portal(id).get("at", Vector2.ZERO) as Vector2).is_equal_approx(front["at"]),
 		"read back, the map is laid out as before: %s against %s" % [cells_of(again.layout, TUNNEL + ["30", "31"]), before])
 	# Saved again it says the same (a number read back is a float, written 1.0 where it was 1).

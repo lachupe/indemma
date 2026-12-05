@@ -111,7 +111,7 @@ func lay_made_up(map: MapCatalogue, overlay: MapOverlay, display: String) -> Dic
 		"portals": {"1 north": {"at": [0, 1], "size": [1, 1]}}}}}))
 	check(OverlayIO.load_files(overlay, [file], map), "The made-up space loads: %s" % overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	return map.layout.space(&"space:made-up")
 
 func real_map() -> void:

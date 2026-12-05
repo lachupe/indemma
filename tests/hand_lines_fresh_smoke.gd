@@ -29,7 +29,7 @@ func run() -> void:
 	if not result.error.is_empty():
 		end_test(1)
 		return
-	var dead: Array[Dictionary] = result.overlay.dead_positions(result.layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(result.overlay, result.layout)
 	var named: PackedStringArray = []
 	for line: Dictionary in dead:
 		named.append("%s %s (%s): %s" % [line["field"], SpaceNesting.key_of(result.layout, str(line["room"])),

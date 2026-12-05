@@ -346,7 +346,7 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 	var rooms: Array[Vector2] = []
 	var origins: Array[Vector2] = []
 	for shift: float in [0.0, -0.25, -0.5, -0.75, 0.25]:
-		var positions: Dictionary = visuals.room_positions().duplicate(true)
+		var positions: Dictionary = OverlayPositions.room_positions(visuals).duplicate(true)
 		var line: Dictionary = (positions.get(door, {}) as Dictionary).duplicate(true)
 		line["at"] = [start.x + shift, start.y, level]
 		line.erase("was")
@@ -373,7 +373,7 @@ func shipped_layout(map: MapCatalogue, shipped: MapOverlay, beside: MapLayout) -
 	layout.share_caches(beside)
 	if LayoutLand.land_sampler(beside).is_valid():
 		LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
-	LayoutSpaces.apply_spaces(layout, shipped.spaces(), SpaceRulesLoad.derive(map, shipped), shipped.room_positions())
+	LayoutSpaces.apply_spaces(layout, shipped.spaces(), SpaceRulesLoad.derive(map, shipped), OverlayPositions.room_positions(shipped))
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(map, shipped, layout))
 	return layout
 

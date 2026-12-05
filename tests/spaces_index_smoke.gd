@@ -85,11 +85,11 @@ func lay_out(path: String) -> Dictionary:
 	if surface.loaded and surface.fits(map_data):
 		LayoutLand.set_land(map_data.layout, surface.height_at)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
-	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
 	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	WaterFlow.field(map_data)
 	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": MapSource.OVERLAY,
-		"stale": visuals.check_edits(map_data), "dead_positions": visuals.dead_positions(map_data.layout), "surface": surface}
+		"stale": visuals.check_edits(map_data), "dead_positions": OverlayPositions.dead_positions(visuals, map_data.layout), "surface": surface}
 
 func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictionary[String, bool]) -> Array[StringName]:
 	var layout: MapLayout = catalogue.layout

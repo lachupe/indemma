@@ -175,7 +175,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
 	check(map.layout.cell_of("10") == Vector3i(3, 0, 0), "The backyard stands across the east end's side: %s" % map.layout.cell_of("10"))
 	check(str(map.layout.moved("10").get("rule", "")) == "across the side it opens onto", "and says why: %s" % map.layout.moved("10"))
 	check(map.layout.cell_of("20") == Vector3i(1, 0, 1), "The platform stands over the oak's way up: %s" % map.layout.cell_of("20"))

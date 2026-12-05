@@ -64,7 +64,7 @@ func make_map() -> void:
 
 ## The map laid out again from the overlay as it now stands, as the explorer's worker does, and taken up.
 func relayout() -> void:
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	ops.laid_out_again(map.layout)
 
 ## Runs a line, notes its verb, and takes up the selection it leaves; with `write` what it writes is written.
@@ -104,7 +104,7 @@ func run_all() -> void:
 	AtomicFile.write_text(user_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {}}))
 	overlay = MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
-	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), OverlayPositions.room_positions(overlay))
 	ops = GeometryOps.new(map, overlay, map.layout, Callable())
 	# FEAT.83 step 6 (DESIGN 2.9) ended the space-structure freeze; sdoor went with the anchor, naming what replaces it.
 	var gone: GeometryOps.OpResult = ops.run("sdoor 1", EditSelection.new())

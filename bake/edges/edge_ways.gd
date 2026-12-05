@@ -818,8 +818,7 @@ func segments(id: String, side: int) -> Dictionary:
 			entry["still"] = still
 		out[",".join(rooms)] = entry
 	if _secret_on(catalogue, id, side, beside):
-		var known: DiscoveryPolicy = catalogue.discovery
-		catalogue.discovery = _unfound(catalogue)
+		MapPresentation.hide_secrets = true
 		for rooms: Array in sets:
 			var entry: Dictionary = out[",".join(rooms)]
 			var hidden: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
@@ -829,7 +828,7 @@ func segments(id: String, side: int) -> Dictionary:
 			if hidden_still != entry.get("still", entry["way"]):
 				entry["hidden_still"] = hidden_still
 		out[WHOLE_SIDE]["hidden"] = MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)
-		catalogue.discovery = known
+		MapPresentation.hide_secrets = false
 	return out
 
 const WHOLE_SIDE: String = "*"
@@ -847,15 +846,7 @@ static func _secret_on(catalogue: MapCatalogue, id: String, side: int, beside: A
 			return true
 	return false
 
-var _unfound_policy: DiscoveryPolicy = null
 
-func _unfound(catalogue: MapCatalogue) -> DiscoveryPolicy:
-	if _unfound_policy == null:
-		_unfound_policy = DiscoveryPolicy.new()
-		_unfound_policy.enabled = true
-		for room: String in catalogue.rooms:
-			_unfound_policy.visited[room] = true
-	return _unfound_policy
 
 func _closure(id: String, side: int) -> Dictionary:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay

@@ -135,7 +135,7 @@ func make_map() -> void:
 func lay_out(with_overlay: MapOverlay) -> MapLayout:
 	var layout := MapLayout.new(map)
 	layout.share_caches(map.layout)
-	LayoutSpaces.apply_spaces(layout, with_overlay.spaces(), SpaceRulesLoad.derive(map, with_overlay, false), with_overlay.room_positions())
+	LayoutSpaces.apply_spaces(layout, with_overlay.spaces(), SpaceRulesLoad.derive(map, with_overlay, false), OverlayPositions.room_positions(with_overlay))
 	return layout
 
 static func changed(from: MapOverlay, change: Callable) -> MapOverlay:

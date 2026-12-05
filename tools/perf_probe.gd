@@ -102,7 +102,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	var rules: SpaceRules = SpaceRulesLoad.derive(map_data, visuals)
 	perf("space_rules_ms", ms_since(started))
 	started = Time.get_ticks_usec()
-	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, OverlayPositions.room_positions(visuals))
 	perf("apply_spaces_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	GroundChoice.write_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
@@ -112,7 +112,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	perf("water_ms", ms_since(started))
 	started = Time.get_ticks_usec()
 	var stale: Dictionary = visuals.check_edits(map_data)
-	var dead: Array[Dictionary] = visuals.dead_positions(map_data.layout)
+	var dead: Array[Dictionary] = OverlayPositions.dead_positions(visuals, map_data.layout)
 	perf("checks_ms", ms_since(started))
 	perf("layout_total_ms", ms_since(total))
 	return {"catalogue": map_data, "overlay": visuals, "map_path": path, "overlay_path": visual_path, "stale": stale,

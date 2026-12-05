@@ -322,7 +322,7 @@ static func room_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
 	return {
 		"name": RoomWords.normalize(str(room.get("name", ""))),
 		"description": RoomWords.normalize(catalogue.field(id, "description")),
-		"note": "" if catalogue.discovery.enabled else RoomWords.normalize(catalogue.field(id, "note")),
+		"note": RoomWords.normalize(catalogue.field(id, "note")),
 		"contents": contents,
 	}
 
