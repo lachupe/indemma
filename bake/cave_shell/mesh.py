@@ -250,13 +250,13 @@ WAY_APRON = 1.2
 
 
 def way_boxes(f):
-    """[(the way's room, (x0, y0, x1, y1))]: the footprint of every way up or down of the storey, hidden ones too (Place.way_spots:
-    ways.piece_box(), ways.hole_box())."""
+    """[(the way's room, (x0, y0, x1, y1))]: the footprint of every way up or down of the storey, hidden ones and those only seated here
+    (`seat_only`, way_records.shell_spots()) too (Place.way_spots: ways.piece_box(), ways.hole_box())."""
     from bake.cave_shell import ways
     out = []
     for (k, direction), anchor in getattr(f.place, "way_spots", {}).items():     # a hidden way too: found, the game draws it there
         room = f.place.rooms[k]
-        if room.storey != f.storey or anchor.get("seat_only"):
+        if room.storey != f.storey:     # a way only seated here (`seat_only`) too: the game draws it on this ground (FIX.931)
             continue
         out.append((room, ways.hole_box(anchor, room) if direction == "down" else ways.piece_box("up", anchor, room)))
     return out
