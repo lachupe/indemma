@@ -97,7 +97,7 @@ class Portrait extends "res://src/runtime/hud/avatar_portrait.gd":
 		if what == NOTIFICATION_THEME_CHANGED:
 			queue_redraw()
 
-## The hero frame's "flee at once" button (FEAT.512, the user 2026-12-03: "there also needs to be a button and bind to set
+## The hero frame's "flee at once" button (FEAT.512, the user's request of 2026-12-03: "there also needs to be a button and bind to set
 ## wimpy to 999"): a small wimpy glyph after the hit-point track, running FLEE_AT_ONCE through the client's commands
 ## (`run`, CommandRunner.setup() binds it), the same Command a key is bound to in the Keys window (shipped unbound).
 ## `#change wimpy` goes on to ModeBadges.ask_wimpy(), as the line's drag does. MUME's help gives no upper bound for the

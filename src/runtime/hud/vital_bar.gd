@@ -86,6 +86,7 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	tooltip_text = "Not reported yet"
 	set_process(false)
+	set_process_input(false)
 
 func configure(colour: Color, tip: String) -> void:
 	fill = colour
@@ -158,7 +159,7 @@ func x_of(share: float) -> float:
 	var inner := Rect2(Vector2.ZERO, size).grow(-1.0)
 	return inner.position.x + inner.size.x * share
 
-## Whether a press at local x `at` takes the marker: anywhere on the bar (FEAT.512, the user 2026-12-03: "clicking on HP
+## Whether a press at local x `at` takes the marker: anywhere on the bar (FEAT.512, the user's request of 2026-12-03: "clicking on HP
 ## bar should set wimpy to this level"), so that a click is a drag that went nowhere: the marker jumps to the press
 ## and the release drops it there.
 func grabs(_at: float) -> bool:
@@ -179,25 +180,43 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 		else:
 			mouse_default_cursor_shape = Control.CURSOR_HSIZE if near_marker(motion.position.x) else Control.CURSOR_POINTING_HAND
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+		# A right click while held lets the line go, nothing sent.
+		if (event as InputEventMouseButton).pressed and dragging >= 0.0:
+			cancel_drag()
+			accept_event()
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var button := event as InputEventMouseButton
 		if button.pressed and grabs(button.position.x):
 			dragging = share_at(button.position.x)
+			set_process_input(true)
 			queue_redraw()
 			accept_event()
 		elif not button.pressed and dragging >= 0.0:
+			accept_event()
+			# Let go off the bar: the press is dropped, nothing sent (a share clamped to an end would send 0 or the most).
+			if not Rect2(Vector2.ZERO, size).has_point(button.position):
+				cancel_drag()
+				return
 			var share: float = share_at(button.position.x)
 			dragging = -1.0
+			set_process_input(false)
 			if not is_equal_approx(share, maxf(marker, 0.0)):
 				ghost = share
 				ghost_until = Time.get_ticks_msec() / 1000.0 + GHOST_SECONDS
 				set_process(true)
 			queue_redraw()
-			accept_event()
 			marker_dropped.emit(share)
 
-## Lets the marker go without a drop (the pointer left the window, the bar was hidden).
+## Escape (Godot's ui_cancel) while the line is held lets it go, nothing sent (listened to only while held).
+func _input(event: InputEvent) -> void:
+	if dragging >= 0.0 and event is InputEventKey and event.is_action_pressed(&"ui_cancel"):
+		cancel_drag()
+		get_viewport().set_input_as_handled()
+
+## Lets the marker go without a drop (the pointer left the window or the bar, a right click, Escape, the bar was hidden).
 func cancel_drag() -> void:
+	set_process_input(false)
 	if dragging >= 0.0:
 		dragging = -1.0
 		queue_redraw()

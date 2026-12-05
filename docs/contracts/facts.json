@@ -2467,12 +2467,22 @@
    "owner": "src/runtime/hud/mode_badges.gd:ask_wimpy",
    "record": "",
    "readers": [
+    "src/runtime/hud/hud.gd",
     "src/runtime/hud/unit_frame.gd",
     "src/runtime/hud/vital_bar.gd",
     "src/runtime/app/command_runner.gd"
    ],
    "mirrors": [],
-   "forbid": [],
+   "forbid": [
+    {
+     "pattern": "change wimpy (%|\" *\\+)",
+     "allow": [
+      "src/runtime/hud/mode_badges.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.512"
+    }
+   ],
    "guards": [
     "tests/wimpy_bar_smoke.gd",
     "tests/status_line_smoke.gd",
