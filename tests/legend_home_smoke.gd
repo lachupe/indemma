@@ -97,7 +97,7 @@ func run() -> void:
 			if parent_claims[cell] == id:
 				claimed.append(cell)
 		check(claimed == ([houses[id]] if houses.has(id) else []), "%s claims %s: %s" % [id, [houses[id]] if houses.has(id) else "no cell", claimed])
-		check(GeometryOps.DRAWN_AS[str(record["display"])] == "Legend home", "%s is shown as a Legend home" % id)
+		check(DrawnPlace.DRAWN_AS[str(record["display"])] == "Legend home", "%s is shown as a Legend home" % id)
 		var root := LocalSpaceRoot.new()
 		root.configure(map, overlay, id, null, Vector3i.ZERO)
 		if id == &"house:test:cellar":

@@ -207,7 +207,7 @@ func synthetic() -> void:
 			"straight on out of the side it leaves by, the room being over the next cell: %s" % [points])
 	for id: String in ["18", "20", "30", "31"]:
 		check(lines_of(lines, id).is_empty(), "Room %s's way is RANDOM, SPECIAL or a maze's: no line" % id)
-	MazeRule.of(check(map).is_maze("30") and MazeRule.of(map).is_maze("31") and not MazeRule.of(map).is_maze("10"), "The maze is known by its name")
+	check(MazeRule.of(map).is_maze("30") and MazeRule.of(map).is_maze("31") and not MazeRule.of(map).is_maze("10"), "The maze is known by its name")
 	for id: String in ["32", "33"]:
 		check(lines_of(lines, id).is_empty() and lines.jumps_of(id).is_empty(), "Room %s's way north is into a deathtrap: no line" % id)
 		check(ExitSigns.warning(map, id, "north") == "DEATH", "and its way north warns of death")

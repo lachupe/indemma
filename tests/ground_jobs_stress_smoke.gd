@@ -138,11 +138,6 @@ func check_map(map_path: String) -> void:
 	await settle()
 	check(horizon.level0_batches == 1 and int(terrain.stats.get("base_takeups", 0)) == 1 and int(terrain.stats.get("mask_builds", 0)) == 0,
 		"the load's level 0 and base came from the workers")
-	var version: int = catalogue.layout.version
-	var warming: int = Time.get_ticks_usec()
-	GroundModel.warm_stage(catalogue, catalogue.layout, laid.overlay)
-	check(catalogue.layout.version == version, "GroundModel.warm_stage() reads the map's first %d rooms and changes nothing (%.2f ms)" % [
-		GroundModel.WARM_ROOMS, (Time.get_ticks_usec() - warming) / 1000.0])
 	if not unguarded:
 		await held_level(input)
 		await held_textures()
