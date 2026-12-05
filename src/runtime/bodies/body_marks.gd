@@ -58,7 +58,7 @@ func mark(tint: Color) -> void:
 	ring.position.y = 0.04
 	# A ring flat on the floor has no shadow to see, and drawing it into the shadow maps was one to two draw
 	# calls a figure (archive: perf/figures-2026-10-02.md (git tag docs-archive-2026-10-21)).
-	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(ring)
 	view.add_child(ring)
 	_ring_material = material
 	_ring_node = ring
@@ -115,11 +115,11 @@ func set_spirit(on: bool) -> void:
 			# a null meta erases it, which would leave them see-through for good.
 			_solid[mesh.get_instance_id()] = [mesh.material_override, mesh.cast_shadow]
 			mesh.material_override = spirit_material
-			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(mesh)
 		elif _solid.has(mesh.get_instance_id()):
 			var kept: Array = _solid[mesh.get_instance_id()]
 			mesh.material_override = kept[0]
-			mesh.cast_shadow = kept[1]
+			DrawReach.put_back(mesh, kept[1])
 	if not on:
 		_solid.clear()
 
@@ -194,7 +194,7 @@ func bleed() -> void:
 	var drop := ShapeLibrary.make_sphere(0.025, 0.06, 6, 3)
 	drip.mesh = drop
 	drip.material_override = MaterialLibrary.standard(EntityView.DRIP_COLOUR, 1.0, MaterialLibrary.UNSHADED)
-	drip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(drip)
 	drip.position = Vector3(randf_range(-0.12, 0.12), view.figure_height() * 0.5, randf_range(-0.06, 0.1))
 	view.add_child(drip)
 	var fall: Tween = drip.create_tween()

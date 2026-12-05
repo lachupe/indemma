@@ -143,7 +143,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int) -> void:
 	var node := MeshInstance3D.new()
 	node.name = "Rock"
 	node.mesh = tool.commit()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	node.material_override = view.face_material(false, false)
 	holder.add_child(node)
 	RoomGroundFrame.ground_side(view, surface, side).add_child(holder)

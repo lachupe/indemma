@@ -216,8 +216,8 @@ func emitter_of(window: MapWindow, id: String, entry: Dictionary, share: float) 
 	dots.color_ramp = ramp_of(family)
 	dots.mesh = FireView.dot(float(spec["size"]) * scale)
 	dots.material_override = FireView.spark_material() if bool(spec.get("glow", false)) else FireView.smoke_material()
-	dots.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	dots.visibility_range_end = DRAWN
+	DrawReach.none(dots)
+	DrawReach.camera_end(dots, DRAWN)
 	return dots
 
 ## A dot comes in from nothing and goes to nothing: its family's colours, faint (half as thick blended in linear space,

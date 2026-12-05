@@ -34,7 +34,7 @@ var edge_key: String = ""
 var edge_view: MapRoomView = null
 ## A barrier of growth (RoomBorders._plan_growth(), FEAT.91 package 4): every batch's BarrierFacts says so.
 var growth: bool = false
-## How a piece casts shadows (add()): as its accent says (SHADOW_DEFAULT: the "trees" accent as trees, NatureKit.cast_tree_shadow(),
+## How a piece casts shadows (add()): as its accent says (SHADOW_DEFAULT: the "trees" accent as trees, DrawReach.tree(),
 ## the rest always), as trees do (SHADOW_TREE: the tree-shadow setting), or not at all (SHADOW_NONE: thin wood, low scrub).
 const SHADOW_DEFAULT: int = 0
 const SHADOW_TREE: int = 1
@@ -145,9 +145,9 @@ func commit(at: int = -1) -> int:
 			SightLand.mark(node)
 		var shadow: int = group["shadow"]
 		if shadow == SHADOW_NONE:
-			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(node)
 		elif shadow == SHADOW_TREE or accent == "trees":
-			NatureKit.cast_tree_shadow(node)
+			DrawReach.tree(node)
 		holder.add_child(node)
 		made.append(node)
 		if at >= 0 and edge_layer == null:

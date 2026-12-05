@@ -1,7 +1,7 @@
 ---
 id: "PERF.5"
 kind: "perf"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "perf"
 renamed_from: ["FEAT.333"]
@@ -31,9 +31,6 @@ Fable adviser where a design call stops it.
 
 ## Handoff / resume
 
-Updated: 2026-11-21
-Commit: ticket only
-Implemented: nothing yet
-Validation: none
-Next action: refine, then measure with the tour
-Blockers / unverified: the tour (PERF.1)
+Updated: 2026-12-05
+Folded into PERF.40 (with PERF.40 and PERF.41 on branch perf/41-visibility): the same work, the far shadow cut and the casters by size and preset (src/runtime/render/draw_reach.gd: small pieces never cast, trees through a coarse shadow-only twin, Tree shadows near/all from the body). This record stays for
+its evidence; the numbers are in PERF.40.
