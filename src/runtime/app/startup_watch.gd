@@ -81,7 +81,9 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	# finish_load() configures it. The rules they read are made here first, on this thread (LayoutPipeline.warm()).
 	opts.prepare_vertical = not discovery.discovery_enabled()
 	# The bake's edge table read on the thread too, kept on the layout for the first room built (PERF.54).
-	opts.read_edges = true
+	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
+		var ways: EdgeWays = EdgeWays.of(on_map, on_overlay, laid)
+		return ways != null and ways.baked_loaded()
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		var none: Array[String] = []

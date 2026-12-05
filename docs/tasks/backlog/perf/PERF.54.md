@@ -44,5 +44,5 @@ scripts_compile smokes; quick gate.
 
 Updated: 2026-12-05
 Commit: perf/freeze-edges
-Implemented: LayoutPipeline.Options.read_edges and the "edges" stage; StartupWatch sets it.
+Implemented: LayoutPipeline.Options.edges_read and the "edges" stage; StartupWatch gives EdgeWays.of().
 Validation: probe before/after above; smokes and gate below.
