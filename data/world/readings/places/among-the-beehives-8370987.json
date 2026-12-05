@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "among-the-beehives-8370987",
  "space": "space:among-the-beehives",
- "bundle_hash": "78412b73c32f",
+ "bundle_hash": "534471b46799",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A hidden forest nook in the Golden Wood, reached by a way down through a door from a peaceful glade, where the elves keep rows of golden pyramidal beehives. To the south a narrow opening leads into one giant beehive, loud with bees, its walls lined with honey-holding cells.",

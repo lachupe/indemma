@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "narrow-tunnel-7698561",
  "space": "space:narrow-tunnel-2",
- "bundle_hash": "6c04f0908aa2",
+ "bundle_hash": "9bba0816d18c",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden door in the cracked floor of a sunken canyon in the plains opens on a narrow earthen tunnel, held up by roots, that runs gently down eastward into a wide mossy cavern deep below the plains. The cavern floor slopes east into a dark, walled pool, and from the pool a walker dives down to its sandy, lightless bottom.",

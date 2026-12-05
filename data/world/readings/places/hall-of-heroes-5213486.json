@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "hall-of-heroes-5213486",
  "space": "space:hall-of-heroes-2",
- "bundle_hash": "0cb977c9822e",
+ "bundle_hash": "06f205d3849e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A high dwarven guard tower at the end of the Worn Trail: a fire-lit, garrisoned ground floor whose long spiral staircase climbs to a flat lookout roof over the Nan Duin valley. A hidden door down from the tower leads to a carved Stone Hallway, and beyond a second hidden door lies the Hall of Heroes, a dwarven home of statue-lined halls on two storeys under the ground, with an assembly hall, barracks, quarters, a tavern and an armoury off them.",
