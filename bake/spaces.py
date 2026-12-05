@@ -9,6 +9,7 @@ import os
 import sys
 
 from bake.common import PROJECT, log, sha256_of
+from bake.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
 
 def bake_paths(given, found_path=None):
@@ -411,7 +412,3 @@ def apply_rects(rooms, rects):
     return len(rects)
 
 
-def rect_of(room):
-    """A room's rectangle in cells, (west, south, width, height), the cell c spanning [c - 0.5, c + 0.5):
-    its own cell unless the client gave it another (apply_rects())."""
-    return room.get("rect") or (room["x"] - 0.5, room["y"] - 0.5, 1.0, 1.0)

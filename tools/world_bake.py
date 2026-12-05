@@ -84,8 +84,9 @@ from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, lift_of
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
 from bake import arda_cache, arda_rivers, land_codecs, miniature_levels  # noqa: E402
 from bake import course_joins, gem_fronts, gem_nodes, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
+from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
-                         rect_of, spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
+                         spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
 from bake.verify import STATEMENT_SHORT, statement_faults, verify_fine  # noqa: E402,F401
 from bake import stage_clocks  # noqa: E402
 from bake.common import flow_order  # noqa: E402,F401

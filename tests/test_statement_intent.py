@@ -1,0 +1,112 @@
+"""FIX.798 step 5's rest: a bridge deck's ends within a walkable step of the rooms they lead to (bake/settle.py deck_ends(), one rule for every
+bridge), and a hand statement `held` only when every part of it holds (bake/story.py statement_held()). Rules on made-up rooms, no map.
+(The level's anchor, `above`'s by_at_most and kind `top` themselves: tests/test_hand_statement_asks.py.)
+
+    python3 -m unittest tests.test_statement_intent
+"""
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake.grid import STEP_MAX  # noqa: E402
+from bake.settle import Settling, deck_ends, settle_surface  # noqa: E402
+from bake.story import STORY_LEVEL_TOLERANCE, statement_held  # noqa: E402
+
+
+def room(x, y, terrain, exits=()):
+    return {"name": "r", "terrain": terrain, "x": x, "y": y, "z": 0, "exits": [(d, [t], []) for d, t in exits], "desc": ""}
+
+
+def settle(rooms, land, facts):
+    cell = {k: (v["x"], v["y"], 0) for k, v in rooms.items()}
+    st = Settling(rooms, cell, dict(facts, surface_ids=list(rooms)), lambda x, y: land.get((x, y), 0.0))
+    return st, settle_surface(st)
+
+
+def within_a_step(surface, deck, banks):
+    return all(abs(surface[b] - surface[deck]) <= STEP_MAX + 1e-6 for b in banks)
+
+
+class DeckEnds(unittest.TestCase):
+    def river(self, bank_terrain="FIELD"):
+        # a bridge b over the river r2 (water r1, r3 up and down its course), its banks u (west) and v (east)
+        return {"u": room(0, 0, bank_terrain, [("east", "b")]), "b": room(1, 0, "ROAD", [("west", "u"), ("east", "v")]),
+                "v": room(2, 0, "FIELD", [("west", "b")]), "r1": room(1, 1, "WATER", [("south", "r2")]),
+                "r2": room(1, 0, "WATER", [("north", "r1"), ("south", "r3")]), "r3": room(1, -1, "WATER", [("north", "r2")])}
+
+    def test_a_low_bank_under_a_bridge_rises_to_a_step_under_its_deck(self):
+        land = {(0, 0): -3.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
+        st, result = settle(self.river(), land, {"under": [["r2", "b", "r1", "r3"]], "bridges": ["b"]})
+        surface = result["surface"]
+        self.assertTrue(within_a_step(surface, "b", ("u", "v")), surface)
+        self.assertAlmostEqual(surface["u"], surface["b"] - STEP_MAX)            # brought to the step, no further
+        self.assertIn("u", result["deck_ends"])
+        self.assertIn("u", result["touched"])
+
+    def test_a_bank_within_a_step_stays(self):
+        land = {(0, 0): 4.0, (2, 0): 4.0, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
+        _, result = settle(self.river(), land, {"under": [["r2", "b", "r1", "r3"]], "bridges": ["b"]})
+        self.assertEqual((result["surface"]["u"], result["surface"]["v"], result["deck_ends"]), (4.0, 4.0, {}))
+
+    def test_a_bridge_between_banks_far_apart_meets_both(self):
+        gorge = {"u": room(0, 0, "FIELD", [("east", "g")]), "g": room(1, 0, "ROAD", [("west", "u"), ("east", "v")]),
+                 "v": room(2, 0, "FIELD", [("west", "g")])}
+        _, result = settle(gorge, {(0, 0): 10.0, (1, 0): 0.0, (2, 0): 20.0}, {"bridges": ["g"]})
+        self.assertTrue(within_a_step(result["surface"], "g", ("u", "v")), result["surface"])
+
+    def test_a_deck_in_its_rivers_cell_meets_both_its_banks(self):
+        deck = {"u": room(0, 0, "FIELD", [("east", "g")]), "g": room(1, 0, "WATER", [("west", "u"), ("east", "v")]),
+                "v": room(2, 0, "FIELD", [("west", "g")])}
+        _, result = settle(deck, {(0, 0): 2.0, (1, 0): 0.0, (2, 0): 14.0}, {"decks": {"g": [["u", "v", 1]]}, "bridges": ["g"]})
+        self.assertTrue(within_a_step(result["surface"], "g", ("u", "v")), result["surface"])
+
+    def test_a_built_bank_is_listed_not_moved(self):
+        land = {(0, 0): -3.0, (2, 0): 1.5, (1, 0): 3.0, (1, 1): 2.0, (1, -1): 2.0}
+        rooms = self.river("CITY")
+        cell = {k: (v["x"], v["y"], 0) for k, v in rooms.items()}
+        st = Settling(rooms, cell, {"surface_ids": list(rooms), "under": [["r2", "b", "r1", "r3"]], "bridges": ["b"]},
+                      lambda x, y: land.get((x, y), 0.0))
+        surface = {"u": -3.0, "b": 5.0, "v": 4.0, "r1": 2.0, "r2": 0.5, "r3": 2.0}
+        moved, unmet = deck_ends(st, surface)
+        self.assertEqual((surface["u"], moved), (-3.0, {}))
+        self.assertEqual([(r["bank"], r["why"]) for r in unmet], [("u", "built")])
+
+    def test_a_bank_between_two_decks_too_far_apart_is_listed(self):
+        rooms = {"a": room(0, 0, "ROAD", [("east", "m")]), "m": room(1, 0, "FIELD", [("west", "a"), ("east", "c")]),
+                 "c": room(2, 0, "ROAD", [("west", "m")])}
+        cell = {k: (v["x"], v["y"], 0) for k, v in rooms.items()}
+        st = Settling(rooms, cell, {"surface_ids": list(rooms), "bridges": ["a", "c"]}, lambda x, y: 0.0)
+        surface = {"a": 0.0, "m": 5.0, "c": 10.0}
+        moved, unmet = deck_ends(st, surface)
+        self.assertEqual((surface["m"], moved), (5.0, {}))
+        self.assertEqual({r["why"] for r in unmet}, {"decks apart"})
+
+
+class HeldEveryPart(unittest.TestCase):
+    def test_an_above_holds_only_within_both_bounds(self):
+        row = {"kind": "above", "rooms": ["1", "2"], "by_at_least": 1.0, "by_at_most": 3.0}
+        self.assertTrue(statement_held(row, [2.5, 0.0])["held"])
+        short, over = statement_held(row, [0.5, 0.0]), statement_held(row, [25.0, 0.0])
+        self.assertEqual((short["held"], short["parts"]), (False, ["by_at_least"]))
+        self.assertEqual((over["held"], over["parts"]), (False, ["by_at_most"]))     # HS.771: asked 3, got 25
+
+    def test_an_above_without_an_upper_bound_has_none(self):
+        self.assertTrue(statement_held({"kind": "above", "rooms": ["1", "2"], "by_at_least": 1.0}, [25.0, 0.0])["held"])
+
+    def test_a_level_holds_across_all_its_rooms(self):
+        row = {"kind": "level", "rooms": ["1", "2", "3"], "anchor": "1"}
+        self.assertTrue(statement_held(row, [2.0, 2.0, 2.0])["held"])
+        one_off = statement_held(row, [2.0, 2.0, 2.0 + STORY_LEVEL_TOLERANCE + 1.0])
+        self.assertEqual((one_off["held"], one_off["parts"]), (False, ["level"]))
+
+    def test_a_level_without_its_anchor_does_not_hold(self):
+        self.assertFalse(statement_held({"kind": "level", "rooms": ["1", "2"]}, [2.0, 2.0])["held"])
+
+    def test_a_room_without_a_floor_does_not_hold(self):
+        self.assertFalse(statement_held({"kind": "level", "rooms": ["1", "2"], "anchor": "1"}, [2.0, None])["held"])
+
+
+if __name__ == "__main__":
+    unittest.main()
