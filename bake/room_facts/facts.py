@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from bake.room_facts import look, presentation as p, water, ways, words
-from bake.sides import door_models
+from bake.sides import boundary, door_models, side_records
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 SPIRAL_NAMES = ("The Endless Stair",)
@@ -166,6 +166,9 @@ def room_of(w, rid):
         "stated": [p.stated_boundary(w, rid, s) for s in range(4)],
         "climb": [p.climb_side(w, rid, s) for s in range(4)],
         "inlaid": [p.inlaid_door(patch, s) for s in range(4)],
+        "quay_sides": boundary.quay_sides(w, rid),
+        "edge_styles": boundary.edge_styles(w, rid),
+        "sides": side_records.side_records(w, rid),
     }
     facts.update(w.layout.land(rid))
     return facts
