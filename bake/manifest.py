@@ -165,7 +165,7 @@ GODOT_CODE = {
     "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
-    "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "bake/ways/way_records.gd"),
+    "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
 }
 
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
