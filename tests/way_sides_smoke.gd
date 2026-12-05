@@ -112,4 +112,45 @@ func run() -> void:
 	var dwarven: Dictionary = secret.duplicate(true)
 	dwarven["doorway"] = {"piece": "gate", "kit": "dwarven", "file": "wallkits/dwarven/gate"}
 	check(WaySides.row(layout, dwarven)["drawer"] == "way_object", "A kit doorway that hangs a leaf: WayObject's")
+	door_fit(layout, secret)
 	end_test(1 if failed else 0)
+
+## FIX.922 (MAPEDIT.1358, the player: "the door does not quite fit the opening"): for each kind of doorway (a pack's arch, a rock's hole, a
+## wall kit's own gate, a look's built gate) the window and the leaf are the opening the piece cuts (WayOpening.of(), the edge's
+## doorway.opening), in width, height and shape; a bare gap (no piece) keeps the folk's door. Tolerance: none (the same numbers).
+func door_fit(layout: MapLayout, made: Dictionary) -> void:
+	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock", "wallkits/dwarven/gate", "wallkits/numenorean/gate", "look/rough/gate",
+			"look/timber/gate"]:
+		var opening: Dictionary = WayOpening.of(file)
+		check(float(opening.get("width", 0.0)) > 0.5 and float(opening.get("height", 0.0)) > 1.0 and str(opening.get("shape", "")) in
+			[WayOpening.ARCH, WayOpening.SQUARE, WayOpening.OPEN], "%s cuts an opening: %s" % [file, opening])
+		for leaf: String in ["kit", "plank", "pair", "timber_gate", "boulder"]:
+			var e: Dictionary = made.duplicate(true)
+			e["kit_a"] = {"kit": "", "look": "rough", "family": "worked", "culture": "hobbit"}
+			e["kit_b"] = e["kit_a"]
+			e["door"]["leaf"] = leaf
+			e["door"]["size"] = 1.4
+			e["doorway"] = {"piece": "gate", "kit": "", "file": file, "of": "gate", "opening": opening}
+			var row: Dictionary = WaySides.row(layout, e)
+			var window: Dictionary = row["faces"]["a"]["window"]
+			var size: Array = row["leaf"]["size"]
+			check(is_equal_approx(float(window["width"]), float(opening["width"])) and is_equal_approx(float(window["height"]), float(opening["height"]))
+				and is_equal_approx(float(size[0]), float(opening["width"])) and is_equal_approx(float(size[1]), float(opening["height"])),
+				"%s leaf in %s: window %s and leaf %s are the opening %s, never the folk's door" % [leaf, file, window, size, opening])
+			var arched: bool = str(row["leaf"]["kind"]) == WayOpening.ARCHED_LEAF
+			check(not arched or str(opening["shape"]) == WayOpening.ARCH, "%s leaf in %s: an arched leaf only in an arch (%s)" % [leaf, file, row["leaf"]])
+			check(str(row["leaf"].get("opening", "")) == str(opening["shape"]), "The leaf carries its opening's shape: %s" % [row["leaf"]])
+	var bare: Dictionary = made.duplicate(true)
+	bare["kit_a"] = {"kit": "", "look": "timber", "family": "worked", "culture": "hobbit"}
+	bare["doorway"] = {"piece": "", "file": "", "kit": ""}
+	check(is_equal_approx(float(WaySides.row(layout, bare)["faces"]["a"]["window"]["height"]), FolkSize.door_least("hobbit")),
+		"A bare gap (no piece cuts an opening) keeps the folk's door (FIX.922 slice 2 owns its cut)")
+	var cloak: Dictionary = made.duplicate(true)       # 5089 north (MAPEDIT.1358): no kit, look rough, a door: a look's square gate
+	cloak["kit_a"] = {"kit": "", "look": "rough", "family": "worked", "culture": "numenorean", "cause": "building"}
+	cloak["kit_b"] = cloak["kit_a"]
+	cloak["door"]["leaf"] = "kit"
+	cloak["door"].erase("kit")
+	cloak["doorway"] = {"piece": "gate", "kit": "", "file": "look/rough/gate", "of": "gate", "opening": WayOpening.of("look/rough/gate")}
+	var leaf: Dictionary = WaySides.row(layout, cloak)["leaf"]
+	check(leaf["kind"] == "plank" and is_equal_approx(float(leaf["size"][0]), 2.0 * WayOpening.LOOK_CLEAR_HALF),
+		"The Cloak Room's door: a board filling the look's square gate, not the narrow arched leaf: %s" % [leaf])

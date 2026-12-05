@@ -651,10 +651,14 @@ if __name__ == "__main__":
     unittest.main()
 
 
+OPENING = {"width": 2.7, "height": 3.4, "shape": "arch"}       # a doorway's opening as KitFace.doorway() writes it (WayOpening, FIX.922)
+
+
 def way_map(kind="opening", door=True, piece="gate", file="dungeonkit/gate", secret=False, kit="dwarven", leaf="kit"):
     """house_map() with a way through the field's side of the house (KitFace.annotate()'s `doorway`, S3.3 C): a door, an open way or a secret."""
     rooms, edges = house_map(kit)
-    way = dict(edges[0], kind=kind, way_kind="door" if door else "open", doorway={"piece": piece, "file": file, "family": "worked"},
+    way = dict(edges[0], kind=kind, way_kind="door" if door else "open",
+               doorway={"piece": piece, "file": file, "family": "worked", **({"opening": dict(OPENING)} if file else {})},
                discovery={"secret": secret}, exit_a=True, exit_b=True)
     if door:
         way["door"] = {"family": "", "flags": [], "secret": secret, "size": 1.0, "leaf": leaf}
@@ -757,19 +761,19 @@ class Ways(unittest.TestCase):
 
     def test_a_kit_ways_leaf_is_the_kits_fitted_to_its_doorway(self):
         """FEAT.217: the door's baked look (DoorLook: a kit leaf) hangs in the kit's doorway at the size of its clear opening, never wider than the gap;
-        the header row carries it; a wall kit's own doorway is fitted to its own opening (the kit table's gate_clear)."""
+        the header row carries it; the opening is the edge's doorway.opening (FIX.922)."""
         rooms, edges = way_map()
         edges[0]["door"].update(leaf="kit", kit="dwarven", material="stone")
         composed, result = self.flat((rooms, edges))
         ent = composed["sides"][self.KEY]["entrance"]
         self.assertEqual((ent["frame"], ent["leaf"], ent["material"]), ("kit_doorway", "kit", "stone"))
-        self.assertEqual(ent["leaf_size"], [2.0 * sk.GATE_CLEAR[0], sk.GATE_CLEAR[1]])
+        self.assertEqual(ent["leaf_size"], [OPENING["width"], OPENING["height"]])
         self.assertLessEqual(ent["leaf_size"][0], ent["width"])
         self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "leaf": "kit", "material": "stone", "leaf_size": ent["leaf_size"]})
-        own = {"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "kit": "dwarven"}}
-        sk.use({"edges": [], "kit_table": {"dwarven": dict(KIT_TABLE["dwarven"], gate_clear=[0.72, 2.75])}})
-        self.assertEqual(sk.clear_of(own), [1.44, 2.75])
-        self.assertEqual(sk.clear_of({"doorway": {"piece": "gate_rock", "kit": ""}}), [2.0 * sk.ROCK_CLEAR[0], sk.ROCK_CLEAR[1]])
+        # FIX.922: the opening is the edge's (KitFace.doorway() writes WayOpening's), read as it is; none written, none made up
+        own = {"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "kit": "dwarven", "opening": {"width": 1.5, "height": 3.05, "shape": "arch"}}}
+        self.assertEqual(sk.clear_of(own), [1.5, 3.05])
+        self.assertEqual(sk.clear_of({"doorway": {"piece": "gate_rock", "kit": ""}}), [])
 
     def test_a_kit_ways_secret_keeps_its_doorway_and_an_open_way_hangs_nothing(self):
         composed, _ = self.flat(way_map(secret=True, leaf="slab"))      # FIX.793 S3: a slab is a leaf like any, in the kit's doorway

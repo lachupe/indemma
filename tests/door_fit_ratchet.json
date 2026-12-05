@@ -1,0 +1,6 @@
+{
+ "what": "FIX.922 (MAPEDIT.1358, the player: \"the door does not quite fit the opening\"; the user: \"This seems like a critical issue, actually\"): leaf ways (a way_object row with a leaf) whose leaf does not fit the opening its side cuts, as bake/door_fit.py misfits() reads the shipped rows (data/world/ways.json.gz) against the edges' doorway.opening (data/world/edges.json.gz): width or height off by more than door_fit.TOLERANCE, an arched leaf in a square opening, or no opening on the record (unowned: a way with no doorway piece, FIX.922 slice 2). It only falls; it rises only by the user's word. First count 1904 (the world baked before FIX.922: 1344 leaves in a doorway piece, every one sized by the folk's door, never by the piece; 560 in ways with no piece). Expected after the first bake with FIX.922: the unowned ways only (slice 2 brings them to 0).",
+ "most": {
+  "misfits": 1904
+ }
+}

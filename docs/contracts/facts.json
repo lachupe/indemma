@@ -4009,6 +4009,70 @@
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
    "state": "settled"
+  },
+  {
+   "id": "way.side_opening",
+   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it: the door fits the opening (FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
+   "stage": "4 bake Godot steps",
+   "owner": "src/shared/rooms/way_opening.gd:of",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside the piece; the window and leaf.size of data/world/ways.json.gz#sides follow it, WaySides.row()); the measured table data/doorway_openings.json (tools/doorway_openings.py, from each piece's model)",
+   "readers": [
+    "src/shared/rooms/kit_face.gd",
+    "src/shared/rooms/way_sides.gd",
+    "src/runtime/rooms/wall_pieces.gd",
+    "bake/side_kits.py",
+    "bake/door_fit.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\b(GATE_CLEAR|ROCK_CLEAR)\\s*=",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922: bake/side_kits.py sized a kit leaf from its own copy of CaveKit's clear numbers; it reads the edge's doorway.opening"
+    },
+    {
+     "pattern": "^[^#]*\\bdoor_window\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922: the folk's door sizes a window only where no doorway piece cuts one (WaySides.row())"
+    },
+    {
+     "pattern": "^[^#]*(WallKitRule\\.gate_clear\\(|CaveKit\\.clear_of\\(|CaveKit\\.GATE_CLEAR_(HALF|TOP))",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/rooms/cave_kit.gd"
+     ],
+     "known": [
+      "src/runtime/rooms/way_lid.gd",
+      "src/runtime/rooms/room_arches.gd",
+      "src/runtime/rooms/door_arch.gd",
+      "src/runtime/rooms/way_looks/way_looks.gd",
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) still size a lid's or a model doorway's leaf and the leaf's depth; they go, read from WayOpening"
+    }
+   ],
+   "guards": [
+    "tests/test_door_fit.py",
+    "tests/way_sides_smoke.gd",
+    "tests/test_side_kits.py"
+   ],
+   "drawn_check": "tests/test_door_fit.py Ratchet: bake/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
+   "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's own cut, and the named clear numbers)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
