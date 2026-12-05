@@ -843,7 +843,7 @@ def twin_of(rooms, e, segs):
         return None, False
     (p, q), z = cb.stretch_of(rooms, e), rooms[e["a"]]["z"]
     mine = small.rooms_of(e)
-    here = [s for s in segs if (s["p"], s["q"], s["z"]) == (p, q, z)]
+    here = [s for s in segs if (s["p"], s["q"], s["z"]) == (p, q, z) and s["key"] != e["key"]]
     for s in here:
         theirs = small.rooms_of(s) - mine
         if not (mine - small.rooms_of(s)) or not theirs or not all(cb.apart(rooms.get(m), rooms.get(t)) for m in mine - small.rooms_of(s) for t in theirs):

@@ -129,7 +129,7 @@ def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_
 
 
 def decks_of(rooms):
-    """Marks each room's `deck`: rooms drawn in one cell and storey one over the other (stacked(): 762 In a Tree-top over 619 Majestic Trees)
+    """Marks each room's `deck`: rooms drawn in one cell and storey a storey apart (stacked(one_cell=True): 762 In a Tree-top over 619 Majestic Trees)
     are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411). A room drawn
     on another's rectangle stands on a deck of its own a wall's height OF THAT ROOM'S SCALE over it (FIX.793 r6, the coordinator's rule "two
     storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree 120177 over 120174, Antti's
@@ -145,7 +145,7 @@ def decks_of(rooms):
             continue
         deck, on = 0, []
         for rid in sorted(ids, key=lambda i: (float(rooms[i]["floor"]), i)):
-            if any(stacked(rooms[q], rooms[rid]) for q in on):
+            if any(stacked(rooms[q], rooms[rid], one_cell=True) for q in on):
                 deck, on = deck + 1, []
             rooms[rid]["deck"] = deck
             on.append(rid)
@@ -179,14 +179,15 @@ def rects_share(p, q, touch=1e-6):
     return p is not None and q is not None and grid.rects_overlap((p[0], p[1], p[2] - p[0], p[3] - p[1]), (q[0], q[1], q[2] - q[0], q[3] - q[1]), touch)
 
 
-def storey_apart(r, q):
+def storey_apart(r, q, full=False):
     """Whether rooms `r` and `q` ({floor, scale}) stand a storey apart: the higher's floor a wall's height of the lower room (wall_of(), at its
-    drawn scale) or more over the lower's, so their walls' height ranges do not meet. False where a floor is unknown."""
+    drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, so their walls' height ranges do not meet. False where a floor is
+    unknown."""
     fr, fq = (r or {}).get("floor"), (q or {}).get("floor")
     if fr is None or fq is None:
         return False
     low, high = (r, q) if float(fr) <= float(fq) else (q, r)
-    return float(high["floor"]) - float(low["floor"]) >= wall_of(low)
+    return float(high["floor"]) - float(low["floor"]) >= wall_of({} if full else low)
 
 
 def way_apart(r, q):
@@ -205,10 +206,12 @@ def above(high, low):
     return fh is not None and fl is not None and float(fh) - float(fl) > sstand.FLOOR_AGREE
 
 
-def stacked(r, q):
-    """Whether rooms `r` and `q` stand one over the other two storeys apart: drawn on one rectangle (their drawn rectangles share an area) a
-    storey apart (storey_apart()); each is a deck of its own (decks_of()). Rooms on one rectangle nearer than that share one deck."""
-    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))
+def stacked(r, q, one_cell=False):
+    """Whether rooms `r` and `q` stand two storeys apart: a storey apart (storey_apart()) and drawn on one rectangle (their drawn rectangles
+    share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
+    miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
+    by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
+    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q)) or one_cell and storey_apart(r, q, full=True)
 
 
 def apart(r, q):
