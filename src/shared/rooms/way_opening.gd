@@ -28,15 +28,23 @@ static func of(file: String) -> Dictionary:
 	file = file.simplify_path()       # a kit's file may reach out of wallkits/ (WallKitRule.DESOLATION: "wallkits/../props/...")
 	if file.is_empty():
 		return {}
-	if file.begins_with("look/"):
-		var look: String = file.get_slice("/", 1)
-		if not LOOK_MODELS.has(look):
-			return {"width": snappedf(2.0 * LOOK_CLEAR_HALF, 0.01), "height": LOOK_CLEAR_TOP, "shape": SQUARE, "depth": LOOK_DEPTH}
-		file = str(LOOK_MODELS[look])
-	var got: Variant = table().get(file)
+	var drawn: String = drawn_file(file)
+	if drawn.is_empty():
+		return {"width": snappedf(2.0 * LOOK_CLEAR_HALF, 0.01), "height": LOOK_CLEAR_TOP, "shape": SQUARE, "depth": LOOK_DEPTH}
+	var got: Variant = table().get(drawn)
 	if not got is Dictionary:
 		return {}
 	return {"width": float(got["width"]), "height": float(got["height"]), "shape": str(got["shape"]), "depth": float(got.get("depth", 0.0))}
+
+## The model doorway file `file` (a doorway's `file`, under assets/, no extension) is drawn as: the file itself, a modelled look's model
+## (LOOK_MODELS: "look/rough/gate" is "wallkits/rough/gate"), "" for a look whose doorway is built (WallPieces.build_gate()). KitFace.doorway()
+## writes it on the edge's doorway as `drawn`, and the side stage sizes the piece's slot from that model (bake/side_kits.py way_piece(), FIX.922
+## F1b: its own table of the looks' gate sizes deleted).
+static func drawn_file(file: String) -> String:
+	file = file.simplify_path()
+	if not file.begins_with("look/"):
+		return file
+	return str(LOOK_MODELS.get(file.get_slice("/", 1), ""))
 
 ## The clear a leaf in the doorway piece of file `file` shuts, as the leaf hangers take it: half its width, its height, half its depth;
 ## Vector3.ZERO (and an error) where the table does not know the piece: tools/doorway_openings.py measures every doorway piece.

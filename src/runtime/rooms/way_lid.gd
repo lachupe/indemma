@@ -35,25 +35,18 @@ static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 		return {}
 	return EdgeWays.lid_on(build.catalogue, build.overlay, view.id, direction)
 
-## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening the arch's mesh leaves
-## (CaveKit.opening(), measured by rays), carried through the arch's own place and stretch, and never less than the
-## arch's `clear` (what a leaf must pass to swing: WayOpening's, FIX.922; with none, the piece's own depth). The kit's numbers fell short of the openings -- a timber leaf 2.64
-## by 3.35 in an arch 3.0 by 3.54, a dwarven leaf 1.38 by 2.69 in 1.56 by 3.12 -- and showed as gaps round shut doors
-## (FIX.261, the user, 2026-10-23: "Door leafs leave open gaps, which are way too big"). Where the opening is arched, a
-## leaf to its crown has its top corners in the stone of the arch's round.
+## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (WayOpening.clear() of
+## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
+## measurer (FIX.922 F5, slice 5): nothing is measured here at run time (CaveKit.opening() stays the tests' check of the table, and the larger
+## of two measures sized a climbing way's door by another route than WayObject's). Vector3.ZERO for no opening (nothing to fill).
 static func shut_clear(arch: Node, turn: Transform3D, clear: Vector3) -> Vector3:
-	if clear == Vector3.ZERO and arch is MeshInstance3D and (arch as MeshInstance3D).mesh != null:
-		clear.z = (arch as MeshInstance3D).mesh.get_aabb().size.z * 0.5      # no record on the piece: the piece's own depth, its opening measured below
-	var piece := arch as MeshInstance3D
-	if piece == null:
-		return clear
-	var open: Dictionary = CaveKit.opening(piece.mesh)
-	if open.is_empty():
+	var piece := arch as Node3D
+	if piece == null or clear == Vector3.ZERO:
 		return clear
 	var into: Transform3D = turn.affine_inverse() * piece.transform
-	var half: float = absf((into.basis * Vector3(float(open["half"]), 0.0, 0.0)).x) + absf((into.basis * Vector3(float(open["half"]), 0.0, 0.0)).z)
-	var top: float = (into * Vector3(0.0, float(open["top"]), 0.0)).y
-	return Vector3(maxf(half, clear.x), maxf(top, clear.y), clear.z)
+	var half: float = absf((into.basis * Vector3(clear.x, 0.0, 0.0)).x) + absf((into.basis * Vector3(clear.x, 0.0, 0.0)).z)
+	var top: float = (into * Vector3(0.0, clear.y, 0.0)).y
+	return Vector3(half, top, clear.z)
 
 ## Hangs a leaf so that it can be swung: `frame` is the side's (or the hatch's) frame, the leaf
 ## turns about `axis` through `hinge` by up to `open_angle`, and `offset` carries the mesh from the

@@ -120,11 +120,19 @@ static func opening_of(e: Dictionary) -> Dictionary:
 static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: Dictionary, by: Dictionary) -> Dictionary:
 	if opening.is_empty() or str(leaf.get("kind", "none")) == "none":
 		return leaf
-	var own: bool = false       # a kit leaf's own model on either face it may hang on (seat_details(): the door's kit, else the face's)
+	# A kit leaf's own model on EVERY face it may hang on (seat_details(): the door's kit, else the face's). The seat (leaf.hinge) is the
+	# side stage's later choice (face_walls(), set_walls()), so the shape must fit on either: 794 W (FIX.922 slice 5) had the dwarven
+	# model on face b only, the seat fell on a, and the plain arched leaf hung in the earth look's square gate.
+	var own: bool = false
+	var faces: int = 0
 	for f: String in ["a", "b"]:
+		if str(e.get(f, "")).is_empty():
+			continue
 		var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
 		var kit: String = str(door.get("kit", wear.get("kit", "")))
-		own = own or not kit.is_empty() and WallKitRule.leaf_of(kit, "") != null
+		var has: bool = not kit.is_empty() and WallKitRule.leaf_of(kit, "") != null
+		own = has if faces == 0 else own and has
+		faces += 1
 	var kind: String = WayOpening.fitted_kind(str(leaf["kind"]), opening, own)
 	if kind != str(leaf["kind"]):
 		by["leaf"] = str(by.get("leaf", "")) + "; an arched leaf in a %s opening: a %s (WayOpening.fitted_kind(), FIX.922)" % [opening["shape"], kind]

@@ -26,6 +26,15 @@ class Geometry(unittest.TestCase):
         self.assertIsNone(W.hole_box(a, cell))
 
 
+class Neighbours(unittest.TestCase):
+    def test_a_room_round_the_ways_room_is_no_neighbour(self):
+        """FIX.930: a room whose rectangle holds the way's room's whole (the room drawn inside it) is no neighbour; one over part of it is."""
+        room = (0.0, 0.0, 1.0, 1.0)
+        self.assertTrue(V.holds((-1.0, -1.0, 3.0, 3.0), room))
+        self.assertTrue(V.holds(room, room), "the same rectangle")
+        self.assertFalse(V.holds((0.0, 0.8, 1.0, 1.0), room), "over part of it")
+
+
 class ShellTops(unittest.TestCase):
     def view(self, top):
         v = np.array([(-5, top, -5), (5, top, -5), (5, top, 5), (-5, top, 5)], float)
@@ -69,9 +78,15 @@ class Gate(unittest.TestCase):
     def test_the_baked_world_holds_its_ceilings(self):
         # Report only (FIX.795 step 7: setting the ceilings as failing waits for the user's word; tests guard rules, not map
         # counts): a rise is printed, and `vertical_ways_census.py --gate` is the failing form once the user says so.
+        # piece_into_neighbour fails (the ratchet's `fail`, FIX.930: a way's piece never sticks into a neighbour room; the count only falls).
         out = V.census(os.path.join(ROOT, "data", "world"))
+        fail = V.failing()
         for k, n, most in V.over(out, V.ceilings()):
-            print("WARNING: %s %d above the ceiling %d of tests/way_plate_ratchet.json" % (k, n, most))
+            print("%s: %s %d above the ceiling %d of tests/way_plate_ratchet.json" % ("FAIL" if k in fail else "WARNING", k, n, most))
+        self.assertEqual([k for k, _n, _m in V.over(out, V.ceilings()) if k in fail], [])
+
+    def test_the_failing_counts_are_gated_ones(self):
+        self.assertTrue(V.failing() <= set(V.GATED))
 
 
 if __name__ == "__main__":

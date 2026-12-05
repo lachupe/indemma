@@ -909,7 +909,6 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	material.set_shader_parameter("map_origin", Vector2(cell.x, -cell.y) * Grid.SIZE + Vector2(middle.x, middle.z))
 	material.set_shader_parameter("room_scale", layout.dims_of(room.id))
 	set_corner_flows(material, room, catalogue)
-	material.set_shader_parameter("daylight", 1.0 if room.sky == RoomSky.OPEN else 0.3)
 	view.material_override = material
 	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	view.set_meta("decorative", true)

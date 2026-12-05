@@ -45,19 +45,21 @@ static func space_across(catalogue: MapCatalogue, id: String, side: int) -> Dict
 	return record
 
 ## The record PortalIcon draws the front `look` from, over the space's own: the forest's roots mouth for a hollow, its thicket gap for a gap,
-## else the icon the building word names, its own shape (EntranceModels.BUILT: no model of a catalogue).
+## else the icon the building word names, its own shape (EntranceModels.BUILT: no model of a catalogue). What the way in SHOWS, a copy for
+## PortalIcon (`icon_by` "words": the bake's front look chose the shape): a look of the portal (facts row wayin.look), never written back
+## to the space, whose own icon stays SpaceKind's.
 static func icon_record(space: Dictionary, look: String) -> Dictionary:
-	var record: Dictionary = space.duplicate()
-	record["icon"] = "thicket" if look in ["hollow", "gap"] else look
-	record["kind"] = record["icon"]
-	record["icon_by"] = "words"
-	record["variant"] = {"hollow": "roots", "gap": "thicket"}.get(look, "")
-	record["ruin"] = false
-	record["model"] = EntranceModels.BUILT
-	record["front_fit"] = {"at": Vector2.ZERO, "size": Vector2.ONE * SPOT, "facing": 0.0, "toward": Vector2.ZERO}
-	record.erase("box")
-	record.erase("stairwell")
-	return record
+	var shown: Dictionary = space.duplicate()
+	shown["icon"] = "thicket" if look in ["hollow", "gap"] else look
+	shown["kind"] = shown["icon"]
+	shown["icon_by"] = "words"
+	shown["variant"] = {"hollow": "roots", "gap": "thicket"}.get(look, "")
+	shown["ruin"] = false
+	shown["model"] = EntranceModels.BUILT
+	shown["front_fit"] = {"at": Vector2.ZERO, "size": Vector2.ONE * SPOT, "facing": 0.0, "toward": Vector2.ZERO}
+	shown.erase("box")
+	shown.erase("stairwell")
+	return shown
 
 ## Stands the front at side `side`'s way in, or nothing. `plane` the side's middle, `lift` the side's rise.
 static func stand(view: MapRoomView, catalogue: MapCatalogue, surface: Node3D, side: int, plane: Vector3, lift: float) -> PortalIcon:
