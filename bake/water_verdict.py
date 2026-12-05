@@ -656,7 +656,6 @@ class SheetModel:
     def joined_with(self, lab, q):
         """Where the water at `q` runs into the water at `lab` (same reach, or one group and no fall between)."""
         key = np.minimum(lab, q) * self.count + np.maximum(lab, q)
-        # (a sorted search of the few parted pairs, not np.isin(), which sorted every point: 70 s of the planes join's sheets, FEAT.517 R2 A)
         at = np.minimum(np.searchsorted(self.parted, key), max(len(self.parted) - 1, 0))
         parted = self.parted[at] == key if len(self.parted) else np.zeros(key.shape, bool)
         return (q > 0) & ((q == lab) | ((self.group[lab] == self.group[q]) & ~parted))

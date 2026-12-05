@@ -377,7 +377,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     if store_step:
         from bake import solve_pieces
     stored = solve_pieces.load_planes(store_step, (keep or {}).get("base")) if store_step else None
-    # FEAT.517 R2 A: with the store and no stored state, the solve's result is a piece read back on byte-equal inputs (stage 2: stage 1's)
     from bake import join_pieces
     pc.global_planes.update(join_pieces.solved_planes(room_planes, None if stored is not None or store_step else keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,

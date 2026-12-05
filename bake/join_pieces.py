@@ -56,7 +56,7 @@ def feed(h, part):
 
 
 def digest(*parts):
-    h = hashlib.sha256()                # (the fastest here: the CPU's own sha256)
+    h = hashlib.sha256()
     for p in parts:
         feed(h, p)
     return h.digest()[:DIGEST]
@@ -130,7 +130,7 @@ class Patches:
         return "%d/%d kept%s" % (self.hits, self.hits + self.misses, " (%d from the base)" % self.from_base if self.from_base else "")
 
 
-SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")       # what room_planes.solve() leaves in its module for the stage after it
+SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")
 
 
 def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print, **kw):
@@ -148,7 +148,7 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
     pieces = Patches(keep["store"] + ".room_planes", "solve", (keep["base"] + ".room_planes") if keep.get("base") else None)
     got = pieces.get("all", dig)
     if got is None:
-        if pieces.base_ok:      # which argument kept the base's solve from being read back (the log's answer, FEAT.517 R2 A)
+        if pieces.base_ok:
             data = pieces.d.get_bytes(pieces.base, "all")
             if data is not None:
                 was = pickle.loads(zlib.decompress(data[DIGEST:])).get("parts") or {}

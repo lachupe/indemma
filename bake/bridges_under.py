@@ -150,7 +150,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
             out[bid] = int(under.sum())
     if out and held is not None and sheet_of is not None:
         from bake import banks
-        banks.settle(fine, final, sheet_of(final), held, pieces=pieces)        # (`pieces`: the bands as the join's objects, FEAT.517 R2 A)
+        banks.settle(fine, final, sheet_of(final), held, pieces=pieces)
     return out
 
 

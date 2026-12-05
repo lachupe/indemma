@@ -58,7 +58,6 @@ class JoinPiecesTest(unittest.TestCase):
         self.assertEqual(plain.tobytes(), warm.tobytes())
         self.assertEqual(plain_rep, warm_rep)
         self.assertFalse(counts.startswith("0/"))
-        # an edit in the first band: the store's later bands are read back where their windows are byte-equal, the result is the cold one's
         edited = land.copy()
         edited[20:30, 50:60] -= 0.5
         inc, inc_rep, counts = self.settle(edited, final, sheet, held, "planes.land.join")

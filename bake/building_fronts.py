@@ -931,7 +931,7 @@ def lay_all(fronts, plates, fine, box, wet, cores, corridors, held, sites=None, 
     names = vocab.names(4)
     drawn_at = {}                          # space: the name of the front that stands its one model (one_house())
     mains = main_models(fronts)
-    boxes = ml.corridor_boxes(corridors)    # (each corridor row's extent once: the rows near a front's window, FEAT.517 R2 A)
+    boxes = ml.corridor_boxes(corridors)
     for m in one_house(fronts):
         space = house_key(m, mains)
         if space and space in drawn_at:     # one house, both doors (ADR 0163): the house's model stands at its first front that holds one

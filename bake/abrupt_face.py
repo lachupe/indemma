@@ -354,7 +354,6 @@ class Guard:
         return wall_points(self.part, self.mask)
 
     def hold(self, fine, name):
-        # read at the held points only (FEAT.517 R2 A: the whole grid's difference was a second a pass, 17 passes a join): the same points
         if getattr(self, "_flat", None) is None:
             self._flat = np.flatnonzero(self.mask)
         flat = self._flat

@@ -18,8 +18,6 @@ def canyon_beds_to_raise(faces, final):
         return bed
     wet = final > 0
     radius = int(np.ceil(water_verdict.BANK_REACH / water_verdict.POINT_UNITS))
-    # block by block with a halo of the radius, only blocks holding a bed point (FEAT.517 R2 A: the whole map's disc was 10-30 s; a window's
-    # edge is replicated only at the map's own edge, where the whole grid's is too: the same mask)
     near = np.zeros(bed.shape, bool)
     rows, columns = bed.shape
     B = 512
@@ -148,7 +146,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     have = {(st["upper"], st["lower"]) for st in doc["steps"]}
     pairs = collections.defaultdict(list)
     rows, columns = final.shape
-    W = wbk.WIN                     # (find_steps() reads core by core since FEAT.517 water: every window that holds water)
+    W = wbk.WIN
     wet_cells = np.zeros(((rows + W - 1) // W * W, (columns + W - 1) // W * W), bool)
     wet_cells[:rows, :columns] = final > 0
     wet_cells = wet_cells.reshape(wet_cells.shape[0] // W, W, -1, W).any(axis=(1, 3))
@@ -217,7 +215,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("closed_side_banks")
 
     from bake import deck_ends, miniature_levels, water_verdict
-    from bake import land_pieces           # the sheet's tiles as pieces of a step of the join's own (bake/land_pieces.py, worker G)
+    from bake import land_pieces
     sheet_tiles = land_pieces.StepPieces(store + ".join_sheet") if store else None
     lowered = int(water_verdict.sheet_beds(fine, final, doc, pieces=sheet_tiles))
     if sheet_tiles is not None:
@@ -340,7 +338,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     held = bank_rule.stand_hold(fine.shape, meta["box"], land_plates, plate_cores, final > 0, pf.FINE) | pits_.held_mask(fine.shape, meta["box"], middles, (), None, pf.FINE) | firm
     faces.release(canyon_beds_to_raise(faces, final))       # (a canyon's bed dry beside water is a bank: raised to the water's edge, FEAT.227; walls and lips stay held)
     held = held | faces.mask                    # (the sharp faces' points: no bank, side land or tread moves them)
-    bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))       # (a hand course's banks gentle: bake/valleys.py, FIX.372)
+    bank_report = valleys.settle_courses(bank_rule, fine, final, sheet, held, doc, surface_doc["plates"], meta["box"], inputs, pieces=pieces("banks"))
     print("planes and faces: banks: %(raised)d points raised (the most %(most).2f), %(held)d kept by plates, doors and decks, %(ledge)d on ledges" % bank_report, flush=True)
     lap("banks, valleys.settle_courses")
     bank_report["outlines"] = outlines_.polish_stage(fine, final, sheet, held, surface_doc, meta["box"])      # the outline rule's polish (water track S7)
@@ -354,7 +352,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
             row[0] += n
             row[1] = max(row[1], most)
     bank_report["rooms"] = {k: [v[0], round(v[1], 2)] for k, v in sorted(by_room.items(), key=lambda kv: -kv[1][1])}
-    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True), pieces=pieces("ways"))  # P1.8: the ways across the sides walkable (bake/side_land.py)
+    snapshots.probe("planes.banks", fine, "the banks raised to the sheet, before the decks are cleared"); land_report = side_land.apply(world, fine, meta["box"], held, final > 0, sheet, map_path, firm=firm, water=doc, say=lambda m: print("planes and faces: " + m, flush=True), pieces=pieces("ways"))
     lap("side_land.apply")
     # the cave mouths' land (FEAT.224, bake/mouth_land.py): the rock face, outcrop or knoll a mouth is set into, laid once the terrain and
     # the water are done (the rooms of water at their reach's level, the closed sides' banks, the beds, the doors, the banks and the side

@@ -259,7 +259,7 @@ def _band(land, final, sheet, held, base, soft, away, r0, r1, w0, w1):
     wet = lab > 0
     want, low, _near = wanted(sheet[w0:w1])
     ring = V._window_min(np.where(np.isnan(sheet[w0:w1]), np.inf, sheet[w0:w1]).astype(np.float32), 1)
-    level = np.where(np.isfinite(ring), np.fmax(low, ring), low)       # (the sheet the point stands under: V.over_drop() measures it)
+    level = np.where(np.isfinite(ring), np.fmax(low, ring), low)
     h = land[w0:w1].astype(np.float32)
     h0 = base[w0:w1].astype(np.float32)
     short = np.isfinite(want) & ~wet & (h < want - V.short_of(np.where(np.isfinite(want), want, 0.0), h))
@@ -273,7 +273,7 @@ def _band(land, final, sheet, held, base, soft, away, r0, r1, w0, w1):
     if not source.any():
         return nothing
     slope = np.where(outside_bend(wet), V.BEND_SLOPE, V.BANK_SLOPE).astype(np.float32)
-    if soft[lab].any():         # the point's lowest water a hand course's: its raise falls gently (valleys.SLOPE)
+    if soft[lab].any():
         low_soft = lowest_beside(np.where(soft[lab], sheet[w0:w1], np.nan), int(math.floor(V.BANK_REACH / V.POINT_UNITS + 1e-6)))[0]
         gentle_here = np.isfinite(low_soft) & (low_soft <= low + 1e-3) & (True if away is None else away[w0:w1])
         slope = np.where(gentle_here, np.float32(valleys.SLOPE), slope).astype(np.float32)

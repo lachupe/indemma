@@ -591,7 +591,7 @@ def grade_kept(land, way, seed, pieces):
         old = dict(way)
         outcome, moved = grade_way(land, way, seed)
         after = np.ascontiguousarray(land.fine[j0:j1, i0:i1])
-        flat = np.flatnonzero(before.view("u%d" % before.itemsize) != after.view("u%d" % after.itemsize))     # (by bits: a -0.0 or NaN too)
+        flat = np.flatnonzero(before.view("u%d" % before.itemsize) != after.view("u%d" % after.itemsize))
         got = (outcome, moved, flat, after.ravel()[flat].copy(), {k: way[k] for k in way if k not in old or way[k] is not old[k]},
                sorted(set(old) - set(way)))
         pieces.put(way["key"], dig, got)
