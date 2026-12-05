@@ -404,11 +404,13 @@ def shell_members(edges_path, map_path=None):
     table, names = room_data.sources(edges_path, map_path or room_data.default_map())
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
+    from bake import masonry
+    forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)    # once: each call asked paths.map_path() (a git process)
     out = set()
     for frame in step.wave_frames(table=table):
         rows = (table.get("frames", {}).get(frame) or {}).get("rooms")
         if rows:
-            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot).items() if r.shell)
+            out.update(k for k, r in room_data.frame_rooms(table, rows, names, pilot, forms, chambers).items() if r.shell)
     return sorted(out, key=lambda k: (len(k), k))
 
 

@@ -33,13 +33,22 @@ WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 opt
 NAME = "facts"
 INPUTS = ("room.pm", "reading")
 REACH = WHOLE_MAP
+SKIPPABLE = True       # no input piece changed and the code key (below: the rules' code and data tables) is equal: nothing to compute
 OUTPUT = "fact"
+## the data tables the rules read besides pieces (the audit of tests/test_transform_rules.py: directions and terrain kinds at import, the
+## recipe's heights.step_max through bake.grid); they are part of the code key, so an edit to one computes every fact again
+DATA = ("data/vocab/directions.json", "data/vocab/terrain_kinds.json", "data/world/bake.json")
 OUT = os.path.join(PROJECT, "data", "world", "reading_facts.json")
 
 
 def code():
+    import hashlib
     from bake import manifest
-    return manifest.code_key("transform_facts", stop=manifest.CODE_STOP["facts"])
+    digest = hashlib.sha256(manifest.code_key("transform_facts", stop=manifest.CODE_STOP["facts"]).encode())
+    for rel in DATA:
+        with open(os.path.join(PROJECT, rel), "rb") as handle:
+            digest.update(b"\0" + rel.encode() + b"\0" + handle.read())
+    return digest.hexdigest()
 
 
 def all_calls(got):
