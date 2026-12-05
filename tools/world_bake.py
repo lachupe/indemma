@@ -661,6 +661,9 @@ def solve_stage(ctx):
                                            story_solved["steps_over_their_limit"], story_solved["kernel"],
                                            (" (" + story_solved["kernel_why"] + ")") if story_solved.get("kernel_why") else ""))
         height_report["story"] = story_solved
+        if story_solved.get("near_ties"):
+            log("  near ties: %d walked steps within %.4f of their limit, kept as on it (solver.STEP_BAND, ADR 0260)" % (
+                story_solved["near_ties"]["steps"], story_solved["near_ties"]["band"]))
         log("  the story's cap (%.1f, the automatic rules only; none on the rooms a hand statement names): %d rooms stopped at it%s" % (
             STORY_CAP, len(story_solved["capped"]), (": " + ", ".join("%s wanted %.2f got %.2f" % (c["room"], c["wanted"], c["got"]) for c in story_solved["capped"][:12])) if story_solved["capped"] else ""))
         log("  after the solve %d inequalities are short; the shortest (upper, lower, by): %s" % (story_solved["short_after_the_solve"], story_solved["shortest"]))

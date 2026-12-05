@@ -54,7 +54,6 @@ STORY_LEVEL_TOLERANCE = 0.3           # a `level` statement holds within this (S
 STORY_TOLERANCE = 0.01
 WALK_FLOOR_RULES = False                # worker A's trial (rules-land.md): pulling over-limit steps and raising dips moves accepted floors (8260 118.5 -> 109.7), so off; walkability comes from the new surface (design/surface.md)
 STEP_DRIFT = 14.0                      # a walked step this far over its limit after the first solve is brought back to it (story_enforce)
-STEP_TIE = 1e-6                       # the first solve clamps many walked steps exactly to their limit; "within it" is tested to this float tolerance, so ulp noise in the heights cannot flip which steps are kept (BAKE.21 noise chaos)
 STEP_ROUNDS = 8
 STEP_HOLD_PASSES = 400                # story_hold_steps(): sweeps of the exact pass over the kept steps and the full bounds (FIX.841)
 STEP_HOLD_REACH = 1.0                 # story_hold_steps(): how far it moves a room the hand names not (a correction of the rounds' overshoot, up to
@@ -532,7 +531,7 @@ def story_reaches(pairs, start, goal):
     return False
 
 
-def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=1e-4, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
+def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=solver.STORY_WAKE, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
     """The heights that keep every inequality (SPEC section 4), as small a change from `base` as there is. `base`: {room:
     height}; `springs`: [(a, b, w)] the exits' wires, which keep the rooms round a moved room moving with it (a spring holds
     the *difference* of the two changes: the first solve's own residual is not solved again); `anchor`: the weight of
@@ -989,7 +988,11 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     sh_all = shifts or {}
     # Rules batch (the user, 2026-10-17, review 3: 8256 -> 8257 a plain east exit of -15.3): the steps the first solve already left over their
     # limit are brought to it too, as far as a drift goes (STEP_DRIFT over the limit); a bigger gap is a layout's cliff, a hand climb.
-    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + STEP_TIE + (STEP_DRIFT if WALK_FLOOR_RULES else 0.0)]
+    # the first solve clamps many walked steps exactly to their limit: "within it" is tested with the dead band solver.STEP_BAND, a step within it
+    # of its limit kept (on the limit), so the grid's step in the heights cannot flip which steps are kept (BAKE.21 noise chaos; ADR 0260)
+    drift = STEP_DRIFT if WALK_FLOOR_RULES else 0.0
+    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + solver.STEP_BAND + drift]
+    near_ties = sorted([a, b] for a, b, limit in limits if a in base and b in base and solver.near_tie(abs(before[b] - before[a]) - limit - drift))
     held_steps = set()
     for _ in range(STEP_ROUNDS):
         broken = [(a, b, limit) for a, b, limit in kept_steps if (a, b) not in held_steps
@@ -1002,6 +1005,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
             inequalities.append((b, a, -limit, 0.3))
         moved, report = story_solve(base, springs, 0.22, set(held), inequalities, unions, shifts, weight=weight, free=free)
     report["step_limit_inequalities"] = 2 * len(held_steps)
+    report["near_ties"] = {"band": solver.STEP_BAND, "steps": len(near_ties), "first": near_ties[:50]}     # the change log's near ties (ADR 0260)
     # room.floor's read-back (Fable's review 2026-12-03): every bound this solve gives, by kind, so that bake/verify.py
     # guarantee_faults() reads each back from the floors the bake writes last and lists the ones a later pass broke ("upper over lower by
     # at least need"; a kept step: "within need of each other")
