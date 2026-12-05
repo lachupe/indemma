@@ -39,43 +39,6 @@ const OFF_LINE: float = 1.1
 const STEP_HIGH: float = 0.35
 
 
-## EdgeRules.kind_of() of side `side` of room `id` (of terrain `terrain`, PlaceFloor.terrain_of()) whose barrier is `barrier`, from the map alone:
-## the room the way leads to says whether it crosses water, the door its class. What the land's border builds (RoomBorders.opening_of())
-## and what the census counts (tools/openings_census.gd).
-static func opening_at(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, barrier: String, terrain: String) -> String:
-	if catalogue == null or not catalogue.rooms.has(id):
-		return EdgeRules.kind_of(barrier, false, "")
-	var far: String = RoomWays.far_end(catalogue, id, MapPresentation.SIDES[side])
-	var water: bool = not far.is_empty() and catalogue.rooms.has(far) and EdgeRules.crosses_water(terrain, PlaceFloor.terrain_of(catalogue, far))
-	return EdgeRules.kind_of(barrier, water, door_class(catalogue, overlay, id, side), EdgeRules.portal_way(catalogue, id, side),
-		doorway_on(catalogue, overlay, id, side))
-
-## Whether the room's words stand a doorway (RoomProps.DOORWAY_KINDS: an archway, a portcullis) on side `side` of room `id` as its way
-## through (a prop named "kind@side", MapOverlay.opening_on()): the doorway owns the side's opening (EdgeRules.kind_of() "arch").
-## Asked of both rooms of the edge (the room the way leads to, its side back), so both rooms' halves of the side agree: the archway
-## of 4590's hedge is Old East Road's (3425 south) as well.
-static func doorway_on(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> bool:
-	if overlay == null or catalogue == null:
-		return false
-	var direction: String = MapPresentation.SIDES[side]
-	if _doorway_named(catalogue, overlay, id, direction):
-		return true
-	var far: String = RoomWays.far_end(catalogue, id, direction)
-	return not far.is_empty() and far != id and catalogue.rooms.has(far) \
-		and _doorway_named(catalogue, overlay, far, str(PathRules.OPPOSITE.get(direction, "")))
-
-static func _doorway_named(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> bool:
-	var opening: Dictionary = overlay.opening_on(catalogue, id, direction)
-	return not opening.is_empty() and not bool(opening["dropped"])
-
-## What a door on side `side` of room `id` is for the openings: "" no door, "hidden" a hidden door that is natural cover (the baked door's
-## `cover`), else "door". From the baked record, as both rooms read it.
-static func door_class(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int) -> String:
-	var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
-	if door.is_empty():
-		return ""
-	return "hidden" if not str(door.get("cover", "")).is_empty() else "door"
-
 ## The clear way of an opening on the edge `key` about the side's middle: the one width (GrowthBarrier.exit_gap()), wider where a
 ## road or a trail `road` wide (road_on()) goes through, by ROAD_MARGIN either side.
 const ROAD_MARGIN: float = 0.3

@@ -115,7 +115,7 @@ const VERTICAL: String = "vertical"
 const VOID: String = "void"
 const KINDS: Array[String] = [CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID]
 const KIT_FIELDS: PackedStringArray = ["outdoors_a", "outdoors_b", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit",
-	"narrows", "doorway"]
+	"narrows", "doorway", "climb_doorway"]
 
 ## The record as plain data: for the census, the dossier and the tests' comparisons.
 func to_dict() -> Dictionary:

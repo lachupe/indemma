@@ -237,8 +237,8 @@ func compare(catalogue: MapCatalogue, overlay: MapOverlay, edge: EdgeWay) -> voi
 		if not closure.has("accent"):
 			continue
 		var id: String = str(face[0])
-		var opening: String = BarrierOpening.opening_at(catalogue, overlay, id, int(face[1]), str(closure["accent"]),
-			PlaceFloor.terrain_of(catalogue, id))
+		var opening: String = BorderFacts.opening(catalogue, overlay, id, int(face[1]), str(closure["accent"]),
+			EdgeWays.owner_for(catalogue, overlay).door_class_of(id, int(face[1])))
 		openings[id] = opening if not opening.is_empty() else "open"
 		if RoomDossier.land_path(catalogue.layout, id) == "bands" and edge.way_kind in OPENINGS:
 			note(edge, "bands_gap", {"face": id, "accent": str(closure["accent"]), "record": edge.way_kind})

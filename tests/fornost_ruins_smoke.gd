@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/fornost_ruins_smoke.gd -- --map=/path/to/adra.xml
 #
 #   - a thing in a room drawn stretched or small keeps its shape at the room's scale (RectIndex.shape_back(): uniform);
-#   - ruins by the words (RoomBorders.in_ruins()): the Roofless House (3967) by its own words, the Small Backyard (3966) by the
+#   - ruins by the words (BorderFacts.in_ruins()): the Roofless House (3967) by its own words, the Small Backyard (3966) by the
 #     rooms beside it; a field of no ruin words is not;
 #   - a side the words name (EdgeRules.side_words_accent()): the city wall north of At the Wall (3955), both sides of the
 #     city's corner (3957: north and west, not east), a rock face north and east of the Grassy Field (116769);
@@ -45,9 +45,9 @@ func run() -> void:
 	var west: int = Grid.SIDES.find("west")
 	var north: int = Grid.SIDES.find("north")
 	var east: int = Grid.SIDES.find("east")
-	check(RoomBorders.ruin_words(cat, "3967") and RoomBorders.in_ruins(cat, "3967"), "3967 In the Roofless House stands in ruins by its words")
-	check(not RoomBorders.ruin_words(cat, "3966") and RoomBorders.in_ruins(cat, "3966"), "3966 At the Small Backyard stands in ruins by the rooms beside it")
-	check(not RoomBorders.in_ruins(cat, "116769"), "116769 Grassy Field near Fornost is no ruin")
+	check(BorderFacts.ruin_words(cat, "3967") and BorderFacts.in_ruins(cat, "3967"), "3967 In the Roofless House stands in ruins by its words")
+	check(not BorderFacts.ruin_words(cat, "3966") and BorderFacts.in_ruins(cat, "3966"), "3966 At the Small Backyard stands in ruins by the rooms beside it")
+	check(not BorderFacts.in_ruins(cat, "116769"), "116769 Grassy Field near Fornost is no ruin")
 	var text: Callable = func(id: String) -> String: return cat.field(id, "description")
 	check(EdgeRules.side_words_accent(text.call("3955"), north) == "city_wall", "3955 At the Wall: the city wall to the north")
 	check(EdgeRules.side_words_accent(text.call("3957"), north) == "city_wall" and EdgeRules.side_words_accent(text.call("3957"), west) == "city_wall"

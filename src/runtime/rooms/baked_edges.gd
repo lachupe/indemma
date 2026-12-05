@@ -10,6 +10,7 @@ const WHOLE_SIDE: String = "*"
 
 var records: Dictionary[String, EdgeWay] = {}
 var doors: Dictionary = {}
+var models: Dictionary = {}
 var bake_pieces: Object = null
 var hung: Dictionary = {}
 var _catalogue: WeakRef = null
@@ -52,6 +53,7 @@ func take(table: Dictionary) -> void:
 		if not edge.b.is_empty():
 			records[edge.b + ":" + edge.dir_b] = edge
 	doors = table.get("doors", {})
+	models = table.get("models", {})
 	bake_pieces = null
 
 func loaded() -> bool:
@@ -120,6 +122,35 @@ func run_closure(id: String, side: int, rooms: Array, own_way: bool) -> Dictiona
 		said = run.get("hidden" if own_way else "hidden_still", said)
 	return OPEN_SIDE.merged(said, true)
 
+const STYLE_CLASSES: Array[String] = ["rock", "hedge", "stone"]
+
+func side_facts(id: String, side: int, rooms: Array) -> Dictionary:
+	var edge: EdgeWay = record_at(id, side)
+	if edge == null:
+		return {}
+	var runs: Dictionary = edge.runs_of(id, SIDE_DIRS[side])
+	var names: PackedStringArray = []
+	for room: Variant in rooms:
+		names.append(str(room))
+	var run: Dictionary = runs.get(",".join(names), runs.get(WHOLE_SIDE, {}))
+	return run.get("side", {})
+
+static func side_facts_on(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> Dictionary:
+	var ways: BakedEdges = of(catalogue)
+	return ways.side_facts(id, side, rooms) if ways != null else {}
+
+static func side_style_of(facts: Dictionary, kind: String) -> Dictionary:
+	return (facts.get("style", {}) as Dictionary).get(kind, {}) if kind in STYLE_CLASSES else {}
+
+static func accent_of(facts: Dictionary, kind: String, drop: bool) -> String:
+	var held: String = kind if kind in STYLE_CLASSES else STYLE_CLASSES[2]
+	if drop and (facts.get("lip", {}) as Dictionary).has(held):
+		return str(facts["lip"][held])
+	return str((facts.get("accent", {}) as Dictionary).get(held, ""))
+
+static func class_in(facts: Dictionary, field: String, kind: String) -> bool:
+	return (kind if kind in STYLE_CLASSES else STYLE_CLASSES[2]) in facts.get(field, [])
+
 static func _secret_unknown(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> bool:
 	if catalogue.discovery.secret_unknown(catalogue, id, SIDE_DIRS[side]):
 		return true
@@ -140,6 +171,20 @@ func of_room(id: String) -> Dictionary[String, EdgeWay]:
 		if edge != null and not edge.far_of(id).is_empty():
 			found[direction] = edge
 	return found
+
+func entry_at(id: String, side: int, known: bool) -> Dictionary:
+	var catalogue: MapCatalogue = catalogue_of()
+	if known and catalogue != null and catalogue.discovery.secret_unknown(catalogue, id, SIDE_DIRS[side]):
+		return {}
+	return door_at(id, side).get("entry", {})
+
+static func entry_on(catalogue: MapCatalogue, id: String, side: int, known: bool = true) -> Dictionary:
+	var ways: BakedEdges = of(catalogue)
+	return ways.entry_at(id, side, known) if ways != null else {}
+
+static func model_on(catalogue: MapCatalogue, room: String) -> String:
+	var ways: BakedEdges = of(catalogue)
+	return str(ways.models.get(room, "")) if ways != null else ""
 
 static func door_on(catalogue: MapCatalogue, id: String, side: int) -> Dictionary:
 	var ways: BakedEdges = of(catalogue)

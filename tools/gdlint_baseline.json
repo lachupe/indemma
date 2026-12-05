@@ -339,7 +339,7 @@
   "src/shared/map/wall_kit_rule.gd": {
    "max-line-length": 2
   },
-  "src/shared/rooms/door_look.gd": {
+  "bake/edges/door_look.gd": {
    "max-line-length": 5,
    "unused-argument": 3
   },

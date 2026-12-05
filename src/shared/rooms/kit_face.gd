@@ -222,6 +222,7 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 		# decided here as an opening's, its arch way_piece()'s, never one the side stage makes up with none (it stayed a gap).
 		record["narrows"] = narrowing
 		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING}, true))
+	record["climb_doorway"] = climb_doorway(record)
 
 ## Whether edge `record` is a void face with an exit there and no room across (EdgeTable: an exit to no room of the map, `unmapped`): a way
 ## of its one face (bake/side_compose.py void_way() reads its `doorway`).

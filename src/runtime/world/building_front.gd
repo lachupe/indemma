@@ -189,7 +189,7 @@ static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3
 	root.icon = null
 	return false
 
-## Whether the way in `root` draws is a gate of the land's own course (the bake's piece DoorLook.PIECE_COURSE, FIX.569: a place drawn as a
+## Whether the way in `root` draws is a gate of the land's own course (the bake's piece BakedEdges.PIECE_COURSE, FIX.569: a place drawn as a
 ## gate only by the field gate it is entered through): no gate model stands there, the side's fence or hedge hangs the gate (SidePieces), the
 ## place's hut behind it (course_shown()).
 static func in_course(root: LocalSpaceRoot) -> bool:
@@ -197,7 +197,7 @@ static func in_course(root: LocalSpaceRoot) -> bool:
 		return false
 	var way: Dictionary = EntranceModels.way_of(root.catalogue, root.record, root.entry)
 	var portal: Dictionary = BakedEdges.portal_on(root.catalogue, str(way.get("room", "")), str(way.get("dir", "")), str(root.record.get("id", "")))
-	return str(portal.get("piece", "")) == DoorLook.PIECE_COURSE
+	return str(portal.get("piece", "")) == BakedEdges.PIECE_COURSE
 
 ## The record a course gate's place is drawn from (in_course(), FIX.569; the user, 2026-11-27, at Birch Gate 10332: "no gate at all, no model for
 ## the village"): its own small building, the hut of the bake's row (bake/building_fronts.py COURSE_GAP past the line, behind the course and its

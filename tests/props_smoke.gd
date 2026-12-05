@@ -281,8 +281,8 @@ func run() -> void:
 	check(not south_door.is_empty() and RoomProps.kind_of(str(south_door["prop"])) == "archway" and not bool(south_door["dropped"]),
 		"opening_on() answers the antechamber's south archway: %s" % [south_door])
 	check(overlay.opening_on(map, "15", "north").is_empty() and overlay.opening_on(map, "16", "south").is_empty(), "and none on a side that names no doorway")
-	check(BarrierOpening.doorway_on(map, overlay, "15", MapPresentation.SIDES.find("south"))
-		and BarrierOpening.doorway_on(map, overlay, "16", MapPresentation.SIDES.find("north")),
+	check(BorderFacts.doorway_on(map, overlay, "15", MapPresentation.SIDES.find("south"))
+		and BorderFacts.doorway_on(map, overlay, "16", MapPresentation.SIDES.find("north")),
 		"BarrierOpening reads the same doorway from both rooms of the edge")
 	check(OverlaySchema.patch_error({"props": ["chest", "flowers:yellow"]}).is_empty(), "Known props validate")
 	check(not OverlaySchema.patch_error({"props": ["dragon"]}).is_empty(), "An unknown prop kind is rejected")

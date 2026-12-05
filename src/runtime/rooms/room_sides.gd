@@ -95,7 +95,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		view.mouth_sides[side] = bool(boundary.get("mouth", false))
 		view.building_sides[side] = view.neighbouring_building(catalogue, index, side, neighbours)
 		view.wide_sides[side] = view.open_wide(catalogue, overlay, boundary, neighbours)
-		view.door_entries[side] = MapPresentation.door_entry(catalogue, view.id, side, overlay) if here else {}
+		view.door_entries[side] = BakedEdges.entry_on(catalogue, view.id, side) if here else {}
 		view.door_faces[side] = int(BakedEdges.door_on(catalogue, view.id, side).get("faces", 3))
 		var joined: bool = false
 		for other: Variant in neighbours:
@@ -375,7 +375,7 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 static func stated_open(view: MapRoomView, side: int) -> bool:
 	if view._catalogue == null or view._overlay == null or side >= view.door_entries.size():
 		return false
-	if not MapPresentation.secret_door(view.door_entries[side]):
+	if not bool(view.door_entries[side].get("secret", false)):
 		return false
 	return str((view._overlay.resolve(view._catalogue, view.id).get("boundaries", {}) as Dictionary).get(MapPresentation.SIDES[side], "")) == "none"
 

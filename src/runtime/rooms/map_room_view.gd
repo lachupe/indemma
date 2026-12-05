@@ -362,7 +362,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		building_sides.append(neighbouring_building(catalogue, index, side))
 		wide_sides.append(open_wide(catalogue, overlay, boundary, facts["beside"]))
 		if boundary["door"]: doors.append(Grid.SIDES[side])
-		door_entries.append(MapPresentation.door_entry(catalogue, id, side, overlay))
+		door_entries.append(BakedEdges.entry_on(catalogue, id, side))
 		door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
 		# Whether the door leads to the room across the side, or elsewhere -- a storey down, a few cells
 		# off, behind the falls -- where it stands in a short piece of wall of its own (build_boundary()).

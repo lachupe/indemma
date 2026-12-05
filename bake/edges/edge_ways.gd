@@ -943,11 +943,13 @@ func segments(id: String, side: int) -> Dictionary:
 	for run: Dictionary in RoomFacts.side_runs_of(layout, id, side, beside):
 		if not run["rooms"] in sets:
 			sets.append(run["rooms"])
-	var out: Dictionary = {}
+	var door_class: String = door_class_of(id, side)
+	var key: String = edge_key(id, side)
+	var out: Dictionary = {WHOLE_SIDE: {"side": BorderFacts.of(catalogue, overlay, id, side, beside, key, door_class)}}
 	for rooms: Array in sets:
 		var way: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
 		var still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
-		var entry: Dictionary = {"way": way}
+		var entry: Dictionary = {"way": way, "side": BorderFacts.of(catalogue, overlay, id, side, rooms, key, door_class)}
 		if still != way:
 			entry["still"] = still
 		out[",".join(rooms)] = entry
@@ -962,11 +964,15 @@ func segments(id: String, side: int) -> Dictionary:
 				entry["hidden"] = hidden
 			if hidden_still != entry.get("still", entry["way"]):
 				entry["hidden_still"] = hidden_still
-		out[WHOLE_SIDE] = {"hidden": MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)}
+		out[WHOLE_SIDE]["hidden"] = MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)
 		catalogue.discovery = known
 	return out
 
 const WHOLE_SIDE: String = "*"
+
+func door_class_of(id: String, side: int) -> String:
+	var door: Dictionary = EdgeTable.door_of(self, id, SIDE_DIRS[side])
+	return "" if door.is_empty() else "hidden" if not str(door.get("cover", "")).is_empty() else "door"
 
 ## Whether a secret exit stands on room `id`'s side `side`: its own, or the way back of a room `beside` it.
 static func _secret_on(catalogue: MapCatalogue, id: String, side: int, beside: Array) -> bool:

@@ -392,7 +392,7 @@
  "src/rooms/door_slab.gd": "src/runtime/rooms/door_slab.gd",
  "src/rooms/edge_context.gd": "src/runtime/rooms/edge_context.gd",
  "src/rooms/edge_layer.gd": "src/runtime/rooms/edge_layer.gd",
- "src/rooms/edge_rules.gd": "src/shared/rooms/edge_rules.gd",
+ "src/rooms/edge_rules.gd": "bake/edges/edge_rules.gd",
  "src/rooms/edge_way.gd": "src/shared/rooms/edge_way.gd",
  "src/rooms/edge_ways.gd": "src/shared/rooms/edge_ways.gd",
  "src/rooms/entrance_models.gd": "src/runtime/rooms/entrance_models.gd",
@@ -779,5 +779,7 @@
  "tools/found_review.gd": "bake/steps/found_review.gd",
  "tools/found_tool.gd": "bake/steps/found_tool.gd",
  "tools/ledge_input.gd": "bake/steps/ledge_input.gd",
- "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd"
+ "src/runtime/rooms/kit_load.gd": "src/runtime/render/kit_load.gd",
+ "src/shared/rooms/door_look.gd": "bake/edges/door_look.gd",
+ "src/shared/rooms/edge_rules.gd": "bake/edges/edge_rules.gd"
 }
