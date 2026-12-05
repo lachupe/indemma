@@ -102,7 +102,7 @@ var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
 ## The groups' headings and rows, in order.
 var row_box := VBoxContainer.new()
 var close_button := Button.new()
-## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "scale",
+## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "dim", "scale",
 ## "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees", "tree_shadows", "water", "features", "barrier",
 ## "land", "land_mesh", "fine", "clouds", and the Lighting rows (GraphicsSettings.LIGHTING_ROWS).
 var pickers: Dictionary[String, OptionButton] = {}
@@ -152,6 +152,7 @@ func _init() -> void:
 	add_row("window", "Window")
 	add_row("size", "Window size")
 	add_row("fps", "Frame rate cap")
+	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
 	add_heading("Performance")
 	add_row("textures", "Model textures")
@@ -303,6 +304,8 @@ func refresh() -> void:
 	notes["warm"].text = NOTE_WARM if forced.is_empty() else noted(NOTE_FOR_THIS_RUN, "--warm-up=%s on the command line wins" % forced)
 	fill("shadows", [true, false], ["On", "Off"], GraphicsSettings.shadows_in(path))
 	notes["shadows"].text = NOTE_AT_ONCE
+	fill("dim", GraphicsSettings.DIM_CHOICES, ["Off", "30 fps", "10 fps"], GraphicsSettings.dim_fps_in(path))
+	notes["dim"].text = NOTE_AT_ONCE
 	fill("cascades", GraphicsSettings.CASCADE_CHOICES, ["2 (faster)", "4 (sharper near you)"], GraphicsSettings.cascades_in(path))
 	notes["cascades"].text = NOTE_AT_ONCE
 	fill("props", GraphicsSettings.PROP_CHOICES, GraphicsSettings.PROP_CHOICES.map(func(word: String) -> String:
@@ -448,6 +451,9 @@ func picked(key: String, index: int) -> void:
 			GraphicsSettings.write_shadows(bool(value), path)
 			shadows_chosen.emit(bool(value))
 			said.emit("Shadows: %s" % pickers[key].get_item_text(index))
+		"dim":
+			GraphicsSettings.write_dim_fps(int(value), path)
+			said.emit("Dim when unused: %s" % pickers[key].get_item_text(index))
 		"cascades":
 			GraphicsSettings.write_cascades(int(value), path)
 			cascades_chosen.emit(int(value))
