@@ -2800,7 +2800,8 @@
     "tests/key_presses_smoke.gd",
     "tests/test_input_owner.py",
     "tests/test_default_bindings.py",
-    "tests/client_bindings_smoke.gd"
+    "tests/client_bindings_smoke.gd",
+    "tests/test_key_names.py"
    ],
    "drawn_check": "tests/input_routing_smoke.gd (keys pressed in the running game, what each sends and shows)",
    "ticket": "FEAT.478",
