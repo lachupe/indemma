@@ -203,8 +203,6 @@ class TransformEdges(unittest.TestCase):
         store.close()
 
     def test_the_bake_facts_ride_the_first_producer_run(self):
-        """One Godot run per layout (bake reshaping round 2 D): the bake facts' files go to the step's first producer run only; a step that
-        would skip the producer runs it on no room for them, and the table stays the pieces'."""
         facts = {"facts": "S.json", "census": "C.json", "bake-input": "B.json"}
         folder = self.fresh("facts")
         copy_store = os.path.join(folder, "s.sqlite")

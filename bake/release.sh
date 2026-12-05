@@ -63,18 +63,13 @@
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
-#   3. edges and bake facts (bake.transform_edges, Godot + store) ONE Godot run for the layout with the story off and no land (one run per
-#                                                 layout, bake reshaping round 2 D): the edge table in the scratch folder, every side one edge
-#                                                 (borders P1.1), the map's and the overlays' alone (FEAT.517), stage 1 reads it; and the bake
-#                                                 facts of that layout (bake_edges.gd write_facts(), BakeFacts): the settle finds and the rect
-#                                                 census, the bake's --settle and --census
-#   4. bake facts, put in place                   the three files step 3 staged, renamed into the scratch folder (the bake facts' pieces)
+#   3. edges and bake facts (Godot + store)       one Godot run, story off, no land: the edge table and the bake's --settle and --census
+#   4. bake facts, put in place                   the files step 3 staged, renamed into the scratch folder
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
 #   6. edges on the land (bake.transform_edge_land) the edge table's records that asked the land answered by stage 1's land (edge_land.gd,
 #                                                 LandAsk): edges_land.json.gz, which the ways, stage 2 and the shipped table read
 #   6. the cave shell's rooms (bake.way_records)   which rooms the cave shell draws, from the edge table
-#   6. ledge courses and way records (bake_ways.gd --ledges, ONE Godot run on that land) the ledges planned on it, then every way up or
-#                                                 down placed by the rules (FIX.795), put in place by the way records step after it
+#   6. ledge courses and way records              one Godot run on that land (bake_ways.gd --ledges); the way records then put in place
 #   7. world bake (stage 2)                       the same inputs with the notch, ledges.json shipped, --from-stage fine_field on stage 1's
 #                                                 snapshot (FEAT.107: the ledges first count in fine_field)
 #   8. found land (bake/steps/found_tool.gd `land`)    the placement answers (each space's fit) searched on the new land, into the
@@ -179,8 +174,6 @@ if (( probe )); then
   (( run )) && trap 'rm -rf "$probed"' EXIT
   pstart=$(date +%s)
   declare -a ptimes=()
-  # steps 3 and 4, the Godot inputs (the reading facts are Python, and no Godot step reads them): recipe.py's own commands. Every Godot
-  # step's output is probed (stale.PROBED; FIX.428: without the edges a change of the edge step's code landed with no bake).
   pedges=() ppeople=()
   while IFS=$'\t' read -r title line; do
     [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
@@ -195,8 +188,6 @@ if (( probe )); then
   done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$probed")
   pledges=()
   if [[ -d "$pk/land" ]]; then
-    # FEAT.517: the probe's edge table answered by the kept stage-1 land, as step 6 answers the release's; FIX.795: the cave shell's rooms
-    # from it; then the ledges and the way records on that land, ONE Godot run (bake_ways.gd --ledges), as step 6 runs them
     mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" \
       "--edges=$probed/edges_land.json.gz" "--people=$probed/people.json" "--ledges=$probed/ledges.json")
     echo "[6] probe: ledge courses and way records on the kept stage-1 land"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ways_command[@]}"; echo
@@ -394,11 +385,6 @@ fi
 edges_land="$work/edges_land.json.gz"
 step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
 edges_file="$edges_land"
-# FIX.795: every way up or down placed once, by the rules, on that land (bake/steps/bake_ways.gd); stage 2 fits them on its plates and the
-# cave shell seats them (bake/way_records.py), into the world's ways.json.gz. The ledges' courses planned on the same land in the same
-# Godot run (one run per layout, bake reshaping round 2 D: bake_ways.gd --ledges, first, as ledge_input.gd's own start plans them). The
-# run writes the way records as a dot file (the store's driver lists it under no step) and the way records step puts it in place: the
-# ledges stay the ledge step's pieces, the way records the way step's.
 ways="$work/ways.json.gz" shell_rooms="$work/shell_rooms.json"
 step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_file" "--map=$map" "--out=$shell_rooms"
 mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$work/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_file" \

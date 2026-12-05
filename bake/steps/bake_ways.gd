@@ -10,10 +10,6 @@ extends SceneTree
 #   ./run.sh --headless --script bake/steps/bake_ways.gd -- --map=MAP.xml --out=FILE.json.gz --edges=EDGES.json.gz [--shell-rooms=FILE.json]
 #        [--ledges=FILE.json]
 #
-# --ledges (one Godot run per layout, bake reshaping round 2 D): the ledges' courses (bake/steps/ledge_input.gd write()) of the same load,
-# first, as that step's own start makes them: the ledges planned on the land (layout.plan_ledges) and no cave shell's rooms given; then
-# the shell's rooms are given and the ways placed with the ledges read from the folder (plan_ledges off), as this step's own start.
-#
 # --edges: this bake's edge table (bake/steps/bake_edges.gd); the "sides" section (FIX.794: every way through a side, WaySides) is made
 # from it. Without it, BakeFolder's edges.json.gz; none there: exit 1 (a file without its sides would leave the game's doors undrawn).
 #
@@ -90,8 +86,6 @@ func run() -> void:
 		(Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)
 
-## The cave shell's rooms --shell-rooms names given to WayRules (none given: those of BakeFolder's cave_shell.bin). False, said, where
-## the file holds no list.
 static func give_shell() -> bool:
 	var shell: String = BakeLoad.argument("shell-rooms")
 	if shell.is_empty():

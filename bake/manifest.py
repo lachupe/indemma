@@ -153,12 +153,8 @@ NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
              "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
-    # the edge step's Godot run writes both (bake_edges.gd write_facts(): one Godot run per layout, bake reshaping round 2 D): the script
-    # that lays the map out and BakeFacts, which says what is written
     "settle": ("bake/steps/bake_edges.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/bake_edges.gd", "bake/steps/bake_facts.gd"),
-    # the planner's own code beside the step (GroundLedges.ledge_course()): the step loads through BakeLoad and names no GroundWays; the
-    # release plans them in the way step's run (bake_ways.gd --ledges), which lays the map out for both
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
     # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py

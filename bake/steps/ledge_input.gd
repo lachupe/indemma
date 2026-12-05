@@ -26,8 +26,6 @@ func _initialize() -> void:
 		return
 	quit(0 if write(laid.catalogue, laid.overlay, map_path, out) else 1)
 
-## The courses of the map laid out with the ledges planned (layout.plan_ledges) written to `out`; false, said, where it cannot be.
-## bake/steps/bake_ways.gd --ledges=FILE calls it on its own load (one Godot run per layout, bake reshaping round 2 D).
 static func write(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String, out: String) -> bool:
 	var ledges: Array = courses(catalogue, overlay)
 	var file := FileAccess.open(out, FileAccess.WRITE)

@@ -6,9 +6,6 @@
 # overlays alone and runs apart from the land bake. About 4-5 minutes.
 #
 #   tools/edges_bake.sh [--map=/path/to/adra.xml] [--out=FILE] [--report=FILE] [--people=FILE] [--facts=FILE --census=FILE --bake-input=FILE]
-#
-# --facts, --census, --bake-input: the bake facts of the producer's layout (story off, no land), written by the same Godot run (the
-# release's step 3, bake/recipe.py inputs(): one Godot run per layout; bake_edges.gd write_facts()).
 # --people: the people step's record (bake/transform_people.py; default data/world/people.json): who built each room, read through PlacePeople
 # (the kits and arches follow it; O1 slice 2).
 #

@@ -80,17 +80,12 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(made[1][1][:3], ["python3", "-m", "bake.transform_people"])
         self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"], "the reading facts on the piece store (ADR 0256)")
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
-        # O1 slice 2: the Godot step reads that record (PlacePeople's --people), never the committed copy or a culture of their own
         self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])
-        # one Godot run per layout (bake reshaping round 2 D): the edge step's run writes the settle input and the census of its layout (the
-        # story off, no land: transform_edges.producer()), staged; step 4 puts them in place, where the bake reads them
         edges = made[2][1]
         self.assertEqual(edges[0], "tools/edges_bake.sh")
         for flag, name in (("facts", "settle_input.json"), ("census", "census_storyoff.json"), ("bake-input", "bake_input.json")):
             self.assertIn("--%s=%s" % (flag, recipe.staged(work, name)), edges)
         self.assertEqual(made[3][1], ["python3", "bake/recipe.py", "place", "--work=%s" % work])
-        # FIX.795: the way records on the same land, the cave shell's rooms named from this bake's edge table; FIX.794: its sides from that
-        # table; the ledges planned in the same run (bake_ways.gd --ledges)
         runs = [after(words, "env") for words in self.every[6] if "env" in words]
         self.assertEqual(len(runs), 1, "one Godot run on stage 1's land for the ledges and the ways")
         self.assertIn("--ledges=%s" % (work + "/ledges.json"), runs[0])

@@ -41,8 +41,6 @@ WHOLE = ("frame", "world_moved", "model")           # made for the whole map eve
 TABLE_PARTS = ("kit_table", "models_inside", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
 TRIES = 3
-# The bake facts of the producer's layout (one Godot run per layout, bake reshaping round 2 D): the producer writes them where these name
-# (bake_edges.gd write_facts(): the settle input, the rect census, the bake's list), in the step's first producer run only.
 FACTS = ("facts", "census", "bake-input")
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 PRODUCER = "bake/steps/bake_edges.gd"
@@ -121,10 +119,6 @@ def producer(map_path, emit, options):
 
 
 def prepare(map_path, project, options, rooms=None, say=print, facts=None):
-    """The producer's emit and view for the map (outside the store's lock, D4): (emit path, view path). `rooms`: map ids for --only,
-    None for the whole map. `options["emits"]`: a cache {None or tuple(sorted rooms): (emit, view)} (tools/edges_proof.py, the tests): a
-    run found there is not made again, a new one is made into `options["emit_dir"]` and kept there. `facts`: {name of FACTS: file} the
-    producer writes too (a run asked for them is never taken from the cache). Raises ProducerFailed."""
     cache = options.get("emits")
     key = None if rooms is None else tuple(sorted(rooms))
     if cache is not None and key in cache and not facts:
@@ -265,7 +259,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
     held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
     if d.skip and raw["edge"] and raw[RANK]:
-        if facts:   # the table is the pieces'; the bake facts need the layout: the producer on no room
+        if facts:
             for path in prepare(map_path, PROJECT, dict(options, emits=None), [], say, facts):
                 os.remove(path)
         export(held, keys, out)
@@ -276,7 +270,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     while True:
         ids = None if wake is None else sorted(by_key[k] for k in wake if k in by_key)
         emit, view_file = prepare(map_path, PROJECT, options, ids, say, facts)
-        facts = None        # written by the first producer run
+        facts = None
         try:
             data = edge_pieces.ungz(_read(emit))
             view = json.loads(_read(view_file))
@@ -372,7 +366,7 @@ def main(argv=None):
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
     parser.add_argument("--no-ingest", action="store_true", help="the bake's driver ingested the inputs at its start (FEAT.517 F3)")
     for name in FACTS:
-        parser.add_argument("--" + name, default=None, help="the bake facts of the producer's layout: written here (bake_edges.gd write_facts())")
+        parser.add_argument("--" + name, default=None)
     a = parser.parse_args(argv)
     from bake import paths
     from bake.store import Store, store_path

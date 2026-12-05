@@ -11,10 +11,6 @@ extends SceneTree
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
 #        [--facts=FILE] [--census=FILE] [--bake-input=FILE]
 #
-# --facts, --census, --bake-input (one Godot run per layout, bake reshaping round 2 D): the bake facts of the same layout (write_facts()),
-# the release's settle input, rect census and bake list, written before the table is made. bake/transform_edges.py passes them to its first
-# producer run only (a run that would skip the producer runs it on no room for them).
-#
 # --only=FILE (FEAT.517, a per-change run; bake/transform_edges.py names it): {"rooms": [map ids]}: the records of those rooms' faces only
 # (EdgeWays.sides_of(): as the whole map decides them), their doors, kit facts and side rows; the whole-map sections (frames with pools and
 # fronts, world, models, kit_table, unplaced) as always. The emit has the table's sections; its `edges` are those records, `counts` theirs.
@@ -52,8 +48,6 @@ func run() -> void:
 		push_error(laid.error)
 		quit(1)
 		return
-	# The bake facts of this same layout (one Godot run per layout, bake reshaping round 2 D): what `tools/found.gd bake-input` wrote from
-	# a start of its own, before the edge table touches the layout.
 	if not write_facts(laid, map_path):
 		quit(1)
 		return
@@ -158,10 +152,6 @@ func run() -> void:
 		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
 	quit(0)
 
-## The bake facts (BakeFacts, BakeAnswer) of the layout the edge step laid out (story off, no land: the bake's inputs hold the layers'
-## storeys, never the last bake's choice, and no bake's land): `--facts=FILE` the settle input, `--census=FILE` the rect census,
-## `--bake-input=FILE` the bake's list of spaces (found.json's `bake` section as a file). bake/recipe.py inputs() names them in the edge
-## step; the found tool's `bake-input` verb, its own start, writes the same files for found.json. False, said, where one cannot be written.
 static func write_facts(laid: LayoutPipeline.LayoutResult, map_path: String) -> bool:
 	var facts: String = BakeLoad.argument("facts")
 	if not facts.is_empty():
