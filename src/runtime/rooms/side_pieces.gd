@@ -47,6 +47,8 @@ var city_own: Dictionary[String, bool] = {}
 ## The edge keys by index, and per edge: 1 where SideDraw draws its pieces, 0 where it leaves them out (exclude()).
 var edge_index: Dictionary[String, int] = {}
 var closed: PackedByteArray = PackedByteArray()
+var read_closed: PackedByteArray = PackedByteArray()
+var judged_on: int = -2
 ## Per edge: 1 where a piece of an opening's role stands on it (enclosure, join, frame, lintel, ford, mouth; not COURSE_ROLES).
 var joined: PackedByteArray = PackedByteArray()
 ## The roles of a course's pieces (side_pieces.lay_side()); an edge with any other role's piece carries an opening's (joined).
@@ -97,19 +99,28 @@ var data: PackedByteArray = PackedByteArray()
 var reason: String = ""
 var load_ms: int = 0
 
-## The pieces for the map `ways` reads: read once, kept on the edge table (EdgeWays.bake_pieces), and every edge whose kind is not closed,
-## void, an opening or a drawn way left out (but an open way the bake framed: through a kit wall, or with its entrance row through a low field
-## wall or a through-way's course, S4c C2), and an opening no room on the land at its cell's full size frames (framed_here()). Null where the
-## file or the baked table is missing.
+static func read_ahead(ways: EdgeWays) -> SidePieces:
+	if ways == null:
+		return null
+	if ways.bake_pieces == null:
+		var made := SidePieces.new()
+		if not made.read():
+			return null
+		made.read_closed = made.closed.duplicate()
+		ways.bake_pieces = made
+	return ways.bake_pieces as SidePieces
+
 static func of(ways: EdgeWays) -> SidePieces:
-	if ways == null or ways.bake_pieces != null:
-		return ways.bake_pieces as SidePieces if ways != null else null
-	var made := SidePieces.new()
-	if not made.read():
+	var made: SidePieces = read_ahead(ways)
+	if made == null:
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
-	# The layout the ways are laid on: on the loader's thread (PERF.54) not yet the catalogue's, which commit() makes it.
 	var laid: MapLayout = ways.layout_of() if ways.layout_of() != null else (catalogue.layout if catalogue != null else null)
+	var version: int = laid.version if laid != null else -1
+	if made.judged_on == version:
+		return made
+	made.closed = made.read_closed.duplicate()
+	made.judged_on = version
 	for key: String in made.edges:
 		if pseudo(key):
 			continue   # a ridge's lip crags and a way's steps are no edge of the table: they show with their rooms (rooms_of)
@@ -131,7 +142,6 @@ static func of(ways: EdgeWays) -> SidePieces:
 		elif (edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] or made.joined[made.edge_index[key]] == 1) and catalogue != null \
 				and not framed_here(catalogue, key, laid) and made.kit_edges[made.edge_index[key]] != 1:
 			made.exclude(key)
-	ways.bake_pieces = made
 	return made
 
 ## Whether room `id` is drawn in a local space or an instance (place_of() "local"): not on the world's land.

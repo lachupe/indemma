@@ -64,6 +64,7 @@ var _closed_made: bool = false
 var _baked: Dictionary[String, EdgeWay] = {}
 var _baked_stamp: PackedInt64Array = []
 var _baked_doors: Dictionary = {}
+var _baked_ahead: Dictionary = {}
 ## Every face the client has hung, by the leaf it hung as (WayLid.counts()), with "unbaked" for each plain placeholder.
 var hung: Dictionary = {}
 ## The door models' table (look_facts(), FEAT.217), read on the first ask.
@@ -85,6 +86,8 @@ static func of(on_catalogue: MapCatalogue, on_overlay: MapOverlay, on_layout: Ma
 		return null
 	var held: EdgeWays = laid.edge_ways as EdgeWays
 	if held != null and held.reads(on_overlay, on_catalogue):
+		if held.read_ahead_pending():
+			held.use_baked()
 		return held
 	var made := EdgeWays.new(on_catalogue, on_overlay, laid)
 	laid.edge_ways = made
@@ -794,10 +797,28 @@ func _pair(id: String, direction: String, other: String) -> EdgeWay:
 	edge.evidence = {"kind": "EdgeWay.kind_from(): " + edge.kind_by}
 	return edge
 
-## Reads the baked table (bake/steps/bake_edges.gd's file: data/world/edges.json.gz) for this layout: the records and doors it
-## holds answer in place of _compute(), until what they were baked under moves (the stamp: an edit, a relayout, Discovery).
-## Used only where the file was baked for a map of as many rooms; false otherwise (a made-up map, no file).
+static func read_ahead(on_catalogue: MapCatalogue, on_overlay: MapOverlay, laid: MapLayout) -> EdgeWays:
+	if on_catalogue == null or on_overlay == null or laid == null or on_catalogue.rooms.size() < BAKED_MIN_ROOMS:
+		return null
+	var made := EdgeWays.new(on_catalogue, on_overlay, laid)
+	if not made.read_baked(""):
+		return null
+	laid.edge_ways = made
+	return made
+
 func use_baked(path: String = "") -> bool:
+	if _baked_ahead.is_empty() and not read_baked(path):
+		return false
+	_check_stamp()
+	_lock.lock()
+	_baked = _baked_ahead["edges"]
+	_baked_doors = _baked_ahead["doors"]
+	_baked_stamp = _stamp
+	_baked_ahead = {}
+	_lock.unlock()
+	return true
+
+func read_baked(path: String) -> bool:
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
@@ -815,13 +836,15 @@ func use_baked(path: String = "") -> bool:
 		table[edge.a + ":" + edge.dir_a] = edge
 		if not edge.b.is_empty():
 			table[edge.b + ":" + edge.dir_b] = edge
-	_check_stamp()
-	_lock.lock()
-	_baked = table
-	_baked_doors = (parsed as Dictionary).get("doors", {})
-	_baked_stamp = _stamp
-	_lock.unlock()
+	_baked_ahead = {"edges": table, "doors": (parsed as Dictionary).get("doors", {})}
 	return true
+
+func read_ahead_pending() -> bool:
+	return not _baked_ahead.is_empty()
+
+func baked_current() -> bool:
+	_check_stamp()
+	return not _baked.is_empty() and _baked_stamp == _stamp
 
 ## The baked table's record of the face `id:direction`, null where none (kind and key as the bake wrote them).
 func baked_record(id: String, direction: String) -> EdgeWay:
