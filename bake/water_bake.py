@@ -928,14 +928,14 @@ def _inside_room(rooms, rid, pt):
     """rid when the point (points) lies in that room's rect, else None."""
     if rid is None:
         return None
-    x, y = S.cell_of(pt[0], pt[1])
+    x, y = S.point_cell(pt[0], pt[1])
     w, s, ww, hh = rooms[rid]["rect"]
     return rid if (w <= x <= w + ww and s <= y <= s + hh) else None
 
 
 def _room_at(C, rooms, pt):
     """The room of water whose rect, grown by END_REACH cells, holds a course's end (the nearest centre of those)."""
-    x, y = S.cell_of(pt[0], pt[1])
+    x, y = S.point_cell(pt[0], pt[1])
     best, bd = None, 1e9
     for j in C.index.near(x, y, 2):
         if j in rooms:

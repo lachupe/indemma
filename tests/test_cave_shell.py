@@ -127,14 +127,13 @@ class Rules(unittest.TestCase):
                 self.assertTrue((back[batch][2] == tri).all())
 
     def test_a_ceiling_half_lost_in_darkness_has_no_gap(self):
+        # the ceiling and the dark sheet are cells of one grid, cut to one outline (outline.cells()): where they meet they share their
+        # points, and with the walls' heads they close the hollow (FIX.796 step 3, tests/test_cave_shell_closed.py)
         p = place([room(1, 10, 10, unseen=True), room(2, 11, 10), room(3, 12, 10, unseen=True)])
-        parts = mesh.build(StoreyField(p, 0))
-        whole = StoreyField(p, 0)
-        xs, ys = whole.grid()
-        cx, cy = np.meshgrid(np.arange(xs[0], xs[-1] + mesh.GRID, mesh.GRID), np.arange(ys[0], ys[-1] + mesh.GRID, mesh.GRID))
-        keep = whole(cx, cy) < 0.8
-        cells = int((keep[:-1, :-1] & keep[1:, :-1] & keep[:-1, 1:] & keep[1:, 1:]).sum())
-        self.assertEqual((len(parts["ceiling"][2]) + len(parts["dark"][2])) // 2, cells)
+        f = StoreyField(p, 0)
+        parts = mesh.build(f)
+        self.assertTrue(len(parts["ceiling"][2]) and len(parts["dark"][2]))
+        self.assertEqual(len(mesh.loose_edges(f, parts)), 0)
 
     def test_a_room_tone_needs_its_rock_named(self):
         self.assertEqual(tone.of_text("A fire burns. The walls are blackened with soot."), "soot")

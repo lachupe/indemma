@@ -23,7 +23,8 @@ make new models (Meshy, Tripo, the picture library, Meshy kits) with the things 
 | `src/runtime/data/creature_catalogue.gd`, `data/creature_catalogue.json` | Name words → archetype → models found under `assets/creatures` |
 | `src/runtime/bodies/body_model.gd`, `src/runtime/render/model_textures.gd` | A body loaded, sized and dressed; the low-texture variant |
 | `src/runtime/features/notable_mobs.gd`, `data/mobs/notables.json` | Hand-curated looks of named NPCs and keepers |
-| `data/mobs/mobs.json`, `src/runtime/session/mob_database.gd` | The mob database; the client's own parts, the hand's `model` pin among them |
+| `data/mobs/made_for.json`, `src/runtime/data/made_for.gd`, `tools/made_for.py` | Which model was made for which mob or notable: drawn for it before anything else (ADR 0254) |
+| `data/mobs/mobs.json`, `src/runtime/session/mob_database.gd` | The mob database; the client's own parts, the hand's look (and model, for a mob nothing binds) among them |
 | `src/runtime/bodies/weapon_props.gd`, `src/runtime/data/weapon_kinds.gd`, `data/weapons.json` | Weapons, shields and held things in a figure's hands |
 | `tools/meshy/meshy.py`, `prompt.py`, `family.json`, `zones.json` | Meshy's API; prompt making; the house style's one source |
 | `tools/meshy/cut_sheet.py`, `texture_variants.py`, `character_tiers.py` | Pieces cut from a kit-sheet picture; texture tiers; character bodies' 1K/2K/4K tiers (FEAT.102) |
@@ -144,7 +145,10 @@ model, a declared `stand_in` is drawn, else the neutral townsfolk, else (`fallba
 (`assets/animations`) through `RetargetedBody`, which knows Meshy's and Tripo's auto-rig bone names.
 
 A body for one creature is named so its words match no archetype (`<Name>_Meshy.glb`, `<Name>_Tripo.glb`), then
-pinned in `data/mobs/mobs.json`: `"model": {"archetype", "model": "res://...", "clips"?, "at", "by": "hand"}`. The
+bound to the mobs it was made for in `data/mobs/made_for.json` (`tools/images/tripo_install.py pin`, `tools/made_for.py
+bind`; ADR 0254: the game draws it for every bound mob before any hand model, notable, name match or pool; a missing
+file gives the generic body with a warning). The mob's look stays in `data/mobs/mobs.json`: `"model": {"archetype",
+"clips"?, "height"?, "body_tint"?, "at", "by": "hand"}`, with a `"model": "res://..."` only for a mob nothing binds. The
 client writes `seen`, `examined` and `model`; `tools/import_mobs.py` writes the imported sources (`mobs.yml`, the
 wiki, MumeDB through `tools/merge_mumedb.py`) and keeps the client's parts (`MobDatabase`). With no pin the
 catalogue's match is worked out afresh each time. The player's character bodies are

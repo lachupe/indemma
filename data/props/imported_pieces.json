@@ -1402,7 +1402,8 @@
 					"cottage",
 					"named_house"
 				],
-				"tallest": 8.0
+				"tallest": 8.0,
+				"storeys": 1
 			}
 		},
 		"entrance_dark_keep": {
@@ -1434,7 +1435,8 @@
 				"looks": [
 					"cottage"
 				],
-				"tallest": 8.0
+				"tallest": 8.0,
+				"storeys": 3
 			}
 		},
 		"entrance_gatehouse_door": {
@@ -1466,7 +1468,8 @@
 				"looks": [
 					"cottage"
 				],
-				"tallest": 8.0
+				"tallest": 8.0,
+				"storeys": 2
 			}
 		},
 		"entrance_overgrown_watchtower": {
@@ -1560,7 +1563,8 @@
 				"looks": [
 					"cottage"
 				],
-				"tallest": 8.0
+				"tallest": 8.0,
+				"storeys": 2
 			}
 		},
 		"entrance_tudor_cottage": {
@@ -6265,7 +6269,8 @@
 				"looks": [
 					"dunland_house"
 				],
-				"tallest": 4.5
+				"tallest": 4.5,
+				"storeys": 1
 			}
 		},
 		"next_farm_court_wall_gate": {
@@ -6517,7 +6522,8 @@
 				"looks": [
 					"barn"
 				],
-				"tallest": 6.5
+				"tallest": 6.5,
+				"storeys": 1
 			}
 		},
 		"mapedits_b_stone_circle_tomb_entrance": {
@@ -6983,7 +6989,8 @@
 				"looks": [
 					"shelter"
 				],
-				"tallest": 2.3
+				"tallest": 2.3,
+				"storeys": 1
 			}
 		},
 		"mapedit_models_stoor_village_valley": {
@@ -7457,7 +7464,8 @@
 				"looks": [
 					"boathouse"
 				],
-				"tallest": 4.45
+				"tallest": 4.45,
+				"storeys": 1
 			}
 		},
 		"town_rivendell_house": {
@@ -9216,7 +9224,8 @@
 				"looks": [
 					"mill"
 				],
-				"tallest": 9.86
+				"tallest": 9.86,
+				"storeys": 2
 			}
 		},
 		"houses_small_cabin": {
@@ -9273,7 +9282,8 @@
 				"looks": [
 					"cabin"
 				],
-				"tallest": 5.52
+				"tallest": 5.52,
+				"storeys": 1
 			}
 		},
 		"houses_cosy_hut": {
@@ -9330,7 +9340,8 @@
 				"looks": [
 					"cabin"
 				],
-				"tallest": 6.2
+				"tallest": 6.2,
+				"storeys": 1
 			}
 		},
 		"houses_boat_house": {
@@ -9387,7 +9398,8 @@
 				"looks": [
 					"boathouse"
 				],
-				"tallest": 5.66
+				"tallest": 5.66,
+				"storeys": 1
 			}
 		},
 		"houses_barn": {
@@ -9454,7 +9466,8 @@
 				"looks": [
 					"barn"
 				],
-				"tallest": 5.22
+				"tallest": 5.22,
+				"storeys": 1
 			}
 		},
 		"houses_farmhouse": {
@@ -9511,7 +9524,8 @@
 				"looks": [
 					"farm"
 				],
-				"tallest": 5.67
+				"tallest": 5.67,
+				"storeys": 1
 			}
 		},
 		"m1123_tower_mill_rundown": {
@@ -9831,7 +9845,8 @@
 				"looks": [
 					"inn"
 				],
-				"tallest": 11.1
+				"tallest": 11.1,
+				"storeys": 2
 			}
 		},
 		"houses_timbered_house": {
@@ -9888,7 +9903,8 @@
 				"looks": [
 					"inn"
 				],
-				"tallest": 10.21
+				"tallest": 10.21,
+				"storeys": 2
 			}
 		},
 		"houses_house_ruined": {
@@ -9945,7 +9961,8 @@
 				"looks": [
 					"ruined_house"
 				],
-				"tallest": 10.42
+				"tallest": 10.42,
+				"storeys": 2
 			}
 		},
 		"houses_dark_chapel": {
@@ -10053,7 +10070,8 @@
 				"looks": [
 					"shelter"
 				],
-				"tallest": 6.05
+				"tallest": 6.05,
+				"storeys": 1
 			}
 		},
 		"houses_ruined_cabin": {
@@ -10110,7 +10128,8 @@
 				"looks": [
 					"ruined_house"
 				],
-				"tallest": 4.87
+				"tallest": 4.87,
+				"storeys": 1
 			}
 		},
 		"houses_ruined_stone_cottage": {
@@ -10167,7 +10186,8 @@
 				"looks": [
 					"ruined_house"
 				],
-				"tallest": 5.52
+				"tallest": 5.52,
+				"storeys": 1
 			}
 		},
 		"houses_treehouse": {
@@ -10290,7 +10310,8 @@
 				"looks": [
 					"barn"
 				],
-				"tallest": 7.55
+				"tallest": 7.55,
+				"storeys": 1
 			}
 		},
 		"houses_hobbit_long_burrow": {
@@ -10347,7 +10368,8 @@
 			"entrance": {
 				"looks": [
 					"smial"
-				]
+				],
+				"storeys": 1
 			}
 		},
 		"houses_large_tent": {
@@ -10404,7 +10426,8 @@
 				"looks": [
 					"tent"
 				],
-				"tallest": 4.56
+				"tallest": 4.56,
+				"storeys": 1
 			}
 		},
 		"houses_orc_log_house": {
@@ -10514,7 +10537,8 @@
 				"looks": [
 					"smial"
 				],
-				"tallest": 3.53
+				"tallest": 3.53,
+				"storeys": 1
 			}
 		},
 		"houses_hobbit_hole": {
@@ -10572,7 +10596,8 @@
 				"looks": [
 					"smial"
 				],
-				"tallest": 3.43
+				"tallest": 3.43,
+				"storeys": 1
 			}
 		},
 		"houses_hobbit_overgrown": {
@@ -10681,7 +10706,8 @@
 			"entrance": {
 				"looks": [
 					"smial"
-				]
+				],
+				"storeys": 1
 			}
 		},
 		"f1123_fornost_town": {
@@ -10800,7 +10826,8 @@
 				"looks": [
 					"hobbit_house"
 				],
-				"tallest": 5.1
+				"tallest": 5.1,
+				"storeys": 1
 			}
 		},
 		"houses_hobbit_thatched_cottage": {
@@ -10858,7 +10885,8 @@
 				"looks": [
 					"hobbit_house"
 				],
-				"tallest": 4.95
+				"tallest": 4.95,
+				"storeys": 1
 			}
 		},
 		"houses_hobbit_low_thatch": {
@@ -10916,7 +10944,8 @@
 				"looks": [
 					"hobbit_house"
 				],
-				"tallest": 4.01
+				"tallest": 4.01,
+				"storeys": 1
 			}
 		},
 		"cave_column_massive": {
@@ -11925,7 +11954,8 @@
 				"looks": [
 					"elven_house"
 				],
-				"tallest": 8.17
+				"tallest": 8.17,
+				"storeys": 1
 			}
 		},
 		"houses_elven_house": {
@@ -11983,7 +12013,8 @@
 				"looks": [
 					"elven_house"
 				],
-				"tallest": 9.0
+				"tallest": 9.0,
+				"storeys": 2
 			}
 		},
 		"trw_digging_tools": {

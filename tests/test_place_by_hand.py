@@ -534,5 +534,44 @@ class FrontPortalModel(unittest.TestCase):
         self.assertEqual(wrong, [])
 
 
+class SpaceKinds(unittest.TestCase):
+    """FIX.797 step 4: a hand line's settlement family and its icon agree (SpaceKind.agrees(), data/vocab/space_kinds.json); the
+    lines the user has yet to settle are a ratchet (tests/space_kind_ratchet.json) whose rows only leave."""
+
+    KINDS = {"settlement_families": {"village": "village", "town": "town"},
+             "agrees": {"village": ["village", "town"], "town": ["town", "village"]}}
+
+    def test_disagreement_is_a_settlement_family_with_another_icon(self):
+        layer = {"spaces": {"space:a": {"family": "village", "icon": "house"}, "space:b": {"family": "village", "icon": "village"},
+                            "space:c": {"family": "village"}, "space:d": {"family": "house", "icon": "cave"},
+                            "space:e": {"icon": "hut"}, "space:f": {"family": "town", "icon": "hut"}}}
+        self.assertEqual(pbh.kind_disagreements(layer, self.KINDS), [("space:a", "village", "house"), ("space:f", "town", "hut")])
+
+    def test_unknown_disagreement_fails_known_passes(self):
+        layer = {"spaces": {"space:a": {"family": "village", "icon": "house"}, "space:f": {"family": "town", "icon": "hut"}}}
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(pbh.check_kinds(layer, {"known": ["space:a"]}), 1)
+            self.assertEqual(pbh.check_kinds(layer, {"known": ["space:a", "space:f"]}), 0)
+
+    def test_placement_word_without_a_field_is_named(self):
+        layer = {"spaces": {"space:a": {"evidence": "the L house in the north-west corner"},
+                            "space:b": {"evidence": "the L house in the north-west corner", "portals": {}}}}
+        self.assertEqual(pbh.unfielded_placements(layer), [("spaces", "space:a", "north-west")])
+
+    def test_shipped_layer_disagrees_only_where_the_user_is_asked(self):
+        with open(pbh.KIND_RATCHET) as handle:
+            known = set(json.load(handle)["known"])
+        with open(os.path.join(ROOT, "data", "overlays", "layout_hand.json")) as handle:
+            layer = json.load(handle)
+        new = [row for row in pbh.kind_disagreements(layer) if row[0] not in known]
+        self.assertEqual(new, [], "hand spaces whose family and icon disagree (settle the line, never add it to the ratchet)")
+
+    def test_kinds_file_is_what_the_game_reads(self):
+        with open(pbh.SPACE_KINDS) as handle:
+            kinds = json.load(handle)
+        for family, icon in kinds["settlement_families"].items():
+            self.assertIn(icon, kinds["agrees"][family], family)
+
+
 if __name__ == "__main__":
     unittest.main()

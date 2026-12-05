@@ -7,7 +7,7 @@ extends RefCounted
 
 const META: StringName = &"door_arch"
 
-## The opening the leaf shuts (CaveKit.clear_of()).
+## The opening the leaf shuts (WayOpening.clear() of the piece's file, FIX.922: half its width, its height, half its depth).
 var clear: Vector3 = Vector3.ZERO
 ## The kit whose own leaf hangs here, or "".
 var leaf_kit: String = ""
@@ -15,10 +15,11 @@ var leaf_kit: String = ""
 var hangs_leaf: bool = true
 ## Whether the kit's leaf is of stone (WallKitRule.stone_leaf()).
 var stone_leaf: bool = false
-## Records a doorway's facts on `piece` (one record, replacing any) and returns it.
-static func attach(piece: Node, kit: String, piece_name: String) -> DoorArch:
+## Records a doorway's facts on `piece` (one record, replacing any) and returns it: `file` the piece's file (the edge's doorway file,
+## KitFace.doorway()), whose opening is measured (WayOpening).
+static func attach(piece: Node, kit: String, file: String) -> DoorArch:
 	var arch := DoorArch.new()
-	arch.clear = CaveKit.clear_of(piece_name, kit)
+	arch.clear = WayOpening.clear(file)
 	arch.leaf_kit = kit
 	arch.hangs_leaf = WallKitRule.hangs_leaf(kit)
 	arch.stone_leaf = WallKitRule.stone_leaf(kit)

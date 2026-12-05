@@ -295,8 +295,26 @@ func entrances(map: MapCatalogue) -> void:
 		if not cave_door and (icon in ["cave", "town", "village", "ship", "path", "shaft"] or (icon == "dark_tower" and not keep) or smial \
 				or str(record.get("kind", "")) in ["barrow", "cave", "mine"]):
 			wrong.append("%s: a model for a %s %s (hobbit-hole %s)" % [id, icon, record.get("kind", ""), smial])
+		# FIX.797 step 3: a place takes no piece of more storeys than it has, unless its look has none that low (DoorLook.fitting())
+		var storeys: int = int(record.get("storeys", 0))
+		var least: int = 1 << 30
+		for other: String in DoorLook.pieces_of(look):
+			least = mini(least, DoorLook.piece_storeys(other))
+		if storeys > 0 and DoorLook.piece_storeys(piece) > maxi(storeys, least):
+			wrong.append("%s \"%s\": %s of %d storeys for a place of %d" % [id, record.get("name", ""), piece, DoorLook.piece_storeys(piece), storeys])
 	for look: String in by_look:
 		print("Entrances of the look %s: %d\n  %s" % [look, by_look[look].size(), "\n  ".join(by_look[look])])
+	# FIX.797 step 4, one kind for a place (SpaceKind.of()): no space a hand's family or its own name calls a village or a town is drawn
+	# as a house or a hut, save the hand lines the user has yet to settle (tests/space_kind_ratchet.json: the hand's icon stands)
+	var unsettled: Array = TypedRead.dict_of(JsonFile.fixed("res://tests/space_kind_ratchet.json")).get("known", [])
+	var housed: PackedStringArray = []
+	for id: StringName in SpaceNesting.space_ids(layout):
+		var record: Dictionary = layout.space(id)
+		var said: bool = (record.get("hand", {}) as Dictionary).get("family", "") in ["village", "town"] \
+			or (not SpaceKind.named_icon(str(record.get("name", ""))).is_empty() and str(record.get("icon_rung", "")) != "hand")
+		if said and str(record.get("icon", "")) in SpaceKind.NAMED_OVER and not str(id) in unsettled:
+			housed.append("%s \"%s\" (%s by %s)" % [id, record.get("name", ""), record.get("icon", ""), record.get("icon_rung", "")])
+	check(housed.is_empty(), "No village or town is drawn as a house or a hut (FIX.797 step 4): %s" % [housed])
 	check(wrong.is_empty(), "Every Meshy entrance on the map is where its look belongs: %s" % [wrong])
 	# (The Barracks, the Dark Tower over the Grey Mountains road, was the one dark keep until FIX.628, 2026-11-25: its words make it a grey
 	# stone watchtower; no tower of the map need take the dark keep, so no check asks for one. Where one does, `wrong` holds its footprint.)

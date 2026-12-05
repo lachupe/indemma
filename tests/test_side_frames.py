@@ -180,7 +180,7 @@ class Frames(unittest.TestCase):
         table, facts = frame_table(walls={"s0r1": "-k--"}, scale={"s0r4": 0.5})
         for e in table["edges"]:
             if e["key"] == "s0r1:north|":
-                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon"}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
+                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon", "pack": sk.DUNGEON_PACK}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
         keys = {k for f in laid(table, facts) for k in f["result"]["course"]}
         self.assertNotIn("s0r1:north|", keys)          # north is the second letter (Grid.SIDES: west, north, east, south)
         self.assertIn("s0r1:south|", keys)
@@ -263,8 +263,9 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS, UNDERWATER) and its deathtraps (never drawn: a
-    hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop."""
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
+    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
@@ -285,6 +286,17 @@ class WaterAndDrops(unittest.TestCase):
         for p, wet in zip(ps, sw.wets(ps)):
             self.assertFalse(x_of(1) - 8.0 < p.x + p.r and p.x - p.r < x_of(2) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y, p.r))
             self.assertFalse(wet and x_of(4) - 8.0 < p.x < x_of(4) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y))
+
+    def test_an_underwater_rooms_walls_stand_on_its_bottom(self):
+        table, facts = self.frame()
+        facts["s0r4"] = fact("UNDERWATER")
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        from bake import side_water as sw
+        ps = [p for f in framed for v in f["result"]["pieces"].values() for p in v]
+        x = (100 + 4) * 16.0
+        inside = [p for p, wet in zip(ps, sw.wets(ps)) if wet and x - 8.0 < p.x < x + 8.0 and abs(p.y - 50 * 16.0) < 8.0]
+        self.assertTrue(inside, "the underwater room's own walls stand inside its cell")
 
     def test_a_side_with_no_floor_either_side_is_the_drops_and_the_rim_keeps_its_dry_pieces(self):
         table, facts = self.frame()
@@ -474,6 +486,43 @@ class KitWalls(unittest.TestCase):
                 self.assertTrue(walls, key)
                 # each wall stands from its room's floor (or below it, stretched over a drop) to a wall's height over it
                 self.assertTrue(all(p.z <= floor + 0.5 and p.z + p.h >= floor + 3.5 for p in walls), (key, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
+
+    def test_a_small_room_a_storey_of_its_scale_over_another_keeps_its_walls_on_its_own_floor(self):
+        # FIX.793 r6 (the coordinator's rule "two storeys keep their own walls"): Grey Havens 101441 at 2.3 over 101440, both drawn at half
+        # their cell, were one deck (2.3 under DECK_APART) and the upper room's walls stood on the lower floor (its west wall over 101440's
+        # door). A room on another's rectangle a wall's height of ITS scale over it is a deck of its own, its walls on its own floor.
+        table, facts = house_frame(scale={"h0r2": 0.5})
+        rooms = table["frames"][HOUSE]["rooms"]
+        rooms["top"] = list(rooms["h0r2"][:5]) + [2.3] + list(rooms["h0r2"][6:])
+        facts["top"] = fact("INDOORS")
+        table["edges"] += [dict(closed("top", side), kit_a=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven", outside_kit="dwarven")
+                           for side in ("north", "east", "south")]
+        table["edges"].append(dict(closed("top", "west", "h0r1", "east"), kit_a=tk.stone("building", "dwarven", roofed=True),
+                                   kit_b=tk.stone("building", "dwarven", roofed=True), side_kit="dwarven"))
+        decks = cb.decks_of(sf.storey_rooms(cb.make_world(facts), rooms, list(rooms)))
+        self.assertEqual((decks["h0r2"]["deck"], decks["top"]["deck"]), (0, 1))
+        framed = sf.lay_frames(cb.make_world(facts), table)
+        self.assertEqual(sf.failures(framed), [])
+        pieces = kit_pieces(framed)
+        for side in ("north", "east", "south"):
+            walls = [p for p in pieces.get("top:%s|" % side, ()) if p.role == "kit_wall"]
+            self.assertTrue(walls, side)
+            # on its own floor, never drawn down over the room under it (its west wall stood over 101440's door)
+            self.assertTrue(all(p.z >= 2.3 - 0.05 for p in walls), (side, sorted({(round(p.z, 2), round(p.h, 2)) for p in walls})))
+        # a side it shares with a lower room beside it stands at its floor too; the face under it is the lower storey's own wall on that
+        # line (h0r1:east|h0r2:west, laid by deck 0 from its floor to its wall height, 2.08 at its scale, the storey 2.3)
+        upper = [p for p in pieces.get("top:west|h0r1:east", ()) if p.role == "kit_wall"]
+        lower = [p for p in pieces.get("h0r1:east|h0r2:west", ()) if p.role == "kit_wall"]
+        self.assertTrue(upper and min(p.z for p in upper) >= 2.3 - 0.05, sorted({(round(p.z, 2), round(p.h, 2)) for p in upper}))
+        self.assertTrue(lower and min(p.z for p in lower) <= 0.05 and max(p.z + p.h for p in lower) >= 2.0, sorted({(round(p.z, 2), round(p.h, 2)) for p in lower}))
+
+    def test_rooms_side_by_side_or_a_half_storey_apart_at_full_scale_share_a_deck(self):
+        # the deck rule's other half: rooms of one cell not on one rectangle, or nearer than a wall of their scale, keep one plan (FIX.411)
+        rooms = {"low": {"x": 0, "y": 0, "z": 0, "floor": 0.0, "rect": (0.0, 0.0, 0.5, 1.0), "scale": 0.5},
+                 "side": {"x": 0, "y": 0, "z": 0, "floor": 2.3, "rect": (0.5, 0.0, 1.0, 1.0), "scale": 0.5},
+                 "full": {"x": 1, "y": 0, "z": 0, "floor": 0.0}, "half_up": {"x": 1, "y": 0, "z": 0, "floor": 2.3}}
+        cb.decks_of(rooms)
+        self.assertEqual({r["deck"] for r in rooms.values()}, {0})
 
     def test_a_way_through_open_ground_in_a_kit_wall_is_laid_as_any_doorway(self):
         # S4b B11: a way EdgeWays calls through (R2: a road, water) still crosses the kit's wall: its arch and entrance, as on the land
@@ -776,10 +825,26 @@ class Ways(unittest.TestCase):
         self.assertNotIn("w:west|h0r0:east", head["edges"])                     # the world's face is not this frame's
         self.assertEqual(head["entrances"][key][2:4], ["door", ""])
         look = head["entrances"][key][4]                                         # FEAT.217: set flush, the leaf filling the plain wall's gap
-        self.assertEqual((look["frame"], look["leaf_size"]), ("flush", [2.0 * sf.PLANK_GAP, sf.PLANK_OVER]))
+        self.assertEqual((look["frame"], look["opening"]), ("flush", [round(2.0 * sf.PLANK_GAP, 3), round(sf.PLANK_OVER, 3)]))
         facts_of = head["kits"]["meshes"][ps[0].mesh]
         self.assertTrue(facts_of[sk.BOX] and facts_of["depth"] == sf.PLANK_WALL[0])
         self.assertNotIn(key, laid(*plank_frame(secret=True))[0]["result"]["pieces"])     # a secret is never framed (D4)
+
+    def test_a_plank_doors_wall_wears_its_faces_kit_and_a_face_with_none_stops_the_bake(self):
+        """FIX.793 T2: the plain wall round a plank door is the face's kit's wall file (side_kits.file_of(), the one resolver), never a default
+        pack; a worked face with no kit, no look and no stated dungeon stops the bake with its edge named, as file_of() does."""
+        table, facts = plank_frame()
+        kit = next(k for k, row in tk.KIT_TABLE.items() if row.get("base") == "worked" and (row.get("files") or {}).get("wall"))
+        table["edges"][-1]["kit_b"] = tk.stone("building", kit=kit, roofed=True)
+        ps = laid(table, facts)[0]["result"]["pieces"][sf.face_key("h0r0", "east")]
+        self.assertEqual({p.mesh for p in ps}, {sk.mesh_name(sk.WALLKITS + tk.KIT_TABLE[kit]["files"]["wall"]) + ":" + sk.BOX})
+        table, facts = plank_frame()
+        bare = tk.stone("building", roofed=True)
+        bare.pop("walls")
+        bare.pop("pack")        # no stated dungeon: no pack either (KitFace.face_pack())
+        table["edges"][-1]["kit_b"] = bare
+        with self.assertRaises(sk.NoKit):
+            laid(table, facts)
 
 
 def ring_frame():
@@ -797,12 +862,15 @@ def ring_frame():
 class LongWays(unittest.TestCase):
     def test_a_long_ways_void_face_is_a_way_with_its_kits_doorway(self):
         # the sides block (2026-11-11): a void side whose exit leads to a room not across it, its kit wall in the exit's own way, is laid as a way
-        # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake gives no void
+        # through that wall: kit_edge() lays a kit way only with a doorway, which the edge bake decides for a void way as for any (w7a:
+        # KitFace.annotate(), its arch KitFace.way_piece()'s); void_way() makes none up
         face = {"built": True, "cause": "cave", "family": "natural", "kit": ""}
-        e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": ""}
+        doorway = {"piece": "gate", "file": "wallkits/t/gate", "family": "worked", "kit": "t", "arch": "wallkits/t/gate"}
+        e = {"key": "v:north|", "a": "v", "dir_a": "north", "kind": "void", "exit_a": True, "kit_a": face, "side_kit": "", "doorway": doorway}
         way = sc.void_way(e)
         self.assertEqual(way["kind"], "opening")
-        self.assertEqual(way["doorway"], {"piece": "", "file": "", "family": "natural", "kit": ""})
+        self.assertEqual(way["doorway"], doorway)
+        self.assertNotIn("doorway", sc.void_way({k: v for k, v in e.items() if k != "doorway"}))
         self.assertEqual(sc.void_way(dict(e, exit_a=False))["kind"], "void")          # a void with no exit stays the face's closure
 
 

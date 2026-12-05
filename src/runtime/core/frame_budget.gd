@@ -157,6 +157,8 @@ var last_frame: Dictionary = {}
 ## How long the frames held the main thread, a minute at a time (HeldMeter; PERF.50 (c)): every frame closed is added,
 ## and the minute's line goes to the log among the long frames.
 var meter: HeldMeter = HeldMeter.new()
+## Whether the root viewport's GPU time is measured (watch(): not headless).
+var _gpu_measured: bool = false
 ## Noted work (scopes), by owner, in microseconds: attributed, not budgeted.
 var _noted: Dictionary[StringName, int] = {}
 ## The scopes open, innermost last: each one's owner, when it was opened and what was attributed inside it since.
@@ -226,9 +228,11 @@ func watch(tree: SceneTree) -> void:
 		tree.process_frame.connect(_on_process_frame)
 		RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 		main_waits.start()
-		if detail and tree.root != null:
-			# The root viewport's GPU time for the detail's "gpu" (frame_details()); off by default, as it costs a query.
+		if tree.root != null and DisplayServer.get_name() != "headless":
+			# The root viewport's GPU time (PERF.53): every frame's, for the meter's minute line and each long frame's
+			# gpu_ms; one pair of GPU timestamps a frame. Headless nothing draws: not measured.
 			RenderingServer.viewport_set_measure_render_time(tree.root.get_viewport_rid(), true)
+			_gpu_measured = true
 
 func unwatch() -> void:
 	if _tree != null and is_instance_valid(_tree) and _tree.process_frame.is_connected(_on_process_frame):
@@ -552,8 +556,10 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	var draw_clock: int = _ran_at_draw if ran_at_draw == -2 else ran_at_draw
 	var held: int = held_usec(work_usec, draw_clock if work_usec >= 0 else -1, end_clock[0] if end_clock.size() > 0 else -1)
 	last_frame["held_usec"] = held
+	var gpu: int = gpu_usec()
+	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
-	meter.add(held, closed_at)
+	meter.add(held, closed_at, gpu)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
@@ -589,6 +595,12 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		note_long(frame_usec, work_usec, cap_usec, over)
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
+
+## The root viewport's GPU time of the last frame it drew (a frame or two behind), usec; -1 where it is not measured.
+func gpu_usec() -> int:
+	if not _gpu_measured or _tree == null or not is_instance_valid(_tree) or _tree.root == null:
+		return -1
+	return int(RenderingServer.viewport_get_measured_render_time_gpu(_tree.root.get_viewport_rid()) * 1000.0)
 
 ## How long a frame held the main thread (PERF.50, HeldMeter): its process step `work_usec` whole, and what the thread
 ## ran between the drawing's start and the frame's end (its clock in ns at `ran_at_draw` and `ran_at_end`): the
@@ -721,6 +733,8 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		"nodes": TypedRead.int_val(last_frame.get("nodes", 0)), "mem_mb": snappedf(TypedRead.int_val(last_frame.get("memory", 0)) / 1048576.0, 0.1)}
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
+	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:
+		line["gpu_ms"] = snappedf(TypedRead.int_val(last_frame["gpu_usec"]) / 1000.0, 0.01)
 	if last_frame.has("ran_usec"):
 		line["ran_ms"] = snappedf(TypedRead.int_val(last_frame["ran_usec"]) / 1000.0, 0.01)
 		line["queued_ms"] = snappedf(TypedRead.int_val(last_frame["queued_usec"]) / 1000.0, 0.01)

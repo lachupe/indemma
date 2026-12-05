@@ -60,6 +60,7 @@ bridge_arch_smoke fast
 demo_looks_smoke fast
 demo_studio_smoke fast
 doors_smoke fast
+doorway_openings_smoke fast
 outdoor_doors_smoke fast
 exit_marks_smoke fast
 death_post_smoke fast
@@ -768,4 +769,12 @@ stat_peek_smoke fast
 spammed_moves_gait_smoke map
 prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
+bank_storey_smoke fast
+land_holes_smoke fast
+made_for_smoke fast
 unseen_window_smoke fast
+bank_storey_smoke fast
+error_ring_smoke fast
+plate_cut_smoke fast
+space_kind_smoke fast
+subviewport_jobs_smoke map

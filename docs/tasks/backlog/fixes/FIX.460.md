@@ -60,3 +60,10 @@ pictures, and the fireplace is drawn once (the words' hearth). A click examines 
 live contents had no code: split to FEAT.500 (decided by the Coordinator, 2026-12-04), per the user's 2026-11-03 rule that boards
 are live lines with one dynamic prop. The record stays open for the landing's stages (shots): the fireplace
 re-check at #3926 (drawn once, no heap picture) is still owed (Fable's review, 2026-12-04).
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 3926 (the Crown of Arnor Inn: the fireplace drawn once, no heap picture)
+Capture set-up: #ground bulletin board, fireplace

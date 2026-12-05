@@ -17,8 +17,9 @@ var discovery: DiscoveryController
 ## The walking letters in third person, and the quarter turns of the orbit camera (FEAT.292).
 var third_keys: ThirdPersonKeys
 ## Settings > Interface > "Mouse turns the camera in third person" (FEAT.307): in third person the pointer is held and the
-## mouse turns the camera, as in first person (MouseLook; Escape frees it). Off as shipped: the right button turns it.
-var third_mouse_look: bool = false
+## mouse turns the camera, as in first person (MouseLook; Escape frees it). On as shipped (the user, 2026-12-05: "TPS
+## default should be follow the mouse"); unticked, the right button turns it.
+var third_mouse_look: bool = true
 ## The pointer held for looking (FEAT.307), the body's (BodyContext.look): first person's eyes and third person's camera
 ## turn with the mouse while it looks.
 var look := MouseLook.new()
@@ -275,7 +276,7 @@ func saved_settings() -> Dictionary:
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
-	third_mouse_look = TypedRead.flag(settings, "third_mouse_look")
+	third_mouse_look = TypedRead.flag(settings, "third_mouse_look", true)
 	LabelKinds.load_settings(settings)
 
 ## The walking camera a settings file keeps ("walking_camera"), normal where it names none of WALK_CAMERA's.

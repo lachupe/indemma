@@ -24,6 +24,10 @@ uniform vec4 flow_south = vec4(0.0);
 // How much light comes down through it: 1 under the sky, a little under rock.
 uniform float daylight = 1.0;
 global uniform vec3 water_sky;
+// How much of a clear noon's light falls here now, the sun and the fill (MapLighting from CaveLight.light_share(), FIX.796): the
+// water's own bright terms -- the caps' pale foam, the light coming down through it seen from under it -- go with it, so under rock
+// they are no lighter than the dark round them (about 0.12 there, 1 at a clear noon).
+global uniform float water_light;
 // A sheet in place of a room of the sea's floor (MapTerrain's see-through floor over a storey under the sea, the Shallow
 // Gulf over the Sunken Wreck): 1 draws its water as the sea round it is drawn (terrain_body.gdshaderinc's open_sea:
 // sea_color, the mottle and grain of the global sea_noise, the swell and caps of sea_waves() at the world position,
@@ -68,7 +72,7 @@ void fragment() {
 		water = srgb_in(sea_color) * mix(0.92, 1.06, sea_noise_at(sea_uv).r);
 		water *= mix(0.94, 1.04, sea_noise_at(grain_uv).a);
 		vec2 sea_wave = sea_waves(world_point.xz, TIME, SEA_CALM);
-		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y);
+		water = mix(water * sea_wave.x, SEA_CAP, sea_wave.y * water_light);
 	}
 	// The sky's share from above, of which Graphics > Water mirrors what the ray meets (water_ssr.gdshaderinc), as light.
 	float sky_share = fresnel * 0.7 * (1.0 - open_sea);
@@ -76,7 +80,7 @@ void fragment() {
 		: water_reflection(scene_depth, VERTEX, NORMAL, PROJECTION_MATRIX, INV_PROJECTION_MATRIX, ssr_jitter(FRAGCOORD.xy));
 	float mirror = sky_share * mirrored.a;
 	vec3 color = FRONT_FACING ? water * (1.0 - sky_share) + water_sky * (sky_share - mirror)
-		: mix(water * 1.15, vec3(0.42, 0.52, 0.52) * daylight, 0.35 + (swell.x - 0.5) * 0.3);
+		: mix(water * 1.15, vec3(0.42, 0.52, 0.52) * daylight * water_light, 0.35 + (swell.x - 0.5) * 0.3);
 	float alpha = FRONT_FACING ? mix(0.38, 0.7, fresnel) : 0.3;
 	// Clear along the line from the camera to the character, and round the character itself.
 	vec3 eye = CAMERA_POSITION_WORLD;

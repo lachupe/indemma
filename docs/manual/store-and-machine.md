@@ -129,6 +129,9 @@ source tools/machine.sh              # in a script: sets NICE, SCRATCH, TMPDIR, 
 | `BAKE_WORKERS`, `BAKE_JOBS` | processes of the surface bake, of the one-core passes (all cores) |
 | `DEV_MODE` | 1: the game starts in developer mode, for the editor commands (0; never in a script run) |
 | `GODOT_SLOT_GB` | GB one Godot may grow to (a full map: 3.5-5.6); the slot limit is at most MemTotal / this (4.5; 0 for no memory budget) |
+| `HEADLESS_GB` | GB a `--headless` Godot is charged instead of `GODOT_SLOT_GB` (PERF.51 rule B; set it from `tools/slot_peaks.py`, the `peak=` column of godot-slots/runs.log; empty: `GODOT_SLOT_GB` for all; captures keep `GODOT_SLOT_GB`) |
+| `GODOT_SLOT_LOAD` | no new Godot while the 1-minute load average is over this (12, the laptop's heat guard; 0 = off; PERF.51 rule A) |
+| `GODOT_SLOT_PACKAGE_RESERVE` | slots a running landing package keeps for its own jobs; other sessions may take the rest (2; PERF.51 rule C) |
 | `PLAYER_RESERVE_GB` | GB kept for the user's game and desktop (FIX.827): the work slice's MemoryHigh is MemTotal less this; beside a busy slot another Godot starts only while MemAvailable less this holds one more (8) |
 | `PRESSURE_MAX` | no new Godot while `/proc/pressure/memory` `some avg10` is over this percent (10; 0 turns it off) |
 | `WORK_SLICE` | 1: `godot_slot.sh` and `job.sh` run their commands in the systemd user slice `indemma-work.slice` (`systemctl --user status indemma-work.slice`); 0: outside it (1; without user systemd it runs outside and says so) |

@@ -32,6 +32,8 @@ signal changed
 ## The two parts of a load, as the panel heads them.
 const LOADING: String = "loading"
 const SETTLING: String = "settling"
+## The shader warm-up's step (STAGES "graphics").
+const GRAPHICS: String = "graphics"
 const HEADINGS: Dictionary[String, String] = {
 	LOADING: "Loading (you cannot move yet)",
 	SETTLING: "Settling (you can move; frames may hitch until done)",
@@ -530,6 +532,19 @@ func is_settled() -> bool:
 func state_of(id: String) -> String:
 	_lock.lock()
 	var answer: String = str(_stages[id]["state"]) if _stages.has(id) else ""
+	_lock.unlock()
+	return answer
+
+## Whether a step other than `id` still waits or runs in a run not settled: the world still being prepared beside it (online Play,
+## ADR 0242 item 9: on a warm start the shader step GRAPHICS runs on after the rest).
+func running_besides(id: String) -> bool:
+	_lock.lock()
+	var answer: bool = false
+	if _active and not _settled:
+		for stage: String in _stages:
+			if stage != id and _stages[stage]["state"] in ["waiting", "running"]:
+				answer = true
+				break
 	_lock.unlock()
 	return answer
 

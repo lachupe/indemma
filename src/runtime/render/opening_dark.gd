@@ -23,27 +23,33 @@ const SHAFT: int = 4
 ## the axis of the mesh the opening looks along (the mesh's own, before the piece's transform turns or scales it).
 static func volume(mesh: Mesh, facing: Vector3, tint: Color = ROCK) -> ShaderMaterial:
 	var bounds: AABB = mesh.get_aabb()
-	return MaterialLibrary.shaded_with(OpeningDarkShader, {"tint": Color(tint, 1.0), "shape": VOLUME,
+	return made({"tint": Color(tint, 1.0), "shape": VOLUME,
 		"centre": snapped_vector(bounds.get_center()), "half_size": snapped_vector(bounds.size * 0.5), "facing": facing.abs()})
 
 ## The dark of an arch-shaped panel (MouthFrame.dark()): straight sides to `spring`, a round crown of half width `half_width`.
 static func arch(half_width: float, spring: float, tint: Color = ROCK) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(OpeningDarkShader, {"tint": Color(tint, 1.0), "shape": ARCH,
+	return made({"tint": Color(tint, 1.0), "shape": ARCH,
 		"half_width": snappedf(half_width, 0.01), "spring": snappedf(spring, 0.01)})
 
 ## The dark of a flat bottom: a shaft's or a pit's floor, a mouth's quad, laid with UVs 0..1 across the opening (a QuadMesh's own).
 static func flat(tint: Color = ROCK) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(OpeningDarkShader, {"tint": Color(tint, 1.0), "shape": FLAT})
+	return made({"tint": Color(tint, 1.0), "shape": FLAT})
 
 ## The dark of a fan of an opening's own outline (PlaceEnvelope.back_of()): its vertex colour's red the rim, 0 at the foot, 1 on the
 ## outline.
 static func fan(tint: Color = ROCK) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(OpeningDarkShader, {"tint": Color(tint, 1.0), "shape": FAN})
+	return made({"tint": Color(tint, 1.0), "shape": FAN})
 
 ## The walls of a shaft or a well seen from over it (RoomWaysBuilder lining()): their UV.y 0 at the lip, 1 at the bottom; the stone
 ## `tint` at the lip going down into the dark.
 static func shaft(tint: Color = ROCK) -> ShaderMaterial:
-	return MaterialLibrary.shaded_with(OpeningDarkShader, {"tint": Color(tint, 1.0), "shape": SHAFT})
+	return made({"tint": Color(tint, 1.0), "shape": SHAFT})
+
+## Every opening's material, with the dark's own colours (CaveLight, FIX.796): no black of this file.
+static func made(values: Dictionary) -> ShaderMaterial:
+	values["deep"] = CaveLight.OPENING_DEEP
+	values["haze"] = CaveLight.OPENING_HAZE
+	return MaterialLibrary.shaded_with(OpeningDarkShader, values)
 
 ## THE drawing of a dark opening standing upright in a face (the one drawer: behind a waterfall, Waterfalls.opening_mesh(); in a bridge's
 ## abutment, CaveMouth.build_abutment_opening(), FIX.904): straight sides under a round top, `half` wide either side of its foot's

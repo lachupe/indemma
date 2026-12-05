@@ -38,7 +38,7 @@ FACES = 0.45
 CELL_KM = (1.83, 1.4)       # one cell is about this far east, north (km)
 
 
-def cell_of(grid, target, near, span=14.0, step=0.25):
+def cell_at_km(grid, target, near, span=14.0, step=0.25):
     """The cell whose warped place is closest to `target` (km), searched about `near` (cells): the warp's inverse, to a quarter cell."""
     best, n = None, int(span / step)
     for j in range(-n, n + 1):
@@ -76,7 +76,7 @@ def follow(parts, grid, start, out_vec, length=10.0, every=1.5):
     course, last, mark = [list(start)], start, 0.0
     for x, y, total in walk:
         if total - mark >= every or (x, y, total) == walk[-1]:
-            last = cell_of(grid, (x, y), last, span=3.0, step=0.125)
+            last = cell_at_km(grid, (x, y), last, span=3.0, step=0.125)
             course.append([round(last[0], 2), round(last[1], 2)])
             mark = total
     return course
@@ -192,7 +192,7 @@ def check_courses(map_path, arda, world):
         if d is None:
             out.append((c["id"], far, None))
             continue
-        lx, ly = cell_of(grid, (qx, qy), far, span=4.0)
+        lx, ly = cell_at_km(grid, (qx, qy), far, span=4.0)
         off = round(math.hypot(lx - far[0], ly - far[1]), 2)
         if off > ON_LINE:
             out.append((c["id"], far, off))
@@ -288,7 +288,7 @@ def listing(world, map_path, arda, only=None):
         row = {"room": rid, "name": room["name"], "side": side, "word": word, "reach": reach["id"], "end_cell": [room["x"], room["y"]],
                "start": list(start), "wide": bool(perp), "sea": bool(reach.get("sea")), "line_km": None if d is None else round(d, 2), "gis": words[word]}
         if d is not None:
-            lx, ly = cell_of(grid, (qx, qy), start)
+            lx, ly = cell_at_km(grid, (qx, qy), start)
             row.update(line_cell=[lx, ly], cells_away=round(math.hypot(lx - start[0], ly - start[1]), 1))
             row["course"] = follow(parts[word], grid, start, (dx, dy))
             if (named is None and row["cells_away"] > NO_LINE_CELLS) or len(row["course"]) < 3:

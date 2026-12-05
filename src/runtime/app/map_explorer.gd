@@ -153,6 +153,10 @@ var ground_cover := GroundCover.new(readers.map_match)
 ## The player's group, from GMCP Group.*, which the transcript's Group tab is written from.
 var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts) # src/runtime/app/session_controller.gd: callers use it directly (FEAT.88)
+## The engine's errors and warnings of this run with their script backtraces (FEAT.505 slice 5b): a logger only in the
+## game itself (_enter_tree() adds it, _exit_tree() removes it); a #createticket carries them (ExplorerRoot wires it).
+var error_ring: ErrorRing = ErrorRing.new()
+var _error_ring_added: bool = false
 ## What is known about MUME's creatures, and the body a hand gave each one. F7 shows it.
 var mob_db: MobDatabase = readers.mob_db
 ## The fight: MMapper's combat events, the swings, reactions, tether and words they drive, and
@@ -272,6 +276,13 @@ var game_away: String = ""
 # -- Walker (src/runtime/app/walker.gd): callers use it directly (FEAT.88).
 var walker: Walker = Walker.new(contexts)
 
+## The engine's errors with their backtraces kept from the earliest moment this node knows it is the game (its children's
+## _ready() come before its own): ErrorRing, FEAT.505 5b.
+func _enter_tree() -> void:
+	if not _error_ring_added and get_tree().current_scene == self:
+		OS.add_logger(error_ring)
+		_error_ring_added = true
+
 func _ready() -> void:
 	# The game's one writer of files in play (IoQueue, TODO P.18), first, so that nothing below writes on the main
 	# thread. Its quiet moments, when the databases may save sooner: resting, sleeping or not connected. Only for the
@@ -381,7 +392,8 @@ func _ready() -> void:
 	contexts.map.host_starting = func() -> bool: return loading or not startup.is_settled()
 	contexts.map.host_world_ready = func() -> bool:
 		# No run in progress: none begun (nothing to wait for), or settled, a failed load included.
-		return not loading and not startup.is_active() and startup_watch.warmup.done()
+		# ADR 0242 item 9: the warm-up holds Play only while it compiles (ShaderWarmup.holds_play()); a warm start's pass runs on.
+		return not loading and not startup_watch.warmup.holds_play() and not startup.running_besides(StartupMonitor.GRAPHICS)
 	contexts.map.host_start_progress = func() -> float: return StartupMonitor.progress_of(startup.snapshot())
 	contexts.map.terrain = world_terrain
 	contexts.ui.combat = combat
@@ -888,17 +900,24 @@ func process_frame_work(delta: float) -> void:
 		startup_watch.finish_load(result)
 	startup_watch.watch_startup()
 	walker.fit_to_room(delta)
+	# The parts below are named apart in the long-frame log (PERF.53: "explorer" held 3-4 ms of every still frame on
+	# the user's Windows machine, unexplained).
+	FrameBudget.begin(&"explorer.camera")
 	# A dialog or a text field that took the keyboard ends every key held (FEAT.478: Alt's release brings a ghost home).
 	input_controller.watch_holds()
 	if not first_person:
 		camera_controller.pace_zoom(delta)
 		camera_controller.frame_view()
+	FrameBudget.end(&"explorer.camera")
+	FrameBudget.begin(&"explorer.areas")
 	if world_terrain != null:
 		var areas: float = camera_controller.area_amount()
 		world_terrain.set_area_amount(areas)
 		zones.frame(areas)
 		if catalogue != null:
 			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, catalogue.discovery.map_revision)
+	FrameBudget.end(&"explorer.areas")
+	FrameBudget.begin(&"explorer.pointer")
 	if input_controller._right_hold and (not first_person or camera_controller.look.looking or hud.map_large):
 		input_controller._right_hold = false
 	# The arrow on the minimap points the way the eyes look. While the large map is up the pointer is
@@ -911,6 +930,7 @@ func process_frame_work(delta: float) -> void:
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
 			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
 	camera_controller.keep_map_pointer(get_tree())
+	FrameBudget.end(&"explorer.pointer")
 	if not body_view.current.is_empty():
 		var camera: Camera3D = fps.camera if first_person else rig.camera
 		var focus: Vector3 = fps.focus() if first_person else rig.focus
@@ -919,7 +939,10 @@ func process_frame_work(delta: float) -> void:
 		# the rock just past them, not across seven rooms of lit plan (MapLighting.darkness_reach()).
 		var drawn: float = window.reach_for(body_view.current) * Grid.SIZE
 		var reach: float = MapLighting.darkness_reach(framing, drawn)
+		FrameBudget.begin(&"explorer.fade")
 		window.fade_walls(camera, focus)
+		FrameBudget.end(&"explorer.fade")
+		FrameBudget.begin(&"explorer.light")
 		# The carried light follows the figure, not the camera, so leaving follow behind does
 		# not leave the character in the dark. The distant map is darkened from the same
 		# point, as far round it at every play zoom (MapLighting.darkness_reach()).
@@ -933,15 +956,21 @@ func process_frame_work(delta: float) -> void:
 		var light: Dictionary = lighting.flat_light()
 		world_terrain.set_light(light)
 		window.horizon.set_light(light, 1.0 if world_terrain.visible else 0.0)
+		FrameBudget.end(&"explorer.light")
+		FrameBudget.begin(&"explorer.land")
 		var cut_at: Vector3 = actor.global_position if actor.visible else focus
 		world_terrain.look(camera_controller.cut_from(cut_at), camera, not first_person, camera_controller.land_cut(cut_at, delta), rig.third)
 		# The surface of the water over a room at its bottom clears in front of the character
 		# (water_surface.gdshader), a little above the feet, where the body swims.
 		var seen: Vector3 = (actor.global_position if actor.visible else focus) + Vector3.UP * 0.8
 		# The same point is the distance dial's figure: it, the zoom, the ranks drawn, the words' reach and overlap follow (DialFollow).
+		FrameBudget.end(&"explorer.land")
+		FrameBudget.begin(&"explorer.dial")
 		dial.follow(window, seen, rig.seen_size(), first_person, view_mode == CameraController.THIRD_PERSON, camera, delta)
 		# A dark wood's crowns open as the camera looks down on them, and close into the roof they are
 		# in first person (palette_canopy.gdshader).
+		FrameBudget.end(&"explorer.dial")
+		FrameBudget.begin(&"explorer.sight")
 		var opening: float = 0.0 if first_person else smoothstep(0.2, 0.6, clampf(camera.global_basis.z.y, 0.0, 1.0))
 		if not is_equal_approx(opening, _canopy_open):
 			_canopy_open = opening
@@ -953,6 +982,7 @@ func process_frame_work(delta: float) -> void:
 		horizon_view.update_light(lighting) # horizon
 		# The weather falls around the body too, not around wherever the camera wandered.
 		weather_view.follow(actor.global_position if actor.visible else focus)
+		FrameBudget.end(&"explorer.sight")
 		update_status()
 
 ## The quit is under way (the close request was not called off): a second close request, from the window manager
@@ -964,6 +994,9 @@ func _exit_tree() -> void:
 	if worker != null: worker.wait_to_finish()
 	if document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
+	if _error_ring_added:
+		OS.remove_logger(error_ring)
+		_error_ring_added = false
 	QuitClock.mark("the playground's threads joined")
 	# The quit goes ahead and every store, the capture and the writer are done: what a node would write as it is
 	# freed is written now and the process ends, without the free (31.8 s after a 30-minute session, 2026-10-16;

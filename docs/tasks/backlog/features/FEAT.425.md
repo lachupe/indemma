@@ -47,6 +47,16 @@ A dry run on a branch tag; the release started on Linux, Windows (Wine and the u
   separate releases repository. Only `v*` tags make releases. A base release holds the launchers, one engine per
   system, every pack as .pck.zst, manifest.json and SHA256SUMS; patch releases go to the one R2 delta (ADR 0193).
 
+- 2026-12-04, the user: "We probably need system specific shader packages then" (with PERF.39's shader-baker trial).
+  Noted, not built (the Release build session): today no release step bakes shaders; `.gdshader` sources travel in the
+  code pack and each machine compiles them, so the packs are the same on every platform. What assumes that: packs.json
+  has no platform field, build.sh exports every pack per platform but packer.py gives them one name each, and
+  merge.py refuses a non-engine pack whose version, size or sha256 differ between the platforms' builds. Baked shaders
+  (Vulkan SPIR-V on Linux, D3D12/Vulkan on Windows, Metal on macOS) differ per platform, so turning the shader baker
+  on in the export presets would make merge.py refuse the base. When built: a per-platform shader pack named like
+  the engine (`shaders-<platform>`, merged like `engine-<platform>`, the launcher fetching its own platform's only),
+  not the code pack.
+
 ## Handoff / resume
 
 Updated: 2026-11-30 CET
@@ -84,3 +94,14 @@ Blockers / unverified: none for Linux and Windows; macOS waits (FEAT.426)
   not listen to, filed by GitHub under a placeholder "BuildFailed" workflow; the same file runs by hand.
 - Open: indemma-libs is not pinned (CI builds `main` or `libs_ref`); four unused packages (indemma-linux-builder,
   indemma-windows-builder, indemma/linux-builder, indemma/windows-builder) for the user to delete. Next: macOS (FEAT.426).
+
+### Slice 2 (2026-12-05, v0.0.1 through the documented path)
+
+- promote.py 976cdc6f7 v0.0.1 with the map tier's 15 reds named (recorded by quick_gate --record-main, 142 of 157,
+  119 min with shared slots); the tag run (47455431030, 7 min) built nothing new (store hit) and made the draft; the
+  desktop's publish_base.py filled it; the user's go through the Coordinator; published as latest.
+- Fixed: promote.py --apply refused on the integrator (ROLE never exported by machine.sh); a branch release/test-1204
+  kept refs/heads/release from being made (now named before pushing; a failed push drops its tag); publish_base.py
+  could not attach to the workflow's draft (gh release create on an existing release); the workflow's draft job put
+  loose .so/.dll/.dylib on the release page (the user: "Why are there .so files in release area?"): removed, with a
+  test that the workflow writes no release.

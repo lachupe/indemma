@@ -531,7 +531,7 @@ static func model_mesh(model: String) -> Mesh:
 	var path: String = MODELS % model
 	if not ResourceLoader.exists(path):
 		return null
-	var root: Node3D = (ModelTextures.load_scene(path)).instantiate()
+	var root: Node3D = (KitLoad.scene(path)).instantiate()
 	var mesh: Mesh = NatureKit.merged_mesh(root)
 	root.free()
 	if mesh != null:

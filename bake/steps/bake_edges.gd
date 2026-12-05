@@ -68,6 +68,7 @@ func run() -> void:
 	var edges: Array[EdgeWay] = owner.sides()
 	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys(), laid.catalogue)
 	problems.append_array(owner.clashes)      # FIX.833: a face decided twice (EdgeWays.record())
+	problems.append_array(KitFace.doorway_problems(table["edges"]))      # FIX.922 F3: a doorway piece with no measured opening
 	if not problems.is_empty():
 		for line: String in problems.slice(0, 40):
 			push_error("bake_edges: " + line)
@@ -106,6 +107,12 @@ func write_patch(owner: EdgeWays, catalogue: MapCatalogue, rooms_given: String, 
 	# The same per-edge marks the full bake adds (KitFace), so a patched record equals the full bake's.
 	for key: Variant in patch["edges"]:
 		KitFace.annotate(catalogue, owner.overlay_of(), patch["edges"][key])
+	var unmeasured: PackedStringArray = KitFace.doorway_problems((patch["edges"] as Dictionary).values())
+	if not unmeasured.is_empty():       # FIX.922 F3: as the full bake, a doorway piece with no measured opening stops the patch
+		for line: String in unmeasured:
+			push_error("bake_edges: " + line)
+		quit(1)
+		return
 	if OS.get_cmdline_user_args().has("--whole"):
 		patch["kit_table"] = KitFace.table()
 		patch["frames"] = FrameGeometry.of(catalogue, owner.overlay_of())

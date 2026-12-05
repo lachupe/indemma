@@ -27,14 +27,6 @@ meshy/Brigand_Chief_Male_Meshy.glb
 meshy/Brigand_Chief_Male_Meshy_Image_0.jpg
 meshy/Brigand_Cutthroat_Male_Meshy.glb
 meshy/Brigand_Cutthroat_Male_Meshy_Image_0.jpg
-meshy/Bruin_Meshy.glb
-meshy/Bruin_Meshy_Image_0.jpg
-meshy/Crow_Meshy.glb
-meshy/Crow_Meshy_Image_0.jpg
-meshy/Duck_Mallard_Meshy.glb
-meshy/Duck_Mallard_Meshy_Image_0.jpg
-meshy/Dunadan_Meshy.glb
-meshy/Dunadan_Meshy_Image_0.jpg
 meshy/Dunlending_Farmer_Male_Meshy.glb
 meshy/Dunlending_Farmer_Male_Meshy_Image_0.jpg
 meshy/Dunlending_Sage_Male_Meshy.glb
@@ -76,13 +68,8 @@ meshy/Elf_Soldier_Guard_Male_Meshy_Image_0.jpg
 meshy/Ent_Bark_Meshy.glb
 meshy/Ent_Bark_Meshy_Image_0.jpg
 meshy/Ent_Bark_Meshy_Image_0.png
-meshy/Fish_Meshy.glb
-meshy/Fish_Meshy_Image_0.jpg
 meshy/Forest_Lord_Meshy.glb
 meshy/Forest_Lord_Meshy_Image_0.jpg
-meshy/Forest_Sentinel_Meshy.glb
-meshy/Forest_Sentinel_Meshy_Image_0.jpg
-meshy/Forest_Sentinel_Meshy_Image_0.png
 meshy/Fornost_Cephalopod_Meshy.glb
 meshy/Fornost_Cephalopod_Meshy_Image_0.jpg
 meshy/Fungus_Meshy.glb
@@ -113,8 +100,6 @@ meshy/Hobbit_Noble_Male_Meshy.glb
 meshy/Hobbit_Noble_Male_Meshy_Image_0.jpg
 meshy/Hobbit_Old_Male_Meshy.glb
 meshy/Hobbit_Old_Male_Meshy_Image_0.jpg
-meshy/Leopard_Meshy.glb
-meshy/Leopard_Meshy_Image_0.jpg
 meshy/Man_Child_Meshy.glb
 meshy/Man_Child_Meshy_Image_0.jpg
 meshy/Man_Farmer_Female_Meshy.glb
@@ -137,10 +122,6 @@ meshy/Man_Wizard_Female_Meshy.glb
 meshy/Man_Wizard_Female_Meshy_Image_0.jpg
 meshy/Man_Wizard_Male_Meshy.glb
 meshy/Man_Wizard_Male_Meshy_Image_0.jpg
-meshy/Mouse_Meshy.glb
-meshy/Mouse_Meshy_Image_0.jpg
-meshy/Nagrorh_The_Vampire_Male_Meshy.glb
-meshy/Nagrorh_The_Vampire_Male_Meshy_Image_0.jpg
 meshy/Necromancer_Sorcerer_Male_Meshy.glb
 meshy/Necromancer_Sorcerer_Male_Meshy_Image_0.jpg
 meshy/Olog_Hai_Warrior_Meshy.glb
@@ -156,8 +137,6 @@ meshy/Orc_Snaga_Meshy_Image_0.jpg
 meshy/Orc_Warrior_Meshy.glb
 meshy/Orc_Warrior_Meshy_Image_0.jpg
 meshy/Orc_Warrior_Meshy_Image_0.png
-meshy/Rabbit_Meshy.glb
-meshy/Rabbit_Meshy_Image_0.jpg
 meshy/Ranger_Meshy.glb
 meshy/Ranger_Meshy_Image_0.jpg
 meshy/Ringwraith_Wraith_Male_Meshy.glb
@@ -168,20 +147,10 @@ meshy/Skeleton_Warrior_Meshy.glb
 meshy/Skeleton_Warrior_Meshy_Image_0.jpg
 meshy/Slug_Meshy.glb
 meshy/Slug_Meshy_Image_0.jpg
-meshy/Snake_Meshy.glb
-meshy/Snake_Meshy_Image_0.jpg
-meshy/Songbird_Meshy.glb
-meshy/Songbird_Meshy_Image_0.jpg
 meshy/Spectre_Knight_Male_Meshy.glb
 meshy/Spectre_Knight_Male_Meshy_Image_0.jpg
-meshy/Squirrel_Meshy.glb
-meshy/Squirrel_Meshy_Image_0.jpg
 meshy/Stone_Golem_Construct_Meshy.glb
 meshy/Stone_Golem_Construct_Meshy_Image_0.jpg
-meshy/Swan_Meshy.glb
-meshy/Swan_Meshy_Image_0.jpg
-meshy/Tom_Bombadil_Male_Meshy.glb
-meshy/Tom_Bombadil_Male_Meshy_Image_0.jpg
 meshy/Townsfolk_Barmaid_Female_Meshy.glb
 meshy/Townsfolk_Barmaid_Female_Meshy_Image_0.jpg
 meshy/Townsfolk_Beggar_Female_Meshy.glb
@@ -202,10 +171,6 @@ meshy/Townsfolk_Old_Woman_Female_Meshy.glb
 meshy/Townsfolk_Old_Woman_Female_Meshy_Image_0.jpg
 meshy/Townsfolk_Washerwoman_Female_Meshy.glb
 meshy/Townsfolk_Washerwoman_Female_Meshy_Image_0.jpg
-meshy/Troll_Bert_Meshy.glb
-meshy/Troll_Bert_Meshy_Image_0.jpg
-meshy/Troll_Bill_Meshy.glb
-meshy/Troll_Bill_Meshy_Image_0.jpg
 meshy/Troll_Blue_Meshy.glb
 meshy/Troll_Blue_Meshy_Image_0.jpg
 meshy/Troll_Gruff_Brown_Meshy.glb
@@ -218,10 +183,6 @@ meshy/Troll_She_Female_Meshy.glb
 meshy/Troll_She_Female_Meshy_Image_0.jpg
 meshy/Troll_Stone_Male_Meshy.glb
 meshy/Troll_Stone_Male_Meshy_Image_0.jpg
-meshy/Troll_Tom_Meshy.glb
-meshy/Troll_Tom_Meshy_Image_0.jpg
-meshy/Tusker_Meshy.glb
-meshy/Tusker_Meshy_Image_0.jpg
 meshy/Uruk_Black_Meshy.glb
 meshy/Uruk_Black_Meshy_Image_0.jpg
 meshy/Uruk_Black_Meshy_Image_0.png
@@ -451,16 +412,12 @@ silhouettes/demon.tscn
 silhouettes/dragon.tscn
 silhouettes/fish.tscn
 silhouettes/fowl.tscn
-silhouettes/golem.tscn
+silhouettes/golem.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 silhouettes/mound.tscn
-silhouettes/quadruped.tscn
-silhouettes/serpent.tscn
+silhouettes/quadruped.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+silhouettes/serpent.tscn  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 silhouettes/swarm.tscn
 silhouettes/tree.tscn
-treant/Tree01_Albedo_Dark.png
-treant/Tree01_FBX.fbx
-treant/Tree02_Albedo_Dark.png
-treant/Tree02_FBX.fbx
 tripo/Aldereon_Noldo_Tripo.glb
 tripo/Aldereon_Noldo_Tripo_Image_0.jpg
 tripo/Amanrandil_Daedeltir_Tripo.glb
@@ -550,8 +507,6 @@ tripo/Duck_Mallard_Tripo_Color_72bcf3e0-261c-47e8-a672-15f47295f8b2.jpg
 tripo/Duck_Mallard_Tripo_Color_e02663ff-027f-47bf-90e4-387d2165ac0d.jpg
 tripo/Dunland_Chieftain_Tripo.glb
 tripo/Dunland_Chieftain_Tripo_Image_0.jpg
-tripo/Durins_Bane_Tripo.glb
-tripo/Durins_Bane_Tripo_Image_0.jpg
 tripo/Eagle_Great_Tripo.glb
 tripo/Eagle_Great_Tripo_Color_afac8b3a-917c-4e29-bf12-93dab4125def.jpg
 tripo/Earth_Delver_Hulk_Tripo.glb

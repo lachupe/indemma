@@ -28,6 +28,8 @@ var _thread_ran: PackedInt64Array = []
 var _thread_since: PackedInt64Array = []
 var _looked_usec: int = 0
 var _long_ms: int = 0
+## through()'s: 1 for each thread seen breaking off since restart().
+var _broke: PackedByteArray = []
 
 func _init() -> void:
 	const TASKS: String = "/proc/self/task"
@@ -64,6 +66,8 @@ func restart() -> void:
 		_thread_since[index] = now
 	_looked_usec = Time.get_ticks_usec()
 	_long_ms = now
+	_broke.resize(_stats.size())
+	_broke.fill(0)
 
 ## Whether the compiles asked for are through (asked once a frame, after restart() and a marker): no thread in a long
 ## unbroken run for CLEAR_MS. True where the clocks cannot be read.
@@ -88,6 +92,35 @@ func compiled() -> bool:
 				_long_ms = now
 		_looked_usec = at
 	return now - _long_ms >= CLEAR_MS
+
+## Whether every worker thread has had a break since restart() (asked once a frame after a marker): a compile keeps its
+## thread in one unbroken run from start to end, and every compile asked for before the marker had started when the
+## marker ran, so a thread that broke off since has finished its own. Where nothing compiles this is true within a look
+## or two, not CLEAR_MS on: ShaderWarmup's rule where the stamp proves the caches warm (FIX.821 P2: the fixed quiet
+## wait was most of each pipeline's 100-150 ms). A thread kept busy by the game's long jobs keeps it false, as
+## compiled() does. True where the clocks cannot be read.
+func through() -> bool:
+	if _stats.is_empty():
+		return true
+	if _thread_ran.size() != _stats.size():
+		restart()
+		return false
+	if _broke.size() != _stats.size():
+		_broke.resize(_stats.size())
+		_broke.fill(0)
+	var at: int = Time.get_ticks_usec()
+	var span: int = at - _looked_usec
+	if span >= LOOK_USEC:
+		for index: int in range(_stats.size()):
+			var ran: int = _runnable_usec(index)
+			if ran < 0:
+				return true
+			if float(ran - _thread_ran[index]) / float(span) < RUN_SHARE:
+				_broke[index] = 1
+				_thread_since[index] = Time.get_ticks_msec()
+			_thread_ran[index] = ran
+		_looked_usec = at
+	return not _broke.has(0)
 
 ## Thread `index`'s time running or waiting to run (schedstat's first two fields, usec): a compile pushed off its core
 ## by the game is still one run. -1 where it cannot be read.

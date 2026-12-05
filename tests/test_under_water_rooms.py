@@ -37,8 +37,8 @@ class UnderWaterRooms(unittest.TestCase):
         self.assertIn("3", stamped)            # on a built room, not on water: the grid's as before
         self.assertNotIn("5", fine.under_water_of(self.rooms, set(), self.realised))
 
-    def test_it_gets_a_row_at_its_water_and_stands_its_offset_under_it(self):
-        levels = {"1": {"space": "s", "offset": 0, "lift": 0}, "2": {"space": "s", "offset": -4.6, "lift": -4.6}}
+    def test_it_gets_a_row_at_its_water_and_stands_its_lift_under_it(self):
+        levels = {"1": {"space": "s", "lift": 0}, "2": {"space": "s", "lift": -4.6}}
         held = {"1": {"floor": -0.37}}
         rows = ml.off_storey_rows({k: self.realised[k] for k in ("1", "2")}, levels, lambda east, north: 9.0, held, {"2": "1"})
         self.assertEqual(sorted(rows), ["2"])
@@ -57,7 +57,7 @@ class UnderWaterRooms(unittest.TestCase):
         wet = np.array([[True, True], [True, False]])
         land = np.full((2, 2), -0.5, np.float32)
         inside = lambda rects: np.array([[1.0, 0.0], [1.0, 1.0]], np.float32)
-        C = types.SimpleNamespace(under_water={"2": {"rect": [0, 0, 1, 1], "host": "1", "offset": -4.6}})
+        C = types.SimpleNamespace(under_water={"2": {"rect": [0, 0, 1, 1], "host": "1", "lift": -4.6}})
         stats = collections.Counter()
         out = fall_beds.under_water_bed(land, C, wet, inside, np.zeros((2, 2), np.float32), stats)
         self.assertLessEqual(out[0, 0], -4.6)

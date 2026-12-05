@@ -114,7 +114,7 @@ func fresh_install(install: String) -> void:
 
 
 func offline(install: String, releases: String) -> void:
-	OS.set_environment(LauncherConfig.LOOPBACK_ENV, "1")
+	OS.set_environment(LauncherConfig.TEST_HTTP_ENV, "1")
 	var nowhere: String = "http://127.0.0.1:%d/release" % closed_port()
 	write_config(install, nowhere, nowhere + "/delta")
 	var shown: LauncherWindow = window(install)
@@ -176,7 +176,7 @@ func offline(install: String, releases: String) -> void:
 	check(nothing.retry_button.visible and not nothing.offline_button.visible and not nothing.play_button.visible,
 		"with only Retry: nothing to start")
 	nothing.queue_free()
-	OS.unset_environment(LauncherConfig.LOOPBACK_ENV)
+	OS.unset_environment(LauncherConfig.TEST_HTTP_ENV)
 
 
 ## A download that breaks mid-way (the release names more bytes than come) is the player's update: one try more by

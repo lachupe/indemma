@@ -198,7 +198,7 @@ static func alongside_z(beam: float, deep: float) -> float:
 ## tests/architecture_smoke.gd): three ships are built, at some tens of milliseconds each.
 static func parts_of(file: String) -> Dictionary:
 	var result: Dictionary = {}
-	var scene: PackedScene = ModelTextures.load_scene(KIT + file) if ResourceLoader.exists(KIT + file) else null
+	var scene: PackedScene = KitLoad.scene(KIT + file) if ResourceLoader.exists(KIT + file) else null
 	var atlas: Image = atlas_of(KIT + file)
 	if scene == null or atlas == null:
 		return result

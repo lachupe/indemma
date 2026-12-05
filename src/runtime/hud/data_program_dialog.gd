@@ -16,6 +16,10 @@ const SENT: String = ("What is sent\n" +
 	"Indemma's map is built from what players find. If you join, this install sends to the Indemma project:\n" +
 	"  • the map requests you file with #createticket: your words, the rooms they are about and the map's version;\n" +
 	"  • if you allow it (asked each time, or Always), a picture of the 3D view as you typed #createticket: no windows, chat or log;\n" +
+	"  • a bug ticket, once you file one, also carries the game's errors and warnings before it (with the script file and " +
+	"line), the game's and the setup's versions, and your system: operating system, processor, memory, display server, " +
+	"screen and window size and scale, graphics card, its driver and API version, and the renderer; no user or computer " +
+	"name, folders or addresses of your computer;\n" +
 	"  • with each of them, your character's name and the client's version.")
 const WHEN: String = ("When\n" +
 	"Nothing is sent before you join, and you can leave at any time in Game › Data collection program.")

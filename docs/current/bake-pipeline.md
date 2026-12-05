@@ -9,6 +9,8 @@ It runs offline in Python (`tools/world_bake.py` and its modules) on the map, Ar
 writes `data/world/`. This page covers its stages, inputs, outputs, recipes, determinism and timings. How the analysis that
 feeds it is made is in [map-knowledge.md](map-knowledge.md); how the client reads the land is in ground-and-ways.md.
 
+The plain step-by-step description (inputs, outputs, grain, why, time) is in [bake-steps.md](bake-steps.md).
+
 ## File map
 
 | Path | Role |

@@ -138,17 +138,52 @@ class Chord extends RefCounted:
 		made.meta_pressed = meta
 		return made
 
+## The modifier keys under the names the binding files use, whatever the system calls them: Godot names them per
+## platform (on macOS Alt is "Option" and Meta "Command", on Windows Meta is "Windows"), so a bare `Alt` in the shipped
+## bindings was no key there (FIX.912, the FEAT.478 peeks' `Alt=#peek reveal` and `release:Alt=#ghost home`). The files'
+## word for each first; the other spellings are read as it too.
+const MODIFIER_WORDS: Dictionary = {
+	"ctrl": KEY_CTRL, "control": KEY_CTRL,
+	"shift": KEY_SHIFT,
+	"alt": KEY_ALT, "option": KEY_ALT,
+	"meta": KEY_META, "command": KEY_META, "cmd": KEY_META, "windows": KEY_META, "super": KEY_META,
+}
+const MODIFIER_NAMES: Dictionary = {KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_META: "Meta"}
+## Every key the system holds as a modifier, those the files have no word for among them (Godot's "Hyper"): a combo's two
+## keys are never one of these, so "Hyper+X" is no combo of Hyper and X but refused (a modifier the client cannot read).
+const MODIFIER_KEYS: Array[Key] = [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META, KEY_HYPER]
+
+## A key's name as the binding files write it: the modifiers in the files' words on every system, any other key under
+## Godot's name. The one way the client names a key (OS.get_keycode_string() elsewhere is refused by
+## tests/test_key_names.py).
+static func key_name(code: Key) -> String:
+	if MODIFIER_NAMES.has(code):
+		return str(MODIFIER_NAMES[code])
+	return OS.get_keycode_string(code)
+
+## The key a written name is (KEY_NONE for none): a modifier in any of its spellings (MODIFIER_WORDS), any other key by
+## Godot's name. The one way the client reads a key's name.
+static func keycode_named(written: String) -> Key:
+	var word: String = written.strip_edges().to_lower()
+	if MODIFIER_WORDS.has(word):
+		return MODIFIER_WORDS[word] as Key
+	return OS.find_keycode_from_string(written)
+
+## The modifier a written word names, KEY_NONE where it is no modifier (the parts before a key: "Ctrl" of "Ctrl+T").
+static func modifier_word(written: String) -> Key:
+	return MODIFIER_WORDS.get(written.strip_edges().to_lower(), KEY_NONE) as Key
+
 ## "Ctrl+Shift+Keypad 8" as a Chord, or null when the key's name is not one.
 static func parse_chord(text: String) -> Chord:
 	var chord := Chord.new()
 	var parts: PackedStringArray = text.strip_edges().split("+")
 	var key_name: String = parts[parts.size() - 1].strip_edges()
 	for i: int in range(parts.size() - 1):
-		match parts[i].strip_edges().to_lower():
-			"ctrl": chord.ctrl = true
-			"shift": chord.shift = true
-			"alt": chord.alt = true
-			"meta": chord.meta = true
+		match modifier_word(parts[i]):
+			KEY_CTRL: chord.ctrl = true
+			KEY_SHIFT: chord.shift = true
+			KEY_ALT: chord.alt = true
+			KEY_META: chord.meta = true
 			_: return null
 	# The pad's keys under any spelling a player types (FIX.699): "Keypad 5", "Keypad5", "Keypad_5", "kp5", "KP 5".
 	var lowered: String = key_name.to_lower().replace("_", " ")
@@ -162,15 +197,15 @@ static func parse_chord(text: String) -> Chord:
 			chord.keycode = (KEY_KP_0 + int(rest)) as Key
 			chord.physical = true
 		else:
-			chord.keycode = OS.find_keycode_from_string("Kp " + rest.capitalize())
+			chord.keycode = keycode_named("Kp " + rest.capitalize())
 			# The pad's other keys by position too (its dot is Delete with Num Lock off), its Enter among them: a pad key acts
 			# while the command line is typed into (Keypad Enter held is the stat peek, FEAT.479).
 			chord.physical = true
 	else:
-		chord.keycode = OS.find_keycode_from_string(key_name)
+		chord.keycode = keycode_named(key_name)
 		# Godot's names are joined ("PageUp", "NumLock"): "Page Up" and "Page_Up" are read as them too.
 		if chord.keycode == KEY_NONE:
-			chord.keycode = OS.find_keycode_from_string(key_name.replace("_", "").replace(" ", ""))
+			chord.keycode = keycode_named(key_name.replace("_", "").replace(" ", ""))
 	if chord.keycode == KEY_NONE:
 		return null
 	var mods: Array[String] = []
@@ -572,11 +607,11 @@ static func _parse_input(written: String) -> Spec:
 		spec.mouse = true
 		spec.button = BUTTONS[base]
 		for i: int in range(parts.size() - 1):
-			match parts[i].strip_edges().to_lower():
-				"ctrl": spec.ctrl = true
-				"shift": spec.shift = true
-				"alt": spec.alt = true
-				"meta": spec.meta = true
+			match modifier_word(parts[i]):
+				KEY_CTRL: spec.ctrl = true
+				KEY_SHIFT: spec.shift = true
+				KEY_ALT: spec.alt = true
+				KEY_META: spec.meta = true
 				_: return null
 		if spec.double and spec.button not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 			return null
@@ -587,7 +622,7 @@ static func _parse_input(written: String) -> Spec:
 		if spec.chord == null:
 			return null
 		# The key's own name, so that "keypad 8" and "Keypad 8" are one binding.
-		var named: String = OS.get_keycode_string(spec.chord.keycode)
+		var named: String = key_name(spec.chord.keycode)
 		if named.begins_with("Kp "):
 			named = "Keypad " + named.trim_prefix("Kp ")
 		var mods: String = spec.chord.text.substr(0, spec.chord.text.length() - last.length())
@@ -605,28 +640,28 @@ static func _parse_input(written: String) -> Spec:
 static func keys_named(parts: PackedStringArray) -> int:
 	var count: int = 0
 	for part: String in parts:
-		if part.strip_edges().to_lower() not in ["ctrl", "shift", "alt", "meta"]:
+		if modifier_word(part) == KEY_NONE:
 			count += 1
 	return count
 
-## A two-key combo (FEAT.45, FEAT.478): any modifiers, then exactly two different keys off the pad; null when it is
-## not one.
+## A two-key combo (FEAT.45, FEAT.478): any modifiers, then exactly two different keys off the pad, neither a modifier
+## key (MODIFIER_KEYS); null when it is not one.
 static func parse_combo(parts: PackedStringArray, spec: Spec) -> Spec:
 	var names: Array[String] = []
 	for part: String in parts:
 		var word: String = part.strip_edges()
-		match word.to_lower():
-			"ctrl": spec.ctrl = true
-			"shift": spec.shift = true
-			"alt": spec.alt = true
-			"meta": spec.meta = true
+		match modifier_word(word):
+			KEY_CTRL: spec.ctrl = true
+			KEY_SHIFT: spec.shift = true
+			KEY_ALT: spec.alt = true
+			KEY_META: spec.meta = true
 			_:
 				var chord: Chord = parse_chord(word)
 				if chord == null or chord.ctrl or chord.shift or chord.alt or chord.meta or chord.physical \
-						or chord.keycode in spec.combo:
+						or chord.keycode in spec.combo or chord.keycode in MODIFIER_KEYS:
 					return null
 				spec.combo.append(chord.keycode)
-				names.append(OS.get_keycode_string(chord.keycode))
+				names.append(key_name(chord.keycode))
 	if spec.combo.size() != 2:
 		return null
 	var mods: Array[String] = []

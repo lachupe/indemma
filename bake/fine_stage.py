@@ -169,7 +169,7 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
         from bake.bridges_under import rim_decks
         spec_of = {spec["id"]: spec for spec in specs}
         # the land rooms under a deck (their rect under the bridge's, a storey below it on the map: a ravine's floor)
-        from bake.spaces import rect_of as _rect_of
+        from bake.rect_points import rect_of as _rect_of
         under_of = {}
         for bid, entry in extra["fixed"].items():
             if entry.get("kind") != "bridge" or bid not in rooms:

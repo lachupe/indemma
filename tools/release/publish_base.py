@@ -12,20 +12,24 @@ the launcher must never carry).
 The assets, all flat (a release page has no folders):
   manifest.json, manifest.json.sig   the merged manifest (tools/release/merge.py, then compress.py and sign.py)
   <file>.<sha12>.zst.<n>             every chunk of every entry (tools/release/compress.py), from the builds' chunks/
-  launcher.x86_64, launcher.sh, launcher.exe, launcher.pck, launcher.cfg
-                                     the launcher-only download (a player fetches only these; the launcher installs
-                                     the rest from the chunks)
+  indemma-launcher-linux.tar.gz     the launcher-only download, one archive per platform (a player fetches only
+  indemma-launcher-windows.zip      this; the launcher installs the rest from the chunks): a folder "indemma" with
+                                     launcher.x86_64 + launcher.sh (executable) or launcher.exe, launcher.pck,
+                                     launcher.cfg, CREDITS.md and LICENSE.txt. Made here from the builds' files, the same bytes for the same files
   SHA256SUMS                         sha256 of every other asset
 Refused: a manifest whose signature does not verify, a chunk missing or not matching, two assets of one name with
 different bytes, more than GitHub's ASSET_LIMIT assets, an asset over 2 GiB.
 """
 import argparse
 import hashlib
+import gzip
 import json
 import os
 import shutil
 import subprocess
 import sys
+import tarfile
+import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -39,7 +43,41 @@ from bake import paths  # noqa: E402
 
 ASSET_LIMIT = 1000
 ASSET_BYTES = 2 << 30
-LAUNCHER_FILES = ("launcher.x86_64", "launcher.sh", "launcher.exe", "launcher.pck", "launcher.cfg")
+# The launcher-only download per platform: archive name, the files in it (name, executable), what marks the platform.
+NOTICES = (("CREDITS.md", False), ("LICENSE.txt", False))  # build.sh's credits and the GPL: they travel with the program
+LAUNCHERS = (("indemma-launcher-linux.tar.gz", (("launcher.x86_64", True), ("launcher.sh", True),
+                                                 ("launcher.pck", False), ("launcher.cfg", False)) + NOTICES),
+             ("indemma-launcher-windows.zip", (("launcher.exe", True), ("launcher.pck", False),
+                                               ("launcher.cfg", False)) + NOTICES))
+ARCHIVE_FOLDER = "indemma"
+ARCHIVE_TIME = (2020, 1, 1, 0, 0, 0)  # a fixed time: the same files give the same archive bytes
+
+
+def launcher_archive(folder, name, files, out_path):
+    """Writes the launcher-only archive `name` of a build folder; False when the folder is not that platform's."""
+    if not all(os.path.isfile(os.path.join(folder, f)) for f, _ in files):
+        return False
+    if name.endswith(".zip"):
+        with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as archive:
+            for file, executable in files:
+                info = zipfile.ZipInfo(f"{ARCHIVE_FOLDER}/{file}", ARCHIVE_TIME)
+                info.external_attr = (0o755 if executable else 0o644) << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with open(os.path.join(folder, file), "rb") as handle:
+                    archive.writestr(info, handle.read())
+        return True
+    stamp = 1577836800  # ARCHIVE_TIME in UTC seconds
+    with open(out_path, "wb") as raw:
+        with gzip.GzipFile(fileobj=raw, mode="wb", mtime=stamp, filename="") as packed:
+            with tarfile.open(fileobj=packed, mode="w", format=tarfile.PAX_FORMAT) as archive:
+                for file, executable in files:
+                    info = tarfile.TarInfo(f"{ARCHIVE_FOLDER}/{file}")
+                    info.size = os.path.getsize(os.path.join(folder, file))
+                    info.mode = 0o755 if executable else 0o644
+                    info.mtime = stamp
+                    with open(os.path.join(folder, file), "rb") as handle:
+                        archive.addfile(info, handle)
+    return True
 SUMS = "SHA256SUMS"
 DEFAULT_REPO = os.environ.get("RELEASE_REPOSITORY") or service_addresses.address("releases_repository")
 
@@ -91,10 +129,14 @@ def gather(manifest_path, dirs, stage, pem=None):
         for item in entry.get("parts") or [entry]:
             if not item.get("chunks"):
                 raise Refused(f"publish_base.py: {item['file']} has no chunks (run tools/release/compress.py)")
+    made = os.path.join(stage, ".archives")
+    os.makedirs(made, exist_ok=True)
     for folder in dirs:
-        for name in LAUNCHER_FILES:
-            if os.path.isfile(os.path.join(folder, name)):
-                add(os.path.join(folder, name), name)
+        for name, files in LAUNCHERS:
+            path = os.path.join(made, f"{len(os.listdir(made))}-{name}")
+            if launcher_archive(folder, name, files, path):
+                add(path, name)
+    shutil.rmtree(made)
     if len(sums) + 1 > ASSET_LIMIT:
         raise Refused(f"publish_base.py: {len(sums) + 1} assets, over GitHub's {ASSET_LIMIT}")
     with open(os.path.join(stage, SUMS), "w") as handle:
@@ -102,10 +144,25 @@ def gather(manifest_path, dirs, stage, pem=None):
     return manifest, sorted(sums) + [SUMS]
 
 
-def command(repo, tag, release, stage, names):
-    return ["gh", "release", "create", tag, "--draft", "--repo", repo, "--title", f"Indemma {release}",
-            "--notes", f"Base release {release} (the launcher installs it; see SHA256SUMS)."] + \
-           [os.path.join(stage, name) for name in names]
+def existing(repo, tag, run=subprocess.run):
+    """The tag's release on GitHub: None when there is none, else whether it is a draft (True) or published (False).
+    The tag's release workflow makes the draft first (it attaches the native libraries), so it is usually there."""
+    done = run(["gh", "release", "view", tag, "--repo", repo, "--json", "isDraft"], capture_output=True, text=True)
+    if done.returncode != 0:
+        return None
+    return bool(json.loads(done.stdout or "{}").get("isDraft"))
+
+
+def command(repo, tag, release, stage, names, draft=None):
+    """The gh command that puts the assets on the tag's draft: create it when there is none (`draft` None), else
+    upload into the draft the workflow made. A published release is never written (Refused)."""
+    files = [os.path.join(stage, name) for name in names]
+    if draft is None:
+        return ["gh", "release", "create", tag, "--draft", "--repo", repo, "--title", f"Indemma {release}",
+                "--notes", f"Base release {release} (the launcher installs it; see SHA256SUMS)."] + files
+    if not draft:
+        raise Refused(f"publish_base.py: {tag} is already published on {repo}; a base is attached to a draft only")
+    return ["gh", "release", "upload", tag, "--repo", repo, "--clobber"] + files
 
 
 def main(argv):
@@ -126,7 +183,11 @@ def main(argv):
         print(refused.code, file=sys.stderr)
         return 2
     tag = args.tag or f"v{release}"
-    run = command(args.repo, tag, release, stage, names)
+    try:
+        run = command(args.repo, tag, release, stage, names, existing(args.repo, tag))
+    except Refused as refused:
+        print(refused.code, file=sys.stderr)
+        return 2
     total = sum(os.path.getsize(os.path.join(stage, n)) for n in names)
     print(f"publish_base.py: {len(names)} assets, {total / 1e6:.1f} MB, staged in {stage}", file=sys.stderr)
     if not args.apply:
@@ -134,7 +195,7 @@ def main(argv):
         return 0
     with open(os.path.join(stage, SUMS), "rb") as handle:
         digest = hashlib.sha256(handle.read()).hexdigest()[:12]
-    print(f"publish_base.py: creating the draft {tag} on {args.repo} (SHA256SUMS {digest})", file=sys.stderr)
+    print(f"publish_base.py: {run[2]} the draft {tag} on {args.repo} (SHA256SUMS {digest})", file=sys.stderr)
     return subprocess.run(run).returncode
 
 

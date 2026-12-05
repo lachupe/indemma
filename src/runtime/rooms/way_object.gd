@@ -15,6 +15,9 @@ extends Node3D
 # A one-face row (a bent exit's own record, FIX.833) is drawn by its one face. A way the bake left under another room's closed face
 # (SidePieces.over_wall, Fable's calls A and D) is its marker alone (MARKER): the wall stands, the window holds nothing.
 # Door names come from the map at run time (MMapper's exit data), never from the row: nothing here names a door.
+# FIX.907 (Fable, 2026-12-04; fact face.wall): what stands on each face (`wall`), the window's depth and the face the leaf hangs on
+# (leaf.hinge, its seat) are the side stage's (bake/side_pieces.py face_walls(), stamped by bake/way_records.py set_walls()); this drawer
+# reads them and decides none. A row that lacks them is an unfinished bake: refused loudly (refusal()), never drawn on a default.
 
 ## What fills the window (filling(), `shown`).
 const COVER: String = "cover"
@@ -32,9 +35,7 @@ const LEAF_NODE: String = "WayLeaf"
 const FRAME_NODE: String = "WayFrame"
 ## The room view's child that holds its WayObjects (hang_all()).
 const HOLDER: String = "Ways"
-## How deep a leaf or cover is at least where the face stands in no wall (depth 0): a board, not a plane.
-const THIN: float = 0.12
-## A leaf's thickness inside the window's depth.
+## A leaf's own thickness where it names no model (leaf.model.size), and a cover's where its face stands in no wall (depth 0): a board.
 const LEAF_DEPTH: float = 0.12
 ## The drawer the row names for the ways WayObject draws.
 const DRAWER: String = "way_object"
@@ -73,12 +74,33 @@ static func make(row_in: Dictionary, f: String) -> WayObject:
 	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
 	if not faces.has(f):
 		return null
+	var why: String = refusal(row_in)
+	if not why.is_empty():
+		push_error("WayObject: way row %s %s: an unfinished bake (FIX.907, fact face.wall: bake/way_records.py set_walls() never stamped it); nothing drawn"
+				% [str(row_in.get("key", "")), why])
+		return null
 	var way := WayObject.new()
 	way.row = row_in
 	way.face = f
 	way.name = "Way_%s_%s" % [str((faces[f] as Dictionary).get("room", "")), str((faces[f] as Dictionary).get("dir", ""))]
 	way.transform = window_transform(faces[f])
 	return way
+
+## Why `row_in` cannot be drawn, "" where it can: every face carries the side stage's `wall` and `window.depth`, and a leaf its `hinge`, one
+## of the row's faces (fact face.wall). Nothing is guessed in their place.
+static func refusal(row_in: Dictionary) -> String:
+	var faces: Dictionary = row_in.get("faces", {}) if row_in.get("faces") is Dictionary else {}
+	for f: String in faces:
+		var face_row: Dictionary = faces[f] if faces[f] is Dictionary else {}
+		if str(face_row.get("wall", "")).is_empty():
+			return "face %s has no wall" % f
+		var window: Dictionary = face_row.get("window", {}) if face_row.get("window") is Dictionary else {}
+		if not window.has("depth"):
+			return "face %s's window has no depth" % f
+	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
+	if not str(leaf.get("kind", "none")) in ["none", ""] and not faces.has(hinge_of(row_in)):
+		return "its leaf has no seat (leaf.hinge %s)" % [leaf.get("hinge")]
+	return ""
 
 ## Hangs one WayObject per face `view`'s room has in the "sides" rows (WayRecords.sides_of()), under one holder (HOLDER), each at its
 ## window in the room's frame, following the finds at once (DiscoveryPolicy) and the doors once DoorState hands itself over
@@ -184,17 +206,32 @@ static func filling(row_in: Dictionary, f: String, open: bool, found: bool) -> S
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
 	if str(leaf.get("kind", "none")) in ["none", ""] or not "closed" in (row_in.get("states", []) as Array):
 		return NOTHING
-	# One leaf per way: only the hinge face (leaf.hinge, "a" where the door names none) draws it; the other face's window stays empty
-	# behind it.
+	# One leaf per way: only the seat face (leaf.hinge, the side stage's) draws it; the other face's window stays empty behind it.
 	if f != hinge_of(row_in):
 		return NOTHING
 	return LEAF
 
-## The face that draws the way's leaf: leaf.hinge, "a" where the row names none.
+## The face that draws the way's leaf: leaf.hinge, the seat the side stage chose (fact face.wall); "" where the row names none (refusal()).
 static func hinge_of(row_in: Dictionary) -> String:
 	var leaf: Dictionary = row_in.get("leaf", {}) if row_in.get("leaf") is Dictionary else {}
-	var hinge: String = str(leaf.get("hinge", ""))
-	return hinge if hinge in ["a", "b"] else "a"
+	return str(leaf.get("hinge", ""))
+
+## The leaf as its seat face hangs it: the row's leaf with the details bound to the seat (leaf.per_face[hinge], WaySides.leaf_details():
+## a kit leaf's model, a slab's wall, an inlay's picture) in place.
+static func seated_leaf(row_in: Dictionary) -> Dictionary:
+	var leaf: Dictionary = (row_in.get("leaf", {}) as Dictionary).duplicate() if row_in.get("leaf") is Dictionary else {}
+	var per_face: Dictionary = leaf.get("per_face", {}) if leaf.get("per_face") is Dictionary else {}
+	var seat: Variant = per_face.get(hinge_of(row_in))
+	if seat is Dictionary:
+		leaf.merge(seat as Dictionary, true)
+	leaf.erase("per_face")
+	return leaf
+
+## The leaf's own thickness: its model's (leaf.model.size, the seat's) where it names one, else a board's (LEAF_DEPTH).
+func leaf_thickness() -> float:
+	var model: Variant = seated_leaf(row).get("model")
+	var size: Array = (model as Dictionary).get("size", []) if model is Dictionary and (model as Dictionary).get("size") is Array else []
+	return float(size[2]) if size.size() == 3 and float(size[2]) > 0.0 else LEAF_DEPTH
 
 ## Draws the window as the state says; swaps the children only when what fills it changes.
 func draw_state(open: bool, found: bool) -> void:
@@ -213,11 +250,23 @@ func draw_state(open: bool, found: bool) -> void:
 		label.visible = now != COVER
 	match now:
 		COVER:
-			cover_node()
+			fade_with_side(cover_node())
 		LEAF:
-			leaf_node()
+			fade_with_side(leaf_node())
 		MARKER:
 			marker()
+
+## What fills the window (a leaf, a cover) and the frame fade with the side's wall they stand in, as the old drawers' leaves did standing
+## in its wall group: every drawn piece under `node` follows the side (Chamber.fade_with_side()). Hung under the room view's HOLDER, not in
+## the wall group, a cover or leaf in the line from the camera stood solid in front of the figure (camera_keep_out_smoke at The Redhorn
+## Pass 15257's rockfall, 2026-12-05).
+func fade_with_side(node: Node) -> void:
+	var view: MapRoomView = room_view()
+	var side: int = Grid.SIDES.find(direction())
+	if view == null or node == null or side < 0:
+		return
+	for piece: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		view.fade_with_side(side, piece as GeometryInstance3D)
 
 ## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
 ## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
@@ -254,6 +303,7 @@ func frame_node(ground: Callable) -> void:
 			# It fades with its side (Chamber.update_wall_visibility()), which needs the material it fades from (FIX.318).
 			tower.set_meta("opaque_material", tower.material_override)
 		node.add_child(tower)
+	fade_with_side(node)
 
 ## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): RoomExits.way_marker(), the one drawer of an
 ## exit's marker, naming the room it leads to (the face's `far`) at the window's middle; no mesh and no collider in the window.
@@ -362,10 +412,11 @@ func leaf_size() -> Vector2:
 	var size: Vector3 = window_size()
 	return Vector2(float(said[0]), float(said[1])) if said.size() == 2 else Vector2(size.x, size.y)
 
-## The kit family the side's wall is built of where this face stands in a kit wall (the row's face `wall` "kit"): the room's cave family on
-## that side, else its masonry; "" for none (a bank, a hedge, open land): what a slab, a bookcase or a hanging is cut from (WayLooks).
+## The kit family the side's wall is built of where this face stands in a wall (the row's face `wall`, the side stage's: anything but
+## "none"): the room's cave family on that side, else its masonry; "" for none or no kit family: what a slab, a bookcase or a hanging is cut
+## from (WayLooks).
 func wall_family(view: MapRoomView) -> String:
-	if str((row["faces"][face] as Dictionary).get("wall", "")) != "kit":
+	if str((row["faces"][face] as Dictionary).get("wall", "")) == NOTHING:
 		return ""
 	var side: int = Grid.SIDES.find(direction())
 	var family: String = view.cave_sides[side] if side >= 0 and side < view.cave_sides.size() else ""
@@ -395,15 +446,17 @@ func labelled(view: MapRoomView) -> void:
 func faces() -> Array:
 	return (row.get("faces", {}) as Dictionary).keys()
 
-## The window's size on this face: [width, height, depth], depth at least THIN.
+## The window's size on this face: [width, height, depth], its depth the side stage's (0 where nothing stands on the face).
 func window_size() -> Vector3:
 	var window: Dictionary = (row["faces"][face] as Dictionary).get("window", {})
-	return Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), maxf(float(window.get("depth", 0.0)), THIN))
+	return Vector3(float(window.get("width", 1.4)), float(window.get("height", 2.4)), float(window["depth"]))
 
 ## The cover: the face's wall wear across the window, through its depth, solid. The family's wall piece where its pack is installed,
 ## else a plain block (a secret never shows for want of a pack).
 func cover_node() -> Node3D:
 	var size: Vector3 = window_size()
+	if size.z <= 0.0:
+		size.z = LEAF_DEPTH     # no wall stands on the face: the cover is its own board
 	var cover: Dictionary = row["faces"][face]["cover"]
 	var node := Node3D.new()
 	node.name = COVER_NODE
@@ -413,7 +466,7 @@ func cover_node() -> Node3D:
 	var view: MapRoomView = room_view()
 	if str(cover["of"]) == "leaf" and view != null:
 		var side: int = Grid.SIDES.find(direction())
-		var leaf: Dictionary = row.get("leaf", {}) if row.get("leaf") is Dictionary else {}
+		var leaf: Dictionary = seated_leaf(row)
 		if WayLooks.cover(view, node, side, str(leaf.get("cover", ""))) or WayLooks.build(view, node, side, leaf, str(leaf.get("kind", "")),
 				str(leaf.get("material", "")), leaf_size(), wall_family(view), true, _catalogue):
 			node.add_child(collider(size, Vector3(0.0, size.y * 0.5, size.z * 0.5)))
@@ -455,7 +508,7 @@ func cover_node() -> Node3D:
 ## pivot post (seen from face a; mirrored from face b), in the middle of the window's depth. Solid unless it is a hanging or growth.
 func leaf_node() -> Node3D:
 	var size: Vector3 = window_size()
-	var leaf: Dictionary = row["leaf"]
+	var leaf: Dictionary = seated_leaf(row)
 	var kind: String = leaf_kind()
 	var node := Node3D.new()
 	node.name = LEAF_NODE
@@ -468,7 +521,7 @@ func leaf_node() -> Node3D:
 	# The leaf's size is the row's (leaf.size, which the bake decided with the folk's door, data/folk_sizes.json), never a constant
 	# here; the window's where a row has none.
 	var said: Array = leaf.get("size", []) if leaf.get("size") is Array else []
-	var board := Vector3(float(said[0]), float(said[1]), LEAF_DEPTH) if said.size() == 2 else Vector3(size.x, size.y, LEAF_DEPTH)
+	var board := Vector3(float(said[0]), float(said[1]), leaf_thickness()) if said.size() == 2 else Vector3(size.x, size.y, leaf_thickness())
 	var middle := Vector3(0.0, board.y * 0.5, size.z * 0.5)
 	var file: String = str(leaf.get("file", ""))
 	var mesh: Mesh = CaveKit.loaded("way_leaf/" + file, "res://assets/%s.glb" % file) if not file.is_empty() else null

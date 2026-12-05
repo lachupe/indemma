@@ -312,6 +312,12 @@ def provenance_rows(root):
         return []
 
 
+# A pack folder's README, notes and pages: in the release set (they go with the folder) but never in a pack
+# (the packer's NOT_EXPORTED), so they need no licence row of their own.
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "release"))
+from packer import NOT_EXPORTED as NOT_SHIPPED  # noqa: E402
+
+
 def release_report(root, lib=None, only=""):
     """{"packs": {pack: {files, bytes, library_files, library_bytes}}, "licences": {licence: bytes}, "closed": [paths]}."""
     lib = lib if lib is not None else library(root)
@@ -329,6 +335,8 @@ def release_report(root, lib=None, only=""):
             row = next((r for r in rows if rel.startswith(r["imported"].rstrip("/") + "/")
                         or fnmatch.fnmatch(rel, r["imported"].rstrip("/") + "/*")), None)
             licence = (row or {}).get("license", "no provenance row")
+            if row is None and rel.endswith(NOT_SHIPPED):
+                licence = "not shipped (a document the packer leaves out)"
             licences[re.split(r"[ (:;,]", licence, maxsplit=1)[0] if row else licence] += files[p]
             if row and row.get("redistribution_allowed") is False:
                 closed.append(rel)

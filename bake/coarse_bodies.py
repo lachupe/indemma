@@ -31,7 +31,7 @@ import os
 import re
 from collections import Counter, defaultdict
 
-from bake import desolation, drawn_sides, landform_field
+from bake import desolation, drawn_sides, grid, landform_field, side_stand as sstand
 from bake import vocab
 
 from bake.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
@@ -44,7 +44,8 @@ MIN_ROOMS = 3              # a chain of fewer front rooms is the fine pass's (de
 REACH_MOST = 5             # D14: a body reaches up to 5 cells into empty land
 REACH_NEAR_WAY = 2         # ... less (this many) where a road or water lies within WAY_NEAR cells of the chain's band
 WAY_NEAR = 2
-DECK_APART = 4.15          # a wall's height (WallPieces HEIGHT, side_kits.LOOK_SIZE): rooms of one cell this far apart in floor are stacked (decks_of())
+DECK_APART = 4.15          # a wall's height (WallPieces HEIGHT, side_kits.LOOK_SIZE) at full scale: rooms this far apart in floor stand a storey apart (storey_apart())
+WAY_APART = 2.0            # floors this far apart: a way of the one runs on another storey than the other's wall (way_apart())
 STAND_HALF = 5.0           # a room's plate, half width in units (its stand area and walkable middle), for the gap between two plates
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
 GAP_LEAST = 6.0            # D15: a body between two mapped rooms only where the gap allows this many units
@@ -128,8 +129,12 @@ def make_world(rooms, filler=None, hand_rooms=(), landmarks=(), indoor=(), land_
 
 
 def decks_of(rooms):
-    """Marks each room's `deck`: rooms drawn in one cell and storey whose floors stand DECK_APART or more apart (762 In a Tree-top over 619
-    Majestic Trees) are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411)."""
+    """Marks each room's `deck`: rooms drawn in one cell and storey a storey apart (stacked(one_cell=True): 762 In a Tree-top over 619 Majestic Trees)
+    are on decks of their own, 0 the lowest, each with its own sides; rooms nearer than a wall's height share one plan (FIX.411). A room drawn
+    on another's rectangle stands on a deck of its own a wall's height OF THAT ROOM'S SCALE over it (FIX.793 r6, the coordinator's rule "two
+    storeys keep their own walls": a miniature's storey, Grey Havens 101441 2.3 over 101440 at scale 0.5, Bree 120177 over 120174, Antti's
+    cottage 113281 over 113225 at 0.25): each deck's walls stand on its own floor (side_frames.flat_ground()), never the upper room's course
+    on the lower floor under it."""
     at = defaultdict(list)
     for rid, r in rooms.items():
         r["deck"] = 0
@@ -138,15 +143,89 @@ def decks_of(rooms):
     for ids in at.values():
         if len(ids) < 2:
             continue
-        deck, base = 0, None
+        deck, on = 0, []
         for rid in sorted(ids, key=lambda i: (float(rooms[i]["floor"]), i)):
-            f = float(rooms[rid]["floor"])
-            if base is None:
-                base = f
-            elif f - base >= DECK_APART:
-                deck, base = deck + 1, f
+            if any(stacked(rooms[q], rooms[rid], one_cell=True) for q in on):
+                deck, on = deck + 1, []
             rooms[rid]["deck"] = deck
+            on.append(rid)
     return rooms
+
+
+# --- "these two rooms are one over the other" (fact room.stacked): the one rule every pass asks (decks_of(), side_stretches.drawn_together(),
+# side_small.storey_apart(), same_place() and below()). Its levels, each defined once: at one floor (side_stand.FLOOR_AGREE, above()), a way's
+# storey (WAY_APART, way_apart()) and a storey apart (a wall's height of the lower room, storey_apart()); a room's drawn rectangle and the one
+# overlap test (bake/grid.rects_overlap()) are here only.
+def wall_of(room):
+    """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
+    return DECK_APART * min(float(room.get("scale") or 1.0), 1.0) - 1e-6
+
+
+def drawn_rect(room):
+    """A room's drawn rectangle (west, south, east, north) on the lattice: its `rect` (a frame row's, drawn_at()'s), else its cell; None for no
+    room or a room with no cell."""
+    if not room:
+        return None
+    if room.get("rect"):
+        return tuple(room["rect"])
+    if "x" not in room or "y" not in room:
+        return None
+    return (room["x"], room["y"], room["x"] + 1, room["y"] + 1)
+
+
+def rects_share(p, q, touch=1e-6):
+    """Whether two rectangles (west, south, east, north) share an area (bake/grid.rects_overlap(): more than `touch` along each axis); False
+    for None."""
+    return p is not None and q is not None and grid.rects_overlap((p[0], p[1], p[2] - p[0], p[3] - p[1]), (q[0], q[1], q[2] - q[0], q[3] - q[1]), touch)
+
+
+def storey_apart(r, q, full=False):
+    """Whether rooms `r` and `q` ({floor, scale}) stand a storey apart: the higher's floor a wall's height of the lower room (wall_of(), at its
+    drawn scale; `full`: at full scale, DECK_APART) or more over the lower's, so their walls' height ranges do not meet. False where a floor is
+    unknown."""
+    fr, fq = (r or {}).get("floor"), (q or {}).get("floor")
+    if fr is None or fq is None:
+        return False
+    low, high = (r, q) if float(fr) <= float(fq) else (q, r)
+    return float(high["floor"]) - float(low["floor"]) >= wall_of({} if full else low)
+
+
+def way_apart(r, q):
+    """Whether a way of room `q` runs on another storey than a wall of room `r` (or the other way round): their floors stand WAY_APART or more
+    apart, a way's own height (side_small.storey_apart() and same_place(): a closed face counts against a way only on the way's own storey,
+    the coordinator's rule of 2026-12-03). Not storey_apart(): at a wall's height a thicket of Moria's storey -5 stands in the way of a room
+    2-4 units off (T3, FIX.793 r8c). False where a floor is unknown."""
+    fr, fq = (r or {}).get("floor"), (q or {}).get("floor")
+    return fr is not None and fq is not None and abs(float(fr) - float(fq)) >= WAY_APART
+
+
+def above(high, low):
+    """Whether room `high`'s floor stands over room `low`'s by more than side_stand.FLOOR_AGREE: not at one floor, so a wall at `low`'s floor
+    is no wall at `high`'s (side_stand's one rule). False where a floor is unknown."""
+    fh, fl = (high or {}).get("floor"), (low or {}).get("floor")
+    return fh is not None and fl is not None and float(fh) - float(fl) > sstand.FLOOR_AGREE
+
+
+def stacked(r, q, one_cell=False):
+    """Whether rooms `r` and `q` stand two storeys apart: a storey apart (storey_apart()) and drawn on one rectangle (their drawn rectangles
+    share an area), or, `one_cell`, drawn in one cell of the map a full storey apart whether or not their rectangles overlap (decks_of(): two
+    miniatures side by side in a cell with a cliff step between keep their own walls, as main laid them; Cities' decision, FIX.793 r8c; side
+    by side nearer than a full-scale wall they keep one plan, FIX.411). Each is a deck of its own; rooms nearer share one deck."""
+    return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q)) or one_cell and storey_apart(r, q, full=True)
+
+
+def apart(r, q):
+    """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
+    cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
+    (drawn_apart()). Two sides of such rooms are never twins (side_compose.twin_of())."""
+    return storey_apart(r, q) or drawn_apart(r, q)
+
+
+def drawn_apart(r, q):
+    """Whether rooms `r` and `q` stand one over the other at all: drawn on one rectangle, not at one floor (above() either way: a tower's top
+    over its inside, a gallery half a storey up). Their sides are two rooms' walls, each at its own floor (side_stretches.drawn_together()),
+    though they share one deck while not stacked()."""
+    return (above(r, q) or above(q, r)) and rects_share(drawn_rect(r), drawn_rect(q))
 
 
 def level_of(rooms, e):
@@ -1126,8 +1205,14 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, record_dir=None)
 
 
 def read_edges(path):
+    """The edge file at `path` (data/world/edges.json.gz), its wall kits' table kept where the bake reads it (side_kits.use(): TABLE). The one
+    loader of the edge file, so every stage that reads it has the table it was baked with: side_compose's plan (side_kits.record()'s ruined
+    kit) read it empty while only the side stage kept it (w7a, FIX.793)."""
     with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle)
+        doc = json.load(handle)
+    from bake import side_kits         # (here: side_kits imports this module)
+    side_kits.use(doc)
+    return doc
 
 
 def main(argv=None):

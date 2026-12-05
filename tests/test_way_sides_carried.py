@@ -38,6 +38,25 @@ def gem_drawn(decided, carried):
     return strip(decided) == strip(carried)
 
 
+def unstaged(row):
+    """`row` less the fields the side stage writes (bake/way_records.py set_walls()): each face's `wall` and `window.depth`, and `leaf.hinge`
+    (FIX.907, fact face.wall); for a way with no doorway piece the cut it made (FIX.922 slice 2, fact way.side_opening: the row's `opening`,
+    each window's width and height, the leaf's size and opening). All else is carried unchanged."""
+    out = json.loads(json.dumps(row))
+    cut = not ((out.get("opening") or {}).get("width") and out.get("by", {}).get("window", "").startswith("the doorway piece"))
+    out.pop("opening", None)
+    for face in (out.get("faces") or {}).values():
+        face.pop("wall", None)
+        for field in ("depth",) + (("width", "height") if cut else ()):
+            (face.get("window") or {}).pop(field, None)
+    if isinstance(out.get("leaf"), dict):
+        out["leaf"].pop("hinge", None)
+        out["leaf"].pop("opening", None)
+        if cut:
+            out["leaf"].pop("size", None)
+    return out
+
+
 class Carried(unittest.TestCase):
     def test_the_game_reads_the_rows_the_edge_step_decided(self):
         decided, carried = section("edges.json.gz"), section("ways.json.gz")
@@ -46,7 +65,7 @@ class Carried(unittest.TestCase):
         self.assertEqual(decided.get("schema"), carried.get("schema"))
         a, b = way_records.sides({"sides": decided}), way_records.sides({"sides": carried})
         self.assertEqual(sorted(a), sorted(b), "the same edges have a row in both files")
-        drifted = [key for key in a if a[key] != b[key] and not gem_drawn(a[key], b[key])]
+        drifted = [key for key in a if unstaged(a[key]) != unstaged(b[key]) and not gem_drawn(unstaged(a[key]), unstaged(b[key]))]
         self.assertEqual(drifted, [], "rows changed between the edge step and the ways file: %s" % drifted[:5])
 
     def test_take_in_writes_only_a_ring_gates_drawer(self):
@@ -62,6 +81,24 @@ class Carried(unittest.TestCase):
         self.assertEqual(got["drawer"], way_records.GEM_DRAWER + "space:g")
         self.assertTrue(gem_drawn(row, got), "only drawer and by.drawer changed")
         self.assertEqual(doc["sides"]["rows"]["1:east|3:west"], other, "a model's way stays its model's")
+
+    def test_set_walls_writes_only_the_face_walls_and_the_seat(self):
+        # FIX.907 (Fable, 2026-12-04): the side stage owns face.wall; set_walls() is its one writer into the rows
+        row = {"key": "1:south|2:north", "drawer": "way_object", "kind": "door", "leaf": {"kind": "door", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "wall": "kit", "window": {"at": [0.0, -8.0], "width": 1.2, "height": 2.2, "depth": 0.6}},
+                         "b": {"room": "2", "wall": "kit", "window": {"at": [0.0, 8.0], "width": 1.2, "height": 2.2, "depth": 0.6}}}}
+        doc = {"sides": {"schema": 1, "rows": {row["key"]: json.loads(json.dumps(row))}}}
+        ans = {row["key"]: {"faces": {"a": {"wall": "none", "depth": 0.0}, "b": {"wall": "course:hedgerow", "depth": 0.6}}, "hinge": "b"}}
+        self.assertEqual(way_records.set_walls(doc, ans), 1)
+        got = doc["sides"]["rows"][row["key"]]
+        self.assertEqual((got["faces"]["a"]["wall"], got["faces"]["b"]["wall"], got["leaf"]["hinge"]), ("none", "course:hedgerow", "b"))
+        self.assertEqual(got["faces"]["a"]["window"]["depth"], 0.0)
+        self.assertEqual(unstaged(got), unstaged(row), "nothing else of the row changes")
+        self.assertEqual(way_records.set_walls(doc, ans), 0, "a second stamp changes nothing")
+        for bad in ({"faces": {"a": {"wall": "stone", "depth": 0.6}}}, {"faces": {"a": {"wall": "kit", "depth": -1.0}}}, {"hinge": "c"},
+                    {"faces": {"a": {"wall": "model:", "depth": 0.6}}}):
+            with self.assertRaises(ValueError):
+                way_records.set_walls(doc, {row["key"]: bad})
 
     def test_the_reader_takes_the_section(self):
         row = {"key": "1:north|3:south", "faces": {"a": {"room": "1", "window": {"at": [0.0, 8.0], "width": 1.2}}}}

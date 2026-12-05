@@ -206,6 +206,91 @@ def ring_gates(doc, sockets):
     return changed
 
 
+# --- what stands on a face (FIX.907, fact face.wall) -------------------------------------------------------------------------------------
+
+WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
+DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
+HINGES = ("a", "b")
+OPENING_SHAPES = ("arch", "square", "open")     # WayOpening.ARCH, SQUARE, OPEN
+WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
+
+
+def wall_ok(wall):
+    """Whether `wall` is one of face.wall's answers: "kit" | "course:<kind>" | "model:<space>" | "land" | "none"."""
+    wall = str(wall)
+    return wall in WALLS or (wall.startswith(("course:", "model:")) and len(wall.split(":", 1)[1]) > 0)
+
+
+def depth_of(wall, family=""):
+    """A window's depth in the face's wall `wall`: none 0; a kit wall or course by its family (`family`, the face's wear: worked or natural),
+    worked where it names none; the land's natural; a model's doorway worked (its frame is the model's)."""
+    if wall == "none":
+        return 0.0
+    if wall == "land":
+        return DEPTHS["natural"]
+    return DEPTHS.get(family, DEPTHS["worked"])
+
+
+def set_walls(doc, answers):
+    """FIX.907 (Fable, 2026-12-04; fact face.wall, owner bake/side_pieces.py:face_walls()): the ONE writer of what stands on a way's faces in the
+    carried rows. `answers` {row key: {"faces": {"a"|"b": {"wall", "depth"}}, "hinge": "a" | "b" | None}} as face_walls() gave them; for every
+    row it names, each face's `wall` and `window.depth` and, for a row with a leaf, `leaf.hinge` are written over the edge step's guesses.
+    Nothing else of a row changes (tests/test_way_sides_carried.py). No leaf thickness is written: the leaf keeps its own. A ValueError on an
+    answer outside the row shape (wall_ok(), a depth under 0, a hinge not a face of the row). The number of rows changed."""
+    rows = sides(doc)
+    changed = 0
+    for key, ans in sorted(answers.items()):
+        row = rows.get(key)
+        if row is None:
+            continue
+        faces = row.get("faces") or {}
+        before = json.dumps(row, sort_keys=True)
+        for f, got in (ans.get("faces") or {}).items():
+            face = faces.get(f)
+            if face is None:
+                continue
+            wall, depth = str(got["wall"]), float(got["depth"])
+            if not wall_ok(wall) or depth < 0.0:
+                raise ValueError("%s face %s: wall %r depth %r is not face.wall's shape" % (key, f, wall, depth))
+            face["wall"] = wall
+            face.setdefault("window", {})["depth"] = round(depth, 3)
+        hinge = ans.get("hinge")
+        leaf = row.get("leaf")
+        cut = ans.get("opening")
+        if cut:
+            # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
+            # the window and the leaf follow it (a way with a piece has the edge's, WaySides.row(), and no answer here)
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in OPENING_SHAPES):
+                raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
+            row["opening"] = dict(cut)
+            for face in faces.values():
+                face.setdefault("window", {}).update(width=float(cut["width"]), height=float(cut["height"]))
+            if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
+                leaf["size"] = [float(cut["width"]), float(cut["height"])]
+                leaf["opening"] = dict(cut)
+        if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
+            if hinge not in HINGES or hinge not in faces:
+                raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))
+            leaf["hinge"] = hinge
+        changed += json.dumps(row, sort_keys=True) != before
+    return changed
+
+
+def stamp_walls(world_dir, answers, say=print):
+    """set_walls() on `world_dir`'s ways.json.gz, written back (the side stage's call, after ring_gates() in take_in(): one order, a rerun
+    from the planes stage runs both). The number of rows changed; 0 where the folder has no records."""
+    path = path_in(world_dir)
+    if not os.path.exists(path):
+        return 0
+    doc = read(path)
+    n = set_walls(doc, answers)
+    if isinstance(doc.get("sides"), dict):
+        doc["sides"]["walls_by"] = WALLS_BY      # the rows' face walls are the side stage's (a world baked before FIX.907 has none)
+    write(path, doc)
+    say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
+    return n
+
+
 def take_in(world_dir, given=None, say=print):
     """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
     `world_dir` and written back, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the

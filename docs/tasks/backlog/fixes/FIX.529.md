@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "7a69e032b429 2026-12-04"
 stage: "shots"
 branch: "fix/lane1-small"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.529 on a main checkout with a Godot slot"
+prove_by: "shader_compile_smoke,test_tangent_free_shaders.py"
 ---
 
 # FIX.529 — palette_fade shader needs tangents; code-built meshes have none (render warning spam)
