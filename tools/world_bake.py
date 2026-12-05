@@ -1033,6 +1033,7 @@ def fine_field_stage(ctx):
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
               "ledges": read_ledges(args.ledges),
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
+              "natural": ctx.prior,      # the heightmap under the rooms' blend: the surface's land under the rooms (fill_coarse(), ADR 0261)
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}  # FIX.330: a miniature is one terrace; FIX.366: the rooms' offsets from their space's ground, how each space stands
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra = fine_stage(rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels,
                                                                           width, rows, float(heights.get("detail", 1.0)), args.settle, solve["flows"], solved)

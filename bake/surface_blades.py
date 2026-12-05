@@ -337,7 +337,8 @@ def notch_ledges(C, h, ledges, held, label, say):
 CRAG_MOST = 4.0                 # units: the crags' amplitude on the steepest stony land round the rooms
 CRAG_HIGH_MOST = 14.0           # ... and on the high mountains away from them (the Misty Mountains' domes, CRAG_HIGH over the sea)
 CRAG_HIGH = (80.0, 150.0)
-CRAG_SCALES = ((63.0, 0.8), (21.0, 1.0), (9.0, 0.4))   # (wavelength in units, weight)
+CRAG_SCALES = ((63.0, 0.8), (21.0, 1.0))   # (wavelength in units, weight); a 9-unit octave (4.5 points) stood up as needles: dropped
+CRAG_CREST = 0.35               # the ridged noise's crest rounded over this share of its range (ridge()): a knife edge one point wide was a needle
 CRAG_STEEP = (0.25, 0.9)        # the slope (rise a unit) over which the crags grow from a third to whole
 CRAG_CLEAR = (6.0, 16.0)        # units from a room's cells, a walk, the water or a cut over which they come in
 
@@ -358,6 +359,26 @@ def _clear_distance(block, margin):
         grown = circle_extreme(grown.astype(np.float32), 1, True) > 0
         dist = np.where(grown & (dist >= CRAG_CLEAR[1]), k * UNIT, dist)
     return dist
+
+
+def ridge(u, soft=CRAG_CREST):
+    """1 - |u| for u in [-1, 1], its crest at 0 rounded over `soft` (1 at 0, 0 at +-1): sqrt(u^2 + soft^2) - soft, scaled to reach 1 at |u| = 1."""
+    return 1.0 - (np.sqrt(u * u + soft * soft) - soft) / (math.sqrt(1.0 + soft * soft) - soft)
+
+
+def crag_relief(hb, stony, high, fade, x, z):
+    """The crags added to the land `hb` (rows of points): ridged noise (CRAG_SCALES) at world units (x east, z south), its amplitude the stony
+    land's (CRAG_MOST) or the high mountains' (CRAG_HIGH_MOST), a third to whole by the slope, faded off the rooms, walks, water and cuts."""
+    gy, gx = np.gradient(hb, UNIT)
+    # the slope eased over about a cell like the stony weight: read point by point it carried every bump of the land into the crags'
+    # amplitude (a third to whole from one point to the next), and the crags stood up as needles one point wide
+    steep = blur(smoothstep(CRAG_STEEP[0], CRAG_STEEP[1], np.hypot(gx, gy)), 3, passes=2)
+    crag = np.zeros(hb.shape)
+    for k, (wave, weight) in enumerate(CRAG_SCALES):
+        n = value_noise(x / wave + 17.3 + 5.1 * k, z / wave + 3.7 + 2.3 * k)
+        crag += weight * (ridge(2.0 * n - 1.0) ** 2 - 0.42)
+    amp = np.maximum(CRAG_MOST * stony, CRAG_HIGH_MOST * high) * (0.33 + 0.67 * steep) * fade
+    return amp * crag
 
 
 def crag_all(C, h, label, cutbits, held, say, pieces=None):
@@ -409,19 +430,9 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
         # distance (units) to the nearest blocked point, by rings, up to CRAG_CLEAR[1]
         dist = _clear_distance(block, margin)
         fade = smoothstep(CRAG_CLEAR[0], CRAG_CLEAR[1], dist)
-        hb = h[a:b].astype(np.float64)
-        gy, gx = np.gradient(hb, UNIT)
-        # the slope eased over about a cell like the stony weight: read point by point it carried every bump of the land into the crags'
-        # amplitude (a third to whole from one point to the next), and the crags stood up as needles one point wide
-        steep = blur(smoothstep(CRAG_STEEP[0], CRAG_STEEP[1], np.hypot(gx, gy)), 3, passes=2)
         x = east_units(C.box, np.arange(columns))[None, :]
         z = -north_units(C.box, np.arange(a, b))[:, None]
-        crag = np.zeros(hb.shape)
-        for k, (wave, weight) in enumerate(CRAG_SCALES):
-            n = value_noise(x / wave + 17.3 + 5.1 * k, z / wave + 3.7 + 2.3 * k)
-            crag += weight * ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42)
-        amp = np.maximum(CRAG_MOST * stony, CRAG_HIGH_MOST * high_band) * (0.33 + 0.67 * steep) * fade
-        add = (amp * crag)[j0 - a:j1 - a]
+        add = crag_relief(h[a:b].astype(np.float64), stony, high_band, fade, x, z)[j0 - a:j1 - a]
         live = np.abs(add) > 1e-3
         changed += int(live.sum())
         h[j0:j1] = np.where(live, h[j0:j1] + add, h[j0:j1]).astype(h.dtype)

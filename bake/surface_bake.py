@@ -194,75 +194,49 @@ def setup_context(C, inputs):
         C.rivers.append(rec)
 
 
-FILL_MARGIN = 6                 # texels of land round a hole its fill reads (3 cells): a hole's stated reach (fill_coarse())
+FILL_REACH = 12                 # texels (6 cells, the land stage's blend_rooms rings): how far into a hole the land round it carries in
+FILL_KEEP = 0.7 ** 0.5          # ... keeping this much of it a texel further in (the land stage's blend: 0.7 a cell)
 
 
-def coarse_holes(known):
-    """[(first texel (j, i), [(j, i) ...])] of the connected holes (4 ways) of `known`, in row order of their first texel."""
-    unknown = ~known
-    seen = np.zeros(known.shape, bool)
-    H, W = known.shape
-    out = []
-    for j0, i0 in zip(*np.nonzero(unknown)):
-        if seen[j0, i0]:
-            continue
-        seen[j0, i0] = True
-        stack, hole = [(int(j0), int(i0))], []
-        while stack:
-            j, i = stack.pop()
-            hole.append((j, i))
-            for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                y, x = j + dj, i + di
-                if 0 <= y < H and 0 <= x < W and unknown[y, x] and not seen[y, x]:
-                    seen[y, x] = True
-                    stack.append((y, x))
-        out.append(((int(j0), int(i0)), sorted(hole)))
-    return out
-
-
-def hole_window(hole, shape):
-    js = [p[0] for p in hole]
-    is_ = [p[1] for p in hole]
-    return (max(min(js) - FILL_MARGIN, 0), min(max(js) + FILL_MARGIN + 1, shape[0]),
-            max(min(is_) - FILL_MARGIN, 0), min(max(is_) + FILL_MARGIN + 1, shape[1]))
-
-
-def fill_coarse(C, inputs, covers_rooms, pieces=None):
-    """The coarse land with the texels the old blocks mostly cover filled in from their surroundings (pull-push + Laplace): B under the rooms.
-    Each hole (the connected covered texels) is filled on its own window, the hole and FILL_MARGIN texels round it, from what is known
-    there (ADR 0261): a cover's edit changes the holes it meets and no other. With `pieces` each hole is a piece (kind surface_fill_hole,
-    key its first texel) stamped with its window's land and mask, read back when they are the same."""
+def covered_texels(C, covers_rooms):
+    """The coarse texels the rooms' old blocks mostly cover (half of their points or more)."""
     k = FINE // C.texels
     mask = np.zeros((C.rows, C.columns), np.uint8)
     for (i0, i1, j0, j1) in covers_rooms:
         mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
-    cov = mask.reshape(C.rows // k, k, C.columns // k, k).sum(axis=(1, 3), dtype=np.int32) / float(k * k)
-    del mask
-    known = cov < 0.5
+    return mask.reshape(C.rows // k, k, C.columns // k, k).sum(axis=(1, 3), dtype=np.int32) >= (k * k) / 2.0
+
+
+def fill_coarse(C, inputs, covers_rooms):
+    """The coarse land under the rooms' old blocks as the land would be without them (ADR 0261; the user, 2026-12-05: "Just let terrain
+    flow as it would - as all the rooms around do"): the natural land there (the heightmap the land stage started from, inputs["natural"])
+    plus what the land round the hole differs from it by (the rooms' blend, the coast, the areas), carried in from the hole's edge as the
+    land stage's blend carries a room's difference: fading by FILL_KEEP a texel, gone FILL_REACH texels in. A covered texel reads the land
+    within FILL_REACH texels and nothing else, so a room's edit changes the fill within that reach only. Inputs made before the natural
+    land was passed fill from the coarse land itself (no rooms' blocks taken out)."""
+    covered = covered_texels(C, covers_rooms)
     coarse = inputs["coarse"].astype(np.float64)
-    filled = coarse.copy()
-    holes = coarse_holes(known) if known.any() else []
-    stamps = {}
-    for first, hole in holes:
-        y0, y1, x0, x1 = hole_window(hole, known.shape)
-        sub_known = known[y0:y1, x0:x1]
-        key = "%d/%d" % first
-        stamps[key] = hashlib.sha256(repr((VERSION, "fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
-                                     + np.where(sub_known, coarse[y0:y1, x0:x1], 0.0).tobytes()).hexdigest()
-    got = constraint_pieces.take(pieces, constraint_pieces.FILL, stamps)
-    for first, hole in holes:
-        key = "%d/%d" % first
-        hj = np.array([p[0] for p in hole])
-        hi = np.array([p[1] for p in hole])
-        if key in got:
-            filled[hj, hi] = got[key]
-            continue
-        y0, y1, x0, x1 = hole_window(hole, known.shape)
-        sub = inpaint(coarse[y0:y1, x0:x1], known[y0:y1, x0:x1])
-        vals = sub[hj - y0, hi - x0]
-        filled[hj, hi] = vals
-        constraint_pieces.put(pieces, constraint_pieces.FILL, key, stamps[key], vals)
-    return filled.astype(np.float32), int((~known).sum())
+    natural = np.asarray(inputs.get("natural", coarse), np.float64).reshape(coarse.shape)
+    known = ~covered
+    diff = np.where(known, coarse - natural, 0.0)
+    # the difference of the land within reach, weighted toward the nearest (two box blurs: a tent FILL_REACH texels wide each way)
+    r = FILL_REACH // 2
+    weight = box_blur(box_blur(known.astype(np.float64), r), r)
+    carried = box_blur(box_blur(diff, r), r) / np.maximum(weight, 1e-12)
+    # how far in from the hole's edge (texels, 8 ways), up to FILL_REACH
+    depth = np.zeros(coarse.shape)
+    front = known.copy()
+    for ring in range(1, FILL_REACH + 1):
+        p = np.pad(front, 1)
+        grown = np.zeros_like(front)
+        for dj in (0, 1, 2):
+            for di in (0, 1, 2):
+                grown |= p[dj:dj + front.shape[0], di:di + front.shape[1]]
+        depth[grown & ~front] = ring
+        front = grown
+    fade = np.where(front, FILL_KEEP ** np.maximum(depth - 1, 0), 0.0)
+    filled = np.where(covered, natural + np.where(weight > 1e-9, carried, 0.0) * fade, coarse)
+    return filled.astype(np.float32), int(covered.sum())
 
 
 def t_cells(C, rooms):
@@ -312,6 +286,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     laps = CpuLaps()                # the parts' CPU (their cores in the clock line; FEAT.223 measure)
     t = began = time.time()
     C = ctx.fork_context()
+    C.install({})                           # (a build starts from nothing: no state of an earlier build or pass is carried into this one)
     setup_context(C, inputs)
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
@@ -327,7 +302,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     # the floor of each cover's room (a deathtrap's own floor means nothing: none): the fin clamp never digs under the floors of a point's rooms
     C.cover_floor = [float(inputs["info"][i]["floor"]) if i in rooms else -np.inf
                      for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
-    filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
+    filled, n_unknown = fill_coarse(C, inputs, covers)
     C.up_land = Upsampler(C.box, filled, C.texels)
     C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
     # the mountains' field (bake/mountain.py), made by the fine stage; None for inputs made before it (the old crests)
