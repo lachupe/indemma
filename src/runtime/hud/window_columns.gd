@@ -32,6 +32,14 @@ var column_least: float = 0.0:
 			column_least = value
 			update_minimum_size()
 			queue_sort()
+## The least width of one column where there are two or more (below 0: column_least). A window whose one column fills
+## its page (the Settings window's rows) gives narrower columns side by side.
+var many_least: float = -1.0:
+	set(value):
+		if not is_equal_approx(value, many_least):
+			many_least = value
+			update_minimum_size()
+			queue_sort()
 ## The gap between two columns, and between two sections of one column.
 var gap: float = float(HudStyle.GAP_COLUMN)
 var gap_rows: float = float(HudStyle.GAP_GROUP)
@@ -76,12 +84,12 @@ func width_for(count: int) -> float:
 	var parts: Array[Array] = split(count)
 	var wide: float = gap * maxi(parts.size() - 1, 0)
 	for part: Array in parts:
-		wide += part_width(part)
+		wide += part_width(part, parts.size())
 	return wide
 
-## A column's least width: its widest section, at least column_least.
-func part_width(part: Array) -> float:
-	var widest: float = column_least
+## A column's least width among `count`: its widest section, at least column_least (many_least where two or more).
+func part_width(part: Array, count: int) -> float:
+	var widest: float = many_least if count > 1 and many_least >= 0.0 else column_least
 	for section: Control in part:
 		widest = maxf(widest, section.get_combined_minimum_size().x)
 	return ceilf(widest)
@@ -163,7 +171,7 @@ func _notification(what: int) -> void:
 	var extra: float = floorf(maxf(size.x - width_for(count), 0.0) / float(maxi(count, 1)))
 	var x: float = 0.0
 	for part: Array in parts:
-		var width: float = part_width(part) + extra
+		var width: float = part_width(part, count) + extra
 		var y: float = 0.0
 		for section: Control in part:
 			var tall: float = section.get_combined_minimum_size().y

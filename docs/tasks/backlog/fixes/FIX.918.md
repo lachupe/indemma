@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/ui-fit-918"
 ---
 
 # FIX.918 — Profile editor: sections still need scrolling on the user's Windows screen; the form must fit any window down to the minimum size
@@ -47,3 +49,15 @@ Implemented: nothing
 Validation: none
 Next action: the game's minimum window size and the Windows logical size at common scalings; then the layout rule
 Blockers / unverified: the user's screen size and scaling
+
+Slice 1 (2026-12-05, branch fix/ui-fit-918): the shared cause: WindowPlace gave a window at most its class's preferred
+width whatever the room, and a window too tall had its scrolling body shortened (fit_bodies()); its content stood in one
+column, so the width could not help; the profile form had its own scroll and height rule (FittedScroll). Now one rule:
+WindowColumns (a window's sections in columns) and WindowColumns.spread() (one column more while the window is taller
+than its room and the room's width holds one more), called by WindowPlace.fit_to()/fill() before any body is shortened
+and by the Settings window for its pages. Changed: the profile form (stage / identity / Discovery and start /
+portraits; FittedScroll deleted; the stage small in a room shorter than 1.75 large stages), the Graphics dialog's
+groups, the Settings pages' groups. Every other window already stands whole without a scroll at the four sizes (no
+change needed). The game sets no least window size: the stretch keeps the logical room at least 1280x800. Check:
+tests/window_room_smoke.gd (every window at 1280x800, 1280x720, 1536x864, 1920x1080). Fact ui.window_fits.
+Pictures: <storage>/ui-fit-918/before|after/*.png.

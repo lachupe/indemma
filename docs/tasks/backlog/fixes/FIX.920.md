@@ -6,6 +6,8 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/ui-fit-918"
 ---
 
 # FIX.920 — The bug-report window opens behind other dialogs (and tell and other windows will too): one rule for which window comes to the front
@@ -39,3 +41,9 @@ Implemented: nothing
 Validation: none
 Next action: look at the picture and reproduce
 Blockers / unverified: none
+
+Slice 1 (2026-12-05, branch fix/ui-fit-918): the cause: windows were drawn in the order Hud.add_popup() took them in;
+showing one never reordered the window layer (only the prompt field moved itself). DialogStack.raise() is now the one
+owner: the newest for Close dialog and drawn last on the window layer; DialogStack.join()'s show, WindowPlace.take()'s
+show, the sheet's show and PromptField.come_forward() call it. Check: tests/window_front_smoke.gd (every window kind
+opened over the others, the prompt over all). Fact ui.window_front.

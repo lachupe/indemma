@@ -47,6 +47,9 @@ const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
+## The least width a row leaves its words (FIX.918: a column of groups side by side is no narrower than its rows' words
+## at this, the control column and the key).
+const WORDS_LEAST: float = 130.0
 const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
 ## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
@@ -235,6 +238,8 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	# 2026-12-03 verdict: the controls jumped 72 px sideways between pages with keys and pages without).
 	made.key.visible = true
 	made.line.add_child(made.key)
+	# Its words keep WORDS_LEAST beside the control and key columns, however narrow its column (FIX.918).
+	made.custom_minimum_size.x = WORDS_LEAST + CONTROL_WIDTH + KEY_WIDTH + 2.0 * HudStyle.GAP
 	made.extra.name = "More"
 	made.extra.add_theme_constant_override("h_separation", HudStyle.GAP)
 	made.extra.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
@@ -386,9 +391,10 @@ func fit_rows(width: float) -> void:
 			pages[tab].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			pages[tab].custom_minimum_size.x = column
 		elif _boxes.get(tab) is WindowColumns:
-			# Every column the rows' one width, however many there are: the words wrap alike whatever the count
-			# (a narrower column wraps them taller, and the count chosen at it would hold itself).
+			# One column: the rows' one width (every page's control column at one x); side by side, as narrow as the
+			# rows allow (WORDS_LEAST words beside the control column).
 			(_boxes[tab] as WindowColumns).column_least = column
+			(_boxes[tab] as WindowColumns).many_least = 0.0
 
 ## The height the window wants: its head and navigation, and its tallest page.
 func wanted_height() -> float:

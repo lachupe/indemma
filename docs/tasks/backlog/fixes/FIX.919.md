@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/ui-fit-918"
 ---
 
 # FIX.919 — A map request held for the data collection question is sent without the picture question after the player joins
@@ -53,3 +55,7 @@ Implemented: nothing
 Validation: none
 Next action: take the view in queue_request() for held requests and route them through the picture path on joining
 Blockers / unverified: none
+
+Slice 1 (2026-12-05, branch fix/ui-fit-918): FindsShare.new_entry() takes the view when the request is typed, held or
+not; route() is the one path (never / always / ask); set_joined() routes the held entries; the held-only file_request
+deleted. Check: request_picture_smoke check_held (ask: the question on Join, the picture as typed; never: no grab).
