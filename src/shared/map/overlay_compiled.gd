@@ -199,9 +199,9 @@ static func _ranks_before(a: String, b: String) -> bool:
 static func _rank(key: String) -> int:
 	if key.contains(RoomKey.SERVER_PREFIX):
 		return 3
-	if key.contains(MapCatalogue.FINGERPRINT_PREFIX):
+	if key.contains(RoomKey.LINEAGE_PREFIX):
 		return 2
-	if key.contains(MapCatalogue.LOCAL_PREFIX):
+	if key.contains(RoomKey.LOCAL_PREFIX):
 		return 1
 	return 0
 
@@ -214,23 +214,23 @@ static func bound_id(group: String, key: String, catalogue: MapCatalogue) -> Str
 		return SpaceIds.bound_space_id(key, catalogue)
 	return key
 
-## The keys a layer names that this map cannot place, by layer file: {file: {"mume": n, "fp": n, "local": n, "spaces": n,
-## "keys": [..]}}. A `mume:` key the map lacks, an `fp:` or `local:` key that names no room here (a `local:<hash>:<id>`
-## of another export stops applying after any map edit), and a space whose id still holds an `fp:` or `local:` key.
+## The keys a layer names that this map cannot place, by layer file: {file: {"mume": n, "mm": n, "local": n, "old": n,
+## "spaces": n, "keys": [..]}}. A `mume:` key the map lacks, an `mm:` key that names no room here, a `local:` key, any
+## other stored form (the retired ones name no room, ADR 0255), and a space whose id still holds a stored key.
 ## Kept, never dropped (a map that has them reads them); counted so that the compile says so.
 static func note_unplaced(unplaced: Dictionary, path: String, candidate: Dictionary) -> void:
-	var counts: Dictionary = {"mume": 0, "fp": 0, "local": 0, "spaces": 0, "keys": []}
+	var counts: Dictionary = {"mume": 0, "mm": 0, "local": 0, "old": 0, "spaces": 0, "keys": []}
 	for key: Variant in candidate.get("rooms", {}):
 		var text: String = str(key)
-		var kind: String = "mume" if text.begins_with(RoomKey.SERVER_PREFIX) else "fp" if text.begins_with(MapCatalogue.FINGERPRINT_PREFIX) \
-			else "local" if text.begins_with(MapCatalogue.LOCAL_PREFIX) else ""
+		var kind: String = "mume" if text.begins_with(RoomKey.SERVER_PREFIX) else "mm" if text.begins_with(RoomKey.LINEAGE_PREFIX) \
+			else "local" if text.begins_with(RoomKey.LOCAL_PREFIX) else "old" if SpaceIds.stored_key(text) else ""
 		if kind.is_empty():
 			continue
 		counts[kind] = int(counts[kind]) + 1
 		(counts["keys"] as Array).append(text)
 	for key: Variant in candidate.get("spaces", {}):
 		var text: String = str(key)
-		if text.contains(MapCatalogue.FINGERPRINT_PREFIX) or text.contains(MapCatalogue.LOCAL_PREFIX):
+		if text.contains(RoomKey.LINEAGE_PREFIX) or text.contains(RoomKey.LOCAL_PREFIX):
 			counts["spaces"] = int(counts["spaces"]) + 1
 			(counts["keys"] as Array).append(text)
 	if not (counts["keys"] as Array).is_empty():

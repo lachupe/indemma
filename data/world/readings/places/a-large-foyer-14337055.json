@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "a-large-foyer-14337055",
  "space": "space:a-large-foyer-3",
- "bundle_hash": "f474bba46061",
+ "bundle_hash": "63e04dff2e43",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned log meeting hall of Elves and Dwarves in Eregion: a hidden door from the forest opens into a foyer and a ruined feasting hall, behind which a kitchen is dug into the hill. Steep steps under a hidden trapdoor lead down to a stone-walled cellar, and from there a concealed stone-lined tunnel runs south to a passage with a secret vault behind a tapestry and a hidden slab up into a thick clump of trees by the Redhorn Way.",
@@ -45,7 +45,7 @@
    "quote": "surrounded on all sides by the cool"
   },
   {
-   "key": "fp:361ddd7ce47a",
+   "key": "mm:15002",
    "name": "A Concealed Tunnel",
    "setting": "under_rock",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "an underground refuge for the Noldor Elves"
   },
   {
-   "key": "fp:4a6e95fd9bb1",
+   "key": "mm:15001",
    "name": "A Concealed Passage",
    "setting": "under_rock",
    "made": "built",
@@ -63,7 +63,7 @@
    "quote": "Walking further along the dim passage"
   },
   {
-   "key": "fp:9d58611a34b5",
+   "key": "mm:15000",
    "name": "A Secret Vault",
    "setting": "under_rock",
    "made": "built",
@@ -102,7 +102,7 @@
    "what": "a hidden door in the log hall's wall facing the forest"
   },
   {
-   "room": "fp:4a6e95fd9bb1",
+   "room": "mm:15001",
    "exit": "up",
    "to": "A Thick Clump of Trees",
    "what": "a hidden stone slab overhead, coming up in dense forest by the Redhorn Way"

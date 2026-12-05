@@ -1,0 +1,152 @@
+"""The ingest (bake/ingest.py, option A, ADR 0256): a made-up map's `room` and `exit` pieces are the map as written (the source the XML is
+written from is the independent dump: flags in order, `unknown` and NO_EXIT exits, several targets, a door name, a target off the map);
+cells, the two loaders' records and the layers' entries; a second ingest of the same inputs changes nothing; the people step's
+declared inputs are what it reads.
+
+    python3 -m unittest tests.test_ingest
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from xml.sax.saxutils import escape, quoteattr
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from bake import folk, ingest  # noqa: E402
+from bake.store import Store  # noqa: E402
+
+# The made-up map as written: (map id, server id, name, (x, y, z), text children [(tag, text)], exits [(dir, [to], [exitflag],
+# [doorflag], doorname)]). Server id "" is a room MUME gave none (keyed mm:<id>).
+ROOMS = [
+    (1, "9001", "A Gate", (0, 0, 0), [("area", "Testland"), ("terrain", "CITY"), ("light", "LIT"), ("mobflag", "SHOP"),
+                                       ("mobflag", "RENT"), ("description", "A gate.\nOld.\n")],
+     [("north", ["2"], ["DOOR", "EXIT"], ["HIDDEN"], "gate"), ("east", ["3", "2"], [], [], None),
+      ("west", ["77"], ["NO_EXIT"], [], None), ("unknown", ["2"], [], [], None)]),
+    (2, "9002", "A Yard", (0, 1, 0), [("area", "Testland"), ("terrain", "FIELD"), ("note", "x")],
+     [("south", ["1"], ["DOOR"], [], "gate"), ("up", [], ["NO_EXIT"], [], None)]),
+    (3, "", "A Shed", (1, 0, 0), [("terrain", "INDOORS"), ("contents", "A box.")], [("west", ["1"], ["CLIMB", "EXIT"], [], None)]),
+    (4, "9004", "Also A Yard", (0, 1, 0), [("area", "Testland"), ("terrain", "FIELD")], []),
+]
+
+
+def xml(rooms=ROOMS):
+    out = ['<?xml version="1.0" encoding="UTF-8"?>', '<map type="mmapper2xml" version="1.0.0">']
+    for rid, server, name, (x, y, z), children, exits in rooms:
+        out.append('    <room id="%d"%s name=%s fingerprint="f%d">' % (rid, ' server_id="%s"' % server if server else "", quoteattr(name), rid))
+        out.append('        <coord x="%d" y="%d" z="%d"/>' % (x, y, z))
+        for tag, text in children:
+            out.append("        <%s>%s</%s>" % (tag, escape(text), tag))
+        for d, to, flags, dflags, door in exits:
+            out.append('        <exit dir="%s"%s>' % (d, " doorname=%s" % quoteattr(door) if door else ""))
+            out += ["            <to>%s</to>" % t for t in to]
+            out += ["            <exitflag>%s</exitflag>" % f for f in flags]
+            out += ["            <doorflag>%s</doorflag>" % f for f in dflags]
+            out.append("        </exit>")
+        out.append("    </room>")
+    out.append("</map>")
+    return "\n".join(out) + "\n"
+
+
+def key_of(rid):
+    server = {r[0]: r[1] for r in ROOMS}[rid]
+    return "mume:" + server if server else "mm:%d" % rid
+
+
+def expected():
+    """The room and exit pieces straight from ROOMS."""
+    rooms, exits = {}, {}
+    on_map = {r[0] for r in ROOMS}
+    for rid, server, name, (x, y, z), children, ways in ROOMS:
+        row = {"map_id": rid, "server_id": server, "name": name, "x": x, "y": y, "z": z, "@fingerprint": "f%d" % rid}
+        more = {}
+        for tag, text in children:
+            if tag in ("area", "terrain", "description", "contents", "note") and tag not in row:
+                row[tag] = text
+            else:
+                more.setdefault(tag, []).append(text)
+        if more:
+            row["more"] = more
+        rooms[key_of(rid)] = row
+        n = {}
+        for d, to, flags, dflags, door in ways:
+            k = "%s:%s:%d" % (key_of(rid), d, n.get(d, 0))
+            n[d] = n.get(d, 0) + 1
+            exits[k] = {"to": [key_of(int(t)) if int(t) in on_map else "map:" + t for t in to], "flags": flags, "door_flags": dflags,
+                        "door_name": door}
+    return rooms, exits
+
+
+class Ingest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.map = os.path.join(self.tmp.name, "map.xml")
+        with open(self.map, "w", encoding="utf-8") as handle:
+            handle.write(xml())
+        self.project = os.path.join(self.tmp.name, "project")
+        os.makedirs(os.path.join(self.project, "data", "overlays"))
+        self.readings = os.path.join(self.tmp.name, "readings")
+        os.makedirs(self.readings)
+        with open(os.path.join(self.readings, "r.jsonl"), "w") as handle:
+            handle.write(json.dumps({"key": "mume:9001", "verdicts": {"elevation": ["high", "stated", "x"]}}) + "\n")
+        self.layer({"data/overlays/place_culture.json": {"_doc": "skipped", "rooms": {"mume:9001": {"culture": "elven"}}},
+                    "data/overlays/found.json": {"spaces": {"space:a": {"rooms": ["mume:9001"]}}, "bake": {"not": "read"}},
+                    "data/overlays/regions.json": {"areas": {"Testland": {"culture": "mannish"}}, "list": [1, 2], "schema": 1}})
+        self.store = Store(os.path.join(self.tmp.name, "pieces.sqlite"))
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def layer(self, docs):
+        for rel, doc in docs.items():
+            with open(os.path.join(self.project, rel), "w") as handle:
+                json.dump(doc, handle)
+
+    def ingest(self):
+        with self.store.tx() as tx:
+            got = ingest.ingest(tx, self.map, self.readings, self.project, say=lambda *_: None)
+            pieces = {kind: tx.all(kind) for kind in ("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry")}
+        return got, pieces
+
+    def test_rooms_and_exits_are_the_map_as_written(self):
+        _got, pieces = self.ingest()
+        rooms, exits = expected()
+        self.assertEqual(pieces["room"], rooms)
+        self.assertEqual(pieces["exit"], exits)
+        self.assertEqual(pieces["cell"], {"0,0,0": ["mume:9001"], "0,1,0": ["mume:9002", "mume:9004"], "1,0,0": ["mm:3"]})
+
+    def test_the_loaders_records_and_the_layers(self):
+        got, pieces = self.ingest()
+        self.assertEqual(set(pieces["room.rr"]), set(got.keys.values()))
+        self.assertEqual(pieces["room.rr"]["mume:9001"]["id"], 1)
+        self.assertEqual(pieces["room.rr"]["mume:9001"]["xf"]["n"], {"DOOR", "EXIT"}, "a set survives the store")
+        self.assertEqual({k: v for k, v in pieces["room.pm"]["mm:3"].items() if k != "id"}, got.mm_pm[3])
+        self.assertEqual(set(pieces["reading"]), {"mume:9001"})
+        self.assertEqual(pieces["entry"], {
+            "data/overlays/place_culture.json#rooms#mume:9001": {"culture": "elven"},
+            "data/overlays/found.json#spaces#space:a": {"rooms": ["mume:9001"]},
+            "data/overlays/regions.json#areas#Testland": {"culture": "mannish"},
+            "data/overlays/regions.json#list##00000": 1, "data/overlays/regions.json#list##00001": 2,
+            "data/overlays/regions.json#schema#=": 1})
+
+    def test_the_same_inputs_again_change_nothing_and_an_edit_changes_its_pieces(self):
+        self.ingest()
+        got, _ = self.ingest()
+        self.assertEqual(got.changed, [])
+        moved = [list(r) for r in ROOMS]
+        moved[2][3] = (2, 0, 0)
+        with open(self.map, "w", encoding="utf-8") as handle:
+            handle.write(xml([tuple(r) for r in moved]))
+        got, _ = self.ingest()
+        self.assertEqual(sorted(got.changed), [("cell", "1,0,0"), ("cell", "2,0,0"), ("room", "mm:3"), ("room.pm", "mm:3"),
+                                               ("room.rr", "mm:3")])
+
+    def test_the_declared_layers_are_what_the_people_step_reads(self):
+        self.assertEqual([rel for rel in ingest.LAYERS if rel != ingest.FOUND], list(folk.INPUTS))
+        self.assertEqual(ingest.LAYERS[ingest.FOUND], ("spaces",), "hand_space_rooms() reads found.json's spaces")
+
+
+if __name__ == "__main__":
+    unittest.main()

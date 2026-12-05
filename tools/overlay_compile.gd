@@ -41,10 +41,10 @@ func run() -> void:
 	files.sort()
 	for file: Variant in files:
 		var counts: Dictionary = whole.unplaced[file]
-		print("  %-30s mume %5d  fp %5d  local %5d  spaces %5d" % [file, counts["mume"], counts["fp"], counts["local"], counts["spaces"]])
+		print("  %-30s mume %5d  mm %5d  local %5d  old %5d  spaces %5d" % [file, counts["mume"], counts["mm"], counts["local"], counts["old"], counts["spaces"]])
 		if HeadlessWorld.flag("keys") or int(counts["local"]) > 0:
 			for key: Variant in counts["keys"]:
-				if HeadlessWorld.flag("keys") or str(key).begins_with(MapCatalogue.LOCAL_PREFIX):
+				if HeadlessWorld.flag("keys") or str(key).begins_with(RoomKey.LOCAL_PREFIX):
 					print("      %s" % key)
 	var release: String = HeadlessWorld.argument("release")
 	if not release.is_empty():

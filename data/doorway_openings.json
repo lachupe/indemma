@@ -1,0 +1,101 @@
+{
+ "by": "tools/doorway_openings.py: measured on each doorway piece's model (FIX.922)",
+ "openings": {
+  "cavekit/gate": {
+   "depth": 1.4,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.7
+  },
+  "cavekit/gate-rock": {
+   "depth": 2.45,
+   "height": 3.65,
+   "shape": "arch",
+   "width": 2.0
+  },
+  "dungeonkit/gate": {
+   "depth": 1.4,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.7
+  },
+  "props/meshy-desolation-models/Ruin_Doorway_Mannish": {
+   "depth": 1.4,
+   "height": 3.55,
+   "shape": "arch",
+   "width": 1.3
+  },
+  "wallkits/dwarven/gate": {
+   "depth": 1.4,
+   "height": 3.05,
+   "shape": "arch",
+   "width": 1.5
+  },
+  "wallkits/dwarven/gate-ruined": {
+   "depth": 2.69,
+   "height": 3.0,
+   "shape": "arch",
+   "width": 1.45
+  },
+  "wallkits/dwarven_defiled/gate": {
+   "depth": 2.1,
+   "height": 3.2,
+   "shape": "arch",
+   "width": 1.6
+  },
+  "wallkits/elven/gate": {
+   "depth": 1.4,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "wallkits/elven/gate-open": {
+   "depth": 1.4,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 1.7
+  },
+  "wallkits/elven_ruined/gate": {
+   "depth": 1.15,
+   "height": 3.45,
+   "shape": "arch",
+   "width": 1.9
+  },
+  "wallkits/mannish/gate": {
+   "depth": 1.4,
+   "height": 3.4,
+   "shape": "arch",
+   "width": 2.75
+  },
+  "wallkits/numenorean/gate": {
+   "depth": 1.4,
+   "height": 2.6,
+   "shape": "square",
+   "width": 1.1
+  },
+  "wallkits/orcish/gate": {
+   "depth": 2.1,
+   "height": 2.9,
+   "shape": "arch",
+   "width": 1.6
+  },
+  "wallkits/rough/gate": {
+   "depth": 0.68,
+   "height": 3.15,
+   "shape": "square",
+   "width": 2.1
+  },
+  "wallkits/timber/gate": {
+   "depth": 1.4,
+   "height": 3.5,
+   "shape": "square",
+   "width": 2.95
+  },
+  "wallkits/troll/gate": {
+   "depth": 2.76,
+   "height": 3.1,
+   "shape": "square",
+   "width": 1.6
+  }
+ }
+}

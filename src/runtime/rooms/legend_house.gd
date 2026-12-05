@@ -75,7 +75,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var plane: Vector3 = normal * Grid.SIZE * 0.5
 		var door: bool = side == door_side
-		for segment: Dictionary in CaveKit.segments(door, door, false, family):
+		for segment: Dictionary in CaveKit.segments(door, "gate" if door else ""):
 			if bool(segment.get("single", false)):
 				continue
 			var mesh: Mesh = CaveKit.mesh(str(segment["piece"]), family, kit, "%s:%d:%s" % [entrance, side, str(segment["offset"])])

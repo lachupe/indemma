@@ -372,13 +372,13 @@
  },
  {
   "item": "U039",
-  "from": "fp:984d0b49ba16",
+  "from": "mm:38539",
   "exit": "up",
-  "to": "fp:33be5cd23c28",
+  "to": "mm:38541",
   "fix": "Put The Deeps of Moria under A Natural Shaft (game 107,-207.125) instead of 7 cells east at (114,-208), and at least two storeys below it rather than one (z -12 to about -16 in the game's numbers); its two fp neighbours and Secluded Burrow (the unstackable block) come along.",
   "moves": [
    {
-    "room": "fp:984d0b49ba16",
+    "room": "mm:38539",
     "name": "The Deeps of Moria",
     "pandora_from": null,
     "pandora_to": null,
@@ -398,7 +398,7 @@
   "check": "Moving the block with it took Secluded Burrow from under The Deep Shaft (U034: over, then 7.1 cells aside). Now only The Deeps of Moria moves; its east way to the other Deeps room stretches and climbs a storey.",
   "moves_as_written": [
    {
-    "room": "fp:984d0b49ba16",
+    "room": "mm:38539",
     "name": "The Deeps of Moria",
     "pandora_from": null,
     "pandora_to": null,
@@ -414,7 +414,7 @@
     ]
    },
    {
-    "room": "fp:d4dfa5fb5259",
+    "room": "mm:38540",
     "name": "The Deeps of Moria",
     "pandora_from": null,
     "pandora_to": null,
@@ -786,7 +786,7 @@
  },
  {
   "item": "U074",
-  "from": "fp:d8c51b869bbd",
+  "from": "mm:37776",
   "exit": "up",
   "to": "mume:3854666",
   "fix": "Lower Narrow Crack from Pandora (319,-80.5,-79) to z -80, half a storey over Bend in the road (-81); its way to Peak in the Passage climbs half a storey more, like Narrow Passageway's.",
@@ -1693,13 +1693,13 @@
  },
  {
   "item": "U013",
-  "from": "fp:7cc32e0fe505",
+  "from": "mm:38111",
   "exit": "up",
   "to": "mume:10166862",
   "fix": "Raise Tiny Cell from Pandora (296,-64.5,-106) to -105, half a storey under Blocked Stairwell (-104); it has no other way, so nothing else moves.",
   "moves": [
    {
-    "room": "fp:7cc32e0fe505",
+    "room": "mm:38111",
     "name": "Tiny Cell",
     "pandora_from": [
      296.0,

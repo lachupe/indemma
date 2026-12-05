@@ -9,7 +9,7 @@
  "kind": "forest and keep",
  "rooms": [
   {
-   "key": "fp:5fe414d3992a",
+   "key": "mm:102786",
    "name": "A Twisted Forest",
    "setting": "ravine",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "The desolate landscape is open to the eye"
   },
   {
-   "key": "fp:bba13ca41a18",
+   "key": "mm:102784",
    "name": "A Black Lake",
    "setting": "water",
    "made": "natural",
@@ -54,7 +54,7 @@
    "quote": "span the opening between the black walls"
   },
   {
-   "key": "fp:91992d6a77a0",
+   "key": "mm:102782",
    "name": "A Black Stream",
    "setting": "water",
    "made": "natural",
@@ -117,7 +117,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:c0a28545990a",
+   "key": "mm:102845",
    "name": "A Stagnant Creek",
    "setting": "water",
    "made": "natural",
@@ -279,7 +279,7 @@
    "quote": "a tapestry hanging on the northern wall"
   },
   {
-   "key": "fp:6ac3a62a34b3",
+   "key": "mm:102852",
    "name": "Dank Dungeon",
    "setting": "under_rock",
    "made": "hewn",
@@ -315,7 +315,7 @@
    "quote": "Shedding paint on the walls reveals porous limestone"
   },
   {
-   "key": "fp:d5becb603761",
+   "key": "mm:102834",
    "name": "Guard Chamber",
    "setting": "indoors",
    "made": "built",
@@ -423,7 +423,7 @@
    "quote": "The roof is shaped like a dome"
   },
   {
-   "key": "fp:677eb5f23360",
+   "key": "mm:103005",
    "name": "Guard Chamber",
    "setting": "indoors",
    "made": "built",
@@ -497,7 +497,7 @@
  ],
  "ways": [
   {
-   "from": "fp:6ac3a62a34b3",
+   "from": "mm:102852",
    "exit": "up",
    "to": "mume:7358984",
    "run": "over",
@@ -521,7 +521,7 @@
   {
    "from": "mume:14141783",
    "exit": "west",
-   "to": "fp:91992d6a77a0",
+   "to": "mm:102782",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -532,7 +532,7 @@
   {
    "from": "mume:3150775",
    "exit": "east",
-   "to": "fp:91992d6a77a0",
+   "to": "mm:102782",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -541,7 +541,7 @@
    "quote": "gives way in the east with a sharp drop"
   },
   {
-   "from": "fp:91992d6a77a0",
+   "from": "mm:102782",
    "exit": "north",
    "to": "mume:5931738",
    "run": "along",

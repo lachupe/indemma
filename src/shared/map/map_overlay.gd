@@ -21,20 +21,17 @@ extends RefCounted
 # Rooms are keyed by MUME's own room id, as `mume:<server id>`, wherever the game supplied
 # one. That id survives a reimport and means the same room in another map, so a file
 # curated against one export reads correctly against the next. A room the game gave no id --
-# 2,611 of adra.xml's -- is keyed by its fingerprint, `fp:<twelve hex>`, a hash of its name,
-# description, terrain, exits and the names of the rooms they lead to
-# (MapCatalogue.room_fingerprint()), which a re-export that numbers the rooms afresh keeps too.
-# The few rooms alike to another even with their neighbours' descriptions counted are keyed
-# `local:<export's hash>:<map id>`, which names them only in that export. The map file's own
+# 958 of the map's -- is keyed by its MMapper id, `mm:<map id>` (ADR 0255: never by its content or the map file's
+# hash), which holds within the map's lineage (MMapper keeps a room's id across saves). The map file's own
 # id is still read as a key -- it is the number the explorer shows beside a room, and older
 # files and tools write it -- and such an entry may record the `server_id` it was written
 # against, so that a reimport which renumbers it is reported rather than silently applied to
 # the wrong room. In memory every room is under its map-file id, which is what the rest of the
 # renderer speaks; the translation happens when a file is read and again when one is written,
-# so a file read with map ids is written with fingerprints, and a `mume:` or `fp:` room this
+# so a file read with map ids is written with `mume:`/`mm:` keys, and a `mume:` or `mm:` room this
 # map does not contain is kept as it is, for a map that does. The same goes for the rooms a
 # space names, its anchor and seed, and a space's id or a position's frame that embeds a room's
-# key (`house:2447` in memory is `house:fp:...` in the file).
+# key (`house:2447` in memory is `house:mm:2447` or `house:mume:...` in the file).
 #
 # Multiple files may be layered (base, then world, then local edits); later files override
 # earlier ones per field. The last of them is the one being edited. Saving writes only what

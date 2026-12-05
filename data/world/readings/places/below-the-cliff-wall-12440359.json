@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "below-the-cliff-wall-12440359",
  "space": "space:below-the-cliff-wall",
- "bundle_hash": "6e33a109b239",
+ "bundle_hash": "38d09aaa7d39",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A narrow ledge, just above the water and washed by waves, at the foot of the sheer cliff where the Anduin bends, a landing for a small boat. A hidden cracked wall on its east side opens into a narrow, half-flooded grotto carved by the river, its ceiling hung with stalactites, from which a flooded passage leads down under the water.",
@@ -18,7 +18,7 @@
    "quote": "A narrow ledge juts out of the high"
   },
   {
-   "key": "fp:f0eabdcabe72",
+   "key": "mm:17155",
    "name": "Half-flooded Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -50,7 +50,7 @@
    "what": "the river's bend beside the ledge, a boat's landing"
   },
   {
-   "room": "fp:f0eabdcabe72",
+   "room": "mm:17155",
    "exit": "down",
    "to": "An Underwater Passage",
    "what": "a flooded natural passage under the grotto's water"

@@ -6,7 +6,7 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "fp:2a7dbcee50d3": {
+  "mm:16506": {
    "climb": {
     "evidence": "reading (tools/readings_climbs.py, FIX.125): A Rock Ledge up to On a Broken Ledge; grade ++ stated \"follow either upwards to a damaged\"; climb stated \"follow either upwards to a damaged\"",
     "kind": "path",

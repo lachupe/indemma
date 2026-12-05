@@ -583,7 +583,7 @@ def exits_of(map_path):
     sys.path.insert(0, HERE)
     import pandora_match as pm
     mm = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, 'sha256'))
+    keys = pm.overlay_keys(mm)
     full = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
     return {keys[i]: {full[d]: keys[t[0]] for d, t in room['exs'].items() if d in full and len(t) == 1 and t[0] in keys}
             for i, room in mm.items()}

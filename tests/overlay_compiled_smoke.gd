@@ -98,7 +98,7 @@ func run() -> void:
 	for file: Variant in second.unplaced:
 		var counts: Dictionary = second.unplaced[file]
 		var keys: Array = counts["keys"]
-		check_eq(int(counts["mume"]) + int(counts["fp"]) + int(counts["local"]) + int(counts["spaces"]), keys.size(),
+		check_eq(int(counts["mume"]) + int(counts["mm"]) + int(counts["local"]) + int(counts["old"]) + int(counts["spaces"]), keys.size(),
 			"%s: the counts add up to its keys" % file)
 		for key: Variant in keys:
 			if map.rooms.has(str(key)):

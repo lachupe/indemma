@@ -18,6 +18,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.823](docs/tasks/backlog/fixes/FIX.823.md) ADR 0223 slice 1: native crash guards: a catch-all on every MumeCoreGodot method, MCCP's throw and… (needs-verification, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (needs-verification, P0)
+- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
 
@@ -72,9 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
 - [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
 - [MAPEDIT.1346](docs/tasks/backlog/mapedits/MAPEDIT.1346.md) The door is a flying black square piece of unknown material. Rocks are too small. place them in THIS (open, P1)
-- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
-- … 16 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 17 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 2875 records; blocked=7; done=1379; needs-decision=8; needs-review=6; needs-verification=116; open=1184; parked=16; superseded=159.
+Accounting: 2879 records; blocked=7; done=1380; needs-decision=8; needs-review=6; needs-verification=117; open=1186; parked=16; superseded=159.

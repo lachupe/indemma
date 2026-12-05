@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "an-old-farmhouse-6918337",
  "space": "space:an-old-farmhouse",
- "bundle_hash": "d7f379215253",
+ "bundle_hash": "9eb5cb889158",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A shabby rustic farmhouse north of a farm yard: a ground-floor living room with a farmer, a trapdoor (the rotten board) down to an earth-floored storage cellar full of rats, and a way up to the upper floor, where a long hallway leads to the master bedroom and a child's bedroom, and a hidden ladder climbs to a low, dusty attic under the roof.",
@@ -36,7 +36,7 @@
    "quote": "floor is made of hard-packed earth"
   },
   {
-   "key": "fp:b14e857ba4f0",
+   "key": "mm:17925",
    "name": "Master Bedroom",
    "setting": "indoors",
    "made": "built",

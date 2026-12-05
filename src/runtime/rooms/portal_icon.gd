@@ -610,8 +610,8 @@ func build_house(across: float, deep: float, look: Dictionary) -> void:
 ## A door in a wall: a stretch of dressed stone across the front of the footprint with the kit's
 ## arch in it and a door in the arch.
 func build_door(across: float, deep: float, look: Dictionary) -> void:
-	var z: float = -deep * 0.5 + CaveKit.GATE_HALF_DEPTH
-	for segment: Dictionary in CaveKit.segments(true, true):
+	var z: float = -deep * 0.5 + WayOpening.clear("dungeonkit/gate").z
+	for segment: Dictionary in CaveKit.segments(true, "gate"):
 		var piece: String = str(segment["piece"])
 		var mesh: Mesh = CaveKit.mesh(piece, "worked")
 		if mesh == null:

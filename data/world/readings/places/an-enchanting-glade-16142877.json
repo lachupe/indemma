@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "an-enchanting-glade-16142877",
  "space": "space:an-enchanting-glade",
- "bundle_hash": "2490ef2f57e9",
+ "bundle_hash": "ec50edee986d",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A hidden glade behind a screen of greenery north of the Rolling Forestland: an open, mellyrn-ringed glade with a polished stump table, then a path north past the foot of a great old mallorn and under silver boughs to a closed, circular forest glen. From the foot of the venerable mallorn one climbs high up into the tree to a cosy roofed flet, Ithildir's dwelling, with a view of the rivers and mountains.",
@@ -45,7 +45,7 @@
    "quote": "this flet undoubtedly stays warm and dry"
   },
   {
-   "key": "fp:df36f98e087d",
+   "key": "mm:111029",
    "name": "Forest Glen",
    "setting": "outdoor_level",
    "made": "natural",

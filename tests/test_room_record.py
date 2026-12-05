@@ -160,10 +160,10 @@ class MadeUp(unittest.TestCase):
             ctx = types.SimpleNamespace(letter=lambda side: "C", face=lambda side: "", walked=lambda side: False, heights={"canyon_walls": walls})
             self.assertEqual(chk.side_row(ctx, row)[1]["state"], state, walls)
 
-    def test_local_key_has_no_readings(self):
+    def test_a_room_without_readings_has_none(self):
         src = made_up()
         src.rr = {}
-        self.assertEqual(rr.build_record(src, 1, "local:x:1")["readings"], "none")
+        self.assertEqual(rr.build_record(src, 1, "mm:1")["readings"], "none")
 
     def test_same_inputs_same_bytes(self):
         with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:

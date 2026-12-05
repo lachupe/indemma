@@ -277,7 +277,7 @@ static func whole_or_float(value: float) -> Variant:
 	var snapped: float = snappedf(value, 0.001)
 	return roundi(snapped) if is_equal_approx(snapped, roundf(snapped)) else snapped
 
-## Schema 1 keyed rooms by "mume:<server id>" or "local:<hash>:<id>" and called the
+## Schema 1 keyed rooms by "mume:<server id>" or a key by the map file's hash and called the
 ## terrain section "profiles". Those room keys cannot be rewritten without the catalogue,
 ## so they are dropped with a warning rather than silently mismapped onto map-file ids.
 static func migrate_v1(overlay: MapOverlay, candidate: Dictionary, path: String) -> Dictionary:

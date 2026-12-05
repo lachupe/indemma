@@ -107,21 +107,21 @@
     },
     {
      "upper": "mume:12343186",
-     "lower": "fp:950fc5bb35b0",
+     "lower": "mm:8163",
      "least": 0.5,
      "place": "room-reading",
      "basis": "implied",
      "names": "Sloping Corridor (449,-69) over Mineshaft (449,-70)",
-     "why": "room reading (a stated rise along a way): fp:950fc5bb35b0 up + (implied) \"far above and to the east\"; mume:12343186 down - (context) \"near:Mineshaft = the down room\""
+     "why": "room reading (a stated rise along a way): mm:8163 up + (implied) \"far above and to the east\"; mume:12343186 down - (context) \"near:Mineshaft = the down room\""
     },
     {
-     "upper": "fp:d9b506e3af58",
-     "lower": "fp:9b541d6d4a57",
+     "upper": "mm:8156",
+     "lower": "mm:8157",
      "least": 0.5,
      "place": "room-reading",
      "basis": "implied",
      "names": "Tunnel's End (450,-70) over A Mined-Out Vein (450,-71)",
-     "why": "room reading (a stated rise along a way): fp:9b541d6d4a57 north + (implied) \"Slowly rising, the tunnel\"; fp:d9b506e3af58 south - (context) \"near:A Mined-Out Vein = the south room\""
+     "why": "room reading (a stated rise along a way): mm:8157 north + (implied) \"Slowly rising, the tunnel\"; mm:8156 south - (context) \"near:A Mined-Out Vein = the south room\""
     },
     {
      "upper": "mume:1218443",
@@ -412,13 +412,13 @@
      "why": "room reading (a way up or down in open country): mume:9975462 down - (stated) \"When you try to move down\"; mume:11453510 up ++ (context) \"exit:up\""
     },
     {
-     "upper": "fp:9b541d6d4a57",
+     "upper": "mm:8157",
      "lower": "mume:11511820",
      "least": 0.5,
      "place": "room-reading",
      "basis": "stated",
      "names": "A Mined-Out Vein (450,-71) over Under the Mountain (450,-72)",
-     "why": "room reading (a stated rise along a way): mume:11511820 north + (stated) \"a passage extends, slanting upwards\"; fp:9b541d6d4a57 south - (context) \"exit:south\""
+     "why": "room reading (a stated rise along a way): mume:11511820 north + (stated) \"a passage extends, slanting upwards\"; mm:8157 south - (context) \"exit:south\""
     },
     {
      "upper": "mume:6490703",

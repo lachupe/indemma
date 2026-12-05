@@ -162,7 +162,7 @@ def main(argv=None):
         import world_bake
         a.map = world_bake.default_map()
     mm = pm.load_mmapper(a.map)
-    keys = pm.overlay_keys(mm, pm.file_hash(a.map, 'sha256'))
+    keys = pm.overlay_keys(mm)
     readings = tf.load_readings(mm, a.readings)
     compared = {'added': []}
     if not a.no_compared:
