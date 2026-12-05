@@ -2043,6 +2043,28 @@
    "state": "settled"
   },
   {
+  "id": "figure.model",
+  "sees": "which model a mob or notable is drawn with: the model made for it where data/mobs/made_for.json binds it (before any hand model, notable model, name match, archetype pool or zone model; the generic body with one warning when the file does not load), else the hand's, the notable's or the catalogue's choice (FEAT.507)",
+  "stage": "game runtime",
+  "owner": "src/runtime/data/made_for.gd:bind",
+  "record": "data/mobs/made_for.json (bindings, waiting); data/mobs/mobs.json and data/mobs/notables.json name no model for a bound key",
+  "readers": [
+   "src/runtime/session/mob_database.gd",
+   "src/runtime/features/notable_mobs.gd",
+   "src/runtime/world/room_occupants_bodies.gd",
+   "tools/model_coverage.gd"
+  ],
+  "mirrors": [],
+  "forbid": [],
+  "guards": [
+   "tests/made_for_smoke.gd",
+   "tests/test_made_for.py"
+  ],
+  "drawn_check": "tests/made_for_smoke.gd (each bound mob and notable built through RoomOccupantsBodies.appearance_for(), the game's own path, is drawn with exactly its bound model; a missing file gives the generic body)",
+  "ticket": "FEAT.507",
+  "state": "settled"
+ },
+  {
    "id": "room.water",
    "sees": "whether a room is water, and which kind: still, deep, wadeable, under (S3)",
    "stage": "1-2 hand and found layer",
