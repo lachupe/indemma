@@ -12,8 +12,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import exit_rule, mapxml, side_record  # noqa: E402
-from tools import mm2_xml  # noqa: E402
+from bake import exit_rule, mapxml, side_record
+from tools import mm2_xml
 
 FOLDER = os.path.join(ROOT, "tests", "fixtures", "parity")
 

@@ -74,7 +74,7 @@ import os
 import re
 import sys
 
-from bake import exit_rule  # noqa: E402
+from bake import exit_rule
 from bake import pandora_match as pm  # noqa: E402
 from bake import mapxml, vocab  # noqa: E402
 
@@ -1413,7 +1413,7 @@ def height_census(mm, keys, index, readings):
                 continue
             back = [WORD[b] for b in exit_dirs(mm[t]) if i in mm[t]['exs'][b]]
             there = grade_of(other, back[0]) if back else None
-            if there is not None and key < keys[t]:      # each pair once
+            if there is not None and key < keys[t]:
                 if SIGN[here] == -SIGN[there]:
                     census['exit pairs that agree'] += 1
                 elif SIGN[here] == SIGN[there]:
@@ -1792,7 +1792,7 @@ def zone_heights(mm, keys, index, readings, rounds=400):
                 continue
             w = WEIGHT.get(basis.get(WORD[d], basis.get('*')), 0.1)
             if d in 'ud' and grade in ('++', '--'):
-                w *= 0.5            # a storey up a tree or a stair is not all terrain
+                w *= 0.5
             other = keys[far_of(mm, i, d, targets)]
             rows[key].append((other, STEP[grade], w, WORD[d], grade))
             rows[other].append((key, -STEP[grade], w, None, None))

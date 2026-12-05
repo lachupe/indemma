@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.925 (ADR 0212): what an exit of the map is, one rule in both languages. MapCatalogue reads the made-up map
-# tests/fixtures/parity/exit_rule.xml (one exit for each flag MMapper writes) through ExitRule, and every exit answers as
-# tests/fixtures/parity/exit_rule.json says: the rows bake/exit_rule.py answers alike (tests/test_exit_rule.py).
-#
-#   ./run.sh --headless --script tests/exit_rule_smoke.gd
 
 const FIXTURE: String = "res://tests/fixtures/parity/exit_rule.json"
 const FOLDER: String = "res://tests/fixtures/parity/"

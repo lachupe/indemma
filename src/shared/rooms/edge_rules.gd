@@ -203,8 +203,6 @@ const OF_ACCENT: Dictionary = {"hedge": "gate", "fence": "gateway", "wall": "sti
 ## The terrains that are water: a way between one of them and the land crosses a bank (a ford or a landing).
 const WATER: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 
-## The opening a way through a side makes: `barrier` the side's accent ("" none: a town's side, water's own), `water` whether the way
-## crosses between water and land, `door` door_class() ("" no door, "door", "hidden"). "" where nothing opens (no barrier, no door).
 static func kind_of(barrier: String, water: bool, door: String, portal: bool = false, doorway: bool = false) -> String:
 	if portal:
 		return "portal"
@@ -218,12 +216,6 @@ static func kind_of(barrier: String, water: bool, door: String, portal: bool = f
 		return "ford"
 	return str(OF_ACCENT.get(barrier, ""))
 
-## Whether the way through side `side` of room `id` leads into a space or out of one (the user, 2026-10-25, at 5705 north into the
-## temple: "it has to work together with the instance behind it and work as an entrance"): a Portal taken from either room that way,
-## a model of a portal's way in at the side (MapLayout.side_models_of()), or the room across of another space or frame. Such a side
-## is its entrance's (one owner a side): no barrier opening stands there. The far room's Portal counts only where its face across is
-## this exit's (its exit back leads here, ExitRule.far(), or it has none): a bent exit (the face across leads elsewhere) never takes the far room's
-## way in (FIX.924: 7488 south and 7487 east, moor to moor, drew 7491's and 7488's ways into Rivendell, MAPEDIT.1363).
 static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout == null:
@@ -248,9 +240,6 @@ static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
 			return true
 	return layout.side_models_of(far).has((side + 2) % 4)
 
-## The cover a hidden door on the side is: the edge's (EdgeWays.door_on(), cover_of() of its one look and its name, FEAT.141
-## package 2), "" for a door that is not hidden from this face or not such cover. Whether this face's door is hidden is still
-## its own entry's (FEAT.141 package 6 makes secrets the edge's).
 static func hidden_cover(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, entry: Dictionary) -> String:
 	if not "HIDDEN" in entry.get("flags_both", entry.get("door_flags", [])):
 		return ""

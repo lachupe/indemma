@@ -17,9 +17,9 @@ from __future__ import annotations
 
 from bake import vocab
 
-NO_EXIT = "NO_EXIT"       # MMapper's inverted EXIT: the one flag that says "no exit"
-NO_MATCH = "NO_MATCH"     # MMapper's mismatch hint: the way is not in MUME's exits line; still an exit
-BACK = vocab.opposite(6)     # the six ways' opposites (data/vocab/directions.json): the way back of an exit (far())
+NO_EXIT = "NO_EXIT"
+NO_MATCH = "NO_MATCH"
+BACK = vocab.opposite(6)
 
 
 def is_exit(flags) -> bool:
