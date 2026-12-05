@@ -33,10 +33,8 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    (`on_grid()`, the only function that rounds a height; tests/test_height_grid.py forbids another): room_heights after the first
    solve, world_bake at the solve stage's end (the heights, the land's copy, the beds). A room plane's h on 1/1024 and its slopes on
    1/8192 (`SLOPE_GRID`); a reach's water level on 1/1024. The next stage reads the gridded number, also in the same process.
-2. **The local re-solve (option 1).** `local_solve()`: from the stored first solve (the last bake's, a piece of the bake store:
-   `bake/solve_pieces.py`, read only in the trial mode `world_bake --solve-states`; a release starts every solve clean, the user 2026-12-05: "we always start clean, from clean inputs"; the room planes' solve state the same) only a window round the changed rooms is relaxed, the rest held; the window grows round
-   each rim room that moved by the threshold or more, until none does. Changed rooms: those named, the new ones, and those whose own
-   update from the stored heights is the threshold or more. A cold bake stays the whole solve from the prior, 120 fixed sweeps.
+2. **The local re-solve (option 1): deleted** (2026-12-05, the switch to the new bake). Every solve starts clean; the stored states,
+   `local_solve()`, `bake/solve_pieces.py` and the trial mode `--solve-states` are gone.
 3. **The stop (option 2).** Sweeps stop when no node moves by `STOP` (THRESHOLD/16, so the error left is under a quarter of a grid
    step) inside a local window, and each connected part of the river spread, the silent rooms' listen and the story's silent rooms is
    solved by itself with its own stop (`gauss_seidel_parts()`, `parts()`); never one stop on a whole-map maximum, which would carry an
@@ -63,11 +61,9 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    wake a room that moved more than `STORY_WAKE` (1e-6; at 1e-4 they stalled where the wake stopped and a one-step input moved a
    statement's rooms by 0.5).
 
-8. **Release bakes start clean (the user: "we always start clean, from clean inputs. Changes only manifest themself from the first
-   and further steps, when they arise").** The bands (`STEP_BAND` in the kept steps and the face, canyon and drop rows) and the
-   story's fine wake (`STORY_WAKE`) only protect the stored-state trial mode (`world_bake --solve-states`, `solver.TRIAL`);
-   a release keeps the old tests (STEP_TIE 1e-6, no band, wake 1e-4). The grid, the per-part stops, the near-tie report and the
-   planes per part hold in both. An incremental trial is compared with a cold run in the same mode.
+8. **Bakes start clean (the user: "we always start clean, from clean inputs. Changes only manifest themself from the first
+   and further steps, when they arise").** The kept-steps test is STEP_TIE 1e-6 with no band, the story's wake 1e-4. The grid, the
+   per-part stops, the near-tie report and the planes per part hold.
 
 ## Why
 The user's: the spread should stop "when changes drip below certain threshold" and the blast radius be "rational and small", so

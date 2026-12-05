@@ -105,7 +105,7 @@ var renderer_choice: String = "auto"
 ## Where every setting is kept and when it is written (Settings; its sections: ExplorerRoot.register_settings()).
 var settings := Settings.new()
 ## The map a release ships in its world pack (tools/release/build.sh).
-const SHIPPED_MAP: String = "res://data/world/map.xml"
+const SHIPPED_MAP: String = "res://data/map"
 var map_path: String = ""
 var overlay_path: String = ""
 var initial_reference: String = ""
@@ -166,6 +166,7 @@ var combat := CombatDirector.new()
 var combat_camera := CombatCamera.new()
 ## Socials -- "Bob bows before you." -- raised as an icon over whoever used one. See docs/current/session-and-protocol.md, "Socials".
 var social_feed := SocialFeed.new()
+var room_event_feed: RoomEventFeed = readers.room_event_feed
 var socials := SocialDirector.new()
 ## Examines what the stores have no description of yet -- exits, objects, carried items, mobs --
 ## while switched on, and holds the one reply capture every look goes through. F8, `collect`.
@@ -487,8 +488,8 @@ func _ready() -> void:
 		# Every section takes its settings back, in the order registered (ExplorerRoot.register_settings()).
 		settings.restore(Settings.USER, kept)
 		# A release ships its map inside the world pack (FEAT.418); it is the map unless another one is remembered and there.
-		if not FileAccess.file_exists(map_path):
-			map_path = SHIPPED_MAP if FileAccess.file_exists(SHIPPED_MAP) else OS.get_environment("HOME") + "/data/arda.xml"
+		if not MapSeed.is_seed(map_path):
+			map_path = SHIPPED_MAP
 		for argument: String in OS.get_cmdline_user_args():
 			if argument.begins_with("--map="): map_path = argument.trim_prefix("--map=")
 			elif argument == "--developer": hud.menu.registry.set_developer(true)
@@ -499,7 +500,7 @@ func _ready() -> void:
 		print(MemoryBudget.words(MemoryBudget.read()))
 		if RendererChoice.check_at_start(self, kept): # Game > Renderer: starting again on another renderer, no load
 			pass
-		elif FileAccess.file_exists(map_path):
+		elif MapSeed.is_seed(map_path):
 			startup_watch.begin_load(map_path, overlay_path)
 		else:
 			contexts.ui.tell("Map not found. Type #loadmap to choose a file.")
@@ -992,7 +993,7 @@ var _quitting: bool = false
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
 	if worker != null: worker.wait_to_finish()
-	if document.overlay_worker != null: document.overlay_worker.wait_to_finish()
+	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
@@ -1083,12 +1084,12 @@ func setup_ui() -> void:
 		add_child(picker)
 	var popup: PopupMenu = results.get_popup()
 	popup.window_input.connect(input_controller.popup_input.bind(popup))
-	map_picker.filters = PackedStringArray(["*.xml ; MMapper XML map"])
+	map_picker.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	overlay_picker.filters = PackedStringArray(["*.json ; Visual overlay"])
 	save_picker.filters = overlay_picker.filters
 	save_picker.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 	save_picker.current_file = "mume-overlay.json"
-	map_picker.file_selected.connect(func(path: String) -> void:
+	map_picker.dir_selected.connect(func(path: String) -> void:
 		editor.confirm_discard(func() -> void: startup_watch.begin_load(path, overlay_path), "load another map"))
 	overlay_picker.file_selected.connect(func(path: String) -> void:
 		editor.confirm_discard(func() -> void: document.load_overlay(path), "load another overlay"))
@@ -1121,15 +1122,16 @@ func _notification(what: int) -> void:
 		# Its nodes are freed after this, the window's among them (~0.4 s in the user's quit of 2026-10-15).
 		QuitClock.mark("the playground is freed (its nodes go next)")
 		# The command runner and its engine hold each other through lambdas: broken here, or both outlive the game.
-		commands.release()
-		discovery.release()
-		camera_controller.release()
-		document.release()
-		startup_watch.release()
-		profiles_controller.release()
-		navigator.release()
-		session_controller.release()
-		main_menu.release()
+		# Each where it was made: an explorer whose _ready() failed part way (a script that did not parse) is freed too.
+		if commands != null: commands.release()
+		if discovery != null: discovery.release()
+		if camera_controller != null: camera_controller.release()
+		if document != null: document.release()
+		if startup_watch != null: startup_watch.release()
+		if profiles_controller != null: profiles_controller.release()
+		if navigator != null: navigator.release()
+		if session_controller != null: session_controller.release()
+		if main_menu != null: main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		# No key can be let go of in a window that no longer has the keyboard: every hold ends now, cut off (FEAT.478:
 		# Alt's release brings a ghost home; a held Space flees nobody).

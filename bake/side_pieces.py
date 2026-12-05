@@ -1951,7 +1951,7 @@ def hand_report(book):
 def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
     `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
-    --tile-pieces, release.sh under BAKE_STORE_WRAP): each key from the piece store (bake/store.py store_path()) where nothing it reads changed."""
+    --tile-pieces, every release stage): each key from the piece store (bake/store.py store_path()) where nothing it reads changed."""
     if not os.path.exists(os.path.join(out_dir, "sides.json")):
         return
     memo = None

@@ -179,7 +179,7 @@ func check_group_refusals() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
 			map_path = argument.trim_prefix("--map=")
-	if map_path.is_empty() or not FileAccess.file_exists(map_path):
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		print("sdraw group's refusals: skipped, no --map")
 		return
 	var tool: Object = load("res://tools/geo_tool.gd").new()

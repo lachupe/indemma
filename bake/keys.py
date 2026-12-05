@@ -31,11 +31,8 @@ LINEAGE_SHARE = 0.75
 
 
 def file_hash(path, kind):
-    digest = hashlib.new(kind)
-    with open(path, 'rb') as handle:
-        for block in iter(lambda: handle.read(1 << 20), b''):
-            digest.update(block)
-    return digest.hexdigest()
+    from bake import map_seed
+    return map_seed.file_digest(path, kind)
 
 
 def fingerprint_text(mm, i, extended=False):

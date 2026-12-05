@@ -29,7 +29,7 @@ import subprocess
 import sys
 import time
 
-from bake import edge_pieces
+from bake import edge_pieces, godot_variant
 from bake.common import PROJECT
 
 NAME = "edges"
@@ -45,7 +45,6 @@ OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 STAIRS = "front_stairs.json"
 STAIRS_SCHEMA = 1
 PRODUCER = "bake/steps/bake_edges.gd"
-DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
 
 class ProducerFailed(Exception):
@@ -72,17 +71,11 @@ def ingested_files():
 
 
 def code(project=PROJECT):
-    """The step's code key: this module's Python (import graph), the producer's Godot reach with the res://data files it names, and
-    DATA_READS, by bytes; less the files the ingest puts as pieces (ingested_files())."""
+    """The step's code key: this module's Python (import graph) and the producer's Godot step (manifest.godot_sums()), less the files
+    the ingest puts as pieces (ingested_files())."""
     from bake import manifest
-    skip = ingested_files()
-    parts = {"python": manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])}
-    for rel in manifest._godot_step(manifest.GODOT_CODE["edges"]):
-        if rel not in skip:
-            parts[rel] = manifest._code_sha(os.path.join(project, rel))
-    for rel in DATA_READS:
-        path = os.path.join(project, rel)
-        parts[rel] = manifest._file_sha(path) if os.path.isfile(path) else "missing"
+    parts = manifest.godot_sums(manifest.GODOT_CODE["edges"], skip=ingested_files(), project=project)
+    parts["python"] = manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])
     return manifest.key(parts)
 
 
@@ -337,7 +330,8 @@ def _canon(value):
 
 
 def write(data, out):
-    """edges.json.gz of the edge step: the ONE writer (tests/test_transform_edges.py forbids any other)."""
+    """edges.json.gz of the edge step: the ONE writer (tests/test_transform_edges.py forbids any other), and its binary twin edges.var
+    (bake/godot_variant.py, the twins' one writer)."""
     folder = os.path.dirname(os.path.abspath(out))
     os.makedirs(folder, exist_ok=True)
     if os.path.islink(out):
@@ -346,6 +340,7 @@ def write(data, out):
     with open(temporary, "wb") as handle:
         handle.write(data)
     os.replace(temporary, out)
+    godot_variant.write_twin(out)       # edges.var, the table the game reads (FEAT.519)
 
 
 def stairs_text(stairs, keys):

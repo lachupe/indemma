@@ -1302,6 +1302,11 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
                 continue
             put(e['file'], data=data)
         print(f'wrote    {e["file"]}  ({e["path"]})')
+    # FEAT.519: the binary twins the game reads, for a world pack pushed before them or a JSON newer than its twin (the same writer
+    # as the bake's, bake/godot_variant.py: the same bytes the next release pushes).
+    from bake import godot_variant
+    for written in godot_variant.write_missing(os.path.join(root, 'data', 'world')):
+        print(f'twin     {os.path.relpath(written, root)}')
     rep = report(root)
     print(show(rep))
     return 0 if rep['ok'] else 1
@@ -1647,16 +1652,18 @@ def write_record(root=ROOT, repo=None, sent=None):
 # --- the map run.sh is given -----------------------------------------------------------------------------------------
 
 def map_warning(path, root=ROOT):
-    """A sentence when `path` is not the map world.json was baked from, naming both sha256; '' when it is or nothing
-    is recorded. Only a map of the bake's file name (adra.xml) or one in the store's maps/ (map.conf's default since
-    S1) is looked at: a test's small made-up map is another map on purpose. The sha256 is kept by path, size and time
-    in the git directory, so run.sh does not hash each time."""
+    from bake import map_seed
     made = world_made(root)
-    if not os.path.isfile(path) or not (made['map_sha256'] or made['map_sha1']): return ''
+    if not os.path.exists(path) or not (made['map_sha256'] or made['map_sha1']): return ''
+    seed = map_seed.is_seed(path)
     in_store = os.path.realpath(os.path.dirname(path)) == os.path.realpath(os.path.join(store_paths.store_repo(), 'maps'))
-    if made['map_file'] and os.path.basename(path) != made['map_file'] and not in_store: return ''
-    st = os.stat(path)
-    key = f'{os.path.realpath(path)}|{st.st_size}|{int(st.st_mtime)}'
+    if made['map_file'] and map_seed.file_name(path) != made['map_file'] and not in_store and not seed: return ''
+    if seed:
+        st = [os.stat(os.path.join(path, rel)) for rel in map_seed.files(path)]
+        key = f'{os.path.realpath(path)}|{sum(s.st_size for s in st)}|{max(int(s.st_mtime) for s in st)}|{len(st)}'
+    else:
+        st = os.stat(path)
+        key = f'{os.path.realpath(path)}|{st.st_size}|{int(st.st_mtime)}'
     try:
         common = git(HERE, 'rev-parse', '--path-format=absolute', '--git-common-dir').stdout.strip()
         cache_file = renamed_cache(common, 'indemma-map-sha.json')
@@ -1664,7 +1671,7 @@ def map_warning(path, root=ROOT):
         cache_file = None
     cache = load_cache(cache_file, {}) if cache_file else {}
     if key not in cache:
-        cache[key] = {'sha256': digest(path), 'sha1': digest(path, 'sha1')}
+        cache[key] = {'sha256': map_seed.file_digest(path, 'sha256'), 'sha1': map_seed.file_digest(path, 'sha1')}
         if cache_file:
             try:
                 with open(cache_file, 'w') as f: json.dump(dict(list(cache.items())[-8:]), f)

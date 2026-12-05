@@ -139,7 +139,7 @@ for name in "${want[@]}"; do
 done
 (( land )) && edges=0 sides=0 play=0     # the whole trial bake includes them
 
-[[ -f "$map" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "preview_bake.sh: no map at $map (--map=)" >&2; exit 2; }
 
 if [[ -n "$area" ]]; then
   # the area's rooms (bake/mapxml.py, the one reader of the map)
@@ -336,6 +336,10 @@ elif [[ -n "$plan" || ( $only_verify == 0 && $nobake == 0 ) ]]; then
 else
   link_world
 fi
+
+# The binary twins the client reads (FEAT.519): a step that wrote a JSON file here without its twin (play_zones.json, the edge marks),
+# or a linked twin older than the JSON a step wrote, gets one from bake/godot_variant.py, the twins' one writer.
+python3 -m bake.godot_variant missing "$out" > /dev/null || fail "the binary twins of $out (python3 -m bake.godot_variant missing)"
 
 # --- one look --------------------------------------------------------------------------------------------------------------
 verdict="baked"

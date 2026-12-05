@@ -26,5 +26,5 @@ for argument in "$@"; do
   esac
 done
 [[ -n "$map" ]] || map="$(python3 tools/store_paths.py map)"
-[[ -f "$map" ]] || { echo "edges_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
+[[ -f "$map/map.txt" ]] || { echo "edges_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
 exec python3 -m bake.transform_edges "--map=$map" "--out=${out:-$PWD/data/world/edges.json.gz}" "${report[@]}" "${people[@]}" "${stairs[@]}"

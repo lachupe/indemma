@@ -30,6 +30,7 @@ var avatar_state := AvatarState.new()
 var occupants: RoomOccupants
 var collector: Collector
 var combat_feed: CombatFeed
+var room_event_feed: RoomEventFeed
 var combat: CombatDirector
 var combat_camera: CombatCamera
 var travel_zoom: TravelZoom
@@ -81,7 +82,7 @@ func release() -> void:
 	sink.taps = []
 	sink.on_unechoed = Callable()
 	console = null; hud = null; group = null; vitals = null; room_chars = null; occupants = null; collector = null; verbs = null; offline_doors = null
-	combat_feed = null; combat = null; combat_camera = null; travel_zoom = null; rig = null; actor = null
+	combat_feed = null; room_event_feed = null; combat = null; combat_camera = null; travel_zoom = null; rig = null; actor = null
 	objects_view = null; xml_stream = null; scout = null; weather = null; weather_view = null; lighting = null
 	ground_cover = null; world_clock = null; socials = null; social_feed = null; lifecycle = null; mob_db = null
 	level_request = null; char_sheet = null; char_modes = null; examine_popup = null; editor = null
@@ -350,6 +351,9 @@ func setup_link() -> void:
 		console.write_to("info", XmlStream.text(element), "#c4a000"))
 	ports.ui.add_node(combat_feed)
 	combat_feed.listen(ports.session.link_now())
+	if room_event_feed != null:
+		ports.ui.add_node(room_event_feed)
+		room_event_feed.listen(ports.session.link_now())
 	ports.ui.add_node(combat)
 	combat.bind(combat_feed, vitals, room_chars, occupants, actor)
 	combat.notice.connect(func(text: String) -> void: console.write_notice(text, "#e0876a"))

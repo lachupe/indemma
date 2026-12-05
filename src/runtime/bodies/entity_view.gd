@@ -29,9 +29,9 @@ const HEIGHT: float = 1.7
 const MODEL_ROOT: String = "res://assets/creatures/meshy/"
 ## The Bree-land townsfolk (Meshy, 2026-10-09, TODO A.18; were Standout 7's hunter, adventurer, blacksmith and monk).
 const MODELS: Array[String] = [
-	"Townsfolk_Barmaid_Female_Meshy.glb", "Townsfolk_Beggar_Female_Meshy.glb", "Townsfolk_Blacksmith_Male_Meshy.glb",
-	"Townsfolk_Innkeeper_Male_Meshy.glb", "Townsfolk_Labourer_Male_Meshy.glb", "Townsfolk_Merchant_Female_Meshy.glb",
-	"Townsfolk_Merchant_Male_Meshy.glb", "Townsfolk_Old_Man_Male_Meshy.glb", "Townsfolk_Old_Woman_Female_Meshy.glb",
+	"Townsfolk_Beggar_Female_Meshy.glb", "Townsfolk_Blacksmith_Male_Meshy.glb", "Townsfolk_Innkeeper_Male_Meshy.glb",
+	"Townsfolk_Labourer_Male_Meshy.glb", "Townsfolk_Merchant_Female_Meshy.glb", "Townsfolk_Merchant_Male_Meshy.glb",
+	"Townsfolk_Old_Man_Male_Meshy.glb", "Townsfolk_Old_Woman_Female_Meshy.glb",
 	"Townsfolk_Washerwoman_Female_Meshy.glb",
 ]
 ## Meshes some models carry that are never drawn, whoever builds the model, by the model's file

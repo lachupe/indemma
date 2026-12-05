@@ -36,12 +36,9 @@ func catalogue_of() -> MapCatalogue:
 
 func read(path: String) -> bool:
 	var catalogue: MapCatalogue = catalogue_of()
-	if catalogue == null or not FileAccess.file_exists(path):
+	if catalogue == null or not WorldPack.exists(path):
 		return false
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if path.ends_with(".gz"):
-		bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
-	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	var parsed: Variant = WorldPack.read(path)
 	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.rooms.size():
 		return false
 	take(parsed)

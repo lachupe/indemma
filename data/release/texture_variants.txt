@@ -565,8 +565,6 @@ meshy/low/creatures/meshy/Spectre_Knight_Male_Meshy.glb
 meshy/low/creatures/meshy/Spectre_Knight_Male_Meshy_Image_0.jpg
 meshy/low/creatures/meshy/Stone_Golem_Construct_Meshy.glb
 meshy/low/creatures/meshy/Stone_Golem_Construct_Meshy_Image_0.jpg
-meshy/low/creatures/meshy/Townsfolk_Barmaid_Female_Meshy.glb
-meshy/low/creatures/meshy/Townsfolk_Barmaid_Female_Meshy_Image_0.jpg
 meshy/low/creatures/meshy/Townsfolk_Beggar_Female_Meshy.glb
 meshy/low/creatures/meshy/Townsfolk_Beggar_Female_Meshy_Image_0.jpg
 meshy/low/creatures/meshy/Townsfolk_Blacksmith_Male_Meshy.glb

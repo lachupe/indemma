@@ -57,9 +57,9 @@ static func args() -> Dictionary:
 static func require() -> String:
 	var selected: String = argument("map")
 	if selected.is_empty():
-		push_error("No map supplied. Add -- --map=/absolute/path/to/map.xml to the command.")
+		push_error("No map supplied. Add -- --map=<a map seed folder, data/map> to the command.")
 		return ""
-	if not FileAccess.file_exists(selected):
+	if not MapSeed.is_seed(selected):
 		push_error("Map not found: " + selected)
 		return ""
 	return selected
@@ -186,7 +186,46 @@ static func load(map_path: String, layers: Array[String], edited: String = "") -
 
 ## The game's scene in `tree` on `link` (an OfflineLink where none is given), its map and `overlay` loaded: no auto-load,
 ## nothing written to the player's settings, the readers on the link's clock. Awaited; the scene is the current one.
+## A tool's run quits (exit FLOOD_EXIT) once it has raised FLOOD_MOST script errors: a game that failed to build (a script
+## that does not parse leaves the explorer without its parts) raises the same error every frame until the tool's own limit,
+## and five such probe runs of 2026-12-05 wrote 20-27 GB of log each and filled the test machine's disk. boot() adds it.
+const FLOOD_MOST: int = 200
+const FLOOD_EXIT: int = 3
+
+class ErrorFlood extends Logger:
+	var tree: SceneTree
+	var script_errors: int = 0
+	var _mutex: Mutex = Mutex.new()
+	var _quitting: bool = false
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type != ERROR_TYPE_SCRIPT:
+			return
+		_mutex.lock()
+		script_errors += 1
+		var quit_now: bool = script_errors >= FLOOD_MOST and not _quitting
+		if quit_now:
+			_quitting = true
+		_mutex.unlock()
+		if quit_now and tree != null:
+			# Nothing printed here (a print in a logger can raise again): the tool's last line names why.
+			tree.call_deferred("quit", FLOOD_EXIT)
+			(func() -> void: push_warning("headless run stopped: %d script errors (a flood; see the first above)" % FLOOD_MOST)).call_deferred()
+
+## Adds the ErrorFlood logger to `tree`, once a run (the tree holds it, as its meta FLOOD_META).
+const FLOOD_META: StringName = &"headless_error_flood"
+
+static func guard_errors(tree: SceneTree) -> void:
+	if tree.has_meta(FLOOD_META):
+		return
+	var flood := ErrorFlood.new()
+	flood.tree = tree
+	tree.set_meta(FLOOD_META, flood)
+	OS.add_logger(flood)
+
 static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
+	guard_errors(tree)
 	var app: MapExplorer = (ResourceLoader.load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
 	app.auto_load = false
 	app.persist_settings = false

@@ -14,13 +14,14 @@
 # (status other than 0) or one made on a dirty tree refuses the landing (exit 5) and names what is wanted; a diff that is
 # only text (*.md, docs/, symlinks) needs none. Both modes wait in the landing queue and need a ready worktree.
 # THE BAKE: after the merge, bake/stale.py decides. A fresh data/world lands with the gate alone (minutes); a stale one needs
-# `--bake`, which runs the release bake, the props layer and one commit of their outputs before the gate (else exit 5).
+# `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5).
 # THE TOPIC MODE (the user, 2026-11-18: "bake like once"): `--bake-from=OUT` lands on the preview bake the branch was checked with
 # (tools/preview_bake.sh --steps=land, then --verify, into OUT) instead of baking again. Where a bake is needed, tools/bake_from.py check
 # must accept OUT: a land bake at the branch tip on a clean tracked tree, its --verify passed, and OUT's manifest fresh against the merge
 # result (main moved no bake input); else exit 5 before the gate, nothing pushed (land with --bake then). Accepted, OUT's outputs are
-# copied into data/world (bake_from.py adopt), readings_sides.json is built again on them, and the --bake route goes on from its verify:
-# bake/release.sh --from=10 (world_bake.py --verify, the store push), the props layer when stale, one commit, the gate. `--bake-from-tip=SHA`
+# copied into data/world (bake_from.py adopt), and the --bake route goes on from its verify:
+# bake/release.sh --from=10 (world_bake.py --verify, the store push), one commit, the gate. The props layer is baked before the bake's
+# decision when stale (it is an input of the Godot steps). `--bake-from-tip=SHA`
 # names the tip when HEAD is not it (tools/land_package.sh: the package's merge of one branch).
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
@@ -567,10 +568,15 @@ for round in 1 2 3; do
   # The bake, decided here (the user, 2026-11-07: "land.sh recognizes when baking is required and when not"). bake/stale.py
   # on the merge result is the one answer: fresh (0) lands with the gate alone; stale (1) needs a bake; only the Godot code
   # the bake runs changed (3): the probe says whether an output changed (a minute with a kept release, else a trial bake; a passed probe is remembered, FIX.574). A landing that needs a bake runs
-  # the release bake here with --bake (bake/release.sh --run --no-found, its own verify at the end, then the props layer and
-  # one commit of what the manifest lists); without --bake it stops and says so (exit 5), nothing pushed.
+  # the release bake here with --bake (bake/release.sh --run --no-found, its own verify at the end, then one commit of what the
+  # manifest lists); without --bake it stops and says so (exit 5), nothing pushed.
   # Round 1 plans; a later round plans again only when main brought a bake input while the tests ran (replan, step 3 below).
   if (( round == 1 || replan )) && [[ -f bake/stale.py ]]; then
+    if ! python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
+      tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
+      git add -- data/overlays/props.json.gz
+      git -c user.email=lachupe@gmail.com commit -q -m "Props layer for the landing of $branch" || note "the props bake changed nothing to commit"
+    fi
     # the map the release bakes from (the store's): held too, so an MMapper map change asks for a bake (review 2026-11-10 item 2)
     stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -f "$held_map" ]] && stale_map=(--map "$held_map")
     # with --bake-from no probe (its fallback is a trial bake): OUT's own freshness, checked below, decides; else stale.py --decide runs the
@@ -615,25 +621,17 @@ for round in 1 2 3; do
         # what the release writes, taken from OUT; then the release from its verify on (step 10, and the store push, step 11)
         note "a bake is needed (${stale%%$'\n'*}): taken from the preview bake in $bake_from, not baked again"
         python3 tools/bake_from.py adopt "$bake_from" || { note "the outputs of $bake_from could not be taken (above); nothing pushed" >&2; exit 1; }
-        python3 tools/bake_from.py readings-sides || { note "readings_sides.json could not be built on the taken land; nothing pushed" >&2; exit 1; }
         RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found --no-keep --from=10 9>&- || { note "the release's verify or store push failed on the taken outputs (above); nothing pushed" >&2; exit 1; }
-        made_by="Release outputs of the preview bake (--bake-from) for the landing of $branch (world, props, store push)"
+        made_by="Release outputs of the preview bake (--bake-from) for the landing of $branch (world, store push)"
       else
         note "a bake is needed (${stale%%$'\n'*}): bake/release.sh --run --no-found"
         source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
         disk_floor_ok "$PWD" "the release bake for $branch" || exit 6
         RELEASE_PUSH_ARGS="$push_args" bake/release.sh --run --no-found 9>&- || { note "the release bake failed (its verify, above); nothing pushed" >&2; exit 1; }
-        made_by="Release bake for the landing of $branch (world, props, store push)"
+        made_by="Release bake for the landing of $branch (world, store push)"
       fi
-      # the props layer reads no baked file (tests/test_props_layer_fresh.py holds its inputs' digest): baked again only when stale
-      if python3 -m unittest tests.test_props_layer_fresh > "${TMPDIR:-/tmp}/land-props-fresh.$$.log" 2>&1; then
-        note "the props layer is fresh: not baked again"
-      else
-        tools/props_bake.sh 9>&- || { note "the props bake failed; nothing pushed" >&2; exit 1; }
-      fi
-      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')   # it prints the paths on one line
-      # one path at a time: a single missing one made one `git add` of all of them add nothing (scripts-1107, 2026-11-08)
-      for f in "${baked[@]}" data/store.json data/overlays/props.json.gz; do [[ -e "$f" ]] && git add -- "$f"; done
+      mapfile -t baked < <(python3 bake/manifest.py commits | tr ' ' '\n')
+      for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 bake/stale.py > /dev/null 2>&1 || { note "data/world is still stale after the bake (bake/stale.py); nothing pushed" >&2; exit 1; }
     fi

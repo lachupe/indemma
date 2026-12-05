@@ -448,6 +448,7 @@ func part_d() -> void:
 		"ground": {"file": "ground.bin", "width": 4, "height": 3}}
 	for case: Array in [["no height_fine", world, "no fine grid"], ["detail_baked unset", undetailed(world), "detail_baked"]]:
 		AtomicFile.write_text(folder.path_join("world.json"), JSON.stringify(case[1]))
+		write_twin(folder.path_join("world.json"))
 		var surface := WorldSurfaceScript.new()
 		var read: bool = surface.load_file(folder.path_join("world.json"))
 		var ground := GroundHeight.new()

@@ -66,7 +66,7 @@ from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
 Image.MAX_IMAGE_PIXELS = None
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [p for p in (os.path.dirname(HERE), HERE) if p not in sys.path]  # the project (the package bake), then tools/
-from bake import house_solve, paths as store_paths, surface_resume  # noqa: E402
+from bake import house_solve, map_seed, paths as store_paths, surface_resume  # noqa: E402
 from bake.common import (COMPASS, env, ENCLOSED, ENCLOSED_TERRAIN, OUTDOOR, PROJECT, WATERY, f16_at_least, f16_at_most,  # noqa: E402,F401
                          log, sha1_of, sha256_of, write_deflated)
 from bake.fineio import read_fine, write_fine  # noqa: E402,F401
@@ -88,7 +88,7 @@ from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
 from bake.verify import STATEMENT_SHORT, statement_faults, verify_fine  # noqa: E402,F401
-from bake import stage_clocks  # noqa: E402
+from bake import godot_variant, stage_clocks  # noqa: E402
 from bake.common import flow_order  # noqa: E402,F401
 from bake.ctx import configured_workers  # noqa: E402
 from bake.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
@@ -271,8 +271,6 @@ def bake(argv, made):
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
                         "the ledges shipped against those planned (with --ledges FILE: against that file too), and no side piece hanging off the support (pieces_on_support())")
-    parser.add_argument("--verify-pieces", action="store_true", help="with --verify: each check's verdict a piece of the store (bake/verify.py "
-                        "Verdicts), reused where every file the check read has the bytes it had; without it every check runs (the nightly run)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
@@ -327,9 +325,6 @@ def bake(argv, made):
         print("bake %s: %s" % (args.status, result["reason"]))
         return 0 if result["fresh"] else 1
     if args.verify:
-        if not args.verify_pieces:
-            rows = verify_fine(args.verify, args.ledges) + [pieces_on_support(args.verify)]
-            return 0 if all(row["ok"] for row in rows) else 1
         from bake import verify
         pieces = verify.Verdicts()
         rows = verify_fine(args.verify, args.ledges, pieces=pieces)
@@ -338,6 +333,7 @@ def bake(argv, made):
         log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
         return 0 if all(row["ok"] for row in rows) else 1
     if args.manifest_only:
+        write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
     if not args.story_shifts_only:
@@ -400,7 +396,16 @@ def hold_front_stairs(args):
         log("  front stairs: %s" % args.front_stairs)
     elif os.path.exists(shipped):
         os.remove(shipped)
+        if os.path.exists(godot_variant.twin_path(shipped)):
+            os.remove(godot_variant.twin_path(shipped))
         log("  front stairs: none at %s; OUT holds none" % args.front_stairs)
+
+
+def write_twins(out):
+    """The binary twins of OUT's JSON files the game reads (bake/godot_variant.py TWINNED, FEAT.519), written before each manifest so
+    that the manifest names them: here every such file is final."""
+    written = godot_variant.twin_all(out)
+    log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
 
 
 def manifest_arguments(args):
@@ -427,6 +432,7 @@ def run_stages(ctx, stages, run):
         if run is not None:
             snapshots.prune(snapshots.keep_count(), say=log)
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
+        write_twins(ctx.args.out)
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
@@ -590,7 +596,7 @@ def solve_stage(ctx, region=None):
             files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
                      args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
                      os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
-            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story", "solve_states")},
+            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story")},
                       "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
                       "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
                       "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
@@ -686,27 +692,15 @@ def solve_stage(ctx, region=None):
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
-    # FEAT.517/518: the first solve starts clean (the user: "we always start clean, from clean inputs"); only the trial mode --solve-states
-    # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
-    # only round what changed (solver.local_solve(), ADR 0260)
     clock.lap("readings_load")
-    from bake import solve_pieces
-    solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
-    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only and region is None
-    stored_first = solve_pieces.load_first() if pieces_first else None
     rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
     if regions is None:
         height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                                stored_first=stored_first, clock=rh_clock)
+                                                                clock=rh_clock)
         rh_height = dict(height) if region is not None else None
         hill_lifted = solve.pop("hill_lifted")
         clock.lap("room_heights")
         log(rh_clock.line("room_heights"))
-        if pieces_first:
-            solve_pieces.put_first(solve["first_solve"])
-        if solve["first_solve_local"] is not None:
-            r = solve["first_solve_local"]
-            log("  the first solve, incremental: %d rooms changed, a window of %d, %d rounds, %d sweeps (%.1fs)" % (r["seeds"], r["window"], r["rounds"], r["sweeps"], r["seconds"]))
         if "readings" in height_report:
             r = height_report["readings"]
             log("  readings: %d exits rewired, %d orders taken (%d made edges); orders after the solve %s, at the end %s; "
@@ -1331,9 +1325,8 @@ def write_stage(ctx):
         "made": datetime.date.today().isoformat(),
         "tool": "tools/world_bake.py",
         "recipe": "data/world/bake.json",
-        # The map by sha256 too (FEAT.47): tools/store.sh pull places the store's map of this sha256, run.sh warns on another.
-        "map": {"file": os.path.basename(args.map), "rooms": len(rooms), "sha1": sha1_of(args.map), "sha256": sha256_of(args.map),
-                "bytes": os.path.getsize(args.map)},
+        "map": {"file": map_seed.file_name(args.map), "rooms": len(rooms), "sha1": sha1_of(args.map), "sha256": sha256_of(args.map),
+                "bytes": map_seed.file_size(args.map)},
         # Where the spaces and moves the land was baked under came from: found.json's header (the map's sha256, the
         # rules' hash, the layers' hashes and the bake's stamp) so that a stale land shows; else a file (--spaces).
         "found": spaces_source.get("found"),
@@ -1401,7 +1394,7 @@ def write_stage(ctx):
 
 
 def planes_stage(ctx):
-    """The sites (bake/sites.py), the planes-and-faces stage on the world written (--planes-faces), and readings_sides.json again after a release bake."""
+    """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
     from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, args.edges, args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, args.edges, args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
     planes_clock = stage_clocks.Parts()
@@ -1436,8 +1429,6 @@ def planes_stage(ctx):
     if book is not None and "side_pieces.after_planes" in ran:
         hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
     log(planes_clock.line("after the planes stage"))
-    if os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
-        rebuild_readings_sides(args.map)
 
 
 def vertical_ways_after_planes(out, rooms, given=None):
@@ -1459,18 +1450,6 @@ def paint_after_planes(args, planes_dump):
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)
-
-
-def rebuild_readings_sides(map_path):
-    """The release bake's last step: the generated layer data/overlays/readings_sides.json built again on the land just shipped
-    (tools/readings_sides.py build(): its rock and cliff sides follow the baked land's steps), so that no release bake lands with the
-    layer of the land before (tests/test_readings_sides.py OnTheShippedLand)."""
-    from bake import readings_sides
-    rooms_, report_ = readings_sides.build(map_path)
-    with open(readings_sides.LAYER, "w", encoding="utf-8") as handle:
-        json.dump(readings_sides.layer(rooms_, report_), handle, ensure_ascii=False, indent=1, sort_keys=True)
-        handle.write("\n")
-    log("  readings_sides.json built again on the shipped land: %d rooms" % len(rooms_))
 
 
 if __name__ == "__main__":

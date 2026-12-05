@@ -557,7 +557,8 @@ def inputs_digest(map_path, readings_dir=None, root=None):
     for rel in code_files(root):
         add(rel, os.path.join(root, rel))
     if map_path and os.path.exists(map_path):
-        add('map:' + os.path.basename(map_path), map_path)
+        from bake import map_seed
+        files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
     total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
     return {'digest': total, 'files': files}
 

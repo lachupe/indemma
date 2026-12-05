@@ -6,9 +6,9 @@
 #
 #   (none)      a dry run: the steps' commands, nothing run (--dry-run says so)
 #   --run       run them, in order, stopping at the first that fails (its log named)
-#   --map=MAP   the MMapper XML map (default: map.conf's, MUME_MAP)
+#   --map=MAP   the map seed folder (default: map.conf's, data/map)
 #   --out=DIR   bake into DIR instead of data/world: a trial. The found refreshes and the store push are left out (they belong to
-#               data/world), and world_bake.py does not rebuild data/overlays/readings_sides.json
+#               data/world)
 #   --no-verify leave out step 10 (the verify): only with --out, and only tools/preview_bake.sh asks for it; its --verify runs the checks later on the
 #               same output. A release (data/world) always verifies
 #   --no-found  leave out the found refresh (step 1): the found layer is fresh already, or another session owns it
@@ -27,8 +27,7 @@
 #
 # The piece store (FEAT.517): every release runs on the checkout's bake store (bake/store.py store_path(), MUME_BAKE_STORE): each step's
 # files put as pieces (bake/bake_store_driver.py), the tiled steps and the side keys computed again only where what they read changed
-# (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs"; never --solve-states).
-# BAKE_STORE_WRAP=0 bakes without the store (every tile solved).
+# (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs").
 #
 # The incremental start (FEAT.163 step 2). Where DIR (data/world) holds a bake whose manifest key a keep folder names, the run
 # continues in that folder: steps 2-3 run again (a minute) and their outputs are held by content; bake/stale.py plan compares
@@ -42,7 +41,7 @@
 #
 # The probe (BAKE.10 G2). A change of the Godot code the bake runs (manifest.py godot_reach(): the client's layout and the scripts it
 # names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (the edges, about 100 s), step 4
-# (settle input and census, one Godot start) and step 6 (the ledges, on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
+# (settle input and census, one Godot start) and step 6 (the ledges and the ways, one Godot run on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
 # four outputs by content against the bake's (its manifest's sums), and prints `probe: unchanged` (nothing Godot-side is stale), or
 # `probe: stale: arg:census changed` with where stage 1 and 2 would start (stale.py plan). It writes no bake file and keeps nothing.
 # Exit 0 unchanged, 3 an output changed, 1 a step failed. With no kept release (none for DIR's bake, or its land is gone) the ledges
@@ -59,7 +58,8 @@
 # The steps (found pass 1, the bake, the found land step after it; the bake in two stages for the ledges, fix10 round 4). The
 # commands of steps 2-7 are bake/recipe.py's (BAKE.7: one recipe in code; `--dry-run` prints them, docs/current/bake-pipeline.md
 # points here):
-#   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only)
+#   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only); then the readings' sides
+#                                                 (tools/readings_sides.py), an input of every layout, from the clean inputs and that layer
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
@@ -67,7 +67,10 @@
 #   4. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
 #                                                 the bake's --settle and --census, on the front stairs and no land
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
-#   6. ledge courses (ledge_input.gd on that land) the ledges planned on it
+#   6. edges on the land (bake.transform_edge_land) the edge table's records that asked the land answered by stage 1's land (edge_land.gd,
+#                                                 LandAsk): edges_land.json.gz, which the ways, stage 2 and the shipped table read
+#   6. the cave shell's rooms (bake.way_records)   which rooms the cave shell draws, from the edge table
+#   6. ledge courses and way records              one Godot run on that land (bake_ways.gd --ledges); the way records then put in place
 #   7. world bake (stage 2)                       the same inputs with the notch, ledges.json shipped, --from-stage fine_field on stage 1's
 #                                                 snapshot (FEAT.107: the ledges first count in fine_field)
 #   8. found land (bake/steps/found_tool.gd `land`)    the placement answers (each space's fit) searched on the new land, into the
@@ -76,7 +79,7 @@
 #  10. verify                                     the bake read back; fails where the ledges shipped are not those planned
 #  11. tools/store.sh push                        the new world pack, data/store.json rewritten
 # Then, by hand: commit the files `python3 bake/manifest.py commits` names (data/store.json, the bake's git-kept outputs
-# world/massifs/steps/manifest.json, found.json (pass 1; there is no pass after the bake), readings_sides.json; by name, with the change the bake follows; bake.json is input only).
+# world/massifs/steps/manifest.json, found.json and readings_sides.json (step 1; nothing after the bake writes them); by name, with the change the bake follows; bake.json is input only).
 #
 # Machine settings (tools/machine.sh): NICE for every step, SCRATCH for the Godot inputs (a folder removed at the end),
 # BAKE_WORKERS for the surface and BAKE_JOBS for the planes tiles (world_bake.py reads them). The Arda cache (bake/arda_cache.py) is used as in any bake.
@@ -110,10 +113,9 @@ for argument in "$@"; do
     *) echo "release.sh: unknown argument $argument (--help)" >&2; exit 5 ;;
   esac
 done
-store_wrap=1; [[ "${BAKE_STORE_WRAP:-1}" == 0 ]] && store_wrap=0     # FEAT.517: the store is on unless BAKE_STORE_WRAP=0
 [[ "$from" =~ ^([1238]|9|10|11)$ ]] || { echo "release.sh: --from=N takes 1, 2, 3, 8, 9, 10 or 11 (--help)" >&2; exit 5; }
 (( probe && ! dry )) && run=1
-(( run == 0 )) || [[ -f "$map" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
+(( run == 0 )) || [[ -f "$map/map.txt" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
 trial=0
 if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
@@ -188,22 +190,19 @@ if (( probe )); then
   pledges=()
   if [[ -d "$pk/land" ]]; then
     pland="$probed/land"
-    mkdir -p "$pland" && for f in "$pk/land"/*; do [[ "$(basename "$f")" == front_stairs.json ]] || ln -s "$(realpath "$f")" "$pland/"; done
-    [[ ! -f "$probed/no_land/front_stairs.json" ]] || cp "$probed/no_land/front_stairs.json" "$pland/front_stairs.json"
-    mapfile -t ledge_command < <(python3 bake/recipe.py ledges "--map=$map" "--land=$pland" "--out=$probed/ledges.json")
-    echo "[6] probe: ledge courses on the kept stage-1 land and the probe front stairs"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ledge_command[@]}"; echo
+    mkdir -p "$pland" && for f in "$pk/land"/*; do [[ "$(basename "$f")" == front_stairs.* ]] || ln -s "$(realpath "$f")" "$pland/"; done
+    [[ ! -f "$probed/no_land/front_stairs.json" ]] || cp "$probed/no_land/front_stairs.json" "$probed/no_land/front_stairs.var" "$pland/"
+    mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pland" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" \
+      "--edges=$probed/edges_land.json.gz" "--people=$probed/people.json" "--ledges=$probed/ledges.json")
+    echo "[6] probe: ledge courses and way records on the kept stage-1 land and the probe front stairs"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ways_command[@]}"; echo
     if (( run )); then
-      t=$(date +%s); nice -n "$NICE" "${ledge_command[@]}" > "$probed/step6.log" 2>&1 \
+      t=$(date +%s)
+      python3 -m bake.transform_edge_land "--map=$map" "--land=$pland" "--out=$probed/edges_land.json.gz" > "$probed/step6.log" 2>&1 \
+        && python3 -m bake.way_records shell-rooms "--edges=$probed/edges_land.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" >> "$probed/step6.log" 2>&1 \
+        && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6.log" 2>&1 \
         || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6.log" | sed 's/^/      /' >&2; exit 1; }
-      ptimes+=("ledges: $(( $(date +%s) - t )) s")
-      pledges=("ledges=$probed/ledges.json")
-      # FIX.795: the way records on that land too (their own Godot step), the cave shell's rooms from the probe's edge table
-      python3 -m bake.transform_edge_land "--map=$map" "--land=$pland" "--out=$probed/edges_land.json.gz" > "$probed/step6w.log" 2>&1 \
-        && python3 -m bake.way_records shell-rooms "--edges=$probed/edges_land.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" >> "$probed/step6w.log" 2>&1 \
-        && mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pland" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" "--edges=$probed/edges_land.json.gz" "--people=$probed/people.json") \
-        && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6w.log" 2>&1 \
-        || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6w.log" | sed 's/^/      /' >&2; exit 1; }
-      pledges+=("ways=$probed/ways.json.gz" "edge_land=$probed/edges_land.json.gz")
+      ptimes+=("edges on the land, ledges + ways: $(( $(date +%s) - t )) s")
+      pledges=("ledges=$probed/ledges.json" "ways=$probed/ways.json.gz" "edge_land=$probed/edges_land.json.gz")
     fi
   else
     echo "probe: no stage-1 land in $pk: the ledges are not probed"
@@ -284,18 +283,15 @@ step() {
   (( run )) || return 0
   current="$number"
   local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
-  # FEAT.517: the store (on unless BAKE_STORE_WRAP=0) puts the step's output files into the piece store (bake/bake_store_driver.py: split, put, export)
-  if (( store_wrap )); then
-    python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
-    if (( code == 10 )); then   # the step's input kinds did not change and its code key is equal: not run, its files are back from the pieces
-      grep '^store: ' "$log" | sed 's/^/    /'
-      times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
-    fi
-    (( code == 0 )) || { cat "$log" >&2; exit 1; }
+  python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
+  if (( code == 10 )); then
+    grep '^store: ' "$log" | sed 's/^/    /'
+    times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
   fi
+  (( code == 0 )) || { cat "$log" >&2; exit 1; }
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
-  if (( code == 0 )) && (( store_wrap )); then
+  if (( code == 0 )); then
     python3 -m bake.bake_store_driver after "--title=$title" "--work=$work" "--out=$world" >> "$log" 2>&1 || code=$?
     grep '^store: ' "$log" | tail -n 3 | sed 's/^/    /'
   fi
@@ -323,18 +319,21 @@ plan() {
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
 
-if (( run )) && (( store_wrap )); then
+if (( run )); then
   python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$world" || exit 1
 fi
 echo "release bake of $world from $map$( (( run )) || echo ' (a dry run: --run runs it)')$( [[ -n "$kept" ]] && echo ", continuing the kept release in $work")"
-if (( found )); then step 1 "found pass 1" tools/found_refresh.sh "--map=$map"; else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
+if (( found )); then
+  step 1 "found pass 1" tools/found_refresh.sh "--map=$map"
+  log_tag=1s step 1 "found pass 1: the readings' sides on its layer" python3 tools/readings_sides.py "--map=$map"
+else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
 # Steps 2-4, the inputs (recipe.py inputs): one shell-quoted command per line, read back into words. The people step (O1) is part of
 # step 2 (Python, seconds, before any Godot step): its own log, step2p.log.
 number=2
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
   # FEAT.517 F3: under the store's driver its `begin` was the bake's one ingest; the transformer steps read the inputs and put none
-  if (( store_wrap )) && [[ "$title" == "people"* || "$title" == "reading facts"* ]]; then words+=(--no-ingest); fi
+  if [[ "$title" == "people"* || "$title" == "reading facts"* ]]; then words+=(--no-ingest); fi
   if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))
@@ -354,13 +353,11 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" "--front-stairs=$work/no_land/front_stairs.json" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
-# FEAT.517 (the reshaping's final merge): under the store (on unless BAKE_STORE_WRAP=0) the tiled steps are pieces (bake/tile_keep.py --tile-pieces): the
-# surface's tiles and passes, both stages' planes and paint tiles and the side pieces' keys are computed again
-# only where what they read changed; without the store every tile is solved (the FEAT.163 keep folders, touched area and seal are gone)
+# FEAT.517: the tiled steps are pieces of the store (bake/tile_keep.py --tile-pieces, passed by bake/recipe.py on both release stages): the
+# surface's tiles and passes, both stages' planes and paint tiles and the side pieces' keys are computed again only where what they read changed
 # (bake-speed 12-03: stage 1 reads the desolation record of the folder stage 2 bakes into, --world: one record, the same ridges in both stages,
 # so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
-tiles_args=("--world=$(realpath -m "$world")") world_tiles=()
-(( store_wrap )) && tiles_args+=("--tile-pieces=land") && world_tiles+=("--tile-pieces=world")
+tiles_args=("--world=$(realpath -m "$world")")
 (( from <= 5 )) && read -r start1 run1 why1 < <(plan 1)
 (( from <= 5 )) || start1=full run1=- why1=""
 [[ -n "$kept" ]] && (( run && from <= 5 )) && echo "    stage 1 starts: $start1 ($why1)"
@@ -386,14 +383,12 @@ fi
 edges_land="$work/edges_land.json.gz"
 step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
 edges_file="$edges_land"
-mapfile -t ledge_command < <(python3 bake/recipe.py ledges "--map=$map" "--land=$land" "--out=$ledges")
-step 6 "ledge courses on that land" "${ledge_command[@]}"
-# FIX.795: every way up or down placed once, by the rules, on that land (bake/steps/bake_ways.gd); stage 2 fits them on its plates and the
-# cave shell seats them (bake/way_records.py), into the world's ways.json.gz
 ways="$work/ways.json.gz" shell_rooms="$work/shell_rooms.json"
 step 6 "the cave shell's rooms (for the way records)" python3 -m bake.way_records shell-rooms "--edges=$edges_file" "--map=$map" "--out=$shell_rooms"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$ways" "--shell=$shell_rooms" "--edges=$edges_file" "--people=$people")
-step 6 "way records on that land" "${ways_command[@]}"
+mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$land" "--out=$work/.ways.json.gz" "--shell=$shell_rooms" "--edges=$edges_file" \
+  "--people=$people" "--ledges=$ledges")
+step 6 "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
+step 6 "way records on that land, put in place" mv -f "$work/.ways.json.gz" "$ways"
 if (( run && from <= 7 )) && [[ "$start1" != skip ]]; then   # a rerun from 8 has no stage-1 run to name
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
@@ -406,9 +401,9 @@ case "$start2" in
   skip) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun"
         step 7 "world bake (stage 2): nothing it reads changed, its manifest written again" "${command[@]}" --manifest-only
         worldrun="$run2" ;;
-  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun" "${world_snaps[@]}" "${world_tiles[@]}"
+  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun" "${world_snaps[@]}"
         step 7 "world bake (stage 2, the ledges notched)" env "${runs[@]}" "${command[@]}" ;;
-  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}" "${world_tiles[@]}"
+  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}"
         step 7 "world bake (stage 2, the ledges notched) from $start2" env "${runs[@]}" "${command[@]}" ;;
 esac
 (( run && keep && from <= 7 )) && [[ "$start2" != skip ]] && worldrun="$(run_of "$work/step7.log")"
@@ -422,8 +417,7 @@ step 9 "manifest again" "${command[@]}" --manifest-only
 # world-pending refuses a world without it). Step 9 wrote the manifest before verify: an older stamp is removed first.
 (( run && from <= 10 )) && rm -f "$world/verified.json"
 if (( verify )); then
-  verify_args=(); (( store_wrap )) && [[ "${BAKE_VERIFY_WHOLE:-0}" != 1 ]] && verify_args=(--verify-pieces)
-  step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}" "${verify_args[@]}"
+  step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}"
   if (( run && from <= 10 )); then python3 tools/store_check.py verified "$world" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 # the preflight's side probe keeps this verified release's bake-only files (sides.json, ...) by its key: the keep below is rewritten by the
@@ -450,6 +444,6 @@ if (( run )); then
   printf '  %s\n' "${times[@]}"
   (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
 fi
-(( run )) && (( store_wrap )) && python3 -m bake.bake_store_driver end "--work=$work"
+(( run )) && python3 -m bake.bake_store_driver end "--work=$work"
 finished=1
 exit 0

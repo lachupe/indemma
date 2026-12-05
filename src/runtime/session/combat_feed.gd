@@ -47,11 +47,6 @@ signal bash_dodged(attacker: String, target: String, event: Dictionary)
 ## them somebody else, "X seems to have recovered his senses." CombatDirector.on_bash_recovered()
 ## gets the figure up on it.
 signal bash_recovered(who: String, event: Dictionary)
-## The player's own delayed action: `phase` is started, done, broken or step (a spinner step, see
-## receive()), and `spell` the spell when MUME named it. `done` is inferred by MMapper from the
-## prompt coming back, and has no text. These also go out on `cast`, which is what CombatDirector
-## holds and ends the cast on, and starts, steps, flashes and shatters the delayed-action ring on
-## (CastRing). Nothing listens to this one yet; a `step` carries the spinner's character in `text`.
 signal own_cast(phase: String, spell: String, event: Dictionary)
 ## A cast refused before it began; `reason` is "resting", "mana", "no-target" ("What should the spell
 ## be cast upon?"), "no-spells" ("Try learning some spells first!") or empty.
@@ -108,6 +103,7 @@ signal rescue(phase: String, rescuer: String, rescued: String, event: Dictionary
 ## your fight."), or the player's assist was refused (refused). CombatDirector.on_assist(); the tether
 ## from Room.Chars follows anyway.
 signal assist(phase: String, helper: String, ally: String, event: Dictionary)
+signal skill(phase: String, who: String, skill_name: String, event: Dictionary)
 ## A lasting effect on somebody taking hold (`phase` up; a heal landing too), wearing off (down) or
 ## being renewed (refresh): `effect` is MMapper's word, one of AFFECTS, or one of HARMS ending.
 ## `who` is the one it is on, "you" where the line names nobody. MUME gives no durations and tells
@@ -126,6 +122,7 @@ const ATTACK_REFUSALS: PackedStringArray = ["no-target", "no-line-of-sight", "no
 const DISENGAGE_REFUSALS: PackedStringArray = ["not-fighting", "nobody-fighting-you"]
 ## The `detail` of a `blow` `attempt` that readies a missile weapon rather than swinging.
 const RANGED_READY: PackedStringArray = ["aim", "nock", "load"]
+const SKILL_STUB_UNTIL: String = "FEAT.524"
 
 ## Events of a kind, phase, outcome or reason this client does not route, counted so that a newer
 ## MMapper's additions show up rather than vanish. Every `match` below counts its fall-through here.
@@ -224,10 +221,7 @@ func receive(_package: String, payload: Variant) -> void:
 					return
 			cast.emit(event)
 			if is_you(actor):
-				# Someone else's `done` carries the spell in detail (the words understood, or the
-				# garbled incantation MMapper looks up); the player's own never does, and a start
-				# names the spell only in the older wording.
-				own_cast.emit(phase, str(event.get("detail", "")) if phase == "started" else "", event)
+				own_cast.emit(phase, str(event.get("detail", "")) if phase in ["started", "done"] else "", event)
 		Protocol.COMBAT_KIND_SELF:
 			match phase:
 				"stunned", "sleepy", "stood", "fell", "remounted": self_changed.emit(event)
@@ -239,6 +233,11 @@ func receive(_package: String, payload: Variant) -> void:
 					if not effect in AFFECTS and not effect in HARMS:
 						unrouted += 1
 					affect.emit(actor if not actor.is_empty() else "you", effect, phase, event)
+				_: unrouted += 1
+		Protocol.COMBAT_KIND_SKILL:
+			match phase:
+				"started", "done", "broken": skill.emit(phase, actor if not actor.is_empty() else "you",
+					str(event.get("detail", "")), event)
 				_: unrouted += 1
 		_: unrouted += 1
 

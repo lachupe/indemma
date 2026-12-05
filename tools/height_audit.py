@@ -15,10 +15,10 @@ census = json.load(open(args[0]))
 d, spaces = census['rooms'], census.get('spaces', {})
 texts = {}
 if len(args) > 1:
-    t = open(args[1], encoding='utf-8', errors='replace').read()
-    for m in re.finditer(r'<room id="(\d+)"[^>]*>(.*?)</room>', t, re.S):
-        dm = re.search(r'<description>(.*?)</description>', m.group(2), re.S)
-        texts[m.group(1)] = (dm.group(1) if dm else '').lower()
+    import os
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from bake import mapxml
+    texts = {r.id: r.desc.lower() for r in mapxml.rooms_of(args[1])}
 CLIMB = re.compile(r'climb|cliff|ledge|precipice|sheer|far below|overhang|chasm|you cannot go|too steep')
 seen, rows = set(), []
 for i, r in d.items():

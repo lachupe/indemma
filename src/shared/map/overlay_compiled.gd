@@ -245,5 +245,5 @@ static func unplaced_summary(unplaced: Dictionary) -> String:
 	for file: Variant in files:
 		var counts: Dictionary = unplaced[file]
 		total += (counts["keys"] as Array).size()
-		parts.append("%s: mume %d, fp %d, local %d, spaces %d" % [file, counts["mume"], counts["fp"], counts["local"], counts["spaces"]])
+		parts.append("%s: mume %d, mm %d, old %d, spaces %d" % [file, counts["mume"], counts["mm"], counts["old"], counts["spaces"]])
 	return "%d keys not placed on this map (%s)" % [total, "; ".join(parts)]

@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The size the character stands at, room by room, and the map camera's way to a room jumped to (the user,
 # 2026-09-30: "The scale of the character is not correct when entering miniatures or scaled rooms";
 # "Following an arrow-connected exit is instant, no camera delay").
@@ -195,13 +197,7 @@ func rider_checks() -> void:
 
 ## One room of a made-up map as MMapper writes it.
 static func room_xml(id: String, name: String, cell: Vector3i, terrain: String, exits: Dictionary) -> String:
-	var text: String = '<room id="%s" name="%s"><coord x="%d" y="%d" z="%d"/><terrain>%s</terrain>' % [id, name,
-		cell.x, cell.y, cell.z, terrain]
-	if terrain == "INDOORS":
-		text += "<sundeath>NO_SUNDEATH</sundeath>"
-	for direction: String in exits:
-		text += '<exit dir="%s"><to>%s</to></exit>' % [direction, exits[direction]]
-	return text + "</room>"
+	return SeedMaps.room(id, "", name, cell, terrain, exits, [["sundeath", "NO_SUNDEATH"]] if terrain == "INDOORS" else [])
 
 static func made_up_map() -> String:
 	var rooms: PackedStringArray = []
@@ -216,7 +212,7 @@ static func made_up_map() -> String:
 	rooms.append(room_xml("10", "Nook", Vector3i(40, 40, 0), "INDOORS", {"south": "2", "east": "11", "north": "5"}))
 	rooms.append(room_xml("11", "Back of the Nook", Vector3i(41, 40, 0), "INDOORS", {"west": "10", "south": "3"}))
 	rooms.append(room_xml("20", "Hall", Vector3i(80, 80, 0), "INDOORS", {"east": "1"}))
-	return '<map type="mmapper2xml" version="1.0.0">' + "".join(rooms) + "</map>"
+	return SeedMaps.join(rooms)
 
 ## The nook a miniature at half size in the cell north of the lane's second room, the shed half a cell wide
 ## against the lane's last room, and the hall an instance.
@@ -231,9 +227,7 @@ func made_up_checks() -> void:
 	var xml_path: String = "user://body-scale-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://body-scale-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(made_up_overlay())) == OK, "The made-up overlay is written")
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false

@@ -1,0 +1,193 @@
+room mume:7506037
+id 71268
+name Flooded Path
+fingerprint 9b1754831461
+area the Misty Mountains
+align NEUTRAL
+light LIT
+portable PORTABLE
+sundeath SUNDEATH
+terrain WATER
+coord 471 -65 0
+exit south
+  doorname tree
+  to 71272
+  doorflag HIDDEN
+  exitflag DOOR
+exit west
+  to 71269
+exit up
+  to 8370
+description
+|This path has not been used for a very long time. It leads west into the opening
+|in the side of the mountain. Just outside the opening, where water and mud meet,
+|there are some very big and deep footprints. From time to time the path is
+|totally flooded so one has to swim.
+|
+
+room mume:352269
+id 71269
+name Cave
+fingerprint 9a70764a950f
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 470 -65 0
+mobflag AGGRESSIVE_MOB
+exit north
+  to 71273
+  exitflag DOOR
+exit east
+  to 71268
+exit west
+  to 71270
+exit up
+  to 8423
+  exitflag DOOR
+description
+|You are in a small cave room just inside the mountain. You hear a lot of
+|grumbling noises from the large well-lit cave to the west. The cave seems to
+|have been a mine once, bearing the marks of picks and being quite accurately cut
+|out in the mountain. However, you cannot believe that the skilled masons who
+|once made this cave still live here. Definitely, something else has taken this
+|cave as its home. There is a lot of water on the ground, slowly flowing from the
+|north to the east.
+|
+contents
+|The corpse of a young cave troll is lying here.
+|The corpse of a young cave troll is lying here.
+|Klaees (donny), wielding a heavy morningstar, is here, fighting a young cave troll.
+|Bulg, wielding a great warsword, is here, fighting a young cave troll.
+|Drazud, wielding a two-handed axe, is here, fighting a young cave troll.
+|Ducaht (tooprettytodie), wielding a great warsword, is here, fighting a young cave troll.
+|A young cave troll is here, fighting Klaees (donny).
+|
+
+room mume:1783501
+id 71270
+name Trolls' Lair
+fingerprint 92c15d4dedcb
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 469 -65 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 71269
+exit west
+  doorname wall
+  to 71271
+  doorflag HIDDEN
+  exitflag DOOR
+description
+|You feel a terrible stench from the piles of debris lying in the corners of the
+|cave. This is the home of big and ugly cave trolls, which are among the most
+|fearsome creatures in this part of Middle-earth. Scattered around are the
+|remnants of unlucky animals, humans, dwarves, elves and even orcs upon whom the
+|trolls have feasted. The only way out seems to be through the large opening to
+|the east.
+|
+contents
+|A couple of burning logs sit in a pile.
+|A young cave troll is here, staying close to his mother.
+|A young cave troll is here, staying close to his mother.
+|
+
+room mume:12979588
+id 71271
+name Trollmother's Grotto
+fingerprint f8ff670d14c1
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+sundeath NO_SUNDEATH
+terrain CAVERN
+coord 468 -65 0
+mobflag AGGRESSIVE_MOB
+exit east
+  to 71270
+  exitflag DOOR
+description
+|Dull grey rock forms the walls of the hidden grotto. Some loose stones lie on
+|the ground here and there. The cave is almost clean and footprints can be seen
+|on the floor. The one who lives here might feel some kind of responsibility,
+|since he obviously tries to avoid making this place a total mess.
+|
+contents
+|A young cave troll is here, staying close to his mother (red aura).
+|The ugly troll mother is roaming the cave, taking care of her loved ones (red
+|aura).
+|
+
+room mume:4025457
+id 71272
+name Thick Forest
+fingerprint f30538f4460b
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain FOREST
+coord 471 -66 0
+exit north
+  to 71268
+  exitflag DOOR
+description
+|A thick wall of dark and dense vegetation blocks your way south and west. A tall
+|tree spreads its branches very high above your head. All is very silent. A damp
+|smell fills the air. There used to be another tree taller than the other trees,
+|but someone cut it down and even digged out the root. Are dwarves still around?
+|The only remains is a waterfilled pit.
+|
+
+room mume:1875214
+id 71273
+name Cave
+fingerprint 25140afc4b68
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 470 -64 0
+exit south
+  to 71269
+  exitflag DOOR
+exit east
+  to 116018
+description
+|You have found an old, long abandoned mining tunnel. The ceiling is rather low,
+|forcing tall creatures to bend down to be able to move. The tunnel leads east
+|and upwards deeper into the mountain. There is a lot of water on the ground in
+|this part of the shaft.
+|
+
+room mume:11446823
+id 71275
+name Abandoned Storage Cave
+fingerprint 529304d08666
+area the Misty Mountains
+align NEUTRAL
+light DARK
+portable PORTABLE
+terrain CAVERN
+coord 472 -64 0
+mobflag AGGRESSIVE_MOB
+exit west
+  to 116018
+description
+|A long time ago silver and iron were gathered here to be loaded on mounts and
+|taken away. Now the cave is empty, and it feels strange to have a place like
+|this deep inside the mountain.
+|
+contents
+|A dark intangible shadow turns to face you.
+|A hungry warg stands here, sniffing around for flesh.
+|

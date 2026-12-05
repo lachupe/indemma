@@ -121,10 +121,8 @@ HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides"
                "play_zones": "planes"}    # FEAT.268: bake/play_zones.py, at the start of the planes stage (beside the sites)           # FEAT.287: an AWAY gem's bed is a node of the height solve (bake/gem_nodes.py), the beds plates of the surface
 INPUTS.update({os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in _HAND_LAYERS
                if layer not in NOT_YET_INPUTS})
-# Files a pattern of INPUTS matches that the bake does not read: the side kinds' own layer (the release rebuilds it after the bake), and
-# the layers NOT_YET_INPUTS holds (their hand sides, none, are in the pattern's part sum).
-NOT_READ = ("data/overlays/readings_sides.json",) + tuple(os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/")
-                                                          for layer in NOT_YET_INPUTS)
+INPUTS["data/overlays/readings_sides.json"] = "read"
+NOT_READ = tuple(os.path.relpath(_hand_path(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
 # world_bake.py's arguments that name an input (a file or a folder), and the stage that first reads it: the map, the Arda folder,
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
@@ -154,11 +152,9 @@ NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
              "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
-    # one Godot start writes both (found.gd bake-input, BAKE.7): the tool that lays the map out and BakeFacts, which says what is written
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    # the planner's own code beside the step (GroundLedges.ledge_course()): the step loads through BakeLoad and names no GroundWays
-    "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
+    "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
     # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
     # the pieces' bytes); + every way through a side (FIX.793 S3)
@@ -173,17 +169,17 @@ GODOT_CODE = {
 # The environment the bake's code reads (grep of os.environ in its graph, 2026-10-29). BAKE.9 restricts them to one reader.
 KNOBS = (
     "BAKE_STOP_AFTER", "BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS",
-    "PF_LAND_FEATURES", "PF_MAPXML", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
+    "PF_LAND_FEATURES", "PF_MASSIFS", "PF_MASSIF_DEBUG", "PF_OUT",
     "PF_SIDE_FACTS", "PF_SIDE_STRIPS", "PF_STEPS", "PF_STEP_DEBUG", "PF_TERRAIN_MASS",
     "PF_WORD_CLIFFS",
-    "PF_WORLD", "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_MOUNTAIN_CACHE", "MUME_BAKE_CALL_CACHE",
+    "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
 # made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
-             "MUME_BAKE_MOUNTAIN_CACHE", "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS")
+             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
 OUTPUTS = {
@@ -249,11 +245,16 @@ OUTPUTS = {
     "steps.json": ("git", True),
     "manifest.json": ("git", False),
 }
+# The binary twins (FEAT.519, ADR 0262): each JSON output the game reads (bake/godot_variant.py TWINNED) has NAME.var beside it, Godot's
+# Variant encoding of the same value, written by bake/godot_variant.py alone (world_bake.py before each manifest, bake/transform_edges.py,
+# bake/transform_people.py); the game reads only the twin (WorldPack). A file of the world pack, whether its JSON is kept in git or not.
+from bake import godot_variant  # noqa: E402
+
+for _name in godot_variant.TWINNED:
+    OUTPUTS[godot_variant.twin_name(_name)] = ("world", True)
+    OUTPUTS[_name] = (OUTPUTS[_name][0], False)
 # The outputs only the bake's own checks read, never the client: kept "bake", so never in the store's world pack (tests/test_bake_manifest.py).
 CHECK_ONLY = frozenset({"corridors.bin", "rock.bin", "far_rivers.bin"})
-# What a release commits besides the git-kept OUTPUTS (bake/release.sh's last line): the store's record (step 11), the found
-# layer (found pass 1) and the readings' sides (world_bake.py rebuild_readings_sides(), a bake into data/world). Not the recipe:
-# bake.json is input only (BAKE.3 step 3; the outputs' sums are manifest.json's).
 RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays/readings_sides.json")
 # Files of the world pack that another tool writes into data/world (not the bake): tools/reading_targets.py.
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
@@ -392,12 +393,14 @@ def code_files(*entries, root=ROOTS, stop=()):
 _GD_LOAD = re.compile(r'(?:preload|load)\(\s*"res://([^"]+\.(?:gd|c|tscn|tres))"')
 _GD_EXTENDS = re.compile(r'^\s*extends\s+"res://([^"]+\.gd)"', re.M)
 _GD_RES = re.compile(r'\bpath="res://([^"]+\.(?:gd|tscn|tres))"')
-# a data file a script reads by a res:// literal (DoorLook's word tables in data/vocab/room_words.json, data/door_models.json, the props'
-# ways and rules): part of the Godot steps' reach (review 2026-11-10 item 2). data/world/ is the bake's own: its outputs, or the inputs
-# INPUTS names; a literal of it is no reach (the edge step would read its own output as its code). Nor the layers a landing writes after
-# the bake (the props layer, land.sh's props_bake step; NOT_READ: the side kinds' layer the release rebuilds): held here, every landing after a bake would ask the probe again.
 _GD_DATA = re.compile(r'"res://(data/[^"]+)"')
-DATA_NOT_REACH = ("data/world/", "data/world_overlay.json", "data/overlays/props.json.gz") + NOT_READ
+WORLD_DATA = "data/world"
+
+
+def bake_output(data):
+    if data == WORLD_DATA or not data.startswith(WORLD_DATA + "/"):
+        return data == WORLD_DATA
+    return "%" in data or os.path.basename(data) in OUTPUTS
 _GD_AUTOLOAD = re.compile(r'^(\w+)="\*?res://([^"]+\.(?:gd|tscn))"', re.M)
 _GD_TOKENS = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|#.*')
 GODOT_PROJECT = "project.godot"
@@ -466,7 +469,7 @@ def gd_files(*scripts, root=PROJECT):
     are entries too (the engine starts them with any script run). This is what the steps run, so a change in it is a change the Godot
     outputs (settle, census, ledges) may show; it says nothing on whether they do (bake/release.sh --probe judges that by what
     they write). A load by a computed path cannot be followed: tests/test_godot_reach.py forbids it in the reach. The data files a
-    script names by a res://data/ literal are in it too (_GD_DATA; not data/world/, the bake's own), so a word table's edit asks the probe."""
+    script names by a res://data/ literal are in it too (_GD_DATA), but a bake output (bake_output()): a word table's edit asks the probe."""
     classes = dict(_gd_classes(root))
     autoloads = _gd_autoloads(root)
     for name, rel in autoloads.items():
@@ -488,7 +491,7 @@ def gd_files(*scripts, root=PROJECT):
         stack += _GD_EXTENDS.findall(_gd_strip(text, True))
         for data in _GD_DATA.findall(_gd_strip(text, True)):
             data = data.rstrip("/")
-            if data.startswith(DATA_NOT_REACH) or data + "/" in DATA_NOT_REACH:
+            if bake_output(data):
                 continue
             full = os.path.join(root, data)
             if os.path.isdir(full):
@@ -502,10 +505,8 @@ def gd_files(*scripts, root=PROJECT):
 
 
 def godot_reach():
-    """Every path under the project whose change can change what the Godot steps write: gd_files() of GODOT_CODE's scripts and
-    project.godot (autoloads, settings)."""
-    entries = sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})
-    return set(gd_files(*entries)) | {GODOT_PROJECT}
+    """Every path under the project whose change can change what the Godot steps write: _godot_step() of GODOT_CODE's scripts."""
+    return set(_godot_step(sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})))
 
 
 def _versions():
@@ -565,11 +566,38 @@ def _godot_step(scripts):
     return sorted(set(gd_files(*scripts)) | {GODOT_PROJECT})
 
 
+GODOT_ENGINE = "godot engine"
+_ENGINE = {}
+
+
+def godot_engine():
+    """The `--version` text of the Godot run.sh starts (GODOT_BIN, else godot or godot4 on the PATH), "missing" where none runs."""
+    from bake import paths
+    import shutil
+    import subprocess
+    given = paths.machine_settings().get("GODOT_BIN") or ""
+    engine = given if os.access(given, os.X_OK) else shutil.which("godot") or shutil.which("godot4") or ""
+    if engine not in _ENGINE:
+        try:
+            _ENGINE[engine] = subprocess.run([engine, "--version"], capture_output=True, text=True, timeout=60).stdout.strip() or "missing"
+        except (OSError, subprocess.SubprocessError):
+            _ENGINE[engine] = "missing"
+    return _ENGINE[engine]
+
+
+def godot_sums(scripts, skip=(), project=PROJECT):
+    """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`, and the engine (GODOT_ENGINE): what
+    every Godot step's key and code sums hold."""
+    sums = {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts) if rel not in skip}
+    sums[GODOT_ENGINE] = godot_engine()
+    return sums
+
+
 def code_keys():
     """{step: key} of every step of CODE and GODOT_CODE."""
     keys = {step: code_key(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
     for step, scripts in GODOT_CODE.items():
-        keys[step] = key({rel: _code_sha(os.path.join(PROJECT, rel)) for rel in _godot_step(scripts)})
+        keys[step] = key(godot_sums(scripts))
     return keys
 
 
@@ -600,7 +628,7 @@ def code_file_sums():
         out[step] = {os.path.relpath(f, PROJECT).replace(os.sep, "/"): hashlib.sha256(source_bytes(f)).hexdigest()
                      for f in files + _kernels(files)}
     for step, scripts in GODOT_CODE.items():
-        out[step] = {rel: _code_sha(os.path.join(PROJECT, rel)) for rel in _godot_step(scripts)}
+        out[step] = godot_sums(scripts)
     return out
 
 
@@ -656,7 +684,23 @@ def _project_sha(path):
 
 
 def _code_sha(path):
-    return _project_sha(path) if os.path.basename(path) == GODOT_PROJECT else _file_sha(path)
+    """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), any other file by its bytes;
+    "missing" where it is not there."""
+    if not os.path.isfile(path):
+        return "missing"
+    if os.path.basename(path) == GODOT_PROJECT:
+        return _project_sha(path)
+    if path.endswith(".gd"):
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            return hashlib.sha256(gd_code(handle.read()).encode("utf-8")).hexdigest()
+    return _file_sha(path)
+
+
+def gd_code(text):
+    """A script's text as its key holds it: without its comments, its lines' trailing blanks and its empty lines, so a comment-only
+    edit keeps the key."""
+    kept = _GD_TOKENS.sub(lambda found: "" if found.group(0).startswith("#") else found.group(0).replace("\n", "\0"), text)
+    return "\n".join(line for line in (line.rstrip() for line in kept.splitlines()) if line)
 
 
 def _file_sha(path):

@@ -155,8 +155,7 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
     where the content digest of every argument (content_digest(); of `inputs` the fields the solve reads: it reads them through the
     constraints, which read no constraints_cache.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
     run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
-    leaves: its planes, its report and state, and the module's tables (SOLVE_GLOBALS). `keep` None (no store, or a stored state given):
-    solved as always."""
+    leaves: its planes, its report, and the module's tables (SOLVE_GLOBALS). `keep` None (no store): solved as always."""
     if not (keep or {}).get("store"):
         return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
     from bake.grid import TUNING
@@ -174,11 +173,11 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
                 was = pickle.loads(zlib.decompress(data[DIGEST:])).get("parts") or {}
                 say("room planes: not the base's solve: %s differ" % ", ".join(k for k in sorted(parts) if was.get(k) != parts[k]))
         planes = room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
-        pieces.put("all", dig, {"planes": planes, "report": room_planes.solve.report, "state": getattr(room_planes.solve, "state", None),
+        pieces.put("all", dig, {"planes": planes, "report": room_planes.solve.report,
                                 "globals": {name: getattr(room_planes, name) for name in SOLVE_GLOBALS}, "parts": parts})
     else:
         planes = got["planes"]
-        room_planes.solve.report, room_planes.solve.state = got["report"], got["state"]
+        room_planes.solve.report = got["report"]
         for name, value in got["globals"].items():
             table = getattr(room_planes, name)
             table.clear()

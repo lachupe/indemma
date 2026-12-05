@@ -579,7 +579,7 @@ static func hits(faces: PackedVector3Array, from: Vector3, direction: Vector3, r
 
 func map_checks(map_path: String) -> void:
 	var world := MapCatalogue.new()
-	check(world.load_xml(map_path), world.error)
+	check(world.load_map(map_path), world.error)
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
 	check(OverlayIO.load_files(visuals, MapOverlay.DEFAULTS, world), visuals.error)

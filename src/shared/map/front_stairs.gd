@@ -59,7 +59,7 @@ static func held(catalogue: Object) -> Dictionary:
 	if catalogue == null:
 		return {}
 	if not catalogue.has_meta(HELD):
-		var parsed: Variant = JsonFile.cached(BakeFolder.named(NAME))
+		var parsed: Variant = WorldPack.cached(BakeFolder.named(NAME))
 		var rooms: Dictionary = {}
 		if parsed is Dictionary and int((parsed as Dictionary).get("schema", 0)) == SCHEMA and (parsed as Dictionary).get("rooms") is Dictionary:
 			rooms = (parsed as Dictionary)["rooms"]

@@ -1,8 +1,9 @@
-"""The edge step's producer reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): run
-as bake/transform_edges.py runs it (transform_edges.producer(): the bake folder an empty one, the story off) on a small map under an
-open() tracer (tools/lib/opentrace.c, LD_PRELOAD), it opens no file of data/world but the inputs the step names (people.json and
-transform_edges.DATA_READS): no world, heights, ledges, land rasters, way records, cave shell or found answers of any bake. Run the
-producer by hand without the empty folder and it refuses (exit 2). Needs a C compiler and Godot; skipped without them.
+"""The edge step's producer, run as bake/transform_edges.py runs it (transform_edges.producer(): the bake folder an empty one, the story
+off) on a small map under an open() tracer (tools/lib/opentrace.c, LD_PRELOAD). Every file of the project it opens is in the step's key
+(manifest.godot_sums(), the files a layout load reads with it) or is an input the step is given (the ingested layers, the people's
+record): an edit of any other would leave the Godot steps' outputs stale. It opens no file of data/world but those: no world, heights,
+ledges, land rasters, way records, cave shell or found answers of any bake (FEAT.517; the user, 2026-12-05: "Lets try to break it and
+make the map reproducible"). Run by hand without the empty folder, the producer refuses (exit 2). Needs a C compiler and Godot.
 
     python3 -m unittest tests.test_edges_no_land
 """
@@ -15,31 +16,54 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake import transform_edges  # noqa: E402
+from bake import manifest, transform_edges  # noqa: E402
 
-MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map.xml")
-ALLOWED = {"data/world/people.json"} | {rel for rel in transform_edges.DATA_READS if rel.startswith("data/world/")}
+MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map")
+GIVEN = {"data/world/people.json"}
+ENGINE_CACHE = ".godot/"
+
+
+def opened_files():
+    """The project's files the producer opened for reading (paths under ROOT), or None when no Godot slot came."""
+    with tempfile.TemporaryDirectory() as tmp:
+        shim = os.path.join(tmp, "opentrace.so")
+        subprocess.run([shutil.which("cc") or shutil.which("gcc"), "-shared", "-fPIC", "-O2", "-o", shim,
+                        os.path.join(ROOT, "tools", "lib", "opentrace.c"), "-ldl"], check=True)
+        trace, emit = os.path.join(tmp, "opens.txt"), os.path.join(tmp, "emit.json.gz")
+        cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
+        env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, INDEMMA_MAP_CHECK="0")
+        code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if code == 75:
+            return None
+        if code != 0:
+            raise AssertionError("the producer failed on %s (exit %d)" % (MAP, code))
+        with open(trace, encoding="utf-8", errors="replace") as handle:
+            paths = {os.path.realpath(os.path.join(ROOT, line.strip())) for line in handle if line.strip()}
+    inside = os.path.realpath(ROOT) + os.sep
+    return {p[len(inside):] for p in paths if p.startswith(inside) and os.path.isfile(p)}
 
 
 @unittest.skipUnless(shutil.which("cc") or shutil.which("gcc"), "no C compiler for the tracer")
 class NoLand(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.opened = opened_files()
+
+    def setUp(self):
+        if self.opened is None:
+            self.skipTest("no Godot slot came")
+
+    def test_every_file_it_opens_is_in_its_key(self):
+        key = set(manifest.godot_sums(manifest.GODOT_CODE["edges"]))
+        inputs = transform_edges.ingested_files() | GIVEN | {os.path.relpath(MAP, ROOT)}
+        missing = sorted(rel for rel in self.opened if not rel.startswith(ENGINE_CACHE) and rel not in key and rel not in inputs)
+        self.assertEqual(missing, [], "the edge producer read files no key of the Godot steps holds")
+
     def test_the_producer_opens_no_bake_output(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            shim = os.path.join(tmp, "opentrace.so")
-            subprocess.run([shutil.which("cc") or shutil.which("gcc"), "-shared", "-fPIC", "-O2", "-o", shim,
-                            os.path.join(ROOT, "tools", "lib", "opentrace.c"), "-ldl"], check=True)
-            trace, emit = os.path.join(tmp, "opens.txt"), os.path.join(tmp, "emit.json.gz")
-            cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
-            env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, INDEMMA_MAP_CHECK="0")
-            code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if code == 75:
-                self.skipTest("no Godot slot came")
-            self.assertEqual(code, 0, "the producer failed on %s" % MAP)
-            world = os.path.join(ROOT, "data", "world") + os.sep
-            with open(trace, encoding="utf-8", errors="replace") as handle:
-                opened = {os.path.relpath(p, ROOT) for p in (line.strip() for line in handle) if p.startswith(world)}
-        self.assertTrue(os.path.isfile(MAP))
-        self.assertEqual(sorted(opened - ALLOWED), [], "the edge producer read bake outputs")
+        world = manifest.WORLD_DATA + "/"
+        read = {rel for rel in self.opened if rel.startswith(world)}
+        self.assertEqual(sorted(rel for rel in read if manifest.bake_output(rel) and rel not in GIVEN), [],
+                         "the edge producer read bake outputs")
 
     def test_the_producer_refuses_the_land(self):
         with tempfile.TemporaryDirectory() as tmp:

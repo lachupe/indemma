@@ -30,7 +30,7 @@ func run() -> void:
 	if map_path.is_empty():
 		return
 	var catalogue := MapCatalogue.new()
-	check(catalogue.load_xml(map_path), "the map reads")
+	check(catalogue.load_map(map_path), "the map reads")
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")

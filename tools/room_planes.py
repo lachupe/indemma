@@ -253,60 +253,21 @@ def _column_limits(n):
     return limit
 
 
-def pcg(parts, n, x0, tol=1e-10, most=20000, local=None):
+def pcg(parts, n, x0, tol=1e-10, most=20000):
     """Solve the normal equations of the rows in `parts` from x0 (ADR 0260): each connected part of the rooms by itself, with its own
-    stop (an edit in one part changes no other); `local` (a dict, the report filled in): only a window round the columns whose own
-    update is over their threshold, grown by solver-like rings round each rim room that moved by its threshold, the rest held at x0.
-    Returns (x, the most iterations of a part or window, the worst relative residual)."""
+    stop (an edit in one part changes no other). Returns (x, the most iterations of a part, the worst relative residual)."""
     R, Cc, V, b, w = _entries(parts)
     x = x0.copy()
     if n == 0 or len(b) == 0:
         return x, 0, 0.0
     a, c, rooms = _room_edges(R, Cc, n)
-    if local is None:
-        label = room_parts(a, c, rooms)
-        most_it, worst = 0, 0.0
-        for part in np.unique(label):
-            sel = np.repeat(label == part, 3)
-            it, res = _cg(R, Cc, V, b, w, n, x, sel, tol, most)
-            most_it, worst = max(most_it, it), max(worst, res)
-        return x, most_it, worst
-    limit = _column_limits(n)
-    m = len(b)
-    resid = np.bincount(Cc, V * (w * (b - np.bincount(R, V * x[Cc], minlength=m)))[R], minlength=n) - 1e-9 * x
-    diag = np.bincount(Cc, w[R] * V * V, minlength=n) + 1e-9
-    seeds = (np.abs(resid / diag) >= limit).reshape(-1, 3).any(axis=1)
-    window = seeds.copy()
-
-    def grow(mask, rings):
-        for _ in range(rings):
-            more = mask.copy()
-            more[c[mask[a]]] = True
-            more[a[mask[c]]] = True
-            mask = more
-        return mask
-    if seeds.any():
-        window = grow(seeds, local.get("rings", 2))
-    it_all, worst, rounds = 0, 0.0, 0
-    while seeds.any() and rounds < 64:
-        rounds += 1
-        sel = np.repeat(window, 3)
+    label = room_parts(a, c, rooms)
+    most_it, worst = 0, 0.0
+    for part in np.unique(label):
+        sel = np.repeat(label == part, 3)
         it, res = _cg(R, Cc, V, b, w, n, x, sel, tol, most)
-        it_all, worst = it_all + it, max(worst, res)
-        moved = (np.abs(x - x0) >= limit).reshape(-1, 3).any(axis=1)
-        outside = ~window
-        rim = np.zeros(rooms, bool)
-        rim[a[window[a] & outside[c]]] = True
-        rim[c[window[c] & outside[a]]] = True
-        loose = rim & moved
-        if not loose.any():
-            break
-        window = window | grow(loose, local.get("rings", 2))
-    local["calls"] = local.get("calls", 0) + 1
-    local["seeds"] = local.get("seeds", 0) + int(seeds.sum())
-    local["window"] = max(local.get("window", 0), int(window.sum()) if seeds.any() else 0)
-    local["rounds"] = local.get("rounds", 0) + rounds
-    return x, it_all, worst
+        most_it, worst = max(most_it, it), max(worst, res)
+    return x, most_it, worst
 
 
 def story_orders(map_path, reading_path=None):
@@ -335,10 +296,8 @@ def wall_freed(ineq, uppers):
     return [q for q in ineq if not (q[3] == "walk cap" and (q[0] in uppers or q[1] in uppers))]
 
 
-def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=(), stored=None):
-    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260). `stored` (an earlier solve.state: its columns, its
-    gridded solution and its added rows): the incremental solve, from the stored planes, each round in a window round what moved;
-    with other rooms (another column map) it falls back to the cold solve. solve.state is this solve's, for the next."""
+def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=None, hill_faces=(), canyon_walls=()):
+    """The planes of every room (h, gx, gy) by id, on their grids (ADR 0260)."""
     t0 = time.time()
     from bake.common import Clock
     clock = Clock()                 # setup and solve as durations (FEAT.223 J0): build_constraints, setup, solve, levels, re-solve, verdicts
@@ -765,13 +724,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     for i in free:
         x[col[i]] = rooms[i]["f"]
     extra = {}
-    local = None
-    if stored is not None and stored.get("col") == col:
-        x = stored["x"].copy()
-        extra.update(stored["extra"])
-        local = {"rings": 2}
-    elif stored is not None:
-        rep["incremental"] = "the rooms changed: the cold solve"
 
     def value(sol, i):
         coef, k = plane_row(i, rooms[i]["cx"], rooms[i]["cy"])
@@ -790,7 +742,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     def refine(x):
         """The rounds: solve, add the unmet inequalities, door levels and tilt caps as rows, solve again (warm from x)."""
         rounds = 0
-        x, it, res = pcg([base_parts] + extra_parts(), n, x, local=local)
+        x, it, res = pcg([base_parts] + extra_parts(), n, x)
         iters.append((it, res))
         for rounds in range(1, 26):
             added = False
@@ -837,7 +789,7 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                     added = True
             if not added:
                 break
-            x, it, res = pcg([base_parts] + extra_parts(), n, x, local=local)
+            x, it, res = pcg([base_parts] + extra_parts(), n, x)
             iters.append((it, res))
         return x, rounds
     if n:
@@ -931,11 +883,6 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
     # the planes leave the solve on their grids (ADR 0260, bake/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
     # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
-    # the next bake's `stored` (FEAT.518): the solve's own numbers, not the gridded planes: on the grid a plane's slope rows leave a
-    # residue over the slopes' threshold in every room (a window of the whole map), unrounded the residue is the CG's 1e-10
-    solve.state = {"col": dict(col), "x": x.copy(), "extra": dict(extra)}
-    if local is not None:
-        rep["incremental"] = local
     keep_own = set(stepped) | set(floors)
     for i, (h, gx, gy) in list(planes.items()):
         if i not in keep_own:
