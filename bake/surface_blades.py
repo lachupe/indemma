@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from bake import ctx, native
+from bake import ctx, native, surface_pieces
 from bake.ctx import _pool
 from bake.grid import FINE
 from bake.mountain import value_noise
@@ -135,13 +135,15 @@ def blade_skirt(held):
     return plates | walks
 
 
-def unblade_all(C, h, label, levels, workers, say, keep=None):
+def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
     """The blades and fins left once the land is whole (look9, review 2026-10-18 point 23): the tiles' unblade() sees rows and columns
     inside a tile before the borders, the rivers and the water carve the land, so thin strips stood on beside the water's banks and across
     the diagonals (the census: 21102 blade points of width 2 on c72a7c9d, 758 water fins). Over the whole grid, along rows, columns and
     both diagonals: a point more than GLOBAL_BLADE_DROP over the walked surface (the water's level over its points) on both sides within
     GLOBAL_BLADE_WIDTH points goes down to the higher side, never under a water beside it (its level + BLADE_BANK), never a plate, a
-    walked corridor or the water itself. In place; returns the count moved."""
+    walked corridor or the water itself. In place; returns the count moved. `pieces` (surface_pieces.Pieces): each 512-row band's unblade() is a
+    piece (kind BLADE, key its first row) of the hash of what it reads (its rows of the walked surface as the band before left them, the
+    held mask, the least, the drop): a band whose inputs hash the same takes its rows from the piece (FEAT.517 B1)."""
     t = time.time()
     rows, columns = h.shape
     if keep is None:
@@ -162,6 +164,7 @@ def unblade_all(C, h, label, levels, workers, say, keep=None):
     moved = 0
     band = 512
     m = GLOBAL_BLADE_WIDTH
+    kept, code, made = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface_blades"), 0) if pieces is not None else (None, None, 0)
     for j0 in range(0, rows, band):
         a, b = max(j0 - m, 0), min(j0 + band + m, rows)
         before = surf[a:b].copy()
@@ -169,9 +172,24 @@ def unblade_all(C, h, label, levels, workers, say, keep=None):
         if getattr(C, "mountain", None) is not None:
             from bake.mountain import BLADE_EXTRA
             drop = GLOBAL_BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(a, b, 0, columns)
-        out = unblade(surf[a:b], keep[a:b] | wet[a:b], drop, m, rounds=2, ways=BLADE_WAYS, least=least[a:b],
-                      threads=workers).astype(np.float32)
         lo, hi = j0 - a, min(j0 + band, rows) - a
+        held_band = keep[a:b] | wet[a:b]
+        out = None
+        if kept is not None:
+            hx = surface_pieces.Hasher(code, rows, columns, j0, a, b, m, BLADE_WAYS, GLOBAL_BLADE_DROP)
+            for part in (before, held_band, least[a:b], np.asarray(drop, np.float64)):
+                hx.array(part)
+            digest, key = hx.hexdigest(), str(j0)
+            got = surface_pieces.unwrap(kept.get(key), digest)
+            if got is not None:
+                out = np.full(before.shape, np.nan, np.float32)
+                out[lo:hi] = np.frombuffer(got, "<f4", (hi - lo) * columns).reshape(hi - lo, columns)
+                pieces.live_key(surface_pieces.BLADE, key)
+        if out is None:
+            out = unblade(surf[a:b], held_band, drop, m, rounds=2, ways=BLADE_WAYS, least=least[a:b], threads=workers).astype(np.float32)
+            if kept is not None:
+                made += 1
+                pieces.put(surface_pieces.BLADE, key, surface_pieces.wrap(digest, np.ascontiguousarray(out[lo:hi], "<f4").tobytes()))
         changed = out[lo:hi] < before[lo:hi] - 1e-6
         moved += int(changed.sum())
         h[j0:j0 + (hi - lo)] = np.where(changed, out[lo:hi], h[j0:j0 + (hi - lo)])
@@ -195,8 +213,8 @@ def unblade_all(C, h, label, levels, workers, say, keep=None):
                 fin = both & (h > np.fmax(left, right) + WATER_FIN_DROP)
                 fins += int(fin.sum())
                 h[fin] = top[fin]
-    say("  blades: %d points let down over the whole land (rows, columns, diagonals; width %d, drop %.1f), %d water fins, in %.1fs" % (
-        moved, m, GLOBAL_BLADE_DROP, fins, time.time() - t))
+    say("  blades: %d points let down over the whole land (rows, columns, diagonals; width %d, drop %.1f), %d water fins, in %.1fs%s" % (
+        moved, m, GLOBAL_BLADE_DROP, fins, time.time() - t, "" if kept is None else " (%d bands computed, the rest read back as pieces)" % made))
     return moved + fins
 
 
@@ -297,8 +315,10 @@ def _clear_distance(block, margin):
     return dist
 
 
-def crag_all(C, h, label, cutbits, held, say):
-    """The crags over the stony land between the rooms (CRAG_*). In place; returns the points changed."""
+def crag_all(C, h, label, cutbits, held, say, pieces=None):
+    """The crags over the stony land between the rooms (CRAG_*). In place; returns the points changed. `pieces` (surface_pieces.Pieces): each
+    256-row band is a piece (kind CRAG, key its first row) of the hash of what the band reads (its rows of h as the band before left them,
+    the stony and room cells, held, wet, cut): a band whose inputs hash the same takes its rows from the piece (FEAT.517 B1)."""
     t = time.time()
     rows, columns = h.shape
     cells, _known = paint_classes_cells(C)
@@ -316,6 +336,7 @@ def crag_all(C, h, label, cutbits, held, say):
     cut = (cutbits & 3) > 0 if cutbits is not None else np.zeros((rows, columns), bool)
     band, margin = 256, int(math.ceil(CRAG_CLEAR[1] / UNIT)) + 2
     changed = 0
+    kept, code, made = (pieces.kept(surface_pieces.CRAG), surface_pieces.code_of("bake.surface_blades"), 0) if pieces is not None else (None, None, 0)
     for j0 in range(0, rows, band):
         j1 = min(j0 + band, rows)
         a, b = max(j0 - margin, 0), min(j1 + margin, rows)
@@ -325,6 +346,18 @@ def crag_all(C, h, label, cutbits, held, say):
         high_band = smoothstep(CRAG_HIGH[0], CRAG_HIGH[1], h[a:b].astype(np.float64))
         if not (stony > 0.05).any() and not (high_band > 0.01).any():
             continue
+        if kept is not None:
+            hx = surface_pieces.Hasher(code, C.box, rows, columns, j0, j1, a, b)
+            for part in (h[a:b], stony, roomy[cy][:, cx], held[a:b], wet[a:b], cut[a:b]):
+                hx.array(part)
+            digest, key = hx.hexdigest(), str(j0)
+            got = surface_pieces.unwrap(kept.get(key), digest)
+            if got is not None:
+                count = int(np.frombuffer(got, "<i8", 1, 0)[0])
+                h[j0:j1] = np.frombuffer(got, "<f4", (j1 - j0) * columns, 8).reshape(j1 - j0, columns)
+                changed += count
+                pieces.live_key(surface_pieces.CRAG, key)
+                continue
         # the stony weight eased over about a cell, so no crag field ends on a cell line
         stony = blur(stony, 3, passes=2)
         block = roomy[cy][:, cx] | (held[a:b] > 0) | wet[a:b] | cut[a:b]
@@ -345,5 +378,10 @@ def crag_all(C, h, label, cutbits, held, say):
         live = np.abs(add) > 1e-3
         changed += int(live.sum())
         h[j0:j1] = np.where(live, h[j0:j1] + add, h[j0:j1]).astype(h.dtype)
-    say("  crags: %d points of the stony land between the rooms broken into crags and gullies (most %.1f) in %.1fs" % (changed, CRAG_MOST, time.time() - t))
+        if kept is not None:
+            made += 1
+            pieces.put(surface_pieces.CRAG, key, surface_pieces.wrap(digest, np.array([int(live.sum())], "<i8").tobytes()
+                                                                     + np.ascontiguousarray(h[j0:j1], "<f4").tobytes()))
+    say("  crags: %d points of the stony land between the rooms broken into crags and gullies (most %.1f) in %.1fs%s" % (
+        changed, CRAG_MOST, time.time() - t, "" if kept is None else " (%d bands computed, the rest read back as pieces)" % made))
     return changed
