@@ -247,7 +247,8 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     pit_facts = world.load("side_probes.json").get("facts", []) if world.exists("side_probes.json") else []
     from bake import snapshots
     snapshots.probe("planes.beds", fine, "the join's steps and sheet beds, before the pits are filled")
-    sheet = water_verdict.sheet_grid(final, doc)
+    sheets = water_verdict.WindowSheets(land_pieces.StepPieces(store + ".join_window") if store else None)
+    sheet = water_verdict.sheet_grid(final, doc, sheets)
     pit_report = pits_.fill(fine, meta["box"], pit_plates, [r["core"] for r in hdoc_rooms.values() if r.get("core")], final > 0, pit_facts,
                             sheet=sheet, keep=faces.pit_keep())      # (a canyon's bed, a fall's chasm too, is the hollow its words ask for: held, never filled)
     faces.settle(fine)                          # (a crest's flank held where the fill left it)
@@ -396,14 +397,14 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     from bake import dock_wet
     faces.release(water_verdict.deck_mask(surface_doc["plates"], meta["box"], fine.shape))  # a deck owns its cell: a canyon's lip there is let down
     under_decks =dock_wet.decks_stage(world, meta, fine, final, surface_doc, doc, pf.FINE, list(door_list), held=held, map_path=map_path,
-                                    pieces=pieces("decks_banks"))
+                                    pieces=pieces("decks_banks"), sheets=sheets)
     guard.roof(mouth_land.deck_roof(surface_doc["plates"], meta["box"], fine.shape))     # the mouths' land under a deck at its clearance
     lap("decks_stage")
     # the rooms whose figures stand on the bed (SHALLOW, the waded): their walk areas wading deep at most under the drawn sheet, the last
     # change to the land (bake/wade.py walked_beds(), FIX.509: the pools under the falls, sheet_beds() above, dug 18 streambeds 0.9 to 1.6)
     from bake import wade
     walked_rooms = wade.walked(world.load("heights.json")["rooms"], {k: (r or {}).get("terrain") for k, r in rooms_seen.items()}, doc.get("waded") or ())
-    walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc), walked_rooms, pf.CHANNEL["SHALLOW"][1])
+    walked_raised = wade.walked_beds(fine, water_verdict.sheet_grid(final, doc, sheets), walked_rooms, pf.CHANNEL["SHALLOW"][1])
     print("planes and faces: walked beds raised to wading depth: %d points in %d rooms' walk areas" % (walked_raised, len(walked_rooms)), flush=True)
     clock.lap("wade.walked_beds")
     # FEAT.287 R6 on the final land (bake/socket_fit.py post()): each drawn socket's bed at its level and its ways in walkable, or the gem is
@@ -437,6 +438,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
     lap("world.json")
     if guard.restored:
         print("planes and faces: cave mouths' land put back after %s" % ", ".join("%s %d" % kv for kv in sorted(guard.restored.items())), flush=True)
+    sheets.done(lambda m: print("planes and faces: " + m, flush=True))
     if store is not None:
         print("planes and faces: join pieces (%s): %s" % (store, ", ".join("%s %s" % (name, p.done()) for name, p in opened)), flush=True)
     print("planes and faces:" + clock.line("join (steps between reaches, sheet beds, pits, doors, banks, land, decks, water verdicts)"), flush=True)

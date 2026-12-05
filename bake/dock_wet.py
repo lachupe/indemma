@@ -8,10 +8,11 @@ from bake import land_codecs, water_model
 from bake.world_io import read_raster
 
 
-def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, held=None, map_path=None, pieces=None):
+def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, held=None, map_path=None, pieces=None, sheets=None):
     """The planes stage's last change for the decks: the land let down under the bridges (bridges_under.clear_under_decks(), FIX.293), then the
     docks' footprints (water_verdict.decks()) and the files that follow; surface.json written. Returns {bridge: points changed}. `pieces`:
-    bake/join_pieces.Patches for the bank rule's bands after the bed under the decks is made water (banks.settle())."""
+    bake/join_pieces.Patches for the bank rule's bands after the bed under the decks is made water (banks.settle()); `sheets`: the join's
+    water_verdict.WindowSheets."""
     from bake import water_verdict
     from bake.bridges_under import clear_under_decks, open_under_decks, wet_under_decks
     under = clear_under_decks(fine, final > 0, meta["box"], surface_doc["plates"], per_cell, doors=doors)
@@ -32,7 +33,7 @@ def decks_stage(world, meta, fine, final, surface_doc, doc, per_cell, doors, hel
     for r in doc["reaches"]:
         levels[r["id"]] = r["level"]
     dried = wet_under_decks(fine, final, meta["box"], surface_doc["plates"], levels, per_cell, held=held,
-                            sheet_of=lambda labels: water_verdict.sheet_grid(labels, doc), pieces=pieces)
+                            sheet_of=lambda labels: water_verdict.sheet_grid(labels, doc, sheets), pieces=pieces)
     if dried:
         print("planes and faces: dry bed under the decks made water: %s" % dried, flush=True)
     made = water_verdict.decks(fine, final, meta["box"], surface_doc["plates"], doc)

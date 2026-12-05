@@ -65,8 +65,9 @@ class StepPieces:
         from bake.surface_pieces import wrap
         self.put(kind, key, wrap(digest, data))
 
-    def done(self, say=None):
-        for kind, keys in sorted(self.live.items()):
+    def done(self, say=None, prune=True):
+        """Writes the puts; with `prune`, removes the pieces of the kinds read that no part met this run."""
+        for kind, keys in sorted(self.live.items()) if prune else ():
             for key in sorted(set(self.read[kind]) - keys):
                 self.d.remove(kind, key)
         counts = self.d.done()
