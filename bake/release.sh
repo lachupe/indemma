@@ -41,8 +41,8 @@
 # (stale.py keep: the newer of that and the keep of DIR's bake), stage 2 never later than the stage the failed run stopped in.
 #
 # The probe (BAKE.10 G2). A change of the Godot code the bake runs (manifest.py godot_reach(): the client's layout and the scripts it
-# names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (settle input and census,
-# one Godot start), step 4 (the edges) and step 6 (the ledges and the ways, one Godot run on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
+# names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (the edges, about 100 s), step 4
+# (settle input and census, one Godot start) and step 6 (the ledges and the ways, one Godot run on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
 # four outputs by content against the bake's (its manifest's sums), and prints `probe: unchanged` (nothing Godot-side is stale), or
 # `probe: stale: arg:census changed` with where stage 1 and 2 would start (stale.py plan). It writes no bake file and keeps nothing.
 # Exit 0 unchanged, 3 an output changed, 1 a step failed. With no kept release (none for DIR's bake, or its land is gone) the ledges
@@ -63,10 +63,9 @@
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
-#   3. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
-#                                                 the bake's --settle and --census, on data/world's land
-#   4. edges (bake.transform_edges, Godot + store) the edge table in the scratch folder: every side one edge (borders P1.1), the map's and the
-#                                                 overlays' alone (no land, FEAT.517); stage 1 reads it
+#   3. edges (Godot, no land)                     the edge table, and the front stairs into the folder step 4 reads as its bake folder
+#   4. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
+#                                                 the bake's --settle and --census, on the front stairs and no land
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
 #   6. edges on the land (bake.transform_edge_land) the edge table's records that asked the land answered by stage 1's land (edge_land.gd,
 #                                                 LandAsk): edges_land.json.gz, which the ways, stage 2 and the shipped table read
@@ -180,7 +179,7 @@ if (( probe )); then
   while IFS=$'\t' read -r title line; do
     [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
     eval "words=($line)"
-    pstep=3; [[ "$title" == "edges"* ]] && pstep=4; [[ "$title" == "people"* ]] && pstep=2
+    pstep=4; [[ "$title" == "edges"* ]] && pstep=3; [[ "$title" == "people"* ]] && pstep=2
     echo "[$pstep] probe: $title"; printf '    nice -n %s %q' "$NICE" "${words[0]}"; printf ' %q' "${words[@]:1}"; echo
     (( run )) || continue
     t=$(date +%s); nice -n "$NICE" "${words[@]}" > "$probed/step$pstep.log" 2>&1 \
@@ -191,12 +190,15 @@ if (( probe )); then
   done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$probed")
   pledges=()
   if [[ -d "$pk/land" ]]; then
-    mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pk/land" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" \
+    pland="$probed/land"
+    mkdir -p "$pland" && for f in "$pk/land"/*; do [[ "$(basename "$f")" == front_stairs.json ]] || ln -s "$(realpath "$f")" "$pland/"; done
+    [[ ! -f "$probed/no_land/front_stairs.json" ]] || cp "$probed/no_land/front_stairs.json" "$pland/front_stairs.json"
+    mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pland" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" \
       "--edges=$probed/edges_land.json.gz" "--people=$probed/people.json" "--ledges=$probed/ledges.json")
-    echo "[6] probe: ledge courses and way records on the kept stage-1 land"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ways_command[@]}"; echo
+    echo "[6] probe: ledge courses and way records on the kept stage-1 land and the probe front stairs"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ways_command[@]}"; echo
     if (( run )); then
       t=$(date +%s)
-      python3 -m bake.transform_edge_land "--map=$map" "--land=$pk/land" "--out=$probed/edges_land.json.gz" > "$probed/step6.log" 2>&1 \
+      python3 -m bake.transform_edge_land "--map=$map" "--land=$pland" "--out=$probed/edges_land.json.gz" > "$probed/step6.log" 2>&1 \
         && python3 -m bake.way_records shell-rooms "--edges=$probed/edges_land.json.gz" "--map=$map" "--out=$probed/shell_rooms.json" >> "$probed/step6.log" 2>&1 \
         && nice -n "$NICE" "${ways_command[@]}" >> "$probed/step6.log" 2>&1 \
         || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step6.log" | sed 's/^/      /' >&2; exit 1; }
@@ -310,14 +312,13 @@ step() {
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-# the edge table the land stages read: the edge step's (no land) for stage 1, then the same answered by stage 1's land (step 6, FEAT.517)
 edges_file="$work/edges.json.gz"
 # plan STAGE [NAME=PATH...]: stale.py's start for that stage of the bake (`start run why`), `full` without a kept release
 plan() {
   local stage="$1"; shift
   if [[ -z "$kept" ]] || (( ! run )); then echo "full - $( [[ -n "$kept" ]] && echo "decided after step 3" || echo "no kept release (--full, a trial without --keep, or none for $world's bake)")"; return; fi
   python3 bake/stale.py plan "$world" --keep "$work" --state "$work/state.json.running" --stage "$stage" "map=$map" "arda=$arda" "settle=$settle" "census=$census" "edges=$edges_file" \
-    "people=$people" "readings=$readings_file" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
+    "people=$people" "readings=$readings_file" "front_stairs=$work/no_land/front_stairs.json" "$@" | awk '/^stage/ { s = $2; r = $3 } /^why / { sub(/^why /, ""); w = $0 } END { print s, r, w }'
 }
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
@@ -350,7 +351,7 @@ runs=("MUME_BAKE_RUNS=$work/runs")
 world_snaps=(); (( keep )) && world_snaps=(--snapshots)
 bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv, one word per line, as recipe.py has it
   local tier="$1"; shift
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" \
+  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" "--front-stairs=$work/no_land/front_stairs.json" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
 # FEAT.517 (the reshaping's final merge): under the store (on unless BAKE_STORE_WRAP=0) the tiled steps are pieces (bake/tile_keep.py --tile-pieces): the
@@ -382,9 +383,6 @@ if (( run && from <= 6 )); then
       || { echo "release.sh: $land/$file is not from this run's stage 1" >&2; exit 1; }
   done
 fi
-# FEAT.517 (the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step read no land; the records that asked
-# the land (a river's bank, a water room's side onto land, a shore) are answered here by stage 1's land, with the game's own LandAsk code
-# (bake/steps/edge_land.gd); the ways, stage 2 and the shipped table read the answered table
 edges_land="$work/edges_land.json.gz"
 step 6 "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.transform_edge_land "--map=$map" "--land=$land" "--out=$edges_land"
 edges_file="$edges_land"

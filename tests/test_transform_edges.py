@@ -68,8 +68,9 @@ class Producer:
     """The fake producer: transform_edges.prepare() answering from `table`, the whole map or the records, doors and side rows of the
     --only rooms; `views` {id: hash}; `drop` a record key it leaves out. Records every call's rooms."""
 
-    def __init__(self, folder, table, views=None, drop=None, status=0):
+    def __init__(self, folder, table, views=None, drop=None, status=0, stairs=None):
         self.folder, self.table, self.views, self.drop, self.status, self.calls = folder, table, views or {}, drop, status, []
+        self.stairs = stairs or {}
 
     def __call__(self, map_path, project, options, rooms=None, say=print):
         if self.status:
@@ -86,7 +87,8 @@ class Producer:
             made.recount(t)
         ids = [str(i) for i in range(1, 6)]
         view = {"rooms": ids, "sorted": ids, "done": sorted(rooms or []), "views": {i: self.views.get(i, "v") for i in ids},
-                "ranks": {r["key"]: [0, r["a"], DIRS.index(r["dir_a"])] for r in t["edges"]}}
+                "ranks": {r["key"]: [0, r["a"], DIRS.index(r["dir_a"])] for r in t["edges"]},
+                "front_stairs": {"schema": 1, "rooms": copy.deepcopy(self.stairs)}}
         n = len(self.calls)
         emit, view_file = os.path.join(self.folder, "emit%d.gz" % n), os.path.join(self.folder, "view%d.json" % n)
         with open(emit, "wb") as handle:

@@ -1,5 +1,3 @@
-/* An open() tracer for the file reads of one process tree (FEAT.517 C, tests/test_edges_no_land.py): LD_PRELOAD it with
-   OPENTRACE_OUT=FILE and every path opened for reading is appended to FILE, one a line. A debugging aid; never shipped. */
 #define _GNU_SOURCE
 #include <dlfcn.h>
 #include <fcntl.h>

@@ -624,7 +624,7 @@ def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path
 # Every output a Godot step of the bake writes (manifest.CODE's godot steps): a probe that leaves one out lets a change of that step's
 # code land with no bake (FIX.428: the edge step's door looks landed unbaked, 2026-11-09). tests/test_bake_stale.py holds the two lists equal.
 PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("ledges", "ledges.json"),
-          ("ways", "ways.json.gz"), ("edge_land", "edges_land.json.gz"))   # name, file in a keep folder
+          ("ways", "ways.json.gz"), ("edge_land", "edges_land.json.gz"))
 
 
 def probe(world, keep, arguments, state_path=None, environ=None, project=None):

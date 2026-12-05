@@ -1,14 +1,5 @@
 extends SceneTree
 
-# The edges on the land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the land's answers to the
-# questions the edge table's records asked (the edge step's `land_if`, LandAsk: a river's bank, the land at a water room's side, the sea at
-# a shore, a raised room's face), asked of THIS bake's stage-1 land (MUME_WORLD_FINE=<stage 1's folder>) through the same LandAsk code the game asks.
-# bake/transform_edge_land.py starts it and picks each record's alternative from the answers.
-#
-#   env MUME_WORLD_FINE=LAND ./run.sh --headless --script bake/steps/edge_land.gd -- --map=MAP.xml --questions=FILE --out=FILE
-#
-# --questions: a JSON list of LandAsk questions. --out: {question: answer}. Exit 0 written, 1 the map or the land would not load (no land:
-# every answer would be "no land", which is the edge step's own), 2 usage.
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -54,10 +45,8 @@ func run() -> void:
 	print("edge_land: %d questions answered on %s" % [answers.size(), BakeFolder.folder()])
 	quit(0)
 
-## The land's answer to one question `kind|room|side|...` (LandAsk's own wording), null for none.
 static func answer_of(catalogue: MapCatalogue, question: String) -> Variant:
 	var layout: MapLayout = catalogue.layout
-	# the face question's last part is its "no land" answer, not a place: the rule is asked again on this land
 	var parts: PackedStringArray = question.split("|")
 	if parts.size() != 4 or not parts[2].is_valid_int() or not catalogue.rooms.has(parts[1]):
 		return null

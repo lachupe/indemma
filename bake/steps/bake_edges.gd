@@ -1,25 +1,5 @@
 extends SceneTree
 
-# The edge step's producer (borders design §1 and §7, slice P1.1; FEAT.516, ADR 0257): EdgeWays run once, headless, on the whole map
-# laid out as the game lays it (BakeLoad), every side of every room one EdgeWay with its `kind` (EdgeWay), the table written to the
-# scratch file `--emit` names. bake/transform_edges.py (tools/edges_bake.sh) starts it, puts the table into the piece store as pieces and
-# exports data/world/edges.json.gz from them; the client's EdgeWays reads that file (use_baked()). It reads no piece and no store, writes
-# no file but the emit and the report, and has no default output (D3). Needs the map and the overlays alone: no land bytes (refused
-# otherwise; tests/test_edges_no_land.py traces the files it opens). The checker
-# (EdgeTable.problems(), T10) stops it on a failure: nothing is emitted.
-#
-#   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
-#
-# --only=FILE (FEAT.517, a per-change run; bake/transform_edges.py names it): {"rooms": [map ids]}: the records of those rooms' faces only
-# (EdgeWays.sides_of(): as the whole map decides them), their doors, kit facts and side rows; the whole-map sections (frames with pools and
-# fronts, world, models, kit_table, unplaced) as always. The emit has the table's sections; its `edges` are those records, `counts` theirs.
-# --view=FILE: the producer's view of the map for the step (written in both modes): {"rooms": the catalogue's ids in its order, "sorted":
-# the ids in id order, "ranks": {edge key: EdgeWays.rank_of()}, "views": {id: the hash of what the room's records read of the layout
-# (view_of())}, "done": with --only, the rooms whose every record and door the emit holds (EdgeWays.sides_rooms)}: the step orders the
-# pieces by the ranks and wakes the rooms whose view moved.
-# --overlay: a hand overlay laid over the shipped layers. Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
-# today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
-
 func _initialize() -> void:
 	call_deferred("run")
 
@@ -34,14 +14,11 @@ func run() -> void:
 		push_error("bake_edges: --emit=FILE is required (bake/transform_edges.py, tools/edges_bake.sh)")
 		quit(2)
 		return
-	# No land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the table is the map's and the
-	# overlays' alone, never the last bake's land, story, way records or found answers. bake/transform_edges.py runs it with the bake
-	# folder pointed at an empty one and the story off; anything else is refused.
 	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
 		push_error("bake_edges: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_edges.py)")
 		quit(2)
 		return
-	LandAsk.asking({})      # every land question answered "no land" and noted against its record (land_if())
+	LandAsk.asking({})
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
@@ -93,8 +70,6 @@ func run() -> void:
 		if not row.is_empty():
 			rows[str(record["key"])] = row
 	table["sides"] = {"schema": WaySides.SCHEMA, "rows": rows}
-	# Each record that asked the land, made again under every answer the land could give (land_if()): the bake's own land picks one
-	# (bake/transform_edge_land.py, between its two land stages).
 	var land_from: int = Time.get_ticks_msec()
 	var asked: Dictionary = land_if(owner, laid, made, table)
 	if asked.has("error"):
@@ -129,7 +104,7 @@ func run() -> void:
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
 	var view_file: String = BakeLoad.argument("view")
-	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, made, owner.sides_rooms if not only_file.is_empty() else []):
+	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, laid.overlay, made, owner.sides_rooms if not only_file.is_empty() else []):
 		quit(1)
 		return
 	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
@@ -162,8 +137,7 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
 
-## The view file (--view): the catalogue's order and the id order of the rooms, each record's rank (EdgeWays.rank_of()), each room's view.
-static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], done: Array) -> bool:
+static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, overlay: MapOverlay, made: Array[EdgeWay], done: Array) -> bool:
 	var rooms: Array = []
 	var order: Dictionary = {}
 	for id: Variant in catalogue.rooms:
@@ -185,28 +159,20 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, m
 	if file == null:
 		push_error("bake_edges: cannot write %s" % path)
 		return false
-	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done}, "", true))
+	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done,
+		"front_stairs": FrontStairs.made(catalogue, overlay)}, "", true))
 	file.close()
 	return true
 
-## What a room's records read of the layout beyond its own room and exits (FEAT.517 C), as a hash: its rectangle, storey, frame, group and
-## scale and the rooms drawn beside each side (the layout is the map's and the overlays', laid as a whole: a move reaches past the room).
-## The step wakes a room whose view moved, whatever moved it.
 static func view_of(layout: MapLayout, id: String) -> String:
 	var beside: Array = []
 	for side: int in range(EdgeWays.SIDE_DIRS.size()):
 		beside.append(layout.beside(id, side))
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()
 
-## The answers a land question may have, "no land" first (LandAsk.answers_of()).
 static func answers_of(question: String) -> Array:
 	return LandAsk.answers_of(question)
 
-## {record key: {"questions": [..], "if": [{"answers": {question: answer}, "record": .., "row": ..}]}} for every record of `made` that asked
-## the land while it was made, its looks laid, annotated or its side row made (EdgeWays.land_questions): the record and its side row made
-## again (EdgeWays.remake()) under each combination of answers but "no land", listed where it differs from the table's. Every record is
-## first made again under "no land" and must equal the table's (else {"error"}: remake() is not the way it was made); the questions a
-## combination leads to are added (land_alternatives()).
 static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
 	var records: Dictionary = {}
 	for record: Dictionary in table["edges"]:
@@ -218,8 +184,6 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 		if questions.is_empty():
 			continue
 		var alternatives: Array = []
-		# An answer may lead the rules to a question "no land" never reached (the sea's shore makes a side rock, and a rock side asks for
-		# the river's bank): the questions grow until every combination of them asks no other (at most MAX_QUESTIONS: 2^10 combinations, seconds).
 		while true:
 			var grown: Array = land_alternatives(owner, laid, edge, questions, records[edge.key], rows.get(edge.key, {}))
 			if grown.size() == 1:
@@ -236,11 +200,8 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 	LandAsk.asking({})
 	return out
 
-## The most land questions one record may ask (their combinations are made each).
 const MAX_QUESTIONS: int = 10
 
-## [null, alternatives] of `edge` under every combination of `questions` but "no land"; [questions grown, null] where a combination asked
-## another; [error] where the record cannot be made again or "no land" does not give the table's record back.
 static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, questions: Array, record: Dictionary,
 		row: Dictionary) -> Array:
 	var combos: Array = [{}]
@@ -272,8 +233,6 @@ static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult
 			alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
 	return [null, alternatives]
 
-## [record, side row, the questions asked] of `edge` made again under `hypothesis` as the table makes it (record_of(), KitFace.annotate(),
-## WaySides.row()); [] where it cannot be.
 static func made_under(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, hypothesis: Dictionary) -> Array:
 	LandAsk.asking(hypothesis)
 	LandAsk.begin()

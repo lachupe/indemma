@@ -70,8 +70,6 @@ var _sources: Dictionary = {}
 ## {face: the key of the way's record record() first gave it}: what all() reads, kept when _make_closed() later lays a closed record on
 ## the face (rank_of()).
 var _way_keys: Dictionary[String, String] = {}
-## {record key: the land's questions (LandAsk) asked while the record was made}: the edge step's producer asks with no land, so these are
-## what the record would read of a land (bake/steps/bake_edges.gd land_if()). Filled only while LandAsk.is_asking().
 var land_questions: Dictionary = {}
 ## The rooms sides_of() decided every face of (its `ids` and the rooms their closed pairing reaches).
 var sides_rooms: Array[String] = []
@@ -924,7 +922,6 @@ func _sources_of(id: String) -> Array:
 						(_sources[str(target)] as Array).append(str(room))
 	return _sources.get(id, [])
 
-## The land's questions asked while record `key` was made, kept with the record's (land_questions).
 func note_questions(key: String, questions: Array) -> void:
 	if key.is_empty() or questions.is_empty():
 		return
@@ -937,9 +934,6 @@ func note_questions(key: String, questions: Array) -> void:
 	land_questions[key] = held
 	_lock.unlock()
 
-## Record `edge` made again the way it was made (a way's: _compute() of its face a, its looks laid as record() lays them; a closed one:
-## _single() or _pair() from the face _make_closed() made it from, with its `beside`), for the edge step's land_if() under a land
-## hypothesis (LandAsk.asking()). Nothing is kept: the records held stay. null where it cannot be made again.
 func remake(edge: EdgeWay) -> EdgeWay:
 	var made_from: String = _made_from.get(edge.key, "")
 	if made_from.is_empty():
@@ -1080,7 +1074,6 @@ func _closure(id: String, side: int) -> Dictionary:
 		closure["named_opening"] = named
 	if said.has("open_by"):
 		closure["open_by"] = str(said["open_by"])   # FIX.530: why a side with no way out that nothing closes is open (EdgeTable.problems())
-	# A natural side of an outdoor room is dressed (openings_census.gd's test): its accent.
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var outdoor: bool = not MapPresentation.is_indoor(catalogue, overlay, id) or not PlaceFloor.natural_terrain(catalogue, id).is_empty()
 	var place: String = EdgeRules.border_place_of(terrain)
