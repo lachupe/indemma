@@ -440,3 +440,15 @@ whose hand icon (house, hut) disagreed with their family (village): "Keep mine, 
 hand's icon, over the hand's family (the same "hand wins" order as hand models, ADR 0216). tests/space_kind_ratchet.json is deleted (no
 exceptions list): tests/portal_icons_smoke.gd skips a space whose icon came from the hand's own icon; tools/place_by_hand.py check --kinds
 lists a family/icon disagreement as "HAND ICON WINS" and passes. portal_icons_smoke was green on the wide bake (dab6a89ba).
+
+Slice 7 (2026-12-05, branch wide5/bm-followup; Fable review 2026-12-05 section 2): one storeys rule for every pick of a look's pool.
+Decision: filter, not delete. The bake knows a place's storeys (entrance_fronts.levels() of the edge table's frames: the count the edge
+bake writes as the portal's `storeys`), so building_fronts stamps each front's `storeys` by its space and every bake pick (towers, city
+gates, ruined and burned houses) goes through model_pool.pick(storeys=) -> model_pool.fitting(), the rule DoorLook.fitting() picks the way
+in by. One rule, held by shared rows: tests/fixtures/pool_fitting.json, run by tests/test_entrance_fronts.py (model_pool.fitting()) and
+tests/entrance_models_smoke.gd (DoorLook.fit_by(), the pure core DoorLook.fitting() now calls). facts.json building.pool_pick forbids a
+bake `model_pool.pick(` without storeys. The census line gains `storeys_fallback` (counted, never silent). No front's pick changes today:
+every piece of the looks building_fronts names carries no storeys (stands 1). Storeys against the box: tests/test_entrance_fronts.py checks
+entrance.storeys == building_size.storeys_over_door() wherever the catalogue measures the door (27 of 31); houses_elven_cottage disagrees
+(stored 1, door ratio 4.08 reads 2) and is held as a hand reading in the test, a question for the Coordinator (kept as slice 4 drew it).
+Not done: DoorLook.in_place_model() by storeys (no layout storeys where building_model() runs); p1_house_ruined says no storeys.

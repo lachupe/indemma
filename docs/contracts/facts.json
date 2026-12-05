@@ -2808,7 +2808,7 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (DoorLook.fitting(), its mirror model_pool.fitting(): no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback; FIX.797 step 3)",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (one rule for every pick of the pool: DoorLook.fitting() for the way in, model_pool.fitting() inside model_pool.pick() for the bake's towers, gates, ruined and burned houses by the place's storeys, entrance_fronts.levels(); no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback and in the bake's census as storeys_fallback; both held to tests/fixtures/pool_fitting.json; FIX.797 step 3). A piece's storeys (imported_pieces.json entrance.storeys) agree with its box where its door is measured (building_size.storeys_over_door(), tests/test_entrance_fronts.py). Not yet filtered: DoorLook.in_place_model() (a building drawn where it stands has no layout storeys at hand)",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
@@ -2850,6 +2850,19 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
+    },
+    {
+     "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3 follow-up (Fable review 2026-12-05): a bake pick of a look's pool passes the place's storeys, so it filters by the rule DoorLook.fitting() picks the way in by"
     }
    ],
    "guards": [
