@@ -1383,7 +1383,7 @@
     "tests/test_place_by_hand.py",
     "tests/local_spaces_smoke.gd"
    ],
-   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut, save tests/space_kind_ratchet.json's unsettled hand lines)",
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut; a hand icon wins over its family, SpaceKind.of()'s top rung)",
    "ticket": "FIX.797 step 4",
    "state": "open"
   },

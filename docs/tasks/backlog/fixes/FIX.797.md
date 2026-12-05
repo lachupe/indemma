@@ -434,3 +434,9 @@ Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.797"
 - FIX.702: Houses: 5 house fronts draw no model (release verify 'houses on the land, no_model'): 18265 W, 21446 E, 5284 N
 - FIX.736: Layout hand house models never take the newer model house_waves gives (24 rooms)
 - FIX.785: A house with no seat gets no model: the bake drops a hand-named house model silently (7 rows: 21446 the elven 
+
+Slice 5 (2026-12-05, branch wide5/bm-followup): the hand's icon wins, as a rule. The user, via the Coordinator, on the six hand villages
+whose hand icon (house, hut) disagreed with their family (village): "Keep mine, i guess." Decision: SpaceKind.of()'s top rung is the
+hand's icon, over the hand's family (the same "hand wins" order as hand models, ADR 0216). tests/space_kind_ratchet.json is deleted (no
+exceptions list): tests/portal_icons_smoke.gd skips a space whose icon came from the hand's own icon; tools/place_by_hand.py check --kinds
+lists a family/icon disagreement as "HAND ICON WINS" and passes. portal_icons_smoke was green on the wide bake (dab6a89ba).
