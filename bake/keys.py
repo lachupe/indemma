@@ -1,8 +1,8 @@
 """The overlay's room keys, in Python (ARCH.12): `mume:<server id>`, else `mm:<MMapper id>` (unserved_key()).
 
-One rule, mirrored by MapCatalogue.fingerprint_key() and room_of_key() (src/shared/map/map_catalogue.gd; RoomKey,
-src/shared/map/room_key.gd, asks them) and, for the fingerprint alone, by MMapper's RoomFingerprint
-(src/map/RoomFingerprint.cpp). tests/fixtures/room_keys.json holds all three to the same rooms and the same keys:
+One rule, mirrored by MapCatalogue.stable_key() and room_of_key() (src/shared/map/map_catalogue.gd; RoomKey,
+src/shared/map/room_key.gd, asks them; ADR 0255) and, for the fingerprint the profile still tells rooms apart by, by
+MMapper's RoomFingerprint (src/map/RoomFingerprint.cpp). tests/fixtures/room_keys.json holds all three to the same rooms and the same keys:
 tests/test_room_keys.py here, tests/overlay_keys_smoke.gd on the client and MMapper's TestMapStorage. Moved verbatim
 from tools/pandora_match.py, which re-exports every name for one release.
 

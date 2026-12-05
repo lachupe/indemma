@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #
 # - fresh, the stored spaces are read ("stored") and the layout is the rules' own: the same fingerprint as a load that
 #   computes (Options.use_found off);
-# - the map edited (another file, its hash another: ADR 0254, "We should never reference the map hash"): the stored spaces
+# - the map edited (another file, its hash another: ADR 0255, "We should never reference the map hash"): the stored spaces
 #   still, quietly ("stored"), the same fingerprint; the header names no map;
 # - a header made by other rules: the stored spaces still, said aloud ("rules changed");
 # - no found layer: the rules' path, quietly;
@@ -58,7 +58,7 @@ func run() -> void:
 	check(state(stored) == "stored" and not warned(stored) and stored.rules.source == "found", "fresh, the stored spaces are read: %s" % [stored.rules.found_state])
 	check(LayoutPipeline.fingerprint(stored) == want, "and lay out as the rules' own")
 
-	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0254): the stored spaces apply.
+	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0255): the stored spaces apply.
 	check(not (written["found"] as Dictionary).has("map"), "the header names no map: %s" % [written["found"]])
 	var edited_map: String = dir + "/map-edited.xml"
 	var edited_file := FileAccess.open(edited_map, FileAccess.WRITE)

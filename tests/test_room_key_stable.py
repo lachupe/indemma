@@ -12,7 +12,7 @@ current mmapper ID": `mm:<MMapper id>`, which MMapper keeps across saves and exp
   in the main checkout); no code but the one maker and its mirror makes an `mm:` key;
 - a key is an identity, never content (the user; Fable's review agreed): a map with one room moved, and one with
   the words of a room MUME gave no id (a former `fp:` room, a neighbour of one, a former `local:` room) changed, keeps every key of
-  every layer naming the room it named; no store of data/ names a room by `fp:` any more (the fallback matcher still reads one);
+  every layer naming the room it named; no store of data/ names a room by `fp:` any more, and no code reads one;
 - a map of another lineage (ids renumbered: MMapper's `map compact-ids`, or another player's map) answers no `mm:` key, and says
   so; File > Merge gives the merged-in rooms new ids and keeps the others';
 - no new code or data names the map file's sha256 (the user, 2026-12-05: "We should never reference the map hash");

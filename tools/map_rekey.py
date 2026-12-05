@@ -2,9 +2,8 @@
 """Rewrite the repository's room keys for a new export of the same map (taking in a new MMapper map).
 
 Files name rooms by portable keys (docs/current/map-layout.md, "Room keys"; bake/keys.py): `mume:<server id>`, else
-`fp:<fingerprint>`, else `mm:<map id>` (FIX.915). A new export of the same rooms can change a room's key: a room MUME
-gave an id since is `mume:` now, a room whose look-alike gained an id is keyed by its own fingerprint (an `mm:` key still
-names its room, MapCatalogue.room_of_key(), but is rewritten to the room's key here). This works out each room's key in both exports with the bake's own
+`mm:<map id>` (FIX.915, ADR 0255). A new export of the same rooms can change a room's key: a room MUME gave an id since
+is `mume:` now (its `mm:` key still names its room, MapCatalogue.room_of_key(), but is rewritten to the room's key here). This works out each room's key in both exports with the bake's own
 rules and rewrites every stored key that changed, in the git-tracked text files of data/, src/, tests/ and tools/.
 
 It refuses a pair of exports whose rooms differ (a room gone, or another name or description): only the same map grown

@@ -13,7 +13,7 @@ extends "res://tests/test_support.gd"
 #
 # The format: a file written and read back is the same, a space to a line; a bad field is refused; OverlayIO reads a
 # found file apart (MapOverlay.found), never into `data`, with its rooms bound to the map's ids; SpaceRulesLoad.as_rules()
-# gives SpaceRules' shape; FoundLayer.check() never tells this map from another (ADR 0254): the stored answers hold on an edited
+# gives SpaceRules' shape; FoundLayer.check() never tells this map from another (ADR 0255): the stored answers hold on an edited
 # map, by their keys.
 #
 #   ./run.sh --headless --script tests/found_ids_smoke.gd
@@ -257,7 +257,7 @@ func format_checks() -> void:
 	check(rules.dropped.size() == 1 and int(rules.dropped[0]["rooms"]) == 1 and (rules.census["found"] as Dictionary).get("keep house") == 1,
 		"a space with no room here is dropped, and counted: %s %s" % [rules.dropped, rules.census])
 
-	# The header: no map in it (ADR 0254, the user: "We should never reference the map hash").
+	# The header: no map in it (ADR 0255, the user: "We should never reference the map hash").
 	check(not (file["found"] as Dictionary).has("map"), "the header names no map: %s" % [file["found"]])
 	check(FoundLayer.check(found)["state"] == "fresh", "a found layer: fresh")
 	check(FoundLayer.check(found, "xyz")["state"] == "rules changed", "other rules: rules changed")

@@ -93,11 +93,11 @@ func run() -> void:
 	check(errors.is_empty() and FoundLayer.validate(next).is_empty(), "the next file reads and checks: %s" % [errors])
 	var header: Dictionary = next.get("found", {})
 	check(int(header.get("format", 0)) == FoundLayer.FORMAT and int(header.get("tool", 0)) == FoundTool.TOOL and header.get("steps") == "1-5"
-		and str((header.get("map", {}) as Dictionary).get("sha256", "")) == tool.catalogue.source_hash
+		and not header.has("map")
 		and not str(header.get("rules", "")).is_empty() and (header.get("layers", {}) as Dictionary).has("rule_inputs")
 		and str((header.get("layers", {}) as Dictionary).get("layout_inputs", "")) == RoomPositions.inputs_fingerprint(tool.overlay.data)
 		and str((header.get("layers", {}) as Dictionary).get("placements", "")) == FoundLayer.placement_inputs(tool.overlay.data),
-		"the header names the map's hash, the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
+		"the header names no map (ADR 0255), the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
 	check(str(answer["out"]).contains("the step-5 check holds"), "step 5 runs, and the map laid out from the stored form stands as the rule laid it out: %s" % answer["out"])
 	var text: String = FileAccess.get_file_as_string(work + "/found.next.json")
 	check(text == FoundLayer.layout(next), "the file is in the found layer's own layout")
