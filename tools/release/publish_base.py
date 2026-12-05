@@ -144,10 +144,25 @@ def gather(manifest_path, dirs, stage, pem=None):
     return manifest, sorted(sums) + [SUMS]
 
 
-def command(repo, tag, release, stage, names):
-    return ["gh", "release", "create", tag, "--draft", "--repo", repo, "--title", f"Indemma {release}",
-            "--notes", f"Base release {release} (the launcher installs it; see SHA256SUMS)."] + \
-           [os.path.join(stage, name) for name in names]
+def existing(repo, tag, run=subprocess.run):
+    """The tag's release on GitHub: None when there is none, else whether it is a draft (True) or published (False).
+    The tag's release workflow makes the draft first (it attaches the native libraries), so it is usually there."""
+    done = run(["gh", "release", "view", tag, "--repo", repo, "--json", "isDraft"], capture_output=True, text=True)
+    if done.returncode != 0:
+        return None
+    return bool(json.loads(done.stdout or "{}").get("isDraft"))
+
+
+def command(repo, tag, release, stage, names, draft=None):
+    """The gh command that puts the assets on the tag's draft: create it when there is none (`draft` None), else
+    upload into the draft the workflow made. A published release is never written (Refused)."""
+    files = [os.path.join(stage, name) for name in names]
+    if draft is None:
+        return ["gh", "release", "create", tag, "--draft", "--repo", repo, "--title", f"Indemma {release}",
+                "--notes", f"Base release {release} (the launcher installs it; see SHA256SUMS)."] + files
+    if not draft:
+        raise Refused(f"publish_base.py: {tag} is already published on {repo}; a base is attached to a draft only")
+    return ["gh", "release", "upload", tag, "--repo", repo, "--clobber"] + files
 
 
 def main(argv):
@@ -168,7 +183,11 @@ def main(argv):
         print(refused.code, file=sys.stderr)
         return 2
     tag = args.tag or f"v{release}"
-    run = command(args.repo, tag, release, stage, names)
+    try:
+        run = command(args.repo, tag, release, stage, names, existing(args.repo, tag))
+    except Refused as refused:
+        print(refused.code, file=sys.stderr)
+        return 2
     total = sum(os.path.getsize(os.path.join(stage, n)) for n in names)
     print(f"publish_base.py: {len(names)} assets, {total / 1e6:.1f} MB, staged in {stage}", file=sys.stderr)
     if not args.apply:
@@ -176,7 +195,7 @@ def main(argv):
         return 0
     with open(os.path.join(stage, SUMS), "rb") as handle:
         digest = hashlib.sha256(handle.read()).hexdigest()[:12]
-    print(f"publish_base.py: creating the draft {tag} on {args.repo} (SHA256SUMS {digest})", file=sys.stderr)
+    print(f"publish_base.py: {run[2]} the draft {tag} on {args.repo} (SHA256SUMS {digest})", file=sys.stderr)
     return subprocess.run(run).returncode
 
 
