@@ -4224,7 +4224,8 @@
    "owner": "src/shared/map/height/ground_height.gd:plate_rect",
    "record": "",
    "readers": [
-    "src/runtime/world/instance_surround.gd"
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],

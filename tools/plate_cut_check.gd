@@ -6,8 +6,8 @@ extends SceneTree
 # cell whole, the plate was drawn over its rectangle.
 #
 # Two parts, SAMPLES x SAMPLES points a cell; a point cut and under no plate is a hole:
-#   world   every cell the world's land owns (GroundHeight.owns()) under a plated room (plate_rects()); the cut is cut_at(), today's
-#           whole-cell rule of WorldTerrain.show_owned() (`world_owned`), until the land's cut reads plate_rects() (Caves, round 6).
+#   world   every cell the world's land owns (GroundHeight.owns()) under a plated room (plate_rects()); the cut is the land's own,
+#           WorldTerrain.plate_cut() / cut_at() (show_owned(): whole cells by the mask, a plate off its cells by its rectangle).
 #   frames  every footprint cell of a frame with a land (FrameLandFile) that rooms of the footprint stand in (a miniature's rooms realised
 #           in the frame, a `local` room among them): the cut is the surround's own InstanceSurround.footprint_cut().
 # Prints each hole and a total a part; exit 1 on any hole, 0 on none, 2 when it cannot run.
@@ -17,9 +17,10 @@ extends SceneTree
 # --whole-cells counts the frames' holes by the rule before FIX.893 (each footprint cell cut whole).
 # --rooms prints what the check sees of those rooms (frame, rectangle, plate, cells, footprints, the frame land's kinds along it).
 # Not in the gate's tiers while its world part is red (the Coordinator): `--frames-only` is FIX.893's own check; `--world-only` is the
-# world land's, green once Caves' change makes cut_at() read the land's cut by plate_rects().
+# world land's, reading the land's own cut by plate_rects() (WorldTerrain.plate_cut()).
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandSignatures = preload("res://tools/land_signatures.gd")
 
 ## Points along each side of a cell sampled.
@@ -27,28 +28,16 @@ const SAMPLES: int = 4
 
 func _initialize() -> void: call_deferred("run")
 
-## Whether the land is cut at a point of the world (cells, x east, y north): the land's rule as world_terrain.gd show_owned() has it
-## today -- a whole cell the land owns is cut where any room of the world's storey 0 in it is one the land does not draw.
-## The wiring of FIX.893 replaces this with the land-cut owner's own answer (the union of plate_rects()).
-static func cut_at(layout: MapLayout, point: Vector2) -> bool:
-	var cell := Vector3i(roundi(point.x), roundi(point.y), 0)
-	for id: String in layout.rooms_at(MapLayout.WORLD, cell):
-		if layout.storey_of(id) == 0 and not layout.ground.land_draws(id):
-			return true
-	return false
-
 ## The holes of one cell: points cut and under no plate. `plates` is plate_rects().
-static func holes_in(layout: MapLayout, cell: Vector3i, plates: Dictionary[String, Rect2]) -> int:
+static func holes_in(layout: MapLayout, cell: Vector3i, plates: Dictionary[String, Rect2], cut: Array) -> int:
 	var holes: int = 0
-	var here: Array = layout.rooms_at(MapLayout.WORLD, cell)
 	for j: int in range(SAMPLES):
 		for i: int in range(SAMPLES):
 			var point := Vector2(cell.x - 0.5 + (i + 0.5) / SAMPLES, cell.y - 0.5 + (j + 0.5) / SAMPLES)
-			if not cut_at(layout, point):
+			if not WorldTerrainScript.cut_at(cut, point):
 				continue
 			var covered: bool = false
-			for id: Variant in here:
-				var rect: Rect2 = plates.get(str(id), Rect2())
+			for rect: Rect2 in plates.values():   # any plate over the point: one drawn off its own cell covers its neighbour's too
 				if rect.has_area() and rect.grow(MapLayout.RECT_EPSILON).has_point(point):
 					covered = true
 					break
@@ -72,6 +61,7 @@ func run() -> void:
 		quit(2)
 		return
 	var plates: Dictionary[String, Rect2] = layout.ground.plate_rects()
+	var room_cut: Array = WorldTerrainScript.plate_cut(plates)
 	# --rooms=ID,ID: what the check sees of those rooms (their plate, the cells under it, whether the land owns and cuts each).
 	for id: String in HeadlessWorld.argument("rooms", "").split(",", false):
 		if not layout.rooms.has(id):
@@ -80,7 +70,7 @@ func run() -> void:
 			layout.storey_of(id), layout.rect_of(id), layout.ground.land_draws(id), plates.get(id, Rect2())]
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id), 0):
 			line += " %d,%d owned %s cut %s holes %d;" % [cell.x, cell.y, layout.ground.owns(Vector2i(cell.x, cell.y)),
-				cut_at(layout, Vector2(cell.x, cell.y)), holes_in(layout, cell, plates)]
+				WorldTerrainScript.cut_at(room_cut, Vector2(cell.x, cell.y)), holes_in(layout, cell, plates, room_cut)]
 		# The footprints of spaces standing in the room's frame that claim its cells (InstanceSurround cuts those cells whole).
 		var frame: StringName = layout.frame_of(id)
 		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
@@ -113,13 +103,14 @@ static func world_holes(layout: MapLayout, plates: Dictionary[String, Rect2]) ->
 	var cells: int = 0
 	var holed: Array[String] = []
 	var points: int = 0
+	var cut: Array = WorldTerrainScript.plate_cut(plates)   # the land's own rule (WorldTerrain.show_owned())
 	for id: String in plates:
 		for cell: Vector3i in RectIndex.rect_cells(plates[id], 0):
 			if seen.has(cell) or not layout.ground.owns(Vector2i(cell.x, cell.y)):
 				continue
 			seen[cell] = true
 			cells += 1
-			var holes: int = holes_in(layout, cell, plates)
+			var holes: int = holes_in(layout, cell, plates, cut)
 			if holes > 0:
 				points += holes
 				holed.append("%s cell %d,%d: %d of %d points" % [id, cell.x, cell.y, holes, SAMPLES * SAMPLES])
