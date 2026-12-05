@@ -61,11 +61,11 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 		progress.skip("land", "kept from the map loaded before in this run")
 	loaded.surface = surface
 	at = _begin(progress, "layout")
+	if surface.loaded and surface.fits(catalogue):
+		LayoutLand.set_land(loaded.layout, surface.height_at)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)
-	if surface.loaded and surface.fits(catalogue):
-		LayoutLand.set_land(loaded.layout, surface.height_at)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})
 	if opts.ground_prep.is_valid():
 		at = _begin(progress, "ground")

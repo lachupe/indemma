@@ -4850,6 +4850,35 @@
    "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
    "ticket": "FEAT.519",
    "state": "settled"
+  },
+  {
+   "id": "layout.placement",
+   "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
+   "stage": "bake (found land, release step 8)",
+   "owner": "bake/steps/found_tool.gd:write_layout",
+   "record": "data/world/layout.json and its twin layout.var (BakedLayout.state_of(), bake/godot_variant.py TWINNED)",
+   "readers": [
+    "src/shared/map/baked_layout.gd",
+    "src/runtime/app/baked_map_load.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\bLayoutPipeline\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "decision 4 (ADR 0266)"
+    }
+   ],
+   "guards": [
+    "tests/test_bake_runtime_separate.py"
+   ],
+   "drawn_check": "tests/baked_layout_smoke.gd (a map laid out by the bake's pipeline, written by BakedLayout.state_of() and read back by fill() into a fresh catalogue: every room's frame, cell, rect, storey, floor and transform and every space's transform equal, LayoutPipeline.fingerprint_lines())",
+   "ticket": "",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

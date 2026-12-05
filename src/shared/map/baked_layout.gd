@@ -54,7 +54,7 @@ static func fill(catalogue: MapCatalogue, state: Dictionary) -> String:
 	var fields: Dictionary = state.get("layout", {})
 	for name: StringName in FIELDS:
 		if fields.has(str(name)):
-			_put(layout, name, decode(fields[str(name)]))
+			_take(layout, name, fields[str(name)])
 	var metas: Dictionary = state.get("meta", {})
 	for name: StringName in METAS:
 		if metas.has(str(name)):
@@ -180,6 +180,8 @@ static func _encode_object(value: Object) -> Variant:
 	if value == null or not value is RefCounted:
 		return null
 	var script: Script = value.get_script()
+	if script == null:
+		return null
 	var name: String = _class_name(script)
 	if name.is_empty():
 		return null
@@ -206,23 +208,31 @@ static func _decode_object(record: Dictionary) -> Variant:
 	return made
 
 
+static func _take(target: Object, name: StringName, encoded: Variant) -> void:
+	var held: Variant = target.get(name)
+	if held is Object and held != null and encoded is Dictionary and str((encoded as Dictionary).get(TAG, "")) == "o":
+		var fields: Dictionary = (encoded as Dictionary).get("v", {})
+		for field: Variant in fields:
+			_take(held, StringName(str(field)), fields[field])
+		return
+	_put(target, name, decode(encoded))
+
+
 static func _put(target: Object, name: StringName, value: Variant) -> void:
 	var held: Variant = target.get(name)
 	if held is Dictionary and value is Dictionary:
-		var into: Dictionary = held
-		if into.is_read_only():
-			return
+		var into: Dictionary = (held as Dictionary).duplicate()
 		into.clear()
 		for key: Variant in value:
 			into[_as(key, into.get_typed_key_builtin())] = _as(value[key], into.get_typed_value_builtin())
-		if name == &"paths":
-			target.set(name, into)
+		target.set(name, into)
 		return
 	if held is Array and value is Array:
-		var list: Array = held
+		var list: Array = (held as Array).duplicate()
 		list.clear()
 		for item: Variant in value:
 			list.append(_as(item, list.get_typed_builtin()))
+		target.set(name, list)
 		return
 	if held is Object and value == null:
 		return
