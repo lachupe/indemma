@@ -9,8 +9,8 @@ extends RefCounted
 
 ## Where results are kept between runs, a file per map, overlay and rules' version (the key): up to
 ## CACHE_FILES for one map and CACHE_TOTAL in all, the least recently used going first. Since R.4 a load of the
-## map found.json was made from takes its spaces from there (for_load()) and writes nothing here; the cache serves
-## only the fallback: another map, a load whose rules or shipped layers changed since the found run, a live area
+## found layer takes its spaces from there (for_load()) and writes nothing here; the cache serves
+## only the fallback: no found layer, a live area
 ## over a hand's statements (run_area()), and the tools and tests that ask derive() directly. A few results per
 ## map still stand side by side, for a worktree running other rules on the same map (TODO FIX.2), so that
 ## `main`'s next computed load does not run the rules again; landing 8 took it down from 6 and 24.
@@ -59,8 +59,8 @@ static func derive(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool
 	var rules: SpaceRules = _derive_fresh(catalogue, overlay, use_cache)
 	if not adopt_ids or catalogue == null or overlay == null:
 		return rules
-	var state: String = str(FoundLayer.check(overlay.found, catalogue)["state"])
-	if state == "missing" or state == "other map":
+	var state: String = str(FoundLayer.check(overlay.found)["state"])
+	if state == "missing":
 		return rules
 	var started: int = Time.get_ticks_usec()
 	var adopted: SpaceRules = adopt_found_ids(rules, overlay.found, catalogue, overlay)
@@ -190,8 +190,8 @@ const LIVE_AREA_LIMIT: int = 2000
 
 ## The spaces the rules found on `catalogue` for `overlay`, from found.json (MapOverlay.found) where it holds for
 ## them and else as derive() works them out; `found_state` says which and why:
-##   "stored"       found.json's spaces, read (from_found()): made from this map, and the overlay states what it
-##                  was made with
+##   "stored"       found.json's spaces, read (from_found()), on any map their keys bind in (no map hash, ADR 0254),
+##                  and the overlay states what it was made with
 ##   "rules changed" the same, but made by other rules than the code's: a warning (found_fresh_smoke fails such a
 ##                  landing, so it happens only on a branch)
 ##   "layers changed" the same, but a layer states a sky, environment, building or region otherwise than found.json
@@ -200,17 +200,17 @@ const LIVE_AREA_LIMIT: int = 2000
 ##   "live area"    with `live_edits` only (the editor's relayout): the edited layer states one otherwise for at most
 ##                  LIVE_AREA_LIMIT rooms: the rules' answer for the spaces those reach, found.json's for the rest
 ##                  (run_area()); past the limit, "computed"
-##   "computed"     derive(), as before found.json: no found layer, or one made from another map
+##   "computed"     derive(), as before found.json: no found layer
 ## A hand's entry asking for a rules' space found.json does not hold (unheld_entries()) is no reason to compute: its ids
 ## go into `why` and `unheld`. `found_state` = {"state", "why", "warn": whether a load says so}. Safe on the loader
 ## thread.
 static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool = true, live_edits: bool = false) -> SpaceRules:
 	var started: int = Time.get_ticks_usec()
 	var found: Dictionary = overlay.found if overlay != null else {}
-	var check: Dictionary = FoundLayer.check(found, catalogue, RulesHash.stamp(catalogue.rule_settings))
+	var check: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
 	var state: String = str(check["state"])
-	if state == "missing" or state == "other map":
-		return _computed(catalogue, overlay, use_cache, str(check["why"]), state == "other map")
+	if state == "missing":
+		return _computed(catalogue, overlay, use_cache, str(check["why"]), false)
 	var top: Dictionary = found["found"]
 	var layers: Dictionary = top.get("layers", {}) if top.get("layers") is Dictionary else {}
 	var made_with: String = str(layers.get("rule_inputs", ""))

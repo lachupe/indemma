@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # a landing that changes a space rule, a rule's threshold or a statement the rules read in a shipped layer
 # without running the found tool again fails here. With --map (the map found.json was made from):
 #
-# - the header names this map's hash and the code's rules hash (FoundLayer.check() says "fresh");
+# - the header names the code's rules hash (FoundLayer.check() says "fresh"; no map hash, ADR 0254);
 # - its statements' hash (`layers.rule_inputs`) is the shipped layers' (SpaceRulesLoad.fingerprint()), and so is the hash of
 #   the positions, sizes and spaces the rule's moves read (`layers.layout_inputs`, RoomPositions.inputs_fingerprint());
 #   it was made with step 5;
@@ -34,8 +34,8 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, MapSource.layers(), catalogue, false), "the shipped layers read: " + overlay.error)
 	check(not overlay.found.is_empty(), "found.json is read with them, kept apart")
-	var state: Dictionary = FoundLayer.check(overlay.found, catalogue, RulesHash.stamp(catalogue.rule_settings))
-	check(state["state"] == "fresh", "found.json is fresh for this map and the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])
+	var state: Dictionary = FoundLayer.check(overlay.found, RulesHash.stamp(catalogue.rule_settings))
+	check(state["state"] == "fresh", "found.json is fresh for the code's rules: %s %s (if the rules' output changed with RULES_VERSION as stored: raise it)" % [state["state"], state["why"]])
 	var top: Dictionary = overlay.found.get("found", {})
 	var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 	check(made_with == SpaceRulesLoad.fingerprint(overlay), "it was made with the shipped layers' statements: %s, the layers' %s" % [
@@ -55,13 +55,13 @@ func run() -> void:
 	check(not has_placed, "and no placement answer")
 	if FileAccess.file_exists(BakeFolder.folder().path_join(FoundLayer.LAND_FILE)):
 		var answers: Dictionary = FoundLayer.read_land(catalogue)
-		check(not answers.is_empty(), "found_land.json is of this map and format")
+		check(not answers.is_empty(), "found_land.json is of this format")
 		check(str(answers.get("land", "")) == FoundLayer.land_stamp(), "found_land.json was searched on the folder's land: %s, the land's %s" % [
 			answers.get("land", ""), FoundLayer.land_stamp()])
 	else:
 		print("  note: no %s in %s (the world pack predates it); the next release writes it" % [FoundLayer.LAND_FILE, BakeFolder.folder()])
-	check(str(RoomPositions.found_holds(overlay.found, catalogue).get("state", "x")).is_empty(), "it holds the rule's moves (step 5): %s" % [
-		RoomPositions.found_holds(overlay.found, catalogue)])
+	check(str(RoomPositions.found_holds(overlay.found).get("state", "x")).is_empty(), "it holds the rule's moves (step 5): %s" % [
+		RoomPositions.found_holds(overlay.found)])
 	var stored: SpaceRules = SpaceRulesLoad.from_found(overlay.found, catalogue)
 	var live: SpaceRules = SpaceRulesLoad.derive(catalogue, overlay, false)
 	var turned_down: Dictionary[String, bool] = {}

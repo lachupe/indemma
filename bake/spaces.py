@@ -8,7 +8,7 @@ import math
 import os
 import sys
 
-from bake.common import PROJECT, log, sha256_of
+from bake.common import PROJECT, log
 
 
 def bake_paths(given, found_path=None):
@@ -38,21 +38,21 @@ FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
 
 
 def found_read(found):
-    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's map sha256, rules and layers. One
+    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's rules and layers (no map hash,
+    ADR 0254: the answers are keyed by stable room keys and hold for any map they bind in). One
     answer for found_bake() and for the bake's input sum (manifest.input_sums()): a change outside it (the header's `made`, a space's
     words the bake does not read) is no change of the bake's input."""
     header = found.get("found") or {}
     layers = dict(header.get("layers") or {})
-    return {"bake": found.get("bake") or {}, "map": (header.get("map") or {}).get("sha256", ""), "rules": header.get("rules", ""),
-            "layers": layers}
+    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers}
 
 
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     """The client's spaces as found.json keeps them (docs/current/map-knowledge.md, "The found layer"): its `bake` section, the
     list `tools/spaces.gd rooms` wrote before R.4's landing 8, made by `found bake-input` from the shipped layers alone, and the header
-    it was made under: (answer, {"sha": the map's sha256, "rules", "layers": the header's layers and the bake's own}).
-    Exits, saying what to run, where found.json is missing or holds no `bake`, was made from another map than
-    `map_path`, or holds a `bake` stamped for other layers than the header's (an `accept` clears the stamp; a `run`
+    it was made under: (answer, {"rules", "layers": the header's layers and the bake's own}).
+    Exits, saying what to run, where found.json is missing or holds no `bake`, or holds a `bake` stamped for other layers
+    than the header's (an `accept` clears the stamp; a `run`
     that found the layers changed brings the header up to date and leaves the stamp): the land would be baked under
     the rooms of an old layout. `allow_stale` turns the stamp's refusal into a warning."""
     run_it = "run `./run.sh --headless --no-header --script tools/found.gd -- --map=%s bake-input`" % os.path.abspath(map_path)
@@ -65,10 +65,6 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     bake = read["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         sys.exit("%s has no `bake` section; %s (or give --spaces FILE)" % (found_path, run_it))
-    made_from = read["map"]
-    if made_from != sha256_of(map_path):
-        sys.exit("%s was made from another map (%s..., this one is %s...); run found for this map and then bake-input" % (
-            found_path, made_from[:12], sha256_of(map_path)[:12]))
     stamp = bake.get("layers", "")
     layers = dict(read["layers"])
     if not stamp or stamp != layers.get("layout_inputs", ""):
@@ -78,7 +74,7 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
             sys.exit(message + " (or --allow-stale-bake)")
         log("  warning: " + message)
     layers["bake"] = stamp
-    return bake, {"sha": made_from, "rules": read["rules"], "layers": layers}
+    return bake, {"rules": read["rules"], "layers": layers}
 
 
 def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=False, source=None):
