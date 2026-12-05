@@ -42,7 +42,6 @@ func check_map(map_path: String) -> void:
 	var catalogue: MapCatalogue = result.catalogue
 	var layout: MapLayout = catalogue.layout
 	var overlay: MapOverlay = result.overlay
-	LayoutFacts.fill(catalogue, overlay)
 	var input: GroundInput = GroundInput.of(catalogue, layout, overlay)
 	check(input != null and is_same(input.layout, layout), "the baked records give the ground's input for the layout")
 	if input == null:
