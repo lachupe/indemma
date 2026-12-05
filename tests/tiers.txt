@@ -501,7 +501,6 @@ place_floor_smoke fast
 # shared Godot. offline_avatar_smoke passes alone but aborts the shared runner's Godot at exit (134), so it is map.
 # The rest take the real map (MapSource or --map): map, which is what unlisted meant, now said.
 offline_avatar_smoke map
-adopt_overlay_smoke map
 arrangement_size_smoke map
 big_places_smoke map
 building_fronts_smoke map
@@ -524,7 +523,6 @@ geo_tool_smoke map
 great_gates_smoke map
 goto_smoke map
 ground_build_smoke map
-ground_diff_smoke map
 ground_edges_smoke map
 ground_field_smoke map
 ground_height_smoke map
