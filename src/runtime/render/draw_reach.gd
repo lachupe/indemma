@@ -12,7 +12,7 @@ extends RefCounted
 #     MOST has no end (the window's own reach ends it). A piece under SHADOW_LEAST casts no shadow at all.
 #   - Measured from the BODY, following the zoom. Godot measures a visibility range from the CAMERA, and the
 #     third-person camera stands farther back the more it is zoomed out (FIX.552: whole woods went as the camera drew
-#     back). So a range set here is the piece's reach from the body plus `eye`, the camera's distance to the body,
+#     back). So a range set here is the piece's reach from the body plus eye(), the camera's distance to the body,
 #     and follow() sets every such range again when that distance changes by STEP (MapLighting.frame(), each frame,
 #     does nothing until it does). In first person the eye is the body and the reach is the reach.
 #   - Fade DISABLED with a margin as hysteresis (no transparent-path cost), SELF only for the small near pieces of a
@@ -61,8 +61,9 @@ const TREE_SHADOW_TWIN: String = "TreeShadow"
 ## takes coarser levels sooner.
 const LOD_PIXELS: Dictionary[String, float] = {"near": 2.0, "normal": 1.0, "far": 1.0}
 
-## The camera's distance to the body that the ranges in GROUP were last set for.
-static var eye: float = EYE_DEFAULT
+## The camera's distance to the body that the ranges in GROUP were last set for (eye()): kept on the root viewport, which
+## is what the camera draws, written by follow() on the main thread only.
+const META_EYE: StringName = &"draw_reach_eye"
 
 # --- The rules -------------------------------------------------------------------------------------------------------
 
@@ -85,7 +86,12 @@ static func lod_pixels(detail: String = "") -> float:
 
 ## A camera range for a reach from the body (0 stays 0: no end).
 static func camera_range(reach: float) -> float:
-	return reach + eye if reach > 0.0 else 0.0
+	return reach + eye() if reach > 0.0 else 0.0
+
+## The camera's distance to the body the ranges are set for: EYE_DEFAULT until follow() first says.
+static func eye() -> float:
+	var tree_now := Engine.get_main_loop() as SceneTree
+	return float(tree_now.root.get_meta(META_EYE, EYE_DEFAULT)) if tree_now != null else EYE_DEFAULT
 
 # --- Laying them on a node -------------------------------------------------------------------------------------------
 
@@ -186,9 +192,9 @@ static func follow(tree_now: SceneTree, distance: float) -> void:
 	var threshold: float = lod_pixels()
 	if not is_equal_approx(tree_now.root.mesh_lod_threshold, threshold):
 		tree_now.root.mesh_lod_threshold = threshold
-	if absf(distance - eye) < STEP:
+	if absf(distance - eye()) < STEP:
 		return
-	eye = maxf(distance, 0.0)
+	tree_now.root.set_meta(META_EYE, maxf(distance, 0.0))
 	for node: Node in tree_now.get_nodes_in_group(GROUP):
 		var shown := node as GeometryInstance3D
 		if shown != null:

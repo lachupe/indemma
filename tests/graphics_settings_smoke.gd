@@ -303,7 +303,7 @@ func check_tree_shadows() -> void:
 ## The ranges DrawReach lays are reaches from the body: when the camera's distance to the body changes (the zoom),
 ## follow() sets them again, a piece's reach plus the new distance; no end stays no end; a node is never left behind.
 func check_follow() -> void:
-	var eye_own: float = DrawReach.eye
+	var eye_own: float = DrawReach.eye()
 	var lod_own: float = root.mesh_lod_threshold
 	var piece := MeshInstance3D.new()
 	var kept := MeshInstance3D.new()
@@ -312,7 +312,7 @@ func check_follow() -> void:
 	DrawReach.small(piece, 0.3)
 	DrawReach.no_end(kept)
 	var reach: float = DrawReach.reach_of(0.3)
-	for distance: float in [DrawReach.eye + 60.0, 4.0]:
+	for distance: float in [DrawReach.eye() + 60.0, 4.0]:
 		DrawReach.follow(self, distance)
 		check(is_equal_approx(piece.visibility_range_end, reach + distance) and kept.visibility_range_end == 0.0,
 			"zoom to %.0f: a small piece ends %.0f from the camera (%.0f from the body), the kept one nowhere"
