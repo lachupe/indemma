@@ -376,7 +376,7 @@ Slice r8c (Cities worker, 2026-12-05, wide8/cities-stacked): one rule for "these
   paired twin sides by (p, q, z, deck), the deck standing in for "same floor"; miniatures side by side in one cell (rects touching, 4.6-13.9
   apart) now share deck 0, so 113193:west| (twin of 112956:east|), 114558:west|, 37323:north| and rest:south/37316#0 were held with no pieces.
   Now side_compose.twin_of() pairs by (p, q, z) and the one rule: rooms coarse_bodies.apart() (storey_apart() or drawn_apart()) are no
-  twins, the side lays the line's composition as its own; side_stretches.drawn_together() keeps rooms a storey apart apart on any side.
+  twins, the side lays its room's own composition (own_side(): kit, canopy, else the line's course).
   Deck key gone from the pairing (forbidden). untwinned()'s aired() skip kept: it still decides twins at 0.3 to a storey apart in the open
   air (land on a slope), not redundant. Test: tests/test_rooms_stacked.py TwinsByTheRule. NEEDS the census rerun on a world copy (the four
   sides back; 113193 stands 3.4 over 112956, under a full wall: whether it comes back depends on its cell partner, check it by name).

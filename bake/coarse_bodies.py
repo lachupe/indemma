@@ -214,7 +214,7 @@ def stacked(r, q):
 def apart(r, q):
     """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
     cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
-    (drawn_apart()). Two sides of such rooms are never one side (side_compose.twin_of(), side_stretches.drawn_together())."""
+    (drawn_apart()). Two sides of such rooms are never twins (side_compose.twin_of())."""
     return storey_apart(r, q) or drawn_apart(r, q)
 
 
