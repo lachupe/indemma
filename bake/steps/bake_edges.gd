@@ -9,6 +9,11 @@ extends SceneTree
 # (EdgeTable.problems(), T10) stops it on a failure: nothing is emitted.
 #
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
+#        [--facts=FILE] [--census=FILE] [--bake-input=FILE]
+#
+# --facts, --census, --bake-input (one Godot run per layout, bake reshaping round 2 D): the bake facts of the same layout (write_facts()),
+# the release's settle input, rect census and bake list, written before the table is made. bake/transform_edges.py passes them to its first
+# producer run only (a run that would skip the producer runs it on no room for them).
 #
 # --only=FILE (FEAT.517, a per-change run; bake/transform_edges.py names it): {"rooms": [map ids]}: the records of those rooms' faces only
 # (EdgeWays.sides_of(): as the whole map decides them), their doors, kit facts and side rows; the whole-map sections (frames with pools and
@@ -45,6 +50,11 @@ func run() -> void:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
+		quit(1)
+		return
+	# The bake facts of this same layout (one Godot run per layout, bake reshaping round 2 D): what `tools/found.gd bake-input` wrote from
+	# a start of its own, before the edge table touches the layout.
+	if not write_facts(laid, map_path):
 		quit(1)
 		return
 	var started: int = Time.get_ticks_msec()
@@ -147,6 +157,26 @@ func run() -> void:
 		edges.size(), (table["doors"] as Dictionary).size(), (table["land_if"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0,
 		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
 	quit(0)
+
+## The bake facts (BakeFacts, BakeAnswer) of the layout the edge step laid out (story off, no land: the bake's inputs hold the layers'
+## storeys, never the last bake's choice, and no bake's land): `--facts=FILE` the settle input, `--census=FILE` the rect census,
+## `--bake-input=FILE` the bake's list of spaces (found.json's `bake` section as a file). bake/recipe.py inputs() names them in the edge
+## step; the found tool's `bake-input` verb, its own start, writes the same files for found.json. False, said, where one cannot be written.
+static func write_facts(laid: LayoutPipeline.LayoutResult, map_path: String) -> bool:
+	var facts: String = BakeLoad.argument("facts")
+	if not facts.is_empty():
+		var settled: Dictionary = BakeFacts.settle(laid.layout, laid.catalogue, laid.overlay, map_path)
+		if not BakeFacts.write(settled, facts):
+			return false
+		print("bake_edges: settle input: %s -> %s" % [BakeFacts.summary(settled), facts])
+	var census: String = BakeLoad.argument("census")
+	if not census.is_empty() and not BakeFacts.write(BakeFacts.census(laid.layout, laid.catalogue, map_path), census):
+		return false
+	var listed: String = BakeLoad.argument("bake-input")
+	if not listed.is_empty() and AtomicFile.write_text(listed, JSON.stringify(BakeAnswer.of(laid, map_path), "\t")) != OK:
+		push_error("bake_edges: cannot write " + listed)
+		return false
+	return true
 
 ## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
 ## not lead from its room into the space (a space with no way in, its front across its way out, SpaceEntries.resolve_entry(); or none at

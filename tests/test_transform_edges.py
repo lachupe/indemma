@@ -71,10 +71,11 @@ class Producer:
     def __init__(self, folder, table, views=None, drop=None, status=0):
         self.folder, self.table, self.views, self.drop, self.status, self.calls = folder, table, views or {}, drop, status, []
 
-    def __call__(self, map_path, project, options, rooms=None, say=print):
+    def __call__(self, map_path, project, options, rooms=None, say=print, facts=None):
         if self.status:
             raise transform_edges.ProducerFailed(self.status)
         self.calls.append(rooms)
+        self.facts = getattr(self, "facts", []) + [facts]
         t = copy.deepcopy(self.table)
         if rooms is not None:
             only = set(rooms)
@@ -96,12 +97,12 @@ class Producer:
         return emit, view_file
 
 
-def run(store_path, inputs, producer, out):
+def run(store_path, inputs, producer, out, options=None):
     """One edges run with the fake producer; returns the export's bytes and the seq of the run."""
     store = Store(store_path)
     try:
         with mock.patch.object(transform_edges, "prepare", producer):
-            transform_edges.run_step(store, inputs[0], out, readings=inputs[1], project=inputs[2], say=QUIET)
+            transform_edges.run_step(store, inputs[0], out, options=options, readings=inputs[1], project=inputs[2], say=QUIET)
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
     finally:
         store.close()
@@ -200,6 +201,23 @@ class TransformEdges(unittest.TestCase):
         store = Store(copy_store)
         self.assertEqual(store.db.execute("SELECT kind, key, seq FROM piece WHERE by='edges' ORDER BY kind, key").fetchall(), before)
         store.close()
+
+    def test_the_bake_facts_ride_the_first_producer_run(self):
+        """One Godot run per layout (bake reshaping round 2 D): the bake facts' files go to the step's first producer run only; a step that
+        would skip the producer runs it on no room for them, and the table stays the pieces'."""
+        facts = {"facts": "S.json", "census": "C.json", "bake-input": "B.json"}
+        folder = self.fresh("facts")
+        copy_store = os.path.join(folder, "s.sqlite")
+        shutil.copy(self.store, copy_store)
+        producer = Producer(folder, full_table())
+        again, _ = run(copy_store, self.inputs, producer, os.path.join(folder, "again.json.gz"), options=dict(facts))
+        self.assertEqual((producer.calls, producer.facts), ([[]], [facts]))
+        self.assertEqual(again, self.base_bytes)
+        inputs = self.edited(folder, {3: "Room three"})
+        producer = Producer(folder, full_table(door_three), views={"5": "moved"})
+        run(copy_store, inputs, producer, os.path.join(folder, "edit.json.gz"), options=dict(facts))
+        self.assertGreater(len(producer.calls), 1)
+        self.assertEqual(producer.facts, [facts] + [None] * (len(producer.calls) - 1))
 
     def test_a_view_moved_outside_the_decided_rooms_wakes_them(self):
         folder = self.fresh("view")

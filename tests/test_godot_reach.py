@@ -79,7 +79,7 @@ class Reach(unittest.TestCase):
 
     def test_the_real_reach_is_deep_and_holds_the_entries(self):
         reach = manifest.godot_reach()
-        for rel in ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd", "bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "project.godot"):
+        for rel in ("bake/steps/bake_edges.gd", "bake/steps/bake_facts.gd", "bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "project.godot"):
             self.assertIn(rel, reach)
         for rel in ("data/vocab/room_words.json", "data/door_models.json", "data/props/ways.json", "data/props/rules.json"):
             self.assertIn(rel, reach, "the edge and settle steps read it")

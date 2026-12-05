@@ -52,7 +52,7 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
 # stale), the people of every room (bake/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
-logs=(reading_facts people bake_facts edges)
+logs=(reading_facts people edges_and_bake_facts bake_facts_placed)
 number=0
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
