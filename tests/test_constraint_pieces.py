@@ -246,37 +246,31 @@ class Pieces(unittest.TestCase):
 
 
 class FillReach(unittest.TestCase):
-    """The covered land is the natural land plus the land round it carried in (surface_bake.fill_coarse()): a covered texel reads the land
-    within FILL_REACH texels and nothing else."""
+    """The covered land is filled hole by hole (surface_bake.fill_coarse()): a hole's fill reads its window (the hole and FILL_MARGIN texels
+    round it) and nothing else."""
 
-    def test_a_covered_texel_reads_only_its_reach(self):
+    def test_a_hole_reads_only_its_window(self):
         inputs = made_up()
-        rows, cols = inputs["coarse"].shape
-        J, I = np.mgrid[0:rows, 0:cols]
-        inputs["natural"] = (inputs["coarse"] - 3.0 * np.cos(I / 7.0)).astype(np.float32)
         C = sb.build_constraints(inputs, 1, lambda m: None)
         filled, _ = sb.fill_coarse(C, inputs, C.covers)
-        covered = sb.covered_texels(C, C.covers)
-        js, is_ = np.nonzero(covered)
-        self.assertGreater(len(js), 10)
+        k = sb.FINE // C.texels
+        mask = np.zeros((C.rows, C.columns), np.uint8)
+        for (i0, i1, j0, j1) in C.covers:
+            mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
+        known = mask.reshape(C.rows // k, k, C.columns // k, k).mean(axis=(1, 3)) < 0.5
+        holes = sb.coarse_holes(known)
+        self.assertGreater(len(holes), 3)
         rng = np.random.default_rng(3)
-        R = sb.FILL_REACH + 1
-        for n in rng.choice(len(js), 8, replace=False):
-            j, i = js[n], is_[n]
-            far = (np.abs(J - j) > R) | (np.abs(I - i) > R)
+        for first, hole in holes[:6]:
+            y0, y1, x0, x1 = sb.hole_window(hole, known.shape)
             other = dict(inputs)
-            other["coarse"] = np.where(far, inputs["coarse"] + rng.normal(0.0, 5.0, (rows, cols)), inputs["coarse"]).astype(np.float32)
-            other["natural"] = np.where(far, inputs["natural"] + 7.0, inputs["natural"]).astype(np.float32)
+            noise = rng.normal(0.0, 5.0, inputs["coarse"].shape).astype(np.float32)
+            inside = np.zeros(known.shape, bool)
+            inside[y0:y1, x0:x1] = True
+            other["coarse"] = np.where(inside, inputs["coarse"], inputs["coarse"] + noise)
             again, _ = sb.fill_coarse(C, other, C.covers)
-            self.assertEqual(float(again[j, i]), float(filled[j, i]), "texel %d,%d read land outside its reach" % (j, i))
-
-    def test_far_inside_a_hole_the_land_is_natural(self):
-        inputs = made_up()
-        inputs["natural"] = (inputs["coarse"] - 9.0).astype(np.float32)
-        C = sb.build_constraints(inputs, 1, lambda m: None)
-        covers = [(0, C.columns, 0, C.rows)]                    # one cover over the whole box: no land round it
-        filled, _ = sb.fill_coarse(C, inputs, covers)
-        self.assertTrue(np.allclose(filled, inputs["natural"]))
+            hj, hi = np.array([p[0] for p in hole]), np.array([p[1] for p in hole])
+            self.assertTrue(np.array_equal(again[hj, hi], filled[hj, hi]), "hole %s read land outside its window" % (first,))
 
     def test_a_fill_raises_no_needle_and_digs_no_pit(self):
         # the fill is smooth inside a hole (pull-push, then Laplace sweeps): no filled texel stands over all of its neighbours, or under all
@@ -284,9 +278,7 @@ class FillReach(unittest.TestCase):
         inputs = made_up()
         rows, cols = inputs["coarse"].shape
         rng = np.random.default_rng(5)
-        J, I = np.mgrid[0:rows, 0:cols]
-        inputs["natural"] = (inputs["coarse"] - 4.0 + 2.0 * np.sin(J / 3.0)).astype(np.float32)        # the heightmap, steep in places
-        inputs["coarse"] = (inputs["coarse"] + rng.normal(0.0, 0.3, (rows, cols))).astype(np.float32)   # the land round, a little rough
+        inputs["coarse"] = (inputs["coarse"] + rng.normal(0.0, 3.0, (rows, cols))).astype(np.float32)
         C = sb.build_constraints(inputs, 1, lambda m: None)
         filled, _ = sb.fill_coarse(C, inputs, C.covers)
         k = sb.FINE // C.texels
@@ -300,6 +292,20 @@ class FillReach(unittest.TestCase):
         under = (nbs.min(axis=0) - filled)[unknown]
         self.assertLess(float(over.max()), 0.5, "a filled texel stands %.2f over all its neighbours" % over.max())
         self.assertLess(float(under.max()), 0.5, "a filled texel lies %.2f under all its neighbours" % under.max())
+
+    def test_fill_pieces_primed_equals_empty(self):
+        inputs = made_up()
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "s.sqlite"))
+            p = sp.Pieces(store)
+            cold, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            p = sp.Pieces(store)
+            warm, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            self.assertTrue(np.array_equal(cold, warm))
+            self.assertTrue(np.array_equal(cold, sb.fill_coarse(C, inputs, C.covers)[0]))
 
 
 if __name__ == "__main__":

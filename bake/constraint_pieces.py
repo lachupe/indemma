@@ -31,6 +31,7 @@ PLATE = "surface_plate"
 CUTS = "surface_room_cuts"
 CORRIDOR = "surface_corridor"
 LIP = "surface_lip_line"
+FILL = "surface_fill_hole"      # key a hole's first texel "j/i" (surface_bake.fill_coarse(): the covered land filled hole by hole)
 PLATE_REACH = 2                 # cells round a room's rect: plate_rule()'s probes reach 26 units (1.7 cells) from its middle
 CUT_REACH = 2                   # cells: room_cuts() looks 4 units over each side, a cell round the side's middle, FACE_DEEP into the land
 LIP_REACH = 2                   # cells round a lip line's strip box (its samples, the water look either side)
