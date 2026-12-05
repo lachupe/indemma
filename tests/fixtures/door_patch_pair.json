@@ -1,0 +1,538 @@
+{
+ "base": {
+  "counts": {
+   "closed": 2,
+   "open": 2,
+   "opening": 1,
+   "vertical": 1
+  },
+  "doors": {
+   "1:east": {
+    "flags": [
+     "DOOR"
+    ],
+    "leaf": "plank",
+    "size": 1.0
+   },
+   "2:west": {
+    "leaf": "plank",
+    "size": 1.0
+   }
+  },
+  "edges": [
+   {
+    "a": "2",
+    "b": "3",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "north",
+    "dir_b": "south",
+    "key": "2:north|3:south",
+    "kind": "open",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "1",
+    "b": "2",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "east",
+    "dir_b": "west",
+    "key": "1:east|2:west",
+    "kind": "opening",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "3",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "coarse": "forest:3",
+    "dir_a": "east",
+    "key": "3:east|",
+    "kind": "closed",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "5",
+    "b": "1",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "west",
+    "dir_b": "east",
+    "key": "5:west|1:east",
+    "kind": "closed",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "4",
+    "b": "1",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "up",
+    "dir_b": "down",
+    "key": "4:up|1:down",
+    "kind": "vertical",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "5",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "dir_a": "north",
+    "far": "4",
+    "key": "5:north|",
+    "kind": "open",
+    "kind_by": "made up",
+    "one_way": true,
+    "passage": "level"
+   }
+  ],
+  "frames": {
+   "space:hall": {
+    "kind": "space",
+    "models": {},
+    "rooms": {
+     "1": [
+      0.5,
+      1.5
+     ],
+     "2": [
+      1.5,
+      1.5
+     ]
+    }
+   }
+  },
+  "kit_table": {
+   "cut_rock": {
+    "wall": "res://x.glb"
+   }
+  },
+  "models": {
+   "3": "res://hut.glb"
+  },
+  "models_inside": [
+   "3"
+  ],
+  "rooms": 5,
+  "schema": 1,
+  "sides": {
+   "rows": {
+    "1:east|2:west": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "1",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "1:east|2:west",
+     "kind": "opening"
+    },
+    "2:north|3:south": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "2",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "2:north|3:south",
+     "kind": "open"
+    },
+    "3:east|": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "3",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "3:east|",
+     "kind": "closed"
+    }
+   },
+   "schema": 2
+  },
+  "unplaced": [
+   {
+    "dir": "unknown",
+    "room": "3",
+    "to": [
+     "1"
+    ]
+   }
+  ],
+  "world": {
+   "4": [
+    62.5,
+    -67.5,
+    1.0,
+    1.0,
+    0,
+    1.0
+   ]
+  }
+ },
+ "new": {
+  "counts": {
+   "closed": 2,
+   "open": 2,
+   "opening": 2,
+   "vertical": 1
+  },
+  "doors": {
+   "1:east": {
+    "flags": [
+     "DOOR"
+    ],
+    "leaf": "plank",
+    "size": 1.0
+   }
+  },
+  "edges": [
+   {
+    "a": "2",
+    "b": "3",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "north",
+    "dir_b": "south",
+    "key": "2:north|3:south",
+    "kind": "open",
+    "kind_by": "another rule",
+    "passage": "level"
+   },
+   {
+    "a": "1",
+    "b": "2",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "east",
+    "dir_b": "west",
+    "key": "1:east|2:west",
+    "kind": "opening",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "3",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "dir_a": "east",
+    "key": "3:east|",
+    "kind": "closed",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "5",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "dir_a": "west",
+    "key": "5:west|",
+    "kind": "closed",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "4",
+    "b": "1",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "up",
+    "dir_b": "down",
+    "key": "4:up|1:down",
+    "kind": "vertical",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   {
+    "a": "5",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "dir_a": "north",
+    "far": "4",
+    "key": "5:north|",
+    "kind": "open",
+    "kind_by": "made up",
+    "one_way": true,
+    "passage": "level"
+   },
+   {
+    "a": "1",
+    "b": "4",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "east",
+    "dir_b": "west",
+    "key": "1:east|4:west",
+    "kind": "opening",
+    "kind_by": "made up",
+    "passage": "level"
+   }
+  ],
+  "frames": {
+   "space:hall": {
+    "kind": "space",
+    "models": {},
+    "rooms": {
+     "1": [
+      0.5,
+      1.5
+     ],
+     "2": [
+      1.5,
+      1.5
+     ]
+    }
+   }
+  },
+  "kit_table": {
+   "cut_rock": {
+    "wall": "res://x.glb"
+   }
+  },
+  "models": {
+   "3": "res://hut.glb"
+  },
+  "models_inside": [
+   "3"
+  ],
+  "rooms": 5,
+  "schema": 1,
+  "sides": {
+   "rows": {
+    "1:east|2:west": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "1",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "1:east|2:west",
+     "kind": "opening"
+    },
+    "2:north|3:south": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "2",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "2:north|3:south",
+     "kind": "open"
+    },
+    "3:east|": {
+     "drawer": "way_object",
+     "faces": {
+      "a": {
+       "room": "3",
+       "window": {
+        "at": [
+         8.0,
+         -4.0
+        ]
+       }
+      }
+     },
+     "key": "3:east|",
+     "kind": "closed"
+    }
+   },
+   "schema": 2
+  },
+  "unplaced": [
+   {
+    "dir": "unknown",
+    "room": "3",
+    "to": [
+     "1"
+    ]
+   }
+  ],
+  "world": {
+   "4": [
+    62.5,
+    -67.5,
+    1.0,
+    1.0,
+    0,
+    1.0
+   ]
+  }
+ },
+ "patch": {
+  "base": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+  "doors": {
+   "1:east": {
+    "flags": [
+     "DOOR"
+    ],
+    "leaf": "plank",
+    "size": 1.0
+   }
+  },
+  "edges": {
+   "1:east|2:west": {
+    "a": "1",
+    "b": "2",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "east",
+    "dir_b": "west",
+    "key": "1:east|2:west",
+    "kind": "opening",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   "1:east|4:west": {
+    "a": "1",
+    "b": "4",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "east",
+    "dir_b": "west",
+    "key": "1:east|4:west",
+    "kind": "opening",
+    "kind_by": "made up",
+    "passage": "level"
+   },
+   "2:north|3:south": {
+    "a": "2",
+    "b": "3",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "closure_b": {
+     "kind": "none"
+    },
+    "dir_a": "north",
+    "dir_b": "south",
+    "key": "2:north|3:south",
+    "kind": "open",
+    "kind_by": "another rule",
+    "passage": "level"
+   },
+   "5:west|": {
+    "a": "5",
+    "closure_a": {
+     "kind": "none",
+     "x": 0.25
+    },
+    "dir_a": "west",
+    "key": "5:west|",
+    "kind": "closed",
+    "kind_by": "made up",
+    "passage": "level"
+   }
+  },
+  "faces": [
+   "1:east",
+   "2:north",
+   "2:west",
+   "3:south",
+   "4:west",
+   "5:west"
+  ],
+  "rooms": [
+   "2",
+   "5"
+  ],
+  "schema": 1
+ },
+ "what": "tests/test_edge_patch.py and tests/door_rebake_smoke.gd: one made-up pair of edge tables (the kept one with a coarse mark) and the door patch bake/edge_patch.py makes of it; the smoke's own patch maker gives the same"
+}
