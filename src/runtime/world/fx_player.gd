@@ -3,7 +3,7 @@ extends Node3D
 
 signal settings_changed
 
-const TABLE: String = "res://data/fx/effects.json"
+const TABLE: JSON = preload("res://data/fx/effects.json")
 const MODES: PackedStringArray = ["full", "reduced", "off"]
 const MODE_SIZE: Dictionary[String, float] = {"full": 1.0, "reduced": 0.7, "off": 0.0}
 const MODE_DOTS: Dictionary[String, float] = {"full": 1.0, "reduced": 0.5, "off": 0.0}
@@ -11,8 +11,6 @@ const LOW_DOTS: float = 0.3
 const BUDGET: Dictionary[String, int] = {"forward_plus": 12, "mobile": 6, "gl_compatibility": 3}
 const SCALE_AT_ZERO: float = 0.62
 const SCALE_PER_LEVEL: float = 0.048
-
-static var _table: Dictionary = {}
 
 var mode: String = "full"
 var player: EntityView = null
@@ -32,11 +30,10 @@ func _process(_delta: float) -> void:
 	FrameBudget.end()
 
 static func table() -> Dictionary:
-	if _table.is_empty():
-		var text: String = FileAccess.get_file_as_string(TABLE)
-		var parsed: Variant = JSON.parse_string(text)
-		_table = parsed if parsed is Dictionary else {"schools": {}, "effects": {}}
-	return _table
+	var data: Variant = TABLE.data
+	if data is Dictionary:
+		return data
+	return {"schools": {}, "effects": {}}
 
 static func effect(cue: String) -> Dictionary:
 	return (table().get("effects", {}) as Dictionary).get(cue, {})

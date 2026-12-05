@@ -13,7 +13,6 @@ const LET_GO: float = 0.2
 const CUT: float = 0.1
 const STRIP_QUADS: int = 24
 
-static var _strip: ArrayMesh
 
 var cue: String = ""
 var look: String = ""
@@ -43,8 +42,9 @@ func _init() -> void:
 	name = "FxShow"
 	for piece: MeshInstance3D in [glow, ring]:
 		piece.mesh = FireView.dot(1.0)
+	var shared_strip: ArrayMesh = strip()
 	for piece: MeshInstance3D in [beam_a, beam_b]:
-		piece.mesh = strip()
+		piece.mesh = shared_strip
 	glow.material_override = _material(GLOW_SHADER)
 	ring.material_override = _material(RING_SHADER)
 	beam_a.material_override = _material(BEAM_SHADER)
@@ -74,8 +74,6 @@ func _particles(dots: CPUParticles3D, material: Material) -> void:
 	add_child(dots)
 
 static func strip() -> ArrayMesh:
-	if _strip != null:
-		return _strip
 	var points := PackedVector3Array()
 	var uvs := PackedVector2Array()
 	var indices := PackedInt32Array()
@@ -93,10 +91,10 @@ static func strip() -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = points
 	arrays[Mesh.ARRAY_TEX_UV] = uvs
 	arrays[Mesh.ARRAY_INDEX] = indices
-	_strip = ArrayMesh.new()
-	_strip.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	_strip.custom_aabb = AABB(Vector3(-2.0, -2.0, -1.0), Vector3(4.0, 4.0, 3.0))
-	return _strip
+	var made := ArrayMesh.new()
+	made.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	made.custom_aabb = AABB(Vector3(-2.0, -2.0, -1.0), Vector3(4.0, 4.0, 3.0))
+	return made
 
 func begin(now: float) -> void:
 	live = true

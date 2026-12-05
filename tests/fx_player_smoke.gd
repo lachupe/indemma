@@ -145,14 +145,22 @@ func director_checks_fx() -> void:
 	for show: FxShow in fx.live_shows():
 		if show.cue == "spell/fireball":
 			carrier = show
-	var answered: float = float(director._answered.get(orc.get_instance_id(), -1.0))
-	check(carrier != null and carrier.target == orc and absf(carrier.lands_at - answered) < 0.02,
-		"and lands when the orc answers the blow (%.3f, %.3f)" % [carrier.lands_at if carrier != null else -1.0, answered])
-	director._released.clear()
-	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
-	feed.receive("MMapper.Combat.Event", cast_event("done", "you"))
-	feed.receive("MMapper.Combat.Event", hit)
+	check(carrier != null and carrier.target == orc and carrier.lands_at > CombatBlows.now_seconds(director),
+		"and flies at the orc, landing later")
+	var first: float = carrier.lands_at if carrier != null else 0.0
+	var man: EntityView = room["occupants"].views[11]
+	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
+	feed.receive("MMapper.Combat.Event", cast_event("done", "a tall man"))
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "a tall man", "target": "a burly orc",
+		"detail": "fireball"})
 	check(int(fx.played.get("cast/release", 0)) == 2, "once again, the prompt first: %s" % fx.played)
+	var second: FxShow = null
+	for show: FxShow in fx.live_shows():
+		if show.cue == "spell/fireball" and show.caster == man:
+			second = show
+	check(second != null and second.lands_at >= first + CombatBlows.REACT_SPACING - 0.001,
+		"a second spell at the same orc lands when its spaced answer comes (%.3f after %.3f)"
+		% [second.lands_at if second != null else -1.0, first])
 	feed.receive("MMapper.Combat.Event", cast_event("started", "you"))
 	feed.receive("MMapper.Combat.Event", cast_event("broken", "you", {"text": "You lost your concentration."}))
 	check(int(fx.played.get("cast/fizzle", 0)) == 1 and not fx.holding(actor), "a broken cast fizzles out")
@@ -173,9 +181,8 @@ func gather_checks() -> void:
 	var fx: FxPlayer = director.fx
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
 	check(fx.holding(man), "somebody else's cast gathers light too")
-	director._casts[man.get_instance_id()][1] = 0.0
-	director.process_frame_work(0.016)
-	check(not fx.holding(man), "and the ring's timeout lets it go")
+	director.end_ring(man, "fading")
+	check(not fx.holding(man), "and the ring's end lets it go")
 	fx.advance(Time.get_ticks_msec() / 1000.0 + FxShow.LET_GO + 0.05)
 	var left: int = 0
 	for show: FxShow in fx.live_shows():

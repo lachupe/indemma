@@ -95,3 +95,7 @@ Next action: the user's look at the pictures (<storage>/fx520/pictures on the te
 Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
   the game; no perf tour; the record run met the fx kinds in Bree only. Open for the user's look: the gather glow is a
   small faint dot; burning hands is a sparse fan of dots with little flame; dots of a show cut short keep flying.
+  Red, waiting on a decision: architecture_smoke's material_new allowance for src/runtime/world/fx_show.gd (one
+  ShaderMaterial per pooled show piece, uniforms set each frame, as CastRing and FireView do with their allowances).
+  The allowlist only falls without the user's word; the ways out are that allowance with its reason, or per-instance
+  uniforms on one shared material (the study ruled them out, untested on Compatibility).

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
 const SHOTS: Array = [
 	["gather", "cast/gather", 2.2, false, 0.05],
 	["release", "cast/release", 0.08, false, 0.08],
@@ -20,15 +22,12 @@ var fake: Array = [0.0]
 func _initialize() -> void:
 	call_deferred("run")
 
-func argument(name: String, fallback: String) -> String:
-	for word: String in OS.get_cmdline_user_args():
-		if word.begins_with("--%s=" % name):
-			return word.substr(name.length() + 3)
-	return fallback
-
 func run() -> void:
+	if not HeadlessWorld.require_drawing("tools/fx_capture.gd"):
+		quit(1)
+		return
 	create_timer(300.0).timeout.connect(func() -> void: quit(2))
-	var out: String = argument("out", "res://build/fx")
+	var out: String = HeadlessWorld.argument("out", "res://build/fx")
 	DirAccess.make_dir_recursive_absolute(out)
 	root.size = Vector2i(1280, 800)
 	var stage := Node3D.new()
@@ -50,10 +49,7 @@ func run() -> void:
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(20.0, 20.0)
 	floor_mesh.mesh = plane
-	var ground := StandardMaterial3D.new()
-	ground.albedo_color = Color(0.33, 0.3, 0.26)
-	ground.roughness = 0.95
-	floor_mesh.material_override = ground
+	floor_mesh.material_override = MaterialLibrary.standard(Color(0.33, 0.3, 0.26), 0.95)
 	stage.add_child(floor_mesh)
 	var caster := EntityView.new()
 	stage.add_child(caster)
@@ -72,12 +68,12 @@ func run() -> void:
 	camera.current = true
 	var fx := FxPlayer.new()
 	stage.add_child(fx)
-	fx.set_mode(argument("mode", "full"))
+	fx.set_mode(HeadlessWorld.argument("mode", "full"))
 	fx.clock = func() -> float: return float(fake[0])
 	fx.set_process(false)
 	for index: int in range(30):
 		await process_frame
-	var only: PackedStringArray = argument("only", "").split(",", false)
+	var only: PackedStringArray = HeadlessWorld.list("only")
 	var taken: int = 0
 	for shot: Array in SHOTS:
 		var label: String = shot[0]

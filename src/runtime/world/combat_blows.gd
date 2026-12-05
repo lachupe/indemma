@@ -135,9 +135,6 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
-	if is_spell(event) and outcome == "hit" and not attempt and not FxPlayer.spell_cue(spell_of(event)).is_empty():
-		dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
-			"lands_at": now_seconds(dir) + lands})
 	if swung and defender != null and not is_spell(event):
 		# Where the other stands out of reach, a step in, so that the blow reads as aimed at them.
 		# Flat: a rider sits a saddle's height above the one on foot. A rider's step is its mount's surge.
@@ -159,6 +156,8 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		if dir._answered.has(key):
 			answer_at = maxf(answer_at, float(dir._answered[key]) + REACT_SPACING)
 		dir._answered[key] = answer_at
+	if is_spell(event) and outcome == "hit" and not FxPlayer.spell_cue(spell_of(event)).is_empty():
+		dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender, "lands_at": answer_at})
 	later(dir, answer_at, [attacker, defender], func() -> void:
 		answer(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, jolting))
