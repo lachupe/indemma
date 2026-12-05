@@ -56,3 +56,20 @@ Implemented: nothing yet (the record).
 Validation: none.
 Next action: lay a city's own leaf way's closure course in the city's pass (city_ring), measured on a world copy.
 Blockers / unverified: the side stage world of these three towns not read (which town each belongs to).
+
+Slice 1 (2026-12-05, branch wide12/city-keys-933):
+- Rule (one decider, the city's pass): city_ring.own_ways(), called in side_pieces.run() after place_rings(): a key the city keeps
+  (side_city.own_keys()) whose row hangs a leaf (leaf_way()), with no ring standing on its side (plan() row with no `why`) and no doorway
+  piece (edge doorway.opening), gets the course its side record names (course_kind(): fence, hedgerow, cliff_face) laid on the side's line
+  under ring_key(room, n, "way") (shown with the room of this pass's world, whatever frame the other face is in), the way's corridor kept
+  clear (way_apart() where its face laid none); its gap is the opening (course_cut() into gate_cuts, read by cut_of()). face_walls()
+  answers `course:city` for a leaf only where the city laid something (gate_cuts or the ring's `apart`) or a doorway piece stands; else none.
+- Not taken: dropping the keys from own_keys(): 115146 would stay a pair key across two frames (side_portals.apart() keeps a city entrance
+  whole) and the client drops a pair key framed by neither (SidePieces.framed_here()).
+- World copy (edge step re-run, main's coarse marks, side stage --stamp; storage tmp/w12a/df): T0-T10 all 0; unseated 0; door_fit misfits 3,
+  all unowned (101674, 15689, 9083: FIX.934). The three fit: 115146 N open 2.6 x 3.11 (rock, 21 pieces under ring:town/115237#way.0),
+  115198 S open 2.6 x 2.2 (hedge, 19), 13228 E open 2.6 x 2.01 (fence, 13, laid in the dunlending-hut frame). No other key laid by the rule.
+- Tests: tests/test_city_ring.py CityOwnLeafWay (3, made maps); test_side_city*, city_ring, side_pieces, leaf_seat, door_fit, place_walls,
+  fact_owners, code_stages, side_portals, side_frames: 346 pass, 1 fail = door_fit Ratchet on the shipped rows (468 > 6, the pre-existing
+  form-rule estimate until the bake, slice 6c). facts check ok (way.side_opening record names own_ways()).
+- Seen: the cut's width is max(window, CLEAR_WAY) = 2.6 as the ring's course gates (117094), wider than the corridor clear() keeps.
