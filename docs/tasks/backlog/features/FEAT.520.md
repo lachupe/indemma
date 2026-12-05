@@ -100,8 +100,8 @@ Validation:
   - Pictures: `tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 --
     --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]`: two figures on a
     plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
-Next action: the user's look at the pictures (<storage>/fx520/pictures on the test machine), then the perf tour on
-  Mobile (follow-up, not this branch).
+Next action: the user's look at the round-2 pictures (<storage>/fx520/pictures-r2 on the test machine: mobile,
+  gl_compatibility, forward_plus), then the perf tour on Mobile (follow-up, not this branch).
 Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
   the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are
   in <storage>/fx520/pictures-r2 on the test machine.
