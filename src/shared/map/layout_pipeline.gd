@@ -174,7 +174,6 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	catalogue.open_skies = overlay.open_skies()
 	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
 	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
-	drop_no_exits(catalogue, no_exits_of(overlay))   # the ways a hand says the map lists wrongly (MAPEDIT.888)
 	# The world surface belongs to no map: read the first time only. Every room of the world stands on its land, and
 	# so does every space laid out below: before the spaces.
 	var surface: WorldSurfaceScript = opts.surface
@@ -289,7 +288,6 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	catalogue.open_skies = overlay.open_skies()
 	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
 	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
-	drop_no_exits(catalogue, no_exits_of(overlay))   # the ways a hand says the map lists wrongly (MAPEDIT.888)
 	result.layout = MapLayout.new(catalogue)
 	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
@@ -596,59 +594,3 @@ static func transform_text(transform: Transform3D) -> String:
 	var b: Basis = transform.basis
 	return "%.3f,%.3f,%.3f;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f;%.3f,%.3f,%.3f" % [o.x, o.y, o.z, b.x.x, b.x.y, b.x.z,
 		b.y.x, b.y.y, b.y.z, b.z.x, b.z.y, b.z.z]
-
-# A way the map lists that the game does not have: a broken mapping's UNMAPPED exit MMapper kept (MAPEDIT.888, the user,
-# 2026-11-16: "actually override - there is NO exit down here. This is a result of broken mapping."). A room's overlay
-# `no_exits` says it by hand, {direction: evidence}, a direction and why (OverlaySchema field "no_exits", valid_no_exits()); LayoutPipeline
-# takes those ways out of their rooms (drop_no_exits()) right after the overlay is read, before anything reads a room's exits, so the
-# stair, the NOT MAPPED arrow, the minimap and the layout all go without them.
-
-const NO_EXIT_DIRECTIONS: Array[String] = ["north", "south", "east", "west", "up", "down"]
-
-## Whether `value` is a valid `no_exits`: a non-empty dictionary of directions to the evidence (a string) for each.
-static func valid_no_exits(value: Variant) -> bool:
-	if not value is Dictionary or (value as Dictionary).is_empty():
-		return false
-	for direction: Variant in value:
-		if not direction in NO_EXIT_DIRECTIONS or not value[direction] is String:
-			return false
-	return true
-
-## The ways `overlay`'s merged room entries take out, by room id as the overlay keys its rooms: {id: [direction]}.
-static func no_exits_of(overlay: MapOverlay) -> Dictionary:
-	var result: Dictionary = {}
-	var rooms: Dictionary = overlay.rooms()
-	for id: Variant in rooms:
-		var entry: Variant = rooms[id]
-		if entry is Dictionary and (entry as Dictionary).get("no_exits") is Dictionary:
-			result[str(id)] = ((entry as Dictionary)["no_exits"] as Dictionary).keys()
-	return result
-
-## Takes the ways `dropped` names ({room id: [direction]}, no_exits_of()) out of `catalogue`'s rooms; a room the map lacks is passed over.
-## The parsed rooms are never changed in place: they may be shared (sibling() catalogues; the read-only parse a test run keeps,
-## shared_parse(), FIX.590), so a room that loses a way is a copy, in a rooms table of the catalogue's own (and its layout's, when
-## the layout reads the same table); a catalogue with nothing to drop keeps its table.
-static func drop_no_exits(catalogue: MapCatalogue, dropped: Dictionary) -> void:
-	var changed: Dictionary[String, Dictionary] = {}
-	for id: Variant in dropped:
-		var key: String = str(id)
-		if not catalogue.rooms.has(key):
-			continue
-		var room: Dictionary = catalogue.rooms[key]
-		var exits: Dictionary = room.get("exits", {})
-		var kept: Dictionary = exits.duplicate()
-		for direction: Variant in dropped[id]:
-			kept.erase(str(direction))
-		if kept.size() == exits.size():
-			continue
-		var copy: Dictionary = room.duplicate()
-		copy["exits"] = kept
-		changed[key] = copy
-	if changed.is_empty():
-		return
-	var old: Dictionary[String, Dictionary] = catalogue.rooms
-	var rooms: Dictionary[String, Dictionary] = old.duplicate()
-	rooms.merge(changed, true)
-	catalogue.rooms = rooms
-	if catalogue.layout != null and is_same(catalogue.layout.rooms, old):
-		catalogue.layout.rooms = rooms

@@ -49,8 +49,8 @@ and merge like code, and each language reads the same text.
 - FIX.927's table (data/overlays/exit_corrections.json) is not made; its rows are seed edits (the 4 drops, the 32 Thorny Brush
   `door_kept` faces). FIX.928's door rule reads `door_kept` when it lands.
 - map.conf, bake/paths.py map_path() and the client's default map are the seed (res://data/map in a release's world pack).
-- Open: the hand layer's `no_exits` and LayoutPipeline.drop_no_exits() (now no-ops on the seed) go with a data/ write the seeding
-  worker was not to make; the per-file map stamps go with ADR 0255's open item.
+- The hand layer's `no_exits` field, its 4 entries and LayoutPipeline.drop_no_exits() are deleted: those exits are gone
+  from the seed (FIX.927), one owner. The per-file map stamps go with ADR 0255's open item.
 
 ## Sources
 FIX.927, FIX.928; storage bake-model/R2-S.md (the seeding worker's findings and proof); ADRs 0170, 0255, 0256.
