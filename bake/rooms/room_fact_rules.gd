@@ -74,6 +74,7 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"path_rooms": Array(MapPresentation.path_rooms(catalogue.layout, id)),
 		"course_kinds": Array(WaterRooms.course_kinds(catalogue, overlay, id)),
 		"waded": WaterRooms.waded(catalogue, overlay, id),
+		"pool": four(WaterRooms.pool_shape(catalogue, overlay, id)),
 		"roads": MapPresentation.roads(catalogue, overlay, id),
 		"maze": MapPresentation.maze_room(catalogue, id),
 		"watery": catalogue.field(id, "terrain", "") in MapPresentation.WATERY,

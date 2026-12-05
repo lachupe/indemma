@@ -24,7 +24,7 @@ const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deat
 	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "water_kind": "",
 	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
 	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
-	"path_rooms": [], "course_kinds": [], "waded": false, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
+	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
 	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false,
 	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0]}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",

@@ -111,7 +111,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	else:
 		room.remove_meta("course")
 	# A pool of one room, or a creek's short run through it (WaterRooms.floor_pool()), which lay_floor() gives the shader too.
-	var pool: Vector4 = WaterRooms.floor_pool(catalogue, overlay, room.id, room.ground_across)
+	var pool: Vector4 = BakedRooms.vector(catalogue, room.id, "pool") if overlay != null and not room.ground_across.is_empty() else Vector4.ZERO
 	if pool != Vector4.ZERO:
 		room.set_meta("pool", pool)
 	else:
