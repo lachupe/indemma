@@ -363,6 +363,59 @@
    "state": "settled"
   },
   {
+   "id": "edges.baked_in_use",
+   "sees": "whether the bake's edge table (edges.json.gz) answers EdgeWays' records and doors, and under which map state: the stamp (RoomDataCache.stamp_of(): layout versions, overlay, Discovery) taken when the table is adopted at the first EdgeWays.of() ask, as before PERF.54; the loader's thread only reads and parses the file (EdgeWays.read_ahead()), so a table read before commit() is never stamped with the loader's state and dropped for computed records (FIX.947)",
+   "stage": "game runtime",
+   "owner": "src/shared/rooms/edge_ways.gd:use_baked",
+   "record": "",
+   "readers": [
+    "src/runtime/app/startup_watch.gd",
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/room_build.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "EdgeWays\\.of\\(|SidePieces\\.of\\(",
+     "paths": [
+      "src/runtime/app/startup_watch.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.947"
+    }
+   ],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd",
+    "tests/instance_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (l) (on the shipped map loaded as the game loads it: EdgeWays.baked_current(), and the side pieces' drawn edges equal a table read and judged now) and tests/instance_cache_smoke.gd \"cached == fresh in Fornost, kept through the edit\"",
+   "ticket": "FIX.947",
+   "state": "settled"
+  },
+  {
+   "id": "side_pieces.drawn_edges",
+   "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
+   "stage": "game runtime",
+   "owner": "src/runtime/rooms/side_pieces.gd:of",
+   "record": "",
+   "readers": [
+    "src/runtime/world/side_draw.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/way_object.gd",
+    "src/runtime/app/startup_watch.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/side_one_drawer_smoke.gd",
+    "tests/instance_cache_smoke.gd"
+   ],
+   "drawn_check": "tests/side_one_drawer_smoke.gd (l) (on the shipped map loaded as the game loads it: the edges drawn are those of a table read and judged now on the committed layout) and tests/instance_cache_smoke.gd \"cached == fresh in Fornost, kept through the edit\"",
+   "ticket": "FIX.947",
+   "state": "settled"
+  },
+  {
    "id": "room.hand_position",
    "sees": "where a room the user placed by hand stands",
    "stage": "1 hand",
