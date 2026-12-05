@@ -53,7 +53,7 @@ def join_kind(own, kind, courses):
 def model_rooms(world, edges):
     """The rooms a model stands over, {room: "building" | "storey" | "portal"} ("storey": a building room up a stair of it, its walls all the model's): a room whose look is a building model (the edge table's `models`,
     EdgeTable.building_models(): a hand's `house_model`, a Dunlending hut's round house, longhouse or hall, Settlements.hut_model(): what
-    MapBuildings.house_record() stands over its rooms), and of every way whose portal carries a hand's model file (the edge bake's
+    DoorLook.house_record() stands over its rooms), and of every way whose portal carries a hand's model file (the edge bake's
     `portal.model`, not MODEL_BUILT) the room on the far face from the model's, when it is drawn smaller than its cell in this world
     (world["scales"], FEAT.210: the space's miniature at the model's place). A way's `entrance_model` alone (the bake's read look: a
     guardpost, a cottage's front) holds nothing: no builder stands it over a miniature (LocalSpaceRoot.build_shell() stands only a hand's
@@ -307,7 +307,7 @@ BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a buil
 
 def building_of(over, edges):
     """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
-    instance of the model, MapBuildings.key_of()'s cluster that MapBuildings.house_record() stands one model over: rooms joined by a WAY of
+    instance of the model, MapBuildings.key_of()'s cluster that DoorLook.house_record() stands one model over: rooms joined by a WAY of
     `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
     nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
     building.rooms; a room no model stands over has no building (None from .get())."""

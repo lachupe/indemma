@@ -62,7 +62,7 @@ COTTAGE = re.compile(r"\b(cottage|cosy|cozy)\b")
 FARM = re.compile(r"\b(farm|farmhouse|granary)\b")
 RUINED = {"ruined", "razed"}
 RUIN_WORDS = re.compile(r"\b(ruin|ruins|ruined|crumbling|decaying|deteriorating|dilapitated|dilapidated|remnants|broken-down|rotten|blackened)\b")
-# Drawn where it stands (the room's hand `house_model`, MapBuildings.house_record()): the model over the room, no kit wall, its floor and place untouched.
+# Drawn where it stands (the room's hand `house_model`, DoorLook.house_record()): the model over the room, no kit wall, its floor and place untouched.
 # For a building that cannot become a separate place without moving something: a member of a larger place, a room a map edit placed, a legend home.
 TOWERS = {"plain": "res://assets/props/meshy-ks2/Tower_Small_Mannish.glb", "numenorean": "res://assets/props/meshy-ks2/Tower_Small_Numenorean.glb",
           "ruined": "res://assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb"}

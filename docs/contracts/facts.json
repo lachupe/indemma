@@ -4447,9 +4447,10 @@
    "id": "house.front",
    "sees": "which model stands over a house's rooms and which way out it faces: the way whose door the model's own leaves are (HouseDoor), every other way of the house a wall of the model with WayObject's leaf; one record a house, read alike by the window and the bake (FIX.934 slice 2: at 118096 north, the Log Collection Area, the bake gave the leaf to WayObject and the window hung the model's leaves on the same way, a double door; the user: \"refactor, not per-case fixes\")",
    "stage": "shared rule (the edge step and the window read it alike)",
-   "owner": "src/shared/map/map_buildings.gd:house_record",
-   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's MapBuildings.house_record() over all its rooms and storeys, its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same record (MapBuildings.on_level()) and MapRoof.entrance() turns the model to its front",
+   "owner": "src/shared/rooms/door_look.gd:house_record",
+   "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/model_doors.py Faces (the model face a way meets, and so its drawer, bake/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front",
    "readers": [
+    "src/shared/map/map_buildings.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/shared/rooms/edge_table.gd",
     "bake/model_doors.py"
@@ -4471,7 +4472,7 @@
       "src/shared/map/map_buildings.gd"
      ],
      "known": [],
-     "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_record())"
+     "removed_by": "FIX.934 slice 2 (MapRoof.ways_out() and named_house_model() deleted: MapBuildings.ways_out(), house_plan(), DoorLook.house_record())"
     }
    ],
    "guards": [

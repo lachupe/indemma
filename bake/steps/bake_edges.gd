@@ -55,7 +55,7 @@ func run() -> void:
 	# The rooms drawn as a building model (a hut, a hand's house): the model is their walls, the side bake lays none (side_small.model_rooms()).
 	table["models"] = EdgeTable.building_models(laid.catalogue, laid.overlay)
 	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
-	# ... and each house's record, its rooms, model and front (MapBuildings.house_record(), FIX.934 slice 2): the face a way meets.
+	# ... and each house's record, its rooms, model and front (DoorLook.house_record(), FIX.934 slice 2): the face a way meets.
 	table["houses"] = EdgeTable.house_records(laid.catalogue, laid.overlay)
 	# Every way through a side, decided once (WaySides, FIX.794 / FIX.793 S3): the windows the side plans of both stages keep open, read from
 	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.

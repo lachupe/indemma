@@ -994,7 +994,7 @@ static func names_in(values: Array) -> Array[String]:
 		result.append(str(entry_of(value)["prop"]))
 	return result
 
-## The rooms a hand stands a building model over (a room's `house_model`, a res:// .glb that exists; MapBuildings.house_record()), by map id:
+## The rooms a hand stands a building model over (a room's `house_model`, a res:// .glb that exists; DoorLook.house_record()), by map id:
 ## {id: the model's path}. Their floor is the land's (GroundHeight.built_floor(); FIX.668, the user, 2026-11-26: "the terrain is changed,
 ## there is a flat surface, but the surface is actually the same as it otherwise would be in this area"): the bake levels a pad under the
 ## model's drawn footprint (bake/house_pads.py) and the land draws it, no plate or turf apron of the house's own. LayoutPipeline hands it to

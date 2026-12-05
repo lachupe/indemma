@@ -369,17 +369,17 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 		var asked := MapBuildings.new()
 		asked.configure(catalogue, modelled)
 		var key: String = asked.key_of(first)
-		records.append(asked.building(key).get("house", {}))
+		records.append(DoorLook.house_record(catalogue, modelled, asked.building(key).get("house", {})))
 		check(key == "70" and str(asked.building(key)["rooms"]) == str(["70", "71"]), "A building's rooms in id order whichever room is asked first")
 		var lid: Dictionary = MapBuildings.on_level(asked.building(key), 0, 0, catalogue.layout)
-		check(lid.get("house", {}) == records.back(), "Every lid of a building carries its house record")
+		check(lid.get("house", {}) == asked.building(key).get("house", {}) and not lid.get("house", {}).is_empty(), "Every lid of a building carries its house plan")
 	var front: Array = records[0].get("front", [])
 	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
 	check(front.size() > 4 and str(front[4]) == "70" and int(front[1]) == 3 and str(front[2]) == "73" and bool(front[3]),
 		"The house's front is the first door out in id order (70 south), not the lid's pick: %s" % [front])
 	var empty := MapBuildings.new()
 	empty.configure(catalogue, MapOverlay.new())
-	check(empty.building(empty.key_of("70")).get("house", {}).is_empty(), "No house record where no model stands")
+	check(DoorLook.house_record(catalogue, MapOverlay.new(), empty.building(empty.key_of("70")).get("house", {})).is_empty(), "No house record where no model stands")
 
 func angmar_checks(world: MapCatalogue, visuals: MapOverlay, index: MapBuildings) -> void:
 	for id: String in ["102812", "102813"]:

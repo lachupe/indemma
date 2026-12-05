@@ -311,7 +311,7 @@ func by_height(group: Array[String]) -> Array[Array]:
 	return parts
 
 ## Makes the rooms of `group` the building (or buildings, by_height()) they are: each keyed by its lowest room id, its rooms in id
-## order (by_id()): a building's rooms, its lids' and its house record's (house_record()) are the same whichever room the window or the
+## order (by_id()): a building's rooms, its lids' and its house plan's (house_plan()) are the same whichever room the window or the
 ## bake asked about first (FIX.934 slice 2: they came in the order the search met them from that room, and a house model's front with
 ## it, which the bake could not know).
 func register(group: Array[String]) -> void:
@@ -510,38 +510,26 @@ func describe(key: String, rooms: Array[String]) -> Dictionary:
 			reach.append(eave_reaches(cell + Grid.OFFSETS[side], cells, frame))
 		eaves.append(reach)
 	return {"rooms": rooms, "cells": cells, "anchor": key, "ridge_x": span.x >= span.y,
-		"capped": capped, "eaves": eaves, "house": house_record(catalogue, overlay, rooms, cells)}
+		"capped": capped, "eaves": eaves, "house": house_plan(catalogue, rooms, cells)}
 
 ## Map ids in number order, then as text: the one order of a building's rooms (register()).
 static func by_id(a: String, b: String) -> bool:
 	return int(a) < int(b) if int(a) != int(b) else a < b
 
-## FIX.934 slice 2 (fact house.front): the house record of a building, the one decider of whether a building model stands over it,
-## which, and which way it faces: {"rooms": its rooms once each, "model": the model of its first room that has one
-## (DoorLook.building_model(): a hand's house_model, a building in place, a hut), "front": front_of() over all its rooms and storeys},
-## {} where none of its rooms has a model. `rooms` and `cells` one entry a cell, as describe() lists them. Every lid of the building
-## (on_level() carries the record), a legend home's (LegendHouse) and the bake's edge step (EdgeTable.house_records(), read by
-## bake/model_doors.py) read this record: the bake and the window turned the model each its own way (bake/model_doors.py house_front(),
-## MapRoof.entrance() over the lid's room order) and drew two doors at 118096 north (the Log Collection Area). The user: "I esp. did not
-## like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks."
-static func house_record(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array, cells: Array) -> Dictionary:
-	if catalogue_data == null or overlay_data == null:
-		return {}
-	var model: String = ""
+## FIX.934 slice 2 (fact house.front): the house plan of a building, which DoorLook.house_record() completes with its model: {"rooms": its
+## rooms once each, in the building's order (by_id()), "front": front_of() over all its rooms and storeys}. `rooms` and `cells` one entry
+## a cell, as describe() lists them. Every lid of the building carries it (on_level()), so a lid of one storey turns its model to the
+## whole building's front. The map layer knows no models (the rooms layer's DoorLook does): the plan has none.
+static func house_plan(catalogue_data: MapCatalogue, rooms: Array, cells: Array) -> Dictionary:
 	var own: Array[String] = []
 	for room: Variant in rooms:
-		if str(room) in own:
-			continue
-		own.append(str(room))
-		if model.is_empty():
-			model = DoorLook.building_model(catalogue_data, overlay_data, str(room))
-	if model.is_empty():
-		return {}
-	return {"rooms": own, "model": model, "front": front_of(catalogue_data, rooms, cells, cells)}
+		if not str(room) in own:
+			own.append(str(room))
+	return {"rooms": own, "front": front_of(catalogue_data, rooms, cells, cells)}
 
 ## The way out a house's front faces: [cell, side, the room it opens onto, whether the way has a door, the room it leaves], the first
 ## way out through a door, else the first way out (ways_out()); [] where no way leads out of it on a side. The house model's turn and its
-## door (MapRoof.adopt_door()) for a house record (house_record()); a smial's built front over its top storey (MapRoof.entrance()).
+## door (MapRoof.adopt_door()) for a house record (DoorLook.house_record()); a smial's built front over its top storey (MapRoof.entrance()).
 static func front_of(catalogue_data: MapCatalogue, rooms: Array, cells: Array, from: Array) -> Array:
 	var best: Array = []
 	for way: Array in ways_out(catalogue_data, rooms, cells, from):
@@ -627,7 +615,7 @@ func building(key: String) -> Dictionary:
 ##
 ## With a `layout`, the lid's rooms are also only those of the building's largest connected footprint as drawn
 ## (main_footprint()): rooms drawn apart from it have no lid, and the lid never floats over a gap or hangs off the walls.
-## Every part keeps the whole building's house record (`house`, house_record()): a lid's model and its front are the building's, never
+## Every part keeps the whole building's house plan (`house`, house_plan(); DoorLook.house_record() adds its model): a lid's model and its front are the building's, never
 ## the part's.
 static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null) -> Dictionary:
 	var part: Dictionary = level_part(cluster, level, top)

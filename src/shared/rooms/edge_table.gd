@@ -116,7 +116,7 @@ static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dic
 			out[room] = path
 	return out
 
-## FIX.934 slice 2 (fact house.front): every house record (MapBuildings.house_record(): the building's rooms, the model standing over
+## FIX.934 slice 2 (fact house.front): every house record (DoorLook.house_record(): the building's rooms, the model standing over
 ## them, the way out its front faces) as the file holds it, once a house, sorted by its first room: {"rooms", "model", "front": {"room",
 ## "dir", "to", "door"}} ("front" left out where no way leads out on a side). A legend home standing as the town's house (LegendHouse)
 ## is a house of its way in alone. The side stage reads it (bake/model_doors.py Faces): the model's face a way meets and whether its own
@@ -136,9 +136,9 @@ static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array
 			if seen.has(key):
 				continue
 			seen[key] = true
-			house = buildings.building(key).get("house", {})
+			house = DoorLook.house_record(catalogue, overlay, buildings.building(key).get("house", {}))
 		elif buildings.stands(room):
-			house = MapBuildings.house_record(catalogue, overlay, [room], [Vector3i.ZERO])
+			house = DoorLook.house_record(catalogue, overlay, MapBuildings.house_plan(catalogue, [room], [Vector3i.ZERO]))
 		if house.is_empty():
 			continue
 		var record: Dictionary = {"rooms": house["rooms"], "model": house["model"]}

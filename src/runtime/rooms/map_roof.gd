@@ -245,9 +245,9 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	if dug_in:
 		covering = "turf"
 	# A room's `house_model` stands over its rooms as a smial's does (build_turf_model()), off inside unless `house_inside` (ADR 0093):
-	# the building's house record (MapBuildings.house_record(), fact house.front: its model and its front, the one the bake reads), which
+	# the building's house record (DoorLook.house_record(), fact house.front: its model and its front, the one the bake reads), which
 	# the window's and a miniature's lids carry (MapBuildings.on_level()); a lid built from rooms alone asks the same rule of them.
-	house = cluster["house"] if cluster.has("house") else MapBuildings.house_record(catalogue, overlay, rooms, cells)
+	house = DoorLook.house_record(catalogue, overlay, cluster["house"] if cluster.has("house") else MapBuildings.house_plan(catalogue, rooms, cells))
 	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
@@ -540,7 +540,7 @@ const TURF_MODEL: String = "TurfModel"
 ## The model a hand gave this house (a room's overlay `house_model`, a res:// .glb), "" for none: the user, 2026-10-10, of the
 ## fairy-tale cottage: "I wanted it to use in full size, for real places like alchemic shop or house" (the garden cottages).
 var named_model: String = ""
-## The building's house record (MapBuildings.house_record()): {rooms, model, front}, {} where no model stands.
+## The building's house record (DoorLook.house_record()): {rooms, model, front}, {} where no model stands.
 var house: Dictionary = {}
 var house_inside: bool = false
 ## Whether the lid is a hole dug into its hill (Settlements.is_smial()): only then does a model stand in a turf apron (build_turf_model()).
@@ -561,7 +561,7 @@ static func file_parts(path: String) -> Array[Array]:
 ## through a door first, then any way out to a room that is not the house's (MapBuildings.front_of()); failing both, [] for a hole
 ## entered by a way up or down, which shows no door at all, and otherwise [cell, side] alone for the
 ## first side of the anchor's storey with nothing of the house across it, south first -- a hole with no
-## way out anywhere must show its door somewhere. A named model's front is its house record's (MapBuildings.house_record(), fact
+## way out anywhere must show its door somewhere. A named model's front is its house record's (DoorLook.house_record(), fact
 ## house.front: the way a way leaves any storey of the whole building by, the farmhouse 13532070's on its ground floor under its loft),
 ## never this lid's own pick: the bake gives the model's door to the same way (bake/model_doors.py), so no way has two doors (FIX.934).
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:

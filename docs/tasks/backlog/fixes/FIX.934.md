@@ -160,8 +160,8 @@ Slice 1d (Cities worker, 2026-12-05, same branch; the Coordinator: slice 1c's ce
   test_side_kits pass but the pre-bake Ratchet (shipped rows); facts check ok; Godot scripts_compile, architecture, way_sides, buildings,
   entrance_models, legend_home, house_door, building_fronts smokes pass.
 
-Slice 2 (Cities worker, 2026-12-05, branch wide13/house-front-934 from fb9ee4008; WIP, checks running at hand-back):
-- One decider, fact house.front (new row; owner src/shared/map/map_buildings.gd:house_record): MapBuildings.register() keeps a building's
+Slice 2 (Cities worker, 2026-12-05, branch wide13/house-front-934 from fb9ee4008):
+- One decider, fact house.front (new row; owner src/shared/rooms/door_look.gd:house_record): MapBuildings.register() keeps a building's
   rooms in id order (they came in the search order from whichever room was asked first: the window's lid order the bake could not know);
   describe() puts the house record {rooms, model (first room's DoorLook.building_model()), front (front_of(): first door way out, else first
   way out, over ALL rooms and storeys)} on the building; on_level()/main_footprint() carry it to every lid. MapRoof.build() reads it
@@ -174,6 +174,12 @@ Slice 2 (Cities worker, 2026-12-05, branch wide13/house-front-934 from fb9ee4008
 - World copy (storage tmp w13/t1 from w12b/df4): edges/doors/sides/models identical, houses 186; T0-T10 0; census identical (double 0);
   door_fit misfits 2 (101674, 9083 unowned; 115146/115198/13228 gone with the base merge); model-drawn 290 = 290; drawer changes 0;
   face labels on 19 rows (unsure -> back/front; "" -> front on doorless fronts). model_door_check: 2 seat ways PASS; new "one leaf" pass
-  (every leaf way WayObject draws in a model wall has no model leaf on it) was running at hand-back.
+  (every leaf way WayObject draws in a model wall has no model leaf on it): 14 ways, 0 with a model leaf too (118096 north among them).
 - Findings, not fixed: bake/house_pads.py groups()/door_sides() and bake/side_small.py building_of() are further copies of the grouping;
   13764 and 17237 sit under a house model without a model of their own (not in edges `models`: walls laid under the model).
+- Layer fix (Cities session, same day): architecture_smoke refused MapBuildings (map layer) calling DoorLook (rooms layer) for the model.
+  The map layer now builds the plan only, MapBuildings.house_plan() {rooms, front}, which describe()/on_level() carry to every lid; the
+  record's model is added by DoorLook.house_record(plan) (the rooms layer's, beside building_model()), read by MapRoof.build() and
+  EdgeTable.house_records(). Same record as before, so the trial's edges stand. Smokes scripts_compile, architecture, buildings,
+  building_fronts, legend_home, house_door pass (the worker's run: way_sides, entrance_models pass too); Python test_door_fit,
+  test_edge_pieces, test_fact_owners, test_code_stages, test_vocab_parity pass; facts check ok.

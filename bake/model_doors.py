@@ -6,7 +6,7 @@ writes the drawer from the answer: "model:<space>" only where own_leaf() is true
 WayObject keeps the leaf, in the opening the way already has (a doorway piece's, the side stage's cut).
 
 A house model is stood with its door wall (+Z, "front") toward one way out of its rooms. Which, and which model stands, is the house record's
-(MapBuildings.house_record(), fact house.front): the edge step writes it (edges.json.gz `houses`: {rooms, model, front {room, dir, to,
+(DoorLook.house_record(), fact house.front): the edge step writes it (edges.json.gz `houses`: {rooms, model, front {room, dir, to,
 door}}) and the window turns the model by the same record (MapRoof.entrance()); a way there meets "front", its other walls "back", "right"
 or "left". A way through a way-in model's portal (edge.portal.model, PortalIcon stands it facing the way) meets its front.
 """

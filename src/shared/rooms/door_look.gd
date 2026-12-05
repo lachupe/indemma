@@ -1276,7 +1276,7 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 
 ## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
 ## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
-## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapBuildings.house_record()
+## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). DoorLook.house_record()
 ## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
 ## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
@@ -1291,6 +1291,22 @@ static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 		return building_in_place(catalogue, overlay, room, in_place)
 	var one: Array[String] = [room]
 	return Settlements.hut_model(catalogue, overlay, one)
+
+## FIX.934 slice 2 (fact house.front): a building's house record, the one decider of which building model stands over it and which way
+## it faces: its plan (MapBuildings.house_plan(): its rooms in the building's order, the front over all its rooms and storeys, which every
+## lid carries) with "model", the model of its first room that has one (building_model()); {} where none of its rooms has a model.
+## The window's lids (MapRoof.build()) and the bake's edge step (EdgeTable.house_records(), read by bake/model_doors.py) read this record:
+## the bake and the window turned the model each its own way (bake/model_doors.py house_front(), MapRoof.entrance() over the lid's room
+## order) and drew two doors at 118096 north (the Log Collection Area). The user: "I esp. did not like the conclusion, that we do the same
+## things at multiple plaes and only fix one when something breaks."
+static func house_record(catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> Dictionary:
+	if catalogue == null or overlay == null:
+		return {}
+	for room: Variant in plan.get("rooms", []):
+		var model: String = building_model(catalogue, overlay, str(room))
+		if not model.is_empty():
+			return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+	return {}
 
 ## The building model that stands over `room`, "" for none (fact house.model_stands, FIX.934): its model (building_model()) only where the
 ## run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test). The edge step's model rooms
