@@ -64,18 +64,22 @@ class Reach(unittest.TestCase):
 
     def test_the_reach_holds_the_data_files_a_script_names(self):
         """A data file a reached script reads by a res:// literal is in the reach (review 2026-11-10 item 2: a word table's edit had landed
-        with no bake); a folder by its files; the bake's own data/world/ and a literal in a comment are not."""
+        with no bake); a folder by its files, a file of data/world/ the bake does not write; a bake output and a literal in a comment are
+        not."""
         with tempfile.TemporaryDirectory() as root:
             def put(rel, text):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
                 with open(os.path.join(root, rel), "w") as handle:
                     handle.write(text)
-            put("tools/entry.gd", 'extends SceneTree\nconst W := "res://data/vocab/words.json"\nconst F := "res://data/world/edges.json"\n'
+            put("tools/entry.gd", 'extends SceneTree\nconst W := "res://data/vocab/words.json"\nconst F := "res://data/world/edges.json.gz"\n'
+                                  'const R := "res://data/world/rule_settings.json"\n'
                                   'const D := "res://data/kits/"\n# "res://data/vocab/old.json"\n')
-            for rel in ("data/vocab/words.json", "data/vocab/old.json", "data/world/edges.json", "data/kits/a.json", "data/kits/b/c.json"):
+            for rel in ("data/vocab/words.json", "data/vocab/old.json", "data/world/edges.json.gz", "data/world/rule_settings.json",
+                        "data/kits/a.json", "data/kits/b/c.json"):
                 put(rel, "{}")
             reach = manifest.gd_files("tools/entry.gd", root=root)
-            self.assertEqual(reach, ["data/kits/a.json", "data/kits/b/c.json", "data/vocab/words.json", "tools/entry.gd"])
+            self.assertEqual(reach, ["data/kits/a.json", "data/kits/b/c.json", "data/vocab/words.json", "data/world/rule_settings.json",
+                                     "tools/entry.gd"])
 
     def test_the_real_reach_is_deep_and_holds_the_entries(self):
         reach = manifest.godot_reach()

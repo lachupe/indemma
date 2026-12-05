@@ -8,7 +8,7 @@
 #   --run       run them, in order, stopping at the first that fails (its log named)
 #   --map=MAP   the MMapper XML map (default: map.conf's, MUME_MAP)
 #   --out=DIR   bake into DIR instead of data/world: a trial. The found refreshes and the store push are left out (they belong to
-#               data/world), and world_bake.py does not rebuild data/overlays/readings_sides.json
+#               data/world)
 #   --no-verify leave out step 10 (the verify): only with --out, and only tools/preview_bake.sh asks for it; its --verify runs the checks later on the
 #               same output. A release (data/world) always verifies
 #   --no-found  leave out the found refresh (step 1): the found layer is fresh already, or another session owns it
@@ -59,7 +59,8 @@
 # The steps (found pass 1, the bake, the found land step after it; the bake in two stages for the ledges, fix10 round 4). The
 # commands of steps 2-7 are bake/recipe.py's (BAKE.7: one recipe in code; `--dry-run` prints them, docs/current/bake-pipeline.md
 # points here):
-#   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only)
+#   1. found pass 1 (tools/found_refresh.sh)      the spaces settled for the change (found.json's owner only); then the readings' sides
+#                                                 (tools/readings_sides.py), an input of every layout, from the clean inputs and that layer
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
@@ -79,7 +80,7 @@
 #  10. verify                                     the bake read back; fails where the ledges shipped are not those planned
 #  11. tools/store.sh push                        the new world pack, data/store.json rewritten
 # Then, by hand: commit the files `python3 bake/manifest.py commits` names (data/store.json, the bake's git-kept outputs
-# world/massifs/steps/manifest.json, found.json (pass 1; there is no pass after the bake), readings_sides.json; by name, with the change the bake follows; bake.json is input only).
+# world/massifs/steps/manifest.json, found.json and readings_sides.json (step 1; nothing after the bake writes them); by name, with the change the bake follows; bake.json is input only).
 #
 # Machine settings (tools/machine.sh): NICE for every step, SCRATCH for the Godot inputs (a folder removed at the end),
 # BAKE_WORKERS for the surface and BAKE_JOBS for the planes tiles (world_bake.py reads them). The Arda cache (bake/arda_cache.py) is used as in any bake.
@@ -327,7 +328,10 @@ if (( run )) && (( store_wrap )); then
   python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$world" || exit 1
 fi
 echo "release bake of $world from $map$( (( run )) || echo ' (a dry run: --run runs it)')$( [[ -n "$kept" ]] && echo ", continuing the kept release in $work")"
-if (( found )); then step 1 "found pass 1" tools/found_refresh.sh "--map=$map"; else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
+if (( found )); then
+  step 1 "found pass 1" tools/found_refresh.sh "--map=$map"
+  log_tag=1s step 1 "found pass 1: the readings' sides on its layer" python3 tools/readings_sides.py "--map=$map"
+else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
 # Steps 2-4, the inputs (recipe.py inputs): one shell-quoted command per line, read back into words. The people step (O1) is part of
 # step 2 (Python, seconds, before any Godot step): its own log, step2p.log.
 number=2

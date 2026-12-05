@@ -40,9 +40,8 @@ class NoAlternative(ValueError):
 
 def code():
     from bake import manifest
-    parts = {"python": manifest.code_key("bake.transform_edge_land")}
-    for rel in manifest.gd_files(PRODUCER):
-        parts[rel] = manifest._code_sha(os.path.join(PROJECT, rel))
+    parts = manifest.godot_sums((PRODUCER,))
+    parts["python"] = manifest.code_key("bake.transform_edge_land")
     return manifest.key(parts)
 
 
