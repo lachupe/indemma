@@ -531,7 +531,7 @@ const LEGEND_HOUSE: float = 1.0
 static func legend_placed(record: Dictionary) -> void:
 	if not SpaceSchema.door_only(record):
 		return
-	record["display"] = LEGEND_HOME
+	record["display"] = SpaceSchema.LEGEND_HOME
 	record["display_by"] = "hand"
 	if SpaceSchema.legend_house(record):
 		record.erase("outside")

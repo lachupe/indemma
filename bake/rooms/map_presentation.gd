@@ -291,7 +291,7 @@ static func raised_face(catalogue: MapCatalogue, id: String, side: int, laid: Ma
 	var higher: String = ""
 	if bool(step.get("face", false)):
 		higher = str(step["room"]) if float(step["rise"]) > 0.0 else id
-	elif step.is_empty() and absf(laid.ground.raise_of(id)) > MapElevationScript.SAME:
+	elif step.is_empty() and absf(laid.ground.raise_of(id)) > ElevationRead.SAME:
 		higher = id
 	return not higher.is_empty() and str(laid.elevation_record(higher).get("kind", "")) != "tree"
 

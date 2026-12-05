@@ -8,7 +8,6 @@ const RULES_PATH: String = "res://data/props/ways.json"
 
 const OWN_KIND: Dictionary = {"ledge": "slope"}
 
-}
 const SHORTEST_RUN: float = 3.4
 const SIDE_RUN_PER_RISE: float = 1.4
 const SIDE_GAP: float = 0.05

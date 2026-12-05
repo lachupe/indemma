@@ -135,6 +135,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	trim = make_material(Color(0.52, 0.51, 0.46))
 	road_data = BakedRooms.roads(catalogue, id)
 	paths.assign(road_data.keys())
+	var exits: Dictionary = catalogue.exits_of(id)
 	for direction: String in ["up", "down"]:
 		if BakedRooms.shown(catalogue, id, direction): vertical_exits.append(direction)
 	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
