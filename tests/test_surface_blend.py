@@ -86,12 +86,11 @@ class LandBlocks(unittest.TestCase):
         self.assertEqual(sorted(k for k in after if after[k] != before[k]), [sb.land_block_key(1, 2)])
 
 
-def spikes(H, tol=1.0):
-    """(needles, pits): the points more than `tol` units over all 8 neighbours / under all of them."""
-    H = H.astype(np.float64)
-    c = H[1:-1, 1:-1]
-    nbs = np.stack([H[1 + dj:H.shape[0] - 1 + dj, 1 + di:H.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])
-    return int((c - nbs.max(axis=0) > tol).sum()), int((nbs.min(axis=0) - c > tol).sum())
+def spikes(H):
+    """(needles, pits) counts by the one rule (bake/needles.py)."""
+    from bake.needles import spikes as rule
+    n, p = rule(H)
+    return int(n.sum()), int(p.sum())
 
 
 class NoNeedles(unittest.TestCase):
