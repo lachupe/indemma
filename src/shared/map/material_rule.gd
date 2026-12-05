@@ -63,14 +63,6 @@ const KIND_TINTS: Dictionary = {
 ## Elven stone where the words give no colour: pale and smooth (archive: readings-proposals/materials.md (git tag docs-archive-2026-10-21), Y.17).
 const CULTURE_TINTS: Dictionary = {"elven": Color(1.06, 1.06, 1.04)}
 
-## The floor kinds terrain.gdshader draws over a floor laid as paving: res://data/floor_kinds.json, the one table (facts.json
-## floor.textures; bake/room_floors.py reads the same file for the floors it may lay).
-const FLOOR_KINDS_PATH: String = "res://data/floor_kinds.json"
-
-## The `floor_kind` (the shader parameter) of `floor` (0, the paving, for any other), from FLOOR_KINDS_PATH.
-static func texture_kind(floor: String) -> int:
-	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)
-
 ## The masonry `materials` gives a room, or "" where it gives none: its walls' family first (the stone they are said to
 ## be), then its builders' (CULTURE_MASONRY of `culture`: who built the room as the kits know them where a word of the room or
 ## its site named them, PlacePeople.read_culture(), facts.json place.people; never the reading's own `materials.culture`).

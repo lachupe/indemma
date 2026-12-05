@@ -83,7 +83,7 @@ func check_rules() -> void:
 	check(MaterialRule.wall_tint({}, "") == Color.WHITE and MaterialRule.wall_tint({"culture": "elven"}, "") == Color.WHITE,
 		"Nothing said is no tint; the materials' own `culture` word gives none")
 	check(MaterialRule.wall_tint({}, "elven") == MaterialRule.CULTURE_TINTS["elven"], "The builders' tint where the words give none")
-	check(RoomFloors.kind_of("rushes") == MaterialRule.texture_kind("rushes") and MaterialRule.texture_kind("rushes") > 0 and RoomFloors.kind_of("flagstones") == 0
+	check(RoomFloors.kind_of("rushes") > 0 and RoomFloors.kind_of("flagstones") == 0
 		and RoomFloors.kind_of("carpet") == 0, "A floor's kind is the shader's: flagstones and a name with no kind are the paving")
 
 ## A bake folder of one file, room_floors.json (BakeFolder: MUME_WORLD_FINE names it) holding `records` ({room id: floor}); returns the

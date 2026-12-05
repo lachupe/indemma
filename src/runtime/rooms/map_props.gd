@@ -718,7 +718,7 @@ static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array
 		if not of_kit.is_empty():
 			return of_kit
 	if room._overlay != null and catalogue != null and catalogue.rooms.has(room.id):
-		return CaveKit.look_pillar_parts(MaterialRule.wall_look(room._overlay.resolve(catalogue, room.id).get("materials")))
+		return CaveKit.look_pillar_parts(BakedRooms.word(catalogue, room.id, "wall_look"))
 	return []
 
 ## `holder`'s pillar as `parts` stood `height` tall in the holder's own units (CaveKit.pillar_stack()), in place of

@@ -25,7 +25,8 @@ const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deat
 	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
 	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
 	"path_rooms": [], "course_kinds": [], "waded": false, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
-	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false}
+	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false,
+	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0]}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
@@ -201,3 +202,7 @@ static func named(catalogue: MapCatalogue, id: String, direction: String, entry:
 
 static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open: bool, land: String, land_open: bool) -> bool:
 	return not water_open and land_open and flag(catalogue, water, "watery") and not flag(catalogue, land, "watery")
+
+static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
+	var held: Array = value(catalogue, id, key) as Array
+	return Color(float(held[0]), float(held[1]), float(held[2]), float(held[3]))

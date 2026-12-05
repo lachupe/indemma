@@ -47,12 +47,21 @@ static func materials_of(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	if id.is_empty() or not catalogue.rooms.has(id):
 		return {}
 	var found: Variant = overlay.resolve(catalogue, id).get("materials")
-	return found if found is Dictionary else {}
+	return with_look(catalogue, id, (found as Dictionary).duplicate()) if found is Dictionary else {}
+
+static func with_look(catalogue: MapCatalogue, id: String, materials: Dictionary) -> Dictionary:
+	materials[LOOK] = BakedRooms.word(catalogue, id, "wall_look")
+	materials[TINT] = BakedRooms.tint(catalogue, id, "wall_tint")
+	materials[BY_CULTURE] = BakedRooms.flag(catalogue, id, "tint_by_culture")
+	return materials
 
 ## The keys a room's wall kit and its being roofed are carried under beside its `materials` while its walls are
 ## dressed (dress(), across_materials()).
 const WEARS: String = "_wall_kit"
 const ROOFED: String = "_roofed"
+const LOOK: String = "_look"
+const TINT: String = "_tint"
+const BY_CULTURE: String = "_by_culture"
 
 ## What the rooms across a side are made of and wear: the `materials` of the first of `rooms` that has any, with the
 ## wall kit of the first that wears one (WEARS) and whether any is roofed (ROOFED), where one does or is; {} where
@@ -67,7 +76,7 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 			continue
 		var patch: Dictionary = overlay.resolve(catalogue, id)
 		if found.is_empty() and patch.get("materials") is Dictionary:
-			found = (patch["materials"] as Dictionary).duplicate()
+			found = with_look(catalogue, id, (patch["materials"] as Dictionary).duplicate())
 		# What it wears and whether it is roofed, as the room's own view reads it (KitFace.room_kit(), the one owner).
 		var wears: Dictionary = BakedRooms.kit(catalogue, id)
 		var covered: bool = bool(wears["roofed"])
@@ -142,7 +151,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 ## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = MaterialRule.texture_kind(floor)
+	var kind: int = RoomFloors.kind_of(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
@@ -190,7 +199,7 @@ static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				# One built in a wall kit (the side's, MapRoomView.build_cave_boundary()) stays as built, with its own doors.
 				if not CaveKit.kit_of(wall.mesh).is_empty():
 					continue
-				materials = own if not MaterialRule.wall_look(own).is_empty() or MaterialRule.wall_look(across).is_empty() else across
+				materials = own if not str(own.get(LOOK, "")).is_empty() or str(across.get(LOOK, "")).is_empty() else across
 			else:
 				# Its carved face looks along its local -z, into the room it was built for: this room's where its +z (the
 				# back) points out along the side's normal.
@@ -247,8 +256,9 @@ static func dress_in_kit(wall: MeshInstance3D, piece: String, kit: String, bare:
 static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, materials: Dictionary) -> void:
 	if materials.is_empty():
 		return
-	var look: String = MaterialRule.wall_look(materials)
-	var tint: Color = MaterialRule.wall_tint(materials, view.read_culture)
+	var look: String = str(materials.get(LOOK, ""))
+	var tint: Color = BakedRooms.tint(view._catalogue, view.id, "culture_tint") if bool(materials.get(BY_CULTURE, true)) \
+		else materials[TINT] as Color
 	var in_kit: bool = wall.has_meta("wall_kit")
 	# One of three shades, by where the piece stands, as MapRoomView.vary_wall() shades worked stone.
 	var shade: int = 1 + absi(hash(wall.position.snapped(Vector3.ONE * 0.01))) % 3

@@ -77,6 +77,10 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"roads": MapPresentation.roads(catalogue, overlay, id),
 		"maze": MapPresentation.maze_room(catalogue, id),
 		"watery": catalogue.field(id, "terrain", "") in MapPresentation.WATERY,
+		"wall_look": MaterialRule.wall_look(patch.get("materials")),
+		"wall_tint": colour(MaterialRule.wall_tint(patch.get("materials"), "")),
+		"tint_by_culture": tint_by_culture(patch.get("materials")),
+		"culture_tint": colour(MaterialRule.wall_tint({}, PlacePeople.read_culture(catalogue, id))),
 	}
 	facts.merge(sides)
 	return facts
@@ -131,3 +135,12 @@ static func flag_words(entry: Dictionary) -> Array[String]:
 			if flag in entry.get("door_flags", []):
 				words.append(DOOR_FLAG_WORDS[flag])
 	return words
+
+static func colour(value: Color) -> Array:
+	return [value.r, value.g, value.b, value.a]
+
+static func tint_by_culture(materials: Variant) -> bool:
+	if not materials is Dictionary:
+		return false
+	return not MaterialRule.TONE_TINTS.has(str(materials.get("tone", ""))) \
+		and MaterialRule.KIND_TINTS.get(str(materials.get("walls", "")), Color.WHITE) == Color.WHITE
