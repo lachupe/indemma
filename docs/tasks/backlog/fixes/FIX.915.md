@@ -87,8 +87,8 @@ same rooms), then the edge bake of the moved-1N map differs from the base only n
   hash. [...]" and "Ok, this gets the highest priority." Then, for the rooms with no server id: "For them we write down current
   mmapper ID, if that works. It will break if someone will load another map, but alas. No other way around." ADR 0255.
 - Key form (decided): `mume:<server id>`, else `mm:<MMapper id>`; never the map hash, never content. The "widened fingerprint"
-  candidate is rejected (content as key; Fable's review, storage `bake-model/FABLE-REVIEW.md`); `fp:` is only read, by a fallback
-  matcher. One maker: MapCatalogue.stable_key() / unserved_key(); bake/keys.py overlay_keys() mirrors it (tests/test_room_keys.py).
+  candidate is rejected (content as key; Fable's review, storage `bake-model/FABLE-REVIEW.md`). The user, 2026-12-05: "I dont
+  quite understand this, but no old ways should stay": `fp:` and `local:<x>:<id>` are read nowhere (unplaced, said). One maker: MapCatalogue.stable_key() / unserved_key(); bake/keys.py overlay_keys() mirrors it (tests/test_room_keys.py).
 - Evidence that MMapper ids hold (MMapper branch mume3d, read only): XmlMapStorage.cpp saveRoom writes `id` from room.getId() (an
   ExternalRoomId, :775-776) and loadRoom reads it back (:385-386); mapstorage.cpp (.mm2) writes and reads the same id (:257, :561);
   a new room takes the highest id + 1 (Remapping::addNew/getNextExternal). Only by hand do ids change: `map compact-ids`
@@ -110,6 +110,8 @@ Implemented: slice 1, the keys: one maker (server id, else `mm:<MMapper id>`), t
 18,537 keys rewritten in 250 files, contract tests (tests/test_room_key_stable.py), fact `room.key` re-owned with its drawn check,
 ADR 0255.
 Validation: Python key tests green; Godot tests written, not run (no Godot that night: a bake package owned the machine).
-Next action: the coordinator runs the Godot tests and the gate (handoff), then lands it in the next bake package (bake inputs).
+Next action: the coordinator runs the Godot tests and the gate (handoff), then lands it in the next bake package (bake inputs);
+at landing `tools/fix915_rekey.py --write --world-overlay` in the main checkout, after the found step, before the gate.
+Follow-ups to file: the profile's words matching (profile_knowledge.gd:197-199) and its `local:<map id>` scheme.
 Next slice: no layer stamped by the map file's hash (found.json per stored space; readings_light, readings_materials), stored
 answers tied per entry to their input facts; with Bake reshaping's stored answers and its space-id rule.
