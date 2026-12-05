@@ -9,8 +9,7 @@ extends SceneTree
 #
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
 #
-# --overlay: a hand overlay laid over the shipped layers (tools/door_rebake.sh: the door patch is the difference to the kept file,
-# bake/edge_patch.py). Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
+# --overlay: a hand overlay laid over the shipped layers. Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
 # today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
 
 func _initialize() -> void:

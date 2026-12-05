@@ -19,7 +19,6 @@ Everything is a function of its inputs and the edge key; no room, count or id is
 A closed edge with no composition carries a reason code (REASONS); T5 of the design.
 
     python3 -m bake.side_compose --map MAP [--out sides.json]       the report (and the file) over data/world/edges.json.gz
-    python3 -m bake.side_compose refit --sides=KEPT --doors=PATCH.json --edges=K1,K2 --out=OUT.json     a door re-bake's entrances (side_refit.py)
 """
 from __future__ import annotations
 
@@ -1231,7 +1230,7 @@ def plan_openings(world, edges, sides, placed, ends, reasons):
 
 def with_look(e, rec, opening=None):
     """`rec` with its entrance's look (FEAT.217): frame, leaf, material (and `opening`, a secret's found_leaf), from the edge bake's door
-    of way `e` (DoorLook): side_kits.kit_look() for a way through a kit wall (`opening` a kept one: a refit, side_refit.py), side_frame.entrance_look()
+    of way `e` (DoorLook): side_kits.kit_look() for a way through a kit wall (`opening` a kept one), side_frame.entrance_look()
     for the land's; a tree room's canopy gap frames nothing."""
     ent = rec.get("entrance")
     if not ent:
@@ -1322,9 +1321,6 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir, landforms=None, 
 def main(argv=None):
     import argparse
     argv = sys.argv[1:] if argv is None else argv
-    if argv[:1] == ["refit"]:                   # FEAT.207 3d: the entrances of a door re-bake's edges (bake/side_refit.py)
-        from bake import side_refit
-        return side_refit.main(argv[1:])
     here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     parser = argparse.ArgumentParser(description="the fine side composition over data/world/edges.json.gz: a report (and, with --out, sides.json)")
     parser.add_argument("--map", required=True)
