@@ -1,7 +1,8 @@
 class_name EdgeTable
 extends RefCounted
 ## The baked edge table (borders design §1 and §7, slice P1.1): every side of every room as one EdgeWay with its `kind`, made
-## once by EdgeWays in the bake (bake/steps/bake_edges.gd) and written to data/world/edges.json.gz; the client's EdgeWays reads it
+## once by EdgeWays in the bake (bake/steps/bake_edges.gd, the producer) and exported to data/world/edges.json.gz from the piece
+## store (bake/transform_edges.py, ADR 0257); the client's EdgeWays reads it
 ## (EdgeWays.use_baked()). Also the rule checker both the bake and the tests run (T10), and the report of closed sides that read
 ## open (T0 as a report only).
 ##
@@ -50,30 +51,6 @@ static func unplaced(catalogue: MapCatalogue) -> Array:
 				to.append(str(target))
 			out.append({"room": str(id), "dir": str(direction), "to": to})
 	return out
-
-## The patch for a hand door edit (FEAT.207 step 3, tools/door_rebake.sh): the doors and edge records of the faces that touch `rooms`,
-## made by the same owner code as build() -- no second rule. `base` is the stamp of the kept edges.json.gz it is laid over (base_of()).
-## {"schema", "base", "rooms", "faces" (every face the patch speaks for, sorted: a face of it with no door in "doors" has none),
-## "doors": {face: door}, "edges": {edge key: record as build() writes it}}.
-static func patch(owner: EdgeWays, catalogue: MapCatalogue, rooms: Array, base: String) -> Dictionary:
-	var faces: Dictionary = touched_faces(owner, catalogue, rooms)
-	var doors: Dictionary = {}
-	var edges: Dictionary = {}
-	for face: Variant in faces:
-		var parts: PackedStringArray = str(face).rsplit(":", true, 1)
-		var door: Dictionary = door_of(owner, parts[0], parts[1])
-		if not door.is_empty():
-			doors[face] = door
-	for edge: EdgeWay in owner.sides():
-		if faces.has(edge.a + ":" + edge.dir_a) or (not edge.b.is_empty() and faces.has(edge.b + ":" + edge.dir_b)):
-			edges[edge.key] = record_of(owner, edge)
-	var known: Array = []
-	for id: Variant in rooms:
-		if catalogue.rooms.has(str(id)):
-			known.append(str(id))
-	var sorted_faces: Array = faces.keys()
-	sorted_faces.sort()
-	return {"schema": SCHEMA, "base": base, "rooms": known, "faces": sorted_faces, "doors": doors, "edges": edges}
 
 ## An edge as the file holds it (compact()) with the bake's looks (FEAT.217): the edge's own (EdgeWays.lay_looks(): arch, home, the
 ## portal's DoorLook.PORTAL_KEYS) and, on a side's door, the look of the face the door is read from (its `face`, look_of_face()), so the
@@ -125,26 +102,6 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 	door.merge(owner.look_of_face(id, direction), true)
 	return door
 
-## The faces a door edit of `rooms` can change: each room's four sides, the far face of the edge on each (the room across), and the
-## face of a room beside on a wide side. {face: true}.
-static func touched_faces(owner: EdgeWays, catalogue: MapCatalogue, rooms: Array) -> Dictionary:
-	var faces: Dictionary = {}
-	for id: Variant in rooms:
-		var room: String = str(id)
-		if not catalogue.rooms.has(room):
-			continue
-		for side: int in range(EdgeWays.SIDE_DIRS.size()):
-			var direction: String = EdgeWays.SIDE_DIRS[side]
-			faces["%s:%s" % [room, direction]] = true
-			var edge: EdgeWay = owner.record(room, direction)
-			if edge != null:
-				faces[edge.a + ":" + edge.dir_a] = true
-				if not edge.b.is_empty():
-					faces[edge.b + ":" + edge.dir_b] = true
-			for beside: Variant in catalogue.layout.beside(room, side):
-				faces["%s:%s" % [beside, MapPresentation.opposite(direction)]] = true
-	return faces
-
 ## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
 ## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
 static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
@@ -169,11 +126,6 @@ static func inside_models(catalogue: MapCatalogue, overlay: MapOverlay, models: 
 		if Settlements.house_inside(catalogue, overlay, [room]):
 			out.append(str(room))
 	return out
-
-## The stamp of an edges file: the sha256 of its bytes, "" where there is none. A patch made over one file is laid over that file alone
-## (a new release bake supersedes it).
-static func base_of(path: String) -> String:
-	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
 
 ## `data` without the fields EdgeWay.from_dict() fills by default (empty, false, "none") and the evidence: the file stays small.
 static func compact(data: Dictionary) -> Dictionary:
