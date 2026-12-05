@@ -142,13 +142,20 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
     if not (keep or {}).get("store"):
         return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
     from bake.grid import TUNING
-    dig = digest(pickle.dumps((inputs, descs, hold, side_facts, {k: v for k, v in sorted(kw.items())}), protocol=4), dict(TUNING))
+    named = dict({"inputs": inputs, "descs": descs, "hold": hold, "side_facts": side_facts}, **kw)
+    parts = {name: digest(pickle.dumps(value, protocol=4)).hex() for name, value in sorted(named.items())}
+    dig = digest(parts, dict(TUNING))
     pieces = Patches(keep["store"] + ".room_planes", "solve", (keep["base"] + ".room_planes") if keep.get("base") else None)
     got = pieces.get("all", dig)
     if got is None:
+        if pieces.base_ok:      # which argument kept the base's solve from being read back (the log's answer, FEAT.517 R2 A)
+            data = pieces.d.get_bytes(pieces.base, "all")
+            if data is not None:
+                was = pickle.loads(zlib.decompress(data[DIGEST:])).get("parts") or {}
+                say("room planes: not the base's solve: %s differ" % ", ".join(k for k in sorted(parts) if was.get(k) != parts[k]))
         planes = room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
         pieces.put("all", dig, {"planes": planes, "report": room_planes.solve.report, "state": getattr(room_planes.solve, "state", None),
-                                "globals": {name: getattr(room_planes, name) for name in SOLVE_GLOBALS}})
+                                "globals": {name: getattr(room_planes, name) for name in SOLVE_GLOBALS}, "parts": parts})
     else:
         planes = got["planes"]
         room_planes.solve.report, room_planes.solve.state = got["report"], got["state"]
