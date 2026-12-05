@@ -48,7 +48,7 @@ MMapper owns the integer grid and the room graph. `Grid.SIZE` is 16 units a cell
 `MapCatalogue` reads the export on the loader thread and makes `layout` (a `MapLayout`) over its own rooms and cells.
 Every room of the map is in it, also with Discovery mode on; the views ask `DiscoveryPolicy` what they may draw.
 
-**Room keys.** In a file a room is named by its identity (ADR 0254, FIX.915), never by the map file's hash nor by its words:
+**Room keys.** In a file a room is named by its identity (ADR 0255, FIX.915), never by the map file's hash nor by its words:
 
 - `mume:<server id>` wherever MUME gave the room an id;
 - `mm:<MMapper id>` for a room MUME gave none: the id MMapper keeps across saves and exports of one map. It holds within the

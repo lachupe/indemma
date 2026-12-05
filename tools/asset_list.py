@@ -285,7 +285,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     if map_path and os.path.exists(map_path):
         from bake import pandora_match as pm
         mm = pm.load_mmapper(map_path)
-        key_to_id = {key: str(i) for i, key in pm.overlay_keys(mm, pm.file_hash(map_path, "sha256")).items()}
+        key_to_id = {key: str(i) for i, key in pm.overlay_keys(mm).items()}
     props_uses(uses, read(os.path.join(root, PROPS), {}), read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):

@@ -256,7 +256,7 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
     get = lambda rel: docs.get(rel) or {}       # noqa: E731
     rooms_of = lambda rel: get(rel).get("rooms") or {}      # noqa: E731
     regions_doc = get("data/overlays/regions.json")
-    keys = keys_mod.overlay_keys(mm, source_hash)
+    keys = keys_mod.overlay_keys(mm)
     hand_rows = get(INPUTS[3]).get("spaces")
     if space_rooms is None:
         space_rooms = hand_space_rooms(hand_rows, {v: k for k, v in keys.items()})

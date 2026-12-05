@@ -350,7 +350,7 @@ func query_room(word: String) -> Dictionary:
 	var spaces: Array = []
 	for id: StringName in SpaceNesting.fronts_from(layout, room):
 		spaces.append(str(id))
-	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "fp": key if key.begins_with("fp:") else null},
+	return {"key": key, "ids": {"mume": server if not server.is_empty() else null, "map": room, "mm": key if key.begins_with(MapCatalogue.LINEAGE_PREFIX) else null},
 		"name": str(catalogue.rooms[room]["name"]), "area": MapMeasures.room_area(catalogue, room), "mmapper_cell": cell_json(layout.mmapper_cell(room)),
 		"frame": str(layout.frame_of(room)), "chain": chain, "at": cell_json(layout.cell_of(room)), "size": [layout.size_of(room).x, layout.size_of(room).y],
 		"scale": snappedf(scale, 0.0001), "elevation": {"value": snappedf(layout.ground.raise_of(room), 0.01), "origin": record.get("origin") if record.has("origin") else null},
@@ -1009,19 +1009,16 @@ static func room_key(key: String, map: MapCatalogue, recorded: String = "") -> D
 	if key.begins_with(OverlayKeys.SERVER_PREFIX):
 		return {"key": key, "note": ""}
 	var id: String = key
-	if key.begins_with(MapCatalogue.LINEAGE_PREFIX) or key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
+	if SpaceIds.stored_key(key):
 		id = map.room_of_key(key)
 		if id.is_empty():
-			return {"key": key, "note": "not in this map, or the map is of another lineage"}
+			return {"key": key, "note": "names no room here: not in this map, another lineage, or an old key form (FIX.915)"}
 	elif not key.is_valid_int():
 		return {"key": key, "note": ""}
 	if not recorded.is_empty():
 		return {"key": OverlayKeys.SERVER_PREFIX + recorded, "note": ""}
 	if not map.rooms.has(id):
 		return {"key": key, "note": "not in this map"}
-	var server: String = str(map.rooms[id].get("server_id", ""))
-	if not server.is_empty():
-		return {"key": OverlayKeys.SERVER_PREFIX + server, "note": ""}
 	return {"key": map.stable_key(id), "note": ""}
 
 ## One room key of a space's lists, anchor or seed, rewritten, with the change counted under `what`.

@@ -11,7 +11,8 @@ extends "res://tests/test_support.gd"
 # the export's hash and map id. The same map exported again with its rooms numbered afresh and another
 # hash keeps the keys: a hand's lines and a space written against the first, saved, are found against
 # the second, and so is a profile's record of a room, moved to the room's new id, two rooms whose ids
-# swapped included. Old keys -- map ids, old fp: keys -- are read and written back as map ids (FIX.915: a key is an
+# swapped included. Old map ids are read and written back as keys; the old key forms by content or by the map file's hash name
+# nothing, loudly (FIX.915: a key is an
 # identity, `mume:` else `mm:<map id>`; a key by a map file's hash names nothing, loudly; another lineage answers no mm:).
 # MapOverlay.dead_positions() names each of its four reasons, a position made in a rules' space a hand's
 # own stands in for is applied there instead, and repoint_frame() moves lines to another space. A user's
@@ -184,18 +185,19 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		var there: String = str(int(FIRST[name]) + 100)
 		check(first.room_fingerprint(here) == second.room_fingerprint(there), "A room's fingerprint is the same in another export: %s" % name)
 	# Keys (FIX.915): an identity, never content and never the file. The MUME id where MUME gave one, else the map id,
-	# which MMapper keeps across saves and exports of one map. The fingerprint is the fallback matcher's: its own where
-	# it is the room's alone, with the neighbours' descriptions for rooms alike, none for rooms alike even so.
+	# which MMapper keeps across saves and exports of one map. The fingerprint that tells a room apart is the profile's
+	# (told_fingerprint(), DiscoveryPolicy): its own where it is the room's alone, with the neighbours' descriptions for rooms
+	# alike, none for rooms alike even so; never a key.
 	check(OverlayKeys.stable_key(first, "1") == "mume:9001", "A room with a MUME id is keyed by it")
 	check(OverlayKeys.stable_key(first, "2") == "mm:2" and first.stable_key("2") == "mm:2", "A room without one is keyed by its map id: " + OverlayKeys.stable_key(first, "2"))
-	check(first.fingerprint_key("2") == "fp:" + first.room_fingerprint("2"), "and the matcher knows it by its fingerprint: " + first.fingerprint_key("2"))
-	var twin_a: String = first.fingerprint_key("7")
-	var twin_b: String = first.fingerprint_key("9")
-	check(first.room_fingerprint("7") == first.room_fingerprint("9") and twin_a.begins_with("fp:") and twin_b.begins_with("fp:")
-		and twin_a != twin_b and twin_a != "fp:" + first.room_fingerprint("7") and OverlayKeys.stable_key(first, "7") == "mm:7",
-		"Two rooms alike but for their neighbours' descriptions are told apart by those in the matcher: %s %s" % [twin_a, twin_b])
-	check(OverlayKeys.stable_key(first, "11") == "mm:11" and first.fingerprint_key("11").is_empty(),
-		"Rooms alike even so have no matcher's name, and the same key as any: " + OverlayKeys.stable_key(first, "11"))
+	check(first.told_fingerprint("2") == first.room_fingerprint("2"), "and its own fingerprint tells it apart: " + first.told_fingerprint("2"))
+	var twin_a: String = first.told_fingerprint("7")
+	var twin_b: String = first.told_fingerprint("9")
+	check(first.room_fingerprint("7") == first.room_fingerprint("9") and twin_a.length() == 12 and twin_b.length() == 12
+		and twin_a != twin_b and twin_a != first.room_fingerprint("7") and OverlayKeys.stable_key(first, "7") == "mm:7",
+		"Two rooms alike but for their neighbours' descriptions are told apart by those: %s %s" % [twin_a, twin_b])
+	check(OverlayKeys.stable_key(first, "11") == "mm:11" and first.told_fingerprint("11").is_empty(),
+		"Rooms alike even so are told apart by nothing, and keyed as any: " + OverlayKeys.stable_key(first, "11"))
 	var census: Dictionary = first.fingerprint_census
 	check(int(census.get("rooms", 0)) == 13 and int(census.get("unique", 0)) == 8 and int(census.get("extended", 0)) == 2
 		and int(census.get("ambiguous", 0)) == 3 and census.get("ambiguous_rooms", []) == ["11", "12", "13"],
@@ -209,16 +211,12 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		var here: String = str(FIRST[name])
 		check(edited.room_of_key(OverlayKeys.stable_key(first, here)) == here or OverlayKeys.stable_key(first, here).begins_with("mume:"),
 			"A room's key names it in the same map edited (a room moved, a room's words changed): %s %s" % [name, OverlayKeys.stable_key(first, here)])
-	check(OverlayKeys.stable_key(edited, "2") == OverlayKeys.stable_key(first, "2") and edited.fingerprint_key("2") != first.fingerprint_key("2")
-		and edited.room_of_key(first.fingerprint_key("2")).is_empty() and edited.unresolved_keys.has(first.fingerprint_key("2")),
-		"the words changed its fingerprint but not its key; the old fp: key names nothing there, and is said: %s" % [edited.unresolved_keys])
-	# An export numbered afresh is another lineage: the matcher still finds a room by its fingerprint, an id: key
-	# names nothing there once the map is checked against the lineage record, and that is said.
-	for name: String in FIRST:
-		var here: String = str(FIRST[name])
-		var there: String = str(int(FIRST[name]) + 100)
-		if not first.fingerprint_key(here).is_empty():
-			check(second.room_of_key(first.fingerprint_key(here)) == there, "The matcher finds a room in an export numbered afresh: " + name)
+	var content_key: String = "fp:" + first.room_fingerprint("2")
+	check(OverlayKeys.stable_key(edited, "2") == OverlayKeys.stable_key(first, "2") and edited.room_fingerprint("2") != first.room_fingerprint("2")
+		and first.room_of_key(content_key).is_empty() and first.unresolved_keys.has(content_key),
+		"the words changed its fingerprint but not its key; an old key by its content names nothing anywhere, and is said: %s" % [first.unresolved_keys])
+	# An export numbered afresh is another lineage: an mm: key names nothing there once the map is checked against the
+	# lineage record, and that is said.
 	var anchors: Dictionary = {}
 	var same: MapCatalogue = make_map(FIRST, "f".repeat(64), ROOMS.keys())
 	var renumbered: MapCatalogue = make_map(moved(100), "f".repeat(64), ROOMS.keys())
@@ -239,21 +237,20 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	var hashed: String = "local:" + "a".repeat(64) + ":11"
 	check(first.room_of_key(hashed).is_empty() and first.unresolved_keys.has(hashed),
 		"An old key by a map file's hash names nothing, and is said")
-	check(OverlaySchema.valid_room_key("fp:0123456789ab") and not OverlaySchema.valid_room_key("fp:0123") and not OverlaySchema.valid_room_key("fp:0123456789AB")
-		and OverlaySchema.valid_room_key("mm:5") and OverlaySchema.valid_room_key("mume:12") and OverlaySchema.valid_room_key("12")
+	check(not OverlaySchema.valid_room_key("fp:0123456789ab") and OverlaySchema.valid_room_key("mm:5") and OverlaySchema.valid_room_key("mume:12") and OverlaySchema.valid_room_key("12")
 		and not OverlaySchema.valid_room_key("local:5") and not OverlaySchema.valid_room_key(hashed),
-		"The overlay's schema takes map ids and old fingerprints as room keys, never a key by a file's hash")
+		"The overlay's schema takes server ids, MMapper ids and map ids as room keys, never an old form by content or by a file's hash")
 	check(first.rooms_with_fingerprint(first.room_fingerprint("7")) == ["7", "9"] and first.rooms_with_fingerprint("ffffffffffff").is_empty(),
 		"Rooms are found by their fingerprint")
 
 # -- The overlay across exports ----------------------------------------------------------------------
 
-## An overlay written with the old keys, against the first export: map ids and a key by the room's fingerprint (before FIX.915).
+## An overlay written with the old keys, against the first export: map ids.
 func old_overlay(first: MapCatalogue) -> String:
 	return JSON.stringify({"schema": 2, "world": "mume", "terrain": {}, "regions": {}, "areas": {},
 		"rooms": {
 			"2": {"elevation": 1.0},
-			first.fingerprint_key("3"): {"note": "by the old key"},
+			"3": {"note": "by the old key"},
 			"6": {"position": {"at": [1, 3, 0], "frame": "house:4", "was": [1, 2, 0]}},
 		},
 		"spaces": {
@@ -269,7 +266,7 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	check(OverlayIO.load_files(overlay, [old_file], first), overlay.error)
 	check(overlay.room_entry("2").get("elevation") == 1.0 and overlay.room_entry("3").get("note") == "by the old key"
 		and SpaceSchema.place_frame(overlay.room_entry("6")) == "house:4",
-		"Old keys are read: a map id, and an old key by the room's fingerprint: %s" % [overlay.data["rooms"].keys()])
+		"Old keys are read: map ids: %s" % [overlay.data["rooms"].keys()])
 	check(overlay.warnings.is_empty(), "and nothing is left unresolved: %s" % [overlay.warnings])
 	check(OverlayIO.save_file(overlay, saved_file) == OK, "The overlay saves")
 	scratch.append(saved_file)
@@ -317,11 +314,10 @@ func overlay_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		"and laid out, the house there takes the hand's word and position, and the hand's space its room: %s %s %s" % [
 			edited.layout.frame_of("6"), edited.layout.cell_of("6"), edited.layout.places.stale])
 	edited.layout.apply_spaces({})
-	# The old file against an export numbered afresh: its map ids name nothing there, and are kept and said; its old
-	# fingerprint key is found by the matcher, in any export.
+	# The old file against an export numbered afresh: its map ids name nothing there, and are kept and said.
 	var stale := MapOverlay.new()
 	check(OverlayIO.load_files(stale, [old_file], second), stale.error)
-	check(stale.data["rooms"].has("2") and stale.room_entry("103").get("note") == "by the old key" and stale.warnings.size() == 2,
+	check(stale.data["rooms"].has("2") and stale.room_entry("103").is_empty() and stale.warnings.size() == 3,
 		"Old map ids against another export are kept and reported, not applied to whatever has those ids: %s" % [stale.warnings])
 	# A file with a room under both keys: the map id's line is the later word, and wins field by field.
 	var both_file: String = "user://overlay-keys-both-%d.json" % OS.get_process_id()
@@ -341,7 +337,7 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	knowledge.record_visit(first, "2", "live", 1000)
 	check(str(knowledge.room("local:2").get("fp", "")) == first.room_fingerprint("2") and DiscoveryPolicy.fingerprint(first, "2") == first.room_fingerprint("2"),
 		"A room without a MUME id is recorded with the map's own fingerprint")
-	check(DiscoveryPolicy.fingerprint(first, "7") == first.fingerprint_key("7").trim_prefix("fp:"),
+	check(DiscoveryPolicy.fingerprint(first, "7") == first.told_fingerprint("7"),
 		"and a room alike to another with the fingerprint that tells them apart")
 	# A record made before: its fingerprint hashed the name and description alone.
 	knowledge.data["rooms"]["local:3"] = {"first": 500, "last": 600, "visits": 2, "src": "live", "fp": ProfileKnowledge.legacy_fingerprint(first, "3")}
@@ -382,11 +378,11 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	counts = aliased.rekey(with_id)
 	check(int(counts["moved"]) == 1 and aliased.room("local:4").is_empty() and not aliased.room("mume:9004").is_empty()
 		and not aliased.room("mume:9004").has("fp"), "A room a live visit gave a MUME id is kept under it once the map knows it: %s" % [aliased.data["rooms"]])
-	# An overlay line keyed by the room's fingerprint before it had a MUME id still finds the room once
-	# it has one (the fingerprint index holds only rooms without an id), and is written under `mume:`.
-	var fp_key: String = first.fingerprint_key("4")
-	check(fp_key.begins_with("fp:") and with_id.room_of_key(fp_key) == "4",
-		"A fingerprint key names its room once the room has a MUME id: %s -> %s" % [fp_key, with_id.room_of_key(fp_key)])
+	# An overlay line keyed by the room's MMapper id before it had a MUME id still finds the room once it has one, and is
+	# written under `mume:`.
+	var fp_key: String = first.stable_key("4")
+	check(fp_key == "mm:4" and with_id.room_of_key(fp_key) == "4",
+		"An mm: key names its room once the room has a MUME id: %s -> %s" % [fp_key, with_id.room_of_key(fp_key)])
 	var gained_file: String = "user://overlay-keys-gained-%d.json" % OS.get_process_id()
 	write(gained_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {fp_key: {"elevation": 1.5, "note": "before the id"}}}))
 	var gained := MapOverlay.new()
@@ -593,17 +589,11 @@ func room_key_checks() -> void:
 				or OverlayKeys.stable_key(map, id) != key:
 			wrong.append("%s: %s / %s, expected %s / %s" % [id, key, map.room_fingerprint(id), entry["key"], entry["fingerprint"]])
 	check(wrong.is_empty(), "Every fixture room has the key and the own fingerprint the fixture says, and its key resolves to it: %s" % [wrong])
-	var matched: PackedStringArray = []
-	for id: String in recorded:
-		var match: String = str(recorded[id].get("match", ""))
-		if map.fingerprint_key(id) != match or (not match.is_empty() and map.room_of_key(match) != id):
-			matched.append("%s: %s, expected %s" % [id, map.fingerprint_key(id), match])
-	check(matched.is_empty(), "and the fallback matcher's fp: name the fixture says, which finds it: %s" % [matched])
 	check(RoomKey.of(map, "12", RoomKey.Purpose.PORTABLE) == "mm:12" and RoomKey.of(map, "2", RoomKey.Purpose.PORTABLE) == "mm:2"
 		and RoomKey.of(map, "1", RoomKey.Purpose.PORTABLE) == "mume:9001", "The fixture holds a room of each kind of key")
 	# The overlay's old key by a map file's hash, made here only to see it refused (FIX.915).
 	var old_key: String = "local:" + "ab12cd34" + ":12"
-	check(RoomKey.kind_of("mume:9001") == RoomKey.Kind.SERVER and RoomKey.kind_of("fp:0123456789ab") == RoomKey.Kind.FINGERPRINT
+	check(RoomKey.kind_of("mume:9001") == RoomKey.Kind.SERVER and RoomKey.kind_of("fp:0123456789ab") == RoomKey.Kind.MAP_ID
 		and RoomKey.kind_of("mm:12") == RoomKey.Kind.LINEAGE and RoomKey.kind_of("local:12") == RoomKey.Kind.LOCAL
 		and RoomKey.kind_of("map:12") == RoomKey.Kind.MAP_WORD and RoomKey.kind_of("12") == RoomKey.Kind.MAP_ID, "RoomKey.kind_of() reads each prefix")
 	check(RoomKey.of(map, "1", RoomKey.Purpose.MEMORY) == "mume:9001" and RoomKey.of(map, "2", RoomKey.Purpose.MEMORY) == "2"

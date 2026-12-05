@@ -8,8 +8,8 @@ The old forms: `fp:<fingerprint>`, a room's content (its words, its exits, its n
 the few rooms alike to another even so `local:<sha256 of the map file>:<map id>` (or a salt in place of the hash,
 `local:reading:<map id>`, made by the readings' tools): any edit of the map file changed its hash and turned every such line off. MMapper keeps a room's map id across saves and exports of one map (its ExternalRoomId), so
 each old key is rewritten to the key the current key maker gives its room in the current map (bake/keys.py overlay_keys():
-`mm:<map id>`, or `mume:` for a room that gained a server id since); an `fp:` key is found by the fallback matcher
-(bake/keys.py resolver()) and one that names no room today already is left and counted. A map id the current map lacks stops the
+`mm:<map id>`, or `mume:` for a room that gained a server id since); an `fp:` key is found by old_resolver() (here only)
+and one that names no room today already is left and counted. A map id the current map lacks stops the
 run. Only stores of keys are rewritten (json, jsonl, tsv, their .gz), never code. `--lineage` writes data/world/map_lineage.json: anchors {map id: server id} the client and the bake check a map against
 (MapCatalogue.check_lineage(), bake/keys.py lineage()).
 
@@ -20,6 +20,7 @@ run. Only stores of keys are rewritten (json, jsonl, tsv, their .gz), never code
 from __future__ import annotations
 
 import argparse
+import hashlib
 import collections
 import json
 import os
@@ -56,6 +57,41 @@ def lineage_record(mm, name, map_path):
             "lineage": name, "made_from": os.path.basename(map_path), "anchors": anchors}
 
 
+def old_fingerprint_keys(mm):
+    """{`fp:<fingerprint>`: MMapper id} as the overlay keyed rooms MUME gave no id before FIX.915: the room's own fingerprint where
+    no other such room has it, else the one with its neighbours' descriptions counted where that is its alone. Kept here only,
+    to read the old keys once (the game and the bake read none: the user, 2026-12-05, "no old ways should stay")."""
+    digest = lambda text: hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
+    groups, wider, out = collections.defaultdict(list), collections.defaultdict(list), {}
+    for i, room in mm.items():
+        if not room.get('server'):
+            groups[digest(keys.fingerprint_text(mm, i))].append(i)
+    for own, ids in groups.items():
+        if len(ids) == 1:
+            out['fp:' + own] = ids[0]
+        else:
+            for i in ids:
+                wider[digest(keys.fingerprint_text(mm, i, True))].append(i)
+    for own, ids in wider.items():
+        if len(ids) == 1 and own not in groups:
+            out['fp:' + own] = ids[0]
+    return out
+
+
+def old_resolver(mm):
+    """An old `fp:` key -> the MMapper id it named (old_fingerprint_keys(), else the one room with that own fingerprint), or None."""
+    told, own = old_fingerprint_keys(mm), collections.defaultdict(list)
+    for i in mm:
+        own[hashlib.sha256(keys.fingerprint_text(mm, i).encode('utf-8')).hexdigest()[:12]].append(i)
+
+    def resolve(key):
+        if key in told:
+            return told[key]
+        alike = own.get(key[3:], [])
+        return alike[0] if len(alike) == 1 else None
+    return resolve
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=None)
@@ -63,16 +99,18 @@ def main():
     ap.add_argument('--lineage', action='store_true')
     ap.add_argument('--code', action='store_true', help='rewrite the literal keys of real rooms in .py and .gd files too '
                     '(tests and tools naming a room); a made-up key that names no room is left')
+    ap.add_argument('--world-overlay', action='store_true', help='rewrite data/world_overlay.json too, the game\'s own overlay: only '
+                    'in the main checkout, at landing (AGENTS.md: never from a worktree)')
     ap.add_argument('extra', nargs='*', help='more files to rewrite (ignored ones)')
     a = ap.parse_args()
     map_path = a.map or paths.map_path()
     mm = load_mmapper(map_path)
     canon = keys.overlay_keys(mm)
-    resolve = keys.resolver(mm)
-    # data/world_overlay.json is the game's own overlay (AGENTS.md: never written from a worktree) and tests/ hold made-up keys:
-    # both left, their `fp:` keys read by the fallback matcher.
-    names = [n for n in map_rekey.tracked_files(ROOT) if n.endswith(STORES) and n != 'data/world_overlay.json'
-             and not n.startswith('tests/')]
+    resolve = old_resolver(mm)
+    # data/world_overlay.json is the game's own overlay (AGENTS.md: never written from a worktree): only with --world-overlay, in
+    # the main checkout. tests/ hold made-up keys.
+    names = [n for n in map_rekey.tracked_files(ROOT) if n.endswith(STORES) and not n.startswith('tests/')
+             and (a.world_overlay or n != 'data/world_overlay.json')]
     if a.code:
         names = [n for n in map_rekey.tracked_files(ROOT) if n.endswith(('.py', '.gd')) and n != 'tools/fix915_rekey.py']
     names += [os.path.relpath(os.path.abspath(p), ROOT) for p in a.extra]

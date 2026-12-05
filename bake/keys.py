@@ -1,4 +1,4 @@
-"""The overlay's room keys, in Python (ARCH.12): `mume:<server id>`; for a room MUME gave no id, unserved_key().
+"""The overlay's room keys, in Python (ARCH.12): `mume:<server id>`, else `mm:<MMapper id>` (unserved_key()).
 
 One rule, mirrored by MapCatalogue.fingerprint_key() and room_of_key() (src/shared/map/map_catalogue.gd; RoomKey,
 src/shared/map/room_key.gd, asks them) and, for the fingerprint alone, by MMapper's RoomFingerprint
@@ -9,11 +9,10 @@ from tools/pandora_match.py, which re-exports every name for one release.
 FIX.915 (the user, 2026-12-05: "We should never reference the map hash"; "For them we write down current mmapper ID"): no key
 names the map file or a room's content. The game's server id is the key; a room MUME gave no id is `mm:<MMapper id>`
 (unserved_key()), which MMapper keeps across saves and exports of one map (its lineage: data/world/map_lineage.json, checked by
-lineage()). Before, such rooms were `fp:<fingerprint>` (their words, exits and neighbours' names: an edit renamed them) and
-`local:<sha256 of the map file>:<map id>` (any edit of any room turned them off). The fingerprint stays only as the matcher that
-reads an old `fp:` key (fingerprint_keys(), resolver()).
+lineage()). Before, such rooms were keyed by their content (their words, exits and neighbours' names: an edit renamed them) or
+by the map file's hash (any edit of any room turned them off); those forms name no room now (the user: "no old ways should
+stay"). fingerprint_text() stays: it is MMapper's room fingerprint, which the profile and MMapper's protocol use.
 """
-import collections
 import hashlib
 import json
 import os
@@ -22,7 +21,6 @@ from bake import vocab
 
 LETTER = {letter: letter.upper() for letter in vocab.names()}
 SERVER_PREFIX = 'mume:'
-FINGERPRINT_PREFIX = 'fp:'
 LINEAGE_PREFIX = 'mm:'
 # The map lineage the `mm:` keys of data/ are of (MapCatalogue.LINEAGE_FILE): anchors {map id: server id}.
 LINEAGE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'world', 'map_lineage.json')
@@ -55,17 +53,10 @@ def fingerprint_text(mm, i, extended=False):
     return text + '\n' + '\n'.join(descs) if extended else text
 
 
-def _digest(text):
-    return hashlib.sha256(text.encode('utf-8')).hexdigest()[:12]
-
-
-def overlay_keys(mm, _unused=None):
+def overlay_keys(mm):
     """MMapper id -> the room's key (MapCatalogue.stable_key(), the one maker; FIX.915). `mume:<server id>`: the user's rule
     (2026-12-05), the game's own id is the key; a room without one (958 of the map) by its MMapper id, unserved_key(). Never
-    the map file's hash, never the room's content.
-
-    `_unused` was the export's sha256 (or a salt such as 'reading') the old `local:<hash>:<id>` keys carried; it keys
-    no room since FIX.915 and is ignored, so callers that still pass it are unchanged."""
+    the map file's hash, never the room's content."""
     return {i: SERVER_PREFIX + room['server'] if room.get('server') else unserved_key(i) for i, room in mm.items()}
 
 
@@ -75,27 +66,6 @@ def unserved_key(i):
     across saves and exports of one map; its `map compact-ids` and File > Merge (merged-in rooms) give new ids, and then such
     a key names nothing and is reported unplaced (lineage(), resolver(), MapCatalogue.unresolved_keys)."""
     return LINEAGE_PREFIX + str(i)
-
-
-def fingerprint_keys(mm):
-    """MMapper id -> `fp:<fingerprint>` for the rooms without a server id whose fingerprint is theirs alone (own, else with the
-    neighbours' descriptions counted; MapCatalogue.index_fingerprints()). No longer a key a file is written with (FIX.915): the
-    fallback matcher that reads an `fp:` key an older file or tool still holds (resolver())."""
-    out, groups = {}, collections.defaultdict(list)
-    for i, room in mm.items():
-        if not room.get('server'):
-            groups[_digest(fingerprint_text(mm, i))].append(i)
-    wider = collections.defaultdict(list)
-    for own, ids in groups.items():
-        if len(ids) == 1:
-            out[ids[0]] = FINGERPRINT_PREFIX + own
-        else:
-            for i in ids:
-                wider[_digest(fingerprint_text(mm, i, True))].append(i)
-    for own, ids in wider.items():
-        if len(ids) == 1 and own not in groups:
-            out[ids[0]] = FINGERPRINT_PREFIX + own
-    return out
 
 
 def read_lineage(path=LINEAGE_FILE):
@@ -125,29 +95,19 @@ def lineage(mm, record=None):
 
 
 def resolver(mm, record=None):
-    """A function: stored key -> the MMapper id (int) it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes
-    made once, for many keys. `mm:<n>` is room n wherever the map is of the keys' lineage (lineage(); also a room that gained
-    a server id since); `mume:` the room with that server id; an old `fp:` key, the fallback matcher's: the room
-    fingerprint_keys() gives it, else the one room with that own fingerprint."""
-    index = {k: i for i, k in overlay_keys(mm).items()}
-    matched = {k: i for i, k in fingerprint_keys(mm).items()}
+    """A function: stored key -> the MMapper id (int) it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes made
+    once, for many keys. `mume:<server id>` the room with that id; `mm:<n>` room n wherever the map is of the keys' lineage
+    (lineage(); also a room that gained a server id since). Any other form names no room (FIX.915: the old keys by a room's
+    content or by the map file's hash are gone)."""
+    served = {room['server']: i for i, room in mm.items() if room.get('server')}
     verdict = lineage(mm, record)[0]
-    own = {}
 
     def resolve(key):
         if key.startswith(LINEAGE_PREFIX):
             number = key[len(LINEAGE_PREFIX):]
             return int(number) if number.isdigit() and verdict != 'other' and int(number) in mm else None
-        if key in index:
-            return index[key]
-        if key.startswith(FINGERPRINT_PREFIX):
-            if key in matched:
-                return matched[key]
-            if not own:
-                for i in mm:
-                    own.setdefault(_digest(fingerprint_text(mm, i)), []).append(i)
-            alike = own.get(key[len(FINGERPRINT_PREFIX):], [])
-            return alike[0] if len(alike) == 1 else None
+        if key.startswith(SERVER_PREFIX):
+            return served.get(key[len(SERVER_PREFIX):])
         return None
     return resolve
 

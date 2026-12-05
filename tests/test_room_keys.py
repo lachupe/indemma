@@ -44,18 +44,13 @@ class RoomKeys(unittest.TestCase):
         self.mm = as_map(self.fixture["rooms"])
 
     def test_keys_are_the_fixtures(self):
-        got = keys.overlay_keys(self.mm, self.fixture["source_hash"])
+        got = keys.overlay_keys(self.mm)
         self.assertEqual({room["id"]: room["key"] for room in self.fixture["rooms"]}, got)
-        self.assertEqual(keys.overlay_keys(self.mm), got, "the file's hash keys nothing (FIX.915)")
 
-    def test_the_fallback_matcher_is_the_fixtures(self):
-        # FIX.915: `fp:` is no key a file is written with, only the matcher that reads one an older file holds.
-        self.assertEqual({room["id"]: room["match"] for room in self.fixture["rooms"] if room["match"]}, keys.fingerprint_keys(self.mm))
+    def test_each_key_resolves_to_its_room(self):
         resolve = keys.resolver(self.mm, {})
         for room in self.fixture["rooms"]:
             self.assertEqual(resolve(room["key"]), room["id"], room["key"])
-            if room["match"]:
-                self.assertEqual(resolve(room["match"]), room["id"], room["match"])
 
     def test_own_fingerprints_are_the_fixtures(self):
         for room in self.fixture["rooms"]:

@@ -3,7 +3,7 @@ extends RefCounted
 
 # The one place that says how a room is named by a key, and which key serves which purpose (ARCH.12). The keys
 # are `mume:<server id>` and `mm:<MMapper id>` (the overlay's for a room MUME gave no id, MapCatalogue.unserved_key(),
-# FIX.915), `fp:<fingerprint>` (written before FIX.915, read by the fallback matcher only), `local:<map id>` (the profile's and the knowledge's: see profile_id()), and the
+# FIX.915), `local:<map id>` (the profile's and the knowledge's: see profile_id()), and the
 # map's own id. The overlay's old `local:<export's hash>:<map id>` is gone (FIX.915): it named a room
 # only in one file, so any edit of any room turned its lines off; MapCatalogue.room_of_key() answers it with nothing, loudly. A reader asks here for the kind of a key, makes a room's key for a purpose, and
 # resolves a key against a map; it writes no prefix and parses no key itself (tests/architecture_smoke.gd, `room_id`
@@ -18,8 +18,6 @@ enum Kind {
 	MAP_ID,
 	## `mume:<server id>`: MUME's own id, which outlasts every export.
 	SERVER,
-	## `fp:<fingerprint>`: what the room shows; written before FIX.915, read by the fallback matcher only.
-	FINGERPRINT,
 	## `local:<id>`: the profile's (profile_id()).
 	LOCAL,
 	## `map:<id>`: the geometry editor's word for a map id, typed by hand and never stored.
@@ -41,7 +39,6 @@ enum Purpose {
 
 ## How a room key names the game's own id.
 const SERVER_PREFIX: String = "mume:"
-const FINGERPRINT_PREFIX: String = "fp:"
 const LOCAL_PREFIX: String = "local:"
 const MAP_PREFIX: String = "map:"
 const LINEAGE_PREFIX: String = "mm:"
@@ -49,8 +46,6 @@ const LINEAGE_PREFIX: String = "mm:"
 static func kind_of(key: String) -> Kind:
 	if key.begins_with(SERVER_PREFIX):
 		return Kind.SERVER
-	if key.begins_with(FINGERPRINT_PREFIX):
-		return Kind.FINGERPRINT
 	if key.begins_with(LOCAL_PREFIX):
 		return Kind.LOCAL
 	if key.begins_with(MAP_PREFIX):
@@ -78,8 +73,7 @@ static func of(catalogue: MapCatalogue, id: String, purpose: Purpose) -> String:
 	var server_id: String = str(catalogue.rooms[id].get("server_id", "")) if catalogue.rooms.has(id) else ""
 	match purpose:
 		Purpose.PORTABLE:
-			var stored: String = catalogue.stable_key(id)
-			return stored if not stored.is_empty() else LINEAGE_PREFIX + id
+			return catalogue.stable_key(id)
 		Purpose.PROFILE:
 			return SERVER_PREFIX + server_id if not server_id.is_empty() else LOCAL_PREFIX + id
 	return memory(server_id, id)
@@ -100,7 +94,7 @@ static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Pur
 	match kind_of(key):
 		Kind.SERVER:
 			return str(catalogue.server_ids.get(key.trim_prefix(SERVER_PREFIX), ""))
-		Kind.FINGERPRINT, Kind.LINEAGE:
+		Kind.LINEAGE:
 			return catalogue.room_of_key(key) if purpose != Purpose.PROFILE else ""
 		Kind.LOCAL:
 			if purpose == Purpose.PROFILE:

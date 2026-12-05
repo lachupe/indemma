@@ -85,7 +85,7 @@ same rooms), then the edge bake of the moved-1N map differs from the base only n
 - 2026-12-05, the user (via the coordinator): "This is wrong. We are only tied to inputs and one and the same game and it's server
   IDs. inputs are coordinates, facts about rooms. terrains etc. Specific facts we get as inputs. We should never reference the map
   hash. [...]" and "Ok, this gets the highest priority." Then, for the rooms with no server id: "For them we write down current
-  mmapper ID, if that works. It will break if someone will load another map, but alas. No other way around." ADR 0254.
+  mmapper ID, if that works. It will break if someone will load another map, but alas. No other way around." ADR 0255.
 - Key form (decided): `mume:<server id>`, else `mm:<MMapper id>`; never the map hash, never content. The "widened fingerprint"
   candidate is rejected (content as key; Fable's review, storage `bake-model/FABLE-REVIEW.md`); `fp:` is only read, by a fallback
   matcher. One maker: MapCatalogue.stable_key() / unserved_key(); bake/keys.py overlay_keys() mirrors it (tests/test_room_keys.py).
@@ -108,7 +108,7 @@ Updated: 2026-12-05 (local time)
 Branch: fix/local-keys-915 (worktree mume3d-k915); handoff storage `coordinator/FIX915-HANDOFF.md`
 Implemented: slice 1, the keys: one maker (server id, else `mm:<MMapper id>`), the lineage record and check, unplaced keys said,
 18,537 keys rewritten in 250 files, contract tests (tests/test_room_key_stable.py), fact `room.key` re-owned with its drawn check,
-ADR 0254.
+ADR 0255.
 Validation: Python key tests green; Godot tests written, not run (no Godot that night: a bake package owned the machine).
 Next action: the coordinator runs the Godot tests and the gate (handoff), then lands it in the next bake package (bake inputs).
 Next slice: no layer stamped by the map file's hash (found.json per stored space; readings_light, readings_materials), stored

@@ -8,10 +8,10 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "bab0c74baea3da54b64104ad3a97e7b4480a3188d6a4eee94ca81eca3b257729",
+  "digest": "1215a8cfb9ffc78cb945a51818e2e5679beaefaba0a776ba704db02cc09c0ed5",
   "files": {
-   "bake/room_reading.py": "f22ad06b6efa03d0f1edaa53af4df550d02b2d87427e792080b3a7d4b69ac194",
-   "bake/sky.py": "2f204e9e641a9f1111f9a192804c2dd405fe8340d002a522d473a11b88afcf3b",
+   "bake/room_reading.py": "f7549fe5b02ff7401e9c4cc0c5962fb8d5d947569a0c1cebbe501e929af71348",
+   "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/world/readings/ancient-broken-road.jsonl.gz": "0c4cce5811542921a118ca35d8f59df64f7c49a070cae1506f49affe22f146b2",
    "data/world/readings/angmar.jsonl.gz": "de1916d0f6c18141e83e1e5a87436a346a31efe4d65e537303080a8f12cf5db8",

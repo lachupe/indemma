@@ -77,7 +77,7 @@ class Sources:
         from bake import keys as room_keys, paths, pandora_match
         self.map_path = map_path or paths.map_path()
         self.mm = pandora_match.load_mmapper(self.map_path)
-        self.keys = room_keys.overlay_keys(self.mm, room_keys.file_hash(self.map_path, 'sha256'))
+        self.keys = room_keys.overlay_keys(self.mm)
         self.rr, self.sd = {}, {}      # key -> (area, row)
         for path in sorted(glob.glob(os.path.join(ROOT, 'data/world/readings/*.jsonl.gz'))):
             area = os.path.basename(path)[:-len('.jsonl.gz')]
