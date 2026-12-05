@@ -5,10 +5,10 @@
   "facts": "f9caeb40156375764bd0dc806c0f4abee323afb776bd79bb9eb0b9d2760e774d",
   "ledges": "cb97b7e5a386505a9b35f2c771551a7ab4fa8d155541522a19eccba1754ff6ce",
   "people": "8ac56006efc0e7a9e97f8cea6c3aa3080c0f6596531dfca89f77b9d9e2fdc5a7",
-  "planes": "e6fecac92d442414f01c60e1c4112629846e928e73458a753a0d197514af1248",
+  "planes": "acb63e82d7d002cde01f5e7d715d5d4fe3e440c22922b661ed03a854297485c3",
   "settle": "10d87eebccacd9a0ea7d539fba242f98f56c5a5a830762f6c5542fed3e62e811",
   "ways": "0325123f769fcf485e108691ad3f35b3610d2be192ec2888aa38b2e71f9e0a8b",
-  "world": "a5748da4ee03a656941cc190b3c7b9cdd8ee870a3df4036ea223ef97f6d6af2d"
+  "world": "14133264a58a47e1e0121ff3515c1b9d208ecc1ebb900de15e649932a4bff0e7"
  },
  "code_files": {
   "census": {
@@ -671,7 +671,7 @@
    "bake/cave_shell/tone.py": "8bf039497051ab0508fc81c7fe36f4841c24f5ccf05020379998abcb723b0168",
    "bake/cave_shell/ways.py": "1686be62e1c448fa215ad9386fa0297ed5c0c3073a1069c677b676c7f5027605",
    "bake/cave_shell/zones.py": "ee3b9bc55d527737db757b2cab36f1724600a2c3e28162aaebbdc6c2ac84eed3",
-   "bake/city_ring.py": "9ee4af6841fd426452bb8a20aa1415a99c425bc8ecb84c13ae0c75b45832916b",
+   "bake/city_ring.py": "f4cd58ef0d31b15026d33fb8b8b4dc0b6afc6b60fb5444df4b06b0cf3f426d26",
    "bake/closed_sides.py": "419dc82aa1c01ca69bb58efdcfd1dedd37adcbfc6b3f3d78d0be60ec413dd787",
    "bake/coarse_bodies.py": "21adaddd8cbfe058c9cf5e81d1284f9fec395217e9c18c6fbd0ea394f2d0a383",
    "bake/common.py": "d454432cbc2968d5bec4ea73185fd400489aa986189d97cd978a812c0ed16012",
@@ -736,7 +736,7 @@
    "bake/mountain.py": "b146a18c7a5f6e7e73aa232beea0309d76877ec3873e69f09e32c5417dc5b85c",
    "bake/mountain_kernels.cpp": "ba579a653ffcb1a8eb8a485e66bac8356043020a29e81bfdc6685bfbdcff04dc",
    "bake/mouth_body.py": "f8fdeab0ee27e8493cd17769f51a3471596a07fe98214077573c763de46d2267",
-   "bake/mouth_choice.py": "539babd0fc71d20e2cf19e24016e14919fb87eb9d1f27f7f3443cb55f48a9d65",
+   "bake/mouth_choice.py": "3d9dd52ac3e22af1133ab082828e84fb36ff37f7e992cb8820c89d191f9b8f5a",
    "bake/mouth_deck.py": "b9717054f6313851ab7583406798cf7c79c68861f61ca8197a2909e8988a6423",
    "bake/mouth_frames.py": "738f51775e3e174eb6f9ce2ad00cc0afe74f19f071ad49a336ae373c48822d30",
    "bake/mouth_grid.py": "40f338daee74a23d101713f52d4ed9253d168bc4e2d43eabf70c8fbff3b9238f",
@@ -1262,7 +1262,7 @@
    "bake/cave_shell/tone.py": "8bf039497051ab0508fc81c7fe36f4841c24f5ccf05020379998abcb723b0168",
    "bake/cave_shell/ways.py": "1686be62e1c448fa215ad9386fa0297ed5c0c3073a1069c677b676c7f5027605",
    "bake/cave_shell/zones.py": "ee3b9bc55d527737db757b2cab36f1724600a2c3e28162aaebbdc6c2ac84eed3",
-   "bake/city_ring.py": "9ee4af6841fd426452bb8a20aa1415a99c425bc8ecb84c13ae0c75b45832916b",
+   "bake/city_ring.py": "f4cd58ef0d31b15026d33fb8b8b4dc0b6afc6b60fb5444df4b06b0cf3f426d26",
    "bake/coarse_bodies.py": "21adaddd8cbfe058c9cf5e81d1284f9fec395217e9c18c6fbd0ea394f2d0a383",
    "bake/common.py": "d454432cbc2968d5bec4ea73185fd400489aa986189d97cd978a812c0ed16012",
    "bake/constraints_cache.py": "c44e7300dee7cbd1d5a35ba12b554afc49b8752a87558130d2cb8240a76b18d4",
@@ -1326,7 +1326,7 @@
    "bake/mountain.py": "b146a18c7a5f6e7e73aa232beea0309d76877ec3873e69f09e32c5417dc5b85c",
    "bake/mountain_kernels.cpp": "ba579a653ffcb1a8eb8a485e66bac8356043020a29e81bfdc6685bfbdcff04dc",
    "bake/mouth_body.py": "f8fdeab0ee27e8493cd17769f51a3471596a07fe98214077573c763de46d2267",
-   "bake/mouth_choice.py": "539babd0fc71d20e2cf19e24016e14919fb87eb9d1f27f7f3443cb55f48a9d65",
+   "bake/mouth_choice.py": "3d9dd52ac3e22af1133ab082828e84fb36ff37f7e992cb8820c89d191f9b8f5a",
    "bake/mouth_deck.py": "b9717054f6313851ab7583406798cf7c79c68861f61ca8197a2909e8988a6423",
    "bake/mouth_frames.py": "738f51775e3e174eb6f9ce2ad00cc0afe74f19f071ad49a336ae373c48822d30",
    "bake/mouth_grid.py": "40f338daee74a23d101713f52d4ed9253d168bc4e2d43eabf70c8fbff3b9238f",
@@ -1798,7 +1798,7 @@
   "data/world/terrain_facts.json": "3ca58b542e4d4e9996088d90a4bc42c271e9e53d9da4f8b5df5197324e730e81",
   "data/world/terrain_facts_hand.json": "1c27246f44134fb62cd51d29dd0e23168dc16f6b228d947ecd67d3ee0436788b"
  },
- "key": "4ec35ddc430c8bb1c51661b4d0e181ac8893feb3ceb4d9d4239cbade0888c6f3",
+ "key": "4c91d09d8c97aadb20b1174b2f528b3d4f19b8108a7014a3b8d6838cdac942bb",
  "knobs": {
   "PYTHONHASHSEED": "0"
  },
@@ -1842,7 +1842,7 @@
   },
   "found_land.json": {
    "bytes": 181385,
-   "sha256": "08267f48bedd8d6be5ec49b7bb5459851582e0250cd2a2791ae5f9181d310f6c"
+   "sha256": "51a4234cc241ae3c7e53740a4edf971b29bb48192b8d4ab52e978347603a2355"
   },
   "frame_land.bin": {
    "bytes": 129384,
@@ -1905,8 +1905,8 @@
    "sha256": "bd593a05f08b7ef5c5a53f3495fc19d8df3bc68908a6167dc54878acfe6ccb4e"
   },
   "planes_faces.json": {
-   "bytes": 642893,
-   "sha256": "8d02af1ab0fd2bda34e2f4c8f063c30098079a842c74bc2a56827efa0b81cf93"
+   "bytes": 642896,
+   "sha256": "71a8e979e060279e6d80cfdc1c83eb5ce9da7fb3cad745548a1b667e4e8de7cd"
   },
   "play_zones.json": {
    "bytes": 1098494,
@@ -1926,7 +1926,7 @@
   },
   "room_land.json.gz": {
    "bytes": 1248346,
-   "sha256": "1cfb9e61a3c1f0c740c3a14b2246e3a37a862671747e1316b8012ccbeb54a271"
+   "sha256": "52d5ae27d59d672f070ba19b29c4c8c26139ed2d4f9fa1c1d5931f7eb292bf8e"
   },
   "sea_mask.bin": {
    "bytes": 10376,
@@ -1945,8 +1945,8 @@
    "sha256": "5806115575d8cf86fad6e4273d8c1288ceffe8d6e1337740f29777021b484f1c"
   },
   "side_pieces.bin": {
-   "bytes": 10921841,
-   "sha256": "1ec3cc55816b9340b7591c20f98383a3b96b7cbb519acc9493df9c5ac03780c4"
+   "bytes": 10922291,
+   "sha256": "955126175485af1f056854d4c00e38715fca6412fc8f8403da62b811ab841870"
   },
   "side_probes.json": {
    "bytes": 451333,
@@ -1954,7 +1954,7 @@
   },
   "side_ways.json.gz": {
    "bytes": 440422,
-   "sha256": "f4d67c051e43eb47ebffed27834e32c63b97a322fe0f725c305a5c3d95e43413"
+   "sha256": "d489588ab910f3f77460c5c9b875955c03cade7a868b4ba583ed92096c845e2e"
   },
   "sides.json": {
    "bytes": 11364813,
@@ -1970,7 +1970,7 @@
   },
   "surface.json": {
    "bytes": 9551735,
-   "sha256": "4f691de999d7d96cb90d6e6d7bb6003b59f34cc1b1a4a5ab2f4c19114f5cabef"
+   "sha256": "1a3cfd18259ccb0c19c214d8cd6c96ca551e3669a4cb5ed8993a4e28452a782e"
   },
   "surface_mask.bin": {
    "bytes": 3090,
@@ -1994,11 +1994,11 @@
   },
   "ways.json.gz": {
    "bytes": 2973778,
-   "sha256": "f211a8defaf3a290fe3be6431163451d0237d9836cecdc37a92b97698231567d"
+   "sha256": "6e23ad671ec6154532b5e159a8d33bb6ce7c509b8607fb9c620da9ad161270b0"
   },
   "world.json": {
-   "bytes": 2913534,
-   "sha256": "a709ddb44c800b51f78d8183217bf2e4c798380a2689f0dfe5a54cb23f48b591"
+   "bytes": 2913533,
+   "sha256": "482778ffc068c46c884e526777bb00637b398204e7a6067df92ecb082aa5df6e"
   }
  },
  "schema": 1,
