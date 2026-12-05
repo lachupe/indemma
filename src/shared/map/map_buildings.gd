@@ -275,11 +275,6 @@ func key_of(id: String) -> String:
 ## this much of their height, which the lid's clearance (MapRoof.CLEARANCE) and its fascia close.
 const HEIGHT_TOLERANCE: float = 0.02
 
-## A group of rooms joined by exits as the buildings it holds (FIX.710): the rooms drawn at one height, joined to each other. A lid
-## is one height over all its rooms (LidPlacement.lid_transform(): its tallest room's), so over rooms drawn lower beside a taller one
-## (a squeezed house in a row with full-size houses, MAPEDIT.14) it stood over the full height of its neighbours while their own
-## walls were lowered, a gap of sky between them and its eaves. A lid sits on its own building's walls, so a building is rooms of one
-## height; the lower rooms have a lid of their own.
 func by_height(group: Array[String]) -> Array[Array]:
 	var layout: MapLayout = catalogue.layout
 	var parts: Array[Array] = []
@@ -310,10 +305,6 @@ func by_height(group: Array[String]) -> Array[Array]:
 		parts.append(part)
 	return parts
 
-## Makes the rooms of `group` the building (or buildings, by_height()) they are: each keyed by its lowest room id, its rooms in id
-## order (by_id()): a building's rooms, its lids' and its house plan's (house_plan()) are the same whichever room the window or the
-## bake asked about first (FIX.934 slice 2: they came in the order the search met them from that room, and a house model's front with
-## it, which the bake could not know).
 func register(group: Array[String]) -> void:
 	for part: Array[String] in by_height(group):
 		part.sort_custom(by_id)
@@ -479,27 +470,19 @@ func lidless(id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	return layout.group_of(id) != MapLayout.WORLD and layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON
 
-## What the lid over a building needs to know: its rooms and the cells of its frame they stand in,
-## which way its ridge runs, which cells have a room over them and where its eaves may reach.
-## A building's rooms are joined by exits, so they are all in one frame (MapLayout).
 func describe(key: String, rooms: Array[String]) -> Dictionary:
 	var frame: StringName = catalogue.layout.space_of(key)
 	var cells: Array[Vector3i] = []
 	var low := Vector3i.MAX
 	var high := Vector3i.MIN
-	# One entry a cell, the room beside it: a room a hand sized over several cells is under the lid in
-	# each (MapLayout.cells_under(): the cells its rectangle overlaps).
 	var each: Array[String] = []
 	for room: String in rooms:
-		# In a miniature's own frame for its rooms (RectIndex.authored_cells_under()), cells_under() for any other.
 		for cell: Vector3i in RectIndex.authored_cells_under(catalogue.layout, room):
 			each.append(room)
 			cells.append(cell)
 			low = low.min(cell)
 			high = high.max(cell)
 	rooms = each
-	# Which way the ridge runs: along whichever way the building is longer, so a row of
-	# rooms gets one ridge over the row rather than a ridge each.
 	var span: Vector3i = high - low
 	var capped: Array[bool] = []
 	var eaves: Array = []
@@ -512,14 +495,9 @@ func describe(key: String, rooms: Array[String]) -> Dictionary:
 	return {"rooms": rooms, "cells": cells, "anchor": key, "ridge_x": span.x >= span.y,
 		"capped": capped, "eaves": eaves, "house": house_plan(catalogue, rooms, cells)}
 
-## Map ids in number order, then as text: the one order of a building's rooms (register()).
 static func by_id(a: String, b: String) -> bool:
 	return int(a) < int(b) if int(a) != int(b) else a < b
 
-## FIX.934 slice 2 (fact house.front): the house plan of a building, which DoorLook.house_record() completes with its model: {"rooms": its
-## rooms once each, in the building's order (by_id()), "front": front_of() over all its rooms and storeys}. `rooms` and `cells` one entry
-## a cell, as describe() lists them. Every lid of the building carries it (on_level()), so a lid of one storey turns its model to the
-## whole building's front. The map layer knows no models (the rooms layer's DoorLook does): the plan has none.
 static func house_plan(catalogue_data: MapCatalogue, rooms: Array, cells: Array) -> Dictionary:
 	var own: Array[String] = []
 	for room: Variant in rooms:
@@ -527,9 +505,6 @@ static func house_plan(catalogue_data: MapCatalogue, rooms: Array, cells: Array)
 			own.append(str(room))
 	return {"rooms": own, "front": front_of(catalogue_data, rooms, cells, cells)}
 
-## The way out a house's front faces: [cell, side, the room it opens onto, whether the way has a door, the room it leaves], the first
-## way out through a door, else the first way out (ways_out()); [] where no way leads out of it on a side. The house model's turn and its
-## door (MapRoof.adopt_door()) for a house record (DoorLook.house_record()); a smial's built front over its top storey (MapRoof.entrance()).
 static func front_of(catalogue_data: MapCatalogue, rooms: Array, cells: Array, from: Array) -> Array:
 	var best: Array = []
 	for way: Array in ways_out(catalogue_data, rooms, cells, from):
@@ -539,9 +514,6 @@ static func front_of(catalogue_data: MapCatalogue, rooms: Array, cells: Array, f
 			best = way
 	return best
 
-## Every side of a house's cells in `from` a way leads out of the house by, to a room that is not the house's: [cell, side, the room
-## it opens onto, whether the way has a door, the room it leaves], in the order of the house's rooms (one entry a cell, `rooms` and
-## `cells` alike) and of the sides (MapPresentation.SIDES). A side with a cell of the house beside it is no way out.
 static func ways_out(catalogue_data: MapCatalogue, rooms: Array, cells: Array, from: Array) -> Array[Array]:
 	var found: Array[Array] = []
 	if catalogue_data == null:
@@ -615,8 +587,6 @@ func building(key: String) -> Dictionary:
 ##
 ## With a `layout`, the lid's rooms are also only those of the building's largest connected footprint as drawn
 ## (main_footprint()): rooms drawn apart from it have no lid, and the lid never floats over a gap or hangs off the walls.
-## Every part keeps the whole building's house plan (`house`, house_plan(); DoorLook.house_record() adds its model): a lid's model and its front are the building's, never
-## the part's.
 static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null) -> Dictionary:
 	var part: Dictionary = level_part(cluster, level, top)
 	return part if layout == null or part.is_empty() else main_footprint(part, layout)
@@ -642,8 +612,6 @@ static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
 		groups.append(group)
 	return groups
 
-## A (level) cluster cut to its largest connected footprint as the rooms are drawn (MapLayout.rect_of()), by area, the
-## first on a tie; the cluster itself when its rooms make one footprint.
 static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary:
 	var rects: Array[Rect2] = []
 	for room: Variant in cluster["rooms"]:

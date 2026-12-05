@@ -88,9 +88,6 @@ static func course(owner: EdgeWays, kept: Dictionary, leaf: String) -> void:
 ## The faces a door is written for: the four sides and the ways up and down (FEAT.217: a way's lid has its look too).
 const FACE_DIRS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
-## The door of room `id`'s face `direction` as the file holds it: the edge's door (EdgeWays.door(); a way up or down, its edge's door with
-## its lid, EdgeWays._vertical()) with this face's baked look laid over it (DoorLook, EdgeWays.look_of_face(), FEAT.217: leaf, material,
-## growth, log, faces, walled, cover, found_leaf, found_material, secret, hidden, named, by), {} for none.
 static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionary:
 	if not direction in EdgeWays.SIDE_DIRS:
 		var edge: EdgeWay = owner.record(id, direction)
@@ -102,10 +99,6 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 	door.merge(owner.look_of_face(id, direction), true)
 	return door
 
-## {room: model path} of every room drawn as a building model: every room of every house record (`houses`, house_records()) under its
-## record's model, the one source (FIX.934 slice 3: a room of a house with no model of its own, 13764 under Dunland_Chiefs_Hall, was
-## missing and the side stage laid its walls under the model). The side bake lays no wall or course of its own on such a room
-## (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
 static func building_models(houses: Array) -> Dictionary:
 	var out: Dictionary = {}
 	for house: Dictionary in houses:
@@ -113,12 +106,6 @@ static func building_models(houses: Array) -> Dictionary:
 			out[str(room)] = house["model"]
 	return out
 
-## FIX.934 slice 2 (fact house.front): every house record (DoorLook.house_record(): the building's rooms, the model standing over
-## them, the way out its front faces) as the file holds it, once a house, sorted by its first room: {"rooms", "model", "front": {"room",
-## "dir", "to", "door"}} ("front" left out where no way leads out on a side). A legend home standing as the town's house (LegendHouse)
-## is a house of its way in alone (DoorLook.room_house()). The side stage reads it (bake/model_doors.py Faces: the model's face a way
-## meets and whether its own leaf is that way's door follow the very front the window turns the model to, MapRoof.entrance(); the
-## rooms' buildings, side_small.building_of(); the pads, bake/house_pads.py), and building_models() lists its rooms.
 static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:
 	var buildings := MapBuildings.new()
 	buildings.configure(catalogue, overlay)

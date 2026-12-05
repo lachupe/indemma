@@ -35,7 +35,6 @@ def row(record):
 
 
 def base_table():
-    """A whole table of the edge step's form on rooms 1-5: the edges NOT in key order (as the real table)."""
     edges = [edge(2, "north", 3, "south"), edge(1, "east", 2, "west", kind="opening"), edge(3, "east", kind="closed"),
              edge(5, "west", 1, "east", kind="closed"), edge(4, "up", 1, "down", kind="vertical"), edge(5, "north", one_way=True, far="4")]
     table = {"schema": 1, "rooms": 5, "edges": edges,

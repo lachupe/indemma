@@ -53,10 +53,6 @@ def land_terrain(room_id, rooms):
 
 
 def footprint(rects, size, sides=()):
-    """The model's drawn footprint over rooms `rects` [(west, south, east, north) cells]: (centre x, centre y) in cells and (half east, half
-    north) in units, as MapRoof.build_turf_model() stands it (the rooms' union grown by WALL_OUT; scaled alike every way to cover it, no
-    taller than HOUSE_TALLEST; its front, +Z of the file, to the way out: `sides`, the house record's front). Where no front is known (a
-    house no way leads out of on a side), the box holds both turns."""
     w = min(r[0] for r in rects) * CELL - side_small.WALL_OUT
     s = min(r[1] for r in rects) * CELL - side_small.WALL_OUT
     e = max(r[2] for r in rects) * CELL + side_small.WALL_OUT
@@ -80,12 +76,6 @@ def rect_cells(room):
 
 
 def lay(rooms, plate_by_id, houses, floors, size_of=side_small.model_size):
-    """Lays each house's pad into its rooms' plates (in place) and returns a row per house for surface.json `house_pads`: {rooms, model,
-    centre, half, levels, laid, why}. `rooms` the surface's rooms, `plate_by_id` their plates, `floors` the rooms on the land a hand
-    stands a building model over (settle `house_floors`, MapLayout.house_floor(): a room's `house_model`), `houses` the edge table's house records
-    (edges.json.gz `houses`, EdgeTable.house_records(): fact house.front, the one grouping of a house's rooms, its model and the way out its
-    front faces). A house is padded over its rooms among `floors`; a model the game never stands has no record and no pad. A
-    house whose model cannot be measured, or whose rooms have no plate, keeps its plates (`laid` false, `why`)."""
     out = []
     for house in houses or ():
         members = [str(i) for i in house["rooms"] if str(i) in floors and str(i) in rooms]
@@ -99,8 +89,6 @@ def lay(rooms, plate_by_id, houses, floors, size_of=side_small.model_size):
             row["why"] = "the model's size is unknown"
             continue
         if any(plate_by_id.get(i, {}).get("kind") == "built" for i in members):
-            # a miniature's house (FIX.703, FIX.689): its terrace (miniature_terraces()) is the land levelled flat under the whole
-            # miniature already, in the land's own surface (surface_io: the house's terrain is land_terrain()); a pad would cut it
             row["why"] = "a miniature's terrace: flat already"
             continue
         plated = [i for i in members if i in plate_by_id and plate_by_id[i].get("kind") not in ("bridge", "socket")]

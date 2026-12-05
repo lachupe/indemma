@@ -960,13 +960,11 @@ static func valid_value(kind: String, value: Variant) -> bool:
 		"sky":
 			return value in SKY_NAMES
 		"looks_out":
-			# "all": a room open all round (a roof over its land, Elostirion's), the world seen past every side.
 			if not value is Dictionary or not str((value as Dictionary).get("side", "")) in ["north", "east", "south", "west", "all"]:
 				return false
 			for part: Variant in value:
 				if not part in ["side", "note", "sees"]:
 					return false
-			# `sees`: the landmarks (data/landmarks.json ids) the hand says are seen from the room besides those its foot sees.
 			if (value as Dictionary).has("sees"):
 				if not value["sees"] is Array or (value["sees"] as Array).is_empty():
 					return false
@@ -1040,7 +1038,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			if not value is Array:
 				return false
 			for item: Variant in value:
-				# Only what the room's own lists did not put there: those are edited in the list.
 				if not item is String or not valid_item_id(item) or not str(item).get_slice(":", 0) in ["baked", "reading", "seed"]:
 					return false
 			return true
@@ -1081,8 +1078,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				return false
 			for side: Variant in value:
 				var entry: Variant = value[side]
-				# A word of another type than a list's is refused by its type first: asking a typed Array[String] for a
-				# number is an engine error, and the refusal came of that (tests/waterfront_smoke.gd, 2026-10-08).
 				if not side is String or not side in BOUNDARY_SIDES or not entry is Dictionary or not entry.get("kind") is String or not entry.get("kind") in SIDE_KINDS:
 					return false
 				for part: Variant in entry:
@@ -1094,10 +1089,8 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 				if entry.has("gate") and not (entry["gate"] is bool and entry.get("kind") in ["fence", "hedge"]):
 					return false
-				# A gate in plain sight the map flags HIDDEN (MapPresentation.seen_gate(), MAPEDIT.24): only with a gate.
 				if entry.has("seen") and not (entry["seen"] is bool and bool(entry.get("gate", false))):
 					return false
-				# A sea edge from a cliff top (the user, 2026-10-04): a face of rock down to the sea, the side still open.
 				if entry.has("cliff") and not (entry["cliff"] is bool and entry.get("kind") == "sea_edge"):
 					return false
 				if not entry.get("evidence", "") is String:
@@ -1105,7 +1098,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 			return true
 		"ways": return RoomWays.valid_ways(value)
 		"no_exits": return LayoutPipeline.valid_no_exits(value)
-		# A model a hand gives the house a room is in, standing over its rooms (DoorLook.house_record()).
 		"house_model":
 			return value is String and str(value).begins_with("res://") and str(value).ends_with(".glb") and ResourceLoader.exists(str(value))
 		"house_in_place":
@@ -1134,7 +1126,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not side in BOUNDARY_SIDES:
 					return false
 				if value[side] is Array:
-					# The course's own cells, [[x, y], ...], from the cell beside the room to the one beside the other.
 					if (value[side] as Array).is_empty():
 						return false
 					for cell: Variant in value[side]:
@@ -1144,7 +1135,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			return true
 		"elevation":
-			# Two storeys up or down at most; null for none.
 			return value == null or (finite_number(value) and absf(float(value)) <= 9.2)
 		"climb":
 			return value == null or valid_climb(value)
@@ -1167,8 +1157,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				if not side in BOUNDARY_SIDES:
 					return false
 			for part: Variant in value:
-				# `hull`: a vessel's ("ship" by default, the deck over the whole cell; "ferry", a small hull in a river's
-				# channel with gangplanks to its banks: PropLooks.deck_look(), TODO FIX.113).
 				if not part in ["kind", "deck", "water_sides", "ruined", "evidence", "hull"]:
 					return false
 			return value.get("evidence", "") is String
@@ -1206,9 +1194,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 				return false
 			if value.get("partner", "across") != "across" and str(value.get("side", "")).is_empty():
 				return false
-			# A hand's `corner` (a fall across the corner two rooms meet at, Waterfalls.place()): the side's neighbour
-			# that names the corner, with an `across` partner and a side. A hand's `behind`: "opening", a dark opening in
-			# the rock behind the falling water (Waterfalls.opening_mesh(), MAPEDIT.25).
 			if value.has("corner"):
 				var side: int = BOUNDARY_SIDES.find(str(value.get("side", "")))
 				var corner: int = BOUNDARY_SIDES.find(str(value["corner"]))
@@ -1216,8 +1201,6 @@ static func valid_value(kind: String, value: Variant) -> bool:
 					return false
 			if value.has("behind") and value["behind"] != "opening":
 				return false
-			# A hand's `width` (units: a massive fall's sheet, wider than its water's own, at most the side) and `along` (where its middle
-			# stands on the side, -0.5 its west or south end to 0.5 its east or north end: the same from both rooms; Waterfalls.measure()).
 			for part: Variant in value:
 				if part in ["width", "along"]:
 					if not finite_number(value[part]) or (part == "width" and (float(value[part]) <= 0.0 or float(value[part]) > Grid.SIZE)) \

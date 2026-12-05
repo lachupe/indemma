@@ -34,13 +34,12 @@ def house(*rooms):
 
 class Rule(unittest.TestCase):
     def test_two_houses_beside_each_other_are_two_buildings(self):
-        # 110566 / 110630: two house models side by side, a party wall (no exit) between them, each entered from the street: two records
         of = sm.building_of([house("home"), house("inn")])
         self.assertNotEqual(of["inn"], of["home"])
         inside = {"inn:north|": ["inn"], "home:north|": ["home"], "inn:east|home:west": ["home", "inn"]}
         whole = sm.whole_buildings(inside, of)
-        self.assertEqual(whole["inn:east|home:west"], ["home", "inn"])      # the party wall shows from both houses
-        self.assertEqual(whole["inn:north|"], ["inn"])                      # the other walls from their own house only
+        self.assertEqual(whole["inn:east|home:west"], ["home", "inn"])
+        self.assertEqual(whole["inn:north|"], ["inn"])
         self.assertEqual(whole["home:north|"], ["home"])
 
     def test_a_list_naming_two_houses_joins_nothing_else(self):
@@ -52,7 +51,7 @@ class Rule(unittest.TestCase):
 
     def test_one_model_over_three_rooms_stays_one_building(self):
         of = sm.building_of([house("1", "2", "3")])
-        self.assertEqual(set(of.values()), {"1"})        # keyed by its first room (the record's id order, MapBuildings.register())
+        self.assertEqual(set(of.values()), {"1"})
         whole = sm.whole_buildings({"3:west|": ["3"]}, of)
         self.assertEqual(whole["3:west|"], ["1", "2", "3"])
 
@@ -67,7 +66,6 @@ class Rule(unittest.TestCase):
         self.assertEqual(sm.table_buildings({"edges": []}), {})
 
     def test_the_header_joins_nothing_across_the_parts(self):
-        # each part's lists are whole already (the whole table's buildings); the header only gathers them
         parts = [("", 0, {"inside": {"a:north|": ["a", "c"], "a:east|b:west": ["a", "b", "c"]}}), ("", 1, {"inside": {"c:north|": ["a", "c"]}})]
         got = sf.inside_only(parts, {"a:north|", "c:north|", "a:east|b:west"})
         self.assertEqual(got, {"a:east|b:west": ["a", "b", "c"], "a:north|": ["a", "c"], "c:north|": ["a", "c"]})

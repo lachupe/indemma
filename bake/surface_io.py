@@ -227,8 +227,6 @@ def write_paint(folder, paint):
 
 
 def edge_houses(path):
-    """The edge table's house records (edges.json.gz `houses`, EdgeTable.house_records(): fact house.front), [] without the file: the one
-    grouping of a house's rooms, its model and front, which bake/house_pads.py pads."""
     import gzip
     import json
     import os
@@ -239,7 +237,6 @@ def edge_houses(path):
 
 
 def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail):
-    """The solved surface (tools/surface_bake.py): replaces the stamped grid. `solved`: {"mode", "workers", "dump", "land_extras", "summits", "rivers", "open_sides"}."""
     from bake import surface_bake
     if water is None:
         water = np.zeros_like(coarse)
@@ -248,34 +245,29 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
               "entrances": solved.get("entrances"), "falls": solved.get("falls") or [], "ledges": solved.get("ledges") or [],
               "waded": solved.get("waded") or [],
               "canyon_members": solved.get("canyon_members") or [], "canyon_gorges": solved.get("canyon_gorges") or [], "mountain": solved.get("mountain"),
-              # the sea (FIX.271): the hand's rooms of the sea, its level, the rooms of water the floor stage stood at it (water_floors())
               "sea_rooms": sorted(solved.get("sea_rooms") or (), key=int), "sea_water": sorted(solved.get("sea_water") or (), key=int),
               "water_held": sorted(solved.get("water_held") or (), key=int),
-              "sea_cliffs": [list(c) for c in solved.get("sea_cliffs") or ()]}      # FIX.617: the water runs to a sea cliff's foot (water_bake.cliff_feet())
+              "sea_cliffs": [list(c) for c in solved.get("sea_cliffs") or ()]}
     if solved.get("sea_level") is not None:
         extras["sea_level"] = float(solved["sea_level"])
     extras["land_rooms"] = solved.get("land_rooms") or {}
-    extras["houses"] = edge_houses(solved.get("edges"))      # FIX.934 slice 3: the house records the pads stand on (bake/house_pads.py)
-    extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)     # FIX.731: the settle input's (WayRules.small_plate_reach())
-    # FEAT.287: the special places (gems_hand.json) whose beds the surface lays (bake/socket_bed.py), their rooms by the bake's ids
+    extras["houses"] = edge_houses(solved.get("edges"))
+    extras["way_down_reach"] = float(solved.get("way_down_reach") or 0.0)
     from bake import hand_layers
     id_of = {"mume:%s" % room["server"]: i for i, room in rooms.items() if room.get("server")}
     extras["sockets"], extras["sockets_refused"] = socket_bed.resolve(hand_layers.gems(), id_of, socket_bed.gem_pieces())
-    socket_fit.give_hidden(extras["sockets"], rooms)        # a HIDDEN way into a model: its wall stays plain wall (R5)
+    socket_fit.give_hidden(extras["sockets"], rooms)
     extras["floor_sockets"] = socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), rooms)
     from bake import gem_nodes
-    gem_nodes.give_levels(extras["sockets"], solved.get("bed_floors") or {})     # an AWAY gem's bed at its node's solved floor
+    gem_nodes.give_levels(extras["sockets"], solved.get("bed_floors") or {})
     extras["miniatures"] = solved.get("miniatures") or {}
-    extras["land_cells"] = [list(c) for c in solved.get("land_cells") or ()]      # FIX.662: a miniature's footprint cells no room takes (bake/spaces.py land_cells())
+    extras["land_cells"] = [list(c) for c in solved.get("land_cells") or ()]
     extras["levels"] = solved.get("levels") or {"rooms": {}, "spaces": {}}
-    # the rooms under the water (bake/fine.py under_water_of(): no plate of the land): the water's bed goes down to their stand
     from bake.fine import under_water_of
-    from bake.miniature_levels import lift_of        # its lift under the water's level (FIX.914: no relief of a front room elsewhere)
+    from bake.miniature_levels import lift_of
     offsets = extras["levels"].get("rooms") or {}
     extras["under_water"] = {i: {"rect": list(realised[i][:4]), "host": host, "lift": lift_of(offsets.get(i))}
                              for i, host in sorted(under_water_of(rooms, in_spaces, realised).items(), key=lambda kv: int(kv[0]))}
-    # every room's cell on the land as the bake places it (a space's rooms too, which have no plate): the land a river's gentle bank keeps
-    # off (bake/valleys.py near_rooms(), FIX.372), the cells the far rivers keep off (arda_cache.room_cells())
     from bake.arda_cache import room_cells
     extras["room_cells"] = [list(c) for c in room_cells(rooms)]
     inputs = surface_inputs(rooms, specs, info, fixed, deathtraps, realised, coarse, water, box, texels, fine, detail, extras)
@@ -285,7 +277,7 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
             pickle.dump(inputs, handle, protocol=4)
         log("  the surface's inputs written to %s" % solved["dump"])
     from bake import constraints_cache
-    constraints_cache.announce(solved.get("resume"), solved.get("dump"))         # the whole map's constraints kept for the planes stage and the paint (FEAT.223 J2)
+    constraints_cache.announce(solved.get("resume"), solved.get("dump"))
     result = surface_bake.build(inputs, solved["mode"], solved.get("workers"), log, cache=solved.get("cache"), resume=solved.get("resume"), keep=solved.get("tile_keep"))
     result["old_fine"] = fine
     return result

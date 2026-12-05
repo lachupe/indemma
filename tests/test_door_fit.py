@@ -165,7 +165,6 @@ class ModelSeat(unittest.TestCase):
 
 
 class ModelFaces(unittest.TestCase):
-    """FIX.934: which face of a house model a way meets (bake/model_doors.py) and whether its own leaf is there (data/model_doors.json)."""
 
     def edges(self, *ways):
         return [{"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "b": b, "dir_a": da, "dir_b": db, "exit_a": True, "exit_b": True,
@@ -185,7 +184,6 @@ class ModelFaces(unittest.TestCase):
         self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
 
     def test_a_house_of_two_rooms_has_one_front_the_records(self):
-        """118096 (the Log Collection Area): door ways out of both rooms; the record names one, the other is a wall of the model."""
         from bake import model_doors
         edges = self.edges(("7", "north", "6", "south", True), ("8", "south", "5", "north", True), ("7", "east", "8", "west", False))
         faces = model_doors.Faces({"models": {"7": self.CABIN, "8": self.CABIN}, "edges": edges, "houses": [

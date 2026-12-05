@@ -22,7 +22,7 @@ from bake.grid import FINE  # noqa: E402
 
 CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 SIZE = (7.2, 5.52, 5.64)            # a small cabin (x, y, z), about Small_Cabin's
-HOUSE = [{"rooms": ["1", "2"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]     # edges.json.gz `houses`
+HOUSE = [{"rooms": ["1", "2"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]
 WALK_STEP = 0.75
 
 
@@ -52,8 +52,6 @@ class Footprint(unittest.TestCase):
 
 class Rooms(unittest.TestCase):
     def test_a_house_is_its_record(self):
-        # FIX.934 slice 3: the house is the edge table's record (EdgeTable.house_records(), fact house.front), never a grouping of the pads'
-        # own: two houses of one model side by side are two pads, a room off the land (a loft) is no pad's, a model with no record none
         rooms = {str(k): {"rect": (k - 0.5, 3.5, 1.0, 1.0), "cx": float(k), "cy": 4.0, "exits": exits(("east", str(k + 1)))} for k in (1, 2, 3, 4)}
         plates = {i: {"kind": "blob", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0} for i in rooms}
         houses = [{"rooms": ["1", "9"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "5", "door": True}},
@@ -81,8 +79,6 @@ class Rooms(unittest.TestCase):
 
 
 class Miniature(unittest.TestCase):
-    """FIX.703, FIX.689: one rule for every house model (MapLayout.house_floor()): a miniature's house keeps its terrace, the land
-    levelled flat under the whole miniature already; no model-sized socket cut into it."""
 
     def test_a_miniatures_terrace_is_kept(self):
         rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "2", "DOOR"))},
@@ -102,7 +98,6 @@ class Miniature(unittest.TestCase):
 
 
 class Hilltop(unittest.TestCase):
-    """A small made-up hilltop (room 1, 2.5 over its four neighbours) with a cabin stood over it, solved by the surface (quick)."""
 
     @classmethod
     def setUpClass(cls):
@@ -148,8 +143,6 @@ class Hilltop(unittest.TestCase):
             self.assertLess(abs(self.at(x, y) - 17.0), WALK_STEP, "no step at the pad's rim (bearing %d)" % k)
 
     def test_hill_keeps_its_slope_past_the_pad(self):
-        # toward the room's corners, past the pad (6.4 units out each way): the land falls toward the neighbours; a plate of the room's
-        # square (the INDOORS floor's, which this replaces) held it at the floor there
         for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
             self.assertLess(self.at(4.0 + dx * 0.4, 4.0 + dy * 0.4), 17.0 - 0.3)
 

@@ -226,10 +226,6 @@ var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []     ## each piece's part as add_mesh() was given it (label_of()): never its node name, which the engine renames on a repeat
 var faded: bool = false
 
-## Builds the lid for one building, positioned relative to its anchor room's cell.
-##
-## `look` is what colour it comes out: `tint` and `saturation` for the pack's own pieces,
-## `roof` and `gable` for the plain geometry built when the pack is not installed.
 func build(cluster: Dictionary, look: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
 	cells.assign(cluster["cells"])
@@ -240,26 +236,16 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	var overlay: MapOverlay = map_overlay
 	choose_covering(cluster, catalogue, overlay)
-	# A hobbit's house is the hill it is dug into (Settlements.is_smial()): turf instead of a roof.
 	dug_in = catalogue != null and Settlements.is_smial(catalogue, overlay, rooms)
 	if dug_in:
 		covering = "turf"
-	# A room's `house_model` stands over its rooms as a smial's does (build_turf_model()), off inside unless `house_inside` (ADR 0093):
-	# the building's house record (DoorLook.house_record(), fact house.front: its model and its front, the one the bake reads), which
-	# the window's and a miniature's lids carry (MapBuildings.on_level()); a lid built from rooms alone asks the same rule of them.
 	house = DoorLook.house_record(catalogue, overlay, cluster["house"] if cluster.has("house") else MapBuildings.house_plan(catalogue, rooms, cells))
 	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
 		house_inside = Settlements.house_inside(catalogue, overlay, rooms)
-	# Everything is placed relative to the anchor room's cell, because that is the cell the
-	# window puts this node at.
 	var index: int = (cluster["rooms"] as Array).find(str(cluster["anchor"]))
 	var anchor: Vector3i = cells[maxi(index, 0)]
-	# Where a room stands directly over one of the building's rooms, that room is what covers
-	# it, and a lid there would stand up through its floor: the lid goes over the top storey
-	# only. `present` is still every cell, so the roof over the storey above knows where the
-	# building carries on.
 	var capped: Array = cluster.get("capped", [])
 	var covered: Array[Vector3i] = []
 	var present: Dictionary[Vector3i, bool] = {}
@@ -270,9 +256,6 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 		eaves[cells[i]] = all_eaves[i] if i < all_eaves.size() else [true, true, true, true]
 		if i >= capped.size() or not bool(capped[i]):
 			covered.append(cells[i])
-	# A named house model stands over the building's own top storey whatever stands over it: `capped` withholds only the built lid
-	# (Fable, 2026-12-04, FIX.851: the tree hollow 14160215 under its crown, the Fortress 1999421 and the cottage 591037 under their
-	# lofts drew nothing). The rooms over it are the model's inside too (holds()), and the case is reported (meta CAPPED_BY).
 	capped_by.clear()
 	if covered.is_empty() and not named_model.is_empty() and not cells.is_empty():
 		var top: int = cells[0].z
@@ -290,15 +273,10 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	covered_cells = covered
 	if covered.is_empty():
 		return
-	# A miniature's lid stands in its own frame (LocalSpaceRoot), over rooms drawn as rectangles of the frame round it
-	# (MapLayout.realise()): its eaves go by what is beside those rooms there, not by the cells of the miniature's own
-	# layout, where the farmhouse's loft stood in the cell south of its hall and took the eave off that side, so the
-	# hall's wall and a strip of its floor showed beside the lid (TODO FIX.18). Its lofts stand over the same rectangle.
 	if framed and catalogue != null and overlay != null:
 		for i: int in range(mini(cells.size(), rooms.size())):
 			if catalogue.rooms.has(rooms[i]) and catalogue.layout.realised(rooms[i]):
 				eaves[cells[i]] = drawn_eaves(catalogue, overlay, rooms[i], cells[i], present)
-	# A lid whose look has a kit (lid_kit()) is built from its pieces; without them installed, or with no kit, as geometry.
 	if covering == "turf":
 		build_turf(covered, present, eaves, anchor, look, catalogue)
 	elif lid_kit().is_empty() or not build_kit_roof(covered, present, eaves, anchor, ridge_x, look, lid_kit()):
@@ -336,22 +314,12 @@ func drawn_eaves(catalogue: MapCatalogue, overlay: MapOverlay, room: String, cel
 const BANK: float = 3.2
 const BANK_TIGHT: float = 0.8
 
-## A hobbit's house as the hill it is dug into (Smial): the turf over the cells of its top storey and
-## down its banks over the outer faces of its walls, and its front -- fieldstone, the round door in its
-## ring, round windows, a doorstep and a garden -- on the side it is entered by (entrance()). Its other
-## ways out stay open: the turf stops over their walls, a course of fieldstone under its edge, and the
-## wall with its doorway shows. Part of the lid like any roof: it fades when it is in the way and comes
-## off over the house the character is in, so the rooms inside are what is seen from within.
 func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], eaves: Dictionary[Vector3i, Array],
 		anchor: Vector3i, look: Dictionary, catalogue: MapCatalogue) -> void:
 	var door_side: Array = entrance(catalogue, covered, present)
 	turf_front = door_side
 	var level: float = offset(covered[0] - anchor).y
 	var fronted: bool = not door_side.is_empty()
-	# Every other way out stays open: the turf stops over its wall, and the wall with its doorway shows
-	# under it. A bank ran down over each of them, and a Shire farm whose farmyards are the hole's rooms
-	# lost its ways to the road and the fields under the hill: "the exits should be accessible and
-	# rendered" (Small Hobbit Farm, #2811).
 	var opened: Dictionary[String, bool] = {}
 	turf_open.clear()
 	for way: Array in MapBuildings.ways_out(catalogue, rooms, cells, covered):
@@ -380,9 +348,6 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 				banks.append(BANK if bool((eaves.get(cell, [true, true, true, true]) as Array)[side]) else BANK_TIGHT)
 		specs.append({"rect": SmialModel.named_area(named_model, catalogue, rooms, cells, cell, anchor, Rect2(origin.x - half, origin.z - half, Grid.SIZE, Grid.SIZE)), "sides": sides, "banks": banks})
 	if not fronted:
-		# A hole entered only from above or below -- a cellar, a secret room under the ground -- is the hill
-		# over it and nothing more: no face, no round door where no way leads out. "Underground secrets for
-		# some reason have this door in front of them" (Home of the Metal Halfling, #116250).
 		add_mesh(Smial.hill_mesh(specs, Smial.exterior_edges(specs), level),
 			Palette.shade(null, look.get("turf", Smial.TURF), 1.0, 0.0, Palette.DETAIL_NONE), "Turf")
 		turf_extent = AABB()
@@ -396,7 +361,6 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	door_at.y = 0.0
 	_front_at = door_at
 	_front_out = normal
-	# The hill is the grass of the room the hole opens onto, where that is open ground.
 	var shown: Dictionary = look.duplicate()
 	var overlay: MapOverlay = map_overlay
 	var outside: String = door_side[2] if door_side.size() > 2 else ""
@@ -408,19 +372,13 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 		var rect: Rect2 = (spec["rect"] as Rect2).grow(Smial.WALL_OUT)
 		var box := AABB(Vector3(rect.position.x, level, rect.position.y), Vector3(rect.size.x, Smial.TOP_HEIGHT, rect.size.y))
 		turf_extent = box if turf_extent.size.is_zero_approx() else turf_extent.merge(box)
-	# One of the Shire's hobbit-house models over the rooms where one suits them (the user, 2026-10-10: "Models
-	# everywhere"), off while the character is inside as the Prancing Pony's is; the built hill where none does.
 	turf_colour = shown.get("turf", Smial.TURF)
-	# A hand's house model stands in the floor of the room its door opens onto, whatever that floor is (a street's sand, its paving, a
-	# yard's earth, a stated ground_color): its apron takes that floor, never the hill's grass. The fixed green stood as a green-grey tile
-	# under every house of a village miniature (the user, 2026-11-30, at 110560 Cobblestone Street, the Grey Havens).
 	if not named_model.is_empty() and not outside.is_empty() and catalogue != null and overlay != null and catalogue.rooms.has(outside):
 		turf_colour = GroundEdges.ground_colour(catalogue, overlay, outside)
 	if (turf_open.is_empty() or not named_model.is_empty()) and build_turf_model(specs, normal, level):
 		adopt_door(catalogue, door_side)
 		return
 	for part: Array in Smial.build(specs, door_at, normal, shown, anchor_id, level):
-		# The front is seen from inside too, where it is the way out (take_off()): drawn from both faces.
 		var material: Material = part[1]
 		if str(part[2]) in FRONT_PARTS and material is ShaderMaterial:
 			material = Palette.both(material as ShaderMaterial)
@@ -524,10 +482,6 @@ func on_house_floor() -> bool:
 		return false
 	return rooms.any(func(id: String) -> bool: return catalogue.layout.house_floor(id))
 
-## The door of a hand's house model stood over its rooms (build_turf_model(); MAPEDIT.1239, the user, 2026-11-26, at 11214: "this houses door
-## does not reach on open command"): its leaf pieces hang as the door of the way it fronts, from the room outside (`door_side` [cell, side,
-## that room], entrance()) into the house, as a house on its own pad does (HouseDoor.adopt(), BuildingFront.stand_front()); the door state
-## opens, shuts and swings them (WayLid.door_leaves()), and a secret way hands none until it is found (HouseDoor.leaves_of()).
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
@@ -540,13 +494,11 @@ const TURF_MODEL: String = "TurfModel"
 ## The model a hand gave this house (a room's overlay `house_model`, a res:// .glb), "" for none: the user, 2026-10-10, of the
 ## fairy-tale cottage: "I wanted it to use in full size, for real places like alchemic shop or house" (the garden cottages).
 var named_model: String = ""
-## The building's house record (DoorLook.house_record()): {rooms, model, front}, {} where no model stands.
 var house: Dictionary = {}
 var house_inside: bool = false
 ## Whether the lid is a hole dug into its hill (Settlements.is_smial()): only then does a model stand in a turf apron (build_turf_model()).
 var dug_in: bool = false
 
-## The meshes of the model file at `path`, each [mesh, its transform in the file, its material]; [] where it is missing.
 static func file_parts(path: String) -> Array[Array]:
 	var found: Array[Array] = []
 	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
@@ -557,19 +509,11 @@ static func file_parts(path: String) -> Array[Array]:
 	root.free()
 	return SmialModel.muted(found)
 
-## The side of the top storey a smial is entered by: [cell, side, the room it opens onto], the way out
-## through a door first, then any way out to a room that is not the house's (MapBuildings.front_of()); failing both, [] for a hole
-## entered by a way up or down, which shows no door at all, and otherwise [cell, side] alone for the
-## first side of the anchor's storey with nothing of the house across it, south first -- a hole with no
-## way out anywhere must show its door somewhere. A named model's front is its house record's (DoorLook.house_record(), fact
-## house.front: the way a way leaves any storey of the whole building by, the farmhouse 13532070's on its ground floor under its loft),
-## never this lid's own pick: the bake gives the model's door to the same way (bake/model_doors.py), so no way has two doors (FIX.934).
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	var named: bool = not named_model.is_empty()
 	var best: Array = house.get("front", []) if named else MapBuildings.front_of(catalogue, rooms, cells, covered)
 	if not best.is_empty():
 		return [best[0], best[1], best[2]]
-	# With no way out a named model faces its first open side, reported (FRONT_GUESSED), never a hill with no model (FIX.851).
 	if named:
 		set_meta(FRONT_GUESSED, true)
 	if catalogue != null and not named:

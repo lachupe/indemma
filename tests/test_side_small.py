@@ -515,8 +515,6 @@ class Shipped(unittest.TestCase):
 
 
 class InsideOnly(unittest.TestCase):
-    """MAPEDIT.971: a closed side of a room a building model stands over is laid as its kit wall (not held "model") and listed in the header's
-    `inside_only` with the building's rooms; its doorway's row keeps its type, so the room hangs the bake's leaf in it (FIX.632)."""
 
     def setUp(self):
         sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
@@ -529,7 +527,7 @@ class InsideOnly(unittest.TestCase):
         import struct
         ground = tk.ground_of(lambda X, Y: np.full(X.shape, 10.0))
         world, edges = twin_map("INDOORS", True)
-        edges = [e for e in edges if e["key"] != "a:north|n:south"]      # b alone on its line (a twin's line is laid once, FIX.793 S4a)
+        edges = [e for e in edges if e["key"] != "a:north|n:south"]
         world["over"] = {"b": "building"}
         composed = sc.compose(world, edges)
         doc = {"sides": composed["sides"], "runs": composed["runs"]}
@@ -541,19 +539,16 @@ class InsideOnly(unittest.TestCase):
         raw = __import__("compression.zstd").zstd.decompress(data[1:]) if data[:1] == b"Z" else __import__("zlib").decompress(data[1:])
         head = json.loads(raw[8:8 + struct.unpack("<I", raw[4:8])[0]])
         self.assertEqual(head["inside_only"].get("b:north|"), ["b"])
-        self.assertEqual(head["model_unreached"], ["b:north|"])     # decision 9's sides laid from their words, only those with pieces
+        self.assertEqual(head["model_unreached"], ["b:north|"])
 
     def test_inside_only_lists_only_sides_with_pieces(self):
         from bake import side_frames as sf
         parts = [("", 0, {"inside": {"k:north|": ["k"], "gone:north|": ["gone"]}})]
-        self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})       # only a side with pieces is listed
+        self.assertEqual(sf.inside_only(parts, {"k:north|"}), {"k:north|": ["k"]})
 
     def test_a_kit_wall_is_listed_with_its_whole_buildings_rooms(self):
-        # FIX.653 (the user, 2026-11-25, in A Dusty Hallway 6165 of a house miniature: "Miniature draws rooms only for the room the char is
-        # standing in"): the model is off from any room of the building, so each of its walls shows from every room of it, never by the
-        # room the body is in; a room under another model, or none, is not joined (FIX.768: the building is the house record's, side_small.building_of())
         inside = {"w:west|": ["w"], "e:east|": ["e"], "up:north|": ["up"], "hut:north|": ["hut"], "w:east|e:west": ["e", "w"]}
-        houses = [{"rooms": ["e", "up", "w"], "model": "h.glb"}, {"rooms": ["hut"], "model": "t.glb"}]      # edges.json.gz `houses`
+        houses = [{"rooms": ["e", "up", "w"], "model": "h.glb"}, {"rooms": ["hut"], "model": "t.glb"}]
         whole = sm.whole_buildings(inside, sm.building_of(houses))
         for key in ("w:west|", "e:east|", "up:north|", "w:east|e:west"):
             self.assertEqual(whole[key], ["e", "up", "w"], key)

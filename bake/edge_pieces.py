@@ -68,8 +68,6 @@ def _face(face, K):
 
 
 def split(table, keys):
-    """{(kind, key): value} of the table (the module's kinds). Raises NoRoomKey for an id with no room key, ValueError for a table
-    that is not the edge step's (a section missing or unknown, two edges on one key, a side row of no edge)."""
     if set(table) != set(SECTIONS):
         raise ValueError("edge table: sections %s, expected %s" % (sorted(table), sorted(SECTIONS)))
     K = _key_of(keys)
@@ -110,7 +108,6 @@ def split(table, keys):
 
 
 def table_of(pieces, keys):
-    """The table (a dict) from its pieces: the inverse of split()."""
     one_room_a_key(keys)
     ids = {k: str(i) for i, k in keys.items()}
 

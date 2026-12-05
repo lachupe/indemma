@@ -48,7 +48,6 @@ def model_face(front_side, side):
 
 
 class Faces:
-    """The per-face model answers of one world: built once over the edge table (`edge_table` its `models`, `houses` and `edges`)."""
 
     def __init__(self, edge_table):
         self.models = {str(k): v for k, v in (edge_table.get("models") or {}).items() if v}
@@ -56,10 +55,6 @@ class Faces:
         self.house = {str(r): h for h in edge_table.get("houses") or [] for r in h["rooms"]}
 
     def of(self, key, face):
-        """{file, face, leaf} of the model whose wall way `key`'s `face` ({room, dir}) stands in: the house model over the face's room
-        (the way leaves the house there), else the one over the far face's room (the way enters it), else the way's portal model (its
-        front); the house's model, and its face from the house record's front; `leaf` the table's own leaf on that face (own_leaf()).
-        None where no model is known."""
         room, side = str(face.get("room", "")), str(face.get("dir", ""))
         e = self.by_key.get(key) or {}
         other = e.get("b") if e.get("a") == room else e.get("a")
@@ -68,13 +63,13 @@ class Faces:
             if r in self.models and house and s in SIDES:
                 front = house.get("front") or {}
                 if r == room and other in house["rooms"]:
-                    named = "inside"        # a way between two rooms of one house: inside the model, no face of it
+                    named = "inside"
                 elif not front:
-                    named = ""              # no way leads out of the house on a side: the model's front is no way's
+                    named = ""
                 elif (r, s) == (front["room"], front["dir"]):
                     named = "front"
                 elif s == front["dir"]:
-                    named = "side"          # the front wall, another room's stretch of it: not the door
+                    named = "side"
                 else:
                     named = model_face(front["dir"], s)
                 return {"file": house["model"], "face": named, "leaf": own_leaf(house["model"], named)}
