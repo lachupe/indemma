@@ -4183,9 +4183,13 @@
     "bake/side_pieces.py",
     "bake/steps/bake_edges.gd",
     "bake/way_records.py",
+    "src/runtime/rooms/cave_kit.gd",
     "src/runtime/rooms/door_arch.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/room_arches.gd",
     "src/runtime/rooms/wall_pieces.gd",
+    "src/runtime/rooms/way_lid.gd",
     "src/runtime/rooms/way_looks/way_looks.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/shared/rooms/kit_face.gd",
@@ -4225,7 +4229,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) or the piece's own measured opening (WayLid.shut_clear())"
+     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) carried through the piece's place by WayLid.shut_clear(), never measured again (slice 5, F5)"
     },
     {
      "pattern": "^[^#]*[\"']leaf_size[\"']",
@@ -4249,6 +4253,48 @@
      ],
      "known": [],
      "removed_by": "FIX.922 review F1: WallPieces.MODELS kept its own list of the looks whose doorway is a model and went out of step with WayOpening.LOOK_MODELS (the Cloak Room's rough gate sized as the built one); WayOpening.LOOK_MODELS is the one list, WallPieces.model() reads WayOpening.look_gate()"
+    },
+    {
+     "pattern": "^[^#]*seed_of\\([^)]*[\"']doorway[\"']",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F4): bake/side_kits.py door_mesh() picked a ruin's doorway variant by seed after KitFace.doorway() wrote the opening of the base file (a slit round the leaf); doorway() chooses the variant (WallKitRule.variant() by the edge) and the file it writes is the one drawn"
+    },
+    {
+     "pattern": "^[^#]*WallKitRule\\.variant\\([^)]*\"gate",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F4): a doorway's variant is KitFace.doorway()'s choice alone; the room's builders draw the record's file (CaveKit.doorway_mesh())"
+    },
+    {
+     "pattern": "^[^#]*CaveKit\\.opening\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F5): WayLid.shut_clear() and PortalIcon measured a doorway's opening again at run time (rays), a second measurer beside WayOpening; both read WayOpening, CaveKit.opening() stays the tests' check of the table"
+    },
+    {
+     "pattern": "^[^#]*\\bLOOK_GATE\\s*=\\s*\\{",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F1b): bake/side_kits.py kept its own table of the looks' doorway sizes keyed by the modelled look (a copy of WayOpening.LOOK_MODELS); the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file()) and the stage measures that"
     }
    ],
    "guards": [

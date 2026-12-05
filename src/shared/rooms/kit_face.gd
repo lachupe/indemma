@@ -376,10 +376,18 @@ static func doorway(record: Dictionary) -> Dictionary:
 		return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}      # no piece is the side's answer: a bare gap, never a pack's
 	# "client": the room builds the doorway itself (it swaps its own shut and open meshes); its file is still this answer's.
 	var named: String = "client" if piece == "gate" and not mouth and bool(open_arch["own"]) and not WallKitRule.hangs_leaf(str(open_arch["kit"])) else piece
+	# FIX.922 F4 (slice 5): a kit that draws its doorway with one of several files (a ruin's cracked one, the defiled one: WallKitRule.variant(),
+	# by the edge) has it chosen HERE, before the opening is written, so the opening is of the file that stands; bake/side_kits.py door_mesh()
+	# draws the file as given (its own pick by seed, after the opening, left a slit: dwarven_defiled/gate 1.6 x 3.2 against dwarven/gate 1.5 x 3.05).
+	var file: String = str(stands["file"])
+	if bool(stands["own"]):
+		var varied: String = WallKitRule.variant(str(stands["kit"]), str(stands["piece"]), str(record.get("key", "")))
+		if not varied.is_empty() and varied != WallKitRule.PLAIN:
+			file = (WallKitRule.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
 	# FIX.922: the opening the piece cuts (WayOpening.of(), measured on its model), written once here beside it: the way's window, its
 	# leaf's size and shape are read from it (WaySides.row()), never chosen again.
-	return {"piece": named, "file": str(stands["file"]), "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
-		"of": str(stands["piece"]), "opening": WayOpening.of(str(stands["file"]))}
+	return {"piece": named, "file": file, "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
+		"of": str(stands["piece"]), "opening": WayOpening.of(file), "drawn": WayOpening.drawn_file(file)}
 
 ## FIX.922 review F3: the edge records whose doorway names a piece's file and no measured opening (WayOpening.of() knows none): one line
 ## each, naming the file. The edge bake stops on them (bake/steps/bake_edges.gd), so a piece the table lacks is a red, never a leaf sized

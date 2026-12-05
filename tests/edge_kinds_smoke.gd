@@ -365,7 +365,17 @@ func kit_doorways() -> void:
 	var rock_mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})
 	check_eq(CaveKit.way_source(rock_mouth), {"piece": "gate_rock", "family": "natural", "kit": ""}, "w7a: a cave mouth's piece is the cave kit's")
 	var orc_mouth: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "narrows": true, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish"})
-	check_eq(CaveKit.way_source(orc_mouth), {"piece": "gate", "family": "natural", "kit": "orcish"}, "w7a: an orcs' mouth is their own doorway")
+	check_eq(CaveKit.way_source(orc_mouth), {"piece": "gate", "family": "natural", "kit": "orcish", "file": "wallkits/orcish/gate"}, "w7a: an orcs' mouth is their own doorway")
+	# FIX.922 F4: a ruin's doorway variant is chosen by doorway() before the opening is written, so the opening is the file's that stands.
+	var ruin: Dictionary = {"cause": "building", "family": "worked", "kit": "dwarven_ruined", "look": "", "roofed": true}
+	var ruin_files: Dictionary = {}
+	for n: int in range(40):
+		var ruined: Dictionary = KitFace.doorway({"key": "%d:east|%d:west" % [n, n + 1], "kind": EdgeWay.OPENING, "door": door, "kit_a": ruin,
+			"kit_b": ruin, "side_kit": "dwarven_ruined"})
+		ruin_files[str(ruined.get("file", ""))] = true
+		check_eq(ruined.get("opening"), WayOpening.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
+	check(ruin_files.has("wallkits/dwarven/gate") and ruin_files.has("wallkits/dwarven/gate-ruined"),
+		"F4: a ruined hall's doorways are whole or cracked, each by its edge: %s" % [ruin_files.keys()])
 	check_eq(CaveKit.way_source(KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": bare, "kit_b": bare, "side_kit": ""})), {},
 		"w7a: a worked face with no kit, no look and no stated dungeon: the room builds a bare gap, no pack's arch")
 	check_eq(CaveKit.way_source(looked), {"piece": "gate", "family": "worked", "kit": ""}, "w7a: a look's doorway is the family's arch, dressed in the look")
@@ -373,7 +383,7 @@ func kit_doorways() -> void:
 	# else the cave kit's rock with a hole; the side's own door and prop are not the climbing way's.
 	var climb: Dictionary = KitFace.climb_doorway({"kind": EdgeWay.CLOSED, "kit_a": orcs, "kit_b": orcs, "side_kit": "orcish",
 		"doorway_prop": {"kind": "archway"}})
-	check_eq(CaveKit.way_source(climb), {"piece": "gate", "family": "natural", "kit": "orcish"}, "r8a: a way climbing an orcs' wall: their doorway")
+	check_eq(CaveKit.way_source(climb), {"piece": "gate", "family": "natural", "kit": "orcish", "file": "wallkits/orcish/gate"}, "r8a: a way climbing an orcs' wall: their doorway")
 	check_eq(CaveKit.way_source(KitFace.climb_doorway({"kind": EdgeWay.CLOSED, "kit_a": cave, "kit_b": cave, "side_kit": "cut_rock"})),
 		{"piece": "gate_rock", "family": "natural", "kit": ""}, "r8a: a way climbing a rock kit's wall with no doorway: the cave kit's mouth")
 	check_eq(KitFace.climb_doorway({"kind": EdgeWay.CLOSED}), {}, "r8a: a side with no kit facts has no climbing doorway")
