@@ -207,7 +207,6 @@ func stands(id: String) -> bool:
 	var record: Dictionary = catalogue.layout.space(space)
 	return LayoutPlacement.legend_house(record) and SpaceEntries.front_into(record) == id
 
-## The building a room belongs to, or "" when it is not in one.
 func key_of(id: String) -> String:
 	if not catalogue.drawn(id):
 		return ""
@@ -220,11 +219,6 @@ func key_of(id: String) -> String:
 	var found: Array[String] = []
 	var queue: Array[String] = [id]
 	var seen: Dictionary[String, bool] = {id: true}
-	# A building is grouped within one frame (MapLayout): a house drawn as a local space of its own is
-	# not part of the building next door in the town, though a door joins them. A miniature's rooms are
-	# rectangles of the frame round it (MapLayout.realise()), but its lids stand in its own frame
-	# (LocalSpaceRoot): grouped by the space that holds them (R3). A group's rooms are the frame's own (R4),
-	# grouped with it: space_of() is the space or the world round the group.
 	var frame: StringName = catalogue.layout.space_of(id)
 	while not queue.is_empty():
 		var room: String = queue.pop_front()
@@ -236,17 +230,9 @@ func key_of(id: String) -> String:
 				if seen.has(target):
 					continue
 				seen[target] = true
-				# A room up a tree is no room of a building, reached from one or not (its tree grew up through the lid
-				# of the web tunnels it opens off, 106307, once the lid came at every size).
 				if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
 						and not RoomFacts.stands_aloft(catalogue, overlay, target):
 					queue.append(target)
-	# Every roofed group has its lid, whatever its size (the user, 2026-10-15, on the walls pass's question: "roof every
-	# roofed group whatever its size when seen from outside, the roof coming off when the character is inside it";
-	# WindowRoofs.update_roofs() takes it off): the Last Homely House, the Black Square's fortress, the rooms behind
-	# rooms in an instance. Until then a group past `house_max_rooms` (8) or with no way out under the open sky had none.
-	# But a group in rock (under_rock()): a house off a dwarven hall, the rooms of a catacomb.
-	# Nor a group with a room of its own under rock (sunk()), nor a town's streets (streets()), nor a ruin (ruined(), FIX.652).
 	if streets(found) and not sunk(found) and not under_rock(found):
 		for room: String in found:
 			_keys[room] = ""
