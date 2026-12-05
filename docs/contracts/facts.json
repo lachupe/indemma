@@ -3620,6 +3620,24 @@
    "state": "settled"
   },
   {
+   "id": "start.batch_through",
+   "sees": "when a warm-up batch's pipelines are through and the next batch may go: every worker thread broken off once since the marker on a start proven warm, no long run for CLEAR_MS on a cold one",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/shader_warmup.gd:_compiles_through",
+   "record": "the warm-up summary's pace (batches, bound, marker, quiet, paused)",
+   "readers": [
+    "src/runtime/render/shader_warmup.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/shader_warmup_smoke.gd"
+   ],
+   "drawn_check": "tests/shader_warmup_smoke.gd (WorkerClock.through(): an idle pool is through within looks; a held worker keeps it false; true once the run ends)",
+   "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
    "id": "memory.room_budget",
    "sees": "how many rooms the game keeps built: the game's share of the RAM less what the rest of the game holds, floored, under the ceiling and the available-memory rules; the game's own swap counts as low water (ADR 0244)",
    "stage": "game runtime",
