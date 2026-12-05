@@ -110,16 +110,17 @@ class WindowPieces(unittest.TestCase):
 
     def run_with(self, store, rooms_edit=None):
         from bake import surface_bake as sb
-        from bake import water_pieces as wp
         orig = wb.water_reaches
         seen = {}
 
-        def wrapped(C, h, say=print):
-            d = wp.water_pieces(C, store)
-            out = orig(C, h, say)
+        def wrapped(C, h, say=print, pieces=None):
+            from bake.surface_pieces import Pieces
+            own = Pieces(store)
+            out = orig(C, h, say, pieces=own)
             seen["solved"] = len(C.solved_water)
             seen["windows"] = len(out["windows"])
-            seen["lines"] = wp.put_water_pieces(C, d, out["records"], out["windows"], lambda m: None)
+            seen["lines"] = out["change_log"]
+            own.done()
             return out
         wb.water_reaches = wrapped
         try:
@@ -197,3 +198,21 @@ class FlipCensus(unittest.TestCase):
                     if not same:
                         self.assertLessEqual(min(r["slack"].values(), default=0.0), 2 * step,
                                              "reach %s changed under one step on %s with no near tie: %s" % (key, i, r["slack"]))
+
+
+class LineFieldParts(unittest.TestCase):
+    """water_bake.LineField: a window's field from the samples that reach it equals the whole map's field over that window."""
+
+    def test_window_equals_whole(self):
+        import numpy as np
+        from bake import surface_bake as sb
+        C = sb.constraints(made_up(), 1, lambda m: None, "surface")
+        h = np.zeros((C.rows, C.columns), np.float32)
+        P = wb.plan(C, h, lambda m: None)
+        whole = wb.LineField(P["seeds"], C.columns, C.rows, whole=True)
+        part = wb.LineField(P["seeds"], C.columns, C.rows, whole=False)
+        for win in ((0, C.rows, 0, C.columns), (10, 60, 20, 90), (30, 31, 40, 80)):
+            a, b = whole.window(win), part.window(win)
+            for x, y in zip(a, b):
+                self.assertTrue(np.array_equal(x, y), win)
+        self.assertGreater(len(whole.window((0, C.rows, 0, C.columns))[0]), 0)

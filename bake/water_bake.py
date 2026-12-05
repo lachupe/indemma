@@ -1156,45 +1156,47 @@ def protected_digest(C, win, rooms, docks, memo=None):
     courses near it (raster_plates()), and per plate and corridor end what decides its part (a room of water, a dock, a bridge, afloat,
     a named fall). `memo` {(kind, index): digest} keeps each object's hash for the run (an object lies in several windows)."""
     import hashlib
+    from bake.surface_pieces import Hasher
     from bake.surface_tile import _value_bytes
+    memo = {} if memo is None else memo
     idx = S.objects_for_window(C, win)
     B, wet, _ = S.window_B(C, *win)
     y0, y1, x0, x1 = win
-    d = hashlib.sha256()
-
-    def put(chunk):
-        d.update(b"%d\0" % len(chunk))
-        d.update(chunk)
-    put(repr(tuple(int(v) for v in win)).encode())
-    for array in (B, wet):
-        put(b"none" if array is None else array.dtype.str.encode() + repr(array.shape).encode() + np.ascontiguousarray(array).tobytes())
+    d = Hasher("protected", tuple(int(v) for v in win))
+    put = d.chunk
+    d.array(B)
+    d.array(wet)
     for kind in ("plates", "corridors", "cuts"):
         objects = getattr(C, kind)
         put(kind.encode())
         for k in idx[kind]:
-            if memo is None:
-                put(_value_bytes(objects[k]))
-                continue
             got = memo.get((kind, k))
             if got is None:
                 got = memo[(kind, k)] = hashlib.sha256(_value_bytes(objects[k])).digest()
             put(got)
+
+    def floats(rid):
+        got = memo.get(("afloat", rid))
+        if got is None:
+            got = memo[("afloat", rid)] = bool(afloat(C, C.plate_by_id[rid], rooms)) if rid in C.plate_by_id else False
+        return got
     flags = []
     for k in idx["plates"]:
         p = C.plates[k]
-        flags.append((p["id"], p["id"] in rooms, p["id"] in docks, p["id"] in C.bridges, bool(afloat(C, p, rooms))))
+        flags.append((p["id"], p["id"] in rooms, p["id"] in docks, p["id"] in C.bridges, floats(p["id"])))
     for k in idx["corridors"]:
         c = C.corridors[k]
         a, b = c["a"], c["b"]
         flags.append((a, b, a in rooms, b in rooms, a in docks, b in docks, a in C.bridges, b in C.bridges,
-                      bool(_named_fall(rooms, a, b)) if a in rooms and b in rooms else False,
-                      bool(afloat(C, C.plate_by_id[a], rooms)) if a in C.plate_by_id else False,
-                      bool(afloat(C, C.plate_by_id[b], rooms)) if b in C.plate_by_id else False))
+                      bool(_named_fall(rooms, a, b)) if a in rooms and b in rooms else False, floats(a), floats(b)))
     put(repr(flags).encode())
     if idx["plates"]:
-        rivers = [rv for rv in (getattr(C, "rivers", None) or ())
-                  if not (rv["bbox"][2] < x0 - 4 or rv["bbox"][0] > x1 + 3 or rv["bbox"][3] < y0 - 4 or rv["bbox"][1] > y1 + 3)]
-        put(_value_bytes(rivers))
+        for n, rv in enumerate(getattr(C, "rivers", None) or ()):
+            if not (rv["bbox"][2] < x0 - 4 or rv["bbox"][0] > x1 + 3 or rv["bbox"][3] < y0 - 4 or rv["bbox"][1] > y1 + 3):
+                got = memo.get(("river", n))
+                if got is None:
+                    got = memo[("river", n)] = hashlib.sha256(_value_bytes(rv)).digest()
+                put(got)
     return d.hexdigest()
 
 
@@ -1254,20 +1256,9 @@ def lake_field(body, win):
     return sd.astype(np.float32)
 
 
-def water_reaches(C, h, say=print):
-    """The water stage, in place on h (float32 rows x columns). Returns {"runs" (int32 n x 4), "document" (water.json), "label"}."""
-    rows, columns = h.shape
-    P = plan(C, h, say)
-    rooms, reaches, reach_of, seeds, bodies, docks = P["rooms"], P["reaches"], P["reach_of"], P["seeds"], P["bodies"], P["docks"]
-    if not reaches:
-        C.solved_water = {} if getattr(C, "kept_water", None) is not None else None
-        return {"runs": np.zeros((0, 4), np.int32), "document": {"schema": 1, "reaches": [], "steps": [], "rooms": {}}, "records": {}, "windows": []}
-    levels = np.array([r["level"] for r in reaches], np.float32)
-    kinds = [r["kind"] for r in reaches]
-    # the marshes' water shares from their words (FEAT.93)
-    marsh_shares = {str(i): v["share"] for i, v in marsh.listing(C.rooms).items()}
-    bed_most = np.array([BED_MOST[k] for k in kinds], np.float32)
-    pid, score, reach, hwv = nearest_shapes(seeds, columns, rows)
+def _field_arrays(pid, score, reach, hwv, columns):
+    """The river lines' field at the points nearest_shapes() gave: (pid, pi, pj, sd_line, core_line, reach). Each point's own arithmetic
+    (the banks' wander by its place, less on a narrow line; the line's middle always water), so any part of the map gives the same values."""
     pj, pi = pid // columns, pid % columns
     # the banks' wander (two scales), less on a narrow line
     wander = ((mountain_noise(pi / 11.0 + 9.0, pj / 11.0 + 52.0) - 0.5) * 2 * BANK_NOISE0
@@ -1279,7 +1270,107 @@ def water_reaches(C, h, say=print):
     core_line = score <= -CORE_SHARE * hwv
     # the line's middle is always water, whatever the wander
     sd_line = np.where(core_line, np.minimum(score - wander, -0.1), score - wander).astype(np.float32)
-    occupied = set(zip((pj[sd_line < 0] // WIN).tolist(), (pi[sd_line < 0] // WIN).tolist()))
+    return pid, pi, pj, sd_line, core_line, reach
+
+
+class LineField:
+    """The river lines' nearest-shape field (nearest_shapes(), _field_arrays()), the whole map's at once (`whole`) or a window's from the
+    samples that reach it alone (near(): every sample within its band, its half width and the warp of the window, in the samples' order, so
+    a tie between two samples falls as over the whole map): the same values either way (FEAT.517 water: a change solves its windows only)."""
+
+    def __init__(self, seeds, columns, rows, whole):
+        self.seeds, self.columns, self.rows = seeds, columns, rows
+        hw_most = float(seeds["hw"].max()) if len(seeds["x"]) else 0.0
+        band = BANK_BAND + BANK_NOISE0 + BANK_NOISE + BANK_NOISE2 + BANK_NOISE3
+        self.pad = int(math.ceil((band + hw_most) / UNIT + 2 * WARP)) + 2
+        self.whole = _field_arrays(*nearest_shapes(seeds, columns, rows), columns) if whole else None
+
+    def near(self, win):
+        """The samples (indices, in order) whose field can reach the rect `win` (y0, y1, x0, x1)."""
+        y0, y1, x0, x1 = win
+        x, y = self.seeds["x"], self.seeds["y"]
+        return np.nonzero((x >= x0 - self.pad) & (x < x1 + self.pad) & (y >= y0 - self.pad) & (y < y1 + self.pad))[0]
+
+    def window(self, win):
+        """(ii, jj, sd_line, core_line, reach) of the points of the rect `win` near a line, in the whole map's point order."""
+        y0, y1, x0, x1 = win
+        if self.whole is not None:
+            pid, pi, pj, sd, core, reach = self.whole
+            a, b = np.searchsorted(pid, y0 * self.columns), np.searchsorted(pid, y1 * self.columns)
+            ii, jj = pi[a:b], pj[a:b]
+            m = (ii >= x0) & (ii < x1)
+            return ii[m], jj[m], sd[a:b][m], core[a:b][m], reach[a:b][m]
+        sub = self.near(win)
+        pid, score, reach, hwv = nearest_shapes({k: v[sub] for k, v in self.seeds.items()}, self.columns, self.rows)
+        pj, pi = pid // self.columns, pid % self.columns
+        m = (pj >= y0) & (pj < y1) & (pi >= x0) & (pi < x1)
+        pid, pi, pj, sd, core, reach = _field_arrays(pid[m], score[m], reach[m], hwv[m], self.columns)
+        return pi, pj, sd, core, reach
+
+    def candidates(self):
+        """The windows (ty, tx) a sample's field reaches (a superset of those whose core holds line water)."""
+        x, y = self.seeds["x"], self.seeds["y"]
+        out = set()
+        for a0, a1, b0, b1 in zip(((y - self.pad) // WIN).astype(int).tolist(), ((y + self.pad) // WIN).astype(int).tolist(),
+                                  ((x - self.pad) // WIN).astype(int).tolist(), ((x + self.pad) // WIN).astype(int).tolist()):
+            for ty in range(max(a0, 0), a1 + 1):
+                for tx in range(max(b0, 0), b1 + 1):
+                    out.add((ty, tx))
+        return out
+
+
+def line_windows(lines, rows, columns, pieces, say):
+    """The windows whose core holds a point of a river line's water (sd_line < 0): the whole map's field's, or with pieces (kind
+    water_lines) each candidate window's flag read back where the samples reaching its core hash the same, else computed from them."""
+    if pieces is None:
+        pid, pi, pj, sd, _core, _reach = lines.whole
+        return set(zip((pj[sd < 0] // WIN).tolist(), (pi[sd < 0] // WIN).tolist()))
+    from bake import water_pieces as wp
+    kept = pieces.kept(wp.KIND_LINES)
+    code = wp.code_of("bake.water_bake")
+    out, solved = set(), 0
+    for ty, tx in sorted(lines.candidates()):
+        core = (ty * WIN, min((ty + 1) * WIN, rows), tx * WIN, min((tx + 1) * WIN, columns))
+        if core[0] >= core[1] or core[2] >= core[3]:
+            continue
+        sub = lines.near(core)
+        d = wp.Hasher(wp.VERSION, code, "lines", core)
+        for name in ("x", "y", "hw"):
+            d.array(lines.seeds[name][sub])
+        digest = d.hexdigest()
+        key = wp.window_key(ty, tx)
+        got = wp.unwrap(kept.get(key), digest)
+        if got is None:
+            solved += 1
+            got = b"1" if (lines.window(core)[2] < 0).any() else b"0"
+        pieces.put(wp.KIND_LINES, key, wp.wrap(digest, got))
+        if got == b"1":
+            out.add((ty, tx))
+    say("  water: line windows %d, %d computed, %d read back" % (len(out), solved, len(lines.candidates()) - solved))
+    return out
+
+
+def water_reaches(C, h, say=print, pieces=None):
+    """The water stage, in place on h (float32 rows x columns). Returns {"runs" (int32 n x 4), "document" (water.json), "label", "records"
+    (the reach records by key), "windows", "change_log"}. `pieces` (bake/surface_pieces.Pieces): the windows, line flags and reach records
+    as pieces of the store (bake/water_pieces.py), read back where their inputs hash the same; None: everything computed."""
+    rows, columns = h.shape
+    P = plan(C, h, say)
+    rooms, reaches, reach_of, seeds, bodies, docks = P["rooms"], P["reaches"], P["reach_of"], P["seeds"], P["bodies"], P["docks"]
+    if not reaches:
+        C.solved_water = {} if pieces is not None else None
+        return {"runs": np.zeros((0, 4), np.int32), "document": {"schema": 1, "reaches": [], "steps": [], "rooms": {}}, "records": {}, "windows": [],
+                "change_log": []}
+    levels = np.array([r["level"] for r in reaches], np.float32)
+    kinds = [r["kind"] for r in reaches]
+    # the marshes' water shares from their words (FEAT.93)
+    marsh_shares = {str(i): v["share"] for i, v in marsh.listing(C.rooms).items()}
+    bed_most = np.array([BED_MOST[k] for k in kinds], np.float32)
+    from bake import water_pieces as wp
+    kept = pieces.kept(wp.KIND_WINDOW) if pieces is not None else None
+    # the river lines' field: the whole map's at once without pieces or on an empty store, else each solved window's from its samples
+    lines = LineField(seeds, columns, rows, whole=not kept)
+    occupied = line_windows(lines, rows, columns, pieces, say)
     for b in bodies:
         i0, j0, i1, j1 = b["bbox"]
         for ty in range(max(int(j0) // WIN, 0), int(j1) // WIN + 1):
@@ -1301,15 +1392,14 @@ def water_reaches(C, h, say=print):
     wins = {(ty, tx): (max(ty * WIN - MARGIN, 0), min((ty + 1) * WIN + MARGIN, rows), max(tx * WIN - MARGIN, 0), min((tx + 1) * WIN + MARGIN, columns))
             for ty, tx in sorted(occupied)}
     # (protected_window() reads no array of this stage: every window's ahead, over the workers)
-    kept = getattr(C, "kept_water", None)       # FEAT.517: {window key: piece bytes} (water_pieces()); None: every window solved, no pieces
     if kept:
         # with pieces, a window's protected points are hashed by what they read (protected_digest()) and rastered only where it is solved
         protected = {}
     else:
         protected = dict(zip(wins.values(), S.ctx.pmap_shared(_protected_of, wins.values(), S.ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
-    C.solved_water = {} if kept is not None else None
-    inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, pid, pi, pj, sd_line, core_line, reach, rect_rooms, other_rects,
-                             rimmed_rects, columns, MARGIN, marsh.BLEND, S.pt_of) if kept is not None else None
+    C.solved_water = {} if pieces is not None else None
+    inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, lines, rect_rooms, other_rects, rimmed_rects, columns, MARGIN,
+                             marsh.BLEND, S.pt_of) if kept is not None else None
     read_back = 0
     memo = {}
 
@@ -1323,15 +1413,12 @@ def water_reaches(C, h, say=print):
         kw = np.full((H, W), -1, np.int64)
         corew = np.zeros((H, W), bool)
         line_core = corew
-        a, b = np.searchsorted(pid, y0 * columns), np.searchsorted(pid, y1 * columns)
-        if b > a:
-            sel = slice(a, b)
-            ii, jj = pi[sel], pj[sel]
-            inwin = (ii >= x0) & (ii < x1)
-            ii, jj = ii[inwin] - x0, jj[inwin] - y0
-            sdw[jj, ii] = sd_line[sel][inwin]
-            kw[jj, ii] = reach[sel][inwin]
-            corew[jj, ii] = core_line[sel][inwin]
+        ii, jj, sd_w, core_w, reach_w = lines.window(win)
+        if len(ii):
+            ii, jj = ii - x0, jj - y0
+            sdw[jj, ii] = sd_w
+            kw[jj, ii] = reach_w
+            corew[jj, ii] = core_w
         # (a river line's own middle: the water's even on a walk)
         line_core = corew.copy()
         Jl, Il = np.meshgrid(np.arange(y0, y1), np.arange(x0, x1), indexing="ij")
@@ -1556,13 +1643,14 @@ def water_reaches(C, h, say=print):
     for (ty, tx), win in wins.items():
         digest = inputs_of.digest(ty, tx, win, h, protected_digest(C, win, rooms, docks, memo)) if kept is not None else None
         if digest is not None:
-            got = decode_window(kept.get(window_key(ty, tx)), digest, win)
+            got = decode_window(wp.unwrap(kept.get(window_key(ty, tx)), digest), win)
             if got is not None:
                 out, st, ms = got[0], got[1], got[2]
                 if out is not None:
                     out = (out[0], inputs_of.handles(out[1], out[3]), out[2])
                 protected.pop(win, None)
                 read_back += 1
+                pieces.live_key(wp.KIND_WINDOW, window_key(ty, tx))
         if digest is None or got is None:
             before = collections.Counter(stats)
             ms = collections.defaultdict(collections.Counter)
@@ -1571,7 +1659,8 @@ def water_reaches(C, h, say=print):
             out = solve_window(ty, tx, win, ms)
             st = {k: v - before.get(k, 0) for k, v in stats.items() if k not in before or v != before[k]}
             if digest is not None:
-                C.solved_water[window_key(ty, tx)] = encode_window(digest, win, out, st, ms, [r["key"] for r in reaches])
+                C.solved_water[window_key(ty, tx)] = 1
+                pieces.put(wp.KIND_WINDOW, window_key(ty, tx), wp.wrap(digest, encode_window(win, out, st, ms, [r["key"] for r in reaches])))
         else:
             for k_, v_ in st.items():
                 stats[k_] += v_
@@ -1587,10 +1676,12 @@ def water_reaches(C, h, say=print):
     if kept is not None:
         say("  water: %d of %d windows solved, %d read back as pieces" % (len(wins) - read_back, len(wins), read_back))
     records = {r["key"]: reach_record(r) for r in reaches}
-    final, reaches, reach_of, levels, mapping = merge_levels(final, reaches, reach_of, levels)
+    change_log = wp.put_records(pieces, records) if pieces is not None else []
+    cores = Cores(wins, rows, columns)
+    final, reaches, reach_of, levels, mapping = merge_levels(final, reaches, reach_of, levels, cores)
     P["seed_reach"] = mapping[seeds["reach"] + 1] - 1
-    sills = find_steps(final, levels)
-    doc = documents(C, h, final, reaches, reach_of, levels, P["courses"], stats, say, sills, P, docks)
+    sills = find_steps(final, levels, cores)
+    doc = documents(C, h, final, reaches, reach_of, levels, P["courses"], stats, say, sills, P, docks, cores)
     # per marsh room, its rect's points left water after each of the shape's steps (marsh.guard(); the 57 marsh reaches of 0 points, 2026-11-12)
     doc["marsh_steps"] = {rid: dict(sorted(c.items())) for rid, c in sorted(marsh_steps.items(), key=lambda kv: int(kv[0]))}
     stats["sheet_bed_lowered"] = water_verdict.sheet_beds(h, final, doc)
@@ -1616,33 +1707,46 @@ def water_reaches(C, h, say=print):
     say("  water: %d reaches, %d points, %d carved, %d levee points, %d bank points of other rooms under the water, %d steps (%s), checks %s" % (
         len(reaches), int((final > 0).sum()), stats["carved"], stats["levee"], stats["bank_sunk"], len(doc["steps"]),
         dict(collections.Counter(s["kind"] for s in doc["steps"])), json.dumps(doc["checks"])))
-    return {"runs": runs, "document": doc, "label": final, "records": records, "windows": [window_key(ty, tx) for ty, tx in wins]}
+    return {"runs": runs, "document": doc, "label": final, "records": records, "windows": [window_key(ty, tx) for ty, tx in wins], "change_log": change_log}
 
 
-def _bands(rows, step=512):
-    """Bands of rows: (first own row, end of own rows, first row read) with one row read either side."""
-    for j0 in range(0, rows, step):
-        yield j0, min(j0 + step, rows), max(j0 - 1, 0)
+class Cores:
+    """The windows' cores the water pass wrote (WIN points square on the grid's own lattice; every water point lies in one): the passes after
+    the windows read them, each with a halo, never the whole map (FEAT.517 water: their cost follows the water, not the map). Each
+    pair or neighbour of points is read once, from the core of its first point (or of its second where the first lies in no core)."""
+
+    def __init__(self, keys, rows, columns):
+        self.keys, self.rows, self.columns = set(keys), rows, columns
+
+    def rects(self):
+        for ty, tx in sorted(self.keys):
+            a0, a1, b0, b1 = ty * WIN, min((ty + 1) * WIN, self.rows), tx * WIN, min((tx + 1) * WIN, self.columns)
+            if a0 < a1 and b0 < b1:
+                yield ty, tx, a0, a1, b0, b1
+
+    def has(self, j, i):
+        return 0 <= j < self.rows and 0 <= i < self.columns and (j // WIN, i // WIN) in self.keys
+
+    def block(self, arr, a0, a1, b0, b1, fill, halo=1):
+        """arr[a0 - halo:a1 + halo, b0 - halo:b1 + halo], `fill` beyond the grid."""
+        out = np.full((a1 - a0 + 2 * halo, b1 - b0 + 2 * halo), fill, arr.dtype)
+        ya, yb, xa, xb = max(a0 - halo, 0), min(a1 + halo, self.rows), max(b0 - halo, 0), min(b1 + halo, self.columns)
+        out[ya - a0 + halo:yb - a0 + halo, xa - b0 + halo:xb - b0 + halo] = arr[ya:yb, xa:xb]
+        return out
 
 
-def _pairs(a, dy, dx):
-    """The label grid beside itself at offset (dy >= 0, dx): two equal views p, q (q the neighbour of p)."""
-    H, W = a.shape
-    xl, xh = max(0, -dx), W - max(0, dx)
-    return a[:H - dy, xl:xh], a[dy:, xl + dx:xh + dx]
-
-
-def merge_levels(final, reaches, reach_of, levels):
+def merge_levels(final, reaches, reach_of, levels, cores):
     """Reaches side by side at one level are one (two sheets at one height would be drawn over each other). `final` holds this run's
     working handles (index + 1 into `reaches`); the merged reach takes its members' least key (key_order()), and its number is
     number_reaches()'s: nothing here or after reads a handle's place as a number. Returns (final in numbers, reaches in number order, reach_of
     {room: number - 1}, levels, mapping handle -> number)."""
-    rows, columns = final.shape
     union = UnionFind()
-    for j0, j1, r0 in _bands(rows):
-        a = final[r0:min(j1 + 1, rows)]
+    for _ty, _tx, a0, a1, b0, b1 in cores.rects():
+        B = cores.block(final, a0, a1, b0, b1, 0)
+        H, W = a1 - a0, b1 - b0
+        p = B[1:1 + H, 1:1 + W]
         for dy, dx in ((0, 1), (1, 0), (1, 1), (1, -1)):
-            p, q = _pairs(a, dy, dx)
+            q = B[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
             m = (p > 0) & (q > 0) & (p != q)
             if not m.any():
                 continue
@@ -1677,12 +1781,12 @@ def merge_levels(final, reaches, reach_of, levels):
     return final, out, reach_of, np.array([r["level"] for r in out], np.float32), mapping
 
 
-def find_steps(final, levels):
-    """The steps between reaches side by side: (x, y, upper, lower) of the upper reach's points with a lower reach's point among their 8."""
-    rows, columns = final.shape
+def find_steps(final, levels, cores):
+    """The steps between reaches side by side: (x, y, upper, lower) of the upper reach's points with a lower reach's point among their 8
+    (core by core, Cores; in no particular order: documents() sorts what it keeps)."""
     out = []
-    for j0, j1, r0 in _bands(rows):
-        a = final[r0:min(j1 + 1, rows)]
+    for _ty, _tx, a0, a1, b0, b1 in cores.rects():
+        a = cores.block(final, a0, a1, b0, b1, 0)
         wet = a > 0
         if not wet.any():
             continue
@@ -1695,16 +1799,19 @@ def find_steps(final, levels):
             take = (nk > 0) & (nl < lv - 0.02) & (nl < low_l)
             low_l = np.where(take, nl, low_l)
             low_k = np.where(take, nk, low_k)
-        own = (low_k > 0)[j0 - r0:j1 - r0]
+        own = (low_k > 0)[1:-1, 1:-1]
         ys, xs = np.nonzero(own)
         for yy, xx in zip(ys.tolist(), xs.tolist()):
-            out.append((xx, j0 + yy, int(a[j0 - r0 + yy, xx]), int(low_k[j0 - r0 + yy, xx])))
+            out.append((b0 + xx, a0 + yy, int(a[1 + yy, 1 + xx]), int(low_k[1 + yy, 1 + xx])))
     return out
 
 
-def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say, sills, P, docks):
+def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say, sills, P, docks, cores):
     rows, columns = final.shape
-    js, is_ = np.nonzero(final)
+    parts = [np.nonzero(final[a0:a1, b0:b1]) for _ty, _tx, a0, a1, b0, b1 in cores.rects()]
+    offs = [(a0, b0) for _ty, _tx, a0, a1, b0, b1 in cores.rects()]
+    js = np.concatenate([p[0] + o[0] for p, o in zip(parts, offs)] or [np.zeros(0, np.int64)])
+    is_ = np.concatenate([p[1] + o[1] for p, o in zip(parts, offs)] or [np.zeros(0, np.int64)])
     k = final[js, is_] - 1
     count = np.bincount(k, minlength=len(reaches))
     out_reaches = []
@@ -1779,7 +1886,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
         steps.append(step)
         if kind == "fall" and not across:
             falls_not_across.append([ka + 1, kb + 1, lip[0]])
-    checks = check(h, final, levels, P.get("open_apron"))
+    checks = check(h, final, levels, cores, P.get("open_apron"))
     checks["corridor_points_under_water"] = int(stats.get("corridor_points_under_water", 0))
     # every fall the client draws (WaterReaches.build_falls(): a step of drop >= FALL_LEAST, across its way)
     checks["falls"] = sum(1 for st in steps if st["kind"] == "fall")
@@ -1788,7 +1895,7 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
     checks["falls_curtain"] = sum(1 for st in steps if st["kind"] == "fall" and is_fall(st))
     checks["falls_not_across"] = len(falls_not_across)
     checks["falls_not_across_at"] = falls_not_across[:40]
-    checks.update(shape_checks(C, h, final, levels, reach_of, P, docks))
+    checks.update(shape_checks(C, h, final, levels, reach_of, P, docks, cores))
     decks = dict(sorted(dict({r: d["floor"] for r, d in docks.items()}, **dock_water.pier_decks(C, final, levels, reach_of, docks, DOCK_OVER)).items(), key=lambda kv: int(kv[0])))
     return {"schema": 1, "tool": "bake/water_bake.py",
             "what": "The water of the solved surface (render.md section 4, R4): reaches (water at one level: a river's stretch between two of its steps, "
@@ -1813,42 +1920,67 @@ def documents(C, h, final, reaches, reach_of, levels, course_reports, stats, say
                           "fall_least": FALL_LEAST, "rapid_step": RAPID_STEP, "dock_over": DOCK_OVER}}
 
 
-def check(h, final, levels, open_apron=None):
+def check(h, final, levels, cores, open_apron=None):
     """render.md 4.6 on the bake's side: the bed under every water point at least BED_LEAST under its level (R8 reads the same number,
     water_verdict.SHEET_BED; the carve in the bed block above gives BED_EDGE at the least; where the land was free), the land beside the water at least its level (no water running out under an edge), but in an open side's apron
-    (`open_apron`, D3: the water joins the sea there, whose floor lies under it)."""
-    hf = f16(h)
-    js, is_ = np.nonzero(final)
-    lv = levels[final[js, is_] - 1]
-    above = int((hf[js, is_] > lv - 0.02).sum())
-    rows, columns = final.shape
+    (`open_apron`, D3: the water joins the sea there, whose floor lies under it). Core by core (Cores): every water point lies in one."""
+    above = 0
     leak = 0
-    for dy, dx in N4:
-        a = final[max(dy, 0):rows + min(dy, 0), max(dx, 0):columns + min(dx, 0)]
-        b = final[max(-dy, 0):rows + min(-dy, 0), max(-dx, 0):columns + min(-dx, 0)]
-        hb = hf[max(-dy, 0):rows + min(-dy, 0), max(-dx, 0):columns + min(-dx, 0)]
-        m = (a > 0) & (b == 0)
-        if open_apron is not None:
-            m &= ~open_apron[max(-dy, 0):rows + min(-dy, 0), max(-dx, 0):columns + min(-dx, 0)]
-        leak += int((m & (hb < levels[np.maximum(a - 1, 0)] - 0.02)).sum())
+    for _ty, _tx, a0, a1, b0, b1 in cores.rects():
+        lab = cores.block(final, a0, a1, b0, b1, 0)
+        hf = f16(cores.block(h, a0, a1, b0, b1, 0.0))
+        H, W = a1 - a0, b1 - b0
+        grid = np.zeros(lab.shape, bool)
+        grid[max(0, 1 - a0):lab.shape[0] - max(0, a1 + 1 - cores.rows), max(0, 1 - b0):lab.shape[1] - max(0, b1 + 1 - cores.columns)] = True
+        apron = cores.block(open_apron, a0, a1, b0, b1, False) if open_apron is not None else None
+        own = lab[1:1 + H, 1:1 + W]
+        wet = own > 0
+        if not wet.any():
+            continue
+        lv = levels[np.maximum(own - 1, 0)]
+        above += int((wet & (hf[1:1 + H, 1:1 + W] > lv - 0.02)).sum())
+        for dy, dx in N4:
+            nb = lab[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+            m = wet & (nb == 0) & grid[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+            if apron is not None:
+                m &= ~apron[1 + dy:1 + dy + H, 1 + dx:1 + dx + W]
+            leak += int((m & (hf[1 + dy:1 + dy + H, 1 + dx:1 + dx + W] < lv - 0.02)).sum())
     return {"water_points_not_under_level": above, "dry_points_beside_water_under_its_level": leak}
 
 
-def shore_crossings(h, final, levels):
+def shore_crossings(h, final, levels, cores):
     """Where the shore crosses the lattice: along each row (axis "x": [row, column + t]) and column (axis "y": [column, row + t]) between a water
-    point and a dry one, the place the land rises through the water's level (linear between the two points)."""
+    point and a dry one, the place the land rises through the water's level (linear between the two points). Core by core (Cores): a pair
+    of points is read from the core of its first point, or of its second where the first lies in no core."""
+    rows, columns = final.shape
     out = {}
     for axis in ("x", "y"):
-        a = final if axis == "x" else final.T
-        g = h if axis == "x" else h.T
-        p, q = a[:, :-1], a[:, 1:]
-        m = ((p > 0) & (q == 0)) | ((p == 0) & (q > 0))
-        r, c = np.nonzero(m)
-        k = np.maximum(a[r, c], a[r, c + 1])
-        L = levels[k - 1]
-        hp, hq = g[r, c].astype(np.float64), g[r, c + 1].astype(np.float64)
-        t = np.clip((L - hp) / np.where(np.abs(hq - hp) < 1e-6, 1e-6, hq - hp), 0.0, 1.0)
-        out[axis] = (r, c + t)
+        rs, ps = [], []
+        for ty, tx, a0, a1, b0, b1 in cores.rects():
+            if axis == "x":
+                lo, hi, n = b0, b1, columns
+                first = b0 - 1 if b0 >= 1 and (ty, tx - 1) not in cores.keys else b0
+                a = final[a0:a1, first:min(hi, n - 1) + 1]
+                g = h[a0:a1, first:min(hi, n - 1) + 1]
+                base_r = a0
+            else:
+                lo, hi, n = a0, a1, rows
+                first = a0 - 1 if a0 >= 1 and (ty - 1, tx) not in cores.keys else a0
+                a = final[first:min(hi, n - 1) + 1, b0:b1].T
+                g = h[first:min(hi, n - 1) + 1, b0:b1].T
+                base_r = b0
+            if a.shape[1] < 2:
+                continue
+            p, q = a[:, :-1], a[:, 1:]
+            m = ((p > 0) & (q == 0)) | ((p == 0) & (q > 0))
+            r, c = np.nonzero(m)
+            k = np.maximum(a[r, c], a[r, c + 1])
+            L = levels[k - 1]
+            hp, hq = g[r, c].astype(np.float64), g[r, c + 1].astype(np.float64)
+            t = np.clip((L - hp) / np.where(np.abs(hq - hp) < 1e-6, 1e-6, hq - hp), 0.0, 1.0)
+            rs.append(r + base_r)
+            ps.append(c + first + t)
+        out[axis] = (np.concatenate(rs) if rs else np.zeros(0, np.int64), np.concatenate(ps) if ps else np.zeros(0))
     return out
 
 
@@ -1885,11 +2017,11 @@ def _chains(r, pos):
     return chains
 
 
-def edge_lines(h, final, levels):
+def edge_lines(h, final, levels, cores):
     """The shore's runs along a cell's line (LINE_RUN crossings in a row within LINE_NEAR of one) and its straight runs (STRAIGHT_N
     crossings within STRAIGHT_OFF of a line through them: 8 units), as [column, row] of their first crossing."""
     on_line, straight = [], []
-    for axis, (r, pos) in shore_crossings(h, final, levels).items():
+    for axis, (r, pos) in shore_crossings(h, final, levels, cores).items():
         for ch in _chains(r, pos):
             if len(ch) < min(LINE_RUN, STRAIGHT_N):
                 continue
@@ -1912,11 +2044,11 @@ def edge_lines(h, final, levels):
     return on_line, straight
 
 
-def shape_checks(C, h, final, levels, reach_of, P, docks):
+def shape_checks(C, h, final, levels, reach_of, P, docks, cores):
     """The water's shape (height/bake4): no shore along a cell's line, no straight shore longer than a few units, no break in a river between two
     rooms side by side, water under every bridge over a river, no plank within PLANK_CLEAR of the land."""
     rows, columns = final.shape
-    on_line, straight = edge_lines(h, final, levels)
+    on_line, straight = edge_lines(h, final, levels, cores)
     rooms = P["rooms"]
     # breaks: the water of two river rooms side by side is one (8-connected) between their middles, within their two cells
     breaks = []
