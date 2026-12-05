@@ -775,6 +775,7 @@ made_for_smoke fast
 unseen_window_smoke fast
 bank_storey_smoke fast
 error_ring_smoke fast
+overlay_compiled_smoke map
 plate_cut_smoke fast
 space_kind_smoke fast
 subviewport_jobs_smoke map
