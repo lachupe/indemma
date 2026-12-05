@@ -1,25 +1,5 @@
 extends RefCounted
 
-# Windows use the width before they scroll (FIX.918; the user, 2026-12-05: "Profile editor still has some strange lower
-# sections you have to scroll into", "I'd like to fix dialogs sizes. There is enough horizontal space, but somehow we
-# scroll down"): every HUD window (found by its ground, tests/hud_windows.gd), the profile editor's creation form bound
-# to the real races, and a Settings page of many groups, opened at the game's least logical room and at 1280x720,
-# 1536x864 (1920x1080 at 125 %), 1920x1080 and 2560x1440 under the UI scale "auto". A window fails when something in it scrolls
-# vertically while the room beside it still holds another column (WindowColumns, WindowPlace.spread()), or when it or
-# anything in it outside a scroll stands cut off (beyond the window or the screen). The profile editor's create and edit
-# pages hold the stage's rule besides (WindowStage, stage_rule(); WindowStage.sizes() alone in stage_sizes()). Synthetic,
-# no map.
-#
-# The least room: the game sets no least window size; under the project's stretch (canvas_items, aspect expand) and
-# UiScale (ADR 0225) the interface never has less logical room than the design size, UiScale.DESIGN (1280x800).
-#
-# What scrolls: a window's scrolling body (HudStyle.scroll_body(), shrinkable()) shortened below its full height, or a
-# ScrollContainer that takes the room it is given (no height of its own) with content taller than it. "Another column":
-# what the window's WindowColumns grow by with one more; a window with none fails on any scroll with COLUMN_SPARE left. A list or
-# gallery the window gives a fixed height (the portraits' strip) is a list, not the window scrolling.
-#
-# Run by tests/window_fit_smoke.gd (the same bare windows, so the leak allowance of those is shared): run() gives the
-# problems found, empty where every window keeps the rule.
 
 const HudWindows = preload("res://tests/hud_windows.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
@@ -27,11 +7,9 @@ const Races = preload("res://src/runtime/profile/profile_races.gd")
 
 const SIZES: Array[Vector2i] = [Vector2i(UiScale.DESIGN), Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080),
 	Vector2i(2560, 1440)]
-## Windows kept to one column by the user's word, with it: checked for nothing cut off, not for their scroll.
 const ONE_COLUMN: Dictionary[String, String] = {
 	"graphics_dialog": "the user, 2026-12-05: \"Windows - graphics shouldstay as it was - one column\"",
 }
-## The width a further column needs where the window has no WindowColumns of its own to say.
 const COLUMN_SPARE: float = 320.0
 
 var problems: Array[String] = []
@@ -39,7 +17,6 @@ var base: String = ""
 var tree: SceneTree
 var root: Window
 
-## Opens every window at every size in `on` (the test's tree) and gives what breaks the rule.
 func run(on: SceneTree) -> Array[String]:
 	tree = on
 	root = on.root
@@ -70,8 +47,6 @@ func wait_frames(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await tree.process_frame
 
-## The profile editor's creation and edit pages, as the start shows them: bound to a store and the shipped races; the
-## stage's rule (WindowStage; the Fable review of 2026-12-05, section 4) on each.
 func profile_form(hud: Hud, label: String) -> void:
 	var store := Store.new(base.path_join("profiles-%s" % label), true)
 	store.create({"name": "Idwar", "race": "elf", "side": "free", "class": "ranger"})
@@ -88,8 +63,6 @@ func profile_form(hud: Hud, label: String) -> void:
 	await stage_rule(hud, screen, label + " edit")
 	screen.get_parent().queue_free()
 
-## The profile editor's stage at `label`: no scroll, the room used, the figure in the middle at 8:11 within its limits,
-## its selector and poses under it, the sections in their zones, the foot's primary in sight.
 func stage_rule(hud: Hud, screen: ProfileScreen, label: String) -> void:
 	screen.show()
 	await wait_frames(6)
@@ -127,23 +100,20 @@ func stage_rule(hud: Hud, screen: ProfileScreen, label: String) -> void:
 	if not screen.create_button.is_visible_in_tree() or not rect.grow(1.0).encloses(screen.create_button.get_global_rect()):
 		problems.append("%s: the primary button is not in sight" % at)
 
-## WindowStage.sizes() alone: the largest room gives the figure at its most and the sides at theirs; a room too narrow
-## for both sides and the least figure stacks; a growing room never shrinks the figure.
 func stage_sizes() -> void:
-	var big: Dictionary = WindowStage.sizes(Vector2(1500.0, 900.0), 80.0)
+	var big: Dictionary = WindowStage.sizes(Vector2(1500.0, 900.0), 80.0, 320.0)
 	if (big["figure"] as Vector2).y != WindowStage.FIGURE_MOST_TALL or float(big["side"]) != WindowStage.SIDE_MOST or bool(big["stacked"]):
 		problems.append("WindowStage.sizes(): a large room gives %s, not the figure and sides at their most" % big)
-	if not bool(WindowStage.sizes(Vector2(860.0, 700.0), 80.0)["stacked"]):
+	if not bool(WindowStage.sizes(Vector2(860.0, 700.0), 80.0, 320.0)["stacked"]):
 		problems.append("WindowStage.sizes(): an 860 wide room does not stack")
 	for wide: int in range(700, 1700, 50):
 		for tall: int in range(500, 1000, 100):
-			var figure: Vector2 = WindowStage.sizes(Vector2(wide, tall), 80.0)["figure"]
-			var smaller: Vector2 = WindowStage.sizes(Vector2(wide - 50, tall), 80.0)["figure"]
-			var lower: Vector2 = WindowStage.sizes(Vector2(wide, tall - 100), 80.0)["figure"]
+			var figure: Vector2 = WindowStage.sizes(Vector2(wide, tall), 80.0, 320.0)["figure"]
+			var smaller: Vector2 = WindowStage.sizes(Vector2(wide - 50, tall), 80.0, 320.0)["figure"]
+			var lower: Vector2 = WindowStage.sizes(Vector2(wide, tall - 100), 80.0, 320.0)["figure"]
 			if figure.y + 0.5 < smaller.y or figure.y + 0.5 < lower.y:
 				problems.append("WindowStage.sizes(): the figure shrinks as the room grows at %dx%d" % [wide, tall])
 
-## A Settings page of many groups (the Interface tab as it grows), in the region the game gives it.
 func settings_page(hud: Hud, label: String) -> void:
 	var menu := EdgeMenu.new()
 	menu.bindings = InputBindings.as_shipped()
@@ -169,7 +139,6 @@ func settings_page(hud: Hud, label: String) -> void:
 	window.queue_free()
 	menu.queue_free()
 
-## Shows `window`, checks it as the header says, hides it.
 func measure(hud: Hud, window: Control, label: String, room: Vector2) -> void:
 	window.show()
 	await wait_frames(4)
@@ -187,7 +156,6 @@ func measure(hud: Hud, window: Control, label: String, room: Vector2) -> void:
 	window.hide()
 	await wait_frames()
 
-## What in `window` scrolls vertically, or "".
 static func scrolls(window: Control) -> String:
 	for body: Control in WindowPlace.bodies_of(window):
 		var full: float = float(body.get_meta(HudStyle.BODY_FULL)) if body.has_meta(HudStyle.BODY_FULL) \
@@ -203,8 +171,6 @@ static func scrolls(window: Control) -> String:
 			return "%s (%.0f of %.0f)" % [scroll.name, scroll.size.y, content.get_combined_minimum_size().y]
 	return ""
 
-## The width one more column of `window` needs: what its WindowColumns grow by with one more (INF where they stand in
-## all they can), else COLUMN_SPARE for a window with none.
 static func spare(window: Control) -> float:
 	var least: float = INF
 	var any: bool = false
@@ -217,7 +183,6 @@ static func spare(window: Control) -> float:
 			least = minf(least, sections.width_for(sections.columns + 1) - sections.width_for(sections.columns))
 	return least if any else COLUMN_SPARE
 
-## A shown part of `window`, outside any scroll, that stands beyond the window's rect, or "".
 static func cut_part(window: Control, rect: Rect2) -> String:
 	var bounds: Rect2 = rect.grow(1.5)
 	for found: Node in window.find_children("*", "Control", true, false):

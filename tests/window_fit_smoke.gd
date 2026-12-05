@@ -1,32 +1,15 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Every window fits (FIX.739, the dialogs review of 2026-11-30; ADR 0235): at 1280x800 and 1920x1080, with the room
-# panel at its standard share and at the widest a drag gives it, each window taken in by Hud.add_popup() and shown
-# stands whole on the screen and inside the window area (ADR 0235, the user 2026-12-03: "Allow all dialogs to take
-# space up to avatars HP bars": right of the player's frame, under the menu's row, above the action bar and the lower
-# right, clear of the minimap), never over the player's frame. The windows drawn before a character is in (the account
-# menu, the offline profiles) are measured with no room panel up, as they stand; the account screen's read-only view
-# during play (FIX.470) too. Where a window's contents want more than the room there is, it reflows or scrolls; nothing
-# runs off the screen. Synthetic, no map. The windows are those tests/window_region_smoke.gd finds by their ground. At
-# 1920x1080 it runs at two UI scales (UiScale, ADR 0225): 100 % (the most logical room) and the 150 % step (held to
-# the stretch: the least room, about the design size). Then tests/window_room_rule.gd (FIX.918): every window, the profile
-# form and a long Settings page at 1280x800, 1280x720, 1536x864 and 1920x1080 use the width before they scroll.
-#
-#   ./run.sh --headless --script tests/window_fit_smoke.gd
 
 const WindowRoomRule = preload("res://tests/window_room_rule.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
-## The room panel's width shares: the standard one, and the widest (Hud.window_width(): 45 % of the viewport).
 const ROOM_SHARES: Array[float] = [Hud.ROOM_SHARE, 0.45]
-## The UI scales tried on the larger screen (ADR 0225).
 const SCALES: Array[StringName] = [&"100", &"150"]
-## Windows drawn before a character is in the game (the user, 2026-11-30): no room panel stands beside them.
 const BEFORE_LOGIN: Array[String] = ["account_screen", "offline_screen"]
 
 var failed: bool = false
 var over: Array[String] = []
-## Windows shown with more than one primary action at once (FEAT.431).
 var two_primaries: Array[String] = []
 
 func run() -> void:
@@ -67,7 +50,6 @@ func run() -> void:
 			var room: Rect2 = hud.room_panel_rect()
 			check(room.has_area(), "the room panel stands at %s, %.0f %%" % [screen, share * 100.0])
 			var label: String = "%s at %s %%, room %.0f %%" % [screen, scale, share * 100.0]
-			# Fresh windows for each Hud, as tests/window_region_smoke.gd makes them.
 			var made: Array[Control] = []
 			for path: String in scripts:
 				var script := load(path) as GDScript
@@ -80,7 +62,6 @@ func run() -> void:
 				window.visible = false
 				hud.add_popup(window)
 				if String(window.name) in BEFORE_LOGIN:
-					# Before a character is in: the room panel is held back, the window stands whole.
 					hud.base.visible = false
 					await measure(hud, window, "%s before login" % label)
 					hud.base.visible = true
@@ -97,7 +78,6 @@ func run() -> void:
 			hud.windows.taken.clear()
 			hud.queue_free()
 			await settle()
-	# Windows use the width before they scroll, and nothing is cut off (FIX.918; tests/window_room_rule.gd).
 	var room_problems: Array[String] = await WindowRoomRule.new().run(self)
 	for line: String in room_problems:
 		print("WINDOW: " + line)
@@ -112,8 +92,6 @@ func run() -> void:
 		print("PASS: every window fits the window area, clear of the player's frame")
 	end_test(1 if failed else 0)
 
-## Shows `window`, checks it whole on the screen, inside the window area (Hud.window_area()'s bounds: right of the
-## player's frame, under the menu's row, above Hud.window_floor()) and clear of the player's frame, and hides it.
 func measure(hud: Hud, window: Control, label: String) -> void:
 	window.show()
 	await settle(2)
@@ -122,7 +100,6 @@ func measure(hud: Hud, window: Control, label: String) -> void:
 	var left: float = hud.window_left()
 	var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
 	var hp: Rect2 = hud.frame.get_global_rect() if hud.frame.is_visible_in_tree() else Rect2()
-	# One primary action at a time (FEAT.431, the dialogs review page 2).
 	var primaries: Array[String] = []
 	for found: Node in window.find_children("*", "Button", true, false):
 		var button := found as Button

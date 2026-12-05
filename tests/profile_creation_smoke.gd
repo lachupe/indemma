@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Creating a profile (FEAT.9; ProfileScreen, ProfileStore.copy_groups()): the creation view's Discovery section, greyed
-# under its master switch, and its start -- Defaults (nothing copied), My profile (the Core's rules files, and the
-# settings of the profile played now) or Another profile (picked from a list) -- with the groups copied shown ticked,
-# each uncheckable: aliases, bindings, variables, action bar cells, Discovery options, other settings. A group left
-# unticked is not copied; a rules file the new character has already is kept; the Core is never written; nothing
-# observed of a character (experience floors) and no Log, Gag or Highlight rule goes with a copy; the edit view shows
-# and saves Discovery's options. Everything is written under a throwaway folder in user://, removed again at the end.
-#
-#   ./run.sh --headless --script tests/profile_creation_smoke.gd
 
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
@@ -47,7 +38,6 @@ func run() -> void:
 	var rules: String = base.path_join("rules")
 	var store := Store.new(base.path_join("profiles"), true)
 	var races := Races.new()
-	# The Core's rules and a character's: Idwar's profile has aliases, bars, a key layer and settings of its own.
 	write(rules.path_join("aliases.txt"), "#alias core=say core\n")
 	write(rules.path_join("vars.txt"), "#var pack=backpack\n")
 	write(rules.path_join("aliases-idwar.txt"), "#alias tt=tell $target $0\n")
@@ -69,7 +59,6 @@ func run() -> void:
 	var made: Array[Dictionary] = []
 	screen.chosen.connect(func(profile: Dictionary) -> void: made.append(profile))
 
-	# -- The creation view as it opens --
 	screen.visible = true
 	screen.show_creation()
 	await process_frame
@@ -92,12 +81,9 @@ func run() -> void:
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
-	# -- Drawn: the form's fit at every window size is tests/window_room_rule.gd (in tests/window_fit_smoke.gd)'s (FIX.918: WindowColumns, WindowPlace) --
 
-	# -- Body and portrait, one choice (FEAT.110 review, 2026-10-25): choosing either one sets the other --
 	var linked_bodies: Array[int] = []
 	for at: int in screen.bodies.size():
-		# Only the bodies whose portrait the character may wear (a man's portrait is offered to a man only).
 		var portrait: Dictionary = screen.avatar_picker.catalogue.entry(screen.avatar_picker.catalogue.for_body(screen.bodies[at], screen.values()))
 		if not portrait.is_empty() and screen.avatar_picker.catalogue.compatible(portrait, screen.values()):
 			linked_bodies.append(at)
@@ -113,7 +99,6 @@ func run() -> void:
 			check(screen.body_index == linked_bodies[0], "choosing a portrait selects its body")
 	check(not screen.avatar_picker._filter.visible, "class filtering of portraits is hidden for now")
 
-	# -- Defaults --
 	screen.name_field.text = "Plain"
 	screen.validate()
 	screen.create_profile()
@@ -121,14 +106,12 @@ func run() -> void:
 	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
 		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and str(plain["prefs"]["view_mode"]) == "high",
 		"Defaults: the shipped profile, nothing copied: %s" % [plain])
-	# The class's starter files (InputProfile.seed_class) are the only rules a Defaults profile begins with.
 	var plain_class: String = str(plain["class"])
 	var starter: String = InputProfile.CLASS_STARTERS.path_join(plain_class)
 	check(read(rules.path_join("aliases-plain.txt")) == read(starter.path_join("aliases.txt"))
 		and read(rules.path_join("bindings-plain.txt")) == read(starter.path_join("bindings.txt")),
 		"and no rules file for the character but its class's starter ('%s')" % plain_class)
 
-	# -- Another profile, one group unticked --
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_OTHER))
@@ -161,7 +144,6 @@ func run() -> void:
 	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not FileAccess.file_exists(rules.path_join("highlights-gorbag.txt")),
 		"the Highlight list stays the user's, one for all")
 
-	# -- My profile --
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_MINE))
@@ -180,7 +162,6 @@ func run() -> void:
 	check(read(rules.path_join("aliases.txt")) == "#alias core=say core\n", "the Core itself is left as it was")
 	check(not DiscoveryOptions.enabled_in(mine) and str(mine["prefs"]["view_mode"]) == "first", "settings from Idwar, Discovery as shipped")
 
-	# -- Class starters (the user, 2026-10-30): copied once, never over a file, nothing for a class with none --
 	var starters: String = base.path_join("starters")
 	write(starters.path_join("mage/bindings.txt"), "# a mage's\n#bind Alt+Y=cast 'magic missile' $target\n")
 	write(starters.path_join("mage/aliases.txt"), "#alias bl=cast 'blind' $1\n")
@@ -194,19 +175,16 @@ func run() -> void:
 	check(loaded.load_from(rules).is_empty() and loaded.bindings.size() == 1, "the starter reads back as rules")
 	check(InputProfile.seed_class("thief", "Hob", rules, InputProfile.KINDS, starters).is_empty()
 		and not FileAccess.file_exists(rules.path_join("bindings-hob.txt")), "a class with no starter gets nothing")
-	# The shipped starters all load without a complaint.
 	for klass_id: String in ["mage", "healer", "warrior", "scout", "ranger"]:
 		var shipped := InputProfile.new("Starter_" + klass_id)
 		InputProfile.seed_class(klass_id, "Starter_" + klass_id, rules)
 		var errors: PackedStringArray = shipped.load_from(rules)
 		check(errors.is_empty() and not shipped.bindings.is_empty() and not shipped.buttons.is_empty(),
 			"the shipped %s starter loads: %s" % [klass_id, errors])
-	# Made through the dialog from an unticked group, the class's file for it is left out.
 	screen.visible = true
 	screen.show_creation()
 	screen.start_from.select(Screen.STARTS.find(Store.START_OTHER))
 	screen.start_from.item_selected.emit(screen.start_from.selected)
-	# The list is ordered by last played, and the profiles made above changed it: look Idwar up again.
 	for row: int in screen.other_profile.item_count:
 		if screen.other_profile.get_item_text(row).begins_with("Idwar"):
 			index = row
@@ -221,7 +199,6 @@ func run() -> void:
 		and not read(rules.path_join("bindings-gandalf.txt")).contains("magic missile"),
 		"copying from another profile: its own files first, the class starter fills no unticked group and no file there")
 
-	# -- The edit view --
 	screen.show_picker()
 	screen.list.select(screen._slugs.find("plain"))
 	screen.edit_selected()
@@ -233,7 +210,6 @@ func run() -> void:
 	plain = store.load_profile("plain")
 	check(DiscoveryOptions.enabled_in(plain) and bool(DiscoveryOptions.of(plain)["secrets_early"]), "and saves what is changed there: %s" % [plain.get("prefs")])
 
-	# -- The preview's poses and turn (FEAT.436 slice 7b) --
 	screen.visible = true
 	screen.show_creation()
 	check(screen.pose_row.get_child_count() == screen.POSES.size(), "a button for each of the preview's poses")

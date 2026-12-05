@@ -71,6 +71,12 @@ figure the rest in sections left and right": a Fable adviser reviews its layout 
 Slice 2 (2026-12-05, the Fable review): the profile editor on WindowStage (src/runtime/hud/window_stage.gd): Character
 and Portrait left, the figure in the middle at 8:11 with `< Body n of m >` and the poses under it, Discovery and Start
 right, the foot across; size class &"stage" (WindowPlace: the room the HUD gives, up to 1400 wide, the whole height);
-the figure scales with the room (275-660 tall), the sides 300-420. Fact ui.window_stage. Check: window_room_rule's
+the figure scales with the room (275-660 tall), the sides as wide as their content needs (at most 420). Fact ui.window_stage. Check: window_room_rule's
 stage_rule() and stage_sizes() (in window_fit_smoke) at 1280x800, 1280x720, 1536x864, 1920x1080, 2560x1440, create and
 edit. Pictures: <storage>/ui-fit-918/after-stage-{1536x864,1920x1080,1280x800}/profile-creation.png.
+
+Slice 3 (2026-12-05, the rules "no comments in the code" and "Do not quick fi, solve the root cause"): comments deleted
+from every GDScript file the branch changes (the removed text kept at <storage>/ui-fit-918/removed-comments/); what a
+reader needs is in docs/current/ui-style.md 8.2 and 8.9. Root cause instead of the 300 px side minimum: the sides'
+least is the widest part their content needs (WindowStage.content_width()), the portraits wrap (HFlowContainer) instead
+of standing five to a row, so the figure gets what the content leaves. Not run in Godot yet (the coordinator runs it).

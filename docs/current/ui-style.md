@@ -291,7 +291,7 @@ least.
 A **stage** window (FIX.918; the user, 2026-12-05: "There is space left and right of the figure. Figure selector up or
 below fogure the rest in sections left and right"; the Fable review of that day) stands around one figure:
 `WindowStage` lays out three zones by meaning, the figure in the middle with its own controls under it (the selector,
-the poses, as wide as the figure), and two equal sides (300-420) for the sections; the profile editor has Character
+the poses, as wide as the figure), and two equal sides for the sections, as wide as their content needs, at most 420; the profile editor has Character
 and Portrait left, Discovery and Start right, the foot across the whole width.
 
 The figure scales with the room the HUD gives (`WindowPlace.fit_to()` tells the stage, up to the class's 1400 wide),
@@ -336,6 +336,26 @@ With ADR 0209's logo screen the same bar is the logo screen's bar; there is one 
 8.8 **Empty and waiting:** an empty list is one `text_dim` line in the list's place with its frame hidden
 (`ActionReceipt.show_empty()`), naming the way out ("No trophies listed yet · Refresh"); a list being asked for shows
 "Asking MUME…" there, never an empty frame.
+
+8.9 **Who decides a window's layout** (FIX.918, FIX.920; the code carries no comments, this is its map):
+
+- `WindowPlace` takes every window `Hud.add_popup()` gives it (`take()`), and on each show, size change and HUD layout
+  places it (`place()`): `fit_to()` tells the window its room (`fit_room()` where it has one), applies its size class
+  (`apply_class()`), lays a stage out (`stage()`), spreads its columns (`spread()`), and only then shortens its
+  scrolling bodies (`fit_bodies()`) where nothing more fits; `window_rect()` stands it in its region; `fill()` does the
+  same for the sheet; `popup()` and `menu_at()` place Godot Windows and menus.
+- `WindowColumns` holds a window's sections (groups of rows) in order; `WindowColumns.spread()` is the one rule for how
+  many columns: one more while the window is taller than its room, the window with one more still fits the room's width
+  and is lower for it. Each column is as wide as its widest section, at least `column_least` (`many_least` where two or
+  more stand side by side); extra width is shared alike. The Settings window's pages use it, all pages one count.
+- `WindowStage` lays out a window around one figure (8.2's stage); `WindowStage.sizes()` holds its arithmetic; the
+  sides' least is the widest part their content needs (the portraits wrap, so one card), at most 420.
+- `DialogStack.raise()` is the one owner of which window is in front: the newest for Close dialog and drawn last on the
+  window layer (the HUD's popup layer, group `window_layer`). Every show of a window, a dialog, the sheet and the prompt
+  field comes through it.
+- Rule tests: `tests/window_room_rule.gd` (in `window_fit_smoke`: columns before scrolling, nothing cut off, the stage),
+  `tests/window_front_rule.gd` (in `window_region_smoke`: the window opened last in front). The Graphics dialog stays one
+  column by the user's word (2026-12-05: "graphics shouldstay as it was - one column"), named in the room rule.
 
 ## 9. Lists and tables
 

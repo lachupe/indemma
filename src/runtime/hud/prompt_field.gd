@@ -1,31 +1,16 @@
 class_name PromptField
 extends PanelContainer
 
-# The field of a Prompted binding (CONTEXT.md; TODO 9.7): one small field, always at the same spot just over the
-# command line, labelled with the binding's own label ("target:", "tell:"). Enter runs the binding's Command with the
-# typed text as its argument ($0 all of it, $1, $2 ... its words); Escape cancels (it is a dialog: Close dialog).
-# One prompt at a time: a second one replaces the first.
-#
-# The room search (FEAT.59; the user, 2026-10-17: "it uses the same input field as gtell, reply etc."): the minimap's
-# magnifier puts this field in its search mode (ask_search()), labelled "find:", with the search's own line, its
-# results and Go (attach_search(): the explorer's, MainMenu.find_rooms()) in place of the binding's line. Enter
-# searches and the field stays; Go goes to the chosen room and closes it; Escape closes it.
 
-## The typed text, for the Command waiting on it.
 signal answered(text: String, command: String)
 
 var caption := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var field := LineEdit.new()
-## The Command run with the answer.
 var command: String = ""
-## Takes the answer in place of `answered` where set (an action bar cell's input or one of its variables, FEAT.60):
-## Callable(text: String). Each ask() sets it anew; Escape drops it.
 var handler: Callable = Callable()
-## The room search's line, results and Go, shown in search mode in place of `field` (attach_search()).
 var search_row := HBoxContainer.new()
 var search: LineEdit
 var searching: bool = false
-## A visible way out (FEAT.437; the dialogs review, page 7: "Find room and prompts: a visible cancel"), as Escape.
 var cancel_button := Button.new()
 
 func _init() -> void:
@@ -50,13 +35,11 @@ func _init() -> void:
 	cancel_button.focus_mode = Control.FOCUS_NONE
 	cancel_button.pressed.connect(cancel)
 	row.add_child(cancel_button)
-	# Bottom centre, over the command line: always the same spot.
 	set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	grow_vertical = Control.GROW_DIRECTION_BEGIN
 	offset_bottom = -232.0
 
-## Takes in the room search's line, its results and Go, for search mode.
 func attach_search(line: LineEdit, results: Control, go: Button) -> void:
 	search = line
 	for control: Control in [line, results, go]:
@@ -64,7 +47,6 @@ func attach_search(line: LineEdit, results: Control, go: Button) -> void:
 			control.get_parent().remove_child(control)
 		search_row.add_child(control)
 
-## Opens the field in search mode: "find:", the search's line focused, its results and Go beside it.
 func ask_search() -> void:
 	if search == null:
 		return
@@ -79,8 +61,6 @@ func ask_search() -> void:
 		search.grab_focus()
 		search.edit()
 
-## Opens the field labelled `label` for `run_command`, holding `initial` (an entry being edited) or nothing.
-## `taker`, where given, takes the answer (handler) instead of `run_command`.
 func ask(label: String, run_command: String, initial: String = "", taker: Callable = Callable()) -> void:
 	leave_search()
 	caption.text = label if label.ends_with(":") else label + ":"
@@ -92,8 +72,6 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 		field.grab_focus()
 		field.edit()
 
-## Shows the field over every window open now (FIX.828, FIX.920: DialogStack.raise(), drawn last on the window layer and
-## the newest dialog for Close dialog).
 func come_forward() -> void:
 	visible = true
 	DialogStack.raise(self)
@@ -117,7 +95,6 @@ func cancel() -> void:
 	field.release_focus()
 	leave_search()
 
-## Back from search mode to the binding's line; the search keeps what it found.
 func leave_search() -> void:
 	if not searching:
 		return

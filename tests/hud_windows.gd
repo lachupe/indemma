@@ -1,10 +1,6 @@
 extends RefCounted
 
-# The HUD's window kinds for the window rule tests (tests/window_room_rule.gd (in tests/window_fit_smoke.gd), tests/window_front_rule.gd (in tests/window_region_smoke.gd)): every
-# script under src/runtime/hud that takes its ground from HudStyle.window_ground() (as tests/window_fit_smoke.gd finds
-# them), and the scripts that extend one of those, made fresh and named after their file.
 
-## The scripts' paths, sorted.
 static func scripts() -> Array[String]:
 	var all: Array[String] = []
 	collect("res://src/runtime/hud", all)
@@ -27,7 +23,6 @@ static func scripts() -> Array[String]:
 	found.sort()
 	return found
 
-## One fresh window of each kind, hidden, named after its file.
 static func made() -> Array[Control]:
 	var windows: Array[Control] = []
 	for path: String in scripts():

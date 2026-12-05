@@ -240,7 +240,6 @@
   "src/runtime/hud/effect_notices.gd": 1,
   "src/runtime/hud/game_clock_label.gd": 1,
   "src/runtime/hud/group_frames.gd": 1,
-  "src/runtime/hud/hud.gd": 4,
   "src/runtime/hud/hud_fade.gd": 1,
   "src/runtime/hud/hud_palette.gd": 1,
   "src/runtime/hud/inventory_model.gd": 1,

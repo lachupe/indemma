@@ -1,10 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.363: the picture a map request may carry. The grab draws only the 3D view (a SubViewport of the game's own 3D
-# world and a copy of its camera: no HUD, chat or log text can be in it), at most 1920 px wide; the WebP fits 1 MB and
-# aims at 300 KB; FindsShare asks (Yes / No / Always / Never), keeps the choice, holds the picture beside its record in the
-# outbox and uploads it after the record, leaving the outbox only on success. No network, no drawing (headless).
 
 var failed: bool = false
 
@@ -115,7 +111,6 @@ func check_flow() -> void:
 
 	var third: String = "3".repeat(32)
 	share.queue_request(request(third))
-	# FEAT.438 slice 2: Send without picture with the lasting choice ticked is Never.
 	check(share.picture_dialog.get_ok_button().text == "Attach picture" and not share.picture_dialog.get_cancel_button().visible,
 		"the answers say what they do: Attach picture, Send without picture")
 	share.picture_dialog.remember.button_pressed = true
@@ -161,8 +156,6 @@ func check_flow() -> void:
 			DirAccess.remove_absolute(path.path_join(name))
 		DirAccess.remove_absolute(path)
 
-## FIX.919: a request typed out of the program takes the view at once; on Join it goes the picture path every request
-## goes (ask: the question comes, Attach sends the view as it was when typed); in "never" no grab and no question.
 func check_held(base: String) -> void:
 	var folder: String = base + "-held"
 	var share := FindsShare.new()

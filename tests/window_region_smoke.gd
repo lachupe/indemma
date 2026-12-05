@@ -1,30 +1,9 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Every in-game window stands in the window area (ADR 0235; the user, 2026-12-03: "Allow all dialogs to take space up to
-# avatars HP bars": clear of the player's frame, no longer held off the room info panel), synthetic, no map:
-#   - WindowPlace.window_rect() over a grid of window sizes, at 1280x800 and 1920x1080, with a room panel and the log
-#     shown or hidden (Hud.sheet_region()'s rule): never over that panel (the minimap they may cover: the user, 2026-12-03), never
-#     left of or above its region, inside the screen where it fits;
-#   - every window: a script that takes its ground from HudStyle.window_ground() (the mark of a window, FEAT.232), or
-#     extends one, is made, taken in by Hud.add_popup() and shown; its rect never meets the player's frame, stays on
-#     the screen and inside the free region;
-#   - the regions windows that place themselves stand in (dialog_region(), the examine card's full_dialog_region(),
-#     Settings' settings_region()) never meet the player's frame either;
-#   - the windows that stand beside the card (WindowPlace.beside_rect(): the room details window, the Zone card) never
-#     meet it, over a grid of card and window sizes and as the Details icon opens it (FIX.467);
-#   - Godot's Window popups (the inventory's bulk and destination dialogs, the data program's question) pop up through
-#     WindowPlace.popup() and never meet the player's frame either (FEAT.256);
-#   - the read-only Characters window (FIX.470) stands whole on the screen;
-#   - the window ground follows the palette: each preset's surface_window, and readable words on it;
-#   - the window opened last is in front, drawn and for Close dialog, for every window kind and the prompt field
-#     (FIX.920; tests/window_front_rule.gd).
-#
-#   ./run.sh --headless --script tests/window_region_smoke.gd
 
 const WindowFrontRule = preload("res://tests/window_front_rule.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
-## Window scripts the test cannot make bare, with the reason. Empty: every window can be made with no arguments.
 const CANNOT_MAKE: Dictionary[String, String] = {}
 
 func window_scripts() -> Array[String]:
@@ -34,7 +13,6 @@ func window_scripts() -> Array[String]:
 	for path: String in all:
 		if FileAccess.get_file_as_string(path).contains("HudStyle.window_ground(self"):
 			marked.append(path)
-	# A script that extends a window is a window too (the shop, guild, inn, trophies and skills windows).
 	var grown: bool = true
 	while grown:
 		grown = false
@@ -58,7 +36,6 @@ func collect(folder: String, into: Array[String]) -> void:
 		collect(folder.path_join(sub), into)
 
 func run() -> void:
-	# -- The placing rule, pure --
 	var bad: Array[String] = []
 	for screen: Vector2i in SIZES:
 		var size := Vector2(screen)
@@ -81,7 +58,6 @@ func run() -> void:
 						elif fits and not Rect2(Vector2.ZERO, size).encloses(placed):
 							bad.append("%s off the screen at %s though it fits" % [wanted, screen])
 	check(bad.is_empty(), "window_rect() keeps every size clear of the room panel, in its region, on the screen: %s" % [bad.slice(0, 6)])
-	# beside_rect(), for the windows that stand beside the card: never over it, whatever the card's width and place.
 	var beside_bad: Array[String] = []
 	for screen: Vector2i in SIZES:
 		var size := Vector2(screen)
@@ -95,7 +71,6 @@ func run() -> void:
 							beside_bad.append("%s beside %s at %s" % [Vector2(width, height), panel, screen])
 	check(beside_bad.is_empty(), "beside_rect() never stands over the card: %s" % [beside_bad.slice(0, 6)])
 
-	# -- Every window, through add_popup() --
 	var scripts: Array[String] = window_scripts()
 	check(scripts.size() >= 18, "the windows are found by their ground: %d scripts" % scripts.size())
 	var made: Array[Control] = []
@@ -111,7 +86,6 @@ func run() -> void:
 	for screen: Vector2i in SIZES:
 		root.size = screen
 		var hud := Hud.new()
-		# The room panel at its standard share of the width, not as wide as an empty room's words make it.
 		hud.room_width_share = Hud.ROOM_SHARE
 		root.add_child(hud)
 		var console := ConsolePanel.new()
@@ -119,8 +93,6 @@ func run() -> void:
 		await settle()
 		var room: Rect2 = hud.room_panel_rect()
 		check(room.has_area(), "the room panel shows at %s" % screen)
-		# ADR 0235 (the user, 2026-12-03: "Allow all dialogs to take space up to avatars HP bars"): windows may stand
-		# over the room panel; never over the player's frame (its HP bars).
 		var hp: Rect2 = hud.frame.get_global_rect()
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "the player's frame shows at %s" % screen)
 		var on_screen := Rect2(Vector2.ZERO, Vector2(screen))
@@ -133,12 +105,9 @@ func run() -> void:
 			await settle(2)
 			var rect: Rect2 = window.get_global_rect()
 			check(not rect.intersects(hp), "%s at %s stands clear of the player's frame: %s and %s" % [window.name, screen, rect, hp])
-			# FIX.739: whole on the screen, no exception for a window wider than the room: it fits itself (fit_room()).
 			check(on_screen.encloses(rect),
 				"%s at %s stands on the screen: %s (wants %s, region %s)" % [window.name, screen, rect,
 				window.get_combined_minimum_size(), hud.windows.region(window.get_combined_minimum_size())])
-			# FEAT.438 slice 5 (the review: a minimum size let the shop and account overflow the free region at 1280x800):
-			# whole inside the free region beside the room panel, not only on the screen.
 			var free: Rect2 = hud.windows.region(rect.size)
 			check(free.grow(1.0).encloses(rect),
 				"%s at %s stands inside the free region: %s (region %s)" % [window.name, screen, rect, free])
@@ -146,8 +115,6 @@ func run() -> void:
 			var host: Node = window.get_parent()
 			host.remove_child(window)
 			host.queue_free()
-		# FIX.470: the crown's read-only Characters window (MUME's `account` in the game) stands whole on the screen beside
-		# the room card at the card's default width (FEAT.27's prose width), as in the live re-check of 2026-11-12.
 		hud.room_width_share = 0.0
 		hud.layout()
 		var account: Control = (load("res://src/runtime/hud/account_screen.gd") as GDScript).new()
@@ -164,7 +131,6 @@ func run() -> void:
 		account.get_parent().queue_free()
 		hud.room_width_share = Hud.ROOM_SHARE
 		hud.windows.taken.clear()
-		# A window much larger than the free area still never runs over the room panel.
 		var huge := PanelContainer.new()
 		huge.custom_minimum_size = Vector2(screen) * 0.9
 		huge.visible = false
@@ -173,8 +139,6 @@ func run() -> void:
 		huge.show()
 		await settle(2)
 		check(not huge.get_global_rect().intersects(hp), "an oversized window at %s runs right and down, not over the player's frame" % screen)
-		# FEAT.256: Godot's own Window popups stand in the same region, at the inventory's two dialog sizes and the data
-		# program's question as it opens itself.
 		for wanted: Vector2i in [Vector2i(440, 180), Vector2i(460, 380), Vector2i(620, 0), Vector2i(900, 700)]:
 			var asking := ConfirmationDialog.new()
 			asking.dialog_text = "A question"
@@ -196,12 +160,9 @@ func run() -> void:
 			% [screen, program_rect, hp])
 		program.hide()
 		program.queue_free()
-		# The regions the self-placing windows use.
 		for named: Array in [["dialog_region", hud.dialog_region(Vector2(600, 500))], ["full_dialog_region", hud.full_dialog_region()],
 				["settings_region", hud.settings_region()]]:
 			check(not (named[1] as Rect2).intersects(hp), "%s at %s is clear of the player's frame" % [named[0], screen])
-		# The windows that stand beside the card (FIX.467: the room details window ran back over the card's lines where
-		# the screen was narrower than its width): opened as the Details icon opens it, at the standard share and wider.
 		for share: float in [Hud.ROOM_SHARE, 0.45]:
 			hud.room_width_share = share
 			hud.layout()
@@ -220,12 +181,10 @@ func run() -> void:
 		if is_instance_valid(window) and window.get_parent() == null:
 			window.free()
 
-	# -- The window opened last is in front (FIX.920; tests/window_front_rule.gd) --
 	var behind: Array[String] = await WindowFrontRule.new().run(self)
 	for problem: String in behind:
 		check(false, problem)
 
-	# -- The window ground follows the palette --
 	var palette := HudPalette.new()
 	var layer := CanvasLayer.new()
 	root.add_child(layer)
@@ -252,7 +211,6 @@ func run() -> void:
 
 var failed: bool = false
 
-## WCAG contrast of `fore` over `back` (the ground taken as opaque).
 static func contrast(fore: Color, back: Color) -> float:
 	var a: float = fore.srgb_to_linear().get_luminance()
 	var b: float = Color(back, 1.0).srgb_to_linear().get_luminance()

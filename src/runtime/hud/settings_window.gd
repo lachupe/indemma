@@ -1,39 +1,7 @@
 class_name SettingsWindow
 extends PanelContainer
 
-# The one Settings window (FEAT.59; the user, 2026-10-17: "hide menu in settings or special menus"), opened from the
-# corner game menu (Settings…) and on its Log and Transcript tab by the prompt line's gear. Seven tabs:
-#
-#   Graphics            the Graphics dialog's rows (GraphicsDialog, embedded)
-#   Interface           HUD palette, HUD panels, Quick actions, Group frames, Room description, Key hints; the views
-#   Discovery           Discovery mode and the options that depend on it, greyed while it is off (FEAT.9)
-#   Keys and aliases    the keys and aliases editor
-#   Log and Transcript  the Log & Transcript settings (LogSettingsDialog, FEAT.57, embedded)
-#   Comfort             Lightning flashes, Ground mist, Spiders as ladybirds
-#   Data and logs       Capture, session logs, Picture with map requests, Mobs where they belong, Developer
-#
-# A tab with a page (add_page()) shows the page; the others are drawn from the registry's "Settings/<tab>" entries
-# (MenuRegistry), so a setting stays registered by the feature that owns it. Every row is one settings row (row(), the
-# UX review of 2026-12-03, ST2): its words left (SMALL), its control right-aligned in one column (a tick, a drop-down
-# for a submenu of choices with its other entries as buttons under it, a button for an item), its key at the far right
-# (TINY dim), its note under its words (TINY dim). A labelled separator starts a group: its heading in small capitals
-# with a rule under it (HudStyle.group_heading()). Columns of groups (WindowColumns), each ROW_MOST wide at most,
-# side by side where the page would scroll and the region has the width (FIX.918). The Graphics and Log
-# and Transcript pages draw their rows with the same row() and group_heading(), so a setting looks one way in every
-# tab. Every change applies at once unless its note says when it does.
-#
-# The categories: the seven as tabs along the top at every width, the TabContainer's own tab bar (themed by UiTheme), the
-# page under it the window's full width (ADR 0263; the user, 2026-12-05: "Where did the tabs go from the graphics and
-# settiongs? This takes too much horizontal space? Shall we go back to tabs above?" - "Yes"; it replaces FEAT.432's
-# rail and compact selector). The title and × stay, and each page scrolls on its own and keeps its place when another
-# is shown (its own ScrollContainer in the TabContainer).
-#
-# Its size (ST1, the guide's 8.2): the Workspace class's width (WindowPlace.class_width()), within the region given
-# (`region`: the HUD's settings_region(), right of the room info panel, which no window covers), and as tall as its
-# tallest page up to the class's share of the region, so it keeps one size and place whichever category shows and a
-# page of six ticks no longer stands in a screen-sized frame. Escape (Close dialog: DialogStack) or its × closes it.
 
-## A tab was shown (opened on it, or chosen): its page, if any, is read afresh by whoever owns it.
 signal tab_shown(tab: String)
 
 const PATH: String = "Settings"
@@ -45,23 +13,14 @@ const LOG: String = "Log and Transcript"
 const COMFORT: String = "Comfort"
 const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
-## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
-## The least width a row leaves its words (FIX.918: a column of groups side by side is no narrower than its rows' words
-## at this, the control column and the key).
 const WORDS_LEAST: float = 130.0
 const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
-## The window's size class (guide 8.2).
 const SIZE_CLASS: StringName = &"workspace"
 const REFRESH_SECONDS: float = 0.5
-## A page made of settings rows (the Graphics and the Log and Transcript pages join it in their embed()): it takes the
-## rows' column width as the registry's tabs do (fit_rows()); the Keys page fills its tab.
 const ROWS_PAGE: StringName = &"settings_rows_page"
 
-## One settings row (ST2): `words` left, the control right-aligned in `cell`, the key at the far right, the note under
-## the words; `extra` holds a submenu's other entries, under the line in the control column (`under`: never in the
-## words' column, the picture verdict of 2026-12-03 found "Reset palette" alone there, FIX.857). Made by row().
 class Row extends VBoxContainer:
 	var line := HBoxContainer.new()
 	var words: Label
@@ -71,42 +30,30 @@ class Row extends VBoxContainer:
 	var extra := HFlowContainer.new()
 	var under := HBoxContainer.new()
 
-	## Shows the submenu's other entries under the line, or hides them with their line.
 	func show_extra(on: bool) -> void:
 		extra.visible = on
 		under.visible = on
 
-	## The words greyed with the control (a row that cannot be chosen now: guide 5.1, Disabled).
 	func set_enabled(on: bool) -> void:
 		HudStyle.tint(words, &"text" if on else &"text_dim")
 
 var registry: MenuRegistry
-## (entry: MenuRegistry.Entry) -> String: an entry's words with its key (EdgeMenu.text_of()); unset, its label.
 var words_of: Callable
-## () -> Rect2: the area the window stands in on screen; unset, the whole viewport.
 var region: Callable
 
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var tabs := TabContainer.new()
 var body := HBoxContainer.new()
-## The embedded pages by tab.
 var pages: Dictionary[String, Control] = {}
-## Each drawn row's control by its entry's id (a choice's drop-down under each of its choices' ids), for refresh()
-## and for whoever presses them (a test).
 var controls: Dictionary[StringName, Control] = {}
-## Each drawn row by its entry's id (a submenu's row under its choices' and its other entries' ids too).
 var rows: Dictionary[StringName, Row] = {}
-## The lines under rows (FEAT.432: an entry's note, or its off_reason while greyed) by the entry's id.
 var row_notes: Dictionary[StringName, Label] = {}
-## Per tab, the box its groups (or its page) stand in.
 var _boxes: Dictionary[String, Container] = {}
 var _column: VBoxContainer
-## The heading's words of the group being filled ("" before the first).
 var _group_words: String = ""
 var _filling: bool = false
 var _since: float = 0.0
-## Placings again this frame while the rows settle (place()); reset each frame.
 var _settling: int = 0
 
 func _init() -> void:
@@ -132,9 +79,7 @@ func _init() -> void:
 	for tab: String in TABS:
 		var scroll := ScrollContainer.new()
 		scroll.name = tab
-		# One column; it never scrolls sideways (FEAT.367: the Interface tab scrolled sideways at 1280 x 800).
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		# Its groups in columns where the window is wide and short (FIX.918: WindowColumns, spread in place()).
 		var box := WindowColumns.new()
 		box.name = "Groups"
 		box.gap_rows = float(HudStyle.GAP_COLUMN)
@@ -145,10 +90,6 @@ func _init() -> void:
 		if visible:
 			show_tab_content())
 
-## One settings row (ST2): `words` left at SMALL, `control` right-aligned in the one control column (a drop-down fills
-## it), `key` at the far right in TINY dim (its column kept on every row, keys or none), `note` under the words
-## in TINY dim, hidden while empty. With no words the control stands in their place (an item's button). A tick's words
-## switch it too. Every settings row is made here: the registry's, the Graphics page's and the Log and Transcript page's.
 static func row(words_shown: String, control: Control, note_shown: String = "", key_shown: String = "") -> Row:
 	var made := Row.new()
 	made.name = "Row" + (String(control.name) if control != null else "")
@@ -192,16 +133,12 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	made.key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	made.key.custom_minimum_size.x = KEY_WIDTH
-	# The key column is always kept, keys or none, so that the control column stands at one x on every page (the
-	# 2026-12-03 verdict: the controls jumped 72 px sideways between pages with keys and pages without).
 	made.key.visible = true
 	made.line.add_child(made.key)
-	# Its words keep WORDS_LEAST beside the control and key columns, however narrow its column (FIX.918).
 	made.custom_minimum_size.x = WORDS_LEAST + CONTROL_WIDTH + KEY_WIDTH + 2.0 * HudStyle.GAP
 	made.extra.name = "More"
 	made.extra.add_theme_constant_override("h_separation", HudStyle.GAP)
 	made.extra.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	# Under the line, in the control column: as wide as it, the key column's room kept at the right.
 	made.under.name = "Under"
 	made.under.add_theme_constant_override("separation", HudStyle.GAP)
 	var words_room := Control.new()
@@ -221,21 +158,17 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.add_child(made.note)
 	return made
 
-## The settings row `control` stands in, or null.
 static func row_of(control: Node) -> Row:
 	var up: Node = control
 	while up != null and not up is Row:
 		up = up.get_parent()
 	return up as Row
 
-## `page` stands as the whole of tab `tab`, in place of rows drawn from the registry.
 func add_page(tab: String, page: Control) -> void:
 	var groups: Container = _boxes.get(tab)
 	if groups == null:
 		return
 	pages[tab] = page
-	# A page stands alone in a box that fills the tab, height too (FIX.458's note: the keys list stopped half way
-	# down); it scrolls only where its own least height does not fit.
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -252,19 +185,16 @@ func add_page(tab: String, page: Control) -> void:
 	box.add_child(page)
 	page.visible = true
 
-## Opens the window on `tab` ("" keeps the last one), with every value as it stands, where it may stand.
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
 		tabs.current_tab = TABS.find(tab)
 	visible = true
-	# Every category drawn, so that the window is as tall as its tallest page whichever shows (ST1).
 	for other: String in TABS:
 		if other != current() and not pages.has(other):
 			build(other)
 	place()
 	show_tab_content()
 
-## The gear's and the menu's way: open on `tab`, or close if it is already open there.
 func toggle(tab: String) -> void:
 	if visible and current() == tab:
 		close()
@@ -274,17 +204,13 @@ func toggle(tab: String) -> void:
 func close() -> void:
 	visible = false
 
-## Shows category `tab` (as its tab does).
 func show_category(tab: String) -> void:
 	if tab in TABS:
 		tabs.current_tab = TABS.find(tab)
 
-## The tab in front.
 func current() -> String:
 	return TABS[tabs.current_tab] if tabs.current_tab >= 0 and tabs.current_tab < TABS.size() else ""
 
-## In the region from its top left: the Workspace class's width within the region, as tall as the tallest page up to
-## the class's share of the region (ST1). The pages scroll where they do not fit.
 func place() -> void:
 	if not is_inside_tree():
 		return
@@ -295,13 +221,10 @@ func place() -> void:
 	var width: float = minf(WindowPlace.class_width(SIZE_CLASS, area.size), area.size.x)
 	fit_rows(width)
 	var most: float = area.size.y * float(WindowPlace.CLASSES[SIZE_CLASS]["tall"])
-	# Every page's groups in as many columns as keep the tallest page within the room, the region's width allowing
-	# (FIX.918, the one rule: WindowColumns.spread()); one count for all, so the window keeps one size (ST1).
 	var pages_now: Array[WindowColumns] = []
 	for tab: String in TABS:
 		if _boxes.get(tab) is WindowColumns:
 			pages_now.append(_boxes[tab] as WindowColumns)
-	# What the window takes beside a page: its margins (fit_rows()'s own sum).
 	var around: float = 2.0 * HudStyle.WINDOW_MARGIN
 	var wide := func() -> float:
 		var widest: float = width
@@ -315,12 +238,10 @@ func place() -> void:
 	position = area.position.round()
 	var was: Vector2 = size
 	size = Vector2(width, minf(wanted_height(), most)).round()
-	# Rows just typed or wrapped to a new width measure again once laid out: placed again until the size holds.
 	if not size.is_equal_approx(was) and _settling < 3:
 		_settling += 1
 		place.call_deferred()
 
-## The groups' column: ROW_MOST wide at most, narrower where the page is (ST2).
 func fit_rows(width: float) -> void:
 	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN
 	var column: float = roundf(clampf(page, 0.0, ROW_MOST))
@@ -329,12 +250,9 @@ func fit_rows(width: float) -> void:
 			pages[tab].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			pages[tab].custom_minimum_size.x = column
 		elif _boxes.get(tab) is WindowColumns:
-			# One column: the rows' one width (every page's control column at one x); side by side, as narrow as the
-			# rows allow (WORDS_LEAST words beside the control column).
 			(_boxes[tab] as WindowColumns).column_least = column
 			(_boxes[tab] as WindowColumns).many_least = 0.0
 
-## The height the window wants: its head and navigation, and its tallest page.
 func wanted_height() -> float:
 	var tallest: float = 0.0
 	for tab: String in TABS:
@@ -349,12 +267,9 @@ func show_tab_content() -> void:
 	if not pages.has(tab):
 		build(tab)
 	tab_shown.emit(tab)
-	# Placed again once the page shown has its rows laid out (their notes wrap to the width given).
 	place.call_deferred()
 
-# -- Rows drawn from the registry --------------------------------------------------------------------
 
-## Tab `tab`'s rows anew from the registry.
 func build(tab: String) -> void:
 	var box: Container = _boxes.get(tab)
 	if box == null or registry == null:
@@ -384,15 +299,12 @@ func build(tab: String) -> void:
 				group_row(entry)
 			MenuRegistry.Kind.ITEM:
 				add_row(entry, row("", button_of(entry), "", key_of(entry)))
-	# A first group that nothing went into before the first heading is dropped.
 	if box.get_child_count() > 1 and (box.get_child(0) as VBoxContainer).get_child_count() == 0:
 		box.get_child(0).queue_free()
 		box.remove_child(box.get_child(0))
 	_filling = false
 	refresh()
 
-## `made` stands in the group being filled as `entry`'s row; its note shows the entry's note, or its off_reason while
-## greyed (FEAT.432, the dialogs review page 6).
 func add_row(entry: MenuRegistry.Entry, made: Row) -> void:
 	made.name = String(entry.id).replace(".", "_") + "_row"
 	_column.add_child(made)
@@ -402,7 +314,6 @@ func add_row(entry: MenuRegistry.Entry, made: Row) -> void:
 	made.note.name = String(entry.id).replace(".", "_") + "_note"
 	row_notes[entry.id] = made.note
 
-## A new group in `box`, headed `words` (none for the rows before the first heading).
 func start_group(box: Container, words_shown: String) -> void:
 	_column = VBoxContainer.new()
 	_column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -419,12 +330,10 @@ func spacer() -> Control:
 func words(entry: MenuRegistry.Entry) -> String:
 	return str(words_of.call(entry)) if words_of.is_valid() else entry.label
 
-## The key words_of() shows after an entry's label ("Large map   [M]": "M"), or "".
 func key_of(entry: MenuRegistry.Entry) -> String:
 	var rest: String = words(entry).trim_prefix(entry.label).strip_edges()
 	return rest.trim_prefix("[").trim_suffix("]") if rest.begins_with("[") and rest.ends_with("]") else ""
 
-## A tick for `entry`; its words on it only where it stands without a row of its own (`worded`: beside a drop-down).
 func check_box(entry: MenuRegistry.Entry, worded: bool) -> CheckBox:
 	var box := CheckBox.new()
 	box.name = String(entry.id).replace(".", "_")
@@ -446,8 +355,6 @@ func button_of(entry: MenuRegistry.Entry) -> Button:
 	controls[id] = made
 	return made
 
-## A submenu: one row, its choices one drop-down in the control column (a lone check before it), its other entries as
-## buttons and ticks under the row.
 func group_row(group: MenuRegistry.Entry) -> void:
 	var choices: Array[MenuRegistry.Entry] = []
 	var others: Array[MenuRegistry.Entry] = []
@@ -456,7 +363,6 @@ func group_row(group: MenuRegistry.Entry) -> void:
 			choices.append(entry)
 		elif entry.kind in [MenuRegistry.Kind.ITEM, MenuRegistry.Kind.CHECK]:
 			others.append(entry)
-	# Under a heading that its name begins with ("Labels in third person: Place names"), the rest of the name alone.
 	var shown: String = group.label
 	if not _group_words.is_empty() and shown.begins_with(_group_words + ": "):
 		shown = shown.trim_prefix(_group_words + ": ")
@@ -465,8 +371,6 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		picker = OptionButton.new()
 		picker.name = group.label.replace(" ", "")
 		picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-		# As wide as its longest choice, never cut (the verdict: "Charcoal, parchment and m"); the column's width
-		# holds the usual ones, so the column keeps its x.
 		picker.fit_to_longest_item = true
 		HudStyle.keep_keys_away(picker)
 		var ids: Array[StringName] = []
@@ -480,7 +384,6 @@ func group_row(group: MenuRegistry.Entry) -> void:
 	var made: Row = row(shown, picker, "", key_of(group))
 	if picker == null:
 		made.set_enabled(false)
-	# A lone switch beside the choices ("Show", Small / Normal / Large) stands before them, in the control column.
 	if picker != null and others.size() == 1 and others[0].kind == MenuRegistry.Kind.CHECK:
 		var lone: CheckBox = check_box(others[0], true)
 		made.cell.add_child(lone)
@@ -495,13 +398,11 @@ func group_row(group: MenuRegistry.Entry) -> void:
 		rows[entry.id] = made
 	add_row(group, made)
 
-## Does what choosing the entry does, then shows every value as it now stands.
 func run(id: StringName) -> void:
 	if registry != null:
 		registry.run(id)
 	refresh()
 
-## The ticks, the choices and the greyed rows as they stand now.
 func refresh() -> void:
 	if registry == null:
 		return
@@ -517,7 +418,6 @@ func refresh() -> void:
 			box.set_pressed_no_signal(entry.is_ticked())
 			box.disabled = not entry.is_enabled()
 		elif picker != null:
-			# A choice greyed (its entry's condition: Discovery's minimap while the mode is off) greys the drop-down.
 			picker.disabled = not entry.is_enabled()
 			if entry.is_ticked():
 				for index: int in picker.item_count:
@@ -537,7 +437,6 @@ func refresh() -> void:
 		line.visible = not line.text.is_empty()
 	_filling = false
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.settings_window")
 	process_frame_work(delta)
@@ -547,7 +446,6 @@ func process_frame_work(delta: float) -> void:
 	_settling = 0
 	if not visible:
 		return
-	# A key (M, V) or another place may change a value while the window is open.
 	_since += delta
 	if _since >= REFRESH_SECONDS:
 		_since = 0.0

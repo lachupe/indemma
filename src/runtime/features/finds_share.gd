@@ -1,45 +1,19 @@
 class_name FindsShare
 extends Node
 
-# FEAT.125 stage 2: what this install shares with the project's Worker (services/requests-worker/), off as shipped.
-# The switch is the data collection program (FEAT.281): a player not in it is asked once, with DataProgramDialog (the
-# banner, after the first login once the session is quiet: FIX.721), and Game › Data collection program… opens it again with Join or Opt out. A #createticket goes only to the Worker
-# (FEAT.280; MapeditRequest.send is queue_request()): while in the program it becomes one record in an outbox,
-# <root>/outbox/<id>.json; out of it, the request waits in memory while the program is offered, and goes if the player
-# joins. The outbox is sent over HTTPS in batches: on start, a few seconds after a new record and every ten minutes. The
-# first send registers this install once (its id and token in <root>/install.cfg, beside the switch and whether the
-# banner was shown); nothing leaves the machine while the switch is off. A 2xx answer removes the
-# records taken or already there; a record the Worker refuses moves to <root>/rejected/ with its reason; a 429 or no
-# network keeps them and waits longer (1, 5, 30 minutes), so play offline just grows the outbox.
-# A record carries the request as saved, the character's name, the client version and the map's hash
-# (docs/tasks/backlog/features/FEAT.125.md, Stage 2 plan). INDEMMA_FINDS_URL names another Worker (test/local_server.js).
-# FEAT.363: a request may carry a picture of the 3D view at the moment #createticket was typed (RequestPicture: no HUD, chat or
-# log text). The player's choice is kept in install.cfg: ask (RequestPictureDialog: Yes, No, Always, Never), always or
-# never, changeable in Settings › Data and logs › Picture with map requests. The picture waits beside its record as
-# <root>/outbox/<id>.webp64 (base64); once the record is taken it is uploaded on its own (PUT /v1/pictures/<id>) and leaves the
-# outbox only when that succeeds (or the Worker no longer has the request). A request held for the program takes the view
-# when typed and asks on joining, as any other (FIX.919).
 
-## The world pack's bake key, a record's `world_key` (FEAT.125: the manifest's `key`, bake/manifest.py).
 const WORLD_MANIFEST: String = "res://data/world/manifest.json"
 const ROOT: String = "user://share"
 const BATCH: int = 25
 const PERIOD: float = 600.0
 const SOON: float = 5.0
-## The ids this machine has handed to the Worker and the Worker took (accepted or already held), one "<kind>:<id>" a
-## line, under `root`: an update learned again (the same content, another day) is not queued again. Agreed with the
-## release build's update design (the user, 2026-11-30: "a local file, which tracks, if this specific examine, or other
-## update already was pushed to cloudflare by this machine ... a hash over the new data"). The id is that hash
-## (content_id()). Read once; kept across packs (an id names the content, not the pack).
 const SENT_FILE: String = "sent.txt"
 const BACKOFF: Array[float] = [60.0, 300.0, 1800.0]
-## The most a Worker's answer may hold (its answers are a few hundred bytes; a bigger one is a proxy's page or worse).
 const ANSWER_LIMIT: int = 256 * 1024
 const LETTERS: String = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 const PICTURE_ASK: String = "ask"
 const PICTURE_ALWAYS: String = "always"
 const PICTURE_NEVER: String = "never"
-## A picture in the outbox: its WebP bytes as base64 text, <id>.webp64 beside <id>.json.
 const PICTURE_SUFFIX: String = ".webp64"
 const PICTURE_MENU: String = "Picture with map requests"
 const PICTURE_CHOICES: Array[Array] = [["Ask each time", PICTURE_ASK], ["Always add a picture of the view", PICTURE_ALWAYS],
@@ -51,44 +25,24 @@ var base_url: String = ServiceAddresses.url("uploads")
 var enabled: bool = false
 var install_id: String = ""
 var token: String = ""
-## Whether the player has seen the program's banner (Join or Not now): it is shown once.
 var asked: bool = false
-## Whether to offer the program to a player not in it and not yet asked: only in the game itself, never in a headless
-## run nor under a tool's or test's `--script` main loop (an off-screen capture's fresh user:// would show the banner over
-## its pictures, 2026-11-14).
 var offer_on_start: bool = DisplayServer.get_name() != "headless" and not scripted()
-## Whether the offer waits to be made: it is made once the character is in the game and the session is quiet (FIX.721:
-## never over the start panel or the account menu; quiet as FIX.714 means it, no fight and a few seconds after the
-## player's last command, SessionGate.auto_wait()), and the start has settled (FIX.730, MapContext.starting()).
 var offer_waiting: bool = false
-## #createticket requests filed while out of the program (new_entry(): the view taken when typed), waiting for the
-## player's answer to the offer.
 var held: Array[Dictionary] = []
 var dialog := DataProgramDialog.new()
-## Whether a request carries a picture of the view: PICTURE_ASK, PICTURE_ALWAYS or PICTURE_NEVER (kept in install.cfg).
 var picture_mode: String = PICTURE_ASK
-## () -> Image (or a coroutine giving one; null when none can be taken): the view at this moment. Unset, RequestPicture.grab().
 var grab: Callable = Callable()
 var picture_dialog := RequestPictureDialog.new()
-## Requests waiting for the picture question, oldest first: {request, image, grabbed, choice, done}.
 var asking: Array[Dictionary] = []
-## Seconds until the next send; _process() counts it down while the switch is on.
 var wait: float = SOON
 var _http := HTTPRequest.new()
-## "register", "records" or "picture" while a request is out (the smokes set it to hand took_answer() an answer).
 var busy: String = ""
-## The outbox files of the batch out (took_records() settles them).
 var batch: Array[String] = []
-## The ids of the batch's map requests, whose fate the console tells (sent, refused, not yet).
 var batch_requests: Array[String] = []
 var _failures: int = 0
-## The ids in SENT_FILE, as a set, and the file they were read from ("" before the first read).
 var _sent: Dictionary[String, bool] = {}
 var _sent_from: String = ""
-## Whether the console already said that requests could not be sent; said again only after a send succeeds.
-## What this told the log, oldest first (its smoke reads it).
 var said: PackedStringArray = []
-## The reason the log last heard for a failed send; empty once sending works (FEAT.464).
 var _told_reason: String = ""
 
 func _init() -> void:
@@ -96,7 +50,6 @@ func _init() -> void:
 	dialog.answered = settle_offer
 	picture_dialog.answered = answer_picture
 
-## The request node and the dialog are made with this node but join a tree only in _ready(): free them if they never did.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
 		for made: Node in [_http, dialog, picture_dialog]:
@@ -125,7 +78,6 @@ func _ready() -> void:
 		add_child(picture_dialog)
 	offer_waiting = offer_on_start and should_offer()
 
-## Settings › Data and logs › Picture with map requests: ask, always or never (FEAT.363).
 func register_picture_settings(registry: MenuRegistry) -> void:
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 	registry.add_submenu(data, PICTURE_MENU, 15)
@@ -140,17 +92,13 @@ func set_picture_mode(mode: String) -> void:
 	picture_mode = mode
 	save_config()
 
-## Whether this process runs a script's own main loop (`--script`: tools, probes, captures, tests), not the game's.
 static func scripted() -> bool:
 	var loop: MainLoop = Engine.get_main_loop()
 	return loop != null and loop.get_script() != null
 
-## The banner's rule: a player not in the program who has not answered it yet.
 func should_offer() -> bool:
 	return not enabled and not asked
 
-## Makes the waiting offer once the character is in the game, the gate is quiet (FIX.721) and the start has settled
-## (FIX.730: never over the loading card); true when it was made.
 func offer_when_quiet() -> bool:
 	if not offer_waiting or not should_offer():
 		offer_waiting = false
@@ -162,25 +110,21 @@ func offer_when_quiet() -> bool:
 	open_program()
 	return true
 
-## The program's dialog: Join while out, Opt out while in.
 func open_program() -> void:
 	dialog.open(enabled)
 
-## Join (true) or Leave (false): the switch, kept; joining sends the requests that waited for it.
 func set_joined(join: bool) -> void:
 	enabled = join
 	asked = true
 	wait = SOON
 	save_config()
 	tell("Data collection program: %s." % ("joined, thank you; your tickets go to the Indemma project" if join else "left; nothing more is sent"))
-	# A held request took the view when it was typed (queue_request()); it now goes the way every request goes (FIX.919).
 	var waiting: Array[Dictionary] = held.duplicate()
 	held.clear()
 	if join:
 		for entry: Dictionary in waiting:
 			route(entry, false)
 
-## Any answer to the dialog: the banner is not shown again, and requests that waited for a Join are dropped, said so.
 func settle_offer() -> void:
 	if not asked:
 		asked = true
@@ -215,9 +159,6 @@ func save_config() -> void:
 	config.set_value("share", "picture", picture_mode)
 	config.save(root.path_join("install.cfg"))
 
-## MapeditRequest.send: one request into the outbox while in the program; out of it, held while the program is offered.
-## Either way the view is taken now, at the moment the command was typed (FIX.919: a request held for the program
-## question asks the picture question too once the player joins). What to tell the player: {ok, message}.
 func queue_request(request: Dictionary) -> Dictionary:
 	var entry: Dictionary = new_entry(request)
 	if not enabled:
@@ -226,8 +167,6 @@ func queue_request(request: Dictionary) -> Dictionary:
 		return {"ok": true, "message": "mapedit request %s waits: map requests go to the Indemma project, so join the data collection program to send it." % str(request["request_id"])}
 	return route(entry, true)
 
-## A request's entry, {request, image, grabbed, choice, done, camera}: the view taken now (a coroutine finishing on its
-## own), unless the player never adds one.
 func new_entry(request: Dictionary) -> Dictionary:
 	var entry: Dictionary = {"request": request, "image": null, "grabbed": false, "choice": "", "done": false, "sync": false}
 	if picture_mode == PICTURE_NEVER:
@@ -238,9 +177,6 @@ func new_entry(request: Dictionary) -> Dictionary:
 	take_picture(entry)
 	return entry
 
-## The one path a request takes to the outbox (FIX.919): never, no question and no picture; always, the picture without
-## a question; ask, RequestPictureDialog first. `sync`: the caller tells the answer (queue_request()'s message), else
-## finish_entry() tells it.
 func route(entry: Dictionary, sync: bool) -> Dictionary:
 	var id: String = str(entry["request"]["request_id"])
 	entry["sync"] = sync
@@ -260,7 +196,6 @@ func route(entry: Dictionary, sync: bool) -> Dictionary:
 		return {"ok": true, "message": "mapedit request %s: taking a picture of the view; it is queued in a moment." % id}
 	return {"ok": true, "message": "mapedit request %s: add a picture of this view? It is queued once you answer." % id}
 
-## Takes the view for one waiting request (a coroutine: the frame that draws it), then files it if it was answered.
 func take_picture(entry: Dictionary) -> void:
 	var image: Variant = null
 	if grab.is_valid():
@@ -271,7 +206,6 @@ func take_picture(entry: Dictionary) -> void:
 	entry["grabbed"] = true
 	finish_entry(entry)
 
-## The picture question's answer for the oldest waiting request; Always and Never are kept and answer the rest too.
 func answer_picture(choice: String) -> void:
 	if asking.is_empty():
 		return
@@ -291,7 +225,6 @@ func answer_picture(choice: String) -> void:
 	if not asking.is_empty():
 		picture_dialog.open()
 
-## Files a waiting request once both its answer and (on Yes) its picture are there; tells what became of it.
 func finish_entry(entry: Dictionary) -> void:
 	if entry["done"] or str(entry["choice"]).is_empty():
 		return
@@ -312,15 +245,9 @@ func finish_entry(entry: Dictionary) -> void:
 	if not entry.get("sync", false):
 		tell(message)
 
-## One request into the outbox, with its picture (`picture`: RequestPicture.encode()'s answer) beside it when given.
-## What play learned (FEAT.417, ADR 0175): each entry a store saved in its own file (`learned`) goes as one `update`
-## record, only while in the data program; out of it nothing is kept for later (the store's own file keeps it). Never a
-## whole file, never a character's name.
 func listen_store(store: String, learned: Signal, base_version: Callable) -> void:
 	learned.connect(func(key: String, entry: Dictionary) -> void: queue_update(store, key, entry, str(base_version.call())))
 
-## One `update` record in the outbox: {store, key, entry, base_version} (the record of FEAT.417). Its id is its
-## content's, so the same entry queued twice is one record. Whether it was queued.
 func queue_update(store: String, key: String, entry: Dictionary, base_version: String) -> bool:
 	if not enabled or key.is_empty():
 		return false
@@ -337,12 +264,10 @@ func queue_update(store: String, key: String, entry: Dictionary, base_version: S
 	send_soon()
 	return true
 
-## Whether this machine has already handed `id` of `kind` to the Worker, and the Worker took it (SENT_FILE).
 func was_sent(kind: String, id: String) -> bool:
 	read_sent()
 	return _sent.has(kind + ":" + id)
 
-## The Worker took `id` of `kind`: one line more in SENT_FILE (the whole file written again, as AtomicFile writes).
 func mark_sent(kind: String, id: String) -> void:
 	read_sent()
 	var line: String = kind + ":" + id
@@ -352,7 +277,6 @@ func mark_sent(kind: String, id: String) -> void:
 	DirAccess.make_dir_recursive_absolute(root)
 	AtomicFile.write_text(root.path_join(SENT_FILE), "\n".join(PackedStringArray(_sent.keys())) + "\n")
 
-## SENT_FILE read into `_sent`, once for each `root`.
 func read_sent() -> void:
 	var path: String = root.path_join(SENT_FILE)
 	if _sent_from == path:
@@ -365,14 +289,10 @@ func read_sent() -> void:
 		if not line.strip_edges().is_empty():
 			_sent[line.strip_edges()] = true
 
-## An update's id: its content's, the day stamps aside (JsonStore.VOLATILE), so two installs that learned the same send
-## the same id, and the Worker, which keeps the ids it has taken, stores it once (the user, 2026-11-29: "the cloudflare
-## should actually not receive update, that was already pushed by someone").
 static func content_id(store: String, key: String, entry: Dictionary) -> String:
 	var known: Variant = JsonFile.whole_numbers(JsonStore.without_volatile(entry))
 	return ("%s|%s|%s" % [store, key, JSON.stringify(known, "", true)]).sha1_text().left(32)
 
-## The world pack's bake key, or "" where the pack has no manifest (or a key the Worker would refuse).
 static func world_key() -> String:
 	var manifest: Variant = JsonFile.read_if_exists(WORLD_MANIFEST)
 	var key: String = str((manifest as Dictionary).get("key", "")) if manifest is Dictionary else ""
@@ -385,7 +305,6 @@ func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	request = request.duplicate(true)
 	if not picture.is_empty():
 		var bytes: PackedByteArray = picture["bytes"]
-		# Kept as base64 text through AtomicFile (the one writer of saved files): a failed write leaves no half picture.
 		if AtomicFile.write_text(folder.path_join(id + PICTURE_SUFFIX), Marshalls.raw_to_base64(bytes)) == OK:
 			request["picture"] = {"format": "webp", "width": int(picture["width"]), "height": int(picture["height"]),
 				"bytes": bytes.size()}
@@ -404,8 +323,6 @@ func file_request(request: Dictionary, picture: Dictionary = {}) -> Dictionary:
 	return {"ok": true, "message": "mapedit request %s queued%s; it goes to the Indemma project in a few seconds." % [
 		id, " with a picture of the view" if not picture.is_empty() else ""]}
 
-## Letters only, as the Worker takes it: the character MUME named, else the name in its status, else (playing offline)
-## the character the active profile plays; "" when none is known.
 func character_name() -> String:
 	if ctx == null or ctx.session.vitals == null:
 		return ""
@@ -416,8 +333,6 @@ func character_name() -> String:
 		name = str(profile.get("character", "")) if not str(profile.get("character", "")).is_empty() else str(profile.get("name", ""))
 	return name if name.length() <= 20 and only_of(name, LETTERS) else ""
 
-## A new record goes in a few seconds, unless a send is backing off: then it waits with the rest (FIX.822: every learned
-## entry cut the back-off to five seconds, so a failing server was asked again and again).
 func send_soon() -> void:
 	if _failures == 0:
 		wait = minf(wait, SOON)
@@ -426,7 +341,6 @@ static func client_version() -> String:
 	var version: String = str(ProjectSettings.get_setting("application/config/version", ""))
 	return version if version.length() <= 128 and only_of(version, LETTERS + "0123456789_.+:-") else ""
 
-## Whether every character of `text` is one of `allowed` (the Worker's checks, without a pattern).
 static func only_of(text: String, allowed: String) -> bool:
 	for character: String in text:
 		if not allowed.contains(character):
@@ -444,7 +358,6 @@ func outbox() -> Array[String]:
 	files.sort()
 	return files
 
-## The pictures whose record the Worker has taken, waiting for their own upload: outbox/<id>.webp64 with no <id>.json.
 func pictures() -> Array[String]:
 	var folder: String = root.path_join("outbox")
 	var files: Array[String] = []
@@ -456,7 +369,6 @@ func pictures() -> Array[String]:
 	files.sort()
 	return files
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"features.finds_share")
 	process_frame_work(delta)
@@ -493,7 +405,6 @@ func send_next() -> void:
 		return
 	_post("records", "/v1/records", {"records": records}, PackedStringArray(["authorization: Bearer %s.%s" % [install_id, token]]))
 
-## One picture to the Worker, after its record (PUT /v1/pictures/<id>, the raw WebP bytes).
 func send_picture(path: String) -> void:
 	batch = [path]
 	batch_requests.clear()
@@ -513,9 +424,6 @@ func _post(kind: String, path: String, body: Dictionary, headers: PackedStringAr
 		busy = ""
 		back_off("the request could not be started on this computer")
 
-## HTTPRequest finished (public: the smokes drive it). FIX.822, ADR 0223: the one reader of the Worker's answers.
-## read_answer() checks the result, the status and the content type, and parses quietly; anything unexpected is a
-## named send state through back_off(), never an engine error; only a typed answer reaches the reader of its kind.
 func took_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind: String = busy
 	busy = ""
@@ -532,9 +440,6 @@ func took_answer(result: int, code: int, headers: PackedStringArray, body: Packe
 	else:
 		took_records(code, fields)
 
-## One HTTP answer of the Worker read: {"fields": Dictionary} for a JSON object (whatever its status: the Worker's
-## errors are JSON too), else {"problem": the reason in the player's words}. Never prints an engine error: the body is
-## parsed by a JSON instance, whose failure is a value (JSON.parse_string() prints one for each bad body).
 static func read_answer(result: int, code: int, headers: PackedStringArray, body: PackedByteArray) -> Dictionary:
 	if result != HTTPRequest.RESULT_SUCCESS:
 		return {"problem": connection_problem(result)}
@@ -551,8 +456,6 @@ static func read_answer(result: int, code: int, headers: PackedStringArray, body
 	var fields: Dictionary = json.data
 	return {"fields": fields}
 
-## Whether `bytes` are well-formed UTF-8, checked before decoding (get_string_from_utf8() prints a "Unicode parsing
-## error" line for each bad byte).
 static func utf8_valid(bytes: PackedByteArray) -> bool:
 	var at: int = 0
 	var size: int = bytes.size()
@@ -590,7 +493,6 @@ static func utf8_valid(bytes: PackedByteArray) -> bool:
 static func unreadable(code: int, type: String) -> String:
 	return "the project's server answered something unreadable (HTTP %d, %s)" % [code, type]
 
-## The media type of an answer's Content-Type header, lower case without its parameters ("" when there is none).
 static func content_type(headers: PackedStringArray) -> String:
 	for header: String in headers:
 		var colon: int = header.find(":")
@@ -612,8 +514,6 @@ func took_registration(code: int, answer: Dictionary) -> void:
 	save_config()
 	wait = 0.0
 
-## The Worker's answer to a batch: taken and duplicate records leave the outbox, refused ones go to rejected/ with
-## their reason, and those over the rate limit stay for later. A token the Worker no longer knows registers anew.
 func took_records(code: int, answer: Dictionary) -> void:
 	if code == 401:
 		install_id = ""
@@ -625,8 +525,6 @@ func took_records(code: int, answer: Dictionary) -> void:
 		batch.clear()
 		back_off(server_problem(code))
 		return
-	# Typed reads (AUDIT C1): a field of the wrong type is read as empty, never a script error that left the batch to
-	# be sent again forever.
 	var done: PackedStringArray = TypedRead.strings(answer, "accepted") + TypedRead.strings(answer, "duplicate")
 	var refused: Dictionary[String, String] = {}
 	for entry: Variant in TypedRead.arr(answer, "rejected"):
@@ -659,15 +557,12 @@ func took_records(code: int, answer: Dictionary) -> void:
 		back_off(server_problem(code))
 		return
 	if settled == 0:
-		# A 200 that names none of the records sent: sending again at once would loop; it is an answer we cannot read.
 		back_off(unreadable(code, "application/json, no word on the records sent"))
 		return
 	sending_works()
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
-## The Worker's answer to one picture: taken (or there already) leaves the outbox; a request the Worker no longer has
-## (processed, or never taken) drops it; a picture refused for its size or kind moves to rejected/; else it waits.
 func took_picture(code: int) -> void:
 	var path: String = batch[0] if not batch.is_empty() else ""
 	batch.clear()
@@ -699,9 +594,6 @@ func took_picture(code: int) -> void:
 	if not outbox().is_empty() or not pictures().is_empty():
 		wait = SOON
 
-## Waits longer before the next try. `reason` says why the send failed (empty for a step that is not a failure the
-## player needs to hear of: a token the server no longer knows, which registers anew). The log hears it once per run of
-## failures, and again when the reason changes, with what waits in the outbox (FEAT.464).
 func back_off(reason: String) -> void:
 	wait = BACKOFF[mini(_failures, BACKOFF.size() - 1)]
 	_failures += 1
@@ -715,7 +607,6 @@ func back_off(reason: String) -> void:
 		% [reason, waiting_words(counts), maxi(1, roundi(wait / 60.0))])
 
 
-## A send went through: after failures the log says so, with what still waits.
 func sending_works() -> void:
 	if not _told_reason.is_empty():
 		var counts: Vector2i = waiting_counts()
@@ -725,7 +616,6 @@ func sending_works() -> void:
 	_failures = 0
 
 
-## The map requests (x) and the finds (y) waiting in the outbox.
 func waiting_counts() -> Vector2i:
 	var counts := Vector2i.ZERO
 	for path: String in outbox():
@@ -750,7 +640,6 @@ static func waiting_words(counts: Vector2i) -> String:
 	return " and ".join(parts)
 
 
-## Why a request did not reach the server (HTTPRequest's result), in the player's words.
 static func connection_problem(result: int) -> String:
 	match result:
 		HTTPRequest.RESULT_CANT_RESOLVE:
@@ -766,7 +655,6 @@ static func connection_problem(result: int) -> String:
 	return "the connection failed (code %d)" % result
 
 
-## Why the server's answer was not taken, in the player's words.
 static func server_problem(code: int) -> String:
 	if code == 429:
 		return "the project's server is busy (too many records at once)"

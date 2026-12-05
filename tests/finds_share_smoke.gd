@@ -1,9 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FindsShare (FEAT.125 stage 2) without a network: the outbox it writes and how it settles the Worker's answers, and
-# the data collection program (FEAT.281): offered once, Join and Leave from its dialog, requests held until Join.
-# The Worker's own rules are services/requests-worker/test/.
 
 var failed: bool = false
 
@@ -19,7 +16,6 @@ func run() -> void:
 	var share := FindsShare.new()
 	share.root = root
 	share.load_config()
-	# The picture with a request (FEAT.363, FIX.919) is request_picture_smoke's: here requests go without one, at once.
 	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var first: String = "1".repeat(32)
 	var second: String = "2".repeat(32)
@@ -103,8 +99,6 @@ func run() -> void:
 	print("finds_share_smoke: %d checks" % checks_run)
 	end_test(1 if failed else 0)
 
-## Engine errors (not script errors, not a failed check) printed while it listens: JSON.parse_string()'s
-## "Parse JSON failed" and the like.
 class EngineErrors extends Logger:
 	var lines: PackedStringArray = []
 
@@ -113,8 +107,6 @@ class EngineErrors extends Logger:
 		if not rationale.begins_with("FAIL: ") and not code.begins_with("FAIL: "):
 			lines.append("%s %s" % [code, rationale])
 
-## FIX.822 (ADR 0223): every kind of answer the Worker, a proxy or Cloudflare gives goes through took_answer(), the one
-## reader: none prints an engine error, each leaves the right state (what leaves the outbox, what waits, what is said).
 func answers(folder: String) -> void:
 	var share := FindsShare.new()
 	share.root = folder
@@ -133,7 +125,6 @@ func answers(folder: String) -> void:
 	for path: String in share.outbox():
 		ids.append(path.get_file().get_basename())
 
-	# A proxy's HTML page (Cloudflare's own error page when the Worker threw: the user's "Parse JSON failed").
 	records_answer(share, 502, html, "<!DOCTYPE html><html><head><title>Error 1101</title></head></html>")
 	check(share.outbox().size() == 2 and share.said[-1].contains("unreadable (HTTP 502, text/html)")
 		and share.wait == FindsShare.BACKOFF[0], "an HTML page: the records wait, the log says it plainly: %s" % share.said[-1])
@@ -142,10 +133,8 @@ func answers(folder: String) -> void:
 	for path: String in share.outbox():
 		if path.get_file().get_basename() not in ids:
 			DirAccess.remove_absolute(path)
-	# The Worker's own error, JSON (a throw is now answered so).
 	records_answer(share, 500, json, '{"ok":false,"error":"the server had an error"}')
 	check(share.outbox().size() == 2 and share.said[-1].contains("had an error (HTTP 500)"), "an error in JSON: %s" % share.said[-1])
-	# JSON words under another type, and a JSON type over words that are not JSON.
 	records_answer(share, 200, ["Content-Type: text/plain"], '{"accepted":["%s"]}' % ids[0])
 	check(share.outbox().size() == 2 and share.said[-1].contains("unreadable (HTTP 200, text/plain)"), "a wrong content type: %s" % share.said[-1])
 	records_answer(share, 200, json, "{\"accepted\": [")
@@ -156,15 +145,12 @@ func answers(folder: String) -> void:
 	check(share.outbox().size() == 2, "bytes that are not UTF-8 under a JSON type: nothing taken")
 	records_answer(share, 200, json, '["%s"]' % ids[0])
 	check(share.outbox().size() == 2, "a JSON list, not an object: nothing taken")
-	# AUDIT C1: fields of the wrong type are no script error, and a 200 naming none of the records is no "send at once".
 	records_answer(share, 200, json, '{"accepted":{"x":1},"duplicate":"no","rejected":7}')
 	check(share.outbox().size() == 2 and share.said[-1].contains("no word on the records sent") and share.wait >= FindsShare.BACKOFF[0],
 		"fields of the wrong type: the batch waits with a back-off, never re-sent at once: %s" % share.said[-1])
-	# Success, JSON.
 	records_answer(share, 200, json, '{"ok":true,"accepted":["%s"],"duplicate":["%s"],"rejected":[]}' % ids)
 	check(share.outbox().is_empty() and share.said[-1].begins_with("the Indemma project answers again"), "a JSON success empties the outbox")
 
-	# A picture's answer: an empty body is no engine error and the picture waits.
 	var picture: String = folder.path_join("outbox").path_join(a + FindsShare.PICTURE_SUFFIX)
 	AtomicFile.write_text(picture, Marshalls.raw_to_base64("RIFF....WEBP".to_utf8_buffer()))
 	share.batch = [picture]
@@ -183,7 +169,6 @@ func answers(folder: String) -> void:
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, 200, json, '{"ok":true,"bytes":12}'.to_utf8_buffer())
 	check(not FileAccess.file_exists(picture), "the Worker's JSON 200: the picture leaves the outbox")
 
-	# Registration: an answer without an install id is not taken.
 	share.install_id = ""
 	share.token = ""
 	share.busy = "register"
@@ -209,15 +194,11 @@ func answers(folder: String) -> void:
 			DirAccess.remove_absolute(path.path_join(file))
 		DirAccess.remove_absolute(path)
 
-## One answer to the outbox's batch of records, through the one reader.
 func records_answer(share: FindsShare, code: int, headers: PackedStringArray, body: String) -> void:
 	share.batch = share.outbox()
 	share.busy = "records"
 	share.took_answer(HTTPRequest.RESULT_SUCCESS, code, headers, body.to_utf8_buffer())
 
-## FIX.721: the program is offered once the character is in the game and the session is quiet (SessionGate.auto_wait(),
-## FIX.714's test), never before: not over the start panel nor the account menu, nor in a fight; FIX.730: nor before the
-## start has settled (MapContext.starting()).
 func offer_after_login(folder: String) -> void:
 	var link := OfflineLink.new()
 	root.add_child(link)

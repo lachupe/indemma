@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
-# order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
-# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
-# its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
-# its entry does and every row then shows its value; a greyed entry's row is off (a drop-down too); a page stands as a
-# whole tab in place of rows; toggle() on the open tab closes, on another switches; the window takes the Workspace
-# class's width within the region given, from its top, no taller than its tallest page (the UX review's ST1), one size
-# whichever category shows; an entry registered after a tab was drawn is there the next time it opens.
-#
-#   ./run.sh --headless --script tests/settings_window_smoke.gd
 
 var failed: bool = false
 
@@ -32,7 +22,6 @@ func run() -> void:
 		registry.add_radio(StringName("game.hints." + hold.replace(" ", "")), interface + "/Key hints", hold,
 			func() -> void: state["hold"] = hold, func() -> bool: return state["hold"] == hold)
 	registry.add(&"game.hints.reset", interface + "/Key hints", "Reset", func() -> void: state["hold"] = "1 s", 50)
-	# The HUD palette's submenu as the main menu registers it (MainMenu): its presets, and Reset under the line.
 	registry.add_submenu(interface, "HUD palette", 32)
 	for preset: String in ["Claude", "Classic"]:
 		registry.add_radio(StringName("game.palette." + preset.to_lower()), interface + "/HUD palette", preset,
@@ -44,7 +33,6 @@ func run() -> void:
 		func() -> bool: return state["walls"], 51)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
 	registry.add(&"map.load", data, "Load map XML…", func() -> void: state["pressed"] += 1, 10).when(func() -> bool: return state["ready"])
-	# A drop-down of choices greyed by their condition (Discovery's minimap while the mode is off, FEAT.9).
 	registry.add_submenu(data, "Shown", 20)
 	for shown: String in ["Off", "All"]:
 		registry.add_radio(StringName("data.shown." + shown), data + "/Shown", shown, func() -> void: state["shown"] = shown,
@@ -54,13 +42,11 @@ func run() -> void:
 	window.registry = registry
 	window.words_of = menu.text_of
 	var area := Rect2(400, 40, 900, 500)
-	# Held in an array: a lambda keeps the value a local had when it was made.
 	var region_now: Array[Rect2] = [area]
 	window.region = func() -> Rect2: return region_now[0]
 	var page := Label.new()
 	page.name = "GraphicsPage"
 	window.add_page(SettingsWindow.GRAPHICS, page)
-	# A page of settings rows of its own (as the Log and Transcript page is), for the one control column across pages.
 	var log_page := VBoxContainer.new()
 	log_page.name = "LogPage"
 	log_page.add_to_group(SettingsWindow.ROWS_PAGE)
@@ -81,7 +67,6 @@ func run() -> void:
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
 	check(window.visible and window.current() == SettingsWindow.INTERFACE, "opens on the tab asked for")
-	# The categories as tabs along the top (ADR 0263; the user, 2026-12-05: "Shall we go back to tabs above?" - "Yes").
 	check(window.tabs.tabs_visible and window.tabs.get_tab_bar().is_visible_in_tree()
 		and window.tabs.get_tab_count() == SettingsWindow.TABS.size(), "the seven categories are tabs along the top")
 	check(window.tabs.get_tab_bar().current_tab == SettingsWindow.TABS.find(SettingsWindow.INTERFACE), "the tab bar marks the category shown")
@@ -97,7 +82,6 @@ func run() -> void:
 	check(window.current() == SettingsWindow.COMFORT, "a tab shows its category")
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
-	# ST1: the Workspace class's width within the region, from its top left; short pages leave the rest to the game.
 	var rect: Rect2 = window.get_rect()
 	var width: float = minf(WindowPlace.class_width(&"workspace", area.size), area.size.x)
 	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, width)
@@ -108,7 +92,6 @@ func run() -> void:
 	window.place()
 	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["preferred"]),
 		"a wide region does not stretch it past the class's preferred width: %s" % window.size)
-	# Narrow: the tabs still along the top; each page keeps its place (its own scroll) when another is shown.
 	region_now[0] = Rect2(400, 40, 600, 300)
 	window.place()
 	await process_frame
@@ -125,12 +108,10 @@ func run() -> void:
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	check(page_scroll.scroll_vertical == kept, "the page kept its place: %d, was %d" % [page_scroll.scroll_vertical, kept])
-	# At 1280 wide the region beside the room panel is about 750: the tabs along the top there too.
 	region_now[0] = Rect2(528, 40, 750, 900)
 	window.place()
 	await process_frame
 	check(window.tabs.tabs_visible, "a 1280-wide screen's region shows the tabs along the top")
-	# The rule: every page's control column stands at one x (pages with keys, pages without, a page of its own rows).
 	var cell_x: Dictionary[String, float] = {}
 	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.LOG, &""]]:
 		window.show_category(shown[0])
@@ -144,8 +125,6 @@ func run() -> void:
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	await process_frame
-	# Drawn: a submenu's other entry (Reset palette) stands under the line in the control column, never alone in the
-	# words' column (FIX.857 point 9).
 	var palette_reset := window.controls.get(&"game.palette.reset") as Control
 	var reset_row: SettingsWindow.Row = SettingsWindow.row_of(palette_reset)
 	check(palette_reset != null and reset_row != null and palette_reset.is_visible_in_tree()
@@ -193,7 +172,6 @@ func run() -> void:
 	state["hold"] = "never"
 	reset.pressed.emit()
 	check(state["hold"] == "1 s" and hints.get_item_text(hints.selected) == "1 s", "a button does its entry, and the drop-down follows")
-	# Changed elsewhere (a key), shown on the next refresh.
 	state["panels"] = false
 	window.refresh()
 	check(not panels.button_pressed, "a value changed elsewhere is shown on refresh")
@@ -213,7 +191,6 @@ func run() -> void:
 	window.open(SettingsWindow.GRAPHICS)
 	await process_frame
 	check(page.is_visible_in_tree() and page.get_parent() == window._boxes[SettingsWindow.GRAPHICS], "a page stands as the whole tab")
-	# A feature registering later: there the next time the tab opens.
 	registry.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: pass, func() -> bool: return true, 52)
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
