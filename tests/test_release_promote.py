@@ -46,6 +46,13 @@ class Promote(unittest.TestCase):
         self.assertEqual(check(reds=["lava_smoke"], allowed=["lava_smoke"]), [])
 
 
+class Nested(unittest.TestCase):
+    def test_a_branch_under_release_is_named_before_anything_is_pushed(self):
+        found = check(nested=["release/test-1204"])
+        self.assertTrue(any("release/test-1204" in line for line in found), found)
+        self.assertEqual(check(), [])
+
+
 class Role(unittest.TestCase):
     def test_the_role_is_read_from_machine_conf_as_machine_sh_resolves_it(self):
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")

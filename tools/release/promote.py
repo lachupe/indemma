@@ -40,9 +40,13 @@ def role():
     return "worker"
 
 
-def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exists):
-    """What forbids the promotion (empty: it may go)."""
+def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested=()):
+    """What forbids the promotion (empty: it may go). `nested`: origin's branches under release/, which keep git from
+    making the branch release itself (a ref cannot be both a file and a folder)."""
     found = []
+    if nested:
+        found.append(f"origin has branches under {BRANCH}/ ({', '.join(nested)}), so {BRANCH} cannot be made: rename or "
+                     "delete them (a branch is never named release/...)")
     if not VERSION.match(version):
         found.append(f"{version} is not a version tag (vMAJOR.MINOR.PATCH)")
     if tag_exists:
@@ -84,7 +88,9 @@ def main(argv=None):
     tag_exists = bool(git("ls-remote", "--tags", "origin", f"refs/tags/{args.version}", check=False))
     reds = recorded_reds(sha)
     allowed = [name.strip() for name in args.allow_reds.split(",") if name.strip()]
-    found = problems(sha, args.version, reds, allowed, release_head, is_ancestor, ff, tag_exists)
+    nested = [line.split("refs/heads/", 1)[1] for line in
+              git("ls-remote", "--heads", "origin", f"refs/heads/{BRANCH}/*", check=False).splitlines() if line]
+    found = problems(sha, args.version, reds, allowed, release_head, is_ancestor, ff, tag_exists, nested)
     if found:
         for line in found:
             print(f"promote.py: refused: {line}", file=sys.stderr)
@@ -100,7 +106,11 @@ def main(argv=None):
         print("promote.py: refused: only the integrator (machine.conf ROLE=integrator) pushes release", file=sys.stderr)
         return 1
     git("tag", "-a", args.version, sha, "-m", message)
-    git("push", "--atomic", "origin", f"{sha}:refs/heads/{BRANCH}", f"refs/tags/{args.version}")
+    try:
+        git("push", "--atomic", "origin", f"{sha}:refs/heads/{BRANCH}", f"refs/tags/{args.version}")
+    except SystemExit:
+        git("tag", "-d", args.version, check=False)  # nothing went up (atomic): the next try makes the tag again
+        raise
     print(f"promote.py: pushed {BRANCH} and {args.version}")
     return 0
 
