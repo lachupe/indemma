@@ -40,6 +40,11 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)], ["H", house(id)], ["O", own_ground(id)], ["S", surfaced(id)]]:
 			if flag[1]:
 				record[flag[0]] = true
+		if map.frame_of(id) == MapLayout.WORLD and Settlement.settled(map, map.cell_of(id)):
+			record["st"] = true
+		var rings: Array = [0, 1, 2, 3].map(func(side: int) -> bool: return Settlements.faces_ring(map.catalogue(), with_overlay, id, side, map))
+		if rings.has(true):
+			record["rg"] = rings
 		var deck: String = LayoutLand.deck_over(map, id)
 		if not deck.is_empty():
 			record["dk"] = deck

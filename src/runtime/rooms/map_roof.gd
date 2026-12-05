@@ -99,9 +99,11 @@ var extent := AABB()
 var pieces: Array[MeshInstance3D] = []
 var labels: Array[String] = []
 var faded: bool = false
+var roof_facts: Dictionary = {}
 
 func build(cluster: Dictionary, look: Dictionary) -> void:
 	rooms.assign(cluster["rooms"])
+	roof_facts = cluster.get("roof", {})
 	cells.assign(cluster["cells"])
 	name = "Roof_" + str(cluster["anchor"])
 	var ridge_x: bool = bool(cluster["ridge_x"])
@@ -110,10 +112,10 @@ func build(cluster: Dictionary, look: Dictionary) -> void:
 	var catalogue: MapCatalogue = map_catalogue
 	var overlay: MapOverlay = map_overlay
 	choose_covering(cluster, catalogue, overlay)
-	dug_in = catalogue != null and Settlements.is_smial(catalogue, overlay, rooms)
+	dug_in = bool((cluster.get("roof", {}) as Dictionary).get("smial", false))
 	if dug_in:
 		covering = "turf"
-	house = DoorLook.house_record(catalogue, overlay, cluster["house"] if cluster.has("house") else MapBuildings.house_plan(catalogue, rooms, cells))
+	house = (cluster.get("roof", {}) as Dictionary).get("house", {})
 	named_model = str(house.get("model", ""))
 	if not named_model.is_empty():
 		covering = "turf"
@@ -188,7 +190,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	var fronted: bool = not door_side.is_empty()
 	var opened: Dictionary[String, bool] = {}
 	turf_open.clear()
-	for way: Array in MapBuildings.ways_out(catalogue, rooms, cells, covered):
+	for way: Array in BuildingIndex.ways_out(roof_facts, covered):
 		if fronted and way[0] == door_side[0] and int(way[1]) == int(door_side[1]):
 			continue
 		opened["%s:%d" % [way[0], way[1]]] = true
@@ -353,7 +355,7 @@ static func file_parts(path: String) -> Array[Array]:
 
 func entrance(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictionary[Vector3i, bool]) -> Array:
 	var named: bool = not named_model.is_empty()
-	var best: Array = house.get("front", []) if named else MapBuildings.front_of(catalogue, rooms, cells, covered)
+	var best: Array = house.get("front", []) if named else BuildingIndex.front_of(roof_facts, covered)
 	if not best.is_empty():
 		return [best[0], best[1], best[2]]
 	if named:
@@ -617,11 +619,7 @@ func covering_kind() -> Dictionary:
 static func elven_lid_look(cluster: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	if catalogue == null or overlay == null:
 		return ""
-	var around: Array = cluster.get("rooms", []).duplicate()
-	var place: String = place_of(cluster, catalogue)
-	if not place.is_empty():
-		around.append(place)
-	var stated: String = Settlements.nearest_named(catalogue, around, func(room: String) -> String: return overlay.stated(catalogue, room, "elven_roof"))
+	var stated: String = str((cluster.get("roof", {}) as Dictionary).get("elven_roof", ""))
 	if not ELVEN_LOOKS.has(stated):
 		return ""
 	var pavilion: RegEx = WordLists.rx("map_roof.PAVILION_NAMES")
@@ -650,7 +648,7 @@ static func cluster_is_elven(cluster: Dictionary, catalogue: MapCatalogue, overl
 	var around: Array = cluster.get("rooms", [])
 	if around.is_empty() and not place.is_empty():
 		around = [place]
-	return not around.is_empty() and Settlements.culture_around(catalogue, overlay, around) in ELVEN_CULTURES
+	return not around.is_empty() and str((cluster.get("roof", {}) as Dictionary).get("culture_around", "")) in ELVEN_CULTURES
 
 static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Array) -> String:
 	var first: String = ""
@@ -666,7 +664,7 @@ static func flank_place(catalogue: MapCatalogue, overlay: MapOverlay, flank: Arr
 static func is_elven(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(id):
 		return false
-	return PlacePeople.kit_culture(catalogue, id) in ELVEN_CULTURES
+	return BakedRooms.word(catalogue, id, "culture") in ELVEN_CULTURES
 
 const PLAIN_SHADE: float = 0.56
 

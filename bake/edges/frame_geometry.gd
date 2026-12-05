@@ -53,7 +53,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 ## The palisade rings of frame `frame` (a palisaded settlement entered as an instance, Settlements.ring_inside(): FEAT.200/201), one a storey
 ## of its rooms `rooms` (of()'s rows): [{"storey", "rect": [west, south, width, height] in the frame's cells, "gate": the ring's side the front
 ## way comes in on ("" none), "at": [x, y] of the room it comes into, "key": Settlements.ring_key(), "floor": the lowest floor of the storey's
-## rooms (off the storey's level), "gate_model": {path, width, height, depth} (Settlements.ring_gate_model())}]: bake/side_frames.py
+## rooms (off the storey's level), "gate_model": {path, width, height, depth} (SettleRead.ring_gate_model())}]: bake/side_frames.py
 ## city_ring.lay() lays the palisade run, its corners and the gate, the ring PalisadeRing.inside() stood (gone), so SideDraw is its one drawer.
 static func rings_of(catalogue: MapCatalogue, overlay: MapOverlay, frame: StringName, rooms: Dictionary) -> Array:
 	var storeys: Dictionary = {}
@@ -68,7 +68,7 @@ static func rings_of(catalogue: MapCatalogue, overlay: MapOverlay, frame: String
 			continue
 		var rect: Rect2 = ring["rect"]
 		var at: Vector2 = ring["at"]
-		var model: Dictionary = Settlements.ring_gate_model(Settlements.settlement_culture(catalogue, overlay, frame), Settlements.ring_gate(catalogue, frame))
+		var model: Dictionary = SettleRead.ring_gate_model(Settlements.settlement_culture(catalogue, overlay, frame), Settlements.ring_gate(catalogue, frame))
 		found.append({"storey": storey, "rect": [snappedf(rect.position.x, 0.001), snappedf(rect.position.y, 0.001), snappedf(rect.size.x, 0.001),
 			snappedf(rect.size.y, 0.001)], "gate": ring["gate"], "at": [snappedf(at.x, 0.001), snappedf(at.y, 0.001)],
 			"key": Settlements.ring_key(frame, str(ring["room"]), storey), "floor": snappedf(float(storeys[storey]), 0.001),

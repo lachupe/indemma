@@ -166,10 +166,10 @@ func run() -> void:
 	var covered: Dictionary = index.building("20")
 	check(bool(covered["capped"][0]), "A room overhead covers the house under it")
 	var covered_level: int = (covered["cells"][0] as Vector3i).z
-	check(bool(MapBuildings.on_level(covered, covered_level, covered_level + 1)["capped"][0]),
+	check(bool(BuildingIndex.on_level(covered, covered_level, covered_level + 1)["capped"][0]),
 		"MAPEDIT.33: with the storey over it drawn, the room there is the house's cover")
-	check(not bool(MapBuildings.on_level(covered, covered_level, covered_level)["capped"][0])
-		and not bool(MapBuildings.on_level(covered, covered_level)["capped"][0]),
+	check(not bool(BuildingIndex.on_level(covered, covered_level, covered_level)["capped"][0])
+		and not bool(BuildingIndex.on_level(covered, covered_level)["capped"][0]),
 		"MAPEDIT.33: with only its own storey drawn, nothing covers the house and it gets its lid")
 	check(bool(covered["capped"][0]), "MAPEDIT.33: and the building's own record is left as it was")
 	var climbing: Dictionary = index.building("23")
@@ -305,7 +305,7 @@ func house_record_checks(catalogue: MapCatalogue) -> void:
 		var key: String = asked.key_of(first)
 		records.append(DoorLook.house_record(catalogue, modelled, asked.building(key).get("house", {})))
 		check(key == "70" and str(asked.building(key)["rooms"]) == str(["70", "71"]), "A building's rooms in id order whichever room is asked first")
-		var lid: Dictionary = MapBuildings.on_level(asked.building(key), 0, 0, catalogue.layout)
+		var lid: Dictionary = BuildingIndex.on_level(asked.building(key), 0, 0, catalogue.layout)
 		check(lid.get("house", {}) == asked.building(key).get("house", {}) and not lid.get("house", {}).is_empty(), "Every lid of a building carries its house plan")
 	var front: Array = records[0].get("front", [])
 	check(records[0] == records[1] and str(records[0].get("model", "")) == cabin, "One house record whichever room is asked first")
@@ -366,8 +366,8 @@ func lid_fit_checks(map_path: String) -> void:
 		for cell: Vector3i in building["cells"]:
 			levels[cell.z] = true
 		for level: int in levels:
-			var whole: Dictionary = MapBuildings.on_level(building, level)
-			var cluster: Dictionary = MapBuildings.on_level(building, level, level, layout)
+			var whole: Dictionary = BuildingIndex.on_level(building, level)
+			var cluster: Dictionary = BuildingIndex.on_level(building, level, level, layout)
 			if (cluster["rooms"] as Array).size() < (whole["rooms"] as Array).size():
 				apart += 1
 			var anchor: String = str(cluster["anchor"])
@@ -386,7 +386,7 @@ func lid_fit_checks(map_path: String) -> void:
 				drawn = rect if i == 0 else drawn.merge(rect)
 				rects.append(rect)
 			# A building whose rooms make no one footprint (a gap between them) has its lid over the largest group, not over the gap.
-			if MapBuildings.footprint_groups(rects).size() != 1:
+			if BuildingIndex.footprint_groups(rects).size() != 1:
 				stretched.append("%s %s" % [key, laid.catalogue.rooms[key].get("name", "")])
 				continue
 			# Both boxes in units of the frame, east and south (z grows southward, cells' y northward).

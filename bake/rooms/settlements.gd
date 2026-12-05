@@ -40,7 +40,7 @@ static func palisaded_space(catalogue: MapCatalogue, _overlay: MapOverlay, laid:
 	return false
 
 static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapLayout, space: StringName, storey: int) -> Dictionary:
-	if laid == null or palisade_footprint(laid, space) or not ring_on_footprint(laid, space) or not palisaded_space(catalogue, overlay, laid, space):
+	if laid == null or SettleRead.palisade_footprint(laid, space) or not SettleRead.ring_on_footprint(laid, space) or not palisaded_space(catalogue, overlay, laid, space):
 		return {}
 	var bounds := Rect2()
 	var anchor: String = ""
@@ -63,40 +63,22 @@ static func ring_inside(catalogue: MapCatalogue, overlay: MapOverlay, laid: MapL
 static func ring_key(space: StringName, room: String, storey: int) -> String:
 	return "ring:%s/%s#%d" % [str(space), room, storey]
 
-const RING_GATE: Dictionary = {"path": "res://assets/props/meshy-openings/Palisade_Gate_Tower.glb", "width": 5.6, "depth": 2.8,
-	"height": 4.2, "name": "PalisadeGate"}
-const RING_GATE_DUNLAND: Dictionary = {"path": "res://assets/props/meshy-next/Dunland_Palisade_Gate.glb", "width": 5.9, "depth": 1.36,
-	"height": 3.2, "name": "PalisadeGateDunland", "opening": 2.8}
-const RING_GATE_BRONZE: Dictionary = {"path": "res://assets/props/meshy-p1/Dunland_Bronze_Gate.glb", "width": 5.9, "depth": 1.24,
-	"height": 3.2, "name": "PalisadeGateBronze", "opening": 3.8}
-
-static func ring_gate_model(culture: String, named: String = "") -> Dictionary:
-	if named == "bronze" and ResourceLoader.exists(str(RING_GATE_BRONZE["path"])):
-		return RING_GATE_BRONZE
-	return RING_GATE_DUNLAND if culture in [DUNLAND_CULTURE, ORC_CULTURE] else RING_GATE
-
 static func palisade_ring(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> bool:
 	var laid: MapLayout = MapPresentation.on(catalogue, layout)
 	var space: StringName = ring_space(catalogue, overlay, id, side, laid)
-	return space != &"" and not ring_on_footprint(laid, space)
+	return space != &"" and not SettleRead.ring_on_footprint(laid, space)
 
 static func palisade_inner(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, layout: MapLayout = null) -> bool:
 	var laid: MapLayout = MapPresentation.on(catalogue, layout)
 	var space: StringName = ring_space(catalogue, overlay, id, side, laid)
-	return space != &"" and ring_on_footprint(laid, space)
-
-static func palisade_footprint(laid: MapLayout, space: StringName) -> bool:
-	return laid != null and str(laid.space(space).get("display", "")) == "miniature"
-
-static func ring_on_footprint(laid: MapLayout, space: StringName) -> bool:
-	return laid != null and str(laid.space(space).get("display", "")) in ["miniature", "instance", "portal"]
+	return space != &"" and SettleRead.ring_on_footprint(laid, space)
 
 static func faces_ring(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, laid: MapLayout = null) -> bool:
 	laid = MapPresentation.on(catalogue, laid)
 	if side < 0 or laid == null or not catalogue.rooms.has(id) or laid.frame_of(id) != MapLayout.WORLD:
 		return false
 	var space: Variant = SpaceRead.footprints(laid, MapLayout.WORLD).get(laid.cell_of(id) + Grid.OFFSETS[side])
-	return space != null and ring_on_footprint(laid, StringName(str(space))) \
+	return space != null and SettleRead.ring_on_footprint(laid, StringName(str(space))) \
 		and palisaded_space(catalogue, overlay, laid, StringName(str(space)))
 
 static func ring_prop(catalogue: MapCatalogue, overlay: MapOverlay, id: String, prop: String) -> bool:
@@ -139,8 +121,6 @@ static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 		return 0
 	return 2 if WordLists.rx("map_presentation.GATE_NAME").search(str(catalogue.rooms[town].get("name", ""))) != null else 1
 
-const DUNLAND_CULTURE: String = "dunlending"
-const ORC_CULTURE: String = "orcish"
 const DUNLAND_HUT_MODEL: String = "res://assets/props/meshy-next/Dunland_Round_House.glb"
 const DUNLAND_LODGE_MODEL: String = "res://assets/props/meshy-next/Dunland_Longhouse.glb"
 const DUNLAND_HALL_MODEL: String = "res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb"
@@ -150,12 +130,12 @@ static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: Stri
 	var name: String = str(catalogue.rooms[room].get("name", ""))
 	if WordLists.rx("settlements.TENT").search(name) != null:
 		return false
-	var own: bool = PlacePeople.kit_culture(catalogue, room) == DUNLAND_CULTURE
+	var own: bool = PlacePeople.kit_culture(catalogue, room) == SettleRead.DUNLAND_CULTURE
 	if own and WordLists.rx("settlements.DUNLAND_BUILDING").search(name) != null:
 		return true
 	var space: StringName = settlement_of(catalogue.layout, room)
 	return space != MapLayout.WORLD and palisaded_space(catalogue, overlay, catalogue.layout, space) \
-		and (own or settlement_culture(catalogue, overlay, space) == DUNLAND_CULTURE)
+		and (own or settlement_culture(catalogue, overlay, space) == SettleRead.DUNLAND_CULTURE)
 
 static func settlement_of(laid: MapLayout, room: String) -> StringName:
 	var space: StringName = laid.space_of(room)

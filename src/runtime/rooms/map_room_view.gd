@@ -94,7 +94,7 @@ func land_spans_of(catalogue: MapCatalogue, terrain_type: int) -> Array:
 	return catalogue.layout.ground.land_spans(id)
 
 func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String,
-		index: MapBuildings = null, ways_cache: Dictionary = {}) -> void:
+		index: BuildingIndex = null, ways_cache: Dictionary = {}) -> void:
 	id = room_id
 	name = "MapRoom_" + id
 	_catalogue = catalogue
@@ -127,8 +127,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	var wears: Dictionary = BakedRooms.kit(catalogue, id)
 	walls_roofed = bool(wears["roofed"])
 	wall_kit = str(wears["kit"])
-	culture = PlacePeople.kit_culture(catalogue, id)
-	read_culture = PlacePeople.read_culture(catalogue, id)
+	culture = BakedRooms.word(catalogue, id, "culture")
+	read_culture = BakedRooms.word(catalogue, id, "read_culture")
 	var said_of_room: Variant = patch.get("materials")
 	things_culture = "orcish" if said_of_room is Dictionary and str((said_of_room as Dictionary).get("state", "")) == "defiled" \
 		and culture != "trollish" else culture
@@ -480,7 +480,7 @@ func mark_rock() -> void:
 	if sky == BakedRooms.UNDERGROUND:
 		RenderLayers.set_rock(self, true)
 
-func neighbouring_building(catalogue: MapCatalogue, index: MapBuildings, side: int, across: Variant = null) -> bool:
+func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: int, across: Variant = null) -> bool:
 	if index == null:
 		return false
 	for neighbor: String in (across if across is Array else catalogue.layout.beside(id, side)):

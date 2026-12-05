@@ -7,7 +7,7 @@ var resting_pool: RestingPool = RestingPool.new(self)
 var local_spaces: LocalSpaces = LocalSpaces.new(self)
 var roofing: WindowRoofs = WindowRoofs.new(self)
 var wall_fade: WallFade = WallFade.new(self)
-var buildings := MapBuildings.new()
+var buildings := BuildingIndex.new()
 var desired: Array[String] = []
 var pending: Array[String] = []
 var radius: int = 8
@@ -176,7 +176,7 @@ func _notification(what: int) -> void:
 func configure(map_data: MapCatalogue, visual_data: MapOverlay, first: String) -> void:
 	catalogue = map_data
 	overlay = visual_data
-	buildings.configure(map_data, visual_data)
+	buildings.configure(map_data)
 	origin = catalogue.coordinate(first)
 	cache.drop_all()
 	resting_pool.flush_resting()
@@ -1088,7 +1088,7 @@ func show_frame(entry: FrameCache.Entry, wanted: Dictionary[String, bool]) -> bo
 			again[room] = true
 		for key: String in roofing.roofs:
 			var lid: MapRoof = roofing.roofs[key]
-			var cluster: Dictionary = MapBuildings.on_level(buildings.building(key), int(lid.get_meta("level", horizon.level)), int(lid.get_meta("level", horizon.level)), catalogue.layout)
+			var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), int(lid.get_meta("level", horizon.level)), int(lid.get_meta("level", horizon.level)), catalogue.layout)
 			var rooms: Array = cluster.get("rooms", [])
 			if rooms.size() != lid.rooms.size() or rooms.any(func(room: Variant) -> bool: return not str(room) in lid.rooms):
 				roofing.stale_roofs[key] = true
@@ -1306,7 +1306,7 @@ func sync_masses(id: String) -> void:
 	var near_holes: Dictionary[Vector3i, bool] = {}
 	var reach: int = reach_for(id)
 	var houses: bool = SpaceFloor.of_space(layout, active_frame) != SpaceFloor.CAVE \
-		and not (Settlements.ring_on_footprint(layout, active_frame) and Settlements.palisaded_space(catalogue, overlay, layout, active_frame))
+		and not (SettleRead.ring_on_footprint(layout, active_frame) and SettleRead.palisaded(layout, active_frame))
 	var low: int = mini(centre.z, floor_storey(id))
 	var top: int = shown_storey(id)
 	for cell: Vector3i in SpaceNesting.holes(layout, active_frame):
@@ -1526,7 +1526,7 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 		remove_child(mass)
 		mass.queue_free()
 	masses.clear()
-	buildings.configure(catalogue, overlay)
+	buildings.configure(catalogue)
 	surround.key = ""
 	_spaces_at_once = true
 	_marked_for = ""

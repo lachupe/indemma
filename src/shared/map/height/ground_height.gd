@@ -955,6 +955,13 @@ func marshiness(id: String) -> float:
 func lies_open(id: String) -> bool:
 	return bool(_record(id).get("lo", false))
 
+func settled(id: String) -> bool:
+	return bool(_record(id).get("st", false))
+
+func faces_ring(id: String, side: int) -> bool:
+	var sides: Array = _record(id).get("rg", [])
+	return side >= 0 and side < sides.size() and bool(sides[side])
+
 func deck_over(id: String) -> String:
 	return str(_record(id).get("dk", ""))
 

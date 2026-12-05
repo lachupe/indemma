@@ -8,7 +8,7 @@ var entry: Dictionary = {}
 var catalogue: MapCatalogue
 var window: WindowSurface
 var overlay: MapOverlay
-var buildings: MapBuildings
+var buildings: BuildingIndex
 var display: String = ""
 var wanted: Array[String] = []
 var levels := Vector2i.ZERO
@@ -66,7 +66,7 @@ static func way_leads_in(map: MapCatalogue, record: Dictionary) -> bool:
 func outside_room() -> String:
 	return str(entry.get("room", ""))
 
-func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: MapBuildings, origin: Vector3i,
+func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: BuildingIndex, origin: Vector3i,
 		outer: StringName = MapLayout.WORLD) -> void:
 	catalogue = map
 	overlay = visuals
@@ -224,7 +224,7 @@ static func side_door_front(map: MapCatalogue, visuals: MapOverlay, room: String
 	var half: float = Grid.SIZE * 0.5 - 0.5
 	return Vector3(clampf(front.x, -half, half), 0.0, -clampf(front.y, -half, half))
 
-func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, index: MapBuildings,
+func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, index: BuildingIndex,
 		origin: Vector3i, outer: StringName = MapLayout.WORLD) -> void:
 	catalogue = map
 	overlay = visuals
@@ -310,16 +310,16 @@ func cap_refused() -> bool:
 func in_town() -> bool:
 	var layout: MapLayout = catalogue.layout
 	var outside: String = outside_room()
-	if catalogue.rooms.has(outside) and layout.terrain_of(outside) in Settlement.SETTLED_TERRAIN:
+	if catalogue.rooms.has(outside) and layout.terrain_of(outside) in SettleRead.SETTLED_TERRAIN:
 		return true
 	var holder: StringName = StringName(str(record.get("parent", MapLayout.WORLD)))
 	while holder != MapLayout.WORLD and not str(holder).is_empty():
 		var outer: Dictionary = layout.space(holder)
-		if str(outer.get("icon", "")) in Settlement.SETTLED_ICONS or str(outer.get("kind", "")) in Settlement.SETTLED_ICONS:
+		if str(outer.get("icon", "")) in SettleRead.SETTLED_ICONS or str(outer.get("kind", "")) in SettleRead.SETTLED_ICONS:
 			return true
 		holder = StringName(str(outer.get("parent", MapLayout.WORLD)))
 	if catalogue.rooms.has(outside) and layout.frame_of(outside) == MapLayout.WORLD:
-		return Settlement.settled(layout, layout.cell_of(outside))
+		return layout.ground.settled(outside)
 	return false
 
 func words_say_rock() -> bool:
@@ -845,7 +845,7 @@ func add_lid_for(id: String) -> void:
 	if key.is_empty() or shell != null or natural:
 		return
 	if not roofs.has(key):
-		var cluster: Dictionary = MapBuildings.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
+		var cluster: Dictionary = BuildingIndex.on_level(buildings.building(key), levels.y, levels.y, catalogue.layout)
 		if cluster.is_empty():
 			return
 		var roof := MapRoof.new()

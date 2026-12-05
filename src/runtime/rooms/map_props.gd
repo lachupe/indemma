@@ -33,7 +33,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	items = ZoneDressing.kept(room.id, PropAmounts.expand(items, key, PropAmounts.cells_of(room, catalogue)), fates)
 	if TerrainDressing.words_rock_is_a_top(catalogue, room.id):
 		items = PropFates.lose(items, fates, "the top of a single boulder or rock carries no stone", func(item: Dictionary) -> bool: return item["origin"] != "hand" and rock_item(item))
-	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and (Settlements.ring_prop(catalogue, overlay, room.id, str(item["prop"])) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
+	items = DeckShape.one_deck(PropFates.lose(items, fates, "a settlement's ring prop, or the room's gem draws it (GemSchema.replaces_props)", func(item: Dictionary) -> bool: return item["origin"] != "hand" and ((str(item["prop"]).get_slice("@", 0) == "palisade" and catalogue.layout.ground.faces_ring(room.id, Grid.SIDES.find(str(item["prop"]).get_slice("@", 1)))) or GemSchema.replaces_props(catalogue.layout, room.id))), fates)
 	if items.is_empty() and exact.is_empty():
 		return records
 	var taken: Array[Vector3] = PropSlots.occupied(room)

@@ -296,7 +296,7 @@ func _leaves_in_their_gates() -> void:
 		for view: Node in views.values():
 			view.queue_free()
 		return
-	var width: float = float(Settlements.ring_gate_model("dunlending")["width"])
+	var width: float = float(SettleRead.ring_gate_model("dunlending")["width"])
 	var gates: Array[Vector3] = []
 	for node: Node in ring.get_children():
 		if str(node.name).begins_with("PalisadeGate"):

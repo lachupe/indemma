@@ -9,7 +9,7 @@ const SINK: float = 0.25
 
 static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> void:
 	var layout: MapLayout = catalogue.layout
-	if not Settlements.ring_on_footprint(layout, space) or not Settlements.palisaded_space(catalogue, overlay, layout, space):
+	if not SettleRead.ring_on_footprint(layout, space) or not SettleRead.palisaded(layout, space):
 		return
 	var record: Dictionary = layout.space(space)
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
@@ -20,7 +20,7 @@ static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, sp
 	holder.name = "PalisadeRing"
 	root.add_child(holder)
 	var to_footprint: Transform3D = layout.frame_transform(space).affine_inverse() * RectIndex.footprint_transform(layout, space)
-	holder.transform = to_footprint if Settlements.palisade_footprint(layout, space) else Transform3D.IDENTITY
+	holder.transform = to_footprint if SettleRead.palisade_footprint(layout, space) else Transform3D.IDENTITY
 	var back: Transform3D = to_footprint.affine_inverse()
 	var claimed: Array = record.get("claimed", record.get("members", []))
 	var gates: Array[Dictionary] = []
@@ -40,7 +40,7 @@ static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, sp
 			var along: float = Vector2(out.x, out.z).dot(Vector2(outward.y, -outward.x))
 			if not gates.any(func(gate: Dictionary) -> bool: return int(gate["side"]) == ring_side and absf(float(gate["along"]) - along) < Grid.SIZE * 0.5):
 				gates.append({"side": ring_side, "along": along})
-	build(holder, across, deep, gates, Settlements.settlement_culture(catalogue, overlay, space), Settlements.ring_gate(catalogue, space))
+	build(holder, across, deep, gates, SettleRead.culture(layout, space), SettleRead.gate(layout, space))
 
 static func of_row(row: Dictionary) -> Node3D:
 	if not palisaded_row(row):
@@ -78,7 +78,7 @@ static func gate_frames(row: Dictionary) -> Array[Dictionary]:
 	if not palisaded_row(row):
 		return frames
 	var size: Array = row["size"]
-	var width: float = float(Settlements.ring_gate_model(str((row["enclosure"] as Dictionary).get("culture", "")))["width"])
+	var width: float = float(SettleRead.ring_gate_model(str((row["enclosure"] as Dictionary).get("culture", "")))["width"])
 	for gate: Dictionary in row_gates(row):
 		var side: int = int(gate["side"])
 		var spot: Vector2 = gate_spot(side, float(gate["along"]), float(size[0]), float(size[1]), width)
@@ -140,7 +140,7 @@ const SIDE_OUT: Array[Vector2] = [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), 
 static func build(holder: Node3D, across: float, deep: float, gates: Array[Dictionary], culture: String, named: String = "") -> bool:
 	var run: Mesh = LowWallRun.mesh("palisade")
 	var corner: Mesh = CaveKit.loaded("palisade_ring/corner", str(CORNER["path"]))
-	var gate: Dictionary = Settlements.ring_gate_model(culture, named)
+	var gate: Dictionary = SettleRead.ring_gate_model(culture, named)
 	var gate_mesh: Mesh = CaveKit.loaded("low_wall_run/" + str(gate["name"]), str(gate["path"]))
 	if run == null or corner == null or gate_mesh == null:
 		return false

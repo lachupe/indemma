@@ -27,7 +27,8 @@ const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "flo
 	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
 	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
 	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
-	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false}
+	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
+	"house_model": "", "smial": false, "home": false}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}

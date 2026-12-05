@@ -4,8 +4,6 @@ extends RefCounted
 
 const REACH: int = 2
 const STACK_REACH: int = 3
-const SETTLED_TERRAIN: Array[String] = ["CITY"]
-const SETTLED_ICONS: Array[String] = ["town", "village"]
 
 static func settled(layout: MapLayout, cell: Vector3i, frame: StringName = MapLayout.WORLD) -> bool:
 	var city: int = 0
@@ -14,12 +12,12 @@ static func settled(layout: MapLayout, cell: Vector3i, frame: StringName = MapLa
 		for dy: int in range(-REACH, REACH + 1):
 			var near := Vector3i(cell.x + dx, cell.y + dy, cell.z)
 			for room: String in layout.rooms_at(frame, near):
-				if layout.terrain_of(room) in SETTLED_TERRAIN:
+				if layout.terrain_of(room) in SettleRead.SETTLED_TERRAIN:
 					city += 1
 					if dx == 0 and dy == 0 or city >= 2:
 						return true
 			var claimed: Variant = claims.get(near)
-			if claimed != null and str(layout.space(StringName(str(claimed))).get("icon", "")) in SETTLED_ICONS:
+			if claimed != null and str(layout.space(StringName(str(claimed))).get("icon", "")) in SettleRead.SETTLED_ICONS:
 				return true
 	return false
 

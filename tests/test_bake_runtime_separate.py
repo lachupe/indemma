@@ -9,6 +9,7 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/settle_read.gd": "format and reader: the palisade ring gate models, settled vocab, a space's display as a ring, and the baked settlement facts per space (layout.json space_facts)",
     "src/shared/map/land_read.gd": "reader: the land sampler and its classes, bridges over rivers, border ways and ledges as the layout holds them, and the baked standing miniatures (space_grounds mg)",
     "src/shared/map/storey_read.gd": "reader: which storeys of a space are drawn with the body, shafts and falls, and the baked town base and bank rooms per frame storey (layout.json storeys)",
     "src/shared/map/room_spots.gd": "maths: spots in a room's frame (keeper, counter, far spot, kept way rects) and the keeper's name words",

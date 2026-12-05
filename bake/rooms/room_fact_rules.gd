@@ -91,6 +91,13 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"canopy": str(GroundCanopy.of(catalogue, overlay, id)),
 		"gnarled": GroundCanopy.gnarled(catalogue, id),
 		"one_tree": GroundCanopy.one_tree(catalogue, id),
+		"culture": PlacePeople.kit_culture(catalogue, id),
+		"read_culture": PlacePeople.read_culture(catalogue, id),
+		"people": PlacePeople.of(catalogue, id),
+		"people_by": PlacePeople.by(catalogue, id),
+		"house_model": DoorLook.building_model(catalogue, overlay, id),
+		"smial": Settlements.is_smial(catalogue, overlay, [id]),
+		"home": Settlements.is_home(catalogue, overlay, [id]),
 		"culture_tint": colour(MaterialRule.wall_tint({}, PlacePeople.read_culture(catalogue, id))),
 	}
 	facts.merge(sides)

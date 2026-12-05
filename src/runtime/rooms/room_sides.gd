@@ -4,7 +4,7 @@ extends RefCounted
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, index: MapBuildings, side: int, pieces: Array[Dictionary]) -> void:
+static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, side: int, pieces: Array[Dictionary]) -> void:
 	var layout: MapLayout = catalogue.layout
 	var rect: Rect2 = layout.rect_of(view.id)
 	var scale: float = MapLayout.room_scale(layout, view.id)
@@ -331,7 +331,7 @@ static func under_place_dark(catalogue: MapCatalogue, overlay: MapOverlay, id: S
 
 const RISE_TUCK: float = 0.12
 
-static func raise_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, index: MapBuildings = null) -> int:
+static func raise_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex = null) -> int:
 	const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 	if catalogue == null or overlay == null or view.miniature or view.aloft or not catalogue.rooms.has(view.id) \
 			or view.wall_groups.size() < 4 or view.boundary_styles.size() < 4:

@@ -311,22 +311,18 @@ func smial(record: Dictionary) -> bool:
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	if catalogue == null:
 		return false
-	var members: Array[String] = SpaceRead.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
-		members.assign(record["smial_rooms"])
-	if members.is_empty() and catalogue.rooms.has(outside_room()):
-		return false
-	return Settlements.is_smial(catalogue, root.get("overlay") as MapOverlay, members)
+		return (record["smial_rooms"] as Array).any(func(room: Variant) -> bool: return BakedRooms.flag(catalogue, str(room), "smial"))
+	return SettleRead.smial(catalogue.layout, StringName(str(record.get("id", ""))))
 
 func home(record: Dictionary) -> bool:
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	if catalogue == null:
 		return false
-	var members: Array[String] = SpaceRead.members_of(catalogue.layout, record.get("id", &""))
 	if record.has("smial_rooms"):
-		members.assign(record["smial_rooms"])
-	return Settlements.is_home(catalogue, root.get("overlay") as MapOverlay, members)
+		return (record["smial_rooms"] as Array).any(func(room: Variant) -> bool: return BakedRooms.flag(catalogue, str(room), "home"))
+	return SettleRead.home(catalogue.layout, StringName(str(record.get("id", ""))))
 
 func build_home(across: float, deep: float, hand: String = "") -> bool:
 	var placed: Dictionary = SmialModel.cosy(look_seed(), Rect2(-across * 0.5, -deep * 0.5, across, deep), hand)
@@ -587,7 +583,7 @@ func wild(record: Dictionary) -> bool:
 		return false
 	if StringName(str(record.get("parent", MapLayout.WORLD))) != MapLayout.WORLD:
 		return false
-	return not Settlement.settled(catalogue.layout, catalogue.layout.cell_of(outside))
+	return not catalogue.layout.ground.settled(outside)
 
 func build_cabin(across: float, deep: float, look: Dictionary) -> void:
 	var wall: Mesh = NatureKit.mesh("hut_wall")

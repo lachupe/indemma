@@ -48,7 +48,7 @@ func run() -> void:
 		for cell: Variant in building["cells"]:
 			levels[(cell as Vector3i).z] = true
 		for level: int in levels:
-			var cluster: Dictionary = MapBuildings.on_level(building, level, level, layout)
+			var cluster: Dictionary = BuildingIndex.on_level(building, level, level, layout)
 			if cluster.is_empty():
 				continue
 			lids += 1

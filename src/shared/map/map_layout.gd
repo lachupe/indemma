@@ -48,6 +48,8 @@ var ground: GroundHeight
 var grounds: Dictionary = {}
 var space_grounds: Dictionary = {}
 var storeys: Dictionary = {}
+var buildings: Dictionary = {}
+var space_facts: Dictionary = {}
 var edge_ways: RefCounted = null
 var surface_version: int = 0
 var elevation_groups: Array[Dictionary] = []

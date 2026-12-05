@@ -366,9 +366,6 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 			ports.map.window().reload_visuals(true)
 	else:
 		ports.map.window().horizon.apply_discovery(ports.map.catalogue())
-		# Which rooms make up a building follows the rooms drawn (MapBuildings.key_of()).
-		if sight_changed or not changed.is_empty():
-			ports.map.window().buildings.forget_buildings()
 		# A room drawn now that the window has not built: seen from the eyes, or entered with no step.
 		if sight_changed or changed.any(func(id: String) -> bool: return ports.map.catalogue().drawn(id) and ports.map.window().view_of(id) == null):
 			ports.map.window().refresh(ports.body_view.current)
@@ -424,7 +421,6 @@ func refresh_sight() -> void:
 		return
 	if ports.body_view.current.is_empty() or ports.map.window().catalogue == null:
 		return
-	ports.map.window().buildings.forget_buildings()
 	ports.map.window().refresh(ports.body_view.current)
 	ports.map.terrain.follow(ports.map.catalogue(), ports.map.window(), ports.body_view.current)
 

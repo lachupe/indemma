@@ -15,6 +15,37 @@ func configure(map_data: MapCatalogue, visual_data: MapOverlay) -> void:
 	_rock.clear()
 	RoomSky.forget_pockets()
 
+static func records(catalogue_data: MapCatalogue, overlay_data: MapOverlay) -> Dictionary:
+	var index := MapBuildings.new()
+	index.configure(catalogue_data, overlay_data)
+	var keys: Dictionary = {}
+	var clusters: Dictionary = {}
+	for room: Variant in catalogue_data.rooms:
+		var id: String = str(room)
+		var own: String = index.key_of(id)
+		if own.is_empty():
+			continue
+		keys[id] = own
+		if not clusters.has(own):
+			var cluster: Dictionary = index.building(own).duplicate()
+			cluster["roof"] = roof_facts(catalogue_data, overlay_data, cluster["rooms"], cluster["cells"], cluster["rooms"])
+			clusters[own] = cluster
+	return {"keys": keys, "clusters": clusters}
+
+static func roof_facts(catalogue_data: MapCatalogue, overlay_data: MapOverlay, rooms: Array, cells: Array, around: Array) -> Dictionary:
+	var own: Array[String] = []
+	for room: Variant in rooms:
+		if not str(room) in own:
+			own.append(str(room))
+	var near: Array[String] = []
+	for room: Variant in around:
+		if catalogue_data.rooms.has(str(room)) and not str(room) in near:
+			near.append(str(room))
+	return {"ways": ways_out(catalogue_data, rooms, cells, cells), "smial": Settlements.is_smial(catalogue_data, overlay_data, own),
+		"elven_roof": Settlements.nearest_named(catalogue_data, near, func(room: String) -> String: return overlay_data.stated(catalogue_data, room, "elven_roof")),
+		"culture_around": Settlements.culture_around(catalogue_data, overlay_data, near),
+		"house": DoorLook.house_record(catalogue_data, overlay_data, house_plan(catalogue_data, rooms, cells))}
+
 func forget_buildings() -> void:
 	_keys.clear()
 	_buildings.clear()
@@ -409,121 +440,3 @@ static func stops_eave(catalogue_data: MapCatalogue, overlay_data: MapOverlay, i
 
 func building(key: String) -> Dictionary:
 	return _buildings.get(key, {})
-
-static func on_level(cluster: Dictionary, level: int, top: int = level, layout: MapLayout = null) -> Dictionary:
-	var part: Dictionary = level_part(cluster, level, top)
-	return part if layout == null or part.is_empty() else main_footprint(part, layout)
-
-static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
-	var groups: Array[Array] = []
-	var seen: Dictionary = {}
-	for first: int in range(rects.size()):
-		if seen.has(first):
-			continue
-		seen[first] = true
-		var group: Array = [first]
-		var queue: Array[int] = [first]
-		while not queue.is_empty():
-			var at: Rect2 = rects[queue.pop_back()].grow(MapLayout.RECT_EPSILON)
-			for j: int in range(rects.size()):
-				if not seen.has(j) and at.intersects(rects[j]):
-					seen[j] = true
-					group.append(j)
-					queue.append(j)
-		groups.append(group)
-	return groups
-
-static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary:
-	var rects: Array[Rect2] = []
-	for room: Variant in cluster["rooms"]:
-		rects.append(layout.rect_of(str(room)))
-	var groups: Array[Array] = footprint_groups(rects)
-	if groups.size() < 2:
-		return cluster
-	var best: Array = groups[0]
-	var best_area: float = -1.0
-	for group: Array in groups:
-		var area: float = 0.0
-		for i: int in group:
-			area += rects[i].get_area()
-		if area > best_area + 0.000001:
-			best = group
-			best_area = area
-	best.sort()
-	var rooms: Array[String] = []
-	var cells: Array[Vector3i] = []
-	var eaves: Array = []
-	var capped: Array[bool] = []
-	var all_eaves: Array = cluster.get("eaves", [])
-	var all_capped: Array = cluster.get("capped", [])
-	for i: int in best:
-		rooms.append(str(cluster["rooms"][i]))
-		cells.append(cluster["cells"][i])
-		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
-		capped.append(i < all_capped.size() and bool(all_capped[i]))
-	var anchor: String = str(cluster["anchor"])
-	if not anchor in rooms:
-		anchor = rooms[0]
-		for room: String in rooms:
-			if int(room) < int(anchor):
-				anchor = room
-	var low := Vector3i.MAX
-	var high := Vector3i.MIN
-	for cell: Vector3i in cells:
-		low = low.min(cell)
-		high = high.max(cell)
-	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
-		"house": cluster.get("house", {})}
-
-static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
-	if cluster.is_empty():
-		return {}
-	var rooms: Array[String] = []
-	var cells: Array[Vector3i] = []
-	var eaves: Array = []
-	var capped: Array[bool] = []
-	var all_eaves: Array = cluster.get("eaves", [])
-	var all_capped: Array = cluster.get("capped", [])
-	var same_caps: bool = true
-	for i: int in range((cluster["cells"] as Array).size()):
-		var cell: Vector3i = cluster["cells"][i]
-		if cell.z != level:
-			continue
-		rooms.append(str(cluster["rooms"][i]))
-		cells.append(cell)
-		eaves.append(all_eaves[i] if i < all_eaves.size() else [true, true, true, true])
-		var was: bool = i < all_capped.size() and bool(all_capped[i])
-		var drawn_over: bool = was and level + 1 <= top
-		capped.append(drawn_over)
-		same_caps = same_caps and drawn_over == was
-	if rooms.is_empty():
-		return {}
-	if rooms.size() == (cluster["rooms"] as Array).size():
-		if same_caps:
-			return cluster
-		var uncovered: Dictionary = cluster.duplicate()
-		uncovered["capped"] = capped
-		return uncovered
-	var anchor: String = str(cluster["anchor"])
-	if not anchor in rooms:
-		anchor = rooms[0]
-		for room: String in rooms:
-			if int(room) < int(anchor):
-				anchor = room
-	var low := Vector3i.MAX
-	var high := Vector3i.MIN
-	for cell: Vector3i in cells:
-		low = low.min(cell)
-		high = high.max(cell)
-	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
-		"house": cluster.get("house", {})}
-
-func keys_among(ids: Array) -> Dictionary[String, bool]:
-	var result: Dictionary[String, bool] = {}
-	for id: String in ids:
-		var key: String = key_of(id)
-		if not key.is_empty():
-			result[key] = true
-	return result
