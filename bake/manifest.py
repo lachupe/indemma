@@ -153,8 +153,8 @@ NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
              "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
-    "settle": ("bake/steps/bake_edges.gd", "bake/steps/bake_facts.gd"),
-    "census": ("bake/steps/bake_edges.gd", "bake/steps/bake_facts.gd"),
+    "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
+    "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
     # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
     # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py

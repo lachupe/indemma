@@ -5,7 +5,8 @@
 # edges.json.gz from them, plus the producer's report (edges by kind, T0 as a report). No land bytes: it needs the map and the
 # overlays alone and runs apart from the land bake. About 4-5 minutes.
 #
-#   tools/edges_bake.sh [--map=/path/to/adra.xml] [--out=FILE] [--report=FILE] [--people=FILE] [--facts=FILE --census=FILE --bake-input=FILE]
+#   tools/edges_bake.sh [--map=/path/to/adra.xml] [--out=FILE] [--report=FILE] [--people=FILE]
+#
 # --people: the people step's record (bake/transform_people.py; default data/world/people.json): who built each room, read through PlacePeople
 # (the kits and arches follow it; O1 slice 2).
 #
@@ -13,17 +14,16 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh
-map="" report=() out="" people=() facts=()
+map="" report=() out="" people=()
 for argument in "$@"; do
   case "$argument" in
     --map=*) map="${argument#--map=}" ;;
     --out=*) out="${argument#--out=}" ;;
     --report=*) report=("$argument") ;;
     --people=*) people=("$argument") ;;
-    --facts=*|--census=*|--bake-input=*) facts+=("$argument") ;;
     *) echo "edges_bake.sh: unknown argument $argument" >&2; exit 2 ;;
   esac
 done
 [[ -n "$map" ]] || map="$(python3 tools/store_paths.py map)"
 [[ -f "$map" ]] || { echo "edges_bake.sh: no map at $map (--map=...)" >&2; exit 2; }
-exec python3 -m bake.transform_edges "--map=$map" "--out=${out:-$PWD/data/world/edges.json.gz}" "${report[@]}" "${people[@]}" "${facts[@]}"
+exec python3 -m bake.transform_edges "--map=$map" "--out=${out:-$PWD/data/world/edges.json.gz}" "${report[@]}" "${people[@]}"

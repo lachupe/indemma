@@ -41,7 +41,6 @@ WHOLE = ("frame", "world_moved", "model")           # made for the whole map eve
 TABLE_PARTS = ("kit_table", "models_inside", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
 TRIES = 3
-FACTS = ("facts", "census", "bake-input")
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 PRODUCER = "bake/steps/bake_edges.gd"
 # The files the producer reads (an open() trace of a whole run, FEAT.517 C) that neither an input piece nor the Godot reach's res://data
@@ -112,16 +111,19 @@ def producer(map_path, emit, options):
     story off)."""
     cmd = ["env", "MUME_WORLD_FINE=%s" % no_land(), "INDEMMA_HEIGHTS=off",
            "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
-    for name in ("people", "report", "overlay", "view", "only") + FACTS:
+    for name in ("people", "report", "overlay", "view", "only"):
         if options.get(name):
             cmd.append("--%s=%s" % (name, options[name]))
     return cmd
 
 
-def prepare(map_path, project, options, rooms=None, say=print, facts=None):
+def prepare(map_path, project, options, rooms=None, say=print):
+    """The producer's emit and view for the map (outside the store's lock, D4): (emit path, view path). `rooms`: map ids for --only,
+    None for the whole map. `options["emits"]`: a cache {None or tuple(sorted rooms): (emit, view)} (tools/edges_proof.py, the tests): a
+    run found there is not made again, a new one is made into `options["emit_dir"]` and kept there. Raises ProducerFailed."""
     cache = options.get("emits")
     key = None if rooms is None else tuple(sorted(rooms))
-    if cache is not None and key in cache and not facts:
+    if cache is not None and key in cache:
         return cache[key]
     if cache is not None:
         stem = os.path.join(options["emit_dir"], "emit-%s" % ("whole" if key is None else "only%d" % len(cache)))
@@ -129,7 +131,6 @@ def prepare(map_path, project, options, rooms=None, say=print, facts=None):
     else:
         emit, view = scratch("json.gz"), scratch("view.json")
     run = {name: options.get(name) for name in ("people", "report", "overlay")}
-    run.update(facts or {})
     run["view"] = view
     if rooms is not None:
         run["only"] = view[:-len(".view.json")] + ".only.json" if cache is not None else scratch("only.json")
@@ -140,7 +141,7 @@ def prepare(map_path, project, options, rooms=None, say=print, facts=None):
             os.remove(path)
     say("edges: the producer on %s" % ("the whole map" if rooms is None else "%d rooms (--only)" % len(rooms)))
     status = subprocess.call(producer(map_path, emit, run), cwd=project)
-    if status != 0 or not os.path.isfile(emit) or not os.path.isfile(view) or not all(map(os.path.isfile, (facts or {}).values())):
+    if status != 0 or not os.path.isfile(emit) or not os.path.isfile(view):
         for path in (emit, view):
             if os.path.exists(path):
                 os.remove(path)
@@ -248,7 +249,6 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     from bake.dirty import Dirty
     t0 = time.time()
     options = dict(options or {})
-    facts = {name: options.pop(name) for name in FACTS if options.get(name)}
     if ingest:
         with store.tx() as tx:
             ingest_mod.ingest(tx, map_path, readings, project, say=say)
@@ -259,9 +259,6 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
     held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
     if d.skip and raw["edge"] and raw[RANK]:
-        if facts:
-            for path in prepare(map_path, PROJECT, dict(options, emits=None), [], say, facts):
-                os.remove(path)
         export(held, keys, out)
         say("edges: no input changed, code key equal: %d pieces exported -> %s (%.1fs)" % (sum(map(len, held.values())), out, time.time() - t0))
         return {"rooms": len(keys), "woken": 0, "decided": 0, "changed": 0, "removed": 0}
@@ -269,8 +266,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     tries = 0
     while True:
         ids = None if wake is None else sorted(by_key[k] for k in wake if k in by_key)
-        emit, view_file = prepare(map_path, PROJECT, options, ids, say, facts)
-        facts = None
+        emit, view_file = prepare(map_path, PROJECT, options, ids, say)
         try:
             data = edge_pieces.ungz(_read(emit))
             view = json.loads(_read(view_file))
@@ -365,17 +361,13 @@ def main(argv=None):
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
     parser.add_argument("--no-ingest", action="store_true", help="the bake's driver ingested the inputs at its start (FEAT.517 F3)")
-    for name in FACTS:
-        parser.add_argument("--" + name, default=None)
     a = parser.parse_args(argv)
     from bake import paths
     from bake.store import Store, store_path
     map_path = a.map or paths.map_path()
     store = Store(a.store or store_path())
     try:
-        options = {"people": a.people, "report": a.report}
-        options.update({name: getattr(a, name.replace("-", "_")) for name in FACTS})
-        run_step(store, map_path, a.out, options=options, readings=a.readings, ingest=not a.no_ingest)
+        run_step(store, map_path, a.out, options={"people": a.people, "report": a.report}, readings=a.readings, ingest=not a.no_ingest)
     except ProducerFailed as failed:
         print("edges: %s; nothing put, no file written" % failed, file=sys.stderr)
         return failed.code

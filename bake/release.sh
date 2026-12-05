@@ -41,8 +41,8 @@
 # (stale.py keep: the newer of that and the keep of DIR's bake), stage 2 never later than the stage the failed run stopped in.
 #
 # The probe (BAKE.10 G2). A change of the Godot code the bake runs (manifest.py godot_reach(): the client's layout and the scripts it
-# names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (the edges with the settle input
-# and census of the same layout, one Godot run) and step 6 (the ledges and the ways, one Godot run on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
+# names, hundreds) says nothing on its own: what counts is what the Godot steps write. `--probe` runs step 3 (settle input and census,
+# one Godot start), step 4 (the edges) and step 6 (the ledges and the ways, one Godot run on the kept stage-1 land) with the bake's exact commands into a scratch folder, holds the
 # four outputs by content against the bake's (its manifest's sums), and prints `probe: unchanged` (nothing Godot-side is stale), or
 # `probe: stale: arg:census changed` with where stage 1 and 2 would start (stale.py plan). It writes no bake file and keeps nothing.
 # Exit 0 unchanged, 3 an output changed, 1 a step failed. With no kept release (none for DIR's bake, or its land is gone) the ledges
@@ -63,8 +63,10 @@
 #   2. reading facts                              data/world/reading_facts.json, the facts the bake reads (a trial: into the scratch folder)
 #   2. people (bake.transform_people)             the scratch folder's people.json: who built each room (O1 place.people), from stage 0-2
 #                                                 inputs, before any Godot step; the edge bake and the world bake (--people) read it
-#   3. edges and bake facts (Godot + store)       one Godot run, story off, no land: the edge table and the bake's --settle and --census
-#   4. bake facts, put in place                   the files step 3 staged, renamed into the scratch folder
+#   3. bake facts (story off, Godot)              ONE Godot start (found.gd bake-input, BakeFacts): the layout's settle finds and its rect census,
+#                                                 the bake's --settle and --census, on data/world's land
+#   4. edges (bake.transform_edges, Godot + store) the edge table in the scratch folder: every side one edge (borders P1.1), the map's and the
+#                                                 overlays' alone (no land, FEAT.517); stage 1 reads it
 #   5. land bake (stage 1)                        the land before any notch, into the scratch folder (--snapshots, --surface-resume)
 #   6. edges on the land (bake.transform_edge_land) the edge table's records that asked the land answered by stage 1's land (edge_land.gd,
 #                                                 LandAsk): edges_land.json.gz, which the ways, stage 2 and the shipped table read
@@ -178,13 +180,14 @@ if (( probe )); then
   while IFS=$'\t' read -r title line; do
     [[ "$title" == "people"* || "$title" == "bake facts"* || "$title" == "edges"* ]] || continue
     eval "words=($line)"
-    pstep=3; [[ "$title" == "people"* ]] && pstep=2
+    pstep=3; [[ "$title" == "edges"* ]] && pstep=4; [[ "$title" == "people"* ]] && pstep=2
     echo "[$pstep] probe: $title"; printf '    nice -n %s %q' "$NICE" "${words[0]}"; printf ' %q' "${words[@]:1}"; echo
     (( run )) || continue
     t=$(date +%s); nice -n "$NICE" "${words[@]}" > "$probed/step$pstep.log" 2>&1 \
       || { echo "    FAILED; the end of its log:" >&2; tail -n 25 "$probed/step$pstep.log" | sed 's/^/      /' >&2; exit 1; }
-    if [[ "$title" == "edges"* ]]; then ptimes+=("edges, settle + census: $(( $(date +%s) - t )) s"); pedges=("edges=$probed/edges.json.gz")
-    elif [[ "$title" == "people"* ]]; then ppeople=("people=$probed/people.json"); fi
+    if [[ "$title" == "edges"* ]]; then ptimes+=("edges: $(( $(date +%s) - t )) s"); pedges=("edges=$probed/edges.json.gz")
+    elif [[ "$title" == "people"* ]]; then ppeople=("people=$probed/people.json")
+    else ptimes+=("settle + census: $(( $(date +%s) - t )) s"); fi
   done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$probed")
   pledges=()
   if [[ -d "$pk/land" ]]; then

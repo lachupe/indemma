@@ -31,6 +31,7 @@ WORLD_BAKE = "tools/world_bake.py"
 TIERS = ("release-land", "release-world", "baseline-fast", "baseline-full", "quick")
 # The release's settings, shared by every tier but the fast baseline.
 STORY_PASSES = "3"
+STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
@@ -80,29 +81,27 @@ def people_file(work):
     return os.path.join(work, "people.json")
 
 
-FACT_FILES = {"facts": "settle_input.json", "census": "census_storyoff.json", "bake-input": "bake_input.json"}
-
-
-def staged(work, name):
-    return os.path.join(work, "." + name)
-
-
 def inputs(map, work, facts_out=None):
+    """The steps that make the bake's inputs, in order: [(name, argv)]. The readings' facts (into `facts_out`; its default,
+    data/world/reading_facts.json, when None; tools/transform_facts.py on the piece store, ADR 0256), the people of every room
+    (bake/transform_people.py on the piece store, the rules bake/folk.py build_people(), O1 place.people: from stage 0-2 inputs only,
+    BEFORE any Godot step, so the edge bake reads it and never decides it; Fable's order 2026-12-03), then the story-off Godot pass: `found.gd bake-input` lays the map out once and writes
+    the settle input and the rect census (`work`/settle_input.json, `work`/census_storyoff.json; BakeFacts) beside the bake's own list
+    (`work`/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
+    It is its own start, not part of the found pass 1: that pass runs on the last bake's story, these facts must not (the story off)."""
     facts = [PYTHON, "tools/transform_facts.py", "--map=%s" % map]
     if facts_out:
         facts.append("--out=%s" % facts_out)
+    godot = ["env"] + ["%s=%s" % pair for pair in STORY_OFF.items()] + [
+        "./run.sh", "--headless", "--no-header", "--script", "tools/found.gd", "--", "--map=%s" % map, "bake-input",
+        "--out=%s" % os.path.join(work, "bake_input.json"), "--facts=%s" % os.path.join(work, "settle_input.json"),
+        "--census=%s" % os.path.join(work, "census_storyoff.json"), "--people=%s" % people_file(work)]
+    # the edge table (borders P1.1, FEAT.67): no land bytes, the coarse bodies of the land stage read it (--edges). Both Godot steps read
+    # the builders of a room from the people step's record (PlacePeople, `--people`: O1 slice 2), never a culture of their own.
     edges = ["tools/edges_bake.sh", "--map=%s" % map, "--out=%s" % os.path.join(work, "edges.json.gz"), "--people=%s" % people_file(work)]
-    edges += ["--%s=%s" % (flag, staged(work, name)) for flag, name in FACT_FILES.items()]
-    placed = [PYTHON, "bake/recipe.py", "place", "--work=%s" % work]
     people = [PYTHON, "-m", "bake.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
     return [("reading facts", facts), ("people: who built each room (bake/folk.py)", people),
-            ("edges: every side one edge with its kind, and the bake facts of the same layout (story off, no land)", edges),
-            ("bake facts: settle input and census, put in place", placed)]
-
-
-def place(work, names):
-    for name in names:
-        os.replace(staged(work, name), os.path.join(work, name))
+            ("bake facts: settle input and census (story off)", godot), ("edges: every side one edge with its kind", edges)]
 
 
 def ledges(map, land, out):
@@ -123,8 +122,6 @@ def main(argv=None):
                  "from-stage", "ways", "world", "people", "tile-pieces"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
-    placing = sub.add_parser("place")
-    placing.add_argument("--work", required=True)
     two = sub.add_parser("inputs")
     for name in ("map", "work", "facts-out"):
         two.add_argument("--" + name)
@@ -146,8 +143,6 @@ def main(argv=None):
             print("%s\t%s" % (name, " ".join(shlex.quote(word) for word in line)))
     elif a.what == "ways":
         print("\n".join(ways(a.map, a.land, a.out, a.shell, a.edges, a.people, a.ledges)))
-    elif a.what == "place":
-        place(a.work, FACT_FILES.values())
     else:
         print("\n".join(ledges(a.map, a.land, a.out)))
     return 0
