@@ -41,7 +41,7 @@ const RETURN_CAP: int = 60
 static func of(catalogue: MapCatalogue, from: String, direction: String, to: String) -> Dictionary:
 	var back: String = MapPresentation.opposite(direction)
 	if not catalogue.rooms.has(from) or not catalogue.rooms.has(to) or from == to or back.is_empty() \
-			or from in catalogue.targets(to, back):
+			or from in ExitRule.of_room(catalogue.rooms, to, back):
 		return {"kind": ""}
 	var settings: RuleSettings = catalogue.rule_settings
 	var room_a: Dictionary = catalogue.rooms[from]
@@ -51,7 +51,7 @@ static func of(catalogue: MapCatalogue, from: String, direction: String, to: Str
 	var back_entry: Dictionary = (room_b["exits"] as Dictionary).get(back, {})
 	var reverse: String = "none"
 	if MapPresentation.visible_exit(back_entry):
-		reverse = "unmapped" if catalogue.targets(to, back).is_empty() else "elsewhere"
+		reverse = "unmapped" if ExitRule.of_room(catalogue.rooms, to, back).is_empty() else "elsewhere"
 	var said: PackedStringArray = direction_sentences(MapCatalogue.first_field(room_a, "description"), direction)
 	var cue: String = said[0].left(240) if not said.is_empty() else ""
 	said.append(str(room_a.get("name", "")))
@@ -183,7 +183,7 @@ static func way_back(catalogue: MapCatalogue, start: String, goal: String) -> in
 		var next: Array[String] = []
 		for id: String in frontier:
 			for direction: Variant in catalogue.rooms[id]["exits"]:
-				for to: String in catalogue.targets(id, str(direction)):
+				for to: String in ExitRule.of_room(catalogue.rooms, id, str(direction)):
 					if to == goal:
 						return depth
 					if not seen.has(to) and not MapPresentation.is_deathtrap(catalogue, to):

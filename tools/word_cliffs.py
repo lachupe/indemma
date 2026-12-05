@@ -44,6 +44,7 @@ import numpy as np
 import massifs as ms
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule  # noqa: E402
 from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402,F401
 from bake.common import env  # noqa: E402
 from bake import land_codecs, side_record  # noqa: E402
@@ -184,7 +185,7 @@ def grid_lines(info, ex, ny):
     x_lo, x_hi, y_lo, y_hi = float(ex.min()) - reach, float(ex.max()) + reach, float(ny.min()) - reach, float(ny.max()) + reach
     for a, ra in info.items():
         for d, ts, fl in ra.get("exits", []):
-            if d not in ms.COMPASS or "NO_EXIT" in fl:
+            if d not in ms.COMPASS or not exit_rule.is_exit(fl):
                 continue
             for b in ts:
                 rb = info.get(b)

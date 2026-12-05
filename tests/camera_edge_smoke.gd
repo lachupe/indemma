@@ -70,7 +70,7 @@ func walk(app: Node3D, rooms: Array) -> void:
 	for index: int in range(1, rooms.size()):
 		var leads: bool = false
 		for direction: String in MapLayout.HORIZONTAL:
-			leads = leads or str(rooms[index]) in app.catalogue.targets(str(rooms[index - 1]), direction)
+			leads = leads or str(rooms[index]) in ExitRule.of_room(app.catalogue.rooms, str(rooms[index - 1]), direction)
 		check(leads and not app.walker.step_way(str(rooms[index - 1]), str(rooms[index])).is_empty(),
 			"%s leads to %s, a step walked" % [rooms[index - 1], rooms[index]])
 	app.navigator.request_room(str(rooms[0]), true)

@@ -204,7 +204,7 @@ func moria() -> void:
 	# KNOWN FIX.650 (reported, not failed until it is fixed; the user, 2026-11-25: exact checks that block landings become warnings)
 	var paired: bool = (way_down.get("space", &"") == id and str(way_down.get("member", "")) == room("mume:12779453")
 		and way_up.get("space", &"") == space_holding(layout, "mume:9991446") and str(way_up.get("member", "")) == room("mume:9991446")
-		and room("mume:12779453") in layout.targets(room("mume:9991446"), "down") and room("mume:9991446") in layout.targets(room("mume:12779453"), "up"))
+		and room("mume:12779453") in ExitRule.of_room(layout.rooms, room("mume:9991446"), "down") and room("mume:9991446") in ExitRule.of_room(layout.rooms, room("mume:12779453"), "up"))
 	if not paired:
 		print("KNOWN FIX.650: the tower's way down is the way into Moria and Moria's way up the way out to the tower, both ways: %s, %s" % [way_down, way_up])
 	var levels: Dictionary[int, int] = {}
@@ -246,7 +246,7 @@ func moria() -> void:
 		var agreed: bool = false
 		for member: String in own:
 			for direction: String in ["up", "down"]:
-				for target: String in layout.targets(member, direction):
+				for target: String in ExitRule.of_room(layout.rooms, member, direction):
 					if own.has(target) or layout.frame_of(target) != id:
 						continue
 					reached = true

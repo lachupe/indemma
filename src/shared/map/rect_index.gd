@@ -149,7 +149,7 @@ static func overlap(layout: MapLayout, id: String, other: String, side: int) -> 
 ## The room an exit of `id` the way `side` leads to where it stands beside it that way (beside()); "" where
 ## the exit leads anywhere else, or there is none.
 static func across(layout: MapLayout, id: String, side: int) -> String:
-	var targets_there: Array[String] = layout.targets(id, side_name(side))
+	var targets_there: Array[String] = ExitRule.of_room(layout.rooms, id, side_name(side))
 	if targets_there.is_empty():
 		return ""
 	var next: Array = layout.beside(id, side)
@@ -515,7 +515,7 @@ static func _near_body(layout: MapLayout, id: String, radius: int = 4, limit: in
 ## Whether an exit joins two rooms either way.
 static func joined(layout: MapLayout, a: String, b: String) -> bool:
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if b in layout.targets(a, direction) or a in layout.targets(b, direction):
+		if b in ExitRule.of_room(layout.rooms, a, direction) or a in ExitRule.of_room(layout.rooms, b, direction):
 			return true
 	return false
 
@@ -631,7 +631,7 @@ static func door_local(layout: MapLayout, id: String, side: int) -> Vector3:
 static func way_stretch(layout: MapLayout, id: String, side: int) -> int:
 	var frame: StringName = layout.frame_of(id)
 	var cells: Array[Vector3i] = layout.edge_cells(id, side)
-	var leads_to: Array[String] = layout.targets(id, MapLayout.HORIZONTAL[side])
+	var leads_to: Array[String] = ExitRule.of_room(layout.rooms, id, MapLayout.HORIZONTAL[side])
 	for k: int in range(cells.size()):
 		for target: String in leads_to:
 			if target in layout.rooms_at(frame, cells[k]):
@@ -717,12 +717,12 @@ static func crossing(layout: MapLayout, from: String, to: String) -> Dictionary:
 ## nothing says.
 static func arrival_side(layout: MapLayout, from: String, to: String, space: StringName) -> String:
 	for direction: String in MapLayout.HORIZONTAL:
-		if from in layout.targets(to, direction):
+		if from in ExitRule.of_room(layout.rooms, to, direction):
 			return direction
 	# Up or down a stair into a space over or under its anchor, or out of it: the body comes off the
 	# way back, as up or down a stair anywhere.
 	for direction: String in MapLayout.VERTICAL:
-		if from in layout.targets(to, direction):
+		if from in ExitRule.of_room(layout.rooms, to, direction):
 			return direction
 	var front: Dictionary = layout.front_way(space)
 	if front.is_empty():

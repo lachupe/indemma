@@ -51,8 +51,8 @@ func census() -> void:
 		if not spans:
 			continue
 		counts["decks"] += 1
-		var ns: bool = not app.catalogue.targets(room, "north").is_empty() or not app.catalogue.targets(room, "south").is_empty()
-		var ew: bool = not app.catalogue.targets(room, "east").is_empty() or not app.catalogue.targets(room, "west").is_empty()
+		var ns: bool = not ExitRule.of_room(app.catalogue.rooms, room, "north").is_empty() or not ExitRule.of_room(app.catalogue.rooms, room, "south").is_empty()
+		var ew: bool = not ExitRule.of_room(app.catalogue.rooms, room, "east").is_empty() or not ExitRule.of_room(app.catalogue.rooms, room, "west").is_empty()
 		var dims: Vector2 = layout.dims_of(room)
 		var scale: float = clampf(layout.scale_of(room), 0.01, 1.0)
 		if ns == ew:

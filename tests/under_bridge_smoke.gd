@@ -128,7 +128,7 @@ func covered_checks() -> void:
 		print("under_bridge: no Covered Bridge over a Confluence on this map; its roof not checked")
 		return
 	var off: String = ""
-	for other: String in app.catalogue.targets(covered, "north") + app.catalogue.targets(covered, "south"):
+	for other: String in ExitRule.of_room(app.catalogue.rooms, covered, "north") + ExitRule.of_room(app.catalogue.rooms, covered, "south"):
 		off = other
 	app.navigator.confirm_room(covered, true)
 	await settle_scene()

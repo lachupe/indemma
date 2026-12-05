@@ -249,7 +249,7 @@ func glides(from: String, to: String, relocate: bool) -> bool:
 	if ports.map.catalogue().layout.frame_of(from) != ports.map.catalogue().layout.frame_of(to):
 		return false
 	for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if to in ports.map.catalogue().targets(from, direction):
+		if to in ExitRule.of_room(ports.map.catalogue().rooms, from, direction):
 			return true
 	return false
 

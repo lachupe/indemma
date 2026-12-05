@@ -19,7 +19,7 @@ static func mark(way: Dictionary, layout: MapLayout, lo: String, hi: String, han
 static func side_joined(layout: MapLayout, a: String, b: String) -> bool:
 	for pair: Array in [[a, b], [b, a]]:
 		var side: int = GroundWays.side_toward(layout, str(pair[0]), str(pair[1]))
-		if str(pair[1]) in layout.targets(str(pair[0]), MapPresentation.SIDES[side]):
+		if str(pair[1]) in ExitRule.of_room(layout.rooms, str(pair[0]), MapPresentation.SIDES[side]):
 			return true
 	return false
 

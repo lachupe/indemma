@@ -118,7 +118,7 @@ func check_built(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			break
 		for side: String in Grid.SIDES:
 			var found: bool = false
-			for target: Variant in catalogue.targets(id, side):
+			for target: Variant in ExitRule.of_room(catalogue.rooms, id, side):
 				var plan: Dictionary = GroundWays.plan(layout, id, str(target))
 				if not plan.is_empty() and str(plan["piece"]) in ["steps", "ladder"] and str(plan["builder"]) == id:
 					found = true

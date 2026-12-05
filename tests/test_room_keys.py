@@ -48,9 +48,20 @@ class RoomKeys(unittest.TestCase):
         self.assertEqual({room["id"]: room["key"] for room in self.fixture["rooms"]}, got)
 
     def test_each_key_resolves_to_its_room(self):
-        resolve = keys.resolver(self.mm, {})
+        resolve = keys.resolver(self.mm, {}, own=True)
         for room in self.fixture["rooms"]:
             self.assertEqual(resolve(room["key"]), room["id"], room["key"])
+
+    def test_a_shipped_mm_key_binds_only_on_its_lineage(self):
+        # FIX.941: the fixture's map is too small to check against a lineage ("unchecked"); the shipped data's mm: keys
+        # (own False) name none of its rooms, its own file's (own True) name its rooms.
+        self.assertEqual(keys.lineage(self.mm, {})[0], "unchecked")
+        shipped = keys.resolver(self.mm, {})
+        own = keys.resolver(self.mm, {}, own=True)
+        for room in self.fixture["rooms"]:
+            if room["key"].startswith("mm:"):
+                self.assertIsNone(shipped(room["key"]), room["key"])
+                self.assertEqual(own(room["key"]), room["id"], room["key"])
 
     def test_own_fingerprints_are_the_fixtures(self):
         for room in self.fixture["rooms"]:

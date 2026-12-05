@@ -154,7 +154,7 @@ func pick_water_room() -> String:
 		if not app.catalogue.field(id, "terrain", "") in ["FIELD", "ROAD"]: continue
 		var beside: bool = false
 		for direction: String in ["north", "east", "south", "west"]:
-			for other: String in app.catalogue.targets(id, direction):
+			for other: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
 				if app.catalogue.rooms.has(other) and app.catalogue.field(other, "terrain", "") in Vocab.terrain("water_still"):
 					beside = true
 		if not beside: continue

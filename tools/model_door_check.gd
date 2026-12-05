@@ -19,7 +19,6 @@ extends SceneTree
 #
 # --seat-only: only the ways set_walls() gives to a model's own leaf (FIX.934, by.drawer bake/model_doors.py's); without it every way a model
 # draws. A way WayObject draws the leaf of is no model door: never tested. Secret faces are measured as found (DiscoveryPolicy.learn()).
-# Exit 0 when every way passes or waits on FIX.935 (WAITS: walled, its leaf moving), 1 on any other failure, 2 on bad arguments.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
@@ -65,11 +64,13 @@ func run() -> void:
 		if (keys.is_empty() or str(key) in keys) and wanted(row, seat_only):
 			chosen.append(str(key))
 	chosen.sort()
-	# A secret face is measured as found (the Coordinator, 2026-12-05: a hidden leaf is the secret working, not a missing leaf): each chosen
-	# way's secret faces are learnt through the game's own path (DiscoveryPolicy.learn(), as DiscoveryController.learn_discovery_secret()
-	# does), before any room is drawn, so HouseDoor.leaves_of() hands the model's leaves as it does once the player has found the door.
 	var learnt: int = 0
-	for key: String in chosen:
+	var walled_in: Array[String] = []
+	for key: Variant in rows:
+		if (keys.is_empty() or str(key) in keys) and in_model_wall(rows[key]):
+			walled_in.append(str(key))
+	walled_in.sort()
+	for key: String in chosen + walled_in:
 		for face: Variant in ((rows[key] as Dictionary).get("faces", {}) as Dictionary).values():
 			var room: String = str((face as Dictionary).get("room", ""))
 			var dir: String = str((face as Dictionary).get("dir", ""))
@@ -82,7 +83,6 @@ func run() -> void:
 	var failed: int = 0
 	for key: String in chosen:
 		var result: Dictionary = await judge(key, rows[key])
-		# A way FIX.935 names (WAITS, its row's reason) may fail only by its walling: passage walled, and its leaf moving
 		result["waits"] = str(walled.get(key, ""))
 		var excused: bool = not bool(result["pass"]) and walled.has(key) and str(result["passage"]) == "walled" \
 				and str(result["state"]).begins_with("moves")
@@ -91,13 +91,21 @@ func run() -> void:
 		print("%s %s [%s] seat %s: passage %s, state %s%s%s" % ["PASS" if result["pass"] else ("WAITS" if excused else "FAIL"), key,
 			result["drawer"], result["seat"], result["passage"], result["state"], "" if str(result["why"]).is_empty() else " -- " + str(result["why"]),
 			(" (%s)" % result["waits"]) if excused else (" (passes: may leave %s)" % WAITS if bool(result["pass"]) and walled.has(key) else "")])
+	var twice: Array[Dictionary] = []
+	for key: String in walled_in:
+		var one: Dictionary = await one_leaf(key, rows[key])
+		twice.append(one)
+		failed += 0 if bool(one["pass"]) else 1
+		print("%s %s [%s]: the model's own leaves on it %d" % ["ONE" if one["pass"] else "TWO", one["key"], one["drawer"], one["leaves"]])
+	print("model_door_check: %d ways WayObject draws in a model's wall, %d with the model's leaves too" % [twice.size(),
+		twice.filter(func(r: Dictionary) -> bool: return not bool(r["pass"])).size()])
 	print("model_door_check: %d ways, %d pass, %d wait on FIX.935, %d fail" % [results.size(),
 		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), results.size() - failed -
 		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), failed])
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
 		var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
-		file.store_string(JSON.stringify({"ways": results}, "\t", true) + "\n")
+		file.store_string(JSON.stringify({"ways": results, "one_leaf": twice}, "\t", true) + "\n")
 		file.close()
 	quit(1 if failed > 0 else 0)
 
@@ -108,14 +116,31 @@ static func seat_of(row: Dictionary) -> String:
 		return ""
 	return str(leaf.get("hinge", "a"))
 
-## Whether `row` is a leaf way a model draws: drawer "model:<...>" (WayObject draws none). `seat_only`: only the ways the side stage gives
-## to a model's own leaf (FIX.934: set_walls(), by.drawer bake/model_doors.py's, the measured table), not an entrance model's own row. A way
-## whose leaf WayObject draws is no model door and is never tested here.
 static func wanted(row: Dictionary, seat_only: bool) -> bool:
 	if seat_of(row).is_empty() or not str(row.get("drawer", "")).begins_with("model:"):
 		return false
 	var by: String = str((row.get("by", {}) as Dictionary).get("drawer", "")) if row.get("by") is Dictionary else ""
 	return by.begins_with("bake/model_doors.py") or not seat_only
+
+static func in_model_wall(row: Dictionary) -> bool:
+	if seat_of(row).is_empty() or str(row.get("drawer", "")).begins_with("model:"):
+		return false
+	for face: Variant in (row.get("faces", {}) as Dictionary).values():
+		if face is Dictionary and str((face as Dictionary).get("wall", "")).begins_with("model:"):
+			return true
+	return false
+
+func one_leaf(key: String, row: Dictionary) -> Dictionary:
+	var leaves: int = 0
+	for face: Variant in (row.get("faces", {}) as Dictionary).values():
+		var room: String = str((face as Dictionary).get("room", ""))
+		if not app.catalogue.rooms.has(room) or not app.navigator.request_room(room, true):
+			continue
+		await HeadlessWorld.view_drawn(self, app, room, 60.0)
+		var view: MapRoomView = app.window.view_of(room)
+		if view != null and is_instance_valid(view):
+			leaves += WayLid.door_leaves(view, str((face as Dictionary).get("dir", ""))).size()
+	return {"key": key, "drawer": str(row.get("drawer", "")), "leaves": leaves, "pass": leaves == 0}
 
 ## One way from both its faces' rooms: {key, drawer, seat, passage, state, pass, why, faces: {f: {...}}}.
 func judge(key: String, row: Dictionary) -> Dictionary:

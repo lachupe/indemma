@@ -744,7 +744,7 @@ func storey_pair(catalogue: MapCatalogue, start: String) -> Array:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for there: String in catalogue.targets(here, direction):
+			for there: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if seen.has(there) or not catalogue.rooms.has(there) or not catalogue.mapped(there) \
 						or MapPresentation.is_deathtrap(catalogue, there) or layout.frame_of(there) != MapLayout.WORLD:
 					continue
@@ -833,7 +833,7 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 	var best: Array = []
 	var best_score: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)
