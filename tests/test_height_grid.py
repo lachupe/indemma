@@ -66,6 +66,8 @@ class Grid(unittest.TestCase):
         self.assertTrue(solver.near_tie(solver.STEP_BAND))
         self.assertTrue(solver.near_tie(-solver.STEP_BAND / 2))
         self.assertFalse(solver.near_tie(solver.STEP_BAND * 1.01))
+        self.assertTrue(solver.stands(4.55 - solver.STEP_BAND, 4.55))      # a face within the band under its need stands, every run
+        self.assertFalse(solver.stands(4.55 - 2 * solver.STEP_BAND, 4.55))
 
     def test_same_heights_is_a_compare_under_the_threshold(self):
         old = {"1": 10.0, "2": (3.0, 0.1, 0.0)}

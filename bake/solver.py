@@ -351,6 +351,13 @@ def near_tie(excess, band=STEP_BAND):
     return abs(excess) <= band
 
 
+def stands(gap, need, band=STEP_BAND):
+    """A yes/no test whether a story bound stands (a face, a canyon wall, a hand drop: `gap` at least `need`), with the dead band: a gap
+    within `band` under `need` stands, the same in every run (ADR 0260; the bank-exit probe's face 6238-6283 at 4.5495 vs 4.5503
+    against 4.55 put one more row in the story's solve and moved its rooms 0.2)."""
+    return gap >= need - band
+
+
 def parts(order, around):
     """The connected parts of `order` through the springs `around[i]` = [(j, ...)] between nodes of `order` (a spring to a node outside
     it joins nothing): lists in `order`'s order, the parts by their first node."""
