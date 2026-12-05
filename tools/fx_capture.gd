@@ -3,18 +3,21 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 const SHOTS: Array = [
-	["gather", "cast/gather", 2.2, false, 0.05],
-	["release", "cast/release", 0.08, false, 0.08],
-	["fizzle", "cast/fizzle", 0.24, false, 0.25],
-	["backfire", "cast/backfire", 0.1, false, 0.1],
-	["magic-missile-flight", "spell/magic missile", -0.12, true, 0.02],
-	["magic-missile-impact", "spell/magic missile", 0.06, true, 0.1],
-	["fireball-flight", "spell/fireball", -0.15, true, 0.02],
-	["fireball-impact", "spell/fireball", 0.2, true, 0.1],
-	["lightning-bolt", "spell/lightning bolt", -0.04, true, 0.02],
-	["burning-hands", "spell/burning hands", 0.05, true, 0.14],
-	["shocking-grasp", "spell/shocking grasp", 0.04, true, 0.06],
-	["heal", "affect/heal", 0.75, false, 0.35],
+	["gather", "cast/gather", 2.2, false],
+	["release", "cast/release", 0.08, false],
+	["fizzle", "cast/fizzle", 0.24, false],
+	["backfire", "cast/backfire", 0.1, false],
+	["magic-missile-flight", "spell/magic missile", -0.12, true],
+	["magic-missile-impact", "spell/magic missile", 0.02, true],
+	["fireball-flight", "spell/fireball", -0.15, true],
+	["fireball-impact", "spell/fireball", 0.1, true],
+	["fireball-burn", "spell/fireball", 0.35, true],
+	["lightning-bolt", "spell/lightning bolt", -0.04, true],
+	["lightning-bolt-impact", "spell/lightning bolt", 0.06, true],
+	["burning-hands", "spell/burning hands", -0.06, true],
+	["burning-hands-impact", "spell/burning hands", 0.25, true],
+	["shocking-grasp", "spell/shocking grasp", 0.03, true],
+	["heal", "affect/heal", 0.75, false],
 ]
 
 var fake: Array = [0.0]
@@ -53,10 +56,10 @@ func run() -> void:
 	stage.add_child(floor_mesh)
 	var caster := EntityView.new()
 	stage.add_child(caster)
-	caster.configure(Color(0.8, 0.8, 0.85), "Borin", "Borin")
+	caster.configure(Color(0.8, 0.8, 0.85), "Idwar", "Idwar")
 	var target := EntityView.new()
 	stage.add_child(target)
-	target.configure(Color(0.7, 0.5, 0.4), "a ruffian", "a ruffian")
+	target.configure(Color(0.7, 0.5, 0.4), "an outlaw", "an outlaw")
 	target.position = Vector3(0.0, 0.0, -3.2)
 	caster.saddle.face_foe(target.global_position, target)
 	target.saddle.face_foe(caster.global_position, caster)
@@ -93,12 +96,9 @@ func run() -> void:
 			caster.actions.act("cast_release")
 		fx.play(cue, facts)
 		var moment: float = (100.3 if landed else 100.0) + at
-		for step: int in range(6):
-			fake[0] = lerpf(100.0, moment, (step + 1) / 6.0)
-			fx.advance(float(fake[0]))
-			await process_frame
-		var until: int = Time.get_ticks_msec() + int(float(shot[4]) * 1000.0)
-		while Time.get_ticks_msec() < until:
+		var began: int = Time.get_ticks_msec()
+		while float(fake[0]) < moment:
+			fake[0] = minf(moment, 100.0 + float(Time.get_ticks_msec() - began) / 1000.0)
 			fx.advance(float(fake[0]))
 			await process_frame
 		await RenderingServer.frame_post_draw

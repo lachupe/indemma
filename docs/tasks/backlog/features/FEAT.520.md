@@ -91,6 +91,16 @@ Round 3, the user's choice "Round 3, muted fire" on the round-2 sheet (2026-12-0
   - The caster turns to its foe when it starts casting, through the one owner of facing in a fight
     (CombatBlows.face_off(), the foe from CombatDirector.foe_view()).
 
+Round 4, the user on round 3 (2026-12-05, through the coordinator): "What is missing is impact animation. Some spells
+like harm dispel evil are concentrated around the impact more then effects, i think".
+  - Every attack spell has an impact on the one struck at the moment its blow lands: the carrier's lands_at is the
+    answer's time CombatBlows works out (the one owner of when the struck figure reacts), and the flare is sized by
+    the spell's level through the show's size. Fireball: a hot burst and the fire engulfing; lightning bolt: a flash,
+    a ring and a crackle over the front of the body; magic missile: a violet flare as each dart lands; burning hands:
+    flames licking over the front; shocking grasp: a two-beat sparking jolt.
+  - Harm and dispel evil stay FEAT.521 (impact first).
+  - The cast clips' side-on stance: measured, it is the clips' own torso yaw (see the hand-over), not facing.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
@@ -110,9 +120,11 @@ Validation:
   - Pictures: `tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 --
     --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]`: two figures on a
     plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
-Next action: the user's look at the round-3 pictures (<storage>/fx520/pictures-r3 on the test machine: mobile,
+Next action: the user's look at the round-4 pictures (<storage>/fx520/pictures-r4 on the test machine: mobile,
   gl_compatibility, forward_plus), then the perf tour on Mobile (follow-up, not this branch).
-Blockers / unverified: quick_gate on 7644aa51f passed its five tests; test_quick_gate and test_bake_stale time out
-  at 300 s on the laptop. The effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
+Blockers / unverified: the cast clips (spell_simple_enter/shoot) twist the torso away from the aim while the root
+  faces it: on the townsfolk body, hips about 27 and upper chest about 44 degrees from their idle yaw, the left hand
+  reaching forward; a clip matter for its own ticket. test_quick_gate and test_bake_stale time out at 300 s on the
+  laptop. The effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
   the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are
   in <storage>/fx520/pictures-r2 on the test machine.
