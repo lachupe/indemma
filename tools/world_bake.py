@@ -1020,8 +1020,13 @@ def fine_field_stage(ctx):
     if not args.settle:
         log("  warning: no --settle FILE (bake/steps/bake_facts.gd): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
     land_extras = read_land_extras()
+    # a story pass reads the floors only (fine_stage.fine_stamp() "floors_only": no mountains, no grid, no surface, no coarse bodies, whose
+    # ridges are the surface's and whose files the real pass writes again), unless a room off storey 0 is in the solve: its floor is the grid's
+    floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
     # borders design §3 (FEAT.67 P1.2): the coarse bodies over chains of closed sides, as ridges of the solve; masses.json and the edges' marks; P1.4: side_compose plans sides.json after the fine grid
-    if os.path.exists(args.edges):
+    if floors_only:
+        pass
+    elif os.path.exists(args.edges):
         coarse_ridges, _ = call_cache.coarse_plan(args.map, args.edges, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layers.OVERLAYS, args.out, args.desolation_of)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % args.edges)  # noqa: E701
@@ -1030,7 +1035,7 @@ def fine_field_stage(ctx):
     # height of ME-DEM's sea (lift_of(0), the height curve's first point), with the water joined to it under that level (water_bake.sea_reaches())
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
-    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": None if args.story_shifts_only else getattr(args, "surface_resume", None), "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
+    solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": None if args.story_shifts_only else getattr(args, "surface_resume", None), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
               "edges": args.edges, "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
@@ -1044,7 +1049,8 @@ def fine_field_stage(ctx):
                                                                           width, rows, float(heights.get("detail", 1.0)), args.settle, solve["flows"], solved)
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
-    finished = story_finish(story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
+    # (floors_only: the rooms off storey 0, whose floors are the grid's, are in no shift: none is in the solve)
+    finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
     if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/call_cache.py)
         log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows), args.desolation_of).splitlines()[2])
     if finished:

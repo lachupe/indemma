@@ -729,7 +729,7 @@ class StampResume(unittest.TestCase):
     """BAKE.4: fine_stage() with --surface-resume hands the surface the same whether the stamp is made (a miss) or read back (a hit):
     the same `solved` (the rooms of the sea's water, the mountains' field, ...), the same arguments and the same return, for every key
     the later stages read; fine_stamp() reads only STAMP_READS of `solved` and never writes it; a set's order is no part of the key;
-    the mountains' field is its own cached step."""
+    the mountains' field by block is tests/test_mountain_blocks.py's."""
 
     @staticmethod
     def inputs():
@@ -826,30 +826,6 @@ class StampResume(unittest.TestCase):
         self.assertEqual(dict(solved), before)
         self.assertLessEqual(read, set(fs.STAMP_READS))
         self.assertEqual(sorted(state["solved"]), ["mountain", "sea_water", "water_held"])
-
-    def test_the_mountains_field_cached(self):
-        import pickle
-        from bake import mountain
-        box = {"west": 0, "east": 15, "south": 0, "north": 9}
-        yy, xx = np.mgrid[0:20, 0:32]
-        coarse = (20.0 + 15.0 * np.exp(-((xx - 10) ** 2 + (yy - 8) ** 2) / 30.0)).astype(np.float32)
-        rooms = [((3.5, 4.5, 1.0, 1.0), "MOUNTAINS", 30.0), ((4.5, 4.5, 1.0, 1.0), "MOUNTAINS", 31.0), ((5.5, 4.5, 1.0, 1.0), "FIELD", 28.0)]
-        walks = [((4.0, 5.0), (5.0, 5.0))]
-        made, report = mountain.MountainField.build(box, coarse, None, rooms, 2, say=lambda m: None, walks=walks)
-        with tempfile.TemporaryDirectory() as folder:
-            said = []
-            first = mountain.cached_build(box, coarse, None, rooms, 2, say=said.append, walks=walks, folder=folder)
-            self.assertTrue(any("field kept" in m for m in said))
-            said.clear()
-            again = mountain.cached_build(box, coarse, None, rooms, 2, say=said.append, walks=walks, folder=folder)
-            self.assertTrue(any("field read back" in m for m in said))
-            for field, rep in (first, again):
-                self.assertEqual(pickle.dumps(field.state()), pickle.dumps(made.state()))
-                self.assertEqual(set(rep), set(report))
-            self.assertEqual(pickle.dumps(again[1]), pickle.dumps(first[1]))
-            said.clear()
-            mountain.cached_build(box, coarse + 1.0, None, rooms, 2, say=said.append, walks=walks, folder=folder)
-            self.assertTrue(any("value coarse" in m and "value rooms" not in m for m in said), said)
 
 
 class StorySweeps(unittest.TestCase):
