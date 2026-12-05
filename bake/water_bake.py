@@ -39,6 +39,7 @@ from __future__ import annotations
 import collections
 import json
 import math
+import os
 import re
 
 import numpy as np
@@ -61,6 +62,24 @@ FINE = S.FINE
 UNIT = S.UNIT
 ## A river's rooms side by side whose floors all lie this close are one reach, at the lowest of them, never a floor the hand holds this far under.
 SAME_LEVEL, HELD_SHORT = 0.3, 0.02
+## FEAT.517 trial (the user on holding a reach's outcome: "I don't know, really. We shall just try"): a dead band of THRESHOLD +
+## DEVIATION_MARGIN (bake/solver.py) round each level rule's limit (SAME_LEVEL, HELD_SHORT, LAKE_SPREAD, BANK_UNDER, BANK_DROP_MOST, the
+## sea's level); inside it a fixed rule decides, the same in every run (no history): "key" the lowest room id of the rule's rooms (even:
+## the rule holds, odd: it does not), "under" the rule holds. Off (None, today's rules) unless MUME_WATER_DEAD_BAND names a mode.
+DEAD_BAND = os.environ.get("MUME_WATER_DEAD_BAND") or None
+
+
+def _at_most(value, limit, rooms=()):
+    """value <= limit, but within the dead band of the limit (DEAD_BAND) the band's fixed rule decides."""
+    if DEAD_BAND:
+        from bake.solver import DEVIATION_MARGIN, THRESHOLD
+        if abs(value - limit) <= THRESHOLD + DEVIATION_MARGIN:
+            if DEAD_BAND == "under":
+                return True
+            if DEAD_BAND == "key":
+                return (min(int(r) for r in rooms) % 2 == 0) if rooms else True
+            raise ValueError("MUME_WATER_DEAD_BAND: 'key' or 'under', not %r" % DEAD_BAND)
+    return value <= limit
 ## A hand course's water over its bed, the least fall that starts a new stretch, the shortest stretch: bake/water_courses.py.
 from bake.water_courses import COURSE_DEPTH, DROP_SPAN, REACH_MIN, STEP_Q, TREAD_MIN, absorb_treads, across_ground, course_stretches, step_rivers  # noqa: E402,F401
 ## A river's half width (units) by kind (a cell is 16 units: about 0.5 to 0.65 of it wide, swelling by a fifth either way): a room of water
@@ -329,9 +348,9 @@ def lake_bodies(rooms, floor, links, hand, held=None):
         m = sorted(comps[root], key=int)
         f = [floor[i] for i in m]
         named = any(LAKE_NAMES.search(rooms[i].get("name", "")) for i in m) or any(i in hand for i in m)
-        if len(m) > 1 and max(f) - min(f) > LAKE_SPREAD and not named:
+        if len(m) > 1 and not _at_most(max(f) - min(f), LAKE_SPREAD, m) and not named:
             continue
-        if not any(i in hand for i in m) and any(floor[i] - min(f) > HELD_SHORT for i in m if i in (held or ())):
+        if not any(i in hand for i in m) and any(not _at_most(floor[i] - min(f), HELD_SHORT, (i,)) for i in m if i in (held or ())):
             continue
         out.append((m, "shallow" if all(rooms[i]["terrain"] == "SHALLOW" for i in m) else "lake"))
     return out
@@ -379,7 +398,8 @@ def bank_levels(reaches, reach_of, links, banks, floor=None, held=None):
     lowered = []
     for k, r in enumerate(reaches):
         b = min((banks[i] for i in r["rooms"] if i in banks), default=None)
-        if b is not None and r["level"] > b - BANK_UNDER and r["level"] - (b - BANK_UNDER) <= BANK_DROP_MOST and b - BANK_UNDER >= least[k]:
+        if (b is not None and not _at_most(r["level"], b - BANK_UNDER, r["rooms"]) and _at_most(r["level"] - (b - BANK_UNDER), BANK_DROP_MOST, r["rooms"])
+                and b - BANK_UNDER >= least[k]):
             r["level"] = float(f16_down(b - BANK_UNDER))
             lowered.append(k)
     todo = sorted(lowered, key=lambda k: reaches[k]["level"], reverse=True)
@@ -520,7 +540,8 @@ def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=N
         low, high = min(lo[ra], lo[rb]), max(hi[ra], hi[rb])
         if any((t in members[ra] and f in members[rb]) or (t in members[rb] and f in members[ra]) for t, f in river_falls):
             continue
-        if high - low <= SAME_LEVEL and not any(floor[i] - low > HELD_SHORT for i in (members[ra] | members[rb]) & (held or set())):
+        if _at_most(high - low, SAME_LEVEL, (a, b)) and not any(not _at_most(floor[i] - low, HELD_SHORT, (i,))
+                                                                for i in (members[ra] | members[rb]) & (held or set())):
             union.join(ra, rb)
             r = union.find(ra)
             lo[r], hi[r] = low, high
@@ -568,7 +589,7 @@ def sea_reaches(reaches, reach_of, links, sea_rooms, sea_level):
     while todo:
         k = todo.pop()
         for q in sorted(nbrs[k]):
-            if q not in seen and reaches[q]["level"] < level:
+            if q not in seen and not _at_most(level, reaches[q]["level"], reaches[q]["rooms"]):
                 seen.add(q)
                 todo.append(q)
     for k in seen:

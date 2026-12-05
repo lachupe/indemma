@@ -264,8 +264,7 @@ def put_records(pieces, records):
 # =============================================================================================================================
 # The equality rule (the user, 2026-12-05: "I'd soften the rule to 'same holding given threshold and deviations margin'")
 # =============================================================================================================================
-THRESHOLD = 1.0 / 1024          # TODO(feat/pc-grid): the height grid's THRESHOLD from bake/solver.py once that branch is in (one owner)
-DEVIATION_MARGIN = 0.0          # TODO(feat/pc-grid): DEVIATION_MARGIN from bake/solver.py; the water's own drift measured 0 (pieces by hash)
+from bake.solver import DEVIATION_MARGIN, THRESHOLD  # noqa: E402  (the height grid's one owner, feat/pc-grid)
 
 
 def water_equal(cold, inc, h_cold=None, h_inc=None, label=None):
