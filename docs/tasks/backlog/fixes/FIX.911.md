@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "7364b2cfc82c 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.911 — The deck over the body seen through: a room of a storey drawn over the body's room (Tharbad's bridge over Under the Bridge)

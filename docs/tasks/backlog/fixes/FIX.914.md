@@ -1,11 +1,14 @@
 ---
 id: "FIX.914"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "fix/found-echo"
+owner: "unassigned"
+landed: "a6dfee5f4f8d 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.914 — found.json carries an echo of the previous bake's land: levels offset and stairwell portal spots drift with no map edit
