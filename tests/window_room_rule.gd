@@ -44,7 +44,7 @@ func run(on: SceneTree) -> Array[String]:
 		root.add_child(hud)
 		var console := ConsolePanel.new()
 		hud.attach(console, [] as Array[Control])
-		await settle()
+		await wait_frames()
 		var label: String = "%dx%d" % [screen.x, screen.y]
 		for window: Control in HudWindows.made():
 			hud.add_popup(window)
@@ -54,11 +54,11 @@ func run(on: SceneTree) -> Array[String]:
 		await settings_page(hud, label)
 		hud.windows.taken.clear()
 		hud.queue_free()
-		await settle()
+		await wait_frames()
 	UiScale.apply(root, UiScale.DEFAULT)
 	return problems
 
-func settle(frames: int = 3) -> void:
+func wait_frames(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await tree.process_frame
 
@@ -74,7 +74,7 @@ func profile_form(hud: Hud, label: String) -> void:
 	await measure(hud, screen, label + " creation", hud.windows.room())
 	# FIX.918's acceptance: the profile editor shows every section with no scroll at every size tried.
 	screen.show()
-	await settle(4)
+	await wait_frames(4)
 	var scrolling: String = scrolls(screen)
 	if not scrolling.is_empty():
 		problems.append("ProfileScreen at %s creation: %s scrolls; the form must stand whole" % [label, scrolling])
@@ -101,7 +101,7 @@ func settings_page(hud: Hud, label: String) -> void:
 	window.region = hud.settings_region
 	hud.add_overlay(window)
 	window.open(SettingsWindow.INTERFACE)
-	await settle(6)
+	await wait_frames(6)
 	await measure(hud, window, label + " settings", hud.settings_region().size)
 	window.queue_free()
 	menu.queue_free()
@@ -109,7 +109,7 @@ func settings_page(hud: Hud, label: String) -> void:
 ## Shows `window`, checks it as the header says, hides it.
 func measure(hud: Hud, window: Control, label: String, room: Vector2) -> void:
 	window.show()
-	await settle(4)
+	await wait_frames(4)
 	var rect: Rect2 = window.get_global_rect()
 	var name_at: String = "%s at %s" % [window.name, label]
 	if not Rect2(Vector2.ZERO, hud.screen).grow(1.0).encloses(rect):
@@ -122,7 +122,7 @@ func measure(hud: Hud, window: Control, label: String, room: Vector2) -> void:
 		problems.append("%s: %s scrolls while %.0f px of the room's %.0f are left beside the window" % [name_at, scrolling,
 			room.x - rect.size.x, room.x])
 	window.hide()
-	await settle()
+	await wait_frames()
 
 ## What in `window` scrolls vertically, or "".
 static func scrolls(window: Control) -> String:

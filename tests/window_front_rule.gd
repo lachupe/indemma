@@ -15,7 +15,7 @@ const HudWindows = preload("res://tests/hud_windows.gd")
 var problems: Array[String] = []
 var tree: SceneTree
 
-func check(condition: bool, message: String) -> void:
+func note(condition: bool, message: String) -> void:
 	if not condition:
 		problems.append(message)
 
@@ -27,17 +27,17 @@ func run(on: SceneTree) -> Array[String]:
 	var hud := Hud.new()
 	root.add_child(hud)
 	hud.attach(ConsolePanel.new(), [] as Array[Control])
-	await settle()
+	await wait_frames()
 	var windows: Array[Control] = HudWindows.made()
-	check(windows.size() >= 18, "the window kinds are found by their ground: %d" % windows.size())
+	note(windows.size() >= 18, "the window kinds are found by their ground: %d" % windows.size())
 	for window: Control in windows:
 		hud.add_popup(window)
 		DialogStack.join(window, window.hide)
 	var prompt := PromptField.new()
 	hud.mount(prompt, Hud.Mount.OVERLAY, prompt.cancel)
-	await settle()
+	await wait_frames()
 	for layer: CanvasLayer in [hud.base, hud.menu_layer, hud.top] as Array[CanvasLayer]:
-		check(hud.popup_layer.layer > layer.layer, "the windows' layer stands over the HUD's %s" % layer.name)
+		note(hud.popup_layer.layer > layer.layer, "the windows' layer stands over the HUD's %s" % layer.name)
 	var behind: Array[String] = []
 	# Each kind opened over every other open one, in the order they were taken in and then backwards, so that each kind
 	# opens once over windows taken in after it.
@@ -49,28 +49,28 @@ func run(on: SceneTree) -> Array[String]:
 			await tree.process_frame
 			if not in_front(hud, window):
 				behind.append(String(window.name))
-	check(behind.is_empty(), "every window kind opened over the others is in front: behind %s" % [behind])
+	note(behind.is_empty(), "every window kind opened over the others is in front: behind %s" % [behind])
 	# One opened earlier, shown again over the rest.
 	var first: Control = windows[0]
 	first.hide()
 	first.show()
 	await tree.process_frame
-	check(in_front(hud, first), "a window shown again comes back to the front")
+	note(in_front(hud, first), "a window shown again comes back to the front")
 	# The prompt field (a tell, the bug report's question) over every window open.
 	prompt.ask("tell", "tell $0")
 	await tree.process_frame
-	check(in_front(hud, prompt), "the prompt field (a tell, the bug report) opens over every window")
+	note(in_front(hud, prompt), "the prompt field (a tell, the bug report) opens over every window")
 	# Asked again while it is up: still in front of a window opened meanwhile.
 	windows[1].hide()
 	windows[1].show()
 	prompt.ask("#createticket", "#createticket $0")
 	await tree.process_frame
-	check(in_front(hud, prompt), "the prompt asked again comes back over a window opened meanwhile")
+	note(in_front(hud, prompt), "the prompt asked again comes back over a window opened meanwhile")
 	hud.queue_free()
-	await settle()
+	await wait_frames()
 	return problems
 
-func settle(frames: int = 3) -> void:
+func wait_frames(frames: int = 3) -> void:
 	for i: int in range(frames):
 		await tree.process_frame
 
