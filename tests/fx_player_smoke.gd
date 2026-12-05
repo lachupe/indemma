@@ -61,7 +61,7 @@ func carrier_checks() -> void:
 	var show: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.3})
 	check(show != null and show.live, "a fireball plays")
 	var hands: Vector3 = FxShow.hands_of(actor)
-	var chest: Vector3 = FxShow.chest_of(orc)
+	var chest: Vector3 = FxShow.struck_at(orc, hands)
 	fx.advance(100.15)
 	var mid: Vector3 = show.glow.global_position
 	check(show.glow.visible and mid.distance_to(hands) > 0.5 and mid.distance_to(chest) > 0.5,
@@ -69,8 +69,16 @@ func carrier_checks() -> void:
 	fx.advance(100.3)
 	check(show.glow.visible and show.glow.global_position.distance_to(chest) < 0.05,
 		"at the blow's impact it is at the target: %s from %s" % [show.glow.global_position, chest])
-	fx.advance(100.0 + 0.3 + FxShow.AFTER["orb"] + 0.01)
+	check(show.sparks.lifetime <= show.until - 100.3 + 0.001, "its dots live no longer than the show")
+	fx.advance(100.45)
+	var burning: int = 0
+	for flame: MeshInstance3D in show.flames:
+		if flame.visible and RoomOccupants.flat_distance(flame.global_position, orc.global_position) < 0.6:
+			burning += 1
+	check(burning >= 3, "the fireball's fire envelops the one struck (%d flames)" % burning)
+	fx.advance(100.0 + 0.3 + FxShow.AFTER["fireball"] + 0.01)
 	check(not show.live and not show.visible, "and is over soon after")
+	check(not show.sparks.emitting and not show.puffs.emitting, "and its dots stop with it")
 	show = fx.play("spell/magic missile", {"caster": actor, "target": orc, "lands_at": 100.5})
 	fx.advance(100.45)
 	check(show.flight(100.45) > 0.5 and show.glow.global_position.distance_to(hands) > 0.5,

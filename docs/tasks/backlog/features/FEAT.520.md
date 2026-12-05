@@ -71,6 +71,16 @@ Source: indemma-knowledge, readings/spell-effects-2026-12-05/ (visual-design.md,
 Rules for every ticket of this set: all effects written by us (own shaders, CPU particles), no packs; the muted style of the user applies throughout; the facts registry row for "what an event looks like" arrives with FEAT.520.
 Dependencies: none (MMapper unchanged). Blocks FEAT.521, FEAT.523.
 
+The user's decisions on the first pictures (2026-12-05, through the coordinator):
+  - The per-show materials: "Allow, with reason": fx_show.gd has one `material_new` allowance in
+    tests/architecture_allowlist.json (one ShaderMaterial per pooled piece, uniforms set each frame, capped by the pool).
+  - "Strengthen the weak ones", in the muted style: the gather a clear glow in the hand; the fizzle a visible grey
+    puff; burning hands a flame cone with fire on the target; magic missile a few bright darts; shocking grasp a
+    crackle at the touch, not a beam; dots stop when their effect stops. Lightning bolt, heal and the release ring stay.
+  - Fireball ("Fireball looks not that nice. just a circle or so"): a burning orb with a short flame trail, and on
+    impact fire enveloping the one struck (MUME: "completely envelops X in flames") and a short scorch, no flat ring;
+    grander than magic missile.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
@@ -93,9 +103,5 @@ Validation:
 Next action: the user's look at the pictures (<storage>/fx520/pictures on the test machine), then the perf tour on
   Mobile (follow-up, not this branch).
 Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
-  the game; no perf tour; the record run met the fx kinds in Bree only. Open for the user's look: the gather glow is a
-  small faint dot; burning hands is a sparse fan of dots with little flame; dots of a show cut short keep flying.
-  Red, waiting on a decision: architecture_smoke's material_new allowance for src/runtime/world/fx_show.gd (one
-  ShaderMaterial per pooled show piece, uniforms set each frame, as CastRing and FireView do with their allowances).
-  The allowlist only falls without the user's word; the ways out are that allowance with its reason, or per-instance
-  uniforms on one shared material (the study ruled them out, untested on Compatibility).
+  the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are
+  in <storage>/fx520/pictures-r2 on the test machine.

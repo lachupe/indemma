@@ -7,12 +7,12 @@ const SHOTS: Array = [
 	["release", "cast/release", 0.08, false, 0.08],
 	["fizzle", "cast/fizzle", 0.24, false, 0.25],
 	["backfire", "cast/backfire", 0.1, false, 0.1],
-	["magic-missile-flight", "spell/magic missile", -0.15, true, 0.02],
+	["magic-missile-flight", "spell/magic missile", -0.12, true, 0.02],
 	["magic-missile-impact", "spell/magic missile", 0.06, true, 0.1],
 	["fireball-flight", "spell/fireball", -0.15, true, 0.02],
-	["fireball-impact", "spell/fireball", 0.06, true, 0.1],
+	["fireball-impact", "spell/fireball", 0.2, true, 0.1],
 	["lightning-bolt", "spell/lightning bolt", -0.04, true, 0.02],
-	["burning-hands", "spell/burning hands", -0.05, true, 0.14],
+	["burning-hands", "spell/burning hands", 0.05, true, 0.14],
 	["shocking-grasp", "spell/shocking grasp", 0.04, true, 0.06],
 	["heal", "affect/heal", 0.75, false, 0.35],
 ]
@@ -53,10 +53,10 @@ func run() -> void:
 	stage.add_child(floor_mesh)
 	var caster := EntityView.new()
 	stage.add_child(caster)
-	caster.configure(Color(0.8, 0.8, 0.85), "Idwar")
+	caster.configure(Color(0.8, 0.8, 0.85), "Borin", "Borin")
 	var target := EntityView.new()
 	stage.add_child(target)
-	target.configure(Color(0.7, 0.5, 0.4), "an orc")
+	target.configure(Color(0.7, 0.5, 0.4), "a ruffian", "a ruffian")
 	target.position = Vector3(0.0, 0.0, -3.2)
 	caster.saddle.face_foe(target.global_position, target)
 	target.saddle.face_foe(caster.global_position, caster)

@@ -7,6 +7,7 @@ render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabl
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.95, 1.0);
 uniform float strength = 1.0;
 uniform float width = 0.06;
+uniform float flare = 1.0;
 uniform float jag = 0.0;
 uniform float rate = 18.0;
 uniform float twist = 0.0;
@@ -49,7 +50,7 @@ void vertex() {
 		eye = normalize(CAMERA_POSITION_WORLD - (point + aside));
 		side = normalize(cross(axis, eye) + vec3(0.00001, 0.0, 0.0));
 	}
-	VERTEX = point + aside + side * across * width;
+	VERTEX = point + aside + side * across * width * mix(1.0, flare, along);
 }
 
 void fragment() {

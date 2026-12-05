@@ -268,8 +268,9 @@ they resolved and the impact time they computed: `on_cast()` the gather glow in 
 with the ring: `end_ring()`), the fizzle and the backfire; `CombatBlows.release()` the finish burst, once per cast
 (`RELEASE_WINDOW`); `CombatBlows.strike()` a spell's carrier, arriving at the answer's impact time; `on_affect()` the
 heal; `clang()` a parry's sparks. `data/fx/effects.json` maps each cue to a look, a school colour and the spell's level,
-which alone gives the scale. Each effect is one pooled `FxShow` (a glow, a ring, two strips, sparks, puffs) in three
-shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`) and the fires' particle materials; at most 12 live on
+which alone gives the scale. Each effect is one pooled `FxShow` (a glow, a ring, three strips, four flames, sparks,
+puffs) in three shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`), the fires' flame and their particle
+materials; a show's dots live no longer than the show and stop with it; at most 12 live on
 Forward+, 6 on Mobile or an Intel adapter, 3 on Compatibility, the player's own kept longest. Settings › Comfort ›
 Spell effects: full, reduced or off.
 
