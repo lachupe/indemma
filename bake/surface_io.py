@@ -271,8 +271,9 @@ def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_sp
         with open(solved["dump"], "wb") as handle:
             pickle.dump(inputs, handle, protocol=4)
         log("  the surface's inputs written to %s" % solved["dump"])
-    from bake import constraints_cache
+    from bake import constraint_pieces, constraints_cache
     constraints_cache.announce(solved.get("resume"), solved.get("dump"))         # the whole map's constraints kept for the planes stage and the paint (FEAT.223 J2)
+    constraint_pieces.announce(solved.get("tile_keep"))      # and the store of their objects, read back by those steps on a miss (FEAT.517)
     result = surface_bake.build(inputs, solved["mode"], solved.get("workers"), log, cache=solved.get("cache"), resume=solved.get("resume"), keep=solved.get("tile_keep"))
     result["old_fine"] = fine
     return result

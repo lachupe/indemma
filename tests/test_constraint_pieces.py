@@ -245,6 +245,27 @@ class Pieces(unittest.TestCase):
             self.assertLess(len(ring), len(C.rooms) * 3 // 4)
 
 
+    def test_a_step_that_does_not_own_them_reads_them_back_and_puts_nothing(self):
+        # (land_features, room_planes, paint_stage on a miss of the constraints' memo: constraint_pieces.Readback; the owner is the surface)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "a.sqlite")
+            a = Store(path)
+            cold, _ = self.build(a, made_up())
+
+            def raise_one(rooms):
+                return [dict(r, f=r["f"] + 1.0) if r["id"] == "1510" else r for r in rooms]
+            fresh, _ = self.build(Store(os.path.join(tmp, "b.sqlite")), made_up(raise_one))
+            seq = a.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+            reader = cp.Readback(path)
+            got = objects(sb.build_constraints(made_up(raise_one), 1, lambda m: None, pieces=reader))
+            built = dict(reader.built)
+            reader.close()
+            self.assertEqual(got, fresh, "read back == built")
+            self.assertGreater(built[cp.PLATE], 0)
+            self.assertLess(built[cp.PLATE], len(cold["plates"]), "only the objects whose stamp moved are built")
+            self.assertEqual(a.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq, "nothing put")
+
+
 class FillReach(unittest.TestCase):
     """The covered land is filled hole by hole (surface_bake.fill_coarse()): a hole's fill reads its window (the hole and FILL_MARGIN texels
     round it) and nothing else."""

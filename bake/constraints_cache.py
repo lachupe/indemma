@@ -43,8 +43,15 @@ def constraints(inputs, workers, say, caller, pieces=None):
     """The whole map's constraints for `inputs` as build_constraints() returns them (the surface's one context, filled); `caller` names
     the call in the log (surface, land_features, room_planes, paint_stage). `pieces` (surface_pieces.Pieces): the constraint objects are
     read back from the store where their stamps are the same (bake/constraint_pieces.py); the same objects either way."""
-    from bake import surface_bake
+    from bake import constraint_pieces, surface_bake
     folder = os.environ.get(ENV)
+    if pieces is None and caller != constraint_pieces.OWNER:
+        reader = constraint_pieces.readback()           # (a miss of a step that does not own the objects reads the owner's pieces)
+        if reader is not None:
+            try:
+                return constraints(inputs, workers, say, caller, reader)
+            finally:
+                reader.close()
     if not folder:
         return surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
     began = time.time()
