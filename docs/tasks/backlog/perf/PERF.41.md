@@ -1,11 +1,15 @@
 ---
 id: "PERF.41"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "84bb82a0738e 2026-12-05"
+stage: "shots"
+branch: "perf/41-visibility"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.41 — one rule for visibility ranges: by size, by preset, following the zoom (HLOD study, package 2)
@@ -33,8 +37,28 @@ reason does not apply); in Fangorn's eye view the band is 3.8 of 5.6 M primitive
 
 The study probe and the tour before and after on both machines; quick gate. No bake.
 
+## Done 2026-12-05 (branch perf/41-visibility; PERF.4 folded in here)
+
+- One owner: `src/runtime/render/draw_reach.gd` (DrawReach) sets every visibility range and shadow cast in src/:
+  decor() and small() by size (a piece ends where it stands under PIXELS[preset] pixels: near 24, normal 12, far 8;
+  past 128 units no end), within() for a builder's own reach, camera_end() for effects and words (not decorative),
+  none()/cast()/shadow_only()/put_back() for shadows, tree() for Tree shadows. Ranges are reaches from the BODY plus the
+  camera's distance, set again by follow() (MapLighting.frame()) when the zoom moves 4 units: nothing around the
+  character thins out as the camera draws back; in first person the reach is the reach. Fade DISABLED with a margin,
+  SELF only for a prop's small pieces.
+- Deleted copies: PropDetail.THIN_END/THIN_MARGIN/DISTANCES/thin_end(), NatureKit.cast_tree_shadow()/TREE_SHADOW_NEAR/
+  trial_range() and tree_trial.json `ranges`, SideDraw.SMALL_RANGE/range_of(), the fixed ranges of CoverClutter (now
+  within(), following the zoom) and TerrainDressing's kit trees.
+- The census as a rule: docs/contracts/facts.json row `draw.reach` forbids any `visibility_range_*` or `cast_shadow`
+  write in src/ outside DrawReach (tests/test_fact_owners.py), known copies 0. Guards: graphics_settings_smoke
+  (check_follow, check_tree_shadows), block_batch_smoke (check_detail).
+- Numbers (Mirkwood leg, main -> branch, draws / primitives): Full 745 / 3.05M -> 747 / 3.05M; Balanced 701 / 2.58M ->
+  707 / 2.62M (near tree shadows now kept when zoomed out); Laptop 500 / 0.435M -> 502 / 0.427M. The map-view
+  acceptance at Fangorn and Bree (sizes 21, 35, 52) is not measured; see PERF.40's findings: on this leg the cost is
+  near casters in four cascades, not far pieces.
+
 ## Handoff / resume
 
-Updated: 2026-11-27
-Implemented: nothing (study)
-Next action: the API's design (one helper, which classes, the zoom hook)
+Updated: 2026-12-05
+Implemented: DrawReach (one owner, by size and preset, following the zoom) on perf/41-visibility
+Next action: land; pictures at sizes 21, 35, 52 (nothing vanishes when zooming out; Balanced's near tree shadows stay)

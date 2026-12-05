@@ -699,9 +699,9 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		sheet.name = "Sheet"
 		sheet.mesh = sheet_mesh(fall)
 		sheet.material_override = MaterialLibrary.shaded(SHADER)
-		sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(sheet)
 		sheet.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-		sheet.visibility_range_end = SHEET_REACH
+		DrawReach.camera_end(sheet, SHEET_REACH)
 		node.add_child(sheet)
 	if spray and own:
 		node.add_child(crash_of(fall))
@@ -710,8 +710,8 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 		hole.name = "Opening"
 		hole.mesh = opening_mesh(fall)
 		hole.material_override = OpeningDark.fan()
-		hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		hole.visibility_range_end = SHEET_REACH
+		DrawReach.none(hole)
+		DrawReach.camera_end(hole, SHEET_REACH)
 		node.add_child(hole)
 		if not own:
 			var face := MeshInstance3D.new()
@@ -719,8 +719,8 @@ func draw_fall(window: MapWindow, fall: Dictionary, spray: bool) -> Node3D:
 			face.mesh = face_mesh(fall)
 			face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0,
 				MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
-			face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			face.visibility_range_end = SHEET_REACH
+			DrawReach.none(face)
+			DrawReach.camera_end(face, SHEET_REACH)
 			node.add_child(face)
 	return node
 
@@ -936,10 +936,10 @@ func crash_of(fall: Dictionary) -> MeshInstance3D:
 	crash.name = "Spray"
 	crash.mesh = tool.commit()
 	crash.material_override = MaterialLibrary.shaded(CRASH_SHADER)
-	crash.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(crash)
 	crash.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	crash.extra_cull_margin = CRASH_MARGIN
-	crash.visibility_range_end = SPRAY_REACH
+	DrawReach.camera_end(crash, SPRAY_REACH)
 	return crash
 
 ## How far round its bounds the crash is still drawn (its puffs stand up out of the foam's flat quad).

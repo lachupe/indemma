@@ -792,7 +792,9 @@ def door_mesh(rec, key):
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    return mesh_name(way["file"])       # a ruin's cracked doorway too: KitFace.doorway() chose the variant before it wrote the opening (FIX.922 F4)
+    return mesh_name(way.get("drawn") or way["file"])     # the model it is drawn as (a modelled look's gate: KitFace.doorway()'s `drawn`, so
+    # table() measures that model, as SideKitDraw draws it; FIX.922, the wide12bake side_draw_smoke red); a ruin's cracked doorway too: KitFace.doorway()
+    # chose the variant before it wrote the opening (FIX.922 F4)
 
 
 def clear_of(rec):
@@ -806,7 +808,7 @@ def kit_look(e, rec, opening=None):
     """The look fields of the entrance of kit way `rec` (way_through(); FEAT.217, as side_frame.entrance_look() for the land): frame kit_doorway
     where a doorway's piece stands (door_mesh()), its leaf the edge bake's door's (DoorLook: kit, with the kit's own leaf, or a plank, a pair...),
     sized to the piece's clear opening (`opening`, the leaf fills it); frame none for a bare gap, under a way-in model (the model holds its leaf). A secret hangs its leaf in the doorway like any door (FIX.512, FIX.793 S3: no wall runs whole over a way; the game draws its cover),
-    with its door's own found_leaf where it has one (none by default: the leaf is the door once found). `opening`: the kept one (a refit, side_refit.py), else clear_of()."""
+    with its door's own found_leaf where it has one (none by default: the leaf is the door once found). `opening`: the kept one, else clear_of()."""
     door = e.get("door") or {}
     leaf, material = (str(door.get("leaf") or "none"), str(door.get("material") or "")) if door else ("none", "")
     if leaf == "none":
@@ -824,7 +826,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
     built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
     archway does, on the lowest ground under it."""
     name, way = door_mesh(rec, g.key), rec["doorway"]
-    width, height = bounds(way.get("drawn") or name[4:])[:2]      # the model it is drawn as (a modelled look's: KitFace.doorway()'s `drawn`)
+    width, height = bounds(name[4:])[:2]                           # the piece door_mesh() names: the model it is drawn as
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK      # its room's floor over the line's ground (tiers())

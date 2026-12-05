@@ -27,9 +27,6 @@ extends RefCounted
 
 ## The baked table (bake/steps/bake_edges.gd).
 const PATH: String = "res://data/world/edges.json.gz"
-## The local layer of re-baked doors (tools/door_rebake.sh writes it, the client lays it over the baked table): a machine's file,
-## never data/world.
-const PATCH_PATH: String = "user://door_patch.json"
 ## A map of fewer rooms is a made-up one (a test's): the file is not read for it.
 const BAKED_MIN_ROOMS: int = 1000
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
@@ -67,16 +64,8 @@ var _closed_made: bool = false
 var _baked: Dictionary[String, EdgeWay] = {}
 var _baked_stamp: PackedInt64Array = []
 var _baked_doors: Dictionary = {}
-## The local door patch laid over the baked table (lay_patch(), FEAT.207 step 3): the faces it speaks for and their doors. Kept across
-## stamp changes, since a hand edit moves the stamp and the patch is what the edit's re-bake made.
-var _patch_faces: Dictionary = {}
-var _patch_doors: Dictionary = {}
 ## Every face the client has hung, by the leaf it hung as (WayLid.counts()), with "unbaked" for each plain placeholder.
 var hung: Dictionary = {}
-## The entrances' refit laid beside the door patch (lay_refit(), bake/side_refit.py): {edge key: header look or {}}, the sides' header row's
-## 5th element a door re-bake fitted (an empty one for a secret, which has no row).
-var _refit_headers: Dictionary = {}
-var _baked_base: String = ""
 ## The door models' table (look_facts(), FEAT.217), read on the first ask.
 const DOOR_MODELS: String = "res://data/door_models.json"
 var _door_models: Dictionary = {}
@@ -85,6 +74,8 @@ var _door_reads: Dictionary = {}
 var _door_reads_loaded: bool = false
 ## The bake's side pieces (the runtime's SidePieces.of() reads and keeps them here); null before.
 var bake_pieces: Object = null
+## The lids the run time stands (house_stands()), made on the first ask.
+var _buildings: MapBuildings = null
 
 ## The owner of `on_layout` (the catalogue's own when null), made on the first ask. The overlay is the one the records
 ## are read through.
@@ -198,6 +189,10 @@ func catalogue_of() -> MapCatalogue:
 
 func overlay_of() -> MapOverlay:
 	return _overlay.get_ref() as MapOverlay
+
+## The layout the records are laid on (null once freed): on the loader's thread not yet the catalogue's (PERF.54).
+func layout_of() -> MapLayout:
+	return _layout.get_ref() as MapLayout
 
 ## Whether the records are read through `on_overlay` (and are `on_catalogue`'s, where given).
 func reads(on_overlay: MapOverlay, on_catalogue: MapCatalogue = null) -> bool:
@@ -321,8 +316,6 @@ func door(id: String, direction: String) -> Dictionary:
 	if not direction in SIDE_DIRS:
 		return {}
 	_check_stamp()
-	if _patch_faces.has(id + ":" + direction):
-		return _patch_doors.get(id + ":" + direction, {})
 	# The baked record is read whatever the stamp: a find, an overlay reload or a relayout shows or hides a door, never changes its look.
 	if not _baked.is_empty() and (_baked_stamp == _stamp or _baked_doors.has(id + ":" + direction)):
 		return _baked_door(id, direction)
@@ -810,7 +803,7 @@ func _pair(id: String, direction: String, other: String) -> EdgeWay:
 ## Reads the baked table (bake/steps/bake_edges.gd's file: data/world/edges.json.gz) for this layout: the records and doors it
 ## holds answer in place of _compute(), until what they were baked under moves (the stamp: an edit, a relayout, Discovery).
 ## Used only where the file was baked for a map of as many rooms; false otherwise (a made-up map, no file).
-func use_baked(path: String = "", patch_path: String = PATCH_PATH) -> bool:
+func use_baked(path: String = "") -> bool:
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
@@ -833,73 +826,8 @@ func use_baked(path: String = "", patch_path: String = PATCH_PATH) -> bool:
 	_baked = table
 	_baked_doors = (parsed as Dictionary).get("doors", {})
 	_baked_stamp = _stamp
-	_baked_base = EdgeTable.base_of(path)
-	_patch_faces.clear()
-	_patch_doors.clear()
-	_refit_headers.clear()
-	_lock.unlock()
-	if patch_path != "" and FileAccess.file_exists(patch_path):
-		var raw: Variant = JsonFile.read(patch_path)
-		if raw is Dictionary:
-			lay_patch(raw as Dictionary)
-		var refit_file: String = refit_path(patch_path)
-		if FileAccess.file_exists(refit_file):
-			var refit: Variant = JsonFile.read(refit_file)
-			if refit is Dictionary:
-				lay_refit(refit as Dictionary)
-	return true
-
-## Where the entrances' refit of the door patch at `patch_path` lies (tools/door_rebake.sh lays it beside the patch).
-static func refit_path(patch_path: String) -> String:
-	return patch_path.trim_suffix(".json") + ".refit.json"
-
-## Lays the entrances' refit (python3 -m bake.side_compose refit: {base, edges: {key: {entrance, header, relay}}}) beside the door patch: the
-## sides' entrance looks of the re-baked doors (SidePieces.look_of()). Ignored where it was made over another edges file. True when laid.
-func lay_refit(refit: Dictionary) -> bool:
-	if _baked.is_empty() or str(refit.get("base", "")) != _baked_base or _baked_base.is_empty():
-		print("EdgeWays: entrance refit ignored: it was made over another edges file or no table is read")
-		return false
-	var headers: Dictionary = {}
-	var fitted: Dictionary = refit.get("edges", {})
-	for key: Variant in fitted:
-		var header: Variant = (fitted[key] as Dictionary).get("header", null)
-		headers[str(key)] = header if header is Dictionary else {}
-	_lock.lock()
-	_refit_headers = headers
 	_lock.unlock()
 	return true
-
-## The header look a door re-bake fitted for the edge `key` ({} for a secret, which has none), null where the re-bake did not reach it.
-func refit_header(key: String) -> Variant:
-	return _refit_headers.get(key, null)
-
-## Lays a local door patch (EdgeTable.patch()) over the baked table: its faces answer from it, its edge records replace the baked
-## ones. Ignored, with a line, where it was made over another edges file than the one read (a new release bake supersedes it) or
-## no table is read. True when laid.
-func lay_patch(patch: Dictionary) -> bool:
-	if _baked.is_empty():
-		print("EdgeWays: door patch ignored: no baked table is read")
-		return false
-	if str(patch.get("base", "")) != _baked_base or _baked_base.is_empty():
-		print("EdgeWays: door patch ignored: it was made over another edges file (a newer bake supersedes it)")
-		return false
-	var faces: Dictionary = {}
-	for face: Variant in patch.get("faces", []):
-		faces[str(face)] = true
-	_lock.lock()
-	_patch_faces = faces
-	_patch_doors = (patch.get("doors", {}) as Dictionary).duplicate()
-	for raw: Variant in (patch.get("edges", {}) as Dictionary).values():
-		var edge: EdgeWay = EdgeWay.from_dict(raw as Dictionary)
-		_baked[edge.a + ":" + edge.dir_a] = edge
-		if not edge.b.is_empty():
-			_baked[edge.b + ":" + edge.dir_b] = edge
-	_lock.unlock()
-	return true
-
-## The faces the laid patch speaks for.
-func patched_faces() -> Array:
-	return _patch_faces.keys()
 
 ## The baked table's record of the face `id:direction`, null where none (kind and key as the bake wrote them).
 func baked_record(id: String, direction: String) -> EdgeWay:
@@ -1161,6 +1089,27 @@ func look_of_face(id: String, direction: String) -> Dictionary:
 	var facts: Dictionary = look_facts(id, direction)
 	return DoorLook.of(facts) if not facts.is_empty() else {}
 
+## Whether a house of its own stands over one of `rooms` (fact house.model_stands): a lid stands there (MapBuildings.stands(), the one
+## stand test) and it is a hobbit's hill (Settlements.is_smial(), MapRoof's turf) or a building model (DoorLook.standing_model()). Such a
+## house is its own front with its own door, so the street room's face before it lays no wall and no doorway (a legend home's `home.house`
+## "model", bake/side_small.py legend_house_face(); MAPEDIT.907, decided by Fable 2026-11-26; the user, 2026-11-17, at the Courtyard of the
+## Waterside Inn 17235: "south still has city wall blocking model entrance") and no read arch stands in its way (FIX.746). A house the run
+## time never stands (no lid: a ruin, a room under the open sky) is no house here either (FIX.934 slice 1d: the test of its own is gone).
+func house_stands(rooms: Array) -> bool:
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
+	if catalogue == null or overlay == null:
+		return false
+	if _buildings == null:
+		_buildings = MapBuildings.new()
+		_buildings.configure(catalogue, overlay)
+	var stood: Array = rooms.filter(func(id: Variant) -> bool: return _buildings.stands(str(id)))
+	if stood.is_empty():
+		return false
+	if Settlements.is_smial(catalogue, overlay, rooms):  # the hill the way's rooms dig into, read off all of them (its words, its size)
+		return true
+	return stood.any(func(id: Variant) -> bool: return not DoorLook.standing_model(catalogue, overlay, str(id), _buildings).is_empty())
+
 ## The bake's looks on the edge itself (FEAT.217): an open way's arch the words name (`arch`), a way into a place's front, leaf and ramp
 ## (on `portal`), a legend home's way (`home`: whether its words make it an open doorway). The doors' own looks are look_of_face()'s.
 func lay_looks(edge: EdgeWay) -> void:
@@ -1190,18 +1139,18 @@ func lay_looks(edge: EdgeWay) -> void:
 		if edge.home.is_empty() and not str(home).is_empty() and home != MapLayout.WORLD and LayoutPlacement.door_only(layout.space(home)):
 			edge.home = {"face": edge.face_of(room), "doorway": LegendHomeWay.is_doorway(catalogue, room, side, home, layout),
 				"by": "LegendHomeWay.is_doorway(): the home's words make its way an open doorway"}
-			# Its house a hobbit's hill or a model (Settlements.turf_house()) standing before the way: that house is the street's face there.
-			if LayoutPlacement.legend_house(layout.space(home)) and Settlements.turf_house(catalogue, overlay, [room]):
+			# Its house a hobbit's hill or a model standing before the way (house_stands()): that house is the street's face there.
+			if LayoutPlacement.legend_house(layout.space(home)) and house_stands([room]):
 				edge.home["house"] = "model"
-				edge.home["house_by"] = "LayoutPlacement.legend_house() and Settlements.turf_house(): the legend home's house is a hobbit's hill or a model"
+				edge.home["house_by"] = "LayoutPlacement.legend_house() and EdgeWays.house_stands(): the legend home's house is a hobbit's hill or a model"
 		if edge.arch.is_empty() and edge.door.is_empty() and edge.portal.is_empty() and edge.passage != "water" \
 				and not EdgeRules.portal_way(catalogue, room, side):
 			var reading: Dictionary = RoomFacts.way_reading(catalogue, overlay, room, side)
 			var arch: Dictionary = DoorLook.arch_of(reading, PlacePeople.kit_culture(catalogue, room),
 				str(KitFace.of(catalogue, overlay, room, side).get("kit", "")), str((pair[3] as Dictionary).get("accent", "")) in ["hedge", "trees", "growth"])
-			# A hobbit's hill or a house model is its own front with its own door (Settlements.turf_house(), MAPEDIT.907): no arch
+			# A hobbit's hill or a house model is its own front with its own door (house_stands(), MAPEDIT.907): no arch
 			# stands in its way either (FIX.746: 2427's read archway stood 0.25 into the turf of the smial 2431, whose lid never lifts).
-			if not arch.is_empty() and Settlements.turf_house(catalogue, overlay, [edge.a, edge.b].filter(func(id: Variant) -> bool: return not str(id).is_empty())):
+			if not arch.is_empty() and house_stands([edge.a, edge.b].filter(func(id: Variant) -> bool: return not str(id).is_empty())):
 				arch = {}
 			if not arch.is_empty():
 				arch["face"] = edge.face_of(room)

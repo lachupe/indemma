@@ -149,7 +149,7 @@ static func show_way(dir: CombatDirector, direction: String) -> void:
 		var head := ShapeLibrary.make_prism(Vector3(WAY_ARROW.y, WAY_ARROW.x, 0.02))
 		arrow.mesh = head
 		arrow.material_override = MaterialLibrary.standard(Color(CombatDirector.FRIEND_DEALS, 0.9), 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.ALPHA)
-		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(arrow)
 		dir.add_child(arrow)
 		dir._ways[direction] = arrow
 	var door: Vector3 = dir.occupants.way_point(direction)

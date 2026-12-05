@@ -443,7 +443,9 @@ func made_up_spaces() -> void:
 	# With no spaces: the catalogue's own cells.
 	all_agree(map.layout, map.rooms.keys(), "made-up, no spaces")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
+	# The made-up map's own file alone: the shipped layers key the world's rooms (`mm:3` is a room of the Blue Mountains), not
+	# these made-up ones (FIX.915; the shipped layers binding on a made-up map is FIX.941).
+	check(OverlayIO.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
 	map.layout.apply_spaces(overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
 	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
@@ -480,7 +482,7 @@ func made_up_sizes() -> void:
 	scratch.append(overlay_path)
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(file)) == OK, "The sized overlay is written")
 	var overlay := MapOverlay.new()
-	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The sized overlay loads: " + overlay.error)
+	check(OverlayIO.load_files(overlay, [overlay_path], map), "The sized overlay loads (its own file alone, as above): " + overlay.error)
 	var layout: MapLayout = map.layout
 	layout.apply_spaces(overlay.spaces(), null, positions)
 	check(layout.size_of("11") == Vector2i(1, 3) and layout.size_of("8") == Vector2i(2, 1), "Rooms 11 and 8 are sized")

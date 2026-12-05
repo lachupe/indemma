@@ -6,6 +6,36 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The broken-looking barmaid townsfolk model is gone from the game.
+
+## 2026-12-05 — Seven tickets for spell, skill and command effects (study in indemma-knowledge)
+
+## 2026-12-05 — Headless probes stop after 200 script errors instead of filling the disk with the same error.
+
+## 2026-12-05 — The vertical-ways census holds buried cave arrows at 44 rooms, down from 92.
+
+## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
+
+## 2026-12-05 — Arrows of ways up in caves no longer sink into the rolled cave floor
+
+## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
+
+## 2026-12-05 — The ways census's ceilings fall to the landed world's counts
+
+## 2026-12-05 — A way at the side of a sloping cave stands on its own room's floor, its arrow no longer under the ground
+
+## 2026-12-05 — The game no longer freezes for several seconds when the first rooms around your character appear: the walls and doors table is read while the game loads.
+
+## 2026-12-05 — Game > Graphics has a Shadow cascades row: 2 draws the sun's shadows faster, 4 keeps them sharpest near you; Laptop and Balanced use 2, Full 4.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
+
+## 2026-12-05 — The game starts faster: the world's shipped edits are read as one ready file instead of being merged every start.
+
 ## 2026-12-05 — Way-out-only fronts carry an allowed reason for drawing nothing
 
 ## 2026-12-05 — A way down's arrow in a cave no longer hides in the rock
@@ -267,33 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
 
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
-
-## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
-
-## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
-
-## 2026-12-04 — A horse (or any figure) no longer keeps running on the spot after quick moves: every way a walk ends now stops its gait.
-
-## 2026-12-04 — Normal-mapped models shade without tangents and without the renderer's warning; their bumps face the right way under every renderer.
-
-## 2026-12-04 — Effects no longer float words over the character, except armour, shield or sanctuary wearing off; hunger and thirst say nothing.
-
-## 2026-12-04 — After being thrown by a mount (ZBLAM) the character gets up at once instead of after about 15 seconds.
-
-## 2026-12-04 — The Ride letter (R) can be clicked right after leading a horse.
-
-## 2026-12-04 — Before login the start windows stand in the middle again, and the start-up Details window no longer jumps as its lines change.
-
-## 2026-12-04 — The embedded core's binding catches in one place, and a test forbids a method that skips it (FIX.823)
-
-## 2026-12-04 — Tests: a stale quick bake, a compile error or an unready worktree each give one clear line instead of many reds; found_equivalence_smoke no longer crashes now and then
-
-## 2026-12-04 — The console no longer fills with "requires tangents" warnings, and normal-mapped models shade with a right surface frame on walls and pieces the game builds itself.
-
-## 2026-12-04 — A broken or unknown message from MUME no longer crashes the game: the embedded core ignores it, or closes the link with the reason (FIX.823)
-
-## 2026-12-04 — A long script or line no longer fails the gate; gdlint only warns about it.

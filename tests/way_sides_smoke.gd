@@ -28,7 +28,12 @@ func run() -> void:
 	wild["door"]["look"] = "growth"
 	var hidden: Variant = WaySides.row(layout, wild)["faces"]["a"]["cover"]
 	check(hidden is Dictionary and hidden["of"] == "leaf" and hidden["leaf"] == "thicket", "With no wall, the door's own concealing leaf is the cover: %s" % [hidden])
-	check(row["states"] == ["open", "closed"] and row["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
+	# The door's own leaf where its form and shape fit the opening (WayOpening.fitted_leaf()): the dwarven square leaf in a square doorway of
+	# about its shape (the troll gate, 1.6 x 3.1); with no piece (the side stage's cut, its size not known yet) a model leaf is a board.
+	var fitting: Dictionary = secret.duplicate(true)
+	fitting["doorway"] = {"piece": "gate", "kit": "", "file": "wallkits/troll/gate", "of": "gate", "opening": WayOpening.of("wallkits/troll/gate")}
+	check(row["states"] == ["open", "closed"] and WaySides.row(layout, fitting)["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
+	check(row["leaf"]["kind"] == "plank", "A kit's model leaf in a cut of no known size: a board (%s)" % [row["leaf"]["kind"]])
 	check(row["drawer"] == "way_object", "No model: WayObject draws it")
 	# A palisade's gate the town names or its ring's (door.palisade 2, 3) has its towers as its frame; a field's gate has none (FIX.861).
 	for ring: int in [0, 1, 2, 3]:
@@ -61,7 +66,7 @@ func run() -> void:
 	check(is_equal_approx(float(WaySides.row(layout, smial)["faces"]["a"]["window"]["height"]), FolkSize.door_least("hobbit")),
 		"A hobbit's room with no kit has a hobbit's door")
 	# Caves, 2026-12-03: WayObject reads only the row, so the leaf carries what its look needs, each from its owner.
-	var own: Dictionary = WaySides.row(layout, secret)["leaf"]
+	var own: Dictionary = WaySides.row(layout, fitting)["leaf"]
 	check(is_equal_approx(float(own.get("scale", 0.0)), 1.0), "A leaf carries its door's own size: %s" % [own.get("scale")])
 	var statuary: Dictionary = secret.duplicate(true)
 	statuary["door"]["leaf"] = "furniture"
@@ -72,7 +77,7 @@ func run() -> void:
 	for f: String in per_face:
 		check(per_face[f].get("model") is Dictionary and str(per_face[f]["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path,
 			"A kit leaf carries the kit's own model on face %s: %s" % [f, per_face[f]])
-	var seated: Dictionary = row.duplicate(true)
+	var seated: Dictionary = WaySides.row(layout, fitting).duplicate(true)
 	seated["leaf"]["hinge"] = "b"
 	check(WayObject.seated_leaf(seated).get("model") == per_face.get("b", {}).get("model"), "The drawer reads its seat's details")
 	for case: Array in [["furniture", "a heavy bookcase", "furniture"], ["cloth", "a tapestry", "cloth"], ["thicket", "", "growth"]]:
@@ -124,7 +129,7 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 		var opening: Dictionary = WayOpening.of(file)
 		check(float(opening.get("width", 0.0)) > 0.5 and float(opening.get("height", 0.0)) > 1.0 and str(opening.get("shape", "")) in
 			[WayOpening.ARCH, WayOpening.SQUARE, WayOpening.OPEN], "%s cuts an opening: %s" % [file, opening])
-		for leaf: String in ["kit", "plank", "pair", "timber_gate", "boulder"]:
+		for leaf: String in ["kit", "plank", "pair", "timber_gate", "boulder", "slab", "field_gate", "iron_gate"]:
 			var e: Dictionary = made.duplicate(true)
 			e["kit_a"] = {"kit": "", "look": "rough", "family": "worked", "culture": "hobbit"}
 			e["kit_b"] = e["kit_a"]
@@ -137,9 +142,11 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 			check(is_equal_approx(float(window["width"]), float(opening["width"])) and is_equal_approx(float(window["height"]), float(opening["height"]))
 				and is_equal_approx(float(size[0]), float(opening["width"])) and is_equal_approx(float(size[1]), float(opening["height"])),
 				"%s leaf in %s: window %s and leaf %s are the opening %s, never the folk's door" % [leaf, file, window, size, opening])
-			var arched: bool = str(row["leaf"]["kind"]) == WayOpening.ARCHED_LEAF
-			check(not arched or str(opening["shape"]) == WayOpening.ARCH, "%s leaf in %s: an arched leaf only in an arch (%s)" % [leaf, file, row["leaf"]])
+			var form: String = leaf_form(row["leaf"])
+			check(form.is_empty() or (form == WayOpening.ARCH) == (str(opening["shape"]) == WayOpening.ARCH),
+				"%s leaf in %s: the leaf's form is the opening's, both ways (%s, %s)" % [leaf, file, form, row["leaf"]])
 			check(row["leaf"].get("opening") == opening and row.get("opening") == opening, "The row and its leaf carry the opening: %s" % [row["leaf"]])
+	door_form()
 	var bare: Dictionary = made.duplicate(true)
 	bare["kit_a"] = {"kit": "", "look": "timber", "family": "worked", "culture": "hobbit"}
 	bare["doorway"] = {"piece": "", "file": "", "kit": ""}
@@ -158,3 +165,64 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 	check(not hole.is_empty() and leaf["kind"] == "plank" and is_equal_approx(float(leaf["size"][0]), float(hole["width"]))
 		and is_equal_approx(float(leaf["size"][1]), float(hole["height"])),
 		"The Cloak Room's door: a board filling the rough gate model's measured hole %s, not the built gate's nor the narrow arched leaf: %s" % [hole, leaf])
+
+## The form a row's leaf is drawn in (the drawer's reading: WayLooks / WayObject): "arch" | "square" | "" (no outline): a board is square, the
+## timber gate square, the bars arched, a kit leaf its seat model's measured form, else the plain arched leaf.
+func leaf_form(leaf: Dictionary) -> String:
+	var kind: String = str(leaf.get("kind", ""))
+	if kind in WayOpening.BOARDS:
+		return WayOpening.SQUARE
+	var file: String = ""
+	match kind:
+		"timber_gate":
+			file = WayOpening.model_name(WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF))
+		"iron_gate", "portcullis":
+			file = WayOpening.model_name(WallKitRule.leaf_from(WallKitRule.IRON_GATE_LEAF))
+		WayOpening.ARCHED_LEAF:
+			var seat: Dictionary = (leaf.get("per_face", {}) as Dictionary).get(str(leaf.get("hinge", "a")), {})
+			var model: Dictionary = seat.get("model", {}) if seat.get("model") is Dictionary else {}
+			file = str(model.get("file", "res://assets/%s.glb" % WayOpening.PLAIN_LEAF)).trim_prefix("res://assets/").trim_suffix(".glb")
+	return str((WayOpening.leaf_models().get(file, {}) as Dictionary).get("shape", "")) if not file.is_empty() else ""
+
+## The user, 2026-12-05: "the door form has to pass". WayOpening.fitted_leaf(), the one chooser: an arch gets an arched leaf (a kit's own
+## arched model where it keeps its shape, else the plain one), a square or open opening a square one (a model within ASPECT_TOLERANCE, else a
+## board), the bars only in an arch; with no piece (the side stage's cut, never an arch, its size not known) a board.
+func door_form() -> void:
+	var models: Dictionary = WayOpening.leaf_models()
+	for file: String in [WayOpening.PLAIN_LEAF, "wallkits/dwarven/door-leaf", "wallkits/elven/door-leaf", "wallkits/timber/gate-leaf"]:
+		check(models.has(file), "The leaf model %s is measured (tools/doorway_openings.py leaves)" % file)
+	var arch: Dictionary = WayOpening.of("dungeonkit/gate")
+	var elven: Dictionary = WayOpening.of("wallkits/elven/gate")
+	var square: Dictionary = WayOpening.of("wallkits/timber/gate")
+	var dwarf: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven")
+	var elf: WallKitRule.Leaf = WallKitRule.leaf_of("elven")
+	var cases: Array = [
+		["kit", arch, [dwarf, dwarf], "kit", false, "a square kit model in an arch: the plain arched leaf"],
+		["kit", elven, [elf, elf], "kit", true, "the elven arched pair in the elven arch: its own"],
+		["kit", elven, [elf, null], "kit", false, "its own on one face only: the plain leaf (the seat is chosen later)"],
+		["kit", square, [null], "plank", false, "the plain arched leaf in a square opening: a board"],
+		["kit", square, [elf], "plank", false, "an arched kit model in a square opening: a board"],
+		["plank", arch, [null], "kit", false, "a board in an arch: the plain arched leaf"],
+		["pair", elven, [elf, elf], "kit", true, "a kit's pair leaf in the elven arch: its own arched pair model"],
+		["pair", square, [elf, elf], "plank", false, "a kit's arched pair in a square opening: a board (a pair of boards past PAIR_WIDTH)"],
+		["pair", arch, [null], "kit", false, "a pair leaf with no model of its kit in an arch: the plain arched leaf"],
+		["pair", {}, [null], "plank", false, "a pair leaf in a cut: a board"],
+		["timber_gate", arch, [null], "kit", false, "the square timber gate in an arch: an arched leaf"],
+		["timber_gate", square, [null], "timber_gate", false, "the timber gate in its own gate, in shape"],
+		["timber_gate", {}, [null], "plank", false, "a model leaf in a cut of no known size: a board"],
+		["iron_gate", square, [null], "plank", false, "the arched bars in a square opening: a board (no square bars model)"],
+		["iron_gate", arch, [null], "iron_gate", false, "the bars in an arch"],
+		["kit", {}, [null], "plank", false, "the plain arched leaf in a cut (never an arch): a board"],
+		["boulder", square, [null], "boulder", false, "a leaf with no outline keeps its kind"],
+	]
+	for c: Array in cases:
+		var got: Dictionary = WayOpening.fitted_leaf(str(c[0]), c[1], c[2])
+		check(got["kind"] == c[3] and bool(got["own"]) == c[4], "%s: %s (got %s)" % [c[0], c[5], got])
+	# FIX.922 slice 6b's "pair" line: no leaf leaves the one chooser as "pair" (WayObject drew it as two square blocks)
+	for opening: Dictionary in [arch, elven, square, WayOpening.of("wallkits/mannish/gate"), {}]:
+		for owns: Array in [[null], [elf, elf], [dwarf, dwarf], [WallKitRule.leaf_of("mannish"), null]]:
+			var chosen: Dictionary = WayOpening.fitted_leaf(WayOpening.PAIR_LEAF, opening, owns)
+			check(str(chosen["kind"]) != WayOpening.PAIR_LEAF, "A pair leaf is chosen as a kit leaf or a board in %s, never drawn as two blocks: %s" % [opening, chosen])
+	check(WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, arch), "The plain leaf keeps its shape in the packs' arch")
+	check(not WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, WayOpening.of("cavekit/gate-rock")),
+		"The plain leaf is out of its shape in the rock's narrow arch (a model request, module:door-leaf-arched-narrow)")

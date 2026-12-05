@@ -46,12 +46,12 @@ scratch, building on the kept trial and the incremental stages; never the found 
 Then ONE look, the one you name with `--then` (a smoke, or an off-screen capture); `--verify` later runs the bake's checks and
 the map tier on the SAME output. The full checks stay with the landing package. The one trial: `release.sh --out` trials, the
 old scratch edge bake plus python side pass and `INDEMMA_SIDE_PIECES` are folded into it (`quick_gate --auto` calls it).
-What each step costs and what `--rooms` really limits: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
+What each step costs: [bake pipeline, "The preview bake"](../current/bake-pipeline.md#the-preview-bake-feat222).
 
 ```
 tools/preview_bake.sh --dry-run                                        # what stale.py makes stale, the planned commands
 tools/preview_bake.sh --then=capture:8186                              # the default plan (stale.py), one capture of room 8186
-tools/preview_bake.sh --steps=edges,sides --rooms=8186,7625 --then=side_draw_smoke   # door/side edit: those rooms' edges, one smoke
+tools/preview_bake.sh --steps=edges,sides --then=side_draw_smoke     # door/side edit: the edge table and the sides, one smoke
 tools/preview_bake.sh --verify                                         # checks + map tier on the same output; no new bake
 tools/preview_bake.sh --no-bake --then=NAME                            # another look at the output as it is
 ```
