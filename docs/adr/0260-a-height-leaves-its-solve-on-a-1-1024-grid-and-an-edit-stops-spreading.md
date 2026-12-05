@@ -45,8 +45,15 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    same when no value moved by the threshold or more.
 5. **The safety net: "same holding given threshold and deviations margin".** An incremental result holds as the cold one when both
    hold the same rooms and no height differs by more than `DEVIATION_MARGIN` (`same_holding()`; `drift()` is the report: largest
-   difference, how many differ, at the threshold, over the margin). The margin is 2/1024 (two grid steps), set from the ten-edit
-   drift probe (FEAT.518; PC-GRID notes in the bake-model storage).
+   difference, how many differ, at the threshold, over the margin). The margin is 3/1024 (three grid steps), measured on the first
+   solve: fifteen one-room edits differ from their cold solves by at most three steps, ten edits in a row by at most two (FEAT.518).
+
+6. **The room planes (the same four).** tools/room_planes.py `pcg()`: each connected part of the rooms (rooms sharing a row) is
+   solved by itself with its own stop; with a stored `solve.state` (the columns, the solve's own unrounded solution and its added
+   rows) each round is solved in a window round the columns whose own update is over their threshold (h 1/1024, slopes 1/8192),
+   grown round each rim room that moved, the rest held; the planes leave on their grids; `same_planes_holding()` is the safety net,
+   h within DEVIATION_MARGIN and each slope within `SLOPE_MARGIN` (8/8192, measured on the planes workers' one-room edit). The
+   stored state is unrounded: on the grid the slopes' rows leave a residue over their threshold in every room.
 
 ## Why
 The user's: the spread should stop "when changes drip below certain threshold" and the blast radius be "rational and small", so

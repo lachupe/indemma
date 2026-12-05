@@ -33,8 +33,10 @@ import numpy as np
 GRID = 1024                     # a height leaves its solve on a grid of 1/GRID unit (0.98 mm): exact in binary floats, no decimal ties
 THRESHOLD = 1.0 / GRID          # the threshold: a change under it does not spread (local_solve()'s rim) and is no change (same_heights())
 SLOPE_GRID = 8192               # a room plane's two slopes (units a unit) on 1/SLOPE_GRID
-DEVIATION_MARGIN = 2.0 / GRID   # the largest |incremental - cold| of one height that still holds as the same (same_holding()): measured by
-                                # the ten-edit drift probe (storage/bake-model/PC-GRID.md, P5), a flip of one grid step each side
+DEVIATION_MARGIN = 3.0 / GRID   # the largest |incremental - cold| of one height that still holds as the same (same_holding()), measured
+                                # on the first solve (FEAT.518 probe): 15 one-room edits at most 3 steps, ten edits in a row at most 2
+SLOPE_MARGIN = 8.0 / SLOPE_GRID  # the same for a room plane's slope (same_planes_holding()): B2's one-room edit, incremental against cold, moved
+                                # two slopes by 7 steps of 1/8192 (under 2 mm over a room's half width), the heights by at most 2/1024
 STOP = THRESHOLD / 16           # a local window's or a part's sweeps stop when no node moved by this much: the rest of the error is about
                                 # the last move times rate/(1 - rate), 4 here, so the stop is under a quarter of the grid step
 
@@ -292,27 +294,33 @@ def on_grid(values, grid=GRID):
 
 def same_heights(old, new, threshold=THRESHOLD):
     """Option 4, the tolerance compare of a heights piece (heights, planes, reach levels; never another kind): the same rooms, and no
-    value moved by `threshold` or more. Values are numbers or tuples of numbers (a plane's (h, gx, gy))."""
+    value moved by `threshold` or more. Values are numbers or a plane's (h, gx, gy): its h against
+    the threshold, its slopes against the threshold scaled to their grid (1/SLOPE_GRID at the default)."""
     if old.keys() != new.keys():
         return False
     for key, a in old.items():
         b = new[key]
         if isinstance(a, (tuple, list)):
-            if any(abs(x - y) >= threshold for x, y in zip(a, b)):
+            slope = threshold * GRID / SLOPE_GRID
+            if abs(a[0] - b[0]) >= threshold or any(abs(x - y) >= slope for x, y in zip(a[1:], b[1:])):
                 return False
         elif abs(a - b) >= threshold:
             return False
     return True
 
 
-def drift(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD):
+def drift(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD, edited=None):
     """The drift report of an incremental result against the cold one, {room: height} each: the rooms of one only, the largest
-    difference, how many differ at all, by the threshold or more and by more than the margin, and the worst rooms."""
+    difference, how many differ at all, by the threshold or more and by more than the margin, and the worst rooms. `edited` (the rooms
+    the edit changed in the cold result, when known): how many over the margin lie outside them ("over_margin_outside")."""
     keys = incremental.keys() & cold.keys()
     d = sorted(((abs(incremental[k] - cold[k]), k) for k in keys if incremental[k] != cold[k]), reverse=True)
-    return {"rooms": len(keys), "one_side_only": len(incremental.keys() ^ cold.keys()), "max": d[0][0] if d else 0.0,
-            "differ": len(d), "at_threshold": sum(1 for v, _ in d if v >= threshold), "over_margin": sum(1 for v, _ in d if v > margin),
-            "worst": [(k, v) for v, k in d[:8]], "threshold": threshold, "margin": margin}
+    report = {"rooms": len(keys), "one_side_only": len(incremental.keys() ^ cold.keys()), "max": d[0][0] if d else 0.0,
+              "differ": len(d), "at_threshold": sum(1 for v, _ in d if v >= threshold), "over_margin": sum(1 for v, _ in d if v > margin),
+              "worst": [(k, v) for v, k in d[:8]], "threshold": threshold, "margin": margin}
+    if edited is not None:
+        report["over_margin_outside"] = sum(1 for v, k in d if v > margin and k not in edited)
+    return report
 
 
 def same_holding(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD):
@@ -320,6 +328,16 @@ def same_holding(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD
     hold the same rooms and no height differs by more than `margin`. Returns (holds, drift())."""
     report = drift(incremental, cold, margin, threshold)
     return report["one_side_only"] == 0 and report["over_margin"] == 0, report
+
+
+def same_planes_holding(incremental, cold, margin=DEVIATION_MARGIN, slope_margin=SLOPE_MARGIN):
+    """same_holding() for room planes {room: (h, gx, gy)}: h within `margin`, each slope within `slope_margin`. Returns (holds,
+    {"h": drift(), "gx": drift(), "gy": drift()})."""
+    reports = {}
+    for k, part in enumerate(("h", "gx", "gy")):
+        reports[part] = drift({i: v[k] for i, v in incremental.items()}, {i: v[k] for i, v in cold.items()},
+                              margin if k == 0 else slope_margin, THRESHOLD if k == 0 else 1.0 / SLOPE_GRID)
+    return all(r["one_side_only"] == 0 and r["over_margin"] == 0 for r in reports.values()), reports
 
 
 def parts(order, around):

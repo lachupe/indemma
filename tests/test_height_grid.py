@@ -59,6 +59,7 @@ class Grid(unittest.TestCase):
         self.assertTrue(solver.same_heights(old, {"1": 10.0 + 0.4 * solver.THRESHOLD, "2": (3.0, 0.1 + 1e-6, 0.0)}))
         self.assertFalse(solver.same_heights(old, {"1": 10.0 + solver.THRESHOLD, "2": (3.0, 0.1, 0.0)}))
         self.assertFalse(solver.same_heights(old, {"1": 10.0}))
+        self.assertFalse(solver.same_heights(old, {"1": 10.0, "2": (3.0, 0.1 + 1.0 / solver.SLOPE_GRID, 0.0)}))
 
 
 class Parts(unittest.TestCase):
@@ -124,6 +125,49 @@ class LocalSolve(unittest.TestCase):
         report = solver.local_solve(ids, value, around, anchors, stored)
         self.assertGreaterEqual(report["seeds"], 1)
         self.assertIn("55", value)
+
+
+class PlanesSolve(unittest.TestCase):
+    """tools/room_planes.py pcg(): a part's own stop and the local window, on made-up planes (h, gx, gy) of a strip of rooms."""
+
+    def system(self, side=30, lift=0.0, room=None, parts=1):
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import room_planes
+        rng = random.Random(4)
+        rows = room_planes.Rows()
+        count = side * side * parts
+        for k in range(count):
+            f = rng.uniform(0, 20) + (lift if k == room else 0.0)
+            rows.add({3 * k: 1.0}, f, 1.0)                                 # the prior: the room's floor
+            rows.add({3 * k + 1: 1.0}, 0.0, 0.5)                           # the slopes pulled flat
+            rows.add({3 * k + 2: 1.0}, 0.0, 0.5)
+            x, y, p = (k % (side * side)) // side, k % side, k // (side * side)
+            for other, dx, dy in ((k + side, 1, 0), (k + 1, 0, 1)):
+                if (dx and x + 1 < side) or (dy and y + 1 < side):
+                    # the two planes meet at the shared side's middle
+                    rows.add({3 * k: 1.0, 3 * k + 1: 0.5 * dx, 3 * k + 2: 0.5 * dy, 3 * other: -1.0, 3 * other + 1: 0.5 * dx,
+                              3 * other + 2: 0.5 * dy}, 0.0, 4.0)
+        return room_planes, [rows.arrays()], 3 * count
+
+    def test_a_part_is_solved_by_itself(self):
+        rp, parts, n = self.system(side=8, parts=2)
+        x1, _, _ = rp.pcg(parts, n, np.zeros(n))
+        rp, parts, n = self.system(side=8, parts=2, lift=5.0, room=8 * 8 + 3)
+        x2, _, _ = rp.pcg(parts, n, np.zeros(n))
+        self.assertEqual(x1[:3 * 64].tolist(), x2[:3 * 64].tolist())
+
+    def test_the_local_window_holds_as_the_cold_solve(self):
+        rp, parts, n = self.system()
+        stored, _, _ = rp.pcg(parts, n, np.zeros(n))         # (solve.state keeps the solve's own numbers, not the grid's)
+        rp, parts, n = self.system(lift=0.5, room=465)
+        cold, _, _ = rp.pcg(parts, n, np.zeros(n))
+        report = {}
+        warm, _, _ = rp.pcg(parts, n, stored, local=report)
+        self.assertLess(report["window"], 900 // 2)
+        self.assertGreater(report["window"], 0)
+        holds, drift = solver.same_holding({k: float(v) for k, v in enumerate(solver.on_grid(warm[0::3].copy()))},
+                                           {k: float(v) for k, v in enumerate(solver.on_grid(cold[0::3].copy()))})
+        self.assertTrue(holds, drift)
 
 
 class OneOwner(unittest.TestCase):
