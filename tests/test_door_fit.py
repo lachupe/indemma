@@ -123,20 +123,89 @@ class Form(unittest.TestCase):
 
 class ModelSeat(unittest.TestCase):
     """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
-    leaf's drawer: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf"). set_walls()
-    writes no drawer; WayObject keeps the leaf until the model's own leaf per face is a measured fact (the follow-up ticket). A row the edge step
-    gave a model (an entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
+    leaf's drawer by itself: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf").
+    FIX.934: the model draws the way's door only where its own leaf on the face the way meets is a measured fact (tools/model_doors.py,
+    data/model_doors.json; bake/model_doors.py answers per face); elsewhere WayObject keeps the leaf. A row the edge step gave a model (an
+    entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
+
+    def row(self):
+        return {"key": "1:west|2:east", "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
+                "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
+                "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
+
+    def stamp(self, row, model):
+        from bake import way_records
+        face = {"wall": "model:space:hut", "depth": 0.6}
+        if model is not None:
+            face["model"] = model
+        way_records.set_walls({"sides": {"rows": {row["key"]: row}}}, {row["key"]: {"faces": {"a": face, "b": {"wall": "none", "depth": 0.0}},
+                                                                                    "hinge": "a"}})
+        return row
 
     def test_a_way_whose_seat_a_model_holds_keeps_way_objects_leaf(self):
+        for model in (None, {"file": "res://assets/x/hut.glb", "face": "back", "leaf": False}):
+            row = self.stamp(self.row(), model)
+            self.assertEqual(row["drawer"], "way_object")
+            self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
+
+    def test_the_models_own_leaf_on_the_face_draws_the_door(self):
         from bake import way_records
-        key = "1:west|2:east"
-        row = {"key": key, "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
-               "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
-               "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
-        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6},
-                                                                                "b": {"wall": "none", "depth": 0.0}}, "hinge": "a"}})
-        self.assertEqual(row["drawer"], "way_object")
-        self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
+        row = self.stamp(self.row(), {"file": "res://assets/x/hut.glb", "face": "front", "leaf": True})
+        self.assertEqual(row["drawer"], "model:space:hut")
+        self.assertEqual(row["by"]["drawer"], way_records.MODEL_LEAF_BY)
+        self.assertEqual(row["faces"]["a"]["model"], {"file": "res://assets/x/hut.glb", "face": "front"}, "the seat names its model's file")
+        self.assertEqual(door_fit.report({row["key"]: row}, {}), {row["key"]: door_fit.MODEL_DRAWN})
+
+    def test_a_model_on_a_face_that_is_not_a_model_wall_is_refused(self):
+        from bake import way_records
+        row = self.row()
+        with self.assertRaises(ValueError):
+            way_records.set_walls({"sides": {"rows": {row["key"]: row}}}, {row["key"]: {"faces": {"a": {
+                "wall": "kit", "depth": 0.6, "model": {"file": "res://assets/x/hut.glb", "face": "front", "leaf": True}}}}})
+
+
+class ModelFaces(unittest.TestCase):
+    """FIX.934: which face of a house model a way meets (bake/model_doors.py) and whether its own leaf is there (data/model_doors.json)."""
+
+    def edges(self, *ways):
+        return [{"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "b": b, "dir_a": da, "dir_b": db, "exit_a": True, "exit_b": True,
+                 "door": {"leaf": "plank"} if door else None} for a, da, b, db, door in ways]
+
+    def test_one_rooms_door_ways_force_the_front_in_sides_order(self):
+        from bake import model_doors
+        edges = self.edges(("7", "north", "6", "south", True), ("7", "west", "9", "east", True), ("7", "south", "5", "north", False))
+        faces = model_doors.Faces({"models": {"7": "res://assets/props/meshy-houses/Small_Cabin.glb"}, "edges": edges})
+        west = faces.of("7:west|9:east", {"room": "7", "dir": "west"})
+        north = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
+        self.assertEqual((west["face"], north["face"]), ("front", "right"), "MapRoof.entrance(): one room's sides in SIDES' order")
+        self.assertEqual((west["leaf"], north["leaf"]), (True, False), "the cabin's leaf is on its front only (measured)")
+        self.assertEqual(faces.of("7:west|9:east", {"room": "9", "dir": "east"})["face"], "front", "the far face meets the same model face")
+
+    def test_door_ways_out_of_two_rooms_leave_the_front_unsure(self):
+        from bake import model_doors
+        edges = self.edges(("7", "north", "6", "south", True), ("8", "south", "5", "north", True), ("7", "east", "8", "west", False))
+        faces = model_doors.Faces({"models": {"7": "res://assets/props/meshy-houses/Small_Cabin.glb",
+                                              "8": "res://assets/props/meshy-houses/Small_Cabin.glb"}, "edges": edges})
+        got = faces.of("7:north|6:south", {"room": "7", "dir": "north"})
+        self.assertEqual((got["face"], got["leaf"]), ("unsure", False), "the lid's room order picks at run time: WayObject keeps the leaf")
+        self.assertEqual(faces.of("7:east|8:west", {"room": "7", "dir": "east"})["face"], "inside")
+
+    def test_every_model_a_seat_names_is_in_the_table(self):
+        from tools import model_doors as measure
+        world = os.path.join(ROOT, "data", "world")
+        if not os.path.exists(os.path.join(world, "edges.json.gz")):
+            self.skipTest("no baked world")
+        from bake import model_doors
+        missing = [m for m in measure.seat_models(world) if m not in model_doors.table()]
+        self.assertEqual(missing, [], "tools/model_doors.py measures every model a seat can name")
+
+    def test_the_table_is_what_the_models_measure(self):
+        from tools import model_doors as measure
+        if not os.path.exists(os.path.join(ROOT, "assets", "props", "meshy-houses", "Small_Cabin.glb")):
+            self.skipTest("no assets/")
+        from bake import model_doors
+        for name in ("props/meshy-houses/Small_Cabin", "props/meshy-houses/Village_Timber", "props/meshy-ks2/Tower_Small_Mannish"):
+            self.assertEqual(model_doors.table().get(name), measure.measure(os.path.join(ROOT, "assets", name + ".glb")), name)
 
     def test_a_row_a_model_draws_is_reported_model_drawn(self):
         key = "1:west|2:east"

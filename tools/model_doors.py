@@ -1,0 +1,192 @@
+#!/usr/bin/env python3
+"""A model's own leaf per face, measured on its mesh (FIX.934, fact model.face_leaf): data/model_doors.json.
+
+    python3 tools/model_doors.py                  # measure every building and entrance model and write the table
+    python3 tools/model_doors.py --check          # exit 1 where the table is not what the models measure
+    python3 tools/model_doors.py --check --world=DIR   # and exit 1 where a seat of DIR's edge table names a model the table lacks
+
+The user, 2026-12-05, of the Cloak Room: "refactor, not per-case fixes"; the owner rule: "there might be a miniature or instance logo
+behind. In this case the miniatore or instance should always take ownership though". A model owns a way's door (its row's drawer
+"model:<space>", WayObject draws none) only where it carries the door itself: a leaf the door state moves, in a doorway the player walks
+through. That is a fact of the model's mesh, measured here once, never assumed from the kind of model that stands there.
+
+What is measured: every model a seat can name (MODEL_PATTERNS: the building, house, icon and entrance models; MapRoof stands them over a
+house's rooms, PortalIcon at a way in) is listed. Its door leaves are its nodes named LEAF_PREFIX (tools/house_models.py and
+tools/blender/door_leaves.py cut them; HouseDoor hangs them, PortalIcon.model_meshes() / GemLeaves.is_leaf() find them by that name). Each
+leaf stands on the face of the model its middle is nearest to, in the model's own frame: "front" (+Z, the door wall every house model is
+stood with, tools/house_models.py; MapRoof and PortalIcon turn +Z to the way out), "back" (-Z), "right" (+X), "left" (-X). Per face that
+carries leaves: `leaves` (their node names), `opening` {width, height, sill, shape, depth}: the doorway the leaves stand in, their outline
+together as modelled (a leaf is cut from its wall, so its outline is the hole; width across the face, height from its sill to its top,
+`sill` over the model's foot, `shape` "arch" where a leaf's outline closes in near its top as tools/doorway_openings.py leaf() measures it,
+else "square", `depth` the leaves' thickness), all in the model's file units (the drawn scale is the model's place's). A face with no leaf
+is not listed: the model carries no door of its own there (a painted or open doorway stays WayObject's leaf). `size` the model's bounds.
+
+Readers: bake/model_doors.py (the side stage's per-face answer, way_records.set_walls() the drawer), tools/door_fit.py, tests.
+"""
+import argparse
+import glob
+import gzip
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [HERE]
+
+from tools import doorway_openings  # noqa: E402  (the glb reader and the leaf outline measure: one measurer of a leaf's form)
+
+OUT = os.path.join("data", "model_doors.json")
+LEAF_PREFIX = "leaf_"           # HouseDoor's and GemLeaves.NODE_PREFIX's leaf nodes
+MODEL_PATTERNS = ("props/meshy-*/*.glb", "town/meshy-*/*.glb", "nature/fantasytown/*.glb")
+FACES = ("front", "back", "right", "left")
+
+
+def nodes_tris(path):
+    """{leaf node name: its triangles [n, 3, 3] in the model's frame} and every triangle of the model, from the .glb at `path`."""
+    doc, accessor, local = _reader(path)
+    leaves, every = {}, []
+    stack = [(i, np.eye(4), "") for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
+    while stack:
+        i, parent, under = stack.pop()
+        node = doc["nodes"][i]
+        world = parent @ local(node)
+        name = str(node.get("name", ""))
+        here = name if name.startswith(LEAF_PREFIX) else under
+        for prim in doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else ():
+            points = accessor(prim["attributes"]["POSITION"], 3).astype(float)
+            points = (np.c_[points, np.ones(len(points))] @ world.T)[:, :3]
+            index = accessor(prim["indices"], 1).ravel() if "indices" in prim else np.arange(len(points))
+            tris = points[index.reshape(-1, 3)]
+            every.append(tris)
+            if here:
+                leaves.setdefault(here, []).append(tris)
+        stack.extend((c, world, here) for c in node.get("children", []))
+    return {k: np.concatenate(v) for k, v in leaves.items()}, (np.concatenate(every) if every else np.zeros((0, 3, 3)))
+
+
+def _reader(path):
+    """The glTF document of `path` and its accessor and node-transform readers (as doorway_openings.triangles() reads them)."""
+    import struct
+    with open(path, "rb") as handle:
+        data = handle.read()
+    size = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + size])
+    at = 20 + size
+    blob = data[at + 8: at + 8 + struct.unpack_from("<I", data, at)[0]] if len(data) > at + 8 else b""
+
+    def accessor(i, comps):
+        acc = doc["accessors"][i]
+        view = doc["bufferViews"][acc["bufferView"]]
+        kind = {5126: "<f4", 5125: "<u4", 5123: "<u2", 5121: "u1"}[acc["componentType"]]
+        start = view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+        width = np.dtype(kind).itemsize * comps
+        stride = view.get("byteStride") or width
+        raw = np.frombuffer(blob[start:start + stride * (acc["count"] - 1) + width], dtype=np.uint8)
+        rows = np.lib.stride_tricks.as_strided(raw, (acc["count"], width), (stride, 1)).copy()
+        return rows.view(kind).reshape(acc["count"], comps)
+
+    def local(node):
+        if "matrix" in node:
+            return np.array(node["matrix"], dtype=float).reshape(4, 4).T
+        x, y, z, w = node.get("rotation", [0.0, 0.0, 0.0, 1.0])
+        out = np.eye(4)
+        out[:3, :3] = np.array([[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                                [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                                [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]) * np.array(node.get("scale", [1.0, 1.0, 1.0]))
+        out[:3, 3] = node.get("translation", [0.0, 0.0, 0.0])
+        return out
+
+    return doc, accessor, local
+
+
+def face_of(middle, lo, hi):
+    """The model face (FACES) the point `middle` is nearest to, of the model's bounds `lo`..`hi`."""
+    gaps = {"front": hi[2] - middle[2], "back": middle[2] - lo[2], "right": hi[0] - middle[0], "left": middle[0] - lo[0]}
+    return min(FACES, key=lambda f: (gaps[f], FACES.index(f)))
+
+
+def measure(path):
+    """{size, faces: {face: {leaves, opening}}} of the model at `path` (see the module's words); faces {} where it carries no leaf."""
+    leaves, every = nodes_tris(path)
+    if not len(every):
+        return {"size": [0.0, 0.0, 0.0], "faces": {}}
+    lo, hi = every.reshape(-1, 3).min(0), every.reshape(-1, 3).max(0)
+    out = {"size": [round(float(v), 2) for v in hi - lo], "faces": {}}
+    by_face = {}
+    for name, tris in sorted(leaves.items()):
+        pts = tris.reshape(-1, 3)
+        by_face.setdefault(face_of((pts.min(0) + pts.max(0)) / 2.0, lo, hi), []).append(name)
+    for face, names in sorted(by_face.items()):
+        pts = np.concatenate([leaves[n].reshape(-1, 3) for n in names])
+        a, b = pts.min(0), pts.max(0)
+        across = 0 if face in ("front", "back") else 2
+        through = 2 if across == 0 else 0
+        shapes = [doorway_openings.leaf(path, n)["shape"] for n in names]
+        out["faces"][face] = {"leaves": names, "opening": {
+            "width": round(float(b[across] - a[across]), 2), "height": round(float(b[1] - a[1]), 2), "sill": round(float(a[1] - lo[1]), 2),
+            "shape": "arch" if "arch" in shapes else "square", "depth": round(float(b[through] - a[through]), 2)}}
+    return out
+
+
+def names(root=HERE):
+    """Every model file a seat can name (MODEL_PATTERNS), as the table keys them: the path under assets/, no extension."""
+    out = set()
+    for pattern in MODEL_PATTERNS:
+        for path in glob.glob(os.path.join(root, "assets", pattern)):
+            out.add(os.path.relpath(path, os.path.join(root, "assets"))[:-4])
+    return sorted(out)
+
+
+def table(root=HERE):
+    return {name: measure(os.path.join(root, "assets", name + ".glb")) for name in names(root)}
+
+
+def key_of(file):
+    """The table's key of a model file named as the records name it ("res://assets/x/y.glb" or "x/y")."""
+    name = str(file).replace("res://assets/", "")
+    return name[:-4] if name.endswith(".glb") else name
+
+
+def seat_models(world_dir):
+    """Every model file the edge table of `world_dir` lets a seat name: its building models (`models`) and every way's portal model."""
+    with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt") as handle:
+        doc = json.load(handle)
+    out = {key_of(f) for f in (doc.get("models") or {}).values() if f}
+    out |= {key_of((e.get("portal") or {}).get("model")) for e in doc.get("edges") or () if (e.get("portal") or {}).get("model")}
+    return sorted(out)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--world", default="", help="with --check: a world folder whose seats' models must all be in the table")
+    args = parser.parse_args(argv)
+    made = table()
+    path = os.path.join(HERE, OUT)
+    if args.check:
+        with open(path) as handle:
+            kept = json.load(handle).get("models", {})
+        wrong = [k for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)]
+        for k in wrong:
+            print("model %s: table %s, mesh %s" % (k, kept.get(k), made.get(k)))
+        missing = [m for m in seat_models(args.world) if m not in kept] if args.world else []
+        for m in missing:
+            print("model %s: a seat names it, the table lacks it" % m)
+        return 1 if wrong or missing else 0
+    doc = {"by": "tools/model_doors.py: each model's own door leaves per face, measured on its mesh (FIX.934, fact model.face_leaf)",
+           "models": made}
+    with open(path, "w") as handle:      # one model a line: a model's change is one line of the diff
+        handle.write('{"by": %s,\n "models": {\n' % json.dumps(doc["by"]))
+        handle.write(",\n".join("  %s: %s" % (json.dumps(k), json.dumps(made[k], sort_keys=True)) for k in sorted(made)))
+        handle.write("\n }\n}\n")
+    with_leaf = {k: v["faces"] for k, v in made.items() if v["faces"]}
+    print("model_doors: %d models, %d with a leaf of their own" % (len(made), len(with_leaf)))
+    for k, v in sorted(with_leaf.items()):
+        print(" ", k, {f: (x["opening"]["width"], x["opening"]["height"], x["opening"]["shape"]) for f, x in v.items()})
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -4317,6 +4317,29 @@
    "state": "settled"
   },
   {
+   "id": "model.face_leaf",
+   "sees": "whether a building or entrance model carries a way's door itself on the face the way meets (its own leaf the door state moves, HouseDoor, in the doorway it was cut from), so the model draws that door and WayObject none; elsewhere WayObject's leaf (FIX.934; the user: \"refactor, not per-case fixes\"; the owner rule: \"there might be a miniature or instance logo behind. In this case the miniatore or instance should always take ownership though\")",
+   "stage": "5 planes stage (the side stage)",
+   "owner": "tools/model_doors.py:measure",
+   "record": "data/model_doors.json (each model's leaf_ nodes per face and the doorway they stand in, measured on its mesh by tools/model_doors.py); bake/model_doors.py:Faces answers per way face (the model file, the face of it the way meets, its own leaf), side_pieces.face_walls() hands it to bake/way_records.py:set_walls, which writes the face's `model` {file, face} and, where the model's own leaf is the way's door, the row's drawer \"model:<space>\" (MODEL_LEAF_BY) into data/world/ways.json.gz#sides; the house model's turn stays MapRoof.entrance()'s (read by bake/model_doors.py:house_front only where the rooms force it)",
+   "readers": [
+    "bake/model_doors.py",
+    "bake/side_pieces.py",
+    "bake/way_records.py",
+    "tools/door_fit.py",
+    "tools/model_door_check.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_door_fit.py",
+    "tests/test_way_sides_carried.py"
+   ],
+   "drawn_check": "tools/model_door_check.gd (in the game: every way a model draws, rays through the placed model from both faces and the leaves the door state moves); tests/test_door_fit.py ModelFaces measures the table against the meshes",
+   "ticket": "FIX.934",
+   "state": "open"
+  },
+  {
    "id": "way.side_opening",
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 bake Godot steps",
