@@ -90,14 +90,15 @@ def seat_ups(f, place, storey):
 
         def depth(x, y):
             return float(-f(np.array([x]), np.array([y]))[0])
+        inside = in_room(anchor, frame)
         while depth(at[0], at[1]) < SEAT_CLEAR and moved < SEAT_MOST:
             gx = depth(at[0] + SEAT_PROBE, at[1]) - depth(at[0] - SEAT_PROBE, at[1])
             gy = depth(at[0], at[1] + SEAT_PROBE) - depth(at[0], at[1] - SEAT_PROBE)
             n = (gx * gx + gy * gy) ** 0.5
-            if n <= 0.001:
+            if n <= 0.001 or not inside(at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP):
                 break
             at[0], at[1], moved = at[0] + gx / n * SEAT_STEP, at[1] + gy / n * SEAT_STEP, moved + SEAT_STEP
-        lean_back(depth, anchor, at, frame)
+        lean_back(depth, anchor, at, frame, inside)
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _room, _d, other, _kind in (v for v in place.vertical if v[0] == k and v[1] == "up"):
@@ -113,7 +114,24 @@ def seat_ups(f, place, storey):
 LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 
 
-def lean_back(depth, anchor, at, frame):
+# FIX.942: a way stands inside its own room. The seat follows the hollow and the lean the support's normal, and either could carry a way
+# up past the room's cell into the rock or the room beside (98609's climb at 8.45 north, 113650's ladder at 8.35, half a cell 8.0): its
+# entrance's way then met no way above (Storeys.entrance_reach()), its piece crossed the room beside (17668). Neither moves it out.
+def in_room(anchor, frame):
+    """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
+    read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
+    from bake import grid
+    size = anchor.get("size") or (0.0, 0.0)
+    margin = frame.shape(min(float(size[0]), float(size[1])) / 2.0) if len(size) >= 2 else 0.0
+    half = grid.CELL_UNITS / 2.0
+
+    def inside(x, y):
+        at = frame.from_plan((x, y))
+        return abs(at[0]) * frame.dims[0] <= half * frame.dims[0] - margin and abs(at[1]) * frame.dims[1] <= half * frame.dims[1] - margin
+    return inside
+
+
+def lean_back(depth, anchor, at, frame, inside=None):
     """`at` (a seated way up's spot in plan units, changed in place; `depth` read in plan) moved along its support's normal so that its back
     (half its size's depth behind its middle, against the normal) has rock within LEAN_REACH behind it while its middle stays LEAN_CLEAR deep
     in the hollow; the support's `at` set to the rock found behind it, in the room's frame. `frame` the room's RoomFrame (bake/way_records.py,
@@ -137,13 +155,16 @@ def lean_back(depth, anchor, at, frame):
 
     moved = 0.0
     # Out of the rock first: its back no more than a step into it, its middle LEAN_CLEAR in the hollow.
+    inside = inside or in_room(anchor, frame)
     while (back_in_rock(at[0], at[1]) or depth(at[0], at[1]) < LEAN_CLEAR) and moved < SEAT_MOST:
+        if not inside(at[0] + nx * LEAN_STEP, at[1] + ny * LEAN_STEP):
+            break
         at[0], at[1], moved = at[0] + nx * LEAN_STEP, at[1] + ny * LEAN_STEP, moved + LEAN_STEP
     # Then back to the rock behind it, never into it, SEAT_MOST at most; where none is found it stays where the seat stood it.
     seat, back_moved = (at[0], at[1]), 0.0
     while rock_behind(at[0], at[1]) is None and back_moved < SEAT_MOST:
         bx, by = at[0] - nx * LEAN_STEP, at[1] - ny * LEAN_STEP
-        if back_in_rock(bx, by) or depth(bx, by) < LEAN_CLEAR:
+        if back_in_rock(bx, by) or depth(bx, by) < LEAN_CLEAR or not inside(bx, by):
             break
         at[0], at[1], back_moved = bx, by, back_moved + LEAN_STEP
     found = rock_behind(at[0], at[1])

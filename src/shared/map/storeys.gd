@@ -689,16 +689,14 @@ static func way_spot(layout: MapLayout, id: String, place: Dictionary) -> Vector
 
 ## How far the way back out of a space's entrance stands from the middle of the entrance's cell, in units of
 ## the space's own frame, east and north (way_spot()): what place_vertical() stands over or under the front room's
-## way. The way is kept inside the entrance's rectangle, where a way stands, so that nothing carries the storey
-## off the cells its fit found for it; with no way back, the rectangle's middle.
+## way. A way stands inside its room (the bake keeps it there, bake/cave_shell/ways.py in_room(), FIX.942), so the spot is read as it
+## is: a clamp here moved the storey off the way above yet called the two met. With no way back, the rectangle's middle.
 static func entrance_reach(layout: MapLayout, entrance: String, place: Dictionary) -> Vector2:
 	var cell: Vector3i = layout.cell_of(entrance)
 	var middle: Vector2 = (layout.centre_of(entrance) - Vector2(cell.x, cell.y)) * Grid.SIZE
 	if place.is_empty():
 		return middle
-	var half: float = Grid.SIZE * 0.5
-	var at: Array = place.get("at", [0.0, 0.0])
-	return middle + way_spot(layout, entrance, {"at": [clampf(float(at[0]), -half, half), clampf(float(at[1]), -half, half)]})
+	return middle + way_spot(layout, entrance, place)
 
 ## Where the two ends of the way into a space entered by a way up or down stand in their rooms, as the rooms
 ## are built and the marker at the stairwell stands (RoomLayout.resolve()): {"outside": the place for

@@ -263,6 +263,30 @@ class Cut(unittest.TestCase):
         self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
 
 
+class SeatKeepsInRoom(unittest.TestCase):
+    """FIX.942: a way stands inside its own room. The seat follows the hollow where it deepens, and the lean its support's normal; neither
+    carries the way past its room's line (98609's climb was seated 8.45 north of its middle, half a cell is 8.0)."""
+
+    def test_a_hollow_deepening_past_the_room_does_not_draw_the_way_out(self):
+        for dims in ((1.0, 1.0), (2.0, 1.0)):
+            p = cave("up", "climb", dims=dims, at=(0.0, 7.0))
+            r = p.rooms["1"]
+            edge = r.way_frame.in_plan((0.0, 8.0))[1]
+
+            def f(x, y, edge=edge):
+                return (edge + 6.0) - y      # deeper northward without end: the seat would walk the way north SEAT_MOST
+
+            ways.seat_ups(f, p, 0)
+            at = p.way_spots[("1", "up")]["at"]
+            margin = min(SIZE["climb"]) / 2.0
+            self.assertLessEqual(abs(at[1]) * dims[1], 8.0 * dims[1] - margin + 1e-6, (dims, at))
+
+    def test_a_way_in_the_hollow_is_seated_as_before(self):
+        p = cave("up", "climb", at=(0.0, 0.0))
+        ways.seat_ups(lambda x, y: x * 0.0 - 5.0, p, 0)
+        self.assertEqual(tuple(p.way_spots[("1", "up")]["at"]), (0.0, 0.0))
+
+
 class RoomFrame(unittest.TestCase):
     """FIX.905: a record's `at` is in its room's own frame, which the game draws stretched over the room's rectangle (RectIndex.size_basis()),
     the way's shape turned back about its spot to the room's scale (LocalSpaceRoot.unstretch_by()). The shell reads and writes it through
