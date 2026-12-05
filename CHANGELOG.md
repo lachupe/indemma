@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — Third person: the mouse turns the camera as shipped (Settings › Interface › "Mouse turns the camera in third person"; Escape frees the pointer).
+
+## 2026-12-05 — Hornets, queen bees, butterflies, merlins and every lion wear the bodies made for them; old superseded bodies no longer ship.
+
+## 2026-12-05 — Werewolves, lions, bees, toads, swarms, broomrape and two room-line wargs and uruks now wear the bodies made for them.
+
 ## 2026-12-05 — A new worktree shares the main checkout's imported models by hard links instead of a 3.5 GB copy
 
 ## 2026-12-05 — Test runs record how much memory each Godot really took, and the test machine's load and slot limits are its own settings, so tests wait less for a free slot
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — Ctrl+T now cycles the view: a tap toggles between the world and the opened-up log, holding Ctrl and tapping T steps through a small strip; mood, spellcasting effort and alertness lists can be put on keys the same way (#cycle mood), Alt's key hints are a peek (#peek reveal), and the keys window warns when a combo makes a key run on release.
 
 ## 2026-12-03 — A secret way into Tharbad's underground (the bookcase in the Illusionist's House) counts as an entrance again
-
-## 2026-12-03 — A house the bake could seat nowhere now stands inside its room in front of a rising face, never inside the hill (7816 E's ruined cabin).
-
-## 2026-12-03 — The seat and found tool tests follow the rules as decided: a hand's exit place made in the editor takes effect at the next bake, and the bake input's shape is read from its one schema
-
-## 2026-12-03 — Exits: every exit of the map now has its own way, also in mazes and forests where the room across leads elsewhere; where another room's wall stands over a way, the wall stays whole and the way shows a marker naming where it leads.
