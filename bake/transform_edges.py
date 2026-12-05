@@ -10,10 +10,10 @@ One run (bake/dirty.py, worker D's contract): the inputs (room, exit, cell, entr
 rooms (woken()): each changed room, the rooms on the cells around it (x, y, z +-1) and around every changed cell, its exits' targets and
 sources, and the rooms that share a record with it. The producer (bake/steps/bake_edges.gd, Godot, outside the store's lock) is run with
 `--only` those rooms: their records and doors exactly as the whole map decides them (EdgeWays.sides_of()), grown to the rooms whose closed
-pairing reaches them (the view file's `done`); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
+pairing reaches them (the view file's `done`), with no land (no_land()); the whole-map sections (frames, world, models, kit_table, unplaced) every run, put per
 piece. A new store or a changed code key (code(): this module's Python, the producer's Godot reach, the data files it reads that no piece
-holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside, ledge;
-the story and the land reach the records only through it) is a piece too: a room whose view moved and that the run did not decide wakes a
+holds) runs the whole map. The producer's view of every room (the layout its records read: rectangle, storey, frame, rooms beside) is
+a piece too: a room whose view moved and that the run did not decide wakes a
 second run with it (at most TRIES, then the whole map). The table's order is the records' ranks (EdgeWays.rank_of(), a piece each).
 Checks every run, the step stops on any: the whole emit split and joined gives back its own bytes (NotTheEmit) and its ranks its order;
 no face in two records, every side of every decided room in one (FaceHole). Nothing is put before every check passed; the export is
@@ -44,9 +44,8 @@ TRIES = 3
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 PRODUCER = "bake/steps/bake_edges.gd"
 # The files the producer reads (an open() trace of a whole run, FEAT.517 C) that neither an input piece nor the Godot reach's res://data
-# literals (manifest.gd_files()) hold: their bytes are in the code key, a change runs the whole map. The bake's own files it reads
-# (data/world: heights.json's story, ways.json.gz, ledges.json, the land: world.json, height_fine.bin, cover, water, found_land.json)
-# reach the records through the layout: the rooms' views (bake_edges.gd view_of()) catch what moves there.
+# literals (manifest.gd_files()) hold: their bytes are in the code key, a change runs the whole map. It reads no bake output (no_land();
+# tests/test_edges_no_land.py traces it).
 DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
 
@@ -96,9 +95,22 @@ def scratch(name):
     return os.path.join(folder, "%d.%s" % (os.getpid(), name))
 
 
+def no_land():
+    """An empty folder the producer's bake folder points at (MUME_WORLD_FINE): it reads no world, heights, ledges, way records, cave shell
+    or found answers of any bake (the user, 2026-12-05: "Lets try to break it and make the map reproducible")."""
+    from bake import paths
+    folder = os.path.join(paths.scratch(), "edge_no_land")
+    os.makedirs(folder, exist_ok=True)
+    if os.listdir(folder):
+        raise ProducerFailed(2)
+    return folder
+
+
 def producer(map_path, emit, options):
-    """The producer's command (run from the checkout): the edge step's Godot script, through a Godot slot."""
-    cmd = ["tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
+    """The producer's command (run from the checkout): the edge step's Godot script, through a Godot slot, with no land (no_land(), the
+    story off)."""
+    cmd = ["env", "MUME_WORLD_FINE=%s" % no_land(), "INDEMMA_HEIGHTS=off",
+           "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
     for name in ("people", "report", "overlay", "view", "only"):
         if options.get(name):
             cmd.append("--%s=%s" % (name, options[name]))

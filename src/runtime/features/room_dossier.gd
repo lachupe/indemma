@@ -728,7 +728,10 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		var theirs: Dictionary = edge.closure_b if edge.face_of(id) == "a" else edge.closure_a
 		var parts: PackedStringArray = [edge.passage, edge.way_kind]
 		if not mine.is_empty():
-			parts.append("closed here by %s, there by %s" % [edge_closure_word(mine), edge_closure_word(theirs)])
+			var layout: MapLayout = sources.catalogue.layout
+			var other: String = edge.b if edge.face_of(id) == "a" else edge.a
+			parts.append("closed here by %s, there by %s" % [edge_closure_word(mine, land_path(layout, id)),
+				edge_closure_word(theirs, land_path(layout, other))])
 		if not edge.door.is_empty():
 			parts.append("door \"%s\" look %s%s" % [str(edge.door.get("called", "")), str(edge.door.get("look", "")) if not str(edge.door.get("look", "")).is_empty() else "built",
 				", cover " + str(edge.door["cover"]) if not str(edge.door.get("cover", "")).is_empty() else ""])
@@ -745,11 +748,16 @@ static func edges(sources: Sources, id: String) -> Dictionary:
 		add(found, "Edge " + direction, ", ".join(parts), "EdgeWays", "%s %s: %s" % [edge.key, edge.class_pair, JSON.stringify(edge.evidence)])
 	return found
 
-static func edge_closure_word(closure: Dictionary) -> String:
+static func edge_closure_word(closure: Dictionary, path: String) -> String:
 	if closure.is_empty():
 		return "nothing"
 	var word: String = str(closure.get("accent", "")) if not str(closure.get("accent", "")).is_empty() else str(closure.get("kind", "none"))
-	return "%s (%s path)" % [word, str(closure.get("path", ""))]
+	return "%s (%s path)" % [word, path]
+
+## The path a room's side is drawn on, asked of the land loaded now (the edge table holds no land, FEAT.517): "land" where the land holds
+## the room (GroundHeight.land_holds(): the land's border, BarrierOpening), else "bands" (RoomBands).
+static func land_path(layout: MapLayout, id: String) -> String:
+	return "land" if not id.is_empty() and layout != null and layout.ground != null and layout.ground.land_holds(id) else "bands"
 
 static func overlay_section(sources: Sources, id: String) -> Dictionary:
 	var found: Dictionary = section("Overlay", true)

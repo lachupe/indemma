@@ -1039,12 +1039,10 @@ func _closure(id: String, side: int) -> Dictionary:
 		closure["named_opening"] = named
 	if said.has("open_by"):
 		closure["open_by"] = str(said["open_by"])   # FIX.530: why a side with no way out that nothing closes is open (EdgeTable.problems())
-	# The land's border dresses a natural side of an outdoor room the land holds (openings_census.gd's test): its accent.
+	# A natural side of an outdoor room is dressed (openings_census.gd's test): its accent.
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var outdoor: bool = not MapPresentation.is_indoor(catalogue, overlay, id) or not PlaceFloor.natural_terrain(catalogue, id).is_empty()
 	var place: String = EdgeRules.border_place_of(terrain)
-	var land: bool = layout.ground != null and layout.ground.land_holds(id)
-	closure["path"] = "land" if outdoor and not place.is_empty() and land else "bands"
 	if outdoor and not place.is_empty() and kind in ["rock", "hedge"]:
 		var beside: Array = layout.beside(id, side)
 		var accent: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge_key(id, side), beside)

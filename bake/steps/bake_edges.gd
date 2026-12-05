@@ -4,7 +4,8 @@ extends SceneTree
 # laid out as the game lays it (BakeLoad), every side of every room one EdgeWay with its `kind` (EdgeWay), the table written to the
 # scratch file `--emit` names. bake/transform_edges.py (tools/edges_bake.sh) starts it, puts the table into the piece store as pieces and
 # exports data/world/edges.json.gz from them; the client's EdgeWays reads that file (use_baked()). It reads no piece and no store, writes
-# no file but the emit and the report, and has no default output (D3). Needs the map and the overlays alone: no land bytes. The checker
+# no file but the emit and the report, and has no default output (D3). Needs the map and the overlays alone: no land bytes (refused
+# otherwise; tests/test_edges_no_land.py traces the files it opens). The checker
 # (EdgeTable.problems(), T10) stops it on a failure: nothing is emitted.
 #
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
@@ -33,7 +34,14 @@ func run() -> void:
 		push_error("bake_edges: --emit=FILE is required (bake/transform_edges.py, tools/edges_bake.sh)")
 		quit(2)
 		return
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, BakeLoad.argument("overlay"))
+	# No land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the table is the map's and the
+	# overlays' alone, never the last bake's land, story, way records or found answers. bake/transform_edges.py runs it with the bake
+	# folder pointed at an empty one and the story off; anything else is refused.
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.named(BakeFolder.WORLD)) or BakeFolder.trial().is_empty():
+		push_error("bake_edges: reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/transform_edges.py)")
+		quit(2)
+		return
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		quit(1)
@@ -161,18 +169,11 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, m
 	file.close()
 	return true
 
-## What a room's records read of the layout and of the last bake's land beyond its own room and exits (FEAT.517 C), as a hash: its
-## rectangle, storey (heights.json's story), frame, group and scale, the rooms drawn beside each side, its ledge and its border way up
-## (MapElevation.eased_between()), whether the land holds it (GroundHeight.land_holds(): a face's closure `path`) and its river banks
-## (WorldSurface.banks, surface.json: MapPresentation.river_bank(), a face's closure `bank`, `open_by` and `kind`). The step wakes a room
-## whose view moved, whatever moved it: a release that changes the land wakes exactly the rooms whose land facts moved.
+## What a room's records read of the layout beyond its own room and exits (FEAT.517 C), as a hash: its rectangle, storey, frame, group and
+## scale and the rooms drawn beside each side (the layout is the map's and the overlays', laid as a whole: a move reaches past the room).
+## The step wakes a room whose view moved, whatever moved it.
 static func view_of(layout: MapLayout, id: String) -> String:
 	var beside: Array = []
 	for side: int in range(EdgeWays.SIDE_DIRS.size()):
 		beside.append(layout.beside(id, side))
-	var holds: bool = layout.ground != null and layout.ground.land_holds(id)
-	var banks: Variant = null
-	if layout.ground != null and layout.ground.surface != null:
-		banks = layout.ground.surface.banks.get(id)
-	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside,
-		LayoutLand.has_ledge(layout, id), LayoutLand.border_way(layout, id, "up"), holds, banks]).md5_text()
+	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside]).md5_text()

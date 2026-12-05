@@ -261,12 +261,14 @@ class TransformEdges(unittest.TestCase):
                 shutil.copy(self.store, copy_store)
                 inputs = self.edited(folder, {3: "Room three"})
                 with mock.patch.object(transform_edges.subprocess, "call", return_value=status) as call, \
-                        mock.patch.object(transform_edges, "scratch", lambda name: os.path.join(folder, name)):
+                        mock.patch.object(transform_edges, "scratch", lambda name: os.path.join(folder, name)), \
+                        mock.patch.object(transform_edges, "no_land", lambda: os.path.join(folder, "no_land")):
                     code = transform_edges.main(["--map=" + inputs[0], "--out=" + out, "--store=" + copy_store,
                                                  "--readings=" + inputs[1], "--people=P.json"])
                 self.assertEqual(code, status)
                 cmd = call.call_args[0][0]
-                self.assertEqual(cmd[:5], ["tools/godot_slot.sh", "./run.sh", "--headless", "--script", "bake/steps/bake_edges.gd"])
+                self.assertEqual(cmd[3:8], ["tools/godot_slot.sh", "./run.sh", "--headless", "--script", "bake/steps/bake_edges.gd"])
+                self.assertEqual(cmd[:3], ["env", "MUME_WORLD_FINE=" + os.path.join(folder, "no_land"), "INDEMMA_HEIGHTS=off"])
                 self.assertIn("--emit=" + os.path.join(folder, "json.gz"), cmd)
                 self.assertIn("--people=P.json", cmd)
                 self.untouched(copy_store, out)
