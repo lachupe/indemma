@@ -190,6 +190,18 @@
    "request": "mob:black-bear"
   },
   {
+   "model": "res://assets/creatures/tripo/Blow_Fly_Tripo.glb",
+   "mobs": [
+    "large dark fly",
+    "swarm of blow-flies"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:blow-fly",
+   "said": "Swarm of flies",
+   "said_on": "2026-12-05"
+  },
+  {
    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb",
    "mobs": [
     "bounder",
@@ -264,6 +276,19 @@
    ],
    "on": "2026-10-29",
    "pack": "tripo-studio-beasts-2-2026-10-29"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
+   "mobs": [
+    "small centipede",
+    "small harmless centipede",
+    "white centipede"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:centipede",
+   "said": "centipede i think",
+   "said_on": "2026-12-05"
   },
   {
    "model": "res://assets/creatures/tripo/Cervus_Canadensis_Tripo.glb",
@@ -1312,6 +1337,19 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
+   "mobs": [
+    "clump of roots",
+    "massive tangle of roots",
+    "small tangle of roots"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:root-tangle",
+   "said": "roots",
+   "said_on": "2026-12-05"
+  },
+  {
    "model": "res://assets/creatures/tripo/Scaly_Tripo.glb",
    "mobs": [
     "scaly beast"
@@ -1550,6 +1588,18 @@
    "pack": "tripo-studio-beasts-1-2026-10-27"
   },
   {
+   "model": "res://assets/creatures/tripo/Termite_Bug_Tripo.glb",
+   "mobs": [
+    "giant termite",
+    "small termite"
+   ],
+   "on": "2026-11-19",
+   "pack": "tripo-studio-mobs-b-2026-11-19",
+   "request": "mob:termite",
+   "said": "ant",
+   "said_on": "2026-12-05"
+  },
+  {
    "model": "res://assets/creatures/tripo/Thorin_Oakenshield_Tripo.glb",
    "notables": [
     "thorin"
@@ -1655,31 +1705,7 @@
    "model": "res://assets/creatures/tripo/Sable_Steed_Tripo.glb",
    "pack": "tripo-studio-beasts-1-2026-10-27",
    "guess": "the Black Numenorean horse",
-   "why": "the user chose it for the Black Numenorean horse (asset-provenance, beasts-1); no mob of that name in mobs.json yet; the horse pool draws it today for unbound horses"
-  },
-  {
-   "model": "res://assets/creatures/tripo/Blow_Fly_Tripo.glb",
-   "pack": "tripo-studio-mobs-b-2026-11-19",
-   "guess": "large dark fly (request mob:blow-fly, \"Fly\")",
-   "why": "no mob key \"fly\" or \"blow fly\"; \"large dark fly\" is the likeliest; the insect pool draws it today"
-  },
-  {
-   "model": "res://assets/creatures/tripo/Termite_Bug_Tripo.glb",
-   "pack": "tripo-studio-mobs-b-2026-11-19",
-   "guess": "small termite, giant termite (request mob:termite)",
-   "why": "two termite keys, no plain \"termite\"; the crawler pool draws it today"
-  },
-  {
-   "model": "res://assets/creatures/tripo/Centipede_Bug_Tripo.glb",
-   "pack": "tripo-studio-mobs-b-2026-11-19",
-   "guess": "small centipede, small harmless centipede, white centipede (request mob:centipede)",
-   "why": "several centipede keys, no plain \"centipede\"; the crawler pool draws it today"
-  },
-  {
-   "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
-   "pack": "tripo-studio-mobs-b-2026-11-19",
-   "guess": "small tangle of roots, massive tangle of roots, clump of roots, heap of rooting stems (request mob:root-tangle)",
-   "why": "the request names a \"new rootmass group: roots, tangles, vines\"; which keys belong is the user's call; the rootmass pool draws it today"
+   "why": "the user, 2026-10-27: 'Use one of the rohirrims for the black numenorean horse, forgot the name'; 2026-12-05: 'some horse'. No mob of that name in mobs.json yet (none in the logs either); bind it when the mob is met. The horse pool draws it today for unbound horses"
   }
  ]
 }
