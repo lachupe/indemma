@@ -137,7 +137,7 @@ static func on_nearest_wall(room: MapRoomView, slot: Dictionary) -> Dictionary:
 		side = i if at.dot(room.normals[i]) > at.dot(room.normals[side]) else side
 	var normal: Vector3 = room.normals[side]
 	var tangent := Vector3(-normal.z, 0.0, normal.x)
-	var inset: float = PropSlots.ROUGH_INSET if CaveRule.applies_to(room.terrain) else PropSlots.WALL_INSET
+	var inset: float = PropSlots.ROUGH_INSET if room.cave else PropSlots.WALL_INSET
 	return PropSlots.wall_slot(room, normal, at.dot(tangent), inset, {"side": side})   # {} where a shell's rock fills that wall's line
 
 ## An item that found no place (`why`): named among the room's `unplaced` unless a spare copy, its fate kept. A counted copy that

@@ -30,18 +30,18 @@ func covered(faces: PackedVector3Array, x: float, y: float) -> bool:
 ## look's: WallPieces draws it).
 func doorway_files() -> Dictionary:
 	var files: Dictionary = {}
-	for family: String in CaveRule.FAMILIES:
+	for family: String in WallKits.FAMILIES:
 		for piece: String in ["gate", "gate_rock"]:       # KitFace.way_piece(): a pack names no gate_open
-			var path: String = CaveRule.ROOT % [str(CaveRule.FAMILIES[family]), str(KitFace.WAY_FILES[piece])]
+			var path: String = CaveRule.ROOT % [str(WallKits.FAMILIES[family]), str(KitFace.WAY_FILES[piece])]
 			if ResourceLoader.exists(path):
-				files["%s/%s" % [CaveRule.FAMILIES[family], KitFace.WAY_FILES[piece]]] = path
-	for kit: String in WallKitRule.KITS:
+				files["%s/%s" % [WallKits.FAMILIES[family], KitFace.WAY_FILES[piece]]] = path
+	for kit: String in WallKits.KITS:
 		var paths: Array[String] = []
 		for piece: String in KitFace.WAY_FILES:
-			if WallKitRule.has_piece(kit, piece):
-				paths.append(WallKitRule.path_of(kit, piece))
-		for variant: Variant in WallKitRule.variants_of(kit, "gate"):
-			paths.append(WallKitRule.ROOT % str(variant))
+			if WallKits.has_piece(kit, piece):
+				paths.append(WallKits.path_of(kit, piece))
+		for variant: Variant in WallKits.variants_of(kit, "gate"):
+			paths.append(WallKits.ROOT % str(variant))
 		for path: String in paths:
 			files[path.trim_prefix("res://assets/").trim_suffix(".glb").simplify_path()] = path
 	for look: String in MaterialRule.PIECE_LOOKS:

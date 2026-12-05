@@ -370,7 +370,7 @@ func terrain_colour(terrain: String) -> Color:
 	var patch: Variant = overlay.terrains().get(terrain) if overlay != null else null
 	if patch is Dictionary and (patch as Dictionary).has("ground_color"):
 		return Color(str((patch as Dictionary)["ground_color"]))
-	return Color(str(GroundModel.COLOURS.get(terrain, GroundModel.COLOUR_NONE)))
+	return Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)))
 
 func build_cap() -> void:
 	if wanted.is_empty() or not catalogue.discovery.space_drawn(catalogue, space):
@@ -813,7 +813,7 @@ func build_shell() -> void:
 	plate.mesh = plane
 	plate.position = Vector3(0.0, 0.03, 0.0) - shift
 	var ground: Color = GroundEdges.ground_colour(catalogue, overlay, outside_room()) if catalogue.rooms.has(outside_room()) \
-		else Color(str(GroundModel.COLOURS["CITY"]))
+		else Color(str(GroundKinds.COLOURS["CITY"]))
 	plate.material_override = Palette.shade(null, ground, float(look()["saturation"]), 0.0, Palette.DETAIL_NONE)
 	DrawReach.none(plate)
 	made.add_child(plate)
@@ -964,10 +964,10 @@ func build_ground() -> void:
 				if sides[side] > 0.5:
 					continue
 				var across: Array = GroundEdges.owner(catalogue, cell + Grid.OFFSETS[side], memo)
-				if int(across[0]) == GroundEdges.FOOT and StringName(str(across[1])) == space:
+				if int(across[0]) == GroundKinds.FOOT and StringName(str(across[1])) == space:
 					continue
-				if GroundEdges.join(catalogue, overlay, cell, side, memo) != GroundEdges.GROUND:
-					if int(across[0]) in [GroundEdges.ROOM, GroundEdges.FOOT]:
+				if GroundEdges.join(catalogue, overlay, cell, side, memo) != GroundKinds.GROUND:
+					if int(across[0]) in [GroundKinds.ROOM, GroundKinds.FOOT]:
 						for k: int in range(RIM_STEPS + 1):
 							lower[side].append(across_level(catalogue, across, cell, side, -8.0 + 16.0 * k / RIM_STEPS, memo) - level)
 						joined = true
@@ -981,7 +981,7 @@ func build_ground() -> void:
 		for part: Rect2 in parts:
 			if part.size.x < 0.02 or part.size.y < 0.02:
 				continue
-			var piece: MeshInstance3D = ground_piece(cell, tint, GroundEdges.TYPES.get(terrain, 0), widths, styles,
+			var piece: MeshInstance3D = ground_piece(cell, tint, GroundKinds.TYPES.get(terrain, 0), widths, styles,
 				Rect2(part.position - Vector2(middle.x, middle.z), part.size) if not holes.is_empty() else Rect2(), sides, rim, grounds)
 			piece.position.y += float(record.get("land", 0.0))
 			ground.add_child(piece)
@@ -1061,7 +1061,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 
 static func across_level(catalogue: MapCatalogue, across: Array, cell: Vector3i, side: int, along: float, memo: Dictionary) -> float:
 	var layout: MapLayout = catalogue.layout
-	if int(across[0]) == GroundEdges.ROOM:
+	if int(across[0]) == GroundKinds.ROOM:
 		return GroundEdges.room_side_level(catalogue, str(across[1]), cell, side, along, memo)
 	var other := StringName(str(across[1]))
 	if seated_space(layout, other, memo):
@@ -1088,7 +1088,7 @@ static func rim_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, level
 	for j: int in range(RIM_STEPS + 1):
 		for i: int in range(RIM_STEPS + 1):
 			var local := Vector2(-8.0 + 16.0 * i / RIM_STEPS, -8.0 + 16.0 * j / RIM_STEPS)
-			var share: float = 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundEdges.from_land(sides, local))
+			var share: float = 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
 			var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
 			heights[j * (RIM_STEPS + 1) + i] = share * (land - LAND_UNDER - level)
 	return heights
@@ -1103,7 +1103,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 			var local := Vector2(-8.0 + 16.0 * i / RIM_STEPS, -8.0 + 16.0 * j / RIM_STEPS)
 			var height: float = 0.0
 			if sides != Vector4.ZERO or seated:
-				var share: float = 1.0 if seated else 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundEdges.from_land(sides, local))
+				var share: float = 1.0 if seated else 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
 				if share > 0.0:
 					var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
 					height += share * (land - LAND_UNDER - level)
@@ -1167,7 +1167,7 @@ static func ground_piece(cell: Vector3i, tint: Color, terrain_type: int, widths:
 	var view := MeshInstance3D.new()
 	if sides != Vector4.ZERO:
 		material.set_shader_parameter("land_sides", sides)
-		material.set_shader_parameter("land_round", GroundEdges.LAND_ROUND)
+		material.set_shader_parameter("land_round", GroundKinds.LAND_ROUND)
 		material.set_shader_parameter("relief_in_uv2", true)
 	if not grounds.is_empty():
 		material.set_shader_parameter("cell_blend", true)

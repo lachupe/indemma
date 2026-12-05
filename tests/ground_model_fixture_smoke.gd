@@ -140,7 +140,7 @@ func kinds_held(terrain: Node3D, catalogue: MapCatalogue) -> void:
 		table.ids.size(), kinds, roads, secret, base.paths.size(), path_cells, spaces, SpaceNesting.space_ids(layout), terrain.takeup.mask_texels,
 		layout.ground.room_floor("101"), layout.ground.room_floor("171"), layout.ground.room_floor("174"), layout.ground.raise_of("174")])
 	for kind: int in [0, 1, 2, 3, 4, 5]:
-		check(kinds.has(kind), "level 0 has ground of type %d (GroundEdges.TYPES)" % kind)
+		check(kinds.has(kind), "level 0 has ground of type %d (GroundKinds.TYPES)" % kind)
 	check(roads > 0 and secret > 0, "and roads (%d), one through a secret door (%d)" % [roads, secret])
 	check(base.paths.size() > 0 and path_cells > 0, "the base paints a path over free cells: %d paths, %d cells" % [base.paths.size(), path_cells])
 	check(not spaces.is_empty(), "a footprint stands on level 0: %s" % [spaces])

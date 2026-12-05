@@ -195,7 +195,7 @@ static func random_all_round(map: MapCatalogue, id: String) -> bool:
 	return not random_sides(map, id).has(false)
 
 func is_maze(id: String) -> bool:
-	return sides_random(id).has(true)
+	return BakedRooms.maze(_seen.catalogue, id)
 
 ## How strong the place mist shows, 0 to 1: by the daylight (gone at night), the weather's fog (gone in it) and the
 ## player's setting.

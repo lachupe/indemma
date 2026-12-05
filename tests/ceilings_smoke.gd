@@ -139,7 +139,7 @@ func run() -> void:
 	check(hanging < float(plan["edge"]) - 0.4, "Rock hangs from it: %f under an edge of %f" % [hanging, plan["edge"]])
 	check(box.position.y >= RoomCeiling.LOWEST_TIP - 0.01, "but well over anyone's head: %f" % box.position.y)
 	# In the rock colour of the walls: the material the room draws its walls with.
-	if CaveRule.available("natural"):
+	if WallKits.available("natural"):
 		check(tunnel.material_override == views["2"].kit_material(CaveKit.mesh("wall", "natural")),
 			"A cave's ceiling is drawn in the material of its walls")
 	# Higher in a cavern than a tunnel, and lower again under another room.

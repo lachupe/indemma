@@ -65,7 +65,7 @@ static func side_towards(room: MapRoomView, direction: Vector3) -> int:
 static func side_inset(room: MapRoomView, sides: Array[Dictionary], side: int) -> float:
 	if side < 0 or sides[side]["kind"] == "none":
 		return ACCENT_INSET
-	var rough: bool = sides[side]["kind"] != "stone" or not room.cave_sides[side].is_empty() or CaveRule.applies_to(room.terrain)
+	var rough: bool = sides[side]["kind"] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 	return (ROUGH_INSET if rough else WALL_INSET) + ACCENT_INSET * 0.5
 
 static func pinned_slot(at: Array) -> Dictionary:
@@ -478,7 +478,7 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 		var index: int = BakedRooms.SIDES.find(side_named(normal))
 		var boundary: Dictionary = sides[index] if index >= 0 and index < sides.size() else {"kind": "none", "opening": false}
 		var rough: bool = boundary["kind"] != "stone" or (index < room.cave_sides.size() and not room.cave_sides[index].is_empty()) \
-			or CaveRule.applies_to(room.terrain)
+			or room.cave
 		var inset: float = ROUGH_INSET if rough or place != "wall" else WALL_INSET
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		var offsets: Array[float] = []
@@ -609,7 +609,7 @@ static func wall_slots(room: MapRoomView, sides: Array[Dictionary], rng: RandomN
 		if boundary["kind"] == "none":
 			continue
 		var normal: Vector3 = room.normals[side]
-		var rough: bool = boundary["kind"] != "stone" or not room.cave_sides[side].is_empty() or CaveRule.applies_to(room.terrain)
+		var rough: bool = boundary["kind"] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 		var inset: float = ROUGH_INSET if rough else WALL_INSET
 		var offsets: Array[float] = WALL_SLOTS.duplicate()
 		shuffle(offsets, rng)

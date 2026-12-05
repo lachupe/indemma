@@ -261,7 +261,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 		material = view.kit_material(mesh)
 	else:
 		var source := mesh.surface_get_material(0) as StandardMaterial3D
-		material = Palette.shade(source, WallKitRule.OWN_COLOUR, 1.0) if bool(facts.get("own", false)) \
+		material = Palette.shade(source, WallKits.OWN_COLOUR, 1.0) if bool(facts.get("own", false)) \
 			else view.wall_rock_material(mesh, 0, family_of(piece))
 	var deep: float = minf(1.0, DEEPEST / maxf(box.size.z, 0.01))
 	var node := MeshInstance3D.new()

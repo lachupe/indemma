@@ -28,6 +28,7 @@ var variant: int = 0
 var region: String = ""
 var banned_styles: Array = []
 var masonry: String = CaveKit.DEFAULT_FAMILY
+var cave: bool = false
 var hewn: bool = false
 var wall_kit: String = ""
 var walls_roofed: bool = false
@@ -120,7 +121,8 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	lamp_source = RoomLamps.source(patch)
 	kit_tint = colours[0]
 	kit_saturation = float(colours[1])
-	masonry = str(patch.get("masonry", CaveRule.default_family(terrain)))
+	masonry = BakedRooms.word(catalogue, id, "masonry")
+	cave = BakedRooms.flag(catalogue, id, "cave")
 	hewn = bool(patch.get("hewn", false))
 	var wears: Dictionary = BakedRooms.kit(catalogue, id)
 	walls_roofed = bool(wears["roofed"])
@@ -701,8 +703,8 @@ func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country:
 	if not _shaded.has(mesh):
 		_shaded[mesh] = {}
 	var known: Dictionary = _shaded[mesh]
-	var own: bool = WallKitRule.own_colour(CaveKit.kit_of(mesh))
-	var room_tint: Color = WallKitRule.tint_of(CaveKit.kit_of(mesh)) if own else (Palette.COUNTRY if country else kit_tint)
+	var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
+	var room_tint: Color = WallKits.tint_of(CaveKit.kit_of(mesh)) if own else (Palette.COUNTRY if country else kit_tint)
 	var room_saturation: float = 1.0 if own else (Palette.SATURATION if country else kit_saturation)
 	var key := Vector4i(room_tint.to_rgba32(), roundi(room_saturation * 1000.0), step, hash(tone) & 0x7fffffff)
 	if not known.has(key):
@@ -715,7 +717,7 @@ func shaded_material(mesh: Mesh, shade: int, tone: Color = Color.WHITE, country:
 		known[key] = Palette.shade(source, room_tint * SHADES[step] * tone, room_saturation)
 	return known[key]
 
-const OWN_COLOUR := WallKitRule.OWN_COLOUR
+const OWN_COLOUR := WallKits.OWN_COLOUR
 
 static var _shaded: Dictionary[Mesh, Dictionary] = {}
 
@@ -774,7 +776,7 @@ const END_POST_TOP: float = 4.4
 
 func build_end_posts(surface: Node3D, side: int, plane: Vector3, family: String, side_lift: float) -> void:
 	var kit: String = side_kits[side] if side < side_kits.size() else ""
-	if kit.is_empty() or not WallKitRule.has_piece(kit, "corner"):
+	if kit.is_empty() or not WallKits.has_piece(kit, "corner"):
 		return
 	if CaveKit.mesh("corner", family, kit) == null or CaveKit.kit_of(CaveKit.mesh("corner", family, kit)).is_empty():
 		return
@@ -878,16 +880,16 @@ func kit_material(mesh: Mesh) -> ShaderMaterial:
 	return kit_surface_material(mesh, 0)
 
 func kit_surface_material(mesh: Mesh, surface: int) -> ShaderMaterial:
-	if WallKitRule.own_colour(CaveKit.kit_of(mesh)):
-		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKitRule.tint_of(CaveKit.kit_of(mesh)), 1.0))
+	if WallKits.own_colour(CaveKit.kit_of(mesh)):
+		return Palette.with_relief(Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, WallKits.tint_of(CaveKit.kit_of(mesh)), 1.0))
 	return Palette.shade(mesh.surface_get_material(surface) as StandardMaterial3D, kit_tint, kit_saturation)
 
 func wall_rock(family: String) -> Color:
 	var wall: Mesh = CaveKit.mesh("wall", family, wall_kit)
 	if wall == null:
 		return Color(kit_tint.r * FACE_ROCK.r, kit_tint.g * FACE_ROCK.g, kit_tint.b * FACE_ROCK.b)
-	var own: bool = WallKitRule.own_colour(CaveKit.kit_of(wall))
-	return Palette.drawn(Palette.mean_colour(wall), WallKitRule.tint_of(CaveKit.kit_of(wall)) if own else kit_tint, 1.0 if own else kit_saturation)
+	var own: bool = WallKits.own_colour(CaveKit.kit_of(wall))
+	return Palette.drawn(Palette.mean_colour(wall), WallKits.tint_of(CaveKit.kit_of(wall)) if own else kit_tint, 1.0 if own else kit_saturation)
 
 func wall_rock_material(mesh: Mesh, surface: int, family: String) -> ShaderMaterial:
 	return Palette.as_colour(mesh, surface, wall_rock(family))

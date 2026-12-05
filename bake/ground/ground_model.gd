@@ -2,12 +2,6 @@ class_name GroundModel
 extends RefCounted
 
 
-const COLOURS: Dictionary = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f", "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361", "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
-const COLOUR_NONE: String = "73796c"
-const HIDDEN_SCALE: float = 0.000001
-const STRIDE: int = 20
-const NOT_LISTED: int = -1000000
-
 class GroundInput:
 	extends RefCounted
 	var layout: MapLayout = null
@@ -264,12 +258,12 @@ static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStri
 
 static func listed_storey(layout: MapLayout, id: String) -> int:
 	if layout.frame_of(id) != MapLayout.WORLD or layout.deathtrap(id) or layout.storey_in_space(id) != 0:
-		return NOT_LISTED
+		return GroundKinds.NOT_LISTED
 	return layout.storey_of(id)
 
 static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) -> Array:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, key)
-	var colour: Variant = COLOURS.get(terrain, COLOUR_NONE)
+	var colour: Variant = GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)
 	var style: Variant = null
 	var styled: bool = false
 	var own: Dictionary = {}
@@ -313,7 +307,7 @@ static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) 
 		if is_nan(width) or width >= 0.0:
 			widths[side] = width
 			secret_road = secret_road or MapPresentation.secret_door(entry)
-	return [tint, int(GroundEdges.TYPES.get(terrain, 0)), widths, secret_road]
+	return [tint, int(GroundKinds.TYPES.get(terrain, 0)), widths, secret_road]
 
 static func road_width(catalogue: MapCatalogue, terrain: String, entry: Dictionary, style: Variant, styled: bool) -> float:
 	if not MapPresentation.visible_exit(entry):
@@ -377,7 +371,7 @@ static func table_for(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOv
 		table.rank_of[candidate] = rank
 		rank += 1
 		var storey: int = listed_storey(layout, candidate)
-		if storey == NOT_LISTED:
+		if storey == GroundKinds.NOT_LISTED:
 			continue
 		if not sorted.has(storey):
 			sorted[storey] = []
@@ -452,7 +446,7 @@ static func batch(table: GroundTable, origin: Vector3i, enabled: bool, visited: 
 	var secret: PackedByteArray = table.secret
 	var count: int = ids.size()
 	var buffer := PackedFloat32Array()
-	buffer.resize(count * STRIDE)
+	buffer.resize(count * GroundKinds.STRIDE)
 	var transforms: Array[Transform3D] = []
 	transforms.resize(count)
 	var fogged: Dictionary[String, bool] = {}
@@ -461,7 +455,7 @@ static func batch(table: GroundTable, origin: Vector3i, enabled: bool, visited: 
 	var high := -Vector3.INF
 	var shown_low := Vector3.INF
 	var shown_high := -Vector3.INF
-	var none := Basis.from_scale(Vector3.ONE * HIDDEN_SCALE)
+	var none := Basis.from_scale(Vector3.ONE * GroundKinds.HIDDEN_SCALE)
 	for row: int in range(count):
 		var id: String = ids[row]
 		var pose: Transform3D = pose_of(Rect2(rects[row * 2], rects[row * 2 + 1]), 0, origin)
@@ -482,7 +476,7 @@ static func batch(table: GroundTable, origin: Vector3i, enabled: bool, visited: 
 			secret_roads[id] = widths
 			widths = known_roads(widths, id, table.secret_sides[row], enabled, secrets)
 		var tint: Color = colours[row]
-		var at: int = row * STRIDE
+		var at: int = row * GroundKinds.STRIDE
 		buffer[at] = basis.x.x
 		buffer[at + 1] = basis.y.x
 		buffer[at + 2] = basis.z.x

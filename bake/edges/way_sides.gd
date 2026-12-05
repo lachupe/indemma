@@ -132,7 +132,7 @@ static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: D
 			continue
 		var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
 		var kit: String = str(door.get("kit", wear.get("kit", "")))
-		owns.append(WallKitRule.leaf_of(kit, named) if not kit.is_empty() else null)
+		owns.append(WallKits.leaf_of(kit, named) if not kit.is_empty() else null)
 	var chosen: Dictionary = WayOpening.fitted_leaf(str(leaf["kind"]), opening, owns)
 	if str(chosen["kind"]) != str(leaf["kind"]) or not str(chosen["why"]).is_empty():
 		by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % [chosen["why"], chosen["kind"]]
@@ -143,7 +143,7 @@ static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: D
 		leaf["opening"] = opening.duplicate()
 	return leaf
 
-## The name a door is told by (its `called`, else its `named`): the kit's named leaves are chosen by it (WallKitRule.leaf_of()).
+## The name a door is told by (its `called`, else its `named`): the kit's named leaves are chosen by it (WallKits.leaf_of()).
 static func named_of(door: Dictionary) -> String:
 	return str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
 
@@ -238,7 +238,7 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 	return leaf
 
 ## What the drawer needs of a leaf beyond its kind and size, each from its one owner (Caves, 2026-12-03: WayObject reads only the row):
-## `model` a kit leaf's own model (WallKitRule.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
+## `model` a kit leaf's own model (WallKits.leaf_of(): file, size, pair); `furniture` the piece a door named for furniture is
 ## (DoorLook.furniture_of()); `slab` the wall a slab of the wall is cut from (its face's kit and family, as RoomDoors.slab_mesh() builds it);
 ## `cloth` a hanging's make (DoorLook.cloth_of()); `growth` the growth's look (the door record's, MapPresentation.growth_look()); `pictured`
 ## an inlaid door's picture (DoorLook.pictured()); `carved` the model a slab or a piece of furniture is carved as (data/door_models.json by
@@ -281,10 +281,10 @@ static func seat_details(kind: String, named: String, door: Dictionary, e: Dicti
 	match kind:
 		"kit":
 			var kit: String = str(door.get("kit", wear.get("kit", "")))
-			var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, named)
+			var own: WallKits.Leaf = WallKits.leaf_of(kit, named)
 			if own != null:
 				got["model"] = {"kit": kit, "file": own.path, "size": [own.size.x, own.size.y, own.size.z], "pair": own.pair}
-				by["leaf_model"] = "WallKitRule.leaf_of() of the kit and the door's name, per face"
+				by["leaf_model"] = "WallKits.leaf_of() of the kit and the door's name, per face"
 		"slab":
 			got["slab"] = {"kit": str(wear.get("kit", "")), "family": str(wear.get("family", ""))}
 		"inlay", "rockdoor":
@@ -325,7 +325,7 @@ static func frame_of(e: Dictionary, portal: Dictionary, by: Dictionary, disagree
 ## Who draws the way's leaf, cover and frame: "model:<id>" where a model carries its own doors (WayObject draws nothing there), else
 ## "way_object". The model drawers (Caves, 2026-12-03): a portal's entrance model ("model:<space>"); a free-standing house drawn as a model
 ## (SpaceNesting.house_model(): HouseDoor hangs the model's own leaves, "model:<space>"); a kit doorway that carries its own doors
-## (WallKitRule.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
+## (WallKits.hangs_leaf() false: DoorArch swaps the doorway's shut and open meshes, "model:kit:<kit>").
 static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: Dictionary) -> String:
 	var model: String = str(portal.get("entrance_model", "")) if not portal.is_empty() else ""
 	# A hand's model at a way whose piece is an opening set into the land (DoorLook.PIECE_CUT, PIECE_INSET) is drawn as the cave's mouth
@@ -346,8 +346,8 @@ static func drawer_of(layout: MapLayout, e: Dictionary, portal: Dictionary, by: 
 			return "model:" + str(space)
 	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
 	var kit: String = str(doorway.get("kit", ""))
-	if str(doorway.get("piece", "")).begins_with("gate") and not kit.is_empty() and not WallKitRule.hangs_leaf(kit):
-		by["drawer"] = "WallKitRule.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
+	if str(doorway.get("piece", "")).begins_with("gate") and not kit.is_empty() and not WallKits.hangs_leaf(kit):
+		by["drawer"] = "WallKits.hangs_leaf() false: the kit's doorway carries its own doors (DoorArch)"
 		return "model:kit:" + kit
 	by["drawer"] = "WayObject"
 	return "way_object"

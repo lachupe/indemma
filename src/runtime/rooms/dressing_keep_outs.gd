@@ -44,7 +44,7 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 							return false
 					return true)
 	# Nor does anything stand where a cliff has cut the room's floor away, or under a cliff's foot on its floor (round
-	# 9; GroundEdges.cliff_clear()): a tree by its trunk, a mound whole. Taken off after the draws, as off the roads,
+	# 9; GroundKinds.cliff_clear()): a tree by its trunk, a mound whole. Taken off after the draws, as off the roads,
 	# so that everything else stands where it stood.
 	var cliffs: Array = RoomFaces.cliff_facts(room, catalogue)
 	if cliffs[0] != Vector4.ZERO or cliffs[2] != Vector4.ZERO:
@@ -53,4 +53,4 @@ static func apply(room: MapRoomView, catalogue: MapCatalogue, groups: Dictionary
 			var reach: float = 1.0 if group in TerrainDressing.GROUND_PIECES else 0.3
 			groups[group] = (groups[group] as Array).filter(func(pose: Variant) -> bool:
 				var at: Vector3 = (pose as Transform3D).origin
-				return GroundEdges.cliff_clear(cliffs[0], cliffs[1], Vector2(at.x, at.z), Vector2(middle.x * Grid.SIZE + at.x, -middle.y * Grid.SIZE + at.z), reach, cliffs[2]))
+				return GroundKinds.cliff_clear(cliffs[0], cliffs[1], Vector2(at.x, at.z), Vector2(middle.x * Grid.SIZE + at.x, -middle.y * Grid.SIZE + at.z), reach, cliffs[2]))

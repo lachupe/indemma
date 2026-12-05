@@ -507,12 +507,12 @@ static func face_march(view: MapRoomView, spans: Array, from: Vector3, way: Vect
 	for k: int in range(FACE_MARCH):
 		var d: float = k * 0.3
 		var p: Vector3 = from + way * d
-		if GroundEdges.floor_gap(spans, Vector2(p.x + shift.x, p.z + shift.z), origin + Vector2(p.x, p.z)) >= -0.001:
+		if GroundKinds.floor_gap(spans, Vector2(p.x + shift.x, p.z + shift.z), origin + Vector2(p.x, p.z)) >= -0.001:
 			var after: float = d
 			for halving: int in range(3 if k > 0 else 0):
 				var middle: float = (before + after) * 0.5
 				var q: Vector3 = from + way * middle
-				if GroundEdges.floor_gap(spans, Vector2(q.x + shift.x, q.z + shift.z), origin + Vector2(q.x, q.z)) >= -0.001:
+				if GroundKinds.floor_gap(spans, Vector2(q.x + shift.x, q.z + shift.z), origin + Vector2(q.x, q.z)) >= -0.001:
 					after = middle
 				else:
 					before = middle
@@ -546,7 +546,7 @@ static func face_seam_end(view: MapRoomView, side: int, toward: float, spans: Ar
 	if next < 0:
 		return {}
 	var there: Vector3 = corner + shift
-	if face_side_cut(spans, next) or (spans.size() >= 8 and GroundEdges.span_covers(spans[4 + next], there.z if next % 2 == 0 else there.x)):
+	if face_side_cut(spans, next) or (spans.size() >= 8 and GroundKinds.span_covers(spans[4 + next], there.z if next % 2 == 0 else there.x)):
 		var way: Vector3 = into - tangent * toward
 		var reach: float = maxf(face_march(view, spans, corner, way, shift), 0.0)
 		return {"point": corner + way * reach, "within": reach}

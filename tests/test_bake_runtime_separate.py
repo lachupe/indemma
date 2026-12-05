@@ -9,6 +9,8 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/wall_kits.gd": "format: the wall and cave kit catalogue (pieces, leaves, pillars, tints, files)",
+    "src/shared/map/height/ground_kinds.gd": "vocab and maths: ground kinds, their colours, cliff and span distances",
     "src/shared/map/prop_names.gd": "format: a prop name (kind:look@side) and the prop kinds of data/props/rules.json",
     "src/shared/map/height/ground_height.gd": "reader: heights of the baked land at a point and the baked per-room ground records (layout.json grounds); the bake's GroundChoice decides them",
     "src/shared/map/height/near_window.gd": "reader: the window of fine land heights around the camera",

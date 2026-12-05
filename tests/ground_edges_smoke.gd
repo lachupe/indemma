@@ -42,16 +42,16 @@ func run() -> void:
 
 ## The helpers moved as they were.
 func made_up() -> void:
-	check(GroundEdges.from_land(Vector4(1, 0, 0, 0), Vector2(-8.0, 0.0)) == 0.0, "A side the land lies across is 0 from it")
-	check(GroundEdges.from_land(Vector4.ZERO, Vector2.ZERO) == INF, "No side: nowhere near the land")
+	check(GroundKinds.from_land(Vector4(1, 0, 0, 0), Vector2(-8.0, 0.0)) == 0.0, "A side the land lies across is 0 from it")
+	check(GroundKinds.from_land(Vector4.ZERO, Vector2.ZERO) == INF, "No side: nowhere near the land")
 	# MapTerrain's own copies of these tables are gone (the forwarder round), so there is no twin left to hold them to:
 	# what is held is that the lists of kinds name kinds a terrain has, and that land and water are told apart.
-	var kinds: Array = GroundEdges.TYPES.values()
-	var strangers: Array = (GroundEdges.BLENDED_TYPES + GroundEdges.LAND_TYPES + GroundEdges.WATER_TYPES).filter(func(kind: int) -> bool: return not kinds.has(kind))
-	var both: Array = GroundEdges.LAND_TYPES.filter(func(kind: int) -> bool: return GroundEdges.WATER_TYPES.has(kind))
-	check(strangers.is_empty() and both.is_empty() and GroundEdges.WATER_TYPES.has(GroundEdges.TYPES["WATER"]) and not GroundEdges.LAND_TYPES.has(GroundEdges.TYPES["CITY"]),
-		"The blended, land and water kinds are kinds a terrain has (GroundEdges.TYPES), none both land and water: %s %s" % [strangers, both])
-	check(GroundEdges.STRAIGHT != GroundEdges.GROUND and GroundEdges.GROUND != GroundEdges.LAND, "Three joins")
+	var kinds: Array = GroundKinds.TYPES.values()
+	var strangers: Array = (GroundKinds.BLENDED_TYPES + GroundKinds.LAND_TYPES + GroundKinds.WATER_TYPES).filter(func(kind: int) -> bool: return not kinds.has(kind))
+	var both: Array = GroundKinds.LAND_TYPES.filter(func(kind: int) -> bool: return GroundKinds.WATER_TYPES.has(kind))
+	check(strangers.is_empty() and both.is_empty() and GroundKinds.WATER_TYPES.has(GroundKinds.TYPES["WATER"]) and not GroundKinds.LAND_TYPES.has(GroundKinds.TYPES["CITY"]),
+		"The blended, land and water kinds are kinds a terrain has (GroundKinds.TYPES), none both land and water: %s %s" % [strangers, both])
+	check(GroundKinds.STRAIGHT != GroundKinds.GROUND and GroundKinds.GROUND != GroundKinds.LAND, "Three joins")
 	# The easing by side (TerrainFacts.land_side()): an edge as land_edge() makes it for a room with the land MERGED
 	# across its north side and FACED across its west one -- the land 3 under the floor everywhere, the north cell
 	# eased towards, the west one faded out near. All of the land's height on the north line, none along the west side.
@@ -95,10 +95,10 @@ func made_up_foot() -> void:
 	check(is_equal_approx(floor_, 5.0) and is_equal_approx(GroundEdges.room_foot_gap(map, overlay, "1", id), 1.5)
 		and GroundEdges.room_meets_foot(map, overlay, "1", id),
 		"A room and a footprint 1.5 apart meet as one ground: floor %.2f, gap %.2f, land %s" % [floor_, GroundEdges.room_foot_gap(map, overlay, "1", id), instance.get("land")])
-	beside[0] = 5.0 - GroundEdges.JOIN_GAP - 0.5
+	beside[0] = 5.0 - GroundKinds.JOIN_GAP - 0.5
 	lay_made_up(map, overlay, "instance")
 	check(not GroundEdges.room_meets_foot(map, overlay, "1", id) and GroundEdges.room_foot_gap(map, overlay, "1", id) < INF,
-		"... and stand apart by their levels alone %.1f below it" % (GroundEdges.JOIN_GAP + 0.5))
+		"... and stand apart by their levels alone %.1f below it" % (GroundKinds.JOIN_GAP + 0.5))
 	lay_made_up(map, overlay, "miniature")
 	check(GroundEdges.room_foot_gap(map, overlay, "1", id) == INF, "A miniature's footprint never meets the land's ground, whatever the level")
 
@@ -172,7 +172,7 @@ func real_map() -> void:
 				continue
 			var a: Dictionary = ground_of.call(cell)
 			var b: Dictionary = ground_of.call(other)
-			if int(a["owner"]) == GroundEdges.NONE or int(b["owner"]) == GroundEdges.NONE:
+			if int(a["owner"]) == GroundKinds.NONE or int(b["owner"]) == GroundKinds.NONE:
 				continue
 			# Inside one room or one footprint: one ground.
 			if int(a["owner"]) == int(b["owner"]) and str(a["who"]) == str(b["who"]):
@@ -184,14 +184,14 @@ func real_map() -> void:
 			var join_key: String = "%s %s" % [pair, JOINS[here]]
 			joins[join_key] = joins.get(join_key, 0) + 1
 			if pair == "room|foot":
-				var room_first: bool = int(a["owner"]) == GroundEdges.ROOM
+				var room_first: bool = int(a["owner"]) == GroundKinds.ROOM
 				var room: String = str((a if room_first else b)["who"])
 				var space := StringName(str((b if room_first else a)["who"]))
 				var room_side: int = side if room_first else (side + 2) % 4
 				var way: String = str((faced.get(room, {}) as Dictionary).get(Grid.SIDES[room_side].left(1), ""))
 				if not way.is_empty():
 					faced_feet[space] = true
-				if here == GroundEdges.STRAIGHT or there == GroundEdges.STRAIGHT:
+				if here == GroundKinds.STRAIGHT or there == GroundKinds.STRAIGHT:
 					var gap: float = GroundEdges.room_foot_gap(catalogue, overlay, room, space)
 					if RoomFacts.climb_side(layout, room) == room_side:
 						foot_straight["ledge"] += 1
@@ -207,17 +207,17 @@ func real_map() -> void:
 			# A room of dry land under a bridge is ground only to the water on its course (GroundEdges.cell_room()), while
 			# the rooms beside it take its ground for theirs: the one disagreement the rules always had, under the deck.
 			var under_deck: bool = [a, b].any(func(g: Dictionary) -> bool:
-				return int(g["owner"]) == GroundEdges.ROOM and not LayoutLand.under_bridge(layout, str(g["who"])).is_empty())
+				return int(g["owner"]) == GroundKinds.ROOM and not LayoutLand.under_bridge(layout, str(g["who"])).is_empty())
 			if here != there:
 				var key: String = "%s%s %s/%s" % [pair, " under a deck" if under_deck else "", JOINS[here], JOINS[there]]
 				disagree[key] = disagree.get(key, 0) + 1
 				note(examples, "disagree " + pair, "%s %s %s|%s" % [cell, Grid.SIDES[side], a["who"], b["who"]])
-			var plates: bool = int(a["owner"]) in [GroundEdges.ROOM, GroundEdges.FOOT] and int(b["owner"]) in [GroundEdges.ROOM, GroundEdges.FOOT]
+			var plates: bool = int(a["owner"]) in [GroundKinds.ROOM, GroundKinds.FOOT] and int(b["owner"]) in [GroundKinds.ROOM, GroundKinds.FOOT]
 			# A street (paving, or bare earth or sand, FIX.116) keeps its edge where a wall, a fence or a hedge stands
 			# along it (L3b).
-			var paving: bool = int(a["owner"]) == GroundEdges.ROOM and int(b["owner"]) == GroundEdges.ROOM \
-				and (int(a["kind"]) in GroundEdges.STREET_KINDS or int(b["kind"]) in GroundEdges.STREET_KINDS)
-			if paving and here == GroundEdges.GROUND:
+			var paving: bool = int(a["owner"]) == GroundKinds.ROOM and int(b["owner"]) == GroundKinds.ROOM \
+				and (int(a["kind"]) in GroundKinds.STREET_KINDS or int(b["kind"]) in GroundKinds.STREET_KINDS)
+			if paving and here == GroundKinds.GROUND:
 				street_blends += 1
 			if paving and not GroundEdges.paving_open(catalogue, overlay, str(a["who"]), [-1, 0, 1, 0][side], [0, -1, 0, 1][side], str(b["who"])):
 				plates = false
@@ -225,10 +225,10 @@ func real_map() -> void:
 			# from both rooms (GroundEdges.room_join()): the ledge is the edge, whatever the step. Since FIX.125 P1 and P4
 			# (c3f282dd, 6d6ecf32; landed in the one bake for all, 423026b0, 2026-10-09) the readings' and the hand's ways
 			# in the open are such ledges with steps of 1.5 too, under SEAM_GAP: a face kept on purpose, no seam.
-			var ledge: bool = int(a["owner"]) == GroundEdges.ROOM and int(b["owner"]) == GroundEdges.ROOM \
+			var ledge: bool = int(a["owner"]) == GroundKinds.ROOM and int(b["owner"]) == GroundKinds.ROOM \
 				and (RoomFacts.climb_side(layout, str(a["who"])) == side or RoomFacts.climb_side(layout, str(b["who"])) == (side + 2) % 4)
 			if plates and int(a["kind"]) >= 0 and int(b["kind"]) >= 0 and absf(float(a["level"]) - float(b["level"])) <= SEAM_GAP \
-					and (here == GroundEdges.STRAIGHT or there == GroundEdges.STRAIGHT):
+					and (here == GroundKinds.STRAIGHT or there == GroundKinds.STRAIGHT):
 				if ledge:
 					ledges += 1
 					note(examples, "ledge kept " + pair, "%s %s %s|%s gap %.2f" % [cell, Grid.SIDES[side], a["who"], b["who"],

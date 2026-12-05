@@ -195,7 +195,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 	var layout: MapLayout = view._catalogue.layout
 	var cell: Vector3i = view.cell()
 	for corner: int in range(4):
-		var at2: Vector2 = GroundEdges.CORNER_POINTS[corner]
+		var at2: Vector2 = GroundKinds.CORNER_POINTS[corner]
 		var side_x: int = 0 if at2.x < 0.0 else 2
 		var side_y: int = 1 if at2.y < 0.0 else 3
 		if int((view.side_steps[side_x] as Dictionary).get("cliffed", 0)) <= 0 or int((view.side_steps[side_y] as Dictionary).get("cliffed", 0)) <= 0:
@@ -204,7 +204,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		var hip_y: Dictionary = corner_hip(view, side_y, 0 if at2.x < 0.0 else 1)
 		if hip_x.is_empty() or hip_y.is_empty():
 			continue
-		var diagonal: Vector3i = cell + GroundEdges.CORNER_WAYS[corner]
+		var diagonal: Vector3i = cell + GroundKinds.CORNER_WAYS[corner]
 		var there: Array = layout.rooms_at(MapLayout.WORLD, diagonal)
 		if there.size() > 1 or (there.size() == 1 and layout.ground.room_floor(view.id) - layout.ground.room_floor(str(there[0])) <= CLIFF_LOOK_LEAST) \
 				or (there.is_empty() and not GroundEdges.open_cell(layout, diagonal)):
@@ -215,7 +215,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		var out_x: Vector3 = view.normals[side_x]
 		var out_y: Vector3 = view.normals[side_y]
 		var world := Vector2(cell.x * Grid.SIZE + at2.x, -cell.y * Grid.SIZE + at2.y)
-		var reach: float = ReliefMaths.toe_reach(world, GroundEdges.LAND_PAST)
+		var reach: float = ReliefMaths.toe_reach(world, GroundKinds.LAND_PAST)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = ("corner-mass:%d:%d" % [roundi(world.x), roundi(world.y)]).hash()
 		var swell: float = rng.randf_range(0.05, 0.3)
@@ -347,7 +347,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	var per_bench: int = maxi(1, roundi(float(clampi(ceili(height / CLIFF_ROW), 3, CLIFF_ROWS_MOST)) / (benches + 1)))
 	var tread: float = clampf(0.3 + 0.02 * height, 0.4, 0.7)
 	var runs_on: Vector2 = step.get("runs_on", Vector2.ZERO)
-	var foot: Vector2 = step.get("foot", Vector2(-GroundEdges.LAND_PAST, GroundEdges.LAND_PAST))
+	var foot: Vector2 = step.get("foot", Vector2(-GroundKinds.LAND_PAST, GroundKinds.LAND_PAST))
 	if cliffed:
 		runs_on = Vector2(1.0 if foot.x < -Grid.SIZE else 0.0, 1.0 if foot.y > Grid.SIZE else 0.0)
 	var end_kinds: Vector2i = step.get("ends", Vector2i.ZERO) if cliffed else Vector2i.ZERO
@@ -444,7 +444,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		if cliffed:
 			var toe_out: float = cliff_toe(view, side, line_at, foot)
 			for end: int in range(2):
-				if end_kinds[end] == GroundEdges.END_MEETS:
+				if end_kinds[end] == GroundKinds.END_MEETS:
 					var along_here: float = line_at.z if side % 2 == 0 else line_at.x
 					var cell_here: Vector3i = view.cell()
 					toe_out = lerpf(minf(toe_out, ReliefMaths.edge_reach(Vector2(cell_here.x * Grid.SIZE + line_at.x, -cell_here.y * Grid.SIZE + line_at.z))), toe_out,
@@ -674,9 +674,9 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var c: int = 0 if end == 0 else columns.size() - 1
 		if not cliffed or gaps[c] < FACE_LEAST:
 			continue
-		if end_kinds[end] == GroundEdges.END_HIP:
+		if end_kinds[end] == GroundKinds.END_HIP:
 			hips[end] = {"column": columns[c], "rim": rims[c], "gap": gaps[c], "tone": tones[c], "light": lights[c], "lean": leans[c], "top": points[c if run > 0.0 else 16 - c]}
-		if end_kinds[end] != GroundEdges.END_LAND:
+		if end_kinds[end] != GroundKinds.END_LAND:
 			continue
 		var outward: Vector3 = tangent * run * (-1.0 if end == 0 else 1.0)
 		var before_column: Array = columns[c]
@@ -717,7 +717,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 			before_column = tail
 	for end: int in range(2):
 		var c: int = 0 if end == 0 else columns.size() - 1
-		if runs_on[end] > 0.5 and gaps[c] >= FACE_LEAST and not (cliffed and end_kinds[end] == GroundEdges.END_LAND):
+		if runs_on[end] > 0.5 and gaps[c] >= FACE_LEAST and not (cliffed and end_kinds[end] == GroundKinds.END_LAND):
 			cap.call(c, tangent * run * (-1.0 if end == 0 else 1.0), "%s:cap:%d" % [key, end])
 	for c: int in broken_at:
 		if gaps[c] >= FACE_LEAST:
@@ -733,7 +733,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	holder.set_meta("face_rib_triangles", rib_triangles)
 	holder.set_meta("face_rib_reasons", rib_reasons)
 	for end: int in range(2):
-		if cliffed and end_kinds[end] == GroundEdges.END_HOLLOW:
+		if cliffed and end_kinds[end] == GroundKinds.END_HOLLOW:
 			hollows[end] = 1
 	holder.set_meta("face_hollows", hollows)
 	if cliffed:
@@ -762,7 +762,7 @@ static func cliff_clear(view: MapRoomView, local: Vector2, radius: float) -> boo
 	if facts.is_empty():
 		return true
 	var cell: Vector3i = view.cell()
-	return GroundEdges.cliff_clear(facts[0], facts[1], local, Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y), radius, facts[2])
+	return GroundKinds.cliff_clear(facts[0], facts[1], local, Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y), radius, facts[2])
 
 static func cliff_kept(view: MapRoomView) -> Array:
 	var kept: Array = view.side_facts.cliff_facts
@@ -784,8 +784,8 @@ static func cliff_taken(view: MapRoomView) -> Array[Vector3]:
 	var cell: Vector3i = view.cell()
 	for corner: int in range(4):
 		if (facts[2] as Vector4)[corner] > 0.5:
-			var at: Vector2 = GroundEdges.CORNER_POINTS[corner]
-			var reach: float = ReliefMaths.CLIFF_TOE.y + GroundEdges.CLIFF_KEEP
+			var at: Vector2 = GroundKinds.CORNER_POINTS[corner]
+			var reach: float = ReliefMaths.CLIFF_TOE.y + GroundKinds.CLIFF_KEEP
 			for share: float in [0.3, 0.75]:
 				var middle: Vector2 = at - at.sign() * reach * share * 0.7
 				taken.append(Vector3(middle.x, middle.y, reach * 0.5))
@@ -808,7 +808,7 @@ static func cliff_taken(view: MapRoomView) -> Array[Vector3]:
 					deep = maxf(deep, ReliefMaths.cut_reach(at, inside + absf(off)) if sides[side] > 0.0 else ReliefMaths.toe_reach(there, inside + absf(off)))
 			if deep < 0.2:
 				continue
-			deep += GroundEdges.CLIFF_KEEP
+			deep += GroundKinds.CLIFF_KEEP
 			var rows: int = 2 if deep > 3.4 else 1
 			for row: int in range(rows):
 				var middle: Vector3 = on_line - normal * deep * (2.0 * row + 1.0) / (2.0 * rows)

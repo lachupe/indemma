@@ -1041,8 +1041,8 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 	var terrain: String = GroundEdges.ground_terrain(catalogue, record, outside)
 	found["tint"] = Color(str(MapRoomView.COLORS.get(terrain, "73796c"))) if GroundEdges.stated_ground(record) \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", MapRoomView.COLORS.get(terrain, "73796c"))))
-	found["type"] = int(GroundEdges.TYPES.get(terrain, 0))
-	found["land"] = int(found["type"]) in GroundEdges.LAND_TYPES and not BakedRooms.indoor(catalogue, outside)
+	found["type"] = int(GroundKinds.TYPES.get(terrain, 0))
+	found["land"] = int(found["type"]) in GroundKinds.LAND_TYPES and not BakedRooms.indoor(catalogue, outside)
 	var layout: MapLayout = catalogue.layout
 	var placed: Transform3D = record.get("placement", Transform3D.IDENTITY)
 	found["origin"] = Vector2(placed.origin.x, placed.origin.z)

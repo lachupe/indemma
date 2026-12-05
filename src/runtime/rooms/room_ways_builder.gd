@@ -37,7 +37,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 	anchor[WayMouth.FINISH] = WayShape.finish(view.hewn, view.masonry, view.in_rock(), view.natural_rock())
 	anchor[WayMouth.SEED] = WayMouth.seed_of(view.id, direction)
 	var family: String = "natural" if lining == "rock" or material == "rock" else "worked"
-	var kit: bool = lining != "earth" and CaveRule.available(family) and CaveKit.mesh("wall", family) != null
+	var kit: bool = lining != "earth" and WallKits.available(family) and CaveKit.mesh("wall", family) != null
 	var size: Vector2 = WayShape.size_of(anchor)
 	var head: String = way_head(view, direction)
 	if not head.is_empty():

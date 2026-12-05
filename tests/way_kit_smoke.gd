@@ -14,7 +14,7 @@ var failed: bool = false
 var _faces: Dictionary = {}
 
 func run() -> void:
-	if not CaveRule.available("natural") or CaveKit.way_mesh("way_mouth") == null:
+	if not WallKits.available("natural") or CaveKit.way_mesh("way_mouth") == null:
 		skip("the cave kit or the way kit is not installed")
 		return
 	check_segments()
@@ -524,8 +524,8 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 
 func check_kits_hang_leaves() -> void:
 	var none: Array[String] = []
-	for kit: String in WallKitRule.KITS:
-		if not WallKitRule.hangs_leaf(kit):
+	for kit: String in WallKits.KITS:
+		if not WallKits.hangs_leaf(kit):
 			none.append(kit)
 	check(none.is_empty(), "every wall kit hangs a leaf a way's door can swing: %s" % [none])
 

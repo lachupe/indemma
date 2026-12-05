@@ -281,14 +281,14 @@ func outdoors_faces() -> void:
 
 func kit_doorways() -> void:
 	var rock_kits: Array[String] = [""]
-	for kit: String in WallKitRule.KITS:
-		if WallKitRule.base(kit) == "natural":
+	for kit: String in WallKits.KITS:
+		if WallKits.base(kit) == "natural":
 			rock_kits.append(kit)
 	var tried: int = 0
-	for kit: String in WallKitRule.KITS:
-		if not WallKitRule.has_piece(kit, "gate"):
+	for kit: String in WallKits.KITS:
+		if not WallKits.has_piece(kit, "gate"):
 			continue
-		var family: String = WallKitRule.base(kit)
+		var family: String = WallKits.base(kit)
 		for other: String in rock_kits:
 			for cause: String in ["cave", "building"]:
 				var own: Dictionary = {"cause": cause, "family": family, "kit": kit, "look": "", "roofed": true}
@@ -351,8 +351,8 @@ func kit_doorways() -> void:
 	check_eq(KitFace.climb_doorway({"kind": EdgeWay.CLOSED}), {}, "r8a: a side with no kit facts has no climbing doorway")
 	check(KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": true}), "w7a: a void face with an exit is a way")
 	check(not KitFace.void_way({"kind": EdgeWay.VOID, "a": "1", "b": "", "exit_a": false}), "w7a: a void face with no exit is no way")
-	for kit: String in WallKitRule.KITS:
-		if WallKitRule.has_piece(kit, "gate") and WallKitRule.base(kit) == "worked":
+	for kit: String in WallKits.KITS:
+		if WallKits.has_piece(kit, "gate") and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
 			var void_door: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "kit_a": face, "side_kit": kit})
 			check_eq(str(void_door.get("piece", "")), "gate", "w7a: a doorless way through %s's wall is its arch (a void way's too)" % kit)
@@ -382,16 +382,16 @@ func doorway_owner() -> void:
 	stated["walls"] = "dungeon"
 	var walled: Dictionary = KitFace.doorway({"kind": EdgeWay.OPEN, "kit_a": stated, "kit_b": bare, "side_kit": "", "closure_a": {"kind": "stone"}})
 	check_eq([walled.get("piece"), walled.get("file")], ["gate", "dungeonkit/gate"], "r8a: an open way through stone is the side's arch")
-	for kit: String in WallKitRule.KITS:
-		if WallKitRule.has_piece(kit, "gate_open") and not WallKitRule.hangs_leaf(kit) and WallKitRule.base(kit) == "worked":
+	for kit: String in WallKits.KITS:
+		if WallKits.has_piece(kit, "gate_open") and not WallKits.hangs_leaf(kit) and WallKits.base(kit) == "worked":
 			var face: Dictionary = {"cause": "building", "family": "worked", "kit": kit, "look": "", "roofed": true}
 			var built: Dictionary = KitFace.doorway({"kind": EdgeWay.OPENING, "door": {"family": "", "flags": []}, "kit_a": face, "kit_b": face, "side_kit": kit})
 			check(str(built.get("piece", "")) == "client" and not str(built.get("file", "")).is_empty() and not CaveKit.way_source(built).is_empty(),
 				"r8a: a doorway %s's room builds itself still names its file: %s" % [kit, built])
 			break
-	check_eq(KitFace.face_pack(orcs), str(CaveRule.FAMILIES["natural"]), "r8a: a rock kit's face falls to the cave kit")
-	check_eq(KitFace.face_pack({"family": "natural", "kit": ""}), str(CaveRule.FAMILIES["natural"]), "r8a: natural rock falls to the cave kit")
-	check_eq(KitFace.face_pack(stated), str(CaveRule.FAMILIES["worked"]), "r8a: a face whose place states dungeon falls to the dungeon kit")
+	check_eq(KitFace.face_pack(orcs), str(WallKits.FAMILIES["natural"]), "r8a: a rock kit's face falls to the cave kit")
+	check_eq(KitFace.face_pack({"family": "natural", "kit": ""}), str(WallKits.FAMILIES["natural"]), "r8a: natural rock falls to the cave kit")
+	check_eq(KitFace.face_pack(stated), str(WallKits.FAMILIES["worked"]), "r8a: a face whose place states dungeon falls to the dungeon kit")
 	check_eq(KitFace.face_pack(dwarven), "", "r8a: a worked kit's face falls to no pack")
 	check_eq(KitFace.face_pack(bare), "", "r8a: a worked face with no kit falls to no pack")
 

@@ -35,6 +35,8 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		sides["inlaid"].append(MapPresentation.inlaid_door(patch, side))
 	var facts: Dictionary = {
 		"look": patch,
+		"masonry": str(patch.get("masonry", CaveRule.default_family(terrain))),
+		"cave": CaveRule.applies_to(terrain),
 		"floor_terrain": floor_terrain,
 		"natural_terrain": PlaceFloor.natural_terrain(catalogue, id),
 		"indoor": MapPresentation.is_indoor(catalogue, overlay, id),

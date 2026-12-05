@@ -358,10 +358,10 @@ func likely(id: String, patch: Dictionary) -> void:
 	# What the kits read cold before for a room of this area (KitMisses), behind the rest, never pinned.
 	for file: String in misses.files_of(_catalogue.field(id, "area", "")):
 		want(file, true)
-	var family: String = str(patch.get("masonry", CaveRule.default_family(terrain)))
+	var family: String = BakedRooms.word(_catalogue, id, "masonry")
 	# The kit its walls wear (KitFace.room_kit(), the one owner): its builders' indoor kit too, where it says none.
 	var kit: String = str(BakedRooms.kit(_catalogue, id)["kit"])
-	if not kit.is_empty() or CaveRule.applies_to(terrain):
+	if not kit.is_empty() or BakedRooms.flag(_catalogue, id, "cave"):
 		var key: String = kit + "|" + family
 		if not _wall_files.has(key):
 			_wall_files[key] = wall_files(kit, family)
@@ -391,15 +391,15 @@ static func likely_sets() -> Array:
 	gather(RoomBorders.ACCENTS, accents, 0)
 	return [trees.keys(), ways, accents.keys(), FeatureDressing.warm_pieces()]
 
-## The files of wall kit `kit` (every file WallKitRule.KITS names for it: its pieces, their variants, a pillar's parts,
+## The files of wall kit `kit` (every file WallKits.KITS names for it: its pieces, their variants, a pillar's parts,
 ## its courses and leaves) and of its roofed kit, and the pieces of the masonry `family` (CaveKit.PIECES).
 static func wall_files(kit: String, family: String) -> PackedStringArray:
 	var found := PackedStringArray()
 	for each: String in [kit, WallKitRule.under_roof(kit)] if not kit.is_empty() else []:
 		var files: Dictionary[String, bool] = {}
-		gather_files(WallKitRule.KITS.get(each, {}), files, 0)
+		gather_files(WallKits.KITS.get(each, {}), files, 0)
 		for file: String in files:
-			var path: String = WallKitRule.ROOT % file
+			var path: String = WallKits.ROOT % file
 			if not path in found:
 				found.append(path)
 	for piece: String in CaveKit.PIECES:

@@ -223,7 +223,7 @@ static func rock_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Array[S
 	var patches: Dictionary[String, Dictionary] = {}
 	for id: String in rooms:
 		var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
-		var family: String = str(patch.get("masonry", CaveRule.default_family(catalogue.field(id, "terrain", "CAVERN"))))
+		var family: String = BakedRooms.word(catalogue, id, "masonry")
 		families[family] = families.get(family, 0) + 1
 		if not patches.has(family):
 			patches[family] = patch

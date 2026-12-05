@@ -94,7 +94,7 @@ func check_hewn(map: MapCatalogue, overlay: MapOverlay) -> void:
 		var patch: Dictionary = overlay.resolve(map, id)
 		var kit: String = str(patch.get("wall_kit", ""))
 		check(str(patch.get("masonry", "")) == str(row[1]) and bool(patch.get("hewn", false)) == bool(row[2])
-			and (kit.begins_with(str(row[3])) if not str(row[3]).is_empty() else WallKitRule.base(kit) != "worked"),
+			and (kit.begins_with(str(row[3])) if not str(row[3]).is_empty() else WallKits.base(kit) != "worked"),
 			"%s (%s) said hewn is drawn in %s, hewn %s, kit '%s': %s, %s, '%s'" % [id, map.rooms[id].get("name", ""), row[1], row[2], row[3],
 				patch.get("masonry", ""), patch.get("hewn", false), kit])
 		check(MapPresentation.in_rock(map, overlay, id), "and its sides are rock from both rooms")

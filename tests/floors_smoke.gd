@@ -225,7 +225,7 @@ func river_corner() -> void:
 	var closed: ShaderMaterial = floor_material(views["45"])
 	check(turning != null and closed != null, "Both rooms of the made-up river lay a floor")
 	if turning != null and closed != null:
-		var spans: Array = views["41"].land_spans_of(map, GroundEdges.TYPES["WATER"])
+		var spans: Array = views["41"].land_spans_of(map, GroundKinds.TYPES["WATER"])
 		# The north-west corner is the west side's north end, z = -8.
 		var west: Array = spans[0]
 		check(west.size() == 1 and is_equal_approx((west[0] as Vector2).x, -8.0) and is_equal_approx((west[0] as Vector2).y, -8.0)
@@ -234,7 +234,7 @@ func river_corner() -> void:
 		var sides: Vector4 = turning.get_shader_parameter("land_sides")
 		check(sides.x > 0.5 and bool(turning.get_shader_parameter("land_spanned")),
 			"The river's floor is told of the corner: land sides %s" % sides)
-		var shut: Array = views["45"].land_spans_of(map, GroundEdges.TYPES["WATER"])
+		var shut: Array = views["45"].land_spans_of(map, GroundKinds.TYPES["WATER"])
 		check((shut[0] as Array).is_empty() and (shut[1] as Array).is_empty(),
 			"A river's corner with a room past it as well keeps it: %s" % [shut])
 		print("Floors smoke: the river's corner, spans %s; with a room past the corner %s" % [spans, shut])

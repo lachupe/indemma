@@ -651,7 +651,7 @@ static func ceiling_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var sky: String = BakedRooms.look_sky(catalogue, id)
 	var stated: String = str(patch.get("masonry", ""))
 	var roof: Array = roof_of(patch.get("materials"))
-	var kind: String = kind_of(sky, str(patch.get("masonry", CaveRule.default_family(terrain))), stated, str(roof[0]), bool(roof[1]))
+	var kind: String = kind_of(sky, BakedRooms.word(catalogue, id, "masonry"), stated, str(roof[0]), bool(roof[1]))
 	if bool(patch.get("hewn", false)) and kind in [ROCK, HEWN]:
 		kind = ROCK if patch.get("ceiling_hall") is String else CUT
 	if Storeys.open_above(catalogue.layout, id):
@@ -848,7 +848,7 @@ static func material_for(view: MapRoomView, plan: Dictionary) -> Material:
 	var kind: String = str(plan["kind"])
 	if bool(plan.get("unseen", false)):
 		return MaterialLibrary.standard(UNSEEN_FAINT, 1.0, MaterialLibrary.UNSHADED | MaterialLibrary.CULL_OFF | MaterialLibrary.VERTEX_COLOURS)
-	if kind != TIMBER and WallKitRule.own_colour(view.wall_kit) and WallKitRule.base(view.wall_kit) == str(plan["family"]):
+	if kind != TIMBER and WallKits.own_colour(view.wall_kit) and WallKits.base(view.wall_kit) == str(plan["family"]):
 		return Palette.shade(null, view.wall_rock(str(plan["family"])), 0.0, 0.0, Palette.DETAIL_ROCK)
 	if kind != TIMBER:
 		var wall: Mesh = CaveKit.mesh("wall", str(plan["family"]))

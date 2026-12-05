@@ -250,7 +250,7 @@ static func place(holder: Node3D, piece: Mesh, label: String, at: Vector3, turn:
 	node.rotation = Vector3(0.0, turn, 0.0)
 	node.scale = size if whole else size / native
 	node.position = at - Vector3.UP * SINK + Basis.from_euler(node.rotation) * (-Vector3(box.get_center().x, box.position.y, box.get_center().z) * node.scale)
-	var material: Material = Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKitRule.OWN_COLOUR, 1.0)
+	var material: Material = Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR, 1.0)
 	node.material_override = material
 	node.set_meta("opaque_material", material)
 	holder.add_child(node, true)

@@ -13,7 +13,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	room.ground_facts.relief_scale = relief_scale if relief_scale < 1.0 else 1.0
 	if room.bridge:
 		if BakedRooms.flag(catalogue, room.id, "over_lava"):
-			lay_floor(room, catalogue, Color(0.72, 0.24, 0.07), GroundEdges.TYPES["WATER"], -2.5, false)
+			lay_floor(room, catalogue, Color(0.72, 0.24, 0.07), GroundKinds.TYPES["WATER"], -2.5, false)
 			return
 		if not MapLayout.river_under(catalogue.layout, room.id).is_empty() or (not room.deck_front.is_empty() and RectIndex.below(catalogue.layout,
 				room.id).any(func(under: Variant) -> bool: return catalogue.field(str(under), "terrain", "") in Vocab.terrain("water_and_under"))):
@@ -52,14 +52,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			room.set_meta("course", course)
 			var roads: Dictionary = room.road_data
 			room.road_data = {}
-			lay_floor(room, catalogue, GroundEdges.ground_colour(catalogue, overlay, str(waters[0])), GroundEdges.TYPES["WATER"], 0.0, true)
+			lay_floor(room, catalogue, GroundEdges.ground_colour(catalogue, overlay, str(waters[0])), GroundKinds.TYPES["WATER"], 0.0, true)
 			room.road_data = roads
 			var laid: Node = RoomGroundFrame.ground_node(room)
 			(laid.get_child(laid.get_child_count() - 1) as Node3D).position.y += drop
 			return
 		var under: Color = DECK_WATER if not room.deck_front.is_empty() else tint
 		lay_floor(room, catalogue, under if water else tint.darkened(0.45),
-			GroundEdges.TYPES["WATER"] if water else GroundEdges.TYPES.get(room.terrain, 2), drop, false)
+			GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(room.terrain, 2), drop, false)
 		return
 	if not room.miniature:
 		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, room.id, not room.indoor)
@@ -78,7 +78,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	var by_rect: Dictionary = GroundEdges.ground_rects(catalogue, overlay, room.id)
 	if not by_rect.is_empty():
 		room.set_meta("ground_rects", by_rect)
-	if GroundEdges.ground_type(catalogue, room.id) in GroundEdges.WATER_TYPES and overlay != null and not room.ground_across.is_empty():
+	if GroundEdges.ground_type(catalogue, room.id) in GroundKinds.WATER_TYPES and overlay != null and not room.ground_across.is_empty():
 		room.set_meta("course", course_sides(catalogue, overlay, room.id))
 	else:
 		room.remove_meta("course")
@@ -92,7 +92,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 	if room.terrain == "UNDERWATER":
 		build_water_over(room, catalogue)
 	if not ZoneDressing.dressed(room.id): return
-	if CaveRule.applies_to(room.terrain) and CaveRule.available(room.masonry):
+	if room.cave and WallKits.available(room.masonry):
 		FrameBudget.begin(&"room.dressing", room.id)
 		var cave_bytes: int = GpuReadback.gpu_bytes()
 		TerrainDressing.build_cave_details(room, catalogue)
@@ -345,30 +345,30 @@ static func clear_of_roads(record: Dictionary, point: Vector3, radius: float, tr
 
 static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, terrain_type: int,
 		height: float, roads: bool, plans: RoomPlans = null) -> void:
-	if height == 0.0 and roads and terrain_type < GroundEdges.TYPES["WATER"] and terrain_type != GroundEdges.TYPES["CAVERN"] \
+	if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] and terrain_type != GroundKinds.TYPES["CAVERN"] \
 			and room.sky == BakedRooms.UNDERGROUND and SpaceFloor.cave(catalogue.layout, room.id):
-		terrain_type = GroundEdges.TYPES["CAVERN"]
-		if tint.is_equal_approx(Color(str(GroundModel.COLOURS.get(room.terrain, GroundModel.COLOUR_NONE)))):
-			tint = Color(str(GroundModel.COLOURS["CAVERN"]))
+		terrain_type = GroundKinds.TYPES["CAVERN"]
+		if tint.is_equal_approx(Color(str(GroundKinds.COLOURS.get(room.terrain, GroundKinds.COLOUR_NONE)))):
+			tint = Color(str(GroundKinds.COLOURS["CAVERN"]))
 	var material := ShaderMaterial.new()
-	var cliff: Array = RoomFaces.cliff_facts(room, catalogue) if height == 0.0 and roads and terrain_type < GroundEdges.TYPES["WATER"] else [Vector4.ZERO, [], Vector4.ZERO]
+	var cliff: Array = RoomFaces.cliff_facts(room, catalogue) if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] else [Vector4.ZERO, [], Vector4.ZERO]
 	var cliff_sides: Vector4 = cliff[0]
 	material.shader = CLIFF_GROUND_SHADER if cliff_sides != Vector4.ZERO \
-		else LAND_GROUND_SHADER if terrain_type < GroundEdges.TYPES["WATER"] else GROUND_SHADER
+		else LAND_GROUND_SHADER if terrain_type < GroundKinds.TYPES["WATER"] else GROUND_SHADER
 	material.set_shader_parameter("ground_color", tint)
 	var coordinate: Vector3i = catalogue.layout.cell_of(room.id)
 	material.set_shader_parameter("map_origin", Vector2(coordinate.x, -coordinate.y) * Grid.SIZE)
 	room.ground_facts.set_cell(coordinate)
 	material.set_shader_parameter("terrain_type", terrain_type)
 	material.set_shader_parameter("water_edges", BakedRooms.vector(catalogue, room.id, "water_edges"))
-	if terrain_type >= GroundEdges.TYPES["WATER"]:
+	if terrain_type >= GroundKinds.TYPES["WATER"]:
 		set_water(material, room, catalogue)
-		if terrain_type in GroundEdges.WATER_TYPES and height == 0.0:
+		if terrain_type in GroundKinds.WATER_TYPES and height == 0.0:
 			material.set_shader_parameter("land_cells", land_cells(catalogue, room.id))
 	elif shallows_round(room.ground_across):
 		set_corner_flows(material, room, catalogue)
-	var lit_shallows: bool = terrain_type == GroundEdges.TYPES["SHALLOW"] and height == 0.0 and not room.ground_facts.has_relief()
-	if (terrain_type in GroundEdges.WATER_TYPES or lit_shallows) and height == 0.0:
+	var lit_shallows: bool = terrain_type == GroundKinds.TYPES["SHALLOW"] and height == 0.0 and not room.ground_facts.has_relief()
+	if (terrain_type in GroundKinds.WATER_TYPES or lit_shallows) and height == 0.0:
 		material.set_shader_parameter("bank_lit", lit_shallows)
 		var bank: Dictionary = bank_profile(catalogue, room.id, room.ground_across)
 		var slopes: Array = bank["slopes"]
@@ -444,7 +444,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 			var grounds: PackedColorArray = by_rect["grounds"]
 			var padded_rects := PackedVector4Array()
 			var padded_grounds := PackedColorArray()
-			for k: int in range(GroundEdges.GROUND_RECTS):
+			for k: int in range(GroundKinds.GROUND_RECTS):
 				padded_rects.append(rects[k] if k < rects.size() else Vector4.ZERO)
 				padded_grounds.append(grounds[k] if k < grounds.size() else Color(0.0, 0.0, 0.0, 0.0))
 			material.set_shader_parameter("rect_count", rects.size())
@@ -453,9 +453,9 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	var relief: PackedFloat32Array = room.ground_facts.relief
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
-	if room.surfaced and terrain_type < GroundEdges.TYPES["WATER"]:
+	if room.surfaced and terrain_type < GroundKinds.TYPES["WATER"]:
 		return
-	var hidden_water: bool = room.surfaced or (terrain_type >= GroundEdges.TYPES["WATER"] and FrameLandFile.sheet_room(catalogue.layout, room.id))
+	var hidden_water: bool = room.surfaced or (terrain_type >= GroundKinds.TYPES["WATER"] and FrameLandFile.sheet_room(catalogue.layout, room.id))
 	if height == 0.0 and not relief.is_empty():
 		var shaped := MeshInstance3D.new()
 		shaped.name = "TerrainSurface"
@@ -536,7 +536,7 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 	var layout: MapLayout = catalogue.layout
 	for side: int in range(4):
 		var across: Color = cells[[3, 1, 5, 7][side]]
-		if across.a < 0.5 or int(across.a + 0.5) - 1 in GroundEdges.WATER_TYPES:
+		if across.a < 0.5 or int(across.a + 0.5) - 1 in GroundKinds.WATER_TYPES:
 			continue
 		var other: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
 		if other.is_empty():
@@ -578,26 +578,26 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 
 static func water_round(cells: PackedColorArray) -> bool:
 	for cell: Color in cells:
-		if cell.a >= 0.5 and int(cell.a + 0.5) - 1 in GroundEdges.WATER_TYPES:
+		if cell.a >= 0.5 and int(cell.a + 0.5) - 1 in GroundKinds.WATER_TYPES:
 			return true
 	return false
 
 static func shallows_round(cells: PackedColorArray) -> bool:
 	for cell: Color in cells:
-		if cell.a >= 0.5 and int(cell.a + 0.5) - 1 == GroundEdges.TYPES["SHALLOW"]:
+		if cell.a >= 0.5 and int(cell.a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"]:
 			return true
 	return false
 
 static func course_through(kinds: PackedInt32Array) -> Array[int]:
 	var wet: Array[int] = []
-	if kinds.size() != 9 or not kinds[4] in GroundEdges.WATER_TYPES:
+	if kinds.size() != 9 or not kinds[4] in GroundKinds.WATER_TYPES:
 		return wet
 	var land: bool = false
 	for side: int in range(4):
 		var across: int = kinds[[3, 1, 5, 7][side]]
 		if across in BakedRooms.COURSE_WET:
 			wet.append(side)
-		elif across in GroundEdges.LAND_TYPES:
+		elif across in GroundKinds.LAND_TYPES:
 			land = true
 	if not land or wet.size() < 2 or wet.size() > 3:
 		wet.clear()
@@ -613,7 +613,7 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if kinds.is_empty():
 		kinds = BakedRooms.kinds(catalogue, id, "course_kinds")
 	var wet: Array[int] = course_through(kinds)
-	if not wet.is_empty() or kinds.size() != 9 or not kinds[4] in GroundEdges.WATER_TYPES:
+	if not wet.is_empty() or kinds.size() != 9 or not kinds[4] in GroundKinds.WATER_TYPES:
 		return wet
 	var sides: Array[int] = []
 	var land: bool = false
@@ -621,12 +621,12 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		var across: int = kinds[[3, 1, 5, 7][side]]
 		if across in BakedRooms.COURSE_WET:
 			sides.append(side)
-		elif across in GroundEdges.LAND_TYPES:
+		elif across in GroundKinds.LAND_TYPES:
 			land = true
 	if sides.size() != 1 or not land:
 		return wet
 	var other: String = GroundEdges.cell_room(catalogue.layout, id, [-1, 0, 1, 0][sides[0]], [0, -1, 0, 1][sides[0]])
-	if kinds[[3, 1, 5, 7][sides[0]]] == GroundEdges.TYPES["SHALLOW"]:
+	if kinds[[3, 1, 5, 7][sides[0]]] == GroundKinds.TYPES["SHALLOW"]:
 		if GroundEdges.marshiness(catalogue, other) <= MARSH_STREAM:
 			wet.append(sides[0])
 	elif not course_through(BakedRooms.kinds(catalogue, other, "course_kinds")).is_empty():
@@ -640,7 +640,7 @@ static func course_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var kinds: PackedInt32Array = BakedRooms.kinds(catalogue, id, "course_kinds")
 	for side: int in course_wet(catalogue, overlay, id, kinds):
 		result[side] = 2.0
-		if kinds[[3, 1, 5, 7][side]] in GroundEdges.WATER_TYPES:
+		if kinds[[3, 1, 5, 7][side]] in GroundKinds.WATER_TYPES:
 			var other: String = GroundEdges.cell_room(catalogue.layout, id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side])
 			if not course_wet(catalogue, overlay, other).is_empty():
 				result[side] = 1.0
@@ -660,7 +660,7 @@ static func see_through_floor(room: MapRoomView, catalogue: MapCatalogue) -> voi
 		height = (ground.transform * floor.transform).origin.y
 		floor.visible = false
 	room.set_meta("see_through", true)
-	if GroundEdges.ground_type(catalogue, room.id) in GroundEdges.WATER_TYPES:
+	if GroundEdges.ground_type(catalogue, room.id) in GroundKinds.WATER_TYPES:
 		var sheet: MeshInstance3D = build_water_sheet(room, catalogue, height, "WaterSeen")
 		if sea_look(catalogue, room.id, room._overlay, room.sky):
 			var material := sheet.material_override as ShaderMaterial
@@ -692,7 +692,7 @@ static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: Ma
 	set_corner_flows(material, room, catalogue)
 	material.set_shader_parameter("edge_kinds", BakedRooms.vector(catalogue, room.id, "water_kinds"))
 	material.set_shader_parameter("marsh", GroundEdges.marshiness(catalogue, room.id))
-	if GroundEdges.TYPES.get(room.terrain, 0) in GroundEdges.WATER_TYPES:
+	if GroundKinds.TYPES.get(room.terrain, 0) in GroundKinds.WATER_TYPES:
 		material.set_shader_parameter("quay_corners", quay_corners(catalogue, room))
 		set_sea(material, room, catalogue)
 	material.set_shader_parameter("caustics", 1.0 if room.sky == BakedRooms.OPEN else 0.25)
@@ -719,10 +719,10 @@ const SEA_COLOUR: Color = SeaLevel.SEA_COLOUR
 static func sea_code(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> float:
 	if id.is_empty():
 		return -1.0
-	var kind: int = GroundEdges.TYPES.get(str(catalogue.field(id, "terrain", "")), 0)
-	if kind == GroundEdges.TYPES["SHALLOW"]:
+	var kind: int = GroundKinds.TYPES.get(str(catalogue.field(id, "terrain", "")), 0)
+	if kind == GroundKinds.TYPES["SHALLOW"]:
 		return 2.0
-	if not kind in GroundEdges.WATER_TYPES:
+	if not kind in GroundKinds.WATER_TYPES:
 		return -1.0
 	return 1.0 if sea_look(catalogue, id, overlay) else 0.0
 
@@ -787,7 +787,7 @@ static func quay_corners(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 		for other: Variant in holders:
 			if catalogue.field(str(other), "terrain") in Vocab.terrain("water_and_under"):
 				continue
-			var blends: bool = int(GroundEdges.TYPES.get(catalogue.field(str(other), "terrain", "FIELD"), 0)) in GroundEdges.BLENDED_TYPES
+			var blends: bool = int(GroundKinds.TYPES.get(catalogue.field(str(other), "terrain", "FIELD"), 0)) in GroundKinds.BLENDED_TYPES
 			if room.ground_across.size() == 9:
 				blends = room.ground_across[[0, 2, 8, 6][k]].a >= 0.5
 			if not blends:

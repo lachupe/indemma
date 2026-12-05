@@ -56,7 +56,7 @@ static func md5(bytes: PackedByteArray) -> String:
 	return context.finish().hex_encode()
 
 func run() -> void:
-	check(GroundModel.COLOURS == MapRoomView.COLORS, "GroundModel's colours are the room view's")
+	check(GroundKinds.COLOURS == MapRoomView.COLORS, "GroundModel's colours are the room view's")
 	# The room view's own cell size and level height are gone (they are Grid's now), so only the sides have a twin.
 	check(Grid.SIDES == MapPresentation.SIDES and Grid.OFFSETS.size() == Grid.SIDES.size(), "the grid's sides are the presentation's, an offset a side")
 	check(GroundRaster.MASK_TEXELS == WorldTerrainScript.MASK_TEXELS and GroundRaster.COVER_ALL == WorldTerrainScript.COVER_ALL
@@ -117,7 +117,7 @@ static func room_ground_resolved(catalogue: MapCatalogue, overlay: MapOverlay, k
 		if not road.is_empty():
 			widths[side] = float(road["width"])
 			secret_road = secret_road or MapPresentation.secret_door(entry)
-	return [tint, int(GroundEdges.TYPES.get(terrain, 0)), widths, secret_road]
+	return [tint, int(GroundKinds.TYPES.get(terrain, 0)), widths, secret_road]
 
 # --- The records and the bases, for comparing -------------------------------------------------------------------------
 

@@ -500,8 +500,8 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 	var layout: MapLayout = app.layout
 	var record: Dictionary = layout.space(space)
 	check(GroundEdges.blends_with_land(layout, space), "The barrow's footprint blends with the land")
-	check(is_equal_approx(GroundEdges.LAND_ROUND, 16.0 / WorldTerrainScript.MASK_TEXELS),
-		"The ground's corner is rounded by a texel of the land's mask, as the land's is: %.1f" % GroundEdges.LAND_ROUND)
+	check(is_equal_approx(GroundKinds.LAND_ROUND, 16.0 / WorldTerrainScript.MASK_TEXELS),
+		"The ground's corner is rounded by a texel of the land's mask, as the land's is: %.1f" % GroundKinds.LAND_ROUND)
 	var level: float = float(record.get("land", 0.0)) + LocalSpaceRoot.GROUND_DROP
 	var land_sides: int = 0
 	var worst_rim: float = 0.0
@@ -522,7 +522,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 		var joined: Array[int] = []
 		for side: int in range(4):
 			var across: Array = GroundEdges.owner(app.catalogue, at_cell + Grid.OFFSETS[side], memo)
-			if int(across[0]) == GroundEdges.ROOM and GroundEdges.join(app.catalogue, app.overlay, at_cell, side, memo) == GroundEdges.GROUND:
+			if int(across[0]) == GroundKinds.ROOM and GroundEdges.join(app.catalogue, app.overlay, at_cell, side, memo) == GroundKinds.GROUND:
 				joined.append(side)
 		if material.get_shader_parameter("cell_blend") == true:
 			blended += 1
@@ -533,7 +533,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			ground_sides += joined.size()
 			for vertex: Vector3 in view.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
 				var from_side := Vector4(vertex.x + 8.0, vertex.z + 8.0, 8.0 - vertex.x, 8.0 - vertex.z)
-				if (sides as Vector4) != Vector4.ZERO and GroundEdges.from_land(sides, Vector2(vertex.x, vertex.z)) < reach:
+				if (sides as Vector4) != Vector4.ZERO and GroundKinds.from_land(sides, Vector2(vertex.x, vertex.z)) < reach:
 					continue
 				for side: int in joined:
 					if from_side[side] > 0.01:
@@ -544,7 +544,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 					worst_ground = maxf(worst_ground, absf(y - target))
 		if sides == Vector4.ZERO:
 			continue
-		check(is_equal_approx(float(material.get_shader_parameter("land_round")), GroundEdges.LAND_ROUND),
+		check(is_equal_approx(float(material.get_shader_parameter("land_round")), GroundKinds.LAND_ROUND),
 			"Its cell %s rounds its corners: %s" % [cell, material.get_shader_parameter("land_round")])
 		for side: int in range(4):
 			if (sides as Vector4)[side] < 0.5:
@@ -558,7 +558,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			wander_range = maxf(wander_range, reaches.max() - reaches.min())
 		var vertices: PackedVector3Array = view.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		for vertex: Vector3 in vertices:
-			var in_from: float = GroundEdges.from_land(sides, Vector2(vertex.x, vertex.z))
+			var in_from: float = GroundKinds.from_land(sides, Vector2(vertex.x, vertex.z))
 			var at: Vector3 = view.global_transform * vertex
 			var there := Vector2(cell.x + vertex.x / Grid.SIZE, cell.y - vertex.z / Grid.SIZE)
 			var land: float = TerrainFacts.land_between(layout, there) - LocalSpaceRoot.LAND_UNDER

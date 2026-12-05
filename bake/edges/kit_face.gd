@@ -29,9 +29,9 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 	var built: bool = roofed_here or town_wall
 	var cause: String = "cave"
 	var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, beside)
-	if family.is_empty() or not CaveRule.available(family):
+	if family.is_empty() or not WallKits.available(family):
 		family = str(patch.get("masonry", CaveRule.default_family(terrain)))
-		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id)) or not CaveRule.available(family):
+		if not (kind == "stone" or kind == "rock" and MapPresentation.is_indoor(catalogue, overlay, id)) or not WallKits.available(family):
 			return {}
 		cause = "building" if built else "stone"
 	var wears: Dictionary = room_kit(catalogue, overlay, id, patch, family)
@@ -133,7 +133,7 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 		b["pack"] = face_pack(b)
 	if str(record.get("b", "")).is_empty() and not a.is_empty() and (not str(a["kit"]).is_empty() or bool(a["roofed"])):
 		record["outside_kit"] = WallKitRule.outside_kit(str(a["kit"]))
-		record["outside_bare"] = WallKitRule.bare_outside(str(a["kit"]))
+		record["outside_bare"] = WallKits.bare_outside(str(a["kit"]))
 	record["side_kit"] = WallKitRule.side_kit(str(a.get("kit", "")), bool(a.get("roofed", false)), str(b.get("kit", "")), bool(b.get("roofed", false)))
 	if str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["doorway"] = doorway(record.merged({"narrows": narrowing}, true))
@@ -150,13 +150,13 @@ static func climb_doorway(record: Dictionary) -> Dictionary:
 	return doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": true, "door": {}, "doorway_prop": {}}, true))
 
 static func mouth_piece(family: String) -> String:
-	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(CaveRule.FAMILIES.get(family, CaveRule.FAMILIES[CaveRule.DEFAULT_FAMILY])), WAY_FILES["gate_rock"]]) else "gate"
+	return "gate_rock" if ResourceLoader.exists(CaveRule.ROOT % [str(WallKits.FAMILIES.get(family, WallKits.FAMILIES[WallKits.DEFAULT_FAMILY])), WAY_FILES["gate_rock"]]) else "gate"
 
 static func across_kit(face: Dictionary, other: Dictionary) -> String:
 	var theirs: String = str(other.get("kit", ""))
 	if not str(face.get("kit", "")).is_empty() or not str(face.get("look", "")).is_empty() or theirs.is_empty():
 		return ""
-	if WallKitRule.base(theirs) != str(face.get("family", "")):
+	if WallKits.base(theirs) != str(face.get("family", "")):
 		return ""
 	return WallKitRule.under_roof(theirs) if bool(face.get("roofed", false)) else theirs
 
@@ -217,12 +217,12 @@ static func doorway(record: Dictionary) -> Dictionary:
 	var stands: Dictionary = way_piece(record, family, piece)
 	if str(stands["file"]).is_empty():
 		return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}
-	var named: String = "client" if piece == "gate" and not mouth and bool(open_arch["own"]) and not WallKitRule.hangs_leaf(str(open_arch["kit"])) else piece
+	var named: String = "client" if piece == "gate" and not mouth and bool(open_arch["own"]) and not WallKits.hangs_leaf(str(open_arch["kit"])) else piece
 	var file: String = str(stands["file"])
 	if bool(stands["own"]):
-		var varied: String = WallKitRule.variant(str(stands["kit"]), str(stands["piece"]), str(record.get("key", "")))
-		if not varied.is_empty() and varied != WallKitRule.PLAIN:
-			file = (WallKitRule.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
+		var varied: String = WallKits.variant(str(stands["kit"]), str(stands["piece"]), str(record.get("key", "")))
+		if not varied.is_empty() and varied != WallKits.PLAIN:
+			file = (WallKits.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
 	return {"piece": named, "file": file, "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
 		"of": str(stands["piece"]), "opening": WayOpening.of(file), "drawn": WayOpening.drawn_file(file)}
 
@@ -249,19 +249,19 @@ static func way_piece(record: Dictionary, family: String, piece: String) -> Dict
 		kits.append(str((face as Dictionary).get("kit", "")))
 	for wanted: String in ([piece, "gate"] if piece == "gate_rock" else [piece]):
 		for kit: String in kits:
-			if not kit.is_empty() and WallKitRule.base(kit) == family and WallKitRule.has_piece(kit, wanted):
-				return {"file": WallKitRule.path_of(kit, wanted).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true, "piece": wanted}
+			if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, wanted):
+				return {"file": WallKits.path_of(kit, wanted).trim_prefix("res://assets/").trim_suffix(".glb"), "kit": kit, "own": true, "piece": wanted}
 	if piece == "gate_open":
 		return {"file": "", "kit": "", "own": false, "piece": piece}
 	if piece == "gate":
 		for face: Dictionary in by_cause(faces):
 			if not str(face.get("look", "")).is_empty():
 				return {"file": "look/%s/gate" % str(face["look"]), "kit": "", "own": false, "piece": piece}
-	var packs: Array[String] = [CaveRule.FAMILIES["natural"] if family == "natural" else ""]
+	var packs: Array[String] = [WallKits.FAMILIES["natural"] if family == "natural" else ""]
 	for face: Variant in faces:
 		packs.append(face_pack(face as Dictionary))
-	var pack: String = CaveRule.FAMILIES["natural"] if CaveRule.FAMILIES["natural"] in packs \
-		else CaveRule.FAMILIES["worked"] if CaveRule.FAMILIES["worked"] in packs else ""
+	var pack: String = WallKits.FAMILIES["natural"] if WallKits.FAMILIES["natural"] in packs \
+		else WallKits.FAMILIES["worked"] if WallKits.FAMILIES["worked"] in packs else ""
 	if pack.is_empty() or not ResourceLoader.exists(CaveRule.ROOT % [pack, WAY_FILES[piece]]):
 		return {"file": "", "kit": "", "own": false, "piece": piece}
 	return {"file": "%s/%s" % [pack, WAY_FILES[piece]], "kit": "", "own": false, "piece": piece}
@@ -278,30 +278,30 @@ static func by_cause(faces: Array) -> Array[Dictionary]:
 static func face_pack(face: Dictionary) -> String:
 	if face.is_empty():
 		return ""
-	if str(face.get("family", "")) == "natural" or WallKitRule.base(str(face.get("kit", ""))) == "natural":
-		return str(CaveRule.FAMILIES["natural"])
+	if str(face.get("family", "")) == "natural" or WallKits.base(str(face.get("kit", ""))) == "natural":
+		return str(WallKits.FAMILIES["natural"])
 	if str(face.get("walls", "")) == "dungeon":
-		return str(CaveRule.FAMILIES["worked"])
+		return str(WallKits.FAMILIES["worked"])
 	return ""
 
 static func table() -> Dictionary:
 	var out: Dictionary = {}
-	for kit: String in WallKitRule.KITS:
-		var row: Dictionary = WallKitRule.KITS[kit]
+	for kit: String in WallKits.KITS:
+		var row: Dictionary = WallKits.KITS[kit]
 		var files: Dictionary = {}
 		var variants: Dictionary = {}
 		for piece: String in ["wall", "wall_half", "wall_detail", "corner", "gate", "gate_open"]:
-			if WallKitRule.has_piece(kit, piece):
+			if WallKits.has_piece(kit, piece):
 				files[piece] = str((row["files"] as Dictionary)[piece])
-			if not WallKitRule.variants_of(kit, piece).is_empty():
-				variants[piece] = WallKitRule.variants_of(kit, piece)
+			if not WallKits.variants_of(kit, piece).is_empty():
+				variants[piece] = WallKits.variants_of(kit, piece)
 		var whole: Array[String] = []
 		for piece: String in files:
 			if WallKitRule.whole_file(str(files[piece])):
 				whole.append(piece)
-		out[kit] = {"base": WallKitRule.base(kit), "files": files, "variants": variants, "whole": whole,
-			"share": float(row.get("detail_share", WallKitRule.VARIED_SHARE)) / WallKitRule.VARIED_SHARE,
-			"own": rgb(WallKitRule.tint_of(kit)) if WallKitRule.own_colour(kit) else null}
+		out[kit] = {"base": WallKits.base(kit), "files": files, "variants": variants, "whole": whole,
+			"share": float(row.get("detail_share", WallKits.VARIED_SHARE)) / WallKits.VARIED_SHARE,
+			"own": rgb(WallKits.tint_of(kit)) if WallKits.own_colour(kit) else null}
 	return out
 
 static func rgb(colour: Color) -> Array:

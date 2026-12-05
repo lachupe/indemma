@@ -31,7 +31,7 @@ static func build_cave_details(room: MapRoomView, catalogue: MapCatalogue) -> vo
 		elif room.masonry == "worked":
 			placed = colonnade(room, catalogue)
 			var parts: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id)) \
-				if WallKitRule.base(room.wall_kit) == room.masonry else ([] as Array[Mesh])
+				if WallKits.base(room.wall_kit) == room.masonry else ([] as Array[Mesh])
 			var tops: PackedFloat32Array = []
 			for index: int in range(placed.size()):
 				var top: float = pillars.get_aabb().end.y

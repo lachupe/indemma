@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # A door leaf per wall kit (TODO A.13; the user, 2026-10-06: every model at the size it is drawn) and the sizes that go
 # with it. On made-up rooms (no map):
 #
-# - the registry: a kit's `own_leaf` entry (WallKitRule.leaf_from(), leaf_of()) is a file, a native W x H x D and single
+# - the registry: a kit's `own_leaf` entry (WallKits.leaf_from(), leaf_of()) is a file, a native W x H x D and single
 #   or pair; none is given yet, so every kit hangs as before (hangs_leaf() unchanged, CaveKit.kit_leaf() null);
 # - every leaf fills its doorway's opening as measured (WayLid.shut_clear(), CaveKit.opening(); FIX.261, the user,
 #   2026-10-23: "Door leafs leave open gaps, which are way too big"): the dwarven kit's own leaf and the shared dungeon
@@ -44,7 +44,7 @@ func _initialize() -> void:
 func run() -> void:
 	check_registry()
 	check_native_heights()
-	if not CaveRule.available("worked"):
+	if not WallKits.available("worked"):
 		print("Door leaf kits smoke: the dungeon kit is not installed; the leaves were not checked")
 	else:
 		check_leaves()
@@ -55,46 +55,46 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 func check_registry() -> void:
-	var single: WallKitRule.Leaf = WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	var single: WallKits.Leaf = WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
 	check(single != null and single.path == "res://assets/wallkits/dwarven/door-leaf.glb" and single.size == Vector3(1.38, 2.69, 0.25)
 		and not single.pair, "An own_leaf entry is a file, a native size and single")
-	var pair: WallKitRule.Leaf = WallKitRule.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	var pair: WallKits.Leaf = WallKits.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
 	check(pair != null and pair.pair, "or a pair")
 	for broken: Variant in [null, {}, {"file": "x"}, {"size": Vector3.ONE}, {"file": "x", "size": Vector3(1, 0, 1)}, {"file": "x", "size": "1x2"}]:
-		check(WallKitRule.leaf_from(broken) == null, "An entry that is not whole is no leaf: %s" % [broken])
+		check(WallKits.leaf_from(broken) == null, "An entry that is not whole is no leaf: %s" % [broken])
 	# Made 2026-10-08: every kit has its own leaf, the dwarven kits a second one for doors of iron-bound oak by name.
-	for kit: String in WallKitRule.KITS:
-		var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit)
+	for kit: String in WallKits.KITS:
+		var own: WallKits.Leaf = WallKits.leaf_of(kit)
 		# A kit with no doorway of its own (cut rock: walls only) hangs its family's leaf in its family's doorway.
-		if not WallKitRule.has_piece(kit, "gate"):
-			check(own == null and WallKitRule.hangs_leaf(kit), "%s has no doorway and no leaf of its own" % kit)
+		if not WallKits.has_piece(kit, "gate"):
+			check(own == null and WallKits.hangs_leaf(kit), "%s has no doorway and no leaf of its own" % kit)
 			continue
 		# The Numenorean wall (2026-11-11) hangs the base's slab in stone (`leaf: "stone"`), it has no leaf model of its own.
-		check(WallKitRule.hangs_leaf(kit) and ((own != null and CaveKit.kit_leaf(kit) != null) or WallKitRule.stone_leaf(kit)),
+		check(WallKits.hangs_leaf(kit) and ((own != null and CaveKit.kit_leaf(kit) != null) or WallKits.stone_leaf(kit)),
 			"%s has a leaf of its own, installed, or hangs the stone slab" % kit)
 		if own != null and CaveKit.kit_leaf(kit) != null:
 			check(near(CaveKit.kit_leaf(kit).get_aabb().size, own.size, 0.02), "modelled at the size its entry says: %s, %s" % [CaveKit.kit_leaf(kit).get_aabb().size, own.size])
 	for name: String in ["", "stonedoor", "granite slab", "marblegate", "runed stone door"]:
-		check(WallKitRule.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf.glb"), "A dwarven door called \"%s\" is the slab of granite" % name)
+		check(WallKits.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf.glb"), "A dwarven door called \"%s\" is the slab of granite" % name)
 	for name: String in ["door", "irongate", "Oaken Door", "gate", "heavy wooden door"]:
-		check(WallKitRule.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf-iron.glb") and CaveKit.kit_leaf("dwarven", name) != CaveKit.kit_leaf("dwarven"),
+		check(WallKits.leaf_of("dwarven", name).path.ends_with("dwarven/door-leaf-iron.glb") and CaveKit.kit_leaf("dwarven", name) != CaveKit.kit_leaf("dwarven"),
 			"A dwarven door called \"%s\" is the iron-bound oak leaf" % name)
-	check(WallKitRule.leaf_of("elven", "door") == null or WallKitRule.leaf_of("elven", "door").path == WallKitRule.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
-	check(WallKitRule.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
+	check(WallKits.leaf_of("elven", "door") == null or WallKits.leaf_of("elven", "door").path == WallKits.leaf_of("elven").path, "A kit with one leaf hangs it whatever the door is called")
+	check(WallKits.hangs_leaf(""), "The family's own doorway hangs the shared leaf, as before")
 	# Bree's two gates' leaves (2026-10-08): installed at the sizes their entries say, each one leaf of a pair that
 	# passes its opening; the mannish kit hangs the iron one for a door named for iron or bars, the plank door else.
-	for row: Array in [[WallKitRule.TIMBER_GATE_LEAF, 2.92, 3.52], [WallKitRule.IRON_GATE_LEAF, 2.70, 2.85]]:
-		var gate_leaf: WallKitRule.Leaf = WallKitRule.leaf_from(row[0])
+	for row: Array in [[WallKits.TIMBER_GATE_LEAF, 2.92, 3.52], [WallKits.IRON_GATE_LEAF, 2.70, 2.85]]:
+		var gate_leaf: WallKits.Leaf = WallKits.leaf_from(row[0])
 		check(gate_leaf != null and gate_leaf.pair and ResourceLoader.exists(gate_leaf.path), "%s is a pair's leaf, installed" % row[0]["file"])
 		if gate_leaf != null and ResourceLoader.exists(gate_leaf.path):
 			var gate_mesh: Mesh = CaveKit.loaded("test/leaf/" + gate_leaf.path.get_file(), gate_leaf.path)
 			check(near(gate_mesh.get_aabb().size, gate_leaf.size, 0.02), "modelled at its entry's size: %s" % gate_mesh.get_aabb().size)
 			check(gate_leaf.size.x * 2.0 <= float(row[1]) and gate_leaf.size.x * 2.0 > float(row[1]) - 0.1 and gate_leaf.size.y <= float(row[2]),
 				"two of them fill an opening %.2f wide and pass under %.2f" % [row[1], row[2]])
-	check(WallKitRule.leaf_of("mannish", "irongate").path.ends_with("mannish/gate-leaf-iron.glb") and WallKitRule.leaf_of("mannish", "irongate").pair
-		and WallKitRule.leaf_of("mannish", "door").path.ends_with("mannish/door-leaf.glb") and WallKitRule.leaf_of("mannish").path.ends_with("mannish/door-leaf.glb"),
+	check(WallKits.leaf_of("mannish", "irongate").path.ends_with("mannish/gate-leaf-iron.glb") and WallKits.leaf_of("mannish", "irongate").pair
+		and WallKits.leaf_of("mannish", "door").path.ends_with("mannish/door-leaf.glb") and WallKits.leaf_of("mannish").path.ends_with("mannish/door-leaf.glb"),
 		"The mannish kit hangs the iron-barred pair for an irongate and the plank door otherwise")
-	check(WallKitRule.leaf_of("") == null and WallKitRule.leaf_of("no_such_kit") == null, "No kit has no leaf")
+	check(WallKits.leaf_of("") == null and WallKits.leaf_of("no_such_kit") == null, "No kit has no leaf")
 
 ## The rule's height is what is drawn: the native height is the merged mesh's.
 func check_native_heights() -> void:
@@ -217,7 +217,7 @@ func check_leaves() -> void:
 
 	# A single leaf of the true dwarven size, a stand-in for the model to come.
 	unhang(way)
-	var dwarven := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
+	var dwarven := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(1.38, 2.69, 0.25), "pair": false})
 	var box := BoxMesh.new()
 	box.size = Vector3(1.38, 2.69, 0.25)
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, dwarven, box)
@@ -234,7 +234,7 @@ func check_leaves() -> void:
 
 	# A pair of elven leaves, in an opening of the elven archway's measure (1.70 wide, apex 3.6).
 	unhang(way)
-	var elven := WallKitRule.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
+	var elven := WallKits.leaf_from({"file": "elven/door-leaf", "size": Vector3(0.82, 3.6, 0.12), "pair": true})
 	var half := BoxMesh.new()
 	half.size = Vector3(0.82, 3.6, 0.12)
 	var archway := Vector3(0.85, 3.6, 0.7)
@@ -261,7 +261,7 @@ func check_leaves() -> void:
 	unhang(way)
 	var big := BoxMesh.new()
 	big.size = Vector3(3.0, 3.6, 0.8)
-	var too_big := WallKitRule.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
+	var too_big := WallKits.leaf_from({"file": "dwarven/door-leaf", "size": Vector3(3.0, 3.6, 0.8), "pair": false})
 	WayLid.hang_own_leaf(hall, surface, turn, false, clear, too_big, big)
 	var fitted: Array[MeshInstance3D] = leaves_of(way)
 	check(fitted.size() == 1, "The big leaf is hung")

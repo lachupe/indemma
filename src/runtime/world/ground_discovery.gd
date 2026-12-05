@@ -264,8 +264,8 @@ static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dic
 	if owned:
 		rects.clear()
 	return {"rects": rects, "blend": blend, "paint": not owned and not terrain in ["TUNNEL", "CAVERN"],
-		"colour": Color(str(GroundModel.COLOURS.get(terrain, GroundModel.COLOUR_NONE))),
-		"kind": int(GroundEdges.TYPES.get(terrain, 0)), "terrain": terrain}
+		"colour": Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))),
+		"kind": int(GroundKinds.TYPES.get(terrain, 0)), "terrain": terrain}
 
 # --- A layout taken up a room at a time (docs/current/world-streaming.md, "Level 0 residency") -----------------------------------
 # An edit in the geometry editor, or the overlay changed on disk, laid the map out again, and the new layout drew the

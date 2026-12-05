@@ -535,7 +535,7 @@ static func sees_outside(wanted: String, share: float, looks_out: bool, catalogu
 
 ## How many of a room's sides are a cave's mouth with no door.
 static func open_mouths(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
-	if not CaveRule.applies_to(catalogue.field(id, "terrain", "")):
+	if not BakedRooms.flag(catalogue, id, "cave"):
 		return 0
 	var count: int = 0
 	for side: int in range(4):

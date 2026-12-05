@@ -224,7 +224,7 @@ static func hedge_wooded(view: MapRoomView, side: int) -> bool:
 	if view.ground_across.size() < 9:
 		return true
 	var cell: Color = view.ground_across[[3, 1, 5, 7][side]]
-	return cell.a < 0.5 or int(cell.a + 0.5) - 1 == int(GroundEdges.TYPES["FOREST"])
+	return cell.a < 0.5 or int(cell.a + 0.5) - 1 == int(GroundKinds.TYPES["FOREST"])
 
 static func hedge_places(key: String) -> Array[float]:
 	var rng := RandomNumberGenerator.new()

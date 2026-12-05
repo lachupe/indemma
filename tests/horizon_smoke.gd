@@ -105,7 +105,7 @@ func check_land_draws_rooms(catalogue: MapCatalogue) -> void:
 		var road: Color = roads.get_pixelv(texel)
 		var kind: int = roundi(got.a * 255.0 / terrain.ROOM_KIND_STEP) - 1
 		check(absf(got.r - tint.r) < 0.01 and absf(got.g - tint.g) < 0.01 and absf(got.b - tint.b) < 0.01
-			and kind == int(GroundEdges.TYPES.get(catalogue.field(far, "terrain", "FIELD"), 0)),
+			and kind == int(GroundKinds.TYPES.get(catalogue.field(far, "terrain", "FIELD"), 0)),
 			"FIX.22: the land draws room %s far off in its tile's colour and kind: %s, tile %s" % [far, got, tint])
 		var agree: bool = true
 		for side: int in range(4):

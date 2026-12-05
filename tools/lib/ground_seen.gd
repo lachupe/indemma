@@ -21,7 +21,7 @@ static func measure(app: MapExplorer, ids: Array) -> Dictionary:
 		if view == null or not is_instance_valid(view) or not view.is_inside_tree():
 			out[id] = {"id": id, "verdict": "no view"}
 			continue
-		var record: Dictionary = {"id": id, "view": view, "points": [], "water_room": GroundEdges.ground_type(catalogue, id) >= GroundEdges.TYPES["WATER"]}
+		var record: Dictionary = {"id": id, "view": view, "points": [], "water_room": GroundEdges.ground_type(catalogue, id) >= GroundKinds.TYPES["WATER"]}
 		var spot: Dictionary = view.anchors.get("spot:player", {})
 		var stand: Vector3 = WayShape.point(spot) if not spot.is_empty() else Vector3.ZERO
 		for local: Vector3 in [Vector3(stand.x, 0.0, stand.z), Vector3(-QUARTER, 0.0, -QUARTER), Vector3(QUARTER, 0.0, -QUARTER),
@@ -137,7 +137,7 @@ static func draws_water(shown: MeshInstance3D) -> bool:
 	if path.contains("sea"):
 		return true
 	var terrain: Variant = material.get_shader_parameter("terrain_type")
-	return str(shown.name) == "TerrainSurface" and terrain != null and int(terrain) >= GroundEdges.TYPES["WATER"]
+	return str(shown.name) == "TerrainSurface" and terrain != null and int(terrain) >= GroundKinds.TYPES["WATER"]
 
 static func veil(shown: MeshInstance3D) -> bool:
 	var material := shown.material_override as ShaderMaterial

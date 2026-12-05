@@ -367,7 +367,7 @@ func build_turf(covered: Array[Vector3i], present: Dictionary[Vector3i, bool], e
 	var overlay: MapOverlay = map_overlay
 	var outside: String = door_side[2] if door_side.size() > 2 else ""
 	var ground: Array = GroundEdges.blend_ground(catalogue, overlay, outside) if catalogue != null and overlay != null and not outside.is_empty() else []
-	if not ground.is_empty() and int(ground[0]) in GroundEdges.LAND_TYPES:
+	if not ground.is_empty() and int(ground[0]) in GroundKinds.LAND_TYPES:
 		shown["turf"] = GroundEdges.ground_colour(catalogue, overlay, outside)
 	turf_extent = AABB()
 	for spec: Dictionary in specs:

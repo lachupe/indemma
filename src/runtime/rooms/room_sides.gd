@@ -180,9 +180,9 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 			float(style["height"]) if OverlaySchema.finite_number(style.get("height")) else NAN):
 		RoomCliffs.build_corner_lips(view, side)
 		return
-	var kit: bool = builds and not family.is_empty() and kind != "none" and CaveRule.available(family)
+	var kit: bool = builds and not family.is_empty() and kind != "none" and WallKits.available(family)
 	if not kit and builds and (kind == "stone" or kind == "rock" and view.indoor and not face and not opening and not door) \
-			and CaveRule.available(view.masonry) and not free_door:
+			and WallKits.available(view.masonry) and not free_door:
 		family = view.masonry
 		kit = true
 	var plain: bool = door and opening and str(RoomDoors.door_of(view, side).get("leaf", "")) in ["slab", "furniture", "cloth"] \
@@ -513,7 +513,7 @@ static func course_of(piece: MeshInstance3D) -> Mesh:
 	var kit: String = CaveKit.kit_of(source)
 	if kit.is_empty():
 		return plain
-	if kind != "wall_half" and WallKitRule.has_piece(kit, COURSE_PIECE):
+	if kind != "wall_half" and WallKits.has_piece(kit, COURSE_PIECE):
 		var upper: Mesh = CaveKit.mesh(COURSE_PIECE, CaveKit.family_of(source), kit)
 		if upper != null and CaveKit.kit_of(upper) == kit:
 			return upper
@@ -585,7 +585,7 @@ static func plain_of(piece: MeshInstance3D) -> Mesh:
 	var kind: String = piece_kind(piece)
 	if not kind in ["wall", "wall_half", "wall_detail"]:
 		return null
-	var want: String = "wall_half" if kind == "wall_half" else WallKitRule.PLAIN
+	var want: String = "wall_half" if kind == "wall_half" else WallKits.PLAIN
 	var look: String = WallPieceFacts.look_of(piece)
 	if not look in ["", "kit", "tint"]:
 		var upper: Mesh = WallPieces.course(want, look)
@@ -629,7 +629,7 @@ static func walled(view: MapRoomView, side: int, opening: bool, door: bool) -> b
 	if kind == "none":
 		return false
 	var family: String = view.cave_sides[side] if side < view.cave_sides.size() else ""
-	if not family.is_empty() and CaveRule.available(family):
+	if not family.is_empty() and WallKits.available(family):
 		return true
 	if kind != "stone":
 		return false

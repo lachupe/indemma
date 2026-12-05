@@ -38,17 +38,17 @@ func run() -> void:
 func check_kits() -> void:
 	var cave_wall: Mesh = CaveKit.mesh("wall", "natural")
 	for kit: String in ["orcish", "orcish_hewn"]:
-		var family: String = WallKitRule.base(kit)
+		var family: String = WallKits.base(kit)
 		for piece: String in ["wall", "wall_half", "wall_detail", "gate"]:
 			var own: Mesh = CaveKit.mesh(piece, family, kit)
 			check(own != null and CaveKit.kit_of(own) in ["orcish", "orcish_hewn"], "%s has its own %s" % [kit, piece])
 		var seen: Dictionary = {}
 		for n: int in range(300):
-			seen[WallKitRule.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKitRule.PLAIN),
+			seen[WallKits.variant(kit, "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
+		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKits.PLAIN),
 			"%s's varied walls: the Red Eye, the shored one, and plain: %s" % [kit, seen.keys()])
-		var leaf: WallKitRule.Leaf = WallKitRule.leaf_of(kit, "irondoor")
-		var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+		var leaf: WallKits.Leaf = WallKits.leaf_of(kit, "irondoor")
+		var clear: Vector3 = WayOpening.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
 		check(leaf != null and leaf.path.ends_with("orcish/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' iron leaf" % kit)
 		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
 	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",
@@ -60,20 +60,20 @@ func check_kits() -> void:
 	var gates: Dictionary = {}
 	var pillars: Dictionary = {}
 	for n: int in range(300):
-		walls[WallKitRule.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
-		gates[WallKitRule.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
+		walls[WallKits.variant("dwarven_defiled", "wall_detail", "e%d:+:%.1f" % [n, float(n % 4) * 4.0 - 6.0])] = true
+		gates[WallKits.variant("dwarven_defiled", "gate", "edge%d" % n)] = true
 		pillars[CaveKit.mesh("pillar", "worked", "dwarven_defiled", "room%d" % n)] = true
 	for file: String in ["dwarven_defiled/wall-frieze", "dwarven_defiled/wall-niche", "dwarven_defiled/wall-chains"]:
-		check(walls.has(file) and ResourceLoader.exists(WallKitRule.ROOT % file), "A defiled hall has the wall %s" % file)
+		check(walls.has(file) and ResourceLoader.exists(WallKits.ROOT % file), "A defiled hall has the wall %s" % file)
 	check(gates.has("dwarven/gate") and gates.has("dwarven_defiled/gate") and gates.size() == 2, "its doorways are whole or daubed: %s" % [gates.keys()])
 	check(pillars.size() == 2 and pillars.has(CaveKit.mesh("pillar", "worked", "dwarven")), "and its pillars the dwarven one or the one wound with chain, by the room: %d" % pillars.size())
-	var iron: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "irondoor")
-	var stone: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "stonedoor")
-	var plain: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven_defiled", "door")
+	var iron: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "irondoor")
+	var stone: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "stonedoor")
+	var plain: WallKits.Leaf = WallKits.leaf_of("dwarven_defiled", "door")
 	check(iron != null and iron.path.ends_with("orcish/door-leaf.glb") and stone != null and stone.path.ends_with("dwarven/door-leaf.glb")
 		and plain != null and plain.path.ends_with("dwarven/door-leaf-iron.glb"),
 		"A defiled hall's iron door is the orcs' leaf, its stone door the slab, any other the iron-bound oak")
-	check(WallKitRule.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
+	check(WallKits.leaf_of("dwarven", "irondoor").path.ends_with("dwarven/door-leaf-iron.glb"), "A kept hall's iron door stays the dwarves'")
 
 func box_of(holder: Node3D) -> AABB:
 	var box := AABB()
@@ -255,7 +255,7 @@ func check_map(map_path: String) -> void:
 			by_region[where] = int(by_region.get(where, 0)) + 1
 			for direction: String in map.exits_of(id):
 				var called: String = MapPresentation.door_name(map, id, direction)
-				var leaf: WallKitRule.Leaf = WallKitRule.leaf_of(kit, called) if not called.is_empty() else null
+				var leaf: WallKits.Leaf = WallKits.leaf_of(kit, called) if not called.is_empty() else null
 				# A door in a side that says it is one: a crack, a slab of rock or a trapdoor is drawn otherwise.
 				var a_door: bool = direction in ["north", "east", "south", "west"] and (called.contains("door") or called.contains("gate") or called.contains("eye"))
 				if a_door and leaf != null and leaf.path.ends_with("orcish/door-leaf.glb"):

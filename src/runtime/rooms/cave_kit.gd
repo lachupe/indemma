@@ -2,12 +2,12 @@ class_name CaveKit
 extends RefCounted
 
 
-const FAMILIES: Dictionary = CaveRule.FAMILIES
-const DEFAULT_FAMILY: String = CaveRule.DEFAULT_FAMILY
-const ROOT: String = CaveRule.ROOT
+const FAMILIES: Dictionary = WallKits.FAMILIES
+const DEFAULT_FAMILY: String = WallKits.DEFAULT_FAMILY
+const ROOT: String = WallKits.CAVE_ROOT
 
 const PIECES: Dictionary = {
-	"wall": CaveRule.WALL_FILE,
+	"wall": WallKits.WALL_FILE,
 	"wall_half": "template-wall-half",
 	"wall_detail": "template-wall-detail-a",
 	"corner": "template-wall-corner",
@@ -39,16 +39,16 @@ static func path_of(piece: String, family: String) -> String:
 	return "" if file.is_empty() else ROOT % [pack, file]
 
 static func mesh(piece: String, family: String = DEFAULT_FAMILY, kit: String = "", at: String = "") -> Mesh:
-	if not at.is_empty() and not kit.is_empty() and WallKitRule.base(kit) == family:
-		var file: String = WallKitRule.variant(kit, piece, at)
-		if file == WallKitRule.PLAIN:
-			return mesh(WallKitRule.PLAIN, family, kit)
+	if not at.is_empty() and not kit.is_empty() and WallKits.base(kit) == family:
+		var file: String = WallKits.variant(kit, piece, at)
+		if file == WallKits.PLAIN:
+			return mesh(WallKits.PLAIN, family, kit)
 		if not file.is_empty():
-			var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file], WallKitRule.ROOT % file)
+			var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file], WallKits.ROOT % file)
 			if varied != null:
 				return varied
-	if not kit.is_empty() and WallKitRule.base(kit) == family and WallKitRule.has_piece(kit, piece):
-		var own: Mesh = loaded(kit + "/" + piece, WallKitRule.path_of(kit, piece))
+	if not kit.is_empty() and WallKits.base(kit) == family and WallKits.has_piece(kit, piece):
+		var own: Mesh = loaded(kit + "/" + piece, WallKits.path_of(kit, piece))
 		if own != null:
 			return own
 	return loaded(family + "/" + piece, path_of(piece, family))
@@ -95,7 +95,7 @@ static func key_of(found: Mesh) -> String:
 		if _cache[key] != found or key.begins_with(DRAWN_KEY) or key.begins_with(FILE_KEY):
 			continue
 		var owner: String = key.get_slice("/", 0)
-		if key.contains("/") and (FAMILIES.has(owner) or (WallKitRule.has(owner) and (WallKitRule.has_piece(owner, key.get_slice("/", 1)) or key.get_slice("/", 1).begins_with("pillar_")))):
+		if key.contains("/") and (FAMILIES.has(owner) or (WallKits.has(owner) and (WallKits.has_piece(owner, key.get_slice("/", 1)) or key.get_slice("/", 1).begins_with("pillar_")))):
 			return key
 		if other.is_empty():
 			other = key
@@ -105,29 +105,29 @@ const DRAWN_KEY: String = "side_"
 
 static func family_of(found: Mesh) -> String:
 	var owner: String = owner_of(found)
-	return WallKitRule.base(owner) if WallKitRule.has(owner) else owner
+	return WallKits.base(owner) if WallKits.has(owner) else owner
 
 static func kit_of(found: Mesh) -> String:
 	var owner: String = owner_of(found)
-	return owner if WallKitRule.has(owner) else ""
+	return owner if WallKits.has(owner) else ""
 
 static func pillar_parts(kit: String, key: String = "") -> Array[Mesh]:
-	return parts_loaded(kit, WallKitRule.pillar_parts(kit, key))
+	return parts_loaded(kit, WallKits.pillar_parts(kit, key))
 
 static func look_pillar_parts(look: String) -> Array[Mesh]:
-	return parts_loaded(look, WallKitRule.look_pillar_parts(look))
+	return parts_loaded(look, WallKits.look_pillar_parts(look))
 
 static func parts_loaded(owner: String, paths: PackedStringArray) -> Array[Mesh]:
 	var found: Array[Mesh] = []
 	for index: int in range(paths.size()):
-		var part: Mesh = loaded("%s/pillar_%s/%s" % [owner, WallKitRule.PILLAR_PARTS[index], paths[index].get_file()], paths[index])
+		var part: Mesh = loaded("%s/pillar_%s/%s" % [owner, WallKits.PILLAR_PARTS[index], paths[index].get_file()], paths[index])
 		if part == null:
 			return []
 		found.append(part)
 	return found
 
 static func course(kit: String, piece: String) -> Mesh:
-	var path: String = WallKitRule.course_of(kit, piece)
+	var path: String = WallKits.course_of(kit, piece)
 	return null if path.is_empty() else loaded("%s/%s_course/%s" % [kit, piece, path.get_file()], path)
 
 static func pillar_stack(parts: Array[Mesh], height: float) -> Array:
@@ -219,7 +219,7 @@ static func doorway_mesh(source: Dictionary) -> Mesh:
 	var file: String = str(source.get("file", ""))
 	var piece: String = str(source.get("piece", ""))
 	var family: String = str(source.get("family", DEFAULT_FAMILY))
-	if kit.is_empty() or file.is_empty() or WallKitRule.base(kit) != family or "res://assets/%s.glb" % file == WallKitRule.path_of(kit, piece):
+	if kit.is_empty() or file.is_empty() or WallKits.base(kit) != family or "res://assets/%s.glb" % file == WallKits.path_of(kit, piece):
 		return mesh(piece, family, kit)
 	var varied: Mesh = loaded("%s/%s/%s" % [kit, piece, file.trim_prefix("wallkits/")], "res://assets/%s.glb" % file)
 	return varied if varied != null else mesh(piece, family, kit)
@@ -231,7 +231,7 @@ static func way_source(doorway: Dictionary) -> Dictionary:
 		return {}
 	var kit: String = str(doorway.get("kit", ""))
 	if not kit.is_empty():
-		return {"piece": piece, "family": WallKitRule.base(kit), "kit": kit, "file": file}
+		return {"piece": piece, "family": WallKits.base(kit), "kit": kit, "file": file}
 	if file.begins_with("look/"):
 		return {"piece": piece, "family": str(doorway.get("family", "")), "kit": ""}
 	for pack_family: String in FAMILIES:
@@ -296,7 +296,7 @@ const LEAF_HEIGHT: float = 3.6
 const LEAF_THICKNESS: float = 0.8
 
 static func kit_leaf(kit: String, name: String = "") -> Mesh:
-	var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, name)
+	var own: WallKits.Leaf = WallKits.leaf_of(kit, name)
 	return loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 
 static func leaf_fit(door: Mesh, size: Vector2, thickness: float) -> Transform3D:

@@ -12,7 +12,7 @@ extends RefCounted
 ## Corners: a row along a north or south side runs the whole side; one along a west or east side stops a wall's
 ## thickness short of each corner, so two rows meeting at a corner neither overlap nor leave a gap.
 
-## Side kind, or side kind and make ("parapet_elven"), -> {file under assets/wallkits (WallKitRule.ROOT), thick: its depth
+## Side kind, or side kind and make ("parapet_elven"), -> {file under assets/wallkits (WallKits.ROOT), thick: its depth
 ## across the side in units}. The parapet of Men (Fornost) and of the Elves (the Grey Havens, MapPresentation.
 ## parapet_make(), the user 2026-10-15), the elven low garden wall, and the turf crest of Caras Galadhon's green earth
 ## wall (earth_wall, MapPresentation.earth_wall_top(), 2026-10-15).
@@ -55,7 +55,7 @@ static func mesh(style: String) -> Mesh:
 	var spec: Dictionary = PIECES[style]
 	if spec.has("path"):
 		return CaveKit.loaded("low_wall_run/" + style, str(spec["path"]))
-	return CaveKit.loaded("low_wall_run/" + style, WallKitRule.ROOT % str(spec["file"]))
+	return CaveKit.loaded("low_wall_run/" + style, WallKits.ROOT % str(spec["file"]))
 
 ## The row of pieces of side kind `style` along side `side` (`plane` its middle) into `surface`, `lift` the shell's;
 ## `height` the hand's (side_kinds' numeric `height`: the Roof of Elostirion's, low enough to be seen over), the
@@ -78,7 +78,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	var unit: float = float(spec.get("length", native.x))
 	var spans: Array[Vector2] = [Vector2(-half, half)]
 	var material: ShaderMaterial = WallPieces.material(BakedRooms.TIMBER, view.kit_tint, view.kit_saturation) \
-		if bool(spec.get("built", false)) else Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKitRule.OWN_COLOUR, 1.0)
+		if bool(spec.get("built", false)) else Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKits.OWN_COLOUR, 1.0)
 	for span: Vector2 in spans:
 		if span.y - span.x < 0.5:
 			continue

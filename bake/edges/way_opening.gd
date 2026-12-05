@@ -54,7 +54,7 @@ static func leaf_models() -> Dictionary:
 	var doc: Variant = JsonFile.fixed(TABLE)
 	return (doc as Dictionary).get("leaves", {}) if doc is Dictionary else {}
 
-static func model_name(leaf: WallKitRule.Leaf) -> String:
+static func model_name(leaf: WallKits.Leaf) -> String:
 	return leaf.path.trim_prefix("res://assets/").trim_suffix(".glb")
 
 static func model_fits(file: String, pair: bool, may_pair: bool, opening: Dictionary) -> bool:
@@ -80,7 +80,7 @@ static func fitted_leaf(kind: String, opening: Dictionary, owns: Array) -> Dicti
 		return got
 	var own: bool = not owns.is_empty()
 	for leaf: Variant in owns:
-		own = own and leaf != null and model_fits(model_name(leaf), (leaf as WallKitRule.Leaf).pair, true, opening)
+		own = own and leaf != null and model_fits(model_name(leaf), (leaf as WallKits.Leaf).pair, true, opening)
 	if kind == ARCHED_LEAF:
 		if own:
 			return {"kind": kind, "own": true, "why": ""}
@@ -90,7 +90,7 @@ static func fitted_leaf(kind: String, opening: Dictionary, owns: Array) -> Dicti
 	if kind in BARS:
 		return {"kind": kind, "own": false, "why": ""} if arch else {"kind": "plank", "own": false, "why": "arched bars in a %s opening: a plank (no square bars model)" % opening.get("shape", "cut")}
 	if kind == "timber_gate":
-		var gate: WallKitRule.Leaf = WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF)
+		var gate: WallKits.Leaf = WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF)
 		if arch:
 			return {"kind": ARCHED_LEAF, "own": own, "why": "a square gate in an arch: an arched leaf"}
 		if gate != null and not model_fits(model_name(gate), gate.pair, true, opening):

@@ -34,7 +34,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.rooms.has(entrance) else {}
 	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
 	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
-	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain)))
+	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else CaveKit.DEFAULT_FAMILY
 	# Who built the town: the street's own builders (PlacePeople, as MapRoomView reads a room's), else the town's (town_culture()):
 	# Rivendell's residency street names nobody in several rooms, and its houses are elven all the same.
 	var culture: String = PlacePeople.kit_culture(catalogue, front) if catalogue.rooms.has(front) else ""
@@ -86,9 +86,9 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 			node.position = plane + tangent * float(segment["offset"])
 			node.rotation = Vector3(0.0, CaveKit.facing(normal), 0.0)
 			node.scale = Vector3(float(segment["scale"]), 1.0, CaveKit.FACE_DEPTH)
-			var own: bool = WallKitRule.own_colour(CaveKit.kit_of(mesh))
+			var own: bool = WallKits.own_colour(CaveKit.kit_of(mesh))
 			node.material_override = Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D,
-				WallKitRule.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
+				WallKits.tint_of(CaveKit.kit_of(mesh)) if own else tint, 1.0 if own else saturation)
 			node.set_meta("opaque_material", node.material_override)
 			house.add_child(node)
 	# Without the pack: the closed building's plain walls, as a vacated cell's (MapWindow.build_mass()).

@@ -27,14 +27,14 @@ static func _is_indoor_body(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 static func cave_masonry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, across: Variant = null,
 		layout: MapLayout = null) -> String:
 	if in_rock(catalogue, overlay, id):
-		return str(overlay.resolve(catalogue, id).get("masonry", CaveRule.DEFAULT_FAMILY))
+		return str(overlay.resolve(catalogue, id).get("masonry", WallKits.DEFAULT_FAMILY))
 	if natural_city(catalogue, id):
-		return CaveRule.DEFAULT_FAMILY
+		return WallKits.DEFAULT_FAMILY
 	for neighbor: String in (across if across is Array else on(catalogue, layout).beside(id, side)):
 		if in_rock(catalogue, overlay, neighbor):
-			return str(overlay.resolve(catalogue, neighbor).get("masonry", CaveRule.DEFAULT_FAMILY))
+			return str(overlay.resolve(catalogue, neighbor).get("masonry", WallKits.DEFAULT_FAMILY))
 		if natural_city(catalogue, neighbor):
-			return CaveRule.DEFAULT_FAMILY
+			return WallKits.DEFAULT_FAMILY
 	return ""
 
 static func in_rock(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:

@@ -1003,7 +1003,7 @@ static func elven_piece(view: RoomObjectView, piece: String, at: Vector3, turn: 
 	for mesh: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in range(mesh.mesh.get_surface_count()):
 			mesh.set_surface_override_material(surface, Palette.shade(mesh.mesh.surface_get_material(surface) as StandardMaterial3D,
-				WallKitRule.tint_of("elven"), 1.0))
+				WallKits.tint_of("elven"), 1.0))
 	view.add_child(node)
 	return true
 

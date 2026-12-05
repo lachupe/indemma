@@ -31,7 +31,7 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 		layout.rules_dropped = rules.dropped
 		layout.rules_source = rules.source
 	var names: Dictionary[String, bool] = {}
-	for id: StringName in derived:
+	for id: StringName in layout.derived:
 		names[str(id)] = true
 	for key: Variant in section:
 		if section[key] is Dictionary:

@@ -25,7 +25,7 @@ func run() -> void:
 	check_vocabulary()
 	check_rules()
 	check_streets()
-	if not CaveRule.available("worked") or not CaveRule.available("natural"):
+	if not WallKits.available("worked") or not WallKits.available("natural"):
 		print("Room materials smoke: the cave or dungeon kit is not installed; the walls were not checked")
 	else:
 		check_pieces()
@@ -226,14 +226,14 @@ func check_streets() -> void:
 	overlay.set_room_entry("46", entry({"floor": "broken", "how": {"floor": "desc"}}))
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	var paving: String = str(GroundModel.COLOURS["CITY"])
+	var paving: String = str(GroundKinds.COLOURS["CITY"])
 	var floors_before: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})   # the bake's record of the words' floors (bake/room_floors.py)
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
 		"43": ["", "", "", 0], "44": ["sand", "112233", "gravel", 8], "45": ["", "", "", 0], "46": ["broken", "", "", 9],
 		"47": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2]}
 	# How the grounds round each lay it (GroundEdges.blend_kind(), FIX.116 (c)): earth and sand as themselves, not paving.
-	var blends: Dictionary = {"40": GroundEdges.BARE_EARTH, "41": GroundEdges.PAVING, "42": GroundEdges.PAVING, "43": GroundEdges.PAVING,
-		"44": GroundEdges.BARE_SAND, "46": GroundEdges.PAVING, "47": GroundEdges.BARE_EARTH}
+	var blends: Dictionary = {"40": GroundKinds.BARE_EARTH, "41": GroundKinds.PAVING, "42": GroundKinds.PAVING, "43": GroundKinds.PAVING,
+		"44": GroundKinds.BARE_SAND, "46": GroundKinds.PAVING, "47": GroundKinds.BARE_EARTH}
 	for id: String in wanted:
 		var row: Array = wanted[id]
 		var patch: Dictionary = overlay.resolve(map, id)
@@ -243,7 +243,7 @@ func check_streets() -> void:
 				patch.get("ground_color", ""), patch.get("road_style", "")])
 		# The distant map's tile and the land's paint take the same colour (GroundModel.room_ground()).
 		var tile: Array = GroundModel.room_ground(map, overlay.data, id)
-		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundModel.COLOURS["FIELD"]))
+		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundKinds.COLOURS["FIELD"]))
 		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
 		var view := MapRoomView.new()
 		root.add_child(view)

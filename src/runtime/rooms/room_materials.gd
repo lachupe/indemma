@@ -107,8 +107,8 @@ static func dress_floor(view: MapRoomView) -> bool:
 	if material == null:
 		return false
 	var kind: int = kind_of_floor(floor)
-	if int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["UNDERWATER"]:
-		material.set_shader_parameter("terrain_type", GroundEdges.TYPES["CITY"])
+	if int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["UNDERWATER"]:
+		material.set_shader_parameter("terrain_type", GroundKinds.TYPES["CITY"])
 	material.set_shader_parameter("floor_kind", kind)
 	view.set_meta("floor_kind", kind)
 	return true
@@ -122,7 +122,7 @@ static func dress_culture_floor(view: MapRoomView, catalogue: MapCatalogue, vari
 		return false
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["CITY"]:
+	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return false
 	# A floor the readings say is other than flags (planks, tiles, cobbles: dress_floor(), dress_street()) keeps its own.
 	var kind: Variant = material.get_shader_parameter("floor_kind")
@@ -157,7 +157,7 @@ static func dress_street(view: MapRoomView, floor: String) -> int:
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
-	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["CITY"]:
+	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
 		return 0
 	material.set_shader_parameter("floor_kind", kind)
 	view.set_meta("floor_kind", kind)
@@ -215,7 +215,7 @@ static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				var bare: bool = false
 				if not inward and nobody and own.has(WEARS):
 					materials = {WEARS: WallKitRule.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
-					bare = WallKitRule.bare_outside(str(own[WEARS]))
+					bare = WallKits.bare_outside(str(own[WEARS]))
 				dress_in_kit(wall, piece, WallKitRule.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
 			dress_piece(view, wall, piece, materials)
 
@@ -239,11 +239,11 @@ static func dress_in_kit(wall: MeshInstance3D, piece: String, kit: String, bare:
 	if kit.is_empty() or (CaveKit.kit_of(wall.mesh) == kit and not bare):
 		return
 	var family: String = CaveKit.family_of(wall.mesh)
-	if family != WallKitRule.base(kit):
+	if family != WallKits.base(kit):
 		return
 	# One of the kit's several files for the piece where it has them, by the wall's own seed (MapRoomView.vary_wall(),
-	# WallKitRule.variant()): the same from both rooms that build the side.
-	var built: Mesh = CaveKit.mesh(WallKitRule.PLAIN if bare and piece == "wall_detail" else piece, family, kit,
+	# WallKits.variant()): the same from both rooms that build the side.
+	var built: Mesh = CaveKit.mesh(WallKits.PLAIN if bare and piece == "wall_detail" else piece, family, kit,
 		"" if bare else WallPieceFacts.vary_key_of(wall))
 	if built == null or CaveKit.kit_of(built).is_empty():
 		return

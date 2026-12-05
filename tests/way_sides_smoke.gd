@@ -75,7 +75,7 @@ func run() -> void:
 	var per_face: Dictionary = own.get("per_face", {}) if own.get("per_face") is Dictionary else {}
 	check(per_face.size() == 2 and not own.has("model"), "A kit leaf's model is written for each face it may hang on: %s" % [own])
 	for f: String in per_face:
-		check(per_face[f].get("model") is Dictionary and str(per_face[f]["model"]["file"]) == WallKitRule.leaf_of("dwarven", "").path,
+		check(per_face[f].get("model") is Dictionary and str(per_face[f]["model"]["file"]) == WallKits.leaf_of("dwarven", "").path,
 			"A kit leaf carries the kit's own model on face %s: %s" % [f, per_face[f]])
 	var seated: Dictionary = WaySides.row(layout, fitting).duplicate(true)
 	seated["leaf"]["hinge"] = "b"
@@ -108,12 +108,12 @@ func run() -> void:
 	portal["way_kind"] = "portal"
 	portal["portal"] = {"entrance_model": "res://x.glb", "space": "space:x", "leaf": "stone"}
 	check(WaySides.row(layout, portal)["drawer"] == "model:space:x", "An entrance model draws its way: one drawer")
-	# Caves, 2026-12-03: a kit doorway that carries its own doors (DoorArch's mesh swap: WallKitRule.hangs_leaf() false) is its model's to draw
-	for kit: Variant in WallKitRule.KITS:
+	# Caves, 2026-12-03: a kit doorway that carries its own doors (DoorArch's mesh swap: WallKits.hangs_leaf() false) is its model's to draw
+	for kit: Variant in WallKits.KITS:
 		var walled: Dictionary = secret.duplicate(true)
 		walled["doorway"] = {"piece": "gate", "kit": str(kit), "file": "wallkits/%s/gate" % kit}
 		var drawn_by: String = str(WaySides.row(layout, walled)["drawer"])
-		check((drawn_by == "model:kit:" + str(kit)) == (not WallKitRule.hangs_leaf(str(kit))), "%s: its doorway's model draws only where no leaf hangs in it: %s" % [kit, drawn_by])
+		check((drawn_by == "model:kit:" + str(kit)) == (not WallKits.hangs_leaf(str(kit))), "%s: its doorway's model draws only where no leaf hangs in it: %s" % [kit, drawn_by])
 	var dwarven: Dictionary = secret.duplicate(true)
 	dwarven["doorway"] = {"piece": "gate", "kit": "dwarven", "file": "wallkits/dwarven/gate"}
 	check(WaySides.row(layout, dwarven)["drawer"] == "way_object", "A kit doorway that hangs a leaf: WayObject's")
@@ -175,9 +175,9 @@ func leaf_form(leaf: Dictionary) -> String:
 	var file: String = ""
 	match kind:
 		"timber_gate":
-			file = WayOpening.model_name(WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF))
+			file = WayOpening.model_name(WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF))
 		"iron_gate", "portcullis":
-			file = WayOpening.model_name(WallKitRule.leaf_from(WallKitRule.IRON_GATE_LEAF))
+			file = WayOpening.model_name(WallKits.leaf_from(WallKits.IRON_GATE_LEAF))
 		WayOpening.ARCHED_LEAF:
 			var seat: Dictionary = (leaf.get("per_face", {}) as Dictionary).get(str(leaf.get("hinge", "a")), {})
 			var model: Dictionary = seat.get("model", {}) if seat.get("model") is Dictionary else {}
@@ -194,8 +194,8 @@ func door_form() -> void:
 	var arch: Dictionary = WayOpening.of("dungeonkit/gate")
 	var elven: Dictionary = WayOpening.of("wallkits/elven/gate")
 	var square: Dictionary = WayOpening.of("wallkits/timber/gate")
-	var dwarf: WallKitRule.Leaf = WallKitRule.leaf_of("dwarven")
-	var elf: WallKitRule.Leaf = WallKitRule.leaf_of("elven")
+	var dwarf: WallKits.Leaf = WallKits.leaf_of("dwarven")
+	var elf: WallKits.Leaf = WallKits.leaf_of("elven")
 	var cases: Array = [
 		["kit", arch, [dwarf, dwarf], "kit", false, "a square kit model in an arch: the plain arched leaf"],
 		["kit", elven, [elf, elf], "kit", true, "the elven arched pair in the elven arch: its own"],
@@ -220,7 +220,7 @@ func door_form() -> void:
 		check(got["kind"] == c[3] and bool(got["own"]) == c[4], "%s: %s (got %s)" % [c[0], c[5], got])
 	# FIX.922 slice 6b's "pair" line: no leaf leaves the one chooser as "pair" (WayObject drew it as two square blocks)
 	for opening: Dictionary in [arch, elven, square, WayOpening.of("wallkits/mannish/gate"), {}]:
-		for owns: Array in [[null], [elf, elf], [dwarf, dwarf], [WallKitRule.leaf_of("mannish"), null]]:
+		for owns: Array in [[null], [elf, elf], [dwarf, dwarf], [WallKits.leaf_of("mannish"), null]]:
 			var chosen: Dictionary = WayOpening.fitted_leaf(WayOpening.PAIR_LEAF, opening, owns)
 			check(str(chosen["kind"]) != WayOpening.PAIR_LEAF, "A pair leaf is chosen as a kit leaf or a board in %s, never drawn as two blocks: %s" % [opening, chosen])
 	check(WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, arch), "The plain leaf keeps its shape in the packs' arch")

@@ -11,9 +11,9 @@ const META: StringName = &"door_arch"
 var clear: Vector3 = Vector3.ZERO
 ## The kit whose own leaf hangs here, or "".
 var leaf_kit: String = ""
-## False where the kit's doorway carries its own doors (WallKitRule.hangs_leaf()).
+## False where the kit's doorway carries its own doors (WallKits.hangs_leaf()).
 var hangs_leaf: bool = true
-## Whether the kit's leaf is of stone (WallKitRule.stone_leaf()).
+## Whether the kit's leaf is of stone (WallKits.stone_leaf()).
 var stone_leaf: bool = false
 ## Records a doorway's facts on `piece` (one record, replacing any) and returns it: `file` the piece's file (the edge's doorway file,
 ## KitFace.doorway()), whose opening is measured (WayOpening).
@@ -21,8 +21,8 @@ static func attach(piece: Node, kit: String, file: String) -> DoorArch:
 	var arch := DoorArch.new()
 	arch.clear = WayOpening.clear(file)
 	arch.leaf_kit = kit
-	arch.hangs_leaf = WallKitRule.hangs_leaf(kit)
-	arch.stone_leaf = WallKitRule.stone_leaf(kit)
+	arch.hangs_leaf = WallKits.hangs_leaf(kit)
+	arch.stone_leaf = WallKits.stone_leaf(kit)
 	piece.set_meta(META, arch)
 	return arch
 

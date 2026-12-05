@@ -18,7 +18,7 @@ const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
 const COURSE_WET: Array[int] = [4, 5, 6]
 const FOUR_FALSE: Array = [false, false, false, false]
 const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
-const PLAIN: Dictionary = {"look": {}, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
+const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "floor_terrain": "FIELD", "natural_terrain": "", "indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
 	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
 	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
 	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "water_kind": "",

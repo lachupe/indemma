@@ -42,7 +42,7 @@ func run() -> void:
 	# those belongs facing the room. The carved side is at local -Z, so local +Z is what
 	# must point out of the boundary; rotated the other way the walls come out carved on the
 	# outside and blank everywhere anyone stands.
-	if CaveRule.available():
+	if WallKits.available():
 		var wall: Mesh = CaveKit.mesh("wall")
 		var span: AABB = wall.get_aabb()
 		check(span.position.z < -0.1 and span.end.z <= 0.01, "The rock reaches away along local -Z")

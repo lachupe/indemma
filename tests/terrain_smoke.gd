@@ -94,7 +94,7 @@ func check_ground_edges() -> void:
 	var across: int = [3, 1, 5, 7][side]
 	var cells: PackedColorArray = GroundEdges.cell_grounds(app.catalogue, app.overlay, field)
 	var wood_colour: Color = GroundEdges.ground_colour(app.catalogue, app.overlay, wood)
-	check(cells.size() == 9 and is_equal_approx(cells[across].a, float(GroundEdges.TYPES["FOREST"] + 1)),
+	check(cells.size() == 9 and is_equal_approx(cells[across].a, float(GroundKinds.TYPES["FOREST"] + 1)),
 		"The field is told the wood's ground across its side: %s" % str(cells))
 	check(cells.size() == 9 and Color(cells[across], 1.0).is_equal_approx(Color(wood_colour, 1.0)),
 		"in the colour the wood lays it in")
@@ -138,14 +138,14 @@ func check_wet_ground() -> void:
 			print("wet ground: the Rushock Bog is not on this map; not checked")
 			return
 	var bog: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "2397")
-	check(bog.size() == 9 and is_equal_approx(bog[4].a, float(GroundEdges.TYPES["SHALLOW"] + 1) + 0.4 * GroundEdges.marshiness(catalogue, "2397")),
+	check(bog.size() == 9 and is_equal_approx(bog[4].a, float(GroundKinds.TYPES["SHALLOW"] + 1) + 0.4 * GroundEdges.marshiness(catalogue, "2397")),
 		"The bog is told its own ground as shallows with its marsh share: %s" % str(bog))
-	check(bog.size() == 9 and int(bog[1].a + 0.5) - 1 == GroundEdges.TYPES["WATER"], "and the Water across its north side")
+	check(bog.size() == 9 and int(bog[1].a + 0.5) - 1 == GroundKinds.TYPES["WATER"], "and the Water across its north side")
 	var river: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "2398")
 	var kinds: Array[int] = []
 	for cell: Color in river:
 		kinds.append(int(cell.a + 0.5) - 1 if cell.a >= 0.5 else -1)
-	check(kinds.size() == 9 and kinds[1] == int(GroundEdges.TYPES.get("FIELD", 0)) and kinds[7] == GroundEdges.TYPES["SHALLOW"],
+	check(kinds.size() == 9 and kinds[1] == int(GroundKinds.TYPES.get("FIELD", 0)) and kinds[7] == GroundKinds.TYPES["SHALLOW"],
 		"The Water blends into the field and the bog along its banks: %s" % str(kinds))
 	check(MapTerrain.water_round(river) and MapTerrain.water_round(bog), "and both know there is open water round them")
 	check(GroundEdges.cell_grounds(catalogue, app.overlay, "18129").is_empty(),
@@ -255,7 +255,7 @@ func check_under_bridge() -> void:
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			return
 	check(LayoutLand.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
-	var water_kind: int = GroundEdges.TYPES["WATER"]
+	var water_kind: int = GroundKinds.TYPES["WATER"]
 	var bend: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "4989")
 	var shallows: PackedColorArray = GroundEdges.cell_grounds(catalogue, app.overlay, "5002")
 	check(bend.size() == 9 and int(bend[7].a + 0.5) - 1 == water_kind, "The bend north of the bridge is told the river's water under the deck, not the deck's ground")
@@ -330,7 +330,7 @@ func check_river_banks() -> void:
 		for side: int in range(4):
 			var across: Color = cells[[3, 1, 5, 7][side]]
 			var kind: int = int(across.a + 0.5) - 1
-			if across.a < 0.5 or kind in GroundEdges.WATER_TYPES:
+			if across.a < 0.5 or kind in GroundKinds.WATER_TYPES:
 				continue
 			var other: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
 			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not MapElevation.whole_cells(layout, other):
@@ -344,7 +344,7 @@ func check_river_banks() -> void:
 				expected = Color(colour.r, colour.g, colour.b, float(int(own[0]) + 1) + float(own[2]) * 0.4)
 			if not across.is_equal_approx(expected) or kind != GroundEdges.ground_type(catalogue, other):
 				ground_wrong.append("%s/%s %s: %s against %s" % [id, Grid.SIDES[side], other, str(across), str(expected)])
-			if kind == GroundEdges.TYPES["SHALLOW"]:
+			if kind == GroundKinds.TYPES["SHALLOW"]:
 				var edges: Vector4 = MapPresentation.water_edges(catalogue, other)
 				var kinds: Vector4 = MapPresentation.water_kinds(catalogue, other)
 				if edges[facing] < 0.5 or kinds[facing] < 1.5:
@@ -405,8 +405,8 @@ func check_river_banks() -> void:
 				var theirs: String = LayoutLand.facing_in(layout, next, layout.beside(next, side))
 				var land_here: Color = nines[id][[3, 1, 5, 7][side]]
 				var land_there: Color = nines[next][[3, 1, 5, 7][side]]
-				if land_here.a < 0.5 or land_there.a < 0.5 or int(land_here.a + 0.5) - 1 in GroundEdges.WATER_TYPES \
-						or int(land_there.a + 0.5) - 1 in GroundEdges.WATER_TYPES:
+				if land_here.a < 0.5 or land_there.a < 0.5 or int(land_here.a + 0.5) - 1 in GroundKinds.WATER_TYPES \
+						or int(land_there.a + 0.5) - 1 in GroundKinds.WATER_TYPES:
 					continue
 				if mine.is_empty() or theirs.is_empty() or not theirs in layout.beside(mine, step) \
 						or not MapElevation.continuous(catalogue, mine, step, theirs) \
@@ -435,17 +435,17 @@ func check_river_banks() -> void:
 	print("river banks: %d corners held, %d left out at a bridge's deck over water, %d at a room of a space, worst %.3f" % [pairs, channel_corners, spaced_corners, corner_worst])
 	if catalogue.rooms.has("5003") and catalogue.rooms.has("5002"):
 		var bend: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, "5003")
-		check(bend.size() == 9 and int(bend[1].a + 0.5) - 1 == GroundEdges.TYPES["SHALLOW"] and MapPresentation.water_edges(catalogue, "5002").w > 0.5,
+		check(bend.size() == 9 and int(bend[1].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"] and MapPresentation.water_edges(catalogue, "5002").w > 0.5,
 			"The bend south of the ford draws the ford's shallows as its bank, whose channel reaches it")
 	if catalogue.rooms.has("270") and catalogue.rooms.has("710"):
 		var profile: Dictionary = profiles.get("270", {})
 		pass
 	if catalogue.rooms.has("765") and LayoutLand.under_bridge(layout, "765") == "184":
-		check(GroundEdges.ground_type(catalogue, "765") == GroundEdges.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
+		check(GroundEdges.ground_type(catalogue, "765") == GroundKinds.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
 		for river: String in ["284", "285"]:
 			var nine: PackedColorArray = GroundEdges.cell_grounds(catalogue, overlay, river)
 			var towards: int = 5 if river == "284" else 3
-			check(nine.size() == 9 and int(nine[towards].a + 0.5) - 1 == GroundEdges.TYPES["SHALLOW"],
+			check(nine.size() == 9 and int(nine[towards].a + 0.5) - 1 == GroundKinds.TYPES["SHALLOW"],
 				"and the Nan Duin at %s draws it so, running on into its channel" % river)
 	var standing: Array = []
 	for id: String in catalogue.rooms:
@@ -618,7 +618,7 @@ func check_review_terrain() -> void:
 func course_mirror(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Array[String]:
 	var found: Dictionary[String, Vector4] = {}
 	for id: Variant in ids:
-		if GroundEdges.ground_type(map, str(id)) in GroundEdges.WATER_TYPES and MapElevation.by_cell(map.layout, str(id)):
+		if GroundEdges.ground_type(map, str(id)) in GroundKinds.WATER_TYPES and MapElevation.by_cell(map.layout, str(id)):
 			found[str(id)] = MapTerrain.course_sides(map, overlay, str(id))
 	var broken: Array[String] = []
 	for id: String in found:
@@ -637,7 +637,7 @@ func check_courses() -> void:
 	var courses: int = 0
 	var started: int = Time.get_ticks_usec()
 	for id: String in catalogue.rooms:
-		if layout.frame_of(id) == MapLayout.WORLD and GroundEdges.ground_type(catalogue, id) in GroundEdges.WATER_TYPES:
+		if layout.frame_of(id) == MapLayout.WORLD and GroundEdges.ground_type(catalogue, id) in GroundKinds.WATER_TYPES:
 			ids.append(id)
 			if MapTerrain.course_sides(catalogue, app.overlay, id) != Vector4.ZERO:
 				courses += 1
@@ -1319,13 +1319,13 @@ func check_rect_mask() -> void:
 	check(terrain.mark_rect(foot, Rect2(0.5, 0.5, 2.0, 2.0), {}, WorldTerrain.FOOTPRINT_MARK) == 4 * t * t
 		and foot.count(WorldTerrain.FOOTPRINT_MARK) == 4 * t * t and foot.count(255) == 0, "A blending footprint's hole is marked apart")
 	var sides := Vector4(1.0, 1.0, 0.0, 0.0)
-	check(is_equal_approx(GroundEdges.from_land(sides, Vector2(-8.0, 0.0)), 0.0) and is_equal_approx(GroundEdges.from_land(sides, Vector2(0.0, 0.0)), 8.0)
-		and is_equal_approx(GroundEdges.from_land(sides, Vector2(4.0, 4.0)), 12.0),
+	check(is_equal_approx(GroundKinds.from_land(sides, Vector2(-8.0, 0.0)), 0.0) and is_equal_approx(GroundKinds.from_land(sides, Vector2(0.0, 0.0)), 8.0)
+		and is_equal_approx(GroundKinds.from_land(sides, Vector2(4.0, 4.0)), 12.0),
 		"A footprint's ground is as far from the land as from its nearest side the land lies across")
-	check(GroundEdges.from_land(sides, Vector2(-6.0, -6.0)) < 0.0 and GroundEdges.from_land(sides, Vector2(-4.0, -7.0)) < 1.0,
+	check(GroundKinds.from_land(sides, Vector2(-6.0, -6.0)) < 0.0 and GroundKinds.from_land(sides, Vector2(-4.0, -7.0)) < 1.0,
 		"and round the corner between two such sides, nearer: the corner is rounded off, no square (%.2f, %.2f)" % [
-			GroundEdges.from_land(sides, Vector2(-6.0, -6.0)), GroundEdges.from_land(sides, Vector2(-4.0, -7.0))])
-	check(is_equal_approx(GroundEdges.LAND_ROUND, 16.0 / t), "rounded by a texel of the mask, as the land rounds its hole")
+			GroundKinds.from_land(sides, Vector2(-6.0, -6.0)), GroundKinds.from_land(sides, Vector2(-4.0, -7.0))])
+	check(is_equal_approx(GroundKinds.LAND_ROUND, 16.0 / t), "rounded by a texel of the mask, as the land rounds its hole")
 	var own: float = terrain.height_under(layout.rect_of("1"))
 	var under: float = terrain.height_under(layout.rect_of("2"))
 	check(is_equal_approx(own, surface.height_at(0, 0)), "R2c: the land under a room of a cell is its cell's: %.2f" % own)

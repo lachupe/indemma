@@ -19,7 +19,7 @@ static func culture_of(area_patch: Variant) -> String:
 	return culture if WallKitRule.CULTURE_KITS.has(culture) else ""
 
 static func masonry_of(culture: String) -> String:
-	return WallKitRule.base(str(WallKitRule.CULTURE_KITS.get(culture, "")))
+	return WallKits.base(str(WallKitRule.CULTURE_KITS.get(culture, "")))
 
 static func verdict(culture: String, terrain: String, name: String, description: String, materials: Variant,
 		stated_masonry: String = "", builders: String = "") -> Dictionary:

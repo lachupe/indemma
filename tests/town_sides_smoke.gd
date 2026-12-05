@@ -232,7 +232,7 @@ func town_edge_checks() -> void:
 		== str(MapPresentation.door_entry(map, "117094", NORTH).get("door_name", "")), "A door no hand states keeps the map's name")
 	await show("117094")
 	var west: MapRoomView = app.window.view_of("117094")
-	var wooden: WallKitRule.Leaf = WallKitRule.look_leaf(MaterialRule.wall_look(overlay.resolve(map, "117094").get("materials")),
+	var wooden: WallKits.Leaf = WallKitRule.look_leaf(MaterialRule.wall_look(overlay.resolve(map, "117094").get("materials")),
 		MapPresentation.leaf_name(map, overlay, "117094", WEST, MapPresentation.door_entry(map, "117094", WEST)))
 	var hung: Array = west.find_children("DoorLeaf", "MeshInstance3D", true, false) if west != null else []
 	check(wooden != null and wooden.pair and wooden.path.ends_with("timber/gate-leaf.glb") and not hung.is_empty(),
@@ -254,7 +254,7 @@ func town_edge_checks() -> void:
 	await show("120219")
 	var east: MapRoomView = app.window.view_of("120219")
 	var kit: String = east.side_kits[EAST] if east != null and EAST < east.side_kits.size() else ""
-	var iron: WallKitRule.Leaf = WallKitRule.leaf_of(kit, MapPresentation.leaf_name(map, overlay, "120219", EAST, MapPresentation.door_entry(map, "120219", EAST)))
+	var iron: WallKits.Leaf = WallKits.leaf_of(kit, MapPresentation.leaf_name(map, overlay, "120219", EAST, MapPresentation.door_entry(map, "120219", EAST)))
 	check(kit == "mannish" and iron != null and iron.pair and iron.path.ends_with("mannish/gate-leaf-iron.glb"),
 		"The East Gate's side wears the mannish kit and hangs its iron pair (kit '%s', %s)" % [kit, iron.path if iron != null else "none"])
 	check(overlay.town_edge(map, "3896").is_empty() and str(MapPresentation.boundary(map, overlay, "117084", WEST)["kind"]) == "stone",

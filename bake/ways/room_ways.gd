@@ -285,8 +285,8 @@ static func wall_depths(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 		var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, null, true, layout)
 		var kind: String = str(boundary["kind"])
 		var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side, null, layout)
-		var kit: bool = (not family.is_empty() and kind != "none" and CaveRule.available(family)) \
-			or (kind == "stone" and CaveRule.available(masonry))
+		var kit: bool = (not family.is_empty() and kind != "none" and WallKits.available(family)) \
+			or (kind == "stone" and WallKits.available(masonry))
 		var depth: float = WayShape.WALL_OPEN
 		if aloft and not bool(boundary["door"]) and kind != "none":
 			depth = WayShape.WALL_CANOPY

@@ -606,7 +606,7 @@ static func arrange_along(group: Node3D, room: MapRoomView, catalogue: MapCatalo
 				and RoomSides.walled(room, side, open, room.doors.has(Grid.SIDES[side])):
 			var normal: Vector3 = room.normals[side]
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
-			var rough: bool = room.boundary_styles[side] != "stone" or not room.cave_sides[side].is_empty() or CaveRule.applies_to(room.terrain)
+			var rough: bool = room.boundary_styles[side] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 			var wide: bool = side < room.wide_sides.size() and room.wide_sides[side]
 			var longer: float = absf(tangent.dot(grow))
 			for offset: float in PropArrangement.along_side(each if longer <= 1.0 else roundi(each * longer), open, wide):
@@ -693,7 +693,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 		holder.set_meta("pillar_parts", parts)
 		stand_parts(holder, room, parts, parts[0].get_aabb().end.y + parts[1].get_aabb().end.y + parts[2].get_aabb().end.y)
 		return
-	if room.wall_kit.is_empty() or WallKitRule.base(room.wall_kit) != room.masonry or not WallKitRule.has_piece(room.wall_kit, "pillar"):
+	if room.wall_kit.is_empty() or WallKits.base(room.wall_kit) != room.masonry or not WallKits.has_piece(room.wall_kit, "pillar"):
 		return
 	var mesh: Mesh = CaveKit.mesh("pillar", room.masonry, room.wall_kit, OverlayKeys.stable_key(catalogue, room.id))
 	if mesh == null:
@@ -713,7 +713,7 @@ static func own_pillar(holder: Node3D, room: MapRoomView, catalogue: MapCatalogu
 
 ## The place's pillar in three parts (CaveKit.pillar_parts()): its wall kit's, or its walls' look's, or none.
 static func pillar_parts_of(room: MapRoomView, catalogue: MapCatalogue) -> Array[Mesh]:
-	if not room.wall_kit.is_empty() and WallKitRule.base(room.wall_kit) == room.masonry:
+	if not room.wall_kit.is_empty() and WallKits.base(room.wall_kit) == room.masonry:
 		var of_kit: Array[Mesh] = CaveKit.pillar_parts(room.wall_kit, OverlayKeys.stable_key(catalogue, room.id) if catalogue != null else "")
 		if not of_kit.is_empty():
 			return of_kit

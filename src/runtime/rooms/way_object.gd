@@ -420,8 +420,8 @@ func wall_family(view: MapRoomView) -> String:
 		return ""
 	var side: int = Grid.SIDES.find(direction())
 	var family: String = view.cave_sides[side] if side >= 0 and side < view.cave_sides.size() else ""
-	if family.is_empty() or not CaveRule.available(family):
-		family = view.masonry if CaveRule.available(view.masonry) else ""
+	if family.is_empty() or not WallKits.available(family):
+		family = view.masonry if WallKits.available(view.masonry) else ""
 	return family
 
 ## Hangs the door's name over the window, as the room's door entry on that side gives it (MapPresentation.door_label()), at the
@@ -475,8 +475,8 @@ func cover_node() -> Node3D:
 	if str(cover["of"]) == "wall":
 		var family: String = str(cover.get("family", ""))
 		if family.is_empty():
-			family = CaveRule.DEFAULT_FAMILY
-		if CaveRule.available(family):
+			family = WallKits.DEFAULT_FAMILY
+		if WallKits.available(family):
 			mesh = CaveKit.mesh("wall", family, str(cover.get("kit", "")))
 			# A kit whose wall is no whole wall (a ruin's broken stub) would leave the doorway showing beside it: the family's own plain
 			# wall stands for it (the old FaceCover.wall()).
@@ -551,8 +551,8 @@ func leaf_node() -> Node3D:
 		piece.position = Vector3(board.x * 0.5, 0.0, size.z * 0.5)
 		node.add_child(piece)
 	elif kind in ["iron_gate", "portcullis"] and WayLid.bars_leaf() != null:
-		# Bars: the barred leaf's model (WallKitRule.IRON_GATE_LEAF), stretched to the leaf.
-		var bars: WallKitRule.Leaf = WayLid.bars_leaf()
+		# Bars: the barred leaf's model (WallKits.IRON_GATE_LEAF), stretched to the leaf.
+		var bars: WallKits.Leaf = WayLid.bars_leaf()
 		var mesh_bars: Mesh = CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path)
 		var box_bars: AABB = mesh_bars.get_aabb()
 		var piece := MeshInstance3D.new()

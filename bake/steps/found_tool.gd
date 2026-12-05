@@ -642,12 +642,10 @@ func way_kinds() -> Dictionary:
 ## Step 2: the maze rooms, every room with a RANDOM exit (the user, 2026-10-01: the mist's definition).
 func maze_rooms() -> Array:
 	var result: Array = []
+	var rule: MazeRule = MazeRule.of(catalogue)
 	for id: String in catalogue.rooms:
-		var exits: Dictionary = catalogue.rooms[id].get("exits", {})
-		for direction: Variant in exits:
-			if exits[direction] is Dictionary and "RANDOM" in (exits[direction] as Dictionary).get("flags", []):
-				result.append(key(id))
-				break
+		if rule.is_maze(id):
+			result.append(key(id))
 	result.sort()
 	return result
 

@@ -210,12 +210,12 @@ static func arch_leaf(facts: Dictionary, made: String, called: String, secret: b
 	if made == "barred":
 		by["leaf"] = "a door of iron bars in the arch (look barred)"
 		return {"leaf": "iron_gate"}
-	if not WallKitRule.hangs_leaf(kit):
-		by["leaf"] = "the kit %s carries its own doors in its doorway: no leaf (WallKitRule.hangs_leaf())" % kit
+	if not WallKits.hangs_leaf(kit):
+		by["leaf"] = "the kit %s carries its own doors in its doorway: no leaf (WallKits.hangs_leaf())" % kit
 		return {"leaf": "none"}
-	var own: WallKitRule.Leaf = WallKitRule.leaf_of(kit, "" if secret else called)
+	var own: WallKits.Leaf = WallKits.leaf_of(kit, "" if secret else called)
 	if own != null:
-		by["leaf"] = "the kit %s's own leaf%s (WallKitRule.leaf_of())" % [kit, " pair" if own.pair else ""]
+		by["leaf"] = "the kit %s's own leaf%s (WallKits.leaf_of())" % [kit, " pair" if own.pair else ""]
 		return {"leaf": "pair" if own.pair else "kit", "kit": kit}
 	if not secret and WallKitRule.look_leaf(str(facts.get("wall_look", "")), called) != null:
 		by["leaf"] = "the %s walls' own gate (WallKitRule.look_leaf())" % str(facts.get("wall_look", ""))
@@ -380,7 +380,7 @@ static func material_of(facts: Dictionary, leaf: String, by: Dictionary) -> Stri
 	if leaf in ["slab", "kit", "pair"] and (str(kit.get("family", "")) == "natural" or str(door.get("family", "")) == "rock"):
 		by["material"] = "a leaf of the wall's natural rock (the face's kit family)"
 		return "rock"
-	if leaf == "slab" or (leaf in ["kit", "pair"] and (WallKitRule.stone_leaf(str(facts.get("face_kit", kit.get("kit", "")))) \
+	if leaf == "slab" or (leaf in ["kit", "pair"] and (WallKits.stone_leaf(str(facts.get("face_kit", kit.get("kit", "")))) \
 			or str(door.get("family", "")) == "wall")):
 		by["material"] = "a leaf of the wall's dressed stone"
 		return "stone"
@@ -818,14 +818,14 @@ static func arch_of(reading: Dictionary, culture: String, side_kit: String, grow
 		return {"kind": "growth", "kit": "", "bars": false}
 	if culture == "elven" or side_kit.begins_with("elven"):
 		return {"kind": "elven_open", "kit": "elven", "bars": bars}
-	var kit: String = side_kit if WallKitRule.has_piece(side_kit, "gate") and WallKitRule.base(side_kit) == "worked" else ""
+	var kit: String = side_kit if WallKits.has_piece(side_kit, "gate") and WallKits.base(side_kit) == "worked" else ""
 	return {"kind": "kit", "kit": kit, "bars": bars}
 
 const OPEN_SIDE_WORDS: Array[String] = ["open (?:to|onto|towards?|on|air|side|edge)", "rails?", "railings?", "balustrades?", "parapets?", "unwalled"]
 
 static func elven_open(facts: Dictionary) -> Dictionary:
 	var kit: String = str(facts.get("kit", ""))
-	if kit.is_empty() or not WallKitRule.has_piece(kit, "gate_open") or WallKitRule.base(kit) != str(facts.get("family", "")):
+	if kit.is_empty() or not WallKits.has_piece(kit, "gate_open") or WallKits.base(kit) != str(facts.get("family", "")):
 		return {}
 	if bool(facts.get("door", false)) or bool(facts.get("mouth", false)) or bool(facts.get("climbs", false)) or bool(facts.get("wide", false)):
 		return {}

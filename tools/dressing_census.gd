@@ -86,7 +86,7 @@ static func space_list(catalogue: MapCatalogue, overlay: MapOverlay, space: Stri
 		looks[look] = int(looks.get(look, 0)) + 1
 	return {"looks": looks, "rooms": rooms}
 
-## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundEdges.TYPES): never under natural walls.
+## The floor terrains laid as built paving (the ground shader's CITY and INDOORS type, GroundKinds.TYPES): never under natural walls.
 const BUILT_FLOORS: Array[String] = ["CITY", "INDOORS"]
 
 ## {area: {culture, rooms, complex, natural, own, kits, reasons, listed, mixed, other_share}} for every complex of `overlay` (the header).

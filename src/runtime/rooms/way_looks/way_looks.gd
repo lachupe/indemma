@@ -120,7 +120,7 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
 	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
-	var own: WallKitRule.Leaf = null
+	var own: WallKits.Leaf = null
 	var mesh: Mesh = null
 	match leaf:
 		"iron_gate", "portcullis":
@@ -128,12 +128,12 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 			if own != null:
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		"timber_gate":
-			own = WallKitRule.leaf_from(WallKitRule.TIMBER_GATE_LEAF)
+			own = WallKits.leaf_from(WallKits.TIMBER_GATE_LEAF)
 			if own != null and ResourceLoader.exists(own.path):
 				mesh = CaveKit.loaded("look/leaf/%s" % own.path.get_file(), own.path)
 		_:
 			# A secret's leaf is the kit's own plain one (no name's), else the leaf the row names.
-			own = WallKitRule.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
+			own = WallKits.leaf_of(kit, "") if secret and not kit.is_empty() else leaf_of_row(model)
 			mesh = CaveKit.loaded("%s/leaf/%s" % [kit, own.path.get_file()], own.path) if own != null else null
 	if own != null and mesh != null:
 		WayLid.hang_own_leaf(view, holder, turn, secret, clear, own, mesh)
@@ -145,11 +145,11 @@ static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, tur
 	return false
 
 ## The leaf a row's leaf.model names ({kit, file, size [w, h, d], pair}), null for none.
-static func leaf_of_row(model: Dictionary) -> WallKitRule.Leaf:
+static func leaf_of_row(model: Dictionary) -> WallKits.Leaf:
 	var size: Variant = model.get("size")
 	if str(model.get("file", "")).is_empty() or not size is Array or (size as Array).size() != 3:
 		return null
-	var own := WallKitRule.Leaf.new()
+	var own := WallKits.Leaf.new()
 	own.path = str(model["file"])
 	own.size = Vector3(float((size as Array)[0]), float((size as Array)[1]), float((size as Array)[2]))
 	own.pair = bool(model.get("pair", false))

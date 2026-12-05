@@ -23,7 +23,7 @@ func _initialize() -> void: call_deferred("run")
 func run() -> void:
 	check_rule()
 	check_layer()
-	if not CaveRule.available("worked"):
+	if not WallKits.available("worked"):
 		print("Tent walls smoke: the dungeon kit is not installed; the walls were not checked")
 	else:
 		check_pieces()

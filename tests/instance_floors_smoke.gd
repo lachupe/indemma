@@ -134,7 +134,7 @@ func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
 	var wrong: Array[String] = []
 	for id: String in catalogue.rooms:
 		var frame: StringName = layout.frame_of(id)
-		if frame == MapLayout.WORLD or not land.has(frame) or GroundEdges.ground_type(catalogue, id) < GroundEdges.TYPES["WATER"]:
+		if frame == MapLayout.WORLD or not land.has(frame) or GroundEdges.ground_type(catalogue, id) < GroundKinds.TYPES["WATER"]:
 			continue
 		water_rooms += 1
 		var rect: Rect2 = layout.rect_of(id)

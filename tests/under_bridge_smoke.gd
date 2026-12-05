@@ -175,7 +175,7 @@ func made_up_under() -> void:
 	check(on[3] and is_equal_approx(float(on[0]), expected), "On, the bridge's water lies at the river's level, %.2f: %.2f" % [expected, float(on[0])])
 	check(on[1] is Vector4 and (on[1] as Vector4)[0] == 1.0 and (on[1] as Vector4)[2] == 1.0 and (on[1] as Vector4)[1] == 0.0,
 		"On, it is the river's channel from A to B: %s" % [on[1]])
-	check(grounds.size() == 9 and int(grounds[4].a + 0.5) - 1 in GroundEdges.WATER_TYPES, "On, its own ground is the river's: %s" % [grounds])
+	check(grounds.size() == 9 and int(grounds[4].a + 0.5) - 1 in GroundKinds.WATER_TYPES, "On, its own ground is the river's: %s" % [grounds])
 	print("under_bridge: made-up A-bridge-B: off sheet %.2f, on sheet %.2f course %s" % [float(off[0]), float(on[0]), on[1]])
 
 func run() -> void:

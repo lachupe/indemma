@@ -4,25 +4,6 @@ extends RefCounted
 
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
-const TYPES: Dictionary = {"FOREST": 1, "BRUSH": 1, "HILLS": 0, "MOUNTAINS": 2, "TUNNEL": 2, "CAVERN": 2, "CITY": 3, "INDOORS": 3, "WATER": 4, "SHALLOW": 5, "RAPIDS": 6, "UNDERWATER": 7}
-
-const BLENDED_TYPES: Array[int] = [0, 1, 2, 4, 5, 6]
-const PAVING: int = 3
-const BARE_EARTH: int = 8
-const BARE_SAND: int = 9
-const STREET_KINDS: Array[int] = [PAVING, BARE_EARTH, BARE_SAND]
-const LAND_TYPES: Array[int] = [0, 1, 2]
-const WATER_TYPES: Array[int] = [TYPES["WATER"], TYPES["RAPIDS"]]
-
-const STRAIGHT: int = 0
-const GROUND: int = 1
-const LAND: int = 2
-const NONE: int = 0
-const ROOM: int = 1
-const FOOT: int = 2
-const OPEN: int = 3
-
-
 static func lies_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	return not layout.realised(id) and not RoomFacts.stands_aloft(catalogue, overlay, id) \
@@ -39,9 +20,9 @@ static func land_sides(catalogue: MapCatalogue, id: String, terrain_type: int, s
 static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, standing: bool, overlay: MapOverlay = null) -> Array:
 	var layout: MapLayout = catalogue.layout
 	var spans: Array = [[], [], [], []]
-	var city: bool = terrain_type == TYPES["CITY"] and catalogue.field(id, "terrain", "") == "CITY" and overlay != null
+	var city: bool = terrain_type == GroundKinds.TYPES["CITY"] and catalogue.field(id, "terrain", "") == "CITY" and overlay != null
 	if not layout.has_land() or not standing or layout.frame_of(id) != MapLayout.WORLD \
-			or not (terrain_type in BLENDED_TYPES or city) \
+			or not (terrain_type in GroundKinds.BLENDED_TYPES or city) \
 			or absf(layout.ground.raise_of(id)) > MapElevation.SAME \
 			or layout.deathtrap(id):
 		return spans
@@ -102,7 +83,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 				var local: float = (at - centre.x) / rect.size.x * Grid.SIZE if side % 2 == 1 \
 					else -(at - centre.y) / rect.size.y * Grid.SIZE
 				if absf(at - span.x) <= MapLayout.RECT_EPSILON or absf(at - span.y) <= MapLayout.RECT_EPSILON:
-					local = signf(local) * LAND_PAST
+					local = signf(local) * GroundKinds.LAND_PAST
 				ends.append(local)
 			(spans[side] as Array).append(Vector2(minf(ends[0], ends[1]), maxf(ends[0], ends[1])))
 	for corner: Vector2i in [Vector2i(-1, 1), Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, -1)]:
@@ -128,83 +109,15 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 	return spans
 
 
-const END_CLOSED: int = 0
-const END_JOINT: int = 1
-const END_HIP: int = 2
-const END_HOLLOW: int = 3
-const END_LAND: int = 4
-const END_MEETS: int = 5
-
 static func open_cell(layout: MapLayout, cell: Vector3i) -> bool:
 	return layout.rooms_at(MapLayout.WORLD, cell).is_empty() and not layout.covered(MapLayout.WORLD, cell) \
 		and is_nan(layout.footprint_level(cell)) and layout.ground.at_cell(cell) > 0.5
-
-const CORNER_POINTS: Array[Vector2] = [Vector2(-8.0, -8.0), Vector2(8.0, -8.0), Vector2(8.0, 8.0), Vector2(-8.0, 8.0)]
-
-const CORNER_WAYS: Array[Vector3i] = [Vector3i(-1, 1, 0), Vector3i(1, 1, 0), Vector3i(1, -1, 0), Vector3i(-1, -1, 0)]
-
-static func cliff_clear(sides: Vector4, spans: Array, local: Vector2, world: Vector2, radius: float, corners: Vector4 = Vector4.ZERO) -> bool:
-	var from_side: Array[float] = [local.x + 8.0, local.y + 8.0, 8.0 - local.x, 8.0 - local.y]
-	if corners != Vector4.ZERO:
-		for corner: int in range(4):
-			if corners[corner] > 0.5 and local.distance_to(CORNER_POINTS[corner]) < ReliefMaths.CLIFF_TOE.y + radius + CLIFF_KEEP:
-				return false
-	for side: int in range(4):
-		if sides[side] == 0.0 or (spans[side] as Array).is_empty():
-			continue
-		var stretch: Vector2 = spans[side][0]
-		var along: float = local.y if side % 2 == 0 else local.x
-		var away: float = Vector2(from_side[side], maxf(maxf(stretch.x - along, along - stretch.y), 0.0)).length()
-		var inside: float = minf(along - stretch.x, stretch.y - along)
-		var reach: float = ReliefMaths.cut_reach(world, inside)
-		if sides[side] < 0.0:
-			var on_line: Vector2 = world + Vector2(Grid.OFFSETS[side].x, -Grid.OFFSETS[side].y) * from_side[side]
-			reach = ReliefMaths.toe_reach(on_line, inside)
-		if away < reach + radius + CLIFF_KEEP:
-			return false
-	return true
-
-const CLIFF_KEEP: float = 0.4
-
-const CLIFF_SHORT: float = ReliefMaths.EDGE_WANDER
-
-static func span_covers(stretches: Array, at: float) -> bool:
-	for stretch: Vector2 in stretches:
-		if stretch.y - stretch.x > 0.001 and stretch.x <= at and at <= stretch.y:
-			return true
-	return false
 
 static func floor_spans(catalogue: MapCatalogue, overlay: MapOverlay, id: String, standing: bool) -> Array:
 	var spans: Array = land_spans(catalogue, id, ground_type(catalogue, id), standing, overlay).duplicate()
 	for _side: int in range(4):
 		spans.append([])
 	return spans
-
-static func floor_gap(spans: Array, local: Vector2, world: Vector2) -> float:
-	var nearest: float = INF
-	if spans.size() < 4:
-		return nearest
-	var from_side: Array[float] = [local.x + 8.0, local.y + 8.0, 8.0 - local.x, 8.0 - local.y]
-	var to_land: float = INF
-	for side: int in range(4):
-		var along: float = local.y if side % 2 == 0 else local.x
-		for stretch: Vector2 in spans[side]:
-			var past: float = maxf(maxf(stretch.x - along, along - stretch.y), 0.0)
-			to_land = minf(to_land, Vector2(from_side[side], past).length())
-	if to_land < ReliefMaths.EDGE_WANDER:
-		nearest = to_land - ReliefMaths.edge_reach(world)
-	elif to_land < INF:
-		nearest = to_land - ReliefMaths.EDGE_WANDER
-	for side: int in range(4, mini(8, spans.size())):
-		var along: float = local.y if side % 2 == 0 else local.x
-		for stretch: Vector2 in spans[side]:
-			var past: float = maxf(maxf(stretch.x - along, along - stretch.y), 0.0)
-			var away: float = Vector2(from_side[side - 4], past).length()
-			if away < ReliefMaths.CLIFF_WANDER:
-				nearest = minf(nearest, away - ReliefMaths.cut_reach(world, minf(along - stretch.x, stretch.y - along)))
-			else:
-				nearest = minf(nearest, away - ReliefMaths.CLIFF_WANDER)
-	return nearest
 
 static func open_city_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array[bool]:
 	var open: Array[bool] = [false, false, false, false]
@@ -236,9 +149,6 @@ static func open_land(layout: MapLayout, storey: int, at: Vector2) -> bool:
 	var cell: Vector3i = RectIndex.cell_at(at, storey)
 	return not layout.covered(MapLayout.WORLD, cell) and layout.ground.at_cell(cell) > 0.5
 
-const LAND_PAST: float = 100.0
-
-
 static func cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedColorArray:
 	if not BuildClock.on:
 		return _cell_grounds_body(catalogue, overlay, id)
@@ -253,7 +163,7 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 		return PackedColorArray()
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
-	var wet: bool = int(own[0]) in WATER_TYPES or int(own[0]) == TYPES["SHALLOW"]
+	var wet: bool = int(own[0]) in GroundKinds.WATER_TYPES or int(own[0]) == GroundKinds.TYPES["SHALLOW"]
 	var cells := PackedColorArray()
 	var other_ground: bool = false
 	var on_grid: bool = world_grid(layout, id)
@@ -271,7 +181,7 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 				var other: String = cell_room(layout, id, east, south)
 				ground = (foot_across(catalogue, overlay, id, layout.around_cell(id, east, -south)) if frame == MapLayout.WORLD else []) \
 					if other.is_empty() else blend_ground(catalogue, overlay, other)
-			if not ground.is_empty() and not same and (int(own[0]) in STREET_KINDS or int(ground[0]) in STREET_KINDS) \
+			if not ground.is_empty() and not same and (int(own[0]) in GroundKinds.STREET_KINDS or int(ground[0]) in GroundKinds.STREET_KINDS) \
 					and not paving_open(catalogue, overlay, id, east, south):
 				ground = []
 			if ground.is_empty():
@@ -280,7 +190,7 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 			var colour: Color = ground[1]
 			var kind: int = int(ground[0])
 			cells.append(Color(colour.r, colour.g, colour.b, float(kind + 1) + float(ground[2]) * 0.4))
-			if kind in WATER_TYPES and not wet:
+			if kind in GroundKinds.WATER_TYPES and not wet:
 				continue
 			if kind != int(own[0]) or not colour.is_equal_approx(own[1] as Color) or not is_equal_approx(float(ground[2]), float(own[2])):
 				other_ground = true
@@ -288,7 +198,7 @@ static func _cell_grounds_body(catalogue: MapCatalogue, overlay: MapOverlay, id:
 		var grounds: PackedColorArray = (ground_rects(catalogue, overlay, id).get("grounds", PackedColorArray()) as PackedColorArray)
 		for k: int in range(1, grounds.size()):
 			var kind: int = int(grounds[k].a + 0.5) - 1
-			if (not kind in WATER_TYPES or wet) and not grounds[k].is_equal_approx(grounds[0]):
+			if (not kind in GroundKinds.WATER_TYPES or wet) and not grounds[k].is_equal_approx(grounds[0]):
 				other_ground = true
 	return cells if other_ground else PackedColorArray()
 
@@ -308,9 +218,6 @@ static func cell_room(layout: MapLayout, id: String, east: int, south: int) -> S
 		return ""
 	return other
 
-const GROUND_RECTS: int = 16
-const GROUND_REACH: float = 0.45
-
 static func rect_grid(layout: MapLayout, id: String) -> bool:
 	var dims: Vector2 = layout.dims_of(id)
 	return dims.x <= 3.001 and dims.y <= 3.001 and not MapElevation.by_cell(layout, id)
@@ -325,7 +232,7 @@ static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	var frame: StringName = layout.frame_of(id)
 	var rect: Rect2 = layout.rect_of(id)
 	var centre: Vector2 = rect.get_center()
-	var area: Rect2 = rect.grow(GROUND_REACH)
+	var area: Rect2 = rect.grow(GroundKinds.GROUND_REACH)
 	var found: Array = []
 	var seen: Dictionary[String, bool] = {id: true}
 	for there: Vector3i in RectIndex.rect_cells(area, layout.storey_of(id)):
@@ -345,7 +252,7 @@ static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: Strin
 	found.push_front([0.0, rect, own])
 	var rects: Array[Vector4] = []
 	var grounds := PackedColorArray()
-	for entry: Array in found.slice(0, GROUND_RECTS):
+	for entry: Array in found.slice(0, GroundKinds.GROUND_RECTS):
 		var theirs: Rect2 = entry[1]
 		var ground: Array = entry[2]
 		rects.append(Vector4((theirs.position.x - centre.x) * Grid.SIZE, -(theirs.end.y - centre.y) * Grid.SIZE,
@@ -364,42 +271,42 @@ static func blend_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 	if id.is_empty():
 		return -1
 	var kind: int = ground_type(catalogue, id)
-	var street: bool = kind == PAVING and catalogue.field(id, "terrain", "") == "CITY" \
+	var street: bool = kind == GroundKinds.PAVING and catalogue.field(id, "terrain", "") == "CITY" \
 		and not MapPresentation.is_indoor(catalogue, overlay, id)
-	if not (kind in BLENDED_TYPES or street) or catalogue.layout.deathtrap(id) \
+	if not (kind in GroundKinds.BLENDED_TYPES or street) or catalogue.layout.deathtrap(id) \
 			or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN:
 		return -1
 	return street_kind(catalogue, overlay, id) if street else kind
 
 static func street_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> int:
 	if overlay == null:
-		return PAVING
+		return GroundKinds.PAVING
 	var areas: Variant = overlay.areas()
 	var rooms: Variant = overlay.rooms()
 	var own: Variant = (rooms as Dictionary).get(id) if rooms is Dictionary else null
 	var area: Variant = (areas as Dictionary).get(catalogue.field(id, "area", "")) if areas is Dictionary else null
 	match MaterialRule.street_floor(catalogue.field(id, "terrain", ""), area, own, PlacePeople.read_culture(catalogue, id)):
 		"earth":
-			return BARE_EARTH
+			return GroundKinds.BARE_EARTH
 		"sand":
-			return BARE_SAND
-	return PAVING
+			return GroundKinds.BARE_SAND
+	return GroundKinds.PAVING
 
 static func ground_type(catalogue: MapCatalogue, id: String) -> int:
-	var kind: int = int(TYPES.get(PlaceFloor.terrain_of(catalogue, id), 0))
-	if kind in LAND_TYPES and not LayoutLand.under_bridge(catalogue.layout, id).is_empty():
-		return TYPES["SHALLOW"]
+	var kind: int = int(GroundKinds.TYPES.get(PlaceFloor.terrain_of(catalogue, id), 0))
+	if kind in GroundKinds.LAND_TYPES and not LayoutLand.under_bridge(catalogue.layout, id).is_empty():
+		return GroundKinds.TYPES["SHALLOW"]
 	return kind
 
 static func ground_colour(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Color:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
-	var colour := Color(str(overlay.resolve(catalogue, id).get("ground_color", GroundModel.COLOURS.get(terrain, GroundModel.COLOUR_NONE))))
-	if terrain != "SHALLOW" and ground_type(catalogue, id) == TYPES["SHALLOW"]:
+	var colour := Color(str(overlay.resolve(catalogue, id).get("ground_color", GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))))
+	if terrain != "SHALLOW" and ground_type(catalogue, id) == GroundKinds.TYPES["SHALLOW"]:
 		var terrains: Dictionary = overlay.terrains()
 		var own: Dictionary = terrains.get(terrain, {})
-		if colour.is_equal_approx(Color(str(own.get("ground_color", GroundModel.COLOURS.get(terrain, GroundModel.COLOUR_NONE))))):
+		if colour.is_equal_approx(Color(str(own.get("ground_color", GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))))):
 			var shallows: Dictionary = terrains.get("SHALLOW", {})
-			colour = Color(str(shallows.get("ground_color", GroundModel.COLOURS.get("SHALLOW", GroundModel.COLOUR_NONE))))
+			colour = Color(str(shallows.get("ground_color", GroundKinds.COLOURS.get("SHALLOW", GroundKinds.COLOUR_NONE))))
 	return colour
 
 
@@ -409,19 +316,17 @@ static func stream_words() -> RegEx:
 static func pond_words() -> RegEx:
 	return WordLists.rx("ground_edges.POND_WORDS")
 
-const MARSH_UNBAKED: float = 0.2
-
 static func marshiness(catalogue: MapCatalogue, id: String) -> float:
 	if catalogue.field(id, "terrain", "") != "SHALLOW":
 		return 0.0
 	if not BakeFolder.story_on():
-		return MARSH_UNBAKED
+		return GroundKinds.MARSH_UNBAKED
 	var story: Variant = BakeFolder.heights_of()
 	if story is Dictionary:
 		var baked: Variant = (story as Dictionary).get("marshiness")
 		if baked is Dictionary and (baked as Dictionary).has(id):
 			return float((baked as Dictionary)[id])
-	return MARSH_UNBAKED
+	return GroundKinds.MARSH_UNBAKED
 
 static func world_grid(layout: MapLayout, id: String) -> bool:
 	var dims: Vector2 = layout.dims_of(id)
@@ -436,17 +341,16 @@ static func ground_room(layout: MapLayout, frame: StringName, cell: Vector3i) ->
 static func cuts_land(layout: MapLayout, space: StringName) -> bool:
 	return str(layout.space(space).get("footing", "")) == "cut"
 
-const CUT_FEET_META: StringName = &"cut_feet"
 static func cut_feet_near(layout: MapLayout, cell: Vector3i) -> Array[Rect2]:
 	var near: Array[Rect2] = []
-	if not layout.has_meta(CUT_FEET_META):
+	if not layout.has_meta(GroundKinds.CUT_FEET_META):
 		var feet: Array[Rect2] = []
 		for space: StringName in SpaceNesting.space_ids(layout):
 			if cuts_land(layout, space) and StringName(str(layout.space(space).get("parent", MapLayout.WORLD))) == MapLayout.WORLD:
 				feet.append(footprint_rect(layout, space))
-		layout.set_meta(CUT_FEET_META, feet)
+		layout.set_meta(GroundKinds.CUT_FEET_META, feet)
 	var around := Rect2(cell.x - 1.5, cell.y - 1.5, 3.0, 3.0)
-	for foot: Rect2 in layout.get_meta(CUT_FEET_META) as Array[Rect2]:
+	for foot: Rect2 in layout.get_meta(GroundKinds.CUT_FEET_META) as Array[Rect2]:
 		if foot.size != Vector2.ZERO and around.intersects(foot):
 			near.append(foot)
 	return near
@@ -476,20 +380,6 @@ static func land_sides_of(layout: MapLayout, cell: Vector3i, claimed: Dictionary
 		if open:
 			sides[side] = 1.0
 	return sides
-
-const LAND_ROUND: float = 8.0
-
-static func from_land(sides: Vector4, local: Vector2) -> float:
-	var from_side := Vector4(local.x + 8.0, local.y + 8.0, 8.0 - local.x, 8.0 - local.y)
-	var nearest: float = INF
-	for side: int in range(4):
-		if sides[side] > 0.5:
-			nearest = minf(nearest, from_side[side])
-	for corner: Vector2i in [Vector2i(0, 1), Vector2i(2, 1), Vector2i(2, 3), Vector2i(0, 3)]:
-		if sides[corner.x] > 0.5 and sides[corner.y] > 0.5 and from_side[corner.x] < LAND_ROUND and from_side[corner.y] < LAND_ROUND:
-			var inside: Vector2 = Vector2.ONE * LAND_ROUND - Vector2(from_side[corner.x], from_side[corner.y])
-			nearest = minf(nearest, LAND_ROUND - inside.length())
-	return nearest
 
 static func land_owns_foot(layout: MapLayout, space: StringName, cells: Array) -> bool:
 	if layout.ground == null or not layout.ground.owns_any() or layout.miniature_space(space) \
@@ -554,30 +444,30 @@ static func owner(catalogue: MapCatalogue, cell: Vector3i, memo: Dictionary = {}
 		if not on_land.has(key):
 			on_land[key] = stands_on_land(layout, key)
 		if not bool(on_land[key]) and not LayoutLand.ground_cells(layout, key, [cell]).is_empty():
-			return [FOOT, key]
+			return [GroundKinds.FOOT, key]
 	var room: String = ground_room(layout, MapLayout.WORLD, cell)
 	if not room.is_empty():
-		return [ROOM, room]
+		return [GroundKinds.ROOM, room]
 	if layout.has_land() and layout.ground.at_cell(cell) > 0.5:
-		return [OPEN, ""]
-	return [NONE, ""]
+		return [GroundKinds.OPEN, ""]
+	return [GroundKinds.NONE, ""]
 
 static func cell_ground(catalogue: MapCatalogue, overlay: MapOverlay, cell: Vector3i, memo: Dictionary = {}) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var here: Array = owner(catalogue, cell, memo)
 	var result: Dictionary = {"owner": here[0], "who": here[1], "kind": -1, "level": NAN}
 	match int(here[0]):
-		ROOM:
+		GroundKinds.ROOM:
 			var id: String = str(here[1])
 			result["level"] = layout.ground.room_floor(id)
 			if absf(layout.ground.raise_of(id)) <= MapElevation.SAME:
 				result["kind"] = blend_kind(catalogue, overlay, id)
-		FOOT:
+		GroundKinds.FOOT:
 			var space := StringName(str(here[1]))
 			var record: Dictionary = layout.space(space)
 			result["level"] = float(record.get("land", 0.0))
-			var kind: int = int(TYPES.get(ground_terrain(catalogue, record, str(layout.front_way(space).get("room", ""))), 0))
-			if blends_with_land(layout, space) and kind in BLENDED_TYPES:
+			var kind: int = int(GroundKinds.TYPES.get(ground_terrain(catalogue, record, str(layout.front_way(space).get("room", ""))), 0))
+			if blends_with_land(layout, space) and kind in GroundKinds.BLENDED_TYPES:
 				result["kind"] = kind
 	return result
 
@@ -586,50 +476,50 @@ static func join(catalogue: MapCatalogue, overlay: MapOverlay, cell: Vector3i, s
 	var across_cell: Vector3i = cell + Grid.OFFSETS[side]
 	var across: Array = owner(catalogue, across_cell, memo)
 	match int(here[0]):
-		ROOM:
+		GroundKinds.ROOM:
 			return room_join(catalogue, overlay, str(here[1]), cell, side, across, memo)
-		FOOT:
+		GroundKinds.FOOT:
 			return foot_join(catalogue, overlay, StringName(str(here[1])), cell, side, across, memo)
-		OPEN:
+		GroundKinds.OPEN:
 			match int(across[0]):
-				ROOM, FOOT:
+				GroundKinds.ROOM, GroundKinds.FOOT:
 					return join(catalogue, overlay, across_cell, (side + 2) % 4, memo)
-				OPEN:
-					return LAND
-	return STRAIGHT
+				GroundKinds.OPEN:
+					return GroundKinds.LAND
+	return GroundKinds.STRAIGHT
 
 static func room_join(catalogue: MapCatalogue, overlay: MapOverlay, id: String, cell: Vector3i, side: int, across: Array,
 		memo: Dictionary) -> int:
 	var layout: MapLayout = catalogue.layout
 	if RoomFacts.climb_side(layout, id) == side:
-		return STRAIGHT
-	if int(across[0]) == ROOM and str(across[1]) != id and RoomFacts.climb_side(layout, str(across[1])) == (side + 2) % 4:
-		return STRAIGHT
+		return GroundKinds.STRAIGHT
+	if int(across[0]) == GroundKinds.ROOM and str(across[1]) != id and RoomFacts.climb_side(layout, str(across[1])) == (side + 2) % 4:
+		return GroundKinds.STRAIGHT
 	match int(across[0]):
-		ROOM:
+		GroundKinds.ROOM:
 			var other: String = str(across[1])
 			if other == id:
-				return GROUND
+				return GroundKinds.GROUND
 			var there: Array = layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side])
 			if not other.is_empty() and not layout.water(other) and not LayoutLand.under_bridge(layout, other).is_empty() \
 					and LayoutLand.facing_in(layout, id, there) != other:
-				return STRAIGHT
+				return GroundKinds.STRAIGHT
 			var mine: int = blend_kind(catalogue, overlay, id)
 			var theirs: int = blend_kind(catalogue, overlay, other)
 			if mine < 0 or theirs < 0:
-				return STRAIGHT
-			if (mine in STREET_KINDS or theirs in STREET_KINDS) and not paving_open(catalogue, overlay, id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side], other):
-				return STRAIGHT
-			return GROUND
-		FOOT:
-			return GROUND if room_meets_foot(catalogue, overlay, id, StringName(str(across[1]))) else STRAIGHT
-		OPEN:
+				return GroundKinds.STRAIGHT
+			if (mine in GroundKinds.STREET_KINDS or theirs in GroundKinds.STREET_KINDS) and not paving_open(catalogue, overlay, id, [-1, 0, 1, 0][side], [0, -1, 0, 1][side], other):
+				return GroundKinds.STRAIGHT
+			return GroundKinds.GROUND
+		GroundKinds.FOOT:
+			return GroundKinds.GROUND if room_meets_foot(catalogue, overlay, id, StringName(str(across[1]))) else GroundKinds.STRAIGHT
+		GroundKinds.OPEN:
 			var key: String = "spans|" + id
 			if not memo.has(key):
 				memo[key] = land_spans(catalogue, id, ground_type(catalogue, id), lies_open(catalogue, overlay, id), overlay)
 			var stretches: Array = (memo[key] as Array)[side]
 			if stretches.is_empty():
-				return STRAIGHT
+				return GroundKinds.STRAIGHT
 			var rect: Rect2 = layout.rect_of(id)
 			var centre: Vector2 = rect.get_center()
 			var from: float
@@ -642,31 +532,29 @@ static func room_join(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 				to = -(float(cell.y) - 0.5 - centre.y) / rect.size.y * Grid.SIZE
 			for stretch: Vector2 in stretches:
 				if stretch.y > from + 0.01 and stretch.x < to - 0.01:
-					return LAND
-			return STRAIGHT
-	return STRAIGHT
+					return GroundKinds.LAND
+			return GroundKinds.STRAIGHT
+	return GroundKinds.STRAIGHT
 
 static func foot_join(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName, cell: Vector3i, side: int, across: Array,
 		memo: Dictionary) -> int:
 	var layout: MapLayout = catalogue.layout
 	match int(across[0]):
-		OPEN:
+		GroundKinds.OPEN:
 			if not blends_with_land(layout, space):
-				return STRAIGHT
+				return GroundKinds.STRAIGHT
 			if not memo.has("claimed"):
 				memo["claimed"] = SpaceNesting.footprints(layout, MapLayout.WORLD)
-			return LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else STRAIGHT
-		ROOM:
-			return GROUND if room_meets_foot(catalogue, overlay, str(across[1]), space) else STRAIGHT
-		FOOT:
+			return GroundKinds.LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else GroundKinds.STRAIGHT
+		GroundKinds.ROOM:
+			return GroundKinds.GROUND if room_meets_foot(catalogue, overlay, str(across[1]), space) else GroundKinds.STRAIGHT
+		GroundKinds.FOOT:
 			var other := StringName(str(across[1]))
 			if other == space:
-				return GROUND
-			return GROUND if feet_meet(catalogue, overlay, space, other) else STRAIGHT
-	return STRAIGHT
+				return GroundKinds.GROUND
+			return GroundKinds.GROUND if feet_meet(catalogue, overlay, space, other) else GroundKinds.STRAIGHT
+	return GroundKinds.STRAIGHT
 
-
-const JOIN_GAP: float = 2.0
 
 static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: StringName) -> Array:
 	var layout: MapLayout = catalogue.layout
@@ -675,16 +563,16 @@ static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: Str
 		return []
 	var outside: String = str(layout.front_way(space).get("room", ""))
 	var terrain: String = ground_terrain(catalogue, record, outside)
-	var kind: int = int(TYPES.get(terrain, 0))
-	if not kind in BLENDED_TYPES:
+	var kind: int = int(GroundKinds.TYPES.get(terrain, 0))
+	if not kind in GroundKinds.BLENDED_TYPES:
 		return []
-	var fallback: String = str(GroundModel.COLOURS.get(terrain, GroundModel.COLOUR_NONE))
+	var fallback: String = str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))
 	var colour := Color(fallback) if stated_ground(record) or overlay == null or outside.is_empty() \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", fallback)))
 	return [kind, colour, 0.0]
 
 static func room_meets_foot(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> bool:
-	return room_foot_gap(catalogue, overlay, id, space) <= JOIN_GAP
+	return room_foot_gap(catalogue, overlay, id, space) <= GroundKinds.JOIN_GAP
 
 static func room_foot_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> float:
 	var layout: MapLayout = catalogue.layout
@@ -701,7 +589,7 @@ static func feet_meet(catalogue: MapCatalogue, overlay: MapOverlay, a: StringNam
 	var layout: MapLayout = catalogue.layout
 	if foot_ground(catalogue, overlay, a).is_empty() or foot_ground(catalogue, overlay, b).is_empty():
 		return false
-	return absf(float(layout.space(a).get("land", 0.0)) - float(layout.space(b).get("land", 0.0))) <= JOIN_GAP
+	return absf(float(layout.space(a).get("land", 0.0)) - float(layout.space(b).get("land", 0.0))) <= GroundKinds.JOIN_GAP
 
 static func foot_across(catalogue: MapCatalogue, overlay: MapOverlay, id: String, cell: Vector3i) -> Array:
 	var layout: MapLayout = catalogue.layout
@@ -726,10 +614,10 @@ static func foot_cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, spac
 				var there: Array = owner(catalogue, cell + Vector3i(east, -south, 0), memo)
 				ground = []
 				match int(there[0]):
-					FOOT:
+					GroundKinds.FOOT:
 						if feet_meet(catalogue, overlay, space, StringName(str(there[1]))):
 							ground = foot_ground(catalogue, overlay, StringName(str(there[1])))
-					ROOM:
+					GroundKinds.ROOM:
 						if room_meets_foot(catalogue, overlay, str(there[1]), space):
 							ground = blend_ground(catalogue, overlay, str(there[1]))
 			if ground.is_empty():
@@ -738,7 +626,7 @@ static func foot_cell_grounds(catalogue: MapCatalogue, overlay: MapOverlay, spac
 			var colour: Color = ground[1]
 			var kind: int = int(ground[0])
 			cells.append(Color(colour.r, colour.g, colour.b, float(kind + 1) + float(ground[2]) * 0.4))
-			if kind in WATER_TYPES:
+			if kind in GroundKinds.WATER_TYPES:
 				continue
 			if kind != int(own[0]) or not colour.is_equal_approx(own[1] as Color) or not is_equal_approx(float(ground[2]), float(own[2])):
 				other_ground = true
@@ -748,16 +636,16 @@ static func join_level(catalogue: MapCatalogue, overlay: MapOverlay, cell: Vecto
 		memo: Dictionary = {}) -> float:
 	var layout: MapLayout = catalogue.layout
 	var here: Array = owner(catalogue, cell, memo)
-	if int(here[0]) != FOOT or join(catalogue, overlay, cell, side, memo) != GROUND:
+	if int(here[0]) != GroundKinds.FOOT or join(catalogue, overlay, cell, side, memo) != GroundKinds.GROUND:
 		return NAN
 	var across: Array = owner(catalogue, cell + Grid.OFFSETS[side], memo)
 	var level: float = float(layout.space(StringName(str(here[1]))).get("land", 0.0))
 	match int(across[0]):
-		FOOT:
+		GroundKinds.FOOT:
 			if StringName(str(across[1])) == StringName(str(here[1])):
 				return NAN
 			return (level + float(layout.space(StringName(str(across[1]))).get("land", 0.0))) * 0.5
-		ROOM:
+		GroundKinds.ROOM:
 			return room_side_level(catalogue, str(across[1]), cell, side, along, memo)
 	return NAN
 

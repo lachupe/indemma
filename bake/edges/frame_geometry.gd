@@ -182,11 +182,11 @@ static func cause_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, s
 		return ""
 	var family: String = MapPresentation.cave_masonry(catalogue, overlay, id, side)
 	if not family.is_empty():
-		return "cave" if CaveRule.available(family) else ""
+		return "cave" if WallKits.available(family) else ""
 	var indoors: bool = MapPresentation.is_indoor(catalogue, overlay, id)
 	if kind == "stone" or kind == "rock" and indoors:
 		var masonry: String = str(overlay.resolve(catalogue, id).get("masonry", CaveRule.default_family(str(catalogue.field(id, "terrain", "")))))
-		if CaveRule.available(masonry):
+		if WallKits.available(masonry):
 			return "building" if indoors else "stone"
 	return ""
 
