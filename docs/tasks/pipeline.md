@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 18, package 0, baking 0, shots 88, live 0, user 16 (202 in flight).
+Counts: fixing 80, gate 19, package 0, baking 0, shots 88, live 0, user 16 (203 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -89,7 +89,7 @@ Counts: fixing 80, gate 18, package 0, baking 0, shots 88, live 0, user 16 (202 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (18) — branch pushed, waiting for or in the quick gate
+## gate (19) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
@@ -100,6 +100,7 @@ Counts: fixing 80, gate 18, package 0, baking 0, shots 88, live 0, user 16 (202 
 - [FIX.908](../../docs/tasks/backlog/fixes/FIX.908.md) Tharbad's river in its instance: one body through the water gates, no… (open, P1) — wide5/cities — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
+- [PERF.45](../../docs/tasks/backlog/perf/PERF.45.md) Frame time +55 % since s1127p (dev tools + FEAT.364): 48 to 75 ms med… (open, P1) — perf/45-full-draws — no note
 - [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (open, P1) — perf/53-idle — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
