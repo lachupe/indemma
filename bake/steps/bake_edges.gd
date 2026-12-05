@@ -219,7 +219,7 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 			continue
 		var alternatives: Array = []
 		# An answer may lead the rules to a question "no land" never reached (the sea's shore makes a side rock, and a rock side asks for
-		# the river's bank): the questions grow until every combination of them asks no other (at most MAX_QUESTIONS).
+		# the river's bank): the questions grow until every combination of them asks no other (at most MAX_QUESTIONS: 2^10 combinations, seconds).
 		while true:
 			var grown: Array = land_alternatives(owner, laid, edge, questions, records[edge.key], rows.get(edge.key, {}))
 			if grown.size() == 1:
@@ -237,7 +237,7 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 	return out
 
 ## The most land questions one record may ask (their combinations are made each).
-const MAX_QUESTIONS: int = 6
+const MAX_QUESTIONS: int = 10
 
 ## [null, alternatives] of `edge` under every combination of `questions` but "no land"; [questions grown, null] where a combination asked
 ## another; [error] where the record cannot be made again or "no land" does not give the table's record back.
