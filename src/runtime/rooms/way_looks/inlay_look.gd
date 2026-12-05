@@ -163,7 +163,7 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 			lines.name = LINES_NODE
 			lines.mesh = stroke_mesh(halves[index], room_way, size)
 			lines.material_override = MaterialLibrary.shaded(LINE_SHADER)
-			lines.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(lines)
 			leaf.add_child(lines)
 			lines.transform = Transform3D(Basis(), Vector3(-centre.x, ground + FOOT * size - centre.y, room_way * (LEAF_THICK / 2.0 + OFF_FACE)))
 		# Into the rock: the left leaf (from its hinge at -x out to the seam) turns about +Y where the room lies at +z, the right

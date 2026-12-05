@@ -268,7 +268,7 @@ static func attach(view: Node3D, skeleton: Skeleton3D, slot: String, name: Strin
 	if not add_model(prop, name, kind, side):
 		build(prop, name, kind)
 	for node: Node in prop.find_children("*", "GeometryInstance3D", true, false):
-		(node as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node as GeometryInstance3D)
 	# Placed against the bone at rest, which is what the attachment is at rest: from then on it moves
 	# with the bone.
 	prop.transform = (place * skeleton.get_bone_global_rest(bone)).affine_inverse() * goal
@@ -659,7 +659,7 @@ static func piece(parent: Node3D, mesh: Mesh, at: Vector3, turn: Vector3 = Vecto
 	made.mesh = mesh
 	made.position = at
 	made.rotation = turn
-	made.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(made)
 	parent.add_child(made)
 	return made
 

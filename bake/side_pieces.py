@@ -1317,6 +1317,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     first = {k: candidates(c, k) for k in sorted(geos)}
     placed = city_ring.place_rings(P, R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
+    own_ways = city_ring.own_ways(P, world, c.own, by_key, sides, R["rows"], ground, c.index, counts)      # FIX.933: the city lays its own leaf ways' seat course (no leaf in nothing)
+    placed["pieces"].update(own_ways["pieces"]); placed["geos"].update(own_ways["geos"]); R["result"]["apart"].update(own_ways["apart"])
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
     quiet = {k for k, o in first.items() if not o["stones"] and not o["landed"] and not o["held"]}
@@ -1348,6 +1350,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=()):
     census.mark(P, world, by_key, sides, pieces)
     own, interface, city, made_fine, landed = c.own, c.interface, c.city, c.made_fine, c.landed
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}      # FIX.922 slice 5: each laid ring gate's gap (city_ring.gate_cut())
+    gate_cuts.update(own_ways["cuts"])      # FIX.933: a city's own leaf way's gap in the course the city laid (city_ring.own_ways())
     return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": census.open_gaps(P, world, by_key, sides, geos, pieces, ground, c.index, c.wall_extra, held, c.small_gaps), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own) | {k for k, d in c.handed.items() if d in own}), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed}
 
@@ -1654,13 +1657,14 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
     each face laid in its own). Per face, first that applies: `model:<space>` where a model holds it (a way walked through the far face's house,
     `through`; a way-in model, a miniature, an icon or a gem: MODEL_HELD); `kit` where kit modules stand; `course:<kind>` where its closing pieces
     stand; `land` where the land closes it (a cave mouth, the small closed rock, the water: LAND_HELD, the land's list); `course:city` for a
-    city's way (the city draws its walls); else `none`. Its depth is way_records.depth_of() of that wall and the face's family. For a row with a
+    city's way (the city draws its walls; for a way with a leaf only where the city laid its seat: a gap the city's course or ring cut,
+    `gate_cuts`, or a doorway piece, FIX.933); else `none`. Its depth is way_records.depth_of() of that wall and the face's family. For a row with a
     leaf (leaf_row()) the seat is side_stretches.seat() (the door's word from `edges_by_key`). Returns (answers {key: {"faces", "hinge"}} for
     way_records.set_walls(), unseated [(key, seat face)]: leaf ways whose seat stands no wall, unlaid [(stage key, why)]: the seats among those
     whose own record lays a closing side and laid nothing (T8))."""
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over, entrances, gate_cuts = {}, {}, {}, set(), set(), {}, {}, {}
+    pieces, recs, held, land, city, over, entrances, gate_cuts, by_city = {}, {}, {}, set(), set(), {}, {}, {}, {}
     for r in passes:
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})      # a face that ceded its line to another key's course: that course is its wall (side_stretches.owner_of() of the plan)
@@ -1675,6 +1679,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
             entrances.setdefault(k, v)
         for k, v in (r.get("gate_cuts") or {}).items():
             gate_cuts.setdefault(k, v)
+        by_city.update(gate_cuts, **((r.get("ring") or {}).get("apart") or {}))      # FIX.933: the keys the city laid something on (a cut, a ring's or its own course apart)
         land.update(r.get("land") or ())
         city.update(list(r.get("city") or ()) + list(r.get("interface") or ()))
 
@@ -1700,8 +1705,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
         for k in keys:
             if held.get(k) in LAND_HELD or k in land:
                 return "land", "natural", k
-            if k in city:
-                return "course:city", "worked", k
+            if k in city and (not leaf_row(row) or any(j in by_city for j in keys) or ((edges_by_key.get(row["key"]) or {}).get("doorway") or {}).get("opening")):
+                return "course:city", "worked", k      # FIX.933: a leaf's seat is the city's only where the city laid it (city_ring.own_ways(), a ring's gate) or a doorway piece stands
         mine = next((k for k in keys if k in recs), None)
         return "none", "", mine
 

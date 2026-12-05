@@ -98,10 +98,10 @@ var _ground_digest: int = 0
 
 func _init() -> void:
 	tiles.name = "FootprintTiles"
-	tiles.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(tiles)
 	add_child(tiles)
 	for node: MultiMeshInstance3D in [ground_below, ground_tiles]:
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.visible = false
 		add_child(node)
 	ground_below.name = "GroundBelow"
@@ -326,7 +326,7 @@ func build_level_now(catalogue: MapCatalogue, overlay: MapOverlay, id: String, o
 		return
 	material.shader = SHADER
 	material_override = material
-	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(self)
 	# Being made over frames already: waited for where it may be, made to its end now where not.
 	if making(frame, level):
 		if spread:

@@ -223,7 +223,7 @@ static func spark(dir: CombatDirector, at: Vector3) -> void:
 	sparks.color_ramp = fade
 	sparks.mesh = FireView.dot(0.045)
 	sparks.material_override = FireView.spark_material()
-	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(sparks)
 	dir.add_child(sparks)
 	sparks.global_position = at
 	sparks.emitting = true

@@ -5,7 +5,7 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "d4afc30a05394ed0ee69c9318a95e1cd5ded6e0abe1a876443e1a81da70f3dfa",
+  "digest": "cfa5ccfc3c2c6873d3ec0f1cce689e608769cae3efd24cd88b5a483b192ec888",
   "files": {
    "bake/room_reading.py": "f7549fe5b02ff7401e9c4cc0c5962fb8d5d947569a0c1cebbe501e929af71348",
    "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
@@ -193,7 +193,7 @@
    "data/world/readings/places/angmar-12994237.json": "bf0a97931c84db811fc03f85db2f4919989f3519bfa55a19b6bf4bf67128f37c",
    "data/world/readings/places/angmar-mound.json": "ac3828802551fa200618abacd9c37c5d868cc16f21ad9f1a3904bf73a25d2826",
    "data/world/readings/places/anton-s-green-tower-4394113.json": "d3ed707af828f2fb93da4801689590e70adb4635dceca977b74fa57fbf5cbd31",
-   "data/world/readings/places/antti-s-summer-cottage-near-warrens-874222.json": "abe79ee8f66ddfc55a2634591a4114826abce5212f60f70213d96eb5930b6ac5",
+   "data/world/readings/places/antti-s-summer-cottage-near-warrens-874222.json": "a9880f3e4f7bb2be90f8beb96553b0469da6fb4953a73fef76d3782bf67e9a83",
    "data/world/readings/places/ascetic-quarters-137332.json": "c9dab67c727fe1eb6f662382afddc1225b9acfd96d86e389e962f774684c3386",
    "data/world/readings/places/at-a-cliff-11502766.json": "6522bff089787f3ad1a61cd5045e16345abc37e770ba617d0656c9b1911e1a3b",
    "data/world/readings/places/at-a-huge-dead-tree-10281973.json": "dfdf3d4eba16638bec898ede316f3b0f4c84a68dd05e83d7cc5b08f18a75dde3",

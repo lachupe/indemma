@@ -185,7 +185,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 			rock_view.name = "Rock"
 			rock_view.mesh = rock_mesh
 			rock_view.material_override = stone
-			rock_view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(rock_view)
 			node.add_child(rock_view)
 	for part: Array in [[st, "Piece", stone], [wood, "Timber", WayMaterial.plain(tint, WayMaterial.TIMBER)]]:
 		var builder: SurfaceTool = part[0]
@@ -202,7 +202,7 @@ static func build(parent: Node3D, points: PackedVector3Array, piece: String, fac
 		view.name = str(part[1])
 		view.mesh = mesh
 		view.material_override = part[2]
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		node.add_child(view)
 	return node
 
