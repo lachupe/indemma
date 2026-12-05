@@ -23,7 +23,7 @@ const ASPECT: float = 8.0 / 11.0
 const FIGURE_LEAST_TALL: float = 275.0
 const FIGURE_MOST_TALL: float = 660.0
 const FIGURE_LEAST_WIDE: float = 200.0
-const SIDE_LEAST: float = 320.0
+const SIDE_LEAST: float = 300.0
 const SIDE_MOST: float = 420.0
 ## Between the zones, and between the figure and its controls.
 const GAP: float = float(HudStyle.GAP_COLUMN)

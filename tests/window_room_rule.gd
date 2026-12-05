@@ -104,8 +104,8 @@ func stage_rule(hud: Hud, screen: ProfileScreen, label: String) -> void:
 	if rect.size.x < minf(room.x, most) - 4.0 and rect.size.y < room.y - 4.0 and figure.size.y < WindowStage.FIGURE_MOST_TALL - 1.0:
 		problems.append("%s: does not use its room: %s in %s, the figure %s" % [at, rect.size, room, figure.size])
 	if absf(figure.get_center().x - rect.get_center().x) > 2.0:
-		problems.append("%s: the figure is not in the window's middle: %.0f, the window's %.0f" % [at, figure.get_center().x,
-			rect.get_center().x])
+		problems.append("%s: the figure is not in the window's middle: %.0f, the window's %.0f (the stage chose %s in a room of %s)"
+			% [at, figure.get_center().x, rect.get_center().x, screen.stage.chosen, room])
 	var left: Rect2 = screen.stage.left.get_global_rect()
 	var right: Rect2 = screen.stage.right.get_global_rect()
 	if not bool(screen.stage.chosen["stacked"]) and absf(left.size.x - right.size.x) > 2.0:

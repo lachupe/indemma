@@ -291,7 +291,7 @@ least.
 A **stage** window (FIX.918; the user, 2026-12-05: "There is space left and right of the figure. Figure selector up or
 below fogure the rest in sections left and right"; the Fable review of that day) stands around one figure:
 `WindowStage` lays out three zones by meaning, the figure in the middle with its own controls under it (the selector,
-the poses, as wide as the figure), and two equal sides (320-420) for the sections; the profile editor has Character
+the poses, as wide as the figure), and two equal sides (300-420) for the sections; the profile editor has Character
 and Portrait left, Discovery and Start right, the foot across the whole width.
 
 The figure scales with the room the HUD gives (`WindowPlace.fit_to()` tells the stage, up to the class's 1400 wide),

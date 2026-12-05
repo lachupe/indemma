@@ -349,9 +349,13 @@ static func stage(panel: Control, room: Vector2) -> void:
 		var found := node as WindowStage
 		if found == null or not shown_within(found, panel):
 			continue
-		var around: Vector2 = panel.get_combined_minimum_size() - found.get_combined_minimum_size()
+		# Around the stage: the window's ground's margins across (its own width, not the widest other part's), and
+		# its head, foot and margins down (they stand over and under the stage).
+		var ground: StyleBox = panel.get_theme_stylebox(&"panel")
+		var across: float = ground.get_minimum_size().x if ground != null else 0.0
+		var down: float = panel.get_combined_minimum_size().y - found.get_combined_minimum_size().y
 		var most: float = float(CLASSES[&"stage"]["most"])
-		found.fit(Vector2(minf(room.x, most), room.y) - around)
+		found.fit(Vector2(minf(room.x, most) - across, room.y - down))
 
 ## The width before the height (FIX.918; the user, 2026-12-05: "There is enough horizontal space, but somehow we scroll
 ## down"): lays every WindowColumns shown in `panel` out in as few columns as keep the window within `room`'s height,

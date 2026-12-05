@@ -4688,7 +4688,7 @@
   },
   {
    "id": "ui.window_stage",
-   "sees": "how a window around one figure lays out (the profile editor): the figure in the window's middle, 8:11, as large as the room the HUD gives allows (275-660 tall), its body selector and poses under it, two equal sides (320-420) with the sections by meaning (Character and Portrait left, Discovery and Start right), the foot across; the right side under the left only where the room is too narrow (FIX.918)",
+   "sees": "how a window around one figure lays out (the profile editor): the figure in the window's middle, 8:11, as large as the room the HUD gives allows (275-660 tall), its body selector and poses under it, two equal sides (300-420) with the sections by meaning (Character and Portrait left, Discovery and Start right), the foot across; the right side under the left only where the room is too narrow (FIX.918)",
    "stage": "6 game",
    "owner": "src/runtime/hud/window_stage.gd:sizes",
    "record": "",
