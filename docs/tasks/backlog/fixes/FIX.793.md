@@ -355,6 +355,23 @@ Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() th
   PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
 - Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
 
+Slice r8b (Cities worker, 2026-12-05, wide8/cities-owners): the plan names each stretch's owner; decide() answers who lays a leaf way; underwater rooms keep their bottom.
+- side_stretches.plan() returns {key: [(lo, hi, owner)]} (Fable's review, new path 5); spans_of(), owner_of() and outside_of(rows, outside) are
+  its views (outside_of no longer looks for "the outside key covering most": it reads the plan's owners); others() names who lays each island.
+  side_pieces.ceded_owners() (a majority guess on the laid pieces) is deleted: run()'s `ceded_to` is owner_of() of the plan's rows.
+- side_kits.decide() (new path 4): 'client' only where a face's room is another pass's or one face alone (lone_face()); a leaf way between rooms
+  of this world whose kit no pass has modules for answers None and is composed as any way, its course with the gap. Deleted: side_pieces
+  land_way_course(), kitless(), prepare()'s kit_client+leaf_way branch, side_frames.lay_storey()'s kitless branch.
+- Seats closed by classification (new path 6): 112324 W, 116554 S, 116555 S are UNDERWATER rooms (a murky pool's rotting-plant door, a sunken
+  wreck's plank doors): real doors, the wall should stand. side_frames.flat_ground() marked UNDERWATER as surface water (T9 dropped every stone);
+  SURFACE_WATER (WET_TERRAINS less side_bodies.UNDER_WATER, room_floors' "UNDERWATER keeps its bottom") marks it now. The wholly-wet -> `land`
+  rename in candidates() and lay_storey()'s land rows of ways are deleted.
+- Trial (world copy, side stage, before = 4ca1051a7): unseated 0 -> 0, T0-T10 0, unproven 4 -> 4, held_shared 0, double 0 -> 0, one_floor 9;
+  positions 9012 -> 9057, course pieces +421 (the 3 seats, other underwater frame rooms' sides), ways framed 474 -> 477. Underwater walls are
+  a first visible change: wants a look. Items 4+5 alone: side_pieces.bin byte-identical to before.
+- Left (not done): prepare()'s seated/interface/city skips, run()'s inline `land` set, side_frames drop_keys()/`beside`, side_kits.lay()'s
+  over/twin ways (see <storage>/wide-1203/r8b-STATE.md); side_compose.plan_openings() still makes kit_client from a doorway piece "client".
+
 ## Decisions
 
 - 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
