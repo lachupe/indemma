@@ -59,11 +59,7 @@ def arrow_boxes(place, storey):
     return out
 
 
-# FIX.931 slice 5: the hollow reaches every way's arrow. The arrow stands at the way's mouth (its record's `arrow_off` past its spot); where
-# the way stood at the hollow's edge its arrow fell past it, in the rock (floor_field > 0: up 3160, 99388, 8595, 104828, 108048, 116782,
-# 117166, 117169, 119374, down 111037, 118674; the census's arrow_buried, tools/vertical_ways_census.py). The rim cut (arrow_boxes()) only
-# took the rock over a way down's arrow, never the rock it stood in. StoreyField keeps ARROW_HOLLOW round each arrow hollow.
-ARROW_HOLLOW = 1.0      # units round a way's arrow kept in the hollow (a box's half side)
+ARROW_HOLLOW = 1.0
 
 
 def arrow_reach(place, storey):
@@ -80,7 +76,7 @@ def arrow_reach(place, storey):
     return out
 
 
-CEILING_PARTS = ("ceiling", "dark", "cap")      # what a way up is cut through (ADR 0185): the rock's ceiling, its dark sheet and its top, the lid
+CEILING_PARTS = ("ceiling", "dark", "cap")
 
 
 def up_boxes(place, storey):
@@ -123,21 +119,16 @@ def seat_ups(f, place, storey):
         back = frame.from_plan(at)
         anchor["at"] = (round(back[0], 2), round(back[1], 2))
         for _room, _d, other, _kind in (v for v in place.vertical if v[0] == k and v[1] == "up"):
-            under = place.way_spots.get((other, "down"))     # the way down right under it is this way seen from the top: it follows
+            under = place.way_spots.get((other, "down"))
             if under is not None and under.get("linked"):
                 under["at"] = anchor["at"]
                 if anchor.get("support") and under.get("support"):
                     under["support"] = dict(anchor["support"], column=True)
 
 
-# FIX.795 step 4: a climbed way stands against its support (the record's `support`, WayRules.lean()): after its seat, its back is slid along
-# the support's normal until the rock stands within LEAN_REACH behind it, its middle kept LEAN_CLEAR deep in the hollow, at most SEAT_MOST.
 LEAN_REACH, LEAN_CLEAR, LEAN_STEP = 0.5, 0.3, 0.1
 
 
-# FIX.942: a way stands inside its own room. The seat follows the hollow and the lean the support's normal, and either could carry a way
-# up past the room's cell into the rock or the room beside (98609's climb at 8.45 north, 113650's ladder at 8.35, half a cell 8.0): its
-# entrance's way then met no way above (Storeys.entrance_reach()), its piece crossed the room beside (17668). Neither moves it out.
 def in_room(anchor, frame):
     """Whether a plan point keeps the way's middle inside its room: within half a cell of the room's middle (in its frame, as `at` is
     read: RoomFrame), less half the way's narrower side (its own shape, frame.shape()), so that its back stays within the room's line."""
@@ -175,13 +166,11 @@ def lean_back(depth, anchor, at, frame, inside=None):
         return depth(x - nx * half, y - ny * half) < -LEAN_STEP
 
     moved = 0.0
-    # Out of the rock first: its back no more than a step into it, its middle LEAN_CLEAR in the hollow.
     inside = inside or in_room(anchor, frame)
     while (back_in_rock(at[0], at[1]) or depth(at[0], at[1]) < LEAN_CLEAR) and moved < SEAT_MOST:
         if not inside(at[0] + nx * LEAN_STEP, at[1] + ny * LEAN_STEP):
             break
         at[0], at[1], moved = at[0] + nx * LEAN_STEP, at[1] + ny * LEAN_STEP, moved + LEAN_STEP
-    # Then back to the rock behind it, never into it, SEAT_MOST at most; where none is found it stays where the seat stood it.
     seat, back_moved = (at[0], at[1]), 0.0
     while rock_behind(at[0], at[1]) is None and back_moved < SEAT_MOST:
         bx, by = at[0] - nx * LEAN_STEP, at[1] - ny * LEAN_STEP
@@ -199,15 +188,12 @@ def lean_back(depth, anchor, at, frame, inside=None):
     anchor["support"] = support
 
 
-# FIX.779/780 (the Caves session's pictures of FEAT.453, 2026-12-01: a way's opening was a straight-edged box of missing triangles, the
-# void or the room below's flat top showing through it): an opening is a rounded, wobbled outline round the way's box (opening_field()),
-# and a lining of rock runs down from a way down's opening (up from a way up's) to a dark lid, so no void shows through it.
-OPENING_ROUND = 0.9     # the opening's corners: this share of its shorter half side
-OPENING_WOBBLE = 0.22   # how far its edge wanders off the rounded box, in units (no straight line in nature)
-LINING_OUT = 1.5        # the lining stands this far out past the opening: past the edge of any triangle the cut leaves (the grid's 1 unit)
-LINING_RING = 32        # points round a lining
-LINING_DOWN = 4.6       # a way down's lining runs this far under the floor: a storey, to the room below's ceiling
-LINING_UP = 3.0         # a way up's runs this far over the ceiling, up into the rock (the rock's top stands only CAP_OVER over the ceiling)
+OPENING_ROUND = 0.9
+OPENING_WOBBLE = 0.22
+LINING_OUT = 1.5
+LINING_RING = 32
+LINING_DOWN = 4.6
+LINING_UP = 3.0
 LINING_ROWS = 4
 
 

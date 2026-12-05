@@ -274,7 +274,7 @@ class SeatKeepsInRoom(unittest.TestCase):
             edge = r.way_frame.in_plan((0.0, 8.0))[1]
 
             def f(x, y, edge=edge):
-                return (edge + 6.0) - y      # deeper northward without end: the seat would walk the way north SEAT_MOST
+                return (edge + 6.0) - y
 
             ways.seat_ups(f, p, 0)
             at = p.way_spots[("1", "up")]["at"]
