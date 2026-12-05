@@ -125,8 +125,9 @@ func run() -> void:
 	var leafy := MapOverlay.new()
 	leafy.data["rooms"]["1"] = {"props": ["tree"]}
 	leafy.data["rooms"]["2"] = {"props": ["tree"]}
-	var leafy_index := MapBuildings.new()
-	leafy_index.configure(catalogue, leafy)
+	catalogue.layout.buildings = MapBuildings.records(catalogue, leafy)
+	var leafy_index := BuildingIndex.new()
+	leafy_index.configure(catalogue)
 	var tops: Dictionary[String, float] = {}
 	for id: String in ["1", "2"]:
 		var view := MapRoomView.new()
@@ -458,6 +459,9 @@ func lid_fit_checks(map_path: String) -> void:
 		% [high.size(), lowered, high.slice(0, 10)])
 
 func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: MapBuildings, keys: Array, map_path: String) -> void:
+	world.layout.buildings = MapBuildings.records(world, visuals)
+	var drawn := BuildingIndex.new()
+	drawn.configure(world)
 	# The survey runs on the map unlaid (one frame, the map's own cells), but a room a layer puts in a local space (an
 	# instance, a miniature: the 140 house instances of FEAT.271, 2026-11-23) is drawn in its own frame, apart from the
 	# rooms round its map cell: neither its lid nor its neighbours' sides meet there (12035 Inside the Shed, an instance,
@@ -525,7 +529,7 @@ func survey_clearance(world: MapCatalogue, visuals: MapOverlay, world_index: Map
 			var view := MapRoomView.new()
 			holder.add_child(view)
 			view.position = MapRoof.offset(world.coordinate(id) - anchor)
-			view.build_map_room(world, visuals, id, world_index)
+			view.build_map_room(world, visuals, id, drawn)
 			if members.has(id):
 				MapProps.build(view, world, visuals)
 			views[id] = view
