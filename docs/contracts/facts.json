@@ -990,7 +990,7 @@
    "id": "way.lid",
    "sees": "where a way up or down's lid (hatch, trapdoor) lies: on the way's end, as the way's record stands it; a way down's over exactly its opening (way.opening), shut or hidden (a hidden one's cover until found)",
    "stage": "6 game",
-   "owner": "src/shared/map/room_ways.gd:hatch",
+   "owner": "src/shared/map/way_shape.gd:hatch",
    "record": "data/world/ways.json.gz (the end's at and facing: the way's frame the lid lies in)",
    "readers": [
     "src/runtime/rooms/room_exits.gd"
@@ -1020,7 +1020,7 @@
    "id": "way.height",
    "sees": "how high a way up or down stands and how far it reaches: its foot on the floor it stands on, its top at the storey; a side passage's (branch \"side passage\") is its ramp, floor to floor, read from the record's passage",
    "stage": "6 game",
-   "owner": "src/shared/map/room_ways.gd:reach_of",
+   "owner": "src/shared/map/way_shape.gd:reach_of",
    "record": "",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
@@ -2266,7 +2266,8 @@
       "src/runtime/world/water_reaches.gd",
       "src/runtime/map/flee_risk.gd",
       "src/shared/map/height/ground_height.gd",
-      "src/shared/map/room_ways.gd"
+      "src/shared/map/room_ways.gd",
+      "src/shared/map/way_shape.gd"
      ],
      "known": [
       "bake/cave_shell/rooms.py",
@@ -3656,13 +3657,13 @@
    "id": "way.opening",
    "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
-   "owner": "src/shared/map/room_ways.gd:hole",
+   "owner": "src/shared/map/way_shape.gd:hole",
    "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.OPENING_MARGIN, WayRecords.encode())",
    "readers": [
     "src/shared/map/room_layout.gd:hole_rect",
     "src/shared/map/way_records.gd:encode",
     "src/shared/map/way_rules.gd:opening_outline",
-    "src/shared/map/room_ways.gd:hatch",
+    "src/shared/map/way_shape.gd:hatch",
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/land_holes.gd:mark",
     "src/runtime/rooms/room_exits.gd:stair_hole",
@@ -3679,7 +3680,7 @@
       "src/**/*.gd"
      ],
      "allow": [
-      "src/shared/map/room_ways.gd"
+      "src/shared/map/way_shape.gd"
      ],
      "known": [],
      "removed_by": "FIX.795 step 5 (a way up's trapdoor frame reads WayShape.hatch(), the lid's one place)"
@@ -4877,6 +4878,25 @@
     "tests/test_bake_runtime_separate.py"
    ],
    "drawn_check": "tests/baked_layout_smoke.gd (a map laid out by the bake's pipeline, written by BakedLayout.state_of() and read back by fill() into a fresh catalogue: every room's frame, cell, rect, storey, floor and transform and every space's transform equal, LayoutPipeline.fingerprint_lines())",
+   "ticket": "",
+   "state": "settled"
+  },
+  {
+   "id": "room.facts",
+   "sees": "every room's facts the game draws by (indoors, sky, deathtrap, built, kit, waterfront, water, keepers, services, roads, walls' look and tint, its sides' sea, cliff, stated and climb, its exits' visibility, secret door, name, target, one-way and way kind): decided once in the bake, read by the game, never decided there (decision 3 of 2026-12-05); a room the bake never saw is plain, a secret not found is hidden by Discovery",
+   "stage": "3 bake Godot",
+   "owner": "bake/rooms/room_fact_rules.gd:room_of",
+   "record": "data/world/rooms.json.gz (and its twin rooms.var)",
+   "readers": [
+    "src/runtime/baked/baked_rooms.gd",
+    "src/runtime/baked/exit_signs.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_bake_runtime_separate.py"
+   ],
+   "drawn_check": "tests/room_facts_drawn_smoke.gd (a room view drawn from a baked table that disagrees with the words follows the table; Discovery hides a secret not found; a room the bake never saw is plain)",
    "ticket": "",
    "state": "settled"
   }

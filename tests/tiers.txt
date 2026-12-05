@@ -783,3 +783,4 @@ front_stairs_smoke map
 world_pack_twins_smoke fast
 effect_events_smoke fast
 baked_layout_smoke fast
+room_facts_drawn_smoke fast
