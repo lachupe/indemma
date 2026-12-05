@@ -42,8 +42,8 @@ var estimated: bool = false
 ## hit points (UnitFrame.set_wimpy(), from MMapper.Char.Stat or .Score through
 ## CharVitals.wimpy()). Below it the fill turns to the warning colour.
 var marker: float = -1.0
-## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press within GRAB of it, or of the
-## bar's left end where the pool is known and the marker is 0 (wimpy 0, no line), takes it; while held it follows
+## The marker can be dragged (the hero's wimpy line; the user, 2026-10-15): a press anywhere on the bar takes it
+## there (FEAT.512: a click sets the level under the pointer; grabs()); while held it follows
 ## the pointer and the bar says `drag_text` of the share instead of its figures; let go, `marker_dropped` gives the
 ## share. The marker itself stays what the owner says (MUME's value) until the owner says otherwise.
 signal marker_dropped(share: float)
@@ -158,10 +158,14 @@ func x_of(share: float) -> float:
 	var inner := Rect2(Vector2.ZERO, size).grow(-1.0)
 	return inner.position.x + inner.size.x * share
 
-## Whether a press at local x `at` takes the marker.
-func grabs(at: float) -> bool:
-	if not marker_draggable or dragging >= 0.0:
-		return false
+## Whether a press at local x `at` takes the marker: anywhere on the bar (FEAT.512, the user 2026-12-03: "clicking on HP
+## bar should set wimpy to this level"), so that a click is a drag that went nowhere: the marker jumps to the press
+## and the release drops it there.
+func grabs(_at: float) -> bool:
+	return marker_draggable and dragging < 0.0
+
+## Whether local x `at` is within GRAB of the marker: the pointer there shows the drag's cursor, elsewhere a click's.
+func near_marker(at: float) -> bool:
 	return absf(at - x_of(maxf(marker, 0.0))) <= GRAB
 
 func _gui_input(event: InputEvent) -> void:
@@ -174,7 +178,7 @@ func _gui_input(event: InputEvent) -> void:
 			queue_redraw()
 			accept_event()
 		else:
-			mouse_default_cursor_shape = Control.CURSOR_HSIZE if grabs(motion.position.x) else Control.CURSOR_ARROW
+			mouse_default_cursor_shape = Control.CURSOR_HSIZE if near_marker(motion.position.x) else Control.CURSOR_POINTING_HAND
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var button := event as InputEventMouseButton
 		if button.pressed and grabs(button.position.x):
