@@ -36,8 +36,9 @@
 #   frequency is below the machine's highest (the efficiency and low-power cores; 4-13 on the ThinkPad), which leaves
 #   the two fast cores to the user's game and desktop. An off-screen capture keeps every core. GODOT_SLOT_CPUS names
 #   the cores for any command (`GODOT_SLOT_CPUS=0-13`), `GODOT_SLOT_CPUS=all` turns it off.
-# - A LINE PER COMMAND in `godot-slots/runs.log`: when it started, the seconds it waited and ran, its exit code, the
-#   worktree, HEAD and what it was. A command that never got a slot has `ran=-`.
+# - A LINE PER COMMAND in `godot-slots/runs.log`: when it started, the seconds it waited and ran, its exit code, the most
+#   memory it held (`peak=` MB, its largest process: tools/lib/peak_rss.py; `-` when unknown), the worktree, HEAD and what it
+#   was. A command that never got a slot has `ran=-`.
 #
 # The slots themselves are what they were, lock files `godot-slots/slot.N` shared by every worktree, which the kernel
 # releases when the command ends, however it ends: a worktree still running the older copy of this script (every
@@ -69,7 +70,8 @@
 #   Nor, while a package is live and it is not the package's own, a place in line: it drops its ticket until the package ends
 #   (a ticket at the head would stall every waiter behind it, the package's gate among them; 2026-11-29).
 #
-# As before: it waits while the 1-minute load average is above GODOT_SLOT_LOAD (12) and while less than
+# As before: it waits while the 1-minute load average is above GODOT_SLOT_LOAD (machine.conf or the environment; 12 unless
+# set, 0 turns it off; PERF.51 slot rule A) and while less than
 # GODOT_SLOT_MEM_GB (6; 0 turns it off) is available (MemAvailable, at the start; the budget above covers the growth). The command runs at
 # NICE (machine.conf; 0 unless set; PLAYER_NICE while the user plays) under a timeout (GODOT_SLOT_TIMEOUT, 900 s by default, 0 for none) and its exit code is returned; 124 means
 # it was timed out, 75 that no slot came within GODOT_SLOT_WAIT seconds (7200 by default; 3600 until 2026-10-07).
@@ -101,7 +103,7 @@ source "$(dirname "$0")/machine.sh"
 wait_s="${GODOT_SLOT_WAIT:-7200}"
 limit="${GODOT_SLOT_TIMEOUT:-900}"
 cap="${GODOT_SLOT_TIMEOUT_MAX:-900}"
-max_load="${GODOT_SLOT_LOAD:-12}"
+machine_resolve GODOT_SLOT_LOAD; max_load="${machine_value:-12}"
 min_mem_gb="${GODOT_SLOT_MEM_GB:-6}"
 machine_resolve GODOT_SLOT_GB; godot_gb="${machine_value:-4.5}"
 meminfo="${GODOT_SLOT_MEMINFO:-/proc/meminfo}"
@@ -186,7 +188,7 @@ package_waiting() {
   done
   return 1
 }
-package_reserve="${GODOT_SLOT_PACKAGE_RESERVE:-2}"
+machine_resolve GODOT_SLOT_PACKAGE_RESERVE; package_reserve="$machine_value"   # PERF.51 slot rule C: a machine key
 [[ "$package_reserve" =~ ^[0-9]+$ ]] || package_reserve=2
 beside=0
 micros() { now="${EPOCHREALTIME/[.,]/}"; }
@@ -228,6 +230,17 @@ fi
 
 headless=0
 for a in "$@"; do [[ "$a" == --headless ]] && { headless=1; break; }; done
+# PERF.51 slot rule B: a --headless Godot is charged HEADLESS_GB when the machine sets it (what runs.log's peak= column shows
+# such runs take); an off-screen capture is not --headless and keeps GODOT_SLOT_GB.
+if (( headless )) && [[ "$godot_gb" != 0 ]]; then
+  machine_resolve HEADLESS_GB
+  [[ -n "$machine_value" ]] && godot_gb="$machine_value"
+fi
+# PERF.51 slot rule B: the most memory the command held, in KB, into this file (tools/lib/peak_rss.py); record() writes it.
+peak_file="$dir/queue/.peak.$$"
+peak=()
+command -v python3 > /dev/null 2>&1 && [[ -f "$(dirname "$0")/lib/peak_rss.py" ]] \
+  && peak=(python3 -I "$(dirname "$0")/lib/peak_rss.py" "$peak_file" --)
 # The cores below the machine's top frequency, as a taskset list; nothing where they are all alike or cannot be read.
 slow_cpus() {
   local c f top=0 list=""
@@ -275,10 +288,10 @@ run() {
   # FIX.827: in the machine's one work slice, and lowered while the user plays (tools/lib/machine.sh work_slice_prepare, work_priority).
   work_slice_prepare
   work_priority
-  if [[ "$limit" == 0 ]]; then "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"
-  else "${work_wrap[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
+  if [[ "$limit" == 0 ]]; then "${work_wrap[@]}" "${peak[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" "$@"
+  else "${work_wrap[@]}" "${peak[@]}" "${work_prio[@]}" "${hide[@]}" "${pin[@]}" "${oom[@]}" timeout -k 30 "$limit" "$@"; fi
 }
-load_ok() { awk -v max="$max_load" '{ exit !($1 < max) }' /proc/loadavg 2>/dev/null; }
+load_ok() { awk -v max="$max_load" '{ exit !(max == 0 || $1 < max) }' /proc/loadavg 2>/dev/null; }
 mem_ok() { awk -v min="$min_mem_gb" '/^MemAvailable:/ { exit !($2 >= min * 1048576) }' "$meminfo" 2>/dev/null; }
 # Fails while a zone is too hot, with the zone in $hot_why.
 thermal_ok() {
@@ -474,8 +487,11 @@ record() {
     for a in "${@:1:4}"; do a="${a//[[:space:]]/_}"; words+=("${a:0:40}"); done
     what="${words[*]}"
   fi
-  printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
-    "$( (( exclusive )) && echo ' exclusive=1')" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
+  local peak_kb="" peak_mb=-
+  { read -r peak_kb < "$peak_file"; } 2>/dev/null; rm -f "$peak_file"
+  [[ "$peak_kb" =~ ^[0-9]+$ ]] && peak_mb=$(( (peak_kb + 512) / 1024 ))
+  printf '%(%Y-%m-%dT%H:%M:%S)T waited=%s ran=%s code=%s peak=%s%s wt=%s sha=%s cmd=%s\n' "$started_s" "$waited" "$ran" "$code" \
+    "$peak_mb" "$( (( exclusive )) && echo ' exclusive=1')" "$(git rev-parse --show-toplevel 2>/dev/null || pwd)" \
     "$(git rev-parse --short HEAD 2>/dev/null || echo -)" "$what" >> "$dir/runs.log" 2>/dev/null
 }
 seconds_since() { micros; awk -v a="$1" -v b="$now" 'BEGIN { printf "%.1f", (b - a) / 1000000 }'; }
