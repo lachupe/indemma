@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The vertical-ways census holds buried cave arrows at 44 rooms, down from 92.
+
+## 2026-12-05 — Developer tests only: three Godot checks follow the shipped third-person mouse look, the one side drawer and the room keys again.
+
 ## 2026-12-05 — Arrows of ways up in caves no longer sink into the rolled cave floor
 
 ## 2026-12-05 — Three town doorways whose city had no wall there (115146, 115198, 13228) now stand in a course of rock, hedge or fence with a gap the door fits.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A way's end in a cave or on natural ground is an irregular dark opening with stones round it, a rope or ladder over its rim and an arrow on the floor pointing at it
 
 ## 2026-12-04 — After being thrown by your mount (ZBLAM) and remounting, your figure rides on with the mount instead of staying behind on the ground.
-
-## 2026-12-04 — Release updates no longer re-download unchanged libraries and packs: builds give the same bytes for unchanged files.
-
-## 2026-12-04 — A horse (or any figure) no longer keeps running on the spot after quick moves: every way a walk ends now stops its gait.

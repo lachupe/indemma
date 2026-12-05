@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 #   - A settings file written before the mode (first_person: true) starts in first person.
 #   - Three presses of V outdoors go high -> third -> first -> high; Shift+V goes the other way; the direct actions go
 #     to their mode. Third person is low (its preset), keeps the way the camera faces; the high view faces north.
-#   - Escape puts the orbit mode shown back as made.
+#   - Escape puts the orbit mode shown back as made (the mouse turning the camera unticked; FEAT.307 ticks it as shipped).
 #   - Third person into an indoor room or an instance: the high view's tilt; back outdoors: third person's again.
 #   - The mode and the orbit modes' tilts and zooms are the profile's: kept in its preferences and given back when it is
 #     played; a profile saved with first_person: true plays in first person, and the old key goes once the mode is saved.
@@ -112,7 +112,10 @@ func run() -> void:
 			&"high_view": CameraController.HIGH_VIEW}[action]
 		check(mode() == wanted and app.first_person == (wanted == CameraController.FIRST_PERSON), "the command %s goes to %s: %s" % [action, wanted, mode()])
 
-	# Each orbit mode keeps the tilt it was left at; Escape puts the one shown back as made.
+	# Each orbit mode keeps the tilt it was left at; Escape puts the one shown back as made. That is Escape with the mouse
+	# turning the camera unticked: as shipped it is ticked (FEAT.307, the user 2026-12-05: "TPS default should be follow
+	# the mouse") and Escape then frees the pointer instead (first_person_smoke's third_person_mouse()).
+	app.camera_controller.set_third_mouse_look(false)
 	app.commands.run_bound("#view third")
 	await settle(2)
 	app.rig.pitch = 0.2
