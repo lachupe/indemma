@@ -1150,11 +1150,11 @@ def protected_window(C, win, rooms, docks):
     return prot, cor, stand, walk, tol
 
 
-def protected_digest(C, win, rooms, docks):
+def protected_digest(C, win, rooms, docks, memo=None):
     """A hash of everything protected_window() reads (FEAT.517 water: a window's piece is stamped with it, so that a window read back
     needs no raster): the window, its land B and wet (window_B()), the whole of each plate, corridor and cut object near it, the river
     courses near it (raster_plates()), and per plate and corridor end what decides its part (a room of water, a dock, a bridge, afloat,
-    a named fall)."""
+    a named fall). `memo` {(kind, index): digest} keeps each object's hash for the run (an object lies in several windows)."""
     import hashlib
     from bake.surface_tile import _value_bytes
     idx = S.objects_for_window(C, win)
@@ -1172,7 +1172,13 @@ def protected_digest(C, win, rooms, docks):
         objects = getattr(C, kind)
         put(kind.encode())
         for k in idx[kind]:
-            put(_value_bytes(objects[k]))
+            if memo is None:
+                put(_value_bytes(objects[k]))
+                continue
+            got = memo.get((kind, k))
+            if got is None:
+                got = memo[(kind, k)] = hashlib.sha256(_value_bytes(objects[k])).digest()
+            put(got)
     flags = []
     for k in idx["plates"]:
         p = C.plates[k]
@@ -1304,6 +1310,7 @@ def water_reaches(C, h, say=print):
     inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, pid, pi, pj, sd_line, core_line, reach, rect_rooms, other_rects,
                              rimmed_rects, columns, MARGIN, marsh.BLEND, S.pt_of) if kept is not None else None
     read_back = 0
+    memo = {}
 
     def solve_window(ty, tx, win, steps_here):
         """One window (WIN points and MARGIN round it) on h as the windows before left it: its core's land, label (handle + 1) and open
@@ -1546,7 +1553,7 @@ def water_reaches(C, h, say=print):
         return land[a0:a1, b0:b1].copy(), lab[a0:a1, b0:b1].copy(), open_apron[a0:a1, b0:b1].copy()
 
     for (ty, tx), win in wins.items():
-        digest = inputs_of.digest(ty, tx, win, h, protected_digest(C, win, rooms, docks)) if kept is not None else None
+        digest = inputs_of.digest(ty, tx, win, h, protected_digest(C, win, rooms, docks, memo)) if kept is not None else None
         if digest is not None:
             got = decode_window(kept.get(window_key(ty, tx)), digest, win)
             if got is not None:
@@ -1561,7 +1568,7 @@ def water_reaches(C, h, say=print):
             if win not in protected:
                 protected[win] = protected_window(C, win, rooms, docks)
             out = solve_window(ty, tx, win, ms)
-            st = {k: v - before.get(k, 0) for k, v in stats.items() if v != before.get(k, 0)}
+            st = {k: v - before.get(k, 0) for k, v in stats.items() if k not in before or v != before[k]}
             if digest is not None:
                 C.solved_water[window_key(ty, tx)] = encode_window(digest, win, out, st, ms, [r["key"] for r in reaches])
         else:

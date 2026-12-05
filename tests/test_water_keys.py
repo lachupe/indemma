@@ -8,6 +8,7 @@
     python3 -m unittest tests.test_water_keys
 """
 import hashlib
+import json
 import os
 import subprocess
 import sys
@@ -134,6 +135,7 @@ class WindowPieces(unittest.TestCase):
         d = hashlib.sha256()
         d.update(res["fine"].tobytes())
         d.update(res["water"]["runs"].tobytes())
+        d.update(json.dumps(res["water"]["document"], default=str).encode())      # (key order too: the bytes the bake writes)
         return d.hexdigest()
 
     def test_read_back_and_incremental_equals_cold(self):

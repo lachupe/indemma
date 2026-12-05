@@ -219,12 +219,16 @@ def reach_record(r):
 
 
 def change_lines(old, new):
-    """The change log's lines for the reach records ({key: record} before and now): one line a key added, removed or changed, with its
-    old and new level and the room that decided it (the record's `cause`, else its lowest room)."""
-    out = []
+    """The change log's lines for the reach records ({key: record} before and now): one line a key added, removed or whose level, rooms,
+    kind, course or sea changed, with its old and new level and what decided it (the record's `cause`, else its lowest room); records
+    whose slacks or cause alone moved are counted in one line."""
+    out, settled = [], 0
     for key in sorted(set(old) | set(new), key=_order):
         a, b = old.get(key), new.get(key)
         if a == b:
+            continue
+        if a is not None and b is not None and all(a.get(f) == b.get(f) for f in ("level", "rooms", "kind", "course", "sea")):
+            settled += 1          # only a slack or the cause moved: no outcome changed, counted in one line below
             continue
         if a is None:
             out.append("water reach %s added: level %s, %d rooms, %s%s" % (key, b["level"], len(b["rooms"]), b["kind"], _cause(b)))
@@ -237,6 +241,8 @@ def change_lines(old, new):
             out.append("water reach %s: level %s -> %s%s%s%s" % (
                 key, a["level"], b["level"], "" if what == ["level"] or not what else " (%s changed)" % ", ".join(what), _cause(b),
                 "; near a rule's threshold: %s" % ", ".join(near) if near else ""))
+    if settled:
+        out.append("water: %d reach records moved their slacks or cause only (no level, room or kind changed)" % settled)
     return out
 
 
