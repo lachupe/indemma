@@ -155,3 +155,7 @@ Slice 1d (Cities worker, 2026-12-05, same branch; the Coordinator: slice 1c's ce
   proven): 18762 S, its twin 18761 S, 105511 W, and half-cell rooms whose courses reach across each other's line (10167/22618, 17171/16600,
   16739, 17175, 2734/2735, 5635, 110296|117601). Edges: models unchanged; 5 ways gain the arch their words read, before a model the game
   never stands (103074|103075, 113745|113746 Ruined Farmhouse, 2729|2730, 2863|2864, 3028|3029 In a Farm); no legend home lost its house.
+- Validation (slice 1d): model_door_check --seat-only on the world copy: 2 ways, 2 PASS (707:west, 7298:north), 0 wait, 0 fail. Python
+  test_side_stretches (ThinRooms, 6 new) and every test_side_*, test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages,
+  test_side_kits pass but the pre-bake Ratchet (shipped rows); facts check ok; Godot scripts_compile, architecture, way_sides, buildings,
+  entrance_models, legend_home, house_door, building_fronts smokes pass.
