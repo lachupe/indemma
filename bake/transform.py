@@ -14,6 +14,9 @@ A transformer T (a module) declares:
     compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
+    SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
+                                         key (code() must then name every data file the rules read), computes nothing and exports (step skip,
+                                         FEAT.517 worker D). A step that reads what no piece holds (the edge producer: the map itself) is not.
     prepare(map_path, project, options, say)   optional (D4 of slice 2, ADR 0257): work done BEFORE the transaction, outside the store's
                                          lock (the edge step's Godot producer, minutes); its result is `got.prepared` for compute()
 """
@@ -42,13 +45,15 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, opt
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
         got.prepared = prepared
         state, code = tx.step(T.NAME), T.code()
-        if state["code"] != code or T.REACH == WHOLE_MAP:
+        if state["code"] == code and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
+            calls, why = set(), "none (step skip: no input piece changed, code key equal)"
+        elif state["code"] != code or T.REACH == WHOLE_MAP:
             calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
             why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code key new" if state["code"] is None else "code key changed")
         else:
             calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
             why = "woken"
-        produced = T.compute(calls, tx, got)
+        produced = T.compute(calls, tx, got) if calls or not why.startswith("none") else {}     # a skipped step computes nothing
         before = dict(tx.puts)
         old = set()
         for call in calls:

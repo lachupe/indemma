@@ -11,7 +11,8 @@ store). The journal since `begin` is the change log (`end`).
 
     begin  --map MAP --work DIR --out DIR      the bake's one ingest (F3: inputs frozen at the start; a later step's own ingest that
                                                still changes a piece is reported by `end`), the bake's start seq
-    before --title T --work DIR --out DIR      the stat listing before a step
+    before --title T --work DIR --out DIR      the stat listing before a step; exit 10 = skip it (STEP_SKIP: the step's input kinds did
+                                               not change since its cursor, its code key is equal, its files are back from the pieces)
     after  --title T --work DIR --out DIR      split, put, export the step's files
     end    --work DIR [--label L]              the change log per kind since `begin` (changes-<label>.json beside the store)
     roundtrip PATH...                          Proof 0: join(split(f)) == f for every file (folders: their files)
@@ -54,6 +55,19 @@ PRIVATE = {"runs": "world_bake snapshots (stage 2 starts from stage 1's: a hidde
            "surface": "--surface-resume state (stage 1 -> stage 2: a hidden channel)",
            "planes1": "planes tile keep (a cache)", "planes2": "planes tile keep (a cache)", "tiles": "surface tile keep (a cache)",
            ".store": "this driver's listings"}
+# Step skip (FEAT.517, worker D; the user: "Transformers shall be allowed to read inputs they need and write outputs they deem as changed"):
+# a wrapped step that lists here is not run when none of its input KINDS changed since its cursor (bake/dirty.py) and its key (the code it
+# runs, the data files it reads that are no piece) is equal; its files come back from the pieces. Only a step whose every input is a piece
+# kind, a data file named here or its code may list: a step that keeps private scratch (runs/, surface/: PRIVATE) or reads a file no
+# piece holds (the Godot steps read the map, the overlays and the land as files) must not, or it would skip on a change it cannot see.
+# kinds: the pieces it reads; code: modules whose code key it runs under; data: files under the project that are no piece.
+STEP_SKIP = {
+    # bake/way_records.py shell_members(): the edge table's edges (their order piece too) and frames, the map's room names and
+    # descriptions (`room`), the shell's pilot and waves tables, and the found layer's masonry answers (a file: found.json)
+    "shell_rooms": {"kinds": ("edge", "edge_table", "frame", "room"), "code": ("bake.way_records",),
+                    "data": ("data/overlays/found.json", "data/cave_shell_waves.json", "data/cave_shell_pilot.json")},
+}
+SKIP_EXIT = 10
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
 SKIP_SUFFIX = (".log", ".part", ".before", ".running")
 
@@ -96,6 +110,19 @@ def _listing_file(work, title):
     return os.path.join(work, ".store", "before-%s.json" % step_of(title))
 
 
+def step_key(step):
+    """The key a skippable step runs under: its code key and the bytes of its data files (a changed one runs the step again)."""
+    import hashlib
+    from bake import manifest
+    from bake.common import PROJECT
+    spec = STEP_SKIP[step]
+    digest = hashlib.sha256(manifest.code_key(*spec["code"]).encode())
+    for rel in spec["data"]:
+        with open(os.path.join(PROJECT, rel), "rb") as f:
+            digest.update(b"\0" + rel.encode() + b"\0" + f.read())
+    return digest.hexdigest()
+
+
 def _store():
     return Store(store_path())
 
@@ -128,21 +155,67 @@ def begin(map_path, work, out, readings=None):
     return 0
 
 
+def restore(step, work, out, say=print):
+    """The files the step made last time, from its pieces (written only where missing or different). False where a file or its pieces are
+    not there or the last run's export differed from its writer (`files:<step>` in the store's meta names the good ones)."""
+    store = _store()
+    try:
+        row = store.db.execute("SELECT value FROM meta WHERE name=?", ("files:" + step,)).fetchone()
+        if row is None:
+            return False
+        with store.tx() as tx:
+            made = {}
+            for rel in json.loads(row[0]):
+                stored = tx.all_bytes("%s:%s" % (step, rel))
+                if file_pieces.HEAD not in stored:
+                    return False
+                head = json.loads(stored.pop(file_pieces.HEAD))
+                made[rel] = file_pieces.join(head, stored)
+    finally:
+        store.close()
+    for rel, data in made.items():
+        path = _path(rel, work, out)
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                if f.read() == data:
+                    continue
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path + ".store-export", "wb") as f:
+            f.write(data)
+        os.replace(path + ".store-export", path)
+    say("store: %s: skipped, %d files back from the pieces" % (step, len(made)))
+    return True
+
+
 def before(title, work, out):
-    if step_of(title) is None:
+    step = step_of(title)
+    if step is None:
         return 0
     os.makedirs(os.path.join(work, ".store"), exist_ok=True)
     with open(_listing_file(work, title), "w") as f:
         json.dump(_listing(work, out), f)
+    if step in STEP_SKIP:
+        from bake.dirty import Dirty
+        store = _store()
+        try:
+            d = Dirty(step, STEP_SKIP[step]["kinds"], store, step_key(step))
+            with open(os.path.join(work, ".store", "cursor-%s.json" % step), "w") as f:
+                json.dump({"seen": d.read_seq, "code": d.code}, f)
+            skip = d.skip
+        finally:
+            store.close()
+        if skip and restore(step, work, out):
+            return SKIP_EXIT
     return 0
 
 
-def wrap(step, files, work, out, say=print):
+def wrap(step, files, work, out, say=print, cursor=None):
     """Split, put and export `files` (["work/<rel>", ...]) of `step` in one transaction; `gone` files' kinds emptied. Returns counts."""
     t0 = time.time()
     store = _store()
     counts = {"files": 0, "pieces": 0, "changed": 0, "removed": 0, "debug": 0}
     exports = {}
+    files_made = []
     try:
         with store.tx() as tx:
             for rel in sorted(files):
@@ -163,6 +236,7 @@ def wrap(step, files, work, out, say=print):
                     if key not in pieces:
                         tx.remove(kind, key, step)
                 counts["files"] += 1
+                files_made.append(rel)
                 counts["pieces"] += len(pieces)
                 counts["changed"] += tx.puts["changed"] - before["changed"]
                 counts["removed"] += tx.puts["removed"] - before["removed"]
@@ -170,6 +244,9 @@ def wrap(step, files, work, out, say=print):
                 head = json.loads(stored.pop(file_pieces.HEAD))
                 exports[rel] = (path, data, head, stored)
             counts["twice"] = tx.twice
+            if cursor:      # a skippable step: its cursor is the seq `before` read, its code key what it ran under (bake/dirty.py)
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (step, cursor["code"], cursor["seen"]))
+                tx.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("files:" + step, json.dumps(sorted(files_made))))
         for rel, (path, data, head, stored) in exports.items():
             try:
                 made = file_pieces.join(head, stored)
@@ -192,6 +269,10 @@ def wrap(step, files, work, out, say=print):
                 with open(tmp, "wb") as f:
                     f.write(made)
                 os.replace(tmp, path)
+        if cursor and (counts["debug"] or not files_made):
+            with store.tx() as tx:      # the pieces do not reproduce a file of this step (or it made none): never skip it on the pieces
+                tx.db.execute("DELETE FROM step WHERE name=?", (step,))
+                tx.db.execute("DELETE FROM meta WHERE name=?", ("files:" + step,))
     finally:
         store.close()
     say("store: %s: %d files, %d pieces, %d changed, %d removed, %d written twice, %d on the debug list (%.1fs)" % (
@@ -208,7 +289,14 @@ def after(title, work, out):
         old = {k: tuple(v) for k, v in json.load(f).items()}
     new = _listing(work, out)
     files = [rel for rel, st in new.items() if old.get(rel) != st] + [rel for rel in old if rel not in new]
-    wrap(step, files, work, out)
+    cursor = None
+    if step in STEP_SKIP:
+        try:
+            with open(os.path.join(work, ".store", "cursor-%s.json" % step)) as f:
+                cursor = json.load(f)
+        except OSError:
+            cursor = None
+    wrap(step, files, work, out, cursor=cursor)
     return 0
 
 

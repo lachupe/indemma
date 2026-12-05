@@ -149,6 +149,8 @@ class Rules(unittest.TestCase):
         with contextlib.ExitStack() as stack:
             for patch in data:
                 stack.enter_context(patch)
+            if data:    # a changed data table is a changed file: the facts step's code key holds the bytes of its data files (DATA)
+                stack.enter_context(mock.patch.object(transform_facts, "code", lambda: "a data table changed"))
             counts = None
             for n, order in enumerate(ORDERS):
                 shutil.copyfile(self.store, os.path.join(d, "inc%d.sqlite" % n))

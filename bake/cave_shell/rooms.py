@@ -345,6 +345,25 @@ def side_leaf(table, edge, room, side) -> str:
     return str(door.get("leaf_said") or door.get("leaf") or "")
 
 
+_INDEXED = [None, 0, None]   # [the edge list last indexed (held, so its id is not reused), its length then, {room: [positions in it]}]
+
+
+def _edges_of(edges, rows):
+    """The edges that touch a room of `rows`, in the table's order: the same list as filtering every edge, from an index made once a table
+    (602 frames over 100,000 edges filtered 90 million lookups: the shell's rooms step took 25 s of its 28)."""
+    if _INDEXED[0] is not edges or _INDEXED[1] != len(edges):
+        index = collections.defaultdict(list)
+        for n, e in enumerate(edges):
+            a, b = e.get("a"), e.get("b")
+            index[a].append(n)
+            if b != a:
+                index[b].append(n)
+        _INDEXED[:] = [edges, len(edges), index]
+    index = _INDEXED[2]
+    at = sorted({n for k in rows for n in index.get(k, ())})
+    return [edges[n] for n in at]
+
+
 def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
     """{room: Room} of one frame's rows with their kit and owner (who draws them): the owner's form (MasonryRule's, bake/masonry.py: `forms`
     a callable room id -> "natural" | "rough" | "finished" | "built", the store map's record unless given; `chambers` a callable room id ->
@@ -356,7 +375,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None) -> dict:
         chambers = chambers or masonry.chambers()
     finish = {k: f for f in FINISHES for k in pilot.get("finish", {}).get(f, [])}
     shapes = pilot.get("shape", {})
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    mine = _edges_of(table["edges"], rows)
     kits = collections.defaultdict(collections.Counter)
     for e in mine:
         for s in "ab":
@@ -506,7 +525,7 @@ def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot
     with open(pilot_path) as handle:
         pilot = json.load(handle)
     rooms = frame_rooms(table, rows, names, pilot)
-    mine = [e for e in table["edges"] if e.get("a") in rows or e.get("b") in rows]
+    mine = _edges_of(table["edges"], rows)
     art = wall_art()
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))

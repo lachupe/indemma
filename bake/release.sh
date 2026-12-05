@@ -277,7 +277,14 @@ step() {
   current="$number"
   local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
   # FEAT.517: BAKE_STORE_WRAP=1 puts the step's output files into the piece store (bake/bake_store_driver.py: split, put, export)
-  if [[ -n "${BAKE_STORE_WRAP:-}" ]]; then python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" || exit 1; fi
+  if [[ -n "${BAKE_STORE_WRAP:-}" ]]; then
+    python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
+    if (( code == 10 )); then   # the step's input kinds did not change and its code key is equal: not run, its files are back from the pieces
+      grep '^store: ' "$log" | sed 's/^/    /'
+      times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
+    fi
+    (( code == 0 )) || { cat "$log" >&2; exit 1; }
+  fi
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
   if (( code == 0 )) && [[ -n "${BAKE_STORE_WRAP:-}" ]]; then
