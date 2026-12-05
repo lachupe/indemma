@@ -6,6 +6,8 @@ priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/fx-520"
 ---
 
 # FEAT.520 — The fx seam and the first spell looks (client only)
@@ -90,4 +92,6 @@ Validation:
     plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
 Next action: the user's look at the pictures (<storage>/fx520/pictures on the test machine), then the perf tour on
   Mobile (follow-up, not this branch).
-Blockers / unverified: see the hand-over report of the bring-up.
+Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
+  the game; no perf tour; the record run met the fx kinds in Bree only. Open for the user's look: the gather glow is a
+  small faint dot; burning hands is a sparse fan of dots with little flame; dots of a show cut short keep flying.
