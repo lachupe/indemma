@@ -265,7 +265,7 @@ func check_avallone(catalogue: MapCatalogue) -> void:
 	var holder: LocalSpaceRoot = find_root(avallone)
 	check(holder == null or (holder.icon == null and holder.find_children("*", "MeshInstance3D", true, false).is_empty()),
 			"From the White Ship's deck nothing of Avallone is built: %s" % [holder])
-	check("1802" in layout.targets("1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [layout.targets("1708", "north")])
+	check("1802" in ExitRule.of_room(layout.rooms, "1708", "north") and layout.space_of("1802") == avallone, "1708's way north still leads into Avallone: %s" % [ExitRule.of_room(layout.rooms, "1708", "north")])
 	app.navigator.request_room("1802", true)
 	await settle_scene()
 	check(app.window.view_of("1802") != null and app.window.active_frame == avallone, "Standing on the Lamplit Quays, Avallone is built: frame %s" % app.window.active_frame)

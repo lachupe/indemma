@@ -9,6 +9,7 @@ extends RefCounted
 # `loading` stay the explorer's, which the rest reads.
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 ## The explorer's ports (Contexts, ARCH.17): the map, the body, the HUD, the session and the load's own state.
@@ -80,14 +81,15 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	# frame: not with Discovery mode on, which the setting says, since the fresh catalogue's is always off until
 	# finish_load() configures it. The rules they read are made here first, on this thread (LayoutPipeline.warm()).
 	opts.prepare_vertical = not discovery.discovery_enabled()
-	# The bake's edge table and side pieces read on the thread too, kept on the layout for the first room built (PERF.54).
 	opts.edges_read = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay) -> bool:
-		var ways: EdgeWays = EdgeWays.of(on_map, on_overlay, laid)
-		if ways == null or not ways.baked_loaded():
+		var ways: EdgeWays = EdgeWays.read_ahead(on_map, on_overlay, laid)
+		if ways == null:
 			return false
-		# And the bake's side pieces read through it (SidePieces.of(): side_pieces.bin, 0.66 s in the first room's frame before).
-		SidePieces.of(ways)
+		SidePieces.read_ahead(ways)
 		return true
+	# The land's two pictures of the map (the mountains' country, the regions' rock), 180 ms in the view's frame before (PERF.54).
+	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
 	LayoutPipeline.warm()
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		var none: Array[String] = []
@@ -209,6 +211,7 @@ func finish_load(result: Dictionary) -> void:
 	ports.map.set_world_surface(loaded_surface)
 	# Only the map the land was baked for gets it: a made-up map or another world stays as it was.
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
+	ports.map.terrain.take_pictures(laid.land_pictures)
 	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	Prof.end("terrain.configure")

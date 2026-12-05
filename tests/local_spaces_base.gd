@@ -48,7 +48,7 @@ static func old_pick(map: MapCatalogue, hit: Vector3, origin: Vector3i, level: i
 static func old_can_animate(map: MapCatalogue, from: String, to: String) -> bool:
 	for side: int in range(4):
 		var direction: String = Grid.SIDES[side]
-		if not to in map.targets(from, direction): continue
+		if not to in ExitRule.of_room(map.rooms, from, direction): continue
 		var flags: Array = map.rooms[from]["exits"][direction]["flags"]
 		if "SPECIAL" in flags or "RANDOM" in flags or "FALL" in flags: return false
 		if map.coordinate(to) - map.coordinate(from) == Grid.OFFSETS[side]:
@@ -86,7 +86,7 @@ func identity(map: MapCatalogue, ids: Array, label: String) -> void:
 			note.call("room_transform from the grid's zero", id)
 		# Every exit, walked or not, and every side against every room it leads to.
 		for direction: String in map.rooms[id]["exits"]:
-			for to: String in map.targets(id, direction):
+			for to: String in ExitRule.of_room(map.rooms, id, direction):
 				if not RectIndex.crossing(layout, id, to).is_empty(): note.call("crossing", id)
 				for side: int in range(4):
 					if RectIndex.adjacent(layout, id, to, side) != (map.coordinate(to) - cell == Grid.OFFSETS[side]):

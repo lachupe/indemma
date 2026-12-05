@@ -51,16 +51,6 @@ def join_kind(own, kind, courses):
 
 
 def model_rooms(world, edges):
-    """The rooms a model stands over, {room: "building" | "storey" | "portal"} ("storey": a building room up a stair of it, its walls all the model's): a room whose look is a building model (the edge table's `models`,
-    EdgeTable.building_models(): a hand's `house_model`, a Dunlending hut's round house, longhouse or hall, Settlements.hut_model(): what
-    MapRoof.named_house_model() stands over its rooms), and of every way whose portal carries a hand's model file (the edge bake's
-    `portal.model`, not MODEL_BUILT) the room on the far face from the model's, when it is drawn smaller than its cell in this world
-    (world["scales"], FEAT.210: the space's miniature at the model's place). A way's `entrance_model` alone (the bake's read look: a
-    guardpost, a cottage's front) holds nothing: no builder stands it over a miniature (LocalSpaceRoot.build_shell() stands only a hand's
-    model file), so its room keeps its own kit walls (MAPEDIT.953, the user 2026-11-17 at Outpost 97493: "walls are totally missing ...
-    From the outside this is a flying roof": 52 rooms, every side held "model" with nothing laid). The model is that room's outside, as a city draws its own
-    walls: the room gets no kit wall and no course of its own (the user, 2026-11-11: 4957's culvert into Under the Dike 4962, a model AND a
-    walled miniature; "Why are the huts always surrounded by walls?", the Dunland village round Central Hearth 13232)."""
     scales = world.get("scales") or {}
     out = {}
     for e in edges:
@@ -71,11 +61,9 @@ def model_rooms(world, edges):
                 out[room] = "portal"
     built = {str(r) for r in world.get("building_models") or ()}
     out.update({r: "building" for r in built})
-    for e in edges:     # a room up a stair of the building (a tower's top, 17770): its walls are the model's, words or not
+    for e in edges:
         if {e.get("a"), e.get("b")} <= built and "down" in (e.get("dir_a"), e.get("dir_b")):
             out[e["a"] if e.get("dir_a") == "down" else e["b"]] = "storey"
-    # A room whose model is its inside (`house_inside`, ADR 0093: Durin's Tower 38004): no kit wall inside it either, the model's carved walls are
-    # what the body stands in (they stood as a square ashlar box round the figure in the tower, s1125a).
     out.update({str(r): "inside" for r in world.get("models_inside") or () if str(r) in built})
     return out
 
@@ -302,41 +290,12 @@ def seen_inside(world, inside, laid):
     return {k: [r for r in v if not chk.open_air((rooms.get(r) or {}).get("terrain", ""))] if k in laid else v for k, v in inside.items()}
 
 
-BUILT_KINDS = ("building", "storey", "inside")      # model_rooms() kinds a building model stands over (a way-in model's "portal" room is its own)
-
-
-def building_of(over, edges):
-    """{room: its building's id} of every room a building model stands over (model_rooms() `over`: "building", "storey", "inside"): the one
-    instance of the model, MapBuildings.key_of()'s cluster that MapRoof.named_house_model() stands one model over: rooms joined by a WAY of
-    `edges` (an exit, a stair up to a storey), keyed by the lowest room id (MapBuildings.register()). A wall with no exit never joins two houses,
-    nor does a list naming two rooms (FIX.768: the party wall between 110566 and 110630 made one building of two houses). The one owner of fact
-    building.rooms; a room no model stands over has no building (None from .get())."""
-    parent = {r: r for r, kind in over.items() if kind in BUILT_KINDS}
-
-    def find(room):
-        while parent[room] != room:
-            parent[room] = parent[parent[room]]
-            room = parent[room]
-        return room
-
-    for e in edges:
-        a, b = e.get("a"), e.get("b")
-        if a in parent and b in parent and (e.get("exit_a") or e.get("exit_b")):
-            ra, rb = find(a), find(b)
-            if ra != rb:
-                parent[max(ra, rb, key=_room_order)] = min(ra, rb, key=_room_order)
-    return {r: find(r) for r in parent}
-
-
-def _room_order(room):
-    """A room id's order: by number (the map's ids), a name after (synthetic tests)."""
-    return (0, int(room), "") if str(room).isdigit() else (1, 0, str(room))
+def building_of(houses):
+    return {str(r): str(h["rooms"][0]) for h in houses or () for r in h["rooms"]}
 
 
 def table_buildings(table):
-    """building_of() of a whole edge table (table_over() and every edge): set beside `over` wherever a pass lays a building's kit walls, so a
-    storey's or a frame's part lists its whole building though its own edges miss the stair (FIX.768)."""
-    return building_of(table_over(table), table.get("edges") or ())
+    return building_of(table.get("houses"))
 
 
 def union_rooms(inside, building_of):

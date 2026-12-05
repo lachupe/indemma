@@ -35,7 +35,6 @@ def row(record):
 
 
 def base_table():
-    """A whole table of the edge step's form on rooms 1-5: the edges NOT in key order (as the real table)."""
     edges = [edge(2, "north", 3, "south"), edge(1, "east", 2, "west", kind="opening"), edge(3, "east", kind="closed"),
              edge(5, "west", 1, "east", kind="closed"), edge(4, "up", 1, "down", kind="vertical"), edge(5, "north", one_way=True, far="4")]
     table = {"schema": 1, "rooms": 5, "edges": edges,
@@ -43,6 +42,7 @@ def base_table():
              "unplaced": [{"room": "3", "dir": "unknown", "to": ["1"]}], "kit_table": {"cut_rock": {"wall": "res://x.glb"}},
              "frames": {"space:hall": {"kind": "space", "rooms": {"1": [0.5, 1.5], "2": [1.5, 1.5]}, "models": {}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
+             "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
              "sides": {"schema": 2, "rows": {}}}
     for record in edges[:3]:
         table["sides"]["rows"][record["key"]] = row(record)

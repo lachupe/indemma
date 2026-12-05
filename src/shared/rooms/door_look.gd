@@ -1263,7 +1263,6 @@ static func cave_door(catalogue: MapCatalogue, record: Dictionary, outside: Stri
 			return true
 	return false
 
-## The exit out of room `from` that leads to room `to`, {} for none.
 static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> Dictionary:
 	if not catalogue.rooms.has(from):
 		return {}
@@ -1274,11 +1273,6 @@ static func exit_between(catalogue: MapCatalogue, from: String, to: String) -> D
 			return entry
 	return {}
 
-## The building model a room is drawn as, "" for none (FIX.797 step 3b moved it here from Settlements: the one chooser is this layer's,
-## and the map layer may not name it): a hand's `house_model` (a res:// .glb that exists), else, for a building drawn in place (its
-## `house_in_place`), the one chooser's (building_in_place()), else its people's house (Settlements.hut_model()). MapRoof.named_house_model()
-## stands it over the building's rooms; EdgeTable.building_models() tells the side bake the model is the room's walls; bake_facts.gd
-## gives the bake's pads the in-place rooms' file (MapOverlay.house_models() names them with no path).
 static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> String:
 	if catalogue == null or overlay == null or not catalogue.rooms.has(room):
 		return ""
@@ -1292,13 +1286,25 @@ static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	var one: Array[String] = [room]
 	return Settlements.hut_model(catalogue, overlay, one)
 
-## The building model that stands over `room`, "" for none (fact house.model_stands, FIX.934): its model (building_model()) only where the
-## run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test). The edge step's model rooms
-## (EdgeTable.building_models()) and a way's house (EdgeWays.house_stands(): a legend home's house, no read arch before a house) read it.
-static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+static func house_record(catalogue: MapCatalogue, overlay: MapOverlay, plan: Dictionary) -> Dictionary:
+	if catalogue == null or overlay == null:
+		return {}
+	for room: Variant in plan.get("rooms", []):
+		var model: String = building_model(catalogue, overlay, str(room))
+		if not model.is_empty():
+			return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+	return {}
+
+static func room_house(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> Dictionary:
 	if buildings == null or not buildings.stands(room):
-		return ""
-	return building_model(catalogue, overlay, room)
+		return {}
+	var key: String = buildings.key_of(room)
+	if not key.is_empty():
+		return house_record(catalogue, overlay, buildings.building(key).get("house", {}))
+	return house_record(catalogue, overlay, MapBuildings.house_plan(catalogue, [room], [Vector3i.ZERO]))
+
+static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+	return str(room_house(catalogue, overlay, room, buildings).get("model", ""))
 
 ## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
 ## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every

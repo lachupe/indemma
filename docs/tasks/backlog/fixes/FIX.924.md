@@ -1,18 +1,21 @@
 ---
 id: "FIX.924"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "4948e2168624 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.924 — One-sided edge record takes the far side's portal: Rivendell doorways on moor-to-moor sides (edge_ways _own_face/_portal, EdgeRules.portal_way)
 Area: edges (`src/shared/rooms/edge_ways.gd` _own_face() ~:629, _portal() ~:1033; `src/shared/rooms/edge_rules.gd` portal_way() :225-244)
 Depends on: none
-Owner: unassigned
-Branch / worktree: records/exits-1205 (this record only)
+Owner: Blue Mountains
+Branch / worktree: fix/exits-926-924 (with FIX.926, on fix/exit-predicate-925)
 
 ## Goal and scope
 
@@ -34,11 +37,19 @@ The contract test; tools/quick_gate.sh; an edge bake compared with today's (only
 
 - 2026-12-05, coordinator: filed as a clear bug (no user decision needed); starts after Cities' doorfit (P0) lands, which touches the same edge files.
 
+- 2026-12-05, Blue Mountains: both sources changed. EdgeWays._portal() takes face b's Portal only for a paired record (a BENT or LOOP
+  record, kept as face a's own, reads face a alone). EdgeRules.portal_way() looks across to the far room's Portal or side model only
+  where the far room's exit back leads here or it has none (a bent face across: no). Baked edges of c55264ec7: 43 one-face records
+  with face b's Portal (7487:east| from 7488 west, 7488:south| from 7491 north, both into space:rivendell-2). Facts row
+  edge.portal_faces; drawn check MapEdges.test_a_one_face_record_takes_no_portal_of_another_face() (skipped NEEDS BAKE until then).
+- Not changed: a bent exit into a room of another space or frame stays `into-space` (portal_way()'s "room across of another space"):
+  that exit does lead into the place.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (local time)
-Commit: text only (this record)
-Implemented: nothing
-Validation: none
-Next action: read FABLE-REVIEW.md F6, write the contract test first, then change both sources
+Commit: fix/exits-926-924
+Implemented: _portal(paired) and portal_way()'s look across, both sources.
+Validation: test_exit_rule (drawn check skipped until the bake), test_fact_owners; gate to follow.
+Next action: the bake; then 7487 east and 7488 south open moor sides, the drawn check 0.
 Blockers / unverified: none

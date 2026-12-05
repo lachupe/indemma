@@ -22,6 +22,7 @@ import sys
 from typing import NamedTuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake import sky as room_sky  # noqa: E402
 from bake import words  # noqa: E402
@@ -173,7 +174,7 @@ def load(map_path=None, readings_dir=READINGS):
     for i, raw in mm.items():
         key = keys[i]
         exs = {d: tuple(sorted(t for t in ts if t in mm)) for d, ts in raw['exs'].items()
-               if 'NO_EXIT' not in raw['xf'].get(d, ())}
+               if exit_rule.is_exit(raw['xf'].get(d, ()))}
         side = sides.get(key)
         rooms[i] = Room(i, key, raw['name'], raw['area'], raw['z'], {d: ts for d, ts in exs.items() if ts},
                         readings.get(key), side['sides'] if side else None, heights.get(key), raw.get('terrain'),

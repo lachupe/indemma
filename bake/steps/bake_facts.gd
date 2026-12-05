@@ -102,7 +102,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 		if not catalogue.rooms.has(bridge):
 			continue
 		for direction: String in MapLayout.HORIZONTAL:
-			for bank: String in layout.targets(bridge, direction):
+			for bank: String in ExitRule.of_room(layout.rooms, bridge, direction):
 				if layout.frame_of(bank) == MapLayout.WORLD and not layout.realised(bank):
 					continue
 				var space: StringName = layout.space_of(bank)

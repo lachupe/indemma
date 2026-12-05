@@ -41,6 +41,7 @@ extends "res://tests/test_support.gd"
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const MapSource = preload("res://tests/map_source.gd")
+const StepTrace = preload("res://tests/step_trace.gd")
 
 var failed: bool = false
 var app: Node3D
@@ -101,29 +102,6 @@ static func arc_to(path: PackedVector3Array, index: int) -> float:
 	for k: int in range(index):
 		length += flat(path[k]).distance_to(flat(path[k + 1]))
 	return length
-
-## Takes the explorer's step to `to` and follows it frame by frame until `mover` stands still: each frame the
-## body's size, its mount's where it rides one, and where it is.
-## `slow` (Engine.time_scale while it is traced): a step on the real map runs over a handful of frames as long as the
-## rooms it builds make them (FIX.601: the walk into the Pony took three frames, five metres each, and none of them stood
-## past the door's slack), so it is slowed there to be sampled finely; the size goes by where the body is, not by time.
-func trace_step(to: String, mover: EntityView = null, slow: float = 1.0) -> Array[Dictionary]:
-	var walker: EntityView = mover if mover != null else app.actor
-	var samples: Array[Dictionary] = []
-	Engine.time_scale = slow
-	app.navigator.request_room(to)
-	samples.append(sample())
-	for frame: int in range(1200):
-		await process_frame
-		samples.append(sample())
-		if not walker.moving():
-			break
-	Engine.time_scale = 1.0
-	return samples
-
-func sample() -> Dictionary:
-	var mount: EntityView = app.actor.saddle.mount
-	return {"scale": app.actor.scale.x, "mount": mount.scale.x if mount != null else -1.0, "at": app.actor.global_position}
 
 ## Whether a traced step kept the size `before` until the body passed the point `door` along `path`, and had
 ## `after` beyond it, each frame allowed the distance the body covered in it.
@@ -276,7 +254,7 @@ func made_up_checks() -> void:
 	path.append_array(doors)
 	path.append(goal)
 	check(doors.size() == 2, "The walk into the nook goes through the lane's door and the nook's: %s" % [doors])
-	var samples: Array[Dictionary] = await trace_step("11")
+	var samples: Array[Dictionary] = StepTrace.walk(app, "11")
 	if doors.size() == 2:
 		sized_at_door(samples, path, arc_to(path, 2), 1.0, 0.5, "Into the nook")
 	check(is_equal_approx(app.occupants.room_scale, 0.5), "The crowd stands at the nook's size: %.2f" % app.occupants.room_scale)
@@ -289,23 +267,23 @@ func made_up_checks() -> void:
 	path = PackedVector3Array([start])
 	path.append_array(doors)
 	path.append(goal)
-	samples = await trace_step("3")
+	samples = StepTrace.walk(app, "3")
 	if doors.size() >= 1:
 		sized_at_door(samples, path, arc_to(path, 1), 0.5, 1.0, "Out of the nook")
 	await seconds(0.5)
 
 	# Along the lane and straight into the shed, a room of half a cell: the size changes where the walk crosses the
 	# side the two rooms share.
-	await trace_step("4")
+	StepTrace.walk(app, "4")
 	await seconds(0.5)
 	start = app.actor.global_position
 	goal = app.walker.player_spot("8", "west")
 	check(app.walker.doorways("4", "8", "east", app.actor.position, goal).is_empty(), "Into the shed the body walks straight")
 	var crossed: float = app.walker.side_crossed("4", "east", start, goal)
-	samples = await trace_step("8")
+	samples = StepTrace.walk(app, "8")
 	sized_at_door(samples, PackedVector3Array([start, goal]), start.distance_to(goal) * crossed, 1.0, 0.5, "Into the shed")
 	await seconds(0.5)
-	await trace_step("4")
+	StepTrace.walk(app, "4")
 	await seconds(0.5)
 
 	# Paced along the lane, which takes the camera out, then jumped into the nook from the lane's last room: the body
@@ -378,7 +356,7 @@ func own_mount_checks() -> void:
 	if horse == null:
 		return
 	var full: float = horse.saddle.saddle_point().y - app.actor.global_position.y
-	var samples: Array[Dictionary] = await trace_step("10", horse)
+	var samples: Array[Dictionary] = StepTrace.walk(app, "10", horse)
 	var apart: PackedStringArray = []
 	for entry: Dictionary in samples:
 		if not is_equal_approx(float(entry["scale"]), float(entry["mount"])):
@@ -491,7 +469,7 @@ func view_size_checks() -> void:
 	await seconds(1.0)
 	app.camera_controller.set_first_person(true)
 	await frames(2)
-	await trace_step("11")
+	StepTrace.walk(app, "11")
 	await seconds(1.0)
 	check(is_equal_approx(app.camera_controller.view_scale(), 0.5), "Walked into the nook looking out of the eyes, the camera's measure is the nook's: %.3f" % app.camera_controller.view_scale())
 	app.camera_controller.set_first_person(false)
@@ -623,7 +601,7 @@ func map_checks() -> void:
 	var path := PackedVector3Array([start])
 	path.append_array(doors)
 	path.append(goal)
-	var samples: Array[Dictionary] = await trace_step("117079", null, 0.1)
+	var samples: Array[Dictionary] = StepTrace.walk(app, "117079")
 	if not doors.is_empty():
 		sized_at_door(samples, path, arc_to(path, doors.size()), 1.0, pony, "Into the Pony")
 
@@ -682,9 +660,9 @@ func jump_into_miniature(layout: MapLayout) -> Array[String]:
 			continue
 		for member: String in SpaceNesting.members_of(layout, space):
 			for direction: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-				for target: Variant in app.catalogue.targets(member, direction):
+				for target: Variant in ExitRule.of_room(app.catalogue.rooms, member, direction):
 					var outside: String = str(target)
-					if not app.catalogue.rooms.has(outside) or layout.space_of(outside) != MapLayout.WORLD or not member in app.catalogue.targets(outside, MapPresentation.opposite(direction)):
+					if not app.catalogue.rooms.has(outside) or layout.space_of(outside) != MapLayout.WORLD or not member in ExitRule.of_room(app.catalogue.rooms, outside, MapPresentation.opposite(direction)):
 						continue
 					if app.walker.step_way(outside, member).is_empty() and app.navigator.glides(outside, member, false):
 						return [outside, member]

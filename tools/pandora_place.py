@@ -314,6 +314,7 @@ import os
 import re
 import sys
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
 import vocab_directions as ways  # noqa: E402
 
@@ -674,7 +675,7 @@ class Placement:
         (MapCatalogue.finish_exit()). (Mazes, which it leaves out too, are not told here: a line counted there is
         one too many.)"""
         flags = self.mm[a].get('xf', {}).get(d) or ()
-        return 'RANDOM' not in flags and 'SPECIAL' not in flags and 'NO_EXIT' not in flags
+        return 'RANDOM' not in flags and 'SPECIAL' not in flags and exit_rule.is_exit(flags)
 
     def jump(self, a, d, b):
         """Whether the exit's two rooms do not touch as the game asks it (ExitLines.jump()), judged by the rooms'

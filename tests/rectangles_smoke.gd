@@ -375,7 +375,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 		count("beside")
 		# Across: the exit's target where it stands beside, as the exit lines and the walls read it.
 		var expected: String = ""
-		for target: String in layout.targets(id, Grid.SIDES[side]):
+		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if target in then:
 				expected = target
 				break
@@ -386,7 +386,7 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 			check(shared.y - shared.x >= 1.0 - 0.0001 and RectIndex.touching(layout, id, str(other)) and not RectIndex.overlaps(layout, id, str(other)),
 				"%s: %s beside %s shares %s of its side" % [label, other, id, shared])
 			count("overlap")
-		for target: String in layout.targets(id, Grid.SIDES[side]):
+		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if layout.frame_of(target) == frame:
 				# Beside it, or a storey up or down across the side in a space's frame: a stair along the side (MAPEDIT.16).
 				var walked: bool = target in then or target in old_stair(layout, id, side)

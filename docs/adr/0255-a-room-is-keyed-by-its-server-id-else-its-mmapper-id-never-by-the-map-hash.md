@@ -47,3 +47,18 @@ it back; the .mm2 the same; a new room takes the next free id (Remapping::addNew
 
 ## Sources
 FIX.915; storage bake-model/PROOF.md (findings 6, 7), bake-model/FABLE-REVIEW.md; the coordinator's notes, 2026-12-05.
+
+## Addendum 2026-12-05 — a key's source decides whether an `mm:` key binds (FIX.941)
+Decided by FIX.915's owner via the coordinator, from the user's words above ("It will break if someone will load another map, but
+alas"). Seen: a test's made-up map (too few anchors to check, "unchecked") bound the shipped layers' `mm:3`, `mm:4`, `mm:12`,
+`mm:13` (Blue Mountains rooms) to its own rooms 3, 4, 12, 13 and pulled them into space:dum-khazdul (body_scale_smoke red).
+- The same `mm:` text names two rooms on a map not of the lineage, so the key's source is said where it is read: RoomKey.Source,
+  the one parameter of MapCatalogue.room_of_key() (and SpaceIds.bound_key(), RoomKey.resolve(), OverlayKeys' bind_*()).
+- SHIPPED (MapOverlay.DEFAULTS and every other res://data file; the default where no source is said): its `mm:` keys bind only
+  on a map check_lineage() found of data/world/map_lineage.json's lineage ("same"). On "other" and on "unchecked" they name
+  nothing and are reported in MapCatalogue.unresolved_keys.
+- OWN (a file of the loaded map itself: a test's own layers, a user's file): its `mm:` keys bind to that map's room of the id,
+  whatever its lineage.
+- A load says the source per layer in one place, OverlayIO.key_source() (shipped stack or not), used by OverlayIO.merge_layer()
+  and OverlayProvenance (the found tool asks it for its found file). A key still stored after the merge is read as SHIPPED, so a post-merge reader never binds what the
+  merge left unbound. bake/keys.py resolver(own=) mirrors it. Tests: tests/overlay_keys_smoke.gd, tests/test_room_keys.py.

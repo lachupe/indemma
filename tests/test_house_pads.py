@@ -1,8 +1,8 @@
 """FIX.668: a house model's pad is the land levelled under the model, in the land's own surface (bake/house_pads.py). Rules on made-up rooms:
   - the pad is the model's drawn footprint (MapRoof's fit: the rooms grown by a wall, the model scaled alike to cover them, no taller than a
     house) and a margin, never the room's square: a small model on a whole cell levels a model-sized pad;
-  - its front faces the way out through a door; with no known front the pad holds both turns;
-  - a house is the rooms of one model a way joins; its floor's terrain is the land's round it (a town's street, else the land), never INDOORS;
+  - a house is the edge table's house record (fact house.front): its rooms on the land, its model, its front; with no front the pad holds
+    both turns; its floor's terrain is the land's round it (a town's street, else the land), never INDOORS;
   - on a made-up surface (surface_bake.synthetic(), quick): a house on a small hilltop is flat at its floor under the model, the land eases
     from the pad's rim without a step, and past the pad the hill keeps its slope (no square plate held over it, nothing hangs off the hill).
 
@@ -22,6 +22,7 @@ from bake.grid import FINE  # noqa: E402
 
 CABIN = "res://assets/props/meshy-houses/Small_Cabin.glb"
 SIZE = (7.2, 5.52, 5.64)            # a small cabin (x, y, z), about Small_Cabin's
+HOUSE = [{"rooms": ["1", "2"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]
 WALK_STEP = 0.75
 
 
@@ -48,19 +49,22 @@ class Footprint(unittest.TestCase):
         self.assertAlmostEqual(both[0], max(north[0], east[0]), places=3, msg="an unknown front: the box holds both turns")
         self.assertAlmostEqual(both[1], max(north[1], east[1]), places=3)
 
-    def test_door_sides_prefer_a_door(self):
-        rooms = {"1": {"exits": exits(("north", "2", "DOOR"), ("west", "3"))}, "2": {"exits": []}, "3": {"exits": []}}
-        self.assertEqual(house_pads.door_sides(["1"], rooms), ("north",))
-        rooms["1"]["exits"] = exits(("north", "2"), ("west", "3"))
-        self.assertEqual(house_pads.door_sides(["1"], rooms), ("north", "west"))
-        self.assertEqual(house_pads.door_sides(["1"], {"1": {"exits": exits(("down", "2"))}}), ())
-
 
 class Rooms(unittest.TestCase):
-    def test_groups_by_model_and_way(self):
-        rooms = {"1": {"exits": exits(("east", "2"))}, "2": {"exits": exits(("west", "1"))}, "5": {"exits": []}, "7": {"exits": exits(("north", "1"))}}
-        models = {"1": CABIN, "2": CABIN, "5": CABIN, "7": "res://other.glb"}
-        self.assertEqual(house_pads.groups(models, rooms), [["1", "2"], ["5"], ["7"]])
+    def test_a_house_is_its_record(self):
+        rooms = {str(k): {"rect": (k - 0.5, 3.5, 1.0, 1.0), "cx": float(k), "cy": 4.0, "exits": exits(("east", str(k + 1)))} for k in (1, 2, 3, 4)}
+        plates = {i: {"kind": "blob", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0} for i in rooms}
+        houses = [{"rooms": ["1", "9"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "5", "door": True}},
+                  {"rooms": ["2"], "model": CABIN}]
+        rows = house_pads.lay(rooms, plates, houses, {"1", "2", "3"}, size_of=lambda _path: SIZE)
+        self.assertEqual([r["rooms"] for r in rows], [["1"], ["2"]], "one pad a record, its rooms on the land; 3 stands under no model")
+        self.assertEqual(plates["3"]["kind"], "blob")
+        _c, north = house_pads.footprint([(0.5, 3.5, 1.5, 4.5)], SIZE, ("north",))
+        self.assertEqual(rows[0]["half"], [round(north[0] + house_pads.MARGIN, 3), round(north[1] + house_pads.MARGIN, 3)],
+                         "the record's front turns the pad")
+        _c, both = house_pads.footprint([(1.5, 3.5, 2.5, 4.5)], SIZE, ())
+        self.assertEqual(rows[1]["half"], [round(both[0] + house_pads.MARGIN, 3), round(both[1] + house_pads.MARGIN, 3)],
+                         "no front: both turns")
 
     def test_land_terrain(self):
         def rooms(*neighbours):
@@ -75,14 +79,12 @@ class Rooms(unittest.TestCase):
 
 
 class Miniature(unittest.TestCase):
-    """FIX.703, FIX.689: one rule for every house model (MapLayout.house_floor()): a miniature's house keeps its terrace, the land
-    levelled flat under the whole miniature already; no model-sized socket cut into it."""
 
     def test_a_miniatures_terrace_is_kept(self):
         rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "2", "DOOR"))},
                  "2": {"rect": (3.5, 4.5, 1.0, 1.0), "cx": 4.0, "cy": 5.0, "exits": exits(("south", "1"))}}
         plates = {"1": {"kind": "built", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0}, "2": {"kind": "built", "f": 5.0, "tilt": (0.0, 0.0), "reach": 20.0}}
-        rows = house_pads.lay(rooms, plates, {"1": CABIN}, size_of=lambda _path: SIZE)
+        rows = house_pads.lay(rooms, plates, HOUSE, {"1"}, size_of=lambda _path: SIZE)
         self.assertFalse(rows[0]["laid"])
         self.assertEqual(plates["1"]["kind"], "built", "the terrace stays the miniature's plate")
         self.assertNotIn("socket", plates["1"])
@@ -90,13 +92,12 @@ class Miniature(unittest.TestCase):
     def test_a_world_house_is_laid(self):
         rooms = {"1": {"rect": (3.5, 3.5, 1.0, 1.0), "cx": 4.0, "cy": 4.0, "exits": exits(("north", "2", "DOOR"))}, "2": {"exits": []}}
         plates = {"1": {"kind": "blob", "f": 5.0, "tilt": (0.1, 0.0), "reach": 20.0}}
-        rows = house_pads.lay(rooms, plates, {"1": CABIN}, size_of=lambda _path: SIZE)
+        rows = house_pads.lay(rooms, plates, HOUSE, {"1"}, size_of=lambda _path: SIZE)
         self.assertTrue(rows[0]["laid"])
         self.assertEqual(plates["1"]["kind"], "socket")
 
 
 class Hilltop(unittest.TestCase):
-    """A small made-up hilltop (room 1, 2.5 over its four neighbours) with a cabin stood over it, solved by the surface (quick)."""
 
     @classmethod
     def setUpClass(cls):
@@ -110,6 +111,7 @@ class Hilltop(unittest.TestCase):
                  room("4", 3, 4, 14.5, (("east", "1"),)), room("5", 5, 4, 14.5, (("west", "1"),))]
         inputs = sb.synthetic(cls.box, rooms, land=12.0)
         inputs["map"]["1"]["house_model"] = CABIN
+        inputs["houses"] = [{"rooms": ["1"], "model": CABIN, "front": {"room": "1", "dir": "north", "to": "2", "door": True}}]
         cls.result = sb.build(inputs, "quick", 2, lambda m: None)
         cls.doc = cls.result["document"]
         cls.row = cls.doc["house_pads"]["list"][0]
@@ -141,8 +143,6 @@ class Hilltop(unittest.TestCase):
             self.assertLess(abs(self.at(x, y) - 17.0), WALK_STEP, "no step at the pad's rim (bearing %d)" % k)
 
     def test_hill_keeps_its_slope_past_the_pad(self):
-        # toward the room's corners, past the pad (6.4 units out each way): the land falls toward the neighbours; a plate of the room's
-        # square (the INDOORS floor's, which this replaces) held it at the floor there
         for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
             self.assertLess(self.at(4.0 + dx * 0.4, 4.0 + dy * 0.4), 17.0 - 0.3)
 

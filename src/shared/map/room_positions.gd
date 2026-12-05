@@ -493,7 +493,7 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 			var beside_cell: Vector3i = from + Grid.OFFSETS[side]
 			# Across a side the anchor has an exit through, a room of its own belongs: not this one.
 			var through: bool = false
-			for other: String in layout.targets(anchor, MapLayout.HORIZONTAL[side]):
+			for other: String in ExitRule.of_room(layout.rooms, anchor, MapLayout.HORIZONTAL[side]):
 				through = through or other != target
 			if not through:
 				found.append(beside_cell)
@@ -502,7 +502,7 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 	# Its own way back must lead the other way, or be missing: a room whose exit back to the anchor runs
 	# another way is bent by the mappers for a reason of their own.
 	for back: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
-		if anchor in layout.targets(target, back) and back != MapPresentation.opposite(direction):
+		if anchor in ExitRule.of_room(layout.rooms, target, back) and back != MapPresentation.opposite(direction):
 			return found
 	found.append(from + Grid.OFFSETS[side])
 	return found
@@ -523,7 +523,7 @@ static func detached_group(layout: MapLayout, start: String, anchor: String, mos
 			return []
 		var near_rooms: Array[String] = []
 		for direction: String in layout.rooms[room]["exits"]:
-			for other: String in layout.targets(room, direction):
+			for other: String in ExitRule.of_room(layout.rooms, room, direction):
 				near_rooms.append(other)
 		for other: Variant in layout.frames.incoming.get(room, []):
 			near_rooms.append(str(other))

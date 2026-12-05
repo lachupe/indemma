@@ -35,6 +35,7 @@ func run() -> void:
 	check_command_line()
 	check_readers()
 	check_cascades()
+	check_dim()
 	check_follow()
 	check_sizes()
 	await check_menu()
@@ -42,7 +43,7 @@ func run() -> void:
 	root.scaling_3d_scale = scale_own
 	root.scaling_3d_mode = mode_own
 	for key: String in [GraphicsSettings.PROPS_KEY, GraphicsSettings.TREES_KEY, GraphicsSettings.TREE_SHADOWS_KEY,
-			GraphicsSettings.CASCADES_KEY]:
+			GraphicsSettings.CASCADES_KEY, GraphicsSettings.DIM_KEY]:
 		ProjectSettings.set_setting("%s/%s" % [GraphicsSettings.SECTION, key], null)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
 	print("graphics_settings_smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
@@ -95,6 +96,10 @@ func check_round_trips() -> void:
 	for count: int in GraphicsSettings.CASCADE_CHOICES:
 		check(GraphicsSettings.write_cascades(count, PATH) and GraphicsSettings.cascades_in(PATH) == count, "%d cascades round-trip" % count)
 	check(not GraphicsSettings.write_cascades(3, PATH), "a cascade count not offered is refused")
+	check(GraphicsSettings.dim_fps_in(PATH) == UnseenWindow.DIM_FPS, "nothing stored: an unused window dimmed to 10 fps")
+	for fps: int in GraphicsSettings.DIM_CHOICES:
+		check(GraphicsSettings.write_dim_fps(fps, PATH) and GraphicsSettings.dim_fps_in(PATH) == fps, "dim %d round-trips" % fps)
+	check(not GraphicsSettings.write_dim_fps(5, PATH), "a dim rate not offered is refused")
 	check_tree_words_before()
 	for word: String in GraphicsSettings.WINDOW_CHOICES:
 		check(GraphicsSettings.write_window(word, Vector2i.ZERO, PATH) and GraphicsSettings.window_mode_in(PATH) == word,
@@ -279,6 +284,30 @@ func check_cascades() -> void:
 	check(GraphicsSettings.live_cascades() == GraphicsSettings.CASCADES_DEFAULT, "nothing stored: 4")
 	sun.free()
 
+func check_dim() -> void:
+	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.DIM_KEY]
+	var low_before: bool = OS.low_processor_usage_mode
+	var window := UnseenWindow.new()
+	window.ever_focused = true
+	window.focused = false
+	window.pointer_inside = false
+	for row: Array in [[0, 60], [30, 30], [10, 10], [5, 10], [null, 10]]:
+		ProjectSettings.set_setting(key, row[0])
+		window.seen("check_dim")
+		var start: int = Time.get_ticks_usec()
+		var drawn: int = 0
+		for index: int in range(60):
+			window.pace(start + index * 16_667)
+			if RenderingServer.render_loop_enabled:
+				drawn += 1
+		check(absi(drawn - int(row[1])) <= 1 and window.dimmed() == (int(row[1]) < 60),
+			"dim %s stored: %d of a second's 60 frames drawn (about %d)" % [row[0], drawn, row[1]])
+	ProjectSettings.set_setting(key, 0)
+	window.pace(Time.get_ticks_usec())
+	ProjectSettings.set_setting(key, null)
+	check(RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before, "every frame drawn again after the dim checks")
+	window.free()
+
 func check_tree_shadows() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREE_SHADOWS_KEY]
 	var shadows: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.SHADOWS_KEY]
@@ -380,7 +409,7 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
 		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
 		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))

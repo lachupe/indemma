@@ -88,9 +88,6 @@ static func course(owner: EdgeWays, kept: Dictionary, leaf: String) -> void:
 ## The faces a door is written for: the four sides and the ways up and down (FEAT.217: a way's lid has its look too).
 const FACE_DIRS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 
-## The door of room `id`'s face `direction` as the file holds it: the edge's door (EdgeWays.door(); a way up or down, its edge's door with
-## its lid, EdgeWays._vertical()) with this face's baked look laid over it (DoorLook, EdgeWays.look_of_face(), FEAT.217: leaf, material,
-## growth, log, faces, walled, cover, found_leaf, found_material, secret, hidden, named, by), {} for none.
 static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionary:
 	if not direction in EdgeWays.SIDE_DIRS:
 		var edge: EdgeWay = owner.record(id, direction)
@@ -102,18 +99,35 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 	door.merge(owner.look_of_face(id, direction), true)
 	return door
 
-## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
-## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").
-## A model stands over a room only where the run time stands a lid over it (fact house.model_stands, FIX.934 slice 1c): MapBuildings.stands(),
-## the one stand test.
-static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+static func building_models(houses: Array) -> Dictionary:
 	var out: Dictionary = {}
+	for house: Dictionary in houses:
+		for room: Variant in house["rooms"]:
+			out[str(room)] = house["model"]
+	return out
+
+static func house_records(catalogue: MapCatalogue, overlay: MapOverlay) -> Array:
 	var buildings := MapBuildings.new()
 	buildings.configure(catalogue, overlay)
-	for room: String in catalogue.rooms:
-		var path: String = DoorLook.standing_model(catalogue, overlay, room, buildings)
-		if not path.is_empty():
-			out[room] = path
+	var out: Array = []
+	var seen: Dictionary = {}
+	var ids: Array = catalogue.rooms.keys()
+	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return MapBuildings.by_id(str(x), str(y)))
+	for id: Variant in ids:
+		var room: String = str(id)
+		var key: String = buildings.key_of(room)
+		if not key.is_empty():
+			if seen.has(key):
+				continue
+			seen[key] = true
+		var house: Dictionary = DoorLook.room_house(catalogue, overlay, room, buildings)
+		if house.is_empty():
+			continue
+		var record: Dictionary = {"rooms": house["rooms"], "model": house["model"]}
+		var front: Array = house["front"]
+		if not front.is_empty():
+			record["front"] = {"room": front[4], "dir": MapPresentation.SIDES[int(front[1])], "to": front[2], "door": front[3]}
+		out.append(record)
 	return out
 
 ## The rooms of `models` (building_models()) whose model is their own interior (Settlements.house_inside(), ADR 0093: Durin's Tower 38004):

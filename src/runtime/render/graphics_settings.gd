@@ -35,6 +35,8 @@ const TREE_SHADOWS_KEY: String = "tree_shadows"
 const CASCADES_KEY: String = "shadow_cascades"
 const CASCADE_CHOICES: Array[int] = [2, 4]
 const CASCADES_DEFAULT: int = 4
+const DIM_KEY: String = "dim_unused"
+const DIM_CHOICES: Array[int] = [0, 30, 10]
 const TEXTURES_KEY: String = "model_textures"
 const CULTURE_FLOORS_KEY: String = "culture_floors"
 const LAND_FEATURES_KEY: String = "land_features"
@@ -239,6 +241,18 @@ static func write_cascades(count: int, path: String = CFG) -> bool:
 
 static func cascades_count(value: Variant) -> int:
 	return int(value) if (value is int or value is float) and int(value) in CASCADE_CHOICES else CASCADES_DEFAULT
+
+static func dim_fps_in(path: String = CFG) -> int:
+	return dim_fps(stored(DIM_KEY, UnseenWindow.DIM_FPS, path))
+
+static func live_dim_fps() -> int:
+	return dim_fps(live(DIM_KEY, UnseenWindow.DIM_FPS))
+
+static func write_dim_fps(fps: int, path: String = CFG) -> bool:
+	return fps in DIM_CHOICES and store(DIM_KEY, fps, path)
+
+static func dim_fps(value: Variant) -> int:
+	return int(value) if (value is int or value is float) and int(value) in DIM_CHOICES else UnseenWindow.DIM_FPS
 
 static func prop_detail_in(path: String = CFG) -> String:
 	return _word(stored(PROPS_KEY, PROPS_DEFAULT, path), PROP_CHOICES, PROPS_DEFAULT)

@@ -21,6 +21,7 @@ import json
 import os
 
 import readings_dryrun_common as c
+from bake import exit_rule  # noqa: E402  (readings_dryrun_common put the project on the path)
 
 SIDES = {'north': 'n', 'east': 'e', 'south': 's', 'west': 'w'}
 # by -> (kind today's override can take, the new kind it would want or '')
@@ -77,7 +78,7 @@ def main():
             word = by.split()[-1] if by else ''
             kind, want = MAP.get(by, MAP.get(word, ('', '')))
             by_word[by] += 1
-            has_exit = d in room['exs'] and 'NO_EXIT' not in room['xf'].get(d, ())
+            has_exit = d in room['exs'] and exit_rule.is_exit(room['xf'].get(d, ()))
             today = 'exit' if has_exit else closed_kind(room)
             if not has_exit and i in now:
                 today = now[i]['sides'][side]['kind']     # the game's own answer (readings_dryrun_today.gd)
