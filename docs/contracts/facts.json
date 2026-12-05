@@ -5119,8 +5119,8 @@
   {
    "id": "room.facts",
    "sees": "every room's facts the game draws by (indoors, sky, deathtrap, built, kit, waterfront, water, keepers, services, roads, walls' look and tint, its sides' sea, cliff, stated and climb, its exits' visibility, secret door, name, target, one-way and way kind): decided once in the bake, read by the game, never decided there (decision 3 of 2026-12-05); a room the bake never saw is plain, a secret not found is hidden by Discovery",
-   "stage": "3 bake Godot",
-   "owner": "bake/rooms/room_fact_rules.gd:room_of",
+   "stage": "3 bake Python",
+   "owner": "bake/room_facts/facts.py:room_of",
    "record": "data/world/rooms.json.gz (and its twin rooms.var)",
    "readers": [
     "src/runtime/baked/baked_rooms.gd",

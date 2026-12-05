@@ -4,15 +4,16 @@ The land questions (a bank, land or sea across, a raised face) go to `land`; NO_
 edge port passes the land it reads."""
 from __future__ import annotations
 
-from bake.room_facts import presentation as p, words
+from bake import vocab
+from bake.room_facts import look, presentation as p, words
 from bake.sides import door_models
 
 SIDES = p.SIDES
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
 WORLD = "world"
 BOUNDARY_RANK = {"none": 0, "fence": 1, "hedge": 2, "rock": 3, "stone": 4}
-WATER = ("WATER", "RAPIDS", "SHALLOW")
-WET = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+WATER = tuple(vocab.terrain("water"))
+WET = tuple(vocab.terrain("water_and_under"))
 WORDS_ROCK = ("cliff", "crag")
 DUG = ("TUNNEL", "CAVERN")
 TOWN_FENCE = "fence"
@@ -31,7 +32,6 @@ PALISADE_RING_GATE = 3
 PALISADE_RING_FAMILIES = ("patch", "enclosed")
 PALISADE_RING_MAX_ROOMS = 40
 RING_DISPLAYS = ("miniature", "instance", "portal")
-TIMBER_CULTURES = ("dunlending",)
 CORRIDOR_NOUNS = ("corridor", "passage", "passageway", "hallway", "gallery")
 NATURAL_NAMES = ("cave", "caves", "cavern", "grotto", "lair", "den", "pit", "crevice", "cleft", "chasm", "mine")
 GROUND_DOOR_WORDS = ("burrow", "hole", "den", "lair", "warren", "tunnel", "underhill", "hollow", "dirtclump")
@@ -272,7 +272,7 @@ def timber_village(w, rid):
     own = w.people.read_culture(rid)
     if not own and w.layout.space_of(rid) != WORLD:
         own = door_models.settlement_culture(w, piece(w, rid).get("own_space") or {})
-    return own in TIMBER_CULTURES
+    return own in look.TIMBER_CULTURES
 
 
 def side_said(said, own, patch, side):
@@ -717,7 +717,6 @@ def cave_mouth(w, rid, side):
     layout = w.layout
     if layout.outer_portal(rid, side) or layout.inner_footprint(rid, side) or layout.side_door(rid, side):
         return False
-    from bake.room_facts import look
     others = across_side(w, rid, side)
     mine = look.cave(terrain(w, rid))
     if not (mine or any(look.cave(terrain(w, o)) for o in others)):

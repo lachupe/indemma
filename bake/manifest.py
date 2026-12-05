@@ -139,6 +139,7 @@ CODE = {
     "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
+    "rooms": ("bake.transform_rooms", "bake.room_facts", "bake.sides"),
 }
 # step -> the modules its graph does not enter: world_bake.py imports planes_faces_stage in planes_stage() only (the planes step's code)
 # Every step's graph stops at bake/stale.py too: it reads manifests and answers (world_bake.py --status, --from-stage's refusal) and
@@ -153,7 +154,7 @@ CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": 
              "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES,
              "rooms": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
-    "rooms": ("bake/steps/bake_rooms.gd", "bake/rooms/room_fact_rules.gd", "bake/transform_rooms.py", "bake/store.py"),
+    "layout_rooms": ("bake/steps/layout_rooms.gd",),
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "ledges": ("bake/steps/ledge_input.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"),

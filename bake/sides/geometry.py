@@ -7,6 +7,8 @@ import math
 
 import numpy as np
 
+from bake.settle import BUILT_OR_DUG
+
 F = np.float32
 GRID_SIZE = F(16.0)
 RECT_EPSILON = F(0.001)
@@ -15,13 +17,12 @@ BESIDE_OVERLAP = F(0.25)
 CROSSING_SHIFT = F(2.0)
 CROSSING_ROOM = F(5.8)
 CMP_EPSILON = 0.00001
-BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
 HORIZONTAL = ("west", "north", "east", "south")
 NORMALS = ((-1.0, 0.0), (0.0, -1.0), (1.0, 0.0), (0.0, 1.0))
 WORLD = "world"
 
 
-def rect_of(layout, rid):
+def piece_rect(layout, rid):
     cx, cy = (F(v) for v in layout.of(rid).get("centre", (0.0, 0.0)))
     w, h = (F(v) for v in layout.of(rid).get("size", (1.0, 1.0)))
     half_w, half_h = w * F(0.5), h * F(0.5)
@@ -84,7 +85,7 @@ def rect_cells(rect, storey):
 
 
 def edge_cells(layout, rid, side):
-    return rect_cells(side_strip(rect_of(layout, rid), side), layout.storey_of(rid))
+    return rect_cells(side_strip(piece_rect(layout, rid), side), layout.storey_of(rid))
 
 
 def is_equal_approx(a, b):
@@ -94,7 +95,7 @@ def is_equal_approx(a, b):
 
 
 def unit_room(layout, rid):
-    rect = rect_of(layout, rid)
+    rect = piece_rect(layout, rid)
     scale = min(max(layout.scale_of(rid), 0.01), 1.0)
     return is_equal_approx(float(rect[2]), 1.0) and is_equal_approx(float(rect[3]), 1.0) and is_equal_approx(scale, 1.0)
 
@@ -146,7 +147,7 @@ def way_crossing(w, a, b, lists):
     side = side_toward(w.layout, a, b, lists)
     if side < 0:
         return None
-    rect, other = rect_of(w.layout, a), rect_of(w.layout, b)
+    rect, other = piece_rect(w.layout, a), piece_rect(w.layout, b)
     shared = overlap_along(rect, other, side)
     ex, ey = end(rect)
     ox, oy = end(other)
@@ -163,7 +164,7 @@ def stair_across(layout, origin, target, side):
         return False
     if abs(layout.storey_of(target) - layout.storey_of(origin)) != 1:
         return False
-    return stands_across(rect_of(layout, origin), rect_of(layout, target), side)
+    return stands_across(piece_rect(layout, origin), piece_rect(layout, target), side)
 
 
 def world_point(placed, local_x, local_z):
@@ -206,7 +207,7 @@ def clamp(value, low, high):
 
 def way_along(w, rid, side, targets, partner, lists):
     layout = w.layout
-    span = side_span(rect_of(layout, rid), side)
+    span = side_span(piece_rect(layout, rid), side)
     following = lists[side]
     through = partner if partner in following else ""
     for target in targets:
@@ -218,7 +219,7 @@ def way_along(w, rid, side, targets, partner, lists):
             return float(clamp(at[1] if side % 2 == 0 else at[0], span[0], span[1]))
     for target in targets:
         if stair_across(layout, rid, target, side):
-            shared = overlap_along(rect_of(layout, rid), rect_of(layout, target), side)
+            shared = overlap_along(piece_rect(layout, rid), piece_rect(layout, target), side)
             return float(clamp((shared[0] + shared[1]) * F(0.5), span[0], span[1]))
     cells = edge_cells(layout, rid, side)
     if len(cells) > 1:

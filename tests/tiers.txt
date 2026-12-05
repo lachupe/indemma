@@ -655,7 +655,6 @@ camera_keep_out_lines_smoke fast
 hud_corners_smoke fast
 instance_floors_smoke map
 deck_length_smoke fast
-ground_canopy_smoke map timeout=2400
 stairwell_icons_smoke map
 gate_not_towers_smoke fast
 deck_one_owner_smoke fast
