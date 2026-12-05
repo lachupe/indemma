@@ -5,16 +5,15 @@
     cave_of(folk)   {"height", "plan", "way", "head"} a hollow dug for them is drawn over the plain cave (1.0 each where none is said)
     folk_of(word)   the row a culture word names (`words`, else the word itself where it is a row), "" for none
 
-The people of a room (place.people, O1): the release's people step, before the Godot steps:
-    python3 -m bake.folk write [--map M] [--out FILE]     people.json (default data/world/people.json)
-Its freshness is the bake's one answer (bake/stale.py, `arg:people` held by content); the record carries no input stamps.
+The people of a room (place.people, O1): the rules (build_people()); the release's people step runs them on the piece store and
+writes people.json (bake/transform_people.py, ADR 0256). Its freshness is the bake's one answer (bake/stale.py, `arg:people` held by
+content); the record carries no input stamps.
 """
 from __future__ import annotations
 
 import functools
 import json
 import os
-import sys
 
 from bake.common import PROJECT
 
@@ -292,29 +291,6 @@ def build_people(mm, docs=None, space_rooms=None, keys=None):
             "unseated": unseated(docs, keys, space_rooms)}
 
 
-WHAT = ("which people built each room (facts.json place.people, ADR 0231), decided before the edge bake from stage 0-2 inputs; `ids`: "
-        "the same by this map's MMapper id; `by`: the chain's level that named each room")
-
-
-def write_people(map_path, out_path, mm=None, project=PROJECT, say=print):
-    """`out_path` (people.json): {"people": {overlay key: people}, "ids", "census", "unseated"}; the one writer
-    of the fact. A hand line no room takes is listed and said, never dropped silently (the Coordinator's condition 2)."""
-    if mm is None:
-        from bake import room_reading
-        mm = room_reading.load(map_path)
-    built = build_people(mm, layers(project))
-    document = {"schema": SCHEMA, "tool": "bake/folk.py", "what": WHAT}
-    document.update(built)
-    os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
-    with open(out_path, "w", encoding="utf-8") as handle:
-        json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
-        handle.write("\n")
-    say("people: %d rooms (%s)" % (len(built["people"]), ", ".join("%s %d" % kv for kv in sorted(built["census"].items(), key=lambda kv: -kv[1]))))
-    for line in built["unseated"]:
-        say("people: NOT SEATED: " + line)
-    return document
-
-
 def load_record(path=None):
     """A people.json document: it raises PeopleStale where the file is missing. The one door every Python reader goes through."""
     path = path or RECORD
@@ -349,21 +325,3 @@ def ids_of(document):
 def people_of(key, recorded_people=None):
     """The people who built the room of overlay key `key` ("" for none): the one question every Python reader asks (O1)."""
     return (recorded_people if recorded_people is not None else recorded()).get(key, "")
-
-
-def main(argv=None):
-    import argparse
-    parser = argparse.ArgumentParser(description="The people of every room (facts.json place.people): the release's people step.")
-    sub = parser.add_subparsers(dest="what", required=True)
-    one = sub.add_parser("write", help="write people.json from the map and the stage 0-2 inputs")
-    one.add_argument("--map", default=None)
-    one.add_argument("--out", default=RECORD)
-    a = parser.parse_args(argv)
-    from bake import paths
-    map_path = a.map or paths.map_path()
-    write_people(map_path, a.out)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())

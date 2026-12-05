@@ -63,12 +63,27 @@ tests/test_transform_rules.py), `python3 tools/pieces_proof.py` (output below). 
   culture (people 1 woken, 1 changed); an instances_hand site culture (5 rooms changed); each incremental == cold == whole-map.
   (The last case ran after an edit of bake/transform.py: a new code key woke every call of both steps and changed nothing else.)
   Log: `<storage>/bake-model/s1-logs/proof-B1.log`.
+- Proof at commit C (old writers deleted; cold compared with build_people() / reading_facts() over the whole map in the files' form):
+  cold == whole-map rules EQUAL; the same five edits EQUAL (moved 11998: facts 290 woken, 0 changed; area: people 1/1; Cliff Brink:
+  facts 321 woken, 5 changed; layout_hand culture: people 1/1; instances_hand site: people every room woken, 5 changed, facts 0 woken).
+  Log: `<storage>/bake-model/s1-logs/proof-C.log`. D5 held on every edit; stop rule 3 never triggered.
+- Worker decides, overnight: reading_facts.json's helpers (its writer, `counts`, `unstamped`) move into tools/transform_facts.py, the
+  one writer; terrain_facts.write() stays for terrain_facts.json. The step no longer prints `reading_counts` / `contradictions` (it
+  computes the woken calls only); a whole-map report of them is the changes.txt slice's.
+- Worker decides, overnight: tests/test_bake_manifest.py lets the transformers take `manifest.CODE_STOP` (their code keys, D8; no
+  byte); tests/test_code_stages.py lists the five piece-store modules in UNREACHED (the steps run before world_bake.py).
+- Python suite at C: 508 modules, 19 failed, every one also red before this branch's files (assets and baked files missing in this
+  worktree: wallkits/meshy .glb, heights.json, height_fine.bin, cave_shell.bin; place readings' bundle_hash; props layer stale;
+  world_bake_found's found sha; data/world_overlay.json's fp: keys, fixed on origin/fix/found-per-entry since).
 
 ## Handoff / resume
 
 Updated: 2026-12-05 (night)
 Commit: in progress
-Implemented: commits A, B
-Validation: proof at B all EQUAL (above); Python suite at B
-Next action: commit C
-Blockers / unverified: none
+Implemented: commits A, B, C (owner block: `place.people` and the reading facts each have one writer, the transformers' exports
+`bake/transform_people.py` and `tools/transform_facts.py`; `folk.write_people()`, `bake.folk write`, `terrain_facts.readings_everywhere()`
+and `--readings-everywhere` deleted; tests/test_transform_rules.py OneWriter forbids another, ratchet 0)
+Validation: proofs at B and C all EQUAL; Python suite as above. No quick_gate (the parent session runs it).
+Next action: merge origin/fix/found-per-entry (advanced since), quick_gate once, handover_check, PLEASE LAND. A NEEDS BAKE line is
+expected (manifest CODE changed). The landing bake is the last proof: its people.json == `python3 -m bake.transform_people` on main's inputs.
+Blockers / unverified: the first release bake on the store (Godot steps unchanged, not run here).

@@ -16,6 +16,7 @@ under its `a` and its `b`, so a woken room's facts not made again are removed.
 from __future__ import annotations
 
 import collections
+import json
 import os
 import sys
 
@@ -24,6 +25,10 @@ sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), 
 import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), LONG_RADIUS, the file's form)
 from bake.common import PROJECT  # noqa: E402
 
+BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
+WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
+        'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
+        'heights.readings.mode is not "off". Generated, never edited by hand.')
 NAME = "facts"
 INPUTS = ("room.pm", "reading")
 OUTPUT = "fact"
@@ -97,7 +102,37 @@ def compute(calls, tx, got):
         for k in woken:
             mask |= {got.keys[j] for j in reach.around(k, [got.mm_pm[got.by_key[k]]])}
     facts, _info = T.reading_facts(mask, got.mm_pm, got.keys, got.readings, "", T.EVERYWHERE)
-    return {(OUTPUT, f["id"]): f for f in T.unstamped(facts) if f["a"] in woken or f.get("b") in woken}
+    return {(OUTPUT, f["id"]): f for f in unstamped(facts) if f["a"] in woken or f.get("b") in woken}
+
+
+def unstamped(facts):
+    """The facts without `rev` (a result carries no input stamp: the user, 2026-12-05, "We should never reference the map hash")."""
+    return [{k: v for k, v in f.items() if k != "rev"} for f in facts]
+
+
+def counts_of(facts):
+    """reading_facts.json's `counts`: facts by kind, basis and held."""
+    counts = collections.Counter()
+    for f in facts:
+        counts["%s %s%s" % (f["kind"], f.get("basis", ""), " held" if f.get("held") else "")] += 1
+    return dict(sorted(counts.items()))
+
+
+def document(facts):
+    """reading_facts.json's document from the facts sorted by id."""
+    return {"schema": T.SCHEMA, "generated_by": BY, "area": T.EVERYWHERE, "what": WHAT, "counts": counts_of(facts), "facts": facts}
+
+
+def write(data, path):
+    """reading_facts.json: the header, then one fact to a line, every object's keys sorted (a piece has no key order of its own;
+    terrain_facts.json keeps terrain_facts.write()). The one writer of the file (tests/test_transform_rules.py)."""
+    head = {k: v for k, v in data.items() if k != "facts"}
+    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
+    lines += [json.dumps(f, sort_keys=True) + ("," if n + 1 < len(data["facts"]) else "") for n, f in enumerate(data["facts"])]
+    lines.append("]}")
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines) + "\n")
 
 
 def makers(kind, key, value):
@@ -106,10 +141,7 @@ def makers(kind, key, value):
 
 def export(tx, got, out, say=print):
     facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
-    data = {"schema": T.SCHEMA, "generated_by": T.READING_FACTS_BY, "area": T.EVERYWHERE, "what": T.READING_FACTS_WHAT,
-            "counts": T.everywhere_counts(facts), "facts": facts}
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    T.write_reading_facts(data, out)
+    write(document(facts), out)
     say("reading facts: %d -> %s" % (len(facts), out))
     return len(facts)
 

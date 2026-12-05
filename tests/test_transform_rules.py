@@ -1,11 +1,13 @@
 """The transformers' rules on the piece store (option A, ADR 0256; FEAT.514): on a made-up map, for each scripted edit the incremental
 export (the edit run on the base store) == the cold export (an empty store) == the whole-map run of the rules, both files; a new code key
 wakes every call and changes nothing; the facts step's declared reach covers what it reads (a room 12 cells away names the moved one).
-And principle 1: people.json and reading_facts.json have one writer each, the transformers' exports (ratchet 0).
+And principle 1 (ratchet 0): people.json and reading_facts.json have one writer each, the transformers' exports (ratchet 0).
 
     python3 -m unittest tests.test_transform_rules
 """
+import ast
 import filecmp
+import glob
 import json
 import os
 import shutil
@@ -141,6 +143,11 @@ class Rules(unittest.TestCase):
         with open(os.path.join(self.tmp.name, "base-out", FILES[1])) as handle:
             facts = json.load(handle)["facts"]
         self.assertIn("rl:mume:101>mume:106", {f["id"] for f in facts}, "the made-up map holds a long fact 12 cells off")
+        for name in FILES:
+            with open(os.path.join(self.tmp.name, "base-out", name)) as handle:
+                doc = json.load(handle)
+            self.assertFalse({"map", "inputs", "reading_counts", "contradictions"} & set(doc), name + ": no input stamp (D1)")
+        self.assertFalse([f["id"] for f in facts if "rev" in f], "no fact carries `rev`")
 
     def test_a_room_12_cells_away_names_the_moved_one(self):
         def move(r):
@@ -217,6 +224,40 @@ class Rules(unittest.TestCase):
             self.assertEqual(c["woken"], len(BASE), name)
             self.assertEqual(c["changed"], 0, name)
         self.assertEqual(differ(os.path.join(d, "out"), os.path.join(self.tmp.name, "base-out")), [])
+
+
+
+class OneWriter(unittest.TestCase):
+    """Principle 1 (ratchet 0): people.json and reading_facts.json are written by the transformers' exports only; the old whole-map
+    writers stay deleted. By the syntax tree: a call to write_people or readings_everywhere, or an open() for writing of a path
+    naming either file, outside the two transformers."""
+    WRITERS = {os.path.join("bake", "transform_people.py"), os.path.join("tools", "transform_facts.py")}
+    OLD = ("write_people", "readings_everywhere")
+
+    def offenders(self):
+        out = []
+        for top in ("bake", "tools"):
+            for path in sorted(glob.glob(os.path.join(ROOT, top, "**", "*.py"), recursive=True)):
+                rel = os.path.relpath(path, ROOT)
+                if rel in self.WRITERS:
+                    continue
+                tree = ast.parse(open(path, encoding="utf-8").read())
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.FunctionDef) and node.name in self.OLD:
+                        out.append("%s:%d defines %s" % (rel, node.lineno, node.name))
+                    if not isinstance(node, ast.Call):
+                        continue
+                    name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+                    if name in self.OLD:
+                        out.append("%s:%d calls %s" % (rel, node.lineno, name))
+                    if name == "open" and len(node.args) >= 2 and isinstance(node.args[1], ast.Constant) and "w" in str(node.args[1].value):
+                        text = ast.unparse(node.args[0])
+                        if "people" in text.lower() or "reading_facts" in text:
+                            out.append("%s:%d opens %s for writing" % (rel, node.lineno, text))
+        return out
+
+    def test_no_other_writer(self):
+        self.assertEqual(self.offenders(), [])
 
 
 if __name__ == "__main__":

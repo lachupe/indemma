@@ -3,8 +3,8 @@ data, about two minutes. Prints PROOF lines; exit 1 on any difference.
 
     python3 tools/pieces_proof.py [--map=M] [--keep]
 
-- cold: an empty store's exports == the whole-map run (the old writers where they still exist: folk.write_people(),
-  terrain_facts.readings_everywhere(); and always build_people() / reading_facts() over the whole map), byte for byte, both files.
+- cold: an empty store's exports == the whole-map run of the rules (build_people() / reading_facts() over the whole map, in the
+  files' form), byte for byte, both files. (At FEAT.514's commit B it also equalled the old whole-map writers, since deleted.)
 - for each edit (a moved room, a room's area, a renamed place a fact names, a per-room hand entry, a group hand entry):
   the incremental export (the edit run on a copy of the cold store) == the cold export of the edited inputs == the whole-map run of
   the edited inputs, both files; and, where the edit must change something, the whole-map run differs from the base.
@@ -47,21 +47,7 @@ def whole(map_path, project, out, readings=READINGS):
     mp = pm.load_mmapper(map_path)
     keys = pm.overlay_keys(mp)
     facts, _info = tf.reading_facts(set(keys.values()), mp, keys, load_readings(mp, readings), "", tf.EVERYWHERE)
-    facts = tf.unstamped(facts)
-    tf.write_reading_facts({"schema": tf.SCHEMA, "generated_by": tf.READING_FACTS_BY, "area": tf.EVERYWHERE, "what": tf.READING_FACTS_WHAT,
-                            "counts": tf.everywhere_counts(facts), "facts": facts}, os.path.join(out, FILES[1]))
-
-
-def old_writers(map_path, project, out):
-    """Commit A's whole-map writers, where they still exist (deleted by commit C): None when gone."""
-    if not hasattr(folk, "write_people") or not hasattr(tf, "readings_everywhere"):
-        return None
-    os.makedirs(out, exist_ok=True)
-    folk.write_people(map_path, os.path.join(out, FILES[0]), project=project, say=QUIET)
-    mp = pm.load_mmapper(map_path)
-    data, _info = tf.readings_everywhere(mp, pm.overlay_keys(mp), load_readings(mp, READINGS))
-    tf.write_reading_facts(data, os.path.join(out, FILES[1]))
-    return out
+    transform_facts.write(transform_facts.document(transform_facts.unstamped(facts)), os.path.join(out, FILES[1]))
 
 
 def store_run(store_path, map_path, project, out):
@@ -142,12 +128,6 @@ def main(argv=None):
         diff = same(os.path.join(scratch, "cold"), os.path.join(scratch, "whole"))
         print("PROOF cold == whole-map rules: %s" % ("EQUAL" if not diff else "DIFFER " + ", ".join(diff)))
         bad += bool(diff)
-        old = old_writers(base, PROJECT, os.path.join(scratch, "old"))
-        if old:
-            diff = same(os.path.join(scratch, "cold"), old)
-            print("PROOF cold == commit A's writers (folk.write_people, terrain_facts.readings_everywhere): %s" % (
-                "EQUAL" if not diff else "DIFFER " + ", ".join(diff)))
-            bad += bool(diff)
         moved = room_id_of(base, "7388740")
         cliff = room_id_of(base, "13348933")
         dusty = room_id_of(base, "4670506")

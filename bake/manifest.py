@@ -83,8 +83,8 @@ INPUTS = {
     "data/world/pandora_match.json": "solve",
     "data/world/terrain_facts.json": "solve",
     "data/world/relief.json": "solve",                     # bake/knowledge.py (an area's relief reading)
-    "data/world/readings/": "read",                        # land_compile (the bake's start), the side kinds' readings, and terrain_facts.py
-                                                           # --readings-everywhere before the bake -> reading_facts.json (arg:readings)
+    "data/world/readings/": "read",                        # land_compile (the bake's start), the side kinds' readings, and the reading facts
+                                                           # step (tools/transform_facts.py) before the bake -> reading_facts.json (arg:readings)
     "data/overlays/*.json": "planes",                      # the side kinds' hand sides: every overlay's rooms' `boundaries` but
                                                            # readings_sides.json (PART_SUMS: readings_sides.hand_sides())
     "data/overlays/massifs.json": "planes",                # the planes stage (planes_faces_stage.py, massifs.py)
@@ -134,8 +134,8 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": 
 
 # step -> entry modules (Python) or scripts (Godot, res:// paths under the project)
 CODE = {
-    "facts": ("terrain_facts",),
-    "people": ("bake.folk",),       # O1: the release's people step (bake/folk.py write), before the Godot steps
+    "facts": ("transform_facts",),           # the reading facts on the piece store (ADR 0256); its rules tools/terrain_facts.py reading_facts()
+    "people": ("bake.transform_people",),    # O1: the release's people step on the piece store (ADR 0256), before the Godot steps; rules bake/folk.py
     "world": ("world_bake",),
     "planes": ("planes_faces_stage",),
 }
@@ -219,7 +219,7 @@ OUTPUTS = {
     "massifs.json": ("git", True),
     "sites.json": ("git", False),               # the site per space (bake/sites.py, FEAT.224 package 5): hand > reading > rule pass, written at the
                                                 # start of the planes stage from the edge table the bake read; the land and side steps will read it
-    "people.json": ("git", True),               # which people built each room (bake/folk.py write_people(), O1 place.people, ADR 0231): written by the
+    "people.json": ("git", True),               # which people built each room (O1 place.people, ADR 0231; bake/transform_people.py's export, ADR 0256): by the
                                                 # release's people step before any Godot step (--people), held and copied here by the world bake;
                                                 # read by bake/folk.py people_of() and the game's PlacePeople
     "play_zones.json": ("git", True),           # the play scale and zone per room (bake/play_zones.py, FEAT.268): read by PlayZone

@@ -12,11 +12,8 @@ file data/world/terrain_facts_hand.json is only read, never written.
   tools/terrain_facts.py --all                 every area of pandora_areas.json that pandora_match.json holds
   tools/terrain_facts.py --area=noc --report   also print the counts, the sign conflicts and the validation
   tools/terrain_facts.py --selftest            a made-up map and match; needs no file
-  tools/terrain_facts.py --readings-everywhere [--out=data/world/reading_facts.json]
-                                               the readings' facts of every room of the map, area "*", for the
-                                               bake's first map-wide solve (world_bake.py --readings; TODO Y.1
-                                               option A); terrain_facts.json is not touched. Context facts and the
-                                               long-range tier stay held, as in an area
+  The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
+  tools/transform_facts.py (ADR 0256).
   options: --map=adra.xml --match=... --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
            --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
                                       skip them, or read a dump already made
@@ -1075,73 +1072,12 @@ def selftest():
 EVERYWHERE = '*'
 
 
-READING_FACTS_BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
-READING_FACTS_WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
-                      'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
-                      'heights.readings.mode is not "off". Generated, never edited by hand.')
-
-
-def everywhere_counts(facts):
-    """reading_facts.json's `counts`: facts by kind, basis and held."""
-    counts = collections.Counter()
-    for f in facts:
-        counts['%s %s%s' % (f['kind'], f.get('basis', ''), ' held' if f.get('held') else '')] += 1
-    return dict(sorted(counts.items()))
-
-
-def unstamped(facts):
-    """The facts without `rev` (a result carries no input stamp: the user, 2026-12-05, "We should never reference the map hash")."""
-    return [{k: v for k, v in f.items() if k != 'rev'} for f in facts]
-
-
-def readings_everywhere(mm, keys, readings):
-    """The readings' height facts of the whole map, for the bake's first map-wide solve (TODO Y.1 option A,
-    world_bake.py --readings): reading_facts() once with every room of the map as the mask and the area `*`. The
-    context facts and the long-range tier are written held, as in an area (release_long() is not called); the
-    bake reads the unheld rises and exit orders. Returns (the file's data, info): no map stamp, no `rev`."""
-    facts, info = reading_facts(set(keys.values()), mm, keys, readings, '', EVERYWHERE)
-    facts = unstamped(facts)
-    return {'schema': SCHEMA, 'generated_by': READING_FACTS_BY, 'area': EVERYWHERE,
-            'what': READING_FACTS_WHAT, 'counts': everywhere_counts(facts), 'facts': facts}, info
-
-
-def write_reading_facts(data, path):
-    """reading_facts.json: the header, then one fact to a line, every object's keys sorted (a fact read back from the piece
-    store has lost its key order; terrain_facts.json keeps write())."""
-    head = {k: v for k, v in data.items() if k != 'facts'}
-    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
-    lines += [json.dumps(f, sort_keys=True) + (',' if n + 1 < len(data['facts']) else '') for n, f in enumerate(data['facts'])]
-    lines.append(']}')
-    with open(path, 'w', encoding='utf-8') as handle:
-        handle.write('\n'.join(lines) + '\n')
-
-
-def readings_everywhere_main(a):
-    if not os.path.exists(a.map):
-        print('missing map %s' % a.map, file=sys.stderr)
-        return 2
-    mm = pm.load_mmapper(a.map)
-    keys = pm.overlay_keys(mm)
-    data, info = readings_everywhere(mm, keys, load_readings(mm, a.readings))
-    out = a.out or os.path.join(ROOT, 'data/world/reading_facts.json')
-    if not a.dry:
-        write_reading_facts(data, out)
-    for line, n in data['counts'].items():
-        print('%-28s %d' % (line, n))
-    for line, n in sorted(info['counts'].items()):
-        print('reading: %-40s %d' % (line, n))
-    print('%d contradictions (queue)' % len(info['contradictions']))
-    print('%d facts%s' % (len(data['facts']), '' if a.dry else ' -> ' + out))
-    return 0
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
     ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
-    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json, or with '
-                    '--readings-everywhere data/world/reading_facts.json')
+    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json')
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
     ap.add_argument('--elevation', default='run')
@@ -1152,13 +1088,9 @@ def main(argv=None):
     ap.add_argument('--report', action='store_true')
     ap.add_argument('--selftest', action='store_true')
     ap.add_argument('--dry', action='store_true')
-    ap.add_argument('--readings-everywhere', action='store_true',
-                    help='write the readings\' facts of every room of the map (area "*") and nothing else')
     a = ap.parse_args(argv)
     if a.selftest:
         return 1 if selftest() else 0
-    if a.readings_everywhere:
-        return readings_everywhere_main(a)
     if a.out is None:
         a.out = os.path.join(ROOT, 'data/world/terrain_facts.json')
     if not a.area and not a.all:

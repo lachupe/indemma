@@ -61,21 +61,26 @@ def makers(kind, key, value):
     return (key,)
 
 
+WHAT = ("which people built each room (facts.json place.people, ADR 0231), decided before the edge bake from stage 0-2 inputs; `ids`: "
+        "the same by this map's MMapper id; `by`: the chain's level that named each room")
+
+
 def document(people, unseated):
-    """people.json's document from {room key: {people, by, id}} (the pieces) and the hand lines no room takes: the bytes
-    folk.write_people() wrote."""
+    """people.json's document from {room key: {people, by, id}} (the pieces) and the hand lines no room takes (a hand line no room
+    takes is listed and said, never dropped silently: the Coordinator's condition 2)."""
     ids, census, by = {}, collections.Counter(), {}
     for key, v in people.items():
         ids[v["id"]] = v["people"]
         by[key] = v["by"]
         census[v["by"]] += 1
-    out = {"schema": folk.SCHEMA, "tool": "bake/folk.py", "what": folk.WHAT}
+    out = {"schema": folk.SCHEMA, "tool": "bake/folk.py", "what": WHAT}
     out.update({"people": {k: v["people"] for k, v in sorted(people.items())}, "ids": ids, "by": dict(sorted(by.items())),
                 "census": dict(census), "unseated": unseated})
     return out
 
 
 def dump(document, path):
+    """people.json: one line, keys sorted. The one writer of the file (tests/test_transform_rules.py)."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
