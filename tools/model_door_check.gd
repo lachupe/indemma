@@ -18,7 +18,8 @@ extends SceneTree
 #   ./run.sh --headless --script tools/model_door_check.gd -- --map=MAP.xml [--out=FILE] [--keys=K1,K2] [--seat-only]
 #
 # --seat-only: only the ways whose drawer the side stage's seat gives (a leaf way with drawer way_object whose seat face a model holds on a
-# world baked before slice 5; drawer "model:" with by.drawer the stage's after): the 17 of the 12-05 bake. Exit 0 when every way passes,
+# world baked before slice 5; drawer "model:" with by.drawer the stage's after): the 17 of the 12-05 bake.
+# FIX.934: and the ways set_walls() gives to a model's own leaf (by.drawer bake/model_doors.py's): those must PASS. Exit 0 when every way passes,
 # 1 when any fails, 2 on bad arguments.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -91,7 +92,9 @@ static func wanted(row: Dictionary, seat_only: bool) -> bool:
 	var wall: String = str((faces.get(seat, {}) as Dictionary).get("wall", "")) if faces.get(seat) is Dictionary else ""
 	var drawer: String = str(row.get("drawer", ""))
 	var by: String = str((row.get("by", {}) as Dictionary).get("drawer", "")) if row.get("by") is Dictionary else ""
-	var by_seat: bool = wall.begins_with("model:") and (drawer == WayObject.DRAWER or by.begins_with("bake/side_pieces.py:face_walls()"))
+	# a seat a model holds: WayObject's leaf, or the model's own leaf on that face (FIX.934: set_walls(), by bake/model_doors.py's table)
+	var by_seat: bool = wall.begins_with("model:") and (drawer == WayObject.DRAWER or by.begins_with("bake/side_pieces.py:face_walls()")
+		or by.begins_with("bake/model_doors.py"))
 	return by_seat if seat_only else (by_seat or drawer.begins_with("model:"))
 
 ## One way from both its faces' rooms: {key, drawer, seat, passage, state, pass, why, faces: {f: {...}}}.
