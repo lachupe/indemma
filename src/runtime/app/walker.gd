@@ -1418,6 +1418,9 @@ func size_at_door(figure: EntityView, id: String, seconds: float) -> void:
 		stand_at_size(figure, size))
 	_door_tweens[key] = at_door
 
+func door_tween(figure: EntityView) -> Tween:
+	return _door_tweens.get(figure.get_instance_id())
+
 ## Forgets the size a figure was to take at a door, and the tween that would have given it.
 func drop_door(key: int) -> void:
 	if _door_tweens.has(key):
