@@ -78,6 +78,8 @@
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+# F7 (FEAT.517): every Python step of the bake with one hash seed (world_bake.py pins its own by re-exec; the transformers did not)
+export PYTHONHASHSEED=0
 source ./map.conf
 source tools/machine.sh
 # A PF_* name in the shell is a hidden input of the planes stage (a tuning number, an off switch, a path): a bake that obeys it is no
@@ -218,6 +220,10 @@ if (( run )); then
     rm -rf "$tkeep" && mkdir -p "$tkeep" && work="$tkeep"
   elif (( keep && ! trial )); then
     mkdir -p "$keeps" && work="$(mktemp -d "$keeps/$(date +%Y%m%d-%H%M%S).XXXX")"
+  elif [[ -n "${RELEASE_WORK:-}" ]] && (( trial )); then
+    # FEAT.517 proofs: a trial --no-keep's scratch folder named and kept (an empty or new folder), to compare two bakes' inputs
+    mkdir -p "$RELEASE_WORK" && [[ -z "$(ls -A "$RELEASE_WORK")" ]] || { echo "release.sh: RELEASE_WORK=$RELEASE_WORK is not empty" >&2; exit 5; }
+    work="$RELEASE_WORK"
   else
     work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
     trap 'rm -rf "$work"' EXIT
@@ -270,8 +276,14 @@ step() {
   (( run )) || return 0
   current="$number"
   local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
+  # FEAT.517: BAKE_STORE_WRAP=1 puts the step's output files into the piece store (bake/bake_store_driver.py: split, put, export)
+  if [[ -n "${BAKE_STORE_WRAP:-}" ]]; then python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" || exit 1; fi
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
+  if (( code == 0 )) && [[ -n "${BAKE_STORE_WRAP:-}" ]]; then
+    python3 -m bake.bake_store_driver after "--title=$title" "--work=$work" "--out=$world" >> "$log" 2>&1 || code=$?
+    grep '^store: ' "$log" | tail -n 3 | sed 's/^/    /'
+  fi
   local wall=$(( $(date +%s) - start ))
   times+=("[$number] $title: $wall s")
   if (( code != 0 )); then
@@ -295,6 +307,9 @@ plan() {
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
 
+if (( run )) && [[ -n "${BAKE_STORE_WRAP:-}" ]]; then
+  python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$world" || exit 1
+fi
 echo "release bake of $world from $map$( (( run )) || echo ' (a dry run: --run runs it)')$( [[ -n "$kept" ]] && echo ", continuing the kept release in $work")"
 if (( found )); then step 1 "found pass 1" tools/found_refresh.sh "--map=$map"; else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
 # Steps 2-4, the inputs (recipe.py inputs): one shell-quoted command per line, read back into words. The people step (O1) is part of
@@ -441,5 +456,6 @@ if (( run )); then
   printf '  %s\n' "${times[@]}"
   (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
 fi
+(( run )) && [[ -n "${BAKE_STORE_WRAP:-}" ]] && python3 -m bake.bake_store_driver end "--work=$work"
 finished=1
 exit 0
