@@ -5038,6 +5038,47 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
+  },
+  {
+   "id": "launcher.fresh_start",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "stage": "launcher",
+   "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
+   "record": "",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd:ask_reset",
+    "src/runtime/launcher/launcher_window.gd:wipe_from_command_line"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/launcher_wipe_smoke.gd",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
+   "ticket": "FEAT.510",
+   "state": "settled"
+  },
+  {
+   "id": "start.logo_screen",
+   "sees": "the logo screen's look (ADR 0209 decision 1): INDEMMA in Cinzel Decorative, the tengwar under it and smaller, the one Quenya line in italic Cormorant Garamond, the short start-up bar, on the warm vignette; the launcher's window backdrop and the boot splash's picture",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/logo_screen.gd",
+   "record": "assets/boot/splash.png and assets/brand/indemma-tengwar.png (drawn by tools/make_boot_splash.py from the owner's constants)",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd",
+    "tools/make_boot_splash.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/logo_screen_smoke.gd",
+    "tests/test_logo_screen.py",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
+   "ticket": "FEAT.441",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

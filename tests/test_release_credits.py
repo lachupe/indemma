@@ -39,6 +39,24 @@ class CreditsTest(unittest.TestCase):
             if row.get("attribution_required") and row.get("attribution_offered"):
                 self.assertIn(row["attribution_offered"].strip(), made)
 
+    def test_a_licence_that_asks_for_its_text_ships_whole(self):
+        """The OFL fonts (ADR 0209's logo screen): their licence text goes with them; a CC0 pack's file does not."""
+        with tempfile.TemporaryDirectory() as root:
+            os.makedirs(os.path.join(root, "data"))
+            with open(os.path.join(root, "NOTICE.md"), "w") as handle:
+                handle.write("# Notice\n")
+            for name, body in (("ofl.txt", "SIL OPEN FONT LICENSE text\n"), ("cc0.txt", "CC0 text\n")):
+                with open(os.path.join(root, name), "w") as handle:
+                    handle.write(body)
+            rows = [{"name": "F", "license": "OFL-1.1", "attribution_required": True, "attribution_offered": "Font F",
+                     "license_file": "ofl.txt"},
+                    {"name": "K", "license": "CC0", "attribution_required": False, "license_file": "cc0.txt"}]
+            with open(os.path.join(root, "data/asset-provenance.json"), "w") as handle:
+                json.dump({"packs": rows}, handle)
+            made = credits.text(root)
+        self.assertIn("SIL OPEN FONT LICENSE text", made)
+        self.assertNotIn("CC0 text", made)
+
 
 if __name__ == "__main__":
     unittest.main()

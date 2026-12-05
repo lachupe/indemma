@@ -6,7 +6,9 @@ source offer owed before anything public).
 
 One file, CREDITS.md, made from the repository's own records so that it never drifts: NOTICE.md (what the GPL covers
 and what keeps its own terms), every data/asset-provenance.json row that requires attribution with the line its
-author asks for, where the source of this release is, and Godot Engine's MIT notice. build.sh ships it, with the GPL's
+author asks for, the full licence text of every such row naming a `license_file` (the OFL fonts of the logo screen,
+ADR 0209: the OFL asks for its text to go with the font), where the source of this release is, and Godot Engine's MIT
+notice. build.sh ships it, with the GPL's
 text as LICENSE.txt, among the engine's files, so a launcher install has both beside the executable.
 """
 import json
@@ -53,6 +55,18 @@ def attributions(rows):
     return out
 
 
+def licence_texts(rows, root=ROOT):
+    """(name, licence, text) of every row that requires attribution and names a `license_file`, in the file's order
+    (a CC0 pack's licence file asks nothing of us)."""
+    out = []
+    for row in rows:
+        path = row.get("license_file")
+        if path and row.get("attribution_required"):
+            with open(os.path.join(root, path), encoding="utf-8") as handle:
+                out.append((row.get("name", row.get("id", "")), row.get("license", ""), handle.read().rstrip() + "\n"))
+    return out
+
+
 def text(root=ROOT):
     with open(os.path.join(root, "NOTICE.md")) as handle:
         notice = handle.read().rstrip() + "\n"
@@ -62,6 +76,8 @@ def text(root=ROOT):
     for name, licence, line, url in attributions(rows):
         parts.append(f"- {name}: {line}" + (f" ({url})" if url else "") + (f". Licence: {licence}" if licence not in line
                                                                              else "") + "\n")
+    for name, licence, body in licence_texts(rows, root):
+        parts.append(f"\n## {name} ({licence})\n\n{body}")
     parts.append(f"""
 ## The source of this release (GPL-3.0)
 
