@@ -1,11 +1,14 @@
 ---
 id: "FIX.933"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
+landed: "80a0e2f723bf 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.933 — A city's own leaf way with nothing laid: the city lays no course, its seat reads course:city
