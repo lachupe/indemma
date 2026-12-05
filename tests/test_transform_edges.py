@@ -53,7 +53,7 @@ def full_table(edit=None):
     for i in range(1, 6):
         edges += [made.edge(i, "north", kind="closed"), made.edge(i, "south", kind="closed")]
     table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
-             "unplaced": [], "kit_table": {"cut_rock": {"wall": "res://x.glb"}}, "frames": {"space:hall": {"rooms": {"1": [0.5, 1.5]}}},
+             "exit_doors": {"1:east": {"secret": True, "seamless": False, "delayed": False, "label": ""}}, "unplaced": [], "kit_table": {"cut_rock": {"wall": "res://x.glb"}}, "frames": {"space:hall": {"rooms": {"1": [0.5, 1.5]}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
              "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
              "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}},
@@ -83,6 +83,7 @@ class Producer:
             only = set(rooms)
             t["edges"] = [r for r in t["edges"] if (r["a"] in only or r.get("b") in only) and r["key"] != self.drop]
             t["doors"] = {f: v for f, v in t["doors"].items() if f.rsplit(":", 1)[0] in only}
+            t["exit_doors"] = {f: v for f, v in t["exit_doors"].items() if f.rsplit(":", 1)[0] in only}
             keys = {r["key"] for r in t["edges"]}
             t["sides"]["rows"] = {k: v for k, v in t["sides"]["rows"].items() if k in keys}
             t["land_if"] = {k: v for k, v in t["land_if"].items() if k in keys}

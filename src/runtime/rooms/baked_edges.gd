@@ -10,6 +10,7 @@ const WHOLE_SIDE: String = "*"
 
 var records: Dictionary[String, EdgeWay] = {}
 var doors: Dictionary = {}
+var exit_doors: Dictionary = {}
 var models: Dictionary = {}
 var bake_pieces: Object = null
 var hung: Dictionary = {}
@@ -53,8 +54,43 @@ func take(table: Dictionary) -> void:
 		if not edge.b.is_empty():
 			records[edge.b + ":" + edge.dir_b] = edge
 	doors = table.get("doors", {})
+	exit_doors = table.get("exit_doors", {})
+	var catalogue: MapCatalogue = catalogue_of()
+	if catalogue != null and catalogue.discovery != null:
+		catalogue.discovery.hidden = hidden_of(exit_doors)
 	models = table.get("models", {})
 	bake_pieces = null
+
+static func hidden_of(facts: Dictionary) -> Dictionary:
+	var hidden: Dictionary = {}
+	for face: Variant in facts:
+		if bool((facts[face] as Dictionary).get("secret", false)):
+			var parts: PackedStringArray = str(face).rsplit(":", true, 1)
+			if not hidden.has(parts[0]):
+				hidden[parts[0]] = {}
+			hidden[parts[0]][parts[1]] = true
+	return hidden
+
+const NO_DOOR: Dictionary = {"secret": false, "seamless": false, "delayed": false, "label": ""}
+
+static func exit_door(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
+	var ways: BakedEdges = of(catalogue)
+	return ways.exit_doors.get(id + ":" + direction, NO_DOOR) if ways != null else NO_DOOR
+
+static func secret(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return bool(exit_door(catalogue, id, direction)["secret"])
+
+static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return bool(exit_door(catalogue, id, direction)["seamless"])
+
+static func delayed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return bool(exit_door(catalogue, id, direction)["delayed"])
+
+static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	return str(exit_door(catalogue, id, direction)["label"])
+
+static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
+	return secret(catalogue, id, direction) and not catalogue.discovery.secret_unknown(catalogue, id, direction)
 
 func loaded() -> bool:
 	return not records.is_empty()

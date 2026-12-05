@@ -124,13 +124,8 @@ static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, di
 		one_way[each] = MapPresentation.one_way(catalogue, id, direction, each)
 		back_unmapped[each] = MapPresentation.back_unmapped(catalogue, direction, each)
 		said[each] = MapPresentation.says_one_way(catalogue, id, direction, each)
-	var named: Dictionary = MapPresentation.named_door(catalogue, id, direction, entry)
 	return {
 		"visible": MapPresentation.visible_exit(entry),
-		"secret": MapPresentation.secret_door(entry),
-		"seamless": MapPresentation.seamless_door(entry),
-		"delayed": MapPresentation.delayed_door(entry),
-		"label": MapPresentation.door_label(named),
 		"door_name": MapPresentation.door_name(catalogue, id, direction),
 		"target": target,
 		"tied": MapPresentation.step_tied(catalogue, id, direction),

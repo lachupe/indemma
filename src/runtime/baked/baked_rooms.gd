@@ -29,7 +29,7 @@ const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "flo
 	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
 	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
 	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []], "sides": {}}
-const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
+const NO_EXIT: Dictionary = {"visible": false, "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
 
@@ -53,15 +53,6 @@ static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedRooms:
 	return made
 
 static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
-	var hidden: Dictionary = {}
-	for id: Variant in made.rooms:
-		var exits: Dictionary = (made.rooms[id] as Dictionary).get("exits", {})
-		for direction: Variant in exits:
-			if bool((exits[direction] as Dictionary).get("secret", false)):
-				if not hidden.has(id):
-					hidden[id] = {}
-				hidden[id][direction] = true
-	catalogue.discovery.hidden = hidden
 	catalogue.set_meta(HELD, made)
 
 static func looks(catalogue: MapCatalogue) -> Dictionary:
@@ -108,26 +99,11 @@ static func kit(catalogue: MapCatalogue, id: String) -> Dictionary:
 static func visible(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return bool(exit(catalogue, id, direction)["visible"])
 
-static func secret(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return bool(exit(catalogue, id, direction)["secret"])
-
-static func seamless(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return bool(exit(catalogue, id, direction)["seamless"])
-
-static func delayed(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return bool(exit(catalogue, id, direction)["delayed"])
-
-static func label(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	return str(exit(catalogue, id, direction)["label"])
-
 static func shown(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return visible(catalogue, id, direction) and not catalogue.discovery.secret_unknown(catalogue, id, direction)
 
 static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
-
-static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
-	return secret(catalogue, id, direction) and not catalogue.discovery.secret_unknown(catalogue, id, direction)
 
 static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
 	return room(catalogue, id).get(key, PLAIN[key])

@@ -7,7 +7,7 @@ extends RefCounted
 ## open (T0 as a report only).
 ##
 ## The file: {"schema", "rooms", "counts" (edges by kind), "edges": [EdgeWay.to_dict() without `evidence`], "doors":
-## {"room:direction": door} for every face EdgeWays.door() answers, "unplaced": the exits with no side (unplaced(), FIX.833)}.
+## {"room:direction": door} for every face EdgeWays.door() answers, "exit_doors" (exit_doors()), "unplaced": the exits with no side (unplaced(), FIX.833)}.
 
 const SCHEMA: int = 1
 
@@ -37,7 +37,24 @@ static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeW
 			if not door.is_empty():
 				doors["%s:%s" % [id, direction]] = door
 	return {"schema": SCHEMA, "rooms": catalogue.rooms.size(), "counts": counts, "edges": edges, "doors": doors,
-		"unplaced": unplaced(catalogue)}
+		"exit_doors": exit_doors(catalogue, ids), "unplaced": unplaced(catalogue)}
+
+## The door facts of every room's own exits (the one writer: the rooms step does not write them): {"room:direction": {secret,
+## seamless, delayed, label}}, only the exits where one of them is set.
+static func exit_doors(catalogue: MapCatalogue, ids: Array) -> Dictionary:
+	var out: Dictionary = {}
+	for id: Variant in ids:
+		var own: Dictionary = catalogue.rooms[str(id)].get("exits", {})
+		for direction: String in FACE_DIRS:
+			if not own.has(direction):
+				continue
+			var entry: Dictionary = own[direction]
+			var facts: Dictionary = {"secret": MapPresentation.secret_door(entry), "seamless": MapPresentation.seamless_door(entry),
+				"delayed": MapPresentation.delayed_door(entry),
+				"label": MapPresentation.door_label(MapPresentation.named_door(catalogue, str(id), direction, entry))}
+			if bool(facts["secret"]) or bool(facts["seamless"]) or bool(facts["delayed"]) or not str(facts["label"]).is_empty():
+				out["%s:%s" % [id, direction]] = facts
+	return out
 
 ## FIX.833: the exits of the map with no side to stand on (MMapper's `unknown` direction, any direction outside SIDE_DIRS and VERTICAL):
 ## listed, never drawn, one {"room", "dir", "to": [the rooms of the map it leads to]} each, sorted by room and direction. The table's
