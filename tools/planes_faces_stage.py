@@ -285,7 +285,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.aprons = pf.load_aprons(pc.keep)
     from bake import way_records
     pc.front_stairs = way_records.front_stair_boxes(world)
-    say("planes and faces: %d rooms' plates made where their front stairs stand (%s)" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
+    say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
     # the hand's height statements (the bake's --statements): their rooms keep the floors the bake's story gave them
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))

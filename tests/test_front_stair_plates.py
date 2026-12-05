@@ -83,6 +83,18 @@ class PlateAtTheStair(unittest.TestCase):
         self.assertEqual(rim, pf.core_rim(*CORE))
 
 
+class Claims(unittest.TestCase):
+    def test_a_stair_core_holds_its_whole_stand_against_a_neighbours_core(self):
+        import numpy as np
+        from bake import core_claims
+        mask = np.ones((2, 2), bool)
+        box = np.ones((2, 2), bool)
+        owner = np.full((2, 2), 7)
+        counts = np.full((2, 2), 2, np.int16)
+        self.assertFalse(core_claims.takes(mask, box, owner, 3, counts).any())
+        self.assertTrue(core_claims.takes(mask, box, owner, 3, counts, wins=True).all())
+
+
 class Boxes(unittest.TestCase):
     def test_a_way_downs_opening_and_a_way_ups_footprint_in_the_rooms_frame(self):
         with tempfile.TemporaryDirectory() as folder:

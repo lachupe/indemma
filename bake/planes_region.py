@@ -86,6 +86,7 @@ class RegionContext:
     core_box: dict
     grown_for_way: dict              # FIX.731: {room: {from, to}}, the cores grown to hold a way down's opening (core_holding_opening())
     at_stairs: dict                  # {room: {from, to}}, the cores made where their front stairs stand (core_holding_stairs(); to None: none holds them)
+    stair_cores: set                 # the rooms whose core holds their front stairs: their stand is theirs whole (core_claims.takes(wins), canyon_planes._take())
     today_core: dict
     owner: np.ndarray
     pvalue: np.ndarray
@@ -650,7 +651,7 @@ def stand_areas_step(ctx):
         core_follows(p, grown)
     ctx.grown_for_way = grown_for_way
     margin = float(inputs.get("way_hole_margin") or 0.0)
-    at_stairs = {}
+    at_stairs, stair_cores = {}, set()
     for i, before in sorted(core_box.items()):
         stairs = ctx.pc.front_stairs.get(i)
         if not stairs or klass.get(i) == "water":
@@ -660,6 +661,7 @@ def stand_areas_step(ctx):
         if made is None:
             at_stairs[i] = {"from": [int(v) for v in before], "to": None}
             continue
+        stair_cores.add(i)
         if made == tuple(before):
             continue
         core_box[i] = made
@@ -667,7 +669,7 @@ def stand_areas_step(ctx):
             held_box[i] = made
         at_stairs[i] = {"from": [int(v) for v in before], "to": [int(v) for v in made]}
         core_follows(p, made)
-    ctx.at_stairs = at_stairs
+    ctx.at_stairs, ctx.stair_cores = at_stairs, stair_cores
     owner, pvalue, sdmin, near_v = surface_window.raster_plates(C, win, kidx, B, wet_up)
     core_all = np.zeros((H, W), bool)
     core_room = {}
@@ -692,7 +694,8 @@ def stand_areas_step(ctx):
         # (a core wins over a word-rock's disc, in m's box: 4c)
         free_or_own = core_claims.takes(m[a0:a1, b0:b1], core_claims.box_mask((H, W), (j0, i0), core_box[i])[a0:a1, b0:b1], owner[a0:a1, b0:b1], k,
                                         claimed[a0:a1, b0:b1], keep=decks,
-                                        give=[r_ for r_ in rock_ks if r_ != k] + [C.plate_index[o] for o in core_claims.yields_to(i, rects) if o in C.plate_index])
+                                        give=[r_ for r_ in rock_ks if r_ != k] + [C.plate_index[o] for o in core_claims.yields_to(i, rects) if o in C.plate_index],
+                                        wins=i in stair_cores)
         p = plates[i]
         Y, X = (v + o for v, o in zip(np.nonzero(free_or_own), (a0, b0)))
         owner[Y, X] = k
