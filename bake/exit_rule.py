@@ -15,8 +15,11 @@ A rule of the two faces of one side (which face's door makes the side a door, FI
 """
 from __future__ import annotations
 
-NO_EXIT = "NO_EXIT"       # MMapper's inverted EXIT: the one flag that says "no exit"
-NO_MATCH = "NO_MATCH"     # MMapper's mismatch hint: the way is not in MUME's exits line; still an exit
+from bake import vocab
+
+NO_EXIT = "NO_EXIT"
+NO_MATCH = "NO_MATCH"
+BACK = vocab.opposite(6)
 
 
 def is_exit(flags) -> bool:
@@ -35,3 +38,19 @@ def targets(flags, to, rooms=None) -> list:
     if not is_exit(flags):
         return []
     return [t for t in to or () if rooms is None or t in rooms]
+
+
+def far(exits_of, rid, direction) -> str:
+    """The one room room `rid`'s exit `direction` leads to (ExitRule.far()): of its targets, the first whose exit the opposite way leads back
+    to `rid`, else the first; "" for none. `exits_of` as door_face() reads it (FIX.926: 6919 up -> [6923, 119854] pairs with 119854)."""
+    rows = [row for row in exits_of.get(rid) or () if row[0] == direction]
+    if not rows:
+        return ""
+    found = targets(rows[0][2], rows[0][1], exits_of)
+    back = BACK.get(direction)
+    if len(found) > 1 and back is not None:
+        for target in found:
+            for way in exits_of.get(target) or ():
+                if way[0] == back and rid in targets(way[2], way[1], exits_of):
+                    return target
+    return found[0] if found else ""

@@ -527,7 +527,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	edge.b = faces[2]
 	edge.dir_b = faces[3]
 	edge.key = "%s:%s|%s:%s" % [edge.a, edge.dir_a, edge.b, edge.dir_b]
-	var own: String = faces[4] if faces.size() > 4 else ""      # BENT or LOOP: decided as the pair it crosses into, kept as face a's own
+	var own: String = faces[4] if faces.size() > 4 else ""
 	edge.exit_a = _leads(edge.a, edge.dir_a, edge.b)
 	edge.exit_b = _leads(edge.b, edge.dir_b, edge.a)
 	edge.one_way = edge.exit_a != edge.exit_b
@@ -539,7 +539,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	var terrain_a: String = catalogue.field(edge.a, "terrain", "")
 	var terrain_b: String = catalogue.field(edge.b, "terrain", "")
 	if side_a < 0:
-		_vertical(edge, evidence); _portal(edge, evidence)      # a way up or down into a place carries its portal too (piece, in_piece; kind stays vertical)
+		_vertical(edge, evidence); _portal(edge, evidence, own.is_empty())
 	else:
 		edge.closure_a = _closure(edge.a, side_a)
 		edge.closure_b = _closure(edge.b, side_b)
@@ -562,10 +562,8 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			evidence["door"] = "EdgeWays.door(): MapPresentation.door_entry() of face %s; EdgeRules.door_called(); MapPresentation.door_look() of the name \"%s\", once (DoorLook.door_named())" % [
 				edge.door["face"], edge.door["named"]]
 		_doorway(edge, evidence)
-		_portal(edge, evidence)
+		_portal(edge, evidence, own.is_empty())
 		if unmodelled(edge):
-			# FIX.434 (the user, 2026-11-10): a way in whose entrance model a hand turned off is the room's own door or opening in its own side,
-			# laid like any way, never a Portal's way in with nothing drawn at it.
 			portal_a = false
 			edge.passage = "water" if water else "climb" if MapPresentation.climb_side(catalogue, edge.a, side_a) else "level"
 			evidence["passage"] = "the way in's model is off (look none): " + edge.passage
@@ -583,8 +581,7 @@ func _compute(id: String, direction: String) -> EdgeWay:
 			edge.way_kind = "open"
 			evidence["way_kind"] += "; nothing of a barrier: open"
 		if edge.way_kind == "open" and edge.door.is_empty() and edge.passage != "water":
-			# FEAT.144 T10: an open way whose words name an arch on this side is an arch (a gateway where they say gateway).
-			var arch: String = EdgeRules.arch_named(catalogue, edge, side_a, side_b, doorway and not portal_a)   # the props layer's archway too (FIX.530)
+			var arch: String = EdgeRules.arch_named(catalogue, edge, side_a, side_b, doorway and not portal_a)
 			if not arch.is_empty():
 				edge.way_kind = arch
 				evidence["way_kind"] += "; the words or the props layer name an %s on this side: EdgeRules.arch_named()" % arch
@@ -594,8 +591,6 @@ func _compute(id: String, direction: String) -> EdgeWay:
 		var entry: Dictionary = catalogue.exits_of(str(pair[0])).get(str(pair[1]), {})
 		hidden = hidden or "HIDDEN" in entry.get("door_flags", [])
 		secret = secret or MapPresentation.secret_door(entry)
-	# FIX.434: the edge's `secret` is either face's (a side laid once for both rooms is a secret's whole wall where either hides it);
-	# `secret_a`/`secret_b` are each face's own (face_secret()): a face laid alone (bake/side_portals.py one_face()) shows its own.
 	edge.discovery = {"secret": secret, "hidden": hidden, "secret_a": secret and face_secret(edge.a, edge.dir_a),
 		"secret_b": secret and not edge.b.is_empty() and face_secret(edge.b, edge.dir_b)}
 	edge.class_pair = "%s>%s/%s" % [group(terrain_a), group(terrain_b), edge.passage]
@@ -607,7 +602,6 @@ func _compute(id: String, direction: String) -> EdgeWay:
 	edge.evidence = evidence
 	return edge
 
-## FIX.833: the further rooms of the map face a's exit leads to beyond its record's (an exit with several destinations: none dropped).
 func _also(edge: EdgeWay) -> void:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	if not edge.exit_a:
@@ -941,7 +935,6 @@ func _door(faces: PackedStringArray) -> Dictionary:
 	made.make_read_only()
 	return made
 
-## The doorway (an archway, a portcullis) either room stands on the edge: MapOverlay.opening_on(), the one answer.
 func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
@@ -958,22 +951,19 @@ func _doorway(edge: EdgeWay, evidence: Dictionary) -> void:
 		evidence["doorway_prop"] = "MapOverlay.opening_on() of %s (%s)" % [room, str(opening.get("origin", ""))]
 		return
 
-func _portal(edge: EdgeWay, evidence: Dictionary) -> void:
+func _portal(edge: EdgeWay, evidence: Dictionary, paired: bool) -> void:
 	var layout: MapLayout = _layout.get_ref() as MapLayout
 	var entries: Array = []
-	for pair: Array in [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]]:
+	var faces: Array = [["a", edge.a, edge.dir_a], ["b", edge.b, edge.dir_b]] if paired else [["a", edge.a, edge.dir_a]]
+	for pair: Array in faces:
 		for found: Dictionary in layout.portals_from(str(pair[1])):
-			if str(found.get("dir", "")) == str(pair[2]):  # with a hand's place and size of its drawn front (SpaceEntries.hand_front()) for the bake's building front
+			if str(found.get("dir", "")) == str(pair[2]):
 				entries.append({"face": str(pair[0]), "space": str(found.get("space", found.get("id", ""))), "look": str(found.get("look", "")),
 					"icon": str(found.get("icon", "")), "model": str(found.get("model", "")), "by": str(found.get("by", ""))}.merged({"hand_front": (found["hand_front"] as Dictionary).duplicate()} if found.has("hand_front") else {}))
 	if not entries.is_empty():
-		# The first space is the edge's portal; another space entered across it (`spaces`) draws its own look (`by_space`, lay_looks()).
 		edge.portal = (entries[0] as Dictionary).merged({"spaces": entries.slice(1).filter(func(e: Dictionary) -> bool: return e["space"] != entries[0]["space"])})
 		evidence["portal"] = "MapLayout.portals_from() of the edge's faces"
 
-## Whether the edge is a way into a place whose entrance model a hand turned off (its Portal's look "none": a hand's `look: none` or a plain
-## hand entrance, SpaceEntries.drawn_look()): nothing is drawn there, so the way is the room's own door or opening (FIX.434). A way up or
-## down keeps its kind.
 static func unmodelled(edge: EdgeWay) -> bool:
 	return not edge.portal.is_empty() and str(edge.portal.get("look", "")) == "none" and edge.passage != "vertical"
 
