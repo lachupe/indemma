@@ -771,3 +771,4 @@ prop_floor_clear_smoke fast
 unseen_window_smoke fast
 bank_storey_smoke fast
 error_ring_smoke fast
+launcher_wipe_smoke fast

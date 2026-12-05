@@ -10,9 +10,17 @@ extends Control
 # is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
 # automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
 # away on start"). The steps are LauncherRun's; the look is the project's theme.
+# "Reset to a fresh start…" (FEAT.510; the user, 2026-12-05: "Add an option to the launcher to completely wipe local
+# settings. For me for testing, when i will relaunch new versions, to be able to fully re-live the fresh startup.")
+# asks first, listing what goes and where, with a second box to delete the downloaded game too; LauncherWipe does it.
+# The same from the command line: `--wipe-settings` (and `--wipe-game` for the game too) wipes without asking, prints
+# what went, then the launcher goes on as usual.
 
 const WINDOW_SIZE := Vector2i(560, 300)
 const LOG_LINES: int = 4
+## Wipe for a fresh start without asking (LauncherWipe); the second with the downloaded game too.
+const WIPE_FLAG: String = "--wipe-settings"
+const WIPE_GAME_FLAG: String = "--wipe-game"
 
 ## Starts the check when the window is ready (off in tests, which set `run` and call check themselves).
 @export var auto_start: bool = true
@@ -29,6 +37,11 @@ var offline_button: Button = null
 var back_button: Button = null
 var update_button: Button = null
 var automatic_box: CheckBox = null
+## "Reset to a fresh start…" and its confirmation.
+var reset_button: Button = null
+var reset_dialog: ConfirmationDialog = null
+var reset_list: Label = null
+var reset_game_box: CheckBox = null
 
 
 func _ready() -> void:
@@ -45,7 +58,29 @@ func _ready() -> void:
 		window.size = WINDOW_SIZE
 	show_step()
 	if auto_start:
+		wipe_from_command_line(command_line())
 		run.check()
+
+
+## The program's arguments, before and after "--".
+static func command_line() -> PackedStringArray:
+	var args: PackedStringArray = OS.get_cmdline_args()
+	args.append_array(OS.get_cmdline_user_args())
+	return args
+
+
+## `--wipe-settings` / `--wipe-game` in `args`: wipes without asking and prints what went. Whether it wiped.
+func wipe_from_command_line(args: PackedStringArray) -> bool:
+	var game_too: bool = WIPE_GAME_FLAG in args
+	if not game_too and WIPE_FLAG not in args:
+		return false
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, game_too)
+	for path: String in wipe.targets():
+		print("launcher: wiping %s" % path)
+	_wiped(wipe, wipe.wipe())
+	for line: String in run.installer.said.slice(-1):
+		print("launcher: " + line)
+	return true
 
 
 func _process(_delta: float) -> void:
@@ -74,6 +109,7 @@ func show_step() -> void:
 		if run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED] else ""
 	back_button.visible = not previous.is_empty()
 	back_button.text = "Go back to %s" % previous
+	reset_button.visible = run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED]
 
 
 ## The one line for the step.
@@ -118,10 +154,18 @@ func _build() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 10)
 	margin.add_child(column)
+	var heading := HBoxContainer.new()
+	column.add_child(heading)
 	var title := Label.new()
 	title.text = "Indemma"
 	title.add_theme_font_size_override("font_size", 22)
-	column.add_child(title)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(title)
+	reset_button = Button.new()
+	reset_button.text = "Reset to a fresh start…"
+	reset_button.pressed.connect(ask_reset)
+	heading.add_child(reset_button)
+	_build_reset_dialog()
 	var line := HBoxContainer.new()
 	column.add_child(line)
 	status = Label.new()
@@ -163,6 +207,66 @@ func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
 	button.pressed.connect(func() -> void: action.call())
 	row.add_child(button)
 	return button
+
+
+func _build_reset_dialog() -> void:
+	reset_dialog = ConfirmationDialog.new()
+	reset_dialog.title = "Reset to a fresh start"
+	reset_dialog.ok_button_text = "Delete"
+	var box := VBoxContainer.new()
+	reset_dialog.add_child(box)
+	reset_game_box = CheckBox.new()
+	reset_game_box.text = "Also delete the downloaded game (re-download everything)"
+	reset_game_box.toggled.connect(func(_on: bool) -> void: _list_reset())
+	box.add_child(reset_game_box)
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(500, 150)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
+	reset_list = Label.new()
+	reset_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(reset_list)
+	reset_dialog.confirmed.connect(reset)
+	add_child(reset_dialog)
+
+
+## Shows the confirmation: what the wipe deletes and where, what stays.
+func ask_reset() -> void:
+	reset_game_box.button_pressed = false
+	_list_reset()
+	reset_dialog.popup_centered(Vector2i(540, 280))
+
+
+func _list_reset() -> void:
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
+	var gone: PackedStringArray = wipe.targets()
+	var lines: PackedStringArray = ["The next start will be like a first install. This deletes:"]
+	if gone.is_empty():
+		lines.append("  (nothing: it is a fresh start already)")
+	for path: String in gone:
+		lines.append("  " + path)
+	lines.append("Kept:")
+	for line: String in wipe.kept():
+		lines.append("  " + line)
+	reset_list.text = "\n".join(lines)
+
+
+## Deletes what the confirmation listed (the box as it is now).
+func reset() -> void:
+	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
+	_wiped(wipe, wipe.wipe())
+
+
+func _wiped(wipe: LauncherWipe, failed: PackedStringArray) -> void:
+	run.automatic = LauncherRun.read_automatic(run.root)
+	if automatic_box != null:
+		automatic_box.set_pressed_no_signal(run.automatic)
+	run.installer.said.append("reset to a fresh start%s%s" % [" (the downloaded game too)" if wipe.with_game else "",
+		"; not deleted: " + "; ".join(failed) if not failed.is_empty() else ""])
+	if wipe.with_game and auto_start and status != null and run.step != LauncherRun.Step.CHECKING:
+		run.check()
+	else:
+		show_step()
 
 
 func _on_automatic(on: bool) -> void:

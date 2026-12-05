@@ -171,6 +171,16 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
   `delta.py` + `publish.py`. Launchers take it as an update.
 - **A bad base**: publish a fixed base as the next MAJOR, or a delta over the bad base that repairs it.
 
+### Re-living a fresh start (testing a new release)
+The launcher's "Reset to a fresh start…" (FEAT.510) deletes everything a first start depends on and lists it first:
+the user folder's contents (settings, theme, wizard state, profiles, layouts, keys, connection, caches, logs; `indemma`
+under the system's data folder, shared by the launcher and the release's game), the folder's pre-rename copy
+(`mume3d`), and the launcher's `launcher-settings.cfg`. The downloaded game stays unless "Also delete the downloaded
+game (re-download everything)" is ticked: then the release's packs, its installed manifest, `.previous/` and
+`.update/` go too, and the next check downloads the release again (the launcher's own program files stay). Scripted:
+`./launcher.sh --wipe-settings` (or `--wipe-game` for the game too) wipes without asking, prints each path, then the
+launcher goes on as usual. A running game refuses the wipe.
+
 ### 6. Major release (v2.0.0, a new base)
 1. Promote, build WITHOUT `--previous` (or with it: unchanged packs keep their versions, which only helps players).
 2. `publish_base.py --tag v2.0.0 --apply`; the user publishes the draft: it becomes "latest".

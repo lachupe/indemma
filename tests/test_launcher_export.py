@@ -2,11 +2,13 @@
 scripts name. The preset lists its files by hand (export_filter "resources"), and Godot follows a scene's scripts and
 preloads but not a class named by its class_name, so a launcher script that starts using another class must list that
 class's script too, or launcher.pck fails at its start. Also its main scene (application/run/main_scene.launcher) is
-in the list.
+in the list. And the launcher and the release's game share one user folder (FEAT.510: LauncherWipe wipes the
+launcher's OS.get_user_data_dir() as the game's): the release's override.cfg (tools/release/build.sh) and project.godot's
+.launcher override name the same folder.
 
     python3 -m unittest tests.test_launcher_export        (or tests/run_all.sh python_unittests)
 """
-# guards: export_presets.cfg
+# guards: export_presets.cfg tools/release/build.sh
 import configparser
 import os
 import re
@@ -82,6 +84,20 @@ class LauncherExport(unittest.TestCase):
             found = re.search(r'^run/main_scene\.launcher="res://([^"]+)"', handle.read(), re.M)
         self.assertIsNotNone(found, "project.godot names no main scene for the launcher feature")
         self.assertIn(found.group(1), launcher_files()[0])
+
+    def test_launcher_and_game_share_the_user_folder(self):
+        with open(os.path.join(ROOT, "project.godot")) as handle:
+            project = handle.read()
+        with open(os.path.join(ROOT, "tools", "release", "build.sh")) as handle:
+            build = handle.read()
+        self.assertRegex(project, r'(?m)^config/use_custom_user_dir\.launcher=true$')
+        self.assertRegex(build, r'(?m)^config/use_custom_user_dir=true$')
+        launcher = re.search(r'(?m)^config/custom_user_dir_name\.launcher="([^"]+)"$', project)
+        game = re.search(r'(?m)^config/custom_user_dir_name="([^"]+)"$', build)
+        self.assertIsNotNone(launcher, "project.godot names no user folder for the launcher")
+        self.assertIsNotNone(game, "the release's override.cfg names no user folder")
+        self.assertEqual(launcher.group(1), game.group(1),
+                         "the launcher's user folder is not the release game's: the fresh-start wipe would miss it")
 
 
 if __name__ == "__main__":
