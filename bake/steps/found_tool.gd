@@ -96,7 +96,8 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json)
+  land                                    (needs --map; the answers on the bake folder's land, into its found_land.json, then layout.json)
+  layout                                  (needs --map; the layout the game draws, laid out on the bake folder, into its layout.json)
   review [--type=T] [--rule=S-8] [--flag=F] [--json]
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
@@ -204,6 +205,8 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			return decide(verb, rest, options)
 		"land":
 			return land(str(options.get("--map", "")))
+		"layout":
+			return layout_only(str(options.get("--map", "")))
 		"status":
 			return status(str(options.get("--map", "")))
 		"bake-input":
@@ -1172,8 +1175,28 @@ func land(map_path: String) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(land_dir)
 	if FoundLayer.write_land(land_dir, file) != OK:
 		return refusal("Could not write " + land_dir.path_join(FoundLayer.LAND_FILE))
-	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s (%.1f s)\n" % [
-		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+	var laid_out: String = write_layout(map_path)
+	if not laid_out.is_empty():
+		return refusal(laid_out)
+	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s and %s (%.1f s)\n" % [
+		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), BakedLayout.path_in(land_dir), (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
+
+func layout_only(map_path: String) -> Dictionary:
+	if map_path.is_empty() or not MapSeed.is_seed(map_path):
+		return failure("found layout needs --map=<a map seed folder>")
+	var why: String = write_layout(map_path)
+	if not why.is_empty():
+		return refusal(why)
+	return {"code": DONE, "out": "found layout: %s\n" % BakedLayout.path_in(land_dir), "err": ""}
+
+func write_layout(map_path: String) -> String:
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
+	if not laid.error.is_empty():
+		return "found land could not lay the map out as the game draws it: " + laid.error
+	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
+	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
+		return "Could not write " + BakedLayout.path_in(land_dir)
+	return ""
 
 ## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
 ## search's. The differences, "" lines none.

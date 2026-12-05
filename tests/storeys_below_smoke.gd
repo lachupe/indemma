@@ -73,7 +73,7 @@ func made_up_map() -> MapCatalogue:
 		if space == "shaft":
 			entry["below"] = "shown"
 		spaces[space] = entry
-	map.layout.apply_spaces(SpaceFixture.section(spaces), null, positions)
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section(spaces), null, positions)
 	return map
 
 func frames(count: int) -> void:

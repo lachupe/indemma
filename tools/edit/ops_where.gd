@@ -198,7 +198,7 @@ static func off_line(ops: GeometryOps, room: String) -> Dictionary:
 ## `only` where rooms are named: "move" moves each by as much as the map moved its room, `at` by `now` less
 ## `was`; "keep" keeps it where it was put, `was` rewritten to `now`; "drop" takes the line out, and the lines
 ## whose space is gone with it (docs/current/editor-and-map-edits.md, "Hand positions the map moved").
-static func answer_off(ops: GeometryOps, answer: String, only: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func answer_off(ops: GeometryOps, answer: String, only: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	var off: Dictionary = off_lines(ops)
 	var chosen: Array[Dictionary] = []
 	var gone: PackedStringArray = []

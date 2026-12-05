@@ -185,7 +185,7 @@ func made_up_under() -> void:
 	overlay.data["rooms"]["11"] = {"props": ["bridge"]}
 	var layout: MapLayout = map.layout
 	LayoutLand.set_land(layout, func(_x: int, _y: int) -> float: return 0.0)
-	layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(layout, {}, null, {})
 	PathRules.find_all(layout, map, overlay, null)
 	var record: PathRecord = layout.path_of("10", "east")
 	check(record != null and record.kind == PathRecord.UNDER and record.pivot == "11", "A east to B is an UNDER path under the bridge: %s" % record)

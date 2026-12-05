@@ -120,7 +120,7 @@ func made_up(big: String, plain: String, joined: String) -> void:
 	LayoutOrder.add_room(map, joined, Vector3i(1, 1, 0), "INDOORS", {"south": big})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {big: {"size": {"cells": [2, 1], "grow": "ne"}}})
+	LayoutSpaces.apply_spaces(layout, {}, null, {big: {"size": {"cells": [2, 1], "grow": "ne"}}})
 	check(layout.size_of(big) == Vector2i(2, 1) and layout.beside(big, NORTH) == [plain, joined],
 		"Room %s is two cells wide with %s and %s across its north side: %s %s" % [big, plain, joined, layout.size_of(big), layout.beside(big, NORTH)])
 	var window := MapWindow.new()
@@ -181,7 +181,7 @@ func miniature_edges() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
 	var layout: MapLayout = map.layout
-	layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(layout, overlay.spaces())
 	check(layout.realised("10") and is_equal_approx(layout.scale_of("10"), 0.5), "The nook's rooms are drawn at half scale in the world")
 	var window := MapWindow.new()
 	window.catalogue = map

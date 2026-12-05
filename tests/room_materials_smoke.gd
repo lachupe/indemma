@@ -225,7 +225,7 @@ func check_streets() -> void:
 	overlay.set_room_entry("44", {"streets": "sand", "ground_color": "112233"})
 	overlay.set_room_entry("46", entry({"floor": "broken", "how": {"floor": "desc"}}))
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	var paving: String = str(GroundModel.COLOURS["CITY"])
 	var floors_before: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})   # the bake's record of the words' floors (bake/room_floors.py)
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
@@ -344,7 +344,7 @@ func check_rooms() -> void:
 	overlay.set_room_entry("41", entry({"culture": "elven", "floor": "planks"}))
 	overlay.set_room_entry("30", entry({"floor": "carpet", "rug": "Dark coloured carpeting serves"}))
 	overlay.set_room_entry("31", entry({"floor": "carpet", "rug": "A rug lies before the hearth"}))
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	# Who built each room: the people step's record (bake/folk.py; made up here from the readings above, O1): the kits read it.
 	var rooms: Dictionary = {"26": ["orc", "room reading"], "40": ["elven", "room reading"], "41": ["elven", "room reading"]}
 	for id: String in ["21", "22", "23", "24", "25"]:

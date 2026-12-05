@@ -2,7 +2,7 @@ extends RefCounted
 
 # The queries of the ground between rooms the solve raised or sank: what a room's relief is at a point, which sides have a
 # face, a ledge or an easing, the controls a room's floor is laid with. The solve itself, which works out the raised rooms
-# of the spaces (instances, patches, miniatures), is SpaceElevation (src/shared/map/height/space_elevation.gd).
+# of the spaces (instances, patches, miniatures), is SpaceElevation (bake/layout/space_elevation.gd).
 
 # Since the height field's step 2b (docs/tasks/archive/height-field/SPEC.md section 2) this solves the frames of the SPACES only
 # (instances, patches, a miniature solved in its own frame): no pair of rooms of the world's frame is raised, whatever

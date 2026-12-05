@@ -120,6 +120,7 @@ var fit_answers: Dictionary[StringName, Dictionary] = {}
 ## same rooms), by the rules' id, each the hand's id; and the ids a hand turned down.
 var superseded: Dictionary[StringName, StringName] = {}
 var rejected: Array[StringName] = []
+var falls: Dictionary[String, bool] = {}
 ## The rules' spaces whose rooms stand on their own MMapper cells, left rooms of the world (LayoutPlacement.stands_in_world(),
 ## FEAT.119).
 var in_world: Array[StringName] = []
@@ -616,9 +617,8 @@ func water(id: String) -> bool:
 func deathtrap(id: String) -> bool:
 	return "DEATHTRAP" in ((rooms[id] as Dictionary)["fields"] as Dictionary).get("loadflag", [])
 
-## Whether a room is a fall: a deathtrap whose words say so (SpaceRulesMap.death_kind(), the one rule).
 func fall_cell(id: String) -> bool:
-	return deathtrap(id) and SpaceRulesMap.death_kind(death_words(id)) == "fall"
+	return falls.has(id)
 
 ## A room's name and description, the words death_kind() reads.
 func death_words(id: String) -> String:
@@ -834,219 +834,6 @@ func targets(id: String, direction: String) -> Array[String]:
 	return result
 
 # --- Applying the overlay's spaces ------------------------------------------------------------
-
-## Reads the overlay's `spaces` section, every layer merged, over the rules' layer where `rules` is
-## given (SpaceRules: what the rules found on this map, which SpaceRulesLoad.derive() works out or takes
-## from its cache, or found.json's stored spaces in the same shape, SpaceRulesLoad.for_load()), and lays out each space: its rooms and which space holds which, the frames and
-## their nesting, the local layout, the footprint and the fit check, and the transforms. A hand's
-## entry is laid over the rules' entry of the same id field by field, a hand's `state: rejected`
-## takes the rules' space out, and a rules' space that a hand's own space stands in for -- entered
-## from the same front room into the same room, or holding nearly the same rooms -- gives way to it.
-## Whatever was applied before is replaced; an empty section and no rules give the identity. Call it
-## once the catalogue is complete: rooms indexed afterwards are in no space until it is called again.
-func apply_spaces(section: Dictionary, rules: SpaceRules = null, positions: Dictionary = {}) -> void:
-	var started: int = Time.get_ticks_usec()
-	# Whether any room stood off its MMapper cell or in a space before: the land read under the world's
-	# rooms then left those out, and is read again below even where nothing moves now.
-	var reshaped: bool = not frames.spaces.is_empty() or not places.local.is_empty()
-	# Everything an earlier call worked out is dropped here, on both paths below, so that nothing of the
-	# old layout is read while this one is made: the models at portals' other ways in and the cells they
-	# take (which the fit reads, cell_free()), the rivers under bridges, and the raised rooms of the last
-	# apply_elevation(), whose floors the spaces would otherwise be stood on until it is called again.
-	frames.reset()
-	rects.reset()
-	lifted.reset()
-	places.reset(positions)
-	claimed.reset()
-	doors.reset()
-	land.under.clear()
-	frames.order.clear()
-	GroundHeight.drop_elevation(self)
-	_world_cells = cells
-	warnings.clear()
-	superseded.clear()
-	rejected.clear()
-	in_world.clear()
-	version += 1
-	derived = {}
-	rules_census = {}
-	rules_dropped = []
-	rules_source = ""
-	if rules != null:
-		derived = SpaceEntries.rules_entries(rules.entries)
-		rules_census = rules.census
-		rules_dropped = rules.dropped
-		rules_source = rules.source
-	var names: Dictionary[String, bool] = {}
-	for id: StringName in derived:
-		names[str(id)] = true
-	for key: Variant in section:
-		if section[key] is Dictionary:
-			names[str(key)] = true
-	var keys: Array = names.keys()
-	keys.sort()
-	var candidates: Array[Dictionary] = []
-	for key: Variant in keys:
-		var id := StringName(str(key))
-		var hand: Dictionary = section.get(str(key), {}) if section.get(str(key), {}) is Dictionary else {}
-		var record: Dictionary = SpaceEntries.resolve_entry(self, id, hand, derived.get(id, {}))
-		if not record.is_empty():
-			candidates.append(record)
-	candidates = SpaceEntries.give_way(self, candidates)
-	# The groups (R4) take no room from anything: they are settled once the spaces hold their rooms.
-	var groups: Array[Dictionary] = []
-	for record: Dictionary in candidates:
-		if str((record["entry"] as Dictionary).get("display", "")) == "group":
-			groups.append(record)
-	for record: Dictionary in groups:
-		candidates.erase(record)
-	var resolved_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	# Which space holds each room: the smallest that names it, so that a house named inside a town
-	# is a space of its own nested in the town's. A space left with no room of its own, or whose parents
-	# lead round in a circle, is left out and the rest settled again.
-	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var size_a: int = (a["claimed"] as Array).size()
-		var size_b: int = (b["claimed"] as Array).size()
-		return size_a < size_b or (size_a == size_b and str(a["id"]) < str(b["id"])))
-	var holder: Dictionary[String, StringName] = {}
-	for attempt: int in range(candidates.size() + 1):
-		holder.clear()
-		var by_id: Dictionary[StringName, Dictionary] = {}
-		for record: Dictionary in candidates:
-			by_id[record["id"]] = record
-			var own: Array[String] = []
-			for room: String in record["claimed"]:
-				if not holder.has(room):
-					holder[room] = record["id"]
-					own.append(room)
-			record["members"] = own
-		# Each space's main way into the rooms it holds now (SpaceEntries.settle_front()), then its parent: stored, or
-		# derived once from that way (SpaceEntries.parent_of()); the cycle check runs on the parents.
-		var dropped: Array[Dictionary] = []
-		var unsettled: Dictionary[StringName, bool] = {}
-		for record: Dictionary in candidates:
-			if not SpaceEntries.settle_front(self, record, holder):
-				dropped.append(record)
-				unsettled[record["id"]] = true
-		for record: Dictionary in candidates:
-			record["parent"] = SpaceEntries.parent_of(self, record, holder, by_id)
-		for record: Dictionary in candidates:
-			if unsettled.has(record["id"]):
-				continue
-			var seen: Dictionary[StringName, bool] = {record["id"]: true}
-			var up: StringName = record["parent"]
-			var circular: bool = false
-			while up != WORLD:
-				if seen.has(up):
-					circular = true
-					break
-				seen[up] = true
-				up = StringName(str((by_id.get(up, {}) as Dictionary).get("parent", WORLD)))
-			if circular:
-				warnings.append("Space %s is entered from inside itself" % record["id"])
-				dropped.append(record)
-		# A rules' space whose rooms already stand on their own cells of the world is no space: its rooms stay rooms of the world
-		# (FEAT.119; the user, 2026-10-26: "If we do not have to make a room a miniature to draw its roof, there is no reason
-		# to make it one").
-		for record: Dictionary in candidates:
-			if not unsettled.has(record["id"]) and not record in dropped and LayoutPlacement.stands_in_world(self, record, holder):
-				dropped.append(record)
-				in_world.append(record["id"])
-		if dropped.is_empty():
-			break
-		for record: Dictionary in dropped:
-			candidates.erase(record)
-	for record: Dictionary in candidates:
-		frames.spaces[record["id"]] = record
-		doors.set_front_way(record["id"], record["front"])
-		record["frame"] = LayoutPlacement.frame_numbers(self, record)
-	settle_groups(groups, holder)
-	var settled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	if frames.spaces.is_empty():
-		RoomPositions.place_by_hand(self)
-		if rules != null:
-			RoomPositions.place_detached(self)
-		RoomPositions.apply_world_sizes(self)
-		LayoutLand.place_under_bridges(self)
-		SpaceNesting.warn_shared_cells(self, WORLD, _world_cells)
-		surface_version += 1
-		if rules != null and story != null:
-			story.settle_storeys(self)
-		apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "total": snappedf(settled_ms, 0.1)}
-		return
-	# The world less every member, sharing the catalogue's lists wherever a cell lost nobody.
-	_world_cells = cells.duplicate()
-	var emptied: Dictionary[Vector3i, bool] = {}
-	for room: String in holder:
-		emptied[mmapper_cell(room)] = true
-	for cell: Vector3i in emptied:
-		var left: Array = []
-		for room: String in cells.get(cell, []):
-			if not holder.has(room):
-				left.append(room)
-		if left.is_empty():
-			_world_cells.erase(cell)
-		else:
-			_world_cells[cell] = left
-	# Each space's local layout and cells, then, outermost first, where each is drawn.
-	for id: StringName in frames.spaces:
-		var record: Dictionary = frames.spaces[id]
-		LayoutPlacement.lay_out(self, record)
-		for room: String in record["members"]:
-			frames.frame_of[room] = id
-	# Where a hand put the rooms of the world, and then the rooms a rule puts where they stand: both
-	# before the footprints are fitted, which look for the free cells round their front rooms. The rule's
-	# moves are derived geometry, like the rules' spaces: made only where the rules are applied, so that
-	# the layout with no rules and no hand is still MMapper's grid.
-	RoomPositions.place_by_hand(self)
-	if rules != null:
-		RoomPositions.place_detached(self)
-	RoomPositions.apply_world_sizes(self)
-	# The rivers under their bridges too: a river's level and its bridge's height are the bake's, from the cells they stand in.
-	LayoutLand.place_under_bridges(self)
-	SpaceNesting.warn_shared_cells(self, WORLD, _world_cells)
-	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	# The spaces took rooms out of the world's frame, or gave them back: what is memoised from the land starts over.
-	surface_version += 1
-	LayoutPlacement.place_spaces(self)
-	# The bake's storeys (height-field step 3), last, so that no space is placed differently for them: the geometry stays.
-	if rules != null and story != null:
-		story.settle_storeys(self)
-	var total_ms: float = (Time.get_ticks_usec() - started) / 1000.0
-	apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "settle": snappedf(settled_ms - resolved_ms, 0.1),
-		"lay_out": snappedf(laid_ms - settled_ms, 0.1), "place": snappedf(total_ms - laid_ms, 0.1), "total": snappedf(total_ms, 0.1)}
-
-## The groups among the entries (R4), once the spaces hold their rooms (`holder`, room -> space): each holds
-## the rooms it names that its parent holds -- its stored `parent` (FEAT.105), else, derived, the space or the world
-## holding the room its main way leads into; a room a smaller space inside takes stays that space's, as a miniature's
-## did -- and draws them nowhere, since they are that space's or the world's. The smaller of two groups naming a room
-## takes it. A group left with no room is warned of.
-func settle_groups(groups: Array[Dictionary], holder: Dictionary[String, StringName]) -> void:
-	groups.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var size_a: int = (a["claimed"] as Array).size()
-		var size_b: int = (b["claimed"] as Array).size()
-		return size_a < size_b or (size_a == size_b and str(a["id"]) < str(b["id"])))
-	for record: Dictionary in groups:
-		var stored: Variant = (record.get("entry", {}) as Dictionary).get("parent")
-		var parent: StringName = StringName(str(stored)) if stored is String else holder.get(SpaceEntries.front_into(record), WORLD)
-		var members: Array[String] = []
-		var names: Dictionary[String, int] = {}
-		for room: String in record["claimed"]:
-			if holder.get(room, WORLD) == parent and not frames.group_of.has(room):
-				members.append(room)
-				var name: String = str(rooms[room].get("name", ""))
-				names[name] = names.get(name, 0) + 1
-		if members.is_empty():
-			warnings.append("Group %s: every room it names is another group's or another space's" % record["id"])
-			continue
-		record["members"] = members
-		record["parent"] = parent
-		record["display"] = "group"
-		record["display_by"] = "hand"
-		record["name"] = str((record["entry"] as Dictionary).get("name", LayoutPlacement.most_common(names)))
-		frames.groups[record["id"]] = record
-		for room: String in members:
-			frames.group_of[room] = record["id"]
 
 
 ## The ways into the spaces: models at a portal's other ways in, the ways up and down, the Portals and each space's main way

@@ -45,7 +45,7 @@ func make_map(display: String) -> Array:
 		"portals": {"1 north": {"at": [0, 1], "size": [1, 1]}}}}}))
 	check(OverlayIO.load_files(overlay, [file], map), "the made-up space loads: %s" % overlay.error)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	return [map, overlay]
 

@@ -193,7 +193,7 @@ func check_pond_frame() -> void:
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(not SeaLevel.open_water(map, "60", "", overlay), "A pond with waves and a sandy bank seeds no sea")
 	var pond: float = SeaLevel.sea_level(map, &"inst:pond", 0, overlay)
 	check(is_nan(pond), "and a frame holding only a pond has no sea level: %s" % pond)

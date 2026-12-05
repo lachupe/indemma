@@ -122,7 +122,7 @@ static func group_of(ops: GeometryOps, clashes: Array[Dictionary], clash: Dictio
 
 ## msqueeze [N]: mpack on the rooms of clash N as mclashes numbers them, or, with no N, of the first clash a room
 ## selected or looked at is in, else the first. Refused where there is none, or as mpack refuses.
-static func squeeze(ops: GeometryOps, number: int, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func squeeze(ops: GeometryOps, number: int, sel: EditSelection) -> GeometryOps.OpResult:
 	var clashes: Array[Dictionary] = find(ops)
 	if clashes.is_empty():
 		return GeometryOps.said("No clashes to squeeze.", sel)

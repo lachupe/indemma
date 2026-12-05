@@ -61,7 +61,7 @@ func check_displays() -> void:
 
 ## `"rejected"` is spelled in SpaceSchema alone (the state's word; the other uses are other meanings, each named here).
 func check_literals() -> void:
-	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://src/shared/map/space_rules_finds.gd": true}
+	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://bake/layout/space_rules_finds.gd": true}
 	var found: Array[String] = []
 	for folder: String in ["res://src", "res://bake", "res://tools"]:
 		scan(folder, others, found)

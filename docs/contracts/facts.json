@@ -137,7 +137,7 @@
     "src/shared/map/path_rules.gd",
     "src/shared/map/room_props.gd",
     "src/shared/map/sky_rule.gd",
-    "src/shared/map/space_rules_finds.gd",
+    "bake/layout/space_rules_finds.gd",
     "src/shared/map/wall_kit_rule.gd",
     "tools/land_trench.py",
     "tools/land_world.py",
@@ -1488,7 +1488,7 @@
    "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
     "src/shared/map/layout_placement.gd:take_kind",
-    "src/shared/map/space_rules.gd:kind_of",
+    "bake/layout/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
    ],
    "mirrors": [],
@@ -1512,7 +1512,7 @@
      ],
      "allow": [
       "src/shared/map/layout_placement.gd",
-      "src/shared/map/space_rules.gd"
+      "bake/layout/space_rules.gd"
      ],
      "known": [],
      "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 1): a space record's icon is written by LayoutPlacement.take_kind() (SpaceKind.of()'s one caller) and the rules' stored icon by SpaceRules.kind_of(); describe()'s path, legend-home and thicket overwrites and forest_portal_only() became of()'s rungs, LocalSpaceRoot.free_door_as_hut() and PlaceFronts.icon_record() draw from a `shown` copy (a portal's look)"
@@ -1898,7 +1898,7 @@
    "id": "space.level",
    "sees": "how high a space or a lifted room stands",
    "stage": "2-4",
-   "owner": "src/shared/map/height/space_elevation.gd",
+   "owner": "bake/layout/space_elevation.gd",
    "record": "found.json bake.levels `lift` and bake.spaces `relief_at` (FIX.914: no relief of the last baked world)",
    "readers": [
     "bake/spaces.py",
@@ -3776,7 +3776,7 @@
     "src/runtime/world/map_window.gd",
     "src/runtime/world/local_space_root.gd",
     "src/runtime/world/discovery_neighbours.gd",
-    "src/runtime/map/map_measures.gd"
+    "tools/edit/map_measures.gd"
    ],
    "mirrors": [],
    "forbid": [],
@@ -4849,6 +4849,35 @@
    ],
    "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
    "ticket": "FEAT.519",
+   "state": "settled"
+  },
+  {
+   "id": "layout.placement",
+   "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
+   "stage": "bake (found land, release step 8)",
+   "owner": "bake/steps/found_tool.gd:write_layout",
+   "record": "data/world/layout.json and its twin layout.var (BakedLayout.state_of(), bake/godot_variant.py TWINNED)",
+   "readers": [
+    "src/shared/map/baked_layout.gd",
+    "src/runtime/app/baked_map_load.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\bLayoutPipeline\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "decision 4 (ADR 0266)"
+    }
+   ],
+   "guards": [
+    "tests/test_bake_runtime_separate.py"
+   ],
+   "drawn_check": "tests/baked_layout_smoke.gd (a map laid out by the bake's pipeline, written by BakedLayout.state_of() and read back by fill() into a fresh catalogue: every room's frame, cell, rect, storey, floor and transform and every space's transform equal, LayoutPipeline.fingerprint_lines())",
+   "ticket": "",
    "state": "settled"
   }
  ],

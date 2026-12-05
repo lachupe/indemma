@@ -17,7 +17,7 @@ extends RefCounted
 #
 # Two other notions of a maze are NOT this rule and answer other questions:
 #   - MazeMist.is_maze() (src/runtime/world/maze_mist.gd): any room with a RANDOM side, for the mist drawn over it;
-#   - SpaceRulesFrames.find_mazes() (src/shared/map/space_rules_frames.gd): the survey's maze flag per patch of rooms, for
+#   - SpaceRulesFrames.find_mazes() (bake/layout/space_rules_frames.gd): the survey's maze flag per patch of rooms, for
 #     the local spaces the rules make.
 
 ## How near rooms of one name must stand, in cells, and how many of them, for exits out of order among them to be a

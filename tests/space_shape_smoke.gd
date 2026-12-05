@@ -110,7 +110,7 @@ func record_checks() -> void:
 	both(map, "1", "west", "10")
 	# A way out only: the lean-to leads west to the meadow, and nothing leads in.
 	map.rooms["20"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"space:hut": {"rooms": ["10"], "front": "1 west", "origin": "hand"},
 		"space:lean-to": {"rooms": ["20"], "front": "2 east", "into": "20", "origin": "hand"}}))
 	var layout: MapLayout = map.layout

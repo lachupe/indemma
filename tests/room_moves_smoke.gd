@@ -80,7 +80,7 @@ func hobbiton_group() -> void:
 		for room: String in SpaceNesting.members_of(layout, space):
 			before[room] = [layout.rect_of(room), layout.scale_of(room)]
 	var trial: GeometryOps = ops.copy_on(ops.overlay.snapshot())
-	var chosen: GeometryOps.Selection = trial.run("sselect " + str(village), GeometryOps.Selection.new()).selection
+	var chosen: EditSelection = trial.run("sselect " + str(village), EditSelection.new()).selection
 	var result: GeometryOps.OpResult = trial.run("sdraw group", chosen)
 	check(result.ok and result.message.begins_with("Done: Draw hobbitonsquare as a group"), "sdraw group makes Hobbiton's square a group: %s" % result.message)
 	if not result.ok:
@@ -166,7 +166,7 @@ func run() -> void:
 	var map: MapCatalogue = make_map()
 	# MMapper's grid where no rule is applied, and the rules' moves where they are.
 	var plain := MapLayout.new(map)
-	plain.apply_spaces({})
+	LayoutSpaces.apply_spaces(plain, {})
 	check(plain.cell_of("10") == Vector3i(8, 3, 0) and plain.cell_of("20") == Vector3i(5, -3, 0) and plain.moved_rooms().is_empty(),
 		"With no rules applied every room stands on MMapper's grid")
 	var user_file: String = "user://room-moves-user-%d.json" % OS.get_process_id()
@@ -175,7 +175,7 @@ func run() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [MapOverlay.REGIONS, user_file], map), overlay.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
-	map.layout.apply_spaces(overlay.spaces(), rules, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), rules, overlay.room_positions())
 	check(map.layout.cell_of("10") == Vector3i(3, 0, 0), "The backyard stands across the east end's side: %s" % map.layout.cell_of("10"))
 	check(str(map.layout.moved("10").get("rule", "")) == "across the side it opens onto", "and says why: %s" % map.layout.moved("10"))
 	check(map.layout.cell_of("20") == Vector3i(1, 0, 1), "The platform stands over the oak's way up: %s" % map.layout.cell_of("20"))

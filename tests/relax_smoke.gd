@@ -217,7 +217,7 @@ func hobbiton() -> void:
 	# On a copy: plan() lays its own copy over this one, and nothing here saves a file.
 	var trial: GeometryOps = ops.copy_on(ops.overlay.snapshot())
 	var started: int = Time.get_ticks_msec()
-	var planned: Dictionary = trial.plan(lines, GeometryOps.Selection.new())
+	var planned: Dictionary = trial.plan(lines, EditSelection.new())
 	var took: int = Time.get_ticks_msec() - started
 	for step: Dictionary in planned["steps"]:
 		var result: GeometryOps.OpResult = step["result"]

@@ -98,7 +98,7 @@ static func outside_world(ops: GeometryOps, group: Array[String]) -> Array[Strin
 
 ## mstorey N: each room's storey (msetz's write: the `position` on that storey, drawn there now) and a storey statement
 ## per room for the bake, an earlier storey statement of the room replaced.
-static func storey(ops: GeometryOps, group: Array[String], value: int, reason: String, line: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func storey(ops: GeometryOps, group: Array[String], value: int, reason: String, line: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var outside: Array[String] = outside_world(ops, group)
@@ -126,7 +126,7 @@ static func storey(ops: GeometryOps, group: Array[String], value: int, reason: S
 
 ## mheight above B [by U] | level B | at U: one statement per room of `group`, an earlier one of the same kind of that
 ## room (and B) replaced; the room's storey kept.
-static func state(ops: GeometryOps, group: Array[String], kind: String, other: String, amount: Variant, reason: String, line: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func state(ops: GeometryOps, group: Array[String], kind: String, other: String, amount: Variant, reason: String, line: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var checked: Array[String] = group.duplicate()
@@ -167,7 +167,7 @@ static func state(ops: GeometryOps, group: Array[String], kind: String, other: S
 	return result
 
 ## mheight off: the above, level and at statements each room of `group` is the first of, taken out.
-static func clear(ops: GeometryOps, group: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func clear(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	var before: Array = statements(ops)
 	var after: Array = []
 	for statement: Variant in before:

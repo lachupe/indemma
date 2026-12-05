@@ -52,7 +52,7 @@ func run() -> void:
 		if index < 5:
 			inner_exits["east"] = str(81 + index)
 		room(map, str(80 + index), Vector3i(100 + index, 200, 0), "INDOORS" if index == 1 else "FIELD", inner_exits)
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"wet:test": {"rooms": ["80", "81", "82", "83", "84", "85"], "front": "70 north", "origin": "hand", "display": "instance",
 			"portals": {"72 north": {"look": "none"}, "73 north": {"look": "none"}, "74 north": {"icon": "town"}}},
 		"cave:test": {"rooms": ["10", "11"], "front": "2 north", "origin": "hand", "display": "instance"},

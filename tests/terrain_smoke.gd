@@ -1546,7 +1546,7 @@ func check_rect_mask() -> void:
 	# Room 2 at cell 1 sized 2 by 1 over cells 1 and 2; room 3 moved out of cell 2 to (1, 3).
 	var positions: Dictionary = {"2": {"size": {"cells": [2, 1], "grow": "ne"}}, "3": {"at": [1, 3, 0]}}
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, positions)
+	LayoutSpaces.apply_spaces(layout, {}, null, positions)
 	check(layout.size_of("2") == Vector2i(2, 1) and layout.rect_of("2") == Rect2(0.5, -0.5, 2.0, 1.0),
 		"R2c: room 2 is sized 2 by 1: %s %s" % [layout.size_of("2"), layout.rect_of("2")])
 	var surface := WorldSurface.new()

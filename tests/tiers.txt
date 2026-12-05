@@ -608,7 +608,6 @@ offline_link_smoke fast
 space_schema_predicates_smoke fast
 land_codecs_smoke fast
 body_view_smoke fast
-overlay_relayout_smoke fast
 full_textures_smoke fast
 group_rules_smoke fast
 protocol_frames_contract_smoke fast
@@ -783,3 +782,4 @@ way_piece_rooms_smoke fast
 front_stairs_smoke map
 world_pack_twins_smoke fast
 effect_events_smoke fast
+baked_layout_smoke fast

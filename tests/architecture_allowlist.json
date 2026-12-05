@@ -38,7 +38,7 @@
 			"res://src/shared/core/json_file.gd": 2,
 			"res://src/shared/map/world_pack.gd": 2,
 			"res://src/runtime/core/script_keeper.gd": 1,
-			"res://src/shared/map/layout_pipeline.gd": 2,
+			"res://bake/layout/layout_pipeline.gd": 2,
 			"res://src/shared/map/room_sky.gd": 1,
 			"res://src/shared/core/build_clock.gd": 5,
 			"res://src/runtime/render/full_textures.gd": 2,
@@ -81,7 +81,7 @@
 			"res://src/runtime/render/sky_dome.gd": 1,
 			"res://src/runtime/rooms/smial.gd": 1,
 			"res://src/runtime/bodies/social_billboard.gd": 3,
-			"res://src/shared/map/space_rules_load.gd": 3,
+			"res://bake/layout/space_rules_load.gd": 3,
 			"res://src/runtime/rooms/town_kit.gd": 2,
 			"res://src/runtime/ground/tuft_shader.gd": 2,
 			"res://src/shared/map/water_flow.gd": 1,
@@ -271,7 +271,7 @@
 			"res://src/runtime/render/shader_warmup.gd": 3,
 			"res://src/runtime/rooms/room_bake.gd": 1,
 			"res://src/runtime/session/unread_lines.gd": 1,
-			"res://src/shared/map/space_rules_load.gd": 2
+			"res://bake/layout/space_rules_load.gd": 2
 		},
 		"profile_write": {},
 		"link_subscribe": {},
@@ -288,14 +288,14 @@
 			"res://src/runtime/app/navigator.gd": 2,
 			"res://src/runtime/app/profiles_controller.gd": 3,
 			"res://src/shared/core/io_queue.gd": 10,
-			"res://src/runtime/features/edit/geometry_ops.gd": 2,
-			"res://src/runtime/features/edit/ops_occupancy.gd": 4,
-			"res://src/runtime/features/edit/ops_portals.gd": 2,
-			"res://src/runtime/features/edit/ops_where.gd": 7,
+			"res://tools/edit/geometry_ops.gd": 2,
+			"res://tools/edit/ops_occupancy.gd": 4,
+			"res://tools/edit/ops_portals.gd": 2,
+			"res://tools/edit/ops_where.gd": 7,
 			"res://src/shared/map/height/ground_height.gd": 9,
 			"res://src/runtime/ground/ground_takeup.gd": 11,
 			"res://src/runtime/hud/inventory.gd": 5,
-			"res://src/shared/map/space_rules_map.gd": 14,
+			"res://bake/layout/space_rules_map.gd": 14,
 			"res://src/runtime/rooms/barrier_opening.gd": 2,
 			"res://src/runtime/rooms/edge_layer.gd": 2,
 			"res://src/runtime/rooms/ground_way_builder.gd": 3,
@@ -477,7 +477,7 @@
 		"word_const": {},
 		"terrain_literal": {},
 		"regex_inline": {
-			"res://src/shared/map/height/space_elevation.gd": 3,
+			"res://bake/layout/space_elevation.gd": 3,
 			"res://src/runtime/hud/gag_editor.gd": 1,
 			"res://src/shared/map/place_floor.gd": 1,
 			"res://src/shared/map/room_ways.gd": 5,
@@ -489,8 +489,8 @@
 			"res://src/runtime/session/gags/line_start.gd": 1,
 			"res://src/runtime/world/room_occupants.gd": 1,
 			"res://src/shared/map/room_props.gd": 5,
-			"res://src/shared/map/space_rules.gd": 2,
-			"res://src/runtime/map/map_measures.gd": 1
+			"res://bake/layout/space_rules.gd": 2,
+			"res://tools/edit/map_measures.gd": 1
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": 3,
@@ -641,7 +641,7 @@
 			"res://src/runtime/session/spider_comfort.gd": "Settings > Comfort > Spiders as ladybirds (FEAT.10, 2026-10-17): one bool for the whole process, set only on the main thread by ProfilesController.switch_spiders(), read where webs, cocoons and figures are built (RoomObjectView, TerrainDressing, RoomDoors' shared veil, RoomOccupantsBodies), which carry no context to hand it in.",
 			"res://src/runtime/core/script_keeper.gd": "The scripts held only from a test's _finalize() to the engine's exit (FIX.165, 2026-10-15): written once on the main thread as the process ends, never read; the engine's exit clears it last.",
 			"res://src/shared/core/build_clock.gd": "A measuring clock off by default (tools/bake_probe.gd --clock, 2026-10-09): main thread only, reset by clear().",
-			"res://src/shared/map/layout_pipeline.gd": "The parsed maps kept for the process in test runs only (shared_parse(), INDEMMA_SHARE_PARSE, 2026-10-13: the map tests parse adra.xml once per Godot), behind their own lock; the rooms kept are read only, so no test hands a change to the next. The game never sets it.",
+			"res://bake/layout/layout_pipeline.gd": "The parsed maps kept for the process in test runs only (shared_parse(), INDEMMA_SHARE_PARSE, 2026-10-13: the map tests parse adra.xml once per Godot), behind their own lock; the rooms kept are read only, so no test hands a change to the next. The game never sets it.",
 			"res://src/runtime/render/kit_load.gd": "The kits' files read ahead and held (FEAT.154, 2026-10-29): the reads under way, the files held, failed and used, the counts and the slow reads; main thread only, for the static kits (NatureKit, CaveKit, TownKit) that read through it; drained as the window leaves the tree (KitLoad.drain()).",
 			"res://src/shared/map/room_words.gd": "RoomWords' one whitespace pattern (ARCH.25, 2026-10-29), made at class load: it replaces the lazy `if _spaces == null:` caches of RoomProps and the up-a-tree rules, so the kind is down by one in all (map_presentation 14 to 13, room_props 11 to 10).",
 			"res://src/runtime/render/material_library.gd": "The one cache of shared materials by key (MaterialLibrary, rule 4): main thread only, each entry asserted (Threads.main()); never reset.",
@@ -684,7 +684,7 @@
 			"res://src/runtime/render/sky_dome.gd": "Shared scene resources are the main thread's (architecture rule 6): the dome's one noise texture, made on first use.",
 			"res://src/runtime/rooms/smial.gd": "RegEx made once, on first use or at class load, read only after: the hole and house words; the hills are ArrayMeshes made by hill_mesh() on the main thread and kept, a few at a time.",
 			"res://src/runtime/bodies/social_billboard.gd": "Shared scene resources are the main thread's (architecture rule 6): the billboard textures by path (\"\" for a path with none, so a missing file is looked for once) and the placeholders; kept for the process.",
-			"res://src/shared/map/space_rules_load.gd": "The results of SpaceRules worked out this session by key, newest last, behind its own lock (_lock: the loader's thread asks too); cache_dir is where the results are kept on disk, set by tests.",
+			"res://bake/layout/space_rules_load.gd": "The results of SpaceRules worked out this session by key, newest last, behind its own lock (_lock: the loader's thread asks too); cache_dir is where the results are kept on disk, set by tests.",
 			"res://src/runtime/rooms/town_kit.gd": "Shared scene resources are the main thread's (architecture rule 6): the town kit's meshes by model and its source material, made on first use; kept for the process.",
 			"res://src/runtime/ground/tuft_shader.gd": "Shared scene resources are the main thread's (architecture rule 6): the tuft shader and whether it was tried, made on first use.",
 			"res://src/shared/map/water_flow.gd": "The water flows worked out per map (WaterFlow), behind its own lock (_lock): the loader's and the main thread's readers both fill it.",
@@ -714,7 +714,7 @@
 			"res://src/runtime/render/shader_warmup.gd": "The warm-up's verdict, its cache entries and its record: regenerated caches in the user folder that the next start rebuilds if they are missing or short; kept open as the warm-up goes (ARCH.10).",
 			"res://src/runtime/rooms/room_bake.gd": "A room's built geometry, zstd-compressed binary in the cache; rebuilt when missing.",
 			"res://src/runtime/session/unread_lines.gd": "An append log of lines MUME sent while the window was away; not state to be replaced.",
-			"res://src/shared/map/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
+			"res://bake/layout/space_rules_load.gd": "The rules' cache: a result left as a file per key (write_cache()), and a file read marked as used by writing its first byte again (touch()); regenerated when missing."
 		},
 		"json_read": {},
 		"json_parse_string": {
@@ -816,7 +816,7 @@
 			"res://src/shared/map/room_layout.gd": "ARCH.25 (2026-10-29), counted from this day: a word list written as a constant of this file; it moves to RuleSettings (data/world/rule_settings.json) with the catalogue handed to its static callers, a step of its own per file, the bake compared."
 		},
 		"regex_inline": {
-			"res://src/shared/map/height/space_elevation.gd": "The elevation steps' words (Vocab.step_rows) and PATTERNS are read from data when a solver is made; it is a table keyed by words that carries a number with each, not a list RoomWords matches, and a reader solver on a pool thread makes its own (a RegEx is read-only once made).",
+			"res://bake/layout/space_elevation.gd": "The elevation steps' words (Vocab.step_rows) and PATTERNS are read from data when a solver is made; it is a table keyed by words that carries a number with each, not a list RoomWords matches, and a reader solver on a pool thread makes its own (a RegEx is read-only once made).",
 			"res://src/runtime/hud/gag_editor.gd": "The user's own gag pattern, tried on a sample line while it is edited: a line parser, no word list.",
 			"res://src/shared/map/place_floor.gd": "LAND_NAMES, a table of name words to the terrain each gives, compiled once by a static initializer at class load; the pair (words, terrain) stays in one table.",
 			"res://src/shared/map/room_ways.gd": "data/props/ways.json is the table of what a way is (kind, door name, material, up/down words), each pattern compiled once in load_rules(); read over RoomWords.normalize() text, no case flag. Its home is that file, not room_words.json.",
@@ -828,8 +828,8 @@
 			"res://src/runtime/session/gags/line_start.gd": "The MUME prompt line (PROMPT) made once: a line parser over mud text.",
 			"res://src/runtime/world/room_occupants.gd": "Strips the (group) mark of an occupant line of mud text: a line parser, made once at class load.",
 			"res://src/shared/map/room_props.gd": "The props rules (data/props/rules.json: appearance, not, requires, text patterns) compiled once in load_rules(), and DIRECTION_PATTERN once at class load: the rule table is data, each rule carrying its patterns.",
-			"res://src/shared/map/space_rules.gd": "The RuleSettings patterns (tower_hint, tree_words ...) and the kinds' alternation, compiled once for a rule run from the settings' own text; they could be the settings' regex() cache (follow-up).",
-			"res://src/runtime/map/map_measures.gd": "Moved from tools/map_report_measures.gd (ARCH.18, gdtools-8): its one RegEx is counted now that the file is in src/; cut it with the map report's own tidy."
+			"res://bake/layout/space_rules.gd": "The RuleSettings patterns (tower_hint, tree_words ...) and the kinds' alternation, compiled once for a rule run from the settings' own text; they could be the settings' regex() cache (follow-up).",
+			"res://tools/edit/map_measures.gd": "Moved from tools/map_report_measures.gd (ARCH.18, gdtools-8): its one RegEx is counted now that the file is in src/; cut it with the map report's own tidy."
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid.",

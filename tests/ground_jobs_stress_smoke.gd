@@ -151,13 +151,11 @@ func check_map(map_path: String) -> void:
 	var opts := LayoutPipeline.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
 	# The ground's input as the game's load makes it (LayoutPipeline.Options.ground_prep, ground_warm).
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	opts.check_edits = false
 	var loader := Thread.new()
 	loader.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
 	var laid: LayoutPipeline.LayoutResult = loader.wait_to_finish()
-	var input: GroundModel.GroundInput = laid.ground
+	var input: GroundModel.GroundInput = GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)
 	check(laid.error.is_empty() and input != null and input.table != null, "the map is laid out with its ground %s" % laid.error)
 	if not laid.error.is_empty() or input == null or input.table == null:
 		return
@@ -170,7 +168,7 @@ func check_map(map_path: String) -> void:
 	await process_frame
 	app.initial_reference = "local:" + argument("room", "4657")
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": MapSource.OVERLAY,
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
 	var horizon: MapHorizon = app.window.horizon
 	var terrain: Node3D = app.world_terrain
 	check(is_same(terrain.takeup.ground_jobs, horizon.ground_jobs) and horizon.ground_jobs._warm,

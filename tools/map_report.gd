@@ -24,7 +24,7 @@ extends SceneTree
 #
 # It exits 0 whatever it counts: the counts are the result. It exits 1 only when it cannot read the
 # map or a layer, or is given an argument it does not know. The measures are MapReport's
-# (src/runtime/map/map_measures.gd), each defined in docs/current/testing-and-tools.md, "The map report".
+# (tools/edit/map_measures.gd), each defined in docs/current/testing-and-tools.md, "The map report".
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 

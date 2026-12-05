@@ -70,7 +70,7 @@ func world(heights_text: String) -> Dictionary:
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [overlay_file]
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
 	var tool := GeoTool.new()
 	tool.journal.dir = journal
 	tool.heights_path = heights_file
@@ -188,11 +188,11 @@ func check_undo_stack() -> void:
 	var w: Dictionary = world(laid(JSON.parse_string(laid(HEIGHTS))))
 	var tool: Variant = w["tool"]
 	var ops: GeometryOps = tool.ops
-	var result: GeometryOps.OpResult = ops.run("mselect mume:1002", GeometryOps.Selection.new())
+	var result: GeometryOps.OpResult = ops.run("mselect mume:1002", EditSelection.new())
 	var made: GeometryOps.OpResult = ops.run("mstorey 2", result.selection)
 	check(made.ok and made.diff.has("heights"), "the undo stack: mstorey answers a step with heights: %s" % made.message)
 	var step: EditStep = EditStep.of(made.diff)
-	check(not step.is_empty() and step.files(ops).size() == 1, "the step is not empty and says the file it writes")
+	check(not step.is_empty() and ops.step_files(step).size() == 1, "the step is not empty and says the file it writes")
 	var heights_before: PackedByteArray = bytes(w["heights_file"])
 	var history := UndoRedo.new()
 	history.create_action("mstorey")

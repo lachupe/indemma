@@ -77,7 +77,7 @@ func make_map() -> Array:
 	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	return [map, overlay]
 
@@ -271,7 +271,7 @@ func roofless_buildings() -> void:
 	add_room(map, "98", [105, 0, 1], "INDOORS", "A hall above.", {})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	check(not MapPresentation.is_indoor(map, overlay, "1"), "FIX.616: the sun-flagged hut stays under the open sky (no roof)")
 	check(Settlements.roofless_building(map, overlay, "1"), "FIX.616: a sun-flagged INDOORS room named a hut is a building under the sky")
@@ -510,7 +510,7 @@ func run_closures() -> void:
 	add_room(map, "202", [0, 1, 0], "FIELD", "A yard.", {"south": exit_to("200")})
 	var overlay := MapOverlay.new()
 	PropsLayerFixture.lay(overlay, map)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
 	var baked: BakedEdges = EdgeFixture.bake(map, overlay)
 	for id: String in map.rooms:

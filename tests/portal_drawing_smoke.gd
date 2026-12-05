@@ -29,7 +29,7 @@ func run() -> void:
 	room(map, "3", Vector3i(2, 0, 0), "HILLS", {"west": "2", "north": "11"})
 	room(map, "10", Vector3i(40, 40, 0), "TUNNEL", {"south": "2", "east": "11"})
 	room(map, "11", Vector3i(41, 40, 0), "TUNNEL", {"west": "10", "south": "3"})
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"cave:test": {"rooms": ["10", "11"], "front": "2 north", "origin": "hand", "display": "instance"}}))
 	var layout: MapLayout = map.layout
 	var north: int = MapLayout.HORIZONTAL.find("north")
@@ -67,7 +67,7 @@ func run() -> void:
 	room(field, "10", Vector3i(40, 40, 0), "INDOORS", {"south": "2", "east": "11"})
 	room(field, "11", Vector3i(41, 40, 0), "INDOORS", {"west": "10", "south": "3", "east": "12"})
 	room(field, "12", Vector3i(42, 40, 0), "INDOORS", {"west": "11", "south": "5"})
-	field.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(field.layout, SpaceFixture.section({
 		"house:test": {"rooms": ["10", "11", "12"], "front": "2 north", "origin": "hand", "display": "instance"}}))
 	for stood: Array in [["5", false], ["3", true]]:
 		var way: Dictionary = field.layout.side_portal(str(stood[0]), north)

@@ -16,7 +16,7 @@ extends RefCounted
 #   plan FILE|-                  what a script would do and refuse, and the map after it; writes nothing
 #   apply FILE|-                 the same, then the overlay written (a file beside it renamed over it) and a
 #                                journal entry kept under user://geo-journal/
-#   verify [--area=NAME ...]     the map report (src/runtime/map/map_measures.gd), as text or JSON
+#   verify [--area=NAME ...]     the map report (tools/edit/map_measures.gd), as text or JSON
 #   clashes                      every Clash (FEAT.78, OpsClashes): two rooms a rough move left in one place;
 #                                refused (exit 1) while there is one, so an Edit pack closes, and main lands, with none
 #   lost                         every lost hand place (FEAT.79, OpsWhere.lost()): a hand position the layout does not
@@ -498,7 +498,7 @@ func plan_script(text: String, areas: PackedStringArray = PackedStringArray(), r
 	var lines: Array[String] = []
 	for entry: Dictionary in entries:
 		lines.append(str(entry["text"]))
-	var planned: Dictionary = ops.plan(lines, GeometryOps.Selection.new(), false, areas)
+	var planned: Dictionary = ops.plan(lines, EditSelection.new(), false, areas)
 	raw["after"] = planned.get("after", {})
 	return shown_plan(planned, entries)
 
@@ -658,7 +658,7 @@ func apply_script(text: String, areas: PackedStringArray = PackedStringArray(), 
 		lines.append(str(entry["text"]))
 	var before_text: Variant = FileAccess.get_file_as_string(edited) if FileAccess.file_exists(edited) else null
 	var file_texts: Dictionary = files_now()
-	var applied: Dictionary = ops.apply(lines, GeometryOps.Selection.new(), false, areas)
+	var applied: Dictionary = ops.apply(lines, EditSelection.new(), false, areas)
 	raw["after"] = applied.get("after", {})
 	var shown: Dictionary = shown_plan(applied, entries)
 	shown["written"] = false
@@ -682,7 +682,7 @@ func apply_script(text: String, areas: PackedStringArray = PackedStringArray(), 
 	entry.text_before = before_text
 	entry.md5_after = FileAccess.get_md5(edited)
 	# The files besides the overlay the step wrote (the height statements), each as it was and as the apply left it.
-	for file: String in step.files(ops):
+	for file: String in ops.step_files(step):
 		entry.files.append({"path": file, "text_before": file_texts.get(file), "md5_after": FileAccess.get_md5(file) if FileAccess.file_exists(file) else ""})
 	shown["written"] = true
 	shown["journal"] = journal.write(entry)
@@ -801,7 +801,7 @@ func undo() -> Dictionary:
 		if ops != null and not spent.size() == entry.files.size():
 			step.walk(true, {"heights": func(list: Array) -> void: OpsHeights.store(ops, list)})
 	else:
-		step.apply(ops, true)
+		ops.apply_step(step, true)
 		var saved: Error = OverlayIO.save_file(overlay, edited)
 		if saved != OK:
 			return {"ok": false, "error": "Could not write %s (%s)." % [edited, error_string(saved)]}

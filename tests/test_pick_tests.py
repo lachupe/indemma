@@ -133,7 +133,7 @@ class RealTree(unittest.TestCase):
     def test_rule_code_requires_the_found_smokes(self):
         """ARCH.16 S2: a change to a RulesHash source names the map-tier found smokes as picked, not as suggested."""
         sources = pick_tests.rule_code_files(REAL)
-        self.assertIn("src/shared/map/space_rules_finds.gd", sources)
+        self.assertIn("bake/layout/space_rules_finds.gd", sources)
         for changed in sorted(sources):
             with self.subTest(changed=changed):
                 done = subprocess.run([sys.executable, str(REAL / "tools/pick_tests.py"), f"--files={changed}", "--explain",

@@ -97,7 +97,7 @@ func check_raised_anchor() -> void:
 	# nothing there): the field stands "raised" by the made-up land, four units over the field east of it (and the sea).
 	var land: Callable = func(x: int, _y: int) -> float: return 4.0 if x == 0 else 0.0
 	LayoutLand.set_land(layout, land)
-	layout.apply_spaces(raised_hut())
+	LayoutSpaces.apply_spaces(layout, raised_hut())
 	var placed: Dictionary = layout.space(&"hut")
 	check(not placed.is_empty() and placed["display"] == "miniature" and bool(placed["inside"]),
 		"The hut is a miniature inside the raised field: %s" % [placed.get("display_by")])
@@ -137,14 +137,14 @@ func check_raised_anchor() -> void:
 	# Laid out again on the same layout, as the explorer does when it takes another overlay: the same transform.
 	# (CUT, step 2b: "apply_spaces() again forgets the raised rooms of the last solve" and "the hut stands on the field's
 	# level until they are solved": nothing of the world is solved or raised any more, the land is the layout's ground.)
-	layout.apply_spaces(raised_hut())
+	LayoutSpaces.apply_spaces(layout, raised_hut())
 	check(near(layout.ground.raise_of("1"), 0.0) and not layout.has_elevation(), "apply_spaces() again leaves the world's rooms unraised")
 	check(same_transform(layout.space(&"hut")["transform"], fresh_transform),
 		"Laid out again, it stands where a fresh layout stands it: %s against %s" % [(layout.space(&"hut")["transform"] as Transform3D).origin, fresh_transform.origin])
 	# A layout laid out beside the catalogue's, as the editor lays the map out again on its worker thread.
 	var beside := MapLayout.new(map)
 	LayoutLand.set_land(beside, land)
-	beside.apply_spaces(raised_hut())
+	LayoutSpaces.apply_spaces(beside, raised_hut())
 	check(same_transform(beside.space(&"hut")["transform"], fresh_transform),
 		"and so does a layout laid out beside the catalogue's own: %s" % [(beside.space(&"hut")["transform"] as Transform3D).origin])
 
@@ -173,19 +173,19 @@ func check_side_doors_again() -> void:
 	var map: MapCatalogue = side_door_map()
 	var layout: MapLayout = map.layout
 	var cell := Vector3i(3, 1, 0)
-	layout.apply_spaces(cave_spaces())
+	LayoutSpaces.apply_spaces(layout, cave_spaces())
 	check(not layout.side_doors_of("3").is_empty() and not layout.cell_free(MapLayout.WORLD, cell),
 		"The cave's model stands at its other way in, in the cell north of the field: %s" % [layout.side_doors_of("3")])
 	# No spaces at all: the early way through apply_spaces() took nothing of it down.
-	layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(layout, {})
 	check(layout.side_doors_of("3").is_empty() and layout.cell_free(MapLayout.WORLD, cell),
 		"With no spaces laid out again, no model of the cave's is left: %s" % [layout.side_doors_of("3")])
 	# The fit of another space reads the cells those models took: none of the last layout's.
-	layout.apply_spaces(cave_spaces())
-	layout.apply_spaces(shed_spaces())
+	LayoutSpaces.apply_spaces(layout, cave_spaces())
+	LayoutSpaces.apply_spaces(layout, shed_spaces())
 	var again: Dictionary = layout.space(&"shed")
 	var fresh := MapLayout.new(map)
-	fresh.apply_spaces(shed_spaces())
+	LayoutSpaces.apply_spaces(fresh, shed_spaces())
 	var first: Dictionary = fresh.space(&"shed")
 	check(again.get("footprint_by") == "fit" and again.get("footprint_by") == first.get("footprint_by")
 		and (LayoutPlacement.fit_in_units(again)["at"] as Vector2).is_equal_approx(LayoutPlacement.fit_in_units(first)["at"])
@@ -228,7 +228,7 @@ func check_order() -> void:
 	var between := Vector3i(1, 0, 0)
 	for names: Array in [["aaa:house", "zzz:hut"], ["zzz:house", "aaa:hut"]]:
 		var map: MapCatalogue = contest_map()
-		map.layout.apply_spaces(SpaceFixture.section({names[0]: house_entry(), names[1]: hut_entry()}))
+		LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({names[0]: house_entry(), names[1]: hut_entry()}))
 		var house: Dictionary = map.layout.space(StringName(names[0]))
 		var hut: Dictionary = map.layout.space(StringName(names[1]))
 		check(house.get("footprint_by") == "fit" and hut.get("footprint_by") == "inside"
@@ -238,7 +238,7 @@ func check_order() -> void:
 		check(map.layout.warnings.is_empty(), "and nothing is warned of: %s" % [map.layout.warnings])
 	# A footprint a hand stated is placed first, and the fitted house is fitted round it.
 	var map: MapCatalogue = contest_map()
-	map.layout.apply_spaces(SpaceFixture.section({"aaa:house": house_entry(), "zzz:hut": hut_entry({"at": [1, 0], "size": [1, 1]})}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"aaa:house": house_entry(), "zzz:hut": hut_entry({"at": [1, 0], "size": [1, 1]})}))
 	check(map.layout.space(&"zzz:hut").get("footprint_by") == "hand" and map.layout.space(&"aaa:house").get("footprint_by") == "inside"
 		and SpaceNesting.footprints(map.layout, MapLayout.WORLD).get(between) == &"zzz:hut" and map.layout.warnings.is_empty(),
 		"A hand's footprint takes its cell before the house is fitted, which stands inside its field: %s, %s, %s" % [
@@ -248,14 +248,14 @@ func check_order() -> void:
 func check_hand_footprints() -> void:
 	# Two hands' footprints over one cell: the second placed covers the first's, and the warnings say so.
 	var map: MapCatalogue = contest_map()
-	map.layout.apply_spaces(SpaceFixture.section({"h1": house_entry({"at": [1, 0], "size": [1, 1]}),
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"h1": house_entry({"at": [1, 0], "size": [1, 1]}),
 		"h2": hut_entry({"at": [1, 0], "size": [1, 1]})}))
 	var said: String = " ".join(map.layout.warnings)
 	check(map.layout.warnings.size() == 1 and "h2" in said and "h1" in said and "(1, 0, 0)" in said,
 		"A hand's footprint over a cell another's took is warned of: %s" % [map.layout.warnings])
 	# Two meeting in the middle of the cell, each on its half: both over it, and no warning.
 	map = contest_map()
-	map.layout.apply_spaces(SpaceFixture.section({"h1": house_entry({"at": [1, 0.25], "size": [1, 0.5]}),
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"h1": house_entry({"at": [1, 0.25], "size": [1, 0.5]}),
 		"h2": hut_entry({"at": [1, -0.25], "size": [1, 0.5]})}))
 	var over: Array[StringName] = SpaceNesting.spaces_over(map.layout, MapLayout.WORLD, Vector3i(1, 0, 0))
 	check(map.layout.warnings.is_empty() and over.has(&"h1") and over.has(&"h2"),
@@ -266,7 +266,7 @@ func check_shared_cells() -> void:
 	var map := MapCatalogue.new()
 	add_room(map, "5", Vector3i(5, 5, 0), "FIELD", {"east": "6"})
 	add_room(map, "6", Vector3i(6, 5, 0), "FIELD", {"west": "5"})
-	map.layout.apply_spaces({}, null, {"5": {"size": {"cells": [2, 1]}}})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"5": {"size": {"cells": [2, 1]}}})
 	var said: String = " ".join(map.layout.warnings)
 	check(map.layout.warnings.size() == 1 and "(6, 5, 0)" in said and "(5)" in said and "(6)" in said,
 		"Two rooms of the world in one cell are warned of: %s" % [map.layout.warnings])
@@ -275,12 +275,12 @@ func check_shared_cells() -> void:
 	add_room(map, "1", Vector3i(0, 0, 0), "FIELD", {"north": "40"})
 	add_room(map, "40", Vector3i(90, 90, 0), "INDOORS", {"south": "1", "east": "41"}, {"sundeath": "NO_SUNDEATH"})
 	add_room(map, "41", Vector3i(91, 90, 0), "INDOORS", {"west": "40"}, {"sundeath": "NO_SUNDEATH"})
-	map.layout.apply_spaces(SpaceFixture.section({"pair": {"rooms": ["40", "41"], "front": "1 north", "origin": "hand"}}),
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"pair": {"rooms": ["40", "41"], "front": "1 north", "origin": "hand"}}),
 		null, {"41": {"local": {"space": "pair", "at": [90, 90, 0]}}})
 	said = " ".join(map.layout.warnings)
 	check("Space pair has 2 rooms in one cell" in said and "(90, 90, 0)" in said, "and so are two rooms of a space in one cell: %s" % [map.layout.warnings])
 	# Nothing to say where every room has its own cell.
-	map.layout.apply_spaces(SpaceFixture.section({"pair": {"rooms": ["40", "41"], "front": "1 north", "origin": "hand"}}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"pair": {"rooms": ["40", "41"], "front": "1 north", "origin": "hand"}}))
 	check(map.layout.warnings.is_empty(), "and nothing where each has its own: %s" % [map.layout.warnings])
 
 # --- One sky ----------------------------------------------------------------------------------------
@@ -392,7 +392,7 @@ func check_skies() -> void:
 func check_rules_key() -> void:
 	var code: String = RulesHash.stamp()
 	check(code.length() == 32, "The rules' stamp comes to one hash: %s" % code)
-	for path: String in ["res://src/shared/map/space_rules.gd", "res://src/shared/map/sky_rule.gd"]:
+	for path: String in ["res://bake/layout/space_rules.gd", "res://src/shared/map/sky_rule.gd"]:
 		check(path in RulesHash.SOURCES, "The rules' ledger holds the code of %s" % path)
 	check(not "res://src/shared/map/map_buildings.gd" in RulesHash.SOURCES, "and not the drawing's (ARCH.16, tests/rules_hash_smoke.gd)")
 	var constants: String = RulesHash.rules_constants()
@@ -412,7 +412,7 @@ func check_level_and_dark_tower() -> void:
 	add_room(map, "60", Vector3i(30, 30, 0), "INDOORS", {"west": "1", "up": "61"}, {"sundeath": "NO_SUNDEATH"}, "Tower Base")
 	add_room(map, "61", Vector3i(31, 30, 0), "INDOORS", {"down": "60", "up": "62"}, {"sundeath": "NO_SUNDEATH"}, "Tower Stair")
 	add_room(map, "62", Vector3i(32, 30, 0), "INDOORS", {"down": "61"}, {"sundeath": "NO_SUNDEATH"}, "Tower Top")
-	map.layout.apply_spaces(SpaceFixture.section({"tower:dark": {"rooms": ["60", "61", "62"], "front": "1 east",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"tower:dark": {"rooms": ["60", "61", "62"], "front": "1 east",
 		"icon": "dark_tower", "origin": "hand"}}), null, {"7": {"at": [5, 5, 1]}})
 	check(map.layout.cell_of("7") == Vector3i(5, 5, 1) and RectIndex.level_of(map.layout, "7") == 1,
 		"A room of the world a hand put a storey up is on that level for the distant map: %s, %d" % [map.layout.cell_of("7"), RectIndex.level_of(map.layout, "7")])

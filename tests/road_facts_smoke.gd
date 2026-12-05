@@ -53,8 +53,6 @@ func check_map(map_path: String) -> void:
 	monitor.start_run(map_path)
 	var opts := LayoutPipeline.Options.new()
 	opts.progress = monitor
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	var worker := Thread.new()
 	worker.start(func() -> LayoutPipeline.LayoutResult: return LayoutPipeline.load(map_path, MapSource.stack([MapSource.OVERLAY]), opts))
 	var result: LayoutPipeline.LayoutResult = worker.wait_to_finish()
@@ -62,7 +60,7 @@ func check_map(map_path: String) -> void:
 	if not result.error.is_empty():
 		return
 	check(monitor.state_of("ground") == "done", "the monitor saw the ground stage done")
-	var input: GroundModel.GroundInput = result.ground
+	var input: GroundModel.GroundInput = GroundModel.prepare(result.catalogue, result.layout, result.overlay)
 	check(input != null and is_same(input.layout, result.layout), "the result carries the ground's input for its layout")
 	if input == null:
 		return

@@ -76,7 +76,7 @@ func run() -> void:
 	with_prop(overlay, bars_iron, "portcullis:iron")
 	with_prop(overlay, bars_across, "archway@east")
 	with_prop(overlay, str(int(bars_across) + 1), "portcullis@west")
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 
 	check(kind(map, overlay, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, overlay, plain))
 	check(kind(map, overlay, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, overlay, gateway))

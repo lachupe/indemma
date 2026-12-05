@@ -118,7 +118,7 @@ func check_tile() -> void:
 			best = tile
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "100", Vector3i(0, 0, 0), "FIELD", {})
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	LayoutLand.set_land(map.layout, func(_x: int, _y: int) -> float: return -500.0)
 	var draw := SideDraw.new()
 	draw.pieces = pieces

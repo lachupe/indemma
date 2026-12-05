@@ -35,7 +35,7 @@ func made_up_map() -> MapCatalogue:
 		if i > 0: exits["west"] = str(100 + i - 1)
 		if i < terrains.size() - 1: exits["east"] = str(100 + i + 1)
 		LayoutOrder.add_room(map, str(100 + i), Vector3i(i, 0, 0), terrains[i], exits)
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	LayoutLand.set_land(map.layout, func(x: int, y: int) -> float: return 3.0 + 0.2 * x + 0.1 * y)
 	return map
 

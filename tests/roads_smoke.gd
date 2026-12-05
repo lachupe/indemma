@@ -143,7 +143,7 @@ func users_case() -> void:
 	LayoutOrder.add_room(map, "4", Vector3i(1, 3, 0), "ROAD", {"west": "3"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"2": {"at": [0.75, 0.25, 0], "size": {"cells": [0.5, 0.5]}},
 		# A room 0.25 across over the south-east corner of 3: what the two share is 0.125 of a cell, 2 units, less
 		# than a road's width.
@@ -179,7 +179,7 @@ func one_way() -> void:
 	LayoutOrder.add_room(map, "14", Vector3i(9, 9, 0), "ROAD", {"east": "13"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"11": {"at": [0.75, -0.25, 0], "size": {"cells": [0.5, 0.5]}},
 		"13": {"at": [0.75, 3.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
@@ -204,7 +204,7 @@ func row_of_three() -> void:
 	LayoutOrder.add_room(map, "22", Vector3i(2, 0, 0), "ROAD", {"west": "21"})
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
 	var layout: MapLayout = map.layout
-	layout.apply_spaces({}, null, {
+	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"20": {"at": [-0.125, 0, 0], "size": {"cells": [0.75, 1]}},
 		"21": {"at": [0.625, 0, 0], "size": {"cells": [0.75, 1]}},
 		"22": {"at": [1.375, 0, 0], "size": {"cells": [0.75, 1]}},
@@ -322,7 +322,7 @@ func shifts() -> void:
 		# A field two cells wide north of the row of roads, and one of one cell beside it.
 		LayoutOrder.add_room(map, "400", Vector3i(0, 20, 0), "FIELD", {"east": "401"})
 		LayoutOrder.add_room(map, "401", Vector3i(2, 20, 0), "FIELD", {"west": "400"})
-		map.layout.apply_spaces({}, null, {"400": {"size": {"cells": [2, 1], "grow": "ne"}}})
+		LayoutSpaces.apply_spaces(map.layout, {}, null, {"400": {"size": {"cells": [2, 1], "grow": "ne"}}})
 		built.append(map.layout)
 	var layout: MapLayout = built[0]
 	var shifted: int = 0

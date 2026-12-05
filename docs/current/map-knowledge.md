@@ -28,7 +28,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `src/shared/map/found_layer.gd` | `FoundLayer`: found.json's format, matcher, diff, accept and reject |
 | `src/shared/map/rule_settings.gd` | `RuleSettings`: the rules' thresholds and word lists from `data/world/rule_settings.json` |
 | `src/shared/map/word_lists.gd`, `data/vocab/room_words.json` | `WordLists`: the drawing's word lists (not a space rule's), compiled once at class load; `src/shared/map/room_words.gd`: a room's one text |
-| `src/shared/map/space_rules.gd`, `src/map/space_rules_*.gd`, `src/shared/map/sky_rule.gd`, `src/shared/map/map_layout.gd`, `src/shared/map/height/map_elevation.gd` | The dynamic rules (S, K, L, E) |
+| `bake/layout/space_rules.gd`, `src/map/space_rules_*.gd`, `src/shared/map/sky_rule.gd`, `src/shared/map/map_layout.gd`, `src/shared/map/height/map_elevation.gd` | The dynamic rules (S, K, L, E) |
 | `src/shared/map/height/terrain_facts.gd` | `TerrainFacts`: a room's ground relief (not the knowledge layer) |
 | `data/world/readings/<area>.jsonl.gz`, `index.json` | Stored room readings, one line a room |
 | `data/world/readings/sides/` | Stored sides readings, with their own `index.json` |
@@ -217,7 +217,7 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 
 | Family | What it decides | Code |
 |---|---|---|
-| S-1..S-18 | Spaces: special, displaced patches, merges, mazes, towers, keeps, houses, caves, perches, compact places, places behind doors, nesting, anchor, name, kind and icon, review flags | `src/shared/map/space_rules.gd`, `src/map/space_rules_*.gd` |
+| S-1..S-18 | Spaces: special, displaced patches, merges, mazes, towers, keeps, houses, caves, perches, compact places, places behind doors, nesting, anchor, name, kind and icon, review flags | `bake/layout/space_rules.gd`, `src/map/space_rules_*.gd` |
 | L-1..L-17 | Layout: land fit, bridges and rivers under them, detached groups, hand positions, space entries, storeys, footprints, miniature or portal, ways up and down, roads off a side's middle | `src/shared/map/map_layout.gd`, `src/map/layout_*.gd`, `room_positions.gd`, `storeys.gd` |
 | K-1..K-4 | Sky: open, roofed or under rock; city walled by rock; sealed pockets; sunless water | `src/shared/map/sky_rule.gd` |
 | E-1..E-15 | Elevation: steps of the ground, their kind and height from words, a group's solve, the bake's rules, Pandora, terrain facts, hill relief, up a tree | `src/shared/map/height/map_elevation.gd`, the bake, `tools/terrain_facts.py` |

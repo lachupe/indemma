@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # A forest's way in (MapLayout.ICONS "thicket"; the user, 2026-10-18, MAPEDIT.63, of the Decomposed Cottage: "Needs some
 # forest-instance type of entrance"). Synthetic: no map.
 #
-#   - LayoutPlacement.forest_entrance() and SpaceKind's forest rung, through MapLayout.apply_spaces() on a made-up map: a portal entered from a FOREST
+#   - LayoutPlacement.forest_entrance() and SpaceKind's forest rung, through LayoutSpaces.apply_spaces() on a made-up map: a portal entered from a FOREST
 #     room whose icon its rooms guess is a thicket with the variant its rooms' words pick -- the Decomposed Cottage's
 #     words a fallen trunk with the ruin behind, a spider's lair under the trees (CAVERN, webs) a web-hung opening, the
 #     Hidden Stream (beneath the forest floor, roots) a mouth among roots, the Avenue of Black Willows an opening in the
@@ -113,7 +113,7 @@ func layout_checks() -> void:
 	AtomicFile.write_text(file, JSON.stringify(SpaceFixture.file(spaces)))
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, [file], map), "the layer of made-up spaces loads: %s" % overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), SpaceRulesLoad.derive(map, overlay, false), overlay.room_positions())
 	for entry: Array in cases:
 		var record: Dictionary = map.layout.space(StringName("space:test:" + str(entry[0])))
 		check(str(record.get("icon", "")) == str(entry[4]) and str(record.get("variant", "")) == str(entry[5]),

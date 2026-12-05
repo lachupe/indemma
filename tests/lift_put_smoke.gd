@@ -61,9 +61,9 @@ func fresh() -> Dictionary:
 	var overlay := MapOverlay.new()
 	var files: Array[String] = [edited]
 	check(OverlayIO.load_files(overlay, files, map), overlay.error)
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
 	var ops := GeometryOps.new(map, overlay, map.layout, Callable())
-	var sel := GeometryOps.Selection.new()
+	var sel := EditSelection.new()
 	sel.body = "2"
 	sel.looked_at = "2"
 	return {"map": map, "overlay": overlay, "ops": ops, "sel": sel}
@@ -93,7 +93,7 @@ func refused(world: Dictionary, line: String, code: StringName, what: String) ->
 func relayout(world: Dictionary) -> void:
 	var map: MapCatalogue = world["map"]
 	var overlay: MapOverlay = world["overlay"]
-	map.layout.apply_spaces(overlay.spaces(), null, overlay.room_positions())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces(), null, overlay.room_positions())
 	(world["ops"] as GeometryOps).laid_out_again(map.layout)
 
 func select(world: Dictionary, rooms: Array) -> void:

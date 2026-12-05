@@ -13,7 +13,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | Path | Role |
 |---|---|
 | `src/runtime/app/startup_watch.gd` | `StartupWatch`: `begin_load()` starts the loader thread, `finish_load()` takes the result up on the main thread, `watch_startup()` follows the settling steps |
-| `src/shared/map/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
+| `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
 | `src/shared/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd` | the load's stages, their typical times and the `user://logs/startup.jsonl` log; the panel that shows them |
 | `src/runtime/world/map_window.gd` | `MapWindow`: the rooms built in detail, the stream per frame, the frame cache, the rooms at rest, the reach preload |
 | `src/runtime/core/frame_budget.gd` | `FrameBudget`: one budget a frame for streaming work; the long-frame log `user://logs/frames.jsonl` |

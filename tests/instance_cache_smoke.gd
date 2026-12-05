@@ -720,7 +720,8 @@ func edited(gate: String, inside: String, nested_door: String, nested_room: Stri
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, app.overlay)
 	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	started = Time.get_ticks_usec()
-	app.document.take_up(app.overlay, laid)
+	LayoutPipeline.commit(laid)
+	app.document.take_up(app.overlay)
 	print("  laid out again in %.0f ms, taken up in %.0f ms" % [laid_ms, (Time.get_ticks_usec() - started) / 1000.0])
 	check(cache.has(host, 0) and not cache.has(minas, 0), "after the edit the town is kept and Minas Brethil dropped: %s" % [cache.order()])
 	check(window.horizon.level0_builds == level0, "level 0 was not made again (%d builds)" % (window.horizon.level0_builds - level0))

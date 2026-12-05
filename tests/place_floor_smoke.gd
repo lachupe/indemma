@@ -60,7 +60,7 @@ func run() -> void:
 	framed.index_room(room("50", "INDOORS", "Underground Cavern", [0, 0, 0]))
 	framed.index_room(room("51", "INDOORS", "The Armoury", [1, 0, 0]))
 	framed.index_room(room("60", "FIELD", "Outside", [0, -1, 0], {"north": "50"}))
-	framed.layout.apply_spaces(SpaceFixture.section({"cave": {"rooms": ["50", "51"], "front": "60 north", "origin": "hand",
+	LayoutSpaces.apply_spaces(framed.layout, SpaceFixture.section({"cave": {"rooms": ["50", "51"], "front": "60 north", "origin": "hand",
 		"display": "instance"}}))
 	check(framed.layout.frame_of("50") != MapLayout.WORLD, "the made-up cavern is inside an instance")
 	check(PlaceFloor.natural_terrain(framed, "50") == "MOUNTAINS" and PlaceFloor.terrain_of(framed, "50") == "MOUNTAINS",
@@ -93,7 +93,7 @@ func run() -> void:
 	houses.index_room(room("90", "INDOORS", "A Damp Passage", [10, 0, 0], {"east": "91", "north": "99"}))
 	houses.index_room(room("91", "INDOORS", "A Small Chamber", [11, 0, 0], {"west": "90"}))
 	houses.index_room(room("99", "FIELD", "A Hillside", [10, 1, 0], {"south": "90"}))
-	houses.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(houses.layout, SpaceFixture.section({
 		"space:house": {"rooms": ["70", "71", "72"], "front": "79 south", "origin": "hand", "display": "instance", "family": "house"},
 		"space:den": {"rooms": ["80", "81"], "front": "89 south", "origin": "hand", "display": "instance", "family": "house"},
 		"space:cave": {"rooms": ["90", "91"], "front": "99 south", "origin": "hand", "display": "instance", "family": "cave"}}))

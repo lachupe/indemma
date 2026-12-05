@@ -75,7 +75,7 @@ func run() -> void:
 	check(RectIndex.pick(layout, MapLayout.WORLD, Vector3(3 * Grid.SIZE, 0.0, 0.0)).is_empty(), "No room, no pick")
 	check(RectIndex.pick(layout, &"elsewhere", Vector3.ZERO).is_empty(), "and none in a frame that does not exist")
 	# Applying an empty section of spaces changes none of it.
-	layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(layout, {})
 	identity(map, map.rooms.keys(), "made-up map with an empty spaces section")
 	# The layout keeps the catalogue's rooms, not the catalogue: holding each other, the two
 	# would never be freed.
@@ -135,7 +135,7 @@ func check_fallback() -> void:
 	add_room(map, "3", Vector3i(10, 0, 0), {"east": "4", "down": "1"})
 	add_room(map, "4", Vector3i(12, 0, 0), {"west": "3", "down": "2"})
 	add_room(map, "5", Vector3i(-3, 0, 0), {"east": "1"})
-	map.layout.apply_spaces(SpaceFixture.section({"loop": {"rooms": ["1", "2", "3", "4"], "front": "5 east"}}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"loop": {"rooms": ["1", "2", "3", "4"], "front": "5 east"}}))
 	var record: Dictionary = map.layout.space(&"loop")
 	check(not record.is_empty(), "A space of four rooms")
 	# In the space's own layout, its authoring frame (RectIndex.authored_cell()): drawn as a miniature, its
@@ -156,7 +156,7 @@ func check_loose_storey() -> void:
 	add_room(map, "63", Vector3i(4, 0, 0), {"west": "62"})
 	add_room(map, "64", Vector3i(9, 2, 0), {"down": "62"})
 	add_room(map, "65", Vector3i(-1, 0, 0), {"east": "61"})
-	map.layout.apply_spaces(SpaceFixture.section({"loose": {"rooms": ["61", "62", "63", "64"], "front": "65 east"}}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"loose": {"rooms": ["61", "62", "63", "64"], "front": "65 east"}}))
 	var record: Dictionary = map.layout.space(&"loose")
 	check(not record.is_empty(), "A space with a storey no way joins to its entrance")
 	var reasons: Array = record.get("fallbacks", [])
@@ -177,7 +177,7 @@ func check_level_kept() -> void:
 	add_room(map, "75", Vector3i(11, 5, 0), {"west": "74", "east": "76"})
 	add_room(map, "76", Vector3i(12, 9, 0), {"west": "75"})
 	add_room(map, "77", Vector3i(-1, 0, 0), {"east": "71"})
-	map.layout.apply_spaces(SpaceFixture.section({"kept": {"rooms": ["71", "72", "73", "74", "75", "76"], "front": "77 east"}}))
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"kept": {"rooms": ["71", "72", "73", "74", "75", "76"], "front": "77 east"}}))
 	var record: Dictionary = map.layout.space(&"kept")
 	check(not record.is_empty(), "A space with a storey its ways disagree over")
 	check(RectIndex.authored_cell(map.layout, "74") == Vector3i(10, 0, -1) and RectIndex.authored_cell(map.layout, "75") == Vector3i(11, 5, -1)
@@ -200,7 +200,7 @@ func check_shared_cell() -> void:
 	# Each front Portal's rectangle, in cells: the north one a cell wide and a cell and a half deep from the room 13's west
 	# side, the south one a cell wide and half a cell deep from room 14's, both centred a quarter of a cell south of the
 	# row they stand in.
-	map.layout.apply_spaces(SpaceFixture.section({
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({
 		"north": {"rooms": ["11"], "front": "13 west", "display": "miniature", "portals": {"13 west": {"at": [0, 0.75], "size": [1, 1.5]}}},
 		"south": {"rooms": ["12"], "front": "14 west", "display": "miniature", "portals": {"14 west": {"at": [0, -0.25], "size": [1, 0.5]}}}}))
 	var layout: MapLayout = map.layout
@@ -229,7 +229,7 @@ func check_side_ways() -> void:
 	check(map.load_map(xml_path), map.error)
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The nook's overlay loads: " + overlay.error)
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	var layout: MapLayout = map.layout
 	var nook: Dictionary = layout.space(&"nook:test")
 	check(nook.get("display") == "miniature" and is_equal_approx(float(nook.get("scale", 0.0)), 0.5) and layout.miniature_space(&"nook:test"),
@@ -368,7 +368,7 @@ func check_rules() -> void:
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
-	map.layout.apply_spaces({}, rules)
+	LayoutSpaces.apply_spaces(map.layout, {}, rules)
 	var layout: MapLayout = map.layout
 	print("Rules on the made-up map: %s in %.1f ms" % [SpaceNesting.space_ids(layout), rules.elapsed_ms])
 	check(layout.warnings.is_empty(), "The rules' spaces apply without warnings: %s" % [layout.warnings])
@@ -411,7 +411,7 @@ func check_rules() -> void:
 	var second := MapCatalogue.new()
 	check(second.load_map(rules_path), second.error)
 	var found: SpaceRules = SpaceRulesLoad.derive(second, overlay, false)
-	second.layout.apply_spaces({}, found)
+	LayoutSpaces.apply_spaces(second.layout, {}, found)
 	layout = second.layout
 	print("Rules on the rules map: %s" % [SpaceNesting.space_ids(layout)])
 	check(layout.warnings.is_empty(), "The rules map applies without warnings: %s" % [layout.warnings])
@@ -449,7 +449,7 @@ func check_rules() -> void:
 	check(not guard.is_empty() and guard["parent"] == space_holding(layout, "70") and layout.space_of("71") == space_holding(layout, "71")
 		and int(found.census.get("kept_entrances", 0)) == 1, "and the rest of the building nests inside the yard, entered from the gatehouse")
 	# The hand's word over the rules': a rejection is remembered, a model named is kept.
-	second.layout.apply_spaces({str(cellar_id): {"state": "rejected"}, str(platform_id): {"icon": "stair"}}, found)
+	LayoutSpaces.apply_spaces(second.layout, {str(cellar_id): {"state": "rejected"}, str(platform_id): {"icon": "stair"}}, found)
 	check(layout.space(cellar_id).is_empty() and cellar_id in layout.rejected and layout.frame_of("20") == MapLayout.WORLD,
 		"A rules' space a hand turned down is gone, and its rooms are the world's")
 	check(layout.space(platform_id)["icon"] == "stair" and layout.space(platform_id)["icon_by"] == "hand"
@@ -467,7 +467,7 @@ func check_rules() -> void:
 	var held := MapOverlay.new()
 	check(OverlayIO.load_files(held, layers, second), held.error)
 	# The layout as the rules left it, without the hand's rejection applied above.
-	second.layout.apply_spaces({}, found)
+	LayoutSpaces.apply_spaces(second.layout, {}, found)
 	tool.use_world(second, held, overlay_path)
 	# geo writes the layer as the game saves it; the baseline is the file so written.
 	check(OverlayIO.save_file(held, overlay_path) == OK, "The empty overlay is saved as the game saves it")
@@ -619,7 +619,7 @@ func synthetic() -> void:
 	var overlay := MapOverlay.new()
 	check(OverlayIO.load_files(overlay, OverlayIO.stack(overlay_path), map), "The made-up overlay loads: " + overlay.error)
 	var started: int = Time.get_ticks_usec()
-	map.layout.apply_spaces(overlay.spaces())
+	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	print("Made-up spaces applied in %.1f ms" % ((Time.get_ticks_usec() - started) / 1000.0))
 	check_frames(map, overlay)
 	lap("the made-up map's frames")

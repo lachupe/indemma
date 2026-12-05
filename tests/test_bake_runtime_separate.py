@@ -1,7 +1,9 @@
 """The bake decides, the game draws (the user, 2026-12-05: "it is NOT HAPPENING IN TWO PLACES"; "keep decision making in bake,
-completelly separated from the runtime code. And keep the pretty drawin code in runtime"). Three rules over the word graph the bake's
+completelly separated from the runtime code. And keep the pretty drawin code in runtime"). Five rules over the word graph the bake's
 code keys use (bake/manifest.py gd_files()): no script of src/runtime reaches a script under bake/; no Godot step of the bake reaches a
-script of src/runtime; no script of src/shared names a class defined under bake/. Ratchet 0, no allowlist."""
+script of src/runtime; no script of src/shared names a class defined under bake/; the layout pass (LayoutPipeline
+and its rules) is defined under bake/ and no script of src/runtime reaches it, the game reads the baked layout (decision 4). Ratchet 0,
+no allowlist."""
 from __future__ import annotations
 
 import json
@@ -14,6 +16,8 @@ from bake import manifest
 ROOT = manifest.PROJECT
 DECIDERS = ("MapPresentation", "RoomSky", "SkyRule", "Settlements", "MaterialRule", "MapBuildings", "WaterRooms", "RoomWays", "KitFace")
 RATCHET = os.path.join(ROOT, "tests", "room_facts_ratchet.json")
+LAYOUT_PASS = ("LayoutPipeline", "LayoutSpaces", "SpaceRules", "SpaceRulesLoad", "SpaceRulesMap", "SpaceRulesFrames", "SpaceRulesFinds",
+               "SpaceElevation", "RulesHash")
 
 
 def _scripts(folder):
@@ -86,6 +90,15 @@ class BakeRuntimeSeparate(unittest.TestCase):
         crossing = sorted(rel for rel in parent if rel.startswith("src/runtime/"))
         self.assertEqual([], [chain(parent, rel) for rel in crossing])
 
+    def test_the_layout_pass_is_the_bakes(self):
+        self.assertEqual([], ["%s: %s" % (name, self.classes.get(name)) for name in LAYOUT_PASS
+                              if not str(self.classes.get(name, "")).startswith("bake/")])
+
+    def test_the_game_lays_nothing_out(self):
+        parent = reach(_scripts("src/runtime"), self.classes)
+        passes = {self.classes[name] for name in LAYOUT_PASS if name in self.classes}
+        self.assertEqual([], [chain(parent, rel) for rel in sorted(passes & set(parent))])
+
     def test_shared_names_no_bake_class(self):
         bake = {name for name, rel in self.classes.items() if rel.startswith("bake/")}
         found = []
@@ -95,7 +108,6 @@ class BakeRuntimeSeparate(unittest.TestCase):
             words = sorted(set(re.findall(r"\b[A-Za-z_]\w+\b", code)) & bake)
             found += ["%s names %s" % (rel, word) for word in words]
         self.assertEqual([], found)
-
 
     def test_the_game_asks_no_decider_more_than_the_ratchet(self):
         with open(RATCHET, encoding="utf-8") as handle:

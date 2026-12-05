@@ -25,7 +25,7 @@ func fixture(side: int, indoors: bool = false) -> MapCatalogue:
 	LayoutOrder.add_room(map, "2", Grid.OFFSETS[side], "INDOORS", {}, {"area": "Test town"})
 	var at: Vector2 = Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	at += Vector2(0.0, 0.25) if side % 2 == 0 else Vector2(0.25, 0.0)
-	map.layout.apply_spaces({}, null, {"2": {"at": [at.x, at.y, 0],
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [at.x, at.y, 0],
 		"size": {"cells": [1, 0.5] if side % 2 == 0 else [0.5, 1]}}})
 	return map
 
@@ -58,7 +58,7 @@ func partial_cell(side: int) -> void:
 	check("Unclaimed town strips (1)" in MapReportTool.as_text(report), "Text report includes the diagnostic")
 	check((MapMeasures.measure(map, map.layout, overlay, ["Elsewhere"])["unclaimed_strips"] as Array).is_empty(), "Area filter excludes unrelated strips")
 	# Put the neighbour back at full size; the incomplete-layout finding must disappear.
-	map.layout.apply_spaces({})
+	LayoutSpaces.apply_spaces(map.layout, {})
 	check(SideGaps.runs(map.layout, "1", side).is_empty(), "Full neighbouring cell clears the finding")
 	view.free()
 
@@ -81,7 +81,7 @@ func geometry_exclusions() -> void:
 	map.discovery.enabled = false
 	# The short room leaves the whole side empty when it stands back from the street.
 	# This follows the whole-side rendering path rather than build_segments().
-	map.layout.apply_spaces({}, null, {"2": {"at": [1.25, 0.25, 0],
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {"2": {"at": [1.25, 0.25, 0],
 		"size": {"cells": [0.5, 0.5]}}})
 	check(SideGaps.runs(map.layout, "1", 2) == [Vector2(-0.5, 0.5)], "A room set back inside the adjacent cell leaves the full interval unused")
 	var view: MapRoomView = build(map, LayoutOrder.empty_overlay(), 2)

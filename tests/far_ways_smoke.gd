@@ -56,7 +56,7 @@ func made_up_map() -> MapCatalogue:
 	var at: Dictionary = {"10": [0, 0, 0], "11": [1, 0, 0], "20": [0, 0, 5], "21": [1, 0, 1], "30": [0, 3, 2], "40": [0, 0, -3], "50": [3, -2, 0]}
 	for id: String in at:
 		positions[id] = {"local": {"space": "cave", "at": at[id], "origin": "hand"}}
-	map.layout.apply_spaces(SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "1 east",
+	LayoutSpaces.apply_spaces(map.layout, SpaceFixture.section({"cave": {"rooms": at.keys(), "front": "1 east",
 		"origin": "hand", "display": "instance", "name": "The Cave"}}), null, positions)
 	return map
 

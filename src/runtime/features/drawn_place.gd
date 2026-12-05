@@ -1,6 +1,8 @@
 class_name DrawnPlace
 extends RefCounted
 
+const DRAWN_AS: Dictionary = {"miniature": "Miniature", "portal": "Instance", "hidden": "Hidden", "group": "Group", "legendhome": "Legend home"}
+
 # Where a room is drawn, for the room panel's place line and the dossier (FIX.72): the space that holds it and the
 # group it is in. Moved out of the retired geometry editor (FEAT.364).
 
@@ -11,7 +13,7 @@ static func place_of(layout_now: MapLayout, room: String) -> Array:
 	var kind: String = "World"
 	var names: PackedStringArray = []
 	if frame != MapLayout.WORLD:
-		kind = str(GeometryOps.DRAWN_AS.get(str(layout_now.space(frame).get("display", "")), "Space"))
+		kind = str(DRAWN_AS.get(str(layout_now.space(frame).get("display", "")), "Space"))
 		var up: StringName = frame
 		while up != MapLayout.WORLD and names.size() < 8:
 			var record: Dictionary = layout_now.space(up)

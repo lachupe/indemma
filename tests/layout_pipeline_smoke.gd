@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# LayoutPipeline (src/shared/map/layout_pipeline.gd, docs/current/architecture.md, "Core services") lays a map out as the game's
+# LayoutPipeline (bake/layout/layout_pipeline.gd, docs/current/architecture.md, "Core services") lays a map out as the game's
 # loader does. With --map:
 #
 # - the map is laid out once by LayoutPipeline.load() on a thread of its own and commit() on this one, reporting to a
@@ -134,7 +134,7 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	# LayoutPipeline does by default; derive() named a split or merged space afresh where found.json keeps its id.
 	var rules: SpaceRules = SpaceRulesLoad.for_load(map_data, visuals)
 	map_data.layout.story = HeightStory.read()      # as LayoutPipeline._lay_out() reads the bake's storeys (height-field step 3)
-	map_data.layout.apply_spaces(visuals.spaces(), rules, visuals.room_positions())
+	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
 	# The pipeline's step after the spaces since R.2 L4-B (LayoutPipeline._lay_out()): the rooms a layer draws as mild
 	# miniatures. Left out here until the Misty block's ship candidate (2026-10-02), and unseen, since no shipped layer
 	# gave a room a `relief_scale`; data/overlays/relief_scale.json does, and the fingerprints differed.
@@ -177,8 +177,6 @@ func pipeline_load(map_path: String, surface: WorldSurfaceScript, monitor: Start
 	# Seeded as the game's load is (startup_watch.gd), so the check of the hand's changes reads the accents too.
 	opts.seeding = RoomSeeding.seeded_items
 	# And the ground's input made as the game's load makes it (LayoutPipeline.Options.ground_prep).
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	if prepare:
 		LayoutPipeline.warm()
 	var worker := Thread.new()
@@ -358,7 +356,7 @@ func check_memo_owner(map: MapCatalogue, overlay: MapOverlay) -> void:
 func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 	var map: MapCatalogue = result.catalogue
 	var layout: MapLayout = result.layout
-	var ground: GroundModel.GroundInput = result.ground
+	var ground: GroundModel.GroundInput = GroundModel.prepare(result.catalogue, result.layout, result.overlay)
 	var water: Dictionary = layout.get_meta("water_flow", {}) if layout.has_meta("water_flow") else {}
 	return {
 		"rooms": var_to_bytes(map.rooms), "cells": var_to_bytes(map.cells), "server_ids": var_to_bytes(map.server_ids),

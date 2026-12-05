@@ -102,7 +102,7 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 
 ## Puts rooms into a space: `add` over a rule's list, `rooms` for a hand's own space. The smallest space that
 ## names a room holds it, so a room of a town put into a house of the town goes to the house.
-static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
 	var not_laid: GeometryOps.OpResult = ops.unlaid(id, sel)
@@ -205,7 +205,7 @@ static func nested_in(ops: GeometryOps, frame: StringName, id: StringName) -> bo
 ## or down; a way from a room of `frame` (the space it will stand in) before others, where `frame` is given; then into
 ## `into`; then from the room the body stands in or the one looked at; then the first in SpaceEntries.way_in_of()'s order
 ## (the lower room id outside). No room of it is kept as the space's: the frame's numbers are seeded once (seed_entry()).
-static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: GeometryOps.Selection, frame: Variant = null, into: String = "") -> Array:
+static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: EditSelection, frame: Variant = null, into: String = "") -> Array:
 	ops.layout.build_incoming()
 	var outside: Dictionary[String, bool] = {}
 	for room: String in held:
@@ -288,7 +288,7 @@ static func depth_of(ops: GeometryOps, frame: StringName) -> int:
 ## the world. Any room may go, the one its way in leads into too (FEAT.83, the user's decision A): the space stays,
 ## entered by another way where one leads in (SpaceEntries.settle_front()), its other rooms where they stood
 ## (pin_others()); taking out its last room dissolves it.
-static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	var by_space: Dictionary[StringName, Array] = {}
 	for room: String in group:
 		var frame: StringName = ops.layout.space_of(room)
@@ -376,7 +376,7 @@ static func reframed(entry: Dictionary, from: StringName, to: StringName, was: V
 ## room keeps the cell it has in `gone`: a hand's place in it carries over as it is, and a room `id`'s own layout would
 ## stand elsewhere is pinned there as its `local`; every room of `id` stays where it stood (pin_others()). The ways into
 ## `gone` from outside `id` are ways into `id` now, its Portals derived as ever; the spaces standing in `gone` stand in `id`.
-static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty() or gone.is_empty():
 		return GeometryOps.refused(&"bad_args", "smerge takes the space that stays and the one joining it, as smerge A B (or smerge B with A selected).", [], sel)
 	for space: StringName in [id, gone]:
@@ -440,7 +440,7 @@ static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel
 ## parent are chosen and seeded once, as snew's (way_in(), seed_entry(), derived_parent()): none of its rooms is the
 ## space's, and any may be taken out, moved or gone right after. Every room staying in the old space stands where it
 ## stood (pin_others()). Its Portals are derived from its ways in, and the new space is selected to show them.
-static func split_space(ops: GeometryOps, group: Array[String], given: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func split_space(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var old: StringName = ops.layout.space_of(group[0])
@@ -603,7 +603,7 @@ static func minted_id(ops: GeometryOps, title: String) -> StringName:
 ## parent seeded once (seed_entry(), derived_parent()): none of its rooms is the space's, and any may be taken out, moved
 ## or gone from the map right after. Its other ways in are its Portals, as the map gives them. Where no room outside them
 ## leads in, it is hidden: drawn only from inside.
-static func make_space(ops: GeometryOps, group: Array[String], given: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func make_space(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	var held: Dictionary[String, bool] = {}
@@ -661,7 +661,7 @@ static func positions_in(ops: GeometryOps, id: StringName, rooms: Array[String],
 ## side by side as they stand, not MMapper's; its main way is a way into them from a room of their frame, across into the
 ## first where one leads so. "take this two rooms A and B, and squash them together where room A is. Take exactly one room
 ## slot".
-static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.size() < 2:
 		return GeometryOps.refused(&"nothing_selected", "select two rooms or more to squash, the first the one whose cell they take (Ctrl+click, or mselect A B).", group, sel)
 	var first: String = group[0]
@@ -700,7 +700,7 @@ static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, 
 ## window (its front Portal) stands inside it against the side of it they lie on -- the side its way across into them
 ## crosses -- the whole width of that side and half its depth, joined as they are and drawn as they stand. That way is
 ## its main way. "take rooms A B and C, squash B and C together and place in As northern part".
-static func squash_into(ops: GeometryOps, group: Array[String], given: String, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func squash_into(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.size() < 2:
 		return GeometryOps.refused(&"nothing_selected", "select the room to squash into first, then the rooms to stand in its front (Ctrl+click, or mselect A B C).", group, sel)
 	var host: String = group[0]

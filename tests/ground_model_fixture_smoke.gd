@@ -77,8 +77,6 @@ func run() -> void:
 	OS.low_processor_usage_mode_sleep_usec = 0
 	var opts := LayoutPipeline.Options.new()
 	opts.seeding = RoomSeeding.seeded_items
-	opts.ground_prep = GroundModel.prepare
-	opts.ground_warm = GroundModel.warm_stage
 	opts.check_edits = false
 	opts.use_rules_cache = false
 	opts.surface = fixture_surface()
@@ -103,7 +101,7 @@ func run() -> void:
 	await process_frame
 	app.initial_reference = "local:101"
 	app.startup_watch.finish_load({"catalogue": catalogue, "overlay": laid.overlay, "map_path": map_path, "overlay_path": "",
-		"stale": {}, "dead_positions": [], "surface": laid.surface, "laid": laid})
+		"stale": {}, "dead_positions": [], "surface": laid.surface, "ground": GroundModel.prepare(laid.catalogue, laid.layout, laid.overlay)})
 	app.window.radius = WINDOW_RADIUS
 	await settle()
 	var terrain: Node3D = app.world_terrain

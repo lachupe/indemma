@@ -92,7 +92,7 @@ func check_rooms() -> void:
 		"evidence": 'reading (Y.21): walls hide (stated) leather: "tan leather walls"'}})
 	overlay.set_room_entry("4", {"materials": {"walls": "hide", "how": {"walls": "stated"},
 		"evidence": 'reading (Y.21): walls hide (stated) soft padded leather plates: "upholstered with soft, padded leather"'}})
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	# The walls are the bake's (SideDraw, FEAT.67): its own decision, KitFace.of() (the face that looks into the room), is asked here.
 	var tent: Dictionary = KitFace.of(map, overlay, "1", 2)
 	check(str(tent.get("look", "-")) == MaterialRule.CANVAS, "The canvas tent's own face of its east wall is canvas: %s" % tent)

@@ -74,7 +74,7 @@ static func relax_options(ops: GeometryOps, words: PackedStringArray, allow_bare
 ## above RelaxSolver.MOST_ROOMS rooms, for rooms of two frames or in an open space (one_frame()), for a room of a
 ## miniature (normalise it first: its lines are written in its own frame, the box is in the frame it is drawn in), and
 ## where place_rects() refuses the outcome.
-static func relax_rooms(ops: GeometryOps, group: Array[String], box: Rect2, pins: Array[String], scale: float, order: float, iterations: int, sel: GeometryOps.Selection) -> GeometryOps.OpResult:
+static func relax_rooms(ops: GeometryOps, group: Array[String], box: Rect2, pins: Array[String], scale: float, order: float, iterations: int, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
 	if group.size() > RelaxSolver.MOST_ROOMS:

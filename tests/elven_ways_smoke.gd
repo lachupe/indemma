@@ -43,7 +43,7 @@ func run() -> void:
 	var secret: String = pair(map, 5, "INDOORS", "INDOORS", "Bare.", ["EXIT", "DOOR"], ["HIDDEN"])
 	var other_side: String = pair(map, 6, "INDOORS", "INDOORS", "The north side is open to the sea.")
 	var walled: String = pair(map, 7, "INDOORS", "INDOORS", "Bare.", [])
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	# Every room of the Havens is the Elves' by its region: the people step's record (bake/folk.py; made up here, O1), which the arch reads.
 	var built: Dictionary = {}
 	for id: Variant in map.rooms:

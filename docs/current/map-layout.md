@@ -26,7 +26,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `src/shared/map/space_doors.gd` | `SpaceDoors`: the state of the ways into the spaces (side doors, way doors, Portals, main ways); `SpaceEntries` writes it, `layout.doors` holds it, MapLayout's readers answer from it |
 | `src/shared/map/space_nesting.gd` | `SpaceNesting`: spaces of a frame, members, claims of footprint cells, holes |
 | `src/shared/map/storeys.gd` | `Storeys`: which storeys of a space are drawn, spaces over or under their anchor, shafts |
-| `src/shared/map/space_rules.gd`, `src/map/space_rules_{map,frames}.gd`, `space_rules_finds.gd` | `SpaceRules`: the rules that find spaces on a whole map, and their cache |
+| `bake/layout/space_rules.gd`, `src/map/space_rules_{map,frames}.gd`, `space_rules_finds.gd` | `SpaceRules`: the rules that find spaces on a whole map, and their cache |
 | `src/runtime/world/local_space_root.gd` | `LocalSpaceRoot`: one space as its parent frame draws it: model, lids, rock, footprint ground |
 | `src/runtime/rooms/portal_icon.gd` | `PortalIcon`: the model a space is drawn as from outside |
 | `src/shared/map/room_layout.gd` | `RoomLayout`: the places in a room that are not props: stairwells, people's spots, prop slots |

@@ -192,7 +192,7 @@ func check_group_refusals() -> void:
 	var before: String = JSON.stringify(ops.overlay.data)
 	for case: Array in [[str(space_holding(ops.layout, "mume:8135276")), "is nested in the miniature hobbitonsquare"],
 			[str(space_holding(ops.layout, "mume:1424457")), "only a miniature's rooms stand in the frame round it"]]:
-		var chosen: GeometryOps.Selection = ops.run("sselect " + str(case[0]), GeometryOps.Selection.new()).selection
+		var chosen: EditSelection = ops.run("sselect " + str(case[0]), EditSelection.new()).selection
 		var result: GeometryOps.OpResult = ops.run("sdraw group", chosen)
 		check(not result.ok and str(case[1]) in result.message and GeometryOps.diff_empty(result.diff),
 			"sdraw group on %s is refused, saying it %s: %s" % [case[0], case[1], result.message])
@@ -200,7 +200,7 @@ func check_group_refusals() -> void:
 
 ## The real map laid out again from the overlay as it now stands (the rules' spaces from their cache), taken up.
 static func relayout_real(catalogue: MapCatalogue, ops: GeometryOps) -> void:
-	catalogue.layout.apply_spaces(ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), ops.overlay.room_positions())
+	LayoutSpaces.apply_spaces(catalogue.layout, ops.overlay.spaces(), SpaceRulesLoad.derive(catalogue, ops.overlay), ops.overlay.room_positions())
 	ops.laid_out_again(catalogue.layout)
 
 func check_schema() -> void:

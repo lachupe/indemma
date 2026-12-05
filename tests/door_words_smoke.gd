@@ -66,7 +66,7 @@ func run() -> void:
 	overlay.set_room_entry(timber, {"materials": {"walls": "timber"}})
 	var handed: String = pair(map, overlay, 9, "INDOORS", "INDOORS", "", false, "A heavy curtain hangs in the doorway to the east.")
 	overlay.set_room_entry(handed, {"door_looks": {"east": "rock"}})
-	map.layout.apply_spaces({}, null, {})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)

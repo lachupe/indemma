@@ -1002,7 +1002,7 @@ func create_ticket(description: String) -> void:
 	if ed.catalogue() == null or ed.loading():
 		console.write_notice("#createticket: no map is loaded yet.", "#c4a000")
 		return
-	var chosen := GeometryOps.Selection.new()
+	var chosen := EditSelection.new()
 	chosen.looked_at = ed.current()
 	chosen.body = ed.body_room()
 	var answer: Dictionary = mapedit_requests.submit(description.strip_edges(), ed.catalogue(), chosen, str(ed.overlay_path()))
