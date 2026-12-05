@@ -34,7 +34,7 @@ One owner, `bake/solver.py`, holds the threshold, the margin and the four mechan
    solve, world_bake at the solve stage's end (the heights, the land's copy, the beds). A room plane's h on 1/1024 and its slopes on
    1/8192 (`SLOPE_GRID`); a reach's water level on 1/1024. The next stage reads the gridded number, also in the same process.
 2. **The local re-solve (option 1).** `local_solve()`: from the stored first solve (the last bake's, a piece of the bake store:
-   `bake/solve_pieces.py`, under `world_bake --tile-pieces`; the room planes' solve state the same) only a window round the changed rooms is relaxed, the rest held; the window grows round
+   `bake/solve_pieces.py`, read only in the trial mode `world_bake --solve-states`; a release starts every solve clean, the user 2026-12-05: "we always start clean, from clean inputs"; the room planes' solve state the same) only a window round the changed rooms is relaxed, the rest held; the window grows round
    each rim room that moved by the threshold or more, until none does. Changed rooms: those named, the new ones, and those whose own
    update from the stored heights is the threshold or more. A cold bake stays the whole solve from the prior, 120 fixed sweeps.
 3. **The stop (option 2).** Sweeps stop when no node moves by `STOP` (THRESHOLD/16, so the error left is under a quarter of a grid

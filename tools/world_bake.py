@@ -631,10 +631,11 @@ def solve_stage(ctx):
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
-    # FEAT.517/518: under the store (--tile-pieces) the real pass's first solve starts from the last one's (bake/solve_pieces.py) and relaxes
-    # only round what changed (solver.local_solve(), ADR 0260); a story trial pass and a bake without the store solve cold
+    # FEAT.517/518: the first solve starts clean (the user: "we always start clean, from clean inputs"); only the trial mode --solve-states
+    # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
+    # only round what changed (solver.local_solve(), ADR 0260)
     from bake import solve_pieces
-    pieces_first = bool(getattr(args, "tile_pieces", None)) and not args.story_shifts_only
+    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only
     stored_first = solve_pieces.load_first() if pieces_first else None
     height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
                                                             stored_first=stored_first)

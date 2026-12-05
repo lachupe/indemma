@@ -44,7 +44,7 @@ KEEP = 4
 # hashed by their content (manifest.ARGUMENT_INPUTS) instead of their path.
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
-               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
+               "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces", "solve_states")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code

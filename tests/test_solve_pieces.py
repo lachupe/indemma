@@ -54,5 +54,18 @@ class SolvePieces(unittest.TestCase):
         self.assertIsNone(sp.load_planes("planes.land", store=self.store, code="c"))
 
 
+class CleanByDefault(unittest.TestCase):
+    """The user: "we always start clean, from clean inputs": the stored solve states are read only in the trial mode --solve-states."""
+
+    def test_the_planes_flags_carry_the_states_only_when_asked(self):
+        import argparse
+        from bake import tile_keep
+        p = argparse.ArgumentParser()
+        tile_keep.add_arguments(p)
+        self.assertNotIn("--solve-states", tile_keep.planes_flags(p.parse_args(["--tile-pieces", "world"])))
+        self.assertFalse(tile_keep.planes_keep_of(p.parse_args(["--tile-pieces", "land"]))["states"])
+        self.assertIn("--solve-states", tile_keep.planes_flags(p.parse_args(["--tile-pieces", "world", "--solve-states"])))
+
+
 if __name__ == "__main__":
     unittest.main()
