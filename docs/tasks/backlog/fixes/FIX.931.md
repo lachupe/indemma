@@ -65,3 +65,22 @@ Implemented: the rim cut round a way down's arrow; a way's ground at its own roo
 Validation: tests/test_cave_shell_ways.py (the new rule fails without the change); probe of 60833 as above.
 Next action: after the bake, the census (arrow_buried about 28); then the 11 arrows past the hollow (the hollow to reach a way's arrow) and the 18 with no shell spot.
 Blockers / unverified: none.
+
+### Slice 4 (2026-12-05, Blue Mountains, after wide14bake)
+
+The census over the landed world (c55264ec7, `tools/vertical_ways_census.py --json`): arrow_buried 44 rooms, 45 ends (19821 has two),
+not the estimated 28; ceiling lowered 92 -> 44 (tests/way_plate_ratchet.json). Sorted by the end record's `placed_by` and by depth
+(clearance: about -2.2 is an arrow under the 2.5 rock cap, outside the hollow; -0.2 to -0.6 is an arrow under the rolled floor):
+
+- **A. In the rock past the hollow, the hand-off's 11** (all still there): up 3160, 99388, 8595, 104828, 108048, 116782, 117166,
+  117169, 119374 (`default`); down 111037, 118674 (`shell`). Slice 5: the hollow reaches a way's arrow.
+- **B. Ways down placed by `linked`, 14 ends**: 786, 11612, 19821, 38112, 38116, 41092, 106309, 106513, 111727, 112181, 112193,
+  112332, 116245, 119129. Deep (under the cap): 786, 19821, 106309, 106513, 111727, 112181, 112193. Shallow (under the floor's roll):
+  11612, 38112, 38116, 41092, 112332, 116245, 119129. The hand-off's "ends with no shell spot": slice 6, into way_boxes() by one rule.
+- **C. Placed by `default` outside group A, 12 ends**: up 101156, 111042, 111541, 123132, 7314, 12033, 122978, 19023; down 3159,
+  115989 (deep); down 116557, 116468 (shallow). The same hollow-reach rule as A should take the deep ones; check after slice 5.
+- **D. Placed by `shell` and still buried, 7 ends**: up 111525, 118958, 101824, 60210; down 115995, 10333, 60828; plus 19821 up
+  (`well`). All deep. Slice 3 seats ways up on the shell; these sit outside it. Read one (60210 or 60828) before slice 5:
+  either the shell spot lies under the cap, or the hollow is cut short of it.
+
+Next action: slice 5 (A, C and D: the hollow reaches every way's arrow, one rule beside arrow_boxes()), then slice 6 (B).
