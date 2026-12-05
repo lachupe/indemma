@@ -198,6 +198,7 @@ class TransformEdges(unittest.TestCase):
         def gone(t):
             t["edges"] = [r for r in t["edges"] if "3" not in (str(r["a"]), str(r.get("b", "")))]
             t["edges"] += [made.edge(2, "east", kind="closed"), made.edge(4, "west", kind="closed")]
+            t["land_if"] = {k: v for k, v in t["land_if"].items() if k in {r["key"] for r in t["edges"]}}
             t["rooms"] = 4
             t["models"], t["models_inside"] = {}, []
         table = full_table(gone)
