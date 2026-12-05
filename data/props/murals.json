@@ -112,7 +112,7 @@
 				}
 			]
 		},
-		"fp:59e86e070d91": {
+		"mm:1691": {
 			"room": "1691 Cirdan's Home (no area)",
 			"pieces": [
 				{
@@ -172,7 +172,7 @@
 				}
 			]
 		},
-		"fp:acc1830461fd": {
+		"mm:3777": {
 			"room": "3777 The Hall of Ancient Tales (no area)",
 			"pieces": [
 				{
@@ -347,7 +347,7 @@
 				}
 			]
 		},
-		"fp:c89cf01876ff": {
+		"mm:13167": {
 			"room": "13167 A Dark Hall (no area)",
 			"pieces": [
 				{
@@ -438,7 +438,7 @@
 			"room": "17700 The Mathom-house (the Shire)",
 			"none": true
 		},
-		"fp:166fb5b9983e": {
+		"mm:17843": {
 			"room": "17843 The Noble Room (no area)",
 			"pieces": [
 				{
@@ -455,7 +455,7 @@
 				}
 			]
 		},
-		"fp:fbd9311d2ea2": {
+		"mm:18150": {
 			"room": "18150 Domy's Living Quarters (no area)",
 			"pieces": [
 				{
@@ -886,7 +886,7 @@
 			"room": "118063 Forgotten Cellar (the Old East Road)",
 			"none": true
 		},
-		"fp:17036b09f1d8": {
+		"mm:119385": {
 			"room": "119385 Cebol's Shelter (no area)",
 			"pieces": [
 				{
@@ -902,7 +902,7 @@
 				}
 			]
 		},
-		"fp:74d2b14c3265": {
+		"mm:119723": {
 			"room": "119723 Mantra's Tiny Chamber (no area)",
 			"pieces": [
 				{
@@ -933,7 +933,7 @@
 			"room": "119800 Underground Supply Cache (the Lorien Surroundings)",
 			"none": true
 		},
-		"fp:1e61606fca22": {
+		"mm:120181": {
 			"room": "120181 Akasha's Meditation Chamber (no area)",
 			"none": true
 		},
@@ -1215,7 +1215,7 @@
 				}
 			]
 		},
-		"fp:27cdc8374cb6": {
+		"mm:13168": {
 			"room": "13168 A Dark Hall (no area)",
 			"pieces": [
 				{
@@ -1645,7 +1645,7 @@
 				"words:tool_rack#0"
 			]
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113304": {
+		"mm:113304": {
 			"room": "113304 Vestige of Numenor (no area)",
 			"pieces": [
 				{
@@ -1699,7 +1699,7 @@
 				}
 			]
 		},
-		"fp:28b4735502d8": {
+		"mm:114940": {
 			"room": "114940 Josie's Smial (no area)",
 			"pieces": [
 				{
@@ -1732,7 +1732,7 @@
 				}
 			]
 		},
-		"fp:752b690a8d99": {
+		"mm:117473": {
 			"room": "117473 Closet (no area)",
 			"none": true
 		},
@@ -1752,7 +1752,7 @@
 				}
 			]
 		},
-		"fp:07a5ef23bc09": {
+		"mm:119386": {
 			"room": "119386 Arched Tunnel (no area)",
 			"pieces": [
 				{
@@ -1769,7 +1769,7 @@
 				}
 			]
 		},
-		"fp:f348d5557f21": {
+		"mm:119726": {
 			"room": "119726 Brogan's Quarters (no area)",
 			"pieces": [
 				{
@@ -2058,7 +2058,7 @@
 			"room": "11665 Smuggler Bunk Room (Tharbad)",
 			"none": true
 		},
-		"fp:0908ad03bbde": {
+		"mm:13169": {
 			"room": "13169 A Dark Hall (no area)",
 			"pieces": [
 				{
@@ -2196,7 +2196,7 @@
 				"words:bedroll#0": "north"
 			}
 		},
-		"fp:411a316c79d2": {
+		"mm:18849": {
 			"room": "18849 The Foyer (no area)",
 			"pieces": [
 				{
@@ -2473,7 +2473,7 @@
 				}
 			]
 		},
-		"fp:362a409dd228": {
+		"mm:102661": {
 			"room": "102661 Prayer Room (no area)",
 			"pieces": [
 				{
@@ -2559,7 +2559,7 @@
 				}
 			]
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113305": {
+		"mm:113305": {
 			"room": "113305 The Halls of Doom (no area)",
 			"pieces": [
 				{
@@ -2672,7 +2672,7 @@
 				}
 			]
 		},
-		"fp:f15c01bdc390": {
+		"mm:119393": {
 			"room": "119393 Landing (no area)",
 			"pieces": [
 				{
@@ -2689,7 +2689,7 @@
 				}
 			]
 		},
-		"fp:af0f901e3452": {
+		"mm:119728": {
 			"room": "119728 Temple of Seven Fathers (no area)",
 			"pieces": [
 				{
@@ -2705,7 +2705,7 @@
 				}
 			]
 		},
-		"fp:8bd96b44e114": {
+		"mm:119960": {
 			"room": "119960 Rock-covered Corridor (no area)",
 			"pieces": [
 				{
@@ -2873,7 +2873,7 @@
 			"room": "7466 Staircase (the Ettenmoors)",
 			"none": true
 		},
-		"fp:388999eb4cc7": {
+		"mm:8054": {
 			"room": "8054 Naril's Chambers (no area)",
 			"pieces": [
 				{
@@ -2958,7 +2958,7 @@
 			"room": "12879 In a Small Hut (no area)",
 			"none": true
 		},
-		"fp:06472aa18493": {
+		"mm:13171": {
 			"room": "13171 A Dark Hall (no area)",
 			"pieces": [
 				{
@@ -3028,7 +3028,7 @@
 				}
 			]
 		},
-		"fp:d7e0f8d6bcc6": {
+		"mm:17811": {
 			"room": "17811 Hall of Heroes (no area)",
 			"pieces": [
 				{
@@ -3044,7 +3044,7 @@
 				}
 			]
 		},
-		"fp:706d0fd56edc": {
+		"mm:17952": {
 			"room": "17952 Galawon's Private Quarters (no area)",
 			"pieces": [
 				{
@@ -3060,7 +3060,7 @@
 				}
 			]
 		},
-		"fp:e0ebb4a0a85f": {
+		"mm:18852": {
 			"room": "18852 Ticar's Home (no area)",
 			"pieces": [
 				{
@@ -3261,7 +3261,7 @@
 				}
 			]
 		},
-		"fp:c098355113e6": {
+		"mm:98631": {
 			"room": "98631 An Ancient Elven Hideout (no area)",
 			"pieces": [
 				{
@@ -3352,7 +3352,7 @@
 			"room": "112176 Austere Chamber (Emyn-nu-Fuin)",
 			"none": true
 		},
-		"fp:eb1df35dc27b": {
+		"mm:113321": {
 			"room": "113321 Noisy Grotto Pub and Grill (no area)",
 			"pieces": [
 				{
@@ -3384,7 +3384,7 @@
 				}
 			]
 		},
-		"fp:a6af08cf972b": {
+		"mm:113521": {
 			"room": "113521 Inside the White Tower (no area)",
 			"none": true
 		},
@@ -3404,7 +3404,7 @@
 				}
 			]
 		},
-		"fp:b6a1c9f919fd": {
+		"mm:116488": {
 			"room": "116488 Dimly-Lit Lounge (no area)",
 			"pieces": [
 				{
@@ -3473,7 +3473,7 @@
 				}
 			]
 		},
-		"fp:f93e18c3f309": {
+		"mm:119730": {
 			"room": "119730 House of Ill fame (no area)",
 			"pieces": [
 				{
@@ -3606,7 +3606,7 @@
 				}
 			]
 		},
-		"fp:45ffc75cf49c": {
+		"mm:3131": {
 			"room": "3131 Mayor of Newbury's Office (no area)",
 			"pieces": [
 				{
@@ -3664,7 +3664,7 @@
 				"words:torch#0"
 			]
 		},
-		"fp:e44b115d2bbf": {
+		"mm:6168": {
 			"room": "6168 A Cozy Bedroom (no area)",
 			"pieces": [
 				{
@@ -3697,7 +3697,7 @@
 				}
 			]
 		},
-		"fp:d0c70c270ace": {
+		"mm:8065": {
 			"room": "8065 Magnolia's Resting Place (no area)",
 			"pieces": [
 				{
@@ -3835,7 +3835,7 @@
 				}
 			]
 		},
-		"fp:1ead4b9eca28": {
+		"mm:13172": {
 			"room": "13172 Descending Stairs (no area)",
 			"pieces": [
 				{
@@ -3851,7 +3851,7 @@
 				}
 			]
 		},
-		"fp:1664874babef": {
+		"mm:13365": {
 			"room": "13365 Coruscate Hall (no area)",
 			"pieces": [
 				{
@@ -3884,7 +3884,7 @@
 				}
 			]
 		},
-		"fp:4a6e95fd9bb1": {
+		"mm:15001": {
 			"room": "15001 A Concealed Passage (no area)",
 			"none": true
 		},
@@ -3938,7 +3938,7 @@
 				}
 			]
 		},
-		"fp:640c00c157f3": {
+		"mm:18860": {
 			"room": "18860 Master Bedroom (no area)",
 			"pieces": [
 				{
@@ -4005,7 +4005,7 @@
 				}
 			]
 		},
-		"fp:59b184964a3f": {
+		"mm:37525": {
 			"room": "37525 Silver Lace Alley (no area)",
 			"pieces": [
 				{
@@ -4346,7 +4346,7 @@
 				}
 			]
 		},
-		"fp:efec54a48598": {
+		"mm:113336": {
 			"room": "113336 Irikan's Cleric Study (no area)",
 			"pieces": [
 				{
@@ -4378,7 +4378,7 @@
 				}
 			]
 		},
-		"fp:4d77dbf08787": {
+		"mm:113536": {
 			"room": "113536 Dwarven Training Home (no area)",
 			"pieces": [
 				{
@@ -4410,7 +4410,7 @@
 				}
 			]
 		},
-		"fp:016f48465179": {
+		"mm:116491": {
 			"room": "116491 Derek's Alcove (no area)",
 			"pieces": [
 				{
@@ -4474,11 +4474,11 @@
 				}
 			]
 		},
-		"fp:a710d5ccc542": {
+		"mm:119732": {
 			"room": "119732 Black Marble Cavern (no area)",
 			"none": true
 		},
-		"fp:8f4fc88e2baf": {
+		"mm:120076": {
 			"room": "120076 Old Dwarven Tunnel (no area)",
 			"pieces": [
 				{
@@ -4545,7 +4545,7 @@
 				}
 			]
 		},
-		"fp:f1a8f4888977": {
+		"mm:2087": {
 			"room": "2087 The Arcane Study (no area)",
 			"pieces": [
 				{
@@ -4699,7 +4699,7 @@
 				}
 			]
 		},
-		"fp:d3920483e349": {
+		"mm:8068": {
 			"room": "8068 Hallway (no area)",
 			"pieces": [
 				{
@@ -4809,7 +4809,7 @@
 				}
 			]
 		},
-		"fp:4682f1665567": {
+		"mm:13183": {
 			"room": "13183 A Mine Tunnel (no area)",
 			"none": true,
 			"props_off": [
@@ -4886,7 +4886,7 @@
 				"words:bed#1"
 			]
 		},
-		"fp:a34275cbdcc5": {
+		"mm:17840": {
 			"room": "17840 The Noble Room (the Barrow-downs)",
 			"pieces": [
 				{
@@ -4903,7 +4903,7 @@
 				}
 			]
 		},
-		"fp:9cde8b6e2b50": {
+		"mm:18069": {
 			"room": "18069 The Underhill's Atrium (no area)",
 			"pieces": [
 				{
@@ -4967,7 +4967,7 @@
 				"reading:column#0"
 			]
 		},
-		"fp:d16ff54ea449": {
+		"mm:37527": {
 			"room": "37527 Silver Lace Alley (no area)",
 			"pieces": [
 				{
@@ -5056,7 +5056,7 @@
 			"room": "79979 The Hallway (Weathertop)",
 			"none": true
 		},
-		"fp:2fdfd02a61be": {
+		"mm:96184": {
 			"room": "96184 Cavern (no area)",
 			"pieces": [
 				{
@@ -5127,7 +5127,7 @@
 				"words:bed#1"
 			]
 		},
-		"fp:677eb5f23360": {
+		"mm:103005": {
 			"room": "103005 Guard Chamber (no area)",
 			"pieces": [
 				{
@@ -5245,7 +5245,7 @@
 				"words:bed#0": "north"
 			}
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113338": {
+		"mm:113338": {
 			"room": "113338 Vestige of Numenor (no area)",
 			"pieces": [
 				{
@@ -5370,7 +5370,7 @@
 				}
 			]
 		},
-		"fp:0b22bd34fa45": {
+		"mm:120077": {
 			"room": "120077 Old Dwarven Tunnel (no area)",
 			"none": true
 		},
@@ -5538,7 +5538,7 @@
 				}
 			]
 		},
-		"fp:61ff775f50d6": {
+		"mm:8071": {
 			"room": "8071 White Hall (no area)",
 			"pieces": [
 				{
@@ -5702,7 +5702,7 @@
 				}
 			]
 		},
-		"fp:88fe33f9d5dd": {
+		"mm:17653": {
 			"room": "17653 A Stone Hallway (no area)",
 			"pieces": [
 				{
@@ -5718,7 +5718,7 @@
 				}
 			]
 		},
-		"fp:e1093a36545b": {
+		"mm:17841": {
 			"room": "17841 The Noble Room (the Barrow-downs)",
 			"pieces": [
 				{
@@ -5734,7 +5734,7 @@
 				}
 			]
 		},
-		"fp:1fbce660c853": {
+		"mm:18073": {
 			"room": "18073 A Cozy Bedroom (no area)",
 			"none": true
 		},
@@ -5941,7 +5941,7 @@
 				"words:smithy@east#0"
 			]
 		},
-		"fp:22ddc9afae43": {
+		"mm:38546": {
 			"room": "38546 A Chilly Crypt (no area)",
 			"pieces": [
 				{
@@ -6006,7 +6006,7 @@
 				}
 			]
 		},
-		"fp:04c66fd8ff70": {
+		"mm:98947": {
 			"room": "98947 Entrance (no area)",
 			"pieces": [
 				{
@@ -6121,7 +6121,7 @@
 				}
 			]
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:113339": {
+		"mm:113339": {
 			"room": "113339 The Halls of Doom (no area)",
 			"pieces": [
 				{
@@ -6212,7 +6212,7 @@
 				}
 			]
 		},
-		"fp:79b648a649e3": {
+		"mm:119479": {
 			"room": "119479 Scylhiun's Shelter (no area)",
 			"pieces": [
 				{
@@ -6228,7 +6228,7 @@
 				}
 			]
 		},
-		"fp:5893cd136719": {
+		"mm:119745": {
 			"room": "119745 Raudo's Alcove (no area)",
 			"pieces": [
 				{
@@ -6245,7 +6245,7 @@
 				}
 			]
 		},
-		"fp:e84c31b8b83d": {
+		"mm:120079": {
 			"room": "120079 Corridor (no area)",
 			"pieces": [
 				{
@@ -6405,7 +6405,7 @@
 			"room": "7881 Quarters (the Ettenmoors)",
 			"none": true
 		},
-		"fp:cd012d789e49": {
+		"mm:8072": {
 			"room": "8072 A Hallway (no area)",
 			"pieces": [
 				{
@@ -6489,7 +6489,7 @@
 				}
 			]
 		},
-		"fp:578881b4363e": {
+		"mm:13165": {
 			"room": "13165 A Dark Entryway (no area)",
 			"pieces": [
 				{
@@ -6633,7 +6633,7 @@
 				}
 			]
 		},
-		"fp:3f98d1fd59a3": {
+		"mm:17842": {
 			"room": "17842 The Noble Room (no area)",
 			"pieces": [
 				{
@@ -6650,7 +6650,7 @@
 				}
 			]
 		},
-		"fp:4d6a3c099a97": {
+		"mm:18074": {
 			"room": "18074 Torque's Resting Chamber (no area)",
 			"none": true
 		},
@@ -6719,7 +6719,7 @@
 				}
 			]
 		},
-		"fp:4f41c3183080": {
+		"mm:37758": {
 			"room": "37758 Plundered Treasury (no area)",
 			"pieces": [
 				{
@@ -6962,7 +6962,7 @@
 				"words:flowers#0"
 			]
 		},
-		"fp:7bfdc4a773a3": {
+		"mm:105919": {
 			"room": "105919 The Bear Gate (no area)",
 			"pieces": [
 				{
@@ -7200,7 +7200,7 @@
 				"words:column#0": "north"
 			}
 		},
-		"fp:c104146ddb95": {
+		"mm:119753": {
 			"room": "119753 Dark Council Chamber of Dwarves (no area)",
 			"pieces": [
 				{
@@ -7228,7 +7228,7 @@
 				}
 			]
 		},
-		"fp:7074a690db29": {
+		"mm:120080": {
 			"room": "120080 Old Dwarven Tunnel (no area)",
 			"pieces": [
 				{
@@ -7245,7 +7245,7 @@
 				}
 			]
 		},
-		"fp:cf32749d290d": {
+		"mm:119451": {
 			"room": "119451 Shrine of Aule",
 			"pieces": [
 				{
@@ -7261,7 +7261,7 @@
 				}
 			]
 		},
-		"fp:b1753a934845": {
+		"mm:3": {
 			"room": "3 Wool-Workers",
 			"pieces": [
 				{
@@ -7277,7 +7277,7 @@
 				}
 			]
 		},
-		"fp:a42ef1396951": {
+		"mm:4": {
 			"room": "4 Weavers",
 			"pieces": [
 				{
@@ -7293,7 +7293,7 @@
 				}
 			]
 		},
-		"fp:e4cca61016a7": {
+		"mm:6": {
 			"room": "6 Leatherworkers",
 			"pieces": [
 				{
@@ -7309,7 +7309,7 @@
 				}
 			]
 		},
-		"fp:8225d95c5f41": {
+		"mm:12": {
 			"room": "12 Cobblers Market",
 			"pieces": [
 				{
@@ -7357,7 +7357,7 @@
 				}
 			]
 		},
-		"fp:a7bb7236ab6f": {
+		"mm:97415": {
 			"room": "97415 Smithy",
 			"pieces": [
 				{

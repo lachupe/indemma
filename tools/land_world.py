@@ -164,7 +164,7 @@ def load(map_path=None, readings_dir=READINGS):
     """{id: Room} for the map with readings, sides, ceilings and the land reading joined; an absent file is an absent input."""
     from bake import pandora_match as pm
     mm = room_sky.stamp(pm.load_mmapper(map_path or store_paths.map_path()))
-    keys = pm.overlay_keys(mm, 'reading')
+    keys = pm.overlay_keys(mm)
     readings = _read_jsonl(os.path.join(readings_dir, '*.jsonl.gz'))
     sides = _read_jsonl(os.path.join(readings_dir, 'sides', '*.jsonl.gz'))
     heights = ceilings_m(_json(CEILINGS), _json(PLACES))

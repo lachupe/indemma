@@ -78,24 +78,36 @@ PREFIXES = {"mapedit": ("MAPEDIT", "mapedits"), "fix": ("FIX", "fixes"), "featur
             "perf": ("PERF", "perf")}  # PERF: performance work, judged by the load test tour (PERF.1)
 
 
-def remote_numbers(prefix: str, root: Path = ROOT, ref: str = "origin/main", fetch: bool = False) -> list[int]:
-    """The numbers of `prefix.N` records on `ref` (as last fetched, or after a best-effort `git fetch`); [] without git."""
+def remote_record_names(root: Path = ROOT, fetch: bool = False, remote: str = "origin") -> list[str]:
+    """The file names of every ticket record and ADR on every `refs/remotes/<remote>/*` branch (as last fetched, or after a
+    best-effort `git fetch`): the one place that knows which numbers an unlanded branch already holds. [] without git."""
     try:
         if fetch:
-            subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=root, capture_output=True, timeout=30)
-        out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "docs/tasks/backlog"], cwd=root,
-                             capture_output=True, text=True, timeout=30)
+            subprocess.run(["git", "fetch", "-q", remote], cwd=root, capture_output=True, timeout=60)
+        refs = subprocess.run(["git", "for-each-ref", "--format=%(refname)", f"refs/remotes/{remote}"], cwd=root,
+                              capture_output=True, text=True, timeout=30)
+        if refs.returncode != 0:
+            return []
+        names: set[str] = set()
+        for ref in refs.stdout.split():
+            out = subprocess.run(["git", "ls-tree", "-r", "--name-only", ref, "docs/tasks/backlog", "docs/adr"], cwd=root,
+                                 capture_output=True, text=True, timeout=30)
+            if out.returncode == 0:
+                names.update(name.rsplit("/", 1)[-1] for name in out.stdout.splitlines())
+        return sorted(names)
     except (OSError, subprocess.SubprocessError):
         return []
-    if out.returncode != 0:
-        return []
-    return [int(m[1]) for name in out.stdout.splitlines()
-            if (m := re.fullmatch(rf"{prefix}\.(\d+)\.md", name.rsplit("/", 1)[-1]))]
+
+
+def remote_numbers(prefix: str, root: Path = ROOT, fetch: bool = False) -> list[int]:
+    """The numbers of `prefix.N` records on any remote branch (`prefix` "ADR": the NNNN-*.md files of docs/adr)."""
+    pattern = r"(\d{4})-.+\.md" if prefix == "ADR" else rf"{prefix}\.(\d+)\.md"
+    return [int(m[1]) for name in remote_record_names(root, fetch) if (m := re.fullmatch(pattern, name))]
 
 
 def next_number(prefix: str, rows: list[dict], root: Path = ROOT, remote: bool = True, fetch: bool = False,
                 reserved: list[int] = ()) -> int:
-    """The next free number: above every local record, `reserved` ones and, with `remote`, every record on origin/main."""
+    """The next free number: above every local record, `reserved` ones and, with `remote`, every record on any origin branch."""
     numbers = [int(m[1]) for r in rows if (m := re.fullmatch(rf"{prefix}\.(\d+)", r["id"]))] + list(reserved)
     if remote:
         numbers += remote_numbers(prefix, root, fetch=fetch)

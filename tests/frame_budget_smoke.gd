@@ -103,14 +103,19 @@ func check_held() -> void:
 	check(float(minute["held_median_ms"]) == 20.0 and float(minute["held_worst_ms"]) == 150.0
 		and int(over["15"]) == 3 and int(over["33"]) == 2 and int(over["100"]) == 1 and int(minute["frames"]) == 5
 		and int(minute["unmeasured"]) == 2, "the minute gives the median, the worst and the frames past 15, 33, 100 ms: %s" % [minute])
+	check(not minute.has("gpu_median_ms"), "no GPU figures where no GPU time was measured (headless)")
+	var gpu_values: PackedInt64Array = [8000, 9000, 30000]
+	var with_gpu: Dictionary = HeldMeter.summary(values, 0, 60000000, gpu_values)
+	check(float(with_gpu["gpu_median_ms"]) == 9.0 and float(with_gpu["gpu_worst_ms"]) == 30.0,
+		"PERF.53: the minute gives the GPU's median and worst beside the held time: %s" % [with_gpu])
 	var meter := HeldMeter.new()
-	meter.add(20000, 1000)
+	meter.add(20000, 1000, 7000)
 	meter.add(-1, 2000)
 	check(not meter.due(1000 + HeldMeter.MINUTE_USEC - 1) and meter.due(1000 + HeldMeter.MINUTE_USEC),
 		"a minute is due once a minute has passed since its first frame")
 	var taken: Dictionary = meter.take(1000 + HeldMeter.MINUTE_USEC)
-	check(int(taken["frames"]) == 1 and int(taken["unmeasured"]) == 1 and int(meter.take(1000 + HeldMeter.MINUTE_USEC)["frames"]) == 0,
-		"the minute taken, the next begins empty")
+	check(int(taken["frames"]) == 1 and int(taken["unmeasured"]) == 1 and float(taken["gpu_worst_ms"]) == 7.0
+		and int(meter.take(1000 + HeldMeter.MINUTE_USEC)["frames"]) == 0, "the minute taken (its GPU time too), the next begins empty")
 	# A frame of 24 ms whose work was 14 ms is not long by its work or its time, but held 26 ms: the drawing ran 12 ms
 	# of the main thread's own time (a shader compiled there). Written, with held_ms.
 	var drawn: FrameBudget = fresh()

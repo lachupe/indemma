@@ -39,14 +39,21 @@ def gem_drawn(decided, carried):
 
 
 def unstaged(row):
-    """`row` less the three fields the side stage writes (FIX.907, fact face.wall: bake/way_records.py set_walls()): each face's `wall` and
-    `window.depth`, and `leaf.hinge`. All else is carried unchanged."""
+    """`row` less the fields the side stage writes (bake/way_records.py set_walls()): each face's `wall` and `window.depth`, and `leaf.hinge`
+    (FIX.907, fact face.wall); for a way with no doorway piece the cut it made (FIX.922 slice 2, fact way.side_opening: the row's `opening`,
+    each window's width and height, the leaf's size and opening). All else is carried unchanged."""
     out = json.loads(json.dumps(row))
+    cut = not ((out.get("opening") or {}).get("width") and out.get("by", {}).get("window", "").startswith("the doorway piece"))
+    out.pop("opening", None)
     for face in (out.get("faces") or {}).values():
         face.pop("wall", None)
-        (face.get("window") or {}).pop("depth", None)
+        for field in ("depth",) + (("width", "height") if cut else ()):
+            (face.get("window") or {}).pop(field, None)
     if isinstance(out.get("leaf"), dict):
         out["leaf"].pop("hinge", None)
+        out["leaf"].pop("opening", None)
+        if cut:
+            out["leaf"].pop("size", None)
     return out
 
 

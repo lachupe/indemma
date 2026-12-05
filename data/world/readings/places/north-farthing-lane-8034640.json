@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "north-farthing-lane-8034640",
  "space": "space:north-farthing-lane",
- "bundle_hash": "23ad2d50c6cc",
+ "bundle_hash": "a80fdb8e0b9e",
  "reader": "claude-sonnet-5-5",
  "read_on": "2026-11-25",
  "summary": "North Farthing Lane is the east end of Hobbiton and its lanes: a village of streets, shops and hobbit smials on the flat, with Farthing Lane and the roads round The Hill rising gently through hobbit holes set into the hillsides. A walker goes in from the East Road or the fields, passes the market square, then climbs by North Farthing Lane or the Hill road to Bag End's garden and the hill-top; all of it lies under the open sky except the shops and smials, which are roofed rooms.",
@@ -468,7 +468,7 @@
    "quote": "formerly a goat pen"
   },
   {
-   "key": "fp:d20aa9dd0f11",
+   "key": "mm:2454",
    "name": "In a Dusty Hobbit Hole",
    "setting": "indoors",
    "made": "built",

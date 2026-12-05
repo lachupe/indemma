@@ -81,7 +81,7 @@
    "quote": "this deep underground stream flow"
   },
   {
-   "key": "fp:00f4a291a0e6",
+   "key": "mm:18157",
    "name": "In the Depths of the Underground Waterway",
    "setting": "under_rock",
    "made": "natural",
@@ -90,7 +90,7 @@
    "quote": "the cold, hard rock of the hills"
   },
   {
-   "key": "fp:3cc9fbd44808",
+   "key": "mm:18158",
    "name": "In the Depths of an Underground Waterway",
    "setting": "under_rock",
    "made": "natural",
@@ -99,7 +99,7 @@
    "quote": "To the south the tunnel walls converge"
   },
   {
-   "key": "fp:d084d7600fe5",
+   "key": "mm:18159",
    "name": "On an Underground Waterway",
    "setting": "under_rock",
    "made": "natural",
@@ -108,7 +108,7 @@
    "quote": "The cavern is large and lofty"
   },
   {
-   "key": "fp:74708c6a67af",
+   "key": "mm:18160",
    "name": "A Smooth-walled Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -119,7 +119,7 @@
  ],
  "ways": [
   {
-   "from": "fp:00f4a291a0e6",
+   "from": "mm:18157",
    "exit": "up",
    "to": "mume:5852447",
    "run": "over",
@@ -130,9 +130,9 @@
    "quote": "this deep underground stream flow"
   },
   {
-   "from": "fp:3cc9fbd44808",
+   "from": "mm:18158",
    "exit": "north",
-   "to": "fp:d084d7600fe5",
+   "to": "mm:18159",
    "run": "along",
    "bearing": "north",
    "bearing_by": "text",
@@ -168,7 +168,7 @@
  "doubts": [
   "The depth of the dive from the Dark and Chilly Waterway into the flooded cleft is not given; storey is a guess and it may be deep.",
   "Whether the surfaced pool On an Underground Waterway lies at the same height as the first stream pool (both level 0 here) is not said; a second look should check the two stagnant waters as one water table.",
-  "In the Depths of an Underground Waterway (fp:3cc9fbd44808) has no sun flag; it is read under rock from its tunnel walls and its depth under water.",
+  "In the Depths of an Underground Waterway (mm:18158) has no sun flag; it is read under rock from its tunnel walls and its depth under water.",
   "The dry tunnels are read as troll-dug (hewn) from the digging trolls, the burrowed quarters and the failed digging; the Low-roofed Tunnel's own text does not say whether it is dug or natural.",
   "The flooded cleft 'has been cut through' the rock, by water or by hands is not said; it is read natural.",
   "The Damp Cavern's way up through a hidden boulder reaches a sunlit pond shore under a sheer rock face to the north; the drawing should put the cavern under that shelf, and MMapper's flat sheet gives no hint how far below."

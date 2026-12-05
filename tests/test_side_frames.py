@@ -180,7 +180,7 @@ class Frames(unittest.TestCase):
         table, facts = frame_table(walls={"s0r1": "-k--"}, scale={"s0r4": 0.5})
         for e in table["edges"]:
             if e["key"] == "s0r1:north|":
-                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon"}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
+                e["kit_a"] = {"cause": "building", "family": "worked", "built": True, "walls": "dungeon", "pack": sk.DUNGEON_PACK}      # the kit's facts (FIX.793 S2b: a stated dungeon's): a letter k with none is the course (sf.kit_less())
         keys = {k for f in laid(table, facts) for k in f["result"]["course"]}
         self.assertNotIn("s0r1:north|", keys)          # north is the second letter (Grid.SIDES: west, north, east, south)
         self.assertIn("s0r1:south|", keys)
@@ -263,8 +263,9 @@ HOUSE = "space:test-house"
 
 
 class WaterAndDrops(unittest.TestCase):
-    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS, UNDERWATER) and its deathtraps (never drawn: a
-    hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop."""
+    """FIX.418: a frame's flat ground knows, from the map's facts, its water rooms (WATER, RAPIDS: the water drawn at the floor) and its deathtraps
+    (never drawn: a hole), so no piece stands in the water or over the drop, as on the land (T9), and no footing reaches over the drop. An UNDERWATER
+    room keeps its bottom (room_floors): its walls stand on it, under the water as the room is (FIX.793 r8b: a sunken wreck's secret door)."""
 
     def frame(self):
         table, facts = frame_table(n=6, storeys=(0,))        # dry, two deathtraps side by side (the falls' strip), dry, water, dry
@@ -285,6 +286,17 @@ class WaterAndDrops(unittest.TestCase):
         for p, wet in zip(ps, sw.wets(ps)):
             self.assertFalse(x_of(1) - 8.0 < p.x + p.r and p.x - p.r < x_of(2) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y, p.r))
             self.assertFalse(wet and x_of(4) - 8.0 < p.x < x_of(4) + 8.0 and abs(p.y - 50 * 16.0) < 8.0, (p.mesh, p.x, p.y))
+
+    def test_an_underwater_rooms_walls_stand_on_its_bottom(self):
+        table, facts = self.frame()
+        facts["s0r4"] = fact("UNDERWATER")
+        framed = laid(table, facts)
+        self.assertEqual(sf.failures(framed), [])
+        from bake import side_water as sw
+        ps = [p for f in framed for v in f["result"]["pieces"].values() for p in v]
+        x = (100 + 4) * 16.0
+        inside = [p for p, wet in zip(ps, sw.wets(ps)) if wet and x - 8.0 < p.x < x + 8.0 and abs(p.y - 50 * 16.0) < 8.0]
+        self.assertTrue(inside, "the underwater room's own walls stand inside its cell")
 
     def test_a_side_with_no_floor_either_side_is_the_drops_and_the_rim_keeps_its_dry_pieces(self):
         table, facts = self.frame()
@@ -813,7 +825,7 @@ class Ways(unittest.TestCase):
         self.assertNotIn("w:west|h0r0:east", head["edges"])                     # the world's face is not this frame's
         self.assertEqual(head["entrances"][key][2:4], ["door", ""])
         look = head["entrances"][key][4]                                         # FEAT.217: set flush, the leaf filling the plain wall's gap
-        self.assertEqual((look["frame"], look["leaf_size"]), ("flush", [2.0 * sf.PLANK_GAP, sf.PLANK_OVER]))
+        self.assertEqual((look["frame"], look["opening"]), ("flush", [round(2.0 * sf.PLANK_GAP, 3), round(sf.PLANK_OVER, 3)]))
         facts_of = head["kits"]["meshes"][ps[0].mesh]
         self.assertTrue(facts_of[sk.BOX] and facts_of["depth"] == sf.PLANK_WALL[0])
         self.assertNotIn(key, laid(*plank_frame(secret=True))[0]["result"]["pieces"])     # a secret is never framed (D4)
@@ -829,6 +841,7 @@ class Ways(unittest.TestCase):
         table, facts = plank_frame()
         bare = tk.stone("building", roofed=True)
         bare.pop("walls")
+        bare.pop("pack")        # no stated dungeon: no pack either (KitFace.face_pack())
         table["edges"][-1]["kit_b"] = bare
         with self.assertRaises(sk.NoKit):
             laid(table, facts)

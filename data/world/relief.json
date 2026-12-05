@@ -1849,12 +1849,12 @@
  "mume:9978883": {"name": "On a Mountain", "at": [456, -44], "terrain": "MOUNTAINS", "text": {"p": 0.6, "class": "slope", "conf": 0.3, "by": "read", "evidence": "On a Mountain", "rules_p": 0.175}, "zone": {"flank": "east", "along": 0.58, "attach": "mume:7353266", "off": 8, "floor": 51.2, "summit": 108.1, "walk": [30.1, 107.7]}, "dem": {"height": 53.1, "low": 26.4, "high": 64.5, "p": 0.7, "aspect": "ne"}, "p": 0.695, "class": "slope", "confidence": 0.3, "by": "read", "evidence": "On a Mountain", "flags": [], "target": 88.5, "height": 83.3, "today": 48.5, "src": "target", "toward": "mume:11382313"}
 },
 "excluded": {
- "fp:19928da367ca": "enclosed",
- "fp:950fc5bb35b0": "enclosed",
- "fp:9b541d6d4a57": "enclosed",
- "fp:b420b7c7afca": "enclosed",
- "fp:d9b506e3af58": "enclosed",
- "fp:fbd8a94148f3": "enclosed",
+ "mm:8146": "enclosed",
+ "mm:8163": "enclosed",
+ "mm:8157": "enclosed",
+ "mm:8145": "enclosed",
+ "mm:8156": "enclosed",
+ "mm:8162": "enclosed",
  "mume:10073935": "enclosed",
  "mume:10207823": "enclosed",
  "mume:10251605": "enclosed",

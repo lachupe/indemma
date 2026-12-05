@@ -66,8 +66,8 @@ func request_room(id: String, relocate: bool = false) -> bool:
 		session_controller.update_body_look()
 	return confirm_room(id, relocate)
 
-## The room a word given to #goto names in this map: MMapper's room id, `mume:<server id>`, or a stored key
-## (`fp:`, `local:`); "" where it names none.
+## The room a word given to #goto names in this map: MMapper's room id, `mume:<server id>`, `mm:<MMapper id>`, or the
+## profile's `local:<map id>`; "" where it names none.
 func room_of_reference(word: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
 	if map == null or word.is_empty():
@@ -77,7 +77,7 @@ func room_of_reference(word: String) -> String:
 	var kind: RoomKey.Kind = RoomKey.kind_of(word)
 	if kind == RoomKey.Kind.SERVER:
 		return RoomKey.resolve(map, word)
-	if kind == RoomKey.Kind.FINGERPRINT or kind == RoomKey.Kind.LOCAL:
+	if kind == RoomKey.Kind.LINEAGE or kind == RoomKey.Kind.LOCAL:
 		var found: String = RoomKey.resolve(map, word)
 		return found if not found.is_empty() else resolve_reference(word)
 	return ""
@@ -85,7 +85,7 @@ func room_of_reference(word: String) -> String:
 ## `#goto ID` (was mgoto, 2026-10-04, to walk a list of rooms by id, FIX.48; FEAT.364): the explorer goes to
 ## that room as the search and the room menu send it (request_room(), a relocation that cuts). ID is MMapper's
 ## room id as the export has it (`<room id="117621">`), or a key the overlay stores rooms by: `mume:<server id>`,
-## `fp:<fingerprint>`, `local:<hash>:<id>`. With a character in the game the body goes as a spirit, as from the
+## `mm:<MMapper id>`. With a character in the game the body goes as a spirit, as from the
 ## search, and nothing is sent to MUME: the view only, which the line says.
 ##
 ## Runs `#goto ID` and says, in one line for the command line, what it did: "#goto 117621: Wide Brick Alleyway

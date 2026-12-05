@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "the-trollshaws-13878962",
  "space": "space:the-trollshaws",
- "bundle_hash": "93e9559e0897",
+ "bundle_hash": "570475a53246",
  "reader": "claude-opus-5-5, one subagent given the prompt, the lore cards and the whole bundle; read whole once, written in sittings of about 45",
  "read_on": "2026-10-08",
  "summary": "The underground of the Trollshaws: from a grotto under a hollow in the wall of the Rocky Ravine a walker passes the stone giants' cave dwellings, goes down hewn stairs, a crevice and a roped cliff into vast natural caverns, spider nests, earth tunnels and an underground ravine under an unseen roof, from whose depths a long chute climbs to bog caves lit through hand-wide fractures. In the middle lies the trolls' warren proper, reached up a precipitous slope: the Five-way Crossing, the Hewn Halls with their carved pillars and stone tables, pitch-black corridors, the Tenebrous Caverns, the bone-filled crypts of the faltering troll lairs, slanting burrows along a chasm whose falls are deathtraps, accessways up to a great black portal, and behind a hobbit-sized crawlspace the Heart of the Mountain with the ruined troll-holes and the trolls' treasure heap. Everything lies under rock, natural caverns and troll-dug burrows side by side, stacked over eight levels joined by shafts, chutes, stairs and slopes.",
@@ -846,7 +846,7 @@
    "quote": "The ceiling is high and the cave"
   },
   {
-   "key": "fp:ce88a4b8e4eb",
+   "key": "mm:109745",
    "name": "Crumbling Niche",
    "setting": "under_rock",
    "made": "natural",
@@ -1368,7 +1368,7 @@
    "quote": "has been mined too deeply"
   },
   {
-   "key": "fp:a20515aedb23",
+   "key": "mm:109783",
    "name": "Certain Death",
    "setting": "under_rock",
    "made": "natural",
@@ -1928,7 +1928,7 @@
   {
    "from": "mume:1993846",
    "exit": "north",
-   "to": "fp:a20515aedb23",
+   "to": "mm:109783",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1950,7 +1950,7 @@
   {
    "from": "mume:7091428",
    "exit": "south",
-   "to": "fp:a20515aedb23",
+   "to": "mm:109783",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",

@@ -213,10 +213,10 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
 
 
 def story_orders(map_path, reading_path=None):
-    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares, its map check with it):
+    """The orders the story solve holds (bake.readings.exit_orders(), the one reader load_reading_facts() shares):
     the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
     the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
-    or the readings' file; a file of another map stops the bake."""
+    or the readings' file; a fact naming a room not on the map is skipped."""
     from bake import hand_layers
     from bake.readings import exit_orders
     reading = reading_path or os.path.join(hand_layers.WORLD, "reading_facts.json")

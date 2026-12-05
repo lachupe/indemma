@@ -366,12 +366,12 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	# What the placement answers (the `land` verb) read of the layers: every statement, kept here as `layers.placements`
 	# for `refresh`, which finds the folder found.json was made from by it. No land is read by a run.
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
-	next["found"] = FoundLayer.header(catalogue, {"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
 	census = census_of(next, matched)
 	var made: Variant = (next["found"] as Dictionary).get("made")
-	next["found"] = FoundLayer.header(catalogue, {"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
+	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(catalogue.rule_settings),
 		"layers": layers_said, "steps": steps, "census": census, "made": made})
 	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(next))
 	if not invalid.is_empty():
@@ -393,7 +393,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		# kind of fact (FIX.816's masonry and chamber) reached found.json only with an unrelated accept, and the bake stopped on its
 		# absence ("holds no facts.masonry") after a run that had computed it.
 		if str(was.get("rules", "")) != str(now.get("rules", "")) or not OverlayIO.same(was.get("layers"), now.get("layers")) \
-				or not OverlayIO.same(was.get("map"), now.get("map")) or not OverlayIO.same(stored.get("facts"), next["facts"]):
+				or was.has("map") or not OverlayIO.same(stored.get("facts"), next["facts"]):
 			var kept: Dictionary = stored.duplicate(true)
 			kept["found"] = now.duplicate(true)
 			kept["facts"] = (next["facts"] as Dictionary).duplicate(true)
@@ -1154,9 +1154,6 @@ func land(map_path: String) -> Dictionary:
 	var error: String = load_map(map_path)
 	if not error.is_empty():
 		return failure(error)
-	var state: Dictionary = FoundLayer.check(stored, catalogue)
-	if state["state"] == "other map":
-		return refusal("found land: %s was made from another map (%s)." % [found_path, state["why"]])
 	if land_holder() == null:
 		return refusal("found land: no baked land for this map in %s (world.json missing or made for another map)" % land_dir)
 	var searched: LayoutPipeline.LayoutResult = land_search(stored)
@@ -1167,7 +1164,7 @@ func land(map_path: String) -> Dictionary:
 	for id: Variant in answers.keys():
 		if not (stored.get("spaces", {}) as Dictionary).has(id):
 			answers.erase(id)
-	var file: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(overlay.data), land_stamp(), str(catalogue.source_hash))
+	var file: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(overlay.data), land_stamp())
 	var differences: Array[String] = land_check(stored, searched, file)
 	if not differences.is_empty():
 		var shown: Array[String] = differences.slice(0, CHECK_LINES)
@@ -1258,9 +1255,6 @@ func bake_input(map_path: String, out: String, facts: String = "", census_file: 
 	if not laid.error.is_empty():
 		return refusal("found bake-input could not lay the map out: " + laid.error)
 	say("found bake-input: laid out as a load lays it out in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	var state: Dictionary = FoundLayer.check(stored, laid.catalogue)
-	if state["state"] == "other map":
-		return refusal("found bake-input: %s was made from another map (%s)." % [found_path, state["why"]])
 	var made: String = bake_facts(laid, map_path, facts, census_file)
 	if not made.is_empty():
 		return refusal(made)
@@ -1334,17 +1328,15 @@ func status(map_path: String) -> Dictionary:
 		code = REFUSED
 	else:
 		var top: Dictionary = found["found"]
-		var map: Dictionary = top.get("map", {}) if top.get("map") is Dictionary else {}
-		lines.append("%s: made %s by tool %s, steps %s, from %s (%s, %s rooms); %d spaces, %d skies, %d retired, %d held" % [
-			found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), map.get("file", "?"),
-			str(map.get("sha256", "")).left(12), map.get("rooms", "?"), (found.get("spaces", {}) as Dictionary).size(),
+		lines.append("%s: made %s by tool %s, steps %s; %d spaces, %d skies, %d retired, %d held" % [
+			found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), (found.get("spaces", {}) as Dictionary).size(),
 			((found.get("facts", {}) as Dictionary).get("sky", {}) as Dictionary).size(), (found.get("retired", []) as Array).size(),
 			(found.get("held", {}) as Dictionary).size()])
 		if not map_path.is_empty():
 			var error: String = load_map(map_path)
 			if not error.is_empty():
 				return failure(error)
-			var state: Dictionary = FoundLayer.check(found, catalogue, RulesHash.stamp(catalogue.rule_settings))
+			var state: Dictionary = FoundLayer.check(found, RulesHash.stamp(catalogue.rule_settings))
 			var inputs: String = SpaceRulesLoad.fingerprint(overlay)
 			var made_with: String = str((top.get("layers", {}) as Dictionary).get("rule_inputs", "")) if top.get("layers") is Dictionary else ""
 			lines.append("against %s: %s%s" % [map_path, state["state"], "" if str(state["why"]).is_empty() else " (%s)" % state["why"]])

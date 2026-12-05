@@ -27,7 +27,7 @@
    "quote": "cross\nthe mighty river with dry feet"
   },
   {
-   "key": "fp:bcc84d012ada",
+   "key": "mm:105752",
    "name": "Log Jam in the Anduin River",
    "setting": "water",
    "made": "natural",
@@ -59,13 +59,13 @@
    "what": "off the jam into the river's driftwood"
   },
   {
-   "room": "fp:bcc84d012ada",
+   "room": "mm:105752",
    "exit": "south",
    "to": "Driftwood in the Anduin",
    "what": "off the jam into the river's driftwood"
   },
   {
-   "room": "fp:bcc84d012ada",
+   "room": "mm:105752",
    "exit": "west",
    "to": "Muddy Riverside",
    "what": "the jam reaches the muddy west bank"
@@ -78,7 +78,7 @@
   }
  ],
  "doubts": [
-  "The outside room mume:13495820 'Log Jam in the Anduin River' has the same text as fp:bcc84d012ada and leads east into mume:7420413 with no way back; it is probably the same stretch of the jam mapped twice, and the mapper should check whether one of the two should be merged into the place.",
+  "The outside room mume:13495820 'Log Jam in the Anduin River' has the same text as mm:105752 and leads east into mume:7420413 with no way back; it is probably the same stretch of the jam mapped twice, and the mapper should check whether one of the two should be merged into the place.",
   "Every room has unmapped exits north (and mume:7420413 south); where they lead is unknown, and a second look in the game should map them before the jam's outline is drawn.",
   "The jam is made of drifted logs, which I wrote natural; the drawing should show a floor of logs on the water rather than open water or a built bridge.",
   "The path rises and descends over the logs but no step is given a height, so I kept the whole jam on one level."

@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "in-a-natural-cave-730848",
  "space": "space:in-a-natural-cave",
- "bundle_hash": "a926aa7cb5dd",
+ "bundle_hash": "3b3892dd0197",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A troll lair in the hills: from a boulder field one walks west through a wide cave mouth, half blocked by shattered slabs, into a natural cave hung with small stalactites. A hidden stone door south leads to a rough-hewn chamber where the trolls sleep on rotting furs, with a hidden stone block south to their walled treasure cave and a hidden swivelling stone west to a large gloomy cavern whose floor slopes down eastward and whose other door goes up to a ridge above.",
@@ -18,7 +18,7 @@
    "quote": "this cave appears to be a natural one"
   },
   {
-   "key": "fp:a0262bd7a09e",
+   "key": "mm:16176",
    "name": "A Rough-hewn Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -27,7 +27,7 @@
    "quote": "A Rough-hewn Chamber"
   },
   {
-   "key": "fp:90b478e28158",
+   "key": "mm:16177",
    "name": "The Treasure Cave",
    "setting": "under_rock",
    "made": "hewn",
@@ -36,7 +36,7 @@
    "quote": "Cold stone walls close in around you"
   },
   {
-   "key": "fp:c0731b5a7c75",
+   "key": "mm:16178",
    "name": "A Large and Gloomy Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -62,7 +62,7 @@
    "what": "a wide cave mouth in the cliff face, half blocked by shattered slabs"
   },
   {
-   "room": "fp:c0731b5a7c75",
+   "room": "mm:16178",
    "exit": "up",
    "to": "Climbing along a Ridge",
    "what": "a door up to the open ridge above the hills"

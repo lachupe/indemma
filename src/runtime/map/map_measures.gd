@@ -87,7 +87,7 @@ static func measure(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOver
 	sections["dead"] = dead if dead != null else []
 	# The hand's space entries asking for a rules' space found.json does not hold: reported, not computed (TODO 2.22).
 	var unheld: Array[String] = []
-	if overlay != null and not str(FoundLayer.check(overlay.found, catalogue)["state"]) in ["missing", "other map"]:
+	if overlay != null and str(FoundLayer.check(overlay.found)["state"]) != "missing":
 		unheld = SpaceRulesLoad.unheld_entries(overlay, SpaceRulesLoad.from_found(overlay.found, catalogue))
 	var census: Array[Dictionary] = spaces_census(layout, space_area)
 	for key: Variant in sections.keys():

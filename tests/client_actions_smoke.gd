@@ -48,6 +48,7 @@ func run() -> void:
 	await acceptance_gag_and_zone()
 	acceptance_loop_bound()
 	rules()
+	built_once()
 	migration()
 	if not failed:
 		print("PASS: actions, gags and output zones")
@@ -218,6 +219,41 @@ func rules() -> void:
 	check(not made.core.actions.has("^You are thirsty.") and not made.core.actions.has(">noise"), "#unaction and #ungag take them away")
 	typed(made, "#action ^You are hungry.")
 	check(not notes.is_empty() and notes[0].contains("wants"), "an action without = is refused: %s" % [notes])
+
+## PERF.49: the effective actions are built once per change of the rules, never per line (the user, 2026-12-04: "Player
+## keypresses MUST be processed instantly"); an edit is heard at once on the next line. The time per line is printed, a
+## warning only.
+func built_once() -> void:
+	var made: CommandEngine = engine()
+	for at: int in 50:
+		typed(made, "#action >a%d ^Zorg%d $1 arrives.={#var x=$1}" % [at, at])
+		typed(made, "#gag >g%d Qux%d *" % [at, at])
+	made.hear("A rat arrives.")
+	var before: int = made.actions_builds
+	var started: int = Time.get_ticks_usec()
+	for at: int in 1000:
+		made.gags_entry(log_line("A large rat number %d arrives from the north." % at))
+		made.hear("A large rat number %d arrives from the north." % at)
+	var per_line: float = float(Time.get_ticks_usec() - started) / 1000.0
+	check(made.actions_builds == before, "1000 lines with no edit build the actions no more: %d builds" % [made.actions_builds - before])
+	print("PERF.49: gag_of()+hear() with 100 actions: %.1f us a line (warn only)" % per_line)
+	sent.clear()
+	typed(made, "#action >new ^A wolf howls.=hide")
+	made.hear("A wolf howls.")
+	check(sent == ["hide"] and made.actions_builds == before + 1, "a new action is heard on the very next line, one build: %s" % [sent])
+	typed(made, "#action -new")
+	sent.clear()
+	made.hear("A wolf howls.")
+	check(sent.is_empty(), "switched off, it is not heard on the next line")
+	check(not made.gags_entry(log_line("Quux the dog barks.")), "no Gag for the line yet")
+	typed(made, "#gag >dog Quux the dog")
+	check(made.gags_entry(log_line("Quux the dog barks.")), "a new Gag gags the next Log line")
+	made.character = InputProfile.new("Bn")
+	check(made.gags_entry(log_line("Quux the dog barks.")), "a Character profile laid keeps the Core's Gag")
+	var quiet: Dictionary = InputProfile.parse_gag(">-dog Quux the dog")
+	made.character.actions[InputProfile.action_key(quiet)] = quiet
+	made.rules_edited()
+	check(not made.gags_entry(log_line("Quux the dog barks.")), "an edit written into a profile directly is seen after rules_edited()")
 
 func migration() -> void:
 	var folder: String = ROOT.path_join("migrate")

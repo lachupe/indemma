@@ -76,7 +76,8 @@ class ReleaseDryRun(unittest.TestCase):
         for number, (_, argv) in zip((2, 2, 3, 4), made):
             self.assertIn(argv, [after(words, argv[0]) for words in self.every[number] if argv[0] in words])
         # O1 (Fable's order): the people of every room are written before any Godot step, into the scratch folder the bake reads them from
-        self.assertEqual(made[1][1][:4], ["python3", "-m", "bake.folk", "write"])
+        self.assertEqual(made[1][1][:3], ["python3", "-m", "bake.transform_people"])
+        self.assertEqual(made[0][1][:2], ["python3", "tools/transform_facts.py"], "the reading facts on the piece store (ADR 0256)")
         self.assertIn("--out=%s" % recipe.people_file(work), made[1][1])
         # O1 slice 2: both Godot steps read that record (PlacePeople's --people), never the committed copy or a culture of their own
         self.assertIn("--people=%s" % recipe.people_file(work), made[2][1])

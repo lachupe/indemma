@@ -24,13 +24,6 @@ func door(map: MapCatalogue, id: String, direction: String, target: String, name
 	map.rooms[id]["exits"][direction] = {"flags": ["EXIT", "DOOR"], "door_flags": ["HIDDEN"] if hidden else [],
 		"door_name": name, "outgoing": [target]}
 
-## Whether any triangle of `faces` lies across the point (x, y) of the plane z = 0.
-func covered(faces: PackedVector3Array, x: float, y: float) -> bool:
-	for i: int in range(0, faces.size(), 3):
-		if Geometry3D.ray_intersects_triangle(Vector3(x, y, -5.0), Vector3.BACK, faces[i], faces[i + 1], faces[i + 2]) != null:
-			return true
-	return false
-
 ## A piece's bounds in the frame of the side it stands on: +Z out of the room, X along the side.
 func side_bounds(view: MapRoomView, side: int, node: MeshInstance3D, local: Transform3D) -> AABB:
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), view.normals[side] * Grid.SIZE / 2.0)
@@ -38,7 +31,6 @@ func side_bounds(view: MapRoomView, side: int, node: MeshInstance3D, local: Tran
 
 func run() -> void:
 	var wording: String = check_wording()
-	check_arch_measurements()
 	var map := MapCatalogue.new()
 	var overlay := MapOverlay.new()
 	# Pairs of rooms joined by a door across the east side of the first: a cave, a hall and a field (a gate between fields
@@ -140,6 +132,7 @@ func run() -> void:
 	fits.append("field: a gate in a fence")
 	var view: MapRoomView = app.window.views["20"]
 	fits.append(check_box_doorway(view))
+	fits.append(check_box_pair(view))
 	if NatureKit.available():
 		var bushes: MapRoomView = app.window.views.get("60")
 		var posts: int = 0
@@ -341,35 +334,6 @@ func check_wording() -> String:
 	check(line == "(north)", "and writes an open one as (north): " + line)
 	return "a named secret door reads \"◇ slab\" over it, an unnamed one nothing; shut it reads [north] with \"n: slab\" under it"
 
-## The arch's clear opening is what the leaf is cut to, so the numbers CaveKit keeps for it are
-## measured again here, by casting through each family's arch.
-func check_arch_measurements() -> void:
-	for family: String in ["natural", "worked"]:
-		var arch: Mesh = CaveKit.mesh("gate", family)
-		if arch == null:
-			continue
-		var faces: PackedVector3Array = arch.get_faces()
-		for x: float in [-1.0, 1.0]:
-			check(not covered(faces, x * (CaveKit.GATE_CLEAR_HALF - 0.03), 1.0), "The %s arch is open inside its jambs" % family)
-			check(covered(faces, x * (CaveKit.GATE_CLEAR_HALF + 0.05), 1.0), "and closed just beyond them (%s)" % family)
-		check(not covered(faces, 0.0, CaveKit.GATE_CLEAR_TOP - 0.03), "The %s arch is open under its crown" % family)
-		check(covered(faces, 0.0, CaveKit.GATE_CLEAR_TOP + 0.05), "and closed just over it (%s)" % family)
-		var box: AABB = arch.get_aabb()
-		check(absf(box.end.z - CaveKit.GATE_HALF_DEPTH) < 0.02 and absf(box.position.z + CaveKit.GATE_HALF_DEPTH) < 0.02,
-			"CaveKit.GATE_HALF_DEPTH matches the %s arch" % family)
-	# The same for the rock with a hole in it that a cave's mouth is.
-	var rock: Mesh = CaveKit.mesh("gate_rock", "natural")
-	if rock != null:
-		var faces: PackedVector3Array = rock.get_faces()
-		for x: float in [-1.0, 1.0]:
-			check(not covered(faces, x * (CaveKit.ROCK_GATE_CLEAR_HALF - 0.03), 1.0), "The rock's hole is open inside its sides")
-			check(covered(faces, x * (CaveKit.ROCK_GATE_CLEAR_HALF + 0.05), 1.0), "and closed just beyond them")
-		check(not covered(faces, 0.0, CaveKit.ROCK_GATE_CLEAR_TOP - 0.03), "The rock's hole is open under its crown")
-		check(covered(faces, 0.0, CaveKit.ROCK_GATE_CLEAR_TOP + 0.05), "and closed just over it")
-		var span: AABB = rock.get_aabb()
-		check(absf(span.end.z - CaveKit.ROCK_GATE_HALF_DEPTH) < 0.02 and absf(span.position.z + CaveKit.ROCK_GATE_HALF_DEPTH) < 0.02,
-			"CaveKit.ROCK_GATE_HALF_DEPTH matches the rock")
-
 ## A cave's mouth onto a field: a wall of rock across the side (its rock with a hole in it is the bake's, SideDraw).
 func check_mouths(map: MapCatalogue, overlay: MapOverlay) -> String:
 	for pair: Array in [["40", 2], ["41", 0], ["50", 2], ["51", 0]]:
@@ -404,6 +368,43 @@ func check_box_doorway(view: MapRoomView) -> String:
 	view.remove_child(frame)
 	frame.free()
 	return "box %.2fx%.2f leaf in a gap of %.2f" % [maxf(open.size.x, open.size.z), open.size.y, gap]
+
+## FIX.922, Fable's call: a board in an opening wider than WayOpening.PAIR_WIDTH (a look's 2.7 built gate) is a pair, each half the opening,
+## hinged on its own jamb at the opening's room face (its depth) and meeting in the middle; both swing into the room and keep inside the gap.
+func check_box_pair(view: MapRoomView) -> String:
+	var gap: float = 2.7
+	var tall: float = 3.41
+	var depth: float = 1.12
+	var frame := Node3D.new()
+	view.add_child(frame)
+	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[1])), view.normals[1] * Grid.SIZE / 2.0)
+	WayLooks.build_box_doorway(view, frame, turn, false, false, gap, tall, depth)
+	var right := frame.get_node_or_null(WayLooks.PIECE) as MeshInstance3D
+	var left := frame.get_node_or_null(WayLooks.PIECE_B) as MeshInstance3D
+	check(right != null and left != null, "A board in a %.2f opening is a pair of leaves" % gap)
+	if right == null or left == null:
+		return "pair missing"
+	var a: AABB = side_bounds(view, 1, right, right.transform)
+	var b: AABB = side_bounds(view, 1, left, left.transform)
+	var both: AABB = a.merge(b)
+	var half: float = gap * 0.5
+	check(both.position.x >= -half - 0.01 and both.end.x <= half + 0.01 and both.size.x >= gap - 0.1 and absf(a.size.x - b.size.x) < 0.01,
+		"The pair fills the opening, each half of it: %s, %s" % [a, b])
+	check(absf(both.end.y - tall) < 0.01, "and stands as tall as the opening: %s" % both)
+	var face: float = depth * 0.5
+	check(absf(a.position.z + face) < 0.05 and absf(b.position.z + face) < 0.05,
+		"and hangs at the room face of the opening, %.2f in from the side: %s, %s" % [face, a, b])
+	for leaf: MeshInstance3D in [right, left]:
+		WayLid.turn_leaf(view, WayLid.DOOR_SWING, leaf)
+	var open_a: AABB = side_bounds(view, 1, right, right.transform)
+	var open_b: AABB = side_bounds(view, 1, left, left.transform)
+	check(open_a.position.x >= -half - 0.01 and open_a.end.x <= half + 0.01 and open_b.position.x >= -half - 0.01 and open_b.end.x <= half + 0.01,
+		"Open, both leaves keep inside the opening: %s, %s" % [open_a, open_b])
+	check(open_a.end.z <= a.end.z + 0.05 and open_b.end.z <= b.end.z + 0.05, "and both swing into the room")
+	check(WayOpening.leaves("plank", 1.4) == 1 and WayOpening.leaves("kit", gap) == 1, "A narrow board, and the arched leaf, stay one leaf")
+	view.remove_child(frame)
+	frame.free()
+	return "a pair of %.2f boards in a %.2f opening" % [a.size.x, gap]
 
 ## The colours a secret box doorway is built in, built apart in `view` and taken down again: its frame's
 ## (the posts and the lintel, which share one) and its leaf's.

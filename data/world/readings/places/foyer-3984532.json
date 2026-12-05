@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "foyer-3984532",
  "space": "space:foyer",
- "bundle_hash": "f83cf907a77b",
+ "bundle_hash": "4249c148143e",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A dwarven home cut into one of the chalk hills on the road to the Grey Havens, behind a hidden door off a hill trail. A guarded marble foyer hung with tapestries of dwarven heroes leads south to a crystal room where daylight filters through a crystal formation onto a spring and its basin, and from there down to Glimli's private bedchamber.",
@@ -27,7 +27,7 @@
    "quote": "took advantage of a crystal formation in the hill"
   },
   {
-   "key": "fp:840e4e0ba537",
+   "key": "mm:19823",
    "name": "Glimli's Private Room",
    "setting": "under_rock",
    "made": "hewn",
@@ -38,7 +38,7 @@
  ],
  "ways": [
   {
-   "from": "fp:840e4e0ba537",
+   "from": "mm:19823",
    "exit": "up",
    "to": "mume:241808",
    "run": "over",

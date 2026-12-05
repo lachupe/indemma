@@ -260,8 +260,8 @@
              "release": [{"room": "mume:9991446", "why": "Durin's Tower (38004) stands in the world, on the Silvertine's summit in the baked land (377,-159), entered from Moria by the Endless Stair's top under it (the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\"); docs/durins-chimney-and-tower.md"},
                          {"room": "mume:1829749", "why": "Upon the Peak of Zirakzigil (38005), the snow plain north of the tower, in the world at (377,-158) with it (the user, 2026-10-09: \"We need some background rendering, when on top of the tower. Mountain peaks. May be that room should be simply rendered outside?\")"},
                          {"room": "mume:15108006", "why": "Above the Clouds (38008), the fall north of the peak: with the peak, in the world (a deathtrap, not drawn)"},
-                         {"room": "fp:1936006956f5", "why": "Above the Clouds (38006), the fall east of the peak: with the peak"},
-                         {"room": "fp:498c66f939ab", "why": "Above the Clouds (38007), the fall west of the peak: with the peak"}],
+                         {"room": "mm:38006", "why": "Above the Clouds (38006), the fall east of the peak: with the peak"},
+                         {"room": "mm:38007", "why": "Above the Clouds (38007), the fall west of the peak: with the peak"}],
              "moves": [{"from": "mume:7824588", "exit": "n", "to": "mume:13213970", "by": [0, -1, -1],
                         "why": "The Chasm of Moria under Durin's Bridge, not north of it: the bridge's north and south sides both drop into it (a room under a bridge is drawn under the deck); the user, 2026-10-02: kept"},
                        {"from": "mume:13274441", "exit": "s", "to": "mume:13952844", "by": [0, 0, -1],
@@ -508,21 +508,21 @@
    "kind": "local_space",
    "step": 2.3,
    "edges": {
-    "all": "The area is the client's own space cave:mume:11747211, whole: its rooms are named (the found layer's list of 2026-10-07), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), so no room is left behind in the space and none leaves another. The way in as the client anchors it: east from Bottom of a Waterfall (mume:7920746) into the Icy Blackness (fp:fbd8a94148f3), said outright in place.anchor; the found layer notes two more openings to the open sky. That way is a way OUT only (8162 has its exit west, 8210 none east: \"no hope of returning to the east\"), so the space is ENTERED down from A Small Depression (mume:8433269, 8224) into A Crumbling Shaft (mume:13186082, 8132), the hand's anchor in spaces.json, said outright in place.entered: no cave mouth at the waterfall (the user, 2026-10-21: \"8210 Remove the instance entrance, its a one way out\"). The rooms keep the places they have from place.anchor."
+    "all": "The area is the client's own space cave:mume:11747211, whole: its rooms are named (the found layer's list of 2026-10-07), none is found by a traversal (stop.max_hops 0, no anchor of the matcher's), so no room is left behind in the space and none leaves another. The way in as the client anchors it: east from Bottom of a Waterfall (mume:7920746) into the Icy Blackness (mm:8162), said outright in place.anchor; the found layer notes two more openings to the open sky. That way is a way OUT only (8162 has its exit west, 8210 none east: \"no hope of returning to the east\"), so the space is ENTERED down from A Small Depression (mume:8433269, 8224) into A Crumbling Shaft (mume:13186082, 8132), the hand's anchor in spaces.json, said outright in place.entered: no cave mouth at the waterfall (the user, 2026-10-21: \"8210 Remove the instance entrance, its a one way out\"). The rooms keep the places they have from place.anchor."
    },
    "anchors": [],
    "checks": [],
    "entries": [],
    "stop": {"max_hops": 0},
    "rooms": ["mume:13186082", "mume:3071024", "mume:14519104", "mume:201242", "mume:9084288", "mume:5374711", "mume:5905677", "mume:4293754",
-             "mume:7855578", "mume:3437136", "mume:15581701", "mume:7650017", "fp:b420b7c7afca", "fp:19928da367ca", "mume:13206174", "mume:16402488",
-             "mume:12554521", "mume:6341363", "mume:16705680", "mume:12240948", "mume:12110244", "mume:12343186", "mume:9763418", "fp:d9b506e3af58",
-             "fp:9b541d6d4a57", "mume:11511820", "mume:12630047", "mume:7131583", "fp:fbd8a94148f3", "fp:950fc5bb35b0", "mume:13100919", "mume:11747211"],
-   "place": {"space": "space:sloping-corridor", "rooms": "found", "anchor": {"room": "mume:7920746", "exit": "e", "to": "fp:fbd8a94148f3"}, "entered": {"room": "mume:8433269", "exit": "d", "to": "mume:13186082"}, "name": "Sloping Corridor", "pieces": "beside", "lines": "none",
+             "mume:7855578", "mume:3437136", "mume:15581701", "mume:7650017", "mm:8145", "mm:8146", "mume:13206174", "mume:16402488",
+             "mume:12554521", "mume:6341363", "mume:16705680", "mume:12240948", "mume:12110244", "mume:12343186", "mume:9763418", "mm:8156",
+             "mm:8157", "mume:11511820", "mume:12630047", "mume:7131583", "mm:8162", "mm:8163", "mume:13100919", "mume:11747211"],
+   "place": {"space": "space:sloping-corridor", "rooms": "found", "anchor": {"room": "mume:7920746", "exit": "e", "to": "mm:8162"}, "entered": {"room": "mume:8433269", "exit": "d", "to": "mume:13186082"}, "name": "Sloping Corridor", "pieces": "beside", "lines": "none",
              "runs": [
               {"from": "mume:13186082", "exit": "d", "to": "mume:3071024", "why": "stated: This is a sharply-slanted shaft whose floor"},
               {"from": "mume:7650017", "exit": "u", "to": "mume:15581701", "bearing": "n", "why": "stated: slowly bending here to the south"},
-              {"from": "fp:950fc5bb35b0", "exit": "u", "to": "mume:12343186", "bearing": "e", "why": "stated: far above and to the east"}
+              {"from": "mm:8163", "exit": "u", "to": "mume:12343186", "bearing": "e", "why": "stated: far above and to the east"}
              ]}
   },
   {
