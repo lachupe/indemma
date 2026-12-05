@@ -46,8 +46,9 @@ def _sha(*chunks):
 
 
 def _value(v):
-    from bake.surface_resume import _pickled
-    return _pickled(v)
+    """A value's bytes for a stamp: its pickle (the same object built the same way is the same bytes; two pickles that differ only cost a
+    build again, never a wrong read back)."""
+    return pickle.dumps(v, protocol=4)
 
 
 class Reach:
@@ -77,10 +78,17 @@ class Reach:
                 self._rec[i] = "none"
         return self._rec[i]
 
+    def begin(self):
+        """Forget the hashes: a kind's stamps are made at once, after the steps that move plates and rooms (terraces, beds, pads, bridges)."""
+        self._plate = {}
+        self._rec = {}
+
     def plate(self, plates, i):
-        """The hash of plate `i` as it stands now (after the post steps: terraces, beds, pads, bridges), "none" for none."""
-        p = plates.get(i)
-        return "none" if p is None else _sha(_value(p))
+        """The hash of plate `i` as it stands now, "none" for none (kept until begin())."""
+        if i not in self._plate:
+            p = plates.get(i)
+            self._plate[i] = "none" if p is None else _sha(_value(p))
+        return self._plate[i]
 
     def ids_in(self, rect, margin):
         """Every room, bridge and deathtrap whose cells (C.all_index's buckets) meet the rect (west, south, width, height in cells) grown

@@ -33,8 +33,13 @@ tile size (Fable's measurements, the knowledge base's bake-model study FABLE-TIL
   `bake/surface_bake.py put_land_blocks()` and put only when their bytes change: the readers after the tiles wake on the blocks whose
   land moved by a step of the grid. Until the height grid's own owner lands (`bake/solver.py on_grid`), `surface_bake.on_grid()` is its
   stand-in.
+- Every object the surface is built from is a piece keyed by its identity, never by its place in a list: a room's plate and its side
+  cuts by the room id, a corridor by its exit pair, a lip line by "ridge/room" (bake/constraint_pieces.py), each stamped with the hash of
+  what its builder reads within a stated reach (a recorded-read test fails a read outside it). A plate's tie-break between two rooms is
+  the room id, not its place in the specs list (a removal renumbered every later plate and re-solved nearly every tile).
+- The land blocks are blended block by block from the tiles over them; a block whose tiles' inputs hashes are unchanged is read back.
 - The long land stays a step of its own (the base land, the mountains' field, the explicit ridges and courses with their own ids), not a
-  wider tile. Making it per change (mountain blocks) and the constraint objects per change are the next slices.
+  wider tile. Making it per change (mountain blocks) is the next brief.
 
 ## Why
 Smaller tiles cut the blast radius of an edit (a one-room edit stops at a 16-cell window instead of 26) at no measurable cost in the
@@ -45,7 +50,7 @@ blocks make "no change" exact ("same holding given threshold and deviations marg
 - Every tile piece's bytes change once (VERSION surface-6); the land between the rooms moves by up to a few tenths of a unit in a few
   places (pictures for the user's look before landing). Plates and corridors do not move.
 - About three times as many tiles; each smaller. Seconds and the proof: PC-TILES in the bake-model study.
-- Open: constraint objects as pieces per change; mountain blocks; the height grid's owner (bake/solver.py) replaces the local on_grid().
+- Open: mountain blocks; the height grid's owner (bake/solver.py) replaces the local on_grid().
 
 ## Alternatives considered
 Tiles of 4 cells (9 times their core in overlap, measured worse); a brick layout (keeps the straight row lines, gains nothing measured);

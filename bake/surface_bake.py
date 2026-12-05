@@ -124,11 +124,13 @@ def _cut_chunk(ids):
     return [room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index) for i in ids]
 
 
-def by_piece(pieces, kind, keys, stamp_of, build):
+def by_piece(pieces, kind, keys, stamp_of, build, reach=None):
     """[object a key] in the order of `keys`: an object whose stamp (constraint_pieces.Reach) equals its piece's is read back, the others are
     built by `build(keys)` (a list in the same order) and put. Without pieces every object is built (the same objects)."""
     if pieces is None:
         return build(keys)
+    if reach is not None:
+        reach.begin()                       # (the plates as they stand now)
     stamps = {k: stamp_of(k) for k in keys}
     skey = {k: k if isinstance(k, str) else "/".join(k) for k in keys}
     got = constraint_pieces.take(pieces, kind, {skey[k]: stamps[k] for k in keys})
@@ -241,7 +243,7 @@ def lip_memo(pieces, reach):
         if len(by_id) != len(lines):
             return build(lines)                  # (two lines of one id: no key to keep them by)
         return by_piece(pieces, constraint_pieces.LIP, list(by_id), lambda k: reach.lip_stamp(by_id[k], reach.C.plate_by_id),
-                        lambda keys: build([by_id[k] for k in keys]))
+                        lambda keys: build([by_id[k] for k in keys]), reach)
     return memo
 
 
@@ -285,7 +287,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     t = time.time()
     ids = sorted(rooms, key=int)
     reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface_bake")) if pieces is not None else None
-    plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers))
+    plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
     C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)        # (water_held: every room a hand states, fine_stage)
@@ -324,7 +326,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     items = sorted(pairs.items(), key=lambda kv: (int(kv[0][0]), int(kv[0][1])))
     info_of = dict(items)
     recs = [r for r in by_piece(pieces, constraint_pieces.CORRIDOR, [k for k, _ in items], lambda k: reach.corridor_stamp(k, info_of[k], C.plate_by_id),
-                                lambda keys: pmap(_corridor_chunk, [(k, info_of[k]) for k in keys], workers)) if r is not None]
+                                lambda keys: pmap(_corridor_chunk, [(k, info_of[k]) for k in keys], workers), reach) if r is not None]
     # FEAT.287 R6: a socket's way in too steep for its walk gets a stair on it (bake/socket_fit.py stairs()); one no stair fits fails the gem
     recs = socket_fit.stairs(C.sockets, pairs, recs, lambda key, info: corridor(key, info, C.plate_by_id, None))
     # a gem that failed there keeps the place's old drawing (socket_fit.FAILED_KEEPS_OLD): its bed out again, its rooms' corridors laid again
@@ -343,7 +345,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     laps.lap("corridors")
     # cuts
     t = time.time()
-    side_cuts = by_piece(pieces, constraint_pieces.CUTS, ids, lambda i: reach.cuts_stamp(rooms[i], C.plate_by_id), lambda keys: pmap(_cut_chunk, keys, workers))
+    side_cuts = by_piece(pieces, constraint_pieces.CUTS, ids, lambda i: reach.cuts_stamp(rooms[i], C.plate_by_id), lambda keys: pmap(_cut_chunk, keys, workers), reach)
     cuts = [c for room in side_cuts for c in room]
     timing["cuts: side cuts"] = round(time.time() - t, 1)
     laps.lap("cuts: side cuts")
@@ -490,7 +492,7 @@ def on_grid(h):
     of the grid is no change ("same holding given threshold and deviations margin"). TODO(feat/pc-grid): bake/solver.py on_grid() once it
     lands, the one owner of the grid; this is its local stand-in."""
     g = np.float32(LAND_GRID)
-    return np.rint(h.astype(np.float32) * g) / g          # (exact in float32: the grid's step is a power of two)
+    return np.rint(h.astype(np.float32) * g) / g + np.float32(0.0)     # (exact in float32: the step is a power of two; + 0 makes -0 a 0)
 
 
 def land_block_key(by, bx):
