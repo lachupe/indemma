@@ -224,7 +224,7 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
 SIDE_BLOCK = 128
 
 
-def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs=None):
+def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs=None, pieces=None):
     """The bank rule (bank_rule.settle()) with the plain hand courses' raise falling gently, then cut() beside their water, both off the land
     near_rooms() of every room (the surface `inputs`' room_cells, a space's rooms too) and of the `plates` (surface.json, their middles
     `c`): the planes stage's last change to the land beside water. Returns
@@ -234,7 +234,7 @@ def settle_courses(bank_rule, land, final, sheet, held, doc, plates, box, inputs
     from bake.hand import read_hand_rivers
     plain = {c["id"] for c in read_hand_rivers() if not c.get("canyon")}       # (a canyon keeps its walls; a gorge's or a step's course is no hand course)
     courses = [r for r in doc["reaches"] if r.get("kind") == "course" and r.get("course") in plain]
-    report = bank_rule.settle(land, final, sheet, held, gentle=[int(r["id"]) for r in courses], away=~keep)
+    report = bank_rule.settle(land, final, sheet, held, gentle=[int(r["id"]) for r in courses], away=~keep, pieces=pieces)
     report["valley_cut"] = cut(land, final, sheet, held | keep, [int(r["id"]) for r in courses], [r["bbox"] for r in courses if r.get("bbox")])
     return report
 
