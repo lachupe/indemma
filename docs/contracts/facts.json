@@ -124,7 +124,7 @@
    "id": "room.sky",
    "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
    "stage": "2 found layer",
-   "owner": "bake/rooms/room_sky.gd:sky_of",
+   "owner": "bake/rooms/sky_rule.gd:sky",
    "record": "data/overlays/found.json#skies",
    "readers": [
     "bake/coarse_bodies.py",
@@ -211,7 +211,7 @@
    "forbid": [],
    "guards": [],
    "drawn_check": "",
-   "ticket": "FIX.800 step 5 (three meanings: RoomSky.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)",
+   "ticket": "FIX.800 step 5 (three meanings: SkyRule.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)",
    "state": "open"
   },
   {
