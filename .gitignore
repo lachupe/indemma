@@ -65,6 +65,7 @@ data/mapedit_requests/
 /data/world/faces.bin
 /data/world/found_land.json
 /data/world/frame_land.bin
+/data/world/front_stairs.var
 /data/world/ground.bin
 /data/world/height.bin
 /data/world/height_fine.bin
