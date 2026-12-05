@@ -213,7 +213,7 @@ def tile_job(job):
     else:
         h = unblade(h, hard | cor | (ssw > 0) | araise)
     h = np.where(hard, pvalue, h)
-    land_mask.write(h, np.clip(h, ctarget - 0.05, ctarget + 0.05), cor, keep=cor)       # the contract says 0.1 between the modes, and float16 takes a step more
+    land_mask.write(h, np.where(cor, np.clip(h, ctarget - 0.05, ctarget + 0.05), h), cor, keep=cor)       # the contract says 0.1 between the modes, and float16 takes a step more
     stats["seconds"] = round(time.time() - t_start, 2)
     h = h.astype(np.float32)
     if cache_file:

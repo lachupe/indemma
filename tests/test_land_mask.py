@@ -106,6 +106,17 @@ class Write(unittest.TestCase):
         self.assertEqual(stats["held"], new_spikes(land, h)[0] + new_spikes(land, h)[1])
         self.assertEqual(new_spikes(land, h), (0, 0))
 
+    def test_a_point_without_a_new_height_keeps_its_own(self):
+        land = steep_land()
+        mask = np.zeros(land.shape, bool)
+        mask[10:20, 10:20] = True
+        mask[15, 15] = False                         # a hole clean() closes, where the pass worked out nothing
+        new = np.where(mask, land - 0.3, np.nan)
+        h = land.copy()
+        lm.write(h, new, mask)
+        self.assertTrue(np.isfinite(h).all())
+        self.assertEqual(h[15, 15], land[15, 15])
+
     def test_bounds_hold(self):
         land = steep_land()
         mask = lm.clean(ragged_mask(land.shape, 4))

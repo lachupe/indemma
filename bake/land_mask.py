@@ -54,10 +54,8 @@ def write(h, new, mask=None, win=None, keep=None, floor=None, ceiling=None):
     rows, cols = h.shape
     j0, j1, i0, i1 = win if win is not None else (0, rows, 0, cols)
     new = np.asarray(new, h.dtype)
-    if mask is None:
-        m = np.ones(new.shape, bool)
-    else:
-        m = clean(mask, keep)
+    m = np.ones(new.shape, bool) if mask is None else clean(mask, keep)
+    m &= np.isfinite(new)                   # (a point joined by clean() where the pass worked out no height keeps its own)
     J0, J1, I0, I1 = max(j0 - 1, 0), min(j1 + 1, rows), max(i0 - 1, 0), min(i1 + 1, cols)
     before = h[J0:J1, I0:I1].copy()
     block = h[j0:j1, i0:i1]
