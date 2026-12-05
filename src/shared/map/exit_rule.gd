@@ -22,6 +22,8 @@ const EXIT: String = "EXIT"
 const NO_EXIT: String = "NO_EXIT"
 ## MMapper's mismatch hint: the way is not in MUME's exits line. Still an exit.
 const NO_MATCH: String = "NO_MATCH"
+## The opposite of each of the six ways: the way back of an exit (far()).
+const BACK: Dictionary = {"north": "south", "south": "north", "east": "west", "west": "east", "up": "down", "down": "up"}
 
 ## Whether an exit with these flags, as the map file writes them, is an exit.
 static func is_exit(raw_flags: Array) -> bool:
@@ -57,3 +59,17 @@ static func targets(entry: Dictionary, rooms: Dictionary) -> Array[String]:
 static func of_room(rooms: Dictionary, id: String, direction: String) -> Array[String]:
 	var exits: Dictionary = (rooms[id] as Dictionary).get("exits", {})
 	return targets(exits.get(direction, {}), rooms)
+
+## The one room exit `entry` of room `id` by `direction` leads to, of its targets (targets(), in the file's order): the first whose exit
+## the opposite way leads back to `id` (its mirror), else the first (FIX.926: an exit to several rooms paired on its first target, 12 of
+## the map's 62 such exits had their way back in another: 6919 up -> [6923, 119854], 119854 down -> 6919). "" where it leads to no room.
+## `rooms` a catalogue's or a layout's rooms, read for the ways back. RoomWays.far_end() asks it of the catalogue's exits.
+static func far(entry: Dictionary, id: String, direction: String, rooms: Dictionary) -> String:
+	var found: Array[String] = targets(entry, rooms)
+	if found.size() > 1:
+		var back: String = str(BACK.get(direction, ""))
+		for target: String in found:
+			var way: Dictionary = ((rooms[target] as Dictionary).get("exits", {}) as Dictionary).get(back, {})
+			if not back.is_empty() and id in targets(way, rooms):
+				return target
+	return found[0] if not found.is_empty() else ""

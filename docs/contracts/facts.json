@@ -532,6 +532,57 @@
    "state": "settled"
   },
   {
+   "id": "edge.portal_faces",
+   "sees": "which faces give a side its way into a place (its Portal and passage `into-space`): only the edge's own faces' exits. A one-face record (bent or loop: the far room's face across is another exit's) takes its own face's Portal alone; EdgeRules.portal_way() looks across to the far room's Portal only where that face's exit leads back (or it has none). FIX.924: 43 bent records held face b's Portal (25 drawn) and portal_way() drew 8 more as ways in; 7487 east and 7488 south, moor to moor, drew Rivendell's way in (MAPEDIT.1363)",
+   "stage": "4 edges",
+   "owner": "src/shared/rooms/edge_ways.gd:_portal",
+   "record": "data/world/edges.json.gz#edges",
+   "readers": [
+    "src/shared/rooms/edge_rules.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py MapEdges.test_a_one_face_record_takes_no_portal_of_another_face() (on the shipped data/world/edges.json.gz: no record with b empty holds face b's Portal; skipped NEEDS BAKE while 7488:south| still does)",
+   "ticket": "FIX.924",
+   "state": "settled"
+  },
+  {
+   "id": "exit.far",
+   "sees": "the one room an exit of the map pairs with: of its targets (in the file's order), the first whose exit the opposite way leads back, else the first (FIX.926: 12 of the map's 62 exits with several targets had their way back in another; 6919 up -> [6923, 119854] paired with Dark Dip 6923 and left 119854 down bent). The edge step pairs a face on it (EdgeWays._faces()/_pairs() through RoomWays.far_end())",
+   "stage": "shared rule",
+   "owner": "src/shared/map/exit_rule.gd:far",
+   "record": "",
+   "readers": [
+    "src/shared/map/room_ways.gd",
+    "src/shared/rooms/edge_ways.gd"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/exit_rule.py",
+     "of": "src/shared/map/exit_rule.gd",
+     "parity": "tests/test_exit_rule.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "(of_room|ExitRule\\.targets|exit_rule\\.targets)\\([^)]*\\)\\[0\\]",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.926 (the first of an exit's targets taken as the room it leads to; ask ExitRule.far() / RoomWays.far_end() / exit_rule.far())"
+    }
+   ],
+   "guards": [
+    "tests/exit_rule_smoke.gd",
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py MapEdges.test_the_baked_edges_pair_an_exit_with_the_room_leading_back() (on the shipped data/world/edges.json.gz and map: every exit with several targets is drawn with exit_rule.far()'s room; skipped NEEDS BAKE while 6919 up still pairs with 6923)",
+   "ticket": "FIX.926",
+   "state": "settled"
+  },
+  {
    "id": "exit.record",
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",

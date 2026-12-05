@@ -706,7 +706,7 @@ func space_keys(link: OfflineLink) -> void:
 	check(link.sent.size() == before + 1 and link.sent.back() == "flee", "let go, a tap of Space flees: %s" % str(link.sent.slice(before)))
 	# Held, with a click on the room to the east (room 5, as the walking checks have it).
 	var here: String = app.body_view.body_room
-	var east: String = ExitRule.of_room(app.catalogue.rooms, here, "east")[0]
+	var east: String = RoomWays.far_end(app.catalogue, here, "east")
 	var camera: Camera3D = app.rig.camera
 	before = link.sent.size()
 	await hold(KEY_SPACE, true)

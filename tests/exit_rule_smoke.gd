@@ -46,6 +46,7 @@ func run() -> void:
 			for target: String in ExitRule.of_room(map.rooms, id, direction):
 				targets.append(target)
 			check_eq(targets, row["targets"] as Array, "The rooms %s leads to" % key)
+			check_eq(RoomWays.far_end(map, id, direction), str(row["far"]), "The one room %s pairs with (FIX.926)" % key)
 	seen.sort()
 	var keys: Array = rows.keys()
 	keys.sort()
