@@ -1,13 +1,15 @@
 ---
 id: "PERF.49"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "b14a664bf52d 2026-12-05"
+stage: "shots"
 branch: "perf/49-actions-once"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.49 — CommandEngine: gag_of() and hear() rebuild effective_actions() for every line
