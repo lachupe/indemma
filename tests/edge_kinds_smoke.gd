@@ -178,6 +178,7 @@ func run() -> void:
 	kit_doorways()
 	doorway_owner()
 	baked_kit_facts()
+	elven_arch_owner()
 	town_sides(owner, map, overlay)
 
 	# T11: baked once, read without asking again.
@@ -452,3 +453,30 @@ func baked_kit_facts() -> void:
 				"r8a: %s %s's live record is annotate()'s, kept on the edge" % [id, Grid.SIDES[side]])
 			asked += 1
 	check(asked > 4, "r8a: the made map's sides were asked (%d)" % asked)
+
+
+## r8b: the elven open archway has one decider, the user's rule (DoorLook.elven_open(): the edge's `arch`, EdgeWays.lay_looks()), and the
+## doorway reads it (KitFace.doorway()): for each of the rule's exceptions -- water, words that say the side is open, a wide street, outside
+## a city a way that is no exit's -- no arch stands, neither the open archway nor the kit's arch; where the rule says one, the archway stands.
+func elven_arch_owner() -> void:
+	var elven: Dictionary = {"cause": "building", "family": "worked", "kit": "elven", "look": "", "roofed": true}
+	var street: Dictionary = {"kit": "elven", "family": "worked", "door": false, "mouth": false, "climbs": false, "wide": false, "city": true,
+		"exit_here": true, "rooms": [{"wet": false, "text": "A quiet street of white stone.", "side": "east"}]}
+	var cases: Dictionary = {
+		"in a city": [street, true],
+		"over water": [street.merged({"rooms": [{"wet": true, "text": "A quay.", "side": "east"}]}, true), false],
+		"words say open": [street.merged({"rooms": [{"wet": false, "text": "The terrace is open to the sea to the east.", "side": "east"}]}, true), false],
+		"a wide street": [street.merged({"wide": true}, true), false],
+		"outside a city, no exit": [street.merged({"city": false, "exit_here": false}, true), false],
+		"outside a city, an exit's": [street.merged({"city": false, "exit_here": true}, true), true],
+	}
+	for said: String in cases:
+		var arch: Dictionary = DoorLook.elven_open(cases[said][0])
+		check_eq(not arch.is_empty(), cases[said][1], "r8b: the user's rule (%s): %s" % [said, arch])
+		for kind: String in [EdgeWay.OPEN, EdgeWay.OPENING]:
+			var got: Dictionary = KitFace.doorway({"kind": kind, "kit_a": elven, "kit_b": elven, "side_kit": "elven", "arch": arch})
+			if cases[said][1]:
+				check(str(got.get("piece", "")) == "gate_open" and not str(got.get("file", "")).is_empty(),
+					"r8b: %s (%s): the elven archway stands: %s" % [said, kind, got])
+			else:
+				check_eq([str(got.get("piece", "?")), str(got.get("file", "?"))], ["", ""], "r8b: %s (%s): no arch stands" % [said, kind])

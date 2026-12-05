@@ -380,6 +380,18 @@ Slice r8a (Cities worker, 2026-12-05, wide8/cities-ways): the Fable review's fol
 - Left (ticket-worthy): KitFace.doorway() stands the kit's arch in every open way through an elven kit (S4b B11b) while DoorLook.elven_open() (the
   user's Q3 rule: none over water, where the words say "open to", on a wide street, outside a city only an exit's) decides edge.arch: two rules
   on whether an elven open way has its archway.
+- r8b (same branch): the elven archway has one decider, the user's rule. KitFace.doorway() stands an open way's `gate_open` only where the edge's
+  `arch` is "elven_open" (EdgeWays.lay_looks(): DoorLook.elven_open(), with its exceptions: water, words that say the side is open, a wide
+  street, outside a city a way that is no exit's); elsewhere a kit whose doorway stands open leaves a bare gap (no B11b arch). The edge's arch
+  and its doorway agree by construction (edge_kinds_smoke.gd elven_arch_owner(): each exception, no arch). Look change: elven open ways the
+  rule excludes lose the archway the bake stood there. room_arches.gd's stale open_arch_kit() comment fixed.
+- r8b, not done: gem_fronts.fronted()'s doorway blanking cannot move into doorway() as asked without a stage change. The edge bake (GD,
+  bake_edges.gd) runs before the surface stage; which ways a gem fronts comes from the hand gem rows resolved in Python (socket_bed.resolve():
+  rooms on the map, the piece's gem block) and is undone after the fit check (gem_fronts.after_fit()/restore(), FAILED_KEEPS_OLD), both after
+  the edge bake. Options for a design call: (a) a GD reader of the resolved gem rows in the edge bake (a mirror of resolve(), plus a
+  fit-check flag the edge bake cannot know); (b) doorway() reads a `portal.gem` mark and the Python stage only marks, but then the doorway in
+  the file is stale until a reader asks again (readers decide again); (c) keep gem_fronts as the one post-bake writer, documented as the
+  doorway's second stage (its known copy in wall.wears stays).
 
 ## Decisions
 

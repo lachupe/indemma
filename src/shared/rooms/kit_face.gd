@@ -314,7 +314,7 @@ const WAY_FILES: Dictionary = {"gate": "gate", "gate_open": "gate-open", "gate_r
 ## edge's `doorway`; bake/side_kits.py and the room's own builders (MapRoomView.build_cave_boundary(), WayOpenings via climb_doorway()) read it:
 ##   piece   "gate" a door's arch (the side kit's doorway where it has one), "gate_rock" a cave's mouth onto the open (mouth_piece(): the
 ##           family's arch where it has no rock mouth), "gate_open" an open way in a kit whose doorway stands open (the elven archway,
-##           any open way through such a kit), "" a bare gap: a door that is a piece of the wall (RoomDoors.leaf_family(): wall, furniture or cloth),
+##           where the edge's `arch` is "elven_open": DoorLook.elven_open(), the user's rule; else a bare gap), "" a bare gap: a door that is a piece of the wall (RoomDoors.leaf_family(): wall, furniture or cloth),
 ##           an open way in any other kit, a way the words stand an archway prop in; "client" a door's arch the room builds itself (it
 ##           swaps its own shut and open meshes: WallKitRule.hangs_leaf() false, a MultiMesh piece cannot swap), its file still given here
 ##   file    the piece's file under assets/ without the extension ("wallkits/elven/gate", "cavekit/gate-rock"), "" for none: way_piece()'s
@@ -351,7 +351,12 @@ static func doorway(record: Dictionary) -> Dictionary:
 	elif not door.is_empty() and not wall:
 		piece = "gate"
 	elif bool(open_arch["own"]):
-		piece = "gate_open"
+		# A kit whose doorway stands open (the elven kits): its archway only where the edge's arch is the elven open one (EdgeWays.lay_looks():
+		# DoorLook.elven_open(), the user's rule with its exceptions: none over water, none where the words say the side is open, none on a
+		# wide street, outside a city only an exit's way); elsewhere a bare gap, never the kit's arch by B11b (r8b: every open way through an
+		# elven wall stood it). The edge's `arch` and its doorway agree by construction.
+		if str((record.get("arch", {}) as Dictionary).get("kind", "")) == "elven_open":
+			piece = "gate_open"
 	elif door.is_empty() and not str(arch["file"]).is_empty():
 		# FIX.793 T2, decided here alone (bake/side_kits.py doorless() only reads it, r8a): a way with no leaf through a kit's wall, a road,
 		# water or plain, is the kit's own arch (S4b B11b); an open way whose closure is "stone" (a wall with the way as its opening:
