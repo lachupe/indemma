@@ -165,3 +165,27 @@ class ModelSizes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BakeCallUnderTheStore(unittest.TestCase):
+    """The bake's own call (world_bake --tile-pieces, release.sh under BAKE_STORE_WRAP) hands stage() a Memo over the checkout's store;
+    without the flag none. The store is closed after the call."""
+
+    def test_after_planes_passes_a_memo_only_under_the_store(self):
+        from unittest import mock
+        seen = []
+
+        def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
+            seen.append(memo)
+            return "a\nb\nreport line\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            open(os.path.join(tmp, "sides.json"), "w").close()
+            path = os.path.join(tmp, "pieces.sqlite")
+            with mock.patch.object(sp, "extras", extras), mock.patch.dict(os.environ, {"MUME_BAKE_STORE": path}):
+                lines = []
+                sp.after_planes("map.xml", tmp, tmp, lines.append)
+                sp.after_planes("map.xml", tmp, tmp, lines.append, pieces=True)
+            self.assertIsNone(seen[0])
+            self.assertIsInstance(seen[1], side_keys.Memo)
+            self.assertTrue(os.path.exists(path))
+            self.assertIn("side keys (the store)", lines[1])

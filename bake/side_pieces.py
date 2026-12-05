@@ -1820,11 +1820,12 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
-    the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10."""
+    the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
+    `memo`: a bake.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
     from bake import side_frames as sf
-    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book, memo=memo)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1878,11 +1879,23 @@ def hand_report(book):
                                             "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log, book=None):
+def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
-    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write())."""
-    if os.path.exists(os.path.join(out_dir, "sides.json")):
-        log("  side pieces: " + extras(map_path, out_dir, overlays_dir, book).splitlines()[2])
+    `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
+    --tile-pieces, release.sh under BAKE_STORE_WRAP): each key from the piece store (bake/store.py store_path()) where nothing it reads changed."""
+    if not os.path.exists(os.path.join(out_dir, "sides.json")):
+        return
+    memo = None
+    if pieces:
+        from bake import side_keys
+        from bake.store import Store, store_path
+        memo = side_keys.Memo(Store(store_path()))
+    try:
+        text = extras(map_path, out_dir, overlays_dir, book, memo)
+    finally:
+        if memo is not None:
+            memo.store.close()
+    log("  side pieces: " + text.splitlines()[2] + ("" if memo is None else "\n  side pieces (pieces): " + memo.report_line()))
 
 
 def main(argv=None):

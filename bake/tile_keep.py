@@ -26,7 +26,8 @@ def add_arguments(parser):
     parser.add_argument("--touched-reach", default=None, metavar="FILE", help="the rooms and cell rectangles a layout edit reaches (bake/reach.py, "
                         "release.sh): added to the touched area the surface writes (bake-speed 4a)")
     parser.add_argument("--tile-pieces", default=None, metavar="STAGE", help="FEAT.517: the planes tiles and the paint tiles as pieces in the piece store "
-                        "(bake/tile_pieces.py), steps planes.STAGE and paint.STAGE (STAGE: land or world; world reads planes.land's where it has none)")
+                        "(bake/tile_pieces.py), steps planes.STAGE and paint.STAGE (STAGE: land or world; world reads planes.land's where it has none); "
+                        "and the side pieces' keys (bake/side_keys.py, stage 2's side_pieces.after_planes)")
     parser.add_argument("--incremental-from", default=None, metavar="BAKE", help="the previous bake folder, whose heights.json and water.json the touched area is read from")
 
 
