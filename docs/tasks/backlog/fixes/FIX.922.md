@@ -235,7 +235,7 @@ Slice 5d (2026-12-05, same branch; the world-copy trial of 365e3167c stopped on 
   tests/test_city_ring.py RingKeepsOffABridge.
 - bake/side_pieces.py main() --stamp: a trial stamps the world copy's rows as extras() does (never data/world); the first re-run measured
   unstamped rows.
-- Trial (edge step re-run, main's coarse marks, side stage with --stamp; <storage>/tmp/doorfit-r2/df): T0, T1, T3, T7, T8, T9, T10 all 0. Census
+- Trial (edge step re-run, main's coarse marks, side stage with --stamp; the storage trial folder doorfit-r2/df): T0, T1, T3, T7, T8, T9, T10 all 0. Census
   against main's world (r8m/before3): corner 3852 -> 3853, own_corner 3966 -> 3968, pseudo 505 -> 506, positions 9048 -> 9052, the rest equal.
   door_fit misfits 6 (all "unowned"), model-drawn 288 (the edge step's entrance models): 115146, 115198, 13228 (FIX.933), 101674, 15689, 9083
   (a model's seat with no cut: FIX.934). Fits now: 117094, 1919, 15547, 13235, 11493, 14423, 18174, 3902, 794.
