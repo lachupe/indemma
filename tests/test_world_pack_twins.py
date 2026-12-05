@@ -100,7 +100,7 @@ def _decompress_gcpf(data: bytes) -> bytes:
 class WorldPackTwins(unittest.TestCase):
     def test_encoder_matches_godot(self):
         """The fixture's encoding is the bytes Godot's var_to_bytes() gave for the same JSON (JSON.parse: every number a float)."""
-        value = godot_variant.read_json(os.path.join(FIXTURE, "variant_fixture.json"))
+        value = godot_variant.json_value(os.path.join(FIXTURE, "variant_fixture.json"))
         with open(os.path.join(FIXTURE, "variant_fixture.bin"), "rb") as handle:
             self.assertEqual(godot_variant.encode(value), handle.read())
 

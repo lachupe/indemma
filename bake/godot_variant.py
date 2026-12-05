@@ -1,10 +1,10 @@
 """The world pack's one writer of Godot-binary twins (FEAT.519, ADR 0262): a JSON bake output's value in Godot's binary
 Variant encoding, so the game reads it with FileAccess.get_var() instead of parsing JSON.
 
-    python3 bake/godot_variant.py twin FILE...       write each FILE's twin beside it (FILE a .json or .json.gz)
-    python3 bake/godot_variant.py twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
-    python3 bake/godot_variant.py missing DIR...     the twins DIR lacks or holds older than their JSON (store pull, worktree setup)
-    python3 bake/godot_variant.py check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
+    python3 -m bake.godot_variant twin FILE...       write each FILE's twin beside it (FILE a .json or .json.gz)
+    python3 -m bake.godot_variant twin --all DIR     every file of TWINNED that DIR holds (a one-off conversion of a bake folder)
+    python3 -m bake.godot_variant missing DIR...     the twins DIR lacks or holds older than their JSON (store pull, worktree setup)
+    python3 -m bake.godot_variant check FILE...      exit 1 where a FILE's twin is missing or is not FILE's value now
 
 The encoding is the one marshalls.cpp writes for var_to_bytes() / FileAccess.store_var(): a 4-byte little-endian header
 (the type, ENCODE_FLAG_64 in bit 16 for a 64-bit number), then the value. Only the kinds JSON gives are written: null, bool,
@@ -121,19 +121,20 @@ def file_bytes(value) -> bytes:
     return compressed_file(struct.pack("<I", len(encoded)) + encoded)
 
 
-def read_json(path: str):
+def json_value(path: str):
+    """The value of the JSON file at `path`; a .gz one is unpacked (the plain one through bake/paths.py read_json, the one reader)."""
     if path.endswith(".gz"):
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             return json.load(handle)
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    from bake import paths
+    return paths.read_json(path)
 
 
 def write_twin(path: str, value=None) -> str:
     """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it and
     renamed into place. Returns the twin's path."""
     if value is None:
-        value = read_json(path)
+        value = json_value(path)
     target = twin_path(path)
     data = file_bytes(value)
     temp = target + ".tmp"
@@ -167,7 +168,7 @@ def twin_holds(path: str) -> bool:
     if not os.path.exists(target):
         return False
     with open(target, "rb") as handle:
-        return handle.read() == file_bytes(read_json(path))
+        return handle.read() == file_bytes(json_value(path))
 
 
 def main(argv=None) -> int:
@@ -193,7 +194,7 @@ def main(argv=None) -> int:
         return 0
     bad = [path for path in args.paths if not twin_holds(path)]
     for path in bad:
-        print(f"{path}: its twin {twin_name(path)} is missing or stale (python3 bake/godot_variant.py twin {path})")
+        print(f"{path}: its twin {twin_name(path)} is missing or stale (python3 -m bake.godot_variant twin {path})")
     return 1 if bad else 0
 
 
