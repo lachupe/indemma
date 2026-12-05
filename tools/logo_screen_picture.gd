@@ -2,12 +2,6 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
-# Pictures of the logo screen (ADR 0209, FEAT.441) for a look: the launcher's window as a player sees it once a release
-# is installed (READY: Play, "Update automatically", the reset in the corner; nothing fetched, no network), and the
-# logo screen alone at 1920x1080 (what the boot splash, tools/make_boot_splash.py, draws). Needs a display: off screen,
-#
-#   tools/headless_gpu_run.sh --out=<storage>/logo-screen --method=gl_compatibility --gpu=auto -- \
-#       --script res://tools/logo_screen_picture.gd -- --out=<storage>/logo-screen
 
 const LAUNCHER_WINDOW: String = "res://src/runtime/launcher/launcher.tscn"
 

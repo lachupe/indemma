@@ -1,18 +1,6 @@
 class_name LogoScreen
 extends Control
 
-# The logo screen (ADR 0209 decision 1; FEAT.441, FEAT.424): the one look of Indemma's start, the launcher's window
-# backdrop and (later slices) the game's from launch until a character is in. The user, 2026-12-01: "Pick cincel
-# decorative, nr.2. Also write indemma big a above. Quenya version below and smaller. Only the text explaining the
-# quenya meaning below, skip the window to mume string." Top to bottom, centred on a dark warm vignette:
-#   INDEMMA        large, Cinzel Decorative (OFL), letter-spaced, the title colour
-#   the tengwar    assets/brand/indemma-tengwar.png (docs/brand's, tinted by tools/make_boot_splash.py), smaller
-#   MEANING        one line in italic Cormorant Garamond (OFL)
-#   the bar        a short, quiet start-up bar without words (`bar`, set_progress())
-# Laid out on a 1920x1080 design scaled to the logo's area: the whole screen, or its top `logo_share` when a host puts
-# its own lines under it (`footer`, a VBoxContainer below the logo area; the launcher's status, details and buttons).
-# In `core` because it is the one layer the launcher may name. tools/make_boot_splash.py draws the same layout as the
-# boot splash (assets/boot/splash.png) from these numbers (tests/test_logo_screen.py keeps the two the same).
 
 const MEANING: String = "Quenya for “mind-picture” — a vision or image transferred directly from one mind to another"
 const TITLE_TEXT: String = "INDEMMA"
@@ -20,7 +8,6 @@ const TITLE_FONT: FontFile = preload("res://assets/fonts/CinzelDecorative-Regula
 const MEANING_FONT: FontFile = preload("res://assets/fonts/CormorantGaramond-Italic.ttf")
 const TENGWAR: Texture2D = preload("res://assets/brand/indemma-tengwar.png")
 
-# The design (pixels at 1920x1080; tools/make_boot_splash.py reads these names).
 const DESIGN_W: float = 1920.0
 const DESIGN_H: float = 1080.0
 const TITLE_TOP: float = 250.0
@@ -41,7 +28,6 @@ const TEXT_COLOUR := Color8(233, 223, 199)
 const ACCENT := Color8(176, 141, 86)
 const TRACK := Color8(52, 46, 38)
 
-## The share of the height the logo is laid out in, from the top; the rest holds `footer`.
 @export_range(0.3, 1.0) var logo_share: float = 1.0
 
 var ground: TextureRect = null
@@ -49,7 +35,6 @@ var title: Label = null
 var tengwar: TextureRect = null
 var meaning: Label = null
 var bar: ProgressBar = null
-## Under the logo's area, full width: a host's own lines and buttons.
 var footer: VBoxContainer = null
 var _title_font: FontVariation = null
 
@@ -89,12 +74,10 @@ func _ready() -> void:
 	_layout()
 
 
-## The bar's fill, 0 to 1.
 func set_progress(fraction: float) -> void:
 	bar.value = clampf(fraction, 0.0, 1.0)
 
 
-## The design's scale in this rect: the logo's area fits both ways.
 func scale_now() -> float:
 	return minf(size.x / DESIGN_W, size.y * logo_share / DESIGN_H)
 
@@ -104,7 +87,6 @@ func _layout() -> void:
 		return
 	var k: float = scale_now()
 	var area_h: float = size.y * logo_share
-	# The design is centred in the logo's area, both ways (its spare height above and below).
 	var top: float = (area_h - DESIGN_H * k) / 2.0
 	_title_font.spacing_glyph = roundi(TITLE_SPACING * k)
 	title.add_theme_font_size_override("font_size", maxi(1, roundi(TITLE_SIZE * k)))
@@ -143,7 +125,6 @@ static func _box(colour: Color) -> StyleBoxFlat:
 	return box
 
 
-## The ground: the warm middle fading to the dense edge (stretched to the rect, so an ellipse on a wide one).
 static func _vignette() -> GradientTexture2D:
 	var gradient := Gradient.new()
 	gradient.set_color(0, INNER)

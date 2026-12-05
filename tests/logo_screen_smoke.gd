@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The logo screen (ADR 0209 decision 1, FEAT.441), laid out headless: top to bottom INDEMMA, the tengwar, the Quenya
-# line and the start-up bar, each centred, inside the logo's area; the footer under it; no "window on MUME" line. The
-# same at a full screen and at the launcher's window with its footer (LauncherWindow: the bar is the logo's).
-#
-#   ./run.sh --headless --script tests/logo_screen_smoke.gd
 
 const LAUNCHER_WINDOW: String = "res://src/runtime/launcher/launcher.tscn"
 

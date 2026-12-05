@@ -24,7 +24,6 @@ SCREEN = ROOT / "src" / "runtime" / "core" / "logo_screen.gd"
 TENGWAR_SOURCE = ROOT / "docs" / "brand" / "indemma-tengwar.png"
 TENGWAR = ROOT / "assets" / "brand" / "indemma-tengwar.png"
 SIZE = (1280, 720)
-# The source picture's grey ground and its glyphs' white: brightness between becomes the tint's alpha.
 GREY, WHITE = 70, 240
 
 
@@ -102,7 +101,6 @@ def main() -> None:
     glyphs = tinted_tengwar(c["TITLE_COLOUR"])
     TENGWAR.parent.mkdir(parents=True, exist_ok=True)
     glyphs.save(TENGWAR, optimize=True)
-    # RGBA: the renderer takes no RGB8 texture and would convert it at boot, with a warning.
     OUT.parent.mkdir(parents=True, exist_ok=True)
     splash(c, glyphs).save(OUT, optimize=True)
     print(TENGWAR)

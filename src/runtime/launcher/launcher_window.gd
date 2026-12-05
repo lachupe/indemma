@@ -1,48 +1,27 @@
 class_name LauncherWindow
 extends Control
 
-# The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn), on the logo screen (LogoScreen,
-# ADR 0209: INDEMMA, the tengwar, the Quenya line, the start-up bar): under the logo one line saying what it does
-# (checking, downloading N of M with the bytes, installing, starting), the logo's bar as the progress, the last log lines, and the
-# buttons the step allows: Play once installed, Retry after a failure, Offline start when a download broke but a whole
-# install is there. When the update server cannot be reached and a whole install is there the window is READY at once:
-# Play, the quiet line "Update server not reachable - playing <release>" and a "Check again" link (one click, no
-# automatic loop; the user, 2026-12-01: "the launcher should start without updates server being available!"). Go back to <release> while the release before the last update
-# is kept; Update and Play when "Update automatically" is off and an update is available. The checkbox "Update
-# automatically" shows from the first moment (the user, 2026-12-01: "Automatic updating should be togglable. right
-# away on start"). The steps are LauncherRun's; the look is the project's theme.
-# "Reset to a fresh start…" (FEAT.510; the user, 2026-12-05: "Add an option to the launcher to completely wipe local
-# settings. For me for testing, when i will relaunch new versions, to be able to fully re-live the fresh startup.")
-# asks first, listing what goes and where, with a second box to delete the downloaded game too; LauncherWipe does it.
-# The same from the command line: `--wipe-settings` (and `--wipe-game` for the game too) wipes without asking, prints
-# what went, then the launcher goes on as usual.
 
 const WINDOW_SIZE := Vector2i(1024, 640)
-## The logo screen's share of the window's height; the status, details and buttons stand under it.
 const LOGO_SHARE: float = 0.72
 const LOG_LINES: int = 3
-## Wipe for a fresh start without asking (LauncherWipe); the second with the downloaded game too.
 const WIPE_FLAG: String = "--wipe-settings"
 const WIPE_GAME_FLAG: String = "--wipe-game"
 
-## Starts the check when the window is ready (off in tests, which set `run` and call check themselves).
 @export var auto_start: bool = true
 
 var run: LauncherRun = null
 var status: Label = null
-## The logo screen (ADR 0209), the window's backdrop; its start-up bar is the download's.
 var logo: LogoScreen = null
 var bar: ProgressBar = null
 var details: Label = null
 var play_button: Button = null
 var retry_button: Button = null
-## "Check again" beside the READY line when the update server could not be reached.
 var check_again_button: LinkButton = null
 var offline_button: Button = null
 var back_button: Button = null
 var update_button: Button = null
 var automatic_box: CheckBox = null
-## "Reset to a fresh start…" and its confirmation.
 var reset_button: Button = null
 var reset_dialog: ConfirmationDialog = null
 var reset_list: Label = null
@@ -67,14 +46,12 @@ func _ready() -> void:
 		run.check()
 
 
-## The program's arguments, before and after "--".
 static func command_line() -> PackedStringArray:
 	var args: PackedStringArray = OS.get_cmdline_args()
 	args.append_array(OS.get_cmdline_user_args())
 	return args
 
 
-## `--wipe-settings` / `--wipe-game` in `args`: wipes without asking and prints what went. Whether it wiped.
 func wipe_from_command_line(args: PackedStringArray) -> bool:
 	var game_too: bool = WIPE_GAME_FLAG in args
 	if not game_too and WIPE_FLAG not in args:
@@ -93,7 +70,6 @@ func _process(_delta: float) -> void:
 		show_step()
 
 
-## Says the step and shows the buttons it allows.
 func show_step() -> void:
 	if status == null:
 		return
@@ -115,7 +91,6 @@ func show_step() -> void:
 	reset_button.visible = run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED]
 
 
-## The start-up bar's fill: the bytes so far while downloading, full once installed or starting, empty otherwise.
 func progress() -> float:
 	match run.step:
 		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
@@ -125,7 +100,6 @@ func progress() -> float:
 	return 0.0
 
 
-## The one line for the step.
 func step_text() -> String:
 	match run.step:
 		LauncherRun.Step.CHECKING:
@@ -201,7 +175,6 @@ func _build() -> void:
 	retry_button = _button(buttons, "Retry", run.check)
 	update_button = _button(buttons, "Update", run.update)
 	play_button = _button(buttons, "Play", run.play)
-	# "Reset to a fresh start…" stands in the top right corner, apart from the steps' buttons.
 	reset_button = Button.new()
 	reset_button.text = "Reset to a fresh start…"
 	reset_button.flat = true
@@ -243,7 +216,6 @@ func _build_reset_dialog() -> void:
 	add_child(reset_dialog)
 
 
-## Shows the confirmation: what the wipe deletes and where, what stays.
 func ask_reset() -> void:
 	reset_game_box.button_pressed = false
 	list_reset()
@@ -264,7 +236,6 @@ func list_reset() -> void:
 	reset_list.text = "\n".join(lines)
 
 
-## Deletes what the confirmation listed (the box as it is now).
 func reset() -> void:
 	var wipe: LauncherWipe = LauncherWipe.for_release(run.root, reset_game_box.button_pressed)
 	_wiped(wipe, wipe.wipe())

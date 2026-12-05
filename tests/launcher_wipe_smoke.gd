@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The launcher's fresh start (FEAT.510; the user, 2026-12-05: "Add an option to the launcher to completely wipe local
-# settings. For me for testing, when i will relaunch new versions, to be able to fully re-live the fresh startup."),
-# against a fake install and user folder on disk. By default the user folder is emptied (settings, theme, profiles,
-# caches, hidden files, links), the launcher's settings beside the install go, "Update automatically" reads as on again,
-# and the downloaded game stays: the installed release's packs, its manifest, the user folder's packs/. A link inside the
-# user folder is removed as a link: the folder and file it points to, outside, stay; so does a file beside the user
-# folder. With the game too, the release's packs, its manifest, .previous/ and .update/ go (the lock stays), and the
-# program the launcher runs in stays. The window's `--wipe-settings` does the same without asking. A game running from
-# the install refuses the wipe, nothing deleted. No map, no network, no window.
-#
-#   ./run.sh --headless --script tests/launcher_wipe_smoke.gd
 
 const PLATFORM: String = "linux.x86_64"
 const WINDOW: String = "res://src/runtime/launcher/launcher.tscn"
@@ -72,7 +61,6 @@ func refused_while_the_game_runs(install: String, user: String) -> void:
 	make_install(install)
 	DirAccess.make_dir_recursive_absolute(user)
 	write(user.path_join("settings.cfg"), "[ui]\n")
-	# The game's mark names a living process that is not this one (the installer ignores its own number): pid 1.
 	write(install.path_join(LauncherInstaller.GAME_MARK), "1\n\n")
 	var refused: PackedStringArray = LauncherWipe.new(install, user, true).wipe()
 	check(refused.size() == 1 and "running" in refused[0], "a running game refuses the wipe (%s)" % "; ".join(refused))
@@ -80,9 +68,6 @@ func refused_while_the_game_runs(install: String, user: String) -> void:
 	DirAccess.remove_absolute(install.path_join(LauncherInstaller.GAME_MARK))
 
 
-## The window: without its flag nothing is wiped; its confirmation names the paths and keeps the game unless the second
-## box is ticked. (Its wipe resolves this program's own user folder, which is not the test's to delete: the wipe itself
-## is checked above on the fake folders.)
 func from_the_command_line(install: String) -> void:
 	make_install(install)
 	var scene: PackedScene = load(WINDOW)
@@ -127,7 +112,6 @@ func make_install(install: String) -> void:
 	write(install.path_join(LauncherInstaller.WORK).path_join(LauncherInstaller.LOCK), "0\n")
 
 
-## A user folder as the game leaves it, with links to `outside` and a file beside it.
 func make_user(user: String, outside: String) -> void:
 	for file: String in ["renderer.cfg", "inventory_ui.cfg", "command-history.json", "profiles/idwar/profile.cfg",
 			"themes/claude.tres", "shader_cache/a/b.cache", "vulkan/pipelines.cache", "logs/godot.log", ".hidden",
