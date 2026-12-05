@@ -27,7 +27,7 @@
    "quote": "branches of the trees above you"
   },
   {
-   "key": "local:reading:17535",
+   "key": "mume:13019854",
    "name": "Dense Forest",
    "setting": "outdoor_level",
    "made": "natural",
@@ -45,7 +45,7 @@
    "quote": "branches of the trees above you"
   },
   {
-   "key": "local:reading:17537",
+   "key": "mume:10284899",
    "name": "Dense Forest",
    "setting": "outdoor_level",
    "made": "natural",
@@ -78,7 +78,7 @@
  ],
  "doubts": [
   "Only mume:13903473 carries SUNDEATH; the other four have no sun flag though their text is the same, so a second look should check whether the canopy really keeps the sun out there or the flag is just unrecorded.",
-  "The exits loop and contradict the grid (east and south of mume:13903473 both lead to local:reading:17535), so the drawing should treat the five rooms as one tangled patch rather than lay them on cells.",
+  "The exits loop and contradict the grid (east and south of mume:13903473 both lead to mume:13019854), so the drawing should treat the five rooms as one tangled patch rather than lay them on cells.",
   "mume:655391 has an unmapped north exit; a second look should check whether it leads out of the place.",
   "The Worn Trail leads north into mume:13903473 but no exit of the place leads back to it; check in the game whether the way back exists."
  ]

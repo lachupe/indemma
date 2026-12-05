@@ -781,9 +781,9 @@ func check_stairwell_marker() -> void:
 	# The head of a way up is a landing and no doorway: the door at the top is the room upstairs', not the room's below -- the Pine Grove's "fully renders its doorway, even though its up there".
 	app.navigator.request_room("17720", true)
 	await settle_scene()
-	if space_holding(layout, "fp:639e5adc2732") == layout.space_of("17720"):
+	if space_holding(layout, "mm:18070") == layout.space_of("17720"):
 		return      # one legend home holds the Pine Grove and the Guild (MAPEDIT.293): the way up has no head
-	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "fp:639e5adc2732"))
+	var up: LocalSpaceRoot = app.window.local_spaces.space_roots.get(space_holding(layout, "mm:18070"))
 	check(up != null and up.icon != null and up.icon.kind == "stair" and up.icon.has_node("Landing") and not up.icon.has_node("Arch"),
 		"At the Pine Grove the way up to the Guild of Mystics is a landing and no arch: %s" % [
 			up.icon.get_children().map(func(child: Node) -> String: return str(child.name)) if up != null and up.icon != null else "nothing"])
@@ -860,7 +860,7 @@ func real_crossings() -> void:
 		app.walker.fit_to_room(1.0)
 		check(window.views.get(str(walk[0])) == street and is_equal_approx(app.actor.scale.x, 1.0), "and back out in the same street, at full size")
 	for walk: Array in [["1191", "1494", space_holding(app.layout, "mume:6638479")], ["117063", "117064", space_holding(app.layout, "mume:5449420")],
-			["14967", "34357", space_holding(app.layout, "mume:14605767")], ["8896", "113418", space_holding(app.layout, "fp:4f7467503c1d")]]:
+			["14967", "34357", space_holding(app.layout, "mume:14605767")], ["8896", "113418", space_holding(app.layout, "mm:113418")]]:
 		app.navigator.request_room(str(walk[0]), true)
 		await settle_scene()
 		var outside: StringName = window.active_frame

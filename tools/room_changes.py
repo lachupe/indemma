@@ -391,8 +391,7 @@ def main(argv: list[str] | None = None) -> int:
                                              "tied": tied}, indent=1) + "\n")
         return 0
     if args.command == "report":
-        from bake import paths  # noqa: PLC0415
-        feed_file = Path(paths.storage()) / "packages" / args.package / "feed.json"
+        feed_file = changes_dir().parent / "packages" / args.package / "feed.json"
         if not feed_file.is_file():
             print(f"report: no feed file for {args.package} ({feed_file})", file=sys.stderr)
             return 1

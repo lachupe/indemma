@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "hall-of-celebration-11017434",
  "space": "space:hall-of-celebration",
- "bundle_hash": "34a06dff392c",
+ "bundle_hash": "c023fe23871e",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A shadowed hill trail ends at a crude stone shelter half cut into the hillside; a hidden trapdoor in the floor of its dark side room drops into hewn tunnels, and hidden doors lead down to obsidian passages and up again into an obsidian throne hall. South of it lies the ruined Elven palace dug under the hills of Eregion: the white Friendship Hall, a wet corridor and the pillared Halls of Celebration with throne room, kitchen, living quarters and a burned workshop, left by a half-collapsed tunnel west to the Worn Stairs that climb to the surface.",
@@ -225,7 +225,7 @@
    "quote": "the tunnel is partially filled with earth"
   },
   {
-   "key": "fp:265b067e9b8f",
+   "key": "mm:13424",
    "name": "Well-Hewn Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -299,7 +299,7 @@
   "the depth of the three hidden ways (the floor trapdoor of A Side Room, the runes under Eerie Intersection, the obsidian door up from Dank Passageway) is not given; each is drawn as one storey straight over, and the last could as well be a stair.",
   "the Worn Stairs outside call it a deep passage, so the palace halls may lie well over a storey below the surface rooms; MMapper draws the whole place on one level.",
   "the Dank Passageways' smooth shiny obsidian-like rock may be natural, hewn or laid; drawn hewn, and Eerie Intersection's walls (only a mural is named) are hewn by context alone.",
-  "fp:265b067e9b8f is a word-for-word copy of Well-hewn Tunnel mume:16070344 whose exits lead to itself and to Eerie Intersection with no way back; it is probably an unmerged duplicate and should be merged or dropped.",
+  "mm:13424 is a word-for-word copy of Well-hewn Tunnel mume:16070344 whose exits lead to itself and to Eerie Intersection with no way back; it is probably an unmerged duplicate and should be merged or dropped.",
   "Well-hewn Tunnel's north and south exits lead to itself and its east and west both to Eerie Intersection, a looping corridor without a RANDOM flag; and Eerie Intersection's west exit is unmapped, so a second look in game should check what lies there."
  ]
 }

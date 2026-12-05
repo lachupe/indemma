@@ -28,7 +28,7 @@ def main():
     with open(os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
     shell = {str(k): room.owner for k, (frame, room) in room_floors.owners(table, names, pilot).items()}
-    key_of = keys.overlay_keys(rr.load(map_path), "")
+    key_of = keys.overlay_keys(rr.load(map_path))
     with open(args.owner, encoding="utf-8") as handle:
         owner = json.load(handle)
     pairs = collections.Counter()

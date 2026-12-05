@@ -184,7 +184,7 @@ def load_reading_kinds(Indemma, map_path):
     sys.path.insert(0, os.path.join(Indemma, "tools"))
     from bake import pandora_match as pm  # noqa: E402
     mm = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
+    keys = pm.overlay_keys(mm)
     by_key = {k: str(i) for i, k in keys.items()}
     out = {}
     for f in glob.glob(os.path.join(Indemma, "data", "world", "readings", "*.jsonl.gz")):

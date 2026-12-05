@@ -84,12 +84,12 @@ func run() -> void:
 	for id: String in app.catalogue.rooms:
 		if str(app.catalogue.rooms[id].get("server_id", "")).is_empty() and app.catalogue.mapped(id) \
 				and not MapPresentation.is_deathtrap(app.catalogue, id):
-			key = app.catalogue.fingerprint_key(id)
-			if key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
+			key = app.catalogue.stable_key(id)
+			if key.begins_with(MapCatalogue.LINEAGE_PREFIX):
 				keyed = id
 				break
 	if keyed.is_empty():
-		print("no room without a MUME id keyed by its fingerprint on this map: the fp: form is not checked")
+		print("no room without a MUME id on this map: the id: form is not checked")
 	else:
 		said = await typed("#goto " + key)
 		check(app.body_view.current == keyed and ("#goto %s: " % key) in said, "#goto %s goes to room %s: %s" % [key, keyed, said])

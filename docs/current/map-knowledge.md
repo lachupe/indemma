@@ -123,7 +123,8 @@ in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
 - Sources: `room_desc` (the bake's `slope_cues()`, name lifts, word lists, and MapElevation's word records from
   `tools/terrain_facts.gd`; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
 - `data/world/terrain_facts_hand.json` is the user's: `height` pins, `veto` of a fact id, own `facts`. The tool never writes it.
-- `--readings-everywhere` writes the readings' facts of every room into `data/world/reading_facts.json` for the bake's first solve.
+- The readings' facts of every room (`reading_facts()`, area `*`) are the bake's reading facts step on the piece store:
+  `tools/transform_facts.py` writes `data/world/reading_facts.json` for the bake's first solve (no `map` stamp, no `rev`; ADR 0256).
 - The bake applies an area's facts per its `kind`: a `local_space` area's rooms leave the land; a `surface` area is
   solved again from the hand's lines and the word facts, starting from the first solve with the readings in it
   (`bake/knowledge.py`, `area_solve.py`). The readings pass holds only the river channel: no area is held from
@@ -184,7 +185,8 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
   (keys, facts, sky, space rules, the rules' moves), `review`, `accept`, `reject`, `status`, `bake-input [--out=FILE]`,
   `refresh --since=DIR`, `land` (after the bake, below).
-- found.json sections: `found` (header: map sha256, tool, rules stamp, layers' hashes, steps, census),
+- found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
+  any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
   `spaces`, `rooms` (rule moves with `origin: "rule"`), `facts` (`sky`), `held`, `retired`, `bake`.
 - **The rules stamp** (`found.rules`) is `RulesHash.stamp()`: `RulesHash.RULES_VERSION` plus `rules_constants()` (the
   `RuleSettings.digest()`, sky numbers, `Grid.OFFSETS`, the id prefix, the rule word lists). It is no hash of source

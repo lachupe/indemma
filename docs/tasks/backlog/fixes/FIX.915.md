@@ -11,8 +11,8 @@ owner: "unassigned"
 # FIX.915 — Hand layers keyed by the map file's hash: any map edit or re-export silently drops 94 hand entries (found.json 65)
 Area: map keys (`src/shared/map/map_catalogue.gd` index_fingerprints() / room_of_key(), `bake/keys.py` overlay_keys()); every hand layer
 Depends on: none
-Owner: unassigned
-Branch / worktree: text/fix-local-keys (this record only)
+Owner: coordinator (worker session)
+Branch / worktree: fix/local-keys-915 (mume3d-k915)
 
 ## Goal and scope
 
@@ -82,12 +82,36 @@ same rooms), then the edge bake of the moved-1N map differs from the base only n
 - 2026-12-04, coordinator: P1, a bug of its own apart from the bake model.
 - 2026-12-05, the user: "Send to coordinator to fix asap" (about the 94 hand entries keyed by the map file's hash).
 - Evidence: storage `bake-model/PROOF.md` (finding 6), `bake-model/edges/` (base, base2, moved, moved-fixed runs).
+- 2026-12-05, the user (via the coordinator): "This is wrong. We are only tied to inputs and one and the same game and it's server
+  IDs. inputs are coordinates, facts about rooms. terrains etc. Specific facts we get as inputs. We should never reference the map
+  hash. [...]" and "Ok, this gets the highest priority." Then, for the rooms with no server id: "For them we write down current
+  mmapper ID, if that works. It will break if someone will load another map, but alas. No other way around." ADR 0255.
+- Key form (decided): `mume:<server id>`, else `mm:<MMapper id>`; never the map hash, never content. The "widened fingerprint"
+  candidate is rejected (content as key; Fable's review, storage `bake-model/FABLE-REVIEW.md`). The user, 2026-12-05: "I dont
+  quite understand this, but no old ways should stay": `fp:` and `local:<x>:<id>` are read nowhere (unplaced, said). One maker: MapCatalogue.stable_key() / unserved_key(); bake/keys.py overlay_keys() mirrors it (tests/test_room_keys.py).
+- Evidence that MMapper ids hold (MMapper branch mume3d, read only): XmlMapStorage.cpp saveRoom writes `id` from room.getId() (an
+  ExternalRoomId, :775-776) and loadRoom reads it back (:385-386); mapstorage.cpp (.mm2) writes and reads the same id (:257, :561);
+  a new room takes the highest id + 1 (Remapping::addNew/getNextExternal). Only by hand do ids change: `map compact-ids`
+  (Remapping::compact via world_change_types::CompactRoomIds, AbstractParser-Commands.cpp:919) renumbers every room, and File >
+  Merge gives merged-in rooms new ids. Data: the stored exports adra-2026-09-20 and nazgum-faine-2026-11-25 share all 29,991 ids of
+  the older, 29,971 with the same name and description, 27,364 with the same server id (9 differ). Those two cases break `mm:` keys:
+  reported unplaced, never silent.
+- The 5 stale keys of data/world/reading_targets.json (`local:9c10a6c6...`, rooms 17535, 17537, 3218, 3292, 3294): the file is
+  ignored and generated (tools/reading_targets.py --out); made again by its next run, or rewritten in place by
+  `tools/fix915_rekey.py --write data/world/reading_targets.json` (17535 and 17537 have server ids now: `mume:`).
+- The `local:reading:<id>` keys (143, made with a salt by the readings' tools, the same fault) are rewritten too: 26 of them named
+  rooms that had gained a server id and applied to nothing until now.
 
 ## Handoff / resume
 
-Updated: 2026-12-04 (local time)
-Commit: text only (this record)
-Implemented: nothing yet
-Validation: none
-Next action: pick the stable key form (lineage map id or widened fingerprint), then the two contract tests first
-Blockers / unverified: whether MMapper's map ids are kept across a re-export of the same map (check in MMapper before choosing)
+Updated: 2026-12-05 (local time)
+Branch: fix/local-keys-915 (worktree mume3d-k915); handoff storage `coordinator/FIX915-HANDOFF.md`
+Implemented: slice 1, the keys: one maker (server id, else `mm:<MMapper id>`), the lineage record and check, unplaced keys said,
+18,537 keys rewritten in 250 files, contract tests (tests/test_room_key_stable.py), fact `room.key` re-owned with its drawn check,
+ADR 0255.
+Validation: Python key tests green; Godot tests written, not run (no Godot that night: a bake package owned the machine).
+Next action: the coordinator runs the Godot tests and the gate (handoff), then lands it in the next bake package (bake inputs);
+at landing `tools/fix915_rekey.py --write --world-overlay` in the main checkout, after the found step, before the gate.
+Follow-ups to file: the profile's words matching (profile_knowledge.gd:197-199) and its `local:<map id>` scheme.
+Next slice: no layer stamped by the map file's hash (found.json per stored space; readings_light, readings_materials), stored
+answers tied per entry to their input facts; with Bake reshaping's stored answers and its space-id rule.

@@ -1029,6 +1029,7 @@ func import_file(args: String) -> void:
 		into.vars[variable] = trial.vars[variable]
 	for key: String in trial.actions:
 		into.actions[key] = trial.actions[key]
+	engine.rules_edited()
 	save(into)
 	engine.start_vars()
 	main_menu.load_key_layers()

@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "storage-tent-756424",
  "space": "space:storage-tent",
- "bundle_hash": "4fbf8673c59d",
+ "bundle_hash": "de0eee5da2c7",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "Two tents of an elven hunting camp on the road to the Grey Havens, by a pond and a stone fireplace inside the camp's fence. The storage tent holds hunting gear, tent parts and the cook's food, and smoke rises from a hidden trapdoor in it down to a smoking chamber where the elves cure and store their meat under a big flue. The storage tent stands west of the cooking tent with its cooker and cupboards.",
@@ -27,7 +27,7 @@
    "quote": "Inside this large tent there is"
   },
   {
-   "key": "fp:cf897ab7fd9d",
+   "key": "mm:1584",
    "name": "Smoking Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -38,7 +38,7 @@
  ],
  "ways": [
   {
-   "from": "fp:cf897ab7fd9d",
+   "from": "mm:1584",
    "exit": "up",
    "to": "mume:5779774",
    "run": "over",

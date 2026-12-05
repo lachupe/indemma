@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "sloping-corridor-11747211",
  "space": "space:sloping-corridor",
- "bundle_hash": "ec33663591e6",
+ "bundle_hash": "5a8e4ecf77d1",
  "reader": "claude-opus-5-5, the session Place readings itself (an agent), one pass a place",
  "read_on": "2026-10-07",
  "summary": "An ancient Dwarven hall under the mountain, now a dragon's lair, with the mine under it. The walker scrambles down a crumbling slanted shaft into a pick-hewn tunnel that widens eastward into carved, domed caverns and a grand entranceway whose road breaks off at a cliff; from the halls a great corridor slopes west and down, bending south, to a vast cavern at the mountain's root where the dragon sleeps, and from there ladders go down a shaft several hundred feet deep to a flooded bottom. The only way out is through the icy water, which sweeps a swimmer west through a tube to the foot of a waterfall.",
  "kind": "dwarven hall",
  "rooms": [
   {
-   "key": "fp:fbd8a94148f3",
+   "key": "mm:8162",
    "name": "Icy Blackness",
    "setting": "under_rock",
    "made": "natural",
@@ -54,7 +54,7 @@
    "quote": "the rough-hewn walls surround you like a tomb"
   },
   {
-   "key": "fp:9b541d6d4a57",
+   "key": "mm:8157",
    "name": "A Mined-Out Vein",
    "setting": "under_rock",
    "made": "hewn",
@@ -72,7 +72,7 @@
    "quote": "a ladder leading into the inky deepness"
   },
   {
-   "key": "fp:d9b506e3af58",
+   "key": "mm:8156",
    "name": "Tunnel's End",
    "setting": "under_rock",
    "made": "hewn",
@@ -153,7 +153,7 @@
    "quote": "descend to the very root of the great mountain"
   },
   {
-   "key": "fp:b420b7c7afca",
+   "key": "mm:8145",
    "name": "Ladder to a Pit",
    "setting": "under_rock",
    "made": "hewn",
@@ -171,7 +171,7 @@
    "quote": "the corridor delves its way into the mountain"
   },
   {
-   "key": "fp:19928da367ca",
+   "key": "mm:8146",
    "name": "Into the Depths",
    "setting": "under_rock",
    "made": "hewn",
@@ -270,7 +270,7 @@
    "quote": "The wind whistles through your hair"
   },
   {
-   "key": "fp:950fc5bb35b0",
+   "key": "mm:8163",
    "name": "Mineshaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -332,7 +332,7 @@
    "quote": "slowly bending here to the south"
   },
   {
-   "from": "fp:b420b7c7afca",
+   "from": "mm:8145",
    "exit": "up",
    "to": "mume:7650017",
    "run": "over",
@@ -343,9 +343,9 @@
    "quote": "This shaft runs vertically for many feet"
   },
   {
-   "from": "fp:b420b7c7afca",
+   "from": "mm:8145",
    "exit": "down",
-   "to": "fp:19928da367ca",
+   "to": "mm:8146",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -387,7 +387,7 @@
    "quote": "up or down along the ladder"
   },
   {
-   "from": "fp:950fc5bb35b0",
+   "from": "mm:8163",
    "exit": "up",
    "to": "mume:12343186",
    "run": "along",
@@ -427,7 +427,7 @@
    "what": "a hole in a small hollow of the mountains, the top of a crumbling slanted shaft; no way back up"
   },
   {
-   "room": "fp:fbd8a94148f3",
+   "room": "mm:8162",
    "exit": "west",
    "to": "Bottom of a Waterfall",
    "what": "the flooded tube's mouth at the bottom of a waterfall: the water carries a swimmer out, and there is no way back in"

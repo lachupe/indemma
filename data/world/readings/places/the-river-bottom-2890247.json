@@ -153,7 +153,7 @@
    "quote": "suggest this cave was once above water"
   },
   {
-   "key": "fp:36aa148ea68f",
+   "key": "mm:11800",
    "name": "The River Bottom",
    "setting": "water",
    "made": "natural",
@@ -162,7 +162,7 @@
    "quote": "a rather deep section of the river"
   },
   {
-   "key": "fp:2bccc22095d8",
+   "key": "mm:116552",
    "name": "In the Wreck",
    "setting": "indoors",
    "made": "built",
@@ -171,7 +171,7 @@
    "quote": "You are inside an old ship wreck"
   },
   {
-   "key": "fp:4a59d6ac3893",
+   "key": "mm:116553",
    "name": "The Captain's Cabin",
    "setting": "indoors",
    "made": "built",
@@ -180,7 +180,7 @@
    "quote": "This must have been the captain's room"
   },
   {
-   "key": "fp:b50a7d30239d",
+   "key": "mm:116554",
    "name": "In the Hold of an Ancient Wreck",
    "setting": "indoors",
    "made": "built",
@@ -189,7 +189,7 @@
    "quote": "As you enter the hold of this ship"
   },
   {
-   "key": "fp:136a7254e515",
+   "key": "mm:116555",
    "name": "Between Two Hulls",
    "setting": "under_rock",
    "made": "built",
@@ -198,7 +198,7 @@
    "quote": "wrecked long ago and buried by debris"
   },
   {
-   "key": "fp:2f3e647a4037",
+   "key": "mm:116565",
    "name": "A Sunken, Buried Wreck",
    "setting": "under_rock",
    "made": "built",
@@ -207,7 +207,7 @@
    "quote": "bounded by rotten wood, mud, peat, and roots"
   },
   {
-   "key": "fp:ef1d3f84db63",
+   "key": "mm:116556",
    "name": "A Flooded Shaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -216,7 +216,7 @@
    "quote": "a water-filled vertical shaft whose earthen walls"
   },
   {
-   "key": "fp:16143e9f0319",
+   "key": "mm:116557",
    "name": "A Narrow Shaft",
    "setting": "under_rock",
    "made": "hewn",
@@ -227,9 +227,9 @@
  ],
  "ways": [
   {
-   "from": "fp:b50a7d30239d",
+   "from": "mm:116554",
    "exit": "up",
-   "to": "fp:2bccc22095d8",
+   "to": "mm:116552",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -238,9 +238,9 @@
    "quote": "As you enter the hold of this ship"
   },
   {
-   "from": "fp:136a7254e515",
+   "from": "mm:116555",
    "exit": "up",
-   "to": "fp:ef1d3f84db63",
+   "to": "mm:116556",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -249,9 +249,9 @@
    "quote": "a water-filled vertical shaft whose earthen walls"
   },
   {
-   "from": "fp:ef1d3f84db63",
+   "from": "mm:116556",
    "exit": "up",
-   "to": "fp:16143e9f0319",
+   "to": "mm:116557",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -363,7 +363,7 @@
   }
  ],
  "doubts": [
-  "fp:36aa148ea68f repeats the text of mume:8038090 word for word, loops east onto itself, has a one-way south exit and an unmapped up exit: check in game whether it is a duplicate mapping of the same room.",
+  "mm:11800 repeats the text of mume:8038090 word for word, loops east onto itself, has a one-way south exit and an unmapped up exit: check in game whether it is a duplicate mapping of the same room.",
   "The wreck rooms carry no sun flag; I drew In the Wreck, the cabin and the hold as indoors in the timber hull, though In the Wreck says most parts 'collapsed', so it may lie open to the water above.",
   "Between Two Hulls and A Sunken, Buried Wreck are 'buried by debris' and bounded by peat, so I set them under_rock; the client's count of 23 open rooms seems to include these buried rooms.",
   "The pillars in Deep in an Underwater Cave may be worked stone rather than natural columns; I kept the cave natural.",

@@ -29,6 +29,7 @@ from bake import paths as store_paths  # noqa: E402  (the default map, S1)
 MAP = store_paths.map_path()
 # Stored readings known stale, skipped by test_the_stored_readings_hold until re-read (the place and why).
 STALE_READINGS = {
+    "antti-s-summer-cottage-near-warrens-874222": "FIX.915: two of its rooms (mm:113304, mm:113305), keyed by the map file's hash before, bind again, so the place holds 41 rooms, not 39: re-read it.",
     "a-dark-hall-5452661": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
     "a-dark-tunnel-5852447": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
     "abandoned-dwarven-mine-8998838": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",

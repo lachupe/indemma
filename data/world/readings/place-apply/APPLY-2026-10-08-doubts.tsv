@@ -9,8 +9,8 @@ a-hollow-ridge-7873421|sky|mume:14611768	clear		no doubt speaks against it
 a-hollow-ridge-7873421|sky|mume:9553324	clear		no doubt speaks against it
 a-large-foyer-14337055|sky|mume:14337055	clear		no doubt speaks against it
 a-lonely-mallorn-tree-7708257|way|mume:13190004|up	clear		no doubt against this claim
-a-musty-old-room-6986401|sky|fp:6938d4614104	clear		no doubt speaks against it
-a-musty-old-room-6986401|way|fp:6938d4614104|up	clear		no doubt speaks against it
+a-musty-old-room-6986401|sky|mm:6169	clear		no doubt speaks against it
+a-musty-old-room-6986401|way|mm:6169|up	clear		no doubt speaks against it
 a-prison-cell-12328766|sky|mume:14417538	blocks	4	roof/rafters text; under_rock to confirm
 a-prison-cell-12328766|sky|mume:4234376	blocks	4	roof/rafters text; under_rock to confirm
 a-rotten-hut-14048581|sky|mume:8981516	clear		no doubt against this claim
@@ -19,7 +19,7 @@ a-side-tunnel-2817864|way|mume:10760459|up	blocks	1	asks if slope should be draw
 a-small-rotten-hut-15525023|sky|mume:4407921	clear		no doubt speaks against it
 a-small-rotten-hut-15525023|way|mume:4407921|up	clear		no doubt speaks against it
 a-small-stone-building-10678775|way|mume:5731114|up	clear		no doubt against this claim
-a-smoothly-walled-chute-14643916|way|fp:bff6309782a7|up	blocks	1	chute may be nearly straight
+a-smoothly-walled-chute-14643916|way|mm:119883|up	blocks	1	chute may be nearly straight
 a-solitary-large-tree-11993888|way|mume:15114606|up	clear		no doubt speaks against it
 a-steep-staircase-5334296|way|mume:4807660|up	blocks	1	doubt offers stair well under slab instead of along
 a-trail-through-a-great-tree-10478321|sky|mume:5797933	clear		no doubt speaks against it
@@ -28,12 +28,12 @@ a-very-tall-tree-9265234|way|mume:8111915|up	clear		no doubt speaks against it
 abandoned-mountain-cabin-7267136|sky|mume:7373282	clear		no doubt against this claim
 alkarambar-12526473|sky|mume:2304897	clear		no doubt speaks against it
 alley-13448803|way|mume:11996910|up	clear		no doubt speaks against it
-among-the-roots-10422232|way|fp:f197ac164df1|up	clear		no doubt against this claim
+among-the-roots-10422232|way|mm:95685|up	clear		no doubt against this claim
 an-abandoned-hut-15947050|way|mume:14268158|up	clear		no doubt speaks against it
 an-abandoned-mountain-cabin-15204703|way|mume:9469636|up	clear		no doubt speaks against it
 an-ancient-cellar-5595512|sky|mume:15235399	clear		no doubt against this claim
 an-ancient-cellar-5595512|sky|mume:4608402	clear		no doubt against this claim
-an-elegant-kitchen-11510237|way|fp:cd4ab32b42f9|up	clear		no doubt speaks against it
+an-elegant-kitchen-11510237|way|mm:102652|up	clear		no doubt speaks against it
 an-oaken-trunk-11646175|sky|mume:14573713	blocks	1	wooden log, not rock; setting unsure
 an-oaken-trunk-11646175|sky|mume:7657361	blocks	1	wooden log, not rock; setting unsure
 an-old-decaying-farmhouse-6455447|sky|mume:12459654	clear		no doubt against this claim
@@ -53,20 +53,20 @@ angmar-12994237|sky|mume:12072818	clear		no doubt against this claim
 angmar-12994237|sky|mume:5445886	clear		no doubt against this claim
 angmar-12994237|sky|mume:7012933	clear		no doubt against this claim
 angmar-12994237|way|mume:16363840|up	clear		no doubt against this claim
-antti-s-summer-cottage-near-warrens-874222|sky|fp:bdcadf11335e	clear		no doubt speaks against it
+antti-s-summer-cottage-near-warrens-874222|sky|mm:113243	clear		no doubt speaks against it
 at-a-huge-dead-tree-10281973|way|mume:5070873|up	clear		no doubt speaks against it
 at-a-large-mighty-oak-4954106|way|mume:12348575|up	clear		no doubt against this claim
 at-a-roasting-pit-1828645|way|mume:11186704|up	clear		no doubt speaks against it
 base-of-an-enormous-yew-12098684|way|mume:11529969|up	clear		no doubt speaks against it
-below-the-cliff-wall-12440359|sky|fp:f0eabdcabe72	clear		no doubt against this claim
+below-the-cliff-wall-12440359|sky|mm:17155	clear		no doubt against this claim
 beneath-a-big-oak-tree-12408581|way|mume:12408581|up	clear		no doubt speaks against it
 beneath-a-tall-pine-tree-6800263|way|mume:5991179|up	clear		no doubt speaks against it
 between-the-gates-4220235|way|mume:15953850|up	clear		no doubt against this claim
-black-forest-13190100|way|fp:5393661e8997|up	clear		no doubt speaks against it
+black-forest-13190100|way|mm:17881|up	clear		no doubt speaks against it
 bottom-of-an-ancient-oak-11142455|way|mume:5678163|up	clear		no doubt speaks against it
 bramble-tunnel-3208989|sky|mume:2436253	blocks	2	neither indoors nor hewn fits the dugout exactly
 bree-15286448|sky|mume:1317111	blocks	3	line between earth and indoors is a judgment
-bree-15286448|sky|fp:88e955f89e76	clear		no doubt speaks against it
+bree-15286448|sky|mm:119464	clear		no doubt speaks against it
 bree-15286448|sky|mume:15065860	blocks	3	line between earth and indoors is a judgment
 bree-15286448|sky|mume:14551021	blocks	4	shack drawn indoors only by flag, stands open
 bree-15286448|sky|mume:9051789	blocks	3	line between earth and indoors is a judgment
@@ -181,9 +181,9 @@ inside-a-dark-trunk-8429097|sky|mume:9278101	clear		no doubt against this claim
 inside-a-dark-trunk-8429097|way|mume:10218633|up	clear		no doubt against this claim
 inside-a-dark-trunk-8429097|way|mume:249548|up	clear		no doubt against this claim
 inside-a-decrepit-dwelling-2868095|way|mume:6255777|up	clear		no doubt speaks against it
-inside-a-dim-hobbit-hole-8789654|sky|fp:16e6078f1e56	clear		no doubt speaks against it
-inside-a-dim-hobbit-hole-8789654|sky|fp:894e14082c68	blocks	2	walls hewn or built undecided
-inside-a-dim-hobbit-hole-8789654|way|fp:16e6078f1e56|up	clear		no doubt speaks against it
+inside-a-dim-hobbit-hole-8789654|sky|mm:103076	clear		no doubt speaks against it
+inside-a-dim-hobbit-hole-8789654|sky|mm:103074	blocks	2	walls hewn or built undecided
+inside-a-dim-hobbit-hole-8789654|way|mm:103076|up	clear		no doubt speaks against it
 inside-a-farmhouse-9383626|way|mume:5898411|up	clear		no doubt against this claim
 inside-a-house-9225450|way|mume:1067569|up	clear		no doubt speaks against it
 inside-a-run-down-mill-3725128|sky|mume:15496844	clear		no doubt speaks against it
@@ -289,16 +289,16 @@ sleeping-quarters-6751533|sky|mume:6515548	clear		no doubt speaks against it
 sleeping-quarters-6751533|way|mume:6515548|up	clear		no doubt speaks against it
 sloping-corridor-11747211|way|mume:15581701|up	clear		no doubt against this claim
 small-cavern-7523443|way|mume:2961518|up	clear		no doubt speaks against it
-stone-cottage-5810410|sky|fp:b39e26e044d1	clear		no doubt speaks against it
-stone-cottage-5810410|way|fp:b39e26e044d1|up	clear		no doubt speaks against it
+stone-cottage-5810410|sky|mm:113779	clear		no doubt speaks against it
+stone-cottage-5810410|way|mm:113779|up	clear		no doubt speaks against it
 stone-walled-corridor-11881971|sky|mume:8394640	clear		no doubt against this claim
 stone-walled-corridor-11881971|sky|mume:1483108	clear		no doubt against this claim
-storage-tent-756424|way|fp:cf897ab7fd9d|up	clear		no doubt speaks against it
+storage-tent-756424|way|mm:1584|up	clear		no doubt speaks against it
 tharbad-12076435|sky|mume:12054246	blocks	3	water gates drawn under_rock questioned; no sun flag
 tharbad-12076435|sky|mume:430298	blocks	3	water gates drawn under_rock questioned; no sun flag
 the-ancient-broken-road-11656483|way|mume:10179520|up	clear		no doubt against this claim
 the-ancient-broken-road-11656483|way|mume:11616789|up	clear		no doubt against this claim
-the-barrow-downs-and-the-old-forest-15856662|sky|fp:ccc33e1c75a7	clear		no doubt speaks against it
+the-barrow-downs-and-the-old-forest-15856662|sky|mm:110063	clear		no doubt speaks against it
 the-barrow-downs-and-the-old-forest-15856662|way|mume:4881440|up	clear		no doubt speaks against it
 the-barrow-downs-and-the-old-forest-15856662|way|mume:5307891|up	clear		no doubt speaks against it
 the-barrow-downs-and-the-old-forest-15856662|way|mume:9883486|up	clear		no doubt speaks against it
@@ -313,10 +313,10 @@ the-entrance-hall-6439163|way|mume:4693922|up	clear		no doubt against this claim
 the-grey-tiled-tunnel-1003782|way|mume:4226165|up	clear		no doubt speaks against it
 the-guard-house-3736581|way|mume:9623216|up	blocks	2	tower one cell west fits corner
 the-remains-of-an-inn-16730930|way|mume:14543394|up	clear		no doubt against this claim
-the-river-bottom-2890247|sky|fp:136a7254e515	blocks	6	wreck open vs buried undecided
-the-river-bottom-2890247|sky|fp:2bccc22095d8	blocks	6	wreck open vs buried undecided
-the-river-bottom-2890247|sky|fp:b50a7d30239d	blocks	6	wreck open vs buried undecided
-the-river-bottom-2890247|way|fp:136a7254e515|up	clear		no doubt speaks against it
+the-river-bottom-2890247|sky|mm:116555	blocks	6	wreck open vs buried undecided
+the-river-bottom-2890247|sky|mm:116552	blocks	6	wreck open vs buried undecided
+the-river-bottom-2890247|sky|mm:116554	blocks	6	wreck open vs buried undecided
+the-river-bottom-2890247|way|mm:116555|up	clear		no doubt speaks against it
 the-shire-10399411|way|mume:7586290|up	clear		no doubt speaks against it
 the-shire-10399411|way|mume:12809404|up	clear		no doubt speaks against it
 the-troll-warrens-5398320|sky|mume:16591441	clear		no doubt against this claim
@@ -347,8 +347,8 @@ the-trollshaws-13878962|way|mume:5551978|up	clear		no doubt speaks against it
 the-trollshaws-13878962|way|mume:7346709|up	clear		no doubt speaks against it
 the-trollshaws-13878962|way|mume:8092807|up	clear		no doubt speaks against it
 towering-pines-11871093|way|mume:9638211|up	clear		no doubt speaks against it
-trapper-s-lodge-10455488|sky|fp:ee2e8788bc45	clear		no doubt against this claim
-trapper-s-lodge-10455488|way|fp:ee2e8788bc45|up	clear		no doubt against this claim
+trapper-s-lodge-10455488|sky|mm:9579	clear		no doubt against this claim
+trapper-s-lodge-10455488|way|mm:9579|up	clear		no doubt against this claim
 troll-hole-7208037|sky|mume:15111286	blocks	2	open or rock with hole undecided
 under-an-archway-9195018|way|mume:6233985|up	clear		no doubt speaks against it
 underground-camp-site-15604118|way|mume:3003202|up	blocks	5	stair climbs straight; check stair room placement
@@ -364,6 +364,6 @@ underground-stream-13082250|sky|mume:12794532	clear		no doubt against this claim
 underground-stream-13082250|way|mume:4652443|up	clear		no doubt against this claim
 upon-a-mossy-rock-14172630|way|mume:4327360|up	clear		no doubt speaks against it
 winding-narrow-tunnel-3245907|way|mume:16519865|up	clear		no doubt speaks against it
-winemaker-s-hut-11788172|sky|fp:1412929b1154	clear		no doubt against this claim
-winemaker-s-hut-11788172|way|fp:1412929b1154|up	clear		no doubt against this claim
+winemaker-s-hut-11788172|sky|mm:108348	clear		no doubt against this claim
+winemaker-s-hut-11788172|way|mm:108348|up	clear		no doubt against this claim
 wolf-glade-4421517|way|mume:8005545|up	clear		no doubt speaks against it

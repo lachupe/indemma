@@ -371,8 +371,8 @@ def context(map_path, readings_dir):
     from bake import pandora_match as pm
     import terrain_facts as tf
     mm = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
-    rkeys = pm.overlay_keys(mm, "reading")
+    keys = pm.overlay_keys(mm)
+    rkeys = pm.overlay_keys(mm)
     readings = tf.load_readings(mm, readings_dir)
     fpath = os.path.join(ROOT, "data", "world", "features.json.gz")
     features = json.load(gzip.open(fpath, "rt"))["rooms"] if os.path.exists(fpath) else {}

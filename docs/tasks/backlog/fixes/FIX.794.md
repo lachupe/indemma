@@ -294,3 +294,13 @@ each is kept at <keep>/finds/request-pictures/<request id>.webp.
 Open P1 fixes that are cases of this ticket (each carries `covered_by: "FIX.794"`); its proof checks each one's acceptance:
 
 - FIX.512: Doors and exits: census of every way, every class fixed at its source
+
+## The way's pieces fade with their side (2026-12-05, camera_keep_out_smoke)
+
+Since this ticket's WayObject hung leaves, covers and frames under `view/Ways/Way_*`, nothing made them fade with their
+side: a closed door, a secret's rock cover or a gate tower stayed solid between the camera and the figure while the wall
+beside it went see-through (camera_keep_out_smoke red at 15257, 7645, 8227). fix/main-reds-camera-keep-out (f561137e1)
+hands every drawn piece to `Chamber.fade_with_side()` again, as before this ticket. Open point, not seen in a picture: a
+piece with no material of its own (a model leaf drawn with its glb's materials) is now hidden while its wall is faded,
+the way a side's tree band is; before this ticket such a piece in the wall group stayed solid. A look at a glb door leaf
+beside a faded wall decides whether it should fade instead.

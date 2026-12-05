@@ -6,7 +6,7 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "fp:000d49d78415": {
+  "mm:120165": {
    "up_a_tree": false
   },
   "mume:3086199": {
@@ -21,7 +21,7 @@
   "mume:1107826": {
    "up_a_tree": false
   },
-  "fp:00cacfcdf3f0": {
+  "mm:102814": {
    "up_a_tree": false
   },
   "mume:524380": {
@@ -30,19 +30,19 @@
   "mume:15475517": {
    "up_a_tree": false
   },
-  "fp:0113404c1aab": {
+  "mm:120112": {
    "up_a_tree": false
   },
-  "fp:01317cafed10": {
+  "mm:119839": {
    "up_a_tree": false
   },
   "mume:11437275": {
    "up_a_tree": false
   },
-  "fp:014cbbd4534b": {
+  "mm:102809": {
    "up_a_tree": false
   },
-  "fp:016f48465179": {
+  "mm:116491": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -52,7 +52,7 @@
   "mume:2724946": {
    "up_a_tree": false
   },
-  "fp:01ed7554b3f7": {
+  "mm:97253": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"A huge pit, reeking with rotting matter\"",
    "sky": "underground",
    "up_a_tree": false
@@ -75,7 +75,7 @@
   "mume:15251556": {
    "up_a_tree": false
   },
-  "fp:023549f54960": {
+  "mm:117718": {
    "up_a_tree": false
   },
   "mume:8116765": {
@@ -87,10 +87,10 @@
   "mume:12609529": {
    "up_a_tree": false
   },
-  "fp:029766928f5c": {
+  "mm:37865": {
    "up_a_tree": false
   },
-  "fp:02a738cf983e": {
+  "mm:113250": {
    "up_a_tree": false
   },
   "mume:12108485": {
@@ -115,13 +115,13 @@
   "mume:3143919": {
    "up_a_tree": false
   },
-  "fp:032cec912d96": {
+  "mm:41093": {
    "up_a_tree": false
   },
   "mume:1402685": {
    "up_a_tree": false
   },
-  "fp:038f4b5f83d5": {
+  "mm:60818": {
    "up_a_tree": false
   },
   "mume:8623781": {
@@ -133,16 +133,16 @@
   "mume:11240880": {
    "up_a_tree": false
   },
-  "fp:04c66fd8ff70": {
+  "mm:98947": {
    "up_a_tree": false
   },
-  "fp:04f05d710b96": {
+  "mm:112316": {
    "up_a_tree": false
   },
   "mume:9199051": {
    "up_a_tree": false
   },
-  "fp:05497b766467": {
+  "mm:96185": {
    "up_a_tree": false
   },
   "mume:3422040": {
@@ -151,7 +151,7 @@
   "mume:12830215": {
    "up_a_tree": false
   },
-  "fp:06472aa18493": {
+  "mm:13171": {
    "up_a_tree": false
   },
   "mume:10373527": {
@@ -161,7 +161,7 @@
   "mume:16758983": {
    "up_a_tree": false
   },
-  "fp:06ab0f5b0e66": {
+  "mm:120085": {
    "up_a_tree": false
   },
   "mume:11195351": {
@@ -173,7 +173,7 @@
   "mume:2304742": {
    "up_a_tree": false
   },
-  "fp:06f434f32f73": {
+  "mm:102810": {
    "up_a_tree": false
   },
   "mume:8056118": {
@@ -182,13 +182,13 @@
   "mume:6641226": {
    "up_a_tree": false
   },
-  "fp:079dbe731d3d": {
+  "mm:8063": {
    "up_a_tree": false
   },
   "mume:8353253": {
    "up_a_tree": false
   },
-  "fp:07a5ef23bc09": {
+  "mm:119386": {
    "up_a_tree": false
   },
   "mume:14135392": {
@@ -201,7 +201,7 @@
   "mume:13740978": {
    "up_a_tree": false
   },
-  "fp:07ddeb86b368": {
+  "mm:96190": {
    "up_a_tree": false
   },
   "mume:7946032": {
@@ -213,7 +213,7 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:07ede9a9b3d8": {
+  "mm:120133": {
    "up_a_tree": false
   },
   "mume:10748990": {
@@ -231,13 +231,13 @@
   "mume:15726230": {
    "up_a_tree": false
   },
-  "fp:08d549e2309b": {
+  "mm:13184": {
    "up_a_tree": false
   },
   "mume:11969179": {
    "up_a_tree": false
   },
-  "fp:0908ad03bbde": {
+  "mm:13169": {
    "up_a_tree": false
   },
   "mume:10257530": {
@@ -249,13 +249,13 @@
   "mume:14815688": {
    "up_a_tree": false
   },
-  "fp:0961eaf486d5": {
+  "mm:38949": {
    "up_a_tree": false
   },
   "mume:4036455": {
    "up_a_tree": false
   },
-  "fp:097e6fac5c09": {
+  "mm:111023": {
    "up_a_tree": false
   },
   "mume:222938": {
@@ -264,13 +264,13 @@
   "mume:7762862": {
    "up_a_tree": false
   },
-  "fp:09e9fb0d7ef9": {
+  "mm:119846": {
    "up_a_tree": false
   },
   "mume:1916025": {
    "up_a_tree": false
   },
-  "fp:0a11e5bbb989": {
+  "mm:96192": {
    "up_a_tree": false
   },
   "mume:12700180": {
@@ -282,10 +282,10 @@
   "mume:12267963": {
    "up_a_tree": false
   },
-  "fp:0a918dfcb28f": {
+  "mm:103075": {
    "up_a_tree": false
   },
-  "fp:0ac2220b2bb6": {
+  "mm:17671": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky implied \"curving ceiling of hard rock\"",
    "sky": "underground",
@@ -297,10 +297,10 @@
   "mume:3369524": {
    "up_a_tree": false
   },
-  "fp:0aec645ef1af": {
+  "mm:112599": {
    "up_a_tree": false
   },
-  "fp:0afedd48b7e0": {
+  "mm:4017": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky implied \"down the sloping tunnel\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: In the Quick Stream of Water (Fornost): under the ruins by its words, but its stated sky makes found caves (In the Damp Cellar, the Black Dagger Guild, the Empty Basement, the Storage Room) inside the user's hand Fornost instance (patch:mume:1685212, TODO 1.18 and 2.1b), which folds its underground rooms into its frame by hand: the hand wins, reported to Map Editing",
    "up_a_tree": false
@@ -308,16 +308,16 @@
   "mume:12620234": {
    "up_a_tree": false
   },
-  "fp:0b22bd34fa45": {
+  "mm:120077": {
    "up_a_tree": false
   },
   "mume:16619431": {
    "up_a_tree": false
   },
-  "fp:0b50450cef8e": {
+  "mm:114138": {
    "up_a_tree": false
   },
-  "fp:0b673ad84a6a": {
+  "mm:17281": {
    "up_a_tree": false
   },
   "mume:6271569": {
@@ -326,13 +326,13 @@
   "mume:15090526": {
    "up_a_tree": false
   },
-  "fp:0bcadff45c90": {
+  "mm:116116": {
    "up_a_tree": false
   },
   "mume:2189341": {
    "up_a_tree": false
   },
-  "fp:0be448dcdc0f": {
+  "mm:104245": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"excavated at the end of the burrow\"",
    "sky": "underground",
    "up_a_tree": false
@@ -358,13 +358,13 @@
   "mume:8740083": {
    "up_a_tree": false
   },
-  "fp:0c4e6da0e5b1": {
+  "mm:1704": {
    "up_a_tree": false
   },
   "mume:13502660": {
    "up_a_tree": false
   },
-  "fp:0c55d904c175": {
+  "mm:115092": {
    "up_a_tree": false
   },
   "mume:644151": {
@@ -373,7 +373,7 @@
   "mume:15092126": {
    "up_a_tree": false
   },
-  "fp:0cc7e93bd76e": {
+  "mm:113276": {
    "up_a_tree": false
   },
   "mume:5883372": {
@@ -386,7 +386,7 @@
   "mume:3184262": {
    "up_a_tree": false
   },
-  "fp:0d26cba54274": {
+  "mm:120127": {
    "up_a_tree": false
   },
   "mume:11595044": {
@@ -395,16 +395,16 @@
   "mume:1459824": {
    "up_a_tree": false
   },
-  "fp:0d3b8aee7926": {
+  "mm:11137": {
    "up_a_tree": false
   },
   "mume:14486910": {
    "up_a_tree": false
   },
-  "fp:0d755f2be6d0": {
+  "mm:120084": {
    "up_a_tree": false
   },
-  "fp:0d8fa12e3ce6": {
+  "mm:113781": {
    "up_a_tree": false
   },
   "mume:12165380": {
@@ -418,7 +418,7 @@
   "mume:3924977": {
    "up_a_tree": false
   },
-  "fp:0e31ea61f3ab": {
+  "mm:119448": {
    "up_a_tree": false
   },
   "mume:6611129": {
@@ -427,7 +427,7 @@
   "mume:9890099": {
    "up_a_tree": false
   },
-  "fp:0e4c3bdf019b": {
+  "mm:116037": {
    "up_a_tree": false
   },
   "mume:9469636": {
@@ -441,16 +441,16 @@
   "mume:8394640": {
    "up_a_tree": false
   },
-  "fp:0ea02f982e54": {
+  "mm:120099": {
    "up_a_tree": false
   },
-  "fp:0eaf25f820e2": {
+  "mm:17668": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:0eb05c121687": {
+  "mm:120020": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"A vast stone ceiling looms above\"",
    "sky": "underground",
@@ -459,34 +459,34 @@
   "mume:7384762": {
    "up_a_tree": false
   },
-  "fp:0ec2563edc8b": {
+  "mm:119849": {
    "up_a_tree": false
   },
-  "fp:0ec6480da665": {
+  "mm:112393": {
    "up_a_tree": false
   },
-  "fp:0ed6088b41e9": {
+  "mm:17891": {
    "up_a_tree": false
   },
   "mume:7019196": {
    "up_a_tree": false
   },
-  "fp:0ef5b689edda": {
+  "mm:112296": {
    "up_a_tree": false
   },
-  "fp:0f0a833a95ac": {
+  "mm:112313": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky stated \"lower half of a vast cavern\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:0f2b3829887f": {
+  "mm:751": {
    "up_a_tree": false
   },
   "mume:10346313": {
    "up_a_tree": false
   },
-  "fp:0f4b63f6cae1": {
+  "mm:119837": {
    "up_a_tree": false
   },
   "mume:14230242": {
@@ -495,10 +495,10 @@
    "sky": "open",
    "up_a_tree": true
   },
-  "fp:0f8bb5574f32": {
+  "mm:115963": {
    "up_a_tree": false
   },
-  "fp:0fa0ee90e211": {
+  "mm:119853": {
    "up_a_tree": false
   },
   "mume:4582224": {
@@ -513,10 +513,10 @@
   "mume:6039312": {
    "up_a_tree": false
   },
-  "fp:0fdd7c1c13a0": {
+  "mm:17859": {
    "up_a_tree": false
   },
-  "fp:0ffd316b2a96": {
+  "mm:21948": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I6, indoors implied \"small forest nook, concealed from\"",
    "sky": "open",
@@ -531,7 +531,7 @@
   "mume:354609": {
    "up_a_tree": false
   },
-  "fp:10ccc79233c7": {
+  "mm:120159": {
    "up_a_tree": false
   },
   "mume:10343525": {
@@ -558,7 +558,7 @@
   "mume:11367496": {
    "up_a_tree": false
   },
-  "fp:1181b77a0b20": {
+  "mm:1763": {
    "up_a_tree": false
   },
   "mume:7465222": {
@@ -570,10 +570,10 @@
   "mume:7398373": {
    "up_a_tree": false
   },
-  "fp:11e99c131637": {
+  "mm:750": {
    "up_a_tree": false
   },
-  "fp:11fff08e6698": {
+  "mm:8070": {
    "up_a_tree": false
   },
   "mume:16226037": {
@@ -593,7 +593,7 @@
   "mume:9291586": {
    "up_a_tree": false
   },
-  "fp:125ded7151d0": {
+  "mm:17156": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky stated \"a natural passageway opens its\"; reading (tools/readings_skies.py, Y.8): A2 S10, sky stated \"a natural passageway opens its\"",
    "sky": "underground",
@@ -614,19 +614,19 @@
   "mume:4226165": {
    "up_a_tree": false
   },
-  "fp:135889b1a620": {
+  "mm:101454": {
    "up_a_tree": false
   },
-  "fp:136a7254e515": {
+  "mm:116555": {
    "up_a_tree": false
   },
-  "fp:1376803e4e6e": {
+  "mm:120169": {
    "up_a_tree": false
   },
   "mume:9817993": {
    "up_a_tree": false
   },
-  "fp:13a95dfc1ebf": {
+  "mm:20790": {
    "up_a_tree": false
   },
   "mume:11831228": {
@@ -635,13 +635,13 @@
   "mume:11020430": {
    "up_a_tree": false
   },
-  "fp:13ec924502f8": {
+  "mm:18072": {
    "up_a_tree": false
   },
   "mume:10742563": {
    "up_a_tree": false
   },
-  "fp:1412929b1154": {
+  "mm:108348": {
    "up_a_tree": false
   },
   "mume:9819754": {
@@ -656,7 +656,7 @@
   "mume:10098680": {
    "up_a_tree": false
   },
-  "fp:152d88494f3e": {
+  "mm:17684": {
    "up_a_tree": false
   },
   "mume:6871743": {
@@ -665,7 +665,7 @@
   "mume:7603556": {
    "up_a_tree": false
   },
-  "fp:156915299b44": {
+  "mm:17667": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -680,22 +680,22 @@
   "mume:5503141": {
    "up_a_tree": false
   },
-  "fp:15bd64bafd80": {
+  "mm:101452": {
    "up_a_tree": false
   },
-  "fp:15c65a976dbe": {
+  "mm:119725": {
    "up_a_tree": false
   },
   "mume:2128209": {
    "up_a_tree": false
   },
-  "fp:16143e9f0319": {
+  "mm:116557": {
    "up_a_tree": false
   },
-  "fp:161c10b76e8f": {
+  "mm:3247": {
    "up_a_tree": false
   },
-  "fp:1664874babef": {
+  "mm:13365": {
    "up_a_tree": false
   },
   "mume:7119423": {
@@ -704,7 +704,7 @@
   "mume:1396746": {
    "up_a_tree": false
   },
-  "fp:166fb5b9983e": {
+  "mm:17843": {
    "up_a_tree": false
   },
   "mume:7094006": {
@@ -716,25 +716,25 @@
   "mume:7113066": {
    "up_a_tree": false
   },
-  "fp:16e6078f1e56": {
+  "mm:103076": {
    "up_a_tree": false
   },
-  "fp:16fcccf9096f": {
+  "mm:120125": {
    "up_a_tree": false
   },
-  "fp:17036b09f1d8": {
+  "mm:119385": {
    "up_a_tree": false
   },
   "mume:6632897": {
    "up_a_tree": false
   },
-  "fp:1733da095d1d": {
+  "mm:101339": {
    "up_a_tree": false
   },
-  "fp:1754627df411": {
+  "mm:119485": {
    "up_a_tree": false
   },
-  "fp:175e7887e78d": {
+  "mm:38196": {
    "up_a_tree": false
   },
   "mume:9126645": {
@@ -743,22 +743,22 @@
   "mume:16513986": {
    "up_a_tree": false
   },
-  "fp:17bb3ee41d0d": {
+  "mm:1386": {
    "up_a_tree": false
   },
   "mume:4519972": {
    "up_a_tree": false
   },
-  "fp:17c8d66eadcf": {
+  "mm:112289": {
    "up_a_tree": false
   },
-  "fp:17d6e5df6cf3": {
+  "mm:120072": {
    "up_a_tree": false
   },
-  "fp:17e9b7d581f6": {
+  "mm:112299": {
    "up_a_tree": false
   },
-  "fp:17edd1eb04d0": {
+  "mm:1842": {
    "look_sky": "open",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"the prow, carved\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: The Foredeck (Valinor): open by its words (a ship's deck), but FIX.74's hand ship instance (ship:hand:white-ship-valinor, the user, 2026-10-04) holds it; its open sky splits Below Decks into a found house of its own, out of the ship's frame: the hand wins (the ship model draws the deck)",
    "up_a_tree": false
@@ -769,7 +769,7 @@
   "mume:2509517": {
    "up_a_tree": false
   },
-  "fp:181a26434fa4": {
+  "mm:113326": {
    "up_a_tree": false
   },
   "mume:10676289": {
@@ -779,7 +779,7 @@
   "mume:6174943": {
    "up_a_tree": false
   },
-  "fp:1848f529c4c0": {
+  "mm:112303": {
    "up_a_tree": false
   },
   "mume:7960195": {
@@ -788,17 +788,17 @@
   "mume:16160353": {
    "up_a_tree": false
   },
-  "fp:18a59f824c83": {
+  "mm:120058": {
    "up_a_tree": false
   },
   "mume:6873200": {
    "up_a_tree": false
   },
-  "fp:18b9ca46437a": {
+  "mm:113525": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"rudimentary treehouse has been created\"",
    "up_a_tree": true
   },
-  "fp:18bddadd8cfa": {
+  "mm:120167": {
    "up_a_tree": false
   },
   "mume:10465586": {
@@ -819,24 +819,24 @@
   "mume:13197436": {
    "up_a_tree": false
   },
-  "fp:1923c55db902": {
+  "mm:108330": {
    "up_a_tree": false
   },
-  "fp:19334920d6ce": {
+  "mm:1843": {
    "look_sky": "open",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"the aftdeck provides sail by\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: The Aftdeck (Valinor): open by its words (a ship's deck), but FIX.74's hand ship instance (ship:hand:white-ship-valinor, the user, 2026-10-04) holds it; its open sky splits Below Decks into a found house of its own, out of the ship's frame: the hand wins (the ship model draws the deck)",
    "up_a_tree": false
   },
-  "fp:1936006956f5": {
+  "mm:38006": {
    "up_a_tree": false
   },
   "mume:9594169": {
    "up_a_tree": false
   },
-  "fp:19610b33a647": {
+  "mm:3289": {
    "up_a_tree": false
   },
-  "fp:197897a75ab6": {
+  "mm:116245": {
    "up_a_tree": false
   },
   "mume:9896072": {
@@ -845,25 +845,25 @@
   "mume:4490516": {
    "up_a_tree": false
   },
-  "fp:198ddc28b08f": {
+  "mm:113316": {
    "up_a_tree": false
   },
-  "fp:19928da367ca": {
+  "mm:8146": {
    "up_a_tree": false
   },
-  "fp:19c122134f93": {
+  "mm:102664": {
    "up_a_tree": false
   },
-  "fp:19cd3e7d4fcd": {
+  "mm:3290": {
    "up_a_tree": false
   },
   "mume:3634605": {
    "up_a_tree": false
   },
-  "fp:1a3b8140b824": {
+  "mm:119754": {
    "up_a_tree": false
   },
-  "fp:1a596f394e01": {
+  "mm:120083": {
    "up_a_tree": false
   },
   "mume:11770172": {
@@ -872,16 +872,16 @@
   "mume:11103465": {
    "up_a_tree": false
   },
-  "fp:1aa683d4b241": {
+  "mm:13375": {
    "up_a_tree": false
   },
-  "fp:1aaabf05547c": {
+  "mm:2113": {
    "up_a_tree": false
   },
   "mume:8008506": {
    "up_a_tree": false
   },
-  "fp:1ab3b8523373": {
+  "mm:60825": {
    "up_a_tree": false
   },
   "mume:11026287": {
@@ -896,19 +896,19 @@
   "mume:536187": {
    "up_a_tree": false
   },
-  "fp:1b0c75b81f09": {
+  "mm:120095": {
    "up_a_tree": false
   },
   "mume:14061391": {
    "up_a_tree": false
   },
-  "fp:1b2bbdd73e15": {
+  "mm:17678": {
    "up_a_tree": false
   },
   "mume:10443096": {
    "up_a_tree": false
   },
-  "fp:1b381ddb6d80": {
+  "mm:113313": {
    "up_a_tree": false
   },
   "mume:11820825": {
@@ -938,7 +938,7 @@
   "mume:473317": {
    "up_a_tree": false
   },
-  "fp:1c302b53c9d9": {
+  "mm:116117": {
    "up_a_tree": false
   },
   "mume:540445": {
@@ -956,7 +956,7 @@
   "mume:11778678": {
    "up_a_tree": false
   },
-  "fp:1cd6e00cc088": {
+  "mm:116114": {
    "up_a_tree": false
   },
   "mume:3738388": {
@@ -965,7 +965,7 @@
   "mume:13416095": {
    "up_a_tree": false
   },
-  "fp:1d024c650bad": {
+  "mm:16343": {
    "up_a_tree": false
   },
   "mume:667641": {
@@ -974,20 +974,20 @@
   "mume:11124706": {
    "up_a_tree": false
   },
-  "fp:1d5ff12f4821": {
+  "mm:112399": {
    "up_a_tree": false
   },
   "mume:41981": {
    "up_a_tree": false
   },
-  "fp:1e5344f4d6e2": {
+  "mm:108333": {
    "up_a_tree": false
   },
-  "fp:1e61606fca22": {
+  "mm:120181": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"atop a colossal, ancient tree\"",
    "up_a_tree": true
   },
-  "fp:1e7270312f9a": {
+  "mm:38148": {
    "up_a_tree": false
   },
   "mume:16771260": {
@@ -995,23 +995,23 @@
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"connected by raised walkways\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: The Northern Last Homely Home (Rivendell): open by its words, but its open sky dissolves the Northern Entrance's keep (keep:mume:11263752), the frame FIX.52's hand layout of the north of the Last Homely Home places its rooms in (data/overlays/spaces.json, the user, 2026-10-03): the hand wins, reported to Map Editing",
    "up_a_tree": false
   },
-  "fp:1ead4b9eca28": {
+  "mm:13172": {
    "up_a_tree": false
   },
-  "fp:1f04c2e2701e": {
+  "mm:16334": {
    "up_a_tree": false
   },
   "mume:16466755": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"lower branches of a huge tree\"",
    "up_a_tree": true
   },
-  "fp:1f48bae2044e": {
+  "mm:3286": {
    "up_a_tree": false
   },
-  "fp:1f5aaba53b5a": {
+  "mm:112295": {
    "up_a_tree": false
   },
-  "fp:1f5dc9a29ef1": {
+  "mm:37775": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"dark passage, going north-south\"",
    "sky": "underground",
    "up_a_tree": false
@@ -1022,7 +1022,7 @@
   "mume:2174723": {
    "up_a_tree": false
   },
-  "fp:1f85bf0d7b9d": {
+  "mm:11139": {
    "up_a_tree": false
   },
   "mume:3378701": {
@@ -1034,15 +1034,15 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:1fb527c3066a": {
+  "mm:17262": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Fortune's Delving\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:1fb637a9056e": {
+  "mm:119443": {
    "up_a_tree": false
   },
-  "fp:1fbce660c853": {
+  "mm:18073": {
    "up_a_tree": false
   },
   "mume:3651323": {
@@ -1062,7 +1062,7 @@
   "mume:12437398": {
    "up_a_tree": false
   },
-  "fp:203341e62c54": {
+  "mm:98613": {
    "up_a_tree": false
   },
   "mume:14408358": {
@@ -1087,7 +1087,7 @@
   "mume:9681483": {
    "up_a_tree": false
   },
-  "fp:2137a838c4cb": {
+  "mm:119958": {
    "up_a_tree": false
   },
   "mume:10415058": {
@@ -1096,25 +1096,25 @@
   "mume:10730154": {
    "up_a_tree": false
   },
-  "fp:219b548e1bfc": {
+  "mm:14644": {
    "up_a_tree": false
   },
   "mume:8995469": {
    "up_a_tree": false
   },
-  "fp:21bc42fb5250": {
+  "mm:120166": {
    "up_a_tree": false
   },
   "mume:6233985": {
    "up_a_tree": false
   },
-  "fp:21d706c84b6c": {
+  "mm:782": {
    "up_a_tree": false
   },
   "mume:15054896": {
    "up_a_tree": false
   },
-  "fp:95a50277e98f": {
+  "mm:3213": {
    "up_a_tree": false
   },
   "mume:16301547": {
@@ -1123,13 +1123,13 @@
   "mume:7487991": {
    "up_a_tree": false
   },
-  "fp:22269543aa96": {
+  "mm:120135": {
    "up_a_tree": false
   },
   "mume:5971946": {
    "up_a_tree": false
   },
-  "fp:223b4f6cbcd7": {
+  "mm:119476": {
    "up_a_tree": false
   },
   "mume:14683148": {
@@ -1147,13 +1147,13 @@
   "mume:5325692": {
    "up_a_tree": false
   },
-  "fp:22ddc9afae43": {
+  "mm:38546": {
    "up_a_tree": false
   },
   "mume:13948665": {
    "up_a_tree": false
   },
-  "fp:22e5dd7a37d1": {
+  "mm:101455": {
    "up_a_tree": false
   },
   "mume:916732": {
@@ -1165,7 +1165,7 @@
   "mume:2786663": {
    "up_a_tree": false
   },
-  "fp:236a29f08e66": {
+  "mm:17714": {
    "up_a_tree": false
   },
   "mume:5980010": {
@@ -1174,19 +1174,19 @@
   "mume:3009579": {
    "up_a_tree": false
   },
-  "fp:23a3080fd02e": {
+  "mm:3280": {
    "up_a_tree": false
   },
   "mume:2367583": {
    "up_a_tree": false
   },
-  "fp:23b4e9a65420": {
+  "mm:96182": {
    "up_a_tree": false
   },
   "mume:4133836": {
    "up_a_tree": false
   },
-  "fp:23c19acbd381": {
+  "mm:101439": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"This balcony stands above a\"; reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"on a huge old oak tree\"",
    "sky": "open",
@@ -1202,14 +1202,14 @@
   "mume:10325033": {
    "up_a_tree": false
   },
-  "fp:2465449bd62e": {
+  "mm:116490": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
   "mume:4037083": {
    "up_a_tree": false
   },
-  "fp:24f629cae048": {
+  "mm:119416": {
    "up_a_tree": false
   },
   "mume:9504238": {
@@ -1218,7 +1218,7 @@
   "mume:12206466": {
    "up_a_tree": false
   },
-  "fp:25273a87b875": {
+  "mm:112375": {
    "up_a_tree": false
   },
   "mume:9569706": {
@@ -1249,13 +1249,13 @@
   "mume:12596740": {
    "up_a_tree": false
   },
-  "fp:26412c546f1b": {
+  "mm:120131": {
    "up_a_tree": false
   },
-  "fp:265b067e9b8f": {
+  "mm:13424": {
    "up_a_tree": false
   },
-  "fp:2660ea1c10d3": {
+  "mm:119844": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I6, indoors implied \"Herbs have every variety seem\"",
    "sky": "open",
@@ -1267,33 +1267,33 @@
   "mume:3144222": {
    "up_a_tree": false
   },
-  "fp:26d80bdcfd71": {
+  "mm:112377": {
    "up_a_tree": false
   },
-  "fp:26e075b7b0a4": {
+  "mm:103422": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"end of the staircase\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:26f9214139a0": {
+  "mm:119886": {
    "up_a_tree": false
   },
   "mume:13286071": {
    "up_a_tree": false
   },
-  "fp:27013cc6a1a8": {
+  "mm:103153": {
    "up_a_tree": false
   },
   "mume:2428891": {
    "up_a_tree": false
   },
-  "fp:2723c158f0f9": {
+  "mm:119447": {
    "up_a_tree": false
   },
-  "fp:2743d6db0ee5": {
+  "mm:119721": {
    "up_a_tree": false
   },
-  "fp:277c6e67e5d5": {
+  "mm:113240": {
    "up_a_tree": false
   },
   "mume:1571916": {
@@ -1302,13 +1302,13 @@
   "mume:11936869": {
    "up_a_tree": false
   },
-  "fp:27ccc0294fcc": {
+  "mm:13175": {
    "up_a_tree": false
   },
-  "fp:27cdc8374cb6": {
+  "mm:13168": {
    "up_a_tree": false
   },
-  "fp:27efe0cb40aa": {
+  "mm:13170": {
    "up_a_tree": false
   },
   "mume:16298862": {
@@ -1317,7 +1317,7 @@
   "mume:5826532": {
    "up_a_tree": false
   },
-  "fp:2838ad8f0d4e": {
+  "mm:17669": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -1326,7 +1326,7 @@
   "mume:16551162": {
    "up_a_tree": false
   },
-  "fp:28a3b2fc3141": {
+  "mm:17732": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky stated \"Made partly of rock partly\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Hidden Passage (Fornost): under the ruins by its words, but its stated sky makes found caves (In the Damp Cellar, the Black Dagger Guild, the Empty Basement, the Storage Room) inside the user's hand Fornost instance (patch:mume:1685212, TODO 1.18 and 2.1b), which folds its underground rooms into its frame by hand: the hand wins, reported to Map Editing",
    "up_a_tree": false
@@ -1335,7 +1335,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree implied \"forming a small boulevard\"",
    "up_a_tree": true
   },
-  "fp:28b4735502d8": {
+  "mm:114940": {
    "up_a_tree": false
   },
   "mume:15269602": {
@@ -1350,16 +1350,16 @@
   "mume:10214322": {
    "up_a_tree": false
   },
-  "fp:291963559a37": {
+  "mm:13229": {
    "up_a_tree": false
   },
   "mume:1982542": {
    "up_a_tree": false
   },
-  "fp:295d985943de": {
+  "mm:108329": {
    "up_a_tree": false
   },
-  "fp:298657fa1c91": {
+  "mm:60817": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"Hugging the souther wall of the chasm,\"",
    "sky": "underground",
    "up_a_tree": false
@@ -1385,7 +1385,7 @@
   "mume:5976597": {
    "up_a_tree": false
   },
-  "fp:2a398c3430c9": {
+  "mm:120162": {
    "up_a_tree": false
   },
   "mume:11905004": {
@@ -1397,13 +1397,13 @@
   "mume:5898411": {
    "up_a_tree": false
   },
-  "fp:2a7dbcee50d3": {
+  "mm:16506": {
    "up_a_tree": false
   },
   "mume:8065222": {
    "up_a_tree": false
   },
-  "fp:2a9b4e8e55c9": {
+  "mm:120134": {
    "up_a_tree": false
   },
   "mume:1278436": {
@@ -1448,13 +1448,13 @@
   "mume:9982930": {
    "up_a_tree": false
   },
-  "fp:2bccc22095d8": {
+  "mm:116552": {
    "up_a_tree": false
   },
-  "fp:2bfbb20e54d4": {
+  "mm:120097": {
    "up_a_tree": false
   },
-  "fp:2bfbd6fb9211": {
+  "mm:101461": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"seems to be a natural cavity\"",
    "sky": "underground",
    "up_a_tree": false
@@ -1462,7 +1462,7 @@
   "mume:4715041": {
    "up_a_tree": false
   },
-  "fp:2c17ef714ccc": {
+  "mm:96191": {
    "up_a_tree": false
   },
   "mume:13875285": {
@@ -1471,19 +1471,19 @@
   "mume:7271683": {
    "up_a_tree": false
   },
-  "fp:2c9ee822d55a": {
+  "mm:16259": {
    "up_a_tree": false
   },
   "mume:7093754": {
    "up_a_tree": false
   },
-  "fp:2cc7a1008945": {
+  "mm:17858": {
    "up_a_tree": false
   },
   "mume:1012420": {
    "up_a_tree": false
   },
-  "fp:2d01d42efd9a": {
+  "mm:120119": {
    "up_a_tree": false
   },
   "mume:148246": {
@@ -1501,7 +1501,7 @@
   "mume:14241667": {
    "up_a_tree": false
   },
-  "fp:2d27026b04ee": {
+  "mm:17": {
    "up_a_tree": false
   },
   "mume:13356743": {
@@ -1513,19 +1513,19 @@
   "mume:12526040": {
    "up_a_tree": false
   },
-  "fp:2dcb79c9e56a": {
+  "mm:120096": {
    "up_a_tree": false
   },
   "mume:10738443": {
    "up_a_tree": false
   },
-  "fp:2e060221689c": {
+  "mm:120154": {
    "up_a_tree": false
   },
-  "fp:2e0e622891e9": {
+  "mm:101453": {
    "up_a_tree": false
   },
-  "fp:2e1d0fdd891a": {
+  "mm:3783": {
    "up_a_tree": false
   },
   "mume:16555633": {
@@ -1534,7 +1534,7 @@
   "mume:12375679": {
    "up_a_tree": false
   },
-  "fp:2e496a8b39e6": {
+  "mm:119889": {
    "up_a_tree": false
   },
   "mume:6299171": {
@@ -1546,13 +1546,13 @@
   "mume:12230638": {
    "up_a_tree": false
   },
-  "fp:2e902953f51f": {
+  "mm:120141": {
    "up_a_tree": false
   },
   "mume:8400024": {
    "up_a_tree": false
   },
-  "fp:2eecd7971175": {
+  "mm:13178": {
    "up_a_tree": false
   },
   "mume:10230801": {
@@ -1564,7 +1564,7 @@
   "mume:613067": {
    "up_a_tree": false
   },
-  "fp:2f3e647a4037": {
+  "mm:116565": {
    "up_a_tree": false
   },
   "mume:5112829": {
@@ -1583,13 +1583,13 @@
   "mume:14304629": {
    "up_a_tree": false
   },
-  "fp:2fa2c55ef700": {
+  "mm:120052": {
    "up_a_tree": false
   },
   "mume:16251373": {
    "up_a_tree": false
   },
-  "fp:2fdfd02a61be": {
+  "mm:96184": {
    "up_a_tree": false
   },
   "mume:16458222": {
@@ -1598,10 +1598,10 @@
   "mume:8921187": {
    "up_a_tree": false
   },
-  "fp:303efca235a9": {
+  "mm:120088": {
    "up_a_tree": false
   },
-  "fp:3056a8a64daa": {
+  "mm:112304": {
    "up_a_tree": false
   },
   "mume:11655391": {
@@ -1631,10 +1631,10 @@
   "mume:2354698": {
    "up_a_tree": false
   },
-  "fp:30c2719dedd0": {
+  "mm:8069": {
    "up_a_tree": false
   },
-  "fp:30d02d2bd4f3": {
+  "mm:114376": {
    "up_a_tree": false
   },
   "mume:15271458": {
@@ -1646,7 +1646,7 @@
   "mume:9510417": {
    "up_a_tree": false
   },
-  "fp:31008ee238e9": {
+  "mm:103421": {
    "up_a_tree": false
   },
   "mume:1627608": {
@@ -1658,13 +1658,13 @@
   "mume:11086905": {
    "up_a_tree": false
   },
-  "fp:318300b04da4": {
+  "mm:17836": {
    "up_a_tree": false
   },
-  "fp:31955ad04aa2": {
+  "mm:112293": {
    "up_a_tree": false
   },
-  "fp:31a090a5d819": {
+  "mm:120025": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky implied \"a vast ceiling that catches\"",
    "sky": "underground",
@@ -1688,7 +1688,7 @@
   "mume:4864551": {
    "up_a_tree": false
   },
-  "fp:3276772fce88": {
+  "mm:117164": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky stated \"A large cavern is filled\"",
    "sky": "underground",
@@ -1700,25 +1700,25 @@
   "mume:14947063": {
    "up_a_tree": false
   },
-  "fp:33344a7e0eb3": {
+  "mm:112279": {
    "up_a_tree": false
   },
-  "fp:3345ba6f8d12": {
+  "mm:2360": {
    "up_a_tree": false
   },
   "mume:10642632": {
    "up_a_tree": false
   },
-  "fp:3351fe3391ec": {
+  "mm:17813": {
    "up_a_tree": false
   },
-  "fp:3385b96e314d": {
+  "mm:112306": {
    "up_a_tree": false
   },
   "mume:4242330": {
    "up_a_tree": false
   },
-  "fp:33be5cd23c28": {
+  "mm:38541": {
    "up_a_tree": false
   },
   "mume:14754600": {
@@ -1736,7 +1736,7 @@
   "mume:8760583": {
    "up_a_tree": false
   },
-  "fp:3423f568a029": {
+  "mm:9200": {
    "up_a_tree": false
   },
   "mume:4374302": {
@@ -1748,25 +1748,25 @@
   "mume:10157948": {
    "up_a_tree": false
   },
-  "fp:34c8f56fc1f5": {
+  "mm:119486": {
    "up_a_tree": false
   },
-  "fp:34cbed772253": {
+  "mm:108078": {
    "up_a_tree": false
   },
   "mume:11502821": {
    "up_a_tree": false
   },
-  "fp:350a6e3816e1": {
+  "mm:120054": {
    "up_a_tree": false
   },
   "mume:5596940": {
    "up_a_tree": false
   },
-  "fp:352ce1dd97f7": {
+  "mm:97471": {
    "up_a_tree": false
   },
-  "fp:35314975bd21": {
+  "mm:17712": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors stated \"The gardens in front of\"",
    "sky": "open",
@@ -1775,10 +1775,10 @@
   "mume:7824307": {
    "up_a_tree": false
   },
-  "fp:35690c4b845d": {
+  "mm:17683": {
    "up_a_tree": false
   },
-  "fp:35761716f470": {
+  "mm:20787": {
    "up_a_tree": false
   },
   "mume:8238261": {
@@ -1790,7 +1790,7 @@
   "mume:7559980": {
    "up_a_tree": false
   },
-  "fp:35d73640a078": {
+  "mm:18854": {
    "up_a_tree": false
   },
   "mume:946555": {
@@ -1799,16 +1799,16 @@
   "mume:9418411": {
    "up_a_tree": false
   },
-  "fp:3602ce717836": {
+  "mm:120108": {
    "up_a_tree": false
   },
-  "fp:361ddd7ce47a": {
+  "mm:15002": {
    "up_a_tree": false
   },
-  "fp:3628be153339": {
+  "mm:98607": {
    "up_a_tree": false
   },
-  "fp:362a409dd228": {
+  "mm:102661": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Obsidian Corridor\"",
    "sky": "underground",
    "up_a_tree": false
@@ -1819,7 +1819,7 @@
   "mume:16725370": {
    "up_a_tree": false
   },
-  "fp:367f57203d8e": {
+  "mm:120086": {
    "up_a_tree": false
   },
   "mume:7779131": {
@@ -1831,7 +1831,7 @@
   "mume:3033416": {
    "up_a_tree": false
   },
-  "fp:36a1d7d0ff76": {
+  "mm:119890": {
    "up_a_tree": false
   },
   "mume:8210943": {
@@ -1840,7 +1840,7 @@
   "mume:10709274": {
    "up_a_tree": false
   },
-  "fp:36e65fdc4524": {
+  "mm:37360": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"dark and squalid place\"",
    "sky": "underground",
    "up_a_tree": false
@@ -1857,7 +1857,7 @@
   "mume:2316980": {
    "up_a_tree": false
   },
-  "fp:375522697b24": {
+  "mm:112297": {
    "up_a_tree": false
   },
   "mume:1002271": {
@@ -1875,19 +1875,19 @@
   "mume:12570883": {
    "up_a_tree": false
   },
-  "fp:37e625eb294e": {
+  "mm:120082": {
    "up_a_tree": false
   },
-  "fp:37ec7b331922": {
+  "mm:119855": {
    "up_a_tree": false
   },
-  "fp:38190124d9ab": {
+  "mm:1764": {
    "up_a_tree": false
   },
-  "fp:38256251515a": {
+  "mm:120118": {
    "up_a_tree": false
   },
-  "fp:384a0c7f03b1": {
+  "mm:17670": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -1902,13 +1902,13 @@
   "mume:12950900": {
    "up_a_tree": false
   },
-  "fp:388999eb4cc7": {
+  "mm:8054": {
    "up_a_tree": false
   },
   "mume:5315302": {
    "up_a_tree": false
   },
-  "fp:38dc61bb108a": {
+  "mm:3293": {
    "up_a_tree": false
   },
   "mume:3181436": {
@@ -1977,10 +1977,10 @@
   "mume:3518277": {
    "up_a_tree": false
   },
-  "fp:3acafbed5ef0": {
+  "mm:103176": {
    "up_a_tree": false
   },
-  "fp:3ad8e5039082": {
+  "mm:17815": {
    "up_a_tree": false
   },
   "mume:2175070": {
@@ -1988,7 +1988,7 @@
    "sky": "open",
    "up_a_tree": true
   },
-  "fp:3b146808675d": {
+  "mm:13173": {
    "up_a_tree": false
   },
   "mume:14764724": {
@@ -2000,13 +2000,13 @@
   "mume:11423742": {
    "up_a_tree": false
   },
-  "fp:3b5d4d72ed13": {
+  "mm:37548": {
    "up_a_tree": false
   },
   "mume:12656400": {
    "up_a_tree": false
   },
-  "fp:3b73427d7992": {
+  "mm:3199": {
    "up_a_tree": false
   },
   "mume:16202143": {
@@ -2015,7 +2015,7 @@
   "mume:11736239": {
    "up_a_tree": false
   },
-  "fp:3bc864af88cd": {
+  "mm:120105": {
    "up_a_tree": false
   },
   "mume:10242115": {
@@ -2036,7 +2036,7 @@
   "mume:4424991": {
    "up_a_tree": false
   },
-  "fp:3c6bea3a9f47": {
+  "mm:112302": {
    "up_a_tree": false
   },
   "mume:2146261": {
@@ -2052,7 +2052,7 @@
   "mume:8299550": {
    "up_a_tree": false
   },
-  "fp:3cc9fbd44808": {
+  "mm:18158": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -2067,7 +2067,7 @@
   "mume:874714": {
    "up_a_tree": false
   },
-  "fp:3d8e025b8c01": {
+  "mm:20792": {
    "up_a_tree": false
   },
   "mume:3845053": {
@@ -2079,7 +2079,7 @@
   "mume:13265032": {
    "up_a_tree": false
   },
-  "fp:3dd521dd04f1": {
+  "mm:13181": {
    "up_a_tree": false
   },
   "mume:13645020": {
@@ -2096,7 +2096,7 @@
   "mume:2383951": {
    "up_a_tree": false
   },
-  "fp:3e42a21536db": {
+  "mm:96481": {
    "up_a_tree": false
   },
   "mume:9492602": {
@@ -2112,19 +2112,19 @@
   "mume:12734442": {
    "up_a_tree": false
   },
-  "fp:3ea0b6b8057c": {
+  "mm:17691": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky implied \"path through the mountain\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:3ecef79d91ee": {
+  "mm:120094": {
    "up_a_tree": false
   },
   "mume:16105044": {
    "up_a_tree": false
   },
-  "fp:3efd2a18e394": {
+  "mm:17720": {
    "up_a_tree": false
   },
   "mume:5964781": {
@@ -2142,19 +2142,19 @@
   "mume:2028474": {
    "up_a_tree": false
   },
-  "fp:3f9785bf27d4": {
+  "mm:107223": {
    "up_a_tree": false
   },
-  "fp:3f98d1fd59a3": {
+  "mm:17842": {
    "up_a_tree": false
   },
-  "fp:3ff9b442be58": {
+  "mm:785": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky implied \"walls and ceilings\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:400353ec0a56": {
+  "mm:110654": {
    "up_a_tree": false
   },
   "mume:11932516": {
@@ -2169,16 +2169,16 @@
   "mume:11033580": {
    "up_a_tree": false
   },
-  "fp:40783487f004": {
+  "mm:102846": {
    "up_a_tree": false
   },
   "mume:5571298": {
    "up_a_tree": false
   },
-  "fp:411a316c79d2": {
+  "mm:18849": {
    "up_a_tree": false
   },
-  "fp:418a2c5a516a": {
+  "mm:96849": {
    "up_a_tree": false
   },
   "mume:15405830": {
@@ -2190,7 +2190,7 @@
   "mume:9687940": {
    "up_a_tree": false
   },
-  "fp:41d685776ac6": {
+  "mm:3198": {
    "up_a_tree": false
   },
   "mume:13159344": {
@@ -2202,13 +2202,13 @@
   "mume:11595157": {
    "up_a_tree": false
   },
-  "fp:42299699fff3": {
+  "mm:103007": {
    "up_a_tree": false
   },
-  "fp:4240ca408201": {
+  "mm:112324": {
    "up_a_tree": false
   },
-  "fp:4267a799d50c": {
+  "mm:13177": {
    "up_a_tree": false
   },
   "mume:8253386": {
@@ -2241,7 +2241,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Rope Bridge\"",
    "up_a_tree": true
   },
-  "fp:43ca3b14bfb9": {
+  "mm:18853": {
    "up_a_tree": false
   },
   "mume:9852063": {
@@ -2256,7 +2256,7 @@
   "mume:11916088": {
    "up_a_tree": false
   },
-  "fp:44571116d93d": {
+  "mm:119698": {
    "up_a_tree": false
   },
   "mume:8590588": {
@@ -2272,10 +2272,10 @@
   "mume:16086090": {
    "up_a_tree": false
   },
-  "fp:e31857810923": {
+  "mm:752": {
    "up_a_tree": false
   },
-  "fp:44b049aa52a6": {
+  "mm:113265": {
    "up_a_tree": false
   },
   "mume:16025966": {
@@ -2290,7 +2290,7 @@
   "mume:8544577": {
    "up_a_tree": false
   },
-  "fp:9d9f760f4544": {
+  "mm:112284": {
    "up_a_tree": false
   },
   "mume:6775830": {
@@ -2311,7 +2311,7 @@
   "mume:11589950": {
    "up_a_tree": false
   },
-  "fp:45ffc75cf49c": {
+  "mm:3131": {
    "up_a_tree": false
   },
   "mume:3605234": {
@@ -2323,10 +2323,10 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:462aafbb018a": {
+  "mm:116164": {
    "up_a_tree": false
   },
-  "fp:4682f1665567": {
+  "mm:13183": {
    "up_a_tree": false
   },
   "mume:10760459": {
@@ -2347,11 +2347,11 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:473aa8c8e83e": {
+  "mm:2735": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"among the tree branches\"",
    "up_a_tree": true
   },
-  "fp:474bf91534a5": {
+  "mm:108080": {
    "up_a_tree": false
   },
   "mume:6986691": {
@@ -2363,7 +2363,7 @@
   "mume:11949564": {
    "up_a_tree": false
   },
-  "fp:47df556ce604": {
+  "mm:120053": {
    "up_a_tree": false
   },
   "mume:15607731": {
@@ -2381,19 +2381,19 @@
   "mume:6785609": {
    "up_a_tree": false
   },
-  "fp:489006986fac": {
+  "mm:17808": {
    "up_a_tree": false
   },
   "mume:10724967": {
    "up_a_tree": false
   },
-  "fp:48ac621d0ebf": {
+  "mm:20793": {
    "up_a_tree": false
   },
-  "fp:48c584b01ed8": {
+  "mm:17319": {
    "up_a_tree": false
   },
-  "fp:48c71003cbb9": {
+  "mm:11496": {
    "up_a_tree": false
   },
   "mume:14142963": {
@@ -2402,7 +2402,7 @@
   "mume:9558621": {
    "up_a_tree": false
   },
-  "fp:48ff019652d0": {
+  "mm:116113": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky implied \"fills the tunnel completely\"",
    "sky": "underground",
@@ -2420,19 +2420,19 @@
   "mume:11512999": {
    "up_a_tree": false
   },
-  "fp:4964ac7f95d5": {
+  "mm:120130": {
    "up_a_tree": false
   },
   "mume:11865611": {
    "up_a_tree": false
   },
-  "fp:497c5f617518": {
+  "mm:97255": {
    "up_a_tree": false
   },
-  "fp:498c66f939ab": {
+  "mm:38007": {
    "up_a_tree": false
   },
-  "fp:4997ef6b2228": {
+  "mm:60844": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky implied \"some fifty feet deep\"",
    "sky": "underground",
@@ -2464,23 +2464,23 @@
   "mume:2600327": {
    "up_a_tree": false
   },
-  "fp:4a28f71de03c": {
+  "mm:115200": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Oak Tree\"",
    "up_a_tree": true
   },
-  "fp:4a59d6ac3893": {
+  "mm:116553": {
    "up_a_tree": false
   },
-  "fp:4a6e95fd9bb1": {
+  "mm:15001": {
    "up_a_tree": false
   },
-  "fp:4a943a22d07a": {
+  "mm:96480": {
    "up_a_tree": false
   },
   "mume:4165636": {
    "up_a_tree": false
   },
-  "fp:4acd7a8912a7": {
+  "mm:119836": {
    "up_a_tree": false
   },
   "mume:10266090": {
@@ -2504,7 +2504,7 @@
   "mume:5915872": {
    "up_a_tree": false
   },
-  "fp:4bc808ac43b7": {
+  "mm:1705": {
    "up_a_tree": false
   },
   "mume:3074959": {
@@ -2513,13 +2513,13 @@
   "mume:2755589": {
    "up_a_tree": false
   },
-  "fp:4c2bce919527": {
+  "mm:120146": {
    "up_a_tree": false
   },
-  "fp:4c40ca1de564": {
+  "mm:3244": {
    "up_a_tree": false
   },
-  "fp:4c7604485757": {
+  "mm:120170": {
    "up_a_tree": false
   },
   "mume:9518524": {
@@ -2555,13 +2555,13 @@
   "mume:477578": {
    "up_a_tree": false
   },
-  "fp:4d583ad99c89": {
+  "mm:17888": {
    "up_a_tree": false
   },
-  "fp:4d6a3c099a97": {
+  "mm:18074": {
    "up_a_tree": false
   },
-  "fp:4d77dbf08787": {
+  "mm:113536": {
    "up_a_tree": false
   },
   "mume:5444289": {
@@ -2570,7 +2570,7 @@
   "mume:5794796": {
    "up_a_tree": false
   },
-  "fp:4db45060c4c1": {
+  "mm:101459": {
    "up_a_tree": false
   },
   "mume:16627158": {
@@ -2591,7 +2591,7 @@
   "mume:1622461": {
    "up_a_tree": false
   },
-  "fp:4e8f6f3d2405": {
+  "mm:102656": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Durin's Hall\"",
    "sky": "underground",
    "up_a_tree": false
@@ -2599,13 +2599,13 @@
   "mume:14328739": {
    "up_a_tree": false
   },
-  "fp:4ee2e96f8984": {
+  "mm:13": {
    "up_a_tree": false
   },
   "mume:12975552": {
    "up_a_tree": false
   },
-  "fp:4f41c3183080": {
+  "mm:37758": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"the same black rock\"",
    "sky": "underground",
    "up_a_tree": false
@@ -2613,7 +2613,7 @@
   "mume:10175389": {
    "up_a_tree": false
   },
-  "fp:4f7467503c1d": {
+  "mm:113418": {
    "up_a_tree": false
   },
   "mume:12493122": {
@@ -2622,7 +2622,7 @@
   "mume:11815577": {
    "up_a_tree": false
   },
-  "fp:4f9bda299237": {
+  "mm:119744": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -2650,7 +2650,7 @@
   "mume:10599948": {
    "up_a_tree": false
   },
-  "fp:50c3f8833873": {
+  "mm:9199": {
    "up_a_tree": false
   },
   "mume:15658521": {
@@ -2687,7 +2687,7 @@
   "mume:15342208": {
    "up_a_tree": false
   },
-  "fp:522e6e835be1": {
+  "mm:783": {
    "up_a_tree": false
   },
   "mume:6479042": {
@@ -2706,10 +2706,10 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"The top of the huge tree\"",
    "up_a_tree": true
   },
-  "fp:5393661e8997": {
+  "mm:17881": {
    "up_a_tree": false
   },
-  "fp:53a785a2448a": {
+  "mm:38944": {
    "up_a_tree": false
   },
   "mume:15532130": {
@@ -2730,10 +2730,10 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:546e5ccfb88c": {
+  "mm:120164": {
    "up_a_tree": false
   },
-  "fp:5485428d706b": {
+  "mm:120057": {
    "up_a_tree": false
   },
   "mume:12427130": {
@@ -2751,7 +2751,7 @@
   "mume:9276625": {
    "up_a_tree": false
   },
-  "fp:5509333237ea": {
+  "mm:7261": {
    "up_a_tree": false
   },
   "mume:10831220": {
@@ -2778,19 +2778,19 @@
   "mume:11424510": {
    "up_a_tree": false
   },
-  "fp:55afd865b0b7": {
+  "mm:786": {
    "up_a_tree": false
   },
   "mume:14788361": {
    "up_a_tree": false
   },
-  "fp:55ca786e1c66": {
+  "mm:18863": {
    "up_a_tree": false
   },
   "mume:6274207": {
    "up_a_tree": false
   },
-  "fp:55dbf8949e57": {
+  "mm:119462": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"northern slope of Bree Hill\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Sapo's Smial (Bree): under the hill by its words, but its stated sky makes a cave of it inside the hand-placed Bree frame (patch:mume:15286448, spaces.json): the hand wins",
    "up_a_tree": false
@@ -2804,10 +2804,10 @@
   "mume:6187050": {
    "up_a_tree": false
   },
-  "fp:561fd9cb014a": {
+  "mm:15008": {
    "up_a_tree": false
   },
-  "fp:56255a5e0eb9": {
+  "mm:97411": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S12, sky implied \"Shiny metal in the ceiling\"",
    "sky": "underground",
    "up_a_tree": false
@@ -2827,7 +2827,7 @@
   "mume:2680431": {
    "up_a_tree": false
   },
-  "fp:569fe5d51ea9": {
+  "mm:120145": {
    "up_a_tree": false
   },
   "mume:14257561": {
@@ -2851,7 +2851,7 @@
   "mume:6754365": {
    "up_a_tree": false
   },
-  "fp:578881b4363e": {
+  "mm:13165": {
    "up_a_tree": false
   },
   "mume:9963901": {
@@ -2869,23 +2869,23 @@
   "mume:15974731": {
    "up_a_tree": false
   },
-  "fp:588a536db7cf": {
+  "mm:600": {
    "up_a_tree": false
   },
   "mume:2161277": {
    "up_a_tree": false
   },
-  "fp:5893cd136719": {
+  "mm:119745": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
-  "fp:58a1d3df66e9": {
+  "mm:2176": {
    "up_a_tree": false
   },
-  "fp:58a5d1b53945": {
+  "mm:119957": {
    "up_a_tree": false
   },
-  "fp:58be3d26012b": {
+  "mm:114375": {
    "up_a_tree": false
   },
   "mume:8096172": {
@@ -2897,7 +2897,7 @@
   "mume:8797777": {
    "up_a_tree": false
   },
-  "fp:58e8e589d70e": {
+  "mm:60827": {
    "up_a_tree": false
   },
   "mume:7144376": {
@@ -2913,19 +2913,19 @@
   "mume:6685430": {
    "up_a_tree": false
   },
-  "fp:5927348263bf": {
+  "mm:1398": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky stated \"deep within the earth\"; reading (tools/readings_skies.py, Y.8): A2 S10, sky stated \"deep within the earth\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:592e2e5421c5": {
+  "mm:115896": {
    "up_a_tree": false
   },
   "mume:2855883": {
    "up_a_tree": false
   },
-  "fp:5948a4b8ac92": {
+  "mm:113421": {
    "up_a_tree": false
   },
   "mume:15814189": {
@@ -2941,20 +2941,20 @@
   "mume:4910039": {
    "up_a_tree": false
   },
-  "fp:598797731b86": {
+  "mm:60832": {
    "up_a_tree": false
   },
   "mume:14384834": {
    "up_a_tree": false
   },
-  "fp:59a5e6c58550": {
+  "mm:114377": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
-  "fp:59ac6274ef53": {
+  "mm:102811": {
    "up_a_tree": false
   },
-  "fp:59b184964a3f": {
+  "mm:37525": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"intricate silver\npatterns\"",
    "sky": "underground",
    "up_a_tree": false
@@ -2962,7 +2962,7 @@
   "mume:2926103": {
    "up_a_tree": false
   },
-  "fp:59e86e070d91": {
+  "mm:1691": {
    "up_a_tree": false
   },
   "mume:4275766": {
@@ -2980,7 +2980,7 @@
   "mume:10209554": {
    "up_a_tree": false
   },
-  "fp:5b186eceba61": {
+  "mm:652": {
    "up_a_tree": false
   },
   "mume:5199492": {
@@ -3008,19 +3008,19 @@
   "mume:1066984": {
    "up_a_tree": false
   },
-  "fp:5c035317e94d": {
+  "mm:102798": {
    "up_a_tree": false
   },
-  "fp:5c3dcbc1f714": {
+  "mm:17656": {
    "up_a_tree": false
   },
-  "fp:5c6080027376": {
+  "mm:17159": {
    "up_a_tree": false
   },
   "mume:8064419": {
    "up_a_tree": false
   },
-  "fp:5cb53098208b": {
+  "mm:119422": {
    "up_a_tree": false
   },
   "mume:5316867": {
@@ -3041,19 +3041,19 @@
   "mume:4508766": {
    "up_a_tree": false
   },
-  "fp:5d74a244a426": {
+  "mm:106086": {
    "up_a_tree": false
   },
-  "fp:5d7b2b80b022": {
+  "mm:120155": {
    "up_a_tree": false
   },
-  "fp:5d9d40fa1bc4": {
+  "mm:113277": {
    "up_a_tree": false
   },
   "mume:15480990": {
    "up_a_tree": false
   },
-  "fp:5dddd590a96d": {
+  "mm:119394": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"chamber made of\"",
    "sky": "underground",
    "up_a_tree": false
@@ -3061,13 +3061,13 @@
   "mume:10849455": {
    "up_a_tree": false
   },
-  "fp:5de611efb4b7": {
+  "mm:8022": {
    "up_a_tree": false
   },
   "mume:6387832": {
    "up_a_tree": false
   },
-  "fp:5df4adb3ca43": {
+  "mm:38192": {
    "up_a_tree": false
   },
   "mume:7093907": {
@@ -3086,10 +3086,10 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"flet rings the trunk of\"",
    "up_a_tree": true
   },
-  "fp:5e6f6b64ca5a": {
+  "mm:119966": {
    "up_a_tree": false
   },
-  "fp:5ebc040ececd": {
+  "mm:120068": {
    "up_a_tree": false
   },
   "mume:15604991": {
@@ -3098,13 +3098,13 @@
   "mume:6701649": {
    "up_a_tree": false
   },
-  "fp:5ee5294a6d32": {
+  "mm:119852": {
    "up_a_tree": false
   },
   "mume:7821372": {
    "up_a_tree": false
   },
-  "fp:5efb4aa95036": {
+  "mm:102663": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Obsidian Corridor\"",
    "sky": "underground",
    "up_a_tree": false
@@ -3118,16 +3118,16 @@
   "mume:4555806": {
    "up_a_tree": false
   },
-  "fp:5f6833c8cd57": {
+  "mm:112308": {
    "up_a_tree": false
   },
-  "fp:5f73d2661829": {
+  "mm:784": {
    "up_a_tree": false
   },
   "mume:7424465": {
    "up_a_tree": false
   },
-  "fp:5fcc05f5a8c8": {
+  "mm:3291": {
    "up_a_tree": false
   },
   "mume:15013023": {
@@ -3136,23 +3136,23 @@
   "mume:16159990": {
    "up_a_tree": false
   },
-  "fp:5fe414d3992a": {
+  "mm:102786": {
    "up_a_tree": false
   },
   "mume:6464680": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree implied \"descending from the crowns of the tall mellyrn\"",
    "up_a_tree": true
   },
-  "fp:5ffd52653467": {
+  "mm:103420": {
    "up_a_tree": false
   },
   "mume:10221061": {
    "up_a_tree": false
   },
-  "fp:6001131f8362": {
+  "mm:15272": {
    "up_a_tree": false
   },
-  "fp:60368d7c75b2": {
+  "mm:112314": {
    "up_a_tree": false
   },
   "mume:7577966": {
@@ -3181,25 +3181,25 @@
   "mume:11920629": {
    "up_a_tree": false
   },
-  "fp:613e4e8421e0": {
+  "mm:3217": {
    "up_a_tree": false
   },
   "mume:6908460": {
    "up_a_tree": false
   },
-  "fp:6156b6a0e901": {
+  "mm:706": {
    "up_a_tree": false
   },
   "mume:16254241": {
    "up_a_tree": false
   },
-  "fp:61e4e82f2511": {
+  "mm:108549": {
    "up_a_tree": false
   },
-  "fp:61f05ffd58e6": {
+  "mm:103485": {
    "up_a_tree": false
   },
-  "fp:61ff775f50d6": {
+  "mm:8071": {
    "up_a_tree": false
   },
   "mume:3202687": {
@@ -3215,13 +3215,13 @@
   "mume:5398385": {
    "up_a_tree": false
   },
-  "fp:62ce18ee309e": {
+  "mm:98948": {
    "up_a_tree": false
   },
   "mume:4011649": {
    "up_a_tree": false
   },
-  "fp:6313e9c026b2": {
+  "mm:101457": {
    "up_a_tree": false
   },
   "mume:2086719": {
@@ -3230,13 +3230,13 @@
   "mume:10262810": {
    "up_a_tree": false
   },
-  "fp:6370b18f128b": {
+  "mm:98065": {
    "up_a_tree": false
   },
   "mume:8958989": {
    "up_a_tree": false
   },
-  "fp:639e5adc2732": {
+  "mm:18070": {
    "up_a_tree": false
   },
   "mume:7931670": {
@@ -3248,32 +3248,32 @@
   "mume:15410579": {
    "up_a_tree": false
   },
-  "fp:640c00c157f3": {
+  "mm:18860": {
    "up_a_tree": false
   },
-  "fp:641585316394": {
+  "mm:116465": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Top of a Massive Oak Tree\"",
    "up_a_tree": true
   },
   "mume:14672145": {
    "up_a_tree": false
   },
-  "fp:6428c039845e": {
+  "mm:117165": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky implied \"Dark Underwater Cave\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:64818435f690": {
+  "mm:116183": {
    "up_a_tree": false
   },
-  "fp:6492378c53e9": {
+  "mm:38156": {
    "up_a_tree": false
   },
   "mume:1648984": {
    "up_a_tree": false
   },
-  "fp:64b689d048a2": {
+  "mm:9709": {
    "up_a_tree": false
   },
   "mume:11976926": {
@@ -3282,7 +3282,7 @@
   "mume:6719993": {
    "up_a_tree": false
   },
-  "fp:655d0766baaa": {
+  "mm:119720": {
    "up_a_tree": false
   },
   "mume:13951347": {
@@ -3294,7 +3294,7 @@
   "mume:3846756": {
    "up_a_tree": false
   },
-  "fp:659271a8c610": {
+  "mm:113334": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 S13, sky implied \"small but sturdy treehouse\"; reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"enclosed in a large beech\"",
    "sky": "roofed",
@@ -3303,10 +3303,10 @@
   "mume:7374144": {
    "up_a_tree": false
   },
-  "fp:65b359130570": {
+  "mm:11605": {
    "up_a_tree": false
   },
-  "fp:65bbfd9ef980": {
+  "mm:119350": {
    "up_a_tree": false
   },
   "mume:11294977": {
@@ -3315,7 +3315,7 @@
   "mume:4349309": {
    "up_a_tree": false
   },
-  "fp:65f598592e9b": {
+  "mm:17810": {
    "up_a_tree": false
   },
   "mume:578063": {
@@ -3324,10 +3324,10 @@
   "mume:9771429": {
    "up_a_tree": false
   },
-  "fp:663942f99fec": {
+  "mm:17476": {
    "up_a_tree": false
   },
-  "fp:663ba2056023": {
+  "mm:112298": {
    "up_a_tree": false
   },
   "mume:2135077": {
@@ -3339,7 +3339,7 @@
   "mume:15749107": {
    "up_a_tree": false
   },
-  "fp:66e4864eaaf3": {
+  "mm:119850": {
    "up_a_tree": false
   },
   "mume:12539478": {
@@ -3348,7 +3348,7 @@
   "mume:13348871": {
    "up_a_tree": false
   },
-  "fp:66f9e93a919e": {
+  "mm:121323": {
    "up_a_tree": false
   },
   "mume:14804711": {
@@ -3362,13 +3362,13 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"onto the sturdy branches\"",
    "up_a_tree": true
   },
-  "fp:67542fa90a2c": {
+  "mm:37821": {
    "up_a_tree": false
   },
   "mume:14435229": {
    "up_a_tree": false
   },
-  "fp:677eb5f23360": {
+  "mm:103005": {
    "up_a_tree": false
   },
   "mume:2146313": {
@@ -3380,7 +3380,7 @@
   "mume:552902": {
    "up_a_tree": false
   },
-  "fp:68ac27077366": {
+  "mm:120102": {
    "up_a_tree": false
   },
   "mume:5401105": {
@@ -3389,7 +3389,7 @@
   "mume:5181509": {
    "up_a_tree": false
   },
-  "fp:68f033ae7650": {
+  "mm:103783": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"The Top of a Large Tree\"",
    "up_a_tree": true
   },
@@ -3399,28 +3399,28 @@
   "mume:5239920": {
    "up_a_tree": false
   },
-  "fp:691d49c2d22a": {
+  "mm:108079": {
    "up_a_tree": false
   },
   "mume:3229714": {
    "up_a_tree": false
   },
-  "fp:6938d4614104": {
+  "mm:6169": {
    "up_a_tree": false
   },
   "mume:1505020": {
    "up_a_tree": false
   },
-  "fp:695e87a4a0ce": {
+  "mm:119770": {
    "up_a_tree": false
   },
-  "fp:695f4b85f6a3": {
+  "mm:37607": {
    "up_a_tree": false
   },
   "mume:11830608": {
    "up_a_tree": false
   },
-  "fp:6965e9de1b8b": {
+  "mm:119477": {
    "up_a_tree": false
   },
   "mume:8122749": {
@@ -3432,10 +3432,10 @@
   "mume:2889573": {
    "up_a_tree": false
   },
-  "fp:6aa026ecd712": {
+  "mm:120070": {
    "up_a_tree": false
   },
-  "fp:6ac3a62a34b3": {
+  "mm:102852": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky stated \"carved out in the rock of the\"",
    "sky": "underground",
    "up_a_tree": false
@@ -3443,7 +3443,7 @@
   "mume:4294321": {
    "up_a_tree": false
   },
-  "fp:6add1eae0e59": {
+  "mm:96433": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky stated \"the cavern above\"",
    "sky": "underground",
@@ -3452,7 +3452,7 @@
   "mume:9097114": {
    "up_a_tree": false
   },
-  "fp:6afe46382d6b": {
+  "mm:102666": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Durin's Hall\"",
    "sky": "underground",
    "up_a_tree": false
@@ -3469,13 +3469,13 @@
   "mume:2990930": {
    "up_a_tree": false
   },
-  "fp:6b4c23e55a02": {
+  "mm:111021": {
    "up_a_tree": false
   },
   "mume:16724132": {
    "up_a_tree": false
   },
-  "fp:6b6db867f296": {
+  "mm:122733": {
    "up_a_tree": false
   },
   "mume:5461046": {
@@ -3487,7 +3487,7 @@
   "mume:1129134": {
    "up_a_tree": false
   },
-  "fp:6c0a63a2f595": {
+  "mm:38113": {
    "up_a_tree": false
   },
   "mume:6571333": {
@@ -3499,7 +3499,7 @@
   "mume:7292482": {
    "up_a_tree": false
   },
-  "fp:6c7263d27cbe": {
+  "mm:120147": {
    "up_a_tree": false
   },
   "mume:4433931": {
@@ -3508,10 +3508,10 @@
   "mume:13159286": {
    "up_a_tree": false
   },
-  "fp:6ca780115675": {
+  "mm:119845": {
    "up_a_tree": false
   },
-  "fp:6cd067a8f117": {
+  "mm:18151": {
    "up_a_tree": false
   },
   "mume:5190082": {
@@ -3529,13 +3529,13 @@
   "mume:15597875": {
    "up_a_tree": false
   },
-  "fp:6d76e29f6f94": {
+  "mm:119963": {
    "up_a_tree": false
   },
   "mume:13398043": {
    "up_a_tree": false
   },
-  "fp:6dcc0f414da6": {
+  "mm:120149": {
    "up_a_tree": false
   },
   "mume:3587022": {
@@ -3566,7 +3566,7 @@
   "mume:8144577": {
    "up_a_tree": false
   },
-  "fp:6e690eb7a390": {
+  "mm:116028": {
    "up_a_tree": false
   },
   "mume:13524235": {
@@ -3587,16 +3587,16 @@
   "mume:16689298": {
    "up_a_tree": false
   },
-  "fp:6edc7b6dbdfa": {
+  "mm:120144": {
    "up_a_tree": false
   },
-  "fp:6ee04cd3e5ce": {
+  "mm:8074": {
    "up_a_tree": false
   },
   "mume:15459533": {
    "up_a_tree": false
   },
-  "fp:6f187b7e65eb": {
+  "mm:38948": {
    "up_a_tree": false
   },
   "mume:10758162": {
@@ -3605,13 +3605,13 @@
   "mume:13510854": {
    "up_a_tree": false
   },
-  "fp:6f2dd9ef9556": {
+  "mm:120163": {
    "up_a_tree": false
   },
   "mume:5670034": {
    "up_a_tree": false
   },
-  "fp:6f515430b98a": {
+  "mm:2389": {
    "up_a_tree": false
   },
   "mume:5704959": {
@@ -3634,13 +3634,13 @@
   "mume:12716526": {
    "up_a_tree": false
   },
-  "fp:702b4ee25645": {
+  "mm:120075": {
    "up_a_tree": false
   },
   "mume:16482891": {
    "up_a_tree": false
   },
-  "fp:704396655cc2": {
+  "mm:96769": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky implied \"echoing off the walls\"",
    "sky": "underground",
@@ -3649,13 +3649,13 @@
   "mume:15710192": {
    "up_a_tree": false
   },
-  "fp:706d0fd56edc": {
+  "mm:17952": {
    "up_a_tree": false
   },
-  "fp:7074a690db29": {
+  "mm:120080": {
    "up_a_tree": false
   },
-  "fp:707814c86b9b": {
+  "mm:3212": {
    "up_a_tree": false
   },
   "mume:12149280": {
@@ -3664,7 +3664,7 @@
   "mume:9702768": {
    "up_a_tree": false
   },
-  "fp:70c7080ce175": {
+  "mm:120073": {
    "up_a_tree": false
   },
   "mume:8063356": {
@@ -3682,7 +3682,7 @@
   "mume:4105877": {
    "up_a_tree": false
   },
-  "fp:716ac9c0bdbd": {
+  "mm:3296": {
    "up_a_tree": false
   },
   "mume:12139352": {
@@ -3691,7 +3691,7 @@
   "mume:6440781": {
    "up_a_tree": false
   },
-  "fp:71abab076e06": {
+  "mm:119366": {
    "up_a_tree": false
   },
   "mume:8947251": {
@@ -3727,16 +3727,16 @@
   "mume:16293148": {
    "up_a_tree": false
   },
-  "fp:7331e70acf7f": {
+  "mm:20788": {
    "up_a_tree": false
   },
   "mume:428804": {
    "up_a_tree": false
   },
-  "fp:733b5679b7e5": {
+  "mm:121324": {
    "up_a_tree": false
   },
-  "fp:734d7869929e": {
+  "mm:96478": {
    "up_a_tree": false
   },
   "mume:4650840": {
@@ -3762,62 +3762,62 @@
   "mume:7680943": {
    "up_a_tree": false
   },
-  "fp:73df117f8639": {
+  "mm:748": {
    "up_a_tree": false
   },
   "mume:10966605": {
    "up_a_tree": false
   },
-  "fp:73e5fde12f23": {
+  "mm:13174": {
    "up_a_tree": false
   },
-  "fp:73fd60f79ac9": {
+  "mm:17475": {
    "up_a_tree": false
   },
-  "fp:74416c512a00": {
+  "mm:3222": {
    "up_a_tree": false
   },
-  "fp:74708c6a67af": {
+  "mm:18160": {
    "up_a_tree": false
   },
   "mume:2538732": {
    "up_a_tree": false
   },
-  "fp:74d24d692f4c": {
+  "mm:3285": {
    "up_a_tree": false
   },
-  "fp:74d2b14c3265": {
+  "mm:119723": {
    "up_a_tree": false
   },
   "mume:12545603": {
    "up_a_tree": false
   },
-  "fp:752b690a8d99": {
+  "mm:117473": {
    "up_a_tree": false
   },
-  "fp:753efece87a6": {
+  "mm:1690": {
    "up_a_tree": false
   },
   "mume:3291726": {
    "up_a_tree": false
   },
-  "fp:755bf6fc9422": {
+  "mm:103782": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"branches close in around this tree\"",
    "up_a_tree": true
   },
   "mume:5621048": {
    "up_a_tree": false
   },
-  "fp:75957f1e5217": {
+  "mm:116031": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:75d38f83ff28": {
+  "mm:20786": {
    "up_a_tree": false
   },
-  "fp:75de97509475": {
+  "mm:100782": {
    "up_a_tree": false
   },
   "mume:12922311": {
@@ -3829,13 +3829,13 @@
   "mume:10309107": {
    "up_a_tree": false
   },
-  "fp:761129bc86f6": {
+  "mm:2532": {
    "up_a_tree": false
   },
-  "fp:7657537916b3": {
+  "mm:120150": {
    "up_a_tree": false
   },
-  "fp:768d0bdf0240": {
+  "mm:3211": {
    "up_a_tree": false
   },
   "mume:2584259": {
@@ -3847,7 +3847,7 @@
   "mume:3787268": {
    "up_a_tree": false
   },
-  "fp:772f1256c0e8": {
+  "mm:108367": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"step into this hobbit hole\"",
    "sky": "underground",
    "up_a_tree": false
@@ -3868,7 +3868,7 @@
   "mume:485131": {
    "up_a_tree": false
   },
-  "fp:77cf3d350812": {
+  "mm:119841": {
    "up_a_tree": false
   },
   "mume:7946746": {
@@ -3883,7 +3883,7 @@
   "mume:16113896": {
    "up_a_tree": false
   },
-  "fp:788af46c801d": {
+  "mm:120067": {
    "up_a_tree": false
   },
   "mume:782342": {
@@ -3892,10 +3892,10 @@
   "mume:2905402": {
    "up_a_tree": false
   },
-  "fp:78c8abaf462e": {
+  "mm:120114": {
    "up_a_tree": false
   },
-  "fp:78d8dcc278b4": {
+  "mm:120158": {
    "up_a_tree": false
   },
   "mume:1902576": {
@@ -3907,7 +3907,7 @@
   "mume:10701253": {
    "up_a_tree": false
   },
-  "fp:7918b7a04e4e": {
+  "mm:120074": {
    "up_a_tree": false
   },
   "mume:15521683": {
@@ -3917,7 +3917,7 @@
   "mume:2657416": {
    "up_a_tree": false
   },
-  "fp:793559287780": {
+  "mm:112050": {
    "up_a_tree": false
   },
   "mume:7574742": {
@@ -3930,7 +3930,7 @@
   "mume:6094024": {
    "up_a_tree": false
   },
-  "fp:79b648a649e3": {
+  "mm:119479": {
    "up_a_tree": false
   },
   "mume:11204395": {
@@ -3946,34 +3946,34 @@
   "mume:2002679": {
    "up_a_tree": false
   },
-  "fp:7a3871d1953b": {
+  "mm:37547": {
    "up_a_tree": false
   },
   "mume:13557470": {
    "up_a_tree": false
   },
-  "fp:7aadcb5a49a4": {
+  "mm:119961": {
    "up_a_tree": false
   },
-  "fp:7ab88eeaa684": {
+  "mm:117491": {
    "up_a_tree": false
   },
   "mume:9531566": {
    "up_a_tree": false
   },
-  "fp:7b08775094a8": {
+  "mm:120081": {
    "up_a_tree": false
   },
-  "fp:7b4d66208353": {
+  "mm:102658": {
    "up_a_tree": false
   },
-  "fp:7b6536c1e049": {
+  "mm:119764": {
    "up_a_tree": false
   },
   "mume:9834573": {
    "up_a_tree": false
   },
-  "fp:7b9ebbe7d3f2": {
+  "mm:116121": {
    "up_a_tree": false
   },
   "mume:9966260": {
@@ -3985,7 +3985,7 @@
   "mume:6146309": {
    "up_a_tree": false
   },
-  "fp:7bc15d9e83e9": {
+  "mm:110126": {
    "up_a_tree": false
   },
   "mume:12431219": {
@@ -3994,16 +3994,16 @@
   "mume:1837501": {
    "up_a_tree": false
   },
-  "fp:7bfdc4a773a3": {
+  "mm:105919": {
    "up_a_tree": false
   },
   "mume:11544500": {
    "up_a_tree": false
   },
-  "fp:7c3309d8a8aa": {
+  "mm:112391": {
    "up_a_tree": false
   },
-  "fp:7c3fa32487a9": {
+  "mm:17201": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 I9, sky implied \"leaf-walls of the natural\"; reading (tools/readings_skies.py, Y.8): A6 S13, sky implied \"leaf-walls of the natural\"; reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"in the crown of this\"",
    "sky": "roofed",
@@ -4012,10 +4012,10 @@
   "mume:16587698": {
    "up_a_tree": false
   },
-  "fp:7c944c3e4999": {
+  "mm:18912": {
    "up_a_tree": false
   },
-  "fp:7cc32e0fe505": {
+  "mm:38111": {
    "up_a_tree": false
   },
   "mume:2544433": {
@@ -4067,7 +4067,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:The Treehouse Hallway\"",
    "up_a_tree": true
   },
-  "fp:7f8bc5389a83": {
+  "mm:119959": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I6, indoors implied \"sheltered area amongst the rocks\"; reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"rocks over the top of\"",
    "sky": "underground",
@@ -4091,7 +4091,7 @@
   "mume:11010648": {
    "up_a_tree": false
   },
-  "fp:801064d88ebb": {
+  "mm:101438": {
    "up_a_tree": false
   },
   "mume:7715003": {
@@ -4100,7 +4100,7 @@
   "mume:5942928": {
    "up_a_tree": false
   },
-  "fp:8047e2dde2b9": {
+  "mm:17809": {
    "up_a_tree": false
   },
   "mume:12687706": {
@@ -4109,13 +4109,13 @@
   "mume:14065914": {
    "up_a_tree": false
   },
-  "fp:807c55edb9b9": {
+  "mm:98603": {
    "up_a_tree": false
   },
-  "fp:8085cb182ded": {
+  "mm:112048": {
    "up_a_tree": false
   },
-  "fp:8097f50bff74": {
+  "mm:119729": {
    "up_a_tree": false
   },
   "mume:4010361": {
@@ -4139,7 +4139,7 @@
   "mume:8925013": {
    "up_a_tree": false
   },
-  "fp:811b43841e7b": {
+  "mm:113233": {
    "up_a_tree": false
   },
   "mume:8623939": {
@@ -4154,19 +4154,19 @@
   "mume:6989067": {
    "up_a_tree": false
   },
-  "fp:81a31e0fbde6": {
+  "mm:16256": {
    "up_a_tree": false
   },
   "mume:12312386": {
    "up_a_tree": false
   },
-  "fp:81bf37cb7fa6": {
+  "mm:120026": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"a vast stone ceiling concealed in darkness\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:81d1a97ff323": {
+  "mm:119384": {
    "up_a_tree": false
   },
   "mume:13536666": {
@@ -4181,16 +4181,16 @@
   "mume:1317111": {
    "up_a_tree": false
   },
-  "fp:8225d95c5f41": {
+  "mm:12": {
    "up_a_tree": false
   },
-  "fp:822e186d7420": {
+  "mm:21943": {
    "up_a_tree": false
   },
   "mume:15829273": {
    "up_a_tree": false
   },
-  "fp:825b30de0513": {
+  "mm:38197": {
    "up_a_tree": false
   },
   "mume:14661758": {
@@ -4199,7 +4199,7 @@
   "mume:12067725": {
    "up_a_tree": false
   },
-  "fp:827c546ec473": {
+  "mm:96181": {
    "up_a_tree": false
   },
   "mume:8263722": {
@@ -4208,13 +4208,13 @@
   "mume:7842853": {
    "up_a_tree": false
   },
-  "fp:82cb31880d49": {
+  "mm:113780": {
    "up_a_tree": false
   },
-  "fp:82f8ad5a8fe1": {
+  "mm:113419": {
    "up_a_tree": false
   },
-  "fp:834fa5ea1f5d": {
+  "mm:98604": {
    "up_a_tree": false
   },
   "mume:8416564": {
@@ -4231,16 +4231,16 @@
   "mume:8055482": {
    "up_a_tree": false
   },
-  "fp:840a659c6270": {
+  "mm:120056": {
    "up_a_tree": false
   },
-  "fp:840e4e0ba537": {
+  "mm:19823": {
    "up_a_tree": false
   },
   "mume:12882183": {
    "up_a_tree": false
   },
-  "fp:8410e8d87552": {
+  "mm:102659": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Long Winding Stairwell\"",
    "sky": "underground",
    "up_a_tree": false
@@ -4248,7 +4248,7 @@
   "mume:3154511": {
    "up_a_tree": false
   },
-  "fp:8475f8f60de9": {
+  "mm:119755": {
    "up_a_tree": false
   },
   "mume:1755604": {
@@ -4263,7 +4263,7 @@
   "mume:15828294": {
    "up_a_tree": false
   },
-  "fp:84cd65ddf8d6": {
+  "mm:96479": {
    "up_a_tree": false
   },
   "mume:10562996": {
@@ -4278,7 +4278,7 @@
   "mume:16123863": {
    "up_a_tree": false
   },
-  "fp:853877b6c510": {
+  "mm:112307": {
    "up_a_tree": false
   },
   "mume:3322875": {
@@ -4292,7 +4292,7 @@
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"stairs here lead down towards\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Northern Entrance of the Last Homely Home (Rivendell): open by its words, but its open sky dissolves the Northern Entrance's keep (keep:mume:11263752), the frame FIX.52's hand layout of the north of the Last Homely Home places its rooms in (data/overlays/spaces.json, the user, 2026-10-03): the hand wins, reported to Map Editing",
    "up_a_tree": false
   },
-  "fp:85a62ffa5678": {
+  "mm:119446": {
    "up_a_tree": false
   },
   "mume:8113207": {
@@ -4320,7 +4320,7 @@
   "mume:3886468": {
    "up_a_tree": false
   },
-  "fp:86ad42871057": {
+  "mm:120139": {
    "up_a_tree": false
   },
   "mume:733065": {
@@ -4332,13 +4332,13 @@
   "mume:16069961": {
    "up_a_tree": false
   },
-  "fp:872ed4cebab5": {
+  "mm:60815": {
    "up_a_tree": false
   },
-  "fp:87622ac682e2": {
+  "mm:18851": {
    "up_a_tree": false
   },
-  "fp:879a00f8b55e": {
+  "mm:102665": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Durin's Hall\"",
    "sky": "underground",
    "up_a_tree": false
@@ -4350,7 +4350,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"The branches themselves are strong\"",
    "up_a_tree": true
   },
-  "fp:8808a4a1891c": {
+  "mm:9710": {
    "up_a_tree": false
   },
   "mume:2053376": {
@@ -4370,37 +4370,37 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"on whose crown you now perch\"",
    "up_a_tree": true
   },
-  "fp:88d1c215e518": {
+  "mm:1390": {
    "up_a_tree": false
   },
-  "fp:88e955f89e76": {
+  "mm:119464": {
    "up_a_tree": false
   },
-  "fp:88ed8cfa6888": {
+  "mm:17158": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky stated \"in the depths of the rocky ground\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:88fe33f9d5dd": {
+  "mm:17653": {
    "up_a_tree": false
   },
   "mume:13984174": {
    "up_a_tree": false
   },
-  "fp:894e14082c68": {
+  "mm:103074": {
    "up_a_tree": false
   },
-  "fp:89588e396f29": {
+  "mm:119727": {
    "up_a_tree": false
   },
   "mume:5510527": {
    "up_a_tree": false
   },
-  "fp:899acd519509": {
+  "mm:14860": {
    "up_a_tree": false
   },
-  "fp:89a2cf5b98dd": {
+  "mm:3197": {
    "up_a_tree": false
   },
   "mume:9588034": {
@@ -4409,7 +4409,7 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:89e6f115badb": {
+  "mm:101451": {
    "up_a_tree": false
   },
   "mume:16020155": {
@@ -4421,10 +4421,10 @@
   "mume:1927600": {
    "up_a_tree": false
   },
-  "fp:8a904f141917": {
+  "mm:3932": {
    "up_a_tree": false
   },
-  "fp:8a97a96ad54d": {
+  "mm:112290": {
    "up_a_tree": false
   },
   "mume:538175": {
@@ -4445,16 +4445,16 @@
   "mume:15419996": {
    "up_a_tree": false
   },
-  "fp:8bd2505b5c49": {
+  "mm:3776": {
    "up_a_tree": false
   },
-  "fp:8bd96b44e114": {
+  "mm:119960": {
    "up_a_tree": false
   },
   "mume:11033537": {
    "up_a_tree": false
   },
-  "fp:8be286f2adbf": {
+  "mm:3221": {
    "up_a_tree": false
   },
   "mume:4139883": {
@@ -4466,25 +4466,25 @@
   "mume:2326553": {
    "up_a_tree": false
   },
-  "fp:8c52a8196135": {
+  "mm:117716": {
    "up_a_tree": false
   },
   "mume:14559107": {
    "up_a_tree": false
   },
-  "fp:8c6de1bd4fe9": {
+  "mm:17814": {
    "up_a_tree": false
   },
   "mume:15679295": {
    "up_a_tree": false
   },
-  "fp:8c8f0494a1d5": {
+  "mm:17345": {
    "up_a_tree": false
   },
   "mume:14139864": {
    "up_a_tree": false
   },
-  "fp:8ca711aeed1c": {
+  "mm:13182": {
    "up_a_tree": false
   },
   "mume:16457979": {
@@ -4502,18 +4502,18 @@
   "mume:13583589": {
    "up_a_tree": false
   },
-  "fp:8d33ffb91331": {
+  "mm:1814": {
    "look_sky": "open",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors stated \"lowest of the three exposed decks\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Upon the White Ship (Valinor): open by its words (a ship's deck), but FIX.74's hand ship instance (ship:hand:white-ship-valinor, the user, 2026-10-04) holds it; its open sky splits Below Decks into a found house of its own, out of the ship's frame: the hand wins (the ship model draws the deck)",
    "up_a_tree": false
   },
-  "fp:8d50a7000be2": {
+  "mm:113274": {
    "up_a_tree": false
   },
   "mume:7144627": {
    "up_a_tree": false
   },
-  "fp:8d9be40e98c0": {
+  "mm:112294": {
    "up_a_tree": false
   },
   "mume:13016503": {
@@ -4522,16 +4522,16 @@
   "mume:2946725": {
    "up_a_tree": false
   },
-  "fp:8db6fb27a87f": {
+  "mm:120037": {
    "up_a_tree": false
   },
   "mume:14351921": {
    "up_a_tree": false
   },
-  "fp:8ddc4bfc601c": {
+  "mm:120148": {
    "up_a_tree": false
   },
-  "fp:8ddf25efa97a": {
+  "mm:113331": {
    "up_a_tree": false
   },
   "mume:955549": {
@@ -4546,16 +4546,16 @@
   "mume:10999318": {
    "up_a_tree": false
   },
-  "fp:8e7b3303d013": {
+  "mm:1483": {
    "up_a_tree": false
   },
-  "fp:8e8b3edc35d8": {
+  "mm:96971": {
    "up_a_tree": false
   },
   "mume:1220421": {
    "up_a_tree": false
   },
-  "fp:8eb36416f8f9": {
+  "mm:18858": {
    "up_a_tree": false
   },
   "mume:3186015": {
@@ -4564,10 +4564,10 @@
   "mume:8408563": {
    "up_a_tree": false
   },
-  "fp:8f3e4c5831a4": {
+  "mm:599": {
    "up_a_tree": false
   },
-  "fp:8f4fc88e2baf": {
+  "mm:120076": {
    "up_a_tree": false
   },
   "mume:11341479": {
@@ -4576,7 +4576,7 @@
   "mume:12165307": {
    "up_a_tree": false
   },
-  "fp:8f79b2c4947b": {
+  "mm:120157": {
    "up_a_tree": false
   },
   "mume:2001819": {
@@ -4588,16 +4588,16 @@
   "mume:860891": {
    "up_a_tree": false
   },
-  "fp:8fbe1fb4c822": {
+  "mm:38248": {
    "up_a_tree": false
   },
   "mume:12387964": {
    "up_a_tree": false
   },
-  "fp:90760170f1fe": {
+  "mm:18850": {
    "up_a_tree": false
   },
-  "fp:90b478e28158": {
+  "mm:16177": {
    "up_a_tree": false
   },
   "mume:10497036": {
@@ -4609,10 +4609,10 @@
   "mume:268814": {
    "up_a_tree": false
   },
-  "fp:90ed519d93fc": {
+  "mm:119847": {
    "up_a_tree": false
   },
-  "fp:910863c2d863": {
+  "mm:12263": {
    "up_a_tree": false
   },
   "mume:7842652": {
@@ -4622,7 +4622,7 @@
   "mume:3607060": {
    "up_a_tree": false
   },
-  "fp:91305b2ef01c": {
+  "mm:102662": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Obsidian Corridor\"",
    "sky": "underground",
    "up_a_tree": false
@@ -4637,16 +4637,16 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Crooked Passage\"",
    "up_a_tree": true
   },
-  "fp:91992d6a77a0": {
+  "mm:102782": {
    "up_a_tree": false
   },
-  "fp:91a6d60171b7": {
+  "mm:17673": {
    "up_a_tree": false
   },
-  "fp:91b15f623662": {
+  "mm:14222": {
    "up_a_tree": false
   },
-  "fp:91c1b316a068": {
+  "mm:119367": {
    "up_a_tree": false
   },
   "mume:11451368": {
@@ -4667,24 +4667,24 @@
   "mume:2273859": {
    "up_a_tree": false
   },
-  "fp:9271ac69bea1": {
+  "mm:17880": {
    "up_a_tree": false
   },
-  "fp:929a730f8aa2": {
+  "mm:37097": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"dark, dreary Durgash prison cells\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:92b2e7901493": {
+  "mm:19": {
    "up_a_tree": false
   },
-  "fp:92e416130fcb": {
+  "mm:119848": {
    "up_a_tree": false
   },
-  "fp:9326efd53f83": {
+  "mm:103030": {
    "up_a_tree": false
   },
-  "fp:932de53a1dc1": {
+  "mm:120137": {
    "up_a_tree": false
   },
   "mume:1002193": {
@@ -4706,7 +4706,7 @@
   "mume:14926900": {
    "up_a_tree": false
   },
-  "fp:945184ecd674": {
+  "mm:113329": {
    "up_a_tree": false
   },
   "mume:15798492": {
@@ -4715,25 +4715,25 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:94925ccf42e2": {
+  "mm:112288": {
    "up_a_tree": false
   },
   "mume:13094143": {
    "up_a_tree": false
   },
-  "fp:94ba08cacde7": {
+  "mm:120120": {
    "up_a_tree": false
   },
-  "fp:94c83e8ed808": {
+  "mm:119962": {
    "up_a_tree": false
   },
   "mume:10200858": {
    "up_a_tree": false
   },
-  "fp:94fceabcb933": {
+  "mm:119972": {
    "up_a_tree": false
   },
-  "fp:950fc5bb35b0": {
+  "mm:8163": {
    "up_a_tree": false
   },
   "mume:3256031": {
@@ -4742,7 +4742,7 @@
   "mume:6039057": {
    "up_a_tree": false
   },
-  "fp:954204734449": {
+  "mm:17474": {
    "up_a_tree": false
   },
   "mume:10290455": {
@@ -4751,7 +4751,7 @@
   "mume:770483": {
    "up_a_tree": false
   },
-  "fp:9570ec70498c": {
+  "mm:112237": {
    "up_a_tree": false
   },
   "mume:8765881": {
@@ -4782,7 +4782,7 @@
   "mume:7372197": {
    "up_a_tree": false
   },
-  "fp:964da2f3fa8b": {
+  "mm:18859": {
    "up_a_tree": false
   },
   "mume:5069643": {
@@ -4791,10 +4791,10 @@
   "mume:13551419": {
    "up_a_tree": false
   },
-  "fp:96ae34e10c00": {
+  "mm:116027": {
    "up_a_tree": false
   },
-  "fp:96c66547e17b": {
+  "mm:17731": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky stated \"Placed beneath the earths surface\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Storage Room (Fornost): under the ruins by its words, but its stated sky makes found caves (In the Damp Cellar, the Black Dagger Guild, the Empty Basement, the Storage Room) inside the user's hand Fornost instance (patch:mume:1685212, TODO 1.18 and 2.1b), which folds its underground rooms into its frame by hand: the hand wins, reported to Map Editing",
    "up_a_tree": false
@@ -4814,7 +4814,7 @@
   "mume:3005800": {
    "up_a_tree": false
   },
-  "fp:976efdb51882": {
+  "mm:98625": {
    "up_a_tree": false
   },
   "mume:7444003": {
@@ -4826,7 +4826,7 @@
   "mume:10256113": {
    "up_a_tree": false
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "up_a_tree": false
   },
   "mume:12093549": {
@@ -4835,10 +4835,10 @@
   "mume:15894452": {
    "up_a_tree": false
   },
-  "fp:9883b0d7b36b": {
+  "mm:113474": {
    "up_a_tree": false
   },
-  "fp:9892959ad211": {
+  "mm:17654": {
    "up_a_tree": false
   },
   "mume:13206422": {
@@ -4847,7 +4847,7 @@
   "mume:2959604": {
    "up_a_tree": false
   },
-  "fp:98c23a2725ca": {
+  "mm:17870": {
    "up_a_tree": false
   },
   "mume:10428415": {
@@ -4856,7 +4856,7 @@
   "mume:12588427": {
    "up_a_tree": false
   },
-  "fp:98d90a2d6b23": {
+  "mm:116030": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -4865,7 +4865,7 @@
   "mume:13642783": {
    "up_a_tree": false
   },
-  "fp:99105dc6192e": {
+  "mm:16000": {
    "up_a_tree": false
   },
   "mume:7893619": {
@@ -4880,10 +4880,10 @@
   "mume:384921": {
    "up_a_tree": false
   },
-  "fp:995d2afcd012": {
+  "mm:113275": {
    "up_a_tree": false
   },
-  "fp:99a3bfdfcb75": {
+  "mm:97407": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"rough cut walls\"",
    "sky": "underground",
    "up_a_tree": false
@@ -4894,10 +4894,10 @@
   "mume:11040921": {
    "up_a_tree": false
   },
-  "fp:9a0ed58bbf1c": {
+  "mm:17713": {
    "up_a_tree": false
   },
-  "fp:9a72be68ff2f": {
+  "mm:797": {
    "up_a_tree": false
   },
   "mume:14431843": {
@@ -4917,7 +4917,7 @@
   "mume:14821870": {
    "up_a_tree": false
   },
-  "fp:9b2273503203": {
+  "mm:120087": {
    "up_a_tree": false
   },
   "mume:10095213": {
@@ -4926,13 +4926,13 @@
   "mume:10134237": {
    "up_a_tree": false
   },
-  "fp:9b36a46ca184": {
+  "mm:96187": {
    "up_a_tree": false
   },
-  "fp:9b541d6d4a57": {
+  "mm:8157": {
    "up_a_tree": false
   },
-  "fp:9b7b3407d170": {
+  "mm:116029": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"huge, domed cave\"",
    "sky": "underground",
@@ -4947,7 +4947,7 @@
   "mume:3971527": {
    "up_a_tree": false
   },
-  "fp:9c0d44972c58": {
+  "mm:120101": {
    "up_a_tree": false
   },
   "mume:3803159": {
@@ -4965,16 +4965,16 @@
   "mume:849902": {
    "up_a_tree": false
   },
-  "fp:9c5ca803d132": {
+  "mm:113423": {
    "up_a_tree": false
   },
-  "fp:9c754dc1ac19": {
+  "mm:113335": {
    "up_a_tree": false
   },
   "mume:4165258": {
    "up_a_tree": false
   },
-  "fp:9cde8b6e2b50": {
+  "mm:18069": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors stated \"opens up to a large clearing\"",
    "sky": "open",
@@ -4983,23 +4983,23 @@
   "mume:10191426": {
    "up_a_tree": false
   },
-  "fp:9d58611a34b5": {
+  "mm:15000": {
    "up_a_tree": false
   },
-  "fp:9d5e16a2560a": {
+  "mm:120151": {
    "up_a_tree": false
   },
-  "fp:9d78fb876448": {
+  "mm:120091": {
    "up_a_tree": false
   },
-  "fp:9d95194c331d": {
+  "mm:107233": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"Three large branches come together here,\"",
    "up_a_tree": true
   },
   "mume:9421517": {
    "up_a_tree": false
   },
-  "fp:9dae4ada6b39": {
+  "mm:120143": {
    "up_a_tree": false
   },
   "mume:1311376": {
@@ -5033,7 +5033,7 @@
   "mume:10020596": {
    "up_a_tree": false
   },
-  "fp:9f1624b1c82c": {
+  "mm:120089": {
    "up_a_tree": false
   },
   "mume:5313378": {
@@ -5060,7 +5060,7 @@
   "mume:1980158": {
    "up_a_tree": false
   },
-  "fp:9fed4e5068bd": {
+  "mm:17847": {
    "up_a_tree": false
   },
   "mume:614097": {
@@ -5081,10 +5081,10 @@
   "mume:6443311": {
    "up_a_tree": false
   },
-  "fp:a0262bd7a09e": {
+  "mm:16176": {
    "up_a_tree": false
   },
-  "fp:a027fd2fa7b0": {
+  "mm:120161": {
    "up_a_tree": false
   },
   "mume:15896248": {
@@ -5102,13 +5102,13 @@
   "mume:9624294": {
    "up_a_tree": false
   },
-  "fp:a0c3bda09e8e": {
+  "mm:2529": {
    "up_a_tree": false
   },
   "mume:8193533": {
    "up_a_tree": false
   },
-  "fp:a11c69ab61c4": {
+  "mm:37546": {
    "up_a_tree": false
   },
   "mume:13423804": {
@@ -5120,10 +5120,10 @@
   "mume:11828195": {
    "up_a_tree": false
   },
-  "fp:a1e53707eb56": {
+  "mm:60814": {
    "up_a_tree": false
   },
-  "fp:a1e69f398f23": {
+  "mm:113426": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"perfected the hard rock\"",
    "sky": "underground",
    "up_a_tree": false
@@ -5134,13 +5134,13 @@
   "mume:545907": {
    "up_a_tree": false
   },
-  "fp:a20515aedb23": {
+  "mm:109783": {
    "up_a_tree": false
   },
-  "fp:a2069413f461": {
+  "mm:12859": {
    "up_a_tree": false
   },
-  "fp:a21d1a312f7e": {
+  "mm:102651": {
    "up_a_tree": false
   },
   "mume:5387603": {
@@ -5152,7 +5152,7 @@
   "mume:6348728": {
    "up_a_tree": false
   },
-  "fp:a27ac977c94d": {
+  "mm:13185": {
    "up_a_tree": false
   },
   "mume:16451790": {
@@ -5167,10 +5167,10 @@
   "mume:10388768": {
    "up_a_tree": false
   },
-  "fp:a336f53938ff": {
+  "mm:13180": {
    "up_a_tree": false
   },
-  "fp:a34275cbdcc5": {
+  "mm:17840": {
    "up_a_tree": false
   },
   "mume:6239944": {
@@ -5185,16 +5185,16 @@
   "mume:9361753": {
    "up_a_tree": false
   },
-  "fp:a42ef1396951": {
+  "mm:4": {
    "up_a_tree": false
   },
-  "fp:a437ed78200c": {
+  "mm:10345": {
    "up_a_tree": false
   },
   "mume:15983935": {
    "up_a_tree": false
   },
-  "fp:a48508c3587e": {
+  "mm:102808": {
    "up_a_tree": false
   },
   "mume:16420495": {
@@ -5203,7 +5203,7 @@
   "mume:11127705": {
    "up_a_tree": false
   },
-  "fp:a4acf387f558": {
+  "mm:18071": {
    "up_a_tree": false
   },
   "mume:2920292": {
@@ -5212,13 +5212,13 @@
   "mume:11007289": {
    "up_a_tree": false
   },
-  "fp:a4cf6d4c733c": {
+  "mm:120098": {
    "up_a_tree": false
   },
-  "fp:a501ce8b666d": {
+  "mm:16258": {
    "up_a_tree": false
   },
-  "fp:a5103a155a5a": {
+  "mm:3288": {
    "up_a_tree": false
   },
   "mume:3441889": {
@@ -5227,10 +5227,10 @@
   "mume:159377": {
    "up_a_tree": false
   },
-  "fp:a5ef13ecf576": {
+  "mm:103031": {
    "up_a_tree": false
   },
-  "fp:a60b30882f04": {
+  "mm:113317": {
    "up_a_tree": false
   },
   "mume:8494399": {
@@ -5242,26 +5242,26 @@
   "mume:15065860": {
    "up_a_tree": false
   },
-  "fp:a657e7935861": {
+  "mm:101435": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree implied \"holes in the sturdy tree\"",
    "up_a_tree": true
   },
-  "fp:a65c72b30db3": {
+  "mm:60816": {
    "up_a_tree": false
   },
-  "fp:a67643176899": {
+  "mm:20794": {
    "up_a_tree": false
   },
-  "fp:a67f0be534a6": {
+  "mm:115436": {
    "up_a_tree": false
   },
-  "fp:a6809d56f526": {
+  "mm:13179": {
    "up_a_tree": false
   },
   "mume:12117014": {
    "up_a_tree": false
   },
-  "fp:a69c5895534d": {
+  "mm:98606": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky implied \"the larger part to the north\"",
    "sky": "underground",
@@ -5270,7 +5270,7 @@
   "mume:7695704": {
    "up_a_tree": false
   },
-  "fp:a6af08cf972b": {
+  "mm:113521": {
    "up_a_tree": false
   },
   "mume:16244617": {
@@ -5279,7 +5279,7 @@
   "mume:12269942": {
    "up_a_tree": false
   },
-  "fp:a710d5ccc542": {
+  "mm:119732": {
    "up_a_tree": false
   },
   "mume:6510558": {
@@ -5300,19 +5300,19 @@
   "mume:12345791": {
    "up_a_tree": false
   },
-  "fp:a7a5b8fa3d62": {
+  "mm:113314": {
    "up_a_tree": false
   },
   "mume:13002148": {
    "up_a_tree": false
   },
-  "fp:a7bb7236ab6f": {
+  "mm:97415": {
    "up_a_tree": false
   },
   "mume:4147130": {
    "up_a_tree": false
   },
-  "fp:a80970f8e7d6": {
+  "mm:112301": {
    "up_a_tree": false
   },
   "mume:3413950": {
@@ -5321,7 +5321,7 @@
   "mume:8442572": {
    "up_a_tree": false
   },
-  "fp:00f4a291a0e6": {
+  "mm:18157": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"",
    "sky": "underground",
@@ -5348,7 +5348,7 @@
   "mume:11858248": {
    "up_a_tree": false
   },
-  "fp:a96575296dc9": {
+  "mm:96837": {
    "up_a_tree": false
   },
   "mume:732003": {
@@ -5360,13 +5360,13 @@
   "mume:11934536": {
    "up_a_tree": false
   },
-  "fp:a9e7b872fe06": {
+  "mm:120093": {
    "up_a_tree": false
   },
-  "fp:a9eebab25cec": {
+  "mm:112341": {
    "up_a_tree": false
   },
-  "fp:a9f5d4447455": {
+  "mm:102650": {
    "up_a_tree": false
   },
   "mume:14670883": {
@@ -5381,10 +5381,10 @@
   "mume:8616851": {
    "up_a_tree": false
   },
-  "fp:aa322dbde746": {
+  "mm:119843": {
    "up_a_tree": false
   },
-  "fp:aa7ae1174f8c": {
+  "mm:17157": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky stated \"walls of bare rock seem\"; reading (tools/readings_skies.py, Y.8): A2 S10, sky stated \"walls of bare rock seem\"",
    "sky": "underground",
@@ -5393,7 +5393,7 @@
   "mume:1722618": {
    "up_a_tree": false
   },
-  "fp:aa8d1e5c4e0e": {
+  "mm:120132": {
    "up_a_tree": false
   },
   "mume:5116942": {
@@ -5405,12 +5405,12 @@
   "mume:4703149": {
    "up_a_tree": false
   },
-  "fp:aadcd5cfe0f9": {
+  "mm:102653": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Marble Archway\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:aadd661b464a": {
+  "mm:119444": {
    "up_a_tree": false
   },
   "mume:686516": {
@@ -5436,32 +5436,32 @@
   "mume:9642510": {
    "up_a_tree": false
   },
-  "fp:abb87f974ad4": {
+  "mm:110034": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"inside of the oak has\"",
    "up_a_tree": true
   },
   "mume:14740796": {
    "up_a_tree": false
   },
-  "fp:abc3c04640b9": {
+  "mm:3216": {
    "up_a_tree": false
   },
-  "fp:ac0f39dffde7": {
+  "mm:38198": {
    "up_a_tree": false
   },
-  "fp:ac12809a3281": {
+  "mm:120055": {
    "up_a_tree": false
   },
   "mume:9752595": {
    "up_a_tree": false
   },
-  "fp:ac712b428697": {
+  "mm:2528": {
    "up_a_tree": false
   },
   "mume:2872958": {
    "up_a_tree": false
   },
-  "fp:acc1830461fd": {
+  "mm:3777": {
    "up_a_tree": false
   },
   "mume:790384": {
@@ -5472,13 +5472,13 @@
   "mume:1665314": {
    "up_a_tree": false
   },
-  "fp:ad19f27ff46b": {
+  "mm:2344": {
    "up_a_tree": false
   },
   "mume:10058288": {
    "up_a_tree": false
   },
-  "fp:ad444b4c1e17": {
+  "mm:119401": {
    "up_a_tree": false
   },
   "mume:13031981": {
@@ -5493,13 +5493,13 @@
   "mume:4272660": {
    "up_a_tree": false
   },
-  "fp:adf106d4a2a5": {
+  "mm:60822": {
    "up_a_tree": false
   },
-  "fp:ae2ee3cfba54": {
+  "mm:119965": {
    "up_a_tree": false
   },
-  "fp:ae533eda49b6": {
+  "mm:38193": {
    "up_a_tree": false
   },
   "mume:6271486": {
@@ -5511,10 +5511,10 @@
   "mume:1283290": {
    "up_a_tree": false
   },
-  "fp:ae8b4e322232": {
+  "mm:3297": {
    "up_a_tree": false
   },
-  "fp:af0f901e3452": {
+  "mm:119728": {
    "up_a_tree": false
   },
   "mume:16279962": {
@@ -5525,25 +5525,25 @@
   "mume:11954459": {
    "up_a_tree": false
   },
-  "fp:af7132e819c8": {
+  "mm:16354": {
    "up_a_tree": false
   },
   "mume:10880479": {
    "up_a_tree": false
   },
-  "fp:af9aa46d1e73": {
+  "mm:120038": {
    "up_a_tree": false
   },
   "mume:5187830": {
    "up_a_tree": false
   },
-  "fp:afc5b79107cf": {
+  "mm:17672": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"opening in the stone ceiling\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:afe2bd3fec8e": {
+  "mm:112311": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I4, sky implied \"passage deep beneath Mirkwood\"",
    "sky": "underground",
@@ -5552,7 +5552,7 @@
   "mume:3073758": {
    "up_a_tree": false
   },
-  "fp:affa9db2ed0a": {
+  "mm:17330": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 I9, sky implied \"small room of a hollowed out\"; reading (tools/readings_skies.py, Y.8): A6 S13, sky implied \"small room of a hollowed out\"",
    "sky": "roofed",
@@ -5570,7 +5570,7 @@
   "mume:2074021": {
    "up_a_tree": false
   },
-  "fp:b05060da5284": {
+  "mm:21947": {
    "up_a_tree": false
   },
   "mume:1504045": {
@@ -5579,7 +5579,7 @@
   "mume:7795447": {
    "up_a_tree": false
   },
-  "fp:b061d0844f4d": {
+  "mm:120123": {
    "up_a_tree": false
   },
   "mume:9635295": {
@@ -5597,7 +5597,7 @@
   "mume:3140157": {
    "up_a_tree": false
   },
-  "fp:b0bb53971387": {
+  "mm:103425": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"the tree house remains quiet\"",
    "up_a_tree": true
   },
@@ -5626,19 +5626,19 @@
   "mume:5835043": {
    "up_a_tree": false
   },
-  "fp:b14e857ba4f0": {
+  "mm:17925": {
    "up_a_tree": false
   },
   "mume:1513350": {
    "up_a_tree": false
   },
-  "fp:b1753a934845": {
+  "mm:3": {
    "up_a_tree": false
   },
   "mume:8662418": {
    "up_a_tree": false
   },
-  "fp:b1f96eae17a5": {
+  "mm:119365": {
    "up_a_tree": false
   },
   "mume:574955": {
@@ -5653,16 +5653,16 @@
   "mume:12709953": {
    "up_a_tree": false
   },
-  "fp:b2823be55c25": {
+  "mm:3249": {
    "up_a_tree": false
   },
   "mume:1101480": {
    "up_a_tree": false
   },
-  "fp:b2925680b7d4": {
+  "mm:120160": {
    "up_a_tree": false
   },
-  "fp:b2f5d3d84aab": {
+  "mm:95684": {
    "up_a_tree": false
   },
   "mume:11188952": {
@@ -5677,40 +5677,40 @@
   "mume:8766945": {
    "up_a_tree": false
   },
-  "fp:b362b1a6fa8f": {
+  "mm:96165": {
    "up_a_tree": false
   },
   "mume:1736322": {
    "up_a_tree": false
   },
-  "fp:b39e26e044d1": {
+  "mm:113779": {
    "up_a_tree": false
   },
   "mume:8801459": {
    "up_a_tree": false
   },
-  "fp:b3a1183b891a": {
+  "mm:122734": {
    "up_a_tree": false
   },
   "mume:16720898": {
    "up_a_tree": false
   },
-  "fp:b3c692f5f593": {
+  "mm:22105": {
    "up_a_tree": false
   },
   "mume:12731126": {
    "up_a_tree": false
   },
-  "fp:b3df300201d9": {
+  "mm:110062": {
    "up_a_tree": false
   },
   "mume:3376163": {
    "up_a_tree": false
   },
-  "fp:b420b7c7afca": {
+  "mm:8145": {
    "up_a_tree": false
   },
-  "fp:b4293eb39828": {
+  "mm:120152": {
    "up_a_tree": false
   },
   "mume:11742230": {
@@ -5719,10 +5719,10 @@
   "mume:13067556": {
    "up_a_tree": false
   },
-  "fp:b508a46fe2d6": {
+  "mm:101458": {
    "up_a_tree": false
   },
-  "fp:b50a7d30239d": {
+  "mm:116554": {
    "up_a_tree": false
   },
   "mume:10665022": {
@@ -5731,16 +5731,16 @@
   "mume:15457386": {
    "up_a_tree": false
   },
-  "fp:b5a4995db54a": {
+  "mm:13977": {
    "up_a_tree": false
   },
-  "fp:b5bd8293d813": {
+  "mm:120069": {
    "up_a_tree": false
   },
   "mume:7802237": {
    "up_a_tree": false
   },
-  "fp:b5c71f3c5d88": {
+  "mm:120106": {
    "up_a_tree": false
   },
   "mume:2762253": {
@@ -5752,7 +5752,7 @@
   "mume:10513412": {
    "up_a_tree": false
   },
-  "fp:b64a5abe8148": {
+  "mm:119825": {
    "up_a_tree": false
   },
   "mume:11928050": {
@@ -5761,7 +5761,7 @@
   "mume:15543398": {
    "up_a_tree": false
   },
-  "fp:b6a1c9f919fd": {
+  "mm:116488": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -5794,10 +5794,10 @@
   "mume:3921180": {
    "up_a_tree": false
   },
-  "fp:b72c9d906ecd": {
+  "mm:119419": {
    "up_a_tree": false
   },
-  "fp:b735ba9e6590": {
+  "mm:120171": {
    "up_a_tree": false
   },
   "mume:10316540": {
@@ -5806,7 +5806,7 @@
   "mume:8397867": {
    "up_a_tree": false
   },
-  "fp:b77211622f67": {
+  "mm:17889": {
    "up_a_tree": false
   },
   "mume:14690794": {
@@ -5818,7 +5818,7 @@
   "mume:1534740": {
    "up_a_tree": false
   },
-  "fp:b7fb6e1610e7": {
+  "mm:1695": {
    "up_a_tree": false
   },
   "mume:6720696": {
@@ -5845,10 +5845,10 @@
   "mume:15459455": {
    "up_a_tree": false
   },
-  "fp:b8d89ab8d7ff": {
+  "mm:120153": {
    "up_a_tree": false
   },
-  "fp:b8ebc005eef1": {
+  "mm:9712": {
    "up_a_tree": false
   },
   "mume:5962819": {
@@ -5860,7 +5860,7 @@
   "mume:5021305": {
    "up_a_tree": false
   },
-  "fp:b962271decb5": {
+  "mm:18913": {
    "up_a_tree": false
   },
   "mume:11902810": {
@@ -5873,7 +5873,7 @@
   "mume:13210022": {
    "up_a_tree": false
   },
-  "fp:b9b94454a113": {
+  "mm:119415": {
    "up_a_tree": false
   },
   "mume:8905389": {
@@ -5897,16 +5897,16 @@
   "mume:14353751": {
    "up_a_tree": false
   },
-  "fp:baf92a95c597": {
+  "mm:60826": {
    "up_a_tree": false
   },
-  "fp:bb0bab544a75": {
+  "mm:3767": {
    "up_a_tree": false
   },
-  "fp:bb42ede7c050": {
+  "mm:113273": {
    "up_a_tree": false
   },
-  "fp:bb43b6adcede": {
+  "mm:119888": {
    "up_a_tree": false
   },
   "mume:12576668": {
@@ -5915,13 +5915,13 @@
   "mume:4467024": {
    "up_a_tree": false
   },
-  "fp:bb95bca377da": {
+  "mm:60233": {
    "up_a_tree": false
   },
-  "fp:bba13ca41a18": {
+  "mm:102784": {
    "up_a_tree": false
   },
-  "fp:bbb4ec1d53ca": {
+  "mm:2459": {
    "up_a_tree": false
   },
   "mume:4139476": {
@@ -5930,7 +5930,7 @@
   "mume:7461150": {
    "up_a_tree": false
   },
-  "fp:bbef63ca1e2f": {
+  "mm:119842": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -5952,7 +5952,7 @@
   "mume:11010017": {
    "up_a_tree": false
   },
-  "fp:bc728ad45815": {
+  "mm:60820": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"The pit is shallow and narrow,\"",
    "sky": "underground",
    "up_a_tree": false
@@ -5967,10 +5967,10 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree implied \"wrapped around the trunk of two trees.\"",
    "up_a_tree": true
   },
-  "fp:bc94434ee766": {
+  "mm:119421": {
    "up_a_tree": false
   },
-  "fp:bc9fa2fd5d5c": {
+  "mm:114171": {
    "up_a_tree": false
   },
   "mume:15933025": {
@@ -5979,7 +5979,7 @@
   "mume:149116": {
    "up_a_tree": false
   },
-  "fp:bcc84d012ada": {
+  "mm:105752": {
    "up_a_tree": false
   },
   "mume:9899629": {
@@ -5994,22 +5994,22 @@
   "mume:10711318": {
    "up_a_tree": false
   },
-  "fp:bd59a4946171": {
+  "mm:99003": {
    "up_a_tree": false
   },
   "mume:8417084": {
    "up_a_tree": false
   },
-  "fp:bd5e8972e234": {
+  "mm:3210": {
    "up_a_tree": false
   },
   "mume:7366681": {
    "up_a_tree": false
   },
-  "fp:bdcadf11335e": {
+  "mm:113243": {
    "up_a_tree": false
   },
-  "fp:be0f75581435": {
+  "mm:13166": {
    "up_a_tree": false
   },
   "mume:5213017": {
@@ -6021,10 +6021,10 @@
   "mume:13776382": {
    "up_a_tree": false
   },
-  "fp:be8b0c0af917": {
+  "mm:119956": {
    "up_a_tree": false
   },
-  "fp:be9b2fe81f3d": {
+  "mm:101436": {
    "up_a_tree": false
   },
   "mume:6900302": {
@@ -6036,13 +6036,13 @@
   "mume:15695783": {
    "up_a_tree": false
   },
-  "fp:becb7b23aa46": {
+  "mm:96183": {
    "up_a_tree": false
   },
   "mume:12724686": {
    "up_a_tree": false
   },
-  "fp:bf0c846d1807": {
+  "mm:2473": {
    "up_a_tree": false
   },
   "mume:16765941": {
@@ -6051,7 +6051,7 @@
   "mume:3797353": {
    "up_a_tree": false
   },
-  "fp:bf75e690aeb0": {
+  "mm:102813": {
    "up_a_tree": false
   },
   "mume:10719761": {
@@ -6060,14 +6060,14 @@
    "sky": "roofed",
    "up_a_tree": true
   },
-  "fp:bf7c0b1b468f": {
+  "mm:37545": {
    "up_a_tree": false
   },
-  "fp:bf7d4da7309b": {
+  "mm:116577": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Beech Tree\"",
    "up_a_tree": true
   },
-  "fp:bf81129c4ab0": {
+  "mm:120090": {
    "up_a_tree": false
   },
   "mume:12470365": {
@@ -6082,10 +6082,10 @@
   "mume:6192192": {
    "up_a_tree": false
   },
-  "fp:bff6309782a7": {
+  "mm:119883": {
    "up_a_tree": false
   },
-  "fp:c0064dc00b09": {
+  "mm:116184": {
    "up_a_tree": false
   },
   "mume:9490157": {
@@ -6100,13 +6100,13 @@
   "mume:11383118": {
    "up_a_tree": false
   },
-  "fp:c0731b5a7c75": {
+  "mm:16178": {
    "up_a_tree": false
   },
   "mume:5540404": {
    "up_a_tree": false
   },
-  "fp:c098355113e6": {
+  "mm:98631": {
    "up_a_tree": false
   },
   "mume:9610978": {
@@ -6115,7 +6115,7 @@
   "mume:7003207": {
    "up_a_tree": false
   },
-  "fp:c0a28545990a": {
+  "mm:102845": {
    "up_a_tree": false
   },
   "mume:10314218": {
@@ -6127,7 +6127,7 @@
   "mume:13169807": {
    "up_a_tree": false
   },
-  "fp:c104146ddb95": {
+  "mm:119753": {
    "up_a_tree": false
   },
   "mume:9253406": {
@@ -6136,7 +6136,7 @@
   "mume:15038701": {
    "up_a_tree": false
   },
-  "fp:c11c5760dab3": {
+  "mm:38168": {
    "up_a_tree": false
   },
   "mume:13184609": {
@@ -6151,7 +6151,7 @@
   "mume:4394663": {
    "up_a_tree": false
   },
-  "fp:c1f1e0ff882a": {
+  "mm:102660": {
    "up_a_tree": false
   },
   "mume:2494080": {
@@ -6175,22 +6175,22 @@
   "mume:499071": {
    "up_a_tree": false
   },
-  "fp:c334c19156ad": {
+  "mm:95177": {
    "up_a_tree": false
   },
   "mume:9634615": {
    "up_a_tree": false
   },
-  "fp:c34d5561b317": {
+  "mm:98654": {
    "up_a_tree": false
   },
-  "fp:c350b80c5fc8": {
+  "mm:14675": {
    "up_a_tree": false
   },
-  "fp:c38ff3165fac": {
+  "mm:113535": {
    "up_a_tree": false
   },
-  "fp:c3b7bddb713c": {
+  "mm:11136": {
    "up_a_tree": false
   },
   "mume:7498886": {
@@ -6203,10 +6203,10 @@
   "mume:5780464": {
    "up_a_tree": false
   },
-  "fp:c459f296061e": {
+  "mm:11588": {
    "up_a_tree": false
   },
-  "fp:c47c5f09f86c": {
+  "mm:101460": {
    "up_a_tree": false
   },
   "mume:13107278": {
@@ -6241,10 +6241,10 @@
   "mume:13574611": {
    "up_a_tree": false
   },
-  "fp:c5656f73f425": {
+  "mm:8066": {
    "up_a_tree": false
   },
-  "fp:c56d5eccc0ad": {
+  "mm:2531": {
    "up_a_tree": false
   },
   "mume:622017": {
@@ -6256,16 +6256,16 @@
   "mume:11638433": {
    "up_a_tree": false
   },
-  "fp:c5d13f4c6e37": {
+  "mm:807": {
    "up_a_tree": false
   },
-  "fp:c5d19c4126fb": {
+  "mm:2536": {
    "up_a_tree": false
   },
   "mume:12220987": {
    "up_a_tree": false
   },
-  "fp:c6a77cf7622b": {
+  "mm:22085": {
    "up_a_tree": false
   },
   "mume:15208506": {
@@ -6274,7 +6274,7 @@
   "mume:13090347": {
    "up_a_tree": false
   },
-  "fp:c70a2bb0626e": {
+  "mm:11138": {
    "up_a_tree": false
   },
   "mume:3536457": {
@@ -6295,7 +6295,7 @@
   "mume:1498915": {
    "up_a_tree": false
   },
-  "fp:c79058b12ab6": {
+  "mm:120107": {
    "up_a_tree": false
   },
   "mume:8168288": {
@@ -6317,25 +6317,25 @@
   "mume:13707241": {
    "up_a_tree": false
   },
-  "fp:c84a0177409c": {
+  "mm:108077": {
    "up_a_tree": false
   },
-  "fp:c84a98c84d76": {
+  "mm:98949": {
    "up_a_tree": false
   },
   "mume:9501251": {
    "up_a_tree": false
   },
-  "fp:c86b2b3ca061": {
+  "mm:96180": {
    "up_a_tree": false
   },
-  "fp:c89cf01876ff": {
+  "mm:13167": {
    "up_a_tree": false
   },
   "mume:11996910": {
    "up_a_tree": false
   },
-  "fp:c8a8c8c9e0aa": {
+  "mm:120017": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"this hole in the mountain\"",
    "sky": "underground",
@@ -6349,7 +6349,7 @@
   "mume:16410906": {
    "up_a_tree": false
   },
-  "fp:c8fdc00012cd": {
+  "mm:15273": {
    "up_a_tree": false
   },
   "mume:12548723": {
@@ -6358,7 +6358,7 @@
   "mume:1053484": {
    "up_a_tree": false
   },
-  "fp:c93745175bec": {
+  "mm:17686": {
    "up_a_tree": false
   },
   "mume:15709679": {
@@ -6375,7 +6375,7 @@
   "mume:5698385": {
    "up_a_tree": false
   },
-  "fp:c99b1f0ef038": {
+  "mm:112600": {
    "up_a_tree": false
   },
   "mume:9388019": {
@@ -6393,19 +6393,19 @@
   "mume:13507311": {
    "up_a_tree": false
   },
-  "fp:ca19a14dcb69": {
+  "mm:113319": {
    "up_a_tree": false
   },
-  "fp:ca3cc1ee7d21": {
+  "mm:8064": {
    "up_a_tree": false
   },
   "mume:6439346": {
    "up_a_tree": false
   },
-  "fp:caa46f0971cc": {
+  "mm:103020": {
    "up_a_tree": false
   },
-  "fp:cac621ac45d4": {
+  "mm:117490": {
    "up_a_tree": false
   },
   "mume:14255401": {
@@ -6420,19 +6420,19 @@
   "mume:2247340": {
    "up_a_tree": false
   },
-  "fp:cb7c1abfaae1": {
+  "mm:14224": {
    "up_a_tree": false
   },
   "mume:14710137": {
    "up_a_tree": false
   },
-  "fp:cbeab47d07a7": {
+  "mm:113337": {
    "up_a_tree": false
   },
-  "fp:cbeb244a6b07": {
+  "mm:17951": {
    "up_a_tree": false
   },
-  "fp:cc0c28afd6c9": {
+  "mm:16505": {
    "up_a_tree": false
   },
   "mume:1501712": {
@@ -6444,22 +6444,22 @@
   "mume:4406023": {
    "up_a_tree": false
   },
-  "fp:cc7b2a607928": {
+  "mm:1389": {
    "up_a_tree": false
   },
   "mume:12059905": {
    "up_a_tree": false
   },
-  "fp:ccc33e1c75a7": {
+  "mm:110063": {
    "up_a_tree": false
   },
-  "fp:cccba19a3db4": {
+  "mm:2530": {
    "up_a_tree": false
   },
   "mume:9209396": {
    "up_a_tree": false
   },
-  "fp:cd012d789e49": {
+  "mm:8072": {
    "up_a_tree": false
   },
   "mume:12103257": {
@@ -6477,10 +6477,10 @@
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:cd469a2e8b79": {
+  "mm:114901": {
    "up_a_tree": false
   },
-  "fp:cd4ab32b42f9": {
+  "mm:102652": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S6, sky implied \"leading up into the kitchen above\"",
    "sky": "underground",
    "up_a_tree": false
@@ -6494,13 +6494,13 @@
   "mume:10821412": {
    "up_a_tree": false
   },
-  "fp:cd6ba2c3cf3b": {
+  "mm:97414": {
    "up_a_tree": false
   },
-  "fp:cd8ea9ea59c6": {
+  "mm:101437": {
    "up_a_tree": false
   },
-  "fp:cd996577aa98": {
+  "mm:9201": {
    "up_a_tree": false
   },
   "mume:62204": {
@@ -6512,7 +6512,7 @@
   "mume:12182403": {
    "up_a_tree": false
   },
-  "fp:ce1b0c0b66af": {
+  "mm:1649": {
    "up_a_tree": false
   },
   "mume:8155731": {
@@ -6521,13 +6521,13 @@
   "mume:11857016": {
    "up_a_tree": false
   },
-  "fp:ce69f00c6728": {
+  "mm:96179": {
    "up_a_tree": false
   },
   "mume:7154387": {
    "up_a_tree": false
   },
-  "fp:ce88a4b8e4eb": {
+  "mm:109745": {
    "up_a_tree": false
   },
   "mume:14420371": {
@@ -6539,7 +6539,7 @@
   "mume:12492811": {
    "up_a_tree": false
   },
-  "fp:ceb7da870f1b": {
+  "mm:38194": {
    "up_a_tree": false
   },
   "mume:8956045": {
@@ -6548,16 +6548,16 @@
   "mume:3615748": {
    "up_a_tree": false
   },
-  "fp:cee318771554": {
+  "mm:120156": {
    "up_a_tree": false
   },
   "mume:13606677": {
    "up_a_tree": false
   },
-  "fp:cf04d5e50fca": {
+  "mm:96166": {
    "up_a_tree": false
   },
-  "fp:cf32749d290d": {
+  "mm:119451": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S12, sky implied \"The natural walls here\"",
    "sky": "underground",
    "up_a_tree": false
@@ -6568,13 +6568,13 @@
   "mume:8803984": {
    "up_a_tree": false
   },
-  "fp:cf56350066b6": {
+  "mm:120140": {
    "up_a_tree": false
   },
   "mume:826486": {
    "up_a_tree": false
   },
-  "fp:cf897ab7fd9d": {
+  "mm:1584": {
    "up_a_tree": false
   },
   "mume:1803144": {
@@ -6596,16 +6596,16 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"highest point of the tree\"",
    "up_a_tree": true
   },
-  "fp:d084d7600fe5": {
+  "mm:18159": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I5, sky stated \"The cavern is large and lofty\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:081362c678bc": {
+  "mm:3279": {
    "up_a_tree": false
   },
-  "fp:d09c005547cf": {
+  "mm:9198": {
    "up_a_tree": false
   },
   "mume:14226478": {
@@ -6617,13 +6617,13 @@
   "mume:8616455": {
    "up_a_tree": false
   },
-  "fp:d0c70c270ace": {
+  "mm:8065": {
    "up_a_tree": false
   },
   "mume:11760460": {
    "up_a_tree": false
   },
-  "fp:d0f869521a25": {
+  "mm:37528": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"Set in the northern wall\"",
    "sky": "underground",
    "up_a_tree": false
@@ -6631,24 +6631,24 @@
   "mume:7636307": {
    "up_a_tree": false
   },
-  "fp:d1463842482a": {
+  "mm:115199": {
    "up_a_tree": false
   },
   "mume:13686190": {
    "up_a_tree": false
   },
-  "fp:d1543fc4d3c2": {
+  "mm:113309": {
    "up_a_tree": false
   },
   "mume:3235459": {
    "up_a_tree": false
   },
-  "fp:d16ff54ea449": {
+  "mm:37527": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"The jet-black alley continues its\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:d1d1126e4326": {
+  "mm:119731": {
    "up_a_tree": false
   },
   "mume:2726910": {
@@ -6686,13 +6686,13 @@
   "mume:4561767": {
    "up_a_tree": false
   },
-  "fp:d3920483e349": {
+  "mm:8068": {
    "up_a_tree": false
   },
-  "fp:d39bb8586e62": {
+  "mm:17812": {
    "up_a_tree": false
   },
-  "fp:d3b929475673": {
+  "mm:119463": {
    "up_a_tree": false
   },
   "mume:9475989": {
@@ -6701,7 +6701,7 @@
   "mume:11383217": {
    "up_a_tree": false
   },
-  "fp:d3e8d44ade7d": {
+  "mm:20789": {
    "up_a_tree": false
   },
   "mume:11903302": {
@@ -6710,7 +6710,7 @@
   "mume:3665869": {
    "up_a_tree": false
   },
-  "fp:d493e93c1b68": {
+  "mm:781": {
    "up_a_tree": false
   },
   "mume:8630961": {
@@ -6719,10 +6719,10 @@
   "mume:2733725": {
    "up_a_tree": false
   },
-  "fp:d4dfa5fb5259": {
+  "mm:38540": {
    "up_a_tree": false
   },
-  "fp:d51427605566": {
+  "mm:120078": {
    "up_a_tree": false
   },
   "mume:5230579": {
@@ -6731,28 +6731,28 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:d53a198b9505": {
+  "mm:747": {
    "up_a_tree": false
   },
   "mume:10433726": {
    "up_a_tree": false
   },
-  "fp:d5845c9ad07f": {
+  "mm:120113": {
    "up_a_tree": false
   },
-  "fp:d58b4d2a8021": {
+  "mm:120142": {
    "up_a_tree": false
   },
-  "fp:d598f124bb36": {
+  "mm:17860": {
    "up_a_tree": false
   },
   "mume:12618018": {
    "up_a_tree": false
   },
-  "fp:d5becb603761": {
+  "mm:102834": {
    "up_a_tree": false
   },
-  "fp:d5dc5322be60": {
+  "mm:17674": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky implied \"The depression opens into a\"",
    "sky": "underground",
@@ -6764,7 +6764,7 @@
   "mume:9602116": {
    "up_a_tree": false
   },
-  "fp:d612ea89e2cc": {
+  "mm:11587": {
    "up_a_tree": false
   },
   "mume:12503643": {
@@ -6774,7 +6774,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"an ancient mallorn treetop\"",
    "up_a_tree": true
   },
-  "fp:d63d8aa63c94": {
+  "mm:96483": {
    "up_a_tree": false
   },
   "mume:7412470": {
@@ -6795,7 +6795,7 @@
   "mume:9373547": {
    "up_a_tree": false
   },
-  "fp:d71269a5abd5": {
+  "mm:102655": {
    "up_a_tree": false
   },
   "mume:568086": {
@@ -6810,13 +6810,13 @@
   "mume:11773304": {
    "up_a_tree": false
   },
-  "fp:d75d9db5152a": {
+  "mm:119967": {
    "up_a_tree": false
   },
   "mume:14071312": {
    "up_a_tree": false
   },
-  "fp:d79e4943e5d5": {
+  "mm:114374": {
    "up_a_tree": false
   },
   "mume:11678579": {
@@ -6825,28 +6825,28 @@
   "mume:14769698": {
    "up_a_tree": false
   },
-  "fp:d7e0f8d6bcc6": {
+  "mm:17811": {
    "up_a_tree": false
   },
-  "fp:d7f90ba71ecc": {
+  "mm:112309": {
    "up_a_tree": false
   },
-  "fp:d847c0c4f562": {
+  "mm:2527": {
    "up_a_tree": false
   },
   "mume:2992597": {
    "up_a_tree": false
   },
-  "fp:d86aa20affeb": {
+  "mm:101467": {
    "up_a_tree": false
   },
   "mume:10730787": {
    "up_a_tree": false
   },
-  "fp:d89ef6c84d92": {
+  "mm:97495": {
    "up_a_tree": false
   },
-  "fp:d8c51b869bbd": {
+  "mm:37776": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S12, sky implied \"fallen from the ceiling, revealing\"",
    "sky": "underground",
    "up_a_tree": false
@@ -6872,7 +6872,7 @@
   "mume:5218054": {
    "up_a_tree": false
   },
-  "fp:d9b506e3af58": {
+  "mm:8156": {
    "up_a_tree": false
   },
   "mume:868864": {
@@ -6889,7 +6889,7 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:da7b82e421af": {
+  "mm:120111": {
    "up_a_tree": false
   },
   "mume:5742824": {
@@ -6901,7 +6901,7 @@
   "mume:5562478": {
    "up_a_tree": false
   },
-  "fp:dae6c9dd02e1": {
+  "mm:120129": {
    "up_a_tree": false
   },
   "mume:12723649": {
@@ -6949,7 +6949,7 @@
   "mume:13035810": {
    "up_a_tree": false
   },
-  "fp:dccf022baca4": {
+  "mm:103423": {
    "up_a_tree": false
   },
   "mume:11938964": {
@@ -6962,7 +6962,7 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree implied \"branch leads out from the\"",
    "up_a_tree": true
   },
-  "fp:dd9e823abea1": {
+  "mm:116489": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -6975,13 +6975,13 @@
   "mume:1253581": {
    "up_a_tree": false
   },
-  "fp:de55d3076490": {
+  "mm:116246": {
    "up_a_tree": false
   },
-  "fp:de5cc9760e37": {
+  "mm:117319": {
    "up_a_tree": false
   },
-  "fp:de6b3f9b7686": {
+  "mm:120128": {
    "up_a_tree": false
   },
   "mume:15160058": {
@@ -7002,7 +7002,7 @@
    "sky": "open",
    "up_a_tree": true
   },
-  "fp:df36f98e087d": {
+  "mm:111029": {
    "up_a_tree": false
   },
   "mume:8196333": {
@@ -7032,16 +7032,16 @@
    "note": "reading (tools/readings_skies.py, Y.8): A7 T2, up_a_tree implied \"web rises almost vertically along a\"",
    "up_a_tree": true
   },
-  "fp:e02c6a318a44": {
+  "mm:3295": {
    "up_a_tree": false
   },
-  "fp:e046ee459eb4": {
+  "mm:1706": {
    "up_a_tree": false
   },
   "mume:13842238": {
    "up_a_tree": false
   },
-  "fp:e06a769d6870": {
+  "mm:37557": {
    "up_a_tree": false
   },
   "mume:15647338": {
@@ -7050,29 +7050,29 @@
   "mume:13266459": {
    "up_a_tree": false
   },
-  "fp:e0889a1ab2ef": {
+  "mm:104157": {
    "up_a_tree": false
   },
-  "fp:e091d84ef879": {
+  "mm:20791": {
    "up_a_tree": false
   },
-  "fp:e0bdc5391255": {
+  "mm:119743": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"top of the highest tree\"",
    "up_a_tree": true
   },
-  "fp:e0ebb4a0a85f": {
+  "mm:18852": {
    "up_a_tree": false
   },
   "mume:3790258": {
    "up_a_tree": false
   },
-  "fp:e106757d21f8": {
+  "mm:118501": {
    "up_a_tree": false
   },
-  "fp:e1093a36545b": {
+  "mm:17841": {
    "up_a_tree": false
   },
-  "fp:e11ed6b14853": {
+  "mm:13363": {
    "up_a_tree": false
   },
   "mume:2961778": {
@@ -7093,10 +7093,10 @@
   "mume:8197412": {
    "up_a_tree": false
   },
-  "fp:e17476c553df": {
+  "mm:34446": {
    "up_a_tree": false
   },
-  "fp:e17bef36daa6": {
+  "mm:112398": {
    "up_a_tree": false
   },
   "mume:5416544": {
@@ -7119,16 +7119,16 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:e2462fbe0925": {
+  "mm:16257": {
    "up_a_tree": false
   },
-  "fp:e277f0dfb065": {
+  "mm:38166": {
    "up_a_tree": false
   },
   "mume:7743079": {
    "up_a_tree": false
   },
-  "fp:e2940c3d9a8d": {
+  "mm:120121": {
    "up_a_tree": false
   },
   "mume:3756334": {
@@ -7140,13 +7140,13 @@
   "mume:1382813": {
    "up_a_tree": false
   },
-  "fp:e2d262239014": {
+  "mm:110156": {
    "up_a_tree": false
   },
   "mume:15590527": {
    "up_a_tree": false
   },
-  "fp:e3267e56c879": {
+  "mm:11585": {
    "up_a_tree": false
   },
   "mume:14191149": {
@@ -7155,7 +7155,7 @@
   "mume:1509515": {
    "up_a_tree": false
   },
-  "fp:e35b25f812c9": {
+  "mm:112361": {
    "up_a_tree": false
   },
   "mume:2317329": {
@@ -7164,20 +7164,20 @@
   "mume:16169022": {
    "up_a_tree": false
   },
-  "fp:e3d10d953eaa": {
+  "mm:102654": {
    "up_a_tree": false
   },
-  "fp:e3dbe83fb37b": {
+  "mm:120103": {
    "up_a_tree": false
   },
   "mume:11263752": {
    "up_a_tree": false
   },
-  "fp:e42dd3297349": {
+  "mm:116467": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Oak Tree\"",
    "up_a_tree": true
   },
-  "fp:e44b115d2bbf": {
+  "mm:6168": {
    "up_a_tree": false
   },
   "mume:1064925": {
@@ -7186,19 +7186,19 @@
   "mume:10065097": {
    "up_a_tree": false
   },
-  "fp:e4c20b62599b": {
+  "mm:120071": {
    "up_a_tree": false
   },
   "mume:3495612": {
    "up_a_tree": false
   },
-  "fp:e4cca61016a7": {
+  "mm:6": {
    "up_a_tree": false
   },
   "mume:10140944": {
    "up_a_tree": false
   },
-  "fp:e53cb8238e7f": {
+  "mm:38165": {
    "up_a_tree": false
   },
   "mume:2990595": {
@@ -7213,7 +7213,7 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:e5a456b36e0d": {
+  "mm:120109": {
    "up_a_tree": false
   },
   "mume:576092": {
@@ -7231,7 +7231,7 @@
   "mume:4052529": {
    "up_a_tree": false
   },
-  "fp:e6737b64fbe7": {
+  "mm:120104": {
    "up_a_tree": false
   },
   "mume:5470393": {
@@ -7246,13 +7246,13 @@
   "mume:14834486": {
    "up_a_tree": false
   },
-  "fp:e6b0179f43ec": {
+  "mm:13366": {
    "up_a_tree": false
   },
   "mume:10573358": {
    "up_a_tree": false
   },
-  "fp:e6bd558f40db": {
+  "mm:108332": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"top of a tall tree\"",
    "up_a_tree": true
   },
@@ -7276,7 +7276,7 @@
   "mume:15774442": {
    "up_a_tree": false
   },
-  "fp:e75e9c380f4a": {
+  "mm:120180": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"pinnacle of the ancient tree\"",
    "up_a_tree": true
   },
@@ -7288,7 +7288,7 @@
   "mume:13470979": {
    "up_a_tree": false
   },
-  "fp:e7b295cf6401": {
+  "mm:112051": {
    "up_a_tree": false
   },
   "mume:7921051": {
@@ -7302,37 +7302,37 @@
   "mume:13774118": {
    "up_a_tree": false
   },
-  "fp:e82774e52e2e": {
+  "mm:113322": {
    "up_a_tree": false
   },
-  "fp:e82937ab610d": {
+  "mm:1765": {
    "up_a_tree": false
   },
   "mume:4532989": {
    "up_a_tree": false
   },
-  "fp:e832c2fe1bd6": {
+  "mm:3771": {
    "up_a_tree": false
   },
   "mume:8853369": {
    "up_a_tree": false
   },
-  "fp:e84c31b8b83d": {
+  "mm:120079": {
    "up_a_tree": false
   },
-  "fp:e84fd825d9a7": {
+  "mm:112310": {
    "up_a_tree": false
   },
   "mume:6343942": {
    "up_a_tree": false
   },
-  "fp:e87179eca040": {
+  "mm:120110": {
    "up_a_tree": false
   },
-  "fp:e8937175f43b": {
+  "mm:112292": {
    "up_a_tree": false
   },
-  "fp:e8c352e6d206": {
+  "mm:119478": {
    "up_a_tree": false
   },
   "mume:15268459": {
@@ -7361,10 +7361,10 @@
   "mume:15760470": {
    "up_a_tree": false
   },
-  "fp:e9ea2400a872": {
+  "mm:96188": {
    "up_a_tree": false
   },
-  "fp:ea0a4f7cbfef": {
+  "mm:102657": {
    "note": "reading (tools/readings_skies.py, Y.8): A5 S14, sky context \"near:Durin's Hall\"",
    "sky": "underground",
    "up_a_tree": false
@@ -7372,7 +7372,7 @@
   "mume:4864247": {
    "up_a_tree": false
   },
-  "fp:ea3298f7b746": {
+  "mm:96189": {
    "up_a_tree": false
   },
   "mume:5329429": {
@@ -7391,7 +7391,7 @@
   "mume:16419381": {
    "up_a_tree": false
   },
-  "fp:ea9da3c31e45": {
+  "mm:113325": {
    "up_a_tree": false
   },
   "mume:6539914": {
@@ -7403,7 +7403,7 @@
   "mume:15683152": {
    "up_a_tree": false
   },
-  "fp:eb1df35dc27b": {
+  "mm:113321": {
    "up_a_tree": false
   },
   "mume:16035409": {
@@ -7415,17 +7415,17 @@
   "mume:14378775": {
    "up_a_tree": false
   },
-  "fp:eb676d418c73": {
+  "mm:120018": {
    "up_a_tree": false
   },
   "mume:15873403": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"the midst of a gigantic tree\"",
    "up_a_tree": true
   },
-  "fp:eb809cd66840": {
+  "mm:17807": {
    "up_a_tree": false
   },
-  "fp:eb817d23d725": {
+  "mm:119885": {
    "up_a_tree": false
   },
   "mume:16716476": {
@@ -7434,16 +7434,16 @@
   "mume:5028170": {
    "up_a_tree": false
   },
-  "fp:eb9ec70c77f8": {
+  "mm:60829": {
    "up_a_tree": false
   },
-  "fp:ebaf6dfb482c": {
+  "mm:60823": {
    "up_a_tree": false
   },
   "mume:605959": {
    "up_a_tree": false
   },
-  "fp:ebc4c6e4827a": {
+  "mm:105442": {
    "up_a_tree": false
   },
   "mume:12135123": {
@@ -7455,7 +7455,7 @@
   "mume:11922789": {
    "up_a_tree": false
   },
-  "fp:ec2f2c05957a": {
+  "mm:108331": {
    "up_a_tree": false
   },
   "mume:14374461": {
@@ -7467,16 +7467,16 @@
   "mume:8414000": {
    "up_a_tree": false
   },
-  "fp:ec8c5815154d": {
+  "mm:119414": {
    "up_a_tree": false
   },
   "mume:15783958": {
    "up_a_tree": false
   },
-  "fp:ec940310ad69": {
+  "mm:120138": {
    "up_a_tree": false
   },
-  "fp:ececc47a746e": {
+  "mm:117717": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I6, indoors implied \"this quaint courtyard\"",
    "sky": "open",
@@ -7494,10 +7494,10 @@
   "mume:8956755": {
    "up_a_tree": false
   },
-  "fp:edb125a422d2": {
+  "mm:113262": {
    "up_a_tree": false
   },
-  "fp:edc8861b9231": {
+  "mm:119840": {
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree context \"near:High up in a Massive Oak Tree\"",
    "up_a_tree": true
   },
@@ -7510,22 +7510,22 @@
   "mume:9342825": {
    "up_a_tree": false
   },
-  "fp:ee2e8788bc45": {
+  "mm:9579": {
    "up_a_tree": false
   },
   "mume:15313940": {
    "up_a_tree": false
   },
-  "fp:ee3c949c12bf": {
+  "mm:19847": {
    "up_a_tree": false
   },
   "mume:4935085": {
    "up_a_tree": false
   },
-  "fp:ee5b20b9ed4c": {
+  "mm:18120": {
    "up_a_tree": false
   },
-  "fp:ee85b0d4fbb3": {
+  "mm:97215": {
    "up_a_tree": false
   },
   "mume:13999487": {
@@ -7534,7 +7534,7 @@
   "mume:8237949": {
    "up_a_tree": false
   },
-  "fp:eeb3146c8639": {
+  "mm:113422": {
    "up_a_tree": false
   },
   "mume:16453924": {
@@ -7546,21 +7546,21 @@
   "mume:8684438": {
    "up_a_tree": false
   },
-  "fp:ef1d3f84db63": {
+  "mm:116556": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I3, sky context \"\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: A Flooded Shaft (Tharbad): under rock by its words, but its stated sky takes it out of the River Bottom (compact:mume:2890247), the instance the user chose by hand for the underwater caves under the Greyflood (TODO 1.18, 2026-09-29), into a cave of its own: the hand wins, reported to Map Editing",
    "up_a_tree": false
   },
-  "fp:ef2dbc006f81": {
+  "mm:96482": {
    "up_a_tree": false
   },
-  "fp:ef384fd318ea": {
+  "mm:13176": {
    "up_a_tree": false
   },
   "mume:6859461": {
    "up_a_tree": false
   },
-  "fp:ef5a67d61a61": {
+  "mm:101450": {
    "up_a_tree": false
   },
   "mume:7700249": {
@@ -7569,10 +7569,10 @@
   "mume:10417009": {
    "up_a_tree": false
   },
-  "fp:a67e9d821b6e": {
+  "mm:13186": {
    "up_a_tree": false
   },
-  "fp:efec54a48598": {
+  "mm:113336": {
    "up_a_tree": false
   },
   "mume:5009787": {
@@ -7587,16 +7587,16 @@
   "mume:7106088": {
    "up_a_tree": false
   },
-  "fp:f0eabdcabe72": {
+  "mm:17155": {
    "up_a_tree": false
   },
   "mume:4205549": {
    "up_a_tree": false
   },
-  "fp:f100a272ebd6": {
+  "mm:120100": {
    "up_a_tree": false
   },
-  "fp:f15c01bdc390": {
+  "mm:119393": {
    "up_a_tree": false
   },
   "mume:9643216": {
@@ -7608,19 +7608,19 @@
   "mume:15104503": {
    "up_a_tree": false
   },
-  "fp:f197ac164df1": {
+  "mm:95685": {
    "up_a_tree": false
   },
-  "fp:f1a8f4888977": {
+  "mm:2087": {
    "up_a_tree": false
   },
   "mume:501420": {
    "up_a_tree": false
   },
-  "fp:f20a503c2797": {
+  "mm:37549": {
    "up_a_tree": false
   },
-  "fp:f217a225b4d3": {
+  "mm:13188": {
    "up_a_tree": false
   },
   "mume:15926592": {
@@ -7635,7 +7635,7 @@
   "mume:4955254": {
    "up_a_tree": false
   },
-  "fp:f280215e0fd2": {
+  "mm:112291": {
    "up_a_tree": false
   },
   "mume:16485557": {
@@ -7644,20 +7644,20 @@
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:f2a566dca43f": {
+  "mm:111024": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"yards above all the rest\"",
    "up_a_tree": true
   },
   "mume:16363828": {
    "up_a_tree": false
   },
-  "fp:f2b8358e5f23": {
+  "mm:107232": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 I9, sky stated \"small chamber, covered with a waxy\"; reading (tools/readings_skies.py, Y.8): A6 S13, sky stated \"small chamber, covered with a waxy\"",
    "sky": "roofed",
    "up_a_tree": false
   },
-  "fp:f2f2ba4880b2": {
+  "mm:113420": {
    "up_a_tree": false
   },
   "mume:8003765": {
@@ -7666,7 +7666,7 @@
   "mume:737193": {
    "up_a_tree": false
   },
-  "fp:f348d5557f21": {
+  "mm:119726": {
    "up_a_tree": false
   },
   "mume:14157535": {
@@ -7728,7 +7728,7 @@
   "mume:11037084": {
    "up_a_tree": false
   },
-  "fp:f572afdf0246": {
+  "mm:120066": {
    "up_a_tree": false
   },
   "mume:1416717": {
@@ -7738,10 +7738,10 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree stated \"vast, level surface inside the canopy\"",
    "up_a_tree": true
   },
-  "fp:f59e9a2af48f": {
+  "mm:97416": {
    "up_a_tree": false
   },
-  "fp:f5da552c6ed6": {
+  "mm:116026": {
    "up_a_tree": false
   },
   "mume:1319766": {
@@ -7756,7 +7756,7 @@
   "mume:12742830": {
    "up_a_tree": false
   },
-  "fp:f62fa731d676": {
+  "mm:38945": {
    "look_sky": "underground",
    "note": "reading (tools/readings_skies.py, Y.8): A2 I10, sky context \"flag:NO_SUNDEATH\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: A Hidden Alcove (Moria): under rock by its words (it is already), but its stated sky makes a found cave of it and four chambers Pandora's coordinates place in patch:mume:1399634 (data/overlays/pandora.json): the hand wins",
    "up_a_tree": false
@@ -7773,10 +7773,10 @@
   "mume:15212769": {
    "up_a_tree": false
   },
-  "fp:f69e69e60030": {
+  "mm:13187": {
    "up_a_tree": false
   },
-  "fp:f6d034636a11": {
+  "mm:103424": {
    "up_a_tree": false
   },
   "mume:15881740": {
@@ -7790,16 +7790,16 @@
   "mume:16253543": {
    "up_a_tree": false
   },
-  "fp:f79c13e2a25f": {
+  "mm:119336": {
    "up_a_tree": false
   },
-  "fp:f79ce676200f": {
+  "mm:120117": {
    "up_a_tree": false
   },
   "mume:14955150": {
    "up_a_tree": false
   },
-  "fp:f7b5ab51fdb1": {
+  "mm:1648": {
    "up_a_tree": false
   },
   "mume:4528434": {
@@ -7808,13 +7808,13 @@
   "mume:2004822": {
    "up_a_tree": false
   },
-  "fp:f7f52b6404ff": {
+  "mm:113249": {
    "up_a_tree": false
   },
   "mume:238429": {
    "up_a_tree": false
   },
-  "fp:f828f400975c": {
+  "mm:101456": {
    "up_a_tree": false
   },
   "mume:12046177": {
@@ -7832,24 +7832,24 @@
   "mume:9276787": {
    "up_a_tree": false
   },
-  "fp:f8b339c56d5a": {
+  "mm:113327": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 I9, sky implied \"elaborate command post\"; reading (tools/readings_skies.py, Y.8): A6 S13, sky implied \"elaborate command post\"",
    "sky": "roofed",
    "up_a_tree": false
   },
-  "fp:f8be1a0aac47": {
+  "mm:37098": {
    "note": "reading (tools/readings_skies.py, Y.8): A4 S5, sky implied \"dark, dreary Durgash prison cells\"",
    "sky": "underground",
    "up_a_tree": false
   },
-  "fp:f8ee0295b0f6": {
+  "mm:112049": {
    "up_a_tree": false
   },
   "mume:12737092": {
    "up_a_tree": false
   },
-  "fp:f90b7cf7930f": {
+  "mm:120115": {
    "up_a_tree": false
   },
   "mume:6060667": {
@@ -7858,7 +7858,7 @@
   "mume:9288031": {
    "up_a_tree": false
   },
-  "fp:f93e18c3f309": {
+  "mm:119730": {
    "up_a_tree": false
   },
   "mume:8093725": {
@@ -7867,13 +7867,13 @@
   "mume:8724437": {
    "up_a_tree": false
   },
-  "fp:f98dffd8cdf3": {
+  "mm:103032": {
    "up_a_tree": false
   },
-  "fp:f99120c5bb02": {
+  "mm:120126": {
    "up_a_tree": false
   },
-  "fp:f9ba42c754f9": {
+  "mm:119884": {
    "up_a_tree": false
   },
   "mume:12306144": {
@@ -7887,7 +7887,7 @@
   "mume:13814403": {
    "up_a_tree": false
   },
-  "fp:fa4e5537bd1b": {
+  "mm:116492": {
    "up_a_tree": false
   },
   "mume:714704": {
@@ -7902,7 +7902,7 @@
   "mume:8994095": {
    "up_a_tree": false
   },
-  "fp:fb27ba0370bd": {
+  "mm:749": {
    "up_a_tree": false
   },
   "mume:6771167": {
@@ -7913,23 +7913,23 @@
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors stated \"patio itself\"; look only (`look_sky`, TODO B.6 P3b, the user, 2026-10-10: \"Look-only sky\"): its stated sky took it out of a hand or Pandora frame or its reading's space (SKY_STOPPED_KEYS); held before for: Ivy-draped Balcony (Rivendell): open by its words, but its open sky dissolves the Northern Entrance's keep (keep:mume:11263752), the frame FIX.52's hand layout of the north of the Last Homely Home places its rooms in (data/overlays/spaces.json, the user, 2026-10-03): the hand wins, reported to Map Editing",
    "up_a_tree": false
   },
-  "fp:fb6dab6fee0c": {
+  "mm:96167": {
    "up_a_tree": false
   },
   "mume:16425586": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T2, up_a_tree implied \"boughs of the surrounding trees\"",
    "up_a_tree": true
   },
-  "fp:fbb0311b3036": {
+  "mm:113315": {
    "environment": "outdoor",
    "note": "reading (tools/readings_skies.py, Y.8): A3 I7, indoors implied \"vast expanse of trees\"",
    "sky": "open",
    "up_a_tree": false
   },
-  "fp:fbb5385addcd": {
+  "mm:119887": {
    "up_a_tree": false
   },
-  "fp:fbb6114ffa8a": {
+  "mm:8067": {
    "up_a_tree": false
   },
   "mume:10158246": {
@@ -7940,13 +7940,13 @@
    "sky": "open",
    "up_a_tree": true
   },
-  "fp:fbd3e3338a45": {
+  "mm:1776": {
    "up_a_tree": false
   },
-  "fp:fbd8a94148f3": {
+  "mm:8162": {
    "up_a_tree": false
   },
-  "fp:fbd9311d2ea2": {
+  "mm:18150": {
    "up_a_tree": false
   },
   "mume:5520713": {
@@ -7964,10 +7964,10 @@
   "mume:2527569": {
    "up_a_tree": false
   },
-  "fp:fc221f4299a1": {
+  "mm:105920": {
    "up_a_tree": false
   },
-  "fp:fc547aba3724": {
+  "mm:97252": {
    "up_a_tree": false
   },
   "mume:15854124": {
@@ -7979,10 +7979,10 @@
   "mume:1712489": {
    "up_a_tree": false
   },
-  "fp:fcd5ebd6962c": {
+  "mm:38195": {
    "up_a_tree": false
   },
-  "fp:fcdb64a28dcd": {
+  "mm:113248": {
    "environment": "interior",
    "note": "reading (tools/readings_skies.py, Y.8): A6 I9, sky implied \"The walls are made of huge\"; reading (tools/readings_skies.py, Y.8): A6 S13, sky implied \"The walls are made of huge\"",
    "sky": "roofed",
@@ -7997,7 +7997,7 @@
   "mume:15406372": {
    "up_a_tree": false
   },
-  "fp:fd01fd592571": {
+  "mm:112312": {
    "up_a_tree": false
   },
   "mume:3676498": {
@@ -8024,7 +8024,7 @@
   "mume:9452486": {
    "up_a_tree": false
   },
-  "fp:fdc5283f338b": {
+  "mm:112629": {
    "up_a_tree": false
   },
   "mume:5785233": {
@@ -8036,13 +8036,13 @@
   "mume:15573418": {
    "up_a_tree": false
   },
-  "fp:fe07d9fa9fb4": {
+  "mm:120092": {
    "up_a_tree": false
   },
   "mume:15959610": {
    "up_a_tree": false
   },
-  "fp:fe40c7804f3b": {
+  "mm:38189": {
    "up_a_tree": false
   },
   "mume:11619540": {
@@ -8055,10 +8055,10 @@
   "mume:14588040": {
    "up_a_tree": false
   },
-  "fp:fe7cc2c1a861": {
+  "mm:112300": {
    "up_a_tree": false
   },
-  "fp:fe935156e66f": {
+  "mm:120116": {
    "up_a_tree": false
   },
   "mume:1069764": {
@@ -8071,10 +8071,10 @@
    "note": "reading (tools/readings_skies.py, ARCH.26): up_a_tree implied \"boughs that grow close together\"",
    "up_a_tree": true
   },
-  "fp:feacd7fb5387": {
+  "mm:17758": {
    "up_a_tree": false
   },
-  "fp:feb3dd697542": {
+  "mm:18762": {
    "up_a_tree": false
   },
   "mume:7214306": {
@@ -8083,7 +8083,7 @@
   "mume:16182123": {
    "up_a_tree": false
   },
-  "fp:fee49a939dcf": {
+  "mm:96186": {
    "up_a_tree": false
   },
   "mume:7731901": {
@@ -8114,14 +8114,14 @@
   "mume:10937444": {
    "up_a_tree": false
   },
-  "fp:ff838ba48e30": {
+  "mm:120208": {
    "note": "reading (tools/readings_skies.py, Y.8): A7 T1, up_a_tree stated \"Perched high on a towering\"",
    "up_a_tree": true
   },
   "mume:953": {
    "up_a_tree": false
   },
-  "fp:ff88421ae27e": {
+  "mm:110068": {
    "up_a_tree": false
   },
   "mume:13312517": {
@@ -8133,7 +8133,7 @@
   "mume:13847625": {
    "up_a_tree": false
   },
-  "fp:ffd049e2e354": {
+  "mm:119452": {
    "up_a_tree": false
   },
   "mume:2044577": {
@@ -8142,67 +8142,67 @@
   "mume:1296184": {
    "up_a_tree": false
   },
-  "local:reading:113304": {
+  "mm:113304": {
    "up_a_tree": false
   },
-  "local:reading:113305": {
+  "mm:113305": {
    "up_a_tree": false
   },
-  "local:reading:113338": {
+  "mm:113338": {
    "up_a_tree": false
   },
-  "local:reading:113339": {
+  "mm:113339": {
    "up_a_tree": false
   },
-  "local:reading:119702": {
+  "mm:119702": {
    "up_a_tree": false
   },
-  "local:reading:119703": {
+  "mm:119703": {
    "up_a_tree": false
   },
-  "local:reading:17335": {
+  "mume:4211566": {
    "up_a_tree": false
   },
-  "local:reading:17354": {
+  "mume:426823": {
    "up_a_tree": false
   },
-  "local:reading:17359": {
+  "mume:8090149": {
    "up_a_tree": false
   },
-  "local:reading:17535": {
+  "mume:13019854": {
    "up_a_tree": false
   },
-  "local:reading:17537": {
+  "mume:10284899": {
    "up_a_tree": false
   },
-  "local:reading:3218": {
+  "mm:3218": {
    "up_a_tree": false
   },
-  "local:reading:3239": {
+  "mm:3239": {
    "up_a_tree": false
   },
-  "local:reading:3240": {
+  "mm:3240": {
    "up_a_tree": false
   },
-  "local:reading:3248": {
+  "mm:3248": {
    "up_a_tree": false
   },
-  "local:reading:3278": {
+  "mm:3278": {
    "up_a_tree": false
   },
-  "local:reading:3292": {
+  "mm:3292": {
    "up_a_tree": false
   },
-  "local:reading:3294": {
+  "mm:3294": {
    "up_a_tree": false
   },
-  "local:reading:6584": {
+  "mm:6584": {
    "up_a_tree": false
   },
-  "local:reading:95615": {
+  "mm:95615": {
    "up_a_tree": false
   },
-  "local:reading:95624": {
+  "mm:95624": {
    "up_a_tree": false
   },
   "mume:10000064": {
@@ -13501,7 +13501,7 @@
   "mume:10963148": {
    "up_a_tree": false
   },
-  "fp:d8cf52779d8f": {
+  "mm:12365": {
    "up_a_tree": false
   },
   "mume:10965007": {
@@ -35749,7 +35749,7 @@
   "mume:14984678": {
    "up_a_tree": false
   },
-  "fp:bc2e68d4b4ca": {
+  "mm:105885": {
    "up_a_tree": false
   },
   "mume:14985336": {
@@ -54784,7 +54784,7 @@
   "mume:3362089": {
    "up_a_tree": false
   },
-  "fp:0588bb4ccee8": {
+  "mm:2312": {
    "up_a_tree": false
   },
   "mume:3362898": {
@@ -55731,7 +55731,7 @@
   "mume:3533584": {
    "up_a_tree": false
   },
-  "fp:13e01b288e5a": {
+  "mm:106164": {
    "up_a_tree": false
   },
   "mume:3534373": {
@@ -63669,7 +63669,7 @@
   "mume:4982716": {
    "up_a_tree": false
   },
-  "fp:a5a8ff5c7479": {
+  "mm:21175": {
    "up_a_tree": false
   },
   "mume:498346": {
@@ -64070,7 +64070,7 @@
   "mume:5056315": {
    "up_a_tree": false
   },
-  "fp:6576007fee41": {
+  "mm:2314": {
    "up_a_tree": false
   },
   "mume:5058843": {
@@ -70795,7 +70795,7 @@
   "mume:6270762": {
    "up_a_tree": false
   },
-  "fp:36aa148ea68f": {
+  "mm:11800": {
    "up_a_tree": false
   },
   "mume:627172": {

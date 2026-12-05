@@ -55,7 +55,7 @@ class Skies:
 
     @classmethod
     def for_map(cls, mm, found_path=FOUND, source_hash=""):
-        return cls(keys.overlay_keys(mm, source_hash), {i: room.get("terrain", "") for i, room in mm.items()}, recorded(found_path))
+        return cls(keys.overlay_keys(mm), {i: room.get("terrain", "") for i, room in mm.items()}, recorded(found_path))
 
     def of(self, i, terrain=None):
         return sky_of(self.keys.get(i, ""), self.terrains.get(i, "") if terrain is None else terrain, self.skies)

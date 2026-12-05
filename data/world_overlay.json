@@ -5,7 +5,7 @@
 		"mume:13286071": {
 			"position": {"at": [178.0, -69.0, 0.0], "frame": "enclosed:mume:6305497", "was": [176.0, -69.0, -1.0]}
 		},
-		"fp:bf0c846d1807": {
+		"mm:2473": {
 			"position": {"at": [164.0, -59.0, 0.0], "frame": "space:mume:2137388", "was": [165.0, -61.0, 0.0]}
 		},
 		"mume:11173232": {
@@ -75,7 +75,7 @@
 	},
 	"schema": 2,
 	"spaces": {
-		"house:fp:ac712b428697": {"state": "rejected"},
+		"house:mm:2528": {"state": "rejected"},
 		"house:mume:13205898": {"state": "rejected"},
 		"house:mume:3511474": {"state": "rejected"},
 		"house:mume:5070791": {"state": "rejected"},
@@ -103,7 +103,7 @@
 			"footprint": {"at": [-16.0, -12.0], "size": [16.0, 40.0]},
 			"name": "A Mill Yard",
 			"origin": "hand",
-			"rooms": ["mume:7234746", "fp:bf0c846d1807", "mume:2137388", "mume:14154821"]
+			"rooms": ["mume:7234746", "mm:2473", "mume:2137388", "mume:14154821"]
 		},
 		"space:mume:2944614": {
 			"anchor": {"room": "mume:2944614", "side": "east", "to": "mume:11173232"},

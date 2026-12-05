@@ -46,7 +46,7 @@ DATA = re.compile(r"""data/|["']data["']|place_by_hand|docs/tasks|["']tasks["']"
 MACHINERY = ("quick_gate.sh", "land.sh", "land_package.sh", "run_all.sh", "godot_slot.sh", "py_tests.sh", "preflight.sh",
              "remote_gate", "handover_check", "worktree_setup")
 STAMPED = (("data/world/pandora_match.json", ("map", "sha1"), "tools/pandora_match.py"),
-           ("data/world/terrain_facts.json", ("map", "sha1"), "tools/terrain_facts.py --readings-everywhere"))
+           ("data/world/terrain_facts.json", ("map", "sha1"), "tools/terrain_facts.py --all"))
 RELIEF = "data/world/relief.json"
 KEYED = (("data/door_reads.json", "tools/readings_exits.py"),
          ("data/sides/barrier_words.json", "tools/barrier_words.py"),
@@ -116,7 +116,14 @@ def map_bound(map_path, root=ROOT, tier=None):
         data = load(rel)
         if data is not None and field(data, path) != sha1:
             problems.append((rel, "made from map sha1 %s, not this map's %s: run %s again" % (str(field(data, path))[:12], sha1[:12], tool)))
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path), room_keys.file_hash(map_path, "sha256"))
+    mm = pandora_match.load_mmapper(map_path)
+    # FIX.915: an `mm:<MMapper id>` key holds only on a map of the keys' lineage; on another (another player's map, MMapper's
+    # `map compact-ids`) every such hand line would name whatever room has that id there: the bake stops.
+    verdict, why = room_keys.lineage(mm)
+    if verdict == "other":
+        problems.append((os.path.relpath(room_keys.LINEAGE_FILE, root), "the map is of another lineage: %s; rekey the layers "
+                         "for it (tools/map_rekey.py) or bring the map of this lineage" % why))
+    keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
     relief, recipe = load(RELIEF), load("data/world/bake.json")
     if relief is not None and recipe is not None:

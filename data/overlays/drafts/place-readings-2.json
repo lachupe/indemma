@@ -3,7 +3,7 @@
 	"areas": {},
 	"regions": {},
 	"rooms": {
-		"fp:038f4b5f83d5": {
+		"mm:60818": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (implied: the southeast corner of the trail)"
 		},
@@ -27,7 +27,7 @@
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: The tunnel makes a sharp turn)"
 		},
-		"fp:298657fa1c91": {
+		"mm:60817": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: wall of the chasm, the trail slopes)"
 		},
@@ -55,7 +55,7 @@
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: Although only recently dug, this passage)"
 		},
-		"fp:872ed4cebab5": {
+		"mm:60815": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (implied: the caverns on the northern and eastern walls)"
 		},
@@ -63,7 +63,7 @@
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: A rectangular chamber of cut rock)"
 		},
-		"fp:91b15f623662": {
+		"mm:14222": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: A small dugout lies nestled deep)"
 		},
@@ -79,11 +79,11 @@
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: a completely new tunnel dug into the mountains)"
 		},
-		"fp:a1e53707eb56": {
+		"mm:60814": {
 			"note": "place reading pr-1: under_rock, natural (context: near:Chasm Trail)",
 			"sky": "underground"
 		},
-		"fp:a65c72b30db3": {
+		"mm:60816": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (implied: The northern wall is silky smooth)",
 			"sky": "underground"
@@ -96,7 +96,7 @@
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (context: terrain:TUNNEL)"
 		},
-		"fp:b5a4995db54a": {
+		"mm:13977": {
 			"masonry": "worked",
 			"note": "place reading pr-1: under_rock, hewn (stated: You have entered a small chamber)",
 			"sky": "underground"

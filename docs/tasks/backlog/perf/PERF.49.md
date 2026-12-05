@@ -1,11 +1,15 @@
 ---
 id: "PERF.49"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+landed: "b14a664bf52d 2026-12-05"
+stage: "shots"
+branch: "perf/49-actions-once"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.49 — CommandEngine: gag_of() and hear() rebuild effective_actions() for every line
@@ -32,9 +36,13 @@ command_engine_smoke, gag_engine_smoke, config_include_smoke; a timing probe (wa
 
 ## Handoff / resume
 
-Updated: 2026-12-02 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: when the client track resumes
-Blockers / unverified: no measurement yet of the real cost
+Updated: 2026-12-05 CET
+Commit: branch perf/49-actions-once
+Implemented: CommandEngine._actions_built() is the one builder of the effective actions, kept until rules_edited() (the
+engine's own `changed` signal, a layer set, restack(); #import calls it after writing a profile directly). hear() and
+gag_of() read prebuilt on-lists with compiled patterns: no per-line walk or copy.
+Validation: client_actions_smoke built_once() (1000 lines, no edit: no build; an edit heard on the next line);
+headless probe, 100 actions (50 gags, 50 actions), 2000 non-matching lines of gag_of()+hear(): 330 us a line before,
+68 us after (storage/perf/perf49-1205/).
+Next action: land
+Blockers / unverified: none

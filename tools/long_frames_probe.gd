@@ -187,6 +187,9 @@ func load_world(start: String) -> bool:
 		push_error("long_frames_probe: the map did not load: " + app.contexts.ui.notice())
 		quit(1)
 		return false
+	if not HeadlessWorld.require_land(app, "long_frames_probe"):
+		quit(1)
+		return false
 	if live:
 		link.session_state_changed.emit({"upstream": "connected", "role": "driving", "echo": true})
 	await HeadlessWorld.settle_quiet(self, app, 3000)

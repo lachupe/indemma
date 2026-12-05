@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "the-pine-grove-4013152",
  "space": "space:the-pine-grove",
- "bundle_hash": "9227c0d4f759",
+ "bundle_hash": "472a4f49f1c9",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A large grove of unusually tall pines in Northfarthing among the hills of Scary, entered from a small grassy field. North of the grove opens a clearing with a white gazebo and an eight-foot marble statue of the Hobbit-Ainu Lorena, the Underhills' family seats inside; from the dark, thick centre of the grove a way goes up to the Guild of Mystics, a shadowy room of beakers, scrying pools and trophies.",
  "kind": "grove and guild",
  "rooms": [
   {
-   "key": "fp:3efd2a18e394",
+   "key": "mm:17720",
    "name": "The Pine Grove",
    "setting": "outdoor_level",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "a large grove of pine trees"
   },
   {
-   "key": "fp:9cde8b6e2b50",
+   "key": "mm:18069",
    "name": "The Underhill's Atrium",
    "setting": "outdoor_level",
    "made": "natural",
@@ -27,7 +27,7 @@
    "quote": "the area opens up to a large clearing"
   },
   {
-   "key": "fp:639e5adc2732",
+   "key": "mm:18070",
    "name": "The Guild of Mystics",
    "setting": "indoors",
    "made": "built",
@@ -38,9 +38,9 @@
  ],
  "ways": [
   {
-   "from": "fp:3efd2a18e394",
+   "from": "mm:17720",
    "exit": "up",
-   "to": "fp:639e5adc2732",
+   "to": "mm:18070",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -59,7 +59,7 @@
  },
  "openings": [
   {
-   "room": "fp:3efd2a18e394",
+   "room": "mm:17720",
    "exit": "east",
    "to": "Grassy Field",
    "what": "out of the grove eastwards, where tiny hobbit tracks lead to the field"
