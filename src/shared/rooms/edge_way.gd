@@ -114,18 +114,17 @@ const DRAWN: String = "drawn"
 const VERTICAL: String = "vertical"
 const VOID: String = "void"
 const KINDS: Array[String] = [CLOSED, OPEN, OPENING, DRAWN, VERTICAL, VOID]
-const KIT_FIELDS: PackedStringArray = ["outdoors_a", "outdoors_b", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit",
-	"narrows", "doorway"]
+const KIT_FIELDS: PackedStringArray = ["outdoors_a", "eased", "kit_a", "kit_b", "outside_kit", "outside_bare", "side_kit", "doorway",
+	"climb_doorway"]
 
 ## The record as plain data: for the census, the dossier and the tests' comparisons.
 func to_dict() -> Dictionary:
 	return {"key": key, "a": a, "b": b, "dir_a": dir_a, "dir_b": dir_b, "exit_a": exit_a, "exit_b": exit_b,
 		"closure_a": closure_a, "closure_b": closure_b, "passage": passage, "way_kind": way_kind, "door": door,
 		"doorway_prop": doorway_prop, "portal": portal, "arch": arch, "home": home, "way": way, "discovery": discovery, "one_way": one_way,
-		"one_way_kind": one_way_kind, "high_face": high_face, "cue": cue, "class_pair": class_pair, "evidence": evidence,
+		"one_way_kind": one_way_kind, "high_face": high_face, "cue": cue, "class_pair": class_pair,
 		"kind": kind, "kind_by": kind_by, "through": through}.merged({"beside": beside} if not beside.is_empty() else {}) \
-		.merged({"far": far, "bent": bent, "loop": loop} if not far.is_empty() else {}).merged({"unmapped": true} if unmapped else {}) \
-		.merged({"also": Array(also)} if not also.is_empty() else {})
+		.merged({"far": far, "bent": bent} if not far.is_empty() else {})
 
 ## The record made from to_dict()'s data (the baked file's edge).
 static func from_dict(data: Dictionary) -> EdgeWay:
@@ -155,16 +154,12 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.high_face = str(data.get("high_face", ""))
 	edge.cue = str(data.get("cue", ""))
 	edge.class_pair = str(data.get("class_pair", ""))
-	edge.evidence = data.get("evidence", {})
 	edge.kind = str(data.get("kind", ""))
 	edge.kind_by = str(data.get("kind_by", ""))
 	edge.through = bool(data.get("through", false))
 	edge.beside = str(data.get("beside", ""))
 	edge.far = str(data.get("far", ""))
 	edge.bent = bool(data.get("bent", false))
-	edge.loop = bool(data.get("loop", false))
-	edge.unmapped = bool(data.get("unmapped", false))
-	edge.also = PackedStringArray(data.get("also", []))
 	# The edge bake annotated every edge it wrote (bake/steps/bake_edges.gd, a patch's too): its kit facts are the record's, read as they are.
 	for field: String in KIT_FIELDS:
 		if data.has(field):

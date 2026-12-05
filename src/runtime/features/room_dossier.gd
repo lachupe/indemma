@@ -695,13 +695,13 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 		for direction: Variant in roads:
 			add(found, "Road " + str(direction), roads[direction], "MapPresentation.roads")
 		for side: int in range(4):
-			var entry: Dictionary = MapPresentation.door_entry(catalogue, id, side, sources.overlay)
+			var entry: Dictionary = BakedEdges.entry_on(catalogue, id, side)
 			if not entry.is_empty():
 				var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 				var look: String = "%s %s" % [str(door.get("leaf", "unbaked")), str(door.get("material", ""))] if door.has("leaf") else "unbaked (no record: a plain plank)"
 				var by: Variant = door.get("by", {})
 				add(found, "Door " + MapPresentation.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
-					"the bake's record (DoorLook) of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
+					"the bake's record of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
 				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
 					var growth: Dictionary = door["growth"]

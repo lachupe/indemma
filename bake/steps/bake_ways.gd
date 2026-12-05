@@ -120,11 +120,19 @@ static func _sides(counts: Dictionary) -> Variant:
 	if not table is Dictionary or not (table as Dictionary).get("sides") is Dictionary:
 		push_error("bake_ways: %s has no sides section (an edge table older than FIX.793 S3: bake the edges again)" % path)
 		return null
-	var sides: Dictionary = (table as Dictionary)["sides"]
-	for row: Variant in (sides.get("rows", {}) as Dictionary).values():
-		var kind: String = "side " + str((row as Dictionary).get("kind", ""))
+	var sides: Dictionary = ((table as Dictionary)["sides"] as Dictionary).duplicate()
+	var rows: Dictionary = {}
+	for key: Variant in (sides.get("rows", {}) as Dictionary):
+		var row: Dictionary = (sides["rows"][key] as Dictionary).duplicate()
+		for prose: String in PROSE:
+			row.erase(prose)
+		rows[key] = row
+		var kind: String = "side " + str(row.get("kind", ""))
 		counts[kind] = int(counts.get(kind, 0)) + 1
+	sides["rows"] = rows
 	return sides
+
+const PROSE: Array[String] = ["by", "disagree"]
 
 ## The ceiling of ways down no plate holds (`most.plate_nowhere`): it only falls, by the user's word up (AGENTS.md, Verify).
 const RATCHET: String = "res://tests/way_plate_ratchet.json"

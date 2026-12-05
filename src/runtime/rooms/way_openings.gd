@@ -153,7 +153,7 @@ static func mined_by(catalogue: MapCatalogue, id: String, direction: String) -> 
 static func doorway_piece(view: MapRoomView, side: int) -> Dictionary:
 	if side >= view.side_kits.size() or str(view.side_kits[side]).is_empty():
 		return {}
-	var doorway: Dictionary = KitFace.climb_doorway(view.side_record(side))
+	var doorway: Dictionary = view.side_record(side).get("climb_doorway", {})
 	var source: Dictionary = CaveKit.way_source(doorway)
 	if not source.is_empty():
 		source["file"] = str(doorway.get("file", ""))      # whose opening the door hung in it shuts (DoorArch, WayOpening)

@@ -113,7 +113,20 @@ static func door_of(owner: EdgeWays, id: String, direction: String) -> Dictionar
 		return {}
 	var door: Dictionary = held.duplicate()
 	door.merge(owner.look_of_face(id, direction), true)
+	var entry: Dictionary = entry_of(owner, id, EdgeWays.SIDE_DIRS.find(direction))
+	if not entry.is_empty():
+		door["entry"] = entry
 	return door
+
+static func entry_of(owner: EdgeWays, id: String, side: int) -> Dictionary:
+	var entry: Dictionary = MapPresentation.door_entry(owner.catalogue_of(), id, side, owner.overlay_of()).duplicate()
+	if entry.is_empty():
+		return entry
+	entry["secret"] = MapPresentation.secret_door(entry)
+	entry["seamless"] = MapPresentation.seamless_door(entry)
+	entry["delayed"] = MapPresentation.delayed_door(entry)
+	entry["label"] = MapPresentation.door_label(entry)
+	return entry
 
 ## {room: model path} of every room drawn as a building model (DoorLook.building_model()): the side bake lays no wall or course of its
 ## own on such a room (bake/side_small.py model_rooms(); the user, 2026-11-11: "Why are the huts always surrounded by walls?").

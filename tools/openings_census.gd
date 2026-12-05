@@ -68,7 +68,7 @@ func _initialize() -> void:
 			var accent: String = EdgeRules.accent_at(catalogue, overlay, id, side, kind, place, false, edge_key(layout, id, side), beside)
 			if accent == "hedge" and (terrain == "BRUSH" or str(MapPresentation.side_style(catalogue, overlay, id, side, beside, kind).get("kind", "")) in EdgeRules.GROWTH_STYLES):
 				accent = "growth"
-			var opening: String = BarrierOpening.opening_at(catalogue, overlay, id, side, accent, terrain)
+			var opening: String = BorderFacts.opening(catalogue, overlay, id, side, accent, EdgeWays.owner_for(catalogue, overlay).door_class_of(id, side))
 			sides += 1
 			var row: String = accent if not accent.is_empty() else "(none)"
 			if not table.has(row):

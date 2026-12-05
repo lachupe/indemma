@@ -872,7 +872,7 @@
    "id": "door.look",
    "sees": "how a door looks (ADR 0042; the game decides only open or shut)",
    "stage": "4 bake Godot steps",
-   "owner": "src/shared/rooms/door_look.gd",
+   "owner": "bake/edges/door_look.gd",
    "record": "data/world/edges.json.gz",
    "readers": [],
    "mirrors": [],
@@ -1542,7 +1542,7 @@
    "id": "wayin.look",
    "sees": "which kind of model a place's way in gets: a cabin, a farm, a tent, an inn, a tree, a town house... (the look; entrance_fronts then picks a piece of it)",
    "stage": "2 edge bake (GDScript)",
-   "owner": "src/shared/rooms/door_look.gd:entrance_model",
+   "owner": "bake/edges/door_look.gd:entrance_model",
    "record": "data/world/edges.json.gz#portal.entrance_model",
    "readers": [
     "bake/entrance_fronts.py",
@@ -2284,8 +2284,8 @@
       "src/shared/map/side_water.gd",
       "src/shared/map/space_entries.gd",
       "src/shared/map/water_flow.gd",
-      "src/shared/rooms/door_look.gd",
-      "src/shared/rooms/edge_rules.gd",
+      "bake/edges/door_look.gd",
+      "bake/edges/edge_rules.gd",
       "tools/arrow_census.py",
       "tools/frame_census.gd",
       "tools/land_looks.py",
@@ -2952,7 +2952,7 @@
    "id": "building.in_place_model",
    "sees": "the model a building drawn where it stands takes (its rooms under one model): the census's or a hand's line, else the one chooser's; the bake's Godot step runs the owner and ships it, the game still calls the owner live (FIX.849: the game reads the record)",
    "stage": "4 bake Godot steps",
-   "owner": "src/shared/rooms/door_look.gd:building_model",
+   "owner": "bake/edges/door_look.gd:building_model",
    "record": "the settle file's house_floors (bake/steps/bake_facts.gd), read by bake/fine.py attach_house_floors for bake/house_pads.py",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
@@ -2989,7 +2989,7 @@
    "owner": "tools/place_by_hand.py:write_layer",
    "record": "data/overlays/layout_hand.json#rooms.house_model, spaces.model",
    "readers": [
-    "src/shared/rooms/door_look.gd:building_model",
+    "bake/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/building_fronts.py:fronts_of"
    ],
@@ -3021,7 +3021,7 @@
    "owner": "tools/house_waves.py:write_census",
    "record": "data/overlays/house_census.json#rooms.house_model, spaces.model",
    "readers": [
-    "src/shared/rooms/door_look.gd:building_model",
+    "bake/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
     "src/shared/map/space_entries.gd",
     "bake/steps/bake_facts.gd",
@@ -3068,7 +3068,7 @@
    ],
    "mirrors": [
     {
-     "file": "src/shared/rooms/door_look.gd",
+     "file": "bake/edges/door_look.gd",
      "of": "bake/model_pool.py",
      "parity": "tests/test_entrance_fronts.py"
     }
@@ -4184,7 +4184,7 @@
    "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
    "readers": [
     "bake/edges/edge_ways.gd",
-    "src/shared/rooms/door_look.gd",
+    "bake/edges/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
     "tools/model_usage.gd"
    ],
@@ -4438,7 +4438,7 @@
     "src/runtime/world/local_space_root.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/legend_house.gd",
-    "src/shared/rooms/door_look.gd",
+    "bake/edges/door_look.gd",
     "bake/edges/edge_ways.gd"
    ],
    "mirrors": [],

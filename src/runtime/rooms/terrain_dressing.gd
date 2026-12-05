@@ -286,7 +286,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			# a side whose words name a boulder slope (the readings' scree) keeps its rock (FEAT.91 package 19 spares it)
 			var slope_sides: Array[int] = []
 			for side: int in range(4):
-				if overlay != null and str(MapPresentation.side_style(catalogue, overlay, room.id, side, [], "rock").get("kind", "")) == "scree":
+				if str(BakedEdges.side_style_of(BakedEdges.side_facts_on(catalogue, room.id, side, []), "rock").get("kind", "")) == "scree":
 					slope_sides.append(side)
 			dress_high_country(groups, room, rng, positions, density, massif, slope_sides)
 		"SHALLOW":

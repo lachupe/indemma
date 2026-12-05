@@ -176,9 +176,8 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if not str(record.get("kind", "")) in WALLED_KINDS:
 		return
 	var narrowing: bool = narrows(catalogue, record)
-	for face: String in ["a", "b"]:
-		if outdoors(catalogue, overlay, str(record.get(face, ""))):
-			record["outdoors_" + face] = true
+	if outdoors(catalogue, overlay, str(record.get("a", ""))):
+		record["outdoors_a"] = true
 	var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
 	if catalogue.rooms.has(ids[0]) and catalogue.rooms.has(ids[1]) and MapElevation.eased_between(catalogue.layout, ids[0], ids[1]) \
 			and str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
@@ -215,13 +214,12 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 		record["outside_bare"] = WallKitRule.bare_outside(str(a["kit"]))
 	record["side_kit"] = WallKitRule.side_kit(str(a.get("kit", "")), bool(a.get("roofed", false)), str(b.get("kit", "")), bool(b.get("roofed", false)))
 	if str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
-		record["narrows"] = narrowing
-		record["doorway"] = doorway(record)
+		record["doorway"] = doorway(record.merged({"narrows": narrowing}, true))
 	elif void_way(record):
 		# w7a: a void face with an exit (an exit to no room of the map) is a way of its one face (bake/side_compose.py void_way()): its doorway
 		# decided here as an opening's, its arch way_piece()'s, never one the side stage makes up with none (it stayed a gap).
-		record["narrows"] = narrowing
-		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING}, true))
+		record["doorway"] = doorway(record.merged({"kind": EdgeWay.OPENING, "narrows": narrowing}, true))
+	record["climb_doorway"] = climb_doorway(record)
 
 ## Whether edge `record` is a void face with an exit there and no room across (EdgeTable: an exit to no room of the map, `unmapped`): a way
 ## of its one face (bake/side_compose.py void_way() reads its `doorway`).

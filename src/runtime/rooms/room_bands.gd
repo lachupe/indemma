@@ -143,10 +143,8 @@ static func build_band(view: MapRoomView, surface: Node3D, side: int, kind: Stri
 		"across_room": str(beside[0]) if not beside.is_empty() else "",
 		"tones": [RoomBorders.bank_tone(view, side, key, -1), RoomBorders.bank_tone(view, side, key + ":other", -1)]}
 	ctx["shore"] = near_ok != far_ok or shore_only
-	# What the side is, finer than its kind (TODO Y.10): the readings' `side_kinds` of either room, read first
-	# (MapPresentation.side_style()); none, and the band is its kind's as before.
 	var style: Dictionary = {} if view.room_build == null or shore_only \
-		else MapPresentation.side_style(view.room_build.catalogue, view.room_build.overlay, view.id, side, beside, kind)
+		else BakedEdges.side_style_of(BakedEdges.side_facts_on(view.room_build.catalogue, view.id, side, beside), kind)
 	ctx["style"] = str(style.get("kind", ""))
 	ctx["tall"] = style_tall(style)
 	# A bank (TODO Y.10) is laid in the ground's colour of the two rooms it lies in, alike from either.
@@ -241,13 +239,14 @@ static func style_part(style: Dictionary, side: int) -> Vector2:
 	var reach: float = 0.0 if along.ends_with("half") else Grid.SIZE * 0.5 * 0.4
 	return Vector2(-INF, -reach) if way in ["west", "north"] else Vector2(reach, INF)
 
-## What a room's closed side is, finer than its coarse `kind` (TODO Y.10, MapPresentation.side_style()), as the band of
-## the side reads it (build_band()): with the room or rooms across the side (a long side's piece's, or the layout's).
-static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary:
+static func side_facts(view: MapRoomView, side: int) -> Dictionary:
 	if view.room_build == null:
 		return {}
 	var beside: Array = view._piece["rooms"] if not view._piece.is_empty() else view.room_build.layout.beside(view.id, side)
-	return MapPresentation.side_style(view.room_build.catalogue, view.room_build.overlay, view.id, side, beside, kind)
+	return BakedEdges.side_facts_on(view.room_build.catalogue, view.id, side, beside)
+
+static func side_style(view: MapRoomView, side: int, kind: String) -> Dictionary:
+	return BakedEdges.side_style_of(side_facts(view, side), kind)
 
 ## Whether a room's side is open country a band may stand on in place of a wall (RoomSides.build_side(): a ruined wall,
 ## TODO Y.10): under the open sky, not a town's, a building's or a cave's, not indoors, no cave's rock on the side.

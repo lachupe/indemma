@@ -433,10 +433,10 @@ func labelled(view: MapRoomView) -> void:
 	var entry: Dictionary = view.door_entries[side]
 	if entry.is_empty() and _catalogue != null and is_found():
 		# A secret the room was built without (unfound: no entry then) and the finder has found since: the map's entry for it now.
-		entry = MapPresentation.door_entry(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side)
+		entry = BakedEdges.entry_on(_catalogue, str((row["faces"][face] as Dictionary).get("room", "")), side, false)
 	if entry.is_empty() or int(entry.get("shown_face", 0)) != 0:
 		return
-	var text: String = MapPresentation.door_label(entry)
+	var text: String = str(entry.get("label", ""))
 	if text.is_empty():
 		return
 	var secret: bool = bool((row["faces"][face] as Dictionary).get("secret", false))
