@@ -141,81 +141,119 @@ def unblade_all(C, h, label, levels, workers, say, keep=None, pieces=None):
     the diagonals (the census: 21102 blade points of width 2 on c72a7c9d, 758 water fins). Over the whole grid, along rows, columns and
     both diagonals: a point more than GLOBAL_BLADE_DROP over the walked surface (the water's level over its points) on both sides within
     GLOBAL_BLADE_WIDTH points goes down to the higher side, never under a water beside it (its level + BLADE_BANK), never a plate, a
-    walked corridor or the water itself. In place; returns the count moved. `pieces` (surface_pieces.Pieces): each 512-row band's unblade() is a
-    piece (kind BLADE, key its first row) of the hash of what it reads (its rows of the walked surface as the band before left them, the
-    held mask, the least, the drop): a band whose inputs hash the same takes its rows from the piece (FEAT.517 B1)."""
+    walked corridor or the water itself; then the water fins (_fins()). In place; returns the count moved.
+
+    Band by band (512 rows, in order: a band reads the walked surface the band before left in its margin): the held skirt, the least, the
+    blades and the fins of a band's rows, each a function of the band's rows and a few rows round them (_blade_band()). `pieces`
+    (surface_pieces.Pieces): each band is a piece (kind BLADE, key its first row) of the hash of what it reads: a band whose inputs hash
+    the same takes its rows from the piece (FEAT.517 B1)."""
     t = time.time()
     rows, columns = h.shape
     if keep is None:
         keep = held_points(C, workers)
-    held_now = keep > 0
-    keep = blade_skirt(keep)
     wet = np.zeros((rows, columns), bool) if label is None else (label > 0)
     lev = np.full((rows, columns), -np.inf, np.float32)
     if label is not None:
         lev[wet] = levels[label[wet]] if levels is not None else h[wet]
     # the walked surface: the water's level over its points
     surf = np.where(wet, np.maximum(h, lev), h).astype(np.float32)
-    least = np.full((rows, columns), -np.inf, np.float32)
-    for dy in (-1, 0, 1):
-        for dx in (-1, 0, 1):
-            least = np.maximum(least, np.roll(np.roll(lev, dy, 0), dx, 1))
-    least = np.where(np.isfinite(least), least + BLADE_BANK, -np.inf)
-    moved = 0
+    moved = fins = made = 0
     band = 512
-    m = GLOBAL_BLADE_WIDTH
-    kept, code, made = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface_blades"), 0) if pieces is not None else (None, None, 0)
+    kept, code = (pieces.kept(surface_pieces.BLADE), surface_pieces.code_of("bake.surface_blades")) if pieces is not None else (None, None)
     for j0 in range(0, rows, band):
-        a, b = max(j0 - m, 0), min(j0 + band + m, rows)
-        before = surf[a:b].copy()
+        j1 = min(j0 + band, rows)
+        # the rows a band reads: the blades' window and its margin (GLOBAL_BLADE_WIDTH), the skirt's radius round the held points, the
+        # fins' reach (FIN_WAYS), and the least's one row each way (round the grid's ends, as np.roll took it)
+        u0, u1 = max(j0 - _BAND_READ, 0), min(j1 + _BAND_READ, rows)
+        a, b = max(j0 - GLOBAL_BLADE_WIDTH, 0), min(j1 + GLOBAL_BLADE_WIDTH, rows)
+        ring = [(a - 1) % rows, b % rows]
         drop = GLOBAL_BLADE_DROP
         if getattr(C, "mountain", None) is not None:
             from bake.mountain import BLADE_EXTRA
             drop = GLOBAL_BLADE_DROP + BLADE_EXTRA * C.mountain.share_block(a, b, 0, columns)
-        lo, hi = j0 - a, min(j0 + band, rows) - a
-        held_band = keep[a:b] | wet[a:b]
-        out = None
+        key = digest = got = None
         if kept is not None:
-            hx = surface_pieces.Hasher(code, rows, columns, j0, a, b, m, BLADE_WAYS, GLOBAL_BLADE_DROP)
-            for part in (before, held_band, least[a:b], np.asarray(drop, np.float64)):
+            hx = surface_pieces.Hasher(code, rows, columns, j0, j1, u0, u1, ring)
+            for part in (h[u0:u1], surf[u0:u1], keep[u0:u1], wet[u0:u1], lev[u0:u1], lev[ring], np.asarray(drop, np.float64)):
                 hx.array(part)
             digest, key = hx.hexdigest(), str(j0)
             got = surface_pieces.unwrap(kept.get(key), digest)
-            if got is not None:
-                out = np.full(before.shape, np.nan, np.float32)
-                out[lo:hi] = np.frombuffer(got, "<f4", (hi - lo) * columns).reshape(hi - lo, columns)
-                pieces.live_key(surface_pieces.BLADE, key)
-        if out is None:
-            out = unblade(surf[a:b], held_band, drop, m, rounds=2, ways=BLADE_WAYS, least=least[a:b], threads=workers).astype(np.float32)
-            if kept is not None:
-                made += 1
-                pieces.put(surface_pieces.BLADE, key, surface_pieces.wrap(digest, np.ascontiguousarray(out[lo:hi], "<f4").tobytes()))
-        changed = out[lo:hi] < before[lo:hi] - 1e-6
-        moved += int(changed.sum())
-        h[j0:j0 + (hi - lo)] = np.where(changed, out[lo:hi], h[j0:j0 + (hi - lo)])
-        surf[j0:j0 + (hi - lo)] = np.where(changed, out[lo:hi], surf[j0:j0 + (hi - lo)])
-    # The water fins: a dry strip (not held) with water on both sides of it within GLOBAL_BLADE_WIDTH points, along a row, a column or a
-    # diagonal, standing more than WATER_FIN_DROP over that water: down to the higher water's level + BLADE_BANK (a wall of land in the
-    # water, the fins of the 8698 gorge, is a low bank between the two).
-    fins = 0
-    if label is not None:
-        levw = np.where(wet, lev, np.nan).astype(np.float32)
-        for dy, dx, reach in FIN_WAYS:
-            for k in range(1, reach + 1):
-                # the highest water within k points on each side (nan where none)
-                left = np.full((rows, columns), np.nan, np.float32)
-                right = np.full((rows, columns), np.nan, np.float32)
-                for q in range(1, k + 1):
-                    left = np.fmax(left, _shift2(levw, q * dy, q * dx))
-                    right = np.fmax(right, _shift2(levw, -q * dy, -q * dx))
-                both = ~np.isnan(left) & ~np.isnan(right) & ~wet & ~held_now
-                top = np.fmax(left, right) + BLADE_BANK
-                fin = both & (h > np.fmax(left, right) + WATER_FIN_DROP)
-                fins += int(fin.sum())
-                h[fin] = top[fin]
+        if got is not None:
+            counts = np.frombuffer(got, "<i8", 2, 0)
+            n = (j1 - j0) * columns
+            h[j0:j1] = np.frombuffer(got, "<f4", n, 16).reshape(j1 - j0, columns)
+            surf[j0:j1] = np.frombuffer(got, "<f4", n, 16 + 4 * n).reshape(j1 - j0, columns)
+            moved, fins = moved + int(counts[0]), fins + int(counts[1])
+            pieces.live_key(surface_pieces.BLADE, key)
+            continue
+        m_, f_ = _blade_band(h, surf, keep, wet, lev, drop, j0, j1, workers)
+        moved, fins = moved + m_, fins + f_
+        if kept is not None:
+            made += 1
+            pieces.put(surface_pieces.BLADE, key, surface_pieces.wrap(digest, np.array([m_, f_], "<i8").tobytes()
+                                                                      + np.ascontiguousarray(h[j0:j1], "<f4").tobytes()
+                                                                      + np.ascontiguousarray(surf[j0:j1], "<f4").tobytes()))
     say("  blades: %d points let down over the whole land (rows, columns, diagonals; width %d, drop %.1f), %d water fins, in %.1fs%s" % (
-        moved, m, GLOBAL_BLADE_DROP, fins, time.time() - t, "" if kept is None else " (%d bands computed, the rest read back as pieces)" % made))
+        moved, GLOBAL_BLADE_WIDTH, GLOBAL_BLADE_DROP, fins, time.time() - t, "" if kept is None else " (%d bands computed, the rest read back as pieces)" % made))
     return moved + fins
+
+
+_BAND_READ = GLOBAL_BLADE_WIDTH + 2 + 3        # rows round a band its skirt (radius 2 past the blades' margin) and its fins (reach 3) read
+
+
+def _blade_band(h, surf, keep, wet, lev, drop, j0, j1, workers):
+    """unblade_all()'s band of rows j0..j1, in place on h and surf: (blade points moved, fin points)."""
+    rows, columns = h.shape
+    m = GLOBAL_BLADE_WIDTH
+    a, b = max(j0 - m, 0), min(j1 + m, rows)
+    # the held points and their skirt over a..b (blade_skirt(), from the held rows round them: the window's edges replicate as the grid's)
+    s0, s1 = max(a - BLADE_PLATE_SKIRT, 0), min(b + BLADE_PLATE_SKIRT, rows)
+    skirt = blade_skirt(keep[s0:s1])[a - s0:b - s0]
+    # the least a point may go: the highest water level round it + BLADE_BANK (np.roll's rows round the grid's ends, as before)
+    lv = lev[np.arange(a - 1, b + 1) % rows]
+    least = np.full((b - a, columns), -np.inf, np.float32)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            least = np.maximum(least, np.roll(lv[1 - dy:1 - dy + (b - a)], dx, 1))
+    least = np.where(np.isfinite(least), least + BLADE_BANK, -np.inf)
+    before = surf[a:b].copy()
+    out = unblade(surf[a:b], skirt | wet[a:b], drop, m, rounds=2, ways=BLADE_WAYS, least=least, threads=workers).astype(np.float32)
+    lo, hi = j0 - a, j1 - a
+    changed = out[lo:hi] < before[lo:hi] - 1e-6
+    h[j0:j1] = np.where(changed, out[lo:hi], h[j0:j1])
+    surf[j0:j1] = np.where(changed, out[lo:hi], surf[j0:j1])
+    return int(changed.sum()), _fins(h, keep, wet, lev, j0, j1)
+
+
+def _fins(h, keep, wet, lev, j0, j1):
+    """The water fins of rows j0..j1, in place on h: a dry strip (not held) with water on both sides of it within GLOBAL_BLADE_WIDTH points,
+    along a row, a column or a diagonal, standing more than WATER_FIN_DROP over that water: down to the higher water's level + BLADE_BANK
+    (a wall of land in the water, the fins of the 8698 gorge, is a low bank between the two). Each point's own test: the rows round the
+    band (the reach) only give the water beside it. Returns the points let down."""
+    rows = h.shape[0]
+    reach = max(r for _dy, _dx, r in FIN_WAYS)
+    f0, f1 = max(j0 - reach, 0), min(j1 + reach, rows)
+    wet_w = wet[f0:f1]
+    levw = np.where(wet_w, lev[f0:f1], np.nan).astype(np.float32)
+    held_now = keep[j0:j1] > 0
+    core_wet = wet[j0:j1]
+    hb = h[j0:j1]
+    fins = 0
+    for dy, dx, reach_ in FIN_WAYS:
+        for k in range(1, reach_ + 1):
+            # the highest water within k points on each side (nan where none)
+            left = np.full(levw.shape, np.nan, np.float32)
+            right = np.full(levw.shape, np.nan, np.float32)
+            for q in range(1, k + 1):
+                left = np.fmax(left, _shift2(levw, q * dy, q * dx))
+                right = np.fmax(right, _shift2(levw, -q * dy, -q * dx))
+            left, right = left[j0 - f0:j1 - f0], right[j0 - f0:j1 - f0]
+            both = ~np.isnan(left) & ~np.isnan(right) & ~core_wet & ~held_now
+            top = np.fmax(left, right) + BLADE_BANK
+            fin = both & (hb > np.fmax(left, right) + WATER_FIN_DROP)
+            fins += int(fin.sum())
+            hb[fin] = top[fin]
+    return fins
 
 
 WATER_FIN_DROP = 1.5            # units: a dry strip this much over the water on both sides of it is a water fin (tools/shape_checks.py)

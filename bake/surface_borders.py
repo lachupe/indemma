@@ -273,7 +273,7 @@ def border_side(C, r, letter):
     for cx in range(int(math.floor(min(c0x, c1x))) - 1, int(math.floor(max(c0x, c1x))) + 2):
         for cy in range(int(math.floor(min(c0y, c1y))) - 1, int(math.floor(max(c0y, c1y))) + 2):
             ks.update(C.border_corr.get((cx, cy), ()))
-    for k in ks:
+    for k in sorted(ks):                   # (in the walks' order: a set of numbers iterates by their hashes, which a renumbering moves)
         seg, half = C.border_walks[k]
         dd = np.hypot(I[..., None] - seg[None, None, :, 0], J[..., None] - seg[None, None, :, 1]).min(-1) * UNIT
         val *= smoothstep(half + 1.5, half + 3.5, dd)
@@ -357,15 +357,14 @@ def border_digest(C, r):
     for o in sorted(seen, key=int):
         hx.text("%s %s %d" % (o, C.border_room_digests[o], tuple(sorted((i, o), key=int)) in C.border_pairs))
     hx.value([((i, letter) in C.open_side_letters, (i, letter) in C.portal_sides) for letter in "nesw"])
+    ks = set()
     for cx in range(int(math.floor(w)) - 2, int(math.floor(w + ww)) + 3):
         for cy in range(int(math.floor(s)) - 2, int(math.floor(s + hh)) + 3):
-            ks = C.border_corr.get((cx, cy), ())
-            if ks:
-                hx.text("walks %d,%d" % (cx, cy))
-                for k in ks:
-                    seg, half = C.border_walks[k]
-                    hx.array(seg)
-                    hx.text(repr(half))
+            ks.update(C.border_corr.get((cx, cy), ()))
+    for k in sorted(ks):            # (a walk by its bytes: its number in C.border_walks is no input)
+        seg, half = C.border_walks[k]
+        hx.array(seg)
+        hx.text(repr(half))
     pa, pb = pt_of(w - 1.0, s - 1.0), pt_of(w + ww + 1.0, s + hh + 1.0)
     i0, i1 = max(int(math.floor(min(pa[0], pb[0]))) - 4, 0), min(int(math.ceil(max(pa[0], pb[0]))) + 5, C.columns)
     j0, j1 = max(int(math.floor(min(pa[1], pb[1]))) - 4, 0), min(int(math.ceil(max(pa[1], pb[1]))) + 5, C.rows)
