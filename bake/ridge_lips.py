@@ -14,7 +14,7 @@ import zlib
 
 import numpy as np
 
-from bake.ctx import cell_of
+from bake.ctx import point_cell
 from bake.noise import value_noise
 from bake.surface_cuts import clearance, make_cut
 from bake.surface_math import ang_dir
@@ -139,7 +139,7 @@ def place_line(C, ln):
         p, o = line_at(ln, d)
         # only the samples not yet placed are read (each sample's own: the same values; bake-speed 4c), all at once
         at = np.arange(len(d0)) if out is None else np.flatnonzero(~found)
-        base = bases_at(C, *cell_of(p[at, 0], p[at, 1]))
+        base = bases_at(C, *point_cell(p[at, 0], p[at, 1]))
         top, held = land_top(dict(ln, off=o[at]), base)
         good = top - base >= LIP_STEP + LIP_LIFT
         if out is None:
@@ -183,7 +183,7 @@ def line_cuts(C, ln):
     count(why, "strips")
     pts, base, top, held, d = place_line(C, ln)
     n = len(pts)
-    xs, ys = zip(*(cell_of(float(i), float(j)) for i, j in pts))
+    xs, ys = zip(*(point_cell(float(i), float(j)) for i, j in pts))
     ok = top - base >= LIP_STEP + LIP_LIFT
     count(why, "lift", (~ok & ~held).sum())
     count(why, "clear rect", (~ok & held).sum())

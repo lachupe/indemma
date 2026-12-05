@@ -508,7 +508,7 @@ func check_menu() -> void:
 			"Low resolves non-player Meshy model: %s" % model)
 		check(ModelTextures.resolve(model, true) == model, "preview keeps High: %s" % model)
 	var low_post := ModelTextures.resolve(SKULL_POLE)
-	var held_scene := ModelTextures.load_scene(SKULL_POLE)
+	var held_scene := KitLoad.scene(SKULL_POLE)
 	check(held_scene != null and held_scene.resource_path == low_post, "world scene loader reads Low")
 	var pool := RigPool.new()
 	pool.holder = app

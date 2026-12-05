@@ -110,3 +110,28 @@ The user asked to build several slices before one test round ("tests and bake ru
 - S5 (PERF.2, ADR 0244): `MemoryBudget.plan()` takes the game's own footprint; the 50 % share covers the whole game,
   floor FLOOR_ROOMS; own swap over the low-water mark is low water.
 Unverified until M-batch 1 and the `s1` runs: the world ready in ~25 s on a stamped start, the memory figures.
+
+## Answer 2026-12-04 16:5x (Play waits; a small progress bar) and P2 found
+The user, relayed by the coordinator: "I'd like to do the following - allow to log in after shaders are compiled, do
+the warm-up with small visual progress bar." Recorded in ADR 0242 items 5-6: Play keeps waiting for the whole pass; the
+start's one-line bar counts the tail too.
+
+P2 (the ~150 ms a pipeline with nothing compiled): not the pipeline cache. A driver bench on the test machine
+(<storage>/fix821/vkbench) loads the player's 164 MB cache and times the size query Godot makes after every pipeline:
+0 ms; a full save 10 ms. The cost is the pass's own wait: after each batch's marker, WorkerClock.compiled() wants 1.5 s
+with no worker thread in a long run, whatever compiled; batches sit at 4 kinds (a bind frame of ~4 x 4.4 pipelines
+from the caches is over 100 ms). The round-1 counters showed it in the gate's own smoke ("quiet 6.0 s" of a 6.2 s set).
+Fix (branch fix/821-pacing, ADR 0242 item 7): a start proven warm waits on WorkerClock.through() (every thread broke
+off once since the marker) instead. To measure: M-batch 1's s1 runs, the tail's "quiet" before and after.
+
+M-batch 1 so far (<storage>/fix821/NOTES.md): warm start world ready 28-31 s (was 63-192 s); online Play 117-209 s on
+round 1, 93 s with through() (s1p #1). Left in the warm tail: 52 batches of 4 kinds, each a marker (~0.24 s) and the
+quiet check (~0.37 s): ADR 0242 item 8 overlaps them (one marker after the last batch). The 3 s1 runs, 1 s1p run done;
+s1p #2, m2a, m2b, m3, m3all wait for a slot.
+
+
+### 2026-12-04 23:4x: Play waits for compiling, not for the warm-up
+The user, asked how a typed `play NAME` should wait: "I thought we said we allow users to click on play during warm up. compiling
+is another story". Online Play now opens once the world is prepared and `ShaderWarmup.holds_play()` is false (a start not proven warm
+holds it while its pass compiles; a warm start never). ADR 0242 item 9 replaces item 5. A typed `play NAME` needs no hold: on a warm
+start nothing is to wait for.

@@ -254,6 +254,7 @@ func run() -> void:
 	party_walls()
 	await town_edge_checks()
 	check((edges["towns"] as Dictionary).size() >= 30, "The map's towns are found (%d)" % (edges["towns"] as Dictionary).size())
+	check(TownEdges.corridors_read(), "The side stage's corridors are read, the ways walked through a side (side_ways.json.gz; NEEDS BAKE before FIX.833 d)")
 	check(int(edges["total"]) == 0, "No town leaves a side with no way out open (%d)" % int(edges["total"]))
 	check((edges["lone"] as Array).is_empty(), "No town room's door is a free door with its side open either side (%s)" % [edges["lone"]])
 	end_test(1 if failed else 0)

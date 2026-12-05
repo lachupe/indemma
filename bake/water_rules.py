@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import collections
 
+from bake.rect_points import drawn_at
 from bake.common import WATERY, flow_order
 
 ROUGH = frozenset({"HILLS", "MOUNTAINS"})
@@ -33,7 +34,7 @@ def water_banks(water, rooms, at_cell, anywhere, prior_of, channel, silent, spre
     for i in water:
         if rooms[i]["terrain"] not in WATERY:
             continue
-        x, y = rooms[i]["x"], rooms[i]["y"]
+        x, y = drawn_at(rooms[i])            # where it is drawn, as the cell index it is handed (FIX.798 step 4)
         dry = []
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):

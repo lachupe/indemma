@@ -21,10 +21,14 @@ from pathlib import Path
 COLUMNS = ["date", "commit", "label", "machine", "mode", "preset", "caches", "leg", "walk_fps", "stay_fps", "stay_median",
            "median", "p90", "worst", "over50", "over250", "step_median", "step_worst", "late_steps", "arrive_s",
            "settle_s", "gpu_ms", "draws", "prims", "kit_ms", "pipelines", "rss_mb", "swap_mb", "majflt",
-           "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners"]
+           "main_cpu_s", "worker_cpu_s", "io_wait_s", "stamp", "owners",
+           # PERF.50: how long the frames held the main thread (FrameBudget.held_usec()), median, p99, worst, and the
+           # frames held past 15, 33 and 100 ms. Rows from before them have these cells empty.
+           "held_median", "held_p99", "held_worst", "held_over15", "held_over33", "held_over100"]
 # The deciding numbers and which way is better: (column, lower is better).
 DECIDING = [("stay_median", True), ("gpu_ms", True), ("walk_fps", False), ("step_median", True), ("late_steps", True),
-            ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True)]
+            ("over50", True), ("arrive_s", True), ("rss_mb", True), ("swap_mb", True), ("held_p99", True),
+            ("held_over100", True), ("held_over33", True)]
 HEADER = """# The load test tour's results (PERF.1)
 
 One row per leg and run, and its `total`; every PERF ticket adds its before and after runs (`tools/perf_tour.sh`), and
@@ -59,8 +63,12 @@ def add(args: argparse.Namespace) -> int:
     table = Path(args.table)
     table.parent.mkdir(parents=True, exist_ok=True)
     text = table.read_text() if table.exists() else ""
+    head = "| " + " | ".join(COLUMNS) + " |\n|" + "---|" * len(COLUMNS) + "\n"
     if "| date |" not in text:
-        text = HEADER + "| " + " | ".join(COLUMNS) + " |\n|" + "---|" * len(COLUMNS) + "\n"
+        text = HEADER + head
+    else:
+        # The header follows COLUMNS (a column added at the end leaves the older rows' last cells empty).
+        text = re.sub(r"^\| date \|.*\n\|(?:---\|)+\n", lambda _: head, text, count=1, flags=re.M)
     known = {"date": datetime.date.today().isoformat(), "commit": args.commit, "label": label, "machine": args.machine,
              "mode": args.mode, "preset": args.preset, "caches": args.caches, "stamp": stamp_words(lines)}
     for tour in tours:
@@ -75,8 +83,8 @@ def rows(table: Path) -> list[dict[str, str]]:
     found = []
     for line in table.read_text().splitlines():
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) == len(COLUMNS) and cells[0][:2] == "20":
-            found.append(dict(zip(COLUMNS, cells)))
+        if len(cells) <= len(COLUMNS) and cells[0][:2] == "20":
+            found.append(dict(zip(COLUMNS, cells + [""] * (len(COLUMNS) - len(cells)))))
     return found
 
 

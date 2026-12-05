@@ -1,37 +1,21 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The one reader of the kits' files (KitLoad, FEAT.154, 2026-10-29), no map, headless: the kits read their files through
-# KitLoad.scene() alone (NatureKit, CaveKit, TownKit name no load() of a model of their own), a file never asked for is
-# read there and then (the sync fall back) and counted "cold", a second read of it is no main-thread read, and what a
-# kit read is used(), so that KitWarmer lets its hold go. The reads ahead on the loader's threads run only with a
-# renderer (KitLoad.threaded() is false under the headless display): the long-frame probe measures them
-# (tools/long_frames_probe.gd, KITLOAD and KITSLOW). tests/architecture_smoke.gd's kit_read kind keeps every threaded
-# read of src/ in KitLoad.
+# The one reader of the model files (KitLoad, FEAT.154, 2026-10-29; PERF.11, 2026-12-04), no map, headless: the kits read
+# their files through KitLoad.scene() (tests/architecture_smoke.gd's model_read kind forbids a model read past it in src/,
+# its kit_read kind a threaded read), a file never asked for is read there and then (the sync fall back) and counted "cold",
+# a second read of it is no main-thread read, and what a kit read is used(), so that KitWarmer lets its hold go. The reads
+# ahead on the loader's threads run only with a renderer (KitLoad.threaded() is false under the headless display): the
+# long-frame probe measures them (tools/long_frames_probe.gd, KITLOAD and KITSLOW).
+# KitWarmer's hold (PERF.3, 2026-12-04, "a frame never waits for a file"): a room ahead waits for its files however long
+# that takes (no time-out that would build it on a read in flight or a cold read), its files go to the front of the reads,
+# and a file that is not there, or that the loader's threads could not read, holds no room.
 #
 #   ./run.sh --headless --script tests/kit_load_smoke.gd
 
 var failed: bool = false
 
-## The kits whose files KitLoad reads, and what in their source would read one past it.
-const KITS: Array[String] = ["res://src/runtime/rooms/nature_kit.gd", "res://src/runtime/rooms/cave_kit.gd", "res://src/runtime/rooms/town_kit.gd"]
-const PAST_IT: String = "ModelTextures\\.load_scene\\(|[^_.a-z]load\\([^)]*\\)\\)?\\s*as\\s+PackedScene|load_threaded_"
-## The functions that may read a model past KitLoad: NatureKit.geometry_of() reads a bush's reduced copies on whatever
-## thread makes the bush (BarrierPreload's worker among them), and KitLoad is the main thread's.
-const EXEMPT: Array[String] = ["res://src/runtime/rooms/nature_kit.gd:geometry_of"]
-
 func run() -> void:
-	var past := RegEx.create_from_string(PAST_IT)
-	for path: String in KITS:
-		var lines: PackedStringArray = FileAccess.get_file_as_string(path).split("\n")
-		var function: String = ""
-		for index: int in range(lines.size()):
-			var line: String = lines[index].strip_edges()
-			if line.begins_with("static func ") or line.begins_with("func "):
-				function = line.get_slice("func ", 1).get_slice("(", 0)
-			if line.begins_with("#") or "%s:%s" % [path, function] in EXEMPT:
-				continue
-			check(past.search(line) == null, "%s:%d reads a file past KitLoad: %s" % [path, index + 1, line])
 	check(not KitLoad.threaded(), "no read ahead under the headless display (INDEMMA_KIT_WARM unset)")
 	# A piece of NatureKit's own, read cold the first time, by KitLoad.
 	var piece: String = ""
@@ -71,6 +55,42 @@ func run() -> void:
 	var missing_before: Dictionary = KitLoad.counts()
 	check(KitLoad.scene("res://assets/no-such-kit/none.glb") == null, "a missing file gives null")
 	check_eq(KitLoad.counts(), missing_before, "a missing file is not counted")
+	warmer_holds()
 	KitLoad.drain()
 	check_eq(KitLoad.held_count(), 0, "drain() lets every file go")
 	end_test(1 if failed else 0)
+
+## KitWarmer.ready_for() holds a room until its files are in, with no time-out; a missing file holds none.
+func warmer_holds() -> void:
+	var file: String = ""
+	for each: String in NatureKit.PIECES:
+		var path: String = NatureKit.path_of(each)
+		if not path.is_empty() and ResourceLoader.exists(path) and not NatureKit.cached(each) and not KitLoad.ready(path):
+			file = path
+			break
+	if file.is_empty():
+		skip("no NatureKit file left unread")
+		return
+	var warmer := KitWarmer.new()
+	warmer.enabled = true
+	var other: String = "res://assets/no-such-kit/other.glb"
+	warmer.want(other)
+	warmer.expect("held", PackedStringArray([file]))
+	var now: int = Time.get_ticks_msec()
+	check(not warmer.ready_for("held", now), "a room whose file is not in is held")
+	check_eq(warmer.next_read(), file, "its file is asked for ahead of the other reads")
+	# Long past the old time-outs (1.5 s, 6 s): still held, said once in the log, never built on a read.
+	var later: int = now + KitWarmer.HELD_WARN_MSEC + 1
+	check(not warmer.ready_for("held", later) and not warmer.ready_for("held", later + 1), "no time-out builds it on its file")
+	check_eq(warmer.held_long, 1, "a room held past HELD_WARN_MSEC is said once")
+	check(warmer.held_most_msec >= KitWarmer.HELD_WARN_MSEC, "the longest hold is counted")
+	# Its file in (here read by a kit): the room is built.
+	check(KitLoad.scene(file) != null and warmer.ready_for("held"), "a room whose file is in is ready")
+	# A file that is not there holds no room (KitLoad.request() marks it failed; threads on only for the ask).
+	var missing: String = "res://assets/no-such-kit/held.glb"
+	var was: String = OS.get_environment(KitLoad.ENV)
+	OS.set_environment(KitLoad.ENV, "1")
+	check(not KitLoad.request(missing), "a missing file is not read")
+	OS.set_environment(KitLoad.ENV, was)
+	warmer.expect("missing", PackedStringArray([missing]))
+	check(KitLoad.failed(missing) and warmer.ready_for("missing"), "a missing file holds no room")

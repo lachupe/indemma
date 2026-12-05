@@ -5,6 +5,7 @@ from __future__ import annotations
 import collections
 import hashlib
 import heapq
+import math
 
 from bake import hand_layers, landform_field, side_hand, solver, water_rules
 from bake.area_solve import drops_across, solve_area
@@ -12,10 +13,12 @@ from bake.common import COMPASS, ENCLOSED_TERRAIN, WATERY, flow_order
 from bake.readings import area_reading_facts, order_states, reading_pass
 from bake.room_graph import RoomGraph
 from bake.spaces import cut_off_ways
+from bake.rect_points import drawn_at, drawn_cell
 from bake.slope_words import DIRECTION, DOWN_WORDS, SEEN, UP_WORDS, slope_cues  # noqa: F401  (re-exported: world_bake, terrain_facts)
 
 
 # --- Room heights ------------------------------------------------------------------------------
+
 
 def main_body(rooms, cut):
     """The rooms of the map's main body: the largest group joined by exits in the six directions,
@@ -280,7 +283,7 @@ def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
     `silent` (heights.silent) is no room round another: it passes no move on (it is placed last, listen())."""
     at_cell = collections.defaultdict(list)
     for i in ids:
-        at_cell[(rooms[i]["x"], rooms[i]["y"])].append(i)
+        at_cell[drawn_at(rooms[i])].append(i)
     spread = {i: moved.get(i, 0.0) for i in ids}
     # Only the rooms within reach of a moved room of the channel: a move under 0.01 is nothing.
     around = {}
@@ -290,7 +293,7 @@ def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
         further = []
         for i in frontier:
             if i not in around:
-                x, y = rooms[i]["x"], rooms[i]["y"]
+                x, y = drawn_at(rooms[i])
                 near = {j for j, _, _ in neighbours[i]}
                 near.update(j for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy for j in at_cell.get((x + dx, y + dy), []))
                 around[i] = sorted((j for j in near if j not in silent or i in silent), key=int)
@@ -302,7 +305,7 @@ def river_spread(ids, rooms, neighbours, moved, leak, silent=frozenset()):
     free = sorted((i for i in reached if i not in moved), key=int)
     for i in free:
         if i not in around:
-            x, y = rooms[i]["x"], rooms[i]["y"]
+            x, y = drawn_at(rooms[i])
             near = {j for j, _, _ in neighbours[i]}
             near.update(j for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy for j in at_cell.get((x + dx, y + dy), []))
             around[i] = sorted((j for j in near if j not in silent or i in silent), key=int)
@@ -391,7 +394,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `way_in` (bake/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways())."""
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
-    prior = {i: prior_of(rooms[i]["x"], rooms[i]["y"]) for i in ids}
+    prior = {i: prior_of(*drawn_cell(rooms[i])) for i in ids}      # FIX.798 step 4: where the room is drawn, not its authored cell
     edges = {}
     raised_pair = set()
 
@@ -572,7 +575,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     below = settings.get("water_below", 0.6)
     at_cell = collections.defaultdict(list)
     for i in ids:
-        at_cell[(rooms[i]["x"], rooms[i]["y"])].append(i)
+        at_cell[drawn_at(rooms[i])].append(i)
     anywhere = set((r["x"], r["y"]) for i, r in rooms.items() if r["z"] == 0 and i not in absent)
     banks = water_rules.water_banks(ids, rooms, at_cell, anywhere, prior_of, channel, silent, spread)
     # At most `water_drop` down: across a cliff or a seam of the map a room beside the water can
@@ -649,7 +652,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     short = landform_field.faces_short(height, land, members=ids)     # a face a walk elsewhere pulled under a storey: counted, never hidden
     for i, room in rooms.items():
         if room["z"] == 0 and i not in members and i not in absent:
-            height[i] = prior_of(room["x"], room["y"])
+            height[i] = prior_of(*drawn_cell(room))
     steps = sorted(abs(height[b] - height[a]) for a, b, _ in limits)
     report = {"rooms": len(ids), "detached_rooms": sum(1 for i, r in rooms.items() if r["z"] == 0 and i not in absent) - len(ids),
               "exits": len(edges),
