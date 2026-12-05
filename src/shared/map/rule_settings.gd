@@ -200,10 +200,6 @@ var proper_of: String = "\\b(?:gates?|walls?|entrance|doors?|doorway|outskirts|e
 var roadish: String = "\\b(?:road|trail|path|track|lane|way|street|bridge|ford|crossing|passage)\\b"
 ## S-15: names that keep a place's gate
 var camp_names: String = "\\b(?:camps?|encampment|outpost|fort|fortress|stockade|palisade|bivouac|garrison|keep|hold|halls?)\\b"
-## S-15: names that say town
-var town_names: String = "\\b(?:city|town|market)\\b"
-## S-15: names that say village
-var village_names: String = "\\b(?:village|hamlet|row|homestead|farms?)\\b"
 ## L-4: names of a room that stands over or under the way it is reached by (one pattern with a group)
 var stacked_words: String = "\\b(tree|trees|treetop|treehouse|branch|branches|bough|boughs|flet|talan|platform|canopy|trunk|limb|limbs|nest|web|webs|mallorn|crown|loft|attic|roof|rooftop|tower|turret|wall|walls|battlement|battlements|rampart|parapet|cellar|basement|crypt|well|pit|hole|burrow|underwater|beneath|under|bottom|lake|pool)\\b"
 ## L-2: a bank or side named by the compass (one pattern)
@@ -364,8 +360,6 @@ const KEYS: Dictionary[String, String] = {
 	"words.proper_of": "proper_of",
 	"words.roadish": "roadish",
 	"words.camp": "camp_names",
-	"words.town": "town_names",
-	"words.village": "village_names",
 	"words.stacked": "stacked_words",
 	"words.bank": "bank_words",
 	"words.way": "way_words",
@@ -378,7 +372,7 @@ const KEYS: Dictionary[String, String] = {
 	"words.building_look": "building_look_names"
 }
 ## The ones that are a pattern: an array of alternatives (made `\b(?:a|b|...)\b`), or one whole pattern as a string.
-const PATTERNS: Array[String] = ["tower_hint", "tree_words", "cliff_words", "maze_name", "front_words", "proper_of", "roadish", "camp_names", "town_names", "village_names", "stacked_words", "bank_words", "way_words", "roofed_words", "under_rock_words", "sunless_words", "open_way_names", "building_names", "open_way_words", "opening_words", "opening_away", "opening_far", "gap_words", "building_look_names", "oneway_water", "oneway_chute", "oneway_slide", "oneway_drop", "oneway_magic", "oneway_guard", "oneway_growth", "oneway_arrival"]
+const PATTERNS: Array[String] = ["tower_hint", "tree_words", "cliff_words", "maze_name", "front_words", "proper_of", "roadish", "camp_names", "stacked_words", "bank_words", "way_words", "roofed_words", "under_rock_words", "sunless_words", "open_way_names", "building_names", "open_way_words", "opening_words", "opening_away", "opening_far", "gap_words", "building_look_names", "oneway_water", "oneway_chute", "oneway_slide", "oneway_drop", "oneway_magic", "oneway_guard", "oneway_growth", "oneway_arrival"]
 
 ## The file's settings, or the built-in defaults where it is missing or broken (an error then, loud and naming which).
 ## `path` is the shipped file but in a test. The RegExes are made here.

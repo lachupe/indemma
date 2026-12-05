@@ -1356,12 +1356,12 @@
   },
   {
    "id": "space.kind",
-   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave ...): a hand's icon, a hand's settlement family, its name's settlement noun over a house or a hut, the rules' icon, the rooms' guess",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
    "stage": "1 layout (GDScript)",
    "owner": "src/shared/map/space_kind.gd:of",
-   "record": "MapLayout space record icon, icon_by, icon_rung",
+   "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
-    "src/shared/map/layout_placement.gd:describe",
+    "src/shared/map/layout_placement.gd:take_kind",
     "src/shared/map/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
    ],
@@ -1376,14 +1376,39 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 4: one kind for a place, SpaceKind"
+    },
+    {
+     "pattern": "\\b(?:record|space|rec)\\[\"icon\"\\]\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/layout_placement.gd",
+      "src/shared/map/space_rules.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 1): a space record's icon is written by LayoutPlacement.take_kind() (SpaceKind.of()'s one caller) and the rules' stored icon by SpaceRules.kind_of(); describe()'s path, legend-home and thicket overwrites and forest_portal_only() became of()'s rungs, LocalSpaceRoot.free_door_as_hut() and PlaceFronts.icon_record() draw from a `shown` copy (a portal's look)"
+    },
+    {
+     "pattern": "(?:village|town)_names",
+     "paths": [
+      "src/**/*.gd",
+      "data/world/rule_settings.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 2): one name rule, SpaceKind.named_icon() over room_words.json space_kind.VILLAGE_NAMES / TOWN_NAMES; RuleSettings' village and town words are deleted"
     }
    ],
    "guards": [
     "tests/space_kind_smoke.gd",
     "tests/test_place_by_hand.py",
-    "tests/local_spaces_smoke.gd"
+    "tests/local_spaces_smoke.gd",
+    "tests/forest_portal_smoke.gd"
    ],
-   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut; a hand icon wins over its family, SpaceKind.of()'s top rung)",
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut; a hand icon wins over its family, SpaceKind.of()'s hand rung)",
    "ticket": "FIX.797 step 4",
    "state": "open"
   },

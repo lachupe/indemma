@@ -336,18 +336,6 @@
    "hold",
    "halls?"
   ],
-  "town": [
-   "city",
-   "town",
-   "market"
-  ],
-  "village": [
-   "village",
-   "hamlet",
-   "row",
-   "homestead",
-   "farms?"
-  ],
   "stacked": "\\b(tree|trees|treetop|treehouse|branch|branches|bough|boughs|flet|talan|platform|canopy|trunk|limb|limbs|nest|web|webs|mallorn|crown|loft|attic|roof|rooftop|tower|turret|wall|walls|battlement|battlements|rampart|parapet|cellar|basement|crypt|well|pit|hole|burrow|underwater|beneath|under|bottom|lake|pool)\\b",
   "bank": "\\b(north|south|east|west)(?:ern)?\\s+(?:bank|side|shore)\\b",
   "way": "\\b(?:stairs?|stairway|staircase|steps|path|trail|track|slope|ramp|ladder|climb\\w*|scramble|cut into)\\b",
