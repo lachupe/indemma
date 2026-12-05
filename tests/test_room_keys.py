@@ -44,8 +44,13 @@ class RoomKeys(unittest.TestCase):
         self.mm = as_map(self.fixture["rooms"])
 
     def test_keys_are_the_fixtures(self):
-        got = keys.overlay_keys(self.mm, self.fixture["source_hash"])
+        got = keys.overlay_keys(self.mm)
         self.assertEqual({room["id"]: room["key"] for room in self.fixture["rooms"]}, got)
+
+    def test_each_key_resolves_to_its_room(self):
+        resolve = keys.resolver(self.mm, {})
+        for room in self.fixture["rooms"]:
+            self.assertEqual(resolve(room["key"]), room["id"], room["key"])
 
     def test_own_fingerprints_are_the_fixtures(self):
         for room in self.fixture["rooms"]:
@@ -54,7 +59,7 @@ class RoomKeys(unittest.TestCase):
 
     def test_the_fixture_holds_each_kind_of_key(self):
         kinds = {room["key"].split(":")[0] for room in self.fixture["rooms"]}
-        self.assertEqual({"mume", "fp", "local"}, kinds)
+        self.assertEqual({"mume", "mm"}, kinds)
 
     def test_an_exit_the_fingerprint_does_not_see(self):
         # NO_EXIT, and an exit to no room, stay out of the letters or leave the target's name empty.

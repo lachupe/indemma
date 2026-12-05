@@ -995,7 +995,7 @@ def synthetic():
         5: room('Attic', 'Dusty.', 'INDOORS', 9, 0, 0, {'d': [4]}, '105'),
         6: room('Outside', 'Beyond the area.', 'FIELD', 0, -1, 0, {'n': [1]}, '106'),
     }
-    keys = pm.overlay_keys(mm, 'x')
+    keys = pm.overlay_keys(mm)
     k = {i: keys[i] for i in mm}
     rooms = {
         k[1]: {'pd': 11, 'conf': 'high', 'pd_at': [0, 0, 0], 'agree': 'n'},
@@ -1099,7 +1099,7 @@ def readings_everywhere_main(a):
         return 2
     mm = pm.load_mmapper(a.map)
     rev = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm, pm.file_hash(a.map, 'sha256'))
+    keys = pm.overlay_keys(mm)
     data = readings_everywhere(mm, keys, load_readings(mm, a.readings), rev)
     out = a.out or os.path.join(ROOT, 'data/world/reading_facts.json')
     if not a.dry:
@@ -1154,7 +1154,7 @@ def main(argv=None):
     hand = hand_layers.read(a.hand or "facts")
     mm = pm.load_mmapper(a.map)
     rev_map = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm, pm.file_hash(a.map, 'sha256'))
+    keys = pm.overlay_keys(mm)
     if match['map']['sha1'] != rev_map:
         print('the match file was made from another map (%s...), not %s: run pandora_match.py again' % (
             match['map']['sha1'][:8], a.map), file=sys.stderr)

@@ -861,7 +861,7 @@ def synthetic():
 def selftest():
     mm, pd, config = synthetic()
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, 'selftest')
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     data = build(match, areas, config, keys, {'schema': 1, 'source': 'selftest', 'sha1': '', 'map': {'file': 'selftest', 'sha1': ''}})
@@ -906,10 +906,9 @@ def selftest():
           'a check at medium fails; with accept and its reason it passes; no reason, another Pandora room or an anchor: it fails')
     check(data['areas']['river']['mask'] == ['mume:1500', 'mume:1501', 'mume:1502', 'mume:1503'] and data['areas']['river']['draft'],
           'a hand list is a mask')
-    check(keys[200] == 'mume:1200' and keys[201].startswith('fp:') and len(keys[201]) == 15 and len(set(keys.values())) == len(keys),
-          'rooms are keyed as the overlay keys them')
-    check('fp:' + hashlib.sha256(fingerprint_text(mm, 201).encode()).hexdigest()[:12] == keys[201]
-          and fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
+    check(keys[200] == 'mume:1200' and keys[201] == 'mm:201' and len(set(keys.values())) == len(keys),
+          'rooms are keyed as the overlay keys them (FIX.915: a map id, never the room\'s content)')
+    check(fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
     check(set(data['rooms']) >= set(cellar['mask']) - set(cellar['unmatched']) and 'mume:1100' in data['rooms']
           and data['rooms']['mume:1200'] == {'pd': 200, 'conf': 'high', 'method': 'seed', 'score': 9.0, 'votes': 3, 'agree': 'neu',
                                              'offset': [-110, -60], 'pd_at': [10, 20, -26]}, 'the output holds the areas\' rooms and their border')
@@ -960,7 +959,7 @@ def main(argv=None):
             return 2
     mm, pd = load_mmapper(a.map), load_pandora(a.pandora)
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, file_hash(a.map, 'sha256'))
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),

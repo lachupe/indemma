@@ -9,7 +9,7 @@
  "kind": "apiary",
  "rooms": [
   {
-   "key": "fp:0ffd316b2a96",
+   "key": "mm:21948",
    "name": "Among the Beehives",
    "setting": "ravine",
    "made": "natural",
@@ -18,7 +18,7 @@
    "quote": "small forest nook, concealed from outside by trees"
   },
   {
-   "key": "fp:b05060da5284",
+   "key": "mm:21947",
    "name": "Within a Giant Beehive",
    "setting": "indoors",
    "made": "built",
@@ -37,7 +37,7 @@
  },
  "openings": [
   {
-   "room": "fp:0ffd316b2a96",
+   "room": "mm:21948",
    "exit": "up",
    "to": "Peaceful Glade",
    "what": "a concealed door up through moss and leaves into the glade"

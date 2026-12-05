@@ -63,7 +63,7 @@
    "quote": "An immense cave rises up into the"
   },
   {
-   "key": "fp:f5da552c6ed6",
+   "key": "mm:116026",
    "name": "Dripping Grotto",
    "setting": "under_rock",
    "made": "natural",
@@ -81,7 +81,7 @@
    "quote": "A pickaxe-hewn tunnel stretches down towards the"
   },
   {
-   "key": "fp:98d90a2d6b23",
+   "key": "mm:116030",
    "name": "Underground Stream",
    "setting": "under_rock",
    "made": "natural",
@@ -117,7 +117,7 @@
    "quote": "near:Pitted Hall"
   },
   {
-   "key": "fp:96ae34e10c00",
+   "key": "mm:116027",
    "name": "Small Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -126,7 +126,7 @@
    "quote": "drapery of rock flows over the ceiling"
   },
   {
-   "key": "fp:6e690eb7a390",
+   "key": "mm:116028",
    "name": "Wet Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -153,7 +153,7 @@
    "quote": "The limestone tunnel opens up into a larger"
   },
   {
-   "key": "fp:75957f1e5217",
+   "key": "mm:116031",
    "name": "Underground Stream",
    "setting": "under_rock",
    "made": "natural",
@@ -180,7 +180,7 @@
    "quote": "This cavern is dug in the limestone"
   },
   {
-   "key": "fp:9b7b3407d170",
+   "key": "mm:116029",
    "name": "Cavern Lake",
    "setting": "under_rock",
    "made": "natural",
@@ -220,7 +220,7 @@
    "quote": "A crude, wooden staircase made of"
   },
   {
-   "from": "fp:98d90a2d6b23",
+   "from": "mm:116030",
    "exit": "up",
    "to": "mume:12765825",
    "run": "over",
@@ -231,9 +231,9 @@
    "quote": "handholds that lead upwards"
   },
   {
-   "from": "fp:6e690eb7a390",
+   "from": "mm:116028",
    "exit": "up",
-   "to": "fp:f5da552c6ed6",
+   "to": "mm:116026",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

@@ -225,7 +225,7 @@
    "quote": "the tunnel is partially filled with earth"
   },
   {
-   "key": "fp:265b067e9b8f",
+   "key": "mm:13424",
    "name": "Well-Hewn Tunnel",
    "setting": "under_rock",
    "made": "hewn",
@@ -299,7 +299,7 @@
   "the depth of the three hidden ways (the floor trapdoor of A Side Room, the runes under Eerie Intersection, the obsidian door up from Dank Passageway) is not given; each is drawn as one storey straight over, and the last could as well be a stair.",
   "the Worn Stairs outside call it a deep passage, so the palace halls may lie well over a storey below the surface rooms; MMapper draws the whole place on one level.",
   "the Dank Passageways' smooth shiny obsidian-like rock may be natural, hewn or laid; drawn hewn, and Eerie Intersection's walls (only a mural is named) are hewn by context alone.",
-  "fp:265b067e9b8f is a word-for-word copy of Well-hewn Tunnel mume:16070344 whose exits lead to itself and to Eerie Intersection with no way back; it is probably an unmerged duplicate and should be merged or dropped.",
+  "mm:13424 is a word-for-word copy of Well-hewn Tunnel mume:16070344 whose exits lead to itself and to Eerie Intersection with no way back; it is probably an unmerged duplicate and should be merged or dropped.",
   "Well-hewn Tunnel's north and south exits lead to itself and its east and west both to Eerie Intersection, a looping corridor without a RANDOM flag; and Eerie Intersection's west exit is unmapped, so a second look in game should check what lies there."
  ]
 }

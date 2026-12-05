@@ -268,8 +268,7 @@ class Declaration(unittest.TestCase):
             write(path, json.dumps(bake))
             self.assertEqual(stale.status(out, project=project)["changed"], ["data/overlays/found.json"])
             # world.json's `found` (found_bake()'s record) carries no land stamp
-            with mock.patch("bake.spaces.sha256_of", return_value="m"):
-                _bake, said = found_bake("map.xml", path)
+            _bake, said = found_bake("map.xml", path)
             self.assertNotIn("land", said["layers"])
             self.assertEqual(said["layers"]["bake"], "L")
 

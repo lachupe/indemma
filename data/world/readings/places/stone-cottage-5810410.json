@@ -18,7 +18,7 @@
    "quote": "This cottage has been made out of stone."
   },
   {
-   "key": "fp:b39e26e044d1",
+   "key": "mm:113779",
    "name": "Dusty Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -27,7 +27,7 @@
    "quote": "low-hanging roof of this small cellar"
   },
   {
-   "key": "fp:82cb31880d49",
+   "key": "mm:113780",
    "name": "Cramped Alcove in a Dusty Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -36,7 +36,7 @@
    "quote": "stops at a grey rock wall"
   },
   {
-   "key": "fp:0d8fa12e3ce6",
+   "key": "mm:113781",
    "name": "Hidden Armoury",
    "setting": "under_rock",
    "made": "hewn",
@@ -47,7 +47,7 @@
  ],
  "ways": [
   {
-   "from": "fp:b39e26e044d1",
+   "from": "mm:113779",
    "exit": "up",
    "to": "mume:13920453",
    "run": "over",

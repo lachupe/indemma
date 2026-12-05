@@ -93,11 +93,11 @@ func run() -> void:
 	check(errors.is_empty() and FoundLayer.validate(next).is_empty(), "the next file reads and checks: %s" % [errors])
 	var header: Dictionary = next.get("found", {})
 	check(int(header.get("format", 0)) == FoundLayer.FORMAT and int(header.get("tool", 0)) == FoundTool.TOOL and header.get("steps") == "1-5"
-		and str((header.get("map", {}) as Dictionary).get("sha256", "")) == tool.catalogue.source_hash
+		and not header.has("map")
 		and not str(header.get("rules", "")).is_empty() and (header.get("layers", {}) as Dictionary).has("rule_inputs")
 		and str((header.get("layers", {}) as Dictionary).get("layout_inputs", "")) == RoomPositions.inputs_fingerprint(tool.overlay.data)
 		and str((header.get("layers", {}) as Dictionary).get("placements", "")) == FoundLayer.placement_inputs(tool.overlay.data),
-		"the header names the map's hash, the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
+		"the header names no map (ADR 0255), the tool, the steps, the rules and the layers (the statements and the positions): %s" % [header])
 	check(str(answer["out"]).contains("the step-5 check holds"), "step 5 runs, and the map laid out from the stored form stands as the rule laid it out: %s" % answer["out"])
 	var text: String = FileAccess.get_file_as_string(work + "/found.next.json")
 	check(text == FoundLayer.layout(next), "the file is in the found layer's own layout")
@@ -313,7 +313,7 @@ func refresh_leg(map_path: String) -> void:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
-	check(both.has("mume") and both.has("fp") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by fingerprint both, and none for a room the map lacks: %s" % [both.keys()])
+	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
 	# Nothing changed: nothing proposed, the file byte for byte as it was.
 	var bytes: String = FileAccess.get_file_as_string(found_path)
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]

@@ -527,7 +527,7 @@
     "source": "contents"
    }
   ],
-  "fp:016f48465179": [
+  "mm:116491": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -671,7 +671,7 @@
     "source": "contents"
    }
   ],
-  "fp:032cec912d96": [
+  "mm:41093": [
    {
     "kind": "bat",
     "line": "A strange bat-like creature is flitting around.",
@@ -681,7 +681,7 @@
     "source": "contents"
    }
   ],
-  "fp:04c66fd8ff70": [
+  "mm:98947": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -709,7 +709,7 @@
     "source": "contents"
    }
   ],
-  "fp:06ab0f5b0e66": [
+  "mm:120085": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -767,7 +767,7 @@
     "source": "contents"
    }
   ],
-  "fp:07a5ef23bc09": [
+  "mm:119386": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -823,7 +823,7 @@
     "source": "contents"
    }
   ],
-  "fp:07ddeb86b368": [
+  "mm:96190": [
    {
     "kind": "wolf",
     "line": "A huge, black wolf is here, ready to devour.",
@@ -1023,7 +1023,7 @@
     "source": "contents"
    }
   ],
-  "fp:09e9fb0d7ef9": [
+  "mm:119846": [
    {
     "kind": "cat",
     "line": "A small loyal cat is here, covered in fluffy orange fur.",
@@ -1041,7 +1041,7 @@
     "source": "contents"
    }
   ],
-  "fp:0a11e5bbb989": [
+  "mm:96192": [
    {
     "kind": "wolf",
     "line": "A huge, black wolf is here, ready to devour.",
@@ -1051,7 +1051,7 @@
     "source": "contents"
    }
   ],
-  "fp:0a918dfcb28f": [
+  "mm:103075": [
    {
     "kind": "hobbit",
     "line": "A Hobbit maid stands here straightening up the room.",
@@ -1061,7 +1061,7 @@
     "source": "line"
    }
   ],
-  "fp:0aec645ef1af": [
+  "mm:112599": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"bloodthirsty bat is sleeping\"",
     "kind": "bat",
@@ -1099,7 +1099,7 @@
     "source": "contents"
    }
   ],
-  "fp:0b673ad84a6a": [
+  "mm:17281": [
    {
     "kind": "crawler",
     "line": "A giant slug is here, oozing around.",
@@ -1213,7 +1213,7 @@
     "source": "contents"
    }
   ],
-  "fp:0d755f2be6d0": [
+  "mm:120084": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -1241,7 +1241,7 @@
     "source": "contents"
    }
   ],
-  "fp:0e4c3bdf019b": [
+  "mm:116037": [
    {
     "kind": "lizard",
     "line": "An albino salamander is here, perched on some rocks.",
@@ -1261,7 +1261,7 @@
     "source": "contents"
    }
   ],
-  "fp:0ea02f982e54": [
+  "mm:120099": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -1281,7 +1281,7 @@
     "source": "contents"
    }
   ],
-  "fp:0ed6088b41e9": [
+  "mm:17891": [
    {
     "kind": "civilian",
     "line": "The Librarian of Fornost sits here perusing a tome.",
@@ -1291,7 +1291,7 @@
     "source": "contents"
    }
   ],
-  "fp:0ef5b689edda": [
+  "mm:112296": [
    {
     "kind": "troll",
     "line": "A large troll stands half-hidden in the shadows.",
@@ -1301,7 +1301,7 @@
     "source": "line"
    }
   ],
-  "fp:0f0a833a95ac": [
+  "mm:112313": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A long slender eel glides along\"",
     "kind": "fish",
@@ -1329,7 +1329,7 @@
     "source": "contents"
    }
   ],
-  "fp:0f4b63f6cae1": [
+  "mm:119837": [
    {
     "kind": "elf",
     "line": "An Elven steward stands here, watching over the household.",
@@ -1349,7 +1349,7 @@
     "source": "contents"
    }
   ],
-  "fp:0f8bb5574f32": [
+  "mm:115963": [
    {
     "kind": "spider",
     "line": "A mottled spider crouches in the shadows, watching over her young.",
@@ -1359,7 +1359,7 @@
     "source": "line"
    }
   ],
-  "fp:0fa0ee90e211": [
+  "mm:119853": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1413,7 +1413,7 @@
     "source": "contents"
    }
   ],
-  "fp:0fdd7c1c13a0": [
+  "mm:17859": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1423,7 +1423,7 @@
     "source": "contents"
    }
   ],
-  "fp:0ffd316b2a96": [
+  "mm:21948": [
    {
     "kind": "insect",
     "line": "A huge, bulky queen bee is here.",
@@ -1545,7 +1545,7 @@
     "source": "contents"
    }
   ],
-  "fp:136a7254e515": [
+  "mm:116555": [
    {
     "kind": "fish",
     "line": "A fierce-looking eel lurks in the darkness.",
@@ -1565,7 +1565,7 @@
     "source": "contents"
    }
   ],
-  "fp:13a95dfc1ebf": [
+  "mm:20790": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, worker): \"is here, fighting Elemmire\"",
     "kind": "orc",
@@ -1575,7 +1575,7 @@
     "source": "reading"
    }
   ],
-  "fp:13ec924502f8": [
+  "mm:18072": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -1595,7 +1595,7 @@
     "source": "contents"
    }
   ],
-  "fp:1412929b1154": [
+  "mm:108348": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -1653,7 +1653,7 @@
     "source": "contents"
    }
   ],
-  "fp:161c10b76e8f": [
+  "mm:3247": [
    {
     "kind": "bird",
     "line": "A sharp-eyed hawk is here stalking some prey.",
@@ -1673,7 +1673,7 @@
     "source": "contents"
    }
   ],
-  "fp:17036b09f1d8": [
+  "mm:119385": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1683,7 +1683,7 @@
     "source": "contents"
    }
   ],
-  "fp:1754627df411": [
+  "mm:119485": [
    {
     "evidence": "the room's name \"Forge\"",
     "kind": "civilian",
@@ -1693,7 +1693,7 @@
     "source": "name"
    }
   ],
-  "fp:175e7887e78d": [
+  "mm:38196": [
    {
     "kind": "orc",
     "line": "An orkish warrior of the Durghash is here, with a cruel glint in his eye.",
@@ -1713,7 +1713,7 @@
     "source": "contents"
    }
   ],
-  "fp:17c8d66eadcf": [
+  "mm:112289": [
    {
     "kind": "troll",
     "line": "A powerful young troll stares at you.",
@@ -1743,7 +1743,7 @@
     "source": "contents"
    }
   ],
-  "fp:1848f529c4c0": [
+  "mm:112303": [
    {
     "kind": "troll",
     "line": "A large cave troll is here, staying close to his mother.",
@@ -1779,7 +1779,7 @@
     "source": "contents"
    }
   ],
-  "fp:18a59f824c83": [
+  "mm:120058": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A great, dark spider advances\"",
     "kind": "spider",
@@ -1799,7 +1799,7 @@
     "source": "contents"
    }
   ],
-  "fp:18b9ca46437a": [
+  "mm:113525": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1809,7 +1809,7 @@
     "source": "contents"
    }
   ],
-  "fp:18bddadd8cfa": [
+  "mm:120167": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -1859,7 +1859,7 @@
     "source": "contents"
    }
   ],
-  "fp:1923c55db902": [
+  "mm:108330": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1869,7 +1869,7 @@
     "source": "contents"
    }
   ],
-  "fp:19334920d6ce": [
+  "mm:1843": [
    {
     "evidence": "the room's reading (life.mobs_seen, worker): \"Ciryariel, captains the white ship\"",
     "kind": "elf",
@@ -1889,7 +1889,7 @@
     "source": "contents"
    }
   ],
-  "fp:19c122134f93": [
+  "mm:102664": [
    {
     "evidence": "the room's name \"Vented Smithy\"",
     "kind": "civilian",
@@ -1899,7 +1899,7 @@
     "source": "name"
    }
   ],
-  "fp:1a3b8140b824": [
+  "mm:119754": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -1909,7 +1909,7 @@
     "source": "contents"
    }
   ],
-  "fp:1a596f394e01": [
+  "mm:120083": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -1975,7 +1975,7 @@
     "source": "contents"
    }
   ],
-  "fp:1b2bbdd73e15": [
+  "mm:17678": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -2021,7 +2021,7 @@
     "source": "reading"
    }
   ],
-  "fp:1c302b53c9d9": [
+  "mm:116117": [
    {
     "kind": "bat",
     "line": "A bloodthirsty bat is sleeping here.",
@@ -2051,7 +2051,7 @@
     "source": "contents"
    }
   ],
-  "fp:1d5ff12f4821": [
+  "mm:112399": [
    {
     "kind": "spider",
     "line": "A huge, poisonous tarantula extends her legs to you.",
@@ -2113,7 +2113,7 @@
     "source": "contents"
    }
   ],
-  "fp:1e5344f4d6e2": [
+  "mm:108333": [
    {
     "evidence": "MMapper's mob flag RATTLESNAKE",
     "kind": "snake",
@@ -2123,7 +2123,7 @@
     "source": "flag"
    }
   ],
-  "fp:1e61606fca22": [
+  "mm:120181": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2133,7 +2133,7 @@
     "source": "contents"
    }
   ],
-  "fp:1e7270312f9a": [
+  "mm:38148": [
    {
     "kind": "orc",
     "line": "An orkish female is here, spitting and glaring at you.",
@@ -2169,7 +2169,7 @@
     "source": "contents"
    }
   ],
-  "fp:1f48bae2044e": [
+  "mm:3286": [
    {
     "kind": "insect",
     "line": "A swarm of mosquitoes is here, humming around you.",
@@ -2197,7 +2197,7 @@
     "source": "contents"
    }
   ],
-  "fp:1fb527c3066a": [
+  "mm:17262": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -2207,7 +2207,7 @@
     "source": "contents"
    }
   ],
-  "fp:1fb637a9056e": [
+  "mm:119443": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -2291,7 +2291,7 @@
     "source": "contents"
    }
   ],
-  "fp:219b548e1bfc": [
+  "mm:14644": [
    {
     "kind": "wraith",
     "line": "A dark intangible shadow turns to face you.",
@@ -2311,7 +2311,7 @@
     "source": "contents"
    }
   ],
-  "fp:21bc42fb5250": [
+  "mm:120166": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"A giant slug is\"",
     "kind": "crawler",
@@ -2331,7 +2331,7 @@
     "source": "line"
    }
   ],
-  "fp:21d706c84b6c": [
+  "mm:782": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -2369,7 +2369,7 @@
     "source": "contents"
    }
   ],
-  "fp:22ddc9afae43": [
+  "mm:38546": [
    {
     "kind": "wraith",
     "line": "A spirit floats towards you and howls with an evil laughter.",
@@ -2405,7 +2405,7 @@
     "source": "contents"
    }
   ],
-  "fp:22e5dd7a37d1": [
+  "mm:101455": [
    {
     "kind": "snake",
     "line": "A black snake, with red markings, is lying here.",
@@ -2415,7 +2415,7 @@
     "source": "contents"
    }
   ],
-  "fp:22e655c77936": [
+  "mm:120210": [
    {
     "evidence": "the map's MOB mark \"Scaly Beast\"",
     "kind": "beast",
@@ -2425,7 +2425,7 @@
     "source": "mark"
    }
   ],
-  "fp:236a29f08e66": [
+  "mm:17714": [
    {
     "kind": "hobbit",
     "line": "A hobbit is here looking over various parchments and tomes.",
@@ -2465,7 +2465,7 @@
     "source": "contents"
    }
   ],
-  "fp:2465449bd62e": [
+  "mm:116490": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2485,7 +2485,7 @@
     "source": "contents"
    }
   ],
-  "fp:24f629cae048": [
+  "mm:119416": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2563,7 +2563,7 @@
     "source": "contents"
    }
   ],
-  "fp:26e075b7b0a4": [
+  "mm:103422": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2573,7 +2573,7 @@
     "source": "contents"
    }
   ],
-  "fp:26f9214139a0": [
+  "mm:119886": [
    {
     "kind": "lizard",
     "line": "An albino salamander is here, perched on some rocks.",
@@ -2583,7 +2583,7 @@
     "source": "contents"
    }
   ],
-  "fp:27013cc6a1a8": [
+  "mm:103153": [
    {
     "kind": "insect",
     "line": "A thumb-long bee buzzes loudly as it flutters among the flowers.",
@@ -2593,7 +2593,7 @@
     "source": "line"
    }
   ],
-  "fp:2723c158f0f9": [
+  "mm:119447": [
    {
     "kind": "cat",
     "line": "A black and white cat is playing here.",
@@ -2611,7 +2611,7 @@
     "source": "contents"
    }
   ],
-  "fp:2743d6db0ee5": [
+  "mm:119721": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2621,7 +2621,7 @@
     "source": "contents"
    }
   ],
-  "fp:28b4735502d8": [
+  "mm:114940": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -2661,7 +2661,7 @@
     "source": "contents"
    }
   ],
-  "fp:291963559a37": [
+  "mm:13229": [
    {
     "kind": "child",
     "line": "A small child is here playing happily.",
@@ -2773,7 +2773,7 @@
     "source": "contents"
    }
   ],
-  "fp:2a9b4e8e55c9": [
+  "mm:120134": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -2907,7 +2907,7 @@
     "source": "seen"
    }
   ],
-  "fp:2bfbb20e54d4": [
+  "mm:120097": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -2937,7 +2937,7 @@
     "source": "contents"
    }
   ],
-  "fp:2c9ee822d55a": [
+  "mm:16259": [
    {
     "kind": "half-elf",
     "line": "Dan the Half-Elf, wielding a bejewelled oak staff, is standing here.",
@@ -3021,7 +3021,7 @@
     "source": "contents"
    }
   ],
-  "fp:2d27026b04ee": [
+  "mm:17": [
    {
     "kind": "dwarf",
     "line": "Dori the armourer is here pounding on iron.",
@@ -3069,7 +3069,7 @@
     "source": "line"
    }
   ],
-  "fp:2e1d0fdd891a": [
+  "mm:3783": [
    {
     "kind": "",
     "line": "Bura Grumm is here looking after the Castle.",
@@ -3155,7 +3155,7 @@
     "source": "contents"
    }
   ],
-  "fp:2fa2c55ef700": [
+  "mm:120052": [
    {
     "evidence": "the room's name \"Cobweb Tunnel\"",
     "kind": "spider",
@@ -3175,7 +3175,7 @@
     "source": "contents"
    }
   ],
-  "fp:2fdfd02a61be": [
+  "mm:96184": [
    {
     "kind": "smallbeast",
     "line": "A fierce wolverine is here, snarling at you.",
@@ -3193,7 +3193,7 @@
     "source": "contents"
    }
   ],
-  "fp:303efca235a9": [
+  "mm:120088": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -3261,7 +3261,7 @@
     "source": "contents"
    }
   ],
-  "fp:30c2719dedd0": [
+  "mm:8069": [
    {
     "kind": "elf",
     "line": "An Elven steward stands here, watching over the household.",
@@ -3271,7 +3271,7 @@
     "source": "contents"
    }
   ],
-  "fp:30d02d2bd4f3": [
+  "mm:114376": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -3301,7 +3301,7 @@
     "source": "contents"
    }
   ],
-  "fp:318300b04da4": [
+  "mm:17836": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -3311,7 +3311,7 @@
     "source": "contents"
    }
   ],
-  "fp:31955ad04aa2": [
+  "mm:112293": [
    {
     "kind": "troll",
     "line": "A powerful young troll stares at you.",
@@ -3349,7 +3349,7 @@
     "source": "contents"
    }
   ],
-  "fp:3276772fce88": [
+  "mm:117164": [
    {
     "kind": "fish",
     "line": "A fierce-looking eel lurks in the darkness.",
@@ -3359,7 +3359,7 @@
     "source": "contents"
    }
   ],
-  "fp:33344a7e0eb3": [
+  "mm:112279": [
    {
     "kind": "bear",
     "line": "A cavebear is sleeping here.",
@@ -3369,7 +3369,7 @@
     "source": "line"
    }
   ],
-  "fp:3385b96e314d": [
+  "mm:112306": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the trollish (provenance.used_by)",
     "kind": "troll",
@@ -3409,7 +3409,7 @@
     "source": "line"
    }
   ],
-  "fp:34c8f56fc1f5": [
+  "mm:119486": [
    {
     "evidence": "the map's MOB mark \"Spirit Knight\"",
     "kind": "wraith",
@@ -3445,7 +3445,7 @@
     "source": "line"
    }
   ],
-  "fp:350a6e3816e1": [
+  "mm:120054": [
    {
     "evidence": "the room's name \"Lair of the Spiders\"",
     "kind": "spider",
@@ -3455,7 +3455,7 @@
     "source": "name"
    }
   ],
-  "fp:352ce1dd97f7": [
+  "mm:97471": [
    {
     "kind": "lizard",
     "line": "A rock lizard is here, motionless as it observes you.",
@@ -3465,7 +3465,7 @@
     "source": "contents"
    }
   ],
-  "fp:35761716f470": [
+  "mm:20787": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, worker): \"is here, fighting Elemmire\"",
     "kind": "orc",
@@ -3485,7 +3485,7 @@
     "source": "contents"
    }
   ],
-  "fp:362a409dd228": [
+  "mm:102661": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -3505,7 +3505,7 @@
     "source": "contents"
    }
   ],
-  "fp:367f57203d8e": [
+  "mm:120086": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -3533,7 +3533,7 @@
     "source": "contents"
    }
   ],
-  "fp:36e65fdc4524": [
+  "mm:37360": [
    {
     "kind": "",
     "line": "A weary slave who has lost all hope sits here staring into space.",
@@ -3593,7 +3593,7 @@
     "source": "contents"
    }
   ],
-  "fp:37e625eb294e": [
+  "mm:120082": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -3611,7 +3611,7 @@
     "source": "contents"
    }
   ],
-  "fp:37ec7b331922": [
+  "mm:119855": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -3621,7 +3621,7 @@
     "source": "contents"
    }
   ],
-  "fp:384a0c7f03b1": [
+  "mm:17670": [
    {
     "kind": "fish",
     "line": "A fierce-looking eel lurks in the darkness.",
@@ -3659,7 +3659,7 @@
     "source": "contents"
    }
   ],
-  "fp:388999eb4cc7": [
+  "mm:8054": [
    {
     "kind": "elf",
     "line": "An Elven steward stands here, watching over the household.",
@@ -3793,7 +3793,7 @@
     "source": "contents"
    }
   ],
-  "fp:3ad8e5039082": [
+  "mm:17815": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -3861,7 +3861,7 @@
     "source": "contents"
    }
   ],
-  "fp:3c6bea3a9f47": [
+  "mm:112302": [
    {
     "kind": "troll",
     "line": "An old, strong cave troll is standing here.",
@@ -3889,7 +3889,7 @@
     "source": "contents"
    }
   ],
-  "fp:3cc9fbd44808": [
+  "mm:18158": [
    {
     "kind": "snake",
     "line": "A grey snake slides along the water.",
@@ -3899,7 +3899,7 @@
     "source": "contents"
    }
   ],
-  "fp:3d8e025b8c01": [
+  "mm:20792": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, worker): \"is here, fighting Elemmire\"",
     "kind": "orc",
@@ -3949,7 +3949,7 @@
     "source": "contents"
    }
   ],
-  "fp:3e42a21536db": [
+  "mm:96481": [
    {
     "evidence": "the room's name \"Soot-filled Smithy\"",
     "kind": "civilian",
@@ -4043,7 +4043,7 @@
     "source": "contents"
    }
   ],
-  "fp:400353ec0a56": [
+  "mm:110654": [
    {
     "kind": "bear",
     "line": "A brown bear is sleeping here.",
@@ -4083,7 +4083,7 @@
     "source": "contents"
    }
   ],
-  "fp:411a316c79d2": [
+  "mm:18849": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -4093,7 +4093,7 @@
     "source": "contents"
    }
   ],
-  "fp:418a2c5a516a": [
+  "mm:96849": [
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -4103,7 +4103,7 @@
     "source": "contents"
    }
   ],
-  "fp:4240ca408201": [
+  "mm:112324": [
    {
     "kind": "snake",
     "line": "A water moccasin slithers out of sight just below the surface of the water.",
@@ -4261,7 +4261,7 @@
     "source": "contents"
    }
   ],
-  "fp:e31857810923": [
+  "mm:752": [
    {
     "kind": "lizard",
     "line": "A hungry-looking giant lizard is slithering towards you.",
@@ -4327,7 +4327,7 @@
     "source": "contents"
    }
   ],
-  "fp:462aafbb018a": [
+  "mm:116164": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4367,7 +4367,7 @@
     "source": "contents"
    }
   ],
-  "fp:473aa8c8e83e": [
+  "mm:2735": [
    {
     "kind": "songbird",
     "line": "A sparrow is flapping around on the ground.",
@@ -4395,7 +4395,7 @@
     "source": "contents"
    }
   ],
-  "fp:48ac621d0ebf": [
+  "mm:20793": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
     "kind": "orc",
@@ -4465,7 +4465,7 @@
     "source": "contents"
    }
   ],
-  "fp:497c5f617518": [
+  "mm:97255": [
    {
     "kind": "bear",
     "line": "A big cavebear is padding around here.",
@@ -4523,7 +4523,7 @@
     "source": "contents"
    }
   ],
-  "fp:4a28f71de03c": [
+  "mm:115200": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4533,7 +4533,7 @@
     "source": "contents"
    }
   ],
-  "fp:4a6e95fd9bb1": [
+  "mm:15001": [
    {
     "kind": "wraith",
     "line": "A shadowy haunt floats here, oblivious to your presence.",
@@ -4543,7 +4543,7 @@
     "source": "contents"
    }
   ],
-  "fp:4acd7a8912a7": [
+  "mm:119836": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4619,7 +4619,7 @@
     "source": "contents"
    }
   ],
-  "fp:4c40ca1de564": [
+  "mm:3244": [
    {
     "kind": "bird",
     "line": "A sharp-eyed hawk is here stalking some prey.",
@@ -4687,7 +4687,7 @@
     "source": "contents"
    }
   ],
-  "fp:4d6a3c099a97": [
+  "mm:18074": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4697,7 +4697,7 @@
     "source": "contents"
    }
   ],
-  "fp:4d77dbf08787": [
+  "mm:113536": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4707,7 +4707,7 @@
     "source": "contents"
    }
   ],
-  "fp:4db45060c4c1": [
+  "mm:101459": [
    {
     "kind": "snake",
     "line": "A black snake, with red markings, is lying here.",
@@ -4717,7 +4717,7 @@
     "source": "contents"
    }
   ],
-  "fp:4e8f6f3d2405": [
+  "mm:102656": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -4745,7 +4745,7 @@
     "source": "contents"
    }
   ],
-  "fp:4ee2e96f8984": [
+  "mm:13": [
    {
     "kind": "dwarf",
     "line": "A dwarf stands here crafting children's toys.",
@@ -4827,7 +4827,7 @@
     "source": "contents"
    }
   ],
-  "fp:4f9bda299237": [
+  "mm:119744": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -4893,7 +4893,7 @@
     "source": "contents"
    }
   ],
-  "fp:50c3f8833873": [
+  "mm:9199": [
    {
     "kind": "orc",
     "line": "An orc sentry is here on patrol.",
@@ -5007,7 +5007,7 @@
     "source": "contents"
    }
   ],
-  "fp:546e5ccfb88c": [
+  "mm:120164": [
    {
     "kind": "undergrowth",
     "line": "An ancient fungus smothers the boulders.",
@@ -5017,7 +5017,7 @@
     "source": "contents"
    }
   ],
-  "fp:5485428d706b": [
+  "mm:120057": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"A great, dark spider advances\"",
     "kind": "spider",
@@ -5045,7 +5045,7 @@
     "source": "reading"
    }
   ],
-  "fp:5509333237ea": [
+  "mm:7261": [
    {
     "kind": "troll",
     "line": "A huge stone troll looms overhead, ready to crush your body.",
@@ -5099,7 +5099,7 @@
     "source": "contents"
    }
   ],
-  "fp:55afd865b0b7": [
+  "mm:786": [
    {
     "kind": "undergrowth",
     "line": "A giant, strange looking green fungus is here, ready to devour you in seconds",
@@ -5127,7 +5127,7 @@
     "source": "contents"
    }
   ],
-  "fp:55dbf8949e57": [
+  "mm:119462": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5173,7 +5173,7 @@
     "source": "contents"
    }
   ],
-  "fp:561fd9cb014a": [
+  "mm:15008": [
    {
     "kind": "songbird",
     "line": "A robin is here, carrying small pieces of wood to its nest.",
@@ -5193,7 +5193,7 @@
     "source": "contents"
    }
   ],
-  "fp:578881b4363e": [
+  "mm:13165": [
    {
     "kind": "pony",
     "line": "A strong and agile dales-pony is standing here.",
@@ -5213,7 +5213,7 @@
     "source": "contents"
    }
   ],
-  "fp:588a536db7cf": [
+  "mm:600": [
    {
     "kind": "rootmass",
     "line": "Some thick writhing vines whip all around you.",
@@ -5231,7 +5231,7 @@
     "source": "contents"
    }
   ],
-  "fp:5893cd136719": [
+  "mm:119745": [
    {
     "kind": "horse",
     "line": "A large warhorse is standing here, clad in mail.",
@@ -5249,7 +5249,7 @@
     "source": "contents"
    }
   ],
-  "fp:58a1d3df66e9": [
+  "mm:2176": [
    {
     "kind": "hobbit",
     "line": "A hobbit is here walking around.",
@@ -5259,7 +5259,7 @@
     "source": "contents"
    }
   ],
-  "fp:58be3d26012b": [
+  "mm:114375": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5327,7 +5327,7 @@
     "source": "contents"
    }
   ],
-  "fp:592e2e5421c5": [
+  "mm:115896": [
    {
     "kind": "undergrowth",
     "line": "An ancient fungus smothers the boulders.",
@@ -5403,7 +5403,7 @@
     "source": "contents"
    }
   ],
-  "fp:598797731b86": [
+  "mm:60832": [
    {
     "kind": "dwarf",
     "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
@@ -5439,7 +5439,7 @@
     "source": "contents"
    }
   ],
-  "fp:59a5e6c58550": [
+  "mm:114377": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5515,7 +5515,7 @@
     "source": "contents"
    }
   ],
-  "fp:5c035317e94d": [
+  "mm:102798": [
    {
     "kind": "wraith",
     "line": "The wraith form of an Angmarian patrol-leader is looking for enemies here.",
@@ -5533,7 +5533,7 @@
     "source": "line"
    }
   ],
-  "fp:5c6080027376": [
+  "mm:17159": [
    {
     "kind": "beast",
     "line": "A crooked, long-armed creature glares around.",
@@ -5543,7 +5543,7 @@
     "source": "line"
    }
   ],
-  "fp:5cb53098208b": [
+  "mm:119422": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5599,7 +5599,7 @@
     "source": "contents"
    }
   ],
-  "fp:5dddd590a96d": [
+  "mm:119394": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5609,7 +5609,7 @@
     "source": "contents"
    }
   ],
-  "fp:5de611efb4b7": [
+  "mm:8022": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -5693,7 +5693,7 @@
     "source": "contents"
    }
   ],
-  "fp:5ee5294a6d32": [
+  "mm:119852": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5703,7 +5703,7 @@
     "source": "contents"
    }
   ],
-  "fp:5efb4aa95036": [
+  "mm:102663": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5723,7 +5723,7 @@
     "source": "contents"
    }
   ],
-  "fp:5fe414d3992a": [
+  "mm:102786": [
    {
     "kind": "wraith",
     "line": "The wraith form of an Angmarian patrol-leader is looking for enemies here.",
@@ -5767,7 +5767,7 @@
     "source": "contents"
    }
   ],
-  "fp:60368d7c75b2": [
+  "mm:112314": [
    {
     "kind": "troll",
     "line": "An old, strong cave troll is standing here.",
@@ -5849,7 +5849,7 @@
     "source": "contents"
    }
   ],
-  "fp:61e4e82f2511": [
+  "mm:108549": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5859,7 +5859,7 @@
     "source": "contents"
    }
   ],
-  "fp:61ff775f50d6": [
+  "mm:8071": [
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -5909,7 +5909,7 @@
     "source": "contents"
    }
   ],
-  "fp:6370b18f128b": [
+  "mm:98065": [
    {
     "kind": "bat",
     "line": "A fierce bat is here, lusting for your blood.",
@@ -5927,7 +5927,7 @@
     "source": "contents"
    }
   ],
-  "fp:639e5adc2732": [
+  "mm:18070": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -5975,7 +5975,7 @@
     "source": "contents"
    }
   ],
-  "fp:640c00c157f3": [
+  "mm:18860": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -5993,7 +5993,7 @@
     "source": "contents"
    }
   ],
-  "fp:641585316394": [
+  "mm:116465": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6003,7 +6003,7 @@
     "source": "contents"
    }
   ],
-  "fp:64818435f690": [
+  "mm:116183": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6013,7 +6013,7 @@
     "source": "contents"
    }
   ],
-  "fp:64b689d048a2": [
+  "mm:9709": [
    {
     "kind": "insect",
     "line": "A thumb-long bee buzzes loudly as it flutters among the flowers.",
@@ -6033,7 +6033,7 @@
     "source": "contents"
    }
   ],
-  "fp:655d0766baaa": [
+  "mm:119720": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6081,7 +6081,7 @@
     "source": "contents"
    }
   ],
-  "fp:65b359130570": [
+  "mm:11605": [
    {
     "kind": "crawler",
     "line": "A large cockroach is crawling on the ground.",
@@ -6091,7 +6091,7 @@
     "source": "line"
    }
   ],
-  "fp:65bbfd9ef980": [
+  "mm:119350": [
    {
     "kind": "sheep",
     "line": "A mountain ibex is jumping from rock to rock.",
@@ -6119,7 +6119,7 @@
     "source": "contents"
    }
   ],
-  "fp:65f598592e9b": [
+  "mm:17810": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -6165,7 +6165,7 @@
     "source": "contents"
    }
   ],
-  "fp:663ba2056023": [
+  "mm:112298": [
    {
     "kind": "troll",
     "line": "A large cave troll is here, staying close to his mother.",
@@ -6241,7 +6241,7 @@
     "source": "contents"
    }
   ],
-  "fp:67542fa90a2c": [
+  "mm:37821": [
    {
     "kind": "orc",
     "line": "A dark orc crouches quietly, staring into the distance.",
@@ -6301,7 +6301,7 @@
     "source": "contents"
    }
   ],
-  "fp:6ac3a62a34b3": [
+  "mm:102852": [
    {
     "kind": "dwarf",
     "line": "Kibgil the Dwarf, wielding an engraved broadsword, is standing here.",
@@ -6353,7 +6353,7 @@
     "source": "line"
    }
   ],
-  "fp:6add1eae0e59": [
+  "mm:96433": [
    {
     "kind": "fish",
     "line": "A large pale fish with bulbous eyes is swimming here.",
@@ -6391,7 +6391,7 @@
     "source": "contents"
    }
   ],
-  "fp:6b4c23e55a02": [
+  "mm:111021": [
    {
     "kind": "insect",
     "line": "A colourful butterfly is fluttering around here.",
@@ -6449,7 +6449,7 @@
     "source": "contents"
    }
   ],
-  "fp:6ca780115675": [
+  "mm:119845": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6459,7 +6459,7 @@
     "source": "contents"
    }
   ],
-  "fp:6cd067a8f117": [
+  "mm:18151": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -6479,7 +6479,7 @@
     "source": "contents"
    }
   ],
-  "fp:6d76e29f6f94": [
+  "mm:119963": [
    {
     "kind": "brigand",
     "line": "A malicious thug is here, threatening you.",
@@ -6553,7 +6553,7 @@
     "source": "contents"
    }
   ],
-  "fp:6ee04cd3e5ce": [
+  "mm:8074": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6599,7 +6599,7 @@
     "source": "contents"
    }
   ],
-  "fp:6f515430b98a": [
+  "mm:2389": [
    {
     "kind": "cattle",
     "line": "A brown cow is here, contemplating a higher reality whilst chewing slowly.",
@@ -6665,7 +6665,7 @@
     "source": "contents"
    }
   ],
-  "fp:704396655cc2": [
+  "mm:96769": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"long slender eel glides\"",
     "kind": "fish",
@@ -6675,7 +6675,7 @@
     "source": "reading"
    }
   ],
-  "fp:706d0fd56edc": [
+  "mm:17952": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6685,7 +6685,7 @@
     "source": "contents"
    }
   ],
-  "fp:7074a690db29": [
+  "mm:120080": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -6695,7 +6695,7 @@
     "source": "contents"
    }
   ],
-  "fp:707814c86b9b": [
+  "mm:3212": [
    {
     "kind": "elf",
     "line": "Aramarth the Sinda, wielding a sharp thorn, is here, riding a pack horse.",
@@ -6739,7 +6739,7 @@
     "source": "contents"
    }
   ],
-  "fp:71abab076e06": [
+  "mm:119366": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6797,7 +6797,7 @@
     "source": "contents"
    }
   ],
-  "fp:7331e70acf7f": [
+  "mm:20788": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, worker): \"is here, fighting Elemmire\"",
     "kind": "orc",
@@ -6845,7 +6845,7 @@
     "source": "name"
    }
   ],
-  "fp:73df117f8639": [
+  "mm:748": [
    {
     "kind": "wraith",
     "line": "A spirit floats towards you and howls with an evil laughter.",
@@ -6855,7 +6855,7 @@
     "source": "contents"
    }
   ],
-  "fp:73e5fde12f23": [
+  "mm:13174": [
    {
     "kind": "dwarf",
     "line": "A dwarven female is here walking around.",
@@ -6865,7 +6865,7 @@
     "source": "contents"
    }
   ],
-  "fp:74708c6a67af": [
+  "mm:18160": [
    {
     "kind": "undergrowth",
     "line": "A giant, strange looking green fungus is here, ready to devour you in seconds.",
@@ -6875,7 +6875,7 @@
     "source": "contents"
    }
   ],
-  "fp:74d2b14c3265": [
+  "mm:119723": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -6921,7 +6921,7 @@
     "source": "contents"
    }
   ],
-  "fp:75d38f83ff28": [
+  "mm:20786": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
     "kind": "orc",
@@ -6957,7 +6957,7 @@
     "source": "contents"
    }
   ],
-  "fp:761129bc86f6": [
+  "mm:2532": [
    {
     "kind": "hobbit",
     "line": "A hobbit farmer is here, thinking about seeds and vegetables.",
@@ -6967,7 +6967,7 @@
     "source": "contents"
    }
   ],
-  "fp:768d0bdf0240": [
+  "mm:3211": [
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -7051,7 +7051,7 @@
     "source": "contents"
    }
   ],
-  "fp:77cf3d350812": [
+  "mm:119841": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7109,7 +7109,7 @@
     "source": "contents"
    }
   ],
-  "fp:79b648a649e3": [
+  "mm:119479": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7119,7 +7119,7 @@
     "source": "contents"
    }
   ],
-  "fp:7aadcb5a49a4": [
+  "mm:119961": [
    {
     "kind": "elf",
     "line": "An Elven maiden is here, tidying up the room.",
@@ -7129,7 +7129,7 @@
     "source": "line"
    }
   ],
-  "fp:7ab88eeaa684": [
+  "mm:117491": [
    {
     "kind": "pig",
     "line": "A pig is here, covered in mud.",
@@ -7147,7 +7147,7 @@
     "source": "contents"
    }
   ],
-  "fp:7b6536c1e049": [
+  "mm:119764": [
    {
     "kind": "elf",
     "line": "A Noldorin elf is here, guarding the line of Feanor.",
@@ -7167,7 +7167,7 @@
     "source": "contents"
    }
   ],
-  "fp:7bfdc4a773a3": [
+  "mm:105919": [
    {
     "kind": "construct",
     "line": "A huge statue made of stone suddenly turns to life.",
@@ -7177,7 +7177,7 @@
     "source": "contents"
    }
   ],
-  "fp:7c3fa32487a9": [
+  "mm:17201": [
    {
     "kind": "elf",
     "line": "An elf of the Galadhrim is walking around here.",
@@ -7195,7 +7195,7 @@
     "source": "contents"
    }
   ],
-  "fp:7cc32e0fe505": [
+  "mm:38111": [
    {
     "kind": "orc",
     "line": "A gaunt, filthy orc is here, looking around him with insane eyes.",
@@ -7297,7 +7297,7 @@
     "source": "contents"
    }
   ],
-  "fp:7f8bc5389a83": [
+  "mm:119959": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -7345,7 +7345,7 @@
     "source": "contents"
    }
   ],
-  "fp:801064d88ebb": [
+  "mm:101438": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7355,7 +7355,7 @@
     "source": "contents"
    }
   ],
-  "fp:8097f50bff74": [
+  "mm:119729": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7415,7 +7415,7 @@
     "source": "contents"
    }
   ],
-  "fp:81a31e0fbde6": [
+  "mm:16256": [
    {
     "kind": "elf",
     "line": "Calarion the Elf, wielding a broadsword, is standing here.",
@@ -7433,7 +7433,7 @@
     "source": "contents"
    }
   ],
-  "fp:81d1a97ff323": [
+  "mm:119384": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7463,7 +7463,7 @@
     "source": "contents"
    }
   ],
-  "fp:8225d95c5f41": [
+  "mm:12": [
    {
     "kind": "civilian",
     "line": "A cobbler is here mending a pair of sandals.",
@@ -7473,7 +7473,7 @@
     "source": "contents"
    }
   ],
-  "fp:825b30de0513": [
+  "mm:38197": [
    {
     "kind": "troll",
     "line": "The ugly troll mother is roaming the cave, taking care of her loved ones.",
@@ -7499,7 +7499,7 @@
     "source": "line"
    }
   ],
-  "fp:827c546ec473": [
+  "mm:96181": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -7529,7 +7529,7 @@
     "source": "contents"
    }
   ],
-  "fp:82f8ad5a8fe1": [
+  "mm:113419": [
    {
     "kind": "waterfowl",
     "line": "A plate of roast duck and seasoned vegetables is here.",
@@ -7539,7 +7539,7 @@
     "source": "line"
    }
   ],
-  "fp:834fa5ea1f5d": [
+  "mm:98604": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -7567,7 +7567,7 @@
     "source": "line"
    }
   ],
-  "fp:840e4e0ba537": [
+  "mm:19823": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7587,7 +7587,7 @@
     "source": "contents"
    }
   ],
-  "fp:8475f8f60de9": [
+  "mm:119755": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7679,7 +7679,7 @@
     "source": "contents"
    }
   ],
-  "fp:85a62ffa5678": [
+  "mm:119446": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -7767,7 +7767,7 @@
     "source": "contents"
    }
   ],
-  "fp:87622ac682e2": [
+  "mm:18851": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7777,7 +7777,7 @@
     "source": "contents"
    }
   ],
-  "fp:8808a4a1891c": [
+  "mm:9710": [
    {
     "kind": "insect",
     "line": "An angry bee is working on a honeycomb here.",
@@ -7857,7 +7857,7 @@
     "source": "reading"
    }
   ],
-  "fp:88d1c215e518": [
+  "mm:1390": [
    {
     "kind": "pony",
     "line": "A domesticated pony, beast of burden to many, stands here.",
@@ -7875,7 +7875,7 @@
     "source": "contents"
    }
   ],
-  "fp:88ed8cfa6888": [
+  "mm:17158": [
    {
     "kind": "fish",
     "line": "An albino fish is swimming here, looking for some food.",
@@ -7885,7 +7885,7 @@
     "source": "contents"
    }
   ],
-  "fp:88fe33f9d5dd": [
+  "mm:17653": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -7903,7 +7903,7 @@
     "source": "contents"
    }
   ],
-  "fp:89588e396f29": [
+  "mm:119727": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -7913,7 +7913,7 @@
     "source": "contents"
    }
   ],
-  "fp:899acd519509": [
+  "mm:14860": [
    {
     "kind": "snake",
     "line": "A diamondback rattlesnake is coiled here, ready to strike.",
@@ -7959,7 +7959,7 @@
     "source": "contents"
    }
   ],
-  "fp:8bd2505b5c49": [
+  "mm:3776": [
    {
     "kind": "dunlending",
     "line": "A Rhudaurian guard is here, patrolling the Castle.",
@@ -7969,7 +7969,7 @@
     "source": "contents"
    }
   ],
-  "fp:8bd96b44e114": [
+  "mm:119960": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -7997,7 +7997,7 @@
     "source": "contents"
    }
   ],
-  "fp:8be286f2adbf": [
+  "mm:3221": [
    {
     "kind": "plant",
     "line": "A menacing looking tree is here, just waiting for a lost wanderer.",
@@ -8033,7 +8033,7 @@
     "source": "contents"
    }
   ],
-  "fp:8c52a8196135": [
+  "mm:117716": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -8053,7 +8053,7 @@
     "source": "contents"
    }
   ],
-  "fp:8c6de1bd4fe9": [
+  "mm:17814": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -8101,7 +8101,7 @@
     "source": "contents"
    }
   ],
-  "fp:8d9be40e98c0": [
+  "mm:112294": [
    {
     "kind": "troll",
     "line": "A powerful young troll stares at you.",
@@ -8131,7 +8131,7 @@
     "source": "contents"
    }
   ],
-  "fp:8e7b3303d013": [
+  "mm:1483": [
    {
     "kind": "man",
     "line": "A peaceful farmer is here, whistling merrily.",
@@ -8151,7 +8151,7 @@
     "source": "contents"
    }
   ],
-  "fp:8f3e4c5831a4": [
+  "mm:599": [
    {
     "kind": "wraith",
     "line": "A dark intangible shadow turns to face you.",
@@ -8207,7 +8207,7 @@
     "source": "line"
    }
   ],
-  "fp:8fbe1fb4c822": [
+  "mm:38248": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, guard): \"A large cave troll sniffs the air\"",
     "kind": "troll",
@@ -8259,7 +8259,7 @@
     "source": "contents"
    }
   ],
-  "fp:90b478e28158": [
+  "mm:16177": [
    {
     "kind": "wraith",
     "line": "A moaning ghost advances towards you, shimmering with a pale light.",
@@ -8289,7 +8289,7 @@
     "source": "contents"
    }
   ],
-  "fp:91305b2ef01c": [
+  "mm:102662": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -8329,7 +8329,7 @@
     "source": "line"
    }
   ],
-  "fp:91c1b316a068": [
+  "mm:119367": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -8375,7 +8375,7 @@
     "source": "contents"
    }
   ],
-  "fp:9271ac69bea1": [
+  "mm:17880": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"hairy black spider wraps up\"",
     "kind": "spider",
@@ -8385,7 +8385,7 @@
     "source": "reading"
    }
   ],
-  "fp:929a730f8aa2": [
+  "mm:37097": [
    {
     "kind": "",
     "line": "A weary slave who has lost all hope sits here staring into space.",
@@ -8395,7 +8395,7 @@
     "source": "contents"
    }
   ],
-  "fp:92b2e7901493": [
+  "mm:19": [
    {
     "kind": "dwarf",
     "line": "Ginnar the weaponsmith stands here pounding out a sword.",
@@ -8405,7 +8405,7 @@
     "source": "contents"
    }
   ],
-  "fp:9326efd53f83": [
+  "mm:103030": [
    {
     "kind": "hobbit",
     "line": "A hobbit is here walking around.",
@@ -8461,7 +8461,7 @@
     "source": "contents"
    }
   ],
-  "fp:94925ccf42e2": [
+  "mm:112288": [
    {
     "kind": "troll",
     "line": "A powerful young troll stares at you.",
@@ -8491,7 +8491,7 @@
     "source": "contents"
    }
   ],
-  "fp:954204734449": [
+  "mm:17474": [
    {
     "evidence": "the room's reading (life.mobs_seen, mount): \"A horse of the Rohirrim\"",
     "kind": "horse",
@@ -8511,7 +8511,7 @@
     "source": "contents"
    }
   ],
-  "fp:9570ec70498c": [
+  "mm:112237": [
    {
     "kind": "orc",
     "line": "An elite Durbuk-hai guard is standing here, armed with spear and shield.",
@@ -8613,7 +8613,7 @@
     "source": "contents"
    }
   ],
-  "fp:96ae34e10c00": [
+  "mm:116027": [
    {
     "kind": "lizard",
     "line": "An albino salamander is here, perched on some rocks.",
@@ -8697,7 +8697,7 @@
     "source": "contents"
    }
   ],
-  "fp:9883b0d7b36b": [
+  "mm:113474": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -8717,7 +8717,7 @@
     "source": "line"
    }
   ],
-  "fp:98c23a2725ca": [
+  "mm:17870": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -8773,7 +8773,7 @@
     "source": "contents"
    }
   ],
-  "fp:9a0ed58bbf1c": [
+  "mm:17713": [
    {
     "kind": "hobbit",
     "line": "A Bounder is here, patrolling the Shire and watching for evil.",
@@ -8833,7 +8833,7 @@
     "source": "contents"
    }
   ],
-  "fp:9c5ca803d132": [
+  "mm:113423": [
    {
     "kind": "waterfowl",
     "line": "A plate of roast duck and seasoned vegetables is here.",
@@ -8843,7 +8843,7 @@
     "source": "line"
    }
   ],
-  "fp:9c754dc1ac19": [
+  "mm:113335": [
    {
     "kind": "dog",
     "line": "A small, loyal beagle is here, eager to please.",
@@ -8863,7 +8863,7 @@
     "source": "contents"
    }
   ],
-  "fp:9cde8b6e2b50": [
+  "mm:18069": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -8873,7 +8873,7 @@
     "source": "contents"
    }
   ],
-  "fp:9d58611a34b5": [
+  "mm:15000": [
    {
     "kind": "construct",
     "line": "A huge statue made of stone suddenly turns to life.",
@@ -8883,7 +8883,7 @@
     "source": "contents"
    }
   ],
-  "fp:9d78fb876448": [
+  "mm:120091": [
    {
     "kind": "bat",
     "line": "A large bat is here, hanging in the darkness.",
@@ -8901,7 +8901,7 @@
     "source": "contents"
    }
   ],
-  "fp:9d95194c331d": [
+  "mm:107233": [
    {
     "kind": "crow",
     "line": "A black raven flies in the sky searching for flesh to prey upon.",
@@ -8987,7 +8987,7 @@
     "source": "contents"
    }
   ],
-  "fp:9fed4e5068bd": [
+  "mm:17847": [
    {
     "evidence": "the map's MOB mark \"Wight Lord\"",
     "kind": "undead",
@@ -9027,7 +9027,7 @@
     "source": "contents"
    }
   ],
-  "fp:a0262bd7a09e": [
+  "mm:16176": [
    {
     "kind": "troll",
     "line": "An old, strong cave troll is standing here.",
@@ -9075,7 +9075,7 @@
     "source": "contents"
    }
   ],
-  "fp:a1e53707eb56": [
+  "mm:60814": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"Frozen trolls, orcs,\"",
     "kind": "orc",
@@ -9095,7 +9095,7 @@
     "source": "line"
    }
   ],
-  "fp:a2069413f461": [
+  "mm:12859": [
    {
     "kind": "dunlending",
     "line": "A swarthy Dunlending warrior is here, guarding his village against intruders.",
@@ -9105,7 +9105,7 @@
     "source": "contents"
    }
   ],
-  "fp:a21d1a312f7e": [
+  "mm:102651": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -9135,7 +9135,7 @@
     "source": "contents"
    }
   ],
-  "fp:a27ac977c94d": [
+  "mm:13185": [
    {
     "evidence": "the room's reading (life.mobs_seen, worker): \"carrying armfulls of rock and ore\"",
     "kind": "dwarf",
@@ -9207,7 +9207,7 @@
     "source": "contents"
    }
   ],
-  "fp:a42ef1396951": [
+  "mm:4": [
    {
     "kind": "civilian",
     "line": "A long-bearded weaver is busily making cloth.",
@@ -9217,7 +9217,7 @@
     "source": "contents"
    }
   ],
-  "fp:a437ed78200c": [
+  "mm:10345": [
    {
     "kind": "smallbeast",
     "line": "A badger is here, exploring for food.",
@@ -9245,7 +9245,7 @@
     "source": "contents"
    }
   ],
-  "fp:a48508c3587e": [
+  "mm:102808": [
    {
     "evidence": "the room's name \"Guard House\"",
     "kind": "soldier",
@@ -9265,7 +9265,7 @@
     "source": "contents"
    }
   ],
-  "fp:a4acf387f558": [
+  "mm:18071": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -9285,7 +9285,7 @@
     "source": "contents"
    }
   ],
-  "fp:a501ce8b666d": [
+  "mm:16258": [
    {
     "kind": "half-elf",
     "line": "Dan the Half-Elf, wielding a bejewelled oak staff, is standing here.",
@@ -9303,7 +9303,7 @@
     "source": "contents"
    }
   ],
-  "fp:a5ef13ecf576": [
+  "mm:103031": [
    {
     "kind": "pony",
     "line": "A stocky mountain mule is here, waiting to serve.",
@@ -9323,7 +9323,7 @@
     "source": "contents"
    }
   ],
-  "fp:a657e7935861": [
+  "mm:101435": [
    {
     "kind": "elf",
     "line": "An Elven steward stands here, watching over the household.",
@@ -9333,7 +9333,7 @@
     "source": "contents"
    }
   ],
-  "fp:a67643176899": [
+  "mm:20794": [
    {
     "kind": "elf",
     "line": "Elemmire the Elf, wielding a double edged eket, is standing here.",
@@ -9343,7 +9343,7 @@
     "source": "line"
    }
   ],
-  "fp:a6af08cf972b": [
+  "mm:113521": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -9363,7 +9363,7 @@
     "source": "contents"
    }
   ],
-  "fp:a710d5ccc542": [
+  "mm:119732": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -9399,7 +9399,7 @@
     "source": "contents"
    }
   ],
-  "fp:a7a5b8fa3d62": [
+  "mm:113314": [
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -9419,7 +9419,7 @@
     "source": "line"
    }
   ],
-  "fp:a7bb7236ab6f": [
+  "mm:97415": [
    {
     "kind": "dwarf",
     "line": "A dwarven smithy stands here surveying his latest works.",
@@ -9495,7 +9495,7 @@
     "source": "contents"
    }
   ],
-  "fp:a9e7b872fe06": [
+  "mm:120093": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -9567,7 +9567,7 @@
     "source": "line"
    }
   ],
-  "fp:aa7ae1174f8c": [
+  "mm:17157": [
    {
     "kind": "fish",
     "line": "A large pale fish with bulbous eyes is swimming here.",
@@ -9577,7 +9577,7 @@
     "source": "line"
    }
   ],
-  "fp:aa8d1e5c4e0e": [
+  "mm:120132": [
    {
     "kind": "bat",
     "line": "A large bat is here, hanging in the darkness.",
@@ -9625,7 +9625,7 @@
     "source": "contents"
    }
   ],
-  "fp:aadd661b464a": [
+  "mm:119444": [
    {
     "kind": "elf",
     "line": "An Elven steward stands here, watching over the household.",
@@ -9681,7 +9681,7 @@
     "source": "contents"
    }
   ],
-  "fp:abb87f974ad4": [
+  "mm:110034": [
    {
     "kind": "bird",
     "line": "A cute young hawk is standing here.",
@@ -9701,7 +9701,7 @@
     "source": "contents"
    }
   ],
-  "fp:ac0f39dffde7": [
+  "mm:38198": [
    {
     "evidence": "the room's name \"Trolls' Storage Cave\"",
     "kind": "troll",
@@ -9711,7 +9711,7 @@
     "source": "name"
    }
   ],
-  "fp:ac12809a3281": [
+  "mm:120055": [
    {
     "evidence": "the room's name \"Lair of the Spiders\"",
     "kind": "spider",
@@ -9757,7 +9757,7 @@
     "source": "contents"
    }
   ],
-  "fp:ad444b4c1e17": [
+  "mm:119401": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -9787,7 +9787,7 @@
     "source": "contents"
    }
   ],
-  "fp:adf106d4a2a5": [
+  "mm:60822": [
    {
     "kind": "crawler",
     "line": "A giant slug is here, oozing around.",
@@ -9797,7 +9797,7 @@
     "source": "contents"
    }
   ],
-  "fp:ae2ee3cfba54": [
+  "mm:119965": [
    {
     "kind": "brigand",
     "line": "A powerful looking bandit, commanding and menacing, stands here.",
@@ -9835,7 +9835,7 @@
     "source": "contents"
    }
   ],
-  "fp:af0f901e3452": [
+  "mm:119728": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -9845,7 +9845,7 @@
     "source": "line"
    }
   ],
-  "fp:af7132e819c8": [
+  "mm:16354": [
    {
     "kind": "spider",
     "line": "A huge, poisonous spider is here.",
@@ -9855,7 +9855,7 @@
     "source": "contents"
    }
   ],
-  "fp:af9aa46d1e73": [
+  "mm:120038": [
    {
     "evidence": "the room's name \"Webbed Passageway\"",
     "kind": "spider",
@@ -9929,7 +9929,7 @@
     "source": "contents"
    }
   ],
-  "fp:b05060da5284": [
+  "mm:21947": [
    {
     "kind": "insect",
     "line": "A drone bee flies around here, angrily buzzing.",
@@ -10011,7 +10011,7 @@
     "source": "contents"
    }
   ],
-  "fp:b0bb53971387": [
+  "mm:103425": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10031,7 +10031,7 @@
     "source": "contents"
    }
   ],
-  "fp:b14e857ba4f0": [
+  "mm:17925": [
    {
     "kind": "man",
     "line": "A woman is here, looking for someone to chat with.",
@@ -10041,7 +10041,7 @@
     "source": "contents"
    }
   ],
-  "fp:b1753a934845": [
+  "mm:3": [
    {
     "kind": "dwarf",
     "line": "A dwarf is here processing wool.",
@@ -10061,7 +10061,7 @@
     "source": "line"
    }
   ],
-  "fp:b1f96eae17a5": [
+  "mm:119365": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10157,7 +10157,7 @@
     "source": "line"
    }
   ],
-  "fp:b39e26e044d1": [
+  "mm:113779": [
    {
     "kind": "undergrowth",
     "line": "An ancient fungus smothers the boulders.",
@@ -10177,7 +10177,7 @@
     "source": "contents"
    }
   ],
-  "fp:b3a1183b891a": [
+  "mm:122734": [
    {
     "kind": "wraith",
     "line": "A spirit floats towards you and howls with an evil laughter.",
@@ -10197,7 +10197,7 @@
     "source": "contents"
    }
   ],
-  "fp:b3c692f5f593": [
+  "mm:22105": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
     "kind": "orc",
@@ -10253,7 +10253,7 @@
     "source": "contents"
    }
   ],
-  "fp:b50a7d30239d": [
+  "mm:116554": [
    {
     "kind": "fish",
     "line": "A fierce-looking eel lurks in the darkness.",
@@ -10343,7 +10343,7 @@
     "source": "contents"
    }
   ],
-  "fp:b6a1c9f919fd": [
+  "mm:116488": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10417,7 +10417,7 @@
     "source": "contents"
    }
   ],
-  "fp:b72c9d906ecd": [
+  "mm:119419": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10427,7 +10427,7 @@
     "source": "contents"
    }
   ],
-  "fp:b735ba9e6590": [
+  "mm:120171": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10447,7 +10447,7 @@
     "source": "contents"
    }
   ],
-  "fp:b77211622f67": [
+  "mm:17889": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10467,7 +10467,7 @@
     "source": "contents"
    }
   ],
-  "fp:b7fb6e1610e7": [
+  "mm:1695": [
    {
     "kind": "elf",
     "line": "The elven lieutenant is here looking for any sign of trouble.",
@@ -10551,7 +10551,7 @@
     "source": "contents"
    }
   ],
-  "fp:b8d89ab8d7ff": [
+  "mm:120153": [
    {
     "kind": "dwarf",
     "line": "A dwarven miner is here, digging the hard rock with his pick.",
@@ -10561,7 +10561,7 @@
     "source": "contents"
    }
   ],
-  "fp:b8ebc005eef1": [
+  "mm:9712": [
    {
     "kind": "bear",
     "line": "A bear is here, covered with coarse black fur.",
@@ -10597,7 +10597,7 @@
     "source": "contents"
    }
   ],
-  "fp:b962271decb5": [
+  "mm:18913": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -10677,7 +10677,7 @@
     "source": "contents"
    }
   ],
-  "fp:baf92a95c597": [
+  "mm:60826": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A giant slug is here, fighting\"",
     "kind": "crawler",
@@ -10687,7 +10687,7 @@
     "source": "reading"
    }
   ],
-  "fp:bb0bab544a75": [
+  "mm:3767": [
    {
     "kind": "",
     "line": "Rubb Grumm is standing here, watching you carefully as you enter.",
@@ -10697,7 +10697,7 @@
     "source": "contents"
    }
   ],
-  "fp:bb43b6adcede": [
+  "mm:119888": [
    {
     "kind": "lizard",
     "line": "A giant, thickly scaled lizard is here.",
@@ -10723,7 +10723,7 @@
     "source": "contents"
    }
   ],
-  "fp:bb95bca377da": [
+  "mm:60233": [
    {
     "kind": "dwarf",
     "line": "Khelak the Dwarf, wielding a mighty dwarven axe, is standing here.",
@@ -10741,7 +10741,7 @@
     "source": "line"
    }
   ],
-  "fp:bbb4ec1d53ca": [
+  "mm:2459": [
    {
     "kind": "hobbit",
     "line": "A busy hobbit female is here worrying about the home labours.",
@@ -10761,7 +10761,7 @@
     "source": "contents"
    }
   ],
-  "fp:bbef63ca1e2f": [
+  "mm:119842": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10791,7 +10791,7 @@
     "source": "contents"
    }
   ],
-  "fp:bc728ad45815": [
+  "mm:60820": [
    {
     "kind": "dwarf",
     "line": "Ambaal the Dwarf, wielding an ornate, steel-shafted warhammer, is standing here.",
@@ -10809,7 +10809,7 @@
     "source": "line"
    }
   ],
-  "fp:bc94434ee766": [
+  "mm:119421": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10819,7 +10819,7 @@
     "source": "contents"
    }
   ],
-  "fp:bc9fa2fd5d5c": [
+  "mm:114171": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"saliva frothing from its jaws\"",
     "kind": "bear",
@@ -10897,7 +10897,7 @@
     "source": "line"
    }
   ],
-  "fp:be8b0c0af917": [
+  "mm:119956": [
    {
     "evidence": "the room's reading (life.mobs_seen, monster): \"An ancient she-troll awaits her\"",
     "kind": "troll",
@@ -10907,7 +10907,7 @@
     "source": "reading"
    }
   ],
-  "fp:be9b2fe81f3d": [
+  "mm:101436": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10953,7 +10953,7 @@
     "source": "contents"
    }
   ],
-  "fp:bf7d4da7309b": [
+  "mm:116577": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -10993,7 +10993,7 @@
     "source": "contents"
    }
   ],
-  "fp:c0731b5a7c75": [
+  "mm:16178": [
    {
     "kind": "smallbeast",
     "line": "A large rabbit looks peacefully at you, ready to dart away.",
@@ -11051,7 +11051,7 @@
     "source": "line"
    }
   ],
-  "fp:c104146ddb95": [
+  "mm:119753": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11153,7 +11153,7 @@
     "source": "contents"
    }
   ],
-  "fp:c34d5561b317": [
+  "mm:98654": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11163,7 +11163,7 @@
     "source": "contents"
    }
   ],
-  "fp:c350b80c5fc8": [
+  "mm:14675": [
    {
     "kind": "wraith",
     "line": "A shade is here, shrouded in an inky blackness.",
@@ -11181,7 +11181,7 @@
     "source": "contents"
    }
   ],
-  "fp:c38ff3165fac": [
+  "mm:113535": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11191,7 +11191,7 @@
     "source": "contents"
    }
   ],
-  "fp:c3b7bddb713c": [
+  "mm:11136": [
    {
     "kind": "wraith",
     "line": "A small spirit floats around here, with despair in its eyes.",
@@ -11305,7 +11305,7 @@
     "source": "line"
    }
   ],
-  "fp:c56d5eccc0ad": [
+  "mm:2531": [
    {
     "kind": "hobbit",
     "line": "A hobbit farmer, holding a shovel, is resting here.",
@@ -11335,7 +11335,7 @@
     "source": "contents"
    }
   ],
-  "fp:c70a2bb0626e": [
+  "mm:11138": [
    {
     "kind": "wraith",
     "line": "A small spirit floats around here, with despair in its eyes.",
@@ -11395,7 +11395,7 @@
     "source": "contents"
    }
   ],
-  "fp:c84a98c84d76": [
+  "mm:98949": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -11433,7 +11433,7 @@
     "source": "contents"
    }
   ],
-  "fp:c93745175bec": [
+  "mm:17686": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, monster): \"A huge, poisonous tarantula\"",
     "kind": "spider",
@@ -11527,7 +11527,7 @@
     "source": "contents"
    }
   ],
-  "fp:cac621ac45d4": [
+  "mm:117490": [
    {
     "kind": "horse",
     "line": "A sturdy pack horse is standing here.",
@@ -11545,7 +11545,7 @@
     "source": "contents"
    }
   ],
-  "fp:cb7c1abfaae1": [
+  "mm:14224": [
    {
     "kind": "bat",
     "line": "A fierce bat is here, lusting for your blood.",
@@ -11555,7 +11555,7 @@
     "source": "contents"
    }
   ],
-  "fp:cc0c28afd6c9": [
+  "mm:16505": [
    {
     "kind": "bear",
     "line": "A big cavebear is padding around here.",
@@ -11593,7 +11593,7 @@
     "source": "contents"
    }
   ],
-  "fp:cc7b2a607928": [
+  "mm:1389": [
    {
     "kind": "mouse",
     "line": "A mouse is here nosing around, looking for a safe place to hide.",
@@ -11621,7 +11621,7 @@
     "source": "contents"
    }
   ],
-  "fp:cd012d789e49": [
+  "mm:8072": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -11651,7 +11651,7 @@
     "source": "contents"
    }
   ],
-  "fp:cd469a2e8b79": [
+  "mm:114901": [
    {
     "kind": "deer",
     "line": "A fallow deer is grazing peacefully here.",
@@ -11777,7 +11777,7 @@
     "source": "contents"
    }
   ],
-  "fp:cf32749d290d": [
+  "mm:119451": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11807,7 +11807,7 @@
     "source": "reading"
    }
   ],
-  "fp:d09c005547cf": [
+  "mm:9198": [
    {
     "kind": "orc",
     "line": "A very strong orkish leader is here on patrol.",
@@ -11843,7 +11843,7 @@
     "source": "contents"
    }
   ],
-  "fp:d0c70c270ace": [
+  "mm:8065": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11853,7 +11853,7 @@
     "source": "contents"
    }
   ],
-  "fp:d1463842482a": [
+  "mm:115199": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11873,7 +11873,7 @@
     "source": "line"
    }
   ],
-  "fp:d1d1126e4326": [
+  "mm:119731": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -11921,7 +11921,7 @@
     "source": "line"
    }
   ],
-  "fp:d3b929475673": [
+  "mm:119463": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -11967,7 +11967,7 @@
     "source": "contents"
    }
   ],
-  "fp:d3e8d44ade7d": [
+  "mm:20789": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading says it is used by the orcish (provenance.used_by)",
     "kind": "orc",
@@ -11977,7 +11977,7 @@
     "source": "people"
    }
   ],
-  "fp:d493e93c1b68": [
+  "mm:781": [
    {
     "kind": "bear",
     "line": "A bear is here, covered with coarse black fur.",
@@ -12104,7 +12104,7 @@
     "source": "contents"
    }
   ],
-  "fp:d75d9db5152a": [
+  "mm:119967": [
    {
     "kind": "brigand",
     "line": "A malicious thug is here, threatening you.",
@@ -12114,7 +12114,7 @@
     "source": "contents"
    }
   ],
-  "fp:d79e4943e5d5": [
+  "mm:114374": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -12134,7 +12134,7 @@
     "source": "contents"
    }
   ],
-  "fp:d7f90ba71ecc": [
+  "mm:112309": [
    {
     "kind": "undergrowth",
     "line": "An ancient fungus smothers the boulders.",
@@ -12144,7 +12144,7 @@
     "source": "contents"
    }
   ],
-  "fp:d847c0c4f562": [
+  "mm:2527": [
    {
     "kind": "mouse",
     "line": "A mouse is here nosing around, looking for a safe place to hide.",
@@ -12174,7 +12174,7 @@
     "source": "contents"
    }
   ],
-  "fp:d89ef6c84d92": [
+  "mm:97495": [
    {
     "kind": "insect",
     "line": "A colourful butterfly is fluttering around here.",
@@ -12184,7 +12184,7 @@
     "source": "contents"
    }
   ],
-  "fp:d8c51b869bbd": [
+  "mm:37776": [
    {
     "kind": "undergrowth",
     "line": "A dripping yellow fungus hangs here, clinging to the crevices and walls.",
@@ -12286,7 +12286,7 @@
     "source": "line"
    }
   ],
-  "fp:da7b82e421af": [
+  "mm:120111": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -12400,7 +12400,7 @@
     "source": "contents"
    }
   ],
-  "fp:dd9e823abea1": [
+  "mm:116489": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -12410,7 +12410,7 @@
     "source": "contents"
    }
   ],
-  "fp:de5cc9760e37": [
+  "mm:117319": [
    {
     "kind": "spider",
     "line": "A tiny spider is here, eating a tiny bug.",
@@ -12420,7 +12420,7 @@
     "source": "contents"
    }
   ],
-  "fp:de6b3f9b7686": [
+  "mm:120128": [
    {
     "kind": "dwarf",
     "line": "A dwarven miner is here, digging the hard rock with his pick.",
@@ -12554,7 +12554,7 @@
     "source": "contents"
    }
   ],
-  "fp:e046ee459eb4": [
+  "mm:1706": [
    {
     "kind": "elf",
     "line": "The elven bartender is standing here, gossiping behind the bar.",
@@ -12582,7 +12582,7 @@
     "source": "contents"
    }
   ],
-  "fp:e0889a1ab2ef": [
+  "mm:104157": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -12592,7 +12592,7 @@
     "source": "contents"
    }
   ],
-  "fp:e091d84ef879": [
+  "mm:20791": [
    {
     "evidence": "a guess for MMapper's flag AGGRESSIVE_MOB: the room's reading (life.mobs_seen, worker): \"is here, fighting Elemmire\"",
     "kind": "orc",
@@ -12602,7 +12602,7 @@
     "source": "reading"
    }
   ],
-  "fp:e0bdc5391255": [
+  "mm:119743": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -12612,7 +12612,7 @@
     "source": "contents"
    }
   ],
-  "fp:e0ebb4a0a85f": [
+  "mm:18852": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -12632,7 +12632,7 @@
     "source": "contents"
    }
   ],
-  "fp:e11ed6b14853": [
+  "mm:13363": [
    {
     "kind": "bat",
     "line": "A bloodthirsty bat is sleeping here.",
@@ -12680,7 +12680,7 @@
     "source": "reading"
    }
   ],
-  "fp:e17bef36daa6": [
+  "mm:112398": [
    {
     "kind": "spider",
     "line": "A huge, horrific spider is prowling here.",
@@ -12698,7 +12698,7 @@
     "source": "line"
    }
   ],
-  "fp:e2462fbe0925": [
+  "mm:16257": [
    {
     "kind": "bear",
     "line": "A grizzly cub is here, snarling loudly.",
@@ -12716,7 +12716,7 @@
     "source": "contents"
    }
   ],
-  "fp:e277f0dfb065": [
+  "mm:38166": [
    {
     "kind": "orc",
     "line": "An orkish warrior of the Durghash is here, with a cruel glint in his eye.",
@@ -12756,7 +12756,7 @@
     "source": "contents"
    }
   ],
-  "fp:e2d262239014": [
+  "mm:110156": [
    {
     "kind": "soldier",
     "line": "A tall and strong guard is here.",
@@ -12796,7 +12796,7 @@
     "source": "contents"
    }
   ],
-  "fp:e42dd3297349": [
+  "mm:116467": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -12824,7 +12824,7 @@
     "source": "reading"
    }
   ],
-  "fp:e4cca61016a7": [
+  "mm:6": [
    {
     "kind": "dwarf",
     "line": "A female dwarf is here cutting a piece of leather.",
@@ -12850,7 +12850,7 @@
     "source": "contents"
    }
   ],
-  "fp:e53cb8238e7f": [
+  "mm:38165": [
    {
     "kind": "orc",
     "line": "A gaunt, filthy orc is here, looking around him with insane eyes.",
@@ -12934,7 +12934,7 @@
     "source": "contents"
    }
   ],
-  "fp:e6737b64fbe7": [
+  "mm:120104": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -12954,7 +12954,7 @@
     "source": "contents"
    }
   ],
-  "fp:e6b0179f43ec": [
+  "mm:13366": [
    {
     "kind": "bat",
     "line": "A malevolent bat hangs from the ceiling.",
@@ -12972,7 +12972,7 @@
     "source": "line"
    }
   ],
-  "fp:e6bd558f40db": [
+  "mm:108332": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -13002,7 +13002,7 @@
     "source": "line"
    }
   ],
-  "fp:e75e9c380f4a": [
+  "mm:120180": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -13022,7 +13022,7 @@
     "source": "contents"
    }
   ],
-  "fp:e7b295cf6401": [
+  "mm:112051": [
    {
     "kind": "giant",
     "line": "A huge stone giant is here, glaring at you.",
@@ -13078,7 +13078,7 @@
     "source": "contents"
    }
   ],
-  "fp:e84c31b8b83d": [
+  "mm:120079": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -13163,7 +13163,7 @@
     "source": "contents"
    }
   ],
-  "fp:ea0a4f7cbfef": [
+  "mm:102657": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -13173,7 +13173,7 @@
     "source": "line"
    }
   ],
-  "fp:ea3298f7b746": [
+  "mm:96189": [
    {
     "kind": "mouse",
     "line": "A mouse sniffs around, searching for a morsel of food.",
@@ -13231,7 +13231,7 @@
     "source": "contents"
    }
   ],
-  "fp:eb676d418c73": [
+  "mm:120018": [
    {
     "kind": "undergrowth",
     "line": "An ancient fungus smothers the boulders.",
@@ -13259,7 +13259,7 @@
     "source": "contents"
    }
   ],
-  "fp:eb9ec70c77f8": [
+  "mm:60829": [
    {
     "kind": "crawler",
     "line": "A giant slug is here, oozing around.",
@@ -13285,7 +13285,7 @@
     "source": "line"
    }
   ],
-  "fp:ebaf6dfb482c": [
+  "mm:60823": [
    {
     "kind": "crawler",
     "line": "A worm is here slithering around.",
@@ -13333,7 +13333,7 @@
     "source": "contents"
    }
   ],
-  "fp:ec2f2c05957a": [
+  "mm:108331": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -13343,7 +13343,7 @@
     "source": "contents"
    }
   ],
-  "fp:ec8c5815154d": [
+  "mm:119414": [
    {
     "kind": "dwarf",
     "line": "A stout Dwarven steward stands here, ready to defend the home.",
@@ -13353,7 +13353,7 @@
     "source": "line"
    }
   ],
-  "fp:ececc47a746e": [
+  "mm:117717": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -13401,7 +13401,7 @@
     "source": "line"
    }
   ],
-  "fp:edc8861b9231": [
+  "mm:119840": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -13431,7 +13431,7 @@
     "source": "contents"
    }
   ],
-  "fp:ee2e8788bc45": [
+  "mm:9579": [
    {
     "kind": "rodent",
     "line": "A giant rat patters against you, squeaking maliciously.",
@@ -13459,7 +13459,7 @@
     "source": "contents"
    }
   ],
-  "fp:ee3c949c12bf": [
+  "mm:19847": [
    {
     "evidence": "the room's reading (life.mobs_seen, worker): \"small counter with an attendant\"",
     "kind": "hobbit",
@@ -13505,7 +13505,7 @@
     "source": "contents"
    }
   ],
-  "fp:ef384fd318ea": [
+  "mm:13176": [
    {
     "kind": "dwarf",
     "line": "A dwarven miner is here, digging the hard rock with his pick.",
@@ -13543,7 +13543,7 @@
     "source": "contents"
    }
   ],
-  "fp:a67e9d821b6e": [
+  "mm:13186": [
    {
     "kind": "dwarf",
     "line": "A dwarven miner is here, digging the hard rock with his pick.",
@@ -13591,7 +13591,7 @@
     "source": "contents"
    }
   ],
-  "fp:f1a8f4888977": [
+  "mm:2087": [
    {
     "evidence": "the map's MOB mark \"Nagrorh\"",
     "kind": "undead",
@@ -13647,7 +13647,7 @@
     "source": "contents"
    }
   ],
-  "fp:f2b8358e5f23": [
+  "mm:107232": [
    {
     "kind": "insect",
     "line": "A three-foot-long queen bee is here, buzzing agitatedly.",
@@ -13665,7 +13665,7 @@
     "source": "contents"
    }
   ],
-  "fp:f348d5557f21": [
+  "mm:119726": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -13751,7 +13751,7 @@
     "source": "contents"
    }
   ],
-  "fp:f572afdf0246": [
+  "mm:120066": [
    {
     "kind": "rodent",
     "line": "A small black vicious rat squeaks at you for disturbing it.",
@@ -13819,7 +13819,7 @@
     "source": "contents"
    }
   ],
-  "fp:f6d034636a11": [
+  "mm:103424": [
    {
     "kind": "elf",
     "line": "Ralangil the Elf is standing here.",
@@ -13885,7 +13885,7 @@
     "source": "line"
    }
   ],
-  "fp:f8be1a0aac47": [
+  "mm:37098": [
    {
     "kind": "civilian",
     "line": "A prisoner is standing here.",
@@ -13895,7 +13895,7 @@
     "source": "line"
    }
   ],
-  "fp:f93e18c3f309": [
+  "mm:119730": [
    {
     "kind": "civilian",
     "line": "The Housekeeper looks fed up with her job. She scowls at you unhappily.",
@@ -13933,7 +13933,7 @@
     "source": "line"
    }
   ],
-  "fp:f98dffd8cdf3": [
+  "mm:103032": [
    {
     "kind": "hobbit",
     "line": "A Hobbit valet stands here faithfully, keeping the home in order.",
@@ -13943,7 +13943,7 @@
     "source": "line"
    }
   ],
-  "fp:f9ba42c754f9": [
+  "mm:119884": [
    {
     "kind": "lizard",
     "line": "A giant brown turtle is peeking from under its shell.",
@@ -13981,7 +13981,7 @@
     "source": "contents"
    }
   ],
-  "fp:fa4e5537bd1b": [
+  "mm:116492": [
    {
     "evidence": "the room's name \"Well-kept Stable\"",
     "kind": "horse",
@@ -14045,7 +14045,7 @@
     "source": "loadflag"
    }
   ],
-  "fp:fb27ba0370bd": [
+  "mm:749": [
    {
     "kind": "wraith",
     "line": "A spirit floats towards you and howls with an evil laughter.",
@@ -14055,7 +14055,7 @@
     "source": "contents"
    }
   ],
-  "fp:fbb0311b3036": [
+  "mm:113315": [
    {
     "kind": "horse",
     "line": "A large wild horse is here, protecting his herd.",
@@ -14065,7 +14065,7 @@
     "source": "contents"
    }
   ],
-  "fp:fbb6114ffa8a": [
+  "mm:8067": [
    {
     "kind": "soldier",
     "line": "A doorwarden stands here ready to obey his master's wishes.",
@@ -14075,7 +14075,7 @@
     "source": "contents"
    }
   ],
-  "fp:fbd9311d2ea2": [
+  "mm:18150": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -14123,7 +14123,7 @@
     "source": "contents"
    }
   ],
-  "fp:fc221f4299a1": [
+  "mm:105920": [
    {
     "kind": "construct",
     "line": "A huge statue made of stone suddenly turns to life.",
@@ -14133,7 +14133,7 @@
     "source": "contents"
    }
   ],
-  "fp:fc547aba3724": [
+  "mm:97252": [
    {
     "kind": "troll",
     "line": "A nasty troll female crouches here, with a feral look in her eyes.",
@@ -14181,7 +14181,7 @@
     "source": "contents"
    }
   ],
-  "fp:fd01fd592571": [
+  "mm:112312": [
    {
     "kind": "troll",
     "line": "An old, strong cave troll is standing here.",
@@ -14320,7 +14320,7 @@
     "source": "contents"
    }
   ],
-  "fp:fe07d9fa9fb4": [
+  "mm:120092": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -14330,7 +14330,7 @@
     "source": "contents"
    }
   ],
-  "fp:fe40c7804f3b": [
+  "mm:38189": [
    {
     "kind": "undergrowth",
     "line": "A huge black fungus is here, exuding a foul stench.",
@@ -14358,7 +14358,7 @@
     "source": "contents"
    }
   ],
-  "fp:fe935156e66f": [
+  "mm:120116": [
    {
     "kind": "crawler",
     "line": "A cockroach is scuttling across the floor carrying some debris.",
@@ -14388,7 +14388,7 @@
     "source": "contents"
    }
   ],
-  "fp:feb3dd697542": [
+  "mm:18762": [
    {
     "kind": "snake",
     "line": "A brown snake watches you.",
@@ -14406,7 +14406,7 @@
     "source": "contents"
    }
   ],
-  "fp:fee49a939dcf": [
+  "mm:96186": [
    {
     "kind": "stag",
     "line": "A large elk is standing here, chewing grass and leaves.",
@@ -14454,7 +14454,7 @@
     "source": "contents"
    }
   ],
-  "fp:ff838ba48e30": [
+  "mm:120208": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -14474,7 +14474,7 @@
     "source": "contents"
    }
   ],
-  "fp:ff88421ae27e": [
+  "mm:110068": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -14494,7 +14494,7 @@
     "source": "contents"
    }
   ],
-  "fp:ffd049e2e354": [
+  "mm:119452": [
    {
     "kind": "man",
     "line": "A humble man stands here, ready to help you with your things.",
@@ -22615,7 +22615,7 @@
     "source": "contents"
    }
   ],
-  "fp:d8cf52779d8f": [
+  "mm:12365": [
    {
     "kind": "fish",
     "line": "A fat carp swims here.",
@@ -85384,7 +85384,7 @@
     "source": "contents"
    }
   ],
-  "fp:13e01b288e5a": [
+  "mm:106164": [
    {
     "kind": "insect",
     "line": "A black moth flutters around.",

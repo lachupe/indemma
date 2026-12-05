@@ -1746,7 +1746,7 @@
    "quote": "a wide rock ledge that juts out"
   },
   {
-   "key": "fp:592e2e5421c5",
+   "key": "mm:115896",
    "name": "Narrow Crawlspace",
    "setting": "under_rock",
    "made": "natural",
@@ -2205,7 +2205,7 @@
    "quote": "web that covers this whole pit"
   },
   {
-   "key": "fp:0f8bb5574f32",
+   "key": "mm:115963",
    "name": "Food Storage",
    "setting": "under_rock",
    "made": "natural",
@@ -3120,7 +3120,7 @@
   {
    "from": "mume:10188292",
    "exit": "west",
-   "to": "fp:592e2e5421c5",
+   "to": "mm:115896",
    "run": "along",
    "bearing": "west",
    "bearing_by": "text",

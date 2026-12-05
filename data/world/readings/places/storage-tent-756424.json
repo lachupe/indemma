@@ -27,7 +27,7 @@
    "quote": "Inside this large tent there is"
   },
   {
-   "key": "fp:cf897ab7fd9d",
+   "key": "mm:1584",
    "name": "Smoking Chamber",
    "setting": "under_rock",
    "made": "hewn",
@@ -38,7 +38,7 @@
  ],
  "ways": [
   {
-   "from": "fp:cf897ab7fd9d",
+   "from": "mm:1584",
    "exit": "up",
    "to": "mume:5779774",
    "run": "over",

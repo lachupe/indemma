@@ -27,7 +27,7 @@ func read(path: String) -> Variant:
 
 func key_like(key: Variant) -> bool:
 	var text: String = str(key)
-	return text.begins_with("mume:") or text.begins_with("fp:") or text.begins_with("local:")
+	return text.begins_with("mume:") or text.begins_with("mm:") or text.begins_with("fp:")
 
 func run() -> void:
 	var data: Variant = read(FACTS)

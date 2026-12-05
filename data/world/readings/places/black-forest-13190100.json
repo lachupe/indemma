@@ -126,7 +126,7 @@
    "quote": "Big pillars hold up a huge"
   },
   {
-   "key": "fp:f1a8f4888977",
+   "key": "mm:2087",
    "name": "The Arcane Study",
    "setting": "under_rock",
    "made": "hewn",
@@ -171,7 +171,7 @@
    "quote": "From the ceiling, a constant flow of"
   },
   {
-   "key": "fp:5393661e8997",
+   "key": "mm:17881",
    "name": "The Pit",
    "setting": "under_rock",
    "made": "natural",
@@ -253,7 +253,7 @@
    "quote": "the hole over you disappears beyond a curve"
   },
   {
-   "from": "fp:5393661e8997",
+   "from": "mm:17881",
    "exit": "up",
    "to": "mume:3710105",
    "run": "over",

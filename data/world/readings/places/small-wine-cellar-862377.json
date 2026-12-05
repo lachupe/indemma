@@ -9,7 +9,7 @@
  "kind": "cellar",
  "rooms": [
   {
-   "key": "fp:a99239455eda",
+   "key": "mm:123221",
    "name": "Small Wine Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -26,7 +26,7 @@
  },
  "openings": [
   {
-   "room": "fp:a99239455eda",
+   "room": "mm:123221",
    "exit": "up",
    "to": "Overgrown Ruins",
    "what": "a stone staircase up to the burnt ruins above"

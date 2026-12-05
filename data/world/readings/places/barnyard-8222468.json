@@ -54,7 +54,7 @@
    "quote": "A large paddock is hemmed in"
   },
   {
-   "key": "fp:cac621ac45d4",
+   "key": "mm:117490",
    "name": "Barnyard",
    "setting": "outdoor_level",
    "made": "natural",
@@ -63,7 +63,7 @@
    "quote": "This barnyard is well-grazed"
   },
   {
-   "key": "fp:7ab88eeaa684",
+   "key": "mm:117491",
    "name": "Pig Pen",
    "setting": "outdoor_level",
    "made": "natural",
@@ -125,7 +125,7 @@
    "what": "the barn's door onto the paddock"
   },
   {
-   "room": "fp:7ab88eeaa684",
+   "room": "mm:117491",
    "exit": "west",
    "to": "Chicken Coop",
    "what": "into the coop built onto the barn"
@@ -133,7 +133,7 @@
  ],
  "doubts": [
   "The foyer belongs with the house (kitchen, living room, attic bedroom) that the bundle leaves outside, and the yards belong with the barn and coop; the place should probably be the whole farmstead, or the foyer moved to the house.",
-  "Barnyard fp:cac621ac45d4 and the Pig Pen carry no sun flag; their text gives fenced open yards under the sky, so they are written outdoor_level by implication.",
+  "Barnyard mm:117490 and the Pig Pen carry no sun flag; their text gives fenced open yards under the sky, so they are written outdoor_level by implication.",
   "The yards are written natural ground though fenced by hand; the drawing should add the fences, the well and the troughs as built things on open ground."
  ]
 }

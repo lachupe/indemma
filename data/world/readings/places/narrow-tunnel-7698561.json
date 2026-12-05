@@ -36,7 +36,7 @@
    "quote": "occupies the eastern part of the cavern"
   },
   {
-   "key": "fp:6add1eae0e59",
+   "key": "mm:96433",
    "name": "Bottom of the Pool",
    "setting": "under_rock",
    "made": "natural",
@@ -47,7 +47,7 @@
  ],
  "ways": [
   {
-   "from": "fp:6add1eae0e59",
+   "from": "mm:96433",
    "exit": "up",
    "to": "mume:5070666",
    "run": "over",

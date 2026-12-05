@@ -261,7 +261,7 @@
    "quote": "Everyone in the streets"
   },
   {
-   "key": "fp:59e86e070d91",
+   "key": "mm:1691",
    "name": "Cirdan's Home",
    "setting": "indoors",
    "made": "built",
@@ -297,7 +297,7 @@
    "quote": "Violent waves crash against the shore"
   },
   {
-   "key": "fp:5cb53098208b",
+   "key": "mm:119422",
    "name": "Run-down Dwelling",
    "setting": "indoors",
    "made": "built",
@@ -306,7 +306,7 @@
    "quote": "This small dwelling leans up against the"
   },
   {
-   "key": "fp:295d985943de",
+   "key": "mm:108329",
    "name": "An Old Statue",
    "setting": "outdoor_level",
    "made": "built",
@@ -324,7 +324,7 @@
    "quote": "grow a large vegetable garden"
   },
   {
-   "key": "fp:753efece87a6",
+   "key": "mm:1690",
    "name": "Cirdan's Private Spring",
    "setting": "outdoor_level",
    "made": "natural",
@@ -360,7 +360,7 @@
    "quote": "the main construction place for ships"
   },
   {
-   "key": "fp:ec2f2c05957a",
+   "key": "mm:108331",
    "name": "Small but Elegant Home",
    "setting": "indoors",
    "made": "built",
@@ -369,7 +369,7 @@
    "quote": "This white marble house's small and simple"
   },
   {
-   "key": "fp:1923c55db902",
+   "key": "mm:108330",
    "name": "Faiozf's Enclave",
    "setting": "indoors",
    "made": "built",
@@ -378,7 +378,7 @@
    "quote": "This simple circular room has been built"
   },
   {
-   "key": "fp:2660ea1c10d3",
+   "key": "mm:119844",
    "name": "Overgrown Herb Garden",
    "setting": "indoors",
    "made": "natural",
@@ -387,7 +387,7 @@
    "quote": "flag:NO_SUNDEATH"
   },
   {
-   "key": "fp:bc94434ee766",
+   "key": "mm:119421",
    "name": "Kang's Cottage and Archery Range",
    "setting": "indoors",
    "made": "built",
@@ -450,7 +450,7 @@
    "quote": "glistening with morning dew"
   },
   {
-   "key": "fp:6ca780115675",
+   "key": "mm:119845",
    "name": "Cugel's Workshop",
    "setting": "indoors",
    "made": "built",
@@ -477,7 +477,7 @@
    "quote": "The grass is well kept"
   },
   {
-   "key": "fp:b7fb6e1610e7",
+   "key": "mm:1695",
    "name": "Vineyard",
    "setting": "outdoor_level",
    "made": "natural",
@@ -540,7 +540,7 @@
    "quote": "This shop is very finely furnished."
   },
   {
-   "key": "fp:be9b2fe81f3d",
+   "key": "mm:101436",
    "name": "Doyok's Sanctuary",
    "setting": "indoors",
    "made": "built",
@@ -549,7 +549,7 @@
    "quote": "This large hall is the sanctuary of"
   },
   {
-   "key": "fp:801064d88ebb",
+   "key": "mm:101438",
    "name": "Sihir's Winery",
    "setting": "indoors",
    "made": "built",
@@ -612,7 +612,7 @@
    "quote": "A narrow, sneaky alley this is"
   },
   {
-   "key": "fp:cd8ea9ea59c6",
+   "key": "mm:101437",
    "name": "Musical Garden",
    "setting": "outdoor_level",
    "made": "natural",
@@ -675,7 +675,7 @@
    "quote": "The street turns south-east here"
   },
   {
-   "key": "fp:b72c9d906ecd",
+   "key": "mm:119419",
    "name": "Limp's Serene Garden",
    "setting": "outdoor_level",
    "made": "natural",
@@ -684,7 +684,7 @@
    "quote": "This is a quiet, serene garden."
   },
   {
-   "key": "fp:23c19acbd381",
+   "key": "mm:101439",
    "name": "Tree Balcony",
    "setting": "outdoor_level",
    "made": "built",
@@ -933,9 +933,9 @@
    "quote": "a spiral staircase leading up"
   },
   {
-   "from": "fp:cd8ea9ea59c6",
+   "from": "mm:101437",
    "exit": "up",
-   "to": "fp:23c19acbd381",
+   "to": "mm:101439",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
@@ -986,7 +986,7 @@
    "what": "the entrance of the guards' dining hall"
   },
   {
-   "room": "fp:295d985943de",
+   "room": "mm:108329",
    "exit": "up",
    "to": "Hvezdicka's Hideout",
    "what": "up a tall tree to a hideout of living branches"

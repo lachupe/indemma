@@ -72,7 +72,7 @@
    "quote": "attached to the tower's slanted roof"
   },
   {
-   "key": "fp:a83eb64ee106",
+   "key": "mm:18829",
    "name": "",
    "setting": "under_rock",
    "made": "built",
@@ -105,7 +105,7 @@
    "quote": "More than ten feet above the battlements"
   },
   {
-   "from": "fp:a83eb64ee106",
+   "from": "mm:18829",
    "exit": "up",
    "to": "mume:12387964",
    "run": "over",
@@ -139,7 +139,7 @@
   "Northern Battlements is terrain INDOORS but SUNDEATH and an open wall-walk with parapets of spikes: it is drawn open, not roofed.",
   "The found layer counts all 8 rooms roofed and none open, against the two SUNDEATH rooms (courtyard and battlements); its skies should be recounted.",
   "The walkway runs along the top of the north wall and the hut lies inside it, while MMapper draws the battlements north-west of the courtyard: the ladder is written over, but the drawing may want the walkway at the courtyard's north edge; check which.",
-  "The room below the Commander's Tent (fp:a83eb64ee106) has no name, text or sun flag, only a door down from the tent: its setting (a dug cellar under the tent) and made are guesses, the drawing should keep it under the tent, and a second look in the game should read it.",
+  "The room below the Commander's Tent (mm:18829) has no name, text or sun flag, only a door down from the tent: its setting (a dug cellar under the tent) and made are guesses, the drawing should keep it under the tent, and a second look in the game should read it.",
   "The south door is flagged HIDDEN although the eyot's text names two heavily reinforced wooden doors into the forts; check whether the door should be drawn plainly visible."
  ]
 }

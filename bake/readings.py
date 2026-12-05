@@ -63,7 +63,7 @@ def read_reading_facts(map_path, path, hand_path=None):
     veto = set(hand.get("veto") or [])
     from bake import pandora_match
     from bake import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path), room_keys.file_hash(map_path, "sha256"))
+    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     return data, hand, veto, {key: str(i) for i, key in keys.items()}
 
 
@@ -363,6 +363,6 @@ def load_readings(mm, path):
     makes with its own salt, which differ from ours only for the rare `local:` keys)."""
     from bake import pandora_match as pm, room_reading
     store = room_reading.stored_readings([path])
-    own = pm.overlay_keys(mm, 'reading')
+    own = pm.overlay_keys(mm)
     index = {key: i for i, key in own.items()}
     return {index[key]: r for key, r in store.items() if key in index}

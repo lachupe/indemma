@@ -45,7 +45,7 @@
    "quote": "A smaller room adjoining the main chamber"
   },
   {
-   "key": "fp:e44b115d2bbf",
+   "key": "mm:6168",
    "name": "A Cozy Bedroom",
    "setting": "indoors",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "a comfortable and cozy room of respite"
   },
   {
-   "key": "fp:6938d4614104",
+   "key": "mm:6169",
    "name": "A Storage Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -65,9 +65,9 @@
  ],
  "ways": [
   {
-   "from": "fp:6938d4614104",
+   "from": "mm:6169",
    "exit": "up",
-   "to": "fp:e44b115d2bbf",
+   "to": "mm:6168",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

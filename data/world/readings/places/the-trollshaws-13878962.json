@@ -846,7 +846,7 @@
    "quote": "The ceiling is high and the cave"
   },
   {
-   "key": "fp:ce88a4b8e4eb",
+   "key": "mm:109745",
    "name": "Crumbling Niche",
    "setting": "under_rock",
    "made": "natural",
@@ -1368,7 +1368,7 @@
    "quote": "has been mined too deeply"
   },
   {
-   "key": "fp:a20515aedb23",
+   "key": "mm:109783",
    "name": "Certain Death",
    "setting": "under_rock",
    "made": "natural",
@@ -1928,7 +1928,7 @@
   {
    "from": "mume:1993846",
    "exit": "north",
-   "to": "fp:a20515aedb23",
+   "to": "mm:109783",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",
@@ -1950,7 +1950,7 @@
   {
    "from": "mume:7091428",
    "exit": "south",
-   "to": "fp:a20515aedb23",
+   "to": "mm:109783",
    "run": "fall",
    "bearing": "",
    "bearing_by": "",

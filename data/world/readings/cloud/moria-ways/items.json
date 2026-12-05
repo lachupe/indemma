@@ -43,14 +43,14 @@
     "from": "mume:15986901",
     "name": "At the Brink",
     "exit": "down",
-    "to": "fp:44571116d93d",
+    "to": "mm:119698",
     "to_name": "A Churning Maelstrom of Water"
    },
    {
     "from": "mume:2881133",
     "name": "Stone Bridge Spanning the Red Eye",
     "exit": "down",
-    "to": "fp:c11c5760dab3",
+    "to": "mm:38168",
     "to_name": "In the Heart of the Red Eye"
    },
    {
@@ -85,14 +85,14 @@
     "from": "mume:1829749",
     "name": "Upon the Peak of Zirakzigil",
     "exit": "east",
-    "to": "fp:1936006956f5",
+    "to": "mm:38006",
     "to_name": "Above the Clouds"
    },
    {
     "from": "mume:1829749",
     "name": "Upon the Peak of Zirakzigil",
     "exit": "west",
-    "to": "fp:498c66f939ab",
+    "to": "mm:38007",
     "to_name": "Above the Clouds"
    },
    {
@@ -103,21 +103,21 @@
     "to_name": "Upon the Peak of Zirakzigil"
    },
    {
-    "from": "fp:1936006956f5",
+    "from": "mm:38006",
     "name": "Above the Clouds",
     "exit": "west",
     "to": "mume:1829749",
     "to_name": "Upon the Peak of Zirakzigil"
    },
    {
-    "from": "fp:498c66f939ab",
+    "from": "mm:38007",
     "name": "Above the Clouds",
     "exit": "east",
     "to": "mume:1829749",
     "to_name": "Upon the Peak of Zirakzigil"
    },
    {
-    "from": "fp:e17476c553df",
+    "from": "mm:34446",
     "name": "The Chasm of Moria",
     "exit": "north",
     "to": "mume:7824588",
@@ -2103,7 +2103,7 @@
     0
    ]
   },
-  "fp:6c0a63a2f595": {
+  "mm:38113": {
    "n": 129,
    "pandora": null,
    "client": [
@@ -2333,7 +2333,7 @@
     0
    ]
   },
-  "fp:44571116d93d": {
+  "mm:119698": {
    "n": 146,
    "pandora": null,
    "client": [
@@ -3379,7 +3379,7 @@
     -8
    ]
   },
-  "fp:7cc32e0fe505": {
+  "mm:38111": {
    "n": 223,
    "pandora": [
     296.0,
@@ -4565,7 +4565,7 @@
     -2
    ]
   },
-  "fp:8fbe1fb4c822": {
+  "mm:38248": {
    "n": 310,
    "pandora": [
     308.0,
@@ -6479,7 +6479,7 @@
     -2
    ]
   },
-  "fp:c11c5760dab3": {
+  "mm:38168": {
    "n": 449,
    "pandora": null,
    "client": [
@@ -7033,7 +7033,7 @@
     -2
    ]
   },
-  "fp:d4dfa5fb5259": {
+  "mm:38540": {
    "n": 490,
    "pandora": null,
    "client": [
@@ -7389,7 +7389,7 @@
     -2
    ]
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "n": 516,
    "pandora": null,
    "client": [
@@ -7465,7 +7465,7 @@
     0
    ]
   },
-  "fp:22ddc9afae43": {
+  "mm:38546": {
    "n": 522,
    "pandora": [
     309.0,
@@ -7479,7 +7479,7 @@
     0
    ]
   },
-  "fp:e277f0dfb065": {
+  "mm:38166": {
    "n": 523,
    "pandora": [
     315.5,
@@ -7493,7 +7493,7 @@
     -2
    ]
   },
-  "fp:6492378c53e9": {
+  "mm:38156": {
    "n": 524,
    "pandora": [
     316.5,
@@ -7773,7 +7773,7 @@
     -2
    ]
   },
-  "fp:5df4adb3ca43": {
+  "mm:38192": {
    "n": 544,
    "pandora": [
     315.5,
@@ -7787,7 +7787,7 @@
     -2
    ]
   },
-  "fp:1e7270312f9a": {
+  "mm:38148": {
    "n": 545,
    "pandora": [
     312.0,
@@ -7815,7 +7815,7 @@
     -2
    ]
   },
-  "fp:33be5cd23c28": {
+  "mm:38541": {
    "n": 547,
    "pandora": null,
    "client": [
@@ -7877,7 +7877,7 @@
     13
    ]
   },
-  "fp:ceb7da870f1b": {
+  "mm:38194": {
    "n": 552,
    "pandora": [
     316.5,
@@ -8171,7 +8171,7 @@
     -2
    ]
   },
-  "fp:ae533eda49b6": {
+  "mm:38193": {
    "n": 573,
    "pandora": [
     316.5,
@@ -8185,7 +8185,7 @@
     -2
    ]
   },
-  "fp:e53cb8238e7f": {
+  "mm:38165": {
    "n": 574,
    "pandora": [
     312.0,
@@ -8241,7 +8241,7 @@
     13
    ]
   },
-  "fp:fcd5ebd6962c": {
+  "mm:38195": {
    "n": 578,
    "pandora": [
     317.5,
@@ -8507,7 +8507,7 @@
     -2
    ]
   },
-  "fp:fe40c7804f3b": {
+  "mm:38189": {
    "n": 597,
    "pandora": [
     317.5,
@@ -8573,7 +8573,7 @@
     13
    ]
   },
-  "fp:175e7887e78d": {
+  "mm:38196": {
    "n": 602,
    "pandora": [
     317.5,
@@ -8643,7 +8643,7 @@
     14
    ]
   },
-  "fp:fc547aba3724": {
+  "mm:97252": {
    "n": 607,
    "pandora": [
     305.0,
@@ -8877,7 +8877,7 @@
     13
    ]
   },
-  "fp:825b30de0513": {
+  "mm:38197": {
    "n": 624,
    "pandora": [
     317.5,
@@ -8961,7 +8961,7 @@
     14
    ]
   },
-  "fp:01ed7554b3f7": {
+  "mm:97253": {
    "n": 630,
    "pandora": [
     305.0,
@@ -9251,7 +9251,7 @@
     13
    ]
   },
-  "fp:ac0f39dffde7": {
+  "mm:38198": {
    "n": 651,
    "pandora": [
     316.5,
@@ -9653,7 +9653,7 @@
     14
    ]
   },
-  "fp:36e65fdc4524": {
+  "mm:37360": {
    "n": 680,
    "pandora": [
     307.0,
@@ -11107,7 +11107,7 @@
     4
    ]
   },
-  "fp:f20a503c2797": {
+  "mm:37549": {
    "n": 785,
    "pandora": [
     322.0,
@@ -11565,7 +11565,7 @@
     4
    ]
   },
-  "fp:3b5d4d72ed13": {
+  "mm:37548": {
    "n": 818,
    "pandora": [
     323.0,
@@ -11939,7 +11939,7 @@
     0
    ]
   },
-  "fp:53a785a2448a": {
+  "mm:38944": {
    "n": 845,
    "pandora": [
     330.0,
@@ -12093,7 +12093,7 @@
     6
    ]
   },
-  "fp:7a3871d1953b": {
+  "mm:37547": {
    "n": 856,
    "pandora": [
     324.0,
@@ -12551,7 +12551,7 @@
     0
    ]
   },
-  "fp:f62fa731d676": {
+  "mm:38945": {
    "n": 889,
    "pandora": [
     332.0,
@@ -12579,7 +12579,7 @@
     -4
    ]
   },
-  "fp:67542fa90a2c": {
+  "mm:37821": {
    "n": 891,
    "pandora": [
     332.0,
@@ -12677,7 +12677,7 @@
     -1
    ]
   },
-  "fp:f8be1a0aac47": {
+  "mm:37098": {
    "n": 898,
    "pandora": [
     318.0,
@@ -12691,7 +12691,7 @@
     -1
    ]
   },
-  "fp:929a730f8aa2": {
+  "mm:37097": {
    "n": 899,
    "pandora": [
     316.0,
@@ -12761,7 +12761,7 @@
     6
    ]
   },
-  "fp:a11c69ab61c4": {
+  "mm:37546": {
    "n": 904,
    "pandora": [
     325.0,
@@ -13261,7 +13261,7 @@
     0
    ]
   },
-  "fp:197897a75ab6": {
+  "mm:116245": {
    "n": 940,
    "pandora": [
     332.0,
@@ -13359,7 +13359,7 @@
     6
    ]
   },
-  "fp:bf7c0b1b468f": {
+  "mm:37545": {
    "n": 947,
    "pandora": [
     325.0,
@@ -13803,7 +13803,7 @@
     0
    ]
   },
-  "fp:0961eaf486d5": {
+  "mm:38949": {
    "n": 979,
    "pandora": [
     332.0,
@@ -13817,7 +13817,7 @@
     -1
    ]
   },
-  "fp:6f187b7e65eb": {
+  "mm:38948": {
    "n": 980,
    "pandora": [
     333.0,
@@ -13831,7 +13831,7 @@
     -1
    ]
   },
-  "fp:de55d3076490": {
+  "mm:116246": {
    "n": 981,
    "pandora": [
     331.0,
@@ -14275,7 +14275,7 @@
     -5
    ]
   },
-  "fp:695f4b85f6a3": {
+  "mm:37607": {
    "n": 1013,
    "pandora": null,
    "client": [
@@ -14949,7 +14949,7 @@
     2
    ]
   },
-  "fp:e06a769d6870": {
+  "mm:37557": {
    "n": 1062,
    "pandora": [
     317.0,
@@ -16753,7 +16753,7 @@
     0
    ]
   },
-  "fp:032cec912d96": {
+  "mm:41093": {
    "n": 1192,
    "pandora": [
     336.0,
@@ -17071,7 +17071,7 @@
     -8
    ]
   },
-  "fp:029766928f5c": {
+  "mm:37865": {
    "n": 1215,
    "pandora": [
     329.0,
@@ -17183,7 +17183,7 @@
     -5
    ]
   },
-  "fp:d16ff54ea449": {
+  "mm:37527": {
    "n": 1223,
    "pandora": [
     317.0,
@@ -17197,7 +17197,7 @@
     6
    ]
   },
-  "fp:59b184964a3f": {
+  "mm:37525": {
    "n": 1224,
    "pandora": [
     317.0,
@@ -17581,7 +17581,7 @@
     -5
    ]
   },
-  "fp:d0f869521a25": {
+  "mm:37528": {
    "n": 1252,
    "pandora": [
     317.0,
@@ -17595,7 +17595,7 @@
     6
    ]
   },
-  "fp:4f41c3183080": {
+  "mm:37758": {
    "n": 1253,
    "pandora": [
     317.0,
@@ -17623,7 +17623,7 @@
     8
    ]
   },
-  "fp:1f5dc9a29ef1": {
+  "mm:37775": {
    "n": 1255,
    "pandora": [
     317.0,
@@ -17675,7 +17675,7 @@
     5
    ]
   },
-  "fp:d8c51b869bbd": {
+  "mm:37776": {
    "n": 1259,
    "pandora": [
     317.0,
@@ -18093,7 +18093,7 @@
     16
    ]
   },
-  "fp:1936006956f5": {
+  "mm:38006": {
    "n": 1290,
    "pandora": null,
    "client": [
@@ -18103,7 +18103,7 @@
     16
    ]
   },
-  "fp:498c66f939ab": {
+  "mm:38007": {
    "n": 1291,
    "pandora": null,
    "client": [
@@ -18799,7 +18799,7 @@
     -9
    ]
   },
-  "fp:734d7869929e": {
+  "mm:96478": {
    "n": 1343,
    "pandora": [
     335.0,
@@ -18925,7 +18925,7 @@
     -9
    ]
   },
-  "fp:84cd65ddf8d6": {
+  "mm:96479": {
    "n": 1352,
    "pandora": [
     336.0,
@@ -18981,7 +18981,7 @@
     -9
    ]
   },
-  "fp:8e8b3edc35d8": {
+  "mm:96971": {
    "n": 1356,
    "pandora": [
     332.0,
@@ -19009,7 +19009,7 @@
     -9
    ]
   },
-  "fp:4a943a22d07a": {
+  "mm:96480": {
    "n": 1358,
    "pandora": [
     336.0,
@@ -19023,7 +19023,7 @@
     -9
    ]
   },
-  "fp:ee85b0d4fbb3": {
+  "mm:97215": {
    "n": 1359,
    "pandora": [
     329.0,
@@ -19093,7 +19093,7 @@
     -9
    ]
   },
-  "fp:3e42a21536db": {
+  "mm:96481": {
    "n": 1364,
    "pandora": [
     337.0,
@@ -19135,7 +19135,7 @@
     -9
    ]
   },
-  "fp:d63d8aa63c94": {
+  "mm:96483": {
    "n": 1367,
    "pandora": [
     338.0,
@@ -19149,7 +19149,7 @@
     -9
    ]
   },
-  "fp:ef2dbc006f81": {
+  "mm:96482": {
    "n": 1368,
    "pandora": [
     337.0,
@@ -19191,7 +19191,7 @@
     -9
    ]
   },
-  "fp:e17476c553df": {
+  "mm:34446": {
    "n": 1371,
    "pandora": null,
    "client": [
@@ -19648,12 +19648,12 @@
    "item": "U010",
    "kind": "piece",
    "rooms": [
-    "fp:6c0a63a2f595",
+    "mm:38113",
     "mume:14019371"
    ],
    "pairs": [
     {
-     "from": "fp:6c0a63a2f595",
+     "from": "mm:38113",
      "exit": "up",
      "to": "mume:14019371",
      "one_way": false,
@@ -19669,7 +19669,7 @@
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:6c0a63a2f595": "Below the Grate",
+    "mm:38113": "Below the Grate",
     "mume:14019371": "Narrow Accessway"
    },
    "tokens": 883
@@ -19738,14 +19738,14 @@
    "item": "U013",
    "kind": "piece",
    "rooms": [
-    "fp:7cc32e0fe505",
+    "mm:38111",
     "mume:10166862",
     "mume:6605102",
     "mume:2208399"
    ],
    "pairs": [
     {
-     "from": "fp:7cc32e0fe505",
+     "from": "mm:38111",
      "exit": "up",
      "to": "mume:10166862",
      "one_way": false,
@@ -19777,7 +19777,7 @@
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:7cc32e0fe505": "Tiny Cell",
+    "mm:38111": "Tiny Cell",
     "mume:10166862": "Blocked Stairwell",
     "mume:6605102": "Weapons Room",
     "mume:2208399": "A Landing"
@@ -20236,11 +20236,11 @@
       "mume:6032311",
       "mume:3323081",
       "mume:5864319",
-      "fp:bf7c0b1b468f",
-      "fp:a11c69ab61c4",
-      "fp:7a3871d1953b",
-      "fp:3b5d4d72ed13",
-      "fp:f20a503c2797",
+      "mm:37545",
+      "mm:37546",
+      "mm:37547",
+      "mm:37548",
+      "mm:37549",
       "mume:13097745",
       "mume:14343277",
       "mume:13891288",
@@ -20248,7 +20248,7 @@
       "mume:6273175",
       "mume:482358",
       "mume:9871621",
-      "fp:e06a769d6870",
+      "mm:37557",
       "mume:8103527",
       "mume:8709703",
       "mume:11881054",
@@ -20626,11 +20626,11 @@
    "faults": [
     {
      "kind": "unstackable",
-     "room": "fp:984d0b49ba16",
+     "room": "mm:38539",
      "block": [
       "mume:6574671",
-      "fp:984d0b49ba16",
-      "fp:d4dfa5fb5259"
+      "mm:38539",
+      "mm:38540"
      ],
      "reason": "the way up from The Deeps of Moria (38539) does not come out over it",
      "way": false,
@@ -20824,14 +20824,14 @@
    "item": "U039",
    "kind": "piece",
    "rooms": [
-    "fp:984d0b49ba16",
-    "fp:33be5cd23c28"
+    "mm:38539",
+    "mm:38541"
    ],
    "pairs": [
     {
-     "from": "fp:984d0b49ba16",
+     "from": "mm:38539",
      "exit": "up",
-     "to": "fp:33be5cd23c28",
+     "to": "mm:38541",
      "one_way": true,
      "flags": [
       "DOOR"
@@ -20846,26 +20846,26 @@
    "faults": [
     {
      "kind": "unstackable",
-     "room": "fp:984d0b49ba16",
+     "room": "mm:38539",
      "block": [
       "mume:6574671",
-      "fp:984d0b49ba16",
-      "fp:d4dfa5fb5259"
+      "mm:38539",
+      "mm:38540"
      ],
      "reason": "the way up from The Deeps of Moria (38539) does not come out over it",
      "way": true,
      "pair": [
-      "fp:984d0b49ba16",
+      "mm:38539",
       "up",
-      "fp:33be5cd23c28"
+      "mm:38541"
      ]
     }
    ],
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:984d0b49ba16": "The Deeps of Moria",
-    "fp:33be5cd23c28": "A Natural Shaft"
+    "mm:38539": "The Deeps of Moria",
+    "mm:38541": "A Natural Shaft"
    },
    "tokens": 1073
   },
@@ -21286,7 +21286,7 @@
     },
     {
      "kind": "unstackable",
-     "room": "fp:67542fa90a2c",
+     "room": "mm:37821",
      "block": [
       "mume:13991451",
       "mume:11075391",
@@ -21294,7 +21294,7 @@
       "mume:398029",
       "mume:12382286",
       "mume:10223062",
-      "fp:67542fa90a2c",
+      "mm:37821",
       "mume:9123438",
       "mume:10433805",
       "mume:4580988",
@@ -21322,7 +21322,7 @@
     },
     {
      "kind": "unstackable",
-     "room": "fp:67542fa90a2c",
+     "room": "mm:37821",
      "block": [
       "mume:13991451",
       "mume:11075391",
@@ -21330,7 +21330,7 @@
       "mume:398029",
       "mume:12382286",
       "mume:10223062",
-      "fp:67542fa90a2c",
+      "mm:37821",
       "mume:9123438",
       "mume:10433805",
       "mume:4580988",
@@ -21373,11 +21373,11 @@
       "mume:6032311",
       "mume:3323081",
       "mume:5864319",
-      "fp:bf7c0b1b468f",
-      "fp:a11c69ab61c4",
-      "fp:7a3871d1953b",
-      "fp:3b5d4d72ed13",
-      "fp:f20a503c2797",
+      "mm:37545",
+      "mm:37546",
+      "mm:37547",
+      "mm:37548",
+      "mm:37549",
       "mume:13097745",
       "mume:14343277",
       "mume:13891288",
@@ -21385,7 +21385,7 @@
       "mume:6273175",
       "mume:482358",
       "mume:9871621",
-      "fp:e06a769d6870",
+      "mm:37557",
       "mume:8103527",
       "mume:8709703",
       "mume:11881054",
@@ -21418,11 +21418,11 @@
       "mume:6032311",
       "mume:3323081",
       "mume:5864319",
-      "fp:bf7c0b1b468f",
-      "fp:a11c69ab61c4",
-      "fp:7a3871d1953b",
-      "fp:3b5d4d72ed13",
-      "fp:f20a503c2797",
+      "mm:37545",
+      "mm:37546",
+      "mm:37547",
+      "mm:37548",
+      "mm:37549",
       "mume:13097745",
       "mume:14343277",
       "mume:13891288",
@@ -21430,7 +21430,7 @@
       "mume:6273175",
       "mume:482358",
       "mume:9871621",
-      "fp:e06a769d6870",
+      "mm:37557",
       "mume:8103527",
       "mume:8709703",
       "mume:11881054",
@@ -21537,11 +21537,11 @@
       "mume:6032311",
       "mume:3323081",
       "mume:5864319",
-      "fp:bf7c0b1b468f",
-      "fp:a11c69ab61c4",
-      "fp:7a3871d1953b",
-      "fp:3b5d4d72ed13",
-      "fp:f20a503c2797",
+      "mm:37545",
+      "mm:37546",
+      "mm:37547",
+      "mm:37548",
+      "mm:37549",
       "mume:13097745",
       "mume:14343277",
       "mume:13891288",
@@ -21549,7 +21549,7 @@
       "mume:6273175",
       "mume:482358",
       "mume:9871621",
-      "fp:e06a769d6870",
+      "mm:37557",
       "mume:8103527",
       "mume:8709703",
       "mume:11881054",
@@ -21582,11 +21582,11 @@
       "mume:6032311",
       "mume:3323081",
       "mume:5864319",
-      "fp:bf7c0b1b468f",
-      "fp:a11c69ab61c4",
-      "fp:7a3871d1953b",
-      "fp:3b5d4d72ed13",
-      "fp:f20a503c2797",
+      "mm:37545",
+      "mm:37546",
+      "mm:37547",
+      "mm:37548",
+      "mm:37549",
       "mume:13097745",
       "mume:14343277",
       "mume:13891288",
@@ -21594,7 +21594,7 @@
       "mume:6273175",
       "mume:482358",
       "mume:9871621",
-      "fp:e06a769d6870",
+      "mm:37557",
       "mume:8103527",
       "mume:8709703",
       "mume:11881054",
@@ -21639,14 +21639,14 @@
       "mume:11390178",
       "mume:9886197",
       "mume:240538",
-      "fp:59b184964a3f",
+      "mm:37525",
       "mume:14781474",
-      "fp:d16ff54ea449",
-      "fp:d0f869521a25",
+      "mm:37527",
+      "mm:37528",
       "mume:9358418",
       "mume:14876218",
       "mume:1335104",
-      "fp:4f41c3183080",
+      "mm:37758",
       "mume:7132242",
       "mume:10066931",
       "mume:3537325"
@@ -21701,13 +21701,13 @@
    "item": "U047",
    "kind": "piece",
    "rooms": [
-    "fp:53a785a2448a",
+    "mm:38944",
     "mume:7254337",
     "mume:14397803"
    ],
    "pairs": [
     {
-     "from": "fp:53a785a2448a",
+     "from": "mm:38944",
      "exit": "up",
      "to": "mume:7254337",
      "one_way": false,
@@ -21733,7 +21733,7 @@
    "faults": [
     {
      "kind": "unstackable",
-     "room": "fp:67542fa90a2c",
+     "room": "mm:37821",
      "block": [
       "mume:13991451",
       "mume:11075391",
@@ -21741,7 +21741,7 @@
       "mume:398029",
       "mume:12382286",
       "mume:10223062",
-      "fp:67542fa90a2c",
+      "mm:37821",
       "mume:9123438",
       "mume:10433805",
       "mume:4580988",
@@ -21762,31 +21762,31 @@
      "reason": "Painting Chamber (37821) would stand in the cell of Halfway down a well (38943)",
      "way": true,
      "pair": [
-      "fp:53a785a2448a",
+      "mm:38944",
       "up",
       "mume:7254337"
      ]
     },
     {
      "kind": "unstackable",
-     "room": "fp:de55d3076490",
+     "room": "mm:116246",
      "block": [
-      "fp:6f187b7e65eb",
-      "fp:0961eaf486d5",
-      "fp:197897a75ab6",
-      "fp:de55d3076490"
+      "mm:38948",
+      "mm:38949",
+      "mm:116245",
+      "mm:116246"
      ],
      "reason": "Musical Chamber (116246) would stand in the cell of Halfway down a well (38943)",
      "way": true,
      "pair": [
-      "fp:53a785a2448a",
+      "mm:38944",
       "up",
       "mume:7254337"
      ]
     },
     {
      "kind": "unstackable",
-     "room": "fp:67542fa90a2c",
+     "room": "mm:37821",
      "block": [
       "mume:13991451",
       "mume:11075391",
@@ -21794,7 +21794,7 @@
       "mume:398029",
       "mume:12382286",
       "mume:10223062",
-      "fp:67542fa90a2c",
+      "mm:37821",
       "mume:9123438",
       "mume:10433805",
       "mume:4580988",
@@ -21822,12 +21822,12 @@
     },
     {
      "kind": "unstackable",
-     "room": "fp:de55d3076490",
+     "room": "mm:116246",
      "block": [
-      "fp:6f187b7e65eb",
-      "fp:0961eaf486d5",
-      "fp:197897a75ab6",
-      "fp:de55d3076490"
+      "mm:38948",
+      "mm:38949",
+      "mm:116245",
+      "mm:116246"
      ],
      "reason": "Musical Chamber (116246) would stand in the cell of Halfway down a well (38943)",
      "way": true,
@@ -21841,7 +21841,7 @@
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:53a785a2448a": "At the Bottom of a Well",
+    "mm:38944": "At the Bottom of a Well",
     "mume:7254337": "Halfway down a well",
     "mume:14397803": "The Central Gathering Hall"
    },
@@ -21898,14 +21898,14 @@
       "mume:11390178",
       "mume:9886197",
       "mume:240538",
-      "fp:59b184964a3f",
+      "mm:37525",
       "mume:14781474",
-      "fp:d16ff54ea449",
-      "fp:d0f869521a25",
+      "mm:37527",
+      "mm:37528",
       "mume:9358418",
       "mume:14876218",
       "mume:1335104",
-      "fp:4f41c3183080",
+      "mm:37758",
       "mume:7132242",
       "mume:10066931",
       "mume:3537325"
@@ -21997,8 +21997,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -22075,14 +22075,14 @@
    "item": "U050",
    "kind": "piece",
    "rooms": [
-    "fp:f62fa731d676",
-    "fp:197897a75ab6"
+    "mm:38945",
+    "mm:116245"
    ],
    "pairs": [
     {
-     "from": "fp:f62fa731d676",
+     "from": "mm:38945",
      "exit": "up",
-     "to": "fp:197897a75ab6",
+     "to": "mm:116245",
      "one_way": false,
      "flags": [
       "DOOR"
@@ -22097,27 +22097,27 @@
    "faults": [
     {
      "kind": "unstackable",
-     "room": "fp:de55d3076490",
+     "room": "mm:116246",
      "block": [
-      "fp:6f187b7e65eb",
-      "fp:0961eaf486d5",
-      "fp:197897a75ab6",
-      "fp:de55d3076490"
+      "mm:38948",
+      "mm:38949",
+      "mm:116245",
+      "mm:116246"
      ],
      "reason": "Musical Chamber (116246) would stand in the cell of Halfway down a well (38943)",
      "way": false,
      "pair": [
-      "fp:f62fa731d676",
+      "mm:38945",
       "up",
-      "fp:197897a75ab6"
+      "mm:116245"
      ]
     }
    ],
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:f62fa731d676": "A Hidden Alcove",
-    "fp:197897a75ab6": "A Wet Intersection"
+    "mm:38945": "A Hidden Alcove",
+    "mm:116245": "A Wet Intersection"
    },
    "tokens": 1067
   },
@@ -22524,7 +22524,7 @@
       "mume:15942217",
       "mume:14770799",
       "mume:2105821",
-      "fp:032cec912d96",
+      "mm:41093",
       "mume:16739419"
      ],
      "reason": "the way down from East Side of the Shaft (41092) does not come out under it",
@@ -22565,7 +22565,7 @@
     },
     {
      "kind": "unstackable",
-     "room": "fp:67542fa90a2c",
+     "room": "mm:37821",
      "block": [
       "mume:13991451",
       "mume:11075391",
@@ -22573,7 +22573,7 @@
       "mume:398029",
       "mume:12382286",
       "mume:10223062",
-      "fp:67542fa90a2c",
+      "mm:37821",
       "mume:9123438",
       "mume:10433805",
       "mume:4580988",
@@ -22671,14 +22671,14 @@
       "mume:11390178",
       "mume:9886197",
       "mume:240538",
-      "fp:59b184964a3f",
+      "mm:37525",
       "mume:14781474",
-      "fp:d16ff54ea449",
-      "fp:d0f869521a25",
+      "mm:37527",
+      "mm:37528",
       "mume:9358418",
       "mume:14876218",
       "mume:1335104",
-      "fp:4f41c3183080",
+      "mm:37758",
       "mume:7132242",
       "mume:10066931",
       "mume:3537325"
@@ -22720,8 +22720,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -22831,8 +22831,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -22977,8 +22977,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23117,14 +23117,14 @@
    "kind": "piece",
    "rooms": [
     "mume:16739419",
-    "fp:032cec912d96",
+    "mm:41093",
     "mume:984897"
    ],
    "pairs": [
     {
      "from": "mume:16739419",
      "exit": "up",
-     "to": "fp:032cec912d96",
+     "to": "mm:41093",
      "one_way": false,
      "flags": [
       "DOOR"
@@ -23132,7 +23132,7 @@
      "door": ""
     },
     {
-     "from": "fp:032cec912d96",
+     "from": "mm:41093",
      "exit": "up",
      "to": "mume:984897",
      "one_way": false,
@@ -23157,7 +23157,7 @@
      "pair": [
       "mume:16739419",
       "up",
-      "fp:032cec912d96"
+      "mm:41093"
      ]
     },
     {
@@ -23169,13 +23169,13 @@
       "mume:15942217",
       "mume:14770799",
       "mume:2105821",
-      "fp:032cec912d96",
+      "mm:41093",
       "mume:16739419"
      ],
      "reason": "the way down from East Side of the Shaft (41092) does not come out under it",
      "way": true,
      "pair": [
-      "fp:032cec912d96",
+      "mm:41093",
       "up",
       "mume:984897"
      ]
@@ -23185,7 +23185,7 @@
    "moves": [],
    "names": {
     "mume:16739419": "A Grid in the Shaft",
-    "fp:032cec912d96": "Pile of Debris",
+    "mm:41093": "Pile of Debris",
     "mume:984897": "East Side of the Shaft"
    },
    "tokens": 1558
@@ -23227,8 +23227,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23297,14 +23297,14 @@
       "mume:11390178",
       "mume:9886197",
       "mume:240538",
-      "fp:59b184964a3f",
+      "mm:37525",
       "mume:14781474",
-      "fp:d16ff54ea449",
-      "fp:d0f869521a25",
+      "mm:37527",
+      "mm:37528",
       "mume:9358418",
       "mume:14876218",
       "mume:1335104",
-      "fp:4f41c3183080",
+      "mm:37758",
       "mume:7132242",
       "mume:10066931",
       "mume:3537325"
@@ -23432,8 +23432,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23488,8 +23488,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23582,7 +23582,7 @@
       "mume:15942217",
       "mume:14770799",
       "mume:2105821",
-      "fp:032cec912d96",
+      "mm:41093",
       "mume:16739419"
      ],
      "reason": "the way down from East Side of the Shaft (41092) does not come out under it",
@@ -23649,8 +23649,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23721,8 +23721,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -23764,7 +23764,7 @@
     },
     {
      "kind": "unstackable",
-     "room": "fp:d8c51b869bbd",
+     "room": "mm:37776",
      "block": [
       "mume:3854666",
       "mume:11205108",
@@ -23825,8 +23825,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -24000,12 +24000,12 @@
    "item": "U074",
    "kind": "piece",
    "rooms": [
-    "fp:d8c51b869bbd",
+    "mm:37776",
     "mume:3854666"
    ],
    "pairs": [
     {
-     "from": "fp:d8c51b869bbd",
+     "from": "mm:37776",
      "exit": "up",
      "to": "mume:3854666",
      "one_way": false,
@@ -24033,8 +24033,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -24069,14 +24069,14 @@
      "reason": "the way down from Lore Stairs (37256) does not come out under it",
      "way": false,
      "pair": [
-      "fp:d8c51b869bbd",
+      "mm:37776",
       "up",
       "mume:3854666"
      ]
     },
     {
      "kind": "unstackable",
-     "room": "fp:d8c51b869bbd",
+     "room": "mm:37776",
      "block": [
       "mume:3854666",
       "mume:11205108",
@@ -24085,7 +24085,7 @@
      "reason": "the way up from Bend in the road (37776) does not come out over it",
      "way": true,
      "pair": [
-      "fp:d8c51b869bbd",
+      "mm:37776",
       "up",
       "mume:3854666"
      ]
@@ -24094,7 +24094,7 @@
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:d8c51b869bbd": "Bend in the road",
+    "mm:37776": "Bend in the road",
     "mume:3854666": "Narrow Crack"
    },
    "tokens": 1088
@@ -24164,8 +24164,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -24267,8 +24267,8 @@
       "mume:4419893",
       "mume:5382752",
       "mume:10278925",
-      "fp:1f5dc9a29ef1",
-      "fp:d8c51b869bbd",
+      "mm:37775",
+      "mm:37776",
       "mume:3743113",
       "mume:4042536",
       "mume:3887027",
@@ -25157,12 +25157,12 @@
    "item": "C017",
    "kind": "compass",
    "rooms": [
-    "fp:33be5cd23c28",
+    "mm:38541",
     "mume:3196564"
    ],
    "pairs": [
     {
-     "from": "fp:33be5cd23c28",
+     "from": "mm:38541",
      "exit": "north",
      "to": "mume:3196564",
      "one_way": true,
@@ -25181,7 +25181,7 @@
    "level_or_reversed": [],
    "moves": [],
    "names": {
-    "fp:33be5cd23c28": "A Natural Shaft",
+    "mm:38541": "A Natural Shaft",
     "mume:3196564": "Sloping Passage"
    },
    "tokens": 780

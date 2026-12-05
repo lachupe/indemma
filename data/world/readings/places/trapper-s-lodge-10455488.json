@@ -18,7 +18,7 @@
    "quote": "the walls of this large shack"
   },
   {
-   "key": "fp:ee2e8788bc45",
+   "key": "mm:9579",
    "name": "Trapper's Stash",
    "setting": "under_rock",
    "made": "built",
@@ -29,7 +29,7 @@
  ],
  "ways": [
   {
-   "from": "fp:ee2e8788bc45",
+   "from": "mm:9579",
    "exit": "up",
    "to": "mume:10018496",
    "run": "over",

@@ -10,19 +10,19 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "fp:01ed7554b3f7": {
+  "mm:97253": {
    "boundaries": {
     "north": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north chasm (stated) \"Deep and dark, smooth-sided and sheer\""
   },
-  "fp:0ac2220b2bb6": {
+  "mm:17671": {
    "boundaries": {
     "south": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south cliff (stated) \"relief drop a pit in the floor near the south wall: A hole in the flat floor\""
   },
-  "fp:0b50450cef8e": {
+  "mm:114138": {
    "boundaries": {
     "north": "hedge"
    },
@@ -34,13 +34,13 @@
     }
    }
   },
-  "fp:135889b1a620": {
+  "mm:101454": {
    "boundaries": {
     "south": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): south rock from south chasm (stated) \"abruptly ends with a chasm\""
   },
-  "fp:38190124d9ab": {
+  "mm:1764": {
    "boundaries": {
     "west": "rock"
    },
@@ -52,7 +52,7 @@
     }
    }
   },
-  "fp:4f7467503c1d": {
+  "mm:113418": {
    "boundaries": {
     "east": "hedge"
    },
@@ -65,7 +65,7 @@
     }
    }
   },
-  "fp:588a536db7cf": {
+  "mm:600": {
    "boundaries": {
     "south": "rock"
    },
@@ -77,7 +77,7 @@
     }
    }
   },
-  "fp:5948a4b8ac92": {
+  "mm:113421": {
    "boundaries": {
     "north": "hedge"
    },
@@ -89,13 +89,13 @@
     }
    }
   },
-  "fp:60368d7c75b2": {
+  "mm:112314": {
    "boundaries": {
     "east": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east cliff (stated) \"relief drop giant crack in the east floor: giant crack in the floor is covered\""
   },
-  "fp:82f8ad5a8fe1": {
+  "mm:113419": {
    "boundaries": {
     "east": "stone",
     "south": "stone",
@@ -110,7 +110,7 @@
     }
    }
   },
-  "fp:8f3e4c5831a4": {
+  "mm:599": {
    "boundaries": {
     "south": "rock"
    },
@@ -122,7 +122,7 @@
     }
    }
   },
-  "fp:99105dc6192e": {
+  "mm:16000": {
    "boundaries": {
     "south": "rock"
    },
@@ -134,14 +134,14 @@
     }
    }
   },
-  "fp:9c5ca803d132": {
+  "mm:113423": {
    "boundaries": {
     "south": "stone",
     "west": "stone"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): south stone from south wall (stated) \"west and south lie\" | west stone from west wall (stated) \"to the west and south lie\""
   },
-  "fp:ac712b428697": {
+  "mm:2528": {
    "boundaries": {
     "north": "hedge"
    },
@@ -153,50 +153,50 @@
     }
    }
   },
-  "fp:becb7b23aa46": {
+  "mm:96183": {
    "boundaries": {
     "north": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north cliff (implied) \"relief cliff north: pillar to the north is somewhat cracked\""
   },
-  "fp:c3b7bddb713c": {
+  "mm:11136": {
    "boundaries": {
     "north": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heap of boulders making\""
   },
-  "fp:d084d7600fe5": {
+  "mm:18159": {
    "boundaries": {
     "north": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north rock from north rubble (stated) \"heavy pile of rocks and boulders\""
   },
-  "fp:e06a769d6870": {
+  "mm:37557": {
    "boundaries": {
     "west": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"nothing lies in that direction\""
   },
-  "fp:f20a503c2797": {
+  "mm:37549": {
    "boundaries": {
     "west": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): west rock from west rubble (stated) \"area to the west apparently\""
   },
-  "fp:f62fa731d676": {
+  "mm:38945": {
    "boundaries": {
     "east": "rock",
     "south": "rock"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): east rock from east rubble (stated) \"filled with rubble\" | south rock from south rubble (stated) \"filled with rubble\""
   },
-  "fp:f77b87ae4528": {
+  "mm:123209": {
    "boundaries": {
     "north": "stone"
    },
    "note": "reading (tools/readings_sides.py, Y.2, Y.10): north stone from north wall (stated) \"another building to the north\""
   },
-  "fp:fcd5ebd6962c": {
+  "mm:38195": {
    "boundaries": {
     "east": "rock"
    },

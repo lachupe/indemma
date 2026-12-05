@@ -18,7 +18,7 @@
    "quote": "A narrow ledge juts out of the high"
   },
   {
-   "key": "fp:f0eabdcabe72",
+   "key": "mm:17155",
    "name": "Half-flooded Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -50,7 +50,7 @@
    "what": "the river's bend beside the ledge, a boat's landing"
   },
   {
-   "room": "fp:f0eabdcabe72",
+   "room": "mm:17155",
    "exit": "down",
    "to": "An Underwater Passage",
    "what": "a flooded natural passage under the grotto's water"

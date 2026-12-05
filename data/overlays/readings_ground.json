@@ -6,7 +6,7 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "fp:000d49d78415": {
+  "mm:120165": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"shallow pools of water to form\"",
     "family": "puddle",
@@ -31,7 +31,7 @@
     "origin": "reading"
    }
   },
-  "fp:05497b766467": {
+  "mm:96185": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"coloured liquids collect in puddles here\"",
     "family": "puddle",
@@ -69,7 +69,7 @@
     "origin": "reading"
    }
   },
-  "fp:097e6fac5c09": {
+  "mm:111023": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Dead foliage and decomposing\"",
     "family": "leaves",
@@ -85,14 +85,14 @@
     "origin": "reading"
    }
   },
-  "fp:0a11e5bbb989": {
+  "mm:96192": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"numerous scorch marks and broken\"",
     "kind": "glass_shards_and_scorch_marks",
     "origin": "reading"
    }
   },
-  "fp:0aec645ef1af": {
+  "mm:112599": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Bat-guano has accumulated\"",
     "family": "filth",
@@ -100,7 +100,7 @@
     "origin": "reading"
    }
   },
-  "fp:0e31ea61f3ab": {
+  "mm:119448": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"A faint dripping sound\"",
     "family": "drips",
@@ -115,7 +115,7 @@
     "origin": "reading"
    }
   },
-  "fp:0f2b3829887f": {
+  "mm:751": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Red-stained water drips on you\"",
     "family": "drips",
@@ -132,7 +132,7 @@
     "origin": "reading"
    }
   },
-  "fp:1376803e4e6e": {
+  "mm:120169": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Bat guano fills the sides of\"",
     "family": "filth",
@@ -140,7 +140,7 @@
     "origin": "reading"
    }
   },
-  "fp:16fcccf9096f": {
+  "mm:120125": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"partially filled with cold water\"",
     "family": "puddle",
@@ -170,7 +170,7 @@
     "origin": "reading"
    }
   },
-  "fp:197897a75ab6": {
+  "mm:116245": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Water dripping from the walls\"",
     "family": "drips",
@@ -178,7 +178,7 @@
     "origin": "reading"
    }
   },
-  "fp:1ab3b8523373": {
+  "mm:60825": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"slowly drip onto the floor\"",
     "family": "drips",
@@ -194,7 +194,7 @@
     "origin": "reading"
    }
   },
-  "fp:1f5dc9a29ef1": {
+  "mm:37775": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"water dripping from the roof\"",
     "family": "drips",
@@ -234,7 +234,7 @@
     "origin": "reading"
    }
   },
-  "fp:2838ad8f0d4e": {
+  "mm:17669": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"A springy bed of mud\"",
     "family": "mud",
@@ -250,7 +250,7 @@
     "origin": "reading"
    }
   },
-  "fp:2a9b4e8e55c9": {
+  "mm:120134": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"shallow pools on the ground\"",
     "family": "puddle",
@@ -272,7 +272,7 @@
     "origin": "reading"
    }
   },
-  "fp:2d01d42efd9a": {
+  "mm:120119": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"Condensed water runs off\"",
     "family": "drips",
@@ -280,7 +280,7 @@
     "origin": "reading"
    }
   },
-  "fp:2e902953f51f": {
+  "mm:120141": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"tiny pools in the uneven floor\"",
     "family": "puddle",
@@ -296,7 +296,7 @@
     "origin": "reading"
    }
   },
-  "fp:3385b96e314d": {
+  "mm:112306": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"a large smear of dried blood\"",
     "family": "blood",
@@ -304,7 +304,7 @@
     "origin": "reading"
    }
   },
-  "fp:352ce1dd97f7": {
+  "mm:97471": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"humid air deposits drops\"",
     "family": "drips",
@@ -312,7 +312,7 @@
     "origin": "reading"
    }
   },
-  "fp:36e65fdc4524": {
+  "mm:37360": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"floor is caked with blood\"",
     "family": "blood",
@@ -320,7 +320,7 @@
     "origin": "reading"
    }
   },
-  "fp:384a0c7f03b1": {
+  "mm:17670": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"A bed of mud and\"",
     "family": "mud",
@@ -328,7 +328,7 @@
     "origin": "reading"
    }
   },
-  "fp:3b146808675d": {
+  "mm:13173": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Water drips slowly into a grey\"",
     "family": "drips",
@@ -336,7 +336,7 @@
     "origin": "reading"
    }
   },
-  "fp:3bc864af88cd": {
+  "mm:120105": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"sound of dripping water fills\"",
     "family": "drips",
@@ -366,7 +366,7 @@
     "origin": "reading"
    }
   },
-  "fp:3e42a21536db": {
+  "mm:96481": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"soot-choked chamber\"",
     "family": "ash",
@@ -398,7 +398,7 @@
     "origin": "reading"
    }
   },
-  "fp:44571116d93d": {
+  "mm:119698": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"spume-filled void.. Beneath the spume,\"",
     "family": "spray",
@@ -431,7 +431,7 @@
     "origin": "reading"
    }
   },
-  "fp:473aa8c8e83e": {
+  "mm:2735": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"layer of withered leaves on it\"",
     "family": "earth",
@@ -447,7 +447,7 @@
     "origin": "reading"
    }
   },
-  "fp:4a943a22d07a": {
+  "mm:96480": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"this stain comes from soot\"",
     "family": "ash",
@@ -503,7 +503,7 @@
     "origin": "reading"
    }
   },
-  "fp:592e2e5421c5": {
+  "mm:115896": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drips from the ceiling\"",
     "family": "drips",
@@ -534,7 +534,7 @@
     "origin": "reading"
    }
   },
-  "fp:5fe414d3992a": {
+  "mm:102786": {
    "ground_cover": {
     "amount": "deep",
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"lot of snow on the ground\"",
@@ -551,7 +551,7 @@
     "origin": "reading"
    }
   },
-  "fp:65bbfd9ef980": {
+  "mm:119350": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"frozen over with a thin\"",
     "family": "frost",
@@ -567,7 +567,7 @@
     "origin": "reading"
    }
   },
-  "fp:6ca780115675": {
+  "mm:119845": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"A small layer of sawdust\"",
     "family": "dust",
@@ -591,7 +591,7 @@
     "origin": "reading"
    }
   },
-  "fp:704396655cc2": {
+  "mm:96769": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"ceiling is dripping water like rain\"",
     "family": "drips",
@@ -652,7 +652,7 @@
     "origin": "reading"
    }
   },
-  "fp:81a31e0fbde6": {
+  "mm:16256": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"big pieces of ice floating\"",
     "family": "frost",
@@ -666,7 +666,7 @@
     "origin": "reading"
    }
   },
-  "fp:822e186d7420": {
+  "mm:21943": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Dead golden leaves glimmer along\"",
     "family": "leaves",
@@ -674,7 +674,7 @@
     "origin": "reading"
    }
   },
-  "fp:84cd65ddf8d6": {
+  "mm:96479": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"traces of greyish footprints\"",
     "kind": "soot_footprints",
@@ -689,7 +689,7 @@
     "origin": "reading"
    }
   },
-  "fp:8808a4a1891c": {
+  "mm:9710": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"very sticky, thus\"",
     "family": "slime",
@@ -713,7 +713,7 @@
     "origin": "reading"
    }
   },
-  "fp:8db6fb27a87f": {
+  "mm:120037": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"falling into small puddles\"",
     "family": "puddle",
@@ -727,7 +727,7 @@
     "origin": "reading"
    }
   },
-  "fp:91992d6a77a0": {
+  "mm:102782": {
    "ground_cover": {
     "amount": "patches",
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"some snow on the ground\"",
@@ -736,7 +736,7 @@
     "origin": "reading"
    }
   },
-  "fp:932de53a1dc1": {
+  "mm:120137": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"bleak pools on the rough\"",
     "family": "puddle",
@@ -744,7 +744,7 @@
     "origin": "reading"
    }
   },
-  "fp:950fc5bb35b0": {
+  "mm:8163": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"scattered rocks litter the floor\"",
     "family": "stones",
@@ -760,7 +760,7 @@
     "origin": "reading"
    }
   },
-  "fp:984d0b49ba16": {
+  "mm:38539": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Icy water trickles\"",
     "family": "drips",
@@ -768,7 +768,7 @@
     "origin": "reading"
    }
   },
-  "fp:9a72be68ff2f": {
+  "mm:797": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"dripping from the walls\"",
     "family": "drips",
@@ -808,7 +808,7 @@
     "origin": "reading"
    }
   },
-  "fp:a1e53707eb56": {
+  "mm:60814": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"packed in a crust of ice\"",
     "family": "frost",
@@ -858,7 +858,7 @@
     "origin": "reading"
    }
   },
-  "fp:ae533eda49b6": {
+  "mm:38193": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"scratches in the walls and floor\"",
     "kind": "gouges_and_scratches",
@@ -873,7 +873,7 @@
     "origin": "reading"
    }
   },
-  "fp:af9aa46d1e73": {
+  "mm:120038": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"coating of dust and thick cobwebs\"",
     "family": "dust",
@@ -937,7 +937,7 @@
     "origin": "reading"
    }
   },
-  "fp:b8ebc005eef1": {
+  "mm:9712": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"large drops come down\"",
     "family": "drips",
@@ -963,7 +963,7 @@
     "origin": "reading"
    }
   },
-  "fp:bba13ca41a18": {
+  "mm:102784": {
    "ground_cover": {
     "amount": "patches",
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"some snow on the ground\"",
@@ -980,7 +980,7 @@
     "origin": "reading"
    }
   },
-  "fp:bd59a4946171": {
+  "mm:99003": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"fine film of ice crystals\"",
     "family": "frost",
@@ -988,7 +988,7 @@
     "origin": "reading"
    }
   },
-  "fp:bff6309782a7": {
+  "mm:119883": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Moisture\"",
     "family": "drips",
@@ -996,7 +996,7 @@
     "origin": "reading"
    }
   },
-  "fp:c11c5760dab3": {
+  "mm:38168": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Flames and molten rock swirl\"",
     "family": "embers",
@@ -1044,7 +1044,7 @@
     "origin": "reading"
    }
   },
-  "fp:c99b1f0ef038": {
+  "mm:112600": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"water drops down forming\"",
     "family": "drips",
@@ -1060,7 +1060,7 @@
     "origin": "reading"
    }
   },
-  "fp:ceb7da870f1b": {
+  "mm:38194": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Sharp shards of shattered\"",
     "family": "stones",
@@ -1076,7 +1076,7 @@
     "origin": "reading"
    }
   },
-  "fp:d4dfa5fb5259": {
+  "mm:38540": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Icy water trickles\"",
     "family": "drips",
@@ -1084,7 +1084,7 @@
     "origin": "reading"
    }
   },
-  "fp:d5dc5322be60": {
+  "mm:17674": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"whirled up by the water\"",
     "family": "mud",
@@ -1100,7 +1100,7 @@
     "origin": "reading"
    }
   },
-  "fp:d7f90ba71ecc": {
+  "mm:112309": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Each one is intermittently dripping moisture\"",
     "family": "drips",
@@ -1141,7 +1141,7 @@
     "origin": "reading"
    }
   },
-  "fp:e17bef36daa6": {
+  "mm:112398": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"drops of water plip and plop\"",
     "family": "drips",
@@ -1149,7 +1149,7 @@
     "origin": "reading"
    }
   },
-  "fp:e2462fbe0925": {
+  "mm:16257": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Tiny rivulets\"",
     "family": "drips",
@@ -1198,7 +1198,7 @@
     "origin": "reading"
    }
   },
-  "fp:eb676d418c73": {
+  "mm:120018": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"thin layer of dew\"",
     "family": "frost",
@@ -1206,7 +1206,7 @@
     "origin": "reading"
    }
   },
-  "fp:ebaf6dfb482c": {
+  "mm:60823": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"dry blood and some which is\"",
     "family": "blood",
@@ -1214,7 +1214,7 @@
     "origin": "reading"
    }
   },
-  "fp:ebc4c6e4827a": {
+  "mm:105442": {
    "ground_cover": {
     "amount": "patches",
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"shimmering ice that has formed along\"",
@@ -1231,7 +1231,7 @@
     "origin": "reading"
    }
   },
-  "fp:ec940310ad69": {
+  "mm:120138": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Bleak puddles of stale-smelling water\"",
     "family": "puddle",
@@ -1247,7 +1247,7 @@
     "origin": "reading"
    }
   },
-  "fp:ef2dbc006f81": {
+  "mm:96482": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"have been disturbed very recently\"",
     "family": "stones",
@@ -1255,7 +1255,7 @@
     "origin": "reading"
    }
   },
-  "fp:ef384fd318ea": {
+  "mm:13176": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Water drips slowly into a grey\"",
     "family": "drips",
@@ -1271,7 +1271,7 @@
     "origin": "reading"
    }
   },
-  "fp:f0eabdcabe72": {
+  "mm:17155": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"Water filters in through countless crevices\"",
     "family": "drips",
@@ -1279,7 +1279,7 @@
     "origin": "reading"
    }
   },
-  "fp:f2f2ba4880b2": {
+  "mm:113420": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Covered in ashes on the ground\"",
     "family": "ash",
@@ -1302,7 +1302,7 @@
     "origin": "reading"
    }
   },
-  "fp:f5da552c6ed6": {
+  "mm:116026": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"a pool of water has collected\"",
     "family": "puddle",
@@ -1333,7 +1333,7 @@
     "origin": "reading"
    }
   },
-  "fp:f99120c5bb02": {
+  "mm:120126": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"tiny beads of water gently trickle\"",
     "family": "drips",
@@ -1341,7 +1341,7 @@
     "origin": "reading"
    }
   },
-  "fp:f9ba42c754f9": {
+  "mm:119884": {
    "ground_cover": {
     "evidence": "reading (tools/readings_ground.py, Y.12): stated \"Shallow puddles of water lie in\"",
     "family": "puddle",
@@ -1349,7 +1349,7 @@
     "origin": "reading"
    }
   },
-  "fp:fbb5385addcd": {
+  "mm:119887": {
    "particles": {
     "evidence": "reading (tools/readings_ground.py, Y.12): implied \"action of water seeping from the\"",
     "family": "drips",

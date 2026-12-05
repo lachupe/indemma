@@ -45,7 +45,7 @@
    "quote": "come to another wall of the cave"
   },
   {
-   "key": "fp:899acd519509",
+   "key": "mm:14860",
    "name": "Chamber of the Spiders",
    "setting": "under_rock",
    "made": "natural",
@@ -56,7 +56,7 @@
  ],
  "ways": [
   {
-   "from": "fp:899acd519509",
+   "from": "mm:14860",
    "exit": "up",
    "to": "mume:121311",
    "run": "over",
