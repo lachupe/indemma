@@ -3863,6 +3863,27 @@
    "drawn_check": "tests/launcher_wipe_smoke.gd (a fake install and user folder: settings, caches, hidden files and links gone; the downloaded packs kept; with the game, the packs gone and the launcher's program kept; nothing outside the folders touched, links not followed; a running game refuses)",
    "ticket": "FEAT.510",
    "state": "settled"
+  },
+  {
+   "id": "start.logo_screen",
+   "sees": "the logo screen's look (ADR 0209 decision 1): INDEMMA in Cinzel Decorative, the tengwar under it and smaller, the one Quenya line in italic Cormorant Garamond, the short start-up bar, on the warm vignette; the launcher's window backdrop and the boot splash's picture",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/logo_screen.gd",
+   "record": "assets/boot/splash.png and assets/brand/indemma-tengwar.png (drawn by tools/make_boot_splash.py from the owner's constants)",
+   "readers": [
+    "src/runtime/launcher/launcher_window.gd",
+    "tools/make_boot_splash.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/logo_screen_smoke.gd",
+    "tests/test_logo_screen.py",
+    "tests/test_launcher_export.py"
+   ],
+   "drawn_check": "tests/logo_screen_smoke.gd (laid out at a full screen and in the launcher's window: INDEMMA, the tengwar, the Quenya line and the bar each drawn, centred, in order, inside the logo's area, no MUME line; the launcher's status under it and its bar the logo's)",
+   "ticket": "FEAT.441",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

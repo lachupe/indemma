@@ -90,6 +90,17 @@ Next action: none; a look at the launcher and game window titles comes with the 
 Blockers / unverified: none for players: no release under the old names was ever installed, so no install has
 mume3d.* files for the launcher to replace
 
+Slice 2 (feat/logo-screen, 2026-12-05; ADR 0209 decision 1, slice 1): the user on v0.0.1, 2026-12-05: "Why is the
+  launch sreen still stating 3d window to mume, no quenya logo?" The logo screen, src/runtime/core/logo_screen.gd (+
+  .tscn): INDEMMA in Cinzel Decorative, the tengwar (assets/brand/indemma-tengwar.png, docs/brand's tinted) under it
+  and smaller, the Quenya line in italic Cormorant Garamond, a short bar, on the warm vignette (the approved draft
+  <storage>/guide-draft/render/00-logo-screen.png). Fonts from google/fonts (OFL, fetched 2026-12-05) in assets/fonts
+  with their OFL text; provenance rows; CREDITS.md now ships the OFL texts (credits.py license_file). The launcher's
+  window stands on it (FEAT.424). tools/make_boot_splash.py draws assets/boot/splash.png from the screen's own
+  constants; boot_splash/bg_color is the vignette's edge. The web export's description now gives the Quenya line.
+  Facts row start.logo_screen. Not in this slice: the game showing the logo screen after the splash, Play waiting,
+  the guide (decisions 2-4). Pictures: <storage>/logo-screen/.
+
 ## Unstaged 2026-12-02 (FIX.791)
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).

@@ -198,6 +198,12 @@ Slice 4 (feat/release-delta-424, 2026-12-02): zstd downloads and the update serv
   user's "Yes, create both"): https://indemma-releases.mume3d.workers.dev (version f06d4bb6; /delta/manifest.json 404
   while the bucket is empty); build.sh's RELEASE_DELTA_URL now defaults to its /delta.
 
+Slice 5 (feat/logo-screen, 2026-12-05; ADR 0209): the launcher's window stands on the logo screen (LogoScreen in core,
+  INDEMMA, the tengwar, the Quenya line): its bar is the download's (full once installed), the status line, details and
+  buttons under the logo, "Reset to a fresh start…" (FEAT.510) in the top right corner; the window is 1024x640. The
+  Launcher preset lists the logo's script, scene, fonts and tengwar; tests/test_launcher_export.py now also checks every
+  resource a listed file names is listed. Pictures: <storage>/logo-screen/.
+
 ## Unstaged 2026-12-02 (FIX.791)
 
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).

@@ -1,8 +1,9 @@
 class_name LauncherWindow
 extends Control
 
-# The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn): one line saying what it does
-# (checking, downloading N of M with the bytes, installing, starting), a progress bar, the last log lines, and the
+# The launcher's window (FEAT.424), the main scene of launcher.pck (launcher.tscn), on the logo screen (LogoScreen,
+# ADR 0209: INDEMMA, the tengwar, the Quenya line, the start-up bar): under the logo one line saying what it does
+# (checking, downloading N of M with the bytes, installing, starting), the logo's bar as the progress, the last log lines, and the
 # buttons the step allows: Play once installed, Retry after a failure, Offline start when a download broke but a whole
 # install is there. When the update server cannot be reached and a whole install is there the window is READY at once:
 # Play, the quiet line "Update server not reachable - playing <release>" and a "Check again" link (one click, no
@@ -16,8 +17,10 @@ extends Control
 # The same from the command line: `--wipe-settings` (and `--wipe-game` for the game too) wipes without asking, prints
 # what went, then the launcher goes on as usual.
 
-const WINDOW_SIZE := Vector2i(560, 300)
-const LOG_LINES: int = 4
+const WINDOW_SIZE := Vector2i(1024, 640)
+## The logo screen's share of the window's height; the status, details and buttons stand under it.
+const LOGO_SHARE: float = 0.72
+const LOG_LINES: int = 3
 ## Wipe for a fresh start without asking (LauncherWipe); the second with the downloaded game too.
 const WIPE_FLAG: String = "--wipe-settings"
 const WIPE_GAME_FLAG: String = "--wipe-game"
@@ -27,6 +30,8 @@ const WIPE_GAME_FLAG: String = "--wipe-game"
 
 var run: LauncherRun = null
 var status: Label = null
+## The logo screen (ADR 0209), the window's backdrop; its start-up bar is the download's.
+var logo: LogoScreen = null
 var bar: ProgressBar = null
 var details: Label = null
 var play_button: Button = null
@@ -93,9 +98,7 @@ func show_step() -> void:
 	if status == null:
 		return
 	status.text = step_text()
-	bar.visible = run.step in [LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING, LauncherRun.Step.SWITCHING]
-	bar.max_value = maxi(1, run.bytes_total)
-	bar.value = run.bytes_done()
+	logo.set_progress(progress())
 	var lines: PackedStringArray = run.installer.said.slice(-LOG_LINES)
 	details.text = run.problem if run.step in [LauncherRun.Step.FAILED, LauncherRun.Step.RETRYING] \
 		else "\n".join(lines)
@@ -110,6 +113,16 @@ func show_step() -> void:
 	back_button.visible = not previous.is_empty()
 	back_button.text = "Go back to %s" % previous
 	reset_button.visible = run.step in [LauncherRun.Step.READY, LauncherRun.Step.AVAILABLE, LauncherRun.Step.FAILED]
+
+
+## The start-up bar's fill: the bytes so far while downloading, full once installed or starting, empty otherwise.
+func progress() -> float:
+	match run.step:
+		LauncherRun.Step.FETCHING, LauncherRun.Step.VERIFYING:
+			return float(run.bytes_done()) / float(maxi(1, run.bytes_total))
+		LauncherRun.Step.SWITCHING, LauncherRun.Step.READY, LauncherRun.Step.RESTARTING, LauncherRun.Step.STARTING:
+			return 1.0
+	return 0.0
 
 
 ## The one line for the step.
@@ -144,45 +157,35 @@ func step_text() -> String:
 
 func _build() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(panel)
+	logo = LogoScreen.new()
+	logo.logo_share = LOGO_SHARE
+	add_child(logo)
+	bar = logo.bar
 	var margin := MarginContainer.new()
-	for side: String in ["margin_left", "margin_right", "margin_top", "margin_bottom"]:
+	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	for side: String in ["margin_left", "margin_right", "margin_bottom"]:
 		margin.add_theme_constant_override(side, 16)
-	panel.add_child(margin)
+	logo.footer.add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 10)
+	column.add_theme_constant_override("separation", 6)
 	margin.add_child(column)
-	var heading := HBoxContainer.new()
-	column.add_child(heading)
-	var title := Label.new()
-	title.text = "Indemma"
-	title.add_theme_font_size_override("font_size", 22)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title)
-	reset_button = Button.new()
-	reset_button.text = "Reset to a fresh start…"
-	reset_button.pressed.connect(ask_reset)
-	heading.add_child(reset_button)
-	_build_reset_dialog()
 	var line := HBoxContainer.new()
+	line.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(line)
 	status = Label.new()
-	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
 	line.add_child(status)
 	check_again_button = LinkButton.new()
 	check_again_button.text = "Check again"
 	check_again_button.pressed.connect(func() -> void: run.check())
 	line.add_child(check_again_button)
-	bar = ProgressBar.new()
-	bar.show_percentage = false
-	column.add_child(bar)
 	details = Label.new()
 	details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	details.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	details.modulate = Color(1, 1, 1, 0.7)
+	details.add_theme_color_override("font_color", LogoScreen.TEXT_COLOUR)
+	details.modulate = Color(1, 1, 1, 0.6)
 	column.add_child(details)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_END
@@ -198,6 +201,16 @@ func _build() -> void:
 	retry_button = _button(buttons, "Retry", run.check)
 	update_button = _button(buttons, "Update", run.update)
 	play_button = _button(buttons, "Play", run.play)
+	# "Reset to a fresh start…" stands in the top right corner, apart from the steps' buttons.
+	reset_button = Button.new()
+	reset_button.text = "Reset to a fresh start…"
+	reset_button.flat = true
+	reset_button.modulate = Color(1, 1, 1, 0.7)
+	reset_button.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	reset_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	reset_button.pressed.connect(ask_reset)
+	add_child(reset_button)
+	_build_reset_dialog()
 
 
 func _button(row: HBoxContainer, text: String, action: Callable) -> Button:
