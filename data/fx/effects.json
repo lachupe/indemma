@@ -1,0 +1,30 @@
+{
+	"_about": [
+		"What an event looks like (FEAT.520; facts row fx.event_look, ADR 0212): cue -> effect. Read by the fx layer only (FxPlayer); CombatDirector and its helpers map events to cues and call FxPlayer.play() at the moments they compute.",
+		"look: the recipe drawn (FxShow.LOOKS); school: its colour (schools); level: the spell's level in MUME's help (data/combat/combat-help-skills.tsv, column level), which alone gives the effect its scale (FxPlayer.scale_of()): a higher level is larger and brighter, within the muted style.",
+		"The user, 2026-12-05: muted, serious; short; noticeable in a fight; harm and fireball grander than chill touch and magic missile. Colours are kept desaturated, one hue per school (indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3)."
+	],
+	"schools": {
+		"neutral": "#c9d4e4",
+		"fire": "#e0823c",
+		"lightning": "#c4d6f4",
+		"arcane": "#a47ccc",
+		"holy": "#e8d4a0",
+		"dark": "#6c4f8c",
+		"frost": "#b8dce4",
+		"steel": "#f0d690"
+	},
+	"effects": {
+		"cast/gather": {"look": "gather", "school": "neutral", "level": 8},
+		"cast/release": {"look": "release", "school": "neutral", "level": 8},
+		"cast/fizzle": {"look": "fizzle", "school": "neutral", "level": 8},
+		"cast/backfire": {"look": "backfire", "school": "dark", "level": 8},
+		"spell/magic missile": {"look": "orb", "school": "arcane", "level": 1},
+		"spell/fireball": {"look": "orb", "school": "fire", "level": 15},
+		"spell/lightning bolt": {"look": "bolt", "school": "lightning", "level": 9},
+		"spell/burning hands": {"look": "flame", "school": "fire", "level": 5},
+		"spell/shocking grasp": {"look": "grasp", "school": "lightning", "level": 7},
+		"affect/heal": {"look": "heal", "school": "holy", "level": 8},
+		"blow/clang": {"look": "sparks", "school": "steel", "level": 8}
+	}
+}

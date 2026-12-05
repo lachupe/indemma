@@ -42,8 +42,6 @@ const HEAVY_WEIGHT: float = 1.0
 const FLINCH_BELOW: float = 0.2
 const STAGGER_FROM: float = 0.65
 const REEL_FROM: float = 0.95
-## A parried blow's clang at contact: a burst of sparks between the blades (spark()).
-const SPARK_COLOUR := Color(1.0, 0.86, 0.5)
 ## Half a mount's width and its rider's leg: how much nearer than the saddle the body one on foot must keep off
 ## stands, when it steps into a blow at a rider (strike()).
 const MOUNT_FLANK: float = 0.45
@@ -128,7 +126,7 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var attempt: bool = str(event.get("phase", "")) == "attempt" and outcome == "hit"
 	var weight: float = blow_weight(event)
 	if is_spell(event):
-		release(dir, attacker)
+		release(dir, attacker, spell_of(event))
 		swung = attacker != null and attacker.actions.acting == "cast_release"
 	else:
 		# The swing's shape by the blow's weight, a stop at contact on a hit, the blade springing back off a parry.
@@ -137,6 +135,11 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
+	# A spell's carrier, from the caster's hands to the one struck, arriving at the impact the answer below is timed to
+	# (FxPlayer, FEAT.520): it is drawn to the blow's moment, never the other way round. Only what hits is drawn.
+	if is_spell(event) and outcome == "hit" and not attempt and not FxPlayer.spell_cue(spell_of(event)).is_empty():
+		dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
+			"lands_at": now_seconds(dir) + lands})
 	if swung and defender != null and not is_spell(event):
 		# Where the other stands out of reach, a step in, so that the blow reads as aimed at them.
 		# Flat: a rider sits a saddle's height above the one on foot. A rider's step is its mount's surge.
@@ -189,7 +192,7 @@ static func clang(dir: CombatDirector, attacker: EntityView, defender: EntityVie
 	var at: Vector3 = hand_of(defender)
 	if attacker != null:
 		at = at.lerp(hand_of(attacker), 0.5)
-	spark(dir, at)
+	dir.fx.play("blow/clang", {"point": at})
 
 ## Where a figure's right hand is, in the world: the weapon's end of the arm; its chest where it has no hand bone.
 static func hand_of(view: EntityView) -> Vector3:
@@ -199,35 +202,6 @@ static func hand_of(view: EntityView) -> Vector3:
 		if bone >= 0:
 			return skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
 	return view.global_position + Vector3.UP * view.figure_height() * view.global_transform.basis.get_scale().y * 0.6
-
-## A short burst of sparks at `at`: FireView's spark, thrown out and falling, gone in a moment. Nothing new is
-## loaded: the material and the dot are the fires'.
-static func spark(dir: CombatDirector, at: Vector3) -> void:
-	var sparks := CPUParticles3D.new()
-	sparks.name = "Clang"
-	sparks.one_shot = true
-	sparks.explosiveness = 1.0
-	sparks.amount = 14
-	sparks.lifetime = 0.35
-	sparks.local_coords = false
-	sparks.direction = Vector3.UP
-	sparks.spread = 180.0
-	sparks.initial_velocity_min = 1.2
-	sparks.initial_velocity_max = 2.8
-	sparks.gravity = Vector3(0.0, -6.0, 0.0)
-	sparks.damping_min = 1.0
-	sparks.damping_max = 3.0
-	var fade := Gradient.new()
-	fade.set_color(0, Color(1.0, 0.97, 0.85, 1.0))
-	fade.set_color(1, Color(SPARK_COLOUR, 0.0))
-	sparks.color_ramp = fade
-	sparks.mesh = FireView.dot(0.045)
-	sparks.material_override = FireView.spark_material()
-	DrawReach.none(sparks)
-	dir.add_child(sparks)
-	sparks.global_position = at
-	sparks.emitting = true
-	dir.get_tree().create_timer(sparks.lifetime + 0.3).timeout.connect(sparks.queue_free)
 
 ## The defender's answer to a blow at its impact, and the words: see on_blow().
 static func answer(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, jolting: bool) -> void:
@@ -553,8 +527,9 @@ static func blow_size(event: Dictionary) -> float:
 	return 1.0
 
 ## A spell leaves the caster's hands: whatever was held is let go and the release plays -- once,
-## though the words uttered, the hit and MMapper's completion may each say so (RELEASE_WINDOW).
-static func release(dir: CombatDirector, view: EntityView) -> void:
+## though the words uttered, the hit and MMapper's completion may each say so (RELEASE_WINDOW) -- the clip and the fx
+## layer's burst at the hands (cast/release), in the colour of `spell` where it is one the effects know.
+static func release(dir: CombatDirector, view: EntityView, spell: String = "") -> void:
 	if view == null:
 		return
 	var key: int = view.get_instance_id()
@@ -566,6 +541,7 @@ static func release(dir: CombatDirector, view: EntityView) -> void:
 		return
 	dir._released[key] = now
 	view.actions.act("cast_release")
+	dir.fx.play("cast/release", {"caster": view, "spell": FxPlayer.spell_cue(spell)})
 
 ## What floats beside the blow: MUME's own words for how hard it landed, "Extremely hard and
 ## shatters it!", or just "Parry", "Block", "Intercept", "Dodge", "Miss"; for a spell with nothing

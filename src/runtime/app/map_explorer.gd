@@ -508,6 +508,7 @@ func _ready() -> void:
 	# Only once what was saved has been taken back, so that taking it back is not saved again; and
 	# outside the load above, so that the Sky menu's choice is kept however the explorer started.
 	lighting.settings_changed.connect(remember_settings)
+	combat.fx.settings_changed.connect(remember_settings)
 	hud.frame.show_vitals(vitals)
 	update_status()
 

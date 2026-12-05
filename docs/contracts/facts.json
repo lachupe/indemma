@@ -4780,6 +4780,63 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
+  },
+  {
+   "id": "fx.event_look",
+   "sees": "what an event looks like: the spell and fight effects drawn for a cast's gather, release, fizzle and backfire, an attack spell's carrier and impact, a heal, a parry's sparks (data/fx/effects.json: cue -> look, school colour and level; the level alone gives the scale). Played by FxPlayer.play(), called by CombatDirector and its helpers with the figures they resolved and the impact time they computed; the fx layer listens to nothing, resolves no names and queues no blows. Particles and effect quads of events are made only in the fx layer",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/fx_player.gd:play",
+   "record": "data/fx/effects.json",
+   "readers": [
+    "src/runtime/world/combat_director.gd:on_cast",
+    "src/runtime/world/combat_blows.gd:strike",
+    "src/runtime/world/combat_blows.gd:release",
+    "src/runtime/world/combat_states.gd:on_affect",
+    "tools/long_frames_probe.gd:play_effects"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(CPU|GPU)Particles3D\\.new\\(",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd",
+      "src/runtime/bodies/fire_view.gd",
+      "src/runtime/render/weather_view.gd",
+      "src/runtime/world/place_particles.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "shaders/fx_(glow|ring|beam)\\.gdshader",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "src/runtime/world/fx_show.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.520"
+    },
+    {
+     "pattern": "\\b(CombatFeed|blow_pair|figure_id_of)\\b",
+     "paths": [
+      "src/runtime/world/fx_*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.520"
+    }
+   ],
+   "guards": [
+    "tests/fx_player_smoke.gd"
+   ],
+   "drawn_check": "tests/fx_player_smoke.gd (plays the cues through CombatDirector and reads what the shows draw: the carrier between hands and target before the impact time and at the target then, a higher level larger, nothing under off, the gather gone with the ring)",
+   "ticket": "FEAT.520",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -260,6 +260,19 @@ quarters full after the median nine steps, never above 96%; without steps it fil
 It completes with a flash (0.4 s) on `done`, the spell's hit or `Char.Vitals.waiting` ending; breaks into red
 shards (0.6 s) on `broken`; fades (0.25 s) on the 8 s timeout (`CAST_TIMEOUT`), a refusal, the victim gone or death.
 
+### Spell and fight effects (FEAT.520)
+
+`FxPlayer` (child of `CombatDirector`, facts row `fx.event_look`) is the one player of event effects; it listens to
+nothing. CombatDirector and its helpers call `fx.play(cue, {caster, target, lands_at, point, spell})` with the figures
+they resolved and the impact time they computed: `on_cast()` the gather glow in the hands (neutral for everybody, gone
+with the ring: `end_ring()`), the fizzle and the backfire; `CombatBlows.release()` the finish burst, once per cast
+(`RELEASE_WINDOW`); `CombatBlows.strike()` a spell's carrier, arriving at the answer's impact time; `on_affect()` the
+heal; `clang()` a parry's sparks. `data/fx/effects.json` maps each cue to a look, a school colour and the spell's level,
+which alone gives the scale. Each effect is one pooled `FxShow` (a glow, a ring, two strips, sparks, puffs) in three
+shaders of the project's (`fx_glow`, `fx_ring`, `fx_beam`) and the fires' particle materials; at most 12 live on
+Forward+, 6 on Mobile or an Intel adapter, 3 on Compatibility, the player's own kept longest. Settings › Comfort ›
+Spell effects: full, reduced or off.
+
 ## Group fight
 
 Whose a figure is: `GroupState.figures()` (by label, name, or place), never one of an `ambiguous` match.

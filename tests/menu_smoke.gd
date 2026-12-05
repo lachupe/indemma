@@ -110,6 +110,10 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Comfort › Lightning flashes › Flashes",
 	"Settings › Comfort › Lightning flashes › Soft flashes",
 	"Settings › Comfort › Lightning flashes › No flashes",
+	# FEAT.520: how spell effects are drawn.
+	"Settings › Comfort › Spell effects › Spell effects",
+	"Settings › Comfort › Spell effects › Reduced spell effects",
+	"Settings › Comfort › Spell effects › No spell effects",
 	"Settings › Comfort › Ground mist › Ground mist",
 	"Settings › Comfort › Ground mist › Faint ground mist",
 	"Settings › Comfort › Ground mist › No ground mist",
