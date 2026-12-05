@@ -217,3 +217,14 @@ Slice 3 (Cities worker, 2026-12-05, branch wide14/house-copies-934 from 3794fb09
   14 ways WayObject draws in a model wall, 0 with the model's leaves too. Python test_side_* (33 modules), test_door_fit, test_house_pads,
   test_building_rooms, test_fact_owners, test_code_stages, test_vocab_parity, test_edge_pieces pass; facts check ok; Godot scripts_compile,
   architecture, way_sides, buildings, entrance_models, legend_home, house_door, building_fronts smokes pass.
+
+Slice 4 (Cities, 2026-12-05, wide16/ruins-stand-934; ADR 0259): the user, on the ruin question (verbatim): "ruin models - i guess let
+ruins stand chosen models". FIX.652 gives a ruin no lid, and since slice 1c a building model stands only where MapBuildings.stands() says,
+so every model a hand chose for a ruin (FEAT.271: Ruined_Stone_Cottage, House_Ruined, Ruined_Cabin) stood nowhere. Now a ruin one of
+whose rooms has a chosen model is a building whose model stands over all its rooms, roofless ones too (MapBuildings.housed(): encloses()
+or a ruin with a chosen model; key_of() registers a ruined group only with one); its model stands in place of a lid. MapBuildings.chosen()
+is the one reading of the chosen-model lines (a hand's house_model, a building in place, a hut); DoorLook.building_model() resolves its
+file from it. Probe on 046365b4b: 13 rooms stand their model now (1020, 2227, 9188, 104072, 113746, 101638/101639, 105510/105511,
+117589-117592); a ruin with no chosen model keeps no lid. Left, not decided: 27 rooms whose hand or hut model still stands nowhere
+because they are no ruin, open ground or a cellar (3029 Farmhouse, 119764 Elven_House, 13394-13397 Dunland_Round_House, 18762
+House_Ruined over Under the Barn, ...; the probe's list in the hand-over).

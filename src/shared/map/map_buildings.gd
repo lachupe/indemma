@@ -198,11 +198,6 @@ static func hall_name(catalogue_data: MapCatalogue, id: String) -> String:
 			return name.substr(article.length()).strip_edges()
 	return name
 
-## Whether a lid stands over room `id`, and so a building model where the room has one (fact house.model_stands, FIX.934 slice 1c): a
-## building's room (key_of(), the window's and a miniature's lids), or the way in of a legend's home that stands as the town's house
-## (LayoutPlacement.legend_house(), LegendHouse's lid over SpaceEntries.front_into()). The bake's model rooms read it
-## (EdgeTable.building_models()), never a copy of its rules: it asked its own lidless rule, and gave the ways of a ruined cottage (2227)
-## and a camp under the open sky (15690) to models the game never stood.
 func stands(id: String) -> bool:
 	if not key_of(id).is_empty():
 		return true
@@ -218,11 +213,7 @@ func key_of(id: String) -> String:
 		return ""
 	if _keys.has(id):
 		return _keys[id]
-	# A room up a tree (RoomFacts.stands_aloft(), which builds its tree) is roofed by the tree's
-	# canopy, not by a solid lid: the crown grows up through where a lid would stand (the Flet of the
-	# Bards, 22528, and the two other aloft rooms the map roofs). It is drawn under its look_sky all
-	# the same, so the light and the ceiling treat it as roofed; it simply gets no lid of its own.
-	if not catalogue.rooms.has(id) or not encloses(catalogue, overlay, id) or lidless(id) \
+	if not catalogue.rooms.has(id) or not housed(id) or lidless(id) \
 			or RoomFacts.stands_aloft(catalogue, overlay, id):
 		_keys[id] = ""
 		return ""
@@ -247,7 +238,7 @@ func key_of(id: String) -> String:
 				seen[target] = true
 				# A room up a tree is no room of a building, reached from one or not (its tree grew up through the lid
 				# of the web tunnels it opens off, 106307, once the lid came at every size).
-				if encloses(catalogue, overlay, target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
+				if housed(target) and not lidless(target) and catalogue.layout.space_of(target) == frame \
 						and not RoomFacts.stands_aloft(catalogue, overlay, target):
 					queue.append(target)
 	# Every roofed group has its lid, whatever its size (the user, 2026-10-15, on the walls pass's question: "roof every
@@ -260,16 +251,39 @@ func key_of(id: String) -> String:
 		for room: String in found:
 			_keys[room] = ""
 		for building: Array[String] in off_streets(found):
-			if ruined(catalogue, building):
+			if ruined(catalogue, building) and not chosen_in(building):
 				continue
 			register(building)
 		return _keys[id]
-	if not sunk(found) and not under_rock(found) and not streets(found) and not ruined(catalogue, found):
+	if not sunk(found) and not under_rock(found) and not streets(found) and (not ruined(catalogue, found) or chosen_in(found)):
 		register(found)
 	else:
 		for room: String in found:
 			_keys[room] = ""
 	return _keys[id]
+
+func housed(id: String) -> bool:
+	if encloses(catalogue, overlay, id):
+		return true
+	var one: Array[String] = [id]
+	return ruined(catalogue, one) and chosen_in(one)
+
+func chosen_in(rooms: Array[String]) -> bool:
+	return rooms.any(func(room: String) -> bool: return not chosen(catalogue, overlay, room).is_empty())
+
+static func chosen(catalogue_data: MapCatalogue, overlay_data: MapOverlay, room: String) -> Dictionary:
+	if catalogue_data == null or overlay_data == null or not catalogue_data.rooms.has(room):
+		return {}
+	var said: Dictionary = overlay_data.resolve(catalogue_data, room)
+	var path: String = str(said.get("house_model", ""))
+	if not path.is_empty() and ResourceLoader.exists(path):
+		return {"house_model": path}
+	var in_place: Dictionary = TypedRead.dict(said, "house_in_place")
+	if not in_place.is_empty():
+		return {"house_in_place": in_place}
+	var one: Array[String] = [room]
+	var hut: String = Settlements.hut_model(catalogue_data, overlay_data, one)
+	return {"hut": hut} if not hut.is_empty() else {}
 
 ## How far two rooms' drawn heights (MapLayout.scale_of(), up to 1) may differ and still stand under one lid: the walls differ by
 ## this much of their height, which the lid's clearance (MapRoof.CLEARANCE) and its fascia close.
