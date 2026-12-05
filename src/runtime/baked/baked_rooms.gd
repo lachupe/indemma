@@ -15,9 +15,19 @@ const EARTH: String = "earth"
 const CANVAS: String = "canvas"
 const LEATHER: String = "leather"
 const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
+const COURSE_WET: Array[int] = [4, 5, 6]
+const FOUR_FALSE: Array = [false, false, false, false]
+const FOUR_ZERO: Array = [0.0, 0.0, 0.0, 0.0]
 const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
-	"kit": "", "kit_roofed": false, "exits": {}}
-const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": ""}
+	"kit": "", "kit_roofed": false, "exits": {}, "closed": "", "wall_top": false, "earth_wall_top": false, "watch_platform": false,
+	"wharf": false, "waterfront": {}, "waterfront_deck": {}, "inside_landing": {}, "quay_sides": [], "natural_city": false,
+	"roofed_city": false, "street_like": false, "many_buildings": false, "over_lava": false, "over_water": false, "water_kind": "",
+	"water_kinds": FOUR_ZERO, "water_edges": FOUR_ZERO, "water_beside": FOUR_ZERO, "keepers": [], "services": [], "guild": "",
+	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
+	"path_rooms": [], "course_kinds": [], "waded": false, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
+	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE}
+const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
+	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}}
 
 var rooms: Dictionary = {}
 
@@ -29,14 +39,26 @@ static func of(catalogue: MapCatalogue) -> BakedRooms:
 		var parsed: Variant = WorldPack.cached(BakeFolder.named(NAME))
 		if parsed is Dictionary:
 			made.rooms = (parsed as Dictionary).get("rooms", {})
-		catalogue.set_meta(HELD, made)
+		hold(catalogue, made)
 	return catalogue.get_meta(HELD) as BakedRooms
 
 static func install(catalogue: MapCatalogue, table: Dictionary) -> BakedRooms:
 	var made := BakedRooms.new()
 	made.rooms = table.get("rooms", {})
-	catalogue.set_meta(HELD, made)
+	hold(catalogue, made)
 	return made
+
+static func hold(catalogue: MapCatalogue, made: BakedRooms) -> void:
+	var hidden: Dictionary = {}
+	for id: Variant in made.rooms:
+		var exits: Dictionary = (made.rooms[id] as Dictionary).get("exits", {})
+		for direction: Variant in exits:
+			if bool((exits[direction] as Dictionary).get("secret", false)):
+				if not hidden.has(id):
+					hidden[id] = {}
+				hidden[id][direction] = true
+	catalogue.discovery.hidden = hidden
+	catalogue.set_meta(HELD, made)
 
 static func room(catalogue: MapCatalogue, id: String) -> Dictionary:
 	var held: BakedRooms = of(catalogue)
@@ -93,3 +115,77 @@ static func opposite(direction: String) -> String:
 
 static func secret_known(catalogue: MapCatalogue, id: String, direction: String) -> bool:
 	return secret(catalogue, id, direction) and not catalogue.discovery.secret_unknown(catalogue, id, direction)
+
+static func value(catalogue: MapCatalogue, id: String, key: String) -> Variant:
+	return room(catalogue, id).get(key, PLAIN[key])
+
+static func flag(catalogue: MapCatalogue, id: String, key: String) -> bool:
+	return bool(value(catalogue, id, key))
+
+static func word(catalogue: MapCatalogue, id: String, key: String) -> String:
+	return str(value(catalogue, id, key))
+
+static func record(catalogue: MapCatalogue, id: String, key: String) -> Dictionary:
+	return value(catalogue, id, key) as Dictionary
+
+static func ids(catalogue: MapCatalogue, id: String, key: String) -> Array[String]:
+	var out: Array[String] = []
+	for item: Variant in value(catalogue, id, key) as Array:
+		out.append(str(item))
+	return out
+
+static func vector(catalogue: MapCatalogue, id: String, key: String) -> Vector4:
+	var held: Array = value(catalogue, id, key) as Array
+	return Vector4(float(held[0]), float(held[1]), float(held[2]), float(held[3]))
+
+static func on_side(catalogue: MapCatalogue, id: String, key: String, side: int) -> bool:
+	return bool((value(catalogue, id, key) as Array)[side])
+
+static func exit_value(catalogue: MapCatalogue, id: String, direction: String, key: String) -> Variant:
+	return exit(catalogue, id, direction).get(key, NO_EXIT[key])
+
+static func target(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+		return ""
+	return str(exit_value(catalogue, id, direction, "target"))
+
+static func door_name(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+		return ""
+	return str(exit_value(catalogue, id, direction, "door_name"))
+
+static func road(catalogue: MapCatalogue, id: String, direction: String, whole: bool = false) -> Dictionary:
+	if not whole and catalogue.discovery.secret_unknown(catalogue, id, direction):
+		return {}
+	return exit_value(catalogue, id, direction, "road") as Dictionary
+
+static func roads(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var out: Dictionary = {}
+	var held: Dictionary = record(catalogue, id, "roads")
+	for direction: Variant in held:
+		if not catalogue.discovery.secret_unknown(catalogue, id, str(direction)):
+			out[direction] = held[direction]
+	return out
+
+static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
+	if catalogue.discovery.secret_unknown(catalogue, id, direction):
+		return ""
+	return str(exit_value(catalogue, id, direction, "far_end"))
+
+static func sides(catalogue: MapCatalogue, id: String, key: String) -> Array[int]:
+	var out: Array[int] = []
+	for item: Variant in value(catalogue, id, key) as Array:
+		out.append(int(item))
+	return out
+
+static func kinds(catalogue: MapCatalogue, id: String, key: String) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for item: Variant in value(catalogue, id, key) as Array:
+		out.append(int(item))
+	return out
+
+static func marks(catalogue: MapCatalogue, id: String) -> Dictionary[String, bool]:
+	var out: Dictionary[String, bool] = {}
+	for other: String in ids(catalogue, id, "mark_rooms"):
+		out[other] = true
+	return out

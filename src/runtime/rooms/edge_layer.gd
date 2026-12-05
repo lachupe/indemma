@@ -92,9 +92,9 @@ static func owns_side(w: EdgeContext, view: MapRoomView, side: int) -> bool:
 	if neighbor != null and view.bridge != neighbor.bridge and walled_against_deck(w, neighbor if view.bridge else view, back if view.bridge else side):
 		owner = not view.bridge
 	if neighbor != null:
-		if MapPresentation.inlaid_door(w.overlay.resolve(w.catalogue, view.id), side):
+		if BakedRooms.on_side(w.catalogue, view.id, "inlaid", side):
 			owner = true
-		elif MapPresentation.inlaid_door(w.overlay.resolve(w.catalogue, neighbor.id), back):
+		elif BakedRooms.on_side(w.catalogue, neighbor.id, "inlaid", back):
 			owner = false
 		if water_bank_over(w, view, side, neighbor):
 			owner = true

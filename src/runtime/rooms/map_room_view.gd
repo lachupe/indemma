@@ -248,7 +248,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		Placement.keep_land(self, catalogue.layout)
 	sky = BakedRooms.look_sky(catalogue, id)
 	lidded = index != null and not index.key_of(id).is_empty()
-	biome_density = MapPresentation.biome_density(catalogue, id, terrain)
+	biome_density = float(BakedRooms.value(catalogue, id, "biome_density"))
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainDressing.variant_of(catalogue, id, terrain, patch)
@@ -272,7 +272,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		and culture != "trollish" else culture
 	stone.append(make_material(Color(0.39, 0.42, 0.43)))
 	trim = make_material(Color(0.52, 0.51, 0.46))
-	road_data = MapPresentation.roads(catalogue, overlay, id)
+	road_data = BakedRooms.roads(catalogue, id)
 	paths.assign(road_data.keys())
 	for direction: String in ["up", "down"]:
 		if BakedRooms.shown(catalogue, id, direction): vertical_exits.append(direction)
@@ -284,11 +284,11 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	RoomExits.keep_clear_of_spaces(self, catalogue)
 	for prop: String in overlay.room_props(catalogue, id):
 		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span": bridge = true
-	deck_front = MapPresentation.waterfront_deck(catalogue, overlay, id)
+	deck_front = BakedRooms.record(catalogue, id, "waterfront_deck")
 	if not deck_front.is_empty(): bridge = true
-	if terrain == "CITY" and not bridge and not indoor and not MapPresentation.roofed_city(catalogue, id) \
-			and MapPresentation.street_like(catalogue, id):
-		frontage = 2 if MapPresentation.many_buildings(catalogue, id) else 1
+	if terrain == "CITY" and not bridge and not indoor and not BakedRooms.flag(catalogue, id, "roofed_city") \
+			and BakedRooms.flag(catalogue, id, "street_like"):
+		frontage = 2 if BakedRooms.flag(catalogue, id, "many_buildings") else 1
 	if not bridge:
 		ground_across = GroundEdges.cell_grounds(catalogue, overlay, id)
 	aloft = RoomFacts.stands_aloft(catalogue, overlay, id)
@@ -319,7 +319,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		RoomTrees.build_tree(self, catalogue)
 	var whole: bool = RoomFacts.unit_room(catalogue.layout, id)
 	for side: int in range(4):
-		climb_sides.append(MapPresentation.climb_side(catalogue, id, side))
+		climb_sides.append(BakedRooms.on_side(catalogue, id, "climb", side))
 	if phases != null: phases.lap(RoomPhases.STEPS)
 	for side: int in range(4):
 		var facts: Dictionary = sides_known[side]
@@ -470,8 +470,8 @@ func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	build_inside_landing(catalogue, overlay)
 	if miniature:
 		return
-	var timber: bool = MapPresentation.wharf(catalogue, overlay, id)
-	var sides: Array[int] = MapPresentation.quay_sides(catalogue, overlay, id)
+	var timber: bool = BakedRooms.flag(catalogue, id, "wharf")
+	var sides: Array[int] = BakedRooms.sides(catalogue, id, "quay_sides")
 	if timber:
 		var planks := RoomObjectView.new()
 		planks.name = "WharfFloor"
@@ -479,7 +479,7 @@ func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		planks.position = Vector3.UP * GroundHeight.in_room(self, Vector3.ZERO)
 		var first: int = sides[0] if not sides.is_empty() else -1
 		if first < 0:
-			var water: Array = MapPresentation.waterfront(catalogue, overlay, id).get("water_sides", [])
+			var water: Array = BakedRooms.record(catalogue, id, "waterfront").get("water_sides", [])
 			first = Grid.SIDES.find(str(water[0])) if not water.is_empty() else 1
 		if first == 0 or first == 2:
 			planks.rotation.y = PI / 2
@@ -538,7 +538,7 @@ func side_doorway(side: int) -> Dictionary:
 
 ## A waterfront's landing inside, at its water (build_quay_edges()).
 func build_inside_landing(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
-	var landing: Dictionary = MapPresentation.inside_landing(catalogue, overlay, id)
+	var landing: Dictionary = BakedRooms.record(catalogue, id, "inside_landing")
 	if not landing.is_empty():
 		var side: int = int(landing["side"])
 		var inside := RoomObjectView.new()
@@ -944,7 +944,7 @@ func way_arrow(direction: String) -> Label3D:
 ## Whether the room is natural ground, not a city's or a building's (its terrain, the space it stands in): its ways over the ground
 ## are cut in the face's rock (GroundWayBuilder.build()'s `rock`), not laid in dressed stone.
 func natural_rock() -> bool:
-	return RoomWays.natural_ground(_catalogue, id, terrain)
+	return BakedRooms.flag(_catalogue, id, "natural_ground")
 
 ## Whether the land hides a way (under `frame`): its middle lies below the land (not wholly: a top tread is at the floor, FIX.430).
 func buried_way(frame: Node3D) -> bool:

@@ -360,7 +360,7 @@ func retitle_all() -> void:
 func flag_words(room_id: String) -> PackedStringArray:
 	if ctx == null or ctx.map.catalogue() == null or not ctx.map.catalogue().rooms.has(room_id):
 		return PackedStringArray()
-	var words: PackedStringArray = MapPresentation.services(ctx.map.catalogue(), room_id)
+	var words: PackedStringArray = PackedStringArray(BakedRooms.ids(ctx.map.catalogue(), room_id, "services"))
 	for role: String in learnt_roles(ctx.map.room_key(room_id)):
 		var word: String = str(SERVICE_WORDS[role])
 		var named: bool = false
@@ -424,7 +424,7 @@ func keep_spots() -> void:
 ## overlay does not, RoomLayout.keeper_spot in front of the room's own pieces for that role.
 func default_spots(room: String, hand: Dictionary) -> Dictionary:
 	var spots: Dictionary = hand.duplicate()
-	var roles: Array[String] = MapPresentation.keeper_roles(ctx.map.catalogue(), room)
+	var roles: Array[String] = BakedRooms.ids(ctx.map.catalogue(), room, "keepers")
 	# A room MUME has answered as a shop, a guild or an inn though the map flags none.
 	for role: String in learnt_roles(ctx.map.room_key(room)):
 		if not role in roles:
@@ -558,7 +558,7 @@ func keeper_sources(id: int, mob: Dictionary, room_id: String) -> Dictionary:
 	for role: String in flagged_roles(ctx.session.mob_db, key):
 		if not sources.has(role):
 			sources[role] = "mob database"
-	for role: String in MapPresentation.keeper_roles(ctx.map.catalogue(), room_id):
+	for role: String in BakedRooms.ids(ctx.map.catalogue(), room_id, "keepers"):
 		if not sources.has(role) and keeps_flagged(id, mob, role):
 			sources[role] = "room flags"
 	var line: String = str(mob.get("desc", "")).to_lower() if mob.get("desc") is String else ""
@@ -876,7 +876,7 @@ func place_roles() -> Array[String]:
 	var roles: Array[String] = []
 	if ctx == null or ctx.map.catalogue() == null or str(ctx.body.room()).is_empty() or not ctx.map.catalogue().rooms.has(ctx.body.room()):
 		return roles
-	var found: Array[String] = MapPresentation.keeper_roles(ctx.map.catalogue(), ctx.body.room())
+	var found: Array[String] = BakedRooms.ids(ctx.map.catalogue(), ctx.body.room(), "keepers")
 	var loadflags: Array = ctx.map.catalogue().rooms[ctx.body.room()]["fields"].get("loadflag", [])
 	if loadflags.has("STABLE"):
 		found.append("shopkeeper")

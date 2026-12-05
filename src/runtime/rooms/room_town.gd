@@ -13,7 +13,7 @@ static func build_town(view: MapRoomView) -> void:
 	if not TownKit.available() or not view.terrain in ["CITY", "INDOORS"] or view.bridge:
 		return
 	# A town's room of natural ground (MapPresentation.natural_city(), MAPEDIT.37: Rocky Crag 1619) has no street's houses or props.
-	if view._catalogue != null and MapPresentation.natural_city(view._catalogue, view.id):
+	if view._catalogue != null and BakedRooms.flag(view._catalogue, view.id, "natural_city"):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = (view.id + ":town").hash()

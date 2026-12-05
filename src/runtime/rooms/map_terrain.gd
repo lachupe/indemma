@@ -22,7 +22,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		# The room is the bridge. Under the deck lies what it crosses: the water of the rooms
 		# beside it, molten rock where the words say so (the water look, run red), or, where
 		# there is neither, a drop into shadow. Nothing else grows here.
-		if MapPresentation.over_lava(catalogue, room.id):
+		if BakedRooms.flag(catalogue, room.id, "over_lava"):
 			lay_floor(room, catalogue, Color(0.72, 0.24, 0.07), GroundEdges.TYPES["WATER"], -2.5, false)
 			return
 		# The river's room under the deck (place_under_bridges()) or a room of water under a stacked waterfront (110713 over 110704, FIX.596) is its water.
@@ -33,7 +33,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		# bed, a gorge -- and the reaches draw the water; the bridge lays no floor, no sheet and no drop into shadow of its own.
 		if catalogue.layout.ground != null and catalogue.layout.ground.land_under_deck(room.id):
 			return
-		var water: bool = MapPresentation.over_water(catalogue, room.id) or not room.deck_front.is_empty()
+		var water: bool = BakedRooms.flag(catalogue, room.id, "over_water") or not room.deck_front.is_empty()
 		# A deck stood at its banks over its own water (MapLayout.set_decks()) lays that water at its level, the
 		# land at its cell, however far under the deck.
 		var level: float = catalogue.layout.deck_water(room.id)
@@ -477,7 +477,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	# built along the room's sides (MapRoomView.edge_key), so both look the same in every build.
 	room.ground_facts.set_cell(coordinate)
 	material.set_shader_parameter("terrain_type", terrain_type)
-	material.set_shader_parameter("water_edges", MapPresentation.water_edges(catalogue, room.id, room._overlay))
+	material.set_shader_parameter("water_edges", BakedRooms.vector(catalogue, room.id, "water_edges"))
 	if terrain_type >= GroundEdges.TYPES["WATER"]:
 		set_water(material, room, catalogue)
 		if terrain_type in GroundEdges.WATER_TYPES and height == 0.0:
@@ -795,7 +795,7 @@ static func course_through(kinds: PackedInt32Array) -> Array[int]:
 	var land: bool = false
 	for side: int in range(4):
 		var across: int = kinds[[3, 1, 5, 7][side]]
-		if across in WaterRooms.COURSE_WET:
+		if across in BakedRooms.COURSE_WET:
 			wet.append(side)
 		elif across in GroundEdges.LAND_TYPES:
 			land = true
@@ -805,7 +805,7 @@ static func course_through(kinds: PackedInt32Array) -> Array[int]:
 	for side: int in wet:
 		var next: int = (side + 1) % 4
 		# The cell between two sides of water, on the diagonal: wet is a lake's corner or a wide river.
-		if next in wet and kinds[[0, 2, 8, 6][side]] in WaterRooms.COURSE_WET:
+		if next in wet and kinds[[0, 2, 8, 6][side]] in BakedRooms.COURSE_WET:
 			wet.clear()
 			return wet
 	return wet
@@ -815,7 +815,7 @@ static func course_through(kinds: PackedInt32Array) -> Array[int]:
 ## of a river or of a stream's run into it, drawn as a pool the channel ends in. [] off a course.
 static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kinds: PackedInt32Array = PackedInt32Array()) -> Array[int]:
 	if kinds.is_empty():
-		kinds = WaterRooms.course_kinds(catalogue, overlay, id)
+		kinds = BakedRooms.kinds(catalogue, id, "course_kinds")
 	var wet: Array[int] = course_through(kinds)
 	if not wet.is_empty() or kinds.size() != 9 or not kinds[4] in GroundEdges.WATER_TYPES:
 		return wet
@@ -823,7 +823,7 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	var land: bool = false
 	for side: int in range(4):
 		var across: int = kinds[[3, 1, 5, 7][side]]
-		if across in WaterRooms.COURSE_WET:
+		if across in BakedRooms.COURSE_WET:
 			sides.append(side)
 		elif across in GroundEdges.LAND_TYPES:
 			land = true
@@ -833,7 +833,7 @@ static func course_wet(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 	if kinds[[3, 1, 5, 7][sides[0]]] == GroundEdges.TYPES["SHALLOW"]:
 		if GroundEdges.marshiness(catalogue, other) <= MARSH_STREAM:
 			wet.append(sides[0])
-	elif not course_through(WaterRooms.course_kinds(catalogue, overlay, other)).is_empty():
+	elif not course_through(BakedRooms.kinds(catalogue, other, "course_kinds")).is_empty():
 		wet.append(sides[0])
 	return wet
 
@@ -848,7 +848,7 @@ const MARSH_STREAM: float = 0.6
 ## cross, and all four 0 off a course. Both rooms either side of a side say 1 there, or neither does.
 static func course_sides(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Vector4:
 	var result := Vector4.ZERO
-	var kinds: PackedInt32Array = WaterRooms.course_kinds(catalogue, overlay, id)
+	var kinds: PackedInt32Array = BakedRooms.kinds(catalogue, id, "course_kinds")
 	for side: int in course_wet(catalogue, overlay, id, kinds):
 		result[side] = 2.0
 		if kinds[[3, 1, 5, 7][side]] in GroundEdges.WATER_TYPES:
@@ -921,7 +921,7 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
 	material.set_shader_parameter("flow_direction", WaterFlow.flow(catalogue, room.id))
 	set_corner_flows(material, room, catalogue)
-	material.set_shader_parameter("edge_kinds", MapPresentation.water_kinds(catalogue, room.id))
+	material.set_shader_parameter("edge_kinds", BakedRooms.vector(catalogue, room.id, "water_kinds"))
 	material.set_shader_parameter("marsh", GroundEdges.marshiness(catalogue, room.id))
 	if GroundEdges.TYPES.get(room.terrain, 0) in GroundEdges.WATER_TYPES:
 		material.set_shader_parameter("quay_corners", quay_corners(catalogue, room))
@@ -1031,7 +1031,7 @@ static func water_corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]
 static func quay_corners(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 	var layout: MapLayout = catalogue.layout
 	var result := Vector4.ZERO
-	var edges: Vector4 = MapPresentation.water_edges(catalogue, room.id)
+	var edges: Vector4 = BakedRooms.vector(catalogue, room.id, "water_beside")
 	var rect: Rect2 = layout.rect_of(room.id)
 	var frame: StringName = layout.frame_of(room.id)
 	var storey: int = layout.storey_of(room.id)

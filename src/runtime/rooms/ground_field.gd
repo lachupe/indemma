@@ -174,7 +174,7 @@ func water_at(room: MapRoomView, at: Vector2) -> String:
 	if not inputs.has("pool") and room.has_meta("pool"):
 		inputs["pool"] = room.get_meta("pool")
 	var margin: float = water_margin(inputs, at)
-	var swum: String = MapPresentation.water_kind(catalogue, room.id) if catalogue != null else ""
+	var swum: String = BakedRooms.word(catalogue, room.id, "water_kind") if catalogue != null else ""
 	var under: bool = room.has_meta("deck")
 	var kind: String
 	var terrain: int = int(inputs.get("terrain_type", -1))

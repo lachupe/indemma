@@ -47,7 +47,7 @@ static func tone_of(white: bool, stone: bool = false) -> Color:
 ## whole side's, built once (build()).
 static func applies(view: MapRoomView, side: int, door: bool) -> bool:
 	return not door and view._catalogue != null and view._overlay != null \
-		and MapPresentation.sea_cliff(view._catalogue, view._overlay, view.id, side)
+		and BakedRooms.on_side(view._catalogue, view.id, "sea_cliff", side)
 
 ## How far under this room's floor the sea beside its side `side` lies (negative), in the room's frame: in an instance's
 ## frame the frame's sea (SeaLevel.of_room()); in the world the floor of the rooms of water across that side, else of any

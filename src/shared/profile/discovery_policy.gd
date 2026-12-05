@@ -58,6 +58,7 @@ var changes: Array[Array] = []
 ## The map_revision configure() left. A view last brought up to date before it must start over.
 var configured_at: int = 0
 var _exits: Dictionary = {}
+var hidden: Dictionary = {}
 
 ## Both revisions at once, for what follows either. Both only grow, so their sum changes with each.
 var revision: int:
@@ -190,15 +191,13 @@ func secret_found(id: String, direction: String) -> bool:
 func exit_said(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not found_doors_only or not map.rooms.has(id):
 		return true
-	var entry: Dictionary = TypedRead.dict(TypedRead.dict(map.rooms[id], "exits"), direction)
-	return not MapPresentation.secret_door(entry) or secret_found(id, direction)
+	return not TypedRead.dict(hidden, id).has(direction) or secret_found(id, direction)
 
 ## Whether a room's exit is a secret door the character has not found: a wall, and nothing beyond it.
 func secret_unknown(map: MapCatalogue, id: String, direction: String) -> bool:
 	if not enabled or not map.rooms.has(id):
 		return false
-	var entry: Dictionary = TypedRead.dict(TypedRead.dict(map.rooms[id], "exits"), direction)
-	return MapPresentation.secret_door(entry) and not TypedRead.dict(secrets, id).has(direction)
+	return TypedRead.dict(hidden, id).has(direction) and not TypedRead.dict(secrets, id).has(direction)
 
 ## A room's exits as the character knows them: the map's, less the secret doors not found.
 func exits(map: MapCatalogue, id: String) -> Dictionary:
@@ -227,11 +226,11 @@ func look(map: MapCatalogue, body: String, fps: bool, open_door: Callable) -> bo
 	var next: Dictionary[String, bool] = {}
 	if enabled and fps and visited.has(body):
 		for side: int in range(4):
-			var direction: String = MapPresentation.SIDES[side]
+			var direction: String = Grid.SIDES[side]
 			var at: String = body
 			for depth: int in range(3):
 				var entry: Dictionary = exits(map, at).get(direction, {})
-				if not MapPresentation.visible_exit(entry):
+				if entry.is_empty():
 					break
 				if "DOOR" in entry.get("flags", []) and not TypedRead.flag_of(open_door.call(at, direction)):
 					break
@@ -318,7 +317,7 @@ func hole_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> bool:
 	var layout: MapLayout = map.layout
 	var flanks: int = 0
 	for side: int in range(4):
-		var beyond: Vector3i = cell + MapPresentation.OFFSETS[side]
+		var beyond: Vector3i = cell + Grid.OFFSETS[side]
 		var claimed: Variant = SpaceNesting.footprints(layout, frame).get(beyond)
 		if claimed != null and space_drawn(map, StringName(str(claimed))):
 			flanks += 1

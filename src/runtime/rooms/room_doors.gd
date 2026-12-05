@@ -26,9 +26,9 @@ static func close_to_frame(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	for other: Variant in neighbours:
 		if layout.space_of(str(other)) == own:
 			return
-	if MapPresentation.stated_boundary(catalogue, overlay, view.id, side):
+	if BakedRooms.on_side(catalogue, view.id, "stated", side):
 		return
-	boundary["kind"] = MapPresentation.closed_kind(catalogue, overlay, view.id)
+	boundary["kind"] = BakedRooms.word(catalogue, view.id, "closed")
 
 ## A stretch of a side with nobody across it that faces the part of a miniature's footprint no room of it covers
 ## (`cell`, the cell across, is one a miniature's footprint takes: SpaceNesting.footprints()) is open: the land runs on
@@ -51,7 +51,7 @@ static func open_to_footprint(view: MapRoomView, catalogue: MapCatalogue, overla
 	# Not a room of the miniature itself, whose own sides close it (close_to_frame()).
 	if claim == null or not layout.miniature_space(StringName(str(claim))) or layout.space_of(view.id) == StringName(str(claim)):
 		return
-	if MapPresentation.stated_boundary(catalogue, overlay, view.id, side):
+	if BakedRooms.on_side(catalogue, view.id, "stated", side):
 		return
 	# With Discovery mode on, a miniature not drawn yet has no walls of its own there to close the side: it keeps its
 	# own closed side, a city street's wall, not a gap onto the land past the rooms (FIX.38, Guild Street in Fornost

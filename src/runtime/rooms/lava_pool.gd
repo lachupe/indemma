@@ -50,7 +50,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if catalogue == null or view.miniature or not catalogue.rooms.has(view.id) or RoomGroundFrame.ground_node(view).has_node(SHEET):
 		return false
 	var pool: bool = named(catalogue, view.id)
-	var spanned: bool = not pool and view.bridge and MapPresentation.over_lava(catalogue, view.id)
+	var spanned: bool = not pool and view.bridge and BakedRooms.flag(catalogue, view.id, "over_lava")
 	if not pool and not spanned:
 		return false
 	# Molten up to a side another room of lava lies across; crust at the others (the rim), and all of it under a bridge.

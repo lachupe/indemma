@@ -19,8 +19,16 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 	var own: Dictionary = catalogue.rooms[id].get("exits", {})
 	for direction: String in DIRECTIONS:
 		if own.has(direction):
-			exits[direction] = exit_of(catalogue, id, direction, own[direction])
-	return {
+			exits[direction] = exit_of(catalogue, overlay, id, direction, own[direction])
+	var floor_terrain: String = PlaceFloor.terrain_of(catalogue, id)
+	var sides: Dictionary = {"sea_cliff": [], "sea_edge": [], "stated": [], "climb": [], "inlaid": []}
+	for side: int in range(4):
+		sides["sea_cliff"].append(MapPresentation.sea_cliff(catalogue, overlay, id, side))
+		sides["sea_edge"].append(MapPresentation.sea_edge(catalogue, overlay, id, side))
+		sides["stated"].append(MapPresentation.stated_boundary(catalogue, overlay, id, side))
+		sides["climb"].append(MapPresentation.climb_side(catalogue, id, side))
+		sides["inlaid"].append(MapPresentation.inlaid_door(patch, side))
+	var facts: Dictionary = {
 		"indoor": MapPresentation.is_indoor(catalogue, overlay, id),
 		"sky": RoomSky.sky_of(catalogue, overlay, id),
 		"look_sky": RoomSky.look_sky_of(catalogue, overlay, id),
@@ -30,9 +38,48 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"kit": str(wears.get("kit", "")),
 		"kit_roofed": bool(wears.get("roofed", false)),
 		"exits": exits,
+		"closed": MapPresentation.closed_kind(catalogue, overlay, id),
+		"wall_top": MapPresentation.wall_top(catalogue, overlay, id),
+		"earth_wall_top": MapPresentation.earth_wall_top(catalogue, overlay, id),
+		"watch_platform": MapPresentation.watch_platform(catalogue, overlay, id),
+		"wharf": MapPresentation.wharf(catalogue, overlay, id),
+		"waterfront": MapPresentation.waterfront(catalogue, overlay, id),
+		"waterfront_deck": MapPresentation.waterfront_deck(catalogue, overlay, id),
+		"inside_landing": MapPresentation.inside_landing(catalogue, overlay, id),
+		"quay_sides": Array(MapPresentation.quay_sides(catalogue, overlay, id)),
+		"natural_city": MapPresentation.natural_city(catalogue, id),
+		"roofed_city": MapPresentation.roofed_city(catalogue, id),
+		"street_like": MapPresentation.street_like(catalogue, id),
+		"many_buildings": MapPresentation.many_buildings(catalogue, id),
+		"over_lava": MapPresentation.over_lava(catalogue, id),
+		"over_water": MapPresentation.over_water(catalogue, id),
+		"water_kind": MapPresentation.water_kind(catalogue, id),
+		"water_kinds": four(MapPresentation.water_kinds(catalogue, id)),
+		"water_edges": four(MapPresentation.water_edges(catalogue, id, overlay)),
+		"water_beside": four(MapPresentation.water_edges(catalogue, id)),
+		"keepers": Array(MapPresentation.keeper_roles(catalogue, id)),
+		"services": Array(MapPresentation.services(catalogue, id)),
+		"guild": MapPresentation.guild_kind(catalogue, id),
+		"text": MapPresentation.room_text(catalogue, id),
+		"biome_density": MapPresentation.biome_density(catalogue, id, floor_terrain),
+		"natural_ground": RoomWays.natural_ground(catalogue, id, floor_terrain),
+		"encloses": MapBuildings.encloses(catalogue, overlay, id),
+		"stops_eave": MapBuildings.stops_eave(catalogue, overlay, id),
+		"mark_rooms": MapPresentation.mark_rooms(catalogue, id).keys(),
+		"path_rooms": Array(MapPresentation.path_rooms(catalogue.layout, id)),
+		"course_kinds": Array(WaterRooms.course_kinds(catalogue, overlay, id)),
+		"waded": WaterRooms.waded(catalogue, overlay, id),
+		"roads": MapPresentation.roads(catalogue, overlay, id),
 	}
+	facts.merge(sides)
+	return facts
 
-static func exit_of(catalogue: MapCatalogue, id: String, direction: String, entry: Dictionary) -> Dictionary:
+static func four(value: Vector4) -> Array:
+	return [value.x, value.y, value.z, value.w]
+
+static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, entry: Dictionary) -> Dictionary:
+	var ranked: Array[String] = MapPresentation.ranked_targets(catalogue, id, direction)
+	var target: String = ranked[0] if not ranked.is_empty() else ""
 	var named: Dictionary = MapPresentation.named_door(catalogue, id, direction, entry)
 	return {
 		"visible": MapPresentation.visible_exit(entry),
@@ -40,4 +87,12 @@ static func exit_of(catalogue: MapCatalogue, id: String, direction: String, entr
 		"seamless": MapPresentation.seamless_door(entry),
 		"delayed": MapPresentation.delayed_door(entry),
 		"label": MapPresentation.door_label(named),
+		"door_name": MapPresentation.door_name(catalogue, id, direction),
+		"target": target,
+		"tied": MapPresentation.step_tied(catalogue, id, direction),
+		"manner": MapPresentation.exit_manner(entry),
+		"climb_way": MapPresentation.climb_way(catalogue, id, direction),
+		"into_noride": not target.is_empty() and MapPresentation.rides_into_noride(catalogue, id, target),
+		"far_end": RoomWays.far_end(catalogue, id, direction),
+		"road": MapPresentation.road(catalogue, overlay, id, direction, true),
 	}

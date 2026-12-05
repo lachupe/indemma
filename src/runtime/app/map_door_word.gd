@@ -39,7 +39,7 @@ static func word(catalogue: MapCatalogue, id: String, direction: String, door_na
 	var policy: DiscoveryPolicy = catalogue.discovery
 	if policy != null and policy.enabled and door_names == DiscoveryOptions.DOOR_NAMES_NEVER:
 		return ANY_DOOR
-	var name: String = MapPresentation.door_name(catalogue, id, direction).to_lower()
+	var name: String = BakedRooms.door_name(catalogue, id, direction).to_lower()
 	return name if not name.is_empty() else ANY_DOOR
 
 ## The way of room `id`'s first secret door the client offers (offered()), in the map's order; "" for none. Bare

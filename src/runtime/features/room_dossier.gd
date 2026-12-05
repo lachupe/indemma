@@ -343,10 +343,10 @@ static func features(sources: Sources, id: String) -> Dictionary:
 	for flag: Variant in fields.get("mobflag", []):
 		mobs.append(flag_word(str(flag), MOB_WORDS))
 	add(found, "Who and what", ", ".join(mobs), "MMapper mob flags", JSON.stringify(fields.get("mobflag", [])))
-	add(found, "Services", MapPresentation.services(catalogue, id), "MapPresentation.services")
-	var guild: String = MapPresentation.guild_kind(catalogue, id)
+	add(found, "Services", PackedStringArray(BakedRooms.ids(catalogue, id, "services")), "MapPresentation.services")
+	var guild: String = BakedRooms.word(catalogue, id, "guild")
 	add(found, "Guild", guild, "MapPresentation.guild_kind", "from the guild flags, else the name and saved contents" if not guild.is_empty() else "")
-	add(found, "Keepers", ", ".join(MapPresentation.keeper_roles(catalogue, id)), "MapPresentation.keeper_roles")
+	add(found, "Keepers", ", ".join(BakedRooms.ids(catalogue, id, "keepers")), "MapPresentation.keeper_roles")
 	return found
 
 static func exits(sources: Sources, id: String) -> Dictionary:
@@ -371,7 +371,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))
 		var flags: Array = entry.get("flags", [])
 		if "DOOR" in flags:
-			var door: String = MapPresentation.door_name(catalogue, id, direction)
+			var door: String = BakedRooms.door_name(catalogue, id, direction)
 			var state: String = ""
 			if sources.door_state != null and id == sources.body_room:
 				state = ", open" if sources.door_state.is_open(DoorStateScript.key_of(catalogue, id), direction) else ", shut"
@@ -382,7 +382,7 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		if not words.is_empty():
 			parts.append(", ".join(words))
 		if sources.overlay != null:
-			var road: Dictionary = MapPresentation.road(catalogue, sources.overlay, id, direction)
+			var road: Dictionary = BakedRooms.road(catalogue, id, direction)
 			if not road.is_empty():
 				parts.append(str(road.get("classification", "road")))
 		whys.append("exit flags " + JSON.stringify(flags))
@@ -410,7 +410,7 @@ static func where(sources: Sources, id: String) -> Dictionary:
 static func who(sources: Sources, id: String) -> Dictionary:
 	var catalogue: MapCatalogue = sources.catalogue
 	var found: Dictionary = section("Who is here", false)
-	add(found, "Keepers", ", ".join(MapPresentation.keeper_roles(catalogue, id)), "MMapper mob flags")
+	add(found, "Keepers", ", ".join(BakedRooms.ids(catalogue, id, "keepers")), "MMapper mob flags")
 	add(found, "Map marks", ", ".join(catalogue.marks_of(id)), "MMapper MOB infomarks")
 	var key: String = OverlayKeys.stable_key(catalogue, id)
 	var notable: PackedStringArray = []
@@ -629,9 +629,9 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		add(found, "Gloom", gloom, "overlay gloom")
 	var edges: PackedStringArray = []
 	for side: int in range(4):
-		if MapPresentation.sea_cliff(catalogue, overlay, id, side):
+		if BakedRooms.on_side(catalogue, id, "sea_cliff", side):
 			edges.append(BakedRooms.SIDES[side] + " cliff")
-		elif MapPresentation.sea_edge(catalogue, overlay, id, side):
+		elif BakedRooms.on_side(catalogue, id, "sea_edge", side):
 			edges.append(BakedRooms.SIDES[side] + " sea")
 	add(found, "Sea sides", ", ".join(edges), "hand sea list")
 	add(found, "Indoor", BakedRooms.indoor(catalogue, id), "MapPresentation.is_indoor")
@@ -691,7 +691,7 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				add(found, "Arrow " + str(jump["direction"]), "to %s%s" % [str(jump["to"]), " (fall)" if bool(jump.get("fall", false)) else ""],
 					"ExitLines", "the rooms do not touch where the layout stands them, so the exit is drawn as an arrow")
 	if sources.overlay != null:
-		var roads: Dictionary = MapPresentation.roads(catalogue, sources.overlay, id)
+		var roads: Dictionary = BakedRooms.roads(catalogue, id)
 		for direction: Variant in roads:
 			add(found, "Road " + str(direction), roads[direction], "MapPresentation.roads")
 		for side: int in range(4):

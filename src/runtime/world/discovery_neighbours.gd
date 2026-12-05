@@ -27,7 +27,7 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 				if id in map.known_targets(other, back) and MapPresentation.shown_one_way(map, other, back, id):
 					found[other] = true
 		# A trodden path's far end and its pivot show once both rooms are known (MapPresentation.path_arms()).
-		for other: String in MapPresentation.path_rooms(layout, id):
+		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			if other != id:
 				found[other] = true
 	for other: String in spaces_beside(map, visited):
@@ -100,7 +100,7 @@ static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 		for direction: String in map.exits_of(id):
 			for other: String in map.targets(id, direction):
 				near[other] = true
-		for other: String in MapPresentation.path_rooms(layout, id):
+		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			near[other] = true
 		# The rooms whose soil skirt and whose pieces' feet read its floor: on its diagonals too, and in its cell (R.3 P3).
 		for other: String in SoilSkirt.read_by(layout, id):

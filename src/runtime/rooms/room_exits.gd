@@ -189,12 +189,12 @@ static func build_exit_marker(view: MapRoomView, catalogue: MapCatalogue, direct
 	view.set_meta(EXIT_POINTS, points)
 	var warning: String = MapPresentation.exit_warning(catalogue, view.id, direction)
 	var side: int = Grid.SIDES.find(direction)
-	var manner: String = MapPresentation.exit_manner(catalogue.exits_of(view.id).get(direction, {}))
+	var manner: String = str(BakedRooms.exit_value(catalogue, view.id, direction, "manner"))
 	if side < 0 and manner == "climb":
 		manner = ""
 	var signs: PackedStringArray = exit_signs(catalogue, view.id, direction, warning, manner)
 	if warning.is_empty() and manner.is_empty() and signs.is_empty(): return
-	var way: String = MapPresentation.climb_way(catalogue, view.id, direction) if "climb" in manner or "fall" in manner else ""
+	var way: String = str(BakedRooms.exit_value(catalogue, view.id, direction, "climb_way")) if "climb" in manner or "fall" in manner else ""
 	var marker := Node3D.new()
 	marker.name = ("ExitWarning_" if not warning.is_empty() else "ExitManner_" if not manner.is_empty() else "ExitSign_") + direction
 	marker.set_meta("warning", warning)
@@ -309,8 +309,8 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	var flags: Array = entry.get("flags", [])
 	if manner.is_empty():
-		manner = MapPresentation.exit_manner(entry)
-	var taken: String = MapPresentation.step_target(catalogue, id, direction)
+		manner = str(BakedRooms.exit_value(catalogue, id, direction, "manner"))
+	var taken: String = BakedRooms.target(catalogue, id, direction)
 	var onward: bool = not taken.is_empty() and not BakedRooms.deathtrap(catalogue, taken)
 	if manner.begins_with("climb") and Grid.SIDES.has(direction):
 		signs.append(SIGN_CLIMB)
@@ -322,7 +322,7 @@ static func sign_kinds(catalogue: MapCatalogue, id: String, direction: String, m
 		signs.append(SIGN_NO_FLEE)
 	if not onward:
 		return signs
-	if MapPresentation.rides_into_noride(catalogue, id, taken):
+	if bool(BakedRooms.exit_value(catalogue, id, direction, "into_noride")):
 		signs.append(SIGN_NO_RIDE)
 	if catalogue.discovery.troll and str(catalogue.field(id, "sundeath", "")) != "SUNDEATH" \
 			and str(catalogue.field(taken, "sundeath", "")) == "SUNDEATH":
@@ -523,7 +523,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	# Nor under a bridge's deck: a way up to a deck would lay its lid on the deck itself, the bridge's own (5774 Under the Last Bridge up to
 	# 5549: a brown lid on the showcase bridge's stones). The way's arrow is all a deck shows of it.
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
-	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(RoomWays.far_end(catalogue, view.id, "up")): return
+	if direction == "up" and catalogue != null and catalogue.layout.is_bridge(BakedRooms.far_end(catalogue, view.id, "up")): return
 	var hidden: bool = found_lid.is_empty() and hidden_hatch(view, entry, direction)
 	# A hidden way up has nothing drawn until found; a hidden way down's cover lies over its opening (below).
 	if hidden and direction != "down": return

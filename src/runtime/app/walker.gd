@@ -47,11 +47,11 @@ const DOORS_IN_LINE: float = 1.0
 func room_water(id: String) -> String:
 	if ports.map.window().views.has(id) and (ports.map.window().views[id] as MapRoomView).bridge:
 		return ""
-	var kind: String = MapPresentation.water_kind(ports.map.catalogue(), id)
+	var kind: String = BakedRooms.word(ports.map.catalogue(), id, "water_kind")
 	# The rule, or the bake's list (the rule applied on the layout the bake laid, which carved those beds shallow): a room the two lay
 	# differently is waded where its bed was carved for wading (tests/water_depth_smoke.gd check_bake_waded()).
 	var ground: GroundHeight = ports.map.catalogue().layout.ground if ports.map.catalogue().layout != null else null
-	if WaterRooms.waded(ports.map.catalogue(), ports.map.overlay(), id) or (ground != null and ground.waded(id)):
+	if BakedRooms.flag(ports.map.catalogue(), id, "waded") or (ground != null and ground.waded(id)):
 		return ""
 	if kind == "swim" and not LayoutLand.under_bridge(ports.map.catalogue().layout, id).is_empty():
 		return "float"
@@ -920,7 +920,7 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	var climb_anchor: Dictionary = anchor
 	var climb_direction: String = direction
 	if WayShape.arrow_only(anchor) and not anchor.has("ground_route"):
-		var far: String = RoomWays.far_end(ports.map.catalogue(), id, direction)
+		var far: String = BakedRooms.far_end(ports.map.catalogue(), id, direction)
 		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
 		if drawn.has("way") and not WayShape.arrow_only(drawn) and not drawn.has("ground_route"):

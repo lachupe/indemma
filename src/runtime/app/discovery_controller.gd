@@ -384,7 +384,7 @@ func refresh_discovery_now(full: bool = false, visited: Array[String] = [], lear
 		touched.append_array(DiscoveryNeighbours.spaces_beside(ports.map.catalogue(), learned))
 		# A secret way learned may open a trodden path: its far end's and its pivot's arms (MapPresentation.path_arms()).
 		for id: String in learned:
-			touched.append_array(MapPresentation.path_rooms(ports.map.catalogue().layout, id))
+			touched.append_array(BakedRooms.ids(ports.map.catalogue(), id, "path_rooms"))
 		for id: String in touched:
 			if not rebuild.has(id) and ports.map.window().view_of(id) != null:
 				rebuild.append(id)

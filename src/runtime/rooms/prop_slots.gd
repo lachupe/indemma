@@ -915,7 +915,7 @@ static func water_slot(room: MapRoomView, catalogue: MapCatalogue, spec: Diction
 	var length: float = float(spec.get("length", 0.0))
 	var radius: float = float(spec.get("footprint", 0.5))
 	var half: float = Grid.SIZE / 2
-	var kinds: Vector4 = MapPresentation.water_kinds(catalogue, room.id)
+	var kinds: Vector4 = BakedRooms.vector(catalogue, room.id, "water_kinds")
 	var terrain: String = catalogue.field(room.id, "terrain", "")
 	# A room of water drawn as a waterfront's deck (MapRoomView.deck_front, FIX.73's second step) is the deck over its
 	# water: a boat lies on the water across a side, as at a quay, not on the room's own water under the planks.

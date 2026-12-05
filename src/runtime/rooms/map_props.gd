@@ -278,7 +278,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# A bridge the words call a natural span of rock is drawn as one (D4, the user, 2026-10-17): a rough slab, no rails, whatever
 		# stone or planks a token or the banks' words gave it (natural_bridge()).
 		if not seeded and kind in PropLooks.BRIDGE_KINDS and PropLooks.natural_bridge(catalogue, room.id):
-			appearance = "natural_turf" if MapPresentation.room_text(catalogue, room.id).containsn("grass") else "natural"
+			appearance = "natural_turf" if BakedRooms.word(catalogue, room.id, "text").containsn("grass") else "natural"
 		# A kind turned square to the room's sides (`square`: the gallows, whose platform turned to the middle from a
 		# quadrant reached into the hedge of 10965 with a corner), unless a hand or the words turned it.
 		if bool(spec.get("square", false)) and not item.has("facing") and not fixed:
@@ -756,7 +756,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 		parts.assign(holder.get_meta("pillar_parts"))
 		var tall: float = (top + CEILING_INTO) / holder.scale.y
 		# Not taller in a house under a roof (below): its lid lies lower than the room's own ceiling rises.
-		if room.sky == BakedRooms.ROOFED and MapBuildings.encloses(catalogue, overlay, room.id):
+		if room.sky == BakedRooms.ROOFED and BakedRooms.flag(catalogue, room.id, "encloses"):
 			tall = minf(tall, extent.end.y)
 		stand_parts(holder, room, parts, tall)
 		return
@@ -765,7 +765,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	# rises, and a column grown to that ceiling stood through the lid (buildings_smoke, building 120745: four columns
 	# 1.93 into it). Under rock there is no lid and it grows to the vault.
 	# So is a cellar: a room under the ground that a layer states a room of its building (a place reading's cellar).
-	if room.sky != BakedRooms.OPEN and MapBuildings.encloses(catalogue, overlay, room.id):
+	if room.sky != BakedRooms.OPEN and BakedRooms.flag(catalogue, room.id, "encloses"):
 		ratio = minf(ratio, 1.0)
 	holder.scale = Vector3(holder.scale.x, holder.scale.y * ratio, holder.scale.z)
 

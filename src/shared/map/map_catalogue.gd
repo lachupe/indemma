@@ -146,7 +146,10 @@ func mapped(id: String) -> bool:
 
 ## Whether a room may be built in detail: mapped or just seen, never a deathtrap (2026-11-22: only its land shows; the post stands beside it).
 func drawn(id: String) -> bool:
-	return rooms.has(id) and discovery.drawn(id) and not MapPresentation.is_deathtrap(self, id)
+	return rooms.has(id) and discovery.drawn(id) and not deathtrap(id)
+
+func deathtrap(id: String) -> bool:
+	return "DEATHTRAP" in ((rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])
 
 ## Whether room `id` is a street of a city (FEAT.116, ADR 0128: no small cottages in cities): a CITY room in a group of at least CITY_MIN
 ## CITY rooms joined by exits, every exit read both ways and secret or not (bake/town_houses.py cities(), the bake's rule for the props and the

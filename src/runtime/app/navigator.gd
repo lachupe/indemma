@@ -377,16 +377,16 @@ func step_target(from: String, direction: String) -> String:
 		return ""
 	if targets.size() == 1:
 		return targets[0]
-	var taken: String = MapPresentation.step_target(ports.map.catalogue(), from, direction)
+	var taken: String = BakedRooms.target(ports.map.catalogue(), from, direction)
 	if ports.map.catalogue().discovery.enabled:
 		# Only the rooms discovered are told apart, or counted: request_room() turns down the others.
 		var known: Array[String] = targets.filter(func(target: String) -> bool: return ports.map.catalogue().mapped(target))
 		if known.size() == 1 or (not known.is_empty() and not taken in known):
 			return known[0]
-		if known.size() > 1 and MapPresentation.step_tied(ports.map.catalogue(), from, direction):
+		if known.size() > 1 and bool(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
 			ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [known.size(), direction])
 		return taken
-	if MapPresentation.step_tied(ports.map.catalogue(), from, direction):
+	if bool(BakedRooms.exit_value(ports.map.catalogue(), from, direction, "tied")):
 		ports.ui.flash("One of %d rooms %s: the Exits menu has the others." % [targets.size(), direction])
 	return taken
 

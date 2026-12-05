@@ -64,6 +64,7 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 	if surface.loaded and surface.fits(catalogue):
 		LayoutLand.set_land(loaded.layout, surface.height_at)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
+	BakedRooms.of(catalogue)
 	if not why.is_empty():
 		return _failed(loaded, progress, "layout", why)
 	_end(loaded, progress, "layout", "layout_ms", at, {"done": loaded.layout.frames.spaces.size()})

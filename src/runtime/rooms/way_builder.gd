@@ -71,7 +71,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 	var arrow: Vector3 = way.position + WayShape.mouth(anchor) + Vector3.UP * 0.35
 	# A way down that the land the room stands on covers (a surfaced room: the land draws its ground) is seen through a hole the land
 	# cuts at its opening (LandHoles, ADR 0247): the real well, its lining and its way, never a painting on the land.
-	var far_down: String = RoomWays.far_end(catalogue, view.id, "down") if direction == "down" else ""
+	var far_down: String = BakedRooms.far_end(catalogue, view.id, "down") if direction == "down" else ""
 	var deep: bool = not far_down.is_empty() and view.laid_out(far_down) \
 		and catalogue.layout.ground.stand_height(view.id) - catalogue.layout.ground.stand_height(far_down) > GroundWays.STAIR_MOST
 	var covered: bool = direction == "down" and view.surfaced and view.buried_way(stairs)

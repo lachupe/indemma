@@ -440,7 +440,7 @@ static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
 		for direction: String in MapLayout.VERTICAL:
 			if not BakedRooms.shown(catalogue, id, direction):
 				continue
-			var far: String = RoomWays.far_end(catalogue, id, direction)
+			var far: String = BakedRooms.far_end(catalogue, id, direction)
 			if GroundWays.applies(layout, id, far):
 				out[GroundWays.side_toward(layout, id, far)] = true
 	return out

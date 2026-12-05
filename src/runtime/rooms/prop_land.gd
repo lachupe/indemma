@@ -31,7 +31,7 @@ static func on_water(room: MapRoomView, catalogue: MapCatalogue, slot: Dictionar
 		inputs["pool"] = room.get_meta("pool")
 	if GroundField.paints_line(inputs):
 		return GroundField.water_margin(inputs, Vector2(at.x, at.z) * room.ground_facts.relief_scale) > 0.0
-	var kinds: Vector4 = MapPresentation.water_kinds(catalogue, room.id)
+	var kinds: Vector4 = BakedRooms.vector(catalogue, room.id, "water_kinds")
 	var half: float = Grid.SIZE / 2
 	var towards: Array[float] = [-at.x, -at.z, at.x, at.z]
 	for side: int in range(4):

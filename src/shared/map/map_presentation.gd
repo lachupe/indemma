@@ -1230,7 +1230,7 @@ static func path_rooms(layout: MapLayout, id: String) -> Array[String]:
 	return found
 
 static func is_deathtrap(catalogue: MapCatalogue, id: String) -> bool:
-	return "DEATHTRAP" in ((catalogue.rooms.get(id, {}) as Dictionary).get("fields", {}) as Dictionary).get("loadflag", [])   # a record with no fields (a test's, a room not read yet) is no deathtrap (FIX.633)
+	return catalogue.deathtrap(id)
 
 static func secret_door(entry: Dictionary) -> bool:
 	if not BuildClock.on:

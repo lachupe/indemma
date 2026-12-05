@@ -542,7 +542,7 @@ static func bridge(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> 
 	for prop: String in overlay.room_props(catalogue, id):
 		if str(RoomProps.kinds().get(RoomProps.kind_of(prop), {}).get("place", "")) == "span":
 			return true
-	return not MapPresentation.waterfront_deck(catalogue, overlay, id).is_empty()
+	return not BakedRooms.record(catalogue, id, "waterfront_deck").is_empty()
 
 ## The world's height of a point `height` over the floor's origin at `q` (Ground's frame).
 static func world_y(ctx: Dictionary, q: Vector2, height: float) -> float:

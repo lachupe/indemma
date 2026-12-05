@@ -24,7 +24,7 @@ const OVERHANG: float = 0.45
 ## cell (RoomFacts.unit_room()), in a miniature as well (the Makeshift Tower, 120688, stands in its cabin's cell): its rail
 ## is built there too (LowWallRun), and nothing of this reaches down past the floor. Whether it did.
 static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay) -> bool:
-	if not RoomFacts.unit_room(catalogue.layout, view.id) or not MapPresentation.watch_platform(catalogue, overlay, view.id):
+	if not RoomFacts.unit_room(catalogue.layout, view.id) or not BakedRooms.flag(catalogue, view.id, "watch_platform"):
 		return false
 	var platform := RoomObjectView.new()
 	platform.name = NODE

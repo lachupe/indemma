@@ -323,7 +323,7 @@ func drawn_eaves(catalogue: MapCatalogue, overlay: MapOverlay, room: String, cel
 		var free: bool = true
 		if not present.has(cell + Grid.OFFSETS[side]):
 			for other: String in catalogue.layout.beside(room, side):
-				if not other in rooms and MapBuildings.stops_eave(catalogue, overlay, other):
+				if not other in rooms and BakedRooms.flag(catalogue, other, "stops_eave"):
 					free = false
 		reach.append(free)
 	return reach

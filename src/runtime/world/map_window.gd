@@ -2200,7 +2200,7 @@ func update_boundaries() -> void:
 	_owners_dirty.clear()
 	roofing.roofs_dirty.clear()
 	_labelled = current
-	_marked = MapPresentation.mark_rooms(catalogue, current)
+	_marked = BakedRooms.marks(catalogue, current)
 	_marked_for = current
 	for id: String in views:
 		var view: MapRoomView = views[id]
@@ -2215,7 +2215,7 @@ func update_boundaries() -> void:
 ## be. Nothing is built or freed.
 func sync_exit_marks(changed: Array[String]) -> void:
 	if _marked_for != current:
-		var near: Dictionary[String, bool] = MapPresentation.mark_rooms(catalogue, current)
+		var near: Dictionary[String, bool] = BakedRooms.marks(catalogue, current)
 		for id: String in _marked:
 			if not near.has(id) and views.has(id):
 				RoomExits.set_exit_marks_visible(views[id], false)

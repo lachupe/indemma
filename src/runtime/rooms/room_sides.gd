@@ -169,7 +169,7 @@ static func open_to_unclaimed(view: MapRoomView, catalogue: MapCatalogue, overla
 	# frame's ground. A building, an authored boundary or a doorway still closes it.
 	if not bool(piece.get("unclaimed", false)) or view.indoor or bool(boundary["opening"]) or bool(boundary["door"]):
 		return
-	if MapPresentation.stated_boundary(catalogue, overlay, view.id, side) or bool(boundary.get("town_edge", false)):
+	if BakedRooms.on_side(catalogue, view.id, "stated", side) or bool(boundary.get("town_edge", false)):
 		return
 	if (overlay.resolve(catalogue, view.id).get("side_kinds", {}) as Dictionary).has(Grid.SIDES[side]):
 		return
