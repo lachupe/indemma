@@ -144,7 +144,13 @@ func hold_again() -> void:
 		if control is BaseButton and is_instance_valid(control):
 			(control as BaseButton).disabled = true
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.action_receipt")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.action_receipt")
+
+func process_frame_work(delta: float) -> void:
 	wait(delta)
 
 ## `seconds` more of waiting for the answer: past PENDING_SECONDS the pending action is given up.

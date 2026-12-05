@@ -571,7 +571,13 @@ func refresh() -> void:
 		line.visible = not line.text.is_empty()
 	_filling = false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.settings_window")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.settings_window")
+
+func process_frame_work(delta: float) -> void:
 	_settling = 0
 	if not visible:
 		return

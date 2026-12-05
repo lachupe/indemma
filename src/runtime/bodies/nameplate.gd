@@ -181,7 +181,13 @@ func set_colour(colour: Color) -> void:
 	_colour = colour
 	label.modulate = colour
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"bodies.nameplate")
+	process_frame_work(delta)
+	FrameBudget.end(&"bodies.nameplate")
+
+func process_frame_work(delta: float) -> void:
 	frame(delta)
 
 ## One frame of the plate: its size and fade for the camera as it stands (the tests call it).

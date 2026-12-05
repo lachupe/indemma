@@ -767,7 +767,13 @@ func close() -> void:
 	figure = -1
 	visible = false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.examine_popup")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.examine_popup")
+
+func process_frame_work(delta: float) -> void:
 	step(delta)
 
 ## One frame's work: the dialog goes when the body left its room.

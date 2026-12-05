@@ -27,7 +27,13 @@ static func pair(budget: FrameBudget) -> Array[FrameMarks]:
 		marks.append(mark)
 	return marks
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"core.frame_marks")
+	process_frame_work(_delta)
+	FrameBudget.end(&"core.frame_marks")
+
+func process_frame_work(_delta: float) -> void:
 	if budget == null:
 		return
 	if last:

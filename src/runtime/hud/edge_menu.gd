@@ -307,7 +307,13 @@ func press_grid() -> void:
 	if entry != null and entry.action.is_valid() and entry.is_enabled():
 		entry.action.call()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.edge_menu")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.edge_menu")
+
+func process_frame_work(_delta: float) -> void:
 	# The icon shows the entry's tick, as the menu item does.
 	var grid: MenuRegistry.Entry = registry.find(GRID_ENTRY)
 	var on: bool = grid != null and grid.is_ticked()

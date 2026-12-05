@@ -212,7 +212,13 @@ func set_dying(on: bool) -> void:
 		dying = on
 		queue_redraw()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.vital_bar")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.vital_bar")
+
+func process_frame_work(delta: float) -> void:
 	level = lerpf(level, target, 1.0 - exp(-EASE * delta))
 	if near_enough():
 		level = target

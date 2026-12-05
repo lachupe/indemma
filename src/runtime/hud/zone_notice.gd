@@ -44,7 +44,13 @@ func announce(key: String, title: String) -> void:
 	advance(0.0)
 	set_process(true)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.zone_notice")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.zone_notice")
+
+func process_frame_work(delta: float) -> void:
 	advance(delta)
 
 ## Steps the notice's clock: sliding in, staying, fading; gone after, and the next waiting one up.

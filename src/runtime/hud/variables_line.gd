@@ -137,7 +137,13 @@ func _draw() -> void:
 		draw_style_box(HudStyle.soft_panel(Color(HudStyle.ink(self, &"surface_corner"), HudFade.TARGET_PILL_ALPHA), HudStyle.ROUND, 4.0, 2.0),
 			Rect2(Vector2(-6.0, 0.0), size + Vector2(12.0, 0.0)))
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.variables_line")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.variables_line")
+
+func process_frame_work(delta: float) -> void:
 	_since += delta
 	if _since >= REFRESH_SECONDS:
 		refresh()

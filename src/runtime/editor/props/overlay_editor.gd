@@ -468,7 +468,13 @@ func label_of(item: String) -> String:
 func facing_of(room: String, item: String) -> float:
 	return float((places(room).get(item, {}) as Dictionary).get("facing", 0.0))
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"props.overlay_editor")
+	process_frame_work(_delta)
+	FrameBudget.end(&"props.overlay_editor")
+
+func process_frame_work(_delta: float) -> void:
 	# Before anything to do with editing: changes made with the editor closed -- Indoor / outdoor,
 	# Keep room props -- are kept against a crash all the same.
 	if _recovery_due >= 0 and Time.get_ticks_msec() >= _recovery_due:

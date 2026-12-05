@@ -116,7 +116,13 @@ func fits(word: String) -> bool:
 	var font: Font = cells[0].get_theme_font("font")
 	return font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1.0, TYPE).x <= cell_width() - 2.0 * PAD
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.quick_strip")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.quick_strip")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 
 ## What the panel offers now, into the cells. The first cell is the large offer unless that only says there is

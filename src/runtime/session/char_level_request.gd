@@ -100,6 +100,12 @@ func may_ask_for_xp(now_ms: int) -> bool:
 		return false
 	return last_sent_ms < 0 or now_ms - last_sent_ms >= THROTTLE_MS
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.char_level_request")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.char_level_request")
+
+func process_frame_work(_delta: float) -> void:
 	if may_ask_for_xp(Time.get_ticks_msec()):
 		ask()

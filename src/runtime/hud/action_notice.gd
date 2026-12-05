@@ -126,7 +126,13 @@ func band_top() -> float:
 		return hud.bars.position.y
 	return hud.dock_bottom() - hud.dock_height(hud.screen)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.action_notice")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.action_notice")
+
+func process_frame_work(_delta: float) -> void:
 	if model != null and now() - _ticked >= TICK_SECONDS:
 		_ticked = now()
 		model.tick()

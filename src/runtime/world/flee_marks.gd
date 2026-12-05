@@ -40,7 +40,13 @@ func bind(is_fighting: Callable, risks_now: Callable, doorway: Callable, moves_l
 	point_of = doorway
 	low_moves = moves_low
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"world.flee_marks")
+	process_frame_work(delta)
+	FrameBudget.end(&"world.flee_marks")
+
+func process_frame_work(delta: float) -> void:
 	_wait -= delta
 	if _wait > 0.0:
 		return
