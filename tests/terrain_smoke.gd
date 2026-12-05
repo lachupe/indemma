@@ -1454,7 +1454,6 @@ func run() -> void:
 	fixture.index_room({"room_id": "10", "server_id": "100", "map_position_enu": [0, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"east": {"flags": ["EXIT", "DOOR"], "outgoing": ["11"]}}})
 	fixture.index_room({"room_id": "11", "server_id": "101", "map_position_enu": [1, 0, 0], "fields": {"terrain": ["ROAD"]}, "exits": {"west": {"flags": ["EXIT"], "outgoing": ["10"]}}})
 	var custom := MapOverlay.new()
-	fixture.layout.data_cache = null
 	check(MapPresentation.road(fixture, custom, "10", "east")["classification"] == "road", "ROAD-to-ROAD link needs no extra ROAD flag")
 	check_rect_mask()
 	var door_near: Dictionary = MapPresentation.boundary(fixture, custom, "10", 2)
