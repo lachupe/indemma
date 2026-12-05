@@ -305,6 +305,52 @@ const LOOSE_SKIN: float = 0.2
 const SEAT_GIVE: float = 0.06
 const SEATED_TRUNK: float = 0.7
 
+## How much of the head's turn about the neck's line (looking aside) the neck takes from the head joint. The library's
+## clips turn the head alone, up to 72 degrees on the neck (Sword_Regular_A_Rec; the cast's Spell_Simple_* 46, which a
+## caster holds as long as the spell lasts); a body whose chin and beard are skinned partly to the neck, the chest and
+## the collarbones (every Tripo and Meshy body: about 0.6 of the dwarf's beard) had its mouth and beard dragged round
+## under a face that turned without them (FIX.917). Shared, each joint carries half and the head ends where the clip
+## put it.
+const NECK_SHARE: float = 0.5
+
+## Hands part of the head's turn about the neck's line down to the neck, the head itself kept where the clip turned it:
+## see NECK_SHARE. A modifier on the body's own skeleton, run after the retarget has set the rotations and before the
+## hip motion (which may bend the neck to keep a lying head out of the floor).
+class NeckShare extends SkeletonModifier3D:
+	var neck: int = -1
+	var head: int = -1
+	## The neck's line, in the neck's own space: towards where the head stands on it.
+	var axis: Vector3 = Vector3.UP
+	var head_rest: Quaternion = Quaternion.IDENTITY
+	## The head's turn about the neck's line on the neck, in degrees, before and after the share, in the last frame,
+	## for tests and tools to read.
+	var turned: float = 0.0
+	var kept: float = 0.0
+
+	func _process_modification_with_delta(_delta: float) -> void:
+		var skeleton: Skeleton3D = get_skeleton()
+		if skeleton == null or neck < 0 or head < 0:
+			return
+		var head_turn: Quaternion = skeleton.get_bone_pose_rotation(head)
+		var twist: float = RetargetedBody.twist_about(head_turn * head_rest.inverse(), axis)
+		var moved: float = twist * RetargetedBody.NECK_SHARE
+		turned = rad_to_deg(twist)
+		kept = rad_to_deg(twist - moved)
+		if absf(moved) < 0.0001:
+			return
+		var share := Quaternion(axis, moved)
+		# Turning the neck in its own space about the line the head stands on leaves the head where it is and turns it
+		# with the neck; the head is turned back by as much, in the same space, so it faces where the clip had it.
+		skeleton.set_bone_pose_rotation(neck, skeleton.get_bone_pose_rotation(neck) * share)
+		skeleton.set_bone_pose_rotation(head, share.inverse() * head_turn)
+
+## The angle, in radians from -PI to PI, by which `turn` turns about `axis` (a unit vector): its twist, the swing taken
+## off.
+static func twist_about(turn: Quaternion, axis: Vector3) -> float:
+	var along: float = Vector3(turn.x, turn.y, turn.z).dot(axis)
+	var angle: float = 2.0 * atan2(along, turn.w)
+	return wrapf(angle, -PI, PI)
+
 ## Adds the library's hip motion to the body's hips, scaled to the body: see add_hip_motion().
 ## A modifier on the body's own skeleton, run after the retarget has set the rotations.
 class HipMotion extends SkeletonModifier3D:
@@ -498,6 +544,8 @@ var source_skeleton: Skeleton3D
 var target_skeleton: Skeleton3D
 ## The modifier moving the body's hips (add_hip_motion()), or null.
 var hip_motion: HipMotion
+## The modifier sharing the head's turn with the neck (add_neck_share()), or null.
+var neck_share: NeckShare
 var failure: String = ""
 
 ## Builds the figure. Returns false, with `failure` saying why, when the body's rig is not
@@ -981,8 +1029,27 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 	body.free()
 	# Undo the source rig's own placement, then reapply the body's.
 	target_skeleton.transform = relative_transform(source_skeleton, self).affine_inverse() * carried
+	add_neck_share()
 	add_hip_motion(model_path, later_contact)
 	return true
+
+## Shares the head's turn about the neck with the neck (NeckShare), on a body with both bones and a head standing
+## off its neck.
+func add_neck_share() -> void:
+	var neck: int = target_skeleton.find_bone("Neck")
+	var head: int = target_skeleton.find_bone("Head")
+	if neck < 0 or head < 0 or target_skeleton.get_bone_parent(head) != neck:
+		return
+	var rest: Transform3D = target_skeleton.get_bone_rest(head)
+	if rest.origin.length_squared() < 0.0000001:
+		return
+	var share := NeckShare.new()
+	share.neck = neck
+	share.head = head
+	share.axis = rest.origin.normalized()
+	share.head_rest = rest.basis.get_rotation_quaternion()
+	target_skeleton.add_child(share)
+	neck_share = share
 
 ## Drops the retarget's watch on the body's rests as the body's skeleton leaves the tree, ahead of the
 ## RetargetModifier3D above it, which leaves after its children. The modifier connects each child skeleton's

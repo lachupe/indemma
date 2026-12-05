@@ -4234,7 +4234,23 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
-  }
+  },
+ {
+  "id": "figure.head_turn",
+  "sees": "how a figure's head turns aside: the turn about the neck's line a clip gives the head is shared between the head and the neck joints, the head ending where the clip put it, so a chin and beard skinned partly to the neck and chest stay under the face (FIX.917)",
+  "stage": "game runtime",
+  "owner": "src/runtime/bodies/retargeted_body.gd:NeckShare",
+  "record": "RetargetedBody.NECK_SHARE",
+  "readers": [],
+  "mirrors": [],
+  "forbid": [],
+  "guards": [
+   "tests/head_twist_smoke.gd"
+  ],
+  "drawn_check": "tests/head_twist_smoke.gd (every installed player body: no joint turns the head about the neck by more than 40 degrees in the cast clips and the library's six furthest-turning clips; the look on the chest kept)",
+  "ticket": "FIX.917",
+  "state": "open"
+ }
  ],
  "mirror_phrases": {
   "pattern": "(?i)(mirror of|same rule as [A-Z][A-Za-z]+\\.|as the (game|client) (does|reads|draws|stands))",
