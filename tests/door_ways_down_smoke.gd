@@ -63,8 +63,8 @@ func gather(node: Node, skip: Array[String], found: Array[PackedVector3Array]) -
 		gather(child, skip, found)
 
 ## A way down of `view` that goes down into the land (what is built of it reaches more than a storey's step under the land at
-## its middle: a surfaced room's land is not cut) shows its opening on the land: a "Mouth" with its dark, and the way going
-## down into it (its treads, rails and rungs, or rope) for every kind but a bare hole.
+## its middle) is seen through a hole the land cuts at its opening (ADR 0247, LandHoles): its opening marked for the land, and no
+## painting of it on the land (no "Mouth" with a "Way" of flat treads, rails or a rope).
 func opening_shown(view: MapRoomView) -> void:
 	var descent: Node3D = view.find_child("Descent", true, false)
 	if descent == null or WayModel.is_way(view, "down"):
@@ -78,14 +78,14 @@ func opening_shown(view: MapRoomView) -> void:
 			any = true
 	if not any or box.position.y > GroundHeight.in_room(view, box.get_center()) - 1.0:
 		return
-	var mouth: Node = null
+	var painted: bool = false
 	for node: Node in view.find_children("Mouth", "", true, false):
-		if str(node.get_meta(&"way_direction", "")) == "down":
-			mouth = node
+		if str(node.get_meta(&"way_direction", "")) == "down" and node.has_node("Way"):
+			painted = true
 	var kind: String = str(view.anchors.get("exit:down", {}).get("way", ""))
-	check(mouth != null and mouth.has_node("Dark") and (kind in ["hole", "water", "tree"] or mouth.has_node("Way")),
-		"%s's way down (%s), under the land, shows its opening and its way: %s" % [view.id, kind,
-			"no mouth" if mouth == null else str(mouth.get_children().map(func(n: Node) -> String: return str(n.name)))])
+	check(not view.surfaced or LandHoles.opening_of(view).has_area(),
+		"%s's way down (%s), under the land, is marked for the land's hole" % [view.id, kind])
+	check(not painted, "%s's way down (%s) is not painted on the land" % [view.id, kind])
 
 ## The node named `named` of `view`'s way down's lid (RoomExits.build_vertical_door()), null for none.
 func lid_node(view: MapRoomView, named: String) -> MeshInstance3D:
@@ -214,6 +214,17 @@ func run() -> void:
 	check(WayLid.set_door_open(field, "down", true, false) or WayLid.door_open(field, "down"), "12926's trapdoor opens")
 	check(str(field.anchors.get("exit:down", {}).get("way", "")) == "stairs", "12926's way down is the edge's stairs")
 	opening_shown(field)
+	# The land cuts it (ADR 0247): the opening is among the land's cuts and in its materials, once the window's rooms are gathered.
+	if field.surfaced and LandHoles.opening_of(field).has_area():
+		app.world_terrain.follow_way_holes()
+		var mine: Array[Rect2] = LandHoles.of_views({field.id: field})
+		var cut: bool = false
+		for rect: Rect2 in app.world_terrain.cuts_of(&"ways"):
+			cut = cut or (not mine.is_empty() and rect.has_point(app.world_terrain.plan_of(mine[0]).get_center()))
+		var well_node: Node = field.find_child("Descent", true, false)
+		check(well_node != null and well_node.find_child("Well", true, false) != null and well_node.find_children("*", "MeshInstance3D", true, false).size() > 2,
+			"12926's real well and its way are built under the land's hole")
+		check(cut and app.world_terrain.cuts_drawn() > 0, "the land cuts 12926's way down's opening (%d cuts drawn)" % app.world_terrain.cuts_drawn())
 	# The rule, for every room built round it: a way down the land covers shows its opening, with its way going down into it.
 	for other: String in app.window.views:
 		var built: MapRoomView = app.window.views[other]

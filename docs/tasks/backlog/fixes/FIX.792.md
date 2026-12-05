@@ -188,6 +188,31 @@ Validation: none yet
 Next action: the coordinator assigns a session; the Covers map edits point here.
 Blockers / unverified: the analyst marked which backlog additions were found by title only; check them before closing any.
 
+### Slice 2026-12-04 (wide5/blue-mountains, Worker A: steps 1-5 closed on the bake side)
+
+- Found: steps 1-4 were already on main (98d7af384 and 392ad3baa, 2026-12-02, `Fixes: FIX.792`; this Handoff was never updated). The design
+  taken differs from Solution step 1: the support is the drawn land ALONE (`bake/support.py: of_folder()`, side_pieces.Ground over height_fine,
+  cuts, water); no plate is a ground of its own, because the planes stage holds a built or dug floor IN the land over its outline and a deck is
+  a strip its way keeps clear. So there is no `Support` class and no `land_holds()` parity test: nothing in the bake reads a floor number as
+  ground. Stood, stand(), lifted(), high_over(), courses(), floored(), floors_of(), small_floors() and check_footing()'s FLOOR are gone;
+  side_small.Scaled is a scale adapter over the support.
+- Step 5 (this slice): `tools/world_bake.py --verify` runs `pieces_on_support()` (tools/pieces_hang.py: every piece of the world's storey 0,
+  no canopy, stands on the support or on a piece of its side that does); a hanging piece FAILS the verify, no band (a folder without
+  side_pieces.bin is noted, not failed). Today's data/world (store of 2026-12-04): 0 of 546,008 pieces hang, so no warn period was needed.
+  The Python gate already holds the same rule on data/world (tests/test_pieces_on_support.py).
+- Contract test 3 (this slice): tests/test_support_surface.py forbids across bake/ an `at()` that answers np.full (a constant ground), the
+  old level functions, a level argument of check_footing(), and any read of `rooms_flat`; facts row `ground.under_point` now owned by
+  `bake/support.py:of_folder`, drawn check tools/pieces_hang.py, a forbid on `rooms_flat` with side_frames.py as its one known copy.
+- Next action for the Cities files (their session; each a small change, none breaks today):
+  - bake/side_frames.py `flat_ground()`: delete `ground.rooms_flat = True` (line ~119; nothing reads it); then take side_frames.py off the
+    `known` list of the `rooms_flat` forbid in docs/contracts/facts.json (tools/facts.py check says so once the line is gone).
+  - bake/side_pieces.py: `gnd = ground` (run(), line ~1061) is a leftover alias: use `ground` directly; the comments at lines ~1061 and ~1597
+    still say "or a drawn floor inside its rectangle": the support is the drawn land alone (bake/support.py docstring).
+  - bake/side_small.py: nothing to change for steps 1-5 (Scaled reads the support only).
+- Left for later slices: the pack check covers the world frame's storey 0 only; frames (side_frames.flat_ground(): each room's floor spread
+  SPREAD points past its rect, then the frame land) are not read by pieces_hang.py yet; that joins step 8 (frame land under every model's
+  room). Steps 6 (schema 2, SideDraw on GroundHeight), 7 (way-in seats from the ground at the sill) and 8 are untouched.
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this

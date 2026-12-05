@@ -681,7 +681,7 @@ static func key_input(key: InputEventKey) -> String:
 		code = key.physical_keycode
 	if code == KEY_NONE:
 		return ""
-	var named: String = OS.get_keycode_string(code)
+	var named: String = InputBindings.key_name(code)
 	if InputBindings.Chord.on_keypad(code):
 		named = named.replace("Kp ", "Keypad ")
 	if named.is_empty():
@@ -697,7 +697,7 @@ static func key_input(key: InputEventKey) -> String:
 
 ## What the window system said of a key, for a note: its label, keycode and place.
 static func key_label(key: InputEventKey) -> String:
-	return "label %s, keycode %d, place %d" % [OS.get_keycode_string(key.key_label), key.keycode, key.physical_keycode]
+	return "label %s, keycode %d, place %d" % [InputBindings.key_name(key.key_label), key.keycode, key.physical_keycode]
 
 ## The input caught: into the field; saved at once when a command is in the field and the input is nobody else's;
 ## when it is another's, the owner is named and Save moves it here.

@@ -15,6 +15,7 @@
 #   chunks/<file>.<sha12>.zst.<n>    every file above as standalone zstd chunks (tools/release/compress.py): what the
 #                                     launcher downloads; the manifest names them
 #   override.cfg                      PackLoader as the first autoload, its own user folder (an engine file)
+#   CREDITS.md, LICENSE.txt           the credits, licence notice and source offer, and the GPL (engine files)
 #   play.sh (Linux)                   starts it (one restart when the game picks a renderer); on Windows indemma.exe
 #                                     itself starts again through the engine's own restart (RendererChoice.restart())
 #   launcher.pck                      the launcher (FEAT.424; export preset Launcher, its own export), an entry of the
@@ -136,6 +137,12 @@ link/default="embedded"
 ReleasePacks="*res://src/runtime/core/pack_loader.gd"
 CFG
 engine+=(override.cfg)
+# The credits and licence notice (FEAT.418: the CC-BY credits and the GPL source offer) and the GPL's text, engine
+# files so that every install has them beside the executable (tools/release/credits.py, from NOTICE.md and
+# data/asset-provenance.json).
+python3 tools/release/credits.py "$out/CREDITS.md"
+cp LICENSE "$out/LICENSE.txt"
+engine+=(CREDITS.md LICENSE.txt)
 engine_args=()
 for name in "${engine[@]}"; do engine_args+=(--engine "$name"); done
 python3 tools/release/packer.py --pck "$full/indemma.pck" --out "$out" --platform "$target" --map "$map" \
@@ -192,9 +199,12 @@ out = sys.argv[1]
 manifest = json.load(open(os.path.join(out, "packs/manifest.json")))
 engine = [f for p in manifest["packs"] if packer.is_engine(p["name"]) for f in p.get("files", [])]
 loose = packer.loose_files(out, engine, ("play.sh", "MAP-MODEL.md", "export.log", "launcher.pck",
-                                        "launcher.cfg", "launcher.sh", "export-launcher.log"))
+                                        "launcher.cfg", "launcher.sh", "export-launcher.log", "chunks"))
 loose += ["packs/" + f for f in os.listdir(os.path.join(out, "packs"))
           if f not in ("manifest.json", "manifest.json.sig") and not f.endswith(".pck")]
+# chunks/ (compress.py) holds the manifest's chunks and nothing else.
+named = {c["file"] for p in manifest["packs"] for item in (p.get("parts") or [p]) for c in item.get("chunks", [])}
+loose += ["chunks/" + f for f in os.listdir(os.path.join(out, "chunks")) if f not in named]
 if loose:
     sys.exit("build.sh: loose files in the release: " + ", ".join(loose))
 CHECK

@@ -130,9 +130,11 @@ func fade_with_side(side: int, piece: GeometryInstance3D) -> void:
 		piece.set_meta("opaque_material", piece.material_override)
 	else:
 		piece.set_meta("fade_hides", true)
-	if not side_followers.has(side):
-		side_followers[side] = []
-	side_followers[side].append(piece)
+	# A way's window swaps what fills it as the game's state changes (WayObject.draw_state()): the pieces it let go of leave the list.
+	var kept: Array = (side_followers.get(side, []) as Array).filter(func(old: Variant) -> bool:
+		return is_instance_valid(old) and not (old as Node).is_queued_for_deletion())
+	kept.append(piece)
+	side_followers[side] = kept
 	# A side already faded when the piece is added takes it along at the next change only: drop the side's state so
 	# that the next pass applies it to all of them.
 	if side < wall_groups.size():

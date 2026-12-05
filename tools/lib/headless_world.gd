@@ -62,6 +62,17 @@ static func require() -> String:
 		return ""
 	return selected
 
+## Whether this run draws frames, for a tool that takes pictures (FIX.913): under the headless display server the
+## engine draws nothing, so RenderingServer.frame_post_draw never comes and a capture awaiting it waits for ever (the
+## FEAT.503 sheet capture sat after "Built Bree" until its time ran out). False, with a pushed error naming the way
+## that draws (tools/headless_gpu_run.sh), where nothing is drawn. Every tool that awaits frame_post_draw asks this
+## first (tests/test_drawn_frames.py).
+static func require_drawing(tool: String) -> bool:
+	if DisplayServer.get_name() != "headless":
+		return true
+	push_error("%s takes pictures, and a --headless run draws no frame: run it through tools/headless_gpu_run.sh" % tool)
+	return false
+
 ## The overlay files named by --overlay=PATH among `arguments` (the words after --), in the order given and each once,
 ## as paths the project reads (project_path()); `fallback` where none is named.
 static func overlays(arguments: PackedStringArray, fallback: Array[String] = []) -> Array[String]:

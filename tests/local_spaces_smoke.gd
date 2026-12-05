@@ -694,8 +694,8 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 		"A Long Hallway is a house by the rules, The Tube keeps its door: %s %s" % [rules.entries.get(space_holding(layout, "mume:15854124"), {}).get("icon"),
 		rules.entries.get(space_holding(layout, "mume:12552802"), {}).get("icon")])
 	var icon_settings := RuleSettings.new()
-	check(SpaceRules.settlement_icon("Trail in the Camp", 34, true, icon_settings) == "gate" and SpaceRules.settlement_icon("Small Street", 70, true, icon_settings) == "town"
-		and SpaceRules.settlement_icon("Homestead Road", 16, true, icon_settings) == "village" and SpaceRules.settlement_icon("Hallway", 9, false, icon_settings) == "gate",
+	check(SpaceKind.settlement_icon("Trail in the Camp", 34, true, icon_settings) == "gate" and SpaceKind.settlement_icon("Small Street", 70, true, icon_settings) == "town"
+		and SpaceKind.settlement_icon("Homestead Road", 16, true, icon_settings) == "village" and SpaceKind.settlement_icon("Hallway", 9, false, icon_settings) == "gate",
 		"A camp keeps its gate, a large place of streets is a town, a homestead a village, a hallway nothing of the kind")
 	for model: Array in [["town", TownModel.walled(16.0, 16.0, {}, "test")], ["village", TownModel.village(16.0, 16.0, {}, "test", true)]]:
 		var labels: PackedStringArray = []

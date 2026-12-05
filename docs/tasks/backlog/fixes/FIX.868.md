@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "75d088fcb7fe 2026-12-04"
 stage: "shots"
 branch: "fix/remount-868"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.868 on a main checkout with a Godot slot"
+prove_by: "combat_smoke,riding_smoke"
 ---
 
 # FIX.868 — After ZBLAM the player's figure stays behind on the ground while the remounted pony walks on; 'You find and remount a pony' is not understood

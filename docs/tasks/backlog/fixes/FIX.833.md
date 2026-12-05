@@ -167,3 +167,19 @@ unproven 4 both, kit sides with no piece 120 both; pieces 785,086 -> 785,079; ce
 flagged faces 80,900: windowed 80,768 -> 80,843, over_wall 57, no_window 75 -> 0. Tests: test_side_frame (the rule), test_exit_windows
 (a frame laying nothing, a yard's face, no_window fails). NEEDS BAKE: tests.test_exit_windows Shipped (sidecar version 2).
 Notes: <storage>/wide-1203/fix833d-STATE.md.
+
+Slice e (2026-12-04, wide6/cities; town_sides_smoke red on main 8c0f30ca5, Town 11215 "11541 south", town|nobody): FIX.834 batch 3 moved the
+Grocery 11537 half a cell south so the one-way down off Tharbad's roof (11581 north, storey 2) lands in the Old Tower Street 11541 through
+its south side; nobody stands across that side any more. The stage is right: it holds the corridor "11541:south|" (side_ways.json.gz) and
+lays a numenorean wall with a gate gap there (side_pieces.bin); the edge row stays kind open (one-way climb). The test was wrong: it
+excused a side with no exit of its own only by a room ACROSS with an exit in (reached(), a list read off the map), and missed a way in
+from a room not beside it. One rule now: tests/town_edges.gd walked() reads the stage's corridors (every face of every corridor key) and a
+side a way is walked through is never a side left open; town_sides_smoke fails where no corridors are read (a bake before FIX.833 d).
+Not FIX.908 (frame land) nor FIX.907 slice 1. Notes: <storage>/wide-1203/tharbad-11541-STATE.md.
+
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 7049 7063 11701 (the Goal's walls over real exits: east, north, east)
+Capture set-up: #hour 12.5

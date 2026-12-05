@@ -77,7 +77,7 @@ Implemented:
   asks `ports.body.look`. So whatever frees the pointer (the large map, the character sheet, the inventory, the profile and
   start screens) frees it in either view.
 - Settings > Interface > "Mouse turns the camera in third person" (`CameraController.third_mouse_look`, saved client-wide
-  as "third_mouse_look"; off as shipped). Ticked, third person holds the pointer, a mouse move with no button turns and
+  as "third_mouse_look"; on as shipped since 2026-12-05, see Slice "default on"). Ticked, third person holds the pointer, a mouse move with no button turns and
   tilts as a right drag does (inside the rig's tilt limits, the land's keep-out unchanged), the crosshair shows and a
   left click acts on the middle of the screen (CommandRunner.mouse(), as first person), Space + click escapes towards the
   room in the middle. Escape frees it and takes it back (InputController.escape(), after the large map, as in first
@@ -89,3 +89,11 @@ Left / the user's to say after a try: whether it becomes the default; a held key
 command modifier; not built); sensitivity and invert tilt (point 5: the right drag's numbers for now); point 6 (the letters'
 50 degree hysteresis while the camera turns continuously) unmeasured: walk a road with turns.
 Blockers / unverified: the feel is the user's to judge in the game.
+
+### Slice: default on (2026-12-05)
+
+The user, 2026-12-05, after trying v0.0.1: "TPS default should be follow the mouse". Point 5's plan ("on by default once
+the user has tried it") is now done: `CameraController.third_mouse_look` and a settings file that names nothing both
+mean on. A settings file that already saved `"third_mouse_look": false` (every install that opened Settings) keeps it;
+the launcher's fresh-start reset gives the new default. first_person_smoke checks the shipped value.
+Branch feat/tps-mouse-default.

@@ -146,7 +146,8 @@ class ShippedFound(unittest.TestCase):
             # FEAT.83 step 5: the main way `front` ("<room> <direction>", a way out only too, which has no Portal) and
             # `portals`, the ways in from the world, the front first, and (FIX.366) `floor_by`, `front_room`; no `anchor`, `stands` or `entrances`.
             # FIX.662 (batch D2): a miniature's `room_cells` and `own_ground` (its ground owned per cell) when it has them.
-            self.assertEqual(sorted(set(entry) - {"own_ground", "room_cells"}), ["display", "family", "floor_by", "footprint", "front", "front_room", "origin", "portals", "rooms", "rule"], space_id)
+            # FIX.914: `relief_at`, the spot in the front room a space on the ground stands at, when it has one.
+            self.assertEqual(sorted(set(entry) - {"own_ground", "room_cells", "relief_at"}), ["display", "family", "floor_by", "footprint", "front", "front_room", "origin", "portals", "rooms", "rule"], space_id)
             fronts = [portal["key"] for portal in entry["portals"] if portal["front"]]
             self.assertIn(fronts, [[entry["front"]], []], space_id)
             if fronts:

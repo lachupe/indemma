@@ -5,6 +5,8 @@
     tools/import_cache.py [--root PATH] prune [--dry-run]
     tools/import_cache.py [--root PATH] dedupe --all-worktrees [--apply | --dry-run]
     tools/import_cache.py ready|fill --from MAIN      for tools/worktree_setup.sh (a pruned cache must still count as ready)
+    tools/import_cache.py fill --from MAIN [--copy]  fill HARD-LINKS (PERF.51 step 9: 3.5 GB and minutes per new worktree
+                                                     before); a file that cannot be linked (another filesystem) is copied
 
 How Godot names the cache (.godot/imported, read from the main checkout and the .import files, 2026-10-29)
     Every importable source (res://assets/x/y.png) has a text file beside it, y.png.import. Its [remap] section names the
@@ -37,6 +39,9 @@ Safety rules (hard requirements; each has a test in tests/test_import_cache.py)
        breaks a link instead of writing through it (fact-check, from the engine source); do not use tools that write
        an imported file in place.
     5. Nothing outside .godot/imported is deleted or modified.
+    6. fill links a file only from --from's LIVE files into a name this checkout lacks (it never replaces a name), so a new
+       worktree shares main's bytes from the start, as a later dedupe would; rules 2 and 4's safe save keeps them apart
+       once either side reimports.
 """
 import argparse
 import concurrent.futures
@@ -375,20 +380,36 @@ def cmd_ready(args):
     return 0 if got * 10 >= len(want) * 9 else 3
 
 
-def cmd_fill(args):
-    """Copy the files live in --from that this checkout's cache lacks (never overwrites; stale files are not copied)."""
+def fill_from(here, src, link=True):
+    """Bring the files live in src that here's cache lacks (never overwrites; stale files are not brought): a hard link,
+    or a copy where linking fails (another filesystem) or link is False. Returns (linked, copied)."""
     import shutil
-    here = git_toplevel(args.root or ".")
-    src = os.path.realpath(args.source)
     dst = os.path.join(here, IMPORTED)
     os.makedirs(dst, exist_ok=True)
-    n = 0
+    linked = copied = 0
     for name in live_files(src, [src]):
         d = os.path.join(dst, name)
-        if not os.path.lexists(d):
-            shutil.copy2(os.path.join(src, IMPORTED, name), d)
-            n += 1
-    print("copied %d live files from %s" % (n, src))
+        if os.path.lexists(d):
+            continue
+        s = os.path.join(src, IMPORTED, name)
+        if link:
+            try:
+                os.link(s, d)
+                linked += 1
+                continue
+            except OSError:
+                link = False   # one failure (EXDEV, EPERM) is the filesystem's answer for every file: copy the rest
+        shutil.copy2(s, d)
+        copied += 1
+    return linked, copied
+
+
+def cmd_fill(args):
+    """worktree_setup.sh's fill: link (or with --copy, copy) the files live in --from that this checkout's cache lacks."""
+    here = git_toplevel(args.root or ".")
+    src = os.path.realpath(args.source)
+    linked, copied = fill_from(here, src, link=not args.copy)
+    print("linked %d and copied %d live files from %s" % (linked, copied, src))
     return 0
 
 
@@ -440,9 +461,11 @@ def main(argv=None):
     p.add_argument("--apply", action="store_true")
     p.add_argument("--dry-run", action="store_true")
     for name, helptext in (("ready", "exit 0 when 90 percent of the files live in --from are here (worktree_setup.sh)"),
-                           ("fill", "copy the files live in --from that are missing here")):
+                           ("fill", "hard-link (or copy) the files live in --from that are missing here")):
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--from", dest="source", required=True)
+        if name == "fill":
+            p.add_argument("--copy", action="store_true", help="copy instead of hard-linking")
     p = sub.add_parser("missing", help="the .import files whose imported file is missing (exit 4 when any)")
     p.add_argument("--under", action="append", help="only below this folder (repeatable), e.g. assets")
     args = ap.parse_args(argv)

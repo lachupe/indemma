@@ -159,13 +159,13 @@ def kebab(title):
 
 def reserve(title):
     """The next ADR number, reserved on origin (tools/task_index.py reserve(): an atomic ref per number), past every ADR file on
-    origin/main and here and every number reserved before. Returns the file name to write."""
+    every origin branch and here and every number reserved before. Returns the file name to write."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import task_index
     local = [p.name for p in Path("docs/adr").glob("*.md")]
 
     def candidate(reserved):
-        taken = set(numbered_files(origin_files() + local)) | set(reserved)
+        taken = set(numbered_files(origin_files() + local)) | set(reserved) | set(task_index.remote_numbers("ADR", Path.cwd()))
         return max(taken, default=0) + 1
 
     number = task_index.reserve("ADR", [], Path.cwd(), candidate=candidate)

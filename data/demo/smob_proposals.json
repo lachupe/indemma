@@ -157,7 +157,7 @@
 			"title": "Eblees",
 			"archetype": "plant",
 			"models": [
-				"res://assets/creatures/treant/Tree02_FBX.fbx"
+				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
 			],
 			"height": 3.0,
 			"body_tint": "#3a3a30",
@@ -194,8 +194,7 @@
 			"title": "Black alder",
 			"archetype": "plant",
 			"models": [
-				"res://assets/creatures/treant/Tree01_FBX.fbx",
-				"res://assets/creatures/treant/Tree02_FBX.fbx"
+				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
 			],
 			"height": 3.5,
 			"body_tint": "#2e3228",
@@ -290,7 +289,7 @@
 			"title": "Darkly gnarled tree",
 			"archetype": "plant",
 			"models": [
-				"res://assets/creatures/treant/Tree02_FBX.fbx"
+				"res://assets/creatures/meshy/Ent_Bark_Meshy.glb"
 			],
 			"height": 3.5,
 			"body_tint": "#34382c",

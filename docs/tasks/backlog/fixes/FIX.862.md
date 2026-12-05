@@ -8,7 +8,8 @@ renamed_from: []
 owner: "unassigned"
 landed: "bdc3e4337e0f 2026-12-04"
 stage: "shots"
-stage_note: "landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.862 on a main checkout with a Godot slot"
+prove_by: "startup_in_game_smoke"
 ---
 
 # FIX.862 — Logged in while the game still loads: the room card stays 'At the menu' with its line twice, though the character is in
@@ -40,3 +41,7 @@ A smoke that logs in with the map still loading; the user's look online.
 ## Handoff / resume
 
 Updated: 2026-12-04 CET
+
+## Proof (2026-12-04, verify backlog)
+
+The landing commit bdc3e4337 holds the rule in tests/startup_in_game_smoke.gd (logs in with no map: the card leaves the menu, its line once).

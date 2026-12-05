@@ -58,6 +58,9 @@ A weathered milestone stands at the roadside, its letters long since worn smooth
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	if not HeadlessWorld.require_drawing("tools/hud_capture.gd"):
+		quit(1)
+		return
 	var limit: float = float(HeadlessWorld.argument("limit", "180"))
 	create_timer(limit).timeout.connect(func() -> void:
 		push_warning("HUD capture: out of time after %.0f s" % limit)

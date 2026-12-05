@@ -2,7 +2,9 @@
 result, every red named; a version tag that is new and well formed."""
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "release"))
 import promote  # noqa: E402
@@ -42,6 +44,32 @@ class Promote(unittest.TestCase):
     def test_every_red_is_named(self):
         self.assertTrue(any("not named" in p for p in check(reds=["lava_smoke", "terrain_smoke"], allowed=["lava_smoke"])))
         self.assertEqual(check(reds=["lava_smoke"], allowed=["lava_smoke"]), [])
+
+
+class Nested(unittest.TestCase):
+    def test_a_branch_under_release_is_named_before_anything_is_pushed(self):
+        found = check(nested=["release/test-1204"])
+        self.assertTrue(any("release/test-1204" in line for line in found), found)
+        self.assertEqual(check(), [])
+
+
+class Role(unittest.TestCase):
+    def test_the_role_is_read_from_machine_conf_as_machine_sh_resolves_it(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+        for value in ("integrator", "worker"):
+            with tempfile.TemporaryDirectory() as tmp:
+                conf = os.path.join(tmp, "machine.conf")
+                with open(conf, "w") as handle:
+                    handle.write(f"ROLE={value}\n")
+                env = {k: v for k, v in os.environ.items() if k != "ROLE"}
+                env["MUME_MACHINE_CONF"] = conf
+                with mock.patch.dict(os.environ, env, clear=True):
+                    cwd = os.getcwd()
+                    os.chdir(root)
+                    try:
+                        self.assertEqual(promote.role(), value)
+                    finally:
+                        os.chdir(cwd)
 
 
 if __name__ == "__main__":

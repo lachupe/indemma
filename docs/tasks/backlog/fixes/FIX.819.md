@@ -9,7 +9,8 @@ owner: "unassigned"
 landed: "de598bd2ce9e 2026-12-03"
 stage: "shots"
 branch: "fix/loot-819"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+stage_note: "test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.819 on a main checkout with a Godot slot"
+prove_by: "inventory_actions_smoke,inventory_smoke"
 ---
 
 # FIX.819 — Looting did not work (live, 2026-12-03)

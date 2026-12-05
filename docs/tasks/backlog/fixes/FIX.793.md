@@ -231,6 +231,116 @@ its own closed spans); a way laying nothing is held `open` (WAY). Trial 16 (side
 unproven 0; frames T0 1: 1618 W / 1619 E (FIX.843's hand line mapedit1119-havens-rocky-crag: its family alone, Fable's call C, and nothing of
 it fits; no other key on its line). Miniature/instance rank: 80 stretches change owner. Views: <storage>/cities-icons/f799a-views/views.txt.
 
+Slice S3-rest (worker, 2026-12-04, fix/stretch-table-793): T3 measured by rule, the doubles left removed at their source, T2 checked.
+- T3 census: tools/place_walls_census.py --stretches (two_key_census()): every position where two keys' closing pieces stand (one frame and
+  storey, heights meeting, centres within half the narrower footprint), classed by the bake's own rules, not a list: pseudo (a key with no
+  face), inside_apart (a building's inside not shown to the other), own_corner (one room's two sides), corner (two lines across), end_meet
+  (two stretches meeting, side_stretches.LEAST), apart (two map storeys, two decks, drawn_together() false, storeys shown one at a time),
+  one_floor (apart, but both courses on one floor), double (one line, drawn together: T3's 0). On a copy of the world, side stage only:
+  before 9,431 positions, double 31 (107784/107787 26, 107789/107803 3, Bree 117700/120171 2), one_floor 56; after: double 0, one_floor 56.
+- Causes removed: drawn_together() called two edges stacked by the direction of their first faces alone, so two half-cell rooms side by side
+  (107784/107787, both on their cell's forest line) were "one over the other", floors 0.48 apart, and both laid; now two of their rooms'
+  drawn rectangles must overlap. line_of() kept a line's fixed coordinate to the thousandth, so a third-cell row's foot (-104.999) and a
+  whole cell's top (-105) were two lines; now to the hundredth.
+- Twin holds: one rule, side_stretches.twin_holds() (TWIN where the twin lays, HELD where another key's course does); side_small.twins_held()
+  and held_twins() are its two halves until side_pieces.run() and side_frames.lay_storey() call it once (side_pieces/side_frames: other worker).
+- T2 does not hold yet: dungeonkit pieces 177 -> 161, 116 of them in places stating dungeon (troll caves, Dol Guldur). Removed: 16 kit walls of
+  rock-cut kits (cut_rock, dwarven_cut, orcish: base natural) on sides laid worked (own_module() now takes the kit's base piece, the cave kit's).
+  Left: 42 kit doors `dungeonkit/gate` from the EDGE table's doorway (KitFace.doorway(), src/shared/rooms/kit_face.gd) on kits that have a gate
+  (1020|1021 dwarven_ruined); 3 kit_plain boxes from side_frames.plank_pieces() (`sk.PACKS.get(family, sk.PACKS["worked"])`).
+- Not done (S3's header lists as views of plan()): every decider left is called from side_pieces.prepare()/run() or side_frames.lay_storey():
+  `miniature` (prepare(): seated = side_miniature.held_keys(), held whole before candidates), `interface`/`city` (prepare(): side_city
+  interface_keys()/own_keys(); lay_storey(): drop_keys() and the `beside` additions), `land` (run()'s inline set), over_ways/twin_ways
+  (side_kits.lay()'s layout facts, gathered by candidates()/commit()), twin holds (two calls). Each becomes a view when prepare() hands those
+  keys to plan() as candidates with their drawer as the first-rank owner (behind_instance() for the miniature's own sides, the ring/city for
+  interface and city) and the header writes held reasons from plan()'s owners.
+- one_floor (56, a finding): two rooms on one rectangle a storey apart in ONE deck (side_frames decks split at a wall's height; storey_apart()
+  at 2.0) lay both courses on the lower floor: Grey Havens 101441 over 101440, Bree 120174/120177, Antti's cottage 113280/113281, 118069 over
+  118054 (the world's storey 1 pass). drawn_together() keeps them apart by the coordinator's rule; whether the upper course stands at its
+  floor or one owner lays the line is a design call (a precise "stacked" rule made 101441's west wall stand over 101440's door: reverted).
+- Measured: T0-T10 0, frames failures 0, holds unproven 4 before and after. NEEDS BAKE for the census on shipped data.
+
+Slice r6 (worker, 2026-12-04, wide6/cities): one call, one floor rule, no default pack.
+- Twin holds called once: side_pieces.run() and side_frames.lay_storey() call side_stretches.twin_holds() once each (held and ceded passed in);
+  side_small.twins_held() and side_stretches.held_twins() deleted; fact side.stretch_owner forbids both names.
+- One floor (the Coordinator's decision under the standing rule "two storeys keep their own walls", recorded in Decisions): a course's floor is
+  its deck's (coarse_bodies.decks_of() -> side_frames.flat_ground(): in one deck the lower floor wins under an overlap, so the upper room's
+  walls were laid and seated on the lower floor). decks_of() now puts a room drawn on another's rectangle a wall's height OF THE LOWER ROOM'S
+  SCALE over it (DECK_APART x scale) on a deck of its own; in an upper deck's pass flat_ground() holds its rooms' floor DECK_PAST (4 units,
+  past side_kits.FLOOR_IN) round them, so their walls stand and are seated (side_kits.seat()) on their own floor and are never drawn down
+  over the storey under them, whose own walls (the lower deck's pass) close that face. Grey Havens 101441 (2.3 over 101440, scale 0.5): its
+  four walls at 2.3 (were 0: its west wall over 101440's door, whose arch reaches 2.2); Bree 120176/120177 at 3.6-4.3 (were 1.6-2.0),
+  Antti's 113281 at 1.13-1.44 (was 0.5), camp 117951, Angmar 102815/102844/102847 at 4.6 (their second tier from 0 doubled the lower
+  storey's walls), and on the land the stacked miniatures 7807-7812, 117592, 113256 lay their own walls (held twin 23 -> 12). Moria's
+  full-scale rooms 2.3 apart stay one deck (a half storey, under a wall).
+  Census (w6d world copy, side stage, before = this branch at 61b40098a): one_floor 56 -> 9, double 0 -> 0; T0-T10 0, frames failures 0,
+  holds unproven 4 -> 4, leaf ways unseated 0 -> 0. Left: 118069 (world storey 1, drawn at 6.93) over 118054 (storey 0 at 6.88), 9
+  positions: one floor in the data, no storey between them (heights, not the deck). Tests: test_side_frames KitWalls (a half-scale room
+  2.3 up, its shared side with a lower room; rooms side by side or a half storey apart at full scale share a deck).
+- T2, plank_pieces(): the plain wall round a plank door takes its face's kit through the one resolver (side_kits.record() + file_of(), as
+  parapet() does); the `sk.PACKS.get(family, sk.PACKS["worked"])` default is gone, a worked face with no kit, no look and no stated dungeon
+  stops the bake (NoKit) with its edge named. The Farm House's foyer 117467 east: dungeonkit/template-wall:box -> wallkits/mannish/wall:box.
+  dungeonkit pieces 161 -> 158 (kit_plain 3 -> 0). Left for T2: 46 kit doors dungeonkit/gate (the EDGE table's doorway, KitFace.doorway()
+  in kit_face.gd: another worker's) and 112 kit walls in places stating dungeon.
+- Not done (item 4, S3's header lists as views of plan()): not started in r6. Found while reading: plan() owns by the candidates' cover
+  (bare(): a key owns nothing where its stones stand nothing), and the drawers of these lists lay no stone in this pass (a miniature's own
+  sides in its frame, the city's walls, the land's relief), so fed as candidates they would own nothing and the other keys would keep the
+  line. The view needs plan() to take a drawer from outside the pass: {key: drawer} for the stretches it closes (the miniature's frame
+  pieces' spans, the city's ring and recipe spans, the land's closing spans), ranked first, and the header's held reasons written from
+  plan()'s owner of each key; then prepare()'s `seated`/`city`/`interface` skips, run()'s inline `land` set and side_frames' drop_keys()
+  /`beside` additions go.
+  Measured for it (w6d, after r6): of the header's held keys, 15 `miniature` and 10 `model` keys share their line with a key this pass lays
+  (105495 south with 105510/105511 north, 105885 east/south, 112956 east with 113193 west; 6563 north/east/south with 6561/6562,
+  101674|101675 with 101676 north): where the drawer outside the pass draws the line too, a double the census (one frame at a time) cannot
+  see. Under the owner rule the miniature or instance owns those stretches: these are the first lines the plan() view changes.
+
+Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in a kit way's doorway.
+- Source: two copies of "the kit's piece, else the family's pack": KitFace.doorway() took the SIDE kit's piece only (WallKitRule.side_kit()
+  is alphabetical: a mannish hall cut into cut_rock rock got cut_rock, base natural, so the worked side stood dungeonkit/gate); and
+  bake/side_kits.py doorless() read its kit table, which is empty when side_compose plans (only side_pieces.run() and side_frames.lay_all()
+  call sk.use()), so every open way through stone got "%s/gate" % PACKS[family] (1020|1021 dwarven_ruined, 117320 mannish) and S4b B11b's
+  kit arch never fired in the world's plan.
+- One resolver: KitFace.way_piece(record, family, piece): the side kit, then each face's own kit, of the side's family with the piece (a rock
+  mouth: the kit's gate where it has no rock mouth); else a face's look's doorway ("look/<look>/gate", door_mesh() draws it as before); else
+  the cave kit's where the side or a face is rock or wears a rock kit; the dungeon kit's only where a face states walls "dungeon"; else none
+  (a bare gap). KitFace.doorway() asks it for every piece and decides the doorless arches itself (B11b, the stone-closure arch; a live
+  doorway prop keeps its gap); writes the side's `arch`. doorless() is its reader: own = the doorway's `arch` where it is a wall kit's, the
+  stone branch only with an arch; its gate_rock branch and the PACKS fallback are gone.
+- Walls: file_of()/own_module() keep the same pack rule for walls in Python (cave kit for rock, dungeon only stated, else NoKit): one rule,
+  read at lay time from the kit table; not merged here.
+- Tests: tests/edge_kinds_smoke.gd kit_doorways() (every kit with a gate x every rock kit across x cave/building x door/open/mouth: never
+  the dungeon gate; stated dungeon, look and mouth cases); tests/test_side_kit_t2.py forbid of a pack-made way file in bake/ and src/
+  (ratchet 0) and doorless() never names a pack; tests/test_side_kits.py's doorless tests give the edge's `arch`.
+- Measured: edge bake + side stage on a world copy (storage scratch w6c/mine, this branch merged with wide6/cities) against S3's after3:
+  dungeonkit pieces in side_pieces.bin 161 -> 114; outside places stating dungeon 61 -> 0 (kit_door dungeonkit/gate 46 -> 0, kit_plain 3 -> 0,
+  kit_wall 12 -> 0: the 14 left all stand on faces of 118959, 119150 and 16165, which state walls "dungeon"). Edge doorways with a
+  dungeonkit file: 248 -> 1 (118959:east|119150:west, stated). T0-T10 0, failures 0, holds unproven 1 (knob). edge_kinds_smoke 753 checks ok. Left (plank_pieces()' 3 kit_plain: slice r6):
+  side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
+  doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
+
+Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() the only chooser of a way's doorway/mouth file.
+- The game's own kit doorways (kit_client sides): MapRoomView.build_cave_boundary()'s arch/mouth, open_arch_kit() and WayOpenings.doorway_piece()/
+  plan() read way_piece() on the side's annotated edge record (KitFace.side_record(): the EdgeWays record, annotate()d as the edge bake does)
+  through CaveKit.way_source() (answer -> mesh() args; none -> a bare gap, never the family's pack). The mouth rule is KitFace.mouth_piece()
+  (doorway() and CaveKit.segments() ask it); CaveKit.mouth_piece() is gone.
+- A void way's doorway: KitFace.annotate() decides it (a void face with an exit, KitFace.void_way(), as an opening: its arch way_piece()'s);
+  bake/side_compose.py void_way() makes none up.
+- The kit table: bake/coarse_bodies.py read_edges(), the one loader of the edge file, keeps it (side_kits.use()), so side_compose's plan has it
+  (side_kits.record()'s ruined kit); side_pieces.run() and side_frames no longer call use().
+- side_kits.door_mesh(): a face's look only where the doorway's file is a look's (way_piece()'s answer), never chosen over its file.
+- Forbids (facts.json wall.wears, tests/test_side_kit_t2.py OTHER_COPIES, at 0): CaveKit.mouth_piece(, the mouth rule outside kit_face.gd,
+  `side_kits[side] if (door`, `way["doorway"] = {` in bake, sk.use( outside coarse_bodies.py, door_mesh's `not way["file"].startswith(WALLKITS)`.
+- Not copies (left): RoomArches' words' arch (edge.arch; CaveKit.mesh(piece, "worked", "") is the dungeon gate for a kit-less stated arch),
+  PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
+- Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
+
+## Decisions
+
+- 2026-12-04, the Coordinator, under the standing rule "two storeys keep their own walls": where two rooms stand on one rectangle a storey
+  apart but in one deck, the upper room's course stands at its own floor, not the lower one (Grey Havens 101441 over 101440, Bree
+  120174/120177, 113280/113281, 118069/118054). Fable's warning kept: 101441's west wall never stands at the lower floor over 101440's door.
+  Made in coarse_bodies.decks_of() (a wall's height at the room's scale; slice r6).
+
 ## Requests of 2026-12-01 held here (verbatim; filed 2026-12-02)
 
 The user's own requests from their install, analysed in the root-cause run and taken off the requests Worker once held by this
