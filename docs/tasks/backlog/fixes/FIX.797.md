@@ -468,3 +468,7 @@ every piece of the looks building_fronts names carries no storeys (stands 1). St
 entrance.storeys == building_size.storeys_over_door() wherever the catalogue measures the door (27 of 31); houses_elven_cottage disagrees
 (stored 1, door ratio 4.08 reads 2) and is held as a hand reading in the test, a question for the Coordinator (kept as slice 4 drew it).
 Not done: DoorLook.in_place_model() by storeys (no layout storeys where building_model() runs); p1_house_ruined says no storeys.
+
+Decision (2026-12-05, the Coordinator, a single model, no user question): houses_elven_cottage stays 1 storey, hand-read
+(tests/test_entrance_fronts.py HAND_READ, with the reason), the elven house's low piece; no hash between the elven pieces. bake/building_size.py's
+comment no longer calls every elven house two storeys (78b494474).
