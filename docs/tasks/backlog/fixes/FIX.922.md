@@ -184,3 +184,27 @@ Slice 5 (2026-12-05, branch wide10/doorfit-r2; the 15 misfits on the landed bake
     the opening" is not built in this slice; they stay "unowned" in the report, named here (a hold of this ticket).
   - Measure: run_df.sh in the storage scratch folder doorfit-r2 (edge step on a world copy, the coarse marks merged, the side stage, door_fit report on
     the 15 ways); waits for the Coordinator's word (Godot).
+
+Slice 5b (2026-12-05, same branch; Fable's A conditions 3 and 4 measured, B's city keys):
+- New check tools/model_door_check.gd (headless, `-- --map=`): every leaf way a model draws (drawer "model:*", or a leaf way whose seat face
+  a model holds; --seat-only: the side stage's 17), the game booted and each face's room drawn as the window draws it: rays across the side
+  through the face's window (WayObject.window_transform() on the room's ground), three heights to 1.8 and three places across, from 1.5 inside
+  to 1.5 past the window's depth; door leaves do not count, the land only under a low ray. Condition 4: the leaves the door state swings there
+  (WayLid.door_leaves()) opened and shut by WayLid.set_door_open(). PASS where the middle column is clear from both faces and a leaf moves.
+- Result on the 12-05 bake (seat only, 17): 3 pass (118096:north, 707:west, 7298:north: a model's own leaves move). 14 fail:
+  - walled (condition 3): 101674:north (face b, the space entering-a-damp-chamber drawn across it), 106446:north (the cave shell, Secret/Shell),
+    15689:south (the space hidden-camp), 17235:south (the space rael-s-alcove), 2224:south (room 2223's mesh across the window);
+  - open but no leaf the door state moves (condition 4): 101336, 13235 (the hut: open from both rooms), 18534, 2547, 3144, 3153, 5279, 706:south,
+    9083; and the five walled ones too.
+  So A1's drawer answer (set_walls(): the model draws the door) holds for 3 of 17: on the other 14 the model carries no leaf, and WayObject
+  would draw none after the bake: the shut state would be unreadable. Not landed as is without a call (the Coordinator / Fable): either the
+  model gets the drawer only where it carries the way's leaf (a fact the bake does not hold today: HouseDoor leaves are the model's), or
+  PortalIcon shows the state (condition 4 as written; PortalIcon reads no door state today). The five walled ways are placement, not a missing
+  doorway: what stands across the window is a space's drawn rooms or shell, or a neighbour room's wall (no model request filed).
+- (B) the city keys 115146 N, 115198 S, 13228 E: side_city.own_keys() gives them to the city (outer-edge gates, an entrance into a frame), run()
+  lays nothing there (CITY_DRAWN), and face_walls() reads `course:city`, a seat no piece stands on, for towns with no ring. A named hold:
+  FIX.933 (the city's pass lays its closure course with the gap, or the key is not the city's; course:city only where something is laid).
+  Not built here: no world copy was allowed, and answering `none` alone lifts the unseated count over its ceiling.
+  Waits on: FIX.933
+- Python: test_door_fit, test_side_city_stacked, test_city_ring, test_side_pieces, test_leaf_seat, test_fact_owners, test_code_stages 226 passed;
+  tools/facts.py check ok. Godot smokes: see the branch report.
