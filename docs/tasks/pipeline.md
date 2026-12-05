@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 17, package 0, baking 0, shots 87, live 0, user 16 (200 in flight).
+Counts: fixing 80, gate 17, package 0, baking 0, shots 88, live 0, user 16 (201 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -117,7 +117,7 @@ none
 
 none
 
-## shots (87) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (88) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.818 on a main checkout with a Godot slot
@@ -167,6 +167,7 @@ none
 - [FEAT.479](../../docs/tasks/backlog/features/FEAT.479.md) Stat peek: a held button sends stat and turns the lower-right corner… (needs-verification, P2) — feat/stat-peek-479 — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.485](../../docs/tasks/backlog/features/FEAT.485.md) Timestamps on a key in the Transcript and the Log (needs-verification, P2) — feat/timestamps-485 — landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.501](../../docs/tasks/backlog/features/FEAT.501.md) Minimap: exits between rooms drawn as yellow lines, as MMapper and th… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.511](../../docs/tasks/backlog/features/FEAT.511.md) Release download parts of about 100 MB, and files of the same bytes u… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.334](../../docs/tasks/backlog/fixes/FIX.334.md) terrain_smoke: a prop tree stands 0.27 sunk since release 2026-11-01a (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.337](../../docs/tasks/backlog/fixes/FIX.337.md) The world land's trees stand where the land paints water (104369 Rive… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.364](../../docs/tasks/backlog/fixes/FIX.364.md) A standing keeper blocks the room's only exit, at the doorway, behind… (needs-verification, P2) — fix/lane7-figures — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

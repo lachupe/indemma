@@ -1,0 +1,44 @@
+---
+id: "FIX.924"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.924 — One-sided edge record takes the far side's portal: Rivendell doorways on moor-to-moor sides (edge_ways _own_face/_portal, EdgeRules.portal_way)
+Area: edges (`src/shared/rooms/edge_ways.gd` _own_face() ~:629, _portal() ~:1033; `src/shared/rooms/edge_rules.gd` portal_way() :225-244)
+Depends on: none
+Owner: unassigned
+Branch / worktree: records/exits-1205 (this record only)
+
+## Goal and scope
+
+Found by the exits audit (storage `exits-audit/FINDINGS.md`) and Fable's review (storage `exits-audit/FABLE-REVIEW.md`), on the user's word, 2026-12-05: "There seem to be muptiple issues with the exits reading, and thus also with baking. doors, connections. Please, do a 1 to 1 comparison". The map parsers lose nothing (30,035 rooms, 85,939 exits, 0 differences); the faults are in the rules that make one edge from two faces.
+
+A side whose exit is on one face only (a one-way, or a bent pair whose far face points elsewhere) is drawn with the FAR room's portal, by two sources: `_own_face()`/`_portal()` keep the face-b portal on a one-sided record (43 records, 25 drawn), and `EdgeRules.portal_way()` looks across to the far room's portal and sets `passage = into-space` (8 more drawn, with no portal on them). About 30 drawn wrong. The user's report MAPEDIT.1363 (High Moors 7491): "N and N W are still High Moors rooms ... I think this is some room data reading issue here": 7488:south and 7487:east, moor to moor, are drawn as Rivendell's way in.
+Fix at the source: a side's portal and `into-space` come only from its own faces' exits; one rule, both sources changed, a contract test.
+
+## Acceptance
+
+- No edge carries a portal or `passage = into-space` that none of its own faces' exits gives (contract test over the baked table: 0).
+- 7488:south and 7487:east are open moor sides.
+
+## Validation
+
+The contract test; tools/quick_gate.sh; an edge bake compared with today's (only the named sides change).
+
+## Decisions and evidence
+
+- 2026-12-05, coordinator: filed as a clear bug (no user decision needed); starts after Cities' doorfit (P0) lands, which touches the same edge files.
+
+## Handoff / resume
+
+Updated: 2026-12-05 (local time)
+Commit: text only (this record)
+Implemented: nothing
+Validation: none
+Next action: read FABLE-REVIEW.md F6, write the contract test first, then change both sources
+Blockers / unverified: none

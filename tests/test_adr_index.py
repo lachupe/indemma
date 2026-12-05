@@ -141,3 +141,25 @@ class AdrNumbersTest(unittest.TestCase):
             second = run(b, sys.executable, tool, "reserve", "Other thing").strip()
             self.assertEqual(Path(first).name, "0008-one-thing.md")
             self.assertEqual(Path(second).name, "0009-other-thing.md")
+
+    def test_reserve_skips_a_number_only_an_unlanded_branch_holds(self):
+        import os
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+            origin, a, b = Path(tmp, "origin.git"), Path(tmp, "a"), Path(tmp, "b")
+            run = lambda cwd, *args: subprocess.run(args, cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout  # noqa: E731
+            run(tmp, "git", "init", "-q", "--bare", "-b", "main", str(origin))
+            run(tmp, "git", "clone", "-q", str(origin), str(a))
+            (a / "docs" / "adr").mkdir(parents=True)
+            (a / "docs" / "adr" / "0007-seven.md").write_text("x\n")
+            run(a, "git", "add", "-A")
+            run(a, "git", "commit", "-qm", "base")
+            run(a, "git", "push", "-q", "origin", "HEAD:main")
+            run(a, "git", "checkout", "-q", "-b", "side")
+            (a / "docs" / "adr" / "0012-twelve.md").write_text("x\n")
+            run(a, "git", "add", "-A")
+            run(a, "git", "commit", "-qm", "side")
+            run(a, "git", "push", "-q", "origin", "side")
+            run(tmp, "git", "clone", "-q", str(origin), str(b))
+            first = run(b, sys.executable, str(ROOT / "tools" / "adr_index.py"), "reserve", "Next").strip()
+            self.assertEqual(Path(first).name, "0013-next.md")
