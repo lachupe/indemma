@@ -104,3 +104,27 @@ def put_planes(step, state, store=None, code=None):
         d.done()
     finally:
         d.close()
+
+
+def clear(store=None):
+    """Forgets every stored solve state (the first solve's step and every `*.solve` step): the next bake's solves run cold, as a bake
+    without the store does. Returns the steps forgotten. (The proof's "incremental, states cleared" bake: every file byte-equal to cold.)"""
+    from bake.store import Store, store_path
+    own = store is None
+    store = store if store is not None else Store(store_path())
+    try:
+        with store.tx() as tx:
+            names = [r[0] for r in tx.db.execute("SELECT name FROM step WHERE name=? OR name LIKE '%.solve'", (FIRST_STEP,))]
+            for name in names:
+                tx.db.execute("DELETE FROM step WHERE name=?", (name,))
+        return names
+    finally:
+        if own:
+            store.close()
+
+
+if __name__ == "__main__":       # python3 -m bake.solve_pieces clear   (the store of MUME_BAKE_STORE, else the checkout's)
+    import sys
+    if sys.argv[1:] != ["clear"]:
+        sys.exit("usage: python3 -m bake.solve_pieces clear")
+    print("solve states forgotten: %s" % (", ".join(clear()) or "none"))

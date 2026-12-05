@@ -46,6 +46,13 @@ class SolvePieces(unittest.TestCase):
         self.assertIsNone(sp.load_planes("planes.world", store=self.store, code="c"))
         self.assertIsNone(sp.load_planes("planes.land", store=self.store, code="other"))
 
+    def test_clear_forgets_every_state(self):
+        sp.put_first({"1": 1.0}, self.store, code="c")
+        sp.put_planes("planes.land", {"col": {"1": 0}, "x": np.zeros(3), "extra": {}}, self.store, code="c")
+        self.assertEqual(sorted(sp.clear(self.store)), ["planes.land.solve", "solve_state.first"])
+        self.assertIsNone(sp.load_first(self.store, code="c"))
+        self.assertIsNone(sp.load_planes("planes.land", store=self.store, code="c"))
+
 
 if __name__ == "__main__":
     unittest.main()
