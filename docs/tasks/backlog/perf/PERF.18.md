@@ -66,3 +66,9 @@ The user, 2026-12-04 ~19:50: "About the C++ engine, lets no push this right now.
 The figure previews draw at MSAA 4x in their own worlds, a sample count the warm-up's view never draws at, so warmed
 kinds compile again there (18 pipelines over 59 bodies against 8 without MSAA, worst frame 59 ms against 35 ms); cold,
 the first body's frame is about a second. Numbers and the proposed fix: PERF.52, "Later findings (2026-12-05)".
+
+### Slice 2026-12-05 (perf/warm-figures-1205, PERF.52)
+
+The figure previews' share: FigureStage (no MSAA, a figure shown once its pipelines are through) and CompileWait (the
+warm-up's "compiled" rule, one owner) landed with PERF.52; Medieval_Woman's kind added to the held set; a check that
+every player body's kinds are held. The tour's "no pipeline after the start" is not measured here: PERF.18 stays open.

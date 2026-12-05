@@ -3,6 +3,7 @@ extends SceneTree
 const Screen = preload("res://src/runtime/hud/profile_screen.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
+const World = preload("res://tools/lib/headless_world.gd")
 
 const SETTLE_FRAMES: int = 40
 const QUIET_FRAMES: int = 10
@@ -15,15 +16,10 @@ var lines: Array[String] = []
 
 
 func _initialize() -> void:
-	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--out="):
-			out_path = arg.trim_prefix("--out=")
-		elif arg.begins_with("--msaa="):
-			msaa = arg.trim_prefix("--msaa=").to_int()
-		elif arg == "--prewarm":
-			prewarm = true
-		elif arg.begins_with("--limit="):
-			limit = arg.trim_prefix("--limit=").to_int()
+	out_path = World.argument("out")
+	msaa = World.argument("msaa", "-1").to_int()
+	prewarm = World.flag("prewarm")
+	limit = World.argument("limit", "0").to_int()
 	call_deferred("run")
 
 
@@ -48,6 +44,8 @@ func run() -> void:
 	root.add_child(warm_view)
 	var warm := ShaderWarmup.new()
 	warm.read_kinds()
+	if warm.record_all:
+		root.add_child(warm)
 	var bodies: Array[String] = []
 	for entry: Dictionary in races.races:
 		for body: String in races.bodies(str(entry.get("id", ""))):
@@ -60,6 +58,7 @@ func run() -> void:
 	await settle()
 	var total_pipelines: int = 0
 	var worst_ms: float = 0.0
+	var worst_call_ms: float = 0.0
 	var outside: Dictionary[String, bool] = {}
 	for body: String in bodies:
 		if prewarm:
@@ -75,13 +74,20 @@ func run() -> void:
 		screen.body_index = 0
 		var started: int = Time.get_ticks_usec()
 		screen.update_preview()
-		var longest: float = (Time.get_ticks_usec() - started) / 1000.0
+		var call_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+		var longest: float = 0.0
 		var last: int = Time.get_ticks_usec()
-		for frame: int in range(SETTLE_FRAMES):
+		var frames: int = 0
+		var waited: int = 0
+		while frames < SETTLE_FRAMES:
 			await process_frame
 			var now: int = Time.get_ticks_usec()
 			longest = maxf(longest, (now - last) / 1000.0)
 			last = now
+			if screen.preview_viewport.waiting():
+				waited += 1
+			else:
+				frames += 1
 		var compiled: int = ShaderWarmup.pipelines_all() - before
 		var missing: Array[String] = []
 		if screen.preview_body != null:
@@ -93,11 +99,20 @@ func run() -> void:
 						outside[id] = true
 		total_pipelines += compiled
 		worst_ms = maxf(worst_ms, longest)
-		say("BODY %s pipelines %d longest_ms %.1f kinds_outside_held %d" % [body.get_file(), compiled, longest, missing.size()])
-	say("TOTAL bodies %d pipelines %d worst_ms %.1f distinct_kinds_outside_held %d" % [bodies.size(), total_pipelines, worst_ms, outside.size()])
+		worst_call_ms = maxf(worst_call_ms, call_ms)
+		say("BODY %s pipelines %d call_ms %.1f longest_frame_ms %.1f kinds_outside_held %d waited_frames %d" % [body.get_file(), compiled,
+			call_ms, longest, missing.size(), waited])
+	say("TOTAL bodies %d pipelines %d worst_call_ms %.1f worst_frame_ms %.1f distinct_kinds_outside_held %d" % [bodies.size(),
+		total_pipelines, worst_call_ms, worst_ms, outside.size()])
 	for id: String in outside:
 		say("OUTSIDE %s" % id)
-	warm.free()
+	if warm.record_all:
+		await settle()
+		warm.save_record()
+		say("RECORD %s kinds %d" % [ProjectSettings.globalize_path(warm.record_path), warm.recorded.size()])
+		warm.queue_free()
+	else:
+		warm.free()
 	if not out_path.is_empty():
 		var file := FileAccess.open(out_path, FileAccess.WRITE)
 		if file != null:

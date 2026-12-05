@@ -6,6 +6,8 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/warm-figures-1205"
 ---
 
 # PERF.52 — Profile editor: shader compilation blocks the rendering on Windows (the figure preview compiles on demand)
@@ -44,11 +46,14 @@ A perf run of the profile editor on a cold cache (Windows build or Wine), the fr
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: list the profile editor's materials against the warm-up's held set on a cold cache
-Blockers / unverified: none
+Commit: perf/warm-figures-1205 (the fix; SHA in the hand-over)
+Implemented: FigureStage (one owner of the figure stage, no MSAA, a new figure shown once its pipelines are through),
+CompileWait (the warm-up's "compiled" rule as one owner both wait on), Medieval_Woman's kind in the held set, the check
+that every player body's kinds are held (tests/figure_stage_smoke.gd)
+Validation: tools/figure_preview_probe.gd before/after on the test machine (below); quick gate
+Next action: the user's Windows machine (the acceptance's cold-cache run there)
+Blockers / unverified: Windows (no worker-thread clocks there: CompileWait's timed settle stands in); the first body
+on a cold cache still has one 67 ms frame; the doll's gear swapped onto a figure already shown is not staged
 
 ## Later findings (2026-12-05, perf/warm-figures-1205: the editor's figures against the warm-up's held set)
 
@@ -77,3 +82,37 @@ that both previews use: own world, light, environment, no MSAA, the warm-up's sa
 held set before the editor can open (or the editor's preview waiting for them off the render thread), Medieval_Woman's
 kind added through a --warm-record run, and a check over every body ProfileRaces lists that its kinds are in the held
 set. Then the same probe before/after, and the user's Windows machine.
+
+## Fix (2026-12-05, perf/warm-figures-1205)
+
+- One owner of the stage: `src/runtime/render/figure_stage.gd` (FigureStage, a SubViewport): its own world, light and
+  ambient, transparent, **no MSAA** (the warm-up's sample count; the previews already draw at 2-4x per axis). The profile
+  editor's preview and the equipment doll's figure stand on it; their own SubViewport setups are deleted, and a facts row
+  (`figure.stage`) forbids `own_world_3d = true` or MSAA 2x-8x in src/runtime/hud and bodies.
+- Kinds ready before drawn: `FigureStage.present()` puts the new figure in the stage hidden (the renderer compiles its
+  pipelines on the worker threads), waits two frames for the bind, then `CompileWait` (marker tasks behind the compiles,
+  then the worker threads' clocks; a timed settle where the clocks cannot be read) and only then shows it, freeing the one
+  shown before. Chosen over "warm before the editor opens" because the editor opens from the start window while the
+  warm-up still runs (ADR 0209: first run, character select -> creation), so holding it would hold the player for the
+  whole cold set; the wait covers the editor opened before the warm-up reaches the figure kinds, or with it off.
+  Where nothing new was asked the quick rule (each thread broke off once) shows it within frames.
+- `CompileWait` (`src/runtime/render/compile_wait.gd`) is ShaderWarmup's former MARK-stage rule (markers, settle,
+  `_compiles_through`), moved out so both wait on one owner (facts row `start.batch_through`).
+- Held set: Medieval_Woman.gltf's kind (std StandardMaterial3D on format 536870919) merged into
+  `data/render/warm_kinds.json` from a `--warm-record` run of the probe over all 59 bodies (6 kinds met, 1 new; 77 -> 78).
+- Check: `tests/figure_stage_smoke.gd` (fast): both previews on a FigureStage with no MSAA; a presented figure hidden
+  while it compiles, the shown one kept until then, an overtaken one dropped; every body ProfileRaces lists draws only
+  held kinds (red on Medieval_Woman before the merge).
+
+Probe (tools/figure_preview_probe.gd, test machine, Forward+, NVIDIA under Xvfb, fresh data and cache dirs, a release
+bake running beside; <storage>/perf/perf-rest-1205/figprobe-*). After the fix the probe splits the update call (model
+load, script) from the frames after it and waits for the stage to show the figure:
+
+| run | before (MSAA 4x, as shipped) | after |
+|---|---|---|
+| cold, no warm-up | 30 pipelines, worst frame 1080 ms | 23 pipelines, worst frame 67 ms (first body, shown after 216 frames), worst update call 192 ms |
+| warmed (each body drawn first in an MSAA-off view) | 18 pipelines, worst 59 ms | 8 pipelines, worst frame 21 ms, worst call 19 ms |
+| kinds outside the held set | 1 (Medieval_Woman) | 0 |
+
+The cold worst frame after is the first body's; the update call's 192 ms is the model's load (a headless run of the
+same probe has 293 ms there with no renderer at all), not compiling.

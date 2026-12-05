@@ -414,7 +414,7 @@ func begin_stats() -> void:
 	stats = {"steps": 0, "over50": 0, "over250": 0, "over1000": 0, "worst": 0.0, "worst_top": "", "built0": app.window.created_count,
 		"woken0": app.window.resting_pool.woken_count, "evicted0": app.window.cache.evicted, "freed0": app.window.cache.freed, "freed_most": 0,
 		"built_most": 0, "pipelines0": pipelines(), "resources0": int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)),
-		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": ShaderWarmup.pipelines_asked(),
+		"copies0": MaterialLibrary.copies(), "work_worst": 0.0, "work_blocked_worst": 0.0, "asked0": CompileWait.pipelines_asked(),
 		"draw0": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW),
 		"kinds0": app.startup_watch.warmup.recorded.size()}
 	_seen_created = app.window.created_count
@@ -492,7 +492,7 @@ func end_stats(place: String, round: int, rooms: int) -> void:
 		int(counters["evicted"]) - int(stats["evicted0"]), int(counters["freed"]) - int(stats["freed0"]), int(stats["freed_most"]),
 		int(stats["built_most"]), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(),
 		float(stats["work_worst"]), float(stats["work_blocked_worst"]), pipelines() - int(stats["pipelines0"]),
-		ShaderWarmup.pipelines_asked() - int(stats["asked0"]),
+		CompileWait.pipelines_asked() - int(stats["asked0"]),
 		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_PIPELINE_COMPILATIONS_DRAW) - int(stats["draw0"]),
 		app.startup_watch.warmup.recorded.size() - int(stats["kinds0"]),
 		int(Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)) - int(stats["resources0"]),
