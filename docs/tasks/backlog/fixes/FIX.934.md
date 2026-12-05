@@ -137,3 +137,21 @@ Slice 1c (Cities worker, 2026-12-05, same branch; the Coordinator: no leaf may b
   test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (shipped rows);
   facts check ok; Godot scripts_compile, architecture, way_sides, way_object, doors, buildings, entrance_models, smial_roofs,
   building_fronts, legend_home, house_door, lid_height_map smokes pass.
+
+Slice 1d (Cities worker, 2026-12-05, same branch; the Coordinator: slice 1c's census `double` 0 -> 4, and one owner of "a model stands"):
+- Thin rooms, one line (bake/side_stretches.py one_lines(), read by plan()): two keys on parallel lines of one storey stand on ONE line where
+  their rooms are drawn on one cell, they overlap along it, and they stand closer than the deeper course's own depth (depth(): how far its
+  candidate stones reach across). The join is the keys' (with the keys of their own line overlapping them), never whole lines: the first
+  trial joined whole lines and a cell-deep room's north and south became one line (46 keys). line_of(..., joined); plan(), owners() (T10),
+  others(), covered(), unclosed() (T0) and way_spans() read it; side_pieces keeps it in the pass result for the holds' proofs and side_frames.
+  No per-room list.
+- One stand test: Settlements.turf_house() and has_building_model() are deleted (has_building_model() copied DoorLook.building_model()'s
+  "whether" with no stand test). DoorLook.standing_model() is building_model() where MapBuildings.stands(); EdgeTable.building_models() and
+  EdgeWays.house_stands() (a legend home's house "model", no read arch before a house) read it; facts row house.model_stands forbids the old
+  names.
+- World copy (the slice 1c base; edge step, coarse marks, side stage --stamp, census, door_fit): census double 4 -> 0 (base 0), one_floor 9,
+  end_meet 169, apart 331, corner 3870, own_corner 3988, inside_apart 212 (both above the pre-1c base by 1c's newly laid model rooms, both
+  lower than 1c), pseudo 506; T0-T10 0; door_fit misfits 5 (all unowned), model-drawn 290. 13 keys lay nothing now (held stretch or open,
+  proven): 18762 S, its twin 18761 S, 105511 W, and half-cell rooms whose courses reach across each other's line (10167/22618, 17171/16600,
+  16739, 17175, 2734/2735, 5635, 110296|117601). Edges: models unchanged; 5 ways gain the arch their words read, before a model the game
+  never stands (103074|103075, 113745|113746 Ruined Farmhouse, 2729|2730, 2863|2864, 3028|3029 In a Farm); no legend home lost its house.
