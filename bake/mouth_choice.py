@@ -223,10 +223,28 @@ def drawn_table(edges, doc, falls=None, outside=None, frames=None, fixed=None):
         else:
             word, why = entrance_fronts.drawn_word(key, edge, portal, doc, outside)
         out[key] = {"drawn": word, "why": why} if why else {"drawn": word}
+    for key in way_out_fronts(frames):
+        out.setdefault(key, {"drawn": "none", "why": WAY_OUT_WHY})
     for up, bank in (doc.get("banks") or {}).items():
         key = "%s:%s" % (up.split(":")[0], bank.get("side", ""))     # the inset in the pocket the land stage cut into the bank at its sill (FIX.645)
         out.setdefault(key, {"drawn": "pocket" if key in (doc.get("seats") or {}) and key not in (doc.get("unlaid") or {}) else "water_rock"})
     return dict(sorted(out.items()))
+
+
+WAY_OUT_WHY = "a way out only (MAPEDIT.83)"
+
+
+def way_out_fronts(frames):
+    """The keys "room:side" of the spaces' fronts that lead into no room of theirs (the frame row's `front` with `in` false, bake_edges.gd
+    mark_fronts()): a space with no way in, its front standing across its way out, or one with no way there at all. They draw nothing
+    outside (the user, MAPEDIT.83: "Remove the instance 'entrance', its a one way out. This may be a general rule btw"; the door of the
+    way out keeps its inside face, FIX.928): drawn_table() words them `none`, so every front the game draws has its word."""
+    keys = []
+    for row in (frames or {}).values():
+        front = row.get("front") if isinstance(row, dict) else None
+        if isinstance(front, dict) and front.get("room") and not front.get("in", True):
+            keys.append("%s:%s" % (front["room"], str(front.get("dir", "")).lower()))
+    return sorted(set(keys))
 
 
 def none_rows(table):
