@@ -14,12 +14,14 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake import exit_rule
+
 ACROSS_LEAST = 3        # points across a doorway at least: two cores sharing one row get a walk a body passes, not a slot between faces (8443 E)
 LINE_MOST = 16          # points between two cores offset on both axes over which their straight walk is held (the census's FAR)
 GAP_MOST = 1.0          # cells between two rooms' rects over which a compass exit is still a doorway (further: a long way, its corridor)
 COMPASS = ("north", "east", "south", "west")
 RANDOM = ("RANDOM", "SPECIAL")          # exit flags with no fixed partner (one_way_kind.gd random-or-special): no walk on the land
-NO_WALK = ("NO_EXIT", "CLIMB") + RANDOM  # exit flags that make no walk on the land between the two rooms
+NO_WALK = ("CLIMB",) + RANDOM  # exit flags that make no walk on the land between the two rooms (and no exit at all: exit_rule.is_exit())
 SKIP_CLASS = ("water", "bridge")        # a bank's side on water is the shore's; a bridge's end its abutment's (held_points_step())
 
 
@@ -44,7 +46,7 @@ def joined_pairs(pairs, rooms, win_ids, klass, core_box):
             out.add(tuple(sorted((a, b))))
     for a in sorted(ok):
         for d, ts, fl in rooms[a].get("exits") or ():
-            if d not in COMPASS or any(f in fl for f in NO_WALK):
+            if d not in COMPASS or not exit_rule.is_exit(fl) or any(f in fl for f in NO_WALK):
                 continue
             for t in ts:
                 b = str(t)
@@ -202,7 +204,7 @@ def map_pairs(cores, exits_of, rects, skip=()):
         if a in skip or a not in rects:
             continue
         for d, ts, fl in exits_of.get(a) or ():
-            if d not in COMPASS or any(f in fl for f in NO_WALK):
+            if d not in COMPASS or not exit_rule.is_exit(fl) or any(f in fl for f in NO_WALK):
                 continue
             for t in ts:
                 b = str(t)

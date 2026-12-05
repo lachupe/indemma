@@ -308,7 +308,7 @@ func prepare(window: MapWindow, budget: int) -> bool:
 			var wells: Array[Array] = []
 			if not direction in Grid.SIDES:
 				wells.append([id, direction])
-				if window.desired.has(to) and id in _catalogue.targets(to, OPPOSITE[direction]):
+				if window.desired.has(to) and id in ExitRule.of_room(_catalogue.rooms, to, OPPOSITE[direction]):
 					wells.append([to, OPPOSITE[direction]])
 			for well: Array in wells:
 				if window.views.has(well[0]) or _wells.has("%s:%s" % well):
@@ -372,7 +372,7 @@ func shape(window: MapWindow, line: Dictionary, body: Vector3 = Vector3.INF) -> 
 	# A way along the ground arrives by the side opposite; a way up or down by the stairwell of the way
 	# back, where there is one, and otherwise somewhere in the room's middle.
 	var arrival: String = back
-	if not back in Grid.SIDES and not from in _catalogue.targets(to, back):
+	if not back in Grid.SIDES and not from in ExitRule.of_room(_catalogue.rooms, to, back):
 		arrival = ""
 	line["arrival"] = arrival
 	var start: PackedVector3Array = ends_at(window, from, direction)
@@ -691,7 +691,7 @@ func plain_way(from: String, direction: String, to: String) -> bool:
 	var flags: Array = entry.get("flags", [])
 	if "FALL" in flags or "RANDOM" in flags or "SPECIAL" in flags:
 		return false
-	return to in _catalogue.targets(from, direction)
+	return to in ExitRule.of_room(_catalogue.rooms, from, direction)
 
 ## Whether a way from one room to another of the same frame lands somewhere the window does not
 ## already show it leading: for a way along the ground, anywhere but the room across that side; for a

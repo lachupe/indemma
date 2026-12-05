@@ -204,7 +204,7 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	edited.forget_fingerprints()
 	for name: String in FIRST:
 		var here: String = str(FIRST[name])
-		check(edited.room_of_key(OverlayKeys.stable_key(first, here)) == here or OverlayKeys.stable_key(first, here).begins_with("mume:"),
+		check(edited.room_of_key(OverlayKeys.stable_key(first, here), RoomKey.Source.OWN) == here or OverlayKeys.stable_key(first, here).begins_with("mume:"),
 			"A room's key names it in the same map edited (a room moved, a room's words changed): %s %s" % [name, OverlayKeys.stable_key(first, here)])
 	var content_key: String = "fp:" + first.room_fingerprint("2")
 	check(OverlayKeys.stable_key(edited, "2") == OverlayKeys.stable_key(first, "2") and edited.room_fingerprint("2") != first.room_fingerprint("2")
@@ -228,6 +228,26 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		and renumbered.room_of_key("mm:102").is_empty() and same.room_of_key("mm:2") == "2" and renumbered.warnings.size() > 0
 		and first.lineage_state == "unchecked",
 		"A map of another lineage answers no id: key, and says so; a map built room by room is unchecked: %s / %s" % [same.lineage_why, renumbered.lineage_why])
+	# FIX.941 (ADR 0255 addendum): the key's source decides. A shipped `mm:` key (data/world/map_lineage.json's lineage)
+	# binds only on a map checked to be of that lineage; on an unchecked one (a test's made-up map) and one of another
+	# lineage it names nothing, said in unresolved_keys. A file of the map itself (OWN) binds its `mm:` keys there.
+	check(first.room_of_key("mm:3").is_empty() and first.unresolved_keys.has("mm:3") and first.room_of_key("mm:3", RoomKey.Source.OWN) == "3"
+		and renumbered.room_of_key("mm:102").is_empty() and renumbered.room_of_key("mm:102", RoomKey.Source.OWN) == "102"
+		and same.room_of_key("mm:2", RoomKey.Source.SHIPPED) == "2" and same.room_of_key("mm:2", RoomKey.Source.OWN) == "2"
+		and SpaceIds.bound_key("mm:3", first) == "mm:3" and SpaceIds.bound_key("mm:3", first, RoomKey.Source.OWN) == "3",
+		"A shipped mm: key binds only on a map of its lineage, a map's own file's on it: %s" % [first.unresolved_keys.get("mm:3", "")])
+	var shipped_layer: String = MapOverlay.DEFAULTS[MapOverlay.DEFAULTS.size() - 1]
+	check(OverlayIO.key_source(shipped_layer) == RoomKey.Source.SHIPPED and OverlayIO.key_source("user://own-%d.json" % OS.get_process_id()) == RoomKey.Source.OWN,
+		"A load says a layer's source by the shipped stack: %s" % shipped_layer)
+	# And through a load: the shipped hand layer names Blue Mountains rooms `mm:3`, `mm:4`...; on the made-up map none of its
+	# lines lands on a room of it, while the same key in the map's own file does.
+	var own_file: String = "user://overlay-keys-own-%d.json" % OS.get_process_id()
+	write(own_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {"mm:3": {"elevation": 1.5, "note": "the made-up map's own"}}}))
+	var stacked := MapOverlay.new()
+	var loaded: bool = OverlayIO.load_files(stacked, [MapOverlay.SPACES, own_file], first)
+	var landed: Array = (stacked.data.get("rooms", {}) as Dictionary).keys().filter(func(key: Variant) -> bool: return first.rooms.has(str(key)))
+	check(loaded and landed == ["3"] and float((stacked.data["rooms"]["3"] as Dictionary).get("elevation", 0.0)) == 1.5,
+		"No shipped line lands on a made-up map's room; its own file's mm: line does: %s %s" % [landed, stacked.error])
 	# The overlay's old key by a map file's hash, made here only to see it refused.
 	var hashed: String = "local:" + "a".repeat(64) + ":11"
 	check(first.room_of_key(hashed).is_empty() and first.unresolved_keys.has(hashed),
@@ -376,8 +396,8 @@ func knowledge_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 	# An overlay line keyed by the room's MMapper id before it had a MUME id still finds the room once it has one, and is
 	# written under `mume:`.
 	var fp_key: String = first.stable_key("4")
-	check(fp_key == "mm:4" and with_id.room_of_key(fp_key) == "4",
-		"An mm: key names its room once the room has a MUME id: %s -> %s" % [fp_key, with_id.room_of_key(fp_key)])
+	check(fp_key == "mm:4" and with_id.room_of_key(fp_key, RoomKey.Source.OWN) == "4",
+		"An mm: key names its room once the room has a MUME id: %s -> %s" % [fp_key, with_id.room_of_key(fp_key, RoomKey.Source.OWN)])
 	var gained_file: String = "user://overlay-keys-gained-%d.json" % OS.get_process_id()
 	write(gained_file, JSON.stringify({"schema": 2, "world": "mume", "rooms": {fp_key: {"elevation": 1.5, "note": "before the id"}}}))
 	var gained := MapOverlay.new()
@@ -580,7 +600,7 @@ func room_key_checks() -> void:
 	for id: String in recorded:
 		var entry: Dictionary = recorded[id]
 		var key: String = RoomKey.of(map, id, RoomKey.Purpose.PORTABLE)
-		if key != entry["key"] or map.room_fingerprint(id) != entry["fingerprint"] or RoomKey.resolve(map, key) != id \
+		if key != entry["key"] or map.room_fingerprint(id) != entry["fingerprint"] or RoomKey.resolve(map, key, RoomKey.Purpose.PORTABLE, RoomKey.Source.OWN) != id \
 				or OverlayKeys.stable_key(map, id) != key:
 			wrong.append("%s: %s / %s, expected %s / %s" % [id, key, map.room_fingerprint(id), entry["key"], entry["fingerprint"]])
 	check(wrong.is_empty(), "Every fixture room has the key and the own fingerprint the fixture says, and its key resolves to it: %s" % [wrong])
@@ -598,7 +618,7 @@ func room_key_checks() -> void:
 	check(RoomKey.resolve(map, "local:12", RoomKey.Purpose.PROFILE) == "12" and RoomKey.resolve(map, "mume:9001", RoomKey.Purpose.PROFILE) == "1",
 		"The profile's resolver reads its own `local:<map id>`")
 	check(RoomKey.resolve(map, old_key, RoomKey.Purpose.PROFILE).is_empty() and RoomKey.profile_id(old_key).is_empty()
-		and RoomKey.resolve(map, "local:12").is_empty() and RoomKey.resolve(map, old_key).is_empty() and RoomKey.resolve(map, "mm:12") == "12"
+		and RoomKey.resolve(map, "local:12").is_empty() and RoomKey.resolve(map, old_key).is_empty() and RoomKey.resolve(map, "mm:12", RoomKey.Purpose.PORTABLE, RoomKey.Source.OWN) == "12"
 		and RoomKey.resolve(map, "mm:12", RoomKey.Purpose.PROFILE).is_empty(),
 		"and the overlay's old `local:<hash>:<id>` names nothing anywhere; the overlay's `mm:` is not the profile's, nor its `local:<id>` the overlay's")
 	check(RoomKey.resolve(map, "map:12") == "12" and RoomKey.resolve(map, "map:999").is_empty() and RoomKey.resolve(map, "12") == "12"

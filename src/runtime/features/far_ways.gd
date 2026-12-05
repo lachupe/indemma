@@ -193,7 +193,7 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 	if not direction in Grid.SIDES:
 		return ""
 	for side: String in Grid.SIDES:
-		if from in catalogue.targets(to, side):
+		if from in ExitRule.of_room(catalogue.rooms, to, side):
 			return side
 	return str(ExitLinesScript.OPPOSITE[direction])
 
@@ -202,10 +202,10 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 ## 4733, so the body climbed out of the wrong way, at the far side of the room).
 static func way_back(catalogue: MapCatalogue, from: String, way: String, to: String) -> String:
 	var back: String = BakedRooms.opposite(way)
-	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in catalogue.targets(to, back):
+	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in ExitRule.of_room(catalogue.rooms, to, back):
 		return back
 	for side: String in Grid.SIDES:
-		if from in catalogue.targets(to, side):
+		if from in ExitRule.of_room(catalogue.rooms, to, side):
 			return side
 	return back
 

@@ -120,7 +120,7 @@ static func climbed_into_tree(catalogue: MapCatalogue, room_id: String) -> bool:
 		for id: String in catalogue.rooms:
 			if catalogue.field(id, "terrain", "") != "FOREST":
 				continue
-			for target: String in catalogue.targets(id, "up"):
+			for target: String in ExitRule.of_room(catalogue.rooms, id, "up"):
 				if catalogue.field(target, "terrain", "") == "FOREST":
 					found[target] = true
 		catalogue.derived_set(CLIMBED, 0, {"rooms": rooms, "found": found})

@@ -20,7 +20,7 @@ static func with_carried(ops: GeometryOps, group: Array[String], drawn: bool = f
 		head += 1
 		var cell: Vector3i = RectIndex.authored_cell(ops.layout, room) if drawn else ops.cell_now(room)
 		for direction: String in ["up", "down"]:
-			for other: String in ops.catalogue.targets(room, direction):
+			for other: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
 				var there: Vector3i = RectIndex.authored_cell(ops.layout, other) if drawn else ops.cell_now(other)
 				if not other in result and ops.layout.space_of(other) == ops.layout.space_of(room) and there.x == cell.x and there.y == cell.y:
 					result.append(other)

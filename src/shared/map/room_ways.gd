@@ -149,7 +149,6 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 			return true
 	return false
 
-## A kind set by hand for this end of the way, or for the far end of it, or "".
 static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String) -> String:
 	if overlay == null:
 		return ""
@@ -163,17 +162,9 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 		MapPresentation.opposite(direction), ""))
 	return theirs if theirs in WayShape.KINDS else ""
 
-## The room the way leads to, or "" when it leads nowhere on the map.
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	for target: Variant in entry.get("outgoing", []):
-		if catalogue.rooms.has(str(target)):
-			return str(target)
-	return ""
+	return ExitRule.far(catalogue.exits_of(id).get(direction, {}), id, direction, catalogue.rooms)
 
-## What the map says the way is, read once per map, room and way. Any thread: the loader's works the ways out ahead
-## (MapLayout.prepare_vertical()) while the main thread may still be drawing the map before. Of two threads reading the
-## same way at once, the one to keep it first wins, and the other hands back what it kept: the same either way.
 static func derived_way(catalogue: MapCatalogue, id: String, direction: String) -> Dictionary:
 	var key: String = id + ":" + direction
 	var kept: Variant = catalogue.derived_get(DERIVED, key)

@@ -1,11 +1,14 @@
 ---
 id: "FIX.941"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "4487f2f58032 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.941 — The shipped layers' mm: keys bind to a made-up map's rooms (body_scale_smoke red)
@@ -44,3 +47,16 @@ Implemented: nothing (diagnosed in the main-reds batch, FIX.940).
 Validation: none
 Next action: decide the rule with FIX.915's owner, then one change in the overlay merge.
 Blockers / unverified: the design call above.
+Commit: branch fix/shipped-mm-lineage-941
+Implemented: the rule (ADR 0255 addendum, decided by FIX.915's owner): RoomKey.Source {SHIPPED, OWN}, the one parameter of
+MapCatalogue.room_of_key(); a SHIPPED `mm:` key binds only on lineage "same" (unchecked and other: unresolved, said), an OWN one
+binds on its map. OverlayIO.key_source(path) says each layer's source (MapOverlay.DEFAULTS are shipped), passed through
+OverlayKeys.bind_rooms/bind_spaces/bind_found/room_binding/found_room, SpaceIds.bound_key/bound_space_id and RoomKey.resolve();
+every reader of a key after the merge takes the default, SHIPPED. The found tool (bake/steps/found_tool.gd, OverlayIO.key_source(found_path)) binds
+its keys as a load reads its found file. bake/keys.py resolver(own=) mirrors it. Also: OverlayCompiled.unplaced_summary() read the
+pre-FIX.915 count names (fp, local) and crashed on the first compile with unplaced keys; it reads mm and old now.
+Validation: overlay_keys_smoke, found_stale_smoke, found_ids_smoke, rectangles_smoke (with OverlayIO.stack(), no FIX.940
+workaround needed), (contract: shipped mm: key unbound on an unchecked and another-lineage map, own one bound, also
+through a load of layout_hand.json), tests/test_room_keys.py, body_scale_smoke; quick_gate.
+Next action: land.
+Blockers / unverified: none.

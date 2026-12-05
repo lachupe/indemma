@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 
+from bake import exit_rule
 from bake import vocab
 
 LETTER = {letter: letter.upper() for letter in vocab.names()}
@@ -38,7 +39,7 @@ def file_hash(path, kind):
 def fingerprint_text(mm, i, extended=False):
     """MapCatalogue.fingerprint_text(): name, description, terrain, exit letters, the neighbours' names."""
     room = mm[i]
-    letters = sorted(LETTER[d] for d in room['exs'] if d in LETTER and 'NO_EXIT' not in room['xf'].get(d, ()))
+    letters = sorted(LETTER[d] for d in room['exs'] if d in LETTER and exit_rule.is_exit(room['xf'].get(d, ())))
     back = {v: k for k, v in LETTER.items()}
     names, descs = [], []
     for letter in letters:
@@ -91,24 +92,25 @@ def lineage(mm, record=None):
     return 'same', '%d of %d anchors' % (same, len(present))
 
 
-def resolver(mm, record=None):
+def resolver(mm, record=None, own=False):
     """A function: stored key -> the MMapper id (int) it names in `mm`, or None (MapCatalogue.room_of_key()); the indexes made
-    once, for many keys. `mume:<server id>` the room with that id; `mm:<n>` room n wherever the map is of the keys' lineage
-    (lineage(); also a room that gained a server id since). Any other form names no room (FIX.915: the old keys by a room's
-    content or by the map file's hash are gone)."""
+    once, for many keys. `mume:<server id>` the room with that id; `mm:<n>` room n (also a room that gained a server id
+    since) where the key's source binds it (FIX.941, RoomKey.Source): the shipped data's keys (`own` False, the default)
+    only on a map of their lineage (lineage() "same"), a file of `mm` itself (`own` True) on `mm` whatever its lineage.
+    Any other form names no room (FIX.915: the old keys by a room's content or by the map file's hash are gone)."""
     served = {room['server']: i for i, room in mm.items() if room.get('server')}
-    verdict = lineage(mm, record)[0]
+    binds = own or lineage(mm, record)[0] == 'same'
 
     def resolve(key):
         if key.startswith(LINEAGE_PREFIX):
             number = key[len(LINEAGE_PREFIX):]
-            return int(number) if number.isdigit() and verdict != 'other' and int(number) in mm else None
+            return int(number) if number.isdigit() and binds and int(number) in mm else None
         if key.startswith(SERVER_PREFIX):
             return served.get(key[len(SERVER_PREFIX):])
         return None
     return resolve
 
 
-def room_of_key(mm, key, record=None):
+def room_of_key(mm, key, record=None, own=False):
     """The MMapper id stored key `key` names in `mm`, or None (one key; resolver() for many)."""
-    return resolver(mm, record)(key)
+    return resolver(mm, record, own)(key)

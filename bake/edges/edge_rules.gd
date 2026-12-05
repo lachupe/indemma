@@ -203,8 +203,6 @@ const OF_ACCENT: Dictionary = {"hedge": "gate", "fence": "gateway", "wall": "sti
 ## The terrains that are water: a way between one of them and the land crosses a bank (a ford or a landing).
 const WATER: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 
-## The opening a way through a side makes: `barrier` the side's accent ("" none: a town's side, water's own), `water` whether the way
-## crosses between water and land, `door` door_class() ("" no door, "door", "hidden"). "" where nothing opens (no barrier, no door).
 static func kind_of(barrier: String, water: bool, door: String, portal: bool = false, doorway: bool = false) -> String:
 	if portal:
 		return "portal"
@@ -218,10 +216,6 @@ static func kind_of(barrier: String, water: bool, door: String, portal: bool = f
 		return "ford"
 	return str(OF_ACCENT.get(barrier, ""))
 
-## Whether the way through side `side` of room `id` leads into a space or out of one (the user, 2026-10-25, at 5705 north into the
-## temple: "it has to work together with the instance behind it and work as an entrance"): a Portal taken from either room that way,
-## a model of a portal's way in at the side (MapLayout.side_models_of()), or the room across of another space or frame. Such a side
-## is its entrance's (one owner a side): no barrier opening stands there.
 static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	var layout: MapLayout = catalogue.layout if catalogue != null else null
 	if layout == null:
@@ -238,6 +232,9 @@ static func portal_way(catalogue: MapCatalogue, id: String, side: int) -> bool:
 	if layout.space_of(far) != layout.space_of(id) or layout.frame_of(far) != layout.frame_of(id):
 		return true
 	var back: String = PathRules.OPPOSITE.get(direction, "")
+	var across: String = RoomWays.far_end(catalogue, far, back)
+	if not across.is_empty() and across != id:
+		return false
 	for found: Dictionary in layout.portals_from(far):
 		if str(found.get("dir", "")) == back:
 			return true

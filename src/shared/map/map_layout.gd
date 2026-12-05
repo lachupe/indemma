@@ -822,17 +822,6 @@ func mmapper_cell(id: String) -> Vector3i:
 	var p: Array = rooms[id]["map_position_enu"]
 	return Vector3i(p[0], p[1], p[2])
 
-## The rooms an exit leads to, as MapCatalogue.targets() gives them.
-func targets(id: String, direction: String) -> Array[String]:
-	var result: Array[String] = []
-	var entry: Dictionary = rooms[id]["exits"].get(direction, {})
-	if not entry.get("flags", []).has("EXIT"):
-		return result
-	for target: String in entry["outgoing"]:
-		if rooms.has(target):
-			result.append(target)
-	return result
-
 # --- Applying the overlay's spaces ------------------------------------------------------------
 
 
@@ -937,7 +926,7 @@ func build_incoming() -> void:
 	frames.incoming_rooms = rooms.size()
 	for room: String in rooms:
 		for direction: String in rooms[room]["exits"]:
-			for target: String in targets(room, direction):
+			for target: String in ExitRule.of_room(rooms, room, direction):
 				if not frames.incoming.has(target):
 					frames.incoming[target] = []
 				(frames.incoming[target] as Array).append(room)

@@ -22,7 +22,7 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 						and not id in map.known_targets(other, BakedRooms.opposite(way))):
 					found[other] = true
 		for direction: String in map.exits_of(id):
-			for other: String in map.targets(id, direction):
+			for other: String in ExitRule.of_room(map.rooms, id, direction):
 				var back: String = BakedRooms.opposite(direction)
 				if id in map.known_targets(other, back) and ExitSigns.shown_one_way(map, other, back, id):
 					found[other] = true
@@ -98,7 +98,7 @@ static func beside(map: MapCatalogue, found: Array[String]) -> Array[String]:
 			for other: String in layout.beside(id, side):
 				near[other] = true
 		for direction: String in map.exits_of(id):
-			for other: String in map.targets(id, direction):
+			for other: String in ExitRule.of_room(map.rooms, id, direction):
 				near[other] = true
 		for other: String in BakedRooms.ids(map, id, "path_rooms"):
 			near[other] = true

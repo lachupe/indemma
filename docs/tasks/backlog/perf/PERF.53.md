@@ -1,13 +1,15 @@
 ---
 id: "PERF.53"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/53-idle"
+landed: "84edf4d3dfb2 2026-12-05"
+stage: "shots"
+branch: "perf/dim-setting-1205"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
@@ -65,3 +67,12 @@ Slice idle (branch perf/53-idle, parts a and b), 2026-12-05:
   rule test tests/subviewport_jobs_smoke.gd walks the whole tree (any owner, any name) after the warm-up's pass and in
   the settled game scene and fails on any UPDATE_ALWAYS left. The warm-up's API untouched.
 - Unverified: the GPU load of an unfocused window on the user's Windows machine.
+
+Slice a2 (branch perf/dim-setting-1205), 2026-12-05: the user, verbatim: "Add dimming with setting". Graphics > Dim
+when unused: Off / 30 fps / 10 fps, default 10 (GraphicsSettings DIM_KEY "dim_unused", dim_fps_in/live_dim_fps/
+write_dim_fps). UnseenWindow keeps DIM_FPS = 10 only as the default and reads the running setting each frame, so a change
+holds at once; Off leaves an out-of-use window drawing every frame (held presents still stop it, FIX.898). Fact
+window.dim_rate (owner UnseenWindow.pace), drawn_check tests/graphics_settings_smoke.gd check_dim(). The row added
+beside the frame cap the way the other rows are (add_row), no layout change (fix/ui-fit-918 reworks the layout). The
+"Out of use" paragraph of unseen_window.gd's header removed by the no-comments rule; its content is in the fact rows
+window.unseen_draw and window.dim_rate and in slice (a) above.

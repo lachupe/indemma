@@ -86,7 +86,7 @@ func _initialize() -> void:
 		var rect: Rect2 = layout.rect_of(id)
 		var exits: Array = []
 		for direction: String in DIRECTIONS:
-			for other: String in catalogue.targets(id, direction):
+			for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 				var meets: bool = false
 				if layout.frame_of(other) == layout.frame_of(id):
 					if direction in MapLayout.HORIZONTAL:

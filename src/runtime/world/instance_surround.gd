@@ -775,7 +775,7 @@ static func way_out(catalogue: MapCatalogue, overlay: MapOverlay, window: MapWin
 	var steps: Array[Vector2] = [Vector2(-1, 0), Vector2(0, -1), Vector2(1, 0), Vector2(0, 1)]
 	var rect: Rect2 = SurroundMesh.window_rect(layout.rect_of(entrance), window.origin)
 	for side: int in range(4):
-		if not front_room in catalogue.targets(entrance, sides[side]):
+		if not front_room in ExitRule.of_room(catalogue.rooms, entrance, sides[side]):
 			continue
 		var there := Rect2(rect.position + steps[side] * TILE, Vector2(TILE, TILE))
 		if side % 2 == 0:
@@ -842,7 +842,7 @@ static func round_place(catalogue: MapCatalogue, window: MapWindow, space: Strin
 		return place
 	place.y = RectIndex.room_transform(layout, entrance, space, window.origin).origin.y
 	for side: String in SIDE_FACING:
-		if front_room in catalogue.targets(entrance, side):
+		if front_room in ExitRule.of_room(catalogue.rooms, entrance, side):
 			var step: Vector2 = SIDE_FACING[side]
 			place += Vector3(step.x, 0.0, step.y) * TILE
 			break

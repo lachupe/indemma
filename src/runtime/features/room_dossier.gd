@@ -360,12 +360,12 @@ static func exits(sources: Sources, id: String) -> Dictionary:
 		return (ORDER.find(a) if a in ORDER else 99) < (ORDER.find(b) if b in ORDER else 99))
 	for direction: String in directions:
 		var entry: Dictionary = shown[direction]
-		if not BakedRooms.visible(catalogue, id, direction) and catalogue.targets(id, direction).is_empty():
+		if not BakedRooms.visible(catalogue, id, direction) and ExitRule.of_room(catalogue.rooms, id, direction).is_empty():
 			continue
 		var parts: PackedStringArray = []
 		var whys: PackedStringArray = []
 		var names: PackedStringArray = []
-		for target: String in catalogue.targets(id, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if catalogue.mapped(target):
 				names.append("%s (%s)" % [str(catalogue.rooms[target].get("name", "")), target])
 		parts.append("→ " + (", ".join(names) if not names.is_empty() else "unknown"))

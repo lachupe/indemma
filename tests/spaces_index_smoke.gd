@@ -258,7 +258,7 @@ func choose(catalogue: MapCatalogue, here: String, heading: String, visits: Dict
 	var best: Array = []
 	var best_score: int = 1 << 30
 	for direction: String in DIRECTIONS:
-		for target: String in catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)

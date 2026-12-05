@@ -31,10 +31,10 @@ static func one_frame(ops: GeometryOps, group: Array[String], sel: EditSelection
 ## where no way across joins them.
 static func side_between(ops: GeometryOps, a: String, b: String) -> int:
 	for direction: String in MapLayout.HORIZONTAL:
-		if b in ops.catalogue.targets(a, direction):
+		if b in ExitRule.of_room(ops.catalogue.rooms, a, direction):
 			return MapLayout.HORIZONTAL.find(direction)
 	for direction: String in MapLayout.HORIZONTAL:
-		if a in ops.catalogue.targets(b, direction):
+		if a in ExitRule.of_room(ops.catalogue.rooms, b, direction):
 			return (MapLayout.HORIZONTAL.find(direction) + 2) % 4
 	return -1
 

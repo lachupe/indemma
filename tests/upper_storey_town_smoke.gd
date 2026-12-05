@@ -167,7 +167,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	var havens: StringName = layout.frame_of(STREET)
 	check(catalogue.rooms.has(WALL) and layout.frame_of(WALL) == havens and havens != MapLayout.WORLD
-		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in catalogue.targets(STREET, "up"),
+		and layout.storey_of(WALL) == layout.storey_of(STREET) + 1 and WALL in ExitRule.of_room(catalogue.rooms, STREET, "up"),
 		"Atop the City Wall (%s) is up from Rampart Road (%s), a storey over it in one instance (%s)" % [WALL, STREET, havens])
 	# The rule.
 	var street_storey: int = layout.storey_of(STREET)

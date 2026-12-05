@@ -9,6 +9,7 @@ import time
 
 import numpy as np
 
+from bake import exit_rule
 from bake import ctx, surface_pieces, words
 from bake.common import log
 from bake.ctx import point_cell, pmap, pt_of
@@ -141,7 +142,7 @@ def border_side(C, r, letter):
     n = max(int(round(L)), 2) + 1
     a_u = np.linspace(1.0, L - 1.0, n)              # units along the side (not at the corners: the rooms there are diagonal)
     cand = np.arange(-7.0, 7.01, 0.25)              # units across (+ into the room across)
-    exits_here = [(targets, flags) for direction, targets, flags in r["exits"] if direction == d and "NO_EXIT" not in flags]
+    exits_here = [(targets, flags) for direction, targets, flags in r["exits"] if direction == d and exit_rule.is_exit(flags)]
     status = []
     across = []
     for a in a_u:

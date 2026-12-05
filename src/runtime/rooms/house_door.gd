@@ -32,7 +32,7 @@ static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction
 		hang(child as MeshInstance3D)
 		child.set_meta(WAY, {"room": room, "direction": direction, "map": weakref(catalogue)})
 		child.add_to_group(group_of(room, direction))
-		for inside: String in catalogue.targets(room, direction):
+		for inside: String in ExitRule.of_room(catalogue.rooms, room, direction):
 			child.add_to_group(group_of(inside, back))
 		count += 1
 	return count

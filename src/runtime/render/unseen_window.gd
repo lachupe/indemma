@@ -28,16 +28,6 @@ extends Node
 # held again doubles the wait, up to PROBE_MAX_USEC, so a window hidden for long pays one held present a minute. A
 # window with the keyboard is never stopped; vsync, the swapchain and the window's size are never touched, so drawing
 # again needs no new swapchain and shows no resize. What was set before stopping is put back.
-#
-# Out of use (PERF.53 part a). The user, 2026-12-05, on v0.0.1 (an RTX 5060 Ti): "GPU on the other hand is working
-# nonstop. Even when idling." A window that had the keyboard and lost it, with the pointer outside it, is dimmed: it
-# draws DIM_FPS frames a second (render_loop_enabled on in one frame of each DIM_FRAME_USEC) and the loop goes on in
-# low-processor mode, so the frames between draw nothing, and a frame with nothing changed draws nothing either. The
-# loop's process goes on at the frame cap as stopped does (Godot sleeps the longer of the low-processor sleep and the
-# cap's frame): the link, MUME's lines and the transcript are served every frame, only their picture comes at
-# DIM_FPS. The keyboard back, the pointer in the window, a key or a click: full drawing in the same frame. Minimised,
-# the engine draws nothing by itself and the dim changes nothing more. Held presents of a dimmed window still stop
-# it as above.
 
 ## A frame's drawing this long is a present held by the display, not a slow frame.
 const STALL_USEC: int = 500_000
@@ -50,10 +40,7 @@ const POINTER_SPAN_USEC: int = 10_000_000
 const PROBE_FRAMES: int = 3
 const PROBE_FIRST_USEC: int = 1_000_000
 const PROBE_MAX_USEC: int = 60_000_000
-## The frames a second a dimmed window draws (see above): enough to follow the transcript and the view beside another
-## window, a sixth of a 60 fps cap's drawing.
 const DIM_FPS: int = 10
-const DIM_FRAME_USEC: int = 1_000_000 / DIM_FPS
 
 enum State { DRAWING, STOPPED, PROBING }
 
@@ -75,8 +62,8 @@ var _probe_left: int = 0
 var _low_processor_before: bool = false
 ## Whether _low_processor_before holds what was there before this node first changed it (stopped or dimmed).
 var _saved: bool = false
-## When a dimmed window last drew.
-var _dim_drawn_at: int = -DIM_FRAME_USEC
+var _dim_drawn_at: int = 0
+var _dim_due: bool = true
 
 
 func _ready() -> void:
@@ -156,13 +143,10 @@ func drawing() -> bool:
 	return state != State.STOPPED
 
 
-## Whether the window is dimmed (see above): drawing, had the keyboard and lost it, the pointer outside it.
 func dimmed() -> bool:
-	return state == State.DRAWING and ever_focused and not focused and not pointer_inside
+	return state == State.DRAWING and ever_focused and not focused and not pointer_inside and GraphicsSettings.live_dim_fps() > 0
 
 
-## A frame beginning at `now` (Time.get_ticks_usec()) while drawing: dimmed, whether it is drawn (one in each
-## DIM_FRAME_USEC) in low-processor mode; not dimmed, what dimming set put back.
 func pace(now: int) -> void:
 	if state != State.DRAWING:
 		return
@@ -172,9 +156,10 @@ func pace(now: int) -> void:
 		return
 	_save()
 	OS.low_processor_usage_mode = true
-	var draw: bool = now - _dim_drawn_at >= DIM_FRAME_USEC
+	var draw: bool = _dim_due or now - _dim_drawn_at >= 1_000_000 / GraphicsSettings.live_dim_fps()
 	if draw:
 		_dim_drawn_at = now
+		_dim_due = false
 	RenderingServer.render_loop_enabled = draw
 
 
@@ -201,15 +186,13 @@ func note_drawing(usec: int, now: int = Time.get_ticks_usec()) -> void:
 			seen("a probe drew %d frames without waiting" % PROBE_FRAMES)
 
 
-## The window is seen again (`why`): drawing again from this frame, what stopping set put back; still without the
-## keyboard and the pointer, dimmed (its first frame drawn).
 func seen(why: String) -> void:
 	if state != State.DRAWING:
 		state = State.DRAWING
 		probe_wait_usec = PROBE_FIRST_USEC
 		_reset_held()
 		print("The game window is seen again (%s): drawing again." % why)
-	_dim_drawn_at = -DIM_FRAME_USEC
+	_dim_due = true
 	pace(Time.get_ticks_usec())
 
 

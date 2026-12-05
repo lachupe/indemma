@@ -451,7 +451,7 @@ func map_checks() -> void:
 			# The way down to a room right under this one, and back up: one point.
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			if direction == "down" and WayRules.stacked(layout, id, far, direction) \
-					and MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) and id in catalogue.targets(far, "up"):
+					and MapPresentation.visible_exit(catalogue.exits_of(far).get("up", {})) and id in ExitRule.of_room(catalogue.rooms, far, "up"):
 				var partner: Dictionary = RoomLayout.resolve(catalogue, overlay, far, ["up"])["exit:up"]
 				if anchor.has("border") or partner.has("border") or rule == "hand":
 					continue
@@ -507,7 +507,7 @@ func map_checks() -> void:
 			var back_direction: String = "down" if direction == "up" else "up"
 			# The other end's way back, where the far room has the exit (a one-way exit has none: its piece is this end's alone).
 			var there: Dictionary = {}
-			if MapPresentation.visible_exit(catalogue.exits_of(far).get(back_direction, {})) and id in catalogue.targets(far, back_direction):
+			if MapPresentation.visible_exit(catalogue.exits_of(far).get(back_direction, {})) and id in ExitRule.of_room(catalogue.rooms, far, back_direction):
 				there = RoomLayout.resolve(catalogue, overlay, far, [back_direction]).get("exit:" + back_direction, {})
 			ground_pairs += 1
 			var mine: Dictionary = here["ground_way"]

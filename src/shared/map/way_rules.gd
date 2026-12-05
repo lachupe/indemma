@@ -98,7 +98,7 @@ static func one_drawer(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 			return "arrow"
 	var far: String = RoomWays.far_end(catalogue, id, direction)
 	var back: String = MapPresentation.opposite(direction)
-	if far.is_empty() or not catalogue.rooms.has(far) or not id in catalogue.targets(far, back) or not layout.rooms.has(far) \
+	if far.is_empty() or not catalogue.rooms.has(far) or not id in ExitRule.of_room(catalogue.rooms, far, back) or not layout.rooms.has(far) \
 			or not layout.rooms.has(id) or layout.frame_of(far) != layout.frame_of(id) or layout.storey_of(far) != layout.storey_of(id):
 		return "own"
 	var theirs: Dictionary = placed_own(catalogue, overlay, far, [back], cache, layout).get(back, {})
@@ -760,7 +760,7 @@ static func climb_at_side(catalogue: MapCatalogue, overlay: MapOverlay, layout: 
 	var kind: String = str(way["kind"]) if str(way["kind"]) in CLIMBS else "ladder"
 	# The lower end draws; a one-sided exit (no way back from `far`) draws at its own end, whichever.
 	var lower: bool = layout.ground.stand_height(id) <= layout.ground.stand_height(far) \
-		or not id in catalogue.targets(far, MapPresentation.opposite(direction))
+		or not id in ExitRule.of_room(catalogue.rooms, far, MapPresentation.opposite(direction))
 	var placed: Dictionary = shell_placed(catalogue, overlay, layout, id, direction, far, kind, false, doorways, {})
 	if placed.is_empty():
 		return {}

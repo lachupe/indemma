@@ -45,6 +45,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
 from bake import vocab  # noqa: E402
@@ -65,7 +66,7 @@ ENCLOSED = set(rr.ENCLOSED)
 WATER = set(vocab.terrain('water_and_under'))
 TOWN = {'CITY'}
 OPEN_SKIES = ('open', 'canopy')
-SPECIAL = {'RANDOM', 'SPECIAL', 'NO_EXIT'}
+SPECIAL = {'RANDOM', 'SPECIAL'}   # and no exit at all (exit_rule.is_exit())
 # The readings' kinds of way and what a ledge is drawn as (OverlaySchema.CLIMB_KINDS).
 KINDS = {'stairs': 'stairs', 'steps': 'stairs', 'path': 'path', 'trail': 'path', 'climb': 'path', 'scramble': 'path',
          'slope': 'bank', 'ramp': 'bank'}
@@ -178,7 +179,8 @@ def plan(mm, keys, readings, said, climbs, current=None):
         if a is None or b is None:
             count['a room this map has not'] += 1
             continue
-        if SPECIAL & (a['xf'].get('u', set()) | b['xf'].get('d', set())):
+        ends = a['xf'].get('u', set()) | b['xf'].get('d', set())
+        if SPECIAL & ends or not exit_rule.is_exit(a['xf'].get('u', set())) or not exit_rule.is_exit(b['xf'].get('d', set())):
             count['a special exit (RANDOM, SPECIAL, NO_EXIT)'] += 1
             continue
         if lower in b['exs'].get('u', []) or upper in a['exs'].get('d', []):

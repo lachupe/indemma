@@ -683,7 +683,7 @@ func update_room_details(away_first: bool = false) -> void:
 		# where the profile says so (DiscoveryPolicy.exit_said()). With the mode off every exit is.
 		if not catalogue.discovery.exit_said(catalogue, body_view.current, direction):
 			continue
-		var targets: Array[String] = catalogue.targets(body_view.current, direction)
+		var targets: Array[String] = ExitRule.of_room(catalogue.rooms, body_view.current, direction)
 		# What is out of the ordinary about the way, for the panel's flags line: its own flags and its
 		# door's, and what the map says of the rooms it leads to (ExitSigns.flag_words()).
 		var flags: PackedStringArray = ExitSigns.flag_words(catalogue, body_view.current, direction)

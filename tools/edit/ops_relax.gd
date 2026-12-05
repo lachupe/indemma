@@ -288,10 +288,10 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			if relax_skipped(ops, room, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ops.catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(ops.catalogue.rooms, room, direction):
 				if target == room:
 					continue
-				var both_ways: bool = room in ops.catalogue.targets(target, back_way) and not relax_skipped(ops, target, back_way)
+				var both_ways: bool = room in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)
 				var weight: float = RelaxSolver.EXIT_WEIGHT if both_ways else RelaxSolver.ONE_WAY_WEIGHT
 				if index_of.has(target):
 					# A way both ways once, from the room of the lower id.
@@ -307,8 +307,8 @@ static func relax_problem(ops: GeometryOps, rooms: Array, storey: int, frame: St
 			if relax_skipped(ops, other, direction):
 				continue
 			var back_way: String = MapLayout.HORIZONTAL[(side + 2) % 4]
-			for target: String in ops.catalogue.targets(other, direction):
-				if index_of.has(target) and not (other in ops.catalogue.targets(target, back_way) and not relax_skipped(ops, target, back_way)) \
+			for target: String in ExitRule.of_room(ops.catalogue.rooms, other, direction):
+				if index_of.has(target) and not (other in ExitRule.of_room(ops.catalogue.rooms, target, back_way) and not relax_skipped(ops, target, back_way)) \
 						and relax_reachable(box, ops.rect_now(other), (side + 2) % 4):
 					solver.exits.append([index_of[target], fixed_at[other], (side + 2) % 4, RelaxSolver.ONE_WAY_WEIGHT])
 	return solver

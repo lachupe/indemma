@@ -154,7 +154,7 @@ static func world_water(catalogue: MapCatalogue, id: String) -> String:
 	var wet: Array[String] = Vocab.terrain("water_and_under")
 	for way: String in WAYS:
 		var found: Array[String] = []
-		for other: String in catalogue.targets(id, way):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, way):
 			if catalogue.layout.frame_of(other) == MapLayout.WORLD and str(catalogue.field(other, "terrain", "")) in wet:
 				found.append(other)
 		if not found.is_empty():

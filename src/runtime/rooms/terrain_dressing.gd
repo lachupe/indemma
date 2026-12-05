@@ -1075,7 +1075,7 @@ static func words_rock_is_a_top(catalogue: MapCatalogue, id: String) -> bool:
 	if clean_top(str(catalogue.rooms.get(id, {}).get("name", ""))):
 		return true
 	for direction: String in catalogue.exits_of(id):
-		for target: String in catalogue.targets(id, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if clean_top(str(catalogue.rooms.get(target, {}).get("name", ""))):
 				return true
 	return false

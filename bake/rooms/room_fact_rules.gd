@@ -93,7 +93,7 @@ static func four(value: Vector4) -> Array:
 static func exit_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, direction: String, entry: Dictionary) -> Dictionary:
 	var ranked: Array[String] = MapPresentation.ranked_targets(catalogue, id, direction)
 	var target: String = ranked[0] if not ranked.is_empty() else ""
-	var targets: Array[String] = catalogue.targets(id, direction)
+	var targets: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	var one_way: Dictionary = {}
 	var back_unmapped: Dictionary = {}
 	var said: Dictionary = {}

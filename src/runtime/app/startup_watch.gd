@@ -3,6 +3,7 @@ extends RefCounted
 
 
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 
 var ports: Contexts
@@ -59,6 +60,8 @@ func begin_load(path: String, visual_path: String = "") -> void:
 			return false
 		SidePieces.of(ways, laid)
 		return true
+	opts.land_prep = func(on_map: MapCatalogue, laid: MapLayout, on_overlay: MapOverlay, on_surface: WorldSurfaceScript) -> Dictionary:
+		return WorldTerrainScript.land_pictures(on_map, laid, on_overlay, on_surface)
 	ports.start.set_worker(Workers.thread(func() -> Dictionary:
 		Prof.begin("map_load")
 		var laid: BakedMapLoad.Loaded = BakedMapLoad.load(path, opts)
@@ -66,7 +69,7 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		if not laid.error.is_empty():
 			return {"error": laid.error}
 		return {"catalogue": laid.catalogue, "overlay": laid.overlay, "map_path": path, "overlay_path": visual_path,
-			"surface": laid.surface, "ground": laid.ground}
+			"surface": laid.surface, "ground": laid.ground, "land_pictures": laid.land_pictures}
 	))
 	if not ports.start.worker().is_started():
 		ports.map.set_loading(false)
@@ -139,6 +142,7 @@ func finish_load(result: Dictionary) -> void:
 	var loaded_surface: WorldSurfaceScript = result.get("surface")
 	ports.map.set_world_surface(loaded_surface)
 	var fitting: WorldSurfaceScript = ports.map.world_surface() if ports.map.world_surface() != null and ports.map.world_surface().fits(ports.map.catalogue()) else null
+	ports.map.terrain.take_pictures(result.get("land_pictures", {}))
 	Prof.begin("terrain.configure")   # a Tracy zone when profiling (src/shared/core/prof.gd)
 	ports.map.terrain.configure(fitting, ports.map.window(), [ports.map.window().horizon.material, ports.map.horizon_view.material])
 	Prof.end("terrain.configure")

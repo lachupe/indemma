@@ -101,7 +101,7 @@ func note_live_visit(id: String, from: String) -> void:
 	if ports.map.catalogue().rooms.has(from) and from != id:
 		var ways: Array[String] = []
 		for direction: String in ports.map.catalogue().rooms[from]["exits"]:
-			if id in ports.map.catalogue().targets(from, direction): ways.append(direction)
+			if id in ExitRule.of_room(ports.map.catalogue().rooms, from, direction): ways.append(direction)
 		if ways.size() == 1:
 			learn_discovery_secret(from, ways[0], "traversed", id)
 			note_exit_used(from, ways[0])
@@ -473,13 +473,13 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 	if learned:
 		ports.map.catalogue().discovery.learn(id, direction)
 		changed.append(id)
-	var targets: Array[String] = ports.map.catalogue().targets(id, direction)
+	var targets: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, id, direction)
 	var room_exits: Dictionary = ports.map.catalogue().rooms[id]["exits"]
 	var door: bool = "DOOR" in TypedRead.arr(TypedRead.dict(room_exits, direction), "flags")
 	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
 		var target: String = targets[0]
 		var back: String = BakedRooms.opposite(direction)
-		var reverse: Array[String] = ports.map.catalogue().targets(target, back)
+		var reverse: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, target, back)
 		if reverse.size() == 1 and reverse[0] == id and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
 			ports.map.catalogue().discovery.learn(target, back)
 			changed.append(target)

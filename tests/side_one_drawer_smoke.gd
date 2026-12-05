@@ -227,6 +227,8 @@ func run() -> void:
 	if not await await_until(func() -> bool: return not app.loading, 300.0, "the map load"):
 		return
 	var map: MapCatalogue = app.catalogue
+	check(EdgeWays.of(map, app.window.overlay).baked_current(),
+		"(l) the bake's edge table read on the loader's thread answers under the committed map's stamp, not the loader's")
 	map.discovery.configure(map, {}, false)
 	for id: String in PLACES:
 		if not map.rooms.has(id):

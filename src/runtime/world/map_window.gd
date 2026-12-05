@@ -2377,7 +2377,7 @@ func carries_roof(larger: String, smaller: String) -> bool:
 	if buildings == null or buildings.catalogue == null or buildings.key_of(larger).is_empty():
 		return false
 	for direction: String in Grid.SIDES:
-		if smaller in catalogue.targets(larger, direction) or larger in catalogue.targets(smaller, direction):
+		if smaller in ExitRule.of_room(catalogue.rooms, larger, direction) or larger in ExitRule.of_room(catalogue.rooms, smaller, direction):
 			return false
 	return true
 

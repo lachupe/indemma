@@ -341,7 +341,7 @@ static func drawer(layout: MapLayout, low: String, high: String) -> String:
 ## Whether a room has a way up or down to another.
 static func leads(layout: MapLayout, from: String, to: String) -> bool:
 	for direction: String in MapLayout.VERTICAL:
-		if to in layout.targets(from, direction):
+		if to in ExitRule.of_room(layout.rooms, from, direction):
 			return true
 	return false
 

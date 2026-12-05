@@ -9,8 +9,9 @@ const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3,
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
 const MapElevationScript = preload("res://src/shared/map/height/map_elevation.gd")
 
+## Whether a catalogue exit entry is an exit (ExitRule.exit_of(), FIX.925).
 static func visible_exit(entry: Dictionary) -> bool:
-	return "EXIT" in entry.get("flags", [])
+	return ExitRule.exit_of(entry)
 
 ## The layout a question about the rooms' sides is asked of: `layout` where the caller names one, else the
 ## catalogue's. A layout laid out again on a worker thread is not the catalogue's until LayoutPipeline.commit(), and
@@ -591,7 +592,7 @@ static func place_room(catalogue: MapCatalogue, overlay: MapOverlay, id: String)
 			if not overlay.region_of(catalogue, room).is_empty():
 				return room
 			for direction: Variant in (catalogue.rooms[room]["exits"] as Dictionary).keys():
-				for target: String in catalogue.targets(room, str(direction)):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, str(direction)):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)
@@ -815,7 +816,7 @@ static func inside_landing(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			continue
 		if side < 0:
 			side = at
-		for target: String in catalogue.targets(id, SIDES[at]):
+		for target: String in ExitRule.of_room(catalogue.rooms, id, SIDES[at]):
 			if catalogue.field(target, "terrain", "") in WATERY:
 				return {"side": at, "deck": str(front.get("deck", "planks"))}
 	return {} if side < 0 else {"side": side, "deck": str(front.get("deck", "planks"))}
@@ -1230,7 +1231,7 @@ static func opposite(direction: String) -> String:
 	return {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}.get(direction, "")
 
 static func one_way(catalogue: MapCatalogue, id: String, direction: String, target: String) -> bool:
-	return not id in catalogue.targets(target, opposite(direction))
+	return not id in ExitRule.of_room(catalogue.rooms, target, opposite(direction))
 
 ## Whether room `target`, reached by `direction`, has an exit back the opposite way that leads to no room of the map
 ## (UNMAPPED, or a room nobody has): in MUME the way back exists (FIX.321, the one-ways study's reverse-unmapped, 152
@@ -1239,7 +1240,7 @@ static func back_unmapped(catalogue: MapCatalogue, direction: String, target: St
 	var back: String = opposite(direction)
 	if back.is_empty() or not catalogue.rooms.has(target):
 		return false
-	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and catalogue.targets(target, back).is_empty()
+	return visible_exit(catalogue.rooms[target]["exits"].get(back, {})) and ExitRule.of_room(catalogue.rooms, target, back).is_empty()
 
 ## Whether the way `direction` out of `id` to `target` is SAID to be one way -- the warning on the floor
 ## (exit_warning()), the room panel's "oneway" (exit_flag_words()), the menu's "one way" and the minimap's stroke
@@ -1260,7 +1261,7 @@ static func says_one_way(catalogue: MapCatalogue, id: String, direction: String,
 ## more than one room; this settles 45 of them, and the other 17 -- mazes of rooms alike -- keep the
 ## map's order.
 static func ranked_targets(catalogue: MapCatalogue, id: String, direction: String) -> Array[String]:
-	var ranked: Array[String] = catalogue.targets(id, direction)
+	var ranked: Array[String] = ExitRule.of_room(catalogue.rooms, id, direction)
 	if ranked.size() < 2:
 		return ranked
 	var ranks: Dictionary[String, int] = {}
@@ -1344,7 +1345,7 @@ static func mark_rooms(catalogue: MapCatalogue, id: String) -> Dictionary[String
 	found[id] = true
 	var layout: MapLayout = catalogue.layout
 	for direction: String in catalogue.rooms[id]["exits"]:
-		for to: String in catalogue.targets(id, direction):
+		for to: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			found[to] = true
 	for side: int in range(4):
 		for other: String in layout.beside(id, side):
@@ -1452,7 +1453,7 @@ static func delayed_door(entry: Dictionary) -> bool:
 ## NO_MATCH, which MUME's exits line leaves out.
 static func concealed_exit(entry: Dictionary) -> bool:
 	return visible_exit(entry) and "DOOR" in entry.get("flags", []) and "HIDDEN" in entry.get("door_flags", []) \
-		and "NO_MATCH" in entry.get("flags", [])
+		and ExitRule.unlisted(entry.get("flags", []))
 
 ## Where a door through a side is a secret from one side only -- concealed from one room (concealed_exit()) and an
 ## ordinary way from the room across, whose way back is no hidden door -- the face of the wall it is a door on: 1

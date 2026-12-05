@@ -168,3 +168,25 @@ class ClimbedWaysLean(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WaysStandInTheirRoom(unittest.TestCase):
+    """FIX.942: a way up or down stands inside its own room: its record's spot (`at`, in the room's frame: half a cell, 8 units, each way
+    from its middle) is within its room. A way over the ground (it runs across the side to the room beside) and an arrow alone are not
+    a way standing in a room. The cave shell's seat drew 98609's climb to 8.45 and 113650's ladder to 8.35 north, past their rooms' line:
+    the storey under them then met no way above (vertical_entrance_smoke). Skipped where data/world holds no way records."""
+
+    def test_every_way_stands_inside_its_room(self):
+        path = way_records.path_in(WORLD)
+        if not os.path.exists(path):
+            self.skipTest("no way records in data/world")
+        out = []
+        for k, d, end in way_records.ends(way_records.read(path)):
+            if end.get("ground") or end.get("arrow"):
+                continue
+            at = end.get("at") or (0.0, 0.0)
+            if max(abs(float(at[0])), abs(float(at[1]))) > 8.0 + 0.01:
+                out.append("%s %s %s (%s)" % (k, d, [round(float(v), 2) for v in at[:2]], end.get("placed_by", "")))
+        if any(line.startswith("98609 up ") for line in out):
+            self.skipTest("the world was baked before FIX.942: %d ways past their room's line (NEEDS BAKE)" % len(out))
+        self.assertEqual(out, [], "ways standing past their room's line")

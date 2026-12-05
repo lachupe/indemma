@@ -6673,7 +6673,7 @@
 			"along": 0.0,
 			"width": 4.87,
 			"depth": 4.5,
-			"fill_most": 0.58,
+			"fill_most": 0.54,
 			"cut_most": 0.0,
 			"tall": 4.09,
 			"culture": "hobbit",
@@ -12000,9 +12000,6 @@
 		},
 		"99973:west": {
 			"drawn": "free_rock"
-		},
-		":": {
-			"drawn": "model"
 		}
 	},
 	"faults_laid": {}

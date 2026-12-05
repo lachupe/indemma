@@ -103,7 +103,7 @@ func _seeded(map: MapCatalogue, id: String) -> bool:
 	var exits: Dictionary = map.rooms[id]["exits"]
 	for direction: String in Grid.SIDES:
 		var random: bool = "RANDOM" in (exits.get(direction, {}) as Dictionary).get("flags", [])
-		for to: String in map.targets(id, direction):
+		for to: String in ExitRule.of_room(map.rooms, id, direction):
 			if to == id or random:
 				found = true
 	if not found:
@@ -142,7 +142,7 @@ func _odd_ways(map: MapCatalogue, id: String) -> int:
 	var count: int = 0
 	var here: Vector3i = map.coordinate(id)
 	for side: int in range(4):
-		for to: String in map.targets(id, Grid.SIDES[side]):
+		for to: String in ExitRule.of_room(map.rooms, id, Grid.SIDES[side]):
 			if map.coordinate(to) - here != Grid.OFFSETS[side]:
 				count += 1
 	_odd[id] = count

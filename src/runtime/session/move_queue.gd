@@ -37,7 +37,7 @@ func sent(line: String, now_msec: int) -> bool:
 func arrived(catalogue: MapCatalogue, from: String, to: String, now_msec: int) -> void:
 	if directions.is_empty():
 		return
-	if catalogue != null and catalogue.rooms.has(from) and to in catalogue.targets(from, directions[0]):
+	if catalogue != null and catalogue.rooms.has(from) and to in ExitRule.of_room(catalogue.rooms, from, directions[0]):
 		directions.remove_at(0)
 		_touched_msec = now_msec
 	else:

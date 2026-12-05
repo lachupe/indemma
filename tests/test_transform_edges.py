@@ -55,6 +55,7 @@ def full_table(edit=None):
     table = {"schema": 1, "rooms": 5, "edges": edges, "doors": {"1:east": {"leaf": "plank"}, "2:west": {"leaf": "plank"}},
              "unplaced": [], "kit_table": {"cut_rock": {"wall": "res://x.glb"}}, "frames": {"space:hall": {"rooms": {"1": [0.5, 1.5]}}},
              "world": {"4": [62.5, -67.5, 1.0, 1.0, 0, 1.0]}, "models": {"3": "res://hut.glb"}, "models_inside": ["3"],
+             "houses": [{"rooms": ["3"], "model": "res://hut.glb", "front": {"room": "3", "dir": "east", "to": "", "door": False}}],
              "sides": {"schema": 2, "rows": {edges[0]["key"]: made.row(edges[0])}},
              "land_if": {edges[1]["key"]: {"questions": ["sea|2|2|3,0"], "if": [{"answers": {"sea|2|2|3,0": True},
                                                                                   "record": dict(edges[1], kind="opening"), "row": {}}]}}}
@@ -200,7 +201,7 @@ class TransformEdges(unittest.TestCase):
             t["edges"] += [made.edge(2, "east", kind="closed"), made.edge(4, "west", kind="closed")]
             t["land_if"] = {k: v for k, v in t["land_if"].items() if k in {r["key"] for r in t["edges"]}}
             t["rooms"] = 4
-            t["models"], t["models_inside"] = {}, []
+            t["models"], t["models_inside"], t["houses"] = {}, [], []
         table = full_table(gone)
         copy_store = os.path.join(folder, "s.sqlite")
         shutil.copy(self.store, copy_store)

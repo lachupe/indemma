@@ -193,14 +193,11 @@ static func palisade_gate(catalogue: MapCatalogue, overlay: MapOverlay, id: Stri
 		across = str(targets[0]) if not targets.is_empty() else ""
 	if across.is_empty() or not catalogue.rooms.has(across):
 		return 0
-	# A palisaded settlement's door out through its ring (palisade_ring(), FEAT.200), from either room, whatever its room's land:
-	# its gate, between two towers (the user, 2026-11-06: "if they have palisades and use them, should have gates").
 	if palisade_ring(catalogue, overlay, id, side, layout) or palisade_ring(catalogue, overlay, across, (side + 2) % 4, layout):
 		return PALISADE_RING_GATE
 	var town: String = id if MapPresentation.built_room(catalogue, overlay, id, layout) else across if MapPresentation.built_room(catalogue, overlay, across, layout) else ""
 	if town.is_empty() or (MapPresentation.built_room(catalogue, overlay, id, layout) and MapPresentation.built_room(catalogue, overlay, across, layout)):
 		return 0
-	# A town's: a street of it (CITY), never a building's door (INDOORS: a cabin, a hall).
 	if catalogue.field(town, "terrain", "") != "CITY":
 		return 0
 	var palisade := WordLists.rx("map_presentation.PALISADE_WORDS")
@@ -223,7 +220,6 @@ const DUNLAND_HALL_MODEL: String = "res://assets/props/meshy-next/Dunland_Chiefs
 ## A Dunlending hut (FEAT.202, the user 2026-11-06 of the village at 12998: "its houses are all different and look like
 ## Bree's"): a building's room (INDOORS) whose people are the Dunlendings, in a palisaded settlement (palisaded_space()) or
 ## named a hut, a lodge, a hall or a home ("settlements.DUNLAND_BUILDING"), never a tent. It stands as a Dunlending house over its rooms
-## (hut_model(); MapRoof.named_house_model(), as a hand's `house_model` does, off while the body is inside), never as a
 ## walled box under the area's hip roof.
 static func dunland_hut(catalogue: MapCatalogue, overlay: MapOverlay, room: String) -> bool:
 	if catalogue.field(room, "terrain", "") != "INDOORS" or catalogue.layout == null:
@@ -316,7 +312,7 @@ static func in_place_rooms(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	while not queue.is_empty():
 		var at: String = queue.pop_back()
 		for direction: Variant in TypedRead.dict(catalogue.rooms[at], "exits"):
-			for next: String in catalogue.targets(at, str(direction)):
+			for next: String in ExitRule.of_room(catalogue.rooms, at, str(direction)):
 				if found.has(next):
 					continue
 				if str(TypedRead.dict(overlay.resolve(catalogue, next), "house_in_place").get("with", "")) == building:
@@ -434,7 +430,7 @@ static func nearest_named(catalogue: MapCatalogue, rooms: Array, reading: Callab
 		var next: Array[String] = []
 		for room: String in ring:
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if not seen.has(target):
 						seen[target] = true
 						next.append(target)

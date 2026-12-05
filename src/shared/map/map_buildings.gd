@@ -84,8 +84,8 @@ static func doorless_wall(catalogue_data: MapCatalogue, overlay_data: MapOverlay
 	if not catalogue_data.rooms.has(id) or not catalogue_data.rooms.has(other):
 		return ""
 	# The way must join these two: another room in the same cell may be the one it leads to.
-	if not other in catalogue_data.targets(id, MapPresentation.SIDES[side]) \
-			and not id in catalogue_data.targets(other, MapPresentation.SIDES[(side + 2) % 4]):
+	if not other in ExitRule.of_room(catalogue_data.rooms, id, MapPresentation.SIDES[side]) \
+			and not id in ExitRule.of_room(catalogue_data.rooms, other, MapPresentation.SIDES[(side + 2) % 4]):
 		return ""
 	var mine: bool = encloses(catalogue_data, overlay_data, id, layout)
 	var theirs: bool = encloses(catalogue_data, overlay_data, other, layout)
@@ -239,7 +239,7 @@ func key_of(id: String) -> String:
 		var room: String = queue.pop_front()
 		found.append(room)
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if not catalogue.drawn(target):
 					continue
 				if seen.has(target):
@@ -275,11 +275,6 @@ func key_of(id: String) -> String:
 ## this much of their height, which the lid's clearance (MapRoof.CLEARANCE) and its fascia close.
 const HEIGHT_TOLERANCE: float = 0.02
 
-## A group of rooms joined by exits as the buildings it holds (FIX.710): the rooms drawn at one height, joined to each other. A lid
-## is one height over all its rooms (LidPlacement.lid_transform(): its tallest room's), so over rooms drawn lower beside a taller one
-## (a squeezed house in a row with full-size houses, MAPEDIT.14) it stood over the full height of its neighbours while their own
-## walls were lowered, a gap of sky between them and its eaves. A lid sits on its own building's walls, so a building is rooms of one
-## height; the lower rooms have a lid of their own.
 func by_height(group: Array[String]) -> Array[Array]:
 	var layout: MapLayout = catalogue.layout
 	var parts: Array[Array] = []
@@ -289,7 +284,7 @@ func by_height(group: Array[String]) -> Array[Array]:
 		joined[room] = []
 	for room: String in group:
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if joined.has(target):
 					joined[room].append(target)
 					joined[target].append(room)
@@ -310,13 +305,10 @@ func by_height(group: Array[String]) -> Array[Array]:
 		parts.append(part)
 	return parts
 
-## Makes the rooms of `group` the building (or buildings, by_height()) they are: each keyed by its lowest room id.
 func register(group: Array[String]) -> void:
 	for part: Array[String] in by_height(group):
+		part.sort_custom(by_id)
 		var own: String = part[0]
-		for room: String in part:
-			if int(room) < int(own):
-				own = room
 		_buildings[own] = describe(own, part)
 		for room: String in part:
 			_keys[room] = own
@@ -359,7 +351,7 @@ func under_rock(group: Array[String]) -> bool:
 		var room: String = queue.pop_front()
 		flooded.append(room)
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if not catalogue.drawn(target) or seen.has(target) or not catalogue.rooms.has(target):
 					continue
 				seen[target] = true
@@ -418,7 +410,7 @@ func streets(group: Array[String]) -> bool:
 			var room: String = queue.pop_front()
 			count += 1
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if ways.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)
@@ -443,7 +435,7 @@ func off_streets(group: Array[String]) -> Array:
 			continue
 		var ways: Dictionary[String, bool] = {}
 		for direction: String in catalogue.exits_of(room):
-			for target: String in catalogue.targets(room, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 				if members.has(target) and open_way(catalogue, target):
 					ways[target] = true
 		if ways.size() < 2:
@@ -460,7 +452,7 @@ func off_streets(group: Array[String]) -> Array:
 			var room: String = queue.pop_front()
 			building.append(room)
 			for direction: String in catalogue.exits_of(room):
-				for target: String in catalogue.targets(room, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, room, direction):
 					if rooms.has(target) and not seen.has(target):
 						seen[target] = true
 						queue.append(target)
@@ -478,27 +470,19 @@ func lidless(id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	return layout.group_of(id) != MapLayout.WORLD and layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON
 
-## What the lid over a building needs to know: its rooms and the cells of its frame they stand in,
-## which way its ridge runs, which cells have a room over them and where its eaves may reach.
-## A building's rooms are joined by exits, so they are all in one frame (MapLayout).
 func describe(key: String, rooms: Array[String]) -> Dictionary:
 	var frame: StringName = catalogue.layout.space_of(key)
 	var cells: Array[Vector3i] = []
 	var low := Vector3i.MAX
 	var high := Vector3i.MIN
-	# One entry a cell, the room beside it: a room a hand sized over several cells is under the lid in
-	# each (MapLayout.cells_under(): the cells its rectangle overlaps).
 	var each: Array[String] = []
 	for room: String in rooms:
-		# In a miniature's own frame for its rooms (RectIndex.authored_cells_under()), cells_under() for any other.
 		for cell: Vector3i in RectIndex.authored_cells_under(catalogue.layout, room):
 			each.append(room)
 			cells.append(cell)
 			low = low.min(cell)
 			high = high.max(cell)
 	rooms = each
-	# Which way the ridge runs: along whichever way the building is longer, so a row of
-	# rooms gets one ridge over the row rather than a ridge each.
 	var span: Vector3i = high - low
 	var capped: Array[bool] = []
 	var eaves: Array = []
@@ -509,7 +493,51 @@ func describe(key: String, rooms: Array[String]) -> Dictionary:
 			reach.append(eave_reaches(cell + Grid.OFFSETS[side], cells, frame))
 		eaves.append(reach)
 	return {"rooms": rooms, "cells": cells, "anchor": key, "ridge_x": span.x >= span.y,
-		"capped": capped, "eaves": eaves}
+		"capped": capped, "eaves": eaves, "house": house_plan(catalogue, rooms, cells)}
+
+static func by_id(a: String, b: String) -> bool:
+	return int(a) < int(b) if int(a) != int(b) else a < b
+
+static func house_plan(catalogue_data: MapCatalogue, rooms: Array, cells: Array) -> Dictionary:
+	var own: Array[String] = []
+	for room: Variant in rooms:
+		if not str(room) in own:
+			own.append(str(room))
+	return {"rooms": own, "front": front_of(catalogue_data, rooms, cells, cells)}
+
+static func front_of(catalogue_data: MapCatalogue, rooms: Array, cells: Array, from: Array) -> Array:
+	var best: Array = []
+	for way: Array in ways_out(catalogue_data, rooms, cells, from):
+		if way[3] == true:
+			return way
+		if best.is_empty():
+			best = way
+	return best
+
+static func ways_out(catalogue_data: MapCatalogue, rooms: Array, cells: Array, from: Array) -> Array[Array]:
+	var found: Array[Array] = []
+	if catalogue_data == null:
+		return found
+	var present: Dictionary[Vector3i, bool] = {}
+	for cell: Vector3i in cells:
+		present[cell] = true
+	for i: int in range(mini(rooms.size(), cells.size())):
+		var room: String = str(rooms[i])
+		var cell: Vector3i = cells[i]
+		if not from.has(cell) or not catalogue_data.rooms.has(room):
+			continue
+		var exits: Dictionary = catalogue_data.exits_of(room)
+		for side: int in range(4):
+			var entry: Dictionary = exits.get(MapPresentation.SIDES[side], {})
+			if not MapPresentation.visible_exit(entry) or present.has(cell + Grid.OFFSETS[side]):
+				continue
+			var outward: String = ""
+			for target: String in ExitRule.of_room(catalogue_data.rooms, room, MapPresentation.SIDES[side]):
+				if not rooms.has(target):
+					outward = target
+			if not outward.is_empty():
+				found.append([cell, side, outward, "DOOR" in entry.get("flags", []), room])
+	return found
 
 ## Whether any room at all stands in a cell of a frame.
 func occupied(cell: Vector3i, frame: StringName = MapLayout.WORLD) -> bool:
@@ -584,8 +612,6 @@ static func footprint_groups(rects: Array[Rect2]) -> Array[Array]:
 		groups.append(group)
 	return groups
 
-## A (level) cluster cut to its largest connected footprint as the rooms are drawn (MapLayout.rect_of()), by area, the
-## first on a tie; the cluster itself when its rooms make one footprint.
 static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary:
 	var rects: Array[Rect2] = []
 	for room: Variant in cluster["rooms"]:
@@ -626,7 +652,8 @@ static func main_footprint(cluster: Dictionary, layout: MapLayout) -> Dictionary
 		low = low.min(cell)
 		high = high.max(cell)
 	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves}
+	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+		"house": cluster.get("house", {})}
 
 static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
 	if cluster.is_empty():
@@ -669,7 +696,8 @@ static func level_part(cluster: Dictionary, level: int, top: int) -> Dictionary:
 		low = low.min(cell)
 		high = high.max(cell)
 	var span: Vector3i = high - low
-	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves}
+	return {"rooms": rooms, "cells": cells, "anchor": anchor, "ridge_x": span.x >= span.y, "capped": capped, "eaves": eaves,
+		"house": cluster.get("house", {})}
 
 ## Every building any of these rooms belongs to. What the window has resident, in other
 ## words, which is what decides which lids exist.

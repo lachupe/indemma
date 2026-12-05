@@ -12,6 +12,7 @@ class Options:
 	var seeding: Callable
 	var ground_prep: Callable
 	var edges_read: Callable
+	var land_prep: Callable
 	var layout_folder: String = ""
 
 
@@ -22,6 +23,7 @@ class Loaded:
 	var layout: MapLayout = null
 	var surface: WorldSurfaceScript = null
 	var ground: RefCounted = null
+	var land_pictures: Dictionary = {}
 	var timings: Dictionary[String, int] = {}
 	var error: String = ""
 
@@ -81,6 +83,9 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 		at = _begin(progress, "edges")
 		var edges_held: bool = bool(opts.edges_read.call(catalogue, loaded.layout, loaded.overlay))
 		_end(loaded, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
+	if opts.land_prep.is_valid():
+		var made: Variant = opts.land_prep.call(catalogue, loaded.layout, loaded.overlay, surface)
+		loaded.land_pictures = made if made is Dictionary else {}
 	loaded.timings["total_ms"] = _ms_since(started)
 	return loaded
 

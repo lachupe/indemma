@@ -259,7 +259,7 @@ func ceilings_near() -> Dictionary[String, bool]:
 	if window.catalogue == null or not window.catalogue.rooms.has(window.current):
 		return near
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in window.catalogue.targets(window.current, direction):
+		for target: String in ExitRule.of_room(window.catalogue.rooms, window.current, direction):
 			near[target] = true
 	return near
 
