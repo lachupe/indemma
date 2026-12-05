@@ -205,8 +205,8 @@ static func answers_of(question: String) -> Array:
 ## {record key: {"questions": [..], "if": [{"answers": {question: answer}, "record": .., "row": ..}]}} for every record of `made` that asked
 ## the land while it was made, its looks laid, annotated or its side row made (EdgeWays.land_questions): the record and its side row made
 ## again (EdgeWays.remake()) under each combination of answers but "no land", listed where it differs from the table's. Every record is
-## first made again under "no land" and must equal the table's (else {"error"}: remake() is not the way it was made); a combination that
-## asks a question the record did not ask under "no land" is an error too (the list would be short).
+## first made again under "no land" and must equal the table's (else {"error"}: remake() is not the way it was made); the questions a
+## combination leads to are added (land_alternatives()).
 static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Array[EdgeWay], table: Dictionary) -> Dictionary:
 	var records: Dictionary = {}
 	for record: Dictionary in table["edges"]:
@@ -217,35 +217,60 @@ static func land_if(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, made: Ar
 		var questions: Array = owner.land_questions.get(edge.key, [])
 		if questions.is_empty():
 			continue
-		var combos: Array = [{}]
-		for question: String in questions:
-			var grown: Array = []
-			for combo: Dictionary in combos:
-				for answer: Variant in answers_of(question):
-					grown.append(combo.merged({question: answer}))
-			combos = grown
 		var alternatives: Array = []
-		for combo: Dictionary in combos:
-			var hypothesis: Dictionary = {}
-			for question: String in combo:
-				if combo[question] != answers_of(question)[0]:
-					hypothesis[question] = combo[question]
-			var again: Array = made_under(owner, laid, edge, hypothesis)
-			if again.is_empty():
-				return {"error": "%s could not be made again" % edge.key}
-			var more: Array = (again[2] as Array).filter(func(q: Variant) -> bool: return not q in questions)
-			if not more.is_empty():
-				return {"error": "%s asked %s under %s, not under no land" % [edge.key, str(more), str(hypothesis)]}
-			if hypothesis.is_empty():
-				if again[0] != records[edge.key] or again[1] != rows.get(edge.key, {}):
-					return {"error": "%s made again under no land differs from the table's (EdgeWays.remake())" % edge.key}
+		# An answer may lead the rules to a question "no land" never reached (the sea's shore makes a side rock, and a rock side asks for
+		# the river's bank): the questions grow until every combination of them asks no other (at most MAX_QUESTIONS).
+		while true:
+			var grown: Array = land_alternatives(owner, laid, edge, questions, records[edge.key], rows.get(edge.key, {}))
+			if grown.size() == 1:
+				return {"error": str(grown[0])}
+			if grown[0] is Array:
+				if (grown[0] as Array).size() > MAX_QUESTIONS:
+					return {"error": "%s asks %d land questions" % [edge.key, (grown[0] as Array).size()]}
+				questions = grown[0]
 				continue
-			if again[0] != records[edge.key] or again[1] != rows.get(edge.key, {}):
-				alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
+			alternatives = grown[1]
+			break
 		if not alternatives.is_empty():
 			out[edge.key] = {"questions": questions, "if": alternatives}
 	LandAsk.asking({})
 	return out
+
+## The most land questions one record may ask (their combinations are made each).
+const MAX_QUESTIONS: int = 6
+
+## [null, alternatives] of `edge` under every combination of `questions` but "no land"; [questions grown, null] where a combination asked
+## another; [error] where the record cannot be made again or "no land" does not give the table's record back.
+static func land_alternatives(owner: EdgeWays, laid: LayoutPipeline.LayoutResult, edge: EdgeWay, questions: Array, record: Dictionary,
+		row: Dictionary) -> Array:
+	var combos: Array = [{}]
+	for question: String in questions:
+		var grown: Array = []
+		for combo: Dictionary in combos:
+			for answer: Variant in answers_of(question):
+				grown.append(combo.merged({question: answer}))
+		combos = grown
+	var alternatives: Array = []
+	for combo: Dictionary in combos:
+		var hypothesis: Dictionary = {}
+		for question: String in combo:
+			if combo[question] != answers_of(question)[0]:
+				hypothesis[question] = combo[question]
+		var again: Array = made_under(owner, laid, edge, hypothesis)
+		if again.is_empty():
+			return ["%s could not be made again" % edge.key]
+		var more: Array = (again[2] as Array).filter(func(q: Variant) -> bool: return not q in questions)
+		if not more.is_empty():
+			var all: Array = questions + more
+			all.sort()
+			return [all, null]
+		if hypothesis.is_empty():
+			if again[0] != record or again[1] != row:
+				return ["%s made again under no land differs from the table's (EdgeWays.remake())" % edge.key]
+			continue
+		if again[0] != record or again[1] != row:
+			alternatives.append({"answers": hypothesis, "record": again[0], "row": again[1]})
+	return [null, alternatives]
 
 ## [record, side row, the questions asked] of `edge` made again under `hypothesis` as the table makes it (record_of(), KitFace.annotate(),
 ## WaySides.row()); [] where it cannot be.
