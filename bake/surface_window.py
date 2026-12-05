@@ -77,6 +77,7 @@ def raster_plates(C, win, idx, B, wet):
     owner = np.full((H, W), -1, np.int32)
     value = np.full((H, W), np.nan, np.float64)
     dist_c = np.full((H, W), np.inf)
+    rank_c = np.full((H, W), -1, np.int64)
     sdmin = np.full((H, W), np.inf)
     near_v = np.full((H, W), np.nan)
     rdist = None
@@ -114,10 +115,14 @@ def raster_plates(C, win, idx, B, wet):
             if not inside.any():
                 inside = d == d.min()
         sub_d = dist_c[ya:yb, xa:xb]
-        # the smaller room's plate wins an overlap (as the old stamping did), the one stamped later where they are equal, then the nearer centre
-        score = d + p["w"] * p["h"] / 256.0 * 1000.0 - p.get("order", 0) * 1e-6
-        win_ = inside & (score < sub_d)
+        # the smaller room's plate wins an overlap (as the old stamping did), then the nearer centre; where both are equal the room with the
+        # higher id (the one stamped later): its identity, never its place in a list, so adding or removing a room moves no other's plate
+        score = d + p["w"] * p["h"] / 256.0 * 1000.0
+        rank = int(p.get("order", 0))
+        sub_r = rank_c[ya:yb, xa:xb]
+        win_ = inside & ((score < sub_d) | ((score == sub_d) & (rank > sub_r)))
         sub_d[win_] = score[win_]
+        sub_r[win_] = rank
         owner[ya:yb, xa:xb][win_] = k
         plane = plate_plane(p, dx, dy)
         value[ya:yb, xa:xb][win_] = plane[win_]

@@ -74,6 +74,7 @@ from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT
                                  unblade_all)
 from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake import surface_pieces  # noqa: E402
+from bake import constraint_pieces  # noqa: E402
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -120,10 +121,23 @@ def _corridor_chunk(items):
 
 def _cut_chunk(ids):
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
-    out = []
-    for i in ids:
-        out.extend(room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index))
-    return out
+    return [room_cuts(C, C.rooms[i], C.rooms, C.plate_by_id, C.index, C.all_index) for i in ids]
+
+
+def by_piece(pieces, kind, keys, stamp_of, build):
+    """[object a key] in the order of `keys`: an object whose stamp (constraint_pieces.Reach) equals its piece's is read back, the others are
+    built by `build(keys)` (a list in the same order) and put. Without pieces every object is built (the same objects)."""
+    if pieces is None:
+        return build(keys)
+    stamps = {k: stamp_of(k) for k in keys}
+    skey = {k: k if isinstance(k, str) else "/".join(k) for k in keys}
+    got = constraint_pieces.take(pieces, kind, {skey[k]: stamps[k] for k in keys})
+    todo = [k for k in keys if skey[k] not in got]
+    for k, obj in zip(todo, build(todo) if todo else []):
+        constraint_pieces.put(pieces, kind, skey[k], stamps[k], obj)
+        got[skey[k]] = obj
+    pieces.built[kind] = len(todo)
+    return [got[skey[k]] for k in keys]
 
 
 def setup_context(C, inputs):
@@ -217,7 +231,21 @@ def tile_lists():
     return {"plates": [], "corridors": [], "cuts": [], "areas": [], "summits": [], "covers": []}
 
 
-def build_constraints(inputs, workers, say, caller=None):
+def lip_memo(pieces, reach):
+    """ridge_lips.lip_cuts()'s memo: each lip line a piece keyed by its id ("ridge/room"); None without pieces."""
+    if pieces is None:
+        return None
+
+    def memo(lines, build):
+        by_id = {ln["id"]: ln for ln in lines}
+        if len(by_id) != len(lines):
+            return build(lines)                  # (two lines of one id: no key to keep them by)
+        return by_piece(pieces, constraint_pieces.LIP, list(by_id), lambda k: reach.lip_stamp(by_id[k], reach.C.plate_by_id),
+                        lambda keys: build([by_id[k] for k in keys]))
+    return memo
+
+
+def build_constraints(inputs, workers, say, caller=None, pieces=None):
     """Everything vector: plates, corridors, cuts, areas, summits, rivers; indexed by tile. Fills the context. `caller` (surface, land_features,
     room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line."""
     timing = {}
@@ -256,7 +284,8 @@ def build_constraints(inputs, workers, say, caller=None):
     # plates
     t = time.time()
     ids = sorted(rooms, key=int)
-    plates_list = pmap(_plate_chunk, ids, workers)
+    reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface_bake")) if pieces is not None else None
+    plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers))
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
     C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)        # (water_held: every room a hand states, fine_stage)
@@ -293,7 +322,9 @@ def build_constraints(inputs, workers, say, caller=None):
             if key in pairs:
                 pairs[key]["ends"] = {row["bed"]: (pt_of(*w["at"]), (w["out"][0], -w["out"][1]))}
     items = sorted(pairs.items(), key=lambda kv: (int(kv[0][0]), int(kv[0][1])))
-    recs = [r for r in pmap(_corridor_chunk, items, workers) if r is not None]
+    info_of = dict(items)
+    recs = [r for r in by_piece(pieces, constraint_pieces.CORRIDOR, [k for k, _ in items], lambda k: reach.corridor_stamp(k, info_of[k], C.plate_by_id),
+                                lambda keys: pmap(_corridor_chunk, [(k, info_of[k]) for k in keys], workers)) if r is not None]
     # FEAT.287 R6: a socket's way in too steep for its walk gets a stair on it (bake/socket_fit.py stairs()); one no stair fits fails the gem
     recs = socket_fit.stairs(C.sockets, pairs, recs, lambda key, info: corridor(key, info, C.plate_by_id, None))
     # a gem that failed there keeps the place's old drawing (socket_fit.FAILED_KEEPS_OLD): its bed out again, its rooms' corridors laid again
@@ -312,8 +343,8 @@ def build_constraints(inputs, workers, say, caller=None):
     laps.lap("corridors")
     # cuts
     t = time.time()
-    side_cuts = pmap(_cut_chunk, ids, workers)
-    cuts = list(side_cuts)
+    side_cuts = by_piece(pieces, constraint_pieces.CUTS, ids, lambda i: reach.cuts_stamp(rooms[i], C.plate_by_id), lambda keys: pmap(_cut_chunk, keys, workers))
+    cuts = [c for room in side_cuts for c in room]
     timing["cuts: side cuts"] = round(time.time() - t, 1)
     laps.lap("cuts: side cuts")
     # a pair seen from both rooms: the first room (by id order) keeps it
@@ -339,7 +370,8 @@ def build_constraints(inputs, workers, say, caller=None):
     laps.lap("cuts: cut_joins")
     t_part = time.time()
     lip_why = {}
-    lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers)       # FEAT.67: the step under a ridge's or cliff's crest (bake/ridge_lips.py)
+    lip_cuts_, C.lips = lip_cuts(C, inputs.get("ridges") or [], plate_by_id, lip_why, workers,
+                                  memo=lip_memo(pieces, reach))       # FEAT.67: the step under a ridge's or cliff's crest (bake/ridge_lips.py)
     cuts = cuts + lip_cuts_
     say("  lips: %s" % lip_why_text(lip_why))
     say("  cuts (M1): %d top points left past their high plate, %d joins where two cuts' ends meet" % (covered, len(joins)))
@@ -574,16 +606,14 @@ def reach_touched(C, inputs, keep, say):
 
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    C = constraints(inputs, workers, say, "surface")
+    pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None     # (a test names its store; a bake the checkout's)
+    C = constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
     t_keep = time.time()
-    pieces = None
     if keep:
         keep_tiles(C, inputs, keep, say)
-        if mode == "release":
-            pieces = surface_pieces.Pieces(keep.get("store"))       # (a test names its store; a bake the checkout's)
     timing = dict(C.timing)
     timing["keep_tiles"] = round(time.time() - t_keep, 1)
     laps.lap("keep_tiles")

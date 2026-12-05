@@ -1,6 +1,6 @@
 # 0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid
 Status: accepted
-Date: 2026-12-05   Decided by: the user via the coordinator
+Date: 2026-12-05   Decided by: the user (2026-12-05)
 Tags: bake, land, surface, store   Tickets: FEAT.517
 
 ## The user's words

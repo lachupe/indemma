@@ -89,6 +89,7 @@ class Pieces:
         self.d = Dirty(STEP, [], store=store)
         self.read = {}
         self.live = {}
+        self.built = {}                 # {kind: objects built (not read back)} of the constraint pieces (surface_bake.by_piece())
 
     def kept(self, kind):
         """{key: bytes} of the kind's pieces; the kind's parts are those put or named live() this run (done() removes the others)."""

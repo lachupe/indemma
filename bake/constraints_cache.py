@@ -39,13 +39,14 @@ def key_parts(inputs):
     return surface_resume.key_parts("constraints", {k: v for k, v in inputs.items() if k not in NOT_READ})
 
 
-def constraints(inputs, workers, say, caller):
+def constraints(inputs, workers, say, caller, pieces=None):
     """The whole map's constraints for `inputs` as build_constraints() returns them (the surface's one context, filled); `caller` names
-    the call in the log (surface, land_features, room_planes, paint_stage)."""
+    the call in the log (surface, land_features, room_planes, paint_stage). `pieces` (surface_pieces.Pieces): the constraint objects are
+    read back from the store where their stamps are the same (bake/constraint_pieces.py); the same objects either way."""
     from bake import surface_bake
     folder = os.environ.get(ENV)
     if not folder:
-        return surface_bake.build_constraints(inputs, workers, say, caller=caller)
+        return surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
     began = time.time()
     parts = key_parts(inputs)
     key = surface_resume.key_of_parts(parts)
@@ -56,7 +57,7 @@ def constraints(inputs, workers, say, caller):
         log("  clock constraints (%s): cache hit %s, read back in %.1fs" % (caller, key[:12], time.time() - began))
         return C
     t = time.time()
-    C = surface_bake.build_constraints(inputs, workers, say, caller=caller)
+    C = surface_bake.build_constraints(inputs, workers, say, caller=caller, pieces=pieces)
     built = time.time() - t
     surface_resume.save(folder, key, C.snapshot(), parts)
     log("  clock constraints (%s): cache miss (built %.1fs), kept %s" % (caller, built, key[:12]))
