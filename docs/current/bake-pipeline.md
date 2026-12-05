@@ -343,12 +343,12 @@ ledges (stage 2's fine_field). A module only the planes stage imports is the pla
 code counts from `read`.
 
 The tiles (FEAT.517, the reshaping's final merge; FEAT.163's keep folders, touched area and heights seal are deleted). Under the store
-(`BAKE_STORE_WRAP`, world_bake `--tile-pieces land|world`, `bake/tile_keep.py`) every tiled step is pieces of the bake store: the surface's
+(on in every release unless `BAKE_STORE_WRAP=0`; world_bake `--tile-pieces land|world`, `bake/tile_keep.py`) every tiled step is pieces of the bake store: the surface's
 tiles, borders, bands, courses, networks and land blocks (`bake/surface_pieces.py`), the planes and paint tiles (`bake/tile_pieces.py`), the
 side pieces' keys (`bake/side_keys.py`) and the first solve's and room planes' stored states (`bake/solve_pieces.py`). A part is read back
 where the hash of what it reads is unchanged and computed again where it changed: never by a tolerance, a touched area or a file's hash.
 The incremental solves hold the cold one within `DEVIATION_MARGIN` (ADR 0260); `bake_store_driver compare` judges heights.json by that
-rule. Without the store every tile is solved.
+rule. Without the store (`BAKE_STORE_WRAP=0`) every tile is solved.
 
 A trial: `--out DIR` (nothing in `data/world` changes; `readings_sides.json` is not rebuilt). A draft area:
 `--areas=noc,misty-block --out DIR`; one setting: `--set misty-block.prior=relief`; the land without the layer: `--areas=none`.
@@ -366,7 +366,7 @@ What it bakes (by default what `bake/stale.py` says the change makes stale, or `
 
 | Step | What runs | Limited to the edit? |
 |---|---|---|
-| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself.** Each stage starts from the first one the change reaches; under the store (`BAKE_STORE_WRAP`) the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
+| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself.** Each stage starts from the first one the change reaches; under the store (on unless `BAKE_STORE_WRAP=0`) the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
 | edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the step on the piece store, ADR 0257), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the rooms the changed input pieces wake (the room, the cells around it, its exits' targets and sources, the rooms sharing a record) through the producer's `--only`; a new store, a code key change or an entry no room owns runs the whole map. The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
