@@ -59,18 +59,20 @@ def passes(pieces=None, held=None, sides=None, land=(), over_wall=None):
             "land": list(land), "city": [], "interface": []}
 
 
-def walls(result, rows=None, edges=None, through=None, framed=()):
+def walls(result, rows=None, edges=None, through=None, framed=(), miniature_rooms=None):
     rows = rows or {KEY: leaf_row()}
-    return sp.face_walls(result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through)
+    return sp.face_walls(result, [{"result": f} for f in framed], rows, edges or {KEY: door_way()}, through, None, miniature_rooms)
 
 
 class Seat(unittest.TestCase):
     def test_the_rule_in_order(self):
-        self.assertEqual(st.seat({"a": "course:fence", "b": "model:space:hut"}, "a"), "b")      # (1) the model owns its face
-        self.assertEqual(st.seat({"a": "none", "b": "kit"}, "a"), "b")                          # (2) the one face that closes
-        self.assertEqual(st.seat({"a": "kit", "b": "course:fence"}, "b"), "b")                  # (3) both close: the door's word
-        self.assertEqual(st.seat({"a": "none", "b": "none"}, None), "a")                        # (4) face a
-        self.assertEqual(st.seat({"a": "land"}, "b"), "a")                                      # a one-face row: its face
+        self.assertEqual(st.seat({"a": "course:fence", "b": "model:space:hut"}, "a"), "b")
+        self.assertEqual(st.seat({"a": "course:reed_bed", "b": "course:reed_bed"}, "a", "b"), "b")
+        self.assertEqual(st.seat({"a": "model:space:hut", "b": "course:fence"}, "b", "b"), "a")
+        self.assertEqual(st.seat({"a": "none", "b": "kit"}, "a"), "b")
+        self.assertEqual(st.seat({"a": "kit", "b": "course:fence"}, "b"), "b")
+        self.assertEqual(st.seat({"a": "none", "b": "none"}, None), "a")
+        self.assertEqual(st.seat({"a": "land"}, "b"), "a")
 
 
 class OpenLand(unittest.TestCase):
@@ -115,6 +117,14 @@ class Owner(unittest.TestCase):
         self.assertEqual(answers[KEY]["hinge"], "b")
         self.assertEqual(answers[KEY]["faces"]["b"]["wall"], "model:space:hut")
         self.assertEqual(unseated, [])
+
+    def test_a_miniature_rooms_face_is_the_seat(self):
+        res = passes(pieces={KEY: ["core", "core"]}, sides={KEY: {"blocker": "reed_bed", "family": "natural"}})
+        answers, unseated, _ = walls(res, edges={KEY: door_way(face="a")}, miniature_rooms={"b": "space:ruin"})
+        self.assertEqual(answers[KEY]["hinge"], "b")
+        self.assertEqual(unseated, [])
+        answers, _, _ = walls(res, edges={KEY: door_way(face="b")}, miniature_rooms={"a": "space:ruin", "b": "space:ruin"})
+        self.assertEqual(answers[KEY]["hinge"], "b")
 
     def test_a_face_walked_through_is_its_models(self):
         rows = {KEY: leaf_row()}
