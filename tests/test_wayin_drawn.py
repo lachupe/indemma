@@ -63,6 +63,7 @@ class Rules(unittest.TestCase):
                   "space:none": {"rooms": {"6": []}}}
         table = mc.drawn_table([edge("1", "north", CAVE)], {}, frames=frames)
         self.assertEqual(table["7:north"], {"drawn": "none", "why": mc.WAY_OUT_WHY})
+        self.assertIn(mc.WAY_OUT_WHY, mc.WHY_NONE, "the reason is one of the closed list")
         self.assertEqual(table["1:north"], {"drawn": "knob"}, "a front that is a way in: its own way's word")
         self.assertEqual(mc.way_out_fronts(frames), ["7:north"])
         for space, row in frames.items():
