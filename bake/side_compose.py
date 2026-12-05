@@ -823,6 +823,16 @@ def void_way(e):
     return dict(e, kind="opening")
 
 
+def own_side(world, e, line, apart, lower):
+    """The record of edge `e`'s own side on a line whose composition is `line` (its segment's, twin_of()), None where `e` is that line's twin:
+    what e's room composes for itself first: its kit wall where e is laid by the kit and its rooms stand apart from the line's (`apart`:
+    twin_of()'s, coarse_bodies.apart()) or the twin's wall stands lower (`lower`: side_small.below(), MAPEDIT.985), a tree room's canopy at
+    its platform (canopy_twin(): never its twin's course), else, apart, the line's course laid as e's own (no `same_as`)."""
+    if (apart or lower) and sk.decide(world, e) == "lay":
+        return sk.record(world, e)
+    return canopy_twin(world, e, line) or ({k: v for k, v in line.items() if k != "same_as"} if apart else None)
+
+
 def twin_of(rooms, e, segs):
     """(key, own) of the segment of `segs` (coarse_bodies.segments()) on edge `e`'s stretch and storey that holds `e`'s side: its twin (own
     False), the first whose rooms are drawn together with e's; else, when every segment there stands apart from e's rooms (coarse_bodies.apart():
@@ -1002,12 +1012,9 @@ def compose(world, edges):
     for e in fine:                                                          # an edge on a side another edge already owns: the same composition
         if e["key"] not in sides:
             twin, own = twin_of(rooms, e, segs)
-            if twin and twin in sides and (own or small.below(rooms, e, by_key.get(twin) or {})) and sk.decide(world, e) == "lay":   # MAPEDIT.985: the twin's wall stands half a storey lower
-                sides[e["key"]] = sk.record(world, e)
-            elif twin and twin in sides and own:             # rooms apart (coarse_bodies.apart()): the line's composition, laid as its own side
-                sides[e["key"]] = {k: v for k, v in sides[twin].items() if k != "same_as"}
-            elif twin and twin in sides:
-                sides[e["key"]] = canopy_twin(world, e, sides[twin]) or dict(sides[twin], same_as=twin)
+            if twin and twin in sides:
+                sides[e["key"]] = own_side(world, e, sides[twin], own, small.below(rooms, e, by_key.get(twin) or {})) \
+                    or dict(sides[twin], same_as=twin)
             else:
                 reason(e, "local_space")
     ends = defaultdict(list)                                                # (corner, z) -> composed closed edge keys
