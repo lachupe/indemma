@@ -127,6 +127,10 @@ class Options:
 	## table was read). The caller's to give -- StartupWatch gives EdgeWays.of(), which this layer may not name --; empty,
 	## no stage (a tool that never builds a room).
 	var edges_read: Callable
+	## For load(): what makes the land's pictures of the map on its thread (the "edges" stage, after the edge table): func(MapCatalogue,
+	## MapLayout, MapOverlay, WorldSurfaceScript) -> Dictionary, kept as LayoutResult.land_pictures for the caller to hand the land
+	## (StartupWatch gives WorldTerrain.land_pictures(), which this layer may not name; PERF.54). Empty, none are made.
+	var land_prep: Callable
 	## For load(): what scatters the region's accents in a room, given to the overlay it makes (MapOverlay.seeding) before
 	## the check of the hand's changes reads them on this thread. The caller's to give -- RoomSeeding.seeded_items, which
 	## this layer may not name --; empty, the overlay seeds none (fine for a tool that only resolves rooms).
@@ -139,6 +143,8 @@ class LayoutResult:
 	var overlay: MapOverlay = null
 	var layout: MapLayout = null
 	var surface: WorldSurfaceScript = null
+	## Options.land_prep's pictures of the land ({} where none were made).
+	var land_pictures: Dictionary = {}
 	var rules: SpaceRules = null
 	## Where the rule's moves came from (RoomPositions.stored_moves()): {"state": "stored" | "live" | "computed", "why"}.
 	var moves: Dictionary = {}
@@ -267,6 +273,9 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	if opts.edges_read.is_valid():
 		at = _begin(progress, "edges")
 		var edges_held: bool = bool(opts.edges_read.call(catalogue, result.layout, overlay))
+		if opts.land_prep.is_valid():
+			var made: Variant = opts.land_prep.call(catalogue, result.layout, overlay, result.surface)
+			result.land_pictures = made if made is Dictionary else {}
 		_end(result, progress, "edges", "edges_ms", at, {"note": "" if edges_held else "no baked edge table"})
 	result.timings["total_ms"] = _ms_since(started)
 	return result

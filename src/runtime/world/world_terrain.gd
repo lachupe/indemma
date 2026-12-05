@@ -1177,12 +1177,12 @@ var country: Image
 ## the nearest mountain room's cell, all within one cell (the diagonal too) and none from COUNTRY_REACH. By the map and
 ## the layout alone -- every room, found or not, as the land's heights are: a mountainside is rock whether or not its
 ## trail is known.
-static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript) -> Image:
+static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript, on_layout: MapLayout = null) -> Image:
 	var wide: int = loaded.width
 	var deep: int = loaded.height
 	var values := PackedByteArray()
 	values.resize(wide * deep)
-	var layout: MapLayout = catalogue.layout
+	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
 	var rooms := PackedByteArray()
 	rooms.resize(wide * deep)
 	var mountains: Array[Vector2i] = []
@@ -1214,15 +1214,37 @@ static func country_image(catalogue: MapCatalogue, loaded: WorldSurfaceScript) -
 				values[y * wide + x] = maxi(values[y * wide + x], roundi(share * 255.0))
 	return Image.create_from_data(wide, deep, false, Image.FORMAT_L8, values)
 
+## The two pictures show_country() hands the rings, made by land_pictures() on the loader's thread (PERF.54) and given here before
+## configure() (take_pictures()): {"catalogue", "overlay", "surface", "country": Image, "rock": Image or null}. Used once, where they
+## were made of the map, the overlay and the land show_country() draws; else it makes them itself, in the frame.
+var _pictures: Dictionary = {}
+
+## The mountains' country (country_image()) and the regions' rock (RegionRock.region_rock_image()) of the map laid out on `layout`, as
+## show_country() wants them, or {} where it would draw none. Pure: reads the map, the layout, the overlay and the land, writes
+## nothing, so a loader's thread may make them before `layout` is the catalogue's (StartupWatch, LayoutPipeline.Options.land_prep).
+static func land_pictures(catalogue: MapCatalogue, layout: MapLayout, overlay: MapOverlay, loaded: WorldSurfaceScript) -> Dictionary:
+	if catalogue == null or layout == null or loaded == null or not loaded.loaded or not layout.has_land():
+		return {}
+	var palette: Dictionary = palette_for(overlay)
+	return {"catalogue": catalogue, "overlay": overlay, "surface": loaded, "country": country_image(catalogue, loaded, layout),
+		"rock": RegionRock.region_rock_image(catalogue, overlay, loaded, palette["rock_color"], null, layout)}
+
+## Keeps land_pictures()' result for the next show_country().
+func take_pictures(made: Dictionary) -> void:
+	_pictures = made
+
 ## Hands the land's rings the mountains' country of the map (country_image()) and the regions' rock (region_rock_image()), or none.
 func show_country() -> void:
 	var on: bool = surface != null and surface.loaded and _land_catalogue != null and _land_catalogue.layout != null \
 		and _land_catalogue.layout.has_land()
 	if on:
-		country = country_image(_land_catalogue, surface)
+		var made: Dictionary = _pictures
+		_pictures = {}
+		if made.is_empty() or made["catalogue"] != _land_catalogue or made["overlay"] != _land_overlay or made["surface"] != surface:
+			made = land_pictures(_land_catalogue, _land_catalogue.layout, _land_overlay, surface)
+		country = made["country"]
 		country_texture = ImageTexture.create_from_image(country)
-		var palette: Dictionary = palette_for(_land_overlay)
-		var rock: Image = RegionRock.region_rock_image(_land_catalogue, _land_overlay, surface, palette["rock_color"])
+		var rock: Image = made["rock"]
 		region_rock_texture = ImageTexture.create_from_image(rock) if rock != null else null
 	for each: ShaderMaterial in materials:
 		each.set_shader_parameter("country_on", on)

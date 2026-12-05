@@ -37,7 +37,12 @@ scripts_compile smokes; quick gate.
   after 2313 ms (room.build 699 ms, memory +400 MB).
 - SidePieces.of() (side_pieces.bin, 656 ms in the first build) read in the same stage: it now takes the layout its EdgeWays
   is laid on (EdgeWays.layout_of(); place_of/off_land/framed_here take a layout). Start's worst frame 2270 ms, room.build 476 ms.
-- Left in the start frame: body_room ~370 ms, ~900 ms unnamed ("other").
+- The ~900 ms "other" is StartupWatch's view step (timed 2026-12-05 11:4x): MapWindow.configure() 1664 ms (the first room
+  built in it), WorldTerrain.configure() 705 ms (build_rings 203, show_country 178, paint.take 79, noise 40), commit() 226,
+  the minimap's landmarks 192, confirm_room() 81.
+- show_country()'s two pictures (the mountains' country, the regions' rock) made on the loader too
+  (LayoutPipeline.Options.land_prep -> WorldTerrain.land_pictures(), country_image()/region_rock_image() take a layout).
+  Start's worst frame 1833 ms.
 - Discovery mode reads the table early too: the baked table does not depend on it (EdgeWays keeps it across a stamp
   change; only the records worked out from it are cleared).
 
