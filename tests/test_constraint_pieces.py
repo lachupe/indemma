@@ -245,5 +245,47 @@ class Pieces(unittest.TestCase):
             self.assertLess(len(ring), len(C.rooms) * 3 // 4)
 
 
+class FillReach(unittest.TestCase):
+    """The covered land is filled hole by hole (surface_bake.fill_coarse()): a hole's fill reads its window (the hole and FILL_MARGIN texels
+    round it) and nothing else."""
+
+    def test_a_hole_reads_only_its_window(self):
+        inputs = made_up()
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        filled, _ = sb.fill_coarse(C, inputs, C.covers)
+        k = sb.FINE // C.texels
+        mask = np.zeros((C.rows, C.columns), np.uint8)
+        for (i0, i1, j0, j1) in C.covers:
+            mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
+        known = mask.reshape(C.rows // k, k, C.columns // k, k).mean(axis=(1, 3)) < 0.5
+        holes = sb.coarse_holes(known)
+        self.assertGreater(len(holes), 3)
+        rng = np.random.default_rng(3)
+        for first, hole in holes[:6]:
+            y0, y1, x0, x1 = sb.hole_window(hole, known.shape)
+            other = dict(inputs)
+            noise = rng.normal(0.0, 5.0, inputs["coarse"].shape).astype(np.float32)
+            inside = np.zeros(known.shape, bool)
+            inside[y0:y1, x0:x1] = True
+            other["coarse"] = np.where(inside, inputs["coarse"], inputs["coarse"] + noise)
+            again, _ = sb.fill_coarse(C, other, C.covers)
+            hj, hi = np.array([p[0] for p in hole]), np.array([p[1] for p in hole])
+            self.assertTrue(np.array_equal(again[hj, hi], filled[hj, hi]), "hole %s read land outside its window" % (first,))
+
+    def test_fill_pieces_primed_equals_empty(self):
+        inputs = made_up()
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "s.sqlite"))
+            p = sp.Pieces(store)
+            cold, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            p = sp.Pieces(store)
+            warm, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            self.assertTrue(np.array_equal(cold, warm))
+            self.assertTrue(np.array_equal(cold, sb.fill_coarse(C, inputs, C.covers)[0]))
+
+
 if __name__ == "__main__":
     unittest.main()

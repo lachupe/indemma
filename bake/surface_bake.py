@@ -194,8 +194,44 @@ def setup_context(C, inputs):
         C.rivers.append(rec)
 
 
-def fill_coarse(C, inputs, covers_rooms):
-    """The coarse land with the texels the old blocks mostly cover filled in from their surroundings (pull-push + Laplace): B under the rooms."""
+FILL_MARGIN = 6                 # texels of land round a hole its fill reads (3 cells): a hole's stated reach (fill_coarse())
+
+
+def coarse_holes(known):
+    """[(first texel (j, i), [(j, i) ...])] of the connected holes (4 ways) of `known`, in row order of their first texel."""
+    unknown = ~known
+    seen = np.zeros(known.shape, bool)
+    H, W = known.shape
+    out = []
+    for j0, i0 in zip(*np.nonzero(unknown)):
+        if seen[j0, i0]:
+            continue
+        seen[j0, i0] = True
+        stack, hole = [(int(j0), int(i0))], []
+        while stack:
+            j, i = stack.pop()
+            hole.append((j, i))
+            for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                y, x = j + dj, i + di
+                if 0 <= y < H and 0 <= x < W and unknown[y, x] and not seen[y, x]:
+                    seen[y, x] = True
+                    stack.append((y, x))
+        out.append(((int(j0), int(i0)), sorted(hole)))
+    return out
+
+
+def hole_window(hole, shape):
+    js = [p[0] for p in hole]
+    is_ = [p[1] for p in hole]
+    return (max(min(js) - FILL_MARGIN, 0), min(max(js) + FILL_MARGIN + 1, shape[0]),
+            max(min(is_) - FILL_MARGIN, 0), min(max(is_) + FILL_MARGIN + 1, shape[1]))
+
+
+def fill_coarse(C, inputs, covers_rooms, pieces=None):
+    """The coarse land with the texels the old blocks mostly cover filled in from their surroundings (pull-push + Laplace): B under the rooms.
+    Each hole (the connected covered texels) is filled on its own window, the hole and FILL_MARGIN texels round it, from what is known
+    there (ADR 0261): a cover's edit changes the holes it meets and no other. With `pieces` each hole is a piece (kind surface_fill_hole,
+    key its first texel) stamped with its window's land and mask, read back when they are the same."""
     k = FINE // C.texels
     mask = np.zeros((C.rows, C.columns), np.uint8)
     for (i0, i1, j0, j1) in covers_rooms:
@@ -204,7 +240,28 @@ def fill_coarse(C, inputs, covers_rooms):
     del mask
     known = cov < 0.5
     coarse = inputs["coarse"].astype(np.float64)
-    filled = inpaint(coarse, known) if (~known).any() and known.any() else coarse
+    filled = coarse.copy()
+    holes = coarse_holes(known) if known.any() else []
+    stamps = {}
+    for first, hole in holes:
+        y0, y1, x0, x1 = hole_window(hole, known.shape)
+        sub_known = known[y0:y1, x0:x1]
+        key = "%d/%d" % first
+        stamps[key] = hashlib.sha256(repr((VERSION, "fill", FILL_MARGIN, (y0, y1, x0, x1))).encode() + sub_known.tobytes()
+                                     + np.where(sub_known, coarse[y0:y1, x0:x1], 0.0).tobytes()).hexdigest()
+    got = constraint_pieces.take(pieces, constraint_pieces.FILL, stamps)
+    for first, hole in holes:
+        key = "%d/%d" % first
+        hj = np.array([p[0] for p in hole])
+        hi = np.array([p[1] for p in hole])
+        if key in got:
+            filled[hj, hi] = got[key]
+            continue
+        y0, y1, x0, x1 = hole_window(hole, known.shape)
+        sub = inpaint(coarse[y0:y1, x0:x1], known[y0:y1, x0:x1])
+        vals = sub[hj - y0, hi - x0]
+        filled[hj, hi] = vals
+        constraint_pieces.put(pieces, constraint_pieces.FILL, key, stamps[key], vals)
     return filled.astype(np.float32), int((~known).sum())
 
 
@@ -270,7 +327,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     # the floor of each cover's room (a deathtrap's own floor means nothing: none): the fin clamp never digs under the floors of a point's rooms
     C.cover_floor = [float(inputs["info"][i]["floor"]) if i in rooms else -np.inf
                      for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
-    filled, n_unknown = fill_coarse(C, inputs, covers)
+    filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
     C.up_land = Upsampler(C.box, filled, C.texels)
     C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
     # the mountains' field (bake/mountain.py), made by the fine stage; None for inputs made before it (the old crests)
