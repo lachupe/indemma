@@ -620,7 +620,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
-		"cascades": cascades_in(path) if stored(CASCADES_KEY, null, path) != null else ""}
+		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else ""}
 
 ## The preset `rows` (preset_rows()) match, "custom" where none.
 static func preset_of(rows: Dictionary) -> String:
