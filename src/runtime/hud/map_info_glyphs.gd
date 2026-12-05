@@ -175,16 +175,26 @@ static func draw_exit_wall(canvas: CanvasItem, a: Vector2, b: Vector2, kind: Str
 				canvas.draw_line(from + unit * beat * 0.1, from + unit * beat * 0.55, ink_of, pen)
 				canvas.draw_circle(from + unit * beat * 0.78, pen * 0.75, ink_of)
 
-## A room's dark / no-ride / no-sundeath mark over its square `box`.
-static func draw_room_mark(canvas: CanvasItem, box: Rect2, kind: StringName, which: RoomSet, ink: Callable) -> void:
+## The one tint a room takes, as the mapper decides it (MapCanvasRoomDrawer.cpp: dark wins over no-sundeath, a room
+## has at most one): &"dark", &"nosun" or &"" for none.
+static func room_tint(dark: bool, nosun: bool) -> StringName:
+	return &"dark" if dark else (&"nosun" if nosun else &"")
+
+## `ground` as the mapper tints it: its colour multiplied by the tint's (MODULATE, glBlendFunc(ZERO, SRC_COLOR)); the
+## tokens map_info_dark / map_info_nosun are the mapper's own default colours, opaque, so the product is opaque too.
+static func tinted(ground: Color, kind: StringName, ink: Callable) -> Color:
+	var tint: Color = ink.call(&"map_info_dark" if kind == &"dark" else &"map_info_nosun")
+	return Color(ground.r * tint.r, ground.g * tint.g, ground.b * tint.b, ground.a)
+
+## A room's dark / no-ride / no-sundeath mark over its square `box`; `ground` is the square's own colour, which the
+## room-tint set multiplies by the tint instead of laying a translucent rectangle over it.
+static func draw_room_mark(canvas: CanvasItem, box: Rect2, kind: StringName, which: RoomSet, ink: Callable, ground: Color = Color.WHITE) -> void:
 	var side: float = box.size.x
 	match which:
 		RoomSet.ROOM_TINT:
 			match kind:
-				&"dark":
-					canvas.draw_rect(box, ink.call(&"map_info_dark"))
-				&"nosun":
-					canvas.draw_rect(box, ink.call(&"map_info_nosun"))
+				&"dark", &"nosun":
+					canvas.draw_rect(box, tinted(ground, kind, ink))
 				&"noride":
 					var gap: float = maxf(3.0, side * 0.25)
 					var pen: float = maxf(1.0, side * 0.06)

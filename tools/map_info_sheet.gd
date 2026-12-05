@@ -181,7 +181,7 @@ func draw_legend_walls(canvas: CanvasItem) -> void:
 				for ground: Color in [grounds[0], grounds[1]]:
 					var box := Rect2(Vector2(x, y + 24.0 - step * 0.5), Vector2.ONE * step)
 					canvas.draw_rect(box, ground)
-					MapInfoGlyphs.draw_room_mark(canvas, box, kind, SETS[i][2], minimap.ink)
+					MapInfoGlyphs.draw_room_mark(canvas, box, kind, SETS[i][2], minimap.ink, ground)
 					canvas.draw_rect(box, minimap.ink(&"map_wall"), false, maxf(1.0, step * 0.06))
 					x += step + 4.0
 				x += 10.0
@@ -205,12 +205,11 @@ func draw_info(canvas: CanvasItem) -> void:
 		var room: Dictionary = catalogue.rooms[id]
 		var fields: Dictionary = room.get("fields", {})
 		var first: Callable = func(key: String) -> String: return str((fields.get(key, [""]) as Array)[0]) if not (fields.get(key, []) as Array).is_empty() else ""
-		if first.call("light") == "DARK":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"dark", SETS[current][2], minimap.ink)
+		var tint: StringName = MapInfoGlyphs.room_tint(first.call("light") == "DARK", first.call("sundeath") == "NO_SUNDEATH")
+		if tint != &"":
+			MapInfoGlyphs.draw_room_mark(canvas, box, tint, SETS[current][2], minimap.ink, minimap.look(id)["colour"])
 		if first.call("ridable") == "NOT_RIDABLE":
 			MapInfoGlyphs.draw_room_mark(canvas, box, &"noride", SETS[current][2], minimap.ink)
-		if first.call("sundeath") == "NO_SUNDEATH":
-			MapInfoGlyphs.draw_room_mark(canvas, box, &"nosun", SETS[current][2], minimap.ink)
 		var exits: Dictionary = room.get("exits", {})
 		for side: String in SIDES:
 			var kind: StringName = &""
