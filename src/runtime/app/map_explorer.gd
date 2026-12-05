@@ -166,6 +166,7 @@ var combat := CombatDirector.new()
 var combat_camera := CombatCamera.new()
 ## Socials -- "Bob bows before you." -- raised as an icon over whoever used one. See docs/current/session-and-protocol.md, "Socials".
 var social_feed := SocialFeed.new()
+var room_event_feed: RoomEventFeed = readers.room_event_feed
 var socials := SocialDirector.new()
 ## Examines what the stores have no description of yet -- exits, objects, carried items, mobs --
 ## while switched on, and holds the one reply capture every look goes through. F8, `collect`.

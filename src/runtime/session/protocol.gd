@@ -110,8 +110,6 @@ const MMAPPER_INPUT_QUIET: String = "MMapper.Input.Quiet"
 ## reason, lines, paged, complete}. The packages MMapper's readers make of the reply come before it.
 const MMAPPER_INPUT_REPLY: String = "MMapper.Input.Reply"
 
-## The prioritised Log (the spec's section 37; ImportantLog). Only where MMapper.Session.State has `log` >= 1.
-## A line MMapper ranked 1-10, an event: {seq, text (ANSI), plain, priority, route (log|screen), tags, about, rule}.
 const MMAPPER_LOG_LINE: String = "MMapper.Log.Line"
 ## The rules as they stand, replayed and sent after every change: {version, file, user, disabled, defaults, inactive}.
 const MMAPPER_LOG_RULES: String = "MMapper.Log.Rules"
@@ -136,6 +134,7 @@ const MMAPPER_ROOM_CONTENTS: String = "MMapper.Room.Contents"
 ## door), state: open|closed|locked|iced|blocked|broken|molten|unknown, since (unix seconds)}]} (DoorState). On
 ## MMapper's main since 2026-10-01; it may arrive before the MMapper.Map.Position of its room: go by `room`.
 const MMAPPER_ROOM_DOOR: String = "MMapper.Room.Door"
+const MMAPPER_ROOM_EVENT: String = "MMapper.Room.Event"
 ## A player in the room raised a hand to be grouped (MUME's `raise` social): {name, keyword, text}. An event (FEAT.42).
 const MMAPPER_ROOM_HAND_RAISED: String = "MMapper.Room.HandRaised"
 ## MUME's answer to a look along a side, paired by MMapper with the look whichever client sent it (docs/current/map-knowledge.md, "Zone scouting";
@@ -222,6 +221,12 @@ const COMBAT_KIND_SELF: String = "self"
 const COMBAT_KIND_AFFECT: String = "affect"
 const COMBAT_KIND_RESCUE: String = "rescue"
 const COMBAT_KIND_ASSIST: String = "assist"
+const COMBAT_KIND_SKILL: String = "skill"
+
+const ROOM_EVENT_TRAVEL: String = "travel"
+const ROOM_EVENT_CREATE: String = "create"
+const ROOM_EVENT_STEALTH: String = "stealth"
+const ROOM_EVENT_WARD: String = "ward"
 
 ## MMapper.Xml.Element `tag`, the ones naming somebody or something (XmlTagEnum).
 const XML_TAG_CHARACTER: String = "character"

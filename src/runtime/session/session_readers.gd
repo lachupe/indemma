@@ -40,6 +40,7 @@ var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
 var mob_db: MobDatabase = null
 var combat_feed: CombatFeed = null
+var room_event_feed: RoomEventFeed = null
 ## What the character wears and carries (MMapper.Char), and what lies and stands in the room (MMapper.Room.Contents):
 ## Nodes, made here once; the explorer lists them as features and puts them in the tree where their windows need them
 ## (a bare registry frees the ones nobody adopted).
@@ -83,12 +84,13 @@ static func build() -> SessionReaders:
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
 	readers.combat_feed = CombatFeed.new()
+	readers.room_event_feed = RoomEventFeed.new()
 	readers.room_contents.classifier = readers.classifier()
 	return readers
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -132,8 +134,7 @@ func use_char_items(items: CharItemsScript) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		# Not members(): the script instance is going.
-		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
+		var held: Array = [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, char_items, room_contents]
 		for node: Variant in held:
 			if is_instance_valid(node) and node is Node and (node as Node).get_parent() == null:
 				node.free()
