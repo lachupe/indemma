@@ -36,7 +36,7 @@ STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
             snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None, tiles=None, tiles_from=None, incremental_from=None,
-            planes=None, planes_from=None, planes_of=None, touched=None, reach=None, ways=None, world=None, people=None):
+            planes=None, planes_from=None, planes_of=None, touched=None, reach=None, ways=None, world=None, people=None, tile_pieces=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `world` (release-land): the folder stage 2 bakes
     into, whose desolation record stage 1 reads too (--desolation-of), so that both stages plan one land before the notch."""
@@ -66,6 +66,7 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
     argv += ["--planes-tiles-from", planes_from] if planes_from else []
     argv += ["--planes-tiles-of", planes_of] if planes_of else []
     argv += ["--touched", touched] if touched else []
+    argv += ["--tile-pieces", tile_pieces] if tile_pieces else []     # FEAT.517: the planes and paint tiles as pieces (bake/tile_pieces.py)
     if tier == "release-land":
         # ... and the surface's tiles (read back where the edit touches nothing; the surface writes the touched area, --touched)
         argv += ["--surface-tiles", tiles] if tiles else []
@@ -131,7 +132,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach", "ways", "world", "people"):
+                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach", "ways", "world", "people", "tile-pieces"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -149,7 +150,7 @@ def main(argv=None):
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, tiles=a.tiles, tiles_from=a.tiles_from, incremental_from=a.incremental_from,
                         planes=a.planes, planes_from=a.planes_from, planes_of=a.planes_of, touched=a.touched, reach=a.reach, ways=a.ways, world=a.world,
-                        people=a.people)
+                        people=a.people, tile_pieces=a.tile_pieces)
         print("\n".join(lines))
     elif a.what == "inputs":
         for name, line in inputs(a.map, a.work, a.facts_out):

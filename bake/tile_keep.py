@@ -25,6 +25,8 @@ def add_arguments(parser):
                         "solves only the touched tiles, read by the planes stage")
     parser.add_argument("--touched-reach", default=None, metavar="FILE", help="the rooms and cell rectangles a layout edit reaches (bake/reach.py, "
                         "release.sh): added to the touched area the surface writes (bake-speed 4a)")
+    parser.add_argument("--tile-pieces", default=None, metavar="STAGE", help="FEAT.517: the planes tiles and the paint tiles as pieces in the piece store "
+                        "(bake/tile_pieces.py), steps planes.STAGE and paint.STAGE (STAGE: land or world; world reads planes.land's where it has none)")
     parser.add_argument("--incremental-from", default=None, metavar="BAKE", help="the previous bake folder, whose heights.json and water.json the touched area is read from")
 
 
@@ -107,6 +109,9 @@ def seal_tiles(args):
 
 def planes_flags(args):
     """planes_faces_stage.py's flags of the planes keep (planes_keep_of())."""
+    stage = getattr(args, "tile_pieces", None)
+    if stage:            # FEAT.517: the store's tiles (bake/planes_keep.py PieceKeep); the folder keep, the touched area and the seal unread
+        return ["--tiles-store", "planes." + stage] + (["--tiles-store-base", "planes.land"] if stage != "land" else [])
     keep = planes_keep_of(args)
     flags = ["--tiles-keep", keep["dir"]] if keep else []
     return flags + (["--tiles-from", keep["from"], "--touched", keep["touched"]] if keep and keep["from"] else [])

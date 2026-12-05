@@ -419,10 +419,17 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     pc.start_keep()
     for k, (cells, _n) in enumerate(tiles):
         pc.regions["T%03d" % k] = {"cells": cells}
-    from bake.planes_keep import Keep
-    kept = Keep((keep or {}).get("dir"), (keep or {}).get("from"), (keep or {}).get("touched"), [c for c, _n in tiles],
-                json.load(open(os.path.join(world, "world.json")))["box"], say, planes=pc.global_planes, cores=
-                {r: e["core"] for r, e in json.load(open(os.path.join(world, "heights.json")))["rooms"].items() if e.get("core")})
+    if (keep or {}).get("store"):
+        # FEAT.517 (worker B2): the tiles' outcomes as pieces, solved again where an input piece a tile reads changed (bake/tile_pieces.py)
+        from bake import manifest
+        from bake.planes_keep import PieceKeep
+        kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
+                         say, pc, inputs, descs, world, manifest.code_key("planes_faces_stage", stop=manifest.CODE_STOP["planes"]))
+    else:
+        from bake.planes_keep import Keep
+        kept = Keep((keep or {}).get("dir"), (keep or {}).get("from"), (keep or {}).get("touched"), [c for c, _n in tiles],
+                    json.load(open(os.path.join(world, "world.json")))["box"], say, planes=pc.global_planes, cores=
+                    {r: e["core"] for r, e in json.load(open(os.path.join(world, "heights.json")))["rooms"].items() if e.get("core")})
 
     ahead = None                                    # WindowsAhead, when the tiles run side by side
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
@@ -443,7 +450,19 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         r = pf.MARGIN + pf.SUB_EXTRA + 4
         i0, i1 = max((x0 - r - box["west"]) * pf.FINE, 0), max((x1 + r - box["west"] + 1) * pf.FINE, 0)
         j0, j1 = max((box["north"] - y1 - r) * pf.FINE, 0), max((box["north"] - y0 + r + 1) * pf.FINE, 0)
-        return hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes()).hexdigest()
+        h = hashlib.sha256(np.ascontiguousarray(fine[j0:j1, i0:i1]).tobytes())
+        if getattr(kept, "rec", None) is not None:
+            # (the store's tiles: the water the tile reads too, by level, never by the reaches' ids, which the commit order moves)
+            wdoc = pf._live_json(pc.keep, "water.json")
+            levels = np.zeros(max([int(e["id"]) for e in wdoc["reaches"]] + [0]) + 1, np.float32)
+            for e in wdoc["reaches"]:
+                levels[int(e["id"])] = e["level"]
+            runs = np.frombuffer(pf.world_raw(pc.keep, "water.bin", "zlib"), "<i4").reshape(-1, 4)
+            R = pf.COURSE_READ
+            wet, lev = pf.water_window(runs, levels, j0 - R, j1 + R, i0 - R, i1 + R)
+            h.update(wet.tobytes())
+            h.update(np.nan_to_num(lev, nan=-1e30).tobytes())
+        return h.hexdigest()
 
     def solve(k):
         """Tile k's region solved on the world as it stands: ("solved", report, result, today) or ("failed", error, trace, None)."""
@@ -554,6 +573,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         for k in range(len(tiles)):
             t = time.time()
             commit(k, solve(k), t)
+    if hasattr(kept, "finish"):
+        kept.finish(rows)
     report["tiles"] = [rows[k] for k in sorted(rows)]
     report["abrupt_face_sides"] = abrupt_face.summary(abrupt_sides)
     report["canyons"] = abrupt_face.canyon_summary([row.get("canyons") for row in report["tiles"]])
@@ -805,6 +826,9 @@ def main(argv):
     ap.add_argument("--tiles-keep", default=None, help="keep every solved tile's outcome in DIR (bake/planes_keep.py, FEAT.163 step 3)")
     ap.add_argument("--tiles-from", default=None, help="the previous bake's kept outcomes, replayed for the tiles --touched does not meet")
     ap.add_argument("--touched", default=None, help="the area a hand height edit touched (JSON {rects}, bake/touched.py)")
+    ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes_keep.py "
+                    "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
+    ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
     ap.add_argument("--bake", action="store_true", help="the stage of a bake (in_a_process()): its log, its snapshot "
                     "run (MUME_BAKE_SNAPSHOT_RUN), exit 0 with failed tiles (the report lists them)")
     a = ap.parse_args(argv)
@@ -821,7 +845,8 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"dir": a.tiles_keep, "from": a.tiles_from, "touched": a.touched} if a.tiles_keep else None, footprints=footprints)
+              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else
+              {"dir": a.tiles_keep, "from": a.tiles_from, "touched": a.touched} if a.tiles_keep else None, footprints=footprints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

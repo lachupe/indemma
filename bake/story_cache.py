@@ -45,7 +45,7 @@ KEEP = 4
 NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_resume", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "verify", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "surface_tiles", "surface_tiles_from",
-               "planes_tiles", "planes_tiles_from", "planes_tiles_of", "touched", "touched_reach", "incremental_from")
+               "planes_tiles", "planes_tiles_from", "planes_tiles_of", "touched", "touched_reach", "incremental_from", "tile_pieces")
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code

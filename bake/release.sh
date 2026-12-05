@@ -352,6 +352,9 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
 # so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
 tiles_args=("--planes=$work/planes1" "--world=$(realpath -m "$world")") world_tiles=("--planes=$work/planes2") heights_only=0
 (( keep )) && tiles_args+=("--tiles=$work/tiles")
+# FEAT.517 (worker B2): under the store, both stages' planes tiles and paint tiles are pieces (bake/tile_pieces.py), solved again where an
+# input piece a tile reads changed; the planes keep folders, the touched area and the seal are then not read
+[[ -n "${BAKE_STORE_WRAP:-}" ]] && tiles_args+=("--tile-pieces=land") && world_tiles+=("--tile-pieces=world")
 (( run )) && rm -f "$work/touched.json"
 if [[ -n "$kept" ]] && (( run && from <= 5 )) && [[ "$(python3 bake/stale.py heights-only "$world" --keep "$work" --state "$work/state.json.running" "map=$map" "arda=$arda" "settle=$settle" \
      "census=$census" "readings=$readings_file")" == yes ]]; then

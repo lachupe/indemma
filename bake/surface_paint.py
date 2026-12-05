@@ -715,9 +715,10 @@ def paint_classes_layer(C):
     return {"classes": classes, "area": area, "cells": paint_cells(C, area), "seconds": round(time.time() - t, 1)}
 
 
-def paint_layers(C, workers, say=log, plates_of=None):
+def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     """paint.bin's and paint_ways.bin's arrays (uint8 rows x columns x 4 each) over paint_area(), the classes they stand on (the wet) and their
-    document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's)."""
+    document for world.json. `plates_of`: {(tile row, tile column): [index into C.plates]}, the plates by tile (default C.reg's). `pieces`
+    (bake/paint_tiles.py PaintPieces, FEAT.517): the tiles as pieces in the store, painted again only where a piece they read changed."""
     from bake.common import Clock
     clock = Clock()                 # FEAT.223 J0: the parts as durations, one line at the end
     t = time.time()
@@ -755,10 +756,19 @@ def paint_layers(C, workers, say=log, plates_of=None):
     paint[..., 1] = 255
     ways = np.zeros((j1 - j0, i1 - i0, 4), np.uint8)
     ways[..., 0:2] = 255
-    with _pool(workers) as pool:
-        for (y0, y1, x0, x1), block, way_block in pool.imap(paint_tile, jobs, chunksize=4):
-            paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
-            ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+    todo = jobs if pieces is None else pieces.plan(C, jobs)
+    for (y0, y1, x0, x1), block, way_block in (pieces.replayed if pieces is not None else ()):
+        paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
+        ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+    if todo:
+        with _pool(workers) as pool:
+            for (y0, y1, x0, x1), block, way_block in pool.imap(paint_tile, todo, chunksize=4):
+                paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
+                ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+                if pieces is not None:
+                    pieces.solved((y0, y1, x0, x1), block, way_block)
+    if pieces is not None:
+        pieces.finish()
     clock.lap("paint tiles")
     seconds = round(time.time() - t, 1)
     stats = paint_stats(paint, area)
