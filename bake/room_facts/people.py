@@ -14,7 +14,8 @@ PLACE_LEVELS = ("area", "region", "shire")
 
 class People:
     def __init__(self, rooms):
-        self.rooms = rooms
+        from bake.room_facts.reads import Tracked
+        self.rooms = Tracked(rooms)
 
     @classmethod
     def read(cls, catalogue, path=None):

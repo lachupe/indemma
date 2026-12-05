@@ -93,7 +93,7 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 	var level: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z, [id]):
 		level.append([other, layout.ground.room_floor(other)])
-	return {"frame": str(frame), "space": str(space), "family": layout.family_of(space), "parents": parents, "group": str(layout.group_of(id)),
+	return {"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
 		"cell": [cell.x, cell.y, cell.z], "centre": [rect.get_center().x, rect.get_center().y], "size": [rect.size.x, rect.size.y],
 		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": layout.ground.room_floor(id), "beside": beside,
 		"around": around, "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,

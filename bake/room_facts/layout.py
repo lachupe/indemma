@@ -1,6 +1,6 @@
 """The layout as the room rules read it: the `layout_room` pieces (bake/transform_layout_rooms.py), one a room, read back.
 
-A piece (schema 1): frame, space, family (of the space), parents (the space's frames out to the world), group, cell [x, y, storey],
+A piece (schema 1): frame, space, family and walls (of the space: its family, the walls its entry states), parents (the space's frames out to the world), group, cell [x, y, storey],
 centre [x, y] and size [w, h] (the rect in its frame, in cells), scale, realised, floor (the floor's height over its storey), beside
 [4][rooms], around [8][rooms] (the cells round it in its frame, rows south to north, west to east, the room's own left out), side_door
 [4] and inner_footprint [4] (bool), door_only [4] and outer_portal [4] (a space id or ""), side_models [sides], incoming [rooms], steps
@@ -18,7 +18,8 @@ class Layout:
     WORLD = WORLD
 
     def __init__(self, rooms, paths_drawn=True):
-        self.rooms = rooms
+        from bake.room_facts.reads import Tracked
+        self.rooms = Tracked(rooms)
         self.paths_drawn = paths_drawn
         self._spaces = None
 
@@ -36,11 +37,14 @@ class Layout:
             return self.of(rid).get("family", "")
         return ""
 
+    def space_walls(self, rid):
+        return str(self.of(rid).get("walls", ""))
+
     def space_rooms(self, space):
         if self._spaces is None:
             self._spaces = {}
             for rid in sorted(self.rooms, key=int):
-                self._spaces.setdefault(self.rooms[rid].get("space", WORLD), []).append(rid)
+                self._spaces.setdefault(dict.__getitem__(self.rooms, rid).get("space", WORLD), []).append(rid)
         return self._spaces.get(space, [])
 
     def cell_of(self, rid):

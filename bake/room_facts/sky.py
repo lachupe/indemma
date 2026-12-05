@@ -5,7 +5,7 @@ The water bodies are filled once over the whole map, in the map's order (water()
 rooms it reached the answer its first room's fill gave, the same for every chunk and every edit."""
 from __future__ import annotations
 
-from bake.room_facts import words
+from bake.room_facts import reads, words
 
 OPEN, ROOFED, UNDERGROUND = "open", "roofed", "underground"
 SKIES = (OPEN, ROOFED, UNDERGROUND)
@@ -100,21 +100,19 @@ class Sky:
         return self.own_stated(rid, "environment") if self.sunlit(rid) else self.environment(rid)
 
     def look_sky(self, rid):
-        if rid not in self._look:
-            look = self.own_stated(rid, "look_sky")
-            found = None
-            if look in SKIES:
-                if self.sunlit(rid):
-                    found = OPEN
-                elif not (look == OPEN and self.sundeath(rid) == "NO_SUNDEATH"):
-                    found = look
-            self._look[rid] = found if found is not None else self.sky(rid)
-        return self._look[rid]
+        return reads.memo(self._look, rid, lambda: self._look_body(rid))
+
+    def _look_body(self, rid):
+        look = self.own_stated(rid, "look_sky")
+        if look in SKIES:
+            if self.sunlit(rid):
+                return OPEN
+            if not (look == OPEN and self.sundeath(rid) == "NO_SUNDEATH"):
+                return look
+        return self.sky(rid)
 
     def sky(self, rid):
-        if rid not in self._sky:
-            self._sky[rid] = self._sky_body(rid)
-        return self._sky[rid]
+        return reads.memo(self._sky, rid, lambda: self._sky_body(rid))
 
     def _sky_body(self, rid):
         stated = self.sky_said(rid)
@@ -190,26 +188,28 @@ class Sky:
         return words.settings_rx("roofed_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid)
 
     def flanked_by_rock(self, rid):
-        if rid not in self._flanked:
-            rock = 0
-            for side in range(4):
-                for other in self.layout.beside(rid, side):
-                    if self.terrain(other) in CAVE_TERRAIN:
-                        rock += 1
-                        break
-            self._flanked[rid] = rock >= 2
-        return self._flanked[rid]
+        return reads.memo(self._flanked, rid, lambda: self._flanked_body(rid))
+
+    def _flanked_body(self, rid):
+        rock = 0
+        for side in range(4):
+            for other in self.layout.beside(rid, side):
+                if self.terrain(other) in CAVE_TERRAIN:
+                    rock += 1
+                    break
+        return rock >= 2
 
     def rock_of(self, rid):
-        if rid not in self._rock:
-            ground = self.terrain(rid)
-            self._rock[rid] = not self.sunlit(rid) and (ground in CAVE_TERRAIN or (ground in TOWN_TERRAIN and self.under_rock(rid)))
-        return self._rock[rid]
+        return reads.memo(self._rock, rid, lambda: self._rock_body(rid))
+
+    def _rock_body(self, rid):
+        ground = self.terrain(rid)
+        return not self.sunlit(rid) and (ground in CAVE_TERRAIN or (ground in TOWN_TERRAIN and self.under_rock(rid)))
 
     def enclosed_by_rock(self, rid, depth=2):
-        kept = self._walled[max(0, min(depth, 2))]
-        if rid in kept:
-            return kept[rid]
+        return reads.memo(self._walled[max(0, min(depth, 2))], rid, lambda: self._enclosed_body(rid, depth))
+
+    def _enclosed_body(self, rid, depth):
         found = False
         if self.terrain(rid) in TOWN_TERRAIN and self.sundeath(rid) != "SUNDEATH":
             rock = ground = 0
@@ -223,7 +223,6 @@ class Sky:
                 elif self.terrain(other) not in TOWN_TERRAIN:
                     ground += 1
             found = rock >= 2 and rock > ground
-        kept[rid] = found
         return found
 
     def pocket_side(self, rid):
@@ -239,9 +238,7 @@ class Sky:
         return OUTSIDE
 
     def sealed_by_rock(self, rid):
-        if rid not in self._sealed:
-            self._sealed[rid] = self.search_pocket(rid)
-        return self._sealed[rid]
+        return reads.memo(self._sealed, rid, lambda: self.search_pocket(rid))
 
     def search_pocket(self, rid):
         if self.pocket_side(rid) != POCKET:
@@ -266,13 +263,25 @@ class Sky:
                     return False
         return rock > 0
 
+    def prepare(self):
+        self._water = {}
+        for other in self.catalogue.rooms:
+            if self.terrain(other) in WATER_TERRAIN and other not in self._water:
+                reads.begin()
+                members = self._fill_water(other)
+                found = frozenset(reads.end())
+                for member in members:
+                    self._water[member] = (self._water[member], found)
+
     def sunless_water(self, rid):
         if self._water is None:
-            self._water = {}
-            for other in self.catalogue.rooms:
-                if self.terrain(other) in WATER_TERRAIN and other not in self._water:
-                    self._fill_water(other)
-        return self._water.get(rid, False)
+            self.prepare()
+        reads.touch(rid)
+        kept = self._water.get(rid)
+        if kept is None:
+            return False
+        reads.touch_all(kept[1])
+        return kept[0]
 
     def _fill_water(self, rid):
         self._water[rid] = False
@@ -300,6 +309,7 @@ class Sky:
         for member in body:
             says = self.water_says(member)
             self._water[member] = says >= 0 and (whole or (says > 0 and rock > 0 and not self.near_open(member)))
+        return body
 
     def open_ground(self, rid):
         ground, sun = self.terrain(rid), self.sundeath(rid)

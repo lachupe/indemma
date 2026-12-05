@@ -1,104 +1,142 @@
-"""Transformer `rooms` (decision 3 of 2026-12-05, storage ROOM-FACTS-CONTRACT.md): every room's facts the game reads instead of asking the
-deciders (indoor, sky, deathtrap, built, its kit, its exits' visibility and doors), one `room_fact` piece a room, and the one writer of
-rooms.json.gz and its binary twin rooms.var, the only file the game reads (src/runtime/baked/baked_rooms.gd).
+"""Transformer `rooms` (decision 3 of 2026-12-05, storage ROOM-FACTS-CONTRACT.md): every room's facts the game reads, decided in Python
+(bake/room_facts/), one `room_fact` piece a room, and the one writer of rooms.json.gz and its binary twin rooms.var, the only file the
+game reads (src/runtime/baked/baked_rooms.gd).
 
-    python3 -m bake.transform_rooms --map=M --out=FILE [--people=FILE] [--overlay=FILE] [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.transform_rooms --map=SEED --out=FILE [--store=P] [--readings=DIR] [--no-ingest]
 
-The producer (bake/steps/bake_rooms.gd, Godot, no land, the story off) decides the whole map every run; the pieces are put read-on-write,
-so only the rooms whose facts moved change. The step is skipped when no input kind changed and the code key is equal.
+Inputs: the map seed, the shipped hand and reading layers (MapOverlay's stack: `entry` pieces are their change queue), the people
+(`people` pieces, bake/transform_people.py) and the layout (`layout_room` pieces, bake/transform_layout_rooms.py). Per edit: a room is
+computed again when anything it read changed (its `room_fact_reads` piece lists every room and map cell its rules looked at), when a room
+it leads to or from changed, or when a layer section that is no room's (terrain, regions, areas) changed; the rest keep their pieces.
+The rooms woken run in chunks on the bake's fork pool (bake/piece_runner.py), the parent alone puts.
 """
 from __future__ import annotations
 
-import argparse
 import gzip
 import json
 import os
-import subprocess
 import sys
 
 from bake import godot_variant
 from bake.common import PROJECT
-from bake.transform import WHOLE_MAP
+from bake.transform import PER_CALL
 
 NAME = "rooms"
-REACH = WHOLE_MAP
-SKIPPABLE = True
-INPUTS = ("room", "exit", "cell", "entry", "people")
+REACH = PER_CALL
+INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room")
 OUTPUT = "room_fact"
-PRODUCER = "bake/steps/bake_rooms.gd"
+READS = "room_fact_reads"
+LAYOUT = "layout_room"
 SCHEMA = 1
-RUN = {"map": None, "people": None, "overlay": None}
-
-
-class ProducerFailed(Exception):
-    def __init__(self, code):
-        super().__init__("the rooms producer exited %d" % code)
-        self.code = code
+STEP = "rooms"
+DATA = ("data/vocab/room_words.json", "data/world/rule_settings.json", "data/props/rules.json", "data/world/map_lineage.json")
+RUN = {"map": None}
 
 
 def code(project=PROJECT):
-    from bake import manifest, transform_edges
-    parts = manifest.godot_sums(manifest.GODOT_CODE[NAME], skip=transform_edges.ingested_files(), project=project)
-    parts["python"] = manifest.code_key("bake.transform_rooms", stop=manifest.CODE_STOP[NAME])
-    return manifest.key(parts)
-
-
-def _scratch(name):
-    from bake import paths
-    folder = os.path.join(paths.scratch(), "rooms_emit")
-    os.makedirs(folder, exist_ok=True)
-    return os.path.join(folder, "%d.%s" % (os.getpid(), name))
-
-
-def _no_land():
-    from bake import paths
-    folder = os.path.join(paths.scratch(), "rooms_no_land")
-    os.makedirs(folder, exist_ok=True)
-    if os.listdir(folder):
-        raise ProducerFailed(2)
-    return folder
-
-
-def producer(map_path, emit):
-    cmd = ["env", "MUME_WORLD_FINE=%s" % _no_land(), "INDEMMA_HEIGHTS=off",
-           "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER, "--", "--map=%s" % map_path, "--emit=%s" % emit]
-    for name in ("people", "overlay"):
-        if RUN.get(name):
-            cmd.append("--%s=%s" % (name, RUN[name]))
-    return cmd
-
-
-def produce(map_path, project=PROJECT, say=print):
-    """{mmapper id: facts} of the whole map, as the producer decided them. Raises ProducerFailed."""
-    emit = _scratch("json")
-    if os.path.exists(emit):
-        os.remove(emit)
-    say("rooms: the producer on the whole map")
-    status = subprocess.call(producer(map_path, emit), cwd=project)
-    try:
-        if status != 0 or not os.path.isfile(emit):
-            raise ProducerFailed(status or 1)
-        with open(emit, encoding="utf-8") as handle:
-            made = json.load(handle)
-    finally:
-        if os.path.exists(emit):
-            os.remove(emit)
-    if made.get("schema") != SCHEMA:
-        raise ProducerFailed(1)
-    return made["rooms"]
+    import hashlib
+    from bake import manifest
+    digest = hashlib.sha256(manifest.code_key("bake.transform_rooms", "bake.room_facts", stop=manifest.CODE_STOP[NAME]).encode())
+    for rel in DATA:
+        with open(os.path.join(project, rel), "rb") as handle:
+            digest.update(rel.encode() + b"\0" + handle.read())
+    return digest.hexdigest()
 
 
 def all_calls(got):
     return set(got.keys.values())
 
 
+def _room_key(token, ids):
+    return token if token in ids else None
+
+
+def wakes(changed, tx, got):
+    from bake.room_facts.catalogue import Catalogue
+    keys = set(got.keys.values())
+    tokens, rooms = set(), set()
+    for kind, key in changed:
+        if kind == "exit":
+            key = key.rsplit(":", 2)[0]
+        if kind == "cell":
+            tokens.add("cell:" + key)
+            continue
+        if kind == "entry":
+            parts = key.split("#")
+            if len(parts) >= 3 and parts[1] == "rooms":
+                rooms.add(parts[2])
+                tokens.add(parts[2])
+                continue
+            if len(parts) >= 3 and parts[1] == "spaces":
+                continue
+            return keys
+        if kind == LAYOUT and key == "meta":
+            return keys
+        rooms.add(key)
+        tokens.add(key)
+    catalogue = Catalogue.read(RUN["map"])
+    by_key = catalogue.ids
+    for key in list(rooms):
+        rid = by_key.get(key)
+        if rid is None:
+            continue
+        for direction in catalogue.rooms[rid]["exits"]:
+            rooms.update(catalogue.keys[t] for t in catalogue.targets(rid, direction))
+    layouts = tx.all(LAYOUT)
+    spaces = {}
+    for key, view in layouts.items():
+        if isinstance(view, dict) and "space" in view:
+            spaces.setdefault(view["space"], set()).add(key)
+    for key in list(rooms):
+        view = layouts.get(key)
+        if isinstance(view, dict) and view.get("space", "world") != "world":
+            rooms.update(spaces.get(view["space"], ()))
+    for key, read in tx.all(READS).items():
+        if tokens.intersection(read):
+            rooms.add(key)
+    return {k for k in rooms if k in keys or tx.made(NAME, k)}
+
+
+def world_of(tx, got, project=PROJECT):
+    from bake.room_facts.catalogue import Catalogue
+    from bake.room_facts.layout import Layout
+    from bake.room_facts.overlay import Overlay
+    from bake.room_facts.people import People
+    from bake.room_facts.world import World
+    catalogue = Catalogue.read(RUN["map"])
+    ids = catalogue.ids
+    views = tx.all(LAYOUT)
+    meta = views.pop("meta", {}) or {}
+    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)))
+    people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
+    world = World(catalogue, Overlay.load(catalogue, project), people, layout)
+    world.prepare()
+    return world
+
+
+def one(world, rid):
+    from bake.room_facts import facts, reads
+    reads.begin()
+    try:
+        record = facts.room_of(world, rid)
+    finally:
+        found = reads.end()
+    keys = world.catalogue.keys
+    return record, sorted(keys.get(t, t) for t in found if t in keys or t.startswith("cell:"))
+
+
 def compute(calls, tx, got):
-    rooms = produce(RUN["map"])
+    from bake import piece_runner
+    world = world_of(tx, got)
+    ids = world.catalogue.ids
+    order = sorted((ids[k] for k in calls if k in ids), key=int)
+    made = piece_runner.compute(STEP, order, lambda rid: one(world, rid))
     out = {}
-    for mm_id, facts in rooms.items():
-        key = got.keys.get(mm_id)
-        if key in calls:
-            out[(OUTPUT, key)] = dict(facts, id=mm_id)
+    for rid in order:
+        record, read = made[rid]
+        key = world.catalogue.keys[rid]
+        out[(OUTPUT, key)] = dict(record, id=rid)
+        out[(READS, key)] = read
     return out
 
 
@@ -134,10 +172,8 @@ def main(argv=None):
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",
                                  os.path.join(PROJECT, "data", "world", "rooms.json.gz"))
-    parser.add_argument("--people", default=None)
-    parser.add_argument("--overlay", default=None)
     a = parser.parse_args(argv)
-    RUN.update(map=a.map or paths.map_path(), people=a.people, overlay=a.overlay)
+    RUN.update(map=a.map or paths.map_path())
     store = Store(a.store or store_path())
     try:
         transform.run(sys.modules[__name__], store, RUN["map"], a.out, a.readings, ingest=not a.no_ingest)

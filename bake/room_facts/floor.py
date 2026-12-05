@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from bake.room_facts import words
+from bake.room_facts import reads, words
 
 ROCK_FLOOR = "CAVERN"
 LAND = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS")
@@ -51,6 +51,9 @@ class Floors:
 
     def table_terrain(self, rid):
         tables = self.table()
+        reads.touch(rid)
+        for entry in dict.__getitem__(self.catalogue.rooms, rid)["exits"].values() if dict.__contains__(self.catalogue.rooms, rid) else ():
+            reads.touch_all(entry.get("outgoing", ()))
         found = tables["plain"].get(rid, "")
         if not found and rid in self.open_skies:
             found = tables["open"].get(rid, "")

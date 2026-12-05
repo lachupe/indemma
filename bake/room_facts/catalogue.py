@@ -3,6 +3,7 @@ Discovery (the bake knows every exit)."""
 from __future__ import annotations
 
 from bake import exit_rule, keys as keys_mod, map_seed
+from bake.room_facts.reads import Tracked, TrackedCells
 
 SIDES = ("west", "north", "east", "south")
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
@@ -29,11 +30,12 @@ def room_of(room):
 
 class Catalogue:
     def __init__(self, rooms):
-        self.rooms = rooms
+        self.rooms = Tracked(rooms)
         self.server_ids = {r["server_id"]: i for i, r in rooms.items() if r["server_id"]}
-        self.cells = {}
+        cells = {}
         for i, r in rooms.items():
-            self.cells.setdefault(r["coord"], []).append(i)
+            cells.setdefault(r["coord"], []).append(i)
+        self.cells = TrackedCells(cells)
         self.keys = {i: r["key"] for i, r in rooms.items()}
         self.ids = {r["key"]: i for i, r in rooms.items()}
         self._streets = None
