@@ -77,8 +77,8 @@ const LINEAGE_FILE: String = "res://data/world/map_lineage.json"
 ## those it holds, at least LINEAGE_SHARE must carry the anchor's server id, else the map is of another lineage.
 const LINEAGE_MIN_ANCHORS: int = 8
 const LINEAGE_SHARE: float = 0.75
-## How this map stands against LINEAGE_FILE (check_lineage()): "same", "other" (its `mm:` keys name nothing, loudly) or
-## "unchecked" (no record, a map built room by room, or too few anchors in it); and why.
+## How this map stands against LINEAGE_FILE (check_lineage()): "same", "other" or "unchecked" (no record, a map built room
+## by room, or too few anchors in it); and why. The shipped data's `mm:` keys name rooms only on "same" (room_of_key()).
 var lineage_state: String = "unchecked"
 var lineage_why: String = ""
 ## Every stored key room_of_key() was asked and could not resolve here, with why: a hand line on it applies to nothing.
@@ -835,18 +835,22 @@ func told_fingerprint(id: String) -> String:
 	return _keys.get(id, "")
 
 ## The room a stored key names in this map (FIX.915; the one reader of fact `room.key`): "mume:<server id>" the room with
-## that id; "mm:<MMapper id>" the room of that id wherever this map is of the keys' lineage (check_lineage()), whatever its
-## key here now (a room that gained a MUME id since is still the room); a bare map id itself. Any other key -- the old forms
-## by a room's content or by a map file's hash among them -- names no room. Every key that names no room is kept in
-## `unresolved_keys` and said (a hand line that applies to nothing is never silent).
-func room_of_key(key: String) -> String:
+## that id; "mm:<MMapper id>" the room of that id where `source` binds it, whatever its key here now (a room that gained a
+## MUME id since is still the room); a bare map id itself. Any other key -- the old forms by a room's content or by a map
+## file's hash among them -- names no room. Every key that names no room is kept in `unresolved_keys` and said (a hand
+## line that applies to nothing is never silent).
+## `source` (FIX.941, ADR 0255 addendum): a SHIPPED `mm:` key (the shipped layers', data/world/map_lineage.json's lineage)
+## binds only where check_lineage() found this map of that lineage ("same"); on a map of another lineage or an unchecked
+## one (a test's made-up map: its rooms 3 and 4 are not the Blue Mountains' mm:3 and mm:4) it names nothing. An OWN key (a
+## file of this map itself: a test's own layers, a user's file) binds to this map's room of that id whatever its lineage.
+func room_of_key(key: String, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> String:
 	if key.begins_with(RoomKey.SERVER_PREFIX):
 		var served: String = str(server_ids.get(key.trim_prefix(RoomKey.SERVER_PREFIX), ""))
 		return served if not served.is_empty() else unresolved(key, "no room has this server id")
 	if key.begins_with(LINEAGE_PREFIX):
 		var id: String = key.trim_prefix(LINEAGE_PREFIX)
-		if lineage_state == "other":
-			return unresolved(key, "the map is of another lineage: " + lineage_why)
+		if source == RoomKey.Source.SHIPPED and lineage_state != "same":
+			return unresolved(key, "a shipped mm: key binds only on a map of its lineage; this map is %s: %s" % [lineage_state, lineage_why])
 		return id if rooms.has(id) else unresolved(key, "no room has this MMapper id")
 	if rooms.has(key):
 		return key
@@ -867,7 +871,8 @@ func unresolved(key: String, why: String) -> String:
 ## How this map stands against the lineage the `mm:` keys of data/ are of (`record` as LINEAGE_FILE holds it; read from
 ## there where not given): sets `lineage_state` and `lineage_why`, the same verdict as bake/keys.py lineage(). A map of
 ## another lineage -- another player's map, or one MMapper renumbered (`map compact-ids`) -- is said in `warnings` and pushed
-## as a warning, and its `mm:` keys name nothing. Called by load_xml(); a map built room by room stays "unchecked".
+## as a warning. Only on "same" do the shipped data's `mm:` keys name rooms (room_of_key(), FIX.941). Called by
+## load_xml(); a map built room by room stays "unchecked".
 func check_lineage(record: Dictionary = {}) -> String:
 	if record.is_empty() and FileAccess.file_exists(LINEAGE_FILE):
 		var parsed: Variant = JsonFile.read_quiet(LINEAGE_FILE)
