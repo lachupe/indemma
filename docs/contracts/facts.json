@@ -840,7 +840,7 @@
     "tests/test_way_supports.py",
     "tests/way_openings_smoke.gd"
    ],
-   "drawn_check": "tools/vertical_ways_census.py (reads the records)",
+   "drawn_check": "tools/vertical_ways_census.py (reads the records; the gate: ceilings in tests/way_plate_ratchet.json, tests/test_vertical_ways_census.py)",
    "ticket": "FIX.795: steps 1-2 here (the rules once, in WayRules, run by bake_ways.gd; game and Python read the records); step 3 the branch \"side passage\" (WayRules.side_passage(), GroundWays.passage(); the shell opens the record's passage); step 4 supports (WayRules.lean(), GroundWays.deck_ladder(), ADR 0228; the shell's seat keeps a climbed way against its rock, bake/cave_shell/ways.py lean_back()); step 5 a way down whose plate cannot hold its opening takes WayRules.small_kind() (`small_kind`; a way with a door the trapdoor with its leaf in any room, a natural hole only without a door), else a bake error naming the room (bake_ways.gd, tests/way_plate_ratchet.json); step 6 open",
    "state": "settled"
   },
@@ -1023,7 +1023,7 @@
     "tests/way_sides_smoke.gd"
    ],
    "drawn_check": "bake/side_pieces.py stage(): face_walls() on the laid pieces counts the leaf ways whose seat stands no wall; extras() stops the bake over tests/leaf_seat_ratchet.json most.unseated (only falls), and a seat whose own record closes its side and laid nothing is T8; tests/test_leaf_seat.py Ratchet reads the stamped rows",
-   "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers, forbids (a) and (c))",
+   "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers)",
    "state": "open"
   },
   {
@@ -3322,7 +3322,7 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the dark throat (the well's lining, a covered way's mouth on the land), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/room_ways.gd:hole",
    "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by RoomWays.OPENING_MARGIN, WayRecords.encode())",
@@ -3332,12 +3332,12 @@
     "src/shared/map/way_rules.gd:opening_outline",
     "src/shared/map/room_ways.gd:hatch",
     "src/runtime/rooms/room_ways_builder.gd",
-    "src/runtime/rooms/way_builder.gd:throat",
+    "src/runtime/rooms/land_holes.gd:mark",
     "src/runtime/rooms/room_exits.gd:stair_hole",
-    "src/runtime/rooms/room_plinths.gd:open_over",
-    "src/runtime/rooms/room_trees.gd:build_deck",
     "src/runtime/world/cave_shell_draw.gd:cut_holes",
-    "bake/way_records.py:hole_box"
+    "bake/way_records.py:hole_box",
+    "src/runtime/rooms/room_plinths.gd:open_over",
+    "src/runtime/rooms/room_trees.gd:build_deck"
    ],
    "mirrors": [],
    "forbid": [
@@ -3357,7 +3357,7 @@
     "tests/way_openings_smoke.gd",
     "tests/opening_record_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down shows its mouth and dark)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
    "state": "settled"
   },
@@ -3990,6 +3990,122 @@
    ],
    "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
    "ticket": "FIX.908",
+   "state": "settled"
+  },
+  {
+   "id": "light.cave_dark",
+   "sees": "the dark under rock and under a roof: what stands behind the rooms, the haze far walls fade into, the void down a shaft, a ceiling lost in darkness, the deep of every way in, the share of light the water's own bright terms take, and the carried light's strength and reach there; never lighter than the darkest rock under that place's fill, and no sky's light on the outside under rock with no mouth",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/cave_light.gd:derived",
+   "record": "",
+   "readers": [
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/render/opening_dark.gd",
+    "src/runtime/world/cave_shell_draw.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(ROCK_BACKDROP|ROOFED_BACKDROP|VOID_BACKDROP)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.py",
+      "bake/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.796 step 1"
+    }
+   ],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (dark: the environment's background and haze under rock and under a roof, in and out of an instance and over a void, against the darkest rock under the fill; the sky's lights on OUTSIDE_LAYER under rock; an opening's material colours)",
+   "ticket": "FIX.796",
+   "state": "settled"
+  },
+  {
+   "id": "way.land_hole",
+   "sees": "a way down in a room whose ground the land draws (a surfaced room) seen through a hole the land cuts at the way's opening: the real well, its lining and its stairs or ladder under it, no painting on the land (ADR 0247); and any other cut of the land by a rectangle (a plate drawn off its cells)",
+   "stage": "6 game",
+   "owner": "src/runtime/world/world_terrain.gd:set_cuts",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/land_holes.gd:of_views",
+    "src/runtime/rooms/way_builder.gd:build_room",
+    "src/runtime/world/shaders/world_terrain.gdshader"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "func throat\\(|THROAT_(STEPS|LIFT|WAY_LIFT|DARK)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.879 (ADR 0247: WayBuilder.throat()'s painted dark and flat treads, rails and rope on the land deleted; the land cuts the way's opening)"
+    }
+   ],
+   "guards": [
+    "tests/land_holes_smoke.gd",
+    "tests/door_ways_down_smoke.gd"
+   ],
+   "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way)",
+   "ticket": "FIX.879 (ADR 0247)",
+   "state": "settled"
+  },
+  {
+   "id": "shell.hollow_closed",
+   "sees": "a cave's hollow seen from inside as one closed surface: floor, walls, ceiling and dark sheet meet edge to edge, the walls standing on the line the floor and the ceiling are cut to (their foot and head the floor's and the ceiling's edge), no sight line out through the lid or past a wall's foot, open only at a declared opening (a way's side into a built room, a void's or a shaft's column, a built room)",
+   "stage": "3 bake Python",
+   "owner": "bake/cave_shell/mesh.py:build",
+   "record": "the shell's tiles (floor, walls, walls_high, ceiling, dark: points shared on the file's grid)",
+   "readers": [
+    "bake/cave_shell/outline.py",
+    "bake/cave_shell/step.py",
+    "tools/cave_shell_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(ground|ceiling|sheet)\\s*=\\s*grid_mesh\\(",
+     "paths": [
+      "bake/cave_shell/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.796 step 3 (the floor, the ceiling and the dark sheet were whole grid cells, the walls strips along their own outline: no shared edge, the lid torn between them)"
+    }
+   ],
+   "guards": [
+    "tests/test_cave_shell_closed.py"
+   ],
+   "drawn_check": "tests/test_cave_shell_closed.py test_the_hollow_is_closed_but_at_its_declared_openings (the built parts welded on the file's grid, as the tiles carry them: every edge used by two triangles but at a declared opening); the bake's own check, bake/cave_shell/step.py LOOSE_MOST",
+   "ticket": "FIX.796 step 3 (MAPEDIT.1261, REQ-69: 118902 Lofty Cavern's torn lid)",
+   "state": "open"
+  },
+  {
+   "id": "sight.deck_over_body",
+   "sees": "what stands over the body's room and is seen through while the body is there: the bridge over the river it runs under or a deck in its cell well over its floor (LayoutLand.deck_over()), and every room of a storey drawn over the body's (MapWindow.shown_storey(), read only) whose rectangle shares area with the body's room: the deck over the Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks (FIX.908 R6); seen through at DECK_OPACITY, solid again once the body leaves",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/wall_fade.gd:decks_over",
+   "record": "",
+   "readers": [
+    "src/runtime/world/wall_fade.gd:update_bridge",
+    "src/runtime/world/resting_pool.gd:put_to_rest",
+    "src/runtime/world/map_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/bank_storey_smoke.gd",
+    "tests/under_bridge_smoke.gd"
+   ],
+   "drawn_check": "tests/bank_storey_smoke.gd (in the game: from the water under a deck of the banks' storey the deck's view is seen through, solid from the deck and from the water beside it)",
+   "ticket": "FIX.911",
    "state": "settled"
   },
   {

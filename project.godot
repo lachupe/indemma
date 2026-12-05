@@ -114,6 +114,10 @@ water_sun={
 "type": "float",
 "value": 1.0
 }
+water_light={
+"type": "float",
+"value": 1.0
+}
 water_detail={
 "type": "float",
 "value": 1.0

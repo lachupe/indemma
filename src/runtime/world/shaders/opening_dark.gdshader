@@ -19,6 +19,10 @@ render_mode cull_disabled, specular_disabled;
 
 // The rock round the opening (sRGB, set from a Color): the haze at the rim is tinted by it.
 uniform vec3 tint : source_color = vec3(0.5, 0.5, 0.5);
+// The dark's own colours (CaveLight.OPENING_DEEP, OPENING_HAZE; OpeningDark sets them on every material): the far inside's umber and
+// the rim's haze. No default of their own here: a material without them is black, and OpeningDark is the only maker.
+uniform vec3 deep : source_color;
+uniform vec3 haze : source_color;
 uniform int shape = 0;
 uniform vec3 centre = vec3(0.0);
 uniform vec3 half_size = vec3(0.5);
@@ -90,9 +94,9 @@ void fragment() {
 		path = rings * smoothstep(0.15, 0.85, edge) * 0.35;
 	}
 	if (shape == 4) {
-		ALBEDO = to_output(opening_shaft_colour(UV.y, at.xz + vec2(at.y * 1.3), srgb_in(tint)));
+		ALBEDO = to_output(opening_shaft_colour(UV.y, at.xz + vec2(at.y * 1.3), srgb_in(tint), srgb_in(deep)));
 	} else {
-		ALBEDO = to_output(opening_dark_colour(edge, depth, p, srgb_in(tint), path));
+		ALBEDO = to_output(opening_dark_colour(edge, depth, p, srgb_in(tint), path, srgb_in(deep), srgb_in(haze)));
 	}
 	ROUGHNESS = 1.0;
 	// the inside takes little of the sky's light (it read as a blue-grey slab in daylight and at night): ambient only, toward the middle

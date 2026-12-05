@@ -188,6 +188,11 @@ func _init() -> void:
 func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[ShaderMaterial]) -> void:
 	surface = loaded
 	origin = window.origin
+	_window = weakref(window)
+	_cuts = {}
+	_cuts_version += 1
+	_cuts_pushed = []
+	_holes_key = []
 	# Every map gets a new window (StartupWatch): its surround stands its views on this land (InstanceSurround.front_height()).
 	window.surround.terrain = self
 	_near_bound = -1
@@ -615,6 +620,7 @@ func process_frame_work(_delta: float) -> void:
 	_water_handed = GraphicsSettings.hand_water(_water_handed)
 	if not _preparing.is_empty():
 		prepare_mask()
+	follow_way_holes()
 	if not visible:
 		LandBakeScript.frame(self, true)     # (FIX.580: the bake compiles and bakes while the land is hidden)
 		return
@@ -773,6 +779,113 @@ func follow_point(at: Vector2) -> void:
 			+ Vector4(global_position.x, global_position.z, global_position.x, global_position.z)
 
 ## A point of the map (cells) in this node's xz.
+# --- The land's cuts (ADR 0247, fact way.land_hole) ---------------------------------------------------------------------------
+## The most cuts the land's shader takes (world_terrain.gdshader's land_cuts): the nearest the character are kept.
+const MOST_CUTS: int = 16
+## How much of a way's opening's smaller half its corners are rounded by (the shader's land_cut_round).
+const HOLE_ROUND: float = 0.6
+## The cuts by their owner's key (set_cuts()): [rectangles in plan units, rounded].
+var _cuts: Dictionary = {}
+## Bumped by set_cuts().
+var _cuts_version: int = 0
+## What was handed to the materials last: [the cuts as handed, global_position, origin]; handed again only when it changes.
+var _cuts_pushed: Array = []
+## The window's marked rooms (LandHoles.marked_ids()) and the marks' version (LandHoles.version) the ways' holes were gathered for (follow_way_holes()).
+var _holes_key: Array = []
+var _window: WeakRef = null
+
+## THE one way to cut the land (the land discards inside, the shader's land_cuts): `rects` in the map's plan units (cells,
+## x east, y north, as MapLayout.rect_of(); any rectangle, not only whole cells), set under the key `by` (each caller its own
+## key: &"ways", the ways down's openings in surfaced rooms, LandHoles), replacing what that key set before; an empty array drops
+## them. `rounded`: corners rounded and the edge wandering inward (a way's opening), else sharp (a plate drawn off its cells). Set
+## when the window builds or changes, never each frame: it is handed to the materials only when it changed.
+func set_cuts(by: StringName, rects: Array[Rect2], rounded: bool = false) -> void:
+	if rects.is_empty():
+		if not _cuts.has(by):
+			return
+		_cuts.erase(by)
+	else:
+		_cuts[by] = [rects.duplicate(), rounded]
+	_cuts_version += 1
+	push_cuts()
+
+## The rectangles key `by` cut (set_cuts()), in plan units; empty for none.
+func cuts_of(by: StringName) -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if _cuts.has(by):
+		rects.assign(_cuts[by][0])
+	return rects
+
+## How many cuts the land's materials hold now (the shader's land_cut_count).
+func cuts_drawn() -> int:
+	return 0 if materials.is_empty() else int(materials[0].get_shader_parameter("land_cut_count"))
+
+## The plan rectangle (cells, y north) of a rectangle `xz` in Godot's global frame (x, z), by this land's origin and position.
+func plan_of(xz: Rect2) -> Rect2:
+	var a := Vector2((xz.position.x - global_position.x) / Grid.SIZE + origin.x, origin.y - (xz.end.y - global_position.z) / Grid.SIZE)
+	return Rect2(a, xz.size / Grid.SIZE)
+
+## The global rectangle (x, z) of a plan rectangle `plan` (plan_of()'s inverse).
+func global_of(plan: Rect2) -> Rect2:
+	var a := Vector2((plan.position.x - origin.x) * Grid.SIZE + global_position.x, (origin.y - plan.end.y) * Grid.SIZE + global_position.z)
+	return Rect2(a, plan.size * Grid.SIZE)
+
+## The cuts as the shader takes them: [PackedVector4Array land_cuts, PackedFloat32Array land_cut_round, count], the nearest
+## focus_xz first, at most MOST_CUTS.
+func cuts_for_shader() -> Array:
+	var all: Array = []
+	var focus := Vector2(focus_xz.x + global_position.x, focus_xz.y + global_position.z)
+	for by: StringName in _cuts:
+		var rounded: bool = bool(_cuts[by][1])
+		for plan: Rect2 in _cuts[by][0]:
+			var world: Rect2 = global_of(plan)
+			all.append([world.get_center().distance_squared_to(focus), world, HOLE_ROUND if rounded else 0.0])
+	all.sort_custom(func(p: Array, q: Array) -> bool: return float(p[0]) < float(q[0]))
+	var rects := PackedVector4Array()
+	var rounds := PackedFloat32Array()
+	rects.resize(MOST_CUTS)
+	rounds.resize(MOST_CUTS)
+	for at: int in range(mini(all.size(), MOST_CUTS)):
+		var world: Rect2 = all[at][1]
+		rects[at] = Vector4(world.position.x, world.position.y, world.end.x, world.end.y)
+		rounds[at] = float(all[at][2])
+	return [rects, rounds, mini(all.size(), MOST_CUTS)]
+
+## Hands the cuts to the rings' materials, only when they or the land's frame changed.
+func push_cuts() -> void:
+	var seen: Array = [_cuts_version, global_position, origin, focus_xz.snapped(Vector2(64.0, 64.0))]
+	if seen == _cuts_pushed:
+		return
+	_cuts_pushed = seen
+	var shaded: Array = cuts_for_shader()
+	for each: ShaderMaterial in materials:
+		each.set_shader_parameter("land_cuts", shaded[0])
+		each.set_shader_parameter("land_cut_round", shaded[1])
+		each.set_shader_parameter("land_cut_count", shaded[2])
+
+## The ways down's openings of the window's surfaced rooms as the land's cuts under &"ways" (LandHoles.of_views()): gathered again only
+## when the window's rooms or the marks changed (a key of three numbers a frame), handed on only when the land's frame moved.
+func follow_way_holes() -> void:
+	var window: MapWindow = _window.get_ref() as MapWindow if _window != null else null
+	if window == null:
+		return
+	# A hidden way down found shows its well at once (RoomExits.cover_until_found(), on the same signal): gathered again the frame after.
+	var policy: DiscoveryPolicy = window.catalogue.discovery if window.catalogue != null else null
+	if policy != null and not policy.secrets_changed.is_connected(_secret_found):
+		policy.secrets_changed.connect(_secret_found)
+	var key: Array = [LandHoles.marked_ids(window.views), LandHoles.version, window.origin]
+	if key != _holes_key:
+		_holes_key = key
+		var plan: Array[Rect2] = []
+		for world: Rect2 in LandHoles.of_views(window.views):
+			plan.append(plan_of(world))
+		set_cuts(&"ways", plan, true)
+	else:
+		push_cuts()
+
+func _secret_found(_id: String, _direction: String) -> void:
+	_holes_key = []
+
 func map_xz(middle: Vector2) -> Vector2:
 	return Vector2((middle.x - origin.x) * MapRoomView.SIZE, -(middle.y - origin.y) * MapRoomView.SIZE)
 
