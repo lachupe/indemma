@@ -544,7 +544,7 @@ func shire_holes(map: MapCatalogue) -> void:
 			var is_home: bool = bool(icon.get_meta("smial_home", false))
 			homes += 1 if is_home else 0
 			if again.get_meta("smial_model", "") != icon.get_meta("smial_model") or (icon.home(record) and str(record.get("model", "")).is_empty()) != is_home \
-					or (not is_home and (not icon.smial(record) or not region in Smial.SMIAL_REGIONS)) or (is_home and region in Smial.SMIAL_REGIONS):
+					or (not is_home and (not icon.smial(record) or not region in Settlements.SMIAL_REGIONS)) or (is_home and region in Settlements.SMIAL_REGIONS):
 				astray.append("%s: %s in %s, again %s" % [id, icon.get_meta("smial_model"), region, again.get_meta("smial_model", "")])
 			again.free()
 		icon.free()
