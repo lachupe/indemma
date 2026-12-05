@@ -252,13 +252,13 @@ func refresh(id: String) -> void:
 	current = id
 	var around: String = id
 	desired = window_rooms(around, reach_for(id) * Grid.SIZE)
-	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and Storeys.drawn_with(layout, room, id))
+	desired = desired.filter(func(room: String) -> bool: return catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id))
 	pending.clear()
 	var wanted: Dictionary[String, bool] = {}
 	for candidate: String in desired:
 		wanted[candidate] = true
 	reach_preload.wanted = wanted
-	if roofing.ceilings and Storeys.below_shown(layout, layout.frame_of(id)):
+	if roofing.ceilings and StoreyRead.below_shown(layout, layout.frame_of(id)):
 		for shown: String in views:
 			var view: MapRoomView = views[shown]
 			if view != null and is_instance_valid(view) and view.sky != BakedRooms.OPEN:
@@ -1198,9 +1198,9 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
 	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
-	if regime == ViewRegime.EYES and Storeys.below_shown(layout, layout.frame_of(around)):
+	if regime == ViewRegime.EYES and StoreyRead.below_shown(layout, layout.frame_of(around)):
 		var above: Array[int] = []
-		above.assign(range(storey + 1, Storeys.highest_storey(layout, layout.frame_of(around)) + 1))
+		above.assign(range(storey + 1, StoreyRead.highest_storey(layout, layout.frame_of(around)) + 1))
 		levels = levels.slice(0, 1) + above + levels.slice(1)
 	for level: int in levels:
 		for candidate: String in RectIndex.near_point(layout, layout.centre_of(around), reach / Grid.SIZE, layout.frame_of(around), level):
@@ -1214,7 +1214,7 @@ func over_head(id: String) -> bool:
 	if catalogue == null or current.is_empty() or not catalogue.rooms.has(id) or not catalogue.rooms.has(current):
 		return false
 	var layout: MapLayout = catalogue.layout
-	if layout.frame_of(current) != layout.frame_of(id) or not Storeys.below_shown(layout, layout.frame_of(id)):
+	if layout.frame_of(current) != layout.frame_of(id) or not StoreyRead.below_shown(layout, layout.frame_of(id)):
 		return false
 	return layout.ground.stand_height(id) > layout.ground.stand_height(current) + Grid.LEVEL_HEIGHT * 0.5
 
@@ -1232,16 +1232,10 @@ func storey_key(frame: StringName, storey: int, depth: int = 0) -> int:
 	return town_base(frame, storey)
 
 func town_base(frame: StringName, storey: int) -> int:
-	var bases: Dictionary = storey_answers(_town_bases, frame)
-	if not bases.has(storey):
-		bases[storey] = Storeys.town_base(catalogue, overlay, catalogue.layout, frame, storey)
-	return bases[storey]
+	return StoreyRead.town_base(catalogue.layout, frame, storey)
 
 func bank_rooms(frame: StringName, storey: int) -> Dictionary:
-	var banked: Dictionary = storey_answers(_bank_rooms, frame)
-	if not banked.has(storey):
-		banked[storey] = Storeys.bank_rooms(catalogue, overlay, catalogue.layout, frame, storey)
-	return banked[storey]
+	return StoreyRead.bank_rooms(catalogue.layout, frame, storey)
 
 func shown_storey(id: String) -> int:
 	var layout: MapLayout = catalogue.layout
@@ -1251,26 +1245,13 @@ func shown_storey(id: String) -> int:
 		return storey
 	return storey + 1
 
-func storey_answers(kept: Dictionary, frame: StringName) -> Dictionary:
-	var overlay_id: int = overlay.get_instance_id() if overlay != null else 0
-	var layout: MapLayout = catalogue.layout
-	if layout.version != _town_version or catalogue.get_instance_id() != _town_catalogue or overlay_id != _town_overlay:
-		_town_bases.clear()
-		_bank_rooms.clear()
-		_town_version = layout.version
-		_town_catalogue = catalogue.get_instance_id()
-		_town_overlay = overlay_id
-	if not kept.has(frame):
-		kept[frame] = {}
-	return kept[frame]
-
 func floor_storey(id: String) -> int:
 	var storey: int = catalogue.layout.storey_of(id)
 	var frame: StringName = catalogue.layout.frame_of(id)
 	var base: int = key_storey(id) if frame == MapLayout.WORLD else town_base(frame, storey)
 	if base == storey:
 		return storey
-	if Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id)):
+	if StoreyRead.below_shown(catalogue.layout, catalogue.layout.frame_of(id)):
 		return base
 	if BakedRooms.look_sky(catalogue, id) == BakedRooms.UNDERGROUND:
 		return storey
@@ -1278,15 +1259,10 @@ func floor_storey(id: String) -> int:
 
 func surround_storey(id: String) -> int:
 	var frame: StringName = catalogue.layout.frame_of(id)
-	if Storeys.below_shown(catalogue.layout, frame):
+	if StoreyRead.below_shown(catalogue.layout, frame):
 		return catalogue.layout.storey_of(id)
 	return shown_storey(id) if FrameLandFile.has(frame) else floor_storey(id)
 
-var _town_bases: Dictionary[StringName, Dictionary] = {}
-var _bank_rooms: Dictionary[StringName, Dictionary] = {}
-var _town_version: int = -1
-var _town_catalogue: int = 0
-var _town_overlay: int = 0
 
 func reach_for(id: String) -> int:
 	if catalogue == null or not catalogue.rooms.has(id):
@@ -1552,8 +1528,6 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	masses.clear()
 	buildings.configure(catalogue, overlay)
 	surround.key = ""
-	_town_bases.clear()
-	_bank_rooms.clear()
 	_spaces_at_once = true
 	_marked_for = ""
 	refresh(current)

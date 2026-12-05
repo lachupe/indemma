@@ -1,7 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# A space's word `below` (OverlaySchema.BELOW, Storeys.below_shown()): "shown", and while the body is in the space its
+# A space's word `below` (OverlaySchema.BELOW, StoreyRead.below_shown()): "shown", and while the body is in the space its
 # storeys under the body's are drawn with it, down to its lowest, so that a shaft is seen down its void (the user on
 # the chasm of Unqalome, 2026-10-07: "the lower rooms are not rendered at all, when you stand high above. Could we try
 # to lift the limitation? May be as a flag for this instance?"). On two made-up caves of three storeys each in the
@@ -124,9 +124,9 @@ func run() -> void:
 	var top: int = layout.storey_of("s-T1")
 	var bottom: int = layout.storey_of("s-B1")
 	# The rule.
-	check(Storeys.below_shown(layout, &"shaft") and not Storeys.below_shown(layout, &"cave") and not Storeys.below_shown(layout, MapLayout.WORLD),
+	check(StoreyRead.below_shown(layout, &"shaft") and not StoreyRead.below_shown(layout, &"cave") and not StoreyRead.below_shown(layout, MapLayout.WORLD),
 		"The shaft shows what lies below; the cave and the world do not")
-	check(Storeys.lowest_storey(layout, &"shaft") == bottom, "The shaft's lowest storey is its bottom's (%d)" % bottom)
+	check(StoreyRead.lowest_storey(layout, &"shaft") == bottom, "The shaft's lowest storey is its bottom's (%d)" % bottom)
 
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -174,9 +174,9 @@ func run() -> void:
 	await go("s-B1")
 	check(drawn() == names("s-", ["B1", "B2", "B3", "B4"]), "On the bottom it is drawn alone: %s" % [drawn()])
 	# Seen from below (2026-10-08). The rule: which room stands under the open shaft.
-	check(Storeys.highest_storey(layout, &"shaft") == top, "The shaft's highest storey is its top's (%d)" % top)
-	check(Storeys.open_above(layout, "s-B4") and not Storeys.open_above(layout, "s-B1") and not Storeys.open_above(layout, "s-B3")
-		and not Storeys.open_above(layout, "s-M1") and not Storeys.open_above(layout, "c-B4"),
+	check(StoreyRead.highest_storey(layout, &"shaft") == top, "The shaft's highest storey is its top's (%d)" % top)
+	check(StoreyRead.open_above(layout, "s-B4") and not StoreyRead.open_above(layout, "s-B1") and not StoreyRead.open_above(layout, "s-B3")
+		and not StoreyRead.open_above(layout, "s-M1") and not StoreyRead.open_above(layout, "c-B4"),
 		"Under the open shaft stands the room the two falls stand over: not one under a room, not one under rock, none in the cave without the word")
 	check((window.views["s-B4"] as MapRoomView).open_over and not (window.views["s-B1"] as MapRoomView).open_over, "and its view knows")
 	check(app.lighting.over_void, "In the shaft the light is the void's (MapLighting.over_void)")

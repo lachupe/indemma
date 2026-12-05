@@ -22,7 +22,7 @@ extends "res://tests/test_support.gd"
 #   (e) S3.4 D1's contract: a door in a way through a kit wall the bake draws with a doorway piece (SidePieces.kit_way()), in a frame or on the
 #       land, has ONE drawer of its leaf, WayObject (one to each face of the way), and no leaf node of the room's own, unless the door is a secret or a hand
 #       states it open.
-#   (f) S3.4 D2a's contract: SideDraw shows no kit wall of an edge whose rooms the window leaves out with the body (Storeys.drawn_with(): a
+#   (f) S3.4 D2a's contract: SideDraw shows no kit wall of an edge whose rooms the window leaves out with the body (StoreyRead.drawn_with(): a
 #       miniature's storeys over the one the body stands on, or under it). Round the Commander's Tent (18808) the North Tower's and the
 #       Battlements' walls (18806, 18807, over the Mustering Grounds) stood in the air, their floors not drawn.
 #   (g) FEAT.67 S4 K0: where drawer_of() says `open` (a one-way floor: the room across has the exit, this room none), nothing is built: no
@@ -130,7 +130,7 @@ func walls_left_out(draw: SideDraw, map: MapCatalogue, body: String) -> Array[St
 				continue
 			seen[edge] = true
 			var rooms: Array[String] = [draw.pieces.room_a[edge], draw.pieces.room_b[edge]]
-			if rooms.any(func(room: String) -> bool: return not room.is_empty() and Storeys.drawn_with(map.layout, room, body)):
+			if rooms.any(func(room: String) -> bool: return not room.is_empty() and StoreyRead.drawn_with(map.layout, room, body)):
 				continue
 			var holder: Node = draw.built[tile].get_node_or_null(SideKitDraw.EDGE_PREFIX + draw.pieces.edges[edge].replace(":", "_").replace("|", "__"))
 			if holder != null and (holder as Node3D).is_visible_in_tree():

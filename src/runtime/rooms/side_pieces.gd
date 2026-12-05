@@ -394,8 +394,8 @@ func lit(edge: int, map: MapCatalogue) -> bool:
 func drawn_with(edge: int, map: MapCatalogue, body: String) -> bool:
 	if map == null or body.is_empty() or map.layout.lifted.subs.is_empty():
 		return true
-	return Storeys.drawn_with(map.layout, room_a[edge], body) \
-		or (not room_b[edge].is_empty() and Storeys.drawn_with(map.layout, room_b[edge], body))
+	return StoreyRead.drawn_with(map.layout, room_a[edge], body) \
+		or (not room_b[edge].is_empty() and StoreyRead.drawn_with(map.layout, room_b[edge], body))
 
 func forget_lit() -> void:
 	_lit.fill(0)

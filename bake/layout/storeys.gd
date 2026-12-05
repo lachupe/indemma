@@ -24,58 +24,6 @@ static func frame_hand_floors(layout: MapLayout) -> void:
 			continue
 		layout.lifted.lifts[room] = float(layout.land.elevation.get(room, 0.0)) - float((drawn as Dictionary)["ground"])
 
-static func shown_storeys(layout: MapLayout, space: StringName, body: String) -> Vector2i:
-	var low: int = lowest_seen(layout, space)
-	if not layout.lifted.subs.is_empty() and layout.lifted.subs.has(body) and layout.space_of(body) == space:
-		var storey: int = layout.lifted.subs[body]
-		return Vector2i(low, storey) if storey >= 0 else Vector2i(storey, storey)
-	return Vector2i(low, 0)
-
-const BELOW_SEEN: String = "seen"
-
-static func seen_below(layout: MapLayout, space: StringName) -> bool:
-	if space == MapLayout.WORLD:
-		return false
-	var record: Dictionary = layout.space(space)
-	return str(record.get("display", "")) == "miniature" \
-		and str((record.get("entry", {}) as Dictionary).get("below", "")) == BELOW_SEEN
-
-static func lowest_seen(layout: MapLayout, space: StringName) -> int:
-	if layout.lifted.subs.is_empty() or not seen_below(layout, space):
-		return 0
-	var low: int = 0
-	for room: Variant in layout.space(space).get("members", []):
-		low = mini(low, int(layout.lifted.subs.get(str(room), 0)))
-	return low
-
-static func see_through(layout: MapLayout, id: String, drawn: Callable = Callable()) -> bool:
-	if layout.lifted.subs.is_empty() or int(layout.lifted.subs.get(id, 1)) != 0:
-		return false
-	var space: StringName = layout.space_of(id)
-	if not seen_below(layout, space):
-		return false
-	var own: Rect2 = layout.rect_of(id)
-	for room: Variant in layout.space(space).get("members", []):
-		if int(layout.lifted.subs.get(str(room), 0)) < 0 and own.intersects(layout.rect_of(str(room))) \
-				and (not drawn.is_valid() or bool(drawn.call(str(room)))):
-			return true
-	return false
-
-static func drawn_with(layout: MapLayout, id: String, body: String) -> bool:
-	if layout.lifted.subs.is_empty():
-		return true
-	var room: String = id
-	var steps: int = 0
-	while layout.lifted.subs.has(room) and steps < 16:
-		var space: StringName = layout.space_of(room)
-		var shown: Vector2i = shown_storeys(layout, space, body)
-		var storey: int = layout.lifted.subs[room]
-		if storey < shown.x or storey > shown.y:
-			return false
-		room = str(layout.front_way(space).get("room", ""))
-		steps += 1
-	return true
-
 const TOWN_GROUND: Array[String] = ["CITY", "ROAD"]
 const OVER_TOWN_CELLS: float = 2.0
 
@@ -131,9 +79,24 @@ static func street(catalogue: MapCatalogue, layout: MapLayout, id: String) -> bo
 			return true
 	return false
 
+static func records(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) -> Dictionary:
+	var found: Dictionary = {}
+	for frame: StringName in layout.frames.cells:
+		if frame == MapLayout.WORLD:
+			continue
+		var storeys: Dictionary = {}
+		for storey: int in range(StoreyRead.lowest_storey(layout, frame), StoreyRead.highest_storey(layout, frame) + 1):
+			var base: int = town_base(catalogue, overlay, layout, frame, storey)
+			var banks: Array = bank_rooms(catalogue, overlay, layout, frame, storey).keys()
+			if base != storey or not banks.is_empty():
+				storeys[str(storey)] = {"b": base, "k": banks}
+		if not storeys.is_empty():
+			found[str(frame)] = storeys
+	return found
+
 static func town_base(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, frame: StringName, storey: int) -> int:
-	if below_shown(layout, frame):
-		return mini(storey, lowest_storey(layout, frame))
+	if StoreyRead.below_shown(layout, frame):
+		return mini(storey, StoreyRead.lowest_storey(layout, frame))
 	var base: int = storey
 	var steps: int = 0
 	while steps < 16 and over_town(catalogue, overlay, layout, frame, base):
@@ -145,7 +108,7 @@ const BANK_TOUCH: float = 0.5
 
 static func bank_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, frame: StringName, storey: int) -> Dictionary[String, bool]:
 	var found: Dictionary[String, bool] = {}
-	if frame == MapLayout.WORLD or below_shown(layout, frame):
+	if frame == MapLayout.WORLD or StoreyRead.below_shown(layout, frame):
 		return found
 	var water: Array[String] = Vocab.terrain("water")
 	var index: Dictionary = layout.index_of(frame)
@@ -174,104 +137,6 @@ static func banks_of(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLa
 		if RoomSky.sky_of(catalogue, overlay, other, layout) == RoomSky.OPEN:
 			found.append(other)
 	return found
-
-const BELOW_SHOWN: String = "shown"
-
-static func below_shown(layout: MapLayout, frame: StringName) -> bool:
-	if frame == MapLayout.WORLD:
-		return false
-	return str((layout.space(frame).get("entry", {}) as Dictionary).get("below", "")) == BELOW_SHOWN
-
-static func open_above(layout: MapLayout, id: String) -> bool:
-	var frame: StringName = layout.frame_of(id)
-	if not below_shown(layout, frame):
-		return false
-	var top: int = highest_storey(layout, frame)
-	for cell: Vector3i in layout.cells_under(id):
-		var falls: int = 0
-		for storey: int in range(cell.z + 1, top + 1):
-			for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-				if not layout.deathtrap(str(other)):
-					return false
-				falls += 1
-		if falls == 0:
-			return false
-	return true
-
-static func highest_storey(layout: MapLayout, frame: StringName) -> int:
-	var highest: int = 0
-	var first: bool = true
-	for cell: Vector3i in layout.index_of(frame):
-		if first or cell.z > highest:
-			highest = cell.z
-			first = false
-	return highest
-
-const SHAFT_HEADROOM: float = 5.0
-const SHAFT_OVERLAP: float = 1.5
-const SHAFT_LEAST: float = 0.75
-
-static func shaft_span(layout: MapLayout, id: String, side: int) -> Vector2:
-	var frame: StringName = layout.frame_of(id)
-	if not Storeys.below_shown(layout, frame) or layout.deathtrap(id) or not MapLayout.unit_room(layout, id):
-		return Vector2.ZERO
-	var across: Array = layout.beside(id, side)
-	if across.is_empty():
-		return Vector2.ZERO
-	var top: float = -INF
-	for other: Variant in across:
-		if not layout.deathtrap(str(other)):
-			return Vector2.ZERO
-		top = maxf(top, layout.ground.stand_height(str(other)))
-	top = minf(top + SHAFT_OVERLAP, layout.ground.stand_height(id))
-	var foot: float = shaft_floor(layout, str(across[0]))
-	var cell: Vector3i = layout.cell_of(id)
-	for storey: int in range(cell.z - 1, lowest_storey(layout, frame) - 1, -1):
-		var under: String = ""
-		for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-			if not layout.deathtrap(str(other)):
-				under = str(other)
-				break
-		if not under.is_empty():
-			foot = maxf(foot, layout.ground.stand_height(under) + SHAFT_HEADROOM)
-			break
-	return Vector2(top, foot) if top - foot >= SHAFT_LEAST else Vector2.ZERO
-
-static func fall_across(layout: MapLayout, id: String, other: String) -> bool:
-	if other.is_empty() or not layout.deathtrap(other) or layout.deathtrap(id):
-		return false
-	return below_shown(layout, layout.frame_of(id))
-
-static func shaft_floor(layout: MapLayout, fall: String) -> float:
-	var frame: StringName = layout.frame_of(fall)
-	var lowest: int = lowest_storey(layout, frame)
-	var found: float = INF
-	for cell: Vector3i in layout.cells_under(fall):
-		for storey: int in range(cell.z - 1, lowest - 1, -1):
-			var floor_here: float = INF
-			for other: Variant in layout.rooms_at(frame, Vector3i(cell.x, cell.y, storey)):
-				if not layout.deathtrap(str(other)):
-					floor_here = minf(floor_here, layout.ground.stand_height(str(other)))
-			if floor_here < INF:
-				found = minf(found, floor_here)
-				break
-	if found < INF:
-		return found
-	var index: Dictionary = layout.index_of(frame)
-	for cell: Vector3i in index:
-		for other: Variant in index[cell]:
-			if not layout.deathtrap(str(other)):
-				found = minf(found, layout.ground.stand_height(str(other)))
-	return found if found < INF else 0.0
-
-static func lowest_storey(layout: MapLayout, frame: StringName) -> int:
-	var lowest: int = 0
-	var first: bool = true
-	for cell: Vector3i in layout.index_of(frame):
-		if first or cell.z < lowest:
-			lowest = cell.z
-			first = false
-	return lowest
 
 static func storey_misfit(layout: MapLayout, storey: Array, offset: Vector3i, taken: Dictionary[Vector3i, String],
 		cells: Dictionary[String, Vector3i], joins: Array) -> String:

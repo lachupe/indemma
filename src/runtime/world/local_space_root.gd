@@ -664,7 +664,7 @@ func follow(current: String) -> void:
 		return
 	var layout: MapLayout = catalogue.layout
 	var entrance: int = int(record.get("front_level", 0))
-	var shown: Vector2i = Storeys.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
+	var shown: Vector2i = StoreyRead.shown_storeys(layout, space, current) + Vector2i.ONE * entrance
 	body_room = current if catalogue.rooms.has(current) and layout.space_of(current) == space else ""
 	if shown == levels and _followed:
 		return

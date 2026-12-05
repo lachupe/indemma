@@ -8,7 +8,7 @@ extends WindowHook
 # The Chimney's eighteen rooms stand where Pandora's map stands them in Moria's frame (data/overlays/pandora.json; the
 # user's rule: Pandora's layout and heights), seven groups on nine storeys in a band a few cells wide, with Moria's
 # other rooms crowded round them on every storey. No one straight column of that frame is free on all of them, and
-# the window draws an instance's storeys one at a time (Moria shows nothing below: Storeys.below_shown()). So the shaft
+# the window draws an instance's storeys one at a time (Moria shows nothing below: StoreyRead.below_shown()). So the shaft
 # is drawn for the storey the body is on, each storey with its own point for the tower (ChimneyLevels, a point chosen from
 # that level's words among its free cells; the planks, the stair's remnant and the arch, joined by walking, share
 # one): from any level one shaft is seen, its tower once in its middle, rising out of the depth and up into the dark.

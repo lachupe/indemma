@@ -9,6 +9,7 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/storey_read.gd": "reader: which storeys of a space are drawn with the body, shafts and falls, and the baked town base and bank rooms per frame storey (layout.json storeys)",
     "src/shared/map/room_spots.gd": "maths: spots in a room's frame (keeper, counter, far spot, kept way rects) and the keeper's name words",
     "src/shared/map/road_offsets.gd": "format and maths: a road room's side snapshot and the offsets where its roads leave it, with what is found",
     "src/shared/map/canopy.gd": "vocab: the canopy tiers of a wooded room and their gloom",

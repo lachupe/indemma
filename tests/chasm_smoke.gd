@@ -121,7 +121,7 @@ func run() -> void:
 		await process_frame
 	layout = app.catalogue.layout
 	var frame: StringName = layout.frame_of("60190")
-	check(frame != MapLayout.WORLD and Storeys.below_shown(layout, frame), "The chasm is a space that shows what lies below (%s)" % frame)
+	check(frame != MapLayout.WORLD and StoreyRead.below_shown(layout, frame), "The chasm is a space that shows what lies below (%s)" % frame)
 
 	# The three skies.
 	var roofed: Array[String] = []
@@ -131,9 +131,9 @@ func run() -> void:
 	check(roofed.is_empty(), "The trail's and the floor's rooms are under rock, 60816 and the two floor rooms too: %s" % [roofed])
 
 	# The rules, off the layout.
-	check(Storeys.open_above(layout, "60220") and Storeys.open_above(layout, "60221") and Storeys.open_above(layout, "60842"),
+	check(StoreyRead.open_above(layout, "60220") and StoreyRead.open_above(layout, "60221") and StoreyRead.open_above(layout, "60842"),
 		"The floor rooms and the turn under the void east of the bend stand under the open shaft")
-	check(not Storeys.open_above(layout, "60838") and not Storeys.open_above(layout, "60199") and not Storeys.open_above(layout, "60219"),
+	check(not StoreyRead.open_above(layout, "60838") and not StoreyRead.open_above(layout, "60199") and not StoreyRead.open_above(layout, "60219"),
 		"a room under a turn of the trail, and the top turn under rock, do not")
 	var east: Vector2 = ShaftLiner.span(layout, "60819", 0)
 	var south: Vector2 = ShaftLiner.span(layout, "60816", 1)

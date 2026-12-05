@@ -84,11 +84,11 @@ func real_map(map_path: String) -> void:
 		var window: MapWindow = app.window
 		check(window.active_frame == app.layout.frame_of(place), "At %s the window draws the room's frame" % place)
 		var near_drawn: Array[String] = RectIndex.near(app.layout, place, window.reach_for(place), window.limit).filter(func(id: String) -> bool:
-			return app.catalogue.drawn(id) and Storeys.drawn_with(app.layout, id, place))
+			return app.catalogue.drawn(id) and StoreyRead.drawn_with(app.layout, id, place))
 		check(window.desired == near_drawn, "At %s the window holds its frame's rooms near it" % place)
 		if window.active_frame != MapLayout.WORLD:
 			var whole: Array[String] = RectIndex.near(app.layout, place, 64, 100000).filter(func(id: String) -> bool:
-				return app.catalogue.drawn(id) and Storeys.drawn_with(app.layout, id, place))
+				return app.catalogue.drawn(id) and StoreyRead.drawn_with(app.layout, id, place))
 			var held: Array[String] = window.desired.duplicate()
 			held.sort()
 			whole.sort()

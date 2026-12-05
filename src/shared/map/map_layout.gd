@@ -47,6 +47,7 @@ const BUILT_OR_DUG: Array[String] = ["CITY", "INDOORS", "TUNNEL", "CAVERN", "UND
 var ground: GroundHeight
 var grounds: Dictionary = {}
 var space_grounds: Dictionary = {}
+var storeys: Dictionary = {}
 var edge_ways: RefCounted = null
 var surface_version: int = 0
 var elevation_groups: Array[Dictionary] = []

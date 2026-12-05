@@ -366,7 +366,7 @@ func plan_ahead() -> void:
 				_entry_views.clear()
 			_entry_views[view_key] = window.window_rooms(id, cells * Grid.SIZE)
 		for room: String in _entry_views[view_key]:
-			if window.catalogue.drawn(room) and Storeys.drawn_with(layout, room, id):
+			if window.catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id):
 				_entry_rooms[room] = id
 	var seen: Dictionary[String, bool] = {}
 	for id: String in _line:

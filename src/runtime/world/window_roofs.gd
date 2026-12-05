@@ -143,8 +143,8 @@ func walked_over(key: String, cluster: Dictionary, level: int) -> bool:
 ## (MapBuildings.on_level(), MAPEDIT.33).
 func top_storey() -> int:
 	if window.view_regime() == ViewRegime.EYES and window.catalogue != null and window.catalogue.rooms.has(window.current) \
-			and Storeys.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
-		return maxi(window.horizon.level, Storeys.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
+			and StoreyRead.below_shown(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)):
+		return maxi(window.horizon.level, StoreyRead.highest_storey(window.catalogue.layout, window.catalogue.layout.frame_of(window.current)))
 	return window.horizon.level
 
 ## The level a building's lid stands on: the body's (the distant map's level), as a building is cut open at the storey

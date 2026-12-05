@@ -339,7 +339,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	var height: float = absf(RoomFaces.face_gap(step, rise, grounds))
 	var land: bool = str(step.get("room", "")).is_empty()
 	var over_fall: bool = not cliffed and not land and view._catalogue != null and not view.id.is_empty() \
-		and Storeys.fall_across(view._catalogue.layout, view.id, str(step["room"]))
+		and StoreyRead.fall_across(view._catalogue.layout, view.id, str(step["room"]))
 	var look: String = RoomFaces.face_look(step, height)
 	if look.is_empty():
 		look = "crag"
@@ -631,7 +631,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 		var c: int = 0 if end == 0 else columns.size() - 1
 		if (runs_on[end] > 0.5 and (spreads.is_empty() or cliffed)) or gaps[c] < FACE_END_RIB or meets[end] > 0.5:
 			continue
-		if view._catalogue != null and Storeys.below_shown(view._catalogue.layout, view._catalogue.layout.frame_of(view.id)):
+		if view._catalogue != null and StoreyRead.below_shown(view._catalogue.layout, view._catalogue.layout.frame_of(view.id)):
 			continue
 		var here: Vector3 = points[c if run > 0.0 else 16 - c]
 		var made: int = build_rib(view, tool, side, step, rise, here, rims[c], looks[c], gone, "%s:end:%d" % [key, end], true, not spreads.is_empty() and not cliffed, FACE_END_RIB,

@@ -546,10 +546,10 @@ static func empty() -> Dictionary:
 ##              space drawn as a frame stand level on their storeys whatever it says (docs/current/map-knowledge.md,
 ##              "The Pandora map")
 ##   below      "shown": with the body in the space, its storeys under the body's are drawn too, down to its lowest
-##              (BELOW, Storeys.below_shown()): a shaft seen down its void. The storeys over the body's stay undrawn.
+##              (BELOW, StoreyRead.below_shown()): a shaft seen down its void. The storeys over the body's stay undrawn.
 ##              Unsaid or "hidden", one storey at a time, as everywhere else. "seen", for a miniature only: its storeys
 ##              under the entrance's are drawn from the entrance's storey and outside it too, and the floor of an
-##              entrance-storey room over them is see-through (Storeys.seen_below()): a wreck seen through the sea
+##              entrance-storey room over them is see-through (StoreyRead.seen_below()): a wreck seen through the sea
 ##   layout     which rooms its local layout, its box and so its fit count (LAYOUTS, LayoutPlacement.counted_rooms()):
 ##              "held", the rooms it holds, which is also what unsaid means; "named", every room it names, those a
 ##              smaller space took from it too, so that the rooms it still holds stand where they stood before that
@@ -631,11 +631,11 @@ const SPACE_KINDS: Array[String] = ["dark tower", "tower", "gate", "keep", "temp
 	"house", "stair", "shaft", "door", "path", "town", "village", "wreck"]
 ## What a space's `floor` may say (SpaceFloor.CAVE, SpaceFloor.ROOMS).
 const FLOORS: Array[String] = ["cave", "rooms"]
-## What a space's `below` may say (Storeys.below_shown()). "shown": while the body is in the space, its storeys under
+## What a space's `below` may say (StoreyRead.below_shown()). "shown": while the body is in the space, its storeys under
 ## the body's are drawn with it, down to its lowest, so that a shaft is seen down its void; "hidden", a storey alone
 ## (or with its town under it), which is also what unsaid means and is there so that a layer can take back a "shown"
 ## said under it; "seen", a miniature's storeys under its entrance's drawn with it, seen through a see-through floor
-## (Storeys.seen_below()).
+## (StoreyRead.seen_below()).
 const BELOW: Array[String] = ["shown", "hidden", "seen"]
 ## What a space's `layout` may say (LayoutPlacement.counted_rooms()).
 const LAYOUT_NAMED: String = "named"

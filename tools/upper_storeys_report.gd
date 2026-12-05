@@ -66,7 +66,7 @@ func run() -> void:
 		var town: String = "the world" if frame == MapLayout.WORLD else "%s (%s)" % [str(layout.space(frame).get("name", "")), frame]
 		var held: Dictionary[String, bool] = {}
 		for room: String in window.window_rooms(id, window.reach_for(id) * Grid.SIZE):
-			if catalogue.drawn(room) and Storeys.drawn_with(layout, room, id):
+			if catalogue.drawn(room) and StoreyRead.drawn_with(layout, room, id):
 				held[room] = true
 		var with_town: bool = false
 		for street: String in under:
