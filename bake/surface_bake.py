@@ -547,8 +547,12 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     laps.lap("rivers")
     # The water (render step R4, the user's rule of 2026-10-18): flat reaches, their beds and banks, the steps between them (bake/water_bake.py).
     t = time.time()
-    from bake import water_bake
+    from bake import water_bake, water_pieces
+    # FEAT.517 water: its windows and reach records as pieces of the store's step "water" (its own transaction), when the surface keeps pieces
+    wpieces = water_pieces.water_pieces(C, pieces.d.store) if pieces is not None else None
     water = water_bake.water_reaches(C, h, say)
+    if wpieces is not None:
+        water["change_log"] = water_pieces.put_water_pieces(C, wpieces, water["records"], water["windows"], say)
     C.water_label = water.get("label")
     timing["water"] = round(time.time() - t, 1)
     laps.lap("water")

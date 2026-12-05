@@ -274,7 +274,7 @@ def put_water_pieces(C, d, records, windows, say):
     """The windows solved this time and the reach records put as pieces, the pieces no longer there removed, in one transaction. `records`
     {key: record} of this run, `windows` the window keys of this run. Returns the change log's lines (change_lines())."""
     from bake.store import canon
-    for key, data in sorted((C.solved_water or {}).items()):
+    for key, data in sorted((getattr(C, "solved_water", None) or {}).items()):
         d.put(KIND_WINDOW, key, data)
     for key in sorted(set(C.kept_water or {}) - set(windows)):
         d.remove(KIND_WINDOW, key)
@@ -288,7 +288,7 @@ def put_water_pieces(C, d, records, windows, say):
     counts = d.done()
     d.close()
     say("  water: %d of %d windows solved; store %d changed, %d same, %d removed; %d reach records changed" % (
-        len(C.solved_water or {}), len(windows), counts["changed"], counts["same"], counts["removed"], len(lines)))
+        len(getattr(C, "solved_water", None) or {}), len(windows), counts["changed"], counts["same"], counts["removed"], len(lines)))
     C.kept_water, C.solved_water, C.kept_reaches = None, None, None
     return lines
 

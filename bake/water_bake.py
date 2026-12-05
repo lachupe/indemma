@@ -1260,7 +1260,8 @@ def water_reaches(C, h, say=print):
     P = plan(C, h, say)
     rooms, reaches, reach_of, seeds, bodies, docks = P["rooms"], P["reaches"], P["reach_of"], P["seeds"], P["bodies"], P["docks"]
     if not reaches:
-        return {"runs": np.zeros((0, 4), np.int32), "document": {"schema": 1, "reaches": [], "steps": [], "rooms": {}}}
+        C.solved_water = {} if getattr(C, "kept_water", None) is not None else None
+        return {"runs": np.zeros((0, 4), np.int32), "document": {"schema": 1, "reaches": [], "steps": [], "rooms": {}}, "records": {}, "windows": []}
     levels = np.array([r["level"] for r in reaches], np.float32)
     kinds = [r["kind"] for r in reaches]
     # the marshes' water shares from their words (FEAT.93)
