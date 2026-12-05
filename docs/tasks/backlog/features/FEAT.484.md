@@ -89,3 +89,65 @@ Implemented: none
 Validation: none
 Next action: build; check the live Comm.Channel.List for MUME's channel names first
 Blockers / unverified: MUME's live channel names beyond tells, questions, songs, tales
+
+## Finding: how emotes are marked (2026-12-05)
+
+Answer: MUME does mark them. In XML mode the `emote` command's output arrives in an `<emote>` element, and a social in a
+`<social>` element. GMCP has no emote channel as far as its page says. The user's doubt ("I am not sure emote command has
+any designation in xml or gmcp") is settled for XML, open for GMCP.
+
+1. XML. MUME's XML help page lists, under communication: `social` ("a social message"), `emote` ("the `emote` command"),
+   `narrate`, `pray`, `say`, `shout`, `song`, `tell`, `yell` (https://mume.org/help/xml, fetched 2026-12-05; the page
+   gives no more than that one line per tag). MMapper's tag vocabulary has both: EMOTE wire `emote` and SOCIAL wire
+   `social`, category communication (MMapper src/frontend/protocol_vocab.json:1290-1298). MMapper's parser reads only
+   SOCIAL (src/parser/mumexmlparser.cpp:563-567: "The socials and emotes of others, which MUME marks"), and turns
+   it into MMapper.Room.Social; it passes `<emote>` on as a generic element. Indemma's XmlStream already routes `emote`
+   with the other speech tags to `speech_heard` (src/runtime/session/xml_stream.gd:29) and the spec lists `<emote>` in
+   the covered-line table (docs/specs/mmapper_frontend_protocol_spec.md:4428, :4597).
+   UNCONFIRMED: no raw capture with `<emote>` exists in mume3d-knowledge (grep for the literal `<emote`, 2026-12-05: no
+   hit), so the exact wrapping is unseen: whether the element holds the whole line, includes the player's own emote
+   (its echo), and whether a wrapped long emote is covered on each line (a tell is, spec :4428). One capture settles it:
+   `emote tests a mark` in a quiet room, and one from a second character or a friend, with the raw stream.
+
+2. GMCP. Comm.Channel.Text {channel, talker ("you" when sent), destination (sent only), talker-type (npc, ally,
+   neutral, enemy; optional), text (may hold ANSI)}; Comm.Channel.List {name, caption, command}, Comm.Channel.Enable
+   (client sends a channel name, example "tales") (https://mume.org/help/gmcp_comm.channel, fetched 2026-12-05).
+   Names given as examples, not a full list: tells, questions, songs, tales. The page mentions no emote, social or say.
+   The module list on https://mume.org/help/gmcp says only "communication channels". It looks like global and private
+   channels only (the same set `listen` toggles: tales and songs). UNCONFIRMED: whether an emote ever comes as a
+   Comm.Channel.Text; the live Comm.Channel.List is not captured yet (see Next action). Do not rely on GMCP for emotes.
+
+3. Language. `emote` output "is not influenced by the comprehension level of the language that is being used"
+   (https://mume.org/help/emote, fetched 2026-12-05), which is why players emote speech. Said that way, the text is
+   delivered in `<emote>`, not `<say>`. So an emote that is a disguised say ("X says : ...", the community's `sa` alias,
+   data/ui/group_calls.json:7,13-15, heard by everyone in the room, enemies included) is correctly an emote by tag;
+   the reader can show it as such, and could give it a "speech" look when the body matches `says`, but the tag is the
+   truth.
+
+4. Socials versus free emotes. Different tags: `<social>` for the canned ones (smile, nod, raise), `<emote>` for the free
+   `emote`/`,` command (https://mume.org/help/xml; https://mume.org/help/emote: free text vs "a collection of canned
+   emotes"). Indemma reads socials by the `<social>` tag through MMapper (MMapper.Room.Social, social_feed.gd:1-8).
+   UNCONFIRMED: whether MUME wraps the actor's own social in `<social>` too, and whether a social with a target the
+   player sees ("X smiles at you") is `<social>` as well (MMapper's reader assumes so; spec :1338-1343).
+
+5. If a line were ever unmarked (fallbacks, none needed on current evidence):
+   - the player's own `emote` command echo: reliable only for the player's own emotes (the typed command is known);
+     says nothing of others; low value.
+   - a line starting with a visible character's name or "Someone"/"An Orc": unreliable, it catches room text, mob
+     actions ("The cityguard looks at you."), combat and every social; never use it to decide a channel.
+   - MUME colour settings: no emote-specific colour option is documented on the pages read; UNCONFIRMED and a
+     per-player setting, so not usable.
+   - position in room output: unreliable; emotes interleave with anything.
+   So the tag is the only sound signal; where it is missing, treat the line as plain game text.
+
+## Recommendation for the reader's design
+
+- Channel from the XML tag (`emote`, `social`, `say`, ...) as the ticket already plans; Comm.Channel.Text only adds the
+  talker and type for tells/tales/songs/questions. Do not look for emotes in GMCP.
+- "Room" chip = say + emote + social (as planned); give emote a sub-flag so a player can show "Say" without the
+  mute-language emotes, or see the emotes only. A line from an `emote` that begins "<Name> says" can carry a speech
+  icon without changing its channel.
+- Speaker for an emote or social: the first word(s) up to the verb is not reliable; use the visible-figure name the
+  line starts with only for the speaker click, and accept misses (an NPC article, "Someone").
+- Before building, take the one raw capture named in point 1 (own emote, someone else's emote, a long wrapped emote, a
+  social, a say) and put it in this ticket; until then the smoke's synthetic `<emote>` text is an assumption.
