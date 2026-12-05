@@ -1,4 +1,4 @@
-# tier: fast
+# tier: map
 extends "res://tests/test_support.gd"
 
 # SideDraw draws what the bake placed (borders design 2026-11-03 sections 7-10, slice P1.6, FEAT.67). Rules, not map state:
