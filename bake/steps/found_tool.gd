@@ -109,6 +109,8 @@ const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
 
+## The found file the tool reads and writes. Its keys are bound as a load reads it (FIX.941): OverlayIO.key_source(found_path),
+## the shipped found.json SHIPPED, a test's own found file OWN; every binding of the tool's keys asks it.
 var found_path: String = FoundLayer.PATH
 var spaces_path: String = MapOverlay.SPACES
 var layer_paths: Array[String] = []
@@ -272,14 +274,9 @@ func written_layers() -> Dictionary:
 		result[path.get_file()] = layer
 	return result
 
-## Where the found file's keys are of (FIX.941, RoomKey.Source): as a load would read `found_path` (OverlayIO.key_source()),
-## the shipped found.json SHIPPED, a test's own found file OWN; every binding of the tool's keys takes it.
-func key_source() -> RoomKey.Source:
-	return OverlayIO.key_source(found_path)
-
 ## A space's id as a file writes it, from any form a file or the rules have it in.
 func portable_id(id: String) -> String:
-	return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue, key_source()), catalogue)
+	return OverlayKeys.portable_space_id(SpaceIds.bound_space_id(id, catalogue, OverlayIO.key_source(found_path)), catalogue)
 
 func key(id: String) -> String:
 	return OverlayKeys.stable_key(catalogue, id)
@@ -476,7 +473,7 @@ func carry_numbers(spaces: Dictionary, stored: Dictionary, layers: Dictionary) -
 		else:
 			highest += 1
 			spaces[id]["number"] = highest
-		numbers[StringName(SpaceIds.bound_space_id(str(id), catalogue, key_source()))] = int(spaces[id]["number"])
+		numbers[StringName(SpaceIds.bound_space_id(str(id), catalogue, OverlayIO.key_source(found_path)))] = int(spaces[id]["number"])
 
 ## The name a new find's id is minted from again where its own is taken (SpaceIds.mint()): the rules' (SpaceRules
 ## .emit() makes one up where they find none).
@@ -725,11 +722,11 @@ func land_search(next: Dictionary) -> LayoutPipeline.LayoutResult:
 ## placements searched (`search`) or read from `answers`, a found_land file as FoundLayer.land_file() makes it (the `land` check).
 func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionary = {}) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
-	OverlayKeys.bind_found(found, catalogue, null, key_source())
+	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var kept: Dictionary = overlay.found
 	var kept_land: Dictionary = overlay.found_land
 	overlay.found = found
-	overlay.found_land = FoundLayer.bound_land(answers, catalogue, key_source()) if not answers.is_empty() else {}
+	overlay.found_land = FoundLayer.bound_land(answers, catalogue, OverlayIO.key_source(found_path)) if not answers.is_empty() else {}
 	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, land, search)
 	overlay.found = kept
 	overlay.found_land = kept_land
@@ -743,10 +740,10 @@ func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionar
 ## SpaceRulesLoad.derive() adopting its ids) does: the reference stood otherwise than the stored form in every such place,
 ## and the answers the file kept for them were not the load's. One matching, this run's, for the file and the reference.
 func matched_rules(matched: Dictionary) -> SpaceRules:
-	var rename: Callable = FoundLayer.renamer(matched, portable_id, func(id: String) -> String: return SpaceIds.bound_space_id(id, catalogue, key_source()))
+	var rename: Callable = FoundLayer.renamer(matched, portable_id, func(id: String) -> String: return SpaceIds.bound_space_id(id, catalogue, OverlayIO.key_source(found_path)))
 	var families: Dictionary = {}
 	for id: Variant in matched.get("families", {}):
-		families[SpaceIds.bound_space_id(str(id), catalogue, key_source())] = matched["families"][id]
+		families[SpaceIds.bound_space_id(str(id), catalogue, OverlayIO.key_source(found_path))] = matched["families"][id]
 	var result := SpaceRules.new(null, null)
 	# Each under the frame the file keeps for it (kept_frames()): the numbers are stored once, for the file and the
 	# reference alike.
@@ -949,13 +946,13 @@ static func moves_census(found: Dictionary) -> Dictionary:
 ## matched id. One line a difference.
 func migration_check(next: Dictionary, matched: Dictionary, today: Dictionary) -> Array[String]:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
-	OverlayKeys.bind_found(found, catalogue, null, key_source())
+	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var back: SpaceRules = SpaceRulesLoad.as_rules(found, catalogue)
 	var differences: Array[String] = []
 	var ids: Dictionary = matched.get("ids", {})
 	var memory: Dictionary = {}
 	for id: StringName in rules.entries:
-		memory[id] = StringName(SpaceIds.bound_space_id(str(ids.get(today[str(id)], today[str(id)])), catalogue, key_source()))
+		memory[id] = StringName(SpaceIds.bound_space_id(str(ids.get(today[str(id)], today[str(id)])), catalogue, OverlayIO.key_source(found_path)))
 	if back.entries.size() != rules.entries.size():
 		differences.append("%d spaces read back, the rules found %d" % [back.entries.size(), rules.entries.size()])
 	for id: StringName in rules.entries:
@@ -1649,7 +1646,7 @@ func layer_change(layer: String, section: String, entry_key: String, was: Varian
 
 ## A room's key as found.json writes it, from any form a layer has it in; "" for a room the map does not have.
 func room_key(written: String) -> String:
-	var bound: String = OverlayKeys.found_room(written, catalogue, key_source())
+	var bound: String = OverlayKeys.found_room(written, catalogue, OverlayIO.key_source(found_path))
 	return key(bound) if catalogue.rooms.has(bound) else ""
 
 static func changes_summary(changes: Array[Dictionary]) -> String:
@@ -1850,7 +1847,7 @@ const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
-	var id: String = OverlayKeys.found_room(room, catalogue, key_source())
+	var id: String = OverlayKeys.found_room(room, catalogue, OverlayIO.key_source(found_path))
 	if not catalogue.rooms.has(id) or not (catalogue.rooms[id] as Dictionary).has("map_position_enu"):
 		return NO_CELL
 	var at: Array = catalogue.rooms[id]["map_position_enu"]

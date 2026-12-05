@@ -1,7 +1,7 @@
 ---
 id: "FIX.941"
 kind: "fix"
-status: "in-progress"
+status: "open"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -44,7 +44,7 @@ Implemented: the rule (ADR 0255 addendum, decided by FIX.915's owner): RoomKey.S
 MapCatalogue.room_of_key(); a SHIPPED `mm:` key binds only on lineage "same" (unchecked and other: unresolved, said), an OWN one
 binds on its map. OverlayIO.key_source(path) says each layer's source (MapOverlay.DEFAULTS are shipped), passed through
 OverlayKeys.bind_rooms/bind_spaces/bind_found/room_binding/found_room, SpaceIds.bound_key/bound_space_id and RoomKey.resolve();
-every reader of a key after the merge takes the default, SHIPPED. The found tool (bake/steps/found_tool.gd key_source()) binds
+every reader of a key after the merge takes the default, SHIPPED. The found tool (bake/steps/found_tool.gd, OverlayIO.key_source(found_path)) binds
 its keys as a load reads its found file. bake/keys.py resolver(own=) mirrors it. Also: OverlayCompiled.unplaced_summary() read the
 pre-FIX.915 count names (fp, local) and crashed on the first compile with unplaced keys; it reads mm and old now.
 Validation: overlay_keys_smoke, found_stale_smoke, found_ids_smoke, rectangles_smoke (with OverlayIO.stack(), no FIX.940

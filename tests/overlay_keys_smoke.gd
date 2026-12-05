@@ -242,7 +242,7 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 		and SpaceIds.bound_key("mm:3", first) == "mm:3" and SpaceIds.bound_key("mm:3", first, RoomKey.Source.OWN) == "3",
 		"A shipped mm: key binds only on a map of its lineage, a map's own file's on it: %s" % [first.unresolved_keys.get("mm:3", "")])
 	var shipped_layer: String = MapOverlay.DEFAULTS[MapOverlay.DEFAULTS.size() - 1]
-	check(OverlayIO.key_source(shipped_layer) == RoomKey.Source.SHIPPED and OverlayIO.key_source("user://own.json") == RoomKey.Source.OWN,
+	check(OverlayIO.key_source(shipped_layer) == RoomKey.Source.SHIPPED and OverlayIO.key_source("user://own-%d.json" % OS.get_process_id()) == RoomKey.Source.OWN,
 		"A load says a layer's source by the shipped stack: %s" % shipped_layer)
 	# And through a load: the shipped hand layer names Blue Mountains rooms `mm:3`, `mm:4`...; on the made-up map none of its
 	# lines lands on a room of it, while the same key in the map's own file does.
