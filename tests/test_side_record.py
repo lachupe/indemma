@@ -68,12 +68,18 @@ class ExitsRule(unittest.TestCase):
             self.assertEqual(row["sides"], start)
 
     def test_not_an_exit(self):
-        """No target, NO_EXIT and NO_MATCH are no exit, a vertical way is none of the four sides."""
-        for exits in ([("north", [], ["UNMAPPED"])], [("north", ["7"], ["NO_EXIT"])], [("north", ["7"], ["NO_MATCH"])],
+        """No target and NO_EXIT are no exit, a vertical way is none of the four sides."""
+        for exits in ([("north", [], ["UNMAPPED"])], [("north", ["7"], ["NO_EXIT"])],
                       [("up", ["7"], [])], [("south", ["7"], [])]):
             row = {"sides": "CCCC"}
             side_record.apply_exits(row, exits)
             self.assertEqual(row["sides"][0], "C", exits)
+
+    def test_a_no_match_exit_is_an_exit(self):
+        """FIX.925: NO_MATCH (MUME's exits line leaves the way out) is a walked exit, as the client draws it."""
+        row = {"sides": "CCCC"}
+        side_record.apply_exits(row, [("north", ["7"], ["NO_MATCH"])])
+        self.assertEqual(row["sides"][0], side_record.OPEN_FROM_CLOSED)
 
     def test_a_hidden_door_is_no_exit(self):
         row = {"sides": "CCCC"}

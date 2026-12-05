@@ -48,6 +48,7 @@ import statistics
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake import exit_rule  # noqa: E402
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
 from bake import map_seed  # noqa: E402
 import vocab_directions as ways  # noqa: E402
@@ -100,7 +101,7 @@ def sel_updown(ctx):
     for i, r in ctx["mm"].items():
         ways = []
         for d in ("u", "d"):
-            if r["exs"].get(d) and "NO_EXIT" not in r["xf"].get(d, set()):
+            if r["exs"].get(d) and exit_rule.is_exit(r["xf"].get(d, set())):
                 flags = sorted(r["xf"].get(d, set()) & {"CLIMB", "DOOR", "FALL", "SPECIAL"})
                 ways.append(("up" if d == "u" else "down") + ("(%s)" % ",".join(flags).lower() if flags else ""))
         if ways:
@@ -193,7 +194,7 @@ def sel_contradiction(ctx):
             if isinstance(row, list) and len(row) >= 4 and row[0] == "blocked" and row[1] in LETTER and row[3] == "stated" \
                     and str(row[2]) in HINT_BLOCKED:
                 d = LETTER[row[1]]
-                if r["exs"].get(d) and not ({"NO_EXIT", "CLIMB", "DOOR"} & r["xf"].get(d, set())):
+                if r["exs"].get(d) and exit_rule.is_exit(r["xf"].get(d, set())) and not ({"CLIMB", "DOOR"} & r["xf"].get(d, set())):
                     out[i].append("reading blocked %s by %s, the map walks it" % (row[1], row[2]))
     ext = ctx.get("z", {})
     for i, rd in ctx["readings"].items():
@@ -259,7 +260,7 @@ def sel_danger(ctx):
     dt = {i for i, r in rmm.items() if "DEATHTRAP" in r["load"]}
     for i, r in mm.items():
         for d, targets in r["exs"].items():
-            if "NO_EXIT" in r["xf"].get(d, set()):
+            if not exit_rule.is_exit(r["xf"].get(d, set())):
                 continue
             if any(t in dt for t in targets):
                 out[i].append("%s leads to a deathtrap" % d)

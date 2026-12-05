@@ -27,6 +27,19 @@ enum Kind {
 	LINEAGE,
 }
 
+## Where a stored key was written, which decides whether an `mm:<MMapper id>` key binds (FIX.941, ADR 0255 addendum): the
+## same text names two rooms on a map not of data/world/map_lineage.json's lineage. MapCatalogue.room_of_key() is the one
+## reader of it; a load says it per layer (OverlayIO.key_source()).
+enum Source {
+	## The shipped data (MapOverlay.DEFAULTS, every other res://data file): its `mm:` keys are of the lineage file's lineage
+	## and bind only on a map checked to be of it (MapCatalogue.lineage_state "same"); on any other ("other", "unchecked":
+	## a test's made-up map) they name nothing, loudly. The default wherever the key's source is not said.
+	SHIPPED,
+	## A file of the loaded map itself (a test's own layers, a user's own file): its `mm:` keys are that map's ids and bind
+	## whatever its lineage.
+	OWN,
+}
+
 ## What a key is for.
 enum Purpose {
 	## Held in memory by the layout and the overlay once read: the game's id where there is one, else the map id.
@@ -86,16 +99,16 @@ static func profile_id(key: String) -> String:
 
 ## The map id `key` names in `catalogue`, or "". `local:` is the profile's (`local:<map id>`) for PROFILE; for PORTABLE and
 ## MEMORY it is the overlay's old `local:<hash>:<id>`, which names nothing now (MapCatalogue.room_of_key() says so).
-## `mm:<map id>` is the overlay's, resolved by the catalogue within its lineage. A bare key is a map id for MEMORY and
-## PORTABLE, and names nothing for PROFILE.
-static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Purpose.PORTABLE) -> String:
+## `mm:<map id>` is the overlay's, resolved by the catalogue as `source` binds it (MapCatalogue.room_of_key()). A bare key
+## is a map id for MEMORY and PORTABLE, and names nothing for PROFILE.
+static func resolve(catalogue: MapCatalogue, key: String, purpose: Purpose = Purpose.PORTABLE, source: Source = Source.SHIPPED) -> String:
 	if catalogue == null:
 		return ""
 	match kind_of(key):
 		Kind.SERVER:
 			return str(catalogue.server_ids.get(key.trim_prefix(SERVER_PREFIX), ""))
 		Kind.LINEAGE:
-			return catalogue.room_of_key(key) if purpose != Purpose.PROFILE else ""
+			return catalogue.room_of_key(key, source) if purpose != Purpose.PROFILE else ""
 		Kind.LOCAL:
 			if purpose == Purpose.PROFILE:
 				var id: String = profile_id(key)

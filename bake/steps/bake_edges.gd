@@ -44,24 +44,18 @@ func run() -> void:
 	times["table"] = (Time.get_ticks_msec() - started) / 1000.0
 	var facts_from: int = Time.get_ticks_msec()
 	Prof.begin("bake.edge_facts")
-	# Each face's kit facts on a closed side (KitFace, FEAT.67 P2.2 S3.3): what bake/side_kits.py lays kit modules from.
 	for record: Dictionary in table["edges"]:
 		LandAsk.begin()
 		KitFace.annotate(laid.catalogue, laid.overlay, record)
 		owner.note_questions(str(record["key"]), LandAsk.end())
 	table["kit_table"] = KitFace.table()
-	# Each local frame's rooms in the frame's own coordinates (FrameGeometry, FEAT.67 P2.2 S3.4 B): what bake/side_frames.py lays their sides from.
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
-	# ... and its lone pools, which the floor draws: no body of the frame's land (MAPEDIT.799).
 	WaterRooms.mark_pools(laid.catalogue, laid.overlay, table["frames"])
 	mark_fronts(laid.catalogue.layout, table["frames"])
-	# The world's rooms drawn off their MMapper cell (FIX.411): where the land's side passes lay their sides.
 	table["world"] = FrameGeometry.world_moved(laid.catalogue)
-	# The rooms drawn as a building model (a hut, a hand's house): the model is their walls, the side bake lays none (side_small.model_rooms()).
-	table["models"] = EdgeTable.building_models(laid.catalogue, laid.overlay)
+	table["houses"] = EdgeTable.house_records(laid.catalogue, laid.overlay)
+	table["models"] = EdgeTable.building_models(table["houses"])
 	table["models_inside"] = EdgeTable.inside_models(laid.catalogue, laid.overlay, table["models"])   # ... and those whose model is their inside (ADR 0093)
-	# Every way through a side, decided once (WaySides, FIX.794 / FIX.793 S3): the windows the side plans of both stages keep open, read from
-	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.
 	var rows: Dictionary = {}
 	for record: Dictionary in table["edges"]:
 		LandAsk.begin()
@@ -116,8 +110,6 @@ func run() -> void:
 			file.close()
 	print(text)
 	times["checks"] = (Time.get_ticks_msec() - checks_from) / 1000.0
-	# The clock of the step's parts (SLICE2-PLAN section 9 (3)): load and layout, the table (sides(), record_of), the facts (KitFace,
-	# FrameGeometry, WaySides), the checks and the write.
 	print("bake_edges: %d edges, %d doors, %d asking the land -> %s (%.1f s; load %.1f, table %.1f, facts %.1f (land_if %.1f), checks %.1f)" % [
 		edges.size(), (table["doors"] as Dictionary).size(), (table["land_if"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0,
 		times["load"], times["table"], times["facts"], times["land_if"], times["checks"]])
@@ -134,7 +126,7 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		if room.is_empty() or not frames.has(str(space)) or not layout.rooms.has(room):
 			continue
 		var direction: String = str(way.get("dir", ""))
-		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
+		var leads: bool = str(way.get("to", "")) in ExitRule.of_room(layout.rooms, room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
 
 static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, overlay: MapOverlay, made: Array[EdgeWay], done: Array) -> bool:

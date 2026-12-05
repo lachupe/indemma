@@ -8,6 +8,7 @@ import math
 
 import numpy as np
 
+from bake import exit_rule
 from bake.common import WATERY
 from bake.ctx import pt_of
 from bake.surface_cuts import SIDE_BEARINGS, SIDE_NAME, SIDE_VEC, make_area
@@ -51,7 +52,7 @@ def open_sides_sets(C, rooms):
         r = rooms.get(rid)
         if r is None:
             continue
-        wanted = list(sides) if sides else [SIDE_NAME[l] for l in "nesw" if not any(d == SIDE_NAME[l] and "NO_EXIT" not in fl for d, _, fl in r["exits"])]
+        wanted = list(sides) if sides else [SIDE_NAME[l] for l in "nesw" if not any(d == SIDE_NAME[l] and exit_rule.is_exit(fl) for d, _, fl in r["exits"])]
         sides_of[rid] = wanted
         for name in wanted:
             for k in SIDE_BEARINGS[name[0]]:

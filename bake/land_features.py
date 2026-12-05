@@ -47,6 +47,7 @@ import json
 import math
 import os
 
+from bake import exit_rule
 from bake import paths as store_paths
 from bake.grid import UNIT
 from bake import face_line  # (the one natural face line: the feet below wander on it, as the stage's strips' do)
@@ -330,7 +331,7 @@ def fit_to_bake(lf, rooms, bridges=None):
     bridges = {str(b) for b in bridges or ()}
     walks = {}
     for k, v in rooms.items():
-        walks[str(k)] = {LETTER[d] for d, ts, fl in v.get("exits") or [] if d in LETTER and ts and "NO_EXIT" not in fl
+        walks[str(k)] = {LETTER[d] for d, ts, fl in v.get("exits") or [] if d in LETTER and ts and exit_rule.is_exit(fl)
                          and "CLIMB" not in fl}
     wanted = set(lf["walls"]) | set(lf["shapes"])
     ids = sorted(str(k) for k in rooms)

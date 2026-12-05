@@ -679,34 +679,18 @@ static func storey_fit(layout: MapLayout, parent: StringName, stairwell: Vector2
 			return scale
 	return 0.0
 
-## Where a way a room's layout places (RoomLayout) stands in the room as it is drawn, in units east and north
-## of the middle of its rectangle: its place's `at`, stretched as a room a hand sized is drawn (size_basis()),
-## as the marker at a stairwell is (LocalSpaceRoot.configure()).
 static func way_spot(layout: MapLayout, id: String, place: Dictionary) -> Vector2:
 	var at: Array = place.get("at", [0.0, 0.0])
 	var dims: Vector2 = layout.dims_of(id)
 	return Vector2(float(at[0]) * dims.x, float(at[1]) * dims.y)
 
-## How far the way back out of a space's entrance stands from the middle of the entrance's cell, in units of
-## the space's own frame, east and north (way_spot()): what place_vertical() stands over or under the front room's
-## way. The way is kept inside the entrance's rectangle, where a way stands, so that nothing carries the storey
-## off the cells its fit found for it; with no way back, the rectangle's middle.
 static func entrance_reach(layout: MapLayout, entrance: String, place: Dictionary) -> Vector2:
 	var cell: Vector3i = layout.cell_of(entrance)
 	var middle: Vector2 = (layout.centre_of(entrance) - Vector2(cell.x, cell.y)) * Grid.SIZE
 	if place.is_empty():
 		return middle
-	var half: float = Grid.SIZE * 0.5
-	var at: Array = place.get("at", [0.0, 0.0])
-	return middle + way_spot(layout, entrance, {"at": [clampf(float(at[0]), -half, half), clampf(float(at[1]), -half, half)]})
+	return middle + way_spot(layout, entrance, place)
 
-## Where the two ends of the way into a space entered by a way up or down stand in their rooms, as the rooms
-## are built and the marker at the stairwell stands (RoomLayout.resolve()): {"outside": the place for
-## the way in the room it is taken from, "inside": the place for the way back in the room it leads to, where that leads back}; {} for any other
-## space. RoomLayout reads `layout`, the catalogue's where null; on the main thread, or on the loader's or the relayout's
-## thread as prepare_vertical() says. `cache` is RoomLayout.placed_ways()' for one pass over many spaces (seat_vertical()): a
-## room asked twice in the pass -- the room below a linked pair, placed for the front room's way down and asked again as
-## an entrance -- is placed once. The caller drops it after the pass, before anything it read can change.
 static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary, cache: Dictionary = {},
 		layout: MapLayout = null) -> Dictionary:
 	var front: Dictionary = (layout if layout != null else catalogue.layout).front_way(record["id"])
@@ -718,7 +702,7 @@ static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: 
 	var asked: Array[String] = [way]
 	var result: Dictionary = {"outside": RoomLayout.resolve(catalogue, overlay, front_room, asked, cache, layout).get("exit:" + way, {})}
 	var back: String = "down" if way == "up" else "up"
-	if catalogue.rooms.has(entrance) and front_room in catalogue.targets(entrance, back):
+	if catalogue.rooms.has(entrance) and front_room in ExitRule.of_room(catalogue.rooms, entrance, back):
 		var returning: Array[String] = [back]
 		result["inside"] = RoomLayout.resolve(catalogue, overlay, entrance, returning, cache, layout).get("exit:" + back, {})
 	return result

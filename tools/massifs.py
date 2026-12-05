@@ -31,6 +31,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, os.path.dirname(HERE))
+from bake import exit_rule  # noqa: E402
 from bake.noise import smoothstep  # noqa: E402  (3.0 - 2.0 t there, 3 - 2 t here: the same floats)
 from bake import face_line, land_codecs  # noqa: E402
 from bake.grid import FINE, UNIT, east_cells, north_cells  # noqa: E402
@@ -171,7 +172,7 @@ def walked(info, a, b):
     that touch is no walk: a step in the land, a cut face with one stair in the lower room (FEAT.74)."""
     for x, y in ((a, b), (b, a)):
         for d, ts, fl in info.get(x, {}).get("exits", []):
-            if y not in ts or "NO_EXIT" in fl or "CLIMB" in fl:
+            if y not in ts or not exit_rule.is_exit(fl) or "CLIMB" in fl:
                 continue
             if d in COMPASS:
                 return True

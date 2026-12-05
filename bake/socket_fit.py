@@ -45,6 +45,7 @@ from __future__ import annotations
 
 import math
 
+from bake import exit_rule
 from bake import bed_outline
 from bake import surface_plates
 from bake import grid
@@ -111,7 +112,7 @@ def way_bearings(s, rooms, centre):
     if members:
         for i in sorted(members, key=int):
             for direction, targets, flags in rooms[i]["exits"]:
-                if direction in BEARING and "NO_EXIT" not in flags:
+                if direction in BEARING and exit_rule.is_exit(flags):
                     out += [(BEARING[direction], t, stays_wall(hidden, i, direction)) for t in targets if t not in s["rooms"]]
         return out
     for i in sorted(s["rooms"], key=int):
@@ -146,7 +147,7 @@ def table(s, rooms):
     named = {}              # way (frozenset of its two rooms) -> keys naming it
     for entry in s.get("exits") or ():
         room, direction, key = str(entry["room"]), entry["direction"], entry["key"]
-        found = next((targets for d, targets, flags in rooms.get(room, {}).get("exits", ()) if d == direction and "NO_EXIT" not in flags), None)
+        found = next((targets for d, targets, flags in rooms.get(room, {}).get("exits", ()) if d == direction and exit_rule.is_exit(flags)), None)
         if found is None:
             out.append(fault("R8", room, "%s is not an exit of the map" % key))
             continue
@@ -160,7 +161,7 @@ def table(s, rooms):
     for i, r in rooms.items():
         for direction, targets, flags in r["exits"]:
             for t in targets:
-                if "NO_EXIT" not in flags and (i in members) != (t in members):
+                if exit_rule.is_exit(flags) and (i in members) != (t in members):
                     crossing.add(frozenset((i, str(t))))
     for way in sorted(crossing - set(named), key=lambda w: sorted(w, key=int)):
         a, b = sorted(way, key=int)
@@ -419,7 +420,7 @@ def set_in_plan(s, rooms, centre, rivers=(), sockets=()):
         taken |= covered_cells(w, so, w + ww, so + hh)
         cell = (int(round(r["cx"])), int(round(r["cy"])))
         for direction, targets, flags in r["exits"]:
-            if direction not in STEP_OF or not targets or "NO_EXIT" in flags:
+            if direction not in STEP_OF or not targets or not exit_rule.is_exit(flags):
                 continue
             ex, ey = STEP_OF[direction]
             into = (cell[0] + ex, cell[1] + ey)

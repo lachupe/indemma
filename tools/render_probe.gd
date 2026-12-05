@@ -297,7 +297,7 @@ func walk_phase(name: String, steps: int, gap: float, avoid: Array = []) -> void
 		for direction: String in DIRECTIONS:
 			if direction in avoid:
 				continue
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 					continue
 				var score: int = int(visits.get(target, 0)) * 10 + (0 if direction == heading else 1) + (2 if direction in ["up", "down"] else 0)

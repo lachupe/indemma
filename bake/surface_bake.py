@@ -300,7 +300,7 @@ def lip_memo(pieces, reach):
     def memo(lines, build):
         by_id = {ln["id"]: ln for ln in lines}
         if len(by_id) != len(lines):
-            return build(lines)                  # (two lines of one id: no key to keep them by)
+            return build(lines)
         return by_piece(pieces, constraint_pieces.LIP, list(by_id), lambda k: reach.lip_stamp(by_id[k], reach.C.plate_by_id),
                         lambda keys: build([by_id[k] for k in keys]), reach)
     return memo
@@ -310,15 +310,14 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     """Everything vector: plates, corridors, cuts, areas, summits, rivers; indexed by tile. Fills the context. `caller` (surface, land_features,
     room_planes, paint_stage): names the call in its one clock line (FEAT.223 J0: the stage runs this four times); None (a tile's window): no line."""
     timing = {}
-    laps = CpuLaps()                # the parts' CPU (their cores in the clock line; FEAT.223 measure)
+    laps = CpuLaps()
     t = began = time.time()
     C = ctx.fork_context()
     C.install({})                           # (a build starts from nothing: no state of an earlier build or pass is carried into this one)
     setup_context(C, inputs)
     rooms, traps, bridges = make_rooms(inputs)
     C.rooms, C.traps, C.bridges = rooms, traps, bridges
-    C.beds = {}                             # FEAT.349: the AWAY gems' own beds, pseudo rooms beside the bridges (socket_bed.lay(), bed_room())
-    # FEAT.349: a side named in a fitting gem's exit table is the gem's way in, no portal's: out of the portal sides before the plates read them
+    C.beds = {}
     C.gem_sides = set(socket_bed.entered_sides(inputs.get("sockets") or [], rooms, [rv["points"] for rv in inputs.get("rivers") or []]))
     for side in C.gem_sides:
         C.portal_sides.pop(side, None)
@@ -326,42 +325,34 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     C.all_index = RectIndex({**rooms, **traps, **bridges})
     covers = [block_of(inputs["info"][i]) for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
     C.covers = covers
-    # the floor of each cover's room (a deathtrap's own floor means nothing: none): the fin clamp never digs under the floors of a point's rooms
     C.cover_floor = [float(inputs["info"][i]["floor"]) if i in rooms else -np.inf
                      for i in list(rooms) + list(traps) if i in inputs["info"] and inputs["info"][i].get("core")]
     filled, n_unknown = fill_coarse(C, inputs, covers, pieces)
     C.up_land = Upsampler(C.box, filled, C.texels)
     C.up_water = Upsampler(C.box, inputs["water"].astype(np.float32), C.texels)
-    # the mountains' field (bake/mountain.py), made by the fine stage; None for inputs made before it (the old crests)
     from bake.mountain import MountainField
     C.mountain = MountainField.from_state(inputs.get("mountain"))
     C.bearings, C.open_side_letters, sides_of = open_sides_sets(C, rooms)
     C.open_water = C.bearings
-    # (the water stage runs its water across these sides and raises no bank there: bake/open_sides.py)
     C.open_sides_of = sides_of
     C.Tcell = t_cells(C, rooms)
     timing["context"] = round(time.time() - t, 1)
     laps.lap("context")
     say("  surface: %d rooms, %d deathtraps, %d bridges; %d texels filled under the old blocks (%.1fs)" % (len(rooms), len(traps), len(bridges), n_unknown, timing["context"]))
-    # plates
     t = time.time()
     ids = sorted(rooms, key=int)
     reach = constraint_pieces.Reach(C, surface_pieces.code_of("bake.surface_bake")) if pieces is not None else None
     plates_list = by_piece(pieces, constraint_pieces.PLATE, ids, lambda i: reach.plate_stamp(rooms[i]), lambda keys: pmap(_plate_chunk, keys, workers), reach)
     plate_by_id = dict(zip(ids, plates_list))
     C.plate_by_id = plate_by_id
-    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)        # (water_held: every room a hand states, fine_stage)
-    # FEAT.287: the special places' beds (gems_hand.json, surface_io.surface_stage() resolves them), after the terraces, before the corridors
-    # (the fit check's geometry first, bake/socket_fit.py pre(): a gem that fails it lays no bed)
+    C.terraces = miniature_terraces(rooms, plate_by_id, C.water_held)
     socket_undo = {}
     C.sockets = socket_bed.lay(rooms, plate_by_id, inputs.get("sockets") or [], [rv["points"] for rv in inputs.get("rivers") or []], socket_undo,
                                C.beds, pt_of)
-    # FIX.668: a house model's pad, the land levelled under its drawn footprint in the land's own surface (bake/house_pads.py)
-    C.house_pads = house_pads.lay(rooms, plate_by_id, {i: m["house_model"] for i, m in inputs["map"].items() if m.get("house_model")})
+    C.house_pads = house_pads.lay(rooms, plate_by_id, inputs.get("houses") or (),
+                                  {i for i, m in inputs["map"].items() if m.get("house_model")})
     timing["plates"] = round(time.time() - t, 1)
     laps.lap("plates")
-    # the gorges under the bridges first (the canyon bodies with no members, bake/canyon_gorge.py: the bridge plates leave them free,
-    # the water runs on their bed, the planes draw their walls), then the bridge plates
     t = time.time()
     C.gorges, g_report = canyon_gorge.place_all(C, bridges, inputs.get("canyon_gorges"))
     g_areas = [canyon_gorge.bed_area(g) for _, g in sorted(C.gorges.items(), key=lambda kv: int(kv[0]))]
@@ -370,14 +361,11 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     w_areas, w_report = open_water_areas(rooms, plate_by_id, sides_of, C.sea_water, C.sea_level)
     timing["features"] = round(time.time() - t, 1)
     laps.lap("features")
-    # corridors
     t = time.time()
     pairs = walked_pairs(rooms, {**bridges, **C.beds})
-    # the hand's walks (land_hand.json `walks`): a named way walked softer than its rooms' class (bake/hand.py walk_grades())
     from bake.hand import read_land_extras, walk_grades
     from bake.surface_corridors import apply_walks
     apply_walks(pairs, walk_grades(read_land_extras()["walks"]))
-    # FEAT.349: each way into an AWAY gem's bed ends at its door point on the bed's edge (socket_bed.approaches(); corridor() `ends`, points)
     for row in C.sockets:
         for w in row.get("approaches") or () if row.get("laid") else ():
             key = tuple(sorted((row["bed"], w["room"]), key=int))
@@ -387,11 +375,9 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     info_of = dict(items)
     recs = [r for r in by_piece(pieces, constraint_pieces.CORRIDOR, [k for k, _ in items], lambda k: reach.corridor_stamp(k, info_of[k], C.plate_by_id),
                                 lambda keys: pmap(_corridor_chunk, [(k, info_of[k]) for k in keys], workers), reach) if r is not None]
-    # FEAT.287 R6: a socket's way in too steep for its walk gets a stair on it (bake/socket_fit.py stairs()); one no stair fits fails the gem
     recs = socket_fit.stairs(C.sockets, pairs, recs, lambda key, info: corridor(key, info, C.plate_by_id, None))
-    # a gem that failed there keeps the place's old drawing (socket_fit.FAILED_KEEPS_OLD): its bed out again, its rooms' corridors laid again
     back = socket_bed.unlay(C.sockets, rooms, plate_by_id, socket_undo, C.beds, pairs)
-    recs = [r for r in recs if (r["a"], r["b"]) in pairs]           # (an AWAY gem's bed taken out: its pairs went with it)
+    recs = [r for r in recs if (r["a"], r["b"]) in pairs]
     if back:
         again = {}
         for key, info in pairs.items():
@@ -403,13 +389,11 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
         say("  " + socket_fit.line(row))
     timing["corridors"] = round(time.time() - t, 1)
     laps.lap("corridors")
-    # cuts
     t = time.time()
     side_cuts = by_piece(pieces, constraint_pieces.CUTS, ids, lambda i: reach.cuts_stamp(rooms[i], C.plate_by_id), lambda keys: pmap(_cut_chunk, keys, workers), reach)
     cuts = [c for room in side_cuts for c in room]
     timing["cuts: side cuts"] = round(time.time() - t, 1)
     laps.lap("cuts: side cuts")
-    # a pair seen from both rooms: the first room (by id order) keeps it
     keep, seen = [], {}
     for c in cuts:
         k = c["key"]
@@ -455,14 +439,11 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
                                "portal_cut_list": sorted("%s %s f %.2f across %.2f%s" % (c["room"], SIDE_NAME[c["side"]], c["f_lo"] if c["room_side_low"] else c["f_hi"],
                                                          c.get("sample") if c.get("sample") is not None else (c["f_hi"] if c["room_side_low"] else c["f_lo"]),
                                                          " face" if c.get("face") is not None else "") for c in keep if c.get("why") == "portal")}}
-    # the tile index
     t = time.time()
     reg = collections.defaultdict(tile_lists)
     active = set()
 
     def put(kind, k, bbox):
-        # every tile whose window (its core and OVERLAP round it, where its weight ramps) holds the object sees it and is solved: a tile
-        # left out would leave its share of the blend to the old grid over the object's own points (FIX.316 SS-4; the margin was 24)
         a, b, c, d = tiles_of(bbox, ctx.OVERLAP)
         for ty in range(c, d + 1):
             for tx in range(a, b + 1):
@@ -488,7 +469,7 @@ def build_constraints(inputs, workers, say, caller=None, pieces=None):
     C.timing = timing
     C.cpu = laps.cpu
     if caller:
-        shown = {k: v for k, v in timing.items() if k != "cuts"}         # (the cuts' four parts are shown, not their sum)
+        shown = {k: v for k, v in timing.items() if k != "cuts"}
         log(durations_line("build_constraints (%s)" % caller, shown, round(time.time() - began, 1), laps.cpu, sum(v for k, v in laps.cpu.items() if k != "cuts")))
     say("  surface: %d plates, %d corridors (%d bent, %d steep walks), %d cuts, %d areas, %d summits; %d tiles to solve" % (
         len(C.plates), len(recs), sum(1 for r in recs if r.get("bend")), sum(1 for r in recs if r.get("steep")), len(C.cuts), len(C.areas),

@@ -126,9 +126,11 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 		at = _lap(clock, "read_file", at)
 	if candidate.is_empty():
 		return false
+	# Where the layer's keys were written decides whether its `mm:` keys bind (FIX.941): the one place a layer's source is said.
+	var source: RoomKey.Source = key_source(path)
 	# The found layer is kept apart, never merged (MapOverlay.found): a rule's word and a hand's stay told apart.
 	if FoundLayer.is_found(candidate):
-		OverlayKeys.bind_found(candidate, catalogue, state.table)
+		OverlayKeys.bind_found(candidate, catalogue, state.table, source)
 		if catalogue != null:
 			OverlayCompiled.note_unplaced(state.unplaced, path, candidate)
 		if timed:
@@ -136,8 +138,8 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 		state.found = candidate
 		state.loaded.append(path)
 		return true
-	OverlayKeys.bind_rooms(candidate, catalogue, state.table)
-	OverlayKeys.bind_spaces(candidate, catalogue, state.table)
+	OverlayKeys.bind_rooms(candidate, catalogue, state.table, source)
+	OverlayKeys.bind_spaces(candidate, catalogue, state.table, source)
 	if catalogue != null:
 		OverlayCompiled.note_unplaced(state.unplaced, path, candidate)
 	if timed:
@@ -160,6 +162,13 @@ static func merge_layer(overlay: MapOverlay, state: MergeState, path: String, in
 		_lap(clock, "merge", at)
 	state.loaded.append(path)
 	return true
+
+## Where layer `path`'s room keys were written (FIX.941, ADR 0255 addendum; RoomKey.Source): a shipped layer
+## (MapOverlay.DEFAULTS) is SHIPPED, its `mm:` keys of data/world/map_lineage.json's lineage, bound only on a map of it;
+## any other file (a test's own layers, a user's file) is OWN, of the map it is loaded on, its `mm:` keys bound there. Every
+## binding of a layer's keys asks here (merge_layer(), OverlayProvenance.read_layer()).
+static func key_source(path: String) -> RoomKey.Source:
+	return RoomKey.Source.SHIPPED if path in MapOverlay.DEFAULTS else RoomKey.Source.OWN
 
 ## Adds the microseconds since `since` to `clock[part]`; the time now.
 static func _lap(clock: Dictionary, part: String, since: int) -> int:

@@ -13,7 +13,7 @@ import json
 import os
 import sys
 
-from bake import vocab
+from bake import exit_rule, vocab
 from bake.common import ENCLOSED
 from bake.grid import STEEP_MIN
 
@@ -29,15 +29,14 @@ OPEN_FROM_CLOSED = "T"              # the letter a closed side takes where a wal
 OPEN_EASY = "S"                     # the letter it takes where only a ROAD or FLOW exit crosses it and the floors' gap is not steep
 
 # What counts as an exit of a side (BAKE.5 part 6, S3 step 1; the user, 2026-11-02: "an open exit means you can travel that way"): the
-# map's exit that way (north, east, south or west) with a target. An exit with no <to> (UNMAPPED), one flagged NO_EXIT (there is none) or
-# NO_MATCH (the map could not match its target to a room, so the way is not known to go anywhere) is none. A DOOR exit that is HIDDEN (a
+# map's exit that way (north, east, south or west) with a target. What an exit is and where it leads is bake/exit_rule.py's (FIX.925: a
+# NO_MATCH exit is an exit, as the client draws it); an exit with no <to> (UNMAPPED) crosses nothing. A DOOR exit that is HIDDEN (a
 # secret door), or that leads into an enclosed room (bake.common ENCLOSED: indoors, tunnel, cavern, underwater), is none either: the land's
 # side stays what the land gave and the runtime exit-features layer draws the door in that face. A CLIMB exit is a climb; a ROAD or FLOW
 # exit is an easy walk (a road or a river's own course: it opens a closed side to a slope, a steep side only where the floors' gap is over
 # STEEP_MIN, the gap fine.side_kinds() calls steep); any other (an open door, RANDOM, SPECIAL) is a walk. A side with both a walk and a
 # climb exit is a walk.
 EXIT_DIRECTIONS = vocab.names(4)       # n -> north, ...: directions.json, no copy here
-NOT_AN_EXIT = ("NO_EXIT", "NO_MATCH")
 EASY_FLAGS = ("ROAD", "FLOW")
 
 ABOUT = ("How heights.json names a room's sides (BAKE.5): `order` is the order the bake writes `sides` and `faces` in, `opposite` the side "
@@ -65,11 +64,12 @@ def set_letter(row, side, letter, default=None):
 
 
 def exit_targets(exit_row, terrain_of=None):
-    """The targets of one map exit `(direction word, [targets], [flags], [door flags])` that can be travelled: none for NO_EXIT / NO_MATCH, for
+    """The targets of one map exit `(direction word, [targets], [flags], [door flags])` that can be travelled: exit_rule.targets(), none for
     a hidden door, and for a door into an enclosed room (`terrain_of` {room id: terrain}; an unknown room is not enclosed)."""
     _direction, targets, flags = exit_row[0], exit_row[1], exit_row[2]
     doorflags = exit_row[3] if len(exit_row) > 3 else ()
-    if not targets or any(f in NOT_AN_EXIT for f in flags):
+    targets = exit_rule.targets(flags, targets)
+    if not targets:
         return []
     if "DOOR" in flags:
         if "HIDDEN" in (doorflags or ()):
@@ -80,7 +80,7 @@ def exit_targets(exit_row, terrain_of=None):
 
 def exit_kind(exits, side, terrain_of=None):
     """How the map's `exits` ([(direction word, [targets], [flags], [door flags])]; the door flags may be left out) cross `side` (n, e, s or
-    w): "walk", "easy" (only ROAD / FLOW exits), "climb" or None (see NOT_AN_EXIT)."""
+    w): "walk", "easy" (only ROAD / FLOW exits), "climb" or None (see exit_targets())."""
     return exit_crossing(exits, side, terrain_of)[0]
 
 

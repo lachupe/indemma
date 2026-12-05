@@ -295,8 +295,8 @@ class StoreyField:
         only round it."""
         self.place, self.storey, self.seed, self.window = place, storey, seed, window
         self.members = place.on(storey)
-        self._shapes = {}       # room id -> shape(): the numbers of its outline, made once
-        self.reaching = any(r.reach for r in self.members)     # vast() has a hollow to make
+        self._shapes = {}
+        self.reaching = any(r.reach for r in self.members)
         self.built = place.built_on(storey)
         ids = {r.id for r in self.members}
         self.links = [row for row in place.links if row[0] in ids]
@@ -308,24 +308,19 @@ class StoreyField:
         self.way_rooms = {row[0] for row in place.vertical}
         self.fixed_seats = fixed_seats(place, storey)
         self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
-        # FIX.795 step 3: a side passage of this storey (Place.passages, from the way records: the rules' branch, never the shell's own): its
-        # hollow runs from its foot to its head, a walking line, so no wander bends it into the rock (passage_hollow())
-        # (each room's record gives the stretch its own storey opens: the rules keep it off any other room of the storey)
         self.passages = [(place.rooms[k], foot, head, (0.0, 1.0)) for k, _far, foot, head in getattr(place, "passages", []) if k in ids]
         self.lines += [passage_line(foot, head, span) for _r, foot, head, span in self.passages]
         self.prepared = [prepared_side(r, side) for r in self.members if r.owner == "natural" for side in r.art_sides]
-        self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]   # hidden ways: rock here, but nothing may stand in them
-        # the way a patch cuts: a stub to the hollow, but not a walking line to the wander (bent()), so that all round it the rock stands as the tiles'
+        self.secret_lines = [stub_line(place.rooms[k], d) for k, d, _, _ in place.secrets if k in ids]
         self.cuts = [(place.rooms[k], d, "secret", o) for k, d, o in cut[0]] if cut is not None else []
         self.cut_box, self.cut_far = (cut[1], cut[2]) if cut is not None else (None, None)
-        # a hidden way between two shell rooms: along its walking line, as a way between them runs, so that it reaches round an offset too
         self.cut_paths = [(r, place.rooms[o], R.walking_path(r, place.rooms[o])) for r, _d, _w, o in self.cuts if self.beside_shell(r, o)]
         self.cut_lines = [stub_line(r, d) for r, d, _, _ in self.cuts]
-        # Where a way leaves the shell: the sides into built rooms, open (openings()); the flat ends of the other ways out, upright. A way
-        # into a shell room beside it (one that runs past others) ends in that room's hollow and needs neither.
         ways = self.stubs + self.cuts
         self.openings = [s for s in (into_built(place, r.id, o) for r, _d, _w, o in ways) if s is not None]
         self.way_ends = [way_end(r, d) for r, d, _w, o in ways if into_built(place, r.id, o) is None and not self.beside_shell(r, o)]
+        from bake.cave_shell import ways as way_cuts
+        self.arrows = [box for _k, box in way_cuts.arrow_reach(place, storey)] if hasattr(place, "way_spots") else []
 
     def beside_shell(self, r, other):
         o = self.place.rooms.get(other)
@@ -489,28 +484,27 @@ class StoreyField:
     def cut_into(self, px, py, base, cuts):
         """The field with hidden ways `cuts` cut, from common()'s `base`; `base` is read, never changed."""
         qx, qy, d = base
-        for r, direction, _, _ in cuts:     # unbent: a cut is no walking line, so the wander runs whole round it and would carry its end on past the patch
+        for r, direction, _, _ in cuts:
             d = smin(d, stub(px, py, r, direction), FINISHES[r.form].melt)
         paths = self.cut_paths if cuts else []
         for ra, rb, path in paths:
             d = smin(d, self.path_hollow(px, py, ra, rb, path), min(FINISHES[ra.form].melt, FINISHES[rb.form].melt))
-        opened = {frozenset((r.id, str(o))) for r, _d, _w, o in cuts}     # a hidden way between two shell rooms: no rib between them once it shows
+        opened = {frozenset((r.id, str(o))) for r, _d, _w, o in cuts}
         for a, b, (x0, y0, x1, y1) in self.ribs:
             if frozenset((a, b)) in opened:
                 continue
             d = np.maximum(d, RIB_HALF - segment(qx, qy, x0, y0, x1, y1))
-            d = np.maximum(d, RIB_HALF * 0.6 - segment(px, py, x0, y0, x1, y1))   # on the true side too, where a wide room reaches it
+            d = np.maximum(d, RIB_HALF * 0.6 - segment(px, py, x0, y0, x1, y1))
         for r, direction, _, _ in self.stubs + list(cuts):
             d = np.minimum(d, stub(px, py, r, direction))
-        for r, foot, head, span in self.passages:      # on the true points too: the piece stands on them, never in rock
+        for r, foot, head, span in self.passages:
             d = np.minimum(d, passage_hollow(px, py, r, foot, head, span))
         for ra, rb, path in paths:
             d = np.minimum(d, self.path_hollow(px, py, ra, rb, path))
         for x0, y0, x1, y1 in self.guarded():
             d = np.minimum(d, segment(px, py, x0, y0, x1, y1) - WALK_CLEAR)
-        # Last, a built room is rock to the shell, whatever way runs into it: the hollow of a way stops at its side, where its own door
-        # stands (5591 Storage Room in the Last Bridge Fortress: the walking lines from the tunnels beside it carved the cave's floor, walls
-        # and ceiling through its middle, the user, 2026-11-25).
+        for x0, y0, x1, y1 in self.arrows:
+            d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         for r in self.built:
             cx, cy = r.centre
             hx, hy = r.half

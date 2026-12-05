@@ -430,7 +430,7 @@ static func said_straight(ctx: Context, a: String, direction: String, b: String)
 		return true
 	var back: Dictionary = ctx.overlay.resolve(ctx.catalogue, b).get("path_course", {})
 	for side: Variant in back:
-		if str(back[side]) == "straight" and a in ctx.catalogue.targets(b, str(side)):
+		if str(back[side]) == "straight" and a in ExitRule.of_room(ctx.catalogue.rooms, b, str(side)):
 			return true
 	return false
 

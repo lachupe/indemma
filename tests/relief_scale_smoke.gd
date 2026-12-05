@@ -33,6 +33,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #       --script tests/relief_scale_smoke.gd -- --out=/tmp/relief
 
 const SpaceFixture = preload("res://tests/space_fixture.gd")
+const StepTrace = preload("res://tests/step_trace.gd")
 const FIXTURE: String = "res://tests/fixtures/relief_scale.json"
 const SCALE: float = 0.8
 ## The rooms the fixture scales, by the made-up map's ids: columns 1 to 3 of the block.
@@ -356,14 +357,14 @@ func checks() -> void:
 	var start: Vector3 = app.actor.global_position
 	var goal: Vector3 = app.walker.player_spot("114", "west")
 	var crossed: float = app.walker.side_crossed("113", "east", start, goal)
-	var samples: Array[Dictionary] = await trace_step("114")
+	var samples: Array[Dictionary] = StepTrace.walk(app, "114")
 	sized_at_side(samples, start, goal, crossed, SCALE, 1.0, "Out of the block")
 	check(is_equal_approx(app.occupants.room_scale, 1.0), "The crowd stands at full size outside: %.2f" % app.occupants.room_scale)
 	await seconds(0.5)
 	start = app.actor.global_position
 	goal = app.walker.player_spot("113", "east")
 	crossed = app.walker.side_crossed("114", "west", start, goal)
-	samples = await trace_step("113")
+	samples = StepTrace.walk(app, "113")
 	sized_at_side(samples, start, goal, crossed, 1.0, SCALE, "Into the block")
 	await seconds(0.3)
 	check(is_equal_approx(app.actor.scale.x, SCALE), "and ends at 0.8: %.2f" % app.actor.scale.x)
@@ -409,18 +410,6 @@ func pictures(when: String) -> void:
 	app.camera_controller.set_first_person(false)
 	app.link.feed([[Protocol.ROOM_CHARS_SET, []]])
 	print("  pictures %s in %s" % [when, out])
-
-## Takes the explorer's step to `to` and follows it until the body stands still: each frame its size and where it is.
-func trace_step(to: String) -> Array[Dictionary]:
-	var samples: Array[Dictionary] = []
-	app.navigator.request_room(to)
-	samples.append({"scale": app.actor.scale.x, "at": app.actor.global_position})
-	for frame: int in range(300):
-		await process_frame
-		samples.append({"scale": app.actor.scale.x, "at": app.actor.global_position})
-		if not app.actor.moving():
-			break
-	return samples
 
 ## Whether a traced straight step kept `before` until the body crossed the side at `share` of the way from `start` to
 ## `goal`, and `after` beyond it, each frame allowed the distance covered in it.

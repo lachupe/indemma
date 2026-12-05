@@ -168,7 +168,7 @@ func run() -> void:
 		var hi: String = ends[1]
 		var direction: String = ""
 		for d: String in ["up", "down"]:
-			if hi in catalogue.targets(lo, d):
+			if hi in ExitRule.of_room(catalogue.rooms, lo, d):
 				direction = d
 		if direction.is_empty():
 			continue

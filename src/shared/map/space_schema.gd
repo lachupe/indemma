@@ -61,7 +61,7 @@ static func hand_picks_rooms(entry: Variant) -> bool:
 ## The rooms an exit of `catalogue` leads to, as a Callable func(room, direction) -> Array ([] for a room it lacks).
 static func catalogue_targets(catalogue: MapCatalogue) -> Callable:
 	return func(room: String, direction: String) -> Array:
-		return catalogue.targets(room, direction) if catalogue != null and catalogue.rooms.has(room) else []
+		return ExitRule.of_room(catalogue.rooms, room, direction) if catalogue != null and catalogue.rooms.has(room) else []
 
 ## A room's MMapper cell in `catalogue`, as a Callable func(room) -> Vector3i, or null for a room it lacks.
 static func catalogue_cells(catalogue: MapCatalogue) -> Callable:

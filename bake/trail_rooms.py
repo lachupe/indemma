@@ -16,6 +16,7 @@ import re
 
 import numpy as np
 
+from bake import exit_rule
 from bake import words
 
 # The words (built on bake/words.py's pattern(); kept here, not in words.py, which every stage from `read` imports, so that they bake only the
@@ -76,7 +77,7 @@ def far_pairs(rooms, way_of):
     out = set()
     for i, r in rooms.items():
         for direction, targets, flags in r.get("exits", []):
-            if direction not in ("north", "east", "south", "west") or "NO_EXIT" in flags:
+            if direction not in ("north", "east", "south", "west") or not exit_rule.is_exit(flags):
                 continue
             for t in targets:
                 o = rooms.get(t)

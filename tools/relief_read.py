@@ -38,6 +38,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake.common import log  # noqa: E402
@@ -178,7 +179,7 @@ def exits_of(room):
     """(letter, target, flags) of every exit that leads to one definite room."""
     for letter, targets in room["exs"].items():
         flags = room["xf"].get(letter, ())
-        if letter not in OPPOSITE or "RANDOM" in flags or "NO_EXIT" in flags or len(targets) != 1:
+        if letter not in OPPOSITE or "RANDOM" in flags or not exit_rule.is_exit(flags) or len(targets) != 1:
             continue
         yield letter, targets[0], flags
 

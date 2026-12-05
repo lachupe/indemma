@@ -38,6 +38,7 @@ import time
 
 import numpy as np
 
+from bake import exit_rule  # noqa: E402
 from bake import abrupt_face, canyon_planes, core_claims, surface_cuts, surface_plates, surface_window  # noqa: E402
 from bake.surface_recipe import UNIT  # noqa: E402
 from bake.ctx import pt_of  # noqa: E402
@@ -1910,7 +1911,7 @@ def _write_world(pc, name, folder, fine, doc, runs, results, undo):
                     was = side_record.letter(e, l)
                     dname = {"n": "north", "e": "east", "s": "south", "w": "west"}[l]
                     exits_l = [fl for d_, ts_, fl in (rooms.get(rid) or {}).get("exits", []) if d_ == dname and ts_]
-                    walked_exit = any("NO_EXIT" not in fl and "CLIMB" not in fl for fl in exits_l)
+                    walked_exit = any(exit_rule.is_exit(fl) and "CLIMB" not in fl for fl in exits_l)
                     if was in rank and rank[ch] < rank[was] and was in "CT" and (rid, l) not in walked_sides and not walked_exit:
                         continue
                     side_record.set_letter(e, l, ch)

@@ -201,7 +201,7 @@ func real_map(map_path: String) -> void:
 		var walks: int = 0
 		for id: String in window.views:
 			for direction: String in app.catalogue.rooms[id]["exits"]:
-				for to: String in app.catalogue.targets(id, direction):
+				for to: String in ExitRule.of_room(app.catalogue.rooms, id, direction):
 					walks += 1
 					var moved: bool = app.layout.cell_of(id) != app.catalogue.coordinate(id) or app.layout.cell_of(to) != app.catalogue.coordinate(to)
 					if app.layout.frame_of(to) == app.layout.frame_of(id) and not app.layout.realised(id) and not app.layout.realised(to) and moved:
@@ -396,7 +396,7 @@ func check_real_layout(layout: MapLayout) -> void:
 				or absf(layout.dims_of(id).y - 1.0) > 0.01:
 			pony_wrong.append(id)
 		for side: int in range(4):
-			for to: String in layout.targets(id, RectIndex.side_name(side)):
+			for to: String in ExitRule.of_room(layout.rooms, id, RectIndex.side_name(side)):
 				if to in pony_rooms and not to in layout.beside(id, side):
 					pony_wrong.append("%s>%s" % [id, to])
 	check(pony_rooms.size() == 5 and pony_wrong.is_empty() and layout.miniature_space(space_holding(layout, "mume:11103264")),

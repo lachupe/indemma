@@ -604,11 +604,12 @@ static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
 		return {}
 	return bound_land(parsed, catalogue)
 
-## `file` (a found_land.json as parsed or as land_file() makes it) with its space ids bound to the map, as found.json's are.
-static func bound_land(file: Dictionary, catalogue: MapCatalogue) -> Dictionary:
+## `file` (a found_land.json as parsed or as land_file() makes it) with its space ids bound to the map, as found.json's are
+## (`source`: RoomKey.Source, FIX.941).
+static func bound_land(file: Dictionary, catalogue: MapCatalogue, source: RoomKey.Source = RoomKey.Source.SHIPPED) -> Dictionary:
 	var bound: Dictionary = {}
 	for id: Variant in file.get("spaces", {}):
-		bound[SpaceIds.bound_space_id(str(id), catalogue)] = file["spaces"][id]
+		bound[SpaceIds.bound_space_id(str(id), catalogue, source)] = file["spaces"][id]
 	var result: Dictionary = file.duplicate()
 	result["spaces"] = bound
 	return result

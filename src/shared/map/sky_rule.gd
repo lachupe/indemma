@@ -554,7 +554,7 @@ class OnLayout extends SkyRule:
 	func ways(room: Variant) -> Array:
 		var found: Array = []
 		for direction: String in WAYS:
-			found.append_array(catalogue.targets(str(room), direction))
+			found.append_array(ExitRule.of_room(catalogue.rooms, str(room), direction))
 		return found
 
 	func every_way(room: Variant) -> Array:
@@ -562,5 +562,5 @@ class OnLayout extends SkyRule:
 		var exits: Dictionary = catalogue.exits_of(id) if known_exits else catalogue.rooms[id]["exits"]
 		var found: Array = []
 		for direction: String in exits:
-			found.append_array(catalogue.targets(id, direction))
+			found.append_array(ExitRule.of_room(catalogue.rooms, id, direction))
 		return found

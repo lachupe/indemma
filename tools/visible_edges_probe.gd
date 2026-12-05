@@ -132,7 +132,7 @@ func path_away(start: String, steps: int) -> Array[String]:
 		var next: Array[String] = []
 		for here: String in frontier:
 			for direction: String in Grid.SIDES + ["up", "down"]:
-				for target: String in catalogue.targets(here, direction):
+				for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 					if came_from.has(target) or not catalogue.drawn(target) or MapPresentation.is_deathtrap(catalogue, target):
 						continue
 					came_from[target] = here
