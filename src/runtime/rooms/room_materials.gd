@@ -15,7 +15,7 @@ extends RefCounted
 ##
 ##   - and each face is built of the wall kit of the room it looks into (WallKitRule, TODO FEAT.3: the elven and the
 ##     dwarven pieces), where that room wears one: the kit's piece for the family's, in the kit's own colours. A face of
-##     a kit that yields beside a roof (the carved elven wall, WallKitRule.face_kit()) is the plain house wall where the
+##     a kit that yields beside a roof (the carved elven wall, WallKits.face_kit()) is the plain house wall where the
 ##     room behind the wall is roofed. The doorway, which belongs to both rooms, is built in the side's kit from the
 ##     start (side_kit(), MapRoomView.build_cave_boundary()) and left as built here.
 ##
@@ -90,10 +90,10 @@ static func wearing_of(catalogue: MapCatalogue, overlay: MapOverlay, rooms: Arra
 	return found
 
 ## The wall kit of what stands in a side of `view` and belongs to both rooms, its doorway and its end posts
-## (WallKitRule.side_kit()): from the room's own kit and that of the rooms `beside` it there. The same from either room.
+## (WallKits.side_kit()): from the room's own kit and that of the rooms `beside` it there. The same from either room.
 static func side_kit(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, beside: Array) -> String:
 	var across: Dictionary = wearing_of(catalogue, overlay, beside)
-	return WallKitRule.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
+	return WallKits.side_kit(view.wall_kit, view.walls_roofed, str(across.get(WEARS, "")), bool(across.get(ROOFED, false)))
 
 ## The floor the bake decided from the room's words (RoomFloors, bake/room_floors.py), laid on the terrain shader: as paving
 ## (terrain_type 3) with the floor's kind, on any terrain the bake recorded it for; a room's bottom under water (terrain_type 7)
@@ -211,12 +211,12 @@ static func dress_walls(view: MapRoomView, catalogue: MapCatalogue, overlay: Map
 				var behind: Dictionary = across if inward else own
 				# With no room across, the wall is this room's alone: its outer face is its kit's too (a town's wall seen
 				# from the land outside the map's rooms).
-				# But not what the room's people daubed or hung on their own side (WallKitRule.outside_kit(), bare_outside()).
+				# But not what the room's people daubed or hung on their own side (WallKits.outside_kit(), bare_outside()).
 				var bare: bool = false
 				if not inward and nobody and own.has(WEARS):
-					materials = {WEARS: WallKitRule.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
+					materials = {WEARS: WallKits.outside_kit(str(own[WEARS])), ROOFED: own.get(ROOFED, false)}
 					bare = WallKits.bare_outside(str(own[WEARS]))
-				dress_in_kit(wall, piece, WallKitRule.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
+				dress_in_kit(wall, piece, WallKits.face_kit(str(materials.get(WEARS, "")), bool(behind.get(ROOFED, false))), bare)
 			dress_piece(view, wall, piece, materials)
 
 ## The rooms of the frame in the cell across a long side's piece, among those beside the side (MapLayout.beside()).

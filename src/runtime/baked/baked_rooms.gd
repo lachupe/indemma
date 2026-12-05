@@ -28,7 +28,7 @@ const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "flo
 	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
 	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
 	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false, "culture": "", "read_culture": "", "people": "", "people_by": "",
-	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false}
+	"house_model": "", "smial": false, "home": false, "open_water": false, "sea_words": 0, "spiral": false, "rock": "", "ceiling_art": false, "edge_styles": [[], [], [], []]}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
@@ -223,3 +223,13 @@ static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
 
 static func gloom(catalogue: MapCatalogue, id: String) -> float:
 	return Canopy.gloom_of(canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")
+
+static func cave_masonry(catalogue: MapCatalogue, id: String, side: int, across: Variant = null) -> String:
+	var own: String = word(catalogue, id, "rock")
+	if not own.is_empty():
+		return own
+	for neighbor: Variant in (across if across is Array else catalogue.layout.beside(id, side)):
+		var theirs: String = word(catalogue, str(neighbor), "rock")
+		if not theirs.is_empty():
+			return theirs
+	return ""

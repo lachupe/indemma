@@ -138,7 +138,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			elif int(grouped[kind]) >= 0:
 				fates[str(item["id"])] = "part of the arranged set of %s" % kind
 				continue
-		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or RoomProps.edge_shared(catalogue, overlay, room.id, kind, spec, toward) or RoomProps.walled_across(catalogue, room.id, kind, PropNames.side_of(name)):
+		if (side >= 0 and place_kind != "span" and PropSlots.built_across(room, catalogue, overlay, kind, side)) or edge_shared(catalogue, overlay, room.id, kind, spec, toward) or walled_across(catalogue, room.id, kind, PropNames.side_of(name)):
 			shared.append(name)
 			fates[str(item["id"])] = "shared: built by the neighbouring room"
 			continue
@@ -354,7 +354,7 @@ static func carried(items: Array[Dictionary]) -> Dictionary:
 
 static func arrange(group: Node3D, room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, items: Array[Dictionary], kind: String,
 		spec: Dictionary, name: String, item: Dictionary, index: int, taken: Array[Vector3], firm: Array[Vector3], records: Array[Dictionary]) -> int:
-	var text: String = str(RoomProps.room_texts(catalogue, room.id)["description"])
+	var text: String = str(RoomWords.room_texts(catalogue, room.id)["description"])
 	var told: String = ""
 	var told_count: int = 0
 	for other: Dictionary in items:
@@ -941,3 +941,32 @@ const FIRE_PIECES: Dictionary = {
 	"brazier": {"kind": "brazier", "width": 0.5, "height": 0.8, "at": 0.75},
 	"campfire": {"kind": "campfire", "width": 0.42, "height": 0.7, "at": 0.35},
 }
+
+const GEM_WALL_KINDS: Array[String] = ["palisade", "town_wall"]
+
+const GEM_WALL_STEP: Dictionary = {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
+
+static func walled_across(catalogue: MapCatalogue, id: String, kind: String, side: String) -> bool:
+	var layout: MapLayout = catalogue.layout if catalogue != null else null
+	if not kind in GEM_WALL_KINDS or not GEM_WALL_STEP.has(side) or layout == null or layout.ground == null or layout.ground.surface == null:
+		return false
+	var cell: Vector3i = layout.cell_of(id)
+	var step: Vector2i = GEM_WALL_STEP[side]
+	for row: Dictionary in layout.ground.surface.sockets:
+		if row.get("piece") is String and "sides" in (row.get("replaces", []) as Array):
+			for at: Variant in row.get("cells", []):
+				if int((at as Array)[0]) == cell.x + step.x and int((at as Array)[1]) == cell.y + step.y:
+					return true
+	return false
+
+static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String, kind: String, spec: Dictionary, toward: String) -> bool:
+	var side: int = BakedRooms.SIDES.find(toward)
+	if not spec.has("edge") or side < 0:
+		return false
+	var facing: String = BakedRooms.SIDES[(side + 2) % 4]
+	for other: Variant in catalogue.layout.beside(id, side):
+		if str(other) != id and int(str(other)) < int(id) and overlay.room_props(catalogue, str(other)).any(
+				func(name: Variant) -> bool: return PropNames.kind_of(str(name)) == kind and PropNames.side_of(str(name)) == facing):
+			return true
+	var styles: Array = BakedRooms.value(catalogue, id, "edge_styles")
+	return side < styles.size() and str(spec["edge"]) in (styles[side] as Array)

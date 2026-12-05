@@ -1139,7 +1139,7 @@ func _elven_open(edge: EdgeWay) -> Dictionary:
 	var kits: Array[Dictionary] = []
 	for face: Array in faces:
 		kits.append(KitFace.of(catalogue, overlay, str(face[0]), SIDE_DIRS.find(str(face[1]))))
-	var kit: String = WallKitRule.side_kit(str(kits[0].get("kit", "")), bool(kits[0].get("roofed", false)),
+	var kit: String = WallKits.side_kit(str(kits[0].get("kit", "")), bool(kits[0].get("roofed", false)),
 		str(kits[1].get("kit", "")), bool(kits[1].get("roofed", false)))
 	var city: bool = false
 	var exit_here: bool = edge.exit_a or edge.exit_b

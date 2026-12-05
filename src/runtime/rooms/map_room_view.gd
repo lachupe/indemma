@@ -205,7 +205,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 			RoomDoors.open_to_footprint(self, catalogue, overlay, side, catalogue.layout.cell_of(id) + Grid.OFFSETS[side], boundary)
 		open_to_envelope(catalogue, overlay, facts["beside"], boundary)
 		boundary_styles.append(boundary["kind"])
-		cave_sides.append(MapPresentation.cave_masonry(catalogue, overlay, id, side))
+		cave_sides.append(BakedRooms.cave_masonry(catalogue, id, side))
 		side_kits.append(RoomMaterials.side_kit(self, catalogue, overlay, facts["beside"]))
 		open_sides.append(bool(boundary["opening"]))
 		mouth_sides.append(bool(boundary.get("mouth", false)))

@@ -66,7 +66,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		view.open_to_envelope(catalogue, overlay, neighbours, boundary)
 		var here: bool = own_way or bool(piece["open"])
 		view.boundary_styles[side] = boundary["kind"]
-		view.cave_sides[side] = MapPresentation.cave_masonry(catalogue, overlay, view.id, side, neighbours)
+		view.cave_sides[side] = BakedRooms.cave_masonry(catalogue, view.id, side, neighbours)
 		view.side_kits[side] = RoomMaterials.side_kit(view, catalogue, overlay, neighbours)
 		view.open_sides[side] = bool(boundary["opening"])
 		view.mouth_sides[side] = bool(boundary.get("mouth", false))

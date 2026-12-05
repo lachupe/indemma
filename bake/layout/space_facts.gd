@@ -32,7 +32,7 @@ static func legend_house(catalogue: MapCatalogue, overlay: MapOverlay, record: D
 	if culture.is_empty():
 		culture = town_culture(catalogue, front)
 	var own_kit: String = str(inside.get("wall_kit", ""))
-	var kit: String = WallKitRule.under_roof(own_kit if not own_kit.is_empty() else WallKitRule.kit_for(culture, "", family, true))
+	var kit: String = WallKits.under_roof(own_kit if not own_kit.is_empty() else WallKitRule.kit_for(culture, "", family, true))
 	if kit.is_empty() and family == "worked":
 		kit = WallKitRule.built_of(culture, true)[0]
 	var anchor: String = front if not front.is_empty() else entrance

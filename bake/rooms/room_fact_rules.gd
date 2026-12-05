@@ -98,6 +98,9 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"house_model": DoorLook.building_model(catalogue, overlay, id),
 		"open_water": SeaLevel.open_water(catalogue, id, "", overlay),
 		"sea_words": SeaLevel.sea_words(str(catalogue.field(id, "name", "")), str(catalogue.field(id, "description", ""))),
+		"ceiling_art": RoomProps.ceiling_only(str(catalogue.field(id, "description", ""))),
+		"edge_styles": edge_styles(catalogue, overlay, id),
+		"rock": MapPresentation.cave_masonry(catalogue, overlay, id, 0, []),
 		"spiral": SpiralStair.applies(catalogue, id),
 		"smial": Settlements.is_smial(catalogue, overlay, [id]),
 		"home": Settlements.is_home(catalogue, overlay, [id]),
@@ -165,3 +168,19 @@ static func tint_by_culture(materials: Variant) -> bool:
 		return false
 	return not MaterialRule.TONE_TINTS.has(str(materials.get("tone", ""))) \
 		and MaterialRule.KIND_TINTS.get(str(materials.get("walls", "")), Color.WHITE) == Color.WHITE
+
+static func edge_styles(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Array:
+	var found: Array = []
+	var drawn: Array = []
+	for style: Variant in MapPresentation.SIDE_STYLE_KIND:
+		if not MapPresentation.SIDE_STYLE_KIND[style] in drawn:
+			drawn.append(MapPresentation.SIDE_STYLE_KIND[style])
+	for side: int in range(4):
+		var across: Array = catalogue.layout.beside(id, side)
+		var styles: Array = []
+		for kind: Variant in drawn:
+			var style: String = str(MapPresentation.side_style(catalogue, overlay, id, side, across, str(kind)).get("kind", ""))
+			if not style.is_empty():
+				styles.append(style)
+		found.append(styles)
+	return found

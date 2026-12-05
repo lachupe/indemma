@@ -2,9 +2,6 @@ class_name RoomProps
 extends RefCounted
 
 
-const GEM_WALL_KINDS: Array[String] = ["palisade", "town_wall"]
-const GEM_WALL_STEP: Dictionary = {"north": Vector2i(0, 1), "south": Vector2i(0, -1), "east": Vector2i(1, 0), "west": Vector2i(-1, 0)}
-
 const BUILT: Array[String] = ["INDOORS", "TUNNEL", "CAVERN", "CITY"]
 const SOURCES: Array[String] = ["name", "contents", "description", "note"]
 const CONTEXT: int = 40
@@ -140,24 +137,11 @@ static func edge_shared(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	var style: String = str(spec["edge"])
 	return str(MapPresentation.side_style(catalogue, overlay, id, side, across, str(MapPresentation.SIDE_STYLE_KIND[style])).get("kind", "")) == style
 
-static func walled_across(catalogue: MapCatalogue, id: String, kind: String, side: String) -> bool:
-	var layout: MapLayout = catalogue.layout if catalogue != null else null
-	if not kind in GEM_WALL_KINDS or not GEM_WALL_STEP.has(side) or layout == null or layout.ground == null or layout.ground.surface == null:
-		return false
-	var cell: Vector3i = layout.cell_of(id)
-	var step: Vector2i = GEM_WALL_STEP[side]
-	for row: Dictionary in layout.ground.surface.sockets:
-		if row.get("piece") is String and "sides" in (row.get("replaces", []) as Array):
-			for at: Variant in row.get("cells", []):
-				if int((at as Array)[0]) == cell.x + step.x and int((at as Array)[1]) == cell.y + step.y:
-					return true
-	return false
-
 static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	if not load_rules():
 		return records
-	var texts: Dictionary = room_texts(catalogue, id)
+	var texts: Dictionary = RoomWords.room_texts(catalogue, id)
 	var terrain: String = catalogue.field(id, "terrain", "FIELD")
 	var loadflags: Array = catalogue.rooms[id]["fields"].get("loadflag", [])
 	var mobflags: Array = catalogue.rooms[id]["fields"].get("mobflag", [])
@@ -277,7 +261,7 @@ static func derive_variant(catalogue: MapCatalogue, id: String) -> int:
 		if not applies(rule, terrain):
 			continue
 		if texts.is_empty():
-			texts = room_texts(catalogue, id)
+			texts = RoomWords.room_texts(catalogue, id)
 		var patterns: Dictionary = rule["patterns"]
 		var score: int = 0
 		for source: String in patterns:
@@ -311,20 +295,6 @@ static func applies(rule: Dictionary, terrain: String) -> bool:
 		return false
 	var terrains: Array = rule["terrain"]
 	return terrains.is_empty() or terrain in terrains
-
-static func room_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
-	var room: Dictionary = catalogue.rooms[id]
-	var contents: Array[String] = []
-	for line: String in catalogue.field(id, "contents").split("\n"):
-		var clean: String = RoomWords.normalize(line)
-		if not clean.is_empty():
-			contents.append(clean)
-	return {
-		"name": RoomWords.normalize(str(room.get("name", ""))),
-		"description": RoomWords.normalize(catalogue.field(id, "description")),
-		"note": RoomWords.normalize(catalogue.field(id, "note")),
-		"contents": contents,
-	}
 
 static func directions_near(text: String, found: RegExMatch) -> Array[String]:
 	var from: int = maxi(0, found.get_start() - DIRECTION_REACH)
@@ -447,3 +417,11 @@ static func snippet(text: String, found: RegExMatch) -> String:
 	if to < text.length():
 		result += "…"
 	return result
+
+static func ceiling_only(description: String) -> bool:
+	var text: String = RoomWords.normalize(description)
+	var overhead := WordLists.rx("prop_wall_art.CEILING_ART")
+	if overhead.search(text) == null:
+		return false
+	var walls: RegEx = RoomProps.rule_pattern("mural-desc", "description")
+	return walls == null or walls.search(overhead.sub(text, " ", true)) == null

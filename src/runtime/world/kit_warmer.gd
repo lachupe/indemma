@@ -333,9 +333,8 @@ func room_files(id: String) -> PackedStringArray:
 func likely(id: String, patch: Dictionary) -> void:
 	if _likely_sets.is_empty():
 		_likely_sets = likely_sets()
-	var terrain: String = _catalogue.field(id, "terrain", "FIELD")
 	var wanted: Array[String] = []
-	if not WallKitRule.roofed(terrain, patch):
+	if BakedRooms.look_sky(_catalogue, id) == BakedRooms.OPEN:
 		wanted.append_array(_likely_sets[0])
 		wanted.append_array(_likely_sets[2])
 	var exits: Dictionary = _catalogue.exits_of(id)
@@ -395,7 +394,7 @@ static func likely_sets() -> Array:
 ## its courses and leaves) and of its roofed kit, and the pieces of the masonry `family` (CaveKit.PIECES).
 static func wall_files(kit: String, family: String) -> PackedStringArray:
 	var found := PackedStringArray()
-	for each: String in [kit, WallKitRule.under_roof(kit)] if not kit.is_empty() else []:
+	for each: String in [kit, WallKits.under_roof(kit)] if not kit.is_empty() else []:
 		var files: Dictionary[String, bool] = {}
 		gather_files(WallKits.KITS.get(each, {}), files, 0)
 		for file: String in files:

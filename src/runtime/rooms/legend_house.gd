@@ -7,7 +7,7 @@ extends RefCounted
 # elven architecture. They should be just like the rest of elven roofed houses".
 #
 # So it is built as the town's built rooms are: walls of the wall kit its builders' roofed rooms wear (the home's entrance
-# room's `wall_kit` under a roof, WallKitRule.under_roof(), over its masonry's own pieces; CaveKit.mesh()), in the street's
+# room's `wall_kit` under a roof, WallKits.under_roof(), over its masonry's own pieces; CaveKit.mesh()), in the street's
 # palette (Palette.for_room() of the room it is entered from, the kit's own colours where the kit keeps them), and the
 # lid every building of the town has (MapRoof: the elven slate in the elven lands, the area's covering elsewhere, chosen
 # by the street it stands on, as a building's lid is by its anchor). Closed on three sides; on the side towards the street the

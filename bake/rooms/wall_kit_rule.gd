@@ -7,7 +7,6 @@ const CULTURE_KITS: Dictionary = {"dwarven": "dwarven", "elven": "elven", "numen
 const MASONRY_KITS: Dictionary = {"orcish": {"worked": "orcish_hewn"}}
 const HEWN_WALLS: Array[String] = ["hewn_rock"]
 const UNCUT_WALLS: Array[String] = ["living_rock"]
-const ROOFED_KITS: Dictionary = {"elven": "elven_house", "elven_ruined": "elven_house_ruined"}
 const INDOOR_LOOKS: Dictionary = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
 const INDOOR_KIT: String = "mannish"
 const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
@@ -17,9 +16,6 @@ const STATE_KITS: Dictionary = {"defiled": {"dwarven": "dwarven_defiled"},
 
 static func whole_file(file: String) -> bool:
 	return file.begins_with(WallKits.DESOLATION)
-
-static func outside_kit(kit: String) -> String:
-	return str((WallKits.KITS.get(kit, {}) as Dictionary).get("outside", kit))
 
 const LOOK_LEAVES: Dictionary = {"timber": {"has": ["gate"], "plain": true, "leaf": WallKits.TIMBER_GATE_LEAF}}
 
@@ -43,15 +39,12 @@ static func roofed(terrain: String, patch: Dictionary) -> bool:
 		return str(patch["sky"]) != "open"
 	return SkyRule.terrain_sky(terrain) != SkyRule.OPEN or bool(patch.get("building", false))
 
-static func under_roof(kit: String) -> String:
-	return str(ROOFED_KITS.get(kit, kit))
-
 static func built_of(culture: String, roofed: bool, stated: String = "") -> Array[String]:
 	if stated == "dungeon":
 		return ["", ""]
 	if INDOOR_LOOKS.has(culture):
 		return ["", str(INDOOR_LOOKS[culture])]
-	return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
+	return [WallKits.under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
 
 static func kit_for(culture: String, state: String, masonry: String, is_roofed: bool, look: String = "", walls: String = "") -> String:
 	var kit: String = str(CULTURE_KITS.get(culture, ""))
@@ -64,7 +57,7 @@ static func kit_for(culture: String, state: String, masonry: String, is_roofed: 
 	elif WallKits.base(kit) == "natural" and walls in UNCUT_WALLS:
 		return ""
 	kit = str((STATE_KITS.get(state, {}) as Dictionary).get(kit, kit))
-	return under_roof(kit) if is_roofed else kit
+	return WallKits.under_roof(kit) if is_roofed else kit
 
 const RURAL_WORDS: Array[String] = ["orchard", "farm", "farms", "farmyard", "farmstead", "pasture", "paddock", "meadow", "croft",
 	"vineyard", "barnyard", "sheepfold"]
@@ -87,14 +80,3 @@ static func rural_kit(kit: String, name: String, terrain: String) -> String:
 const HEWN_KITS: Dictionary = {"": "cut_rock", "dwarven": "dwarven_cut"}
 static func hewn_kit(culture: String) -> String:
 	return str(HEWN_KITS.get(culture, HEWN_KITS[""]))
-
-static func face_kit(own: String, across_roofed: bool) -> String:
-	var instead: String = str((WallKits.KITS.get(own, {}) as Dictionary).get("beside_roof", ""))
-	return instead if across_roofed and not instead.is_empty() else own
-
-static func side_kit(a: String, a_roofed: bool, b: String, b_roofed: bool) -> String:
-	var first: String = face_kit(a, b_roofed)
-	var second: String = face_kit(b, a_roofed)
-	if first.is_empty() or second.is_empty():
-		return first + second
-	return first if first < second else second

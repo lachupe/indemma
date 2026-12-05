@@ -153,7 +153,7 @@ static func mixed_of(culture: String, wears: String, patch: Dictionary, stated: 
 			if not look.is_empty():
 				return "a complex room in the wall look %s" % look
 			# The people's kit, or what its state or a roof turns it into (WallKitRule.STATE_KITS, ROOFED_KITS).
-			var kits: Array = [of_people, WallKitRule.under_roof(of_people)]
+			var kits: Array = [of_people, WallKits.under_roof(of_people)]
 			for state: Variant in WallKitRule.STATE_KITS:
 				kits.append(str((WallKitRule.STATE_KITS[state] as Dictionary).get(of_people, of_people)))
 			# Its people's rock left as the picks cut it (ComplexRule's `cut`): their cut kit (WallKitRule.hewn_kit()).

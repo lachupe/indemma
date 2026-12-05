@@ -299,7 +299,7 @@ func kit_doorways() -> void:
 						var record: Dictionary = way.duplicate()
 						record["kit_a"] = faces[0]
 						record["kit_b"] = faces[1]
-						record["side_kit"] = WallKitRule.side_kit(kit, true, other, true)
+						record["side_kit"] = WallKits.side_kit(kit, true, other, true)
 						var got: Dictionary = KitFace.doorway(record)
 						tried += 1
 						check(not str(got.get("file", "")).begins_with("dungeonkit/") and not str(got.get("arch", "")).begins_with("dungeonkit/"),

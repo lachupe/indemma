@@ -115,18 +115,18 @@ func check_rule() -> void:
 		and not WallKitRule.roofed("INDOORS", {"sky": "open"}) and WallKitRule.roofed("CITY", {"building": true}),
 		"A stated sky or building says whether a room is roofed")
 	# A face, and what belongs to both rooms of a side.
-	check(WallKitRule.face_kit("elven", false) == "elven" and WallKitRule.face_kit("elven", true) == "elven_house",
+	check(WallKits.face_kit("elven", false) == "elven" and WallKits.face_kit("elven", true) == "elven_house",
 		"The carved elven face yields to the house wall where the room behind the wall is roofed")
-	check(WallKitRule.face_kit("dwarven", true) == "dwarven" and WallKitRule.face_kit("", true).is_empty(), "Other faces keep their kit")
+	check(WallKits.face_kit("dwarven", true) == "dwarven" and WallKits.face_kit("", true).is_empty(), "Other faces keep their kit")
 	for pair: Array in [["elven", false, "", false, "elven"], ["elven", false, "", true, "elven_house"],
 			["elven", false, "elven_house", true, "elven_house"], ["dwarven", true, "dwarven_defiled", true, "dwarven"],
 			["", false, "", true, ""], ["dwarven", true, "", false, "dwarven"]]:
-		var one: String = WallKitRule.side_kit(pair[0], pair[1], pair[2], pair[3])
-		var other: String = WallKitRule.side_kit(pair[2], pair[3], pair[0], pair[1])
+		var one: String = WallKits.side_kit(pair[0], pair[1], pair[2], pair[3])
+		var other: String = WallKits.side_kit(pair[2], pair[3], pair[0], pair[1])
 		check(one == pair[4] and other == one, "side_kit(%s) is \"%s\" from one room and \"%s\" from the other, wanted \"%s\"" % [
 			pair.slice(0, 4), one, other, pair[4]])
 	# FIX.793 S2a: a roofed room with no walls of its own wears its builders' indoor wall; the dungeon kit ("") only where its place states it.
-	check(WallKitRule.built_of("hobbit", true) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", true) == ([WallKitRule.under_roof(
+	check(WallKitRule.built_of("hobbit", true) == (["", "timber"] as Array[String]) and WallKitRule.built_of("", true) == ([WallKits.under_roof(
 		WallKitRule.INDOOR_KIT), ""] as Array[String]) and not WallKitRule.built_of("numenorean", true)[0].is_empty(),
 		"An unsaid indoor wall is its builders' (timber for hobbits), else the mannish kit; never the dungeon kit")
 	# FIX.793 S2b: the same under the open sky, the kit unroofed.
@@ -301,7 +301,7 @@ func build_overlay() -> MapOverlay:
 ## from one texel; a town's wall is the town's from outside. Which face of a side wears which kit is the bake's since the
 ## sides block (2026-11-11: the game draws no side), checked by the side bake's own tests, not here.
 func check_outer_faces() -> void:
-	check(WallKitRule.outside_kit("elven") == "elven" and WallKitRule.outside_kit("mannish") == "mannish" and not WallKits.bare_outside("dwarven"),
+	check(WallKits.outside_kit("elven") == "elven" and WallKits.outside_kit("mannish") == "mannish" and not WallKits.bare_outside("dwarven"),
 		"A town's wall is the town's from outside too")
 	# The backs: one texel.
 	for file: String in ["orcish/wall", "orcish/wall-half", "orcish/wall-eye", "orcish/wall-shored", "dwarven_defiled/wall", "dwarven_defiled/wall-half",

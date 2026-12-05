@@ -83,7 +83,7 @@ static func room_kit(catalogue: MapCatalogue, overlay: MapOverlay, id: String, p
 	var roofed: bool = WallKitRule.roofed(terrain, patch) or RoomSky.look_sky_of(catalogue, overlay, id) != RoomSky.OPEN
 	var kit: String = str(patch.get("wall_kit", ""))
 	if roofed:
-		kit = WallKitRule.under_roof(kit)
+		kit = WallKits.under_roof(kit)
 	var materials: Variant = patch.get("materials")
 	var look: String = MaterialRule.wall_look(materials)
 	var stated: String = ""
@@ -126,15 +126,15 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 			b["plain"] = false
 			b["kit_by"] = "across"
 	if not a.is_empty():
-		a["face_kit"] = WallKitRule.face_kit(str(a["kit"]), bool(b.get("roofed", false)))
+		a["face_kit"] = WallKits.face_kit(str(a["kit"]), bool(b.get("roofed", false)))
 		a["pack"] = face_pack(a)
 	if not b.is_empty():
-		b["face_kit"] = WallKitRule.face_kit(str(b["kit"]), bool(a.get("roofed", false)))
+		b["face_kit"] = WallKits.face_kit(str(b["kit"]), bool(a.get("roofed", false)))
 		b["pack"] = face_pack(b)
 	if str(record.get("b", "")).is_empty() and not a.is_empty() and (not str(a["kit"]).is_empty() or bool(a["roofed"])):
-		record["outside_kit"] = WallKitRule.outside_kit(str(a["kit"]))
+		record["outside_kit"] = WallKits.outside_kit(str(a["kit"]))
 		record["outside_bare"] = WallKits.bare_outside(str(a["kit"]))
-	record["side_kit"] = WallKitRule.side_kit(str(a.get("kit", "")), bool(a.get("roofed", false)), str(b.get("kit", "")), bool(b.get("roofed", false)))
+	record["side_kit"] = WallKits.side_kit(str(a.get("kit", "")), bool(a.get("roofed", false)), str(b.get("kit", "")), bool(b.get("roofed", false)))
 	if str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["doorway"] = doorway(record.merged({"narrows": narrowing}, true))
 	elif void_way(record):
@@ -158,7 +158,7 @@ static func across_kit(face: Dictionary, other: Dictionary) -> String:
 		return ""
 	if WallKits.base(theirs) != str(face.get("family", "")):
 		return ""
-	return WallKitRule.under_roof(theirs) if bool(face.get("roofed", false)) else theirs
+	return WallKits.under_roof(theirs) if bool(face.get("roofed", false)) else theirs
 
 static func outdoors(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	return not id.is_empty() and catalogue.rooms.has(id) and str(catalogue.field(id, "terrain", "")) == "INDOORS" \

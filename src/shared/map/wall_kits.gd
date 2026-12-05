@@ -281,3 +281,22 @@ const CAVE_ROOT: String = "res://assets/%s/%s.glb"
 
 static func available(family: String = DEFAULT_FAMILY) -> bool:
 	return ResourceLoader.exists(CAVE_ROOT % [str(FAMILIES.get(family, FAMILIES[DEFAULT_FAMILY])), WALL_FILE])
+
+const ROOFED_KITS: Dictionary = {"elven": "elven_house", "elven_ruined": "elven_house_ruined"}
+
+static func under_roof(kit: String) -> String:
+	return str(ROOFED_KITS.get(kit, kit))
+
+static func face_kit(own: String, across_roofed: bool) -> String:
+	var instead: String = str((WallKits.KITS.get(own, {}) as Dictionary).get("beside_roof", ""))
+	return instead if across_roofed and not instead.is_empty() else own
+
+static func side_kit(a: String, a_roofed: bool, b: String, b_roofed: bool) -> String:
+	var first: String = face_kit(a, b_roofed)
+	var second: String = face_kit(b, a_roofed)
+	if first.is_empty() or second.is_empty():
+		return first + second
+	return first if first < second else second
+
+static func outside_kit(kit: String) -> String:
+	return str((WallKits.KITS.get(kit, {}) as Dictionary).get("outside", kit))

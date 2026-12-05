@@ -243,7 +243,7 @@ func check_map(map_path: String) -> void:
 		var patch: Dictionary = result.overlay.resolve(map, id)
 		var kit: String = str(patch.get("wall_kit", ""))
 		var label: String = "%s %s" % [id, map.rooms[id].get("name", "")]
-		# Rooms with a side no room stands across: their outer face there is bare (WallKitRule.outside_kit()).
+		# Rooms with a side no room stands across: their outer face there is bare (WallKits.outside_kit()).
 		if not kit.is_empty():
 			for side: int in range(4):
 				if map.layout.beside(id, side).is_empty():
