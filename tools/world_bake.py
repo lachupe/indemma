@@ -557,7 +557,21 @@ def solve_stage(ctx, region=None):
         body = solve_regions.window_body(rooms, body, region)
     elif solve_regions.REGION_CELLS:
         # forked here, before anything below changes the rooms, the spaces or the recipe: each window starts from the stage's inputs
-        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, bake_ctx.machine_workers())
+        keys = store = None
+        if getattr(args, "tile_pieces", None):      # the per-edit trial mode (bake/tile_keep.py): a window whose inputs are the same is read back
+            from bake.store import Store, store_path
+            files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
+                     args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
+                     os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
+            shared = {"code": manifest.code_key("world_bake"), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story", "solve_states")},
+                      "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
+                      "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
+                      "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
+            shared["files"][str(args.map)] = None         # the map is read through the rooms, each window its own
+            shared["files"] = {os.path.basename(str(f)) + "#%d" % n: v for n, (f, v) in enumerate(shared["files"].items())}   # no path in a key
+            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared)
+            store = Store(store_path())
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, bake_ctx.machine_workers(), keys=keys, store=store)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
@@ -685,8 +699,8 @@ def solve_stage(ctx, region=None):
         said = solve_regions.merge(rooms, regions.take(), {"height": height, "first": solve.get("first"), "first_solve": solve["first_solve"],
                                                           "solved": story["solved"] if story is not None else None})
         clock.lap("regions")
-        log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks; %s" % (
-            solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks),
+        log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks, %d solved, %d read back; %s" % (
+            solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks), len(regions.solving), len(regions.reused),
             ", ".join("%s %d rooms, %d off the whole-map solve (max %.4f)" % (name, put, moved, most) for name, (put, moved, most) in said.items())))
     if story is not None:
         log(story_clock.line("story_enforce") + "; story_solve calls (sweeps, rounds): %s" % story_solves)
