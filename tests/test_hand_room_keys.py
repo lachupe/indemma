@@ -3,8 +3,9 @@
 A hand line keyed by a room the map has not is read by nobody: the stage that would apply it finds no room and goes on, and no
 receipt says so (25 `elevation` lines of data/overlays/layout_hand.json were keyed by `fp:` fingerprints no room has, stale copies of
 tools/place_by_hand/bree_hill_1129.json's first write; deleted 2026-12-03, the spec's 178 rows held in the rooms' live lines). A rule,
-not map state: whatever the layers hold, each overlay key (`mume:`, `mm:<map id>`, bake/keys.py overlay_keys(); an older `fp:` read by
-the fallback matcher, keys.resolver()) and each bare MMapper id in a room field names a room of the current map. The overlay check of
+not map state: whatever the layers hold, each overlay key (`mume:`, `mm:<MMapper id>`, bake/keys.py overlay_keys(), resolved by
+keys.resolver(); an old form by content or by the map file's hash names nothing) and each bare MMapper id in a room field names a
+room of the current map. The overlay check of
 FIX.915: a key that names no room fails here (and is a warning in the game's load, MapCatalogue.room_of_key()).
 """
 import json

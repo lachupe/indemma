@@ -44,7 +44,7 @@ with no row has no owner: add the row in the same branch as the code that decide
 | Fact the player sees | Stage | Owner | Copies left | State |
 |---|---|---|---|---|
 | how high a storey is and how wide a cell is (`grid.numbers`) | shared numbers | `src/shared/core/grid.gd:LEVEL_HEIGHT` | none | settled (FIX.800) |
-| which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<map id> within the map's lineage; FIX.915: an identity, never the room's content nor the map file) (`room.key`) | 2 found layer | `src/shared/map/map_catalogue.gd:stable_key` | none | settled (FIX.915) |
+| which room a row, a door, a find or a hand line belongs to: the key a file names a room by (mume:<server id>, else mm:<MMapper id> within the map's lineage; FIX.915, ADR 0255: never the map file's hash nor the room's words) (`room.key`) | 2 found layer | `src/shared/map/map_catalogue.gd:stable_key` | none | settled (FIX.915) |
 | the words a room's text is read by (`words.vocab`) | 1-2 hand and found layer | `bake/vocab.py` | none | settled |
 | the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it) (`room.sky`) | 2 found layer | `src/shared/map/room_sky.gd:sky_of` | 25 | open (FIX.800 step 5 (5a: bake/sky.py reads found.json facts.sky; 5b: readings_sides, side_bodies, land_trench, readings_light, readings_materials; cave_shell/rooms.py left for a call; triage <storage>/sky-800/TRIAGE.md)) |
 | whether a room or space is under rock (a cap, not a lid) (`room.under_rock`) | 2 found layer | `src/shared/map/sky_rule.gd:under_rock` | none | open (FIX.800 step 5 (three meanings: RoomSky.under_rock, MapBuildings.under_rock, LocalSpaceRoot.under_rock)) |

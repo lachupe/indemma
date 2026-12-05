@@ -31,10 +31,10 @@ if ROOT not in sys.path:
 
 from bake import keys  # noqa: E402
 
-# A stored key: a server id, a fingerprint (12 hex) or a map id within the lineage (`mm:`), not part of a
+# A stored key: a server id or an MMapper id within the lineage (`mm:`), not part of a
 # longer token. Only keys in the table change, so a `mume:` key is rewritten only where the new export moved that id
 # to another room (a server id fixed from the official map): the line follows its room, in one pass, so swaps hold.
-KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|fp:[0-9a-f]{12}|mm:\d+)(?![0-9a-zA-Z])')
+KEY = re.compile(r'(?<![0-9a-zA-Z_])(?:mume:\d+|mm:\d+)(?![0-9a-zA-Z])')
 FOLDERS = ('data/', 'src/', 'tests/', 'tools/')
 SUFFIXES = ('.json', '.jsonl', '.tsv', '.gd', '.py', '.txt', '.cfg', '.tres', '.tscn')   # (.tsv, .jsonl: the place-apply tables and the cloud
 # readings, missed by the rekey of 2026-11-25: their keys no longer met the accept list's)
@@ -52,7 +52,7 @@ def same_rooms(old_mm, new_mm):
 
 def key_changes(old_mm, old_hash, new_mm, new_hash):
     """{old key: new key} for every room whose portable key changes between the exports."""
-    old_keys, new_keys = keys.overlay_keys(old_mm, old_hash), keys.overlay_keys(new_mm, new_hash)
+    old_keys, new_keys = keys.overlay_keys(old_mm), keys.overlay_keys(new_mm)
     return {old_keys[i]: new_keys[i] for i in old_keys if old_keys[i] != new_keys[i]}
 
 

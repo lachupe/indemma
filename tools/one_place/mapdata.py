@@ -26,8 +26,9 @@ def load():
              'exits': [{'dir': ex.dir, 'to': list(ex.to), 'flags': list(ex.flags), 'door': list(ex.doorflags)}
                        for ex in m.exits]}
         rooms[r['id']] = r
-    # The overlay's keys (bake/keys.py overlay_keys(), FIX.915): the server id, else the map id.
-    key = {i: ('mume:' + r['sid']) if r['sid'] else 'mm:' + str(i) for i, r in rooms.items()}
+    # The overlay's keys, by their one maker's mirror (bake/keys.py overlay_keys(), FIX.915).
+    from bake import keys as room_keys
+    key = room_keys.overlay_keys({i: {'server': r['sid']} for i, r in rooms.items()})
     tomap = {k: i for i, k in key.items() if k}
     data = {'rooms': rooms, 'key': key, 'tomap': tomap}
     pickle.dump(data, open(CACHE, 'wb'))
@@ -35,6 +36,4 @@ def load():
 
 
 def resolve(d, k):
-    if k.startswith('mm:'):
-        return k.split(':', 1)[1]
     return d['tomap'].get(k)

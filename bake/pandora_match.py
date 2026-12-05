@@ -861,7 +861,7 @@ def synthetic():
 def selftest():
     mm, pd, config = synthetic()
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, 'selftest')
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     data = build(match, areas, config, keys, {'schema': 1, 'source': 'selftest', 'sha1': '', 'map': {'file': 'selftest', 'sha1': ''}})
@@ -959,7 +959,7 @@ def main(argv=None):
             return 2
     mm, pd = load_mmapper(a.map), load_pandora(a.pandora)
     M, P = Side(mm), Side(pd)
-    keys = overlay_keys(mm, file_hash(a.map, 'sha256'))
+    keys = overlay_keys(mm)
     match = Matcher(M, P).run()
     areas = Areas(mm, M, keys)
     head = {'schema': 1, 'source': 'pandoramapper210_530/mume.xml', 'sha1': file_hash(a.pandora, 'sha1'),

@@ -5,10 +5,10 @@
  ],
  "areas": {},
  "inputs": {
-  "digest": "1de1341217d31b15936bcfc52bfb1cd7e9c7a61dbdcf59d8f72ae6c7a301c5f2",
+  "digest": "a9a193e58509f3e4e9fbbdb64c3681f8f4d0f5dfdcfc9f548720870e98f0930d",
   "files": {
-   "bake/room_reading.py": "f22ad06b6efa03d0f1edaa53af4df550d02b2d87427e792080b3a7d4b69ac194",
-   "bake/sky.py": "2f204e9e641a9f1111f9a192804c2dd405fe8340d002a522d473a11b88afcf3b",
+   "bake/room_reading.py": "f7549fe5b02ff7401e9c4cc0c5962fb8d5d947569a0c1cebbe501e929af71348",
+   "bake/sky.py": "e6e3297849c73a523bb0802256ea5e28cfcc127991c02fb8dee3d3d6e10d02c6",
    "data/overlays/readings_places.json": "1f980e6e80ba72d1d7358916af21ac5b971e4940f9bb0588ecc7f0979c2c64e4",
    "data/overlays/regions.json": "2549dc004806ae691b028c7d198f2d8379f7bb86e4222ad5598ed69b4238753d",
    "data/vocab/dwarven_floor_words.json": "a1abd36696fbb0b986bee2dd930e7e143a88c8163595f0bc7fc891d34f110e6f",

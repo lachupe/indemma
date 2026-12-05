@@ -1,4 +1,4 @@
-# 0254 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words
+# 0255 — A room is keyed by its server id, else its MMapper id; never by the map file's hash or the room's words
 Status: accepted
 Date: 2026-12-05   Decided by: the user via the coordinator
 Tags: overlays, keys, mmapper, architecture   Tickets: FIX.915

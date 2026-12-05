@@ -216,7 +216,7 @@ class MistyBlock(unittest.TestCase):
     def setUpClass(cls):
         from bake import pandora_match as pm
         cls.mm = pm.load_mmapper(MAP)
-        cls.keys = pm.overlay_keys(cls.mm, pm.file_hash(MAP, "sha256"))
+        cls.keys = pm.overlay_keys(cls.mm)
         with open(os.path.join(ROOT, "data/world/pandora_match.json"), encoding="utf-8") as handle:
             mask = json.load(handle)["areas"]["misty-block"]["mask"]
         readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))

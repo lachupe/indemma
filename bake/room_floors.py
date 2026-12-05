@@ -99,7 +99,7 @@ def readings_materials(map_path: str) -> tuple:
     """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/keys.py)."""
     from bake import pandora_match as pm
     mm = pm.load_mmapper(map_path)
-    key_of = {str(i): k for i, k in room_keys.overlay_keys(mm, room_keys.file_hash(map_path, "sha256")).items()}
+    key_of = {str(i): k for i, k in room_keys.overlay_keys(mm).items()}
     with open(MATERIALS, encoding="utf-8") as handle:
         layer = dict(json.load(handle)["rooms"])
     # A hand entry's `materials` wins over the reading's, whole, as in the game (MapOverlay: readings.json over readings_materials.json);
