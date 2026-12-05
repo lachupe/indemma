@@ -5,15 +5,16 @@ Runs as `python3 -m bake.bake_store_driver VERB` from the project (bake/release.
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." Each wrapped step of bake/release.sh runs as today; after it, every file it wrote (a stat listing taken before and
 after: new or rewritten files) is split into pieces (bake/file_pieces.py) of the step's OWN kinds `<step>:<work|out>/<path>` (one owner
-a kind: bake/store.py's guard), put read-on-write in ONE transaction, and the file is exported back from the pieces (the next step reads
-the export). A file whose export is not its writer's bytes keeps the writer's bytes and goes on the debug list (`debug.jsonl` beside the
-store). The journal since `begin` is the change log (`end`).
+a kind: bake/store.py's guard), put read-on-write in ONE transaction, and the export from the pieces is checked against the file (check only: the file is
+never written again; the next step reads the writer's bytes, which equal the pieces'). A file whose export is not its writer's bytes
+goes on the debug list (`debug.jsonl` beside the store). The journal since `begin` is the change log (`end`).
 
     begin  --map MAP --work DIR --out DIR      the bake's one ingest (F3: inputs frozen at the start; a later step's own ingest that
                                                still changes a piece is reported by `end`), the bake's start seq
     before --title T --work DIR --out DIR      the stat listing before a step
     after  --title T --work DIR --out DIR      split, put, export the step's files
     end    --work DIR [--label L]              the change log per kind since `begin` (changes-<label>.json beside the store)
+    replay --from-store S --work W --out O     Proof 1: the bake's kept files into a fresh store (MUME_BAKE_STORE) == S's pieces
     roundtrip PATH...                          Proof 0: join(split(f)) == f for every file (folders: their files)
     compare A_WORK A_OUT B_WORK B_OUT          Proof 1: two bakes file by file, in bake order; the files that differ
 
@@ -179,19 +180,13 @@ def wrap(step, files, work, out, say=print):
                 fault = None
             if made is not None and made != data:
                 if file_pieces.content(rel, made) == file_pieces.content(rel, data):
-                    say("store: NOTE %s: the container differs (gz level %s), the content is equal" % (rel, head.get("level")))
-                    made = None         # the writer's container stays (D9)
+                    say("store: NOTE %s: the container differs, the content is equal" % rel)
                 else:
                     fault = "export differs: " + file_pieces.first_difference(rel, data, made)
             if fault:
                 counts["debug"] += 1
                 _debug({"file": rel, "step": step, "why": fault})
-                continue
-            if made is not None:
-                tmp = path + ".store-export"
-                with open(tmp, "wb") as f:
-                    f.write(made)
-                os.replace(tmp, path)
+            # check only (Fable 12-05 progress review, 3.3): an export equal to the writer's bytes is not written again; the file stays
     finally:
         store.close()
     say("store: %s: %d files, %d pieces, %d changed, %d removed, %d written twice, %d on the debug list (%.1fs)" % (
@@ -237,6 +232,35 @@ def end(work, label=None):
     for kind, e in sorted(log.items(), key=lambda kv: (BAKE_ORDER.index(kv[1]["by"]) if kv[1]["by"] in BAKE_ORDER else -1, kv[0])):
         print("  %-60s %-12s +%d ~%d -%d of %d" % (kind, e["by"], e["added"], e["changed"], e["removed"], e["pieces"]))
     return 0
+
+
+def replay(from_store, work, out):
+    """Proof 1 (Fable 12-05, 3.2): the wrapped files of a bake (work, out) put again into the store store_path() (a fresh one); its
+    wrapper pieces must equal `from_store`'s, the store that bake ran on. Prints the kinds that differ."""
+    import sqlite3
+    a = sqlite3.connect(from_store)
+    wrapped = sorted(set(a.execute("SELECT DISTINCT kind, by FROM piece WHERE instr(kind, ':') > 0 AND by IN (%s)" % ",".join("?" * len(BAKE_ORDER)),
+                                   BAKE_ORDER)))
+    by_step = {}
+    for kind, by in wrapped:
+        by_step.setdefault(by, []).append(kind.split(":", 1)[1])
+    for step in BAKE_ORDER:
+        if step in by_step:
+            wrap(step, by_step[step], work, out)
+    b = sqlite3.connect(store_path())
+
+    def live(db):
+        return {(k, key): h for k, key, h in db.execute("SELECT kind, key, hash FROM piece WHERE hash IS NOT NULL AND instr(kind, ':') > 0")}
+    pa, pb = live(a), live(b)
+    differ = {}
+    for pk in set(pa) | set(pb):
+        if pa.get(pk) != pb.get(pk):
+            differ[pk[0]] = differ.get(pk[0], 0) + 1
+    for kind, n in sorted(differ.items()):
+        print("DIFFERS  %s: %d pieces" % (kind, n))
+    print("replay: %d of %d wrapper kinds differ (%d pieces in the bake's store, %d replayed)" % (
+        len(differ), len({k for k, _ in pa}), len(pa), len(pb)))
+    return 1 if differ else 0
 
 
 def _files(paths):
@@ -312,6 +336,9 @@ def main(argv=None):
     e.add_argument("--label")
     r = sub.add_parser("roundtrip")
     r.add_argument("paths", nargs="+")
+    p = sub.add_parser("replay")
+    for name in ("from-store", "work", "out"):
+        p.add_argument("--" + name)
     c = sub.add_parser("compare")
     c.add_argument("dirs", nargs=4)
     c.add_argument("--exclude", action="append", default=[])
@@ -324,6 +351,8 @@ def main(argv=None):
         return after(a.title, a.work, a.out)
     if a.what == "end":
         return end(a.work, a.label)
+    if a.what == "replay":
+        return replay(a.from_store, a.work, a.out)
     if a.what == "roundtrip":
         return roundtrip(a.paths)
     return compare(*a.dirs, exclude=set(a.exclude))
