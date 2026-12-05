@@ -613,11 +613,14 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 		icon = "cave"
 	elif members >= 12:
 		icon = "gate"
-	# The rules' kind where they found the space, and a hand's word over it.
+	# What it is drawn as: the one kind of a place (SpaceKind.of(), FIX.797 step 4): a hand's icon, a hand's settlement family, its
+	# name's settlement noun, the rules' icon, the rooms' guess above.
 	var found: Dictionary = record.get("found", {})
 	var hand: Dictionary = record.get("hand", entry)
-	record["icon"] = str(entry.get("icon", icon))
-	record["icon_by"] = "hand" if hand.has("icon") else ("rule" if found.has("icon") else "rooms")
+	var kind_of: Dictionary = SpaceKind.of(hand, found, str(record["name"]), icon)
+	record["icon"] = str(kind_of["icon"])
+	record["icon_by"] = str(kind_of["by"])
+	record["icon_rung"] = str(kind_of["rung"])
 	record["kind"] = str(entry.get("kind", found.get("kind", record["icon"])))
 	forest_entrance(layout, record, underground * 2 > members)
 	# A portal's look follows its space's kind (the user, 2026-10-17, review 17: "this house as instance entrance makes no
