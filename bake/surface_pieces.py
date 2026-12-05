@@ -28,6 +28,8 @@ CRAG = "surface_crag_band"      # key the band's first row (bake/surface_blades.
 BLADE = "surface_blade_band"    # key the band's first row (bake/surface_blades.py unblade_all())
 RIVER = "surface_river"         # key the hand course's id (bake/surface_rivers.py finish_rivers(); a canyon's course is made every time)
 DRAIN = "surface_drain"         # key the network's first FLOW exit "up>down" (bake/surface_rivers.py drain_flows())
+LAND_BLOCK = "land_block"       # key "by/bx": the land as it leaves the tiles, 8 x 8 cells on the 1/1024 grid (surface_bake.blend_blocks())
+LAND_STAMP = "land_block_stamp" # key "by/bx": the hash of what the block was blended from (its tiles' inputs hashes, its old grid)
 _MAGIC = b"surface-piece-1\0"
 
 
@@ -108,6 +110,7 @@ class Pieces:
         self.d = Dirty(STEP, [], store=store)
         self.read = {}
         self.live = {}
+        self.built = {}                 # {kind: objects built (not read back)} of the constraint pieces (surface_bake.by_piece())
         self.object_digests = None          # objects_digest()'s cache for this run
 
     def kept(self, kind):

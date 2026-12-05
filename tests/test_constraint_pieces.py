@@ -1,0 +1,312 @@
+"""The constraint objects as pieces (bake/constraint_pieces.py, ADR 0261): each builder reads only within its STATED REACH, and the pieces
+give the objects a build gives.
+
+- the recording index: plate_rule(), room_cuts(), corridor() and line_cuts() run on a made-up map with every room table, index, plate
+  table, context set and land source wrapped in a recorder; a read outside the builder's stated reach (a room, a plate, a context entry,
+  a land sample) fails;
+- a build on a primed store reads every object back and gives the same objects (bytes) as a build on an empty one; an edit to one room
+  rebuilds only the objects whose reach holds it.
+
+    python3 -m unittest tests.test_constraint_pieces
+"""
+import os
+import pickle
+import sys
+import tempfile
+import unittest
+
+import numpy as np
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ROOT)
+from bake import constraint_pieces as cp  # noqa: E402
+from bake import ctx  # noqa: E402
+from bake import surface_bake as sb  # noqa: E402
+from bake import surface_pieces as sp  # noqa: E402
+from bake.ridge_lips import line_cuts, lip_lines  # noqa: E402
+from bake.store import Store  # noqa: E402
+from bake.surface_corridors import corridor  # noqa: E402
+from bake.surface_cuts import room_cuts  # noqa: E402
+from bake.surface_plates import plate_rule  # noqa: E402
+
+BOX = {"west": 0, "east": 23, "south": 0, "north": 11}
+
+
+def made_up(edit=None):
+    rooms = []
+    for x in range(3, 21):
+        for y in (3, 4, 5, 7, 8):
+            if (x + y) % 7 == 0:
+                continue
+            i = str(1000 + 100 * y + x)
+            f = 10.0 + 0.4 * x + (7.0 if y >= 7 and x % 4 < 2 else 0.0) + (5.0 if (x // 3) % 2 else 0.0) + 6.0 * (y % 2)
+            exits = [("east", [str(1000 + 100 * y + x + 1)], [])] if x < 20 and x % 2 and (x + y + 1) % 7 else []
+            if x == 10 and y == 4:
+                exits.append(("north", ["1918"], []))           # a far target: its record is in this room's reach
+            rooms.append({"id": i, "x": x, "y": y, "terrain": "MOUNTAINS" if x % 5 == 0 else "HILLS", "f": f, "exits": exits, "sides": "CCCC",
+                          "words": x % 3 == 0})             # (a cliff in its words: its steep sides are cuts)
+    rooms.append({"id": "2200", "x": 14.5, "y": 10.0, "w": 2.0, "h": 2.0, "terrain": "FIELD", "f": 30.0, "exits": [], "sides": "CFCF"})
+    if edit:
+        rooms = edit(rooms)
+    inputs = sb.synthetic(BOX, rooms, land=12.0)
+    rows, cols = inputs["coarse"].shape
+    J, I = np.mgrid[0:rows, 0:cols]
+    inputs["coarse"] = (12.0 + 0.15 * I + 6.0 * np.sin(I / 5.0) * np.cos(J / 4.0)).astype(np.float32)
+    inputs["fine_old"] = np.full(inputs["fine_old"].shape, 12.0, np.float16)
+    inputs["ridges"] = [{"id": "r1", "coarse": True, "toward": 90, "rooms": ["1305", "1306", "1307"], "crest": 40.0, "cells": 3}]
+    return inputs
+
+
+class Recorder:
+    def __init__(self):
+        self.ids, self.points, self.attrs = set(), [], set()
+
+
+class RecDict(dict):
+    def __init__(self, data, rec, name):
+        super().__init__(data)
+        self.rec, self.name = rec, name
+
+    def get(self, k, default=None):
+        self.rec.ids.add((self.name, k))
+        return super().get(k, default)
+
+    def __getitem__(self, k):
+        self.rec.ids.add((self.name, k))
+        return super().__getitem__(k)
+
+    def __contains__(self, k):
+        self.rec.ids.add((self.name, k))
+        return super().__contains__(k)
+
+
+class RecIndex:
+    def __init__(self, index, rec):
+        self.index, self.rec, self.cells = index, rec, index.cells
+
+    def at(self, x, y, skip=None):
+        self.rec.points.append(("cell", x, y))
+        r = self.index.at(x, y, skip)
+        if r is not None:
+            self.rec.ids.add(("index", r["id"]))
+        return r
+
+    def near(self, x, y, reach=1):
+        self.rec.points.append(("cell", x - reach, y - reach))
+        self.rec.points.append(("cell", x + reach, y + reach))
+        out = self.index.near(x, y, reach)
+        self.rec.ids.update(("index", k) for k in out)
+        return out
+
+
+class RecUp:
+    def __init__(self, up, rec):
+        self.up, self.rec = up, rec
+
+    def at(self, js, is_, source=None):
+        self.rec.points.extend(("point", int(j), int(i)) for j, i in zip(np.ravel(js), np.ravel(is_)))
+        return self.up.at(js, is_, source)
+
+    def __getattr__(self, name):
+        return getattr(self.up, name)
+
+
+class RecContext:
+    TABLES = ("rooms", "bridges", "traps", "portal_sides", "plate_by_id")
+
+    def __init__(self, C, rec):
+        object.__setattr__(self, "_C", C)
+        object.__setattr__(self, "_rec", rec)
+
+    def __getattr__(self, name):
+        rec, value = self._rec, getattr(self._C, name)
+        rec.attrs.add(name)
+        if name in self.TABLES:
+            return RecDict(value, rec, name)
+        if name in ("up_land", "up_water"):
+            return RecUp(value, rec)
+        if name in ("index", "all_index"):
+            return RecIndex(value, rec)
+        if name in ("open_water", "open_side_letters"):
+            return RecDict({k: True for k in value}, rec, name)
+        return value
+
+
+def inside(reach, rect, margin, rec):
+    """The recorded land samples and cells outside the rect grown by `margin` cells (the stated reach)."""
+    j0, j1, i0, i1 = reach.points(rect, margin)
+    w, s, ww, hh = rect
+    out = []
+    for p in rec.points:
+        if p[0] == "point" and not (j0 <= p[1] < j1 and i0 <= p[2] < i1):
+            out.append(p)
+        if p[0] == "cell" and not (w - margin - 0.5 <= p[1] <= w + ww + margin + 0.5 and s - margin - 0.5 <= p[2] <= s + hh + margin + 0.5):
+            out.append(p)
+    return out
+
+
+SIDE_TABLES = ("portal_sides", "open_side_letters", "open_water")      # keyed (room, side): only the builder's own room's
+# the context a builder may read besides its tables (each hashed in its stamp, or a constant of the build: the box, the detail)
+PLATE_ATTRS = {"open_water", "portal_sides", "up_land", "up_water", "mountain", "box", "detail", "columns", "rows"}
+CUT_ATTRS = PLATE_ATTRS | {"open_side_letters", "entrances", "bridges", "traps", "rooms"}
+
+
+class StatedReach(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.C = sb.build_constraints(made_up(), 1, lambda m: None)
+        cls.reach = cp.Reach(cls.C, "test")
+
+    def test_plates_read_within_their_reach(self):
+        C, reach = self.C, self.reach
+        for i, r in sorted(C.rooms.items()):
+            rec = Recorder()
+            plate_rule(RecContext(C, rec), r, RecIndex(C.index, rec))
+            near = set(reach.ids_in(r["rect"], cp.PLATE_REACH)) | {i}
+            self.assertEqual({k for t, k in rec.ids if t not in SIDE_TABLES and k not in near}, set(), "plate %s read rooms outside its reach" % i)
+            self.assertEqual({k for t, k in rec.ids if t in SIDE_TABLES and k[0] != i}, set(), "plate %s read another room's sides" % i)
+            self.assertEqual(inside(reach, r["rect"], cp.PLATE_REACH, rec), [], "plate %s read land outside its reach" % i)
+            self.assertLessEqual(rec.attrs, PLATE_ATTRS, "plate %s read context its stamp does not hold" % i)
+
+    def test_side_cuts_read_within_their_reach(self):
+        C, reach = self.C, self.reach
+        made = 0
+        for i, r in sorted(C.rooms.items()):
+            rec = Recorder()
+            RC = RecContext(C, rec)
+            cuts = room_cuts(RC, r, RecDict(C.rooms, rec, "rooms"), RecDict(C.plate_by_id, rec, "plates"), RecIndex(C.index, rec),
+                             RecIndex(C.all_index, rec))
+            made += len(cuts)
+            targets = {t for _d, ts, _f in r["exits"] for t in ts}
+            near = set(reach.ids_in(r["rect"], cp.CUT_REACH)) | {i} | targets
+            self.assertEqual({k for t, k in rec.ids if t not in SIDE_TABLES and k not in near}, set(),
+                             "cuts of %s read rooms outside its reach" % i)
+            self.assertEqual({k for t, k in rec.ids if t in SIDE_TABLES and k[0] != i}, set(),
+                             "cuts of %s read another room's sides" % i)
+            self.assertEqual(inside(reach, r["rect"], cp.CUT_REACH, rec), [], "cuts of %s read land outside its reach" % i)
+            self.assertLessEqual(rec.attrs, CUT_ATTRS, "cuts of %s read context its stamp does not hold" % i)
+        self.assertGreater(made, 0, "the made-up map makes cuts")
+
+    def test_corridors_read_their_two_plates(self):
+        C = self.C
+        for rec_ in C.corridor_records:
+            key = (rec_["a"], rec_["b"])
+            rec = Recorder()
+            corridor(key, C.pairs[key], RecDict(C.plate_by_id, rec, "plates"), None)
+            self.assertLessEqual({k for _t, k in rec.ids}, set(key))
+        self.assertGreater(len(C.corridor_records), 0)
+
+    def test_lip_lines_read_within_their_reach(self):
+        C, reach = self.C, self.reach
+        lines = lip_lines(made_up()["ridges"], C.plate_by_id)
+        self.assertGreater(len(lines), 0)
+        for ln in lines:
+            rec = Recorder()
+            line_cuts(RecContext(C, rec), ln)
+            self.assertEqual(inside(reach, reach.lip_rect(ln), cp.LIP_REACH, rec), [], "lip line %s read land outside its reach" % ln["id"])
+            near = set(reach.ids_in(reach.lip_rect(ln), cp.LIP_REACH))
+            self.assertEqual({k for _t, k in rec.ids if k not in near}, set(), "lip line %s read plates outside its reach" % ln["id"])
+            self.assertLessEqual(rec.attrs, PLATE_ATTRS | {"index", "plate_by_id"}, "lip line %s read context its stamp does not hold" % ln["id"])
+
+
+def objects(C):
+    return {kind: [pickle.dumps(o, protocol=4) for o in getattr(C, kind)] for kind in ("plates", "corridors", "cuts", "areas", "lips")}
+
+
+class Pieces(unittest.TestCase):
+    def build(self, store, inputs):
+        pieces = sp.Pieces(store)
+        C = sb.build_constraints(inputs, 1, lambda m: None, pieces=pieces)
+        got, built = objects(C), dict(pieces.built)
+        pieces.done()
+        return got, built
+
+    def test_primed_equals_empty_and_an_edit_stays_local(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Store(os.path.join(tmp, "a.sqlite")), Store(os.path.join(tmp, "b.sqlite"))
+            cold, built = self.build(a, made_up())
+            self.assertGreater(built[cp.PLATE], 0)
+            again, built = self.build(a, made_up())
+            self.assertEqual(again, cold)
+            self.assertEqual(sum(built.values()), 0, "a second build reads every object back")
+
+            def raise_one(rooms):
+                return [dict(r, f=r["f"] + 1.0) if r["id"] == "1510" else r for r in rooms]
+            inc, built = self.build(a, made_up(raise_one))
+            fresh, _ = self.build(b, made_up(raise_one))
+            self.assertEqual(inc, fresh, "incremental == cold")
+            C = ctx.fork_context()
+            reach = cp.Reach(C, "test")
+            holds = {i for i, r in C.rooms.items() if "1510" in reach.ids_in(r["rect"], cp.PLATE_REACH)}
+            self.assertLessEqual(built[cp.PLATE], len(holds), "a one-room edit rebuilds only the plates whose reach holds the room")
+            # a room's cuts read its neighbours' plates: the rooms whose reach holds a plate that may have changed
+            ring = {i for i, r in C.rooms.items() if holds & set(reach.ids_in(r["rect"], cp.CUT_REACH))}
+            self.assertLessEqual(built[cp.CUTS], len(ring), "... and only the cuts whose reach holds one of those plates")
+            self.assertLess(len(ring), len(C.rooms) * 3 // 4)
+
+
+class FillReach(unittest.TestCase):
+    """The covered land is filled hole by hole (surface_bake.fill_coarse()): a hole's fill reads its window (the hole and FILL_MARGIN texels
+    round it) and nothing else."""
+
+    def test_a_hole_reads_only_its_window(self):
+        inputs = made_up()
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        filled, _ = sb.fill_coarse(C, inputs, C.covers)
+        k = sb.FINE // C.texels
+        mask = np.zeros((C.rows, C.columns), np.uint8)
+        for (i0, i1, j0, j1) in C.covers:
+            mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
+        known = mask.reshape(C.rows // k, k, C.columns // k, k).mean(axis=(1, 3)) < 0.5
+        holes = sb.coarse_holes(known)
+        self.assertGreater(len(holes), 3)
+        rng = np.random.default_rng(3)
+        for first, hole in holes[:6]:
+            y0, y1, x0, x1 = sb.hole_window(hole, known.shape)
+            other = dict(inputs)
+            noise = rng.normal(0.0, 5.0, inputs["coarse"].shape).astype(np.float32)
+            inside = np.zeros(known.shape, bool)
+            inside[y0:y1, x0:x1] = True
+            other["coarse"] = np.where(inside, inputs["coarse"], inputs["coarse"] + noise)
+            again, _ = sb.fill_coarse(C, other, C.covers)
+            hj, hi = np.array([p[0] for p in hole]), np.array([p[1] for p in hole])
+            self.assertTrue(np.array_equal(again[hj, hi], filled[hj, hi]), "hole %s read land outside its window" % (first,))
+
+    def test_a_fill_raises_no_needle_and_digs_no_pit(self):
+        # the fill is smooth inside a hole (pull-push, then Laplace sweeps): no filled texel stands over all of its neighbours, or under all
+        # of them, by more than a small share of the land's own step round it (a needle or a pit of land is never right)
+        inputs = made_up()
+        rows, cols = inputs["coarse"].shape
+        rng = np.random.default_rng(5)
+        inputs["coarse"] = (inputs["coarse"] + rng.normal(0.0, 3.0, (rows, cols))).astype(np.float32)
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        filled, _ = sb.fill_coarse(C, inputs, C.covers)
+        k = sb.FINE // C.texels
+        mask = np.zeros((C.rows, C.columns), np.uint8)
+        for (i0, i1, j0, j1) in C.covers:
+            mask[max(j0, 0):max(j1, 0), max(i0, 0):max(i1, 0)] = 1
+        unknown = mask.reshape(C.rows // k, k, C.columns // k, k).mean(axis=(1, 3)) >= 0.5
+        f = np.pad(filled.astype(np.float64), 1, mode="edge")
+        nbs = np.stack([f[1 + dj:f.shape[0] - 1 + dj, 1 + di:f.shape[1] - 1 + di] for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di])
+        over = (filled - nbs.max(axis=0))[unknown]
+        under = (nbs.min(axis=0) - filled)[unknown]
+        self.assertLess(float(over.max()), 0.5, "a filled texel stands %.2f over all its neighbours" % over.max())
+        self.assertLess(float(under.max()), 0.5, "a filled texel lies %.2f under all its neighbours" % under.max())
+
+    def test_fill_pieces_primed_equals_empty(self):
+        inputs = made_up()
+        C = sb.build_constraints(inputs, 1, lambda m: None)
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "s.sqlite"))
+            p = sp.Pieces(store)
+            cold, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            p = sp.Pieces(store)
+            warm, _ = sb.fill_coarse(C, inputs, C.covers, p)
+            p.done()
+            self.assertTrue(np.array_equal(cold, warm))
+            self.assertTrue(np.array_equal(cold, sb.fill_coarse(C, inputs, C.covers)[0]))
+
+
+if __name__ == "__main__":
+    unittest.main()
