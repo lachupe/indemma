@@ -2,7 +2,7 @@
 # A short perf measurement, safe on the ThinkPad (docs/manual/profiling.md, "perf_quick"): ONE Godot through a slot, off
 # screen, a few seconds, with Godot's own --print-fps and --gpu-profile, and a summary printed at the end.
 #
-#   tools/perf_quick.sh --room=ID [--seconds=20] [--method=mobile] [--size=1280x720] [--label=NAME] [--no-gpu-profile]
+#   tools/perf_quick.sh --room=ID [--seconds=20] [--method=forward_plus|mobile|gl_compatibility] [--size=1280x720] [--label=NAME] [--no-gpu-profile]
 #   tools/perf_quick.sh --scene=res://scenes/x.tscn [the same]
 #   tools/perf_quick.sh --headless --room=ID       the scripts' cost only (nothing drawn: no GPU numbers)
 #
@@ -18,7 +18,7 @@
 set -uo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
-room="" scene="" seconds=20 method="mobile" size="1280x720" label="quick" gpu_profile=1 headless=0
+room="" scene="" seconds=20 method="" size="1280x720" label="quick" gpu_profile=1 headless=0
 for arg in "$@"; do
   case "$arg" in
     --room=*) room="${arg#*=}" ;;
@@ -43,6 +43,7 @@ if grep -q '^package-' <<<"$jobs_now"; then
 fi
 [[ -z "$jobs_now" ]] || echo "perf_quick: WARN: $(grep -c . <<<"$jobs_now") other job(s) run on this machine; the numbers share it ($(awk '{print $1}' <<<"$jobs_now" | paste -sd ' '))"
 
+[[ -n "$method" ]] || method="$(tools/game_renderer.sh)" || exit 2   # the game's own renderer (PERF.46)
 storage="$(python3 tools/store_paths.py storage)"
 host="$(uname -n | cut -d. -f1)"
 out="$storage/perf/quick/$(date +%F-%H%M%S)-${label//\//_}-$host"
