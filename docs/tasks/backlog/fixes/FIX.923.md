@@ -41,8 +41,8 @@ quick_gate (Python only).
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one helper listing every record and ADR path on all remote refs; use it in both reservations
+Commit: see branch fix/task-numbers-923
+Implemented: task_index.remote_record_names (every record and ADR file name on all refs/remotes/origin/*, ~0.2 s) and remote_numbers; next_number and adr_index reserve both use it
+Validation: tests/test_task_index.py, tests/test_adr_index.py (43 passed)
+Next action: land
 Blockers / unverified: none
