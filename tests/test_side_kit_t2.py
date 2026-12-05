@@ -2,9 +2,7 @@
 worked takes its kit's base piece, the cave kit's; an open way through stone takes its kit's own arch. Rules, no map state."""
 from __future__ import annotations
 
-import glob
 import os
-import re
 import sys
 import unittest
 
@@ -30,56 +28,38 @@ class NoDungeonWhereAKitIsStated(unittest.TestCase):
         got = sk.file_of("worked", sk.WALL, {"look": PLAIN, "kit": "t2_rock"}, "a:north|b:south", "b", 0)
         self.assertTrue(got.startswith(sk.CAVE_PACK + "/"), got)
 
-    def test_an_open_way_through_stone_takes_its_kits_own_arch(self):
-        e = {"doorway": {"kit": "t2_worked", "piece": "", "arch": sk.WALLKITS + "t2_worked/gate"}, "kind": "open", "closure_a": {"kind": "stone"}}
-        self.assertEqual(sk.doorless(e)["file"], sk.WALLKITS + "t2_worked/gate")
-
-    def test_a_kit_with_its_own_gate_never_gets_the_dungeon_gate(self):
-        """Whatever the edge gives, doorless() names no pack file of its own: only the doorway's `arch` (KitFace.way_piece())."""
-        for kind in ("open", "opening", "drawn"):
-            for arch in ("", sk.WALLKITS + "t2_worked/gate"):
-                e = {"doorway": {"kit": "t2_worked", "piece": "", "family": "worked", "arch": arch}, "kind": kind, "closure_a": {"kind": "stone"}}
-                self.assertFalse(sk.doorless(e).get("file", "").startswith(sk.DUNGEON_PACK + "/"), (kind, arch))
-
-
-HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# A way piece's file made from the side's family's pack (the old default: the dungeon kit's gate wherever a kit's doorway was not the side kit's).
-# The one answer is KitFace.way_piece() (src/shared/rooms/kit_face.gd), which the edge bake writes into the edge's `doorway` (its `file`, its `arch`).
-PACK_WAY = (re.compile(r'"%s/gate" % PACKS\['), re.compile(r'"%s/%s" % \[str\(CaveRule\.FAMILIES'))
-# None left (FIX.793 T2: bake/side_kits.py doorless() reads the doorway's `arch`).
-KNOWN: dict = {}
-# w7a: the other copies of the way piece's choice, deleted, each held at 0 outside its one home (`allow`): the room's own kit doorway taking
-# the side's kit (and the family's pack behind it), the mouth rule, a void way's made-up doorway with no arch, the kit table kept by a stage
-# after the plan (compose read it empty), and door_mesh()'s look chosen over the doorway's file.
-OTHER_COPIES = ((re.compile(r'CaveKit\.mouth_piece\('), ()),
-                (re.compile(r'"gate_rock" if ResourceLoader\.exists'), ("src/shared/rooms/kit_face.gd",)),
-                (re.compile(r'side_kits\[side\] if \(door'), ()),
-                (re.compile(r'way\["doorway"\] = \{'), ()),
-                (re.compile(r'\bsk\.use\(|side_kits\.use\('), ("bake/coarse_bodies.py",)),
-                (re.compile(r'not way\["file"\]\.startswith\(WALLKITS\)'), ()))
+    def test_a_face_falls_to_the_pack_the_edge_bake_gives_it(self):
+        """r8a (finding 8): the pack a face's slot falls to is the face's `pack` (KitFace.face_pack(), written by the edge bake; the way's piece
+        falls to the same), else its kit's base pack (the kit's stand-in), else the bake stops."""
+        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": sk.CAVE_PACK, "kit": ""}, "k", "a"), "%s/%s" % (sk.CAVE_PACK, sk.WALL))
+        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": sk.DUNGEON_PACK, "kit": ""}, "k", "a"), "%s/%s" % (sk.DUNGEON_PACK, sk.WALL))
+        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": "", "kit": "t2_worked"}, "k", "a"), "%s/%s" % (sk.DUNGEON_PACK, sk.WALL))
+        self.assertEqual(sk.own_module("worked", sk.WALL, {"pack": "", "kit": "t2_rock"}, "k", "a"), "%s/%s" % (sk.CAVE_PACK, sk.WALL))
+        with self.assertRaises(sk.NoKit):
+            sk.own_module("worked", sk.WALL, {"pack": "", "kit": "", "family": "worked"}, "k", "a")
 
 
-class OneDoorwayResolver(unittest.TestCase):
-    def test_no_new_pack_default_for_a_way_piece(self):
-        found = {}
-        for path in glob.glob(os.path.join(HERE, "bake", "**", "*.py"), recursive=True) + glob.glob(os.path.join(HERE, "src", "**", "*.gd"), recursive=True):
-            with open(path, encoding="utf-8") as handle:
-                n = sum(1 for line in handle if any(r.search(line) for r in PACK_WAY))
-            if n:
-                found[os.path.relpath(path, HERE)] = n
-        for name, n in found.items():
-            self.assertLessEqual(n, KNOWN.get(name, 0), "%s makes a way piece's file from the family's pack: ask KitFace.way_piece() (the edge's doorway)" % name)
+class DoorlessReadsTheEdge(unittest.TestCase):
+    """r8a (finding 1): doorless() decides nothing: for every case KitFace.doorway() covers (tests/edge_kinds_smoke.gd doorway_owner(): a prop,
+    a stone closure, a road through a kit's wall, a mouth, a door, a gap) it returns the edge's annotated doorway as it is."""
 
-    def test_no_other_chooser_of_a_way_piece(self):
-        for path in glob.glob(os.path.join(HERE, "bake", "**", "*.py"), recursive=True) + glob.glob(os.path.join(HERE, "src", "**", "*.gd"), recursive=True):
-            name = os.path.relpath(path, HERE)
-            with open(path, encoding="utf-8") as handle:
-                lines = handle.readlines()
-            for regex, allow in OTHER_COPIES:
-                if name in allow:
-                    continue
-                hits = [n + 1 for n, line in enumerate(lines) if regex.search(line)]
-                self.assertEqual(hits, [], "%s:%s chooses a way piece again (%s): ask KitFace.way_piece() / the one edge loader" % (name, hits, regex.pattern))
+    def test_doorless_is_the_edges_doorway(self):
+        doorways = ({"piece": "", "file": "", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate"},
+                    {"piece": "gate", "file": "wallkits/dwarven/gate", "family": "worked", "kit": "dwarven", "arch": "wallkits/dwarven/gate", "of": "gate"},
+                    {"piece": "gate_rock", "file": "cavekit/gate-rock", "family": "natural", "kit": "", "arch": "", "of": "gate_rock"},
+                    {"piece": "gate", "file": "dungeonkit/gate", "family": "worked", "kit": "", "arch": "dungeonkit/gate", "of": "gate"},
+                    {"piece": "", "file": "", "family": "worked", "kit": "", "arch": ""})
+        extras = ({}, {"doorway_prop": {"kind": "archway", "dropped": False}}, {"closure_a": {"kind": "stone"}}, {"door": {"family": ""}},
+                  {"through": True})
+        for kind in sk.WAY_KINDS:
+            for way in doorways:
+                for extra in extras:
+                    e = {"kind": kind, "doorway": dict(way), **extra}
+                    self.assertEqual(sk.doorless(e), way, (kind, way, extra))
+
+
+# The other choosers of a way's piece and of the pack a face falls to are forbidden by shape in docs/contracts/facts.json `wall.wears`
+# (tools/facts.py check, tests/test_fact_owners.py): one list, not a second copy here (r8a).
 
 
 if __name__ == "__main__":

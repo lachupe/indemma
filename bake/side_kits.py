@@ -321,7 +321,7 @@ def record(world, e):
         faces[k] = {"look": [str(f.get("palette") or ""), f.get("saturation", -1.0), str(f.get("look") or ""), list(f.get("tint") or [1.0, 1.0, 1.0])],
                     "built": bool(f.get("built")), "kit": kit, "bare": False, "cause": str(f.get("cause", "cave")),
                     "under_rock": e.get(k) in (world.get("underground") or ()), "walls": str(f.get("walls") or ""),
-                    "family": str(f.get("family") or "")}
+                    "family": str(f.get("family") or ""), "pack": str(f.get("pack") or "")}
         if f.get("battlement"):
             faces[k]["battlement"] = f["battlement"]
     lows = [float(f["low"]) for f in given.values() if f.get("low")]
@@ -334,7 +334,7 @@ def record(world, e):
         # FIX.793 S2b: a wall with no kit outside is its room's look outside too (a timber wall is timber from the land), never the dungeon kit.
         faces["b"] = {"look": [a["look"][0], a["look"][1], "" if outside else a["look"][2], [1.0, 1.0, 1.0]], "built": False, "kit": str(outside or ""),
                       "bare": bool(e.get("outside_bare")), "outer": True, "under_rock": a["under_rock"], "walls": a["walls"],
-                      "family": a["family"],
+                      "family": a["family"], "pack": a["pack"],
                       # FIX.816 (the user, 2026-12-03, of 35 In a Mine Shaft: "hewn-35 seems to have double walls"): under the rock nothing
                       # looks at the outer face, only rock does; it lays no module, and the room's own wall is the side's one block.
                       "rock_behind": bool(a["under_rock"])}
@@ -380,27 +380,10 @@ def way_through(world, e, opening):
 
 
 def doorless(e):
-    """The doorway of a way through kit edge `e` as the edge bake gave it (KitFace.doorway()), but an open way with no door whose closure is "stone"
-    (MapPresentation.boundary(): a wall with the way as its opening, between two built rooms, or a tunnel's way into a built one: FEAT.144 T11/T12)
-    is a doorway with no leaf in it, the side's arch, not a bare gap; read from the edge's own closures and kind. A doorless way whose words stand a
-    doorway prop in it (`doorway_prop`, an archway: FEAT.144's) is a bare gap round that prop. FIX.793 T2: a reader of KitFace.way_piece(): the
-    arch's file is the doorway's `arch` (the side's own kit's; a pack's only where a face's answer is one), never a file of the bake's choosing
-    (it read its kit table, empty when the plan is composed, and fell back to the dungeon kit's gate). The edge bake decides these arches
-    itself now (KitFace.doorway()); this stands for an edge file baked before it."""
-    way = dict(e["doorway"])
-    prop = e.get("doorway_prop") or {}
-    arch = way.get("arch") or ""
-    own = arch if arch.startswith(WALLKITS) else ""
-    if not e.get("door") and not way.get("piece") and e.get("kind") in WAY_KINDS and own:
-        way.update(piece="gate", file=own)       # S4b B11b: a way through the kit's wall, a road, water or plain, with no leaf: the KIT's doorway (its arch), never a bare gap
-        return way
-    if not e.get("door") and prop and not prop.get("dropped"):
-        way.update(piece="", file="")       # an archway the way's words stand in the gap (its prop, FEAT.144): it is the doorway, no second arch round it (a kit with no doorway of its own)
-        return way
-    if e.get("kind") == "open" and not e.get("door") and not way.get("piece") and arch \
-            and any((e.get(c) or {}).get("kind") == "stone" for c in ("closure_a", "closure_b")):
-        way.update(piece="gate", file=arch)      # the side's arch (KitFace.way_piece()); none given: the gap stays
-    return way
+    """The doorway of a way through kit edge `e`: the edge bake's (KitFace.doorway(), the one chooser of the piece and its file), read as it is
+    (r8a: this decided the doorless arch a second time, in another order: a doorway prop in a kit with its own gate came out a gate here and a
+    gap there). A copy, so the plan's record may carry it."""
+    return dict(e["doorway"])
 
 
 def ground_sides(g, ground, u, half):
@@ -679,15 +662,18 @@ class NoKit(ValueError):
 
 
 def own_module(family, module, face, key, side):
-    """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit, the face's own family too where the
-    side is laid worked); a kit's slot it has no piece of
-    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece": the KIT's base, a rock kit's the cave kit's); or the dungeon kit where the face's place states
-    `walls` "dungeon" (OverlaySchema.SPACE_WALLS). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]`
-    default for it is gone."""
-    if family == "natural" or face.get("family") == "natural" or (TABLE.get(face.get("kit") or "") or {}).get("base") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001); a face whose kit is cut in the rock (cut_rock, dwarven_cut, orcish: base natural) on a side laid worked: its kit's base piece, the cave kit's, never the dungeon kit (T2: Moria's 38085|42185)
+    """FIX.793 S2b: a pack's module, only where it is the face's answer: the cave kit's where the side is laid natural; the face's own pack where it
+    has one (r8a: KitFace.face_pack(), which the edge bake writes as the face's `pack`, the one rule a way's piece falls to as well: the cave kit for
+    natural rock or a rock kit -- a house cut into a cave, 15000|15001; Moria's 38085|42185 --, the dungeon kit where the place states `walls`
+    "dungeon"); else, for a kit's slot it has no piece of, the kit's own stand-in (WallKitRule.KITS, "every other slot falls back to the base
+    piece": its base family's pack). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]` default for
+    it is gone."""
+    if family == "natural":
         return "%s/%s" % (CAVE_PACK, module)
-    if face.get("kit") or face.get("walls") == "dungeon":
-        return "%s/%s" % (DUNGEON_PACK, module)
+    if face.get("pack"):
+        return "%s/%s" % (face["pack"], module)
+    if face.get("kit"):
+        return "%s/%s" % (PACKS.get((TABLE.get(face["kit"]) or {}).get("base"), DUNGEON_PACK), module)
     raise NoKit("FIX.793 T2: the %s face of edge %s is worked with no kit, no look and no stated dungeon (KitFace.room_kit())" % (side, key))
 
 
@@ -800,19 +786,13 @@ def chosen_face(rec):
 
 def door_mesh(rec, key):
     """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway(), its file
-    KitFace.way_piece()'s), and where that is a look's doorway, which face's look it is (RoomMaterials.dress_walls(): this room's look, else the
-    other's; w7a: the look itself is way_piece()'s answer, never this reader's choice over a pack's file). "" under a way-in model too (FIX.381:
+    KitFace.way_piece()'s), a look's doorway too, whose face's look way_piece() chose (r8a: this chose the face again, cave and building first,
+    where way_piece() took face a first). "" under a way-in model too (FIX.381:
     the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
     from bake import side_bodies as sb
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    if way["file"].startswith(LOOK) and way.get("piece") == "gate":
-        k = chosen_face(rec)
-        for face in (k, "b" if k == "a" else "a"):
-            look = rec["faces"].get(face, {}).get("look", ["", 0, ""])[2]
-            if look:
-                return mesh_name(LOOK + look + "/gate")
     varied = ((TABLE.get(way.get("kit") or "") or {}).get("variants") or {}).get(way["piece"]) or []
     if way["file"].startswith(WALLKITS) and varied:           # a ruin's doorway is now and then its cracked one (WallKitRule.variant(), by the edge)
         return mesh_name(WALLKITS + varied[sc.seed_of(key, "doorway") % len(varied)])
