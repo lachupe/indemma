@@ -1,14 +1,4 @@
 shader_type spatial;
-// The fx layer's strip (FxPlayer, FEAT.520): one fixed mesh of thin quads along its node's z axis from 0 to 1
-// (FxShow.strip()), turned about that axis to the camera and moved in this shader, never rebuilt on the CPU:
-//   - jagged (`jag`): each point pushed aside by noise that is drawn again `rate` times a second, the ends held,
-//     a bolt of lightning or the crackle of a grasp;
-//   - twisted (`twist`): wound round the axis `turns` times at `twist` units out, turning with time, a ribbon of
-//     light rising round one healed;
-//   - straight: the streak behind an orb.
-// The strip's node stands at the start, its z basis reaching to the end. `reveal` and `tail` show only the part from
-// tail to reveal (0 to 1 along it). Added to what is behind it, a pale core along its middle. One material per strip
-// of the pool's shows, its uniforms set each frame; the same shader for every strip.
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabled, world_vertex_coords;
 
 #include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
@@ -16,7 +6,6 @@ render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabl
 
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.95, 1.0);
 uniform float strength = 1.0;
-// The strip's width in units, how far a jag pushes a point aside and how often it is drawn again.
 uniform float width = 0.06;
 uniform float jag = 0.0;
 uniform float rate = 18.0;
@@ -25,7 +14,6 @@ uniform float turns = 1.0;
 uniform float spin = 3.0;
 uniform float reveal = 1.0;
 uniform float tail = 0.0;
-// How far each end fades out (0: a hard end).
 uniform float ends = 0.08;
 uniform float seed = 0.0;
 
@@ -47,7 +35,6 @@ void vertex() {
 	vec3 reach = MODEL_MATRIX[2].xyz;
 	vec3 axis = normalize(reach + vec3(0.0, 0.00001, 0.0));
 	vec3 point = start + reach * along;
-	// Two directions across the axis: one towards the camera's side, one at right angles to both.
 	vec3 eye = normalize(CAMERA_POSITION_WORLD - point);
 	vec3 side = normalize(cross(axis, eye) + vec3(0.00001, 0.0, 0.0));
 	vec3 other = normalize(cross(axis, side));

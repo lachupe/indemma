@@ -96,7 +96,6 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
 		func(kept: Dictionary) -> void: explorer.lighting.restore_settings(kept))
-	# Settings > Comfort > Spell effects (FxPlayer, FEAT.520): full, reduced or off.
 	store.section(&"fx", Settings.USER, func() -> Dictionary: return explorer.combat.fx.settings(),
 		func(kept: Dictionary) -> void: explorer.combat.fx.restore_settings(kept))
 	store.section(&"socials", Settings.USER, func() -> Dictionary: return {"socials": explorer.socials.mode},

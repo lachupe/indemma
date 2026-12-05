@@ -1,16 +1,5 @@
 extends SceneTree
 
-# Close pictures of the spell and fight effects (FxPlayer, FEAT.520) for a first look: two figures facing each other on
-# a plain floor under an evening light, each effect frozen at a telling moment on the fx layer's own clock (the bodies
-# and the dots run on the real one). No map. Off screen only, through tools/headless_gpu_run.sh:
-#
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 \
-#       -- --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]
-#
-# Files: DIR/fx-<shot>.png, one a shot of SHOTS.
-
-## Each shot: its name, the cue, the moment on the fx clock after the start (or after the blow lands where `landed`),
-## and how long the real clock runs on before the picture (for the dots).
 const SHOTS: Array = [
 	["gather", "cast/gather", 2.2, false, 0.05],
 	["release", "cast/release", 0.08, false, 0.08],
@@ -108,7 +97,6 @@ func run() -> void:
 			caster.actions.act("cast_release")
 		fx.play(cue, facts)
 		var moment: float = (100.3 if landed else 100.0) + at
-		# The fx clock steps there over a few frames, so that the bursts on the way are thrown.
 		for step: int in range(6):
 			fake[0] = lerpf(100.0, moment, (step + 1) / 6.0)
 			fx.advance(float(fake[0]))

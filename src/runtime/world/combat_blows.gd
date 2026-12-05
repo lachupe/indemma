@@ -135,8 +135,6 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
-	# A spell's carrier, from the caster's hands to the one struck, arriving at the impact the answer below is timed to
-	# (FxPlayer, FEAT.520): it is drawn to the blow's moment, never the other way round. Only what hits is drawn.
 	if is_spell(event) and outcome == "hit" and not attempt and not FxPlayer.spell_cue(spell_of(event)).is_empty():
 		dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender,
 			"lands_at": now_seconds(dir) + lands})
@@ -526,9 +524,6 @@ static func blow_size(event: Dictionary) -> float:
 		return FloatingText.SMALL
 	return 1.0
 
-## A spell leaves the caster's hands: whatever was held is let go and the release plays -- once,
-## though the words uttered, the hit and MMapper's completion may each say so (RELEASE_WINDOW) -- the clip and the fx
-## layer's burst at the hands (cast/release), in the colour of `spell` where it is one the effects know.
 static func release(dir: CombatDirector, view: EntityView, spell: String = "") -> void:
 	if view == null:
 		return

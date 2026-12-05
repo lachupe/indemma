@@ -274,12 +274,12 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
 	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
 	build_discovery_entries(entries)
-	# How spell effects are drawn (FxPlayer, FEAT.520), beside the lightning flashes: full, reduced or off.
 	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
 	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
 	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+		var label: String = entry[0]
 		var chosen: String = entry[1]
-		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, entry[0],
+		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,
 			func() -> void:
 				if ports.ui.combat != null:
 					ports.ui.combat.fx.set_mode(chosen),

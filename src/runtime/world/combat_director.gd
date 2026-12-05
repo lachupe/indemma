@@ -117,7 +117,6 @@ const QUAKE_FAR: float = 0.3
 ## slight, and a death is told by the figure falling and the words, not by a harder shake.
 const JOLT: float = 0.3
 const AFFECT_FADE_SECONDS: float = 0.9
-## The dark wash a backfired spell leaves on its caster (with the fx layer's pop at its hands).
 const BACKFIRE_WASH := Color(0.36, 0.22, 0.48, 0.35)
 ## How long a bash that missed shows the lunge before the one who tried it goes down.
 const LUNGE_FALL_SECONDS: float = 0.4
@@ -219,8 +218,6 @@ var _pending: Array[Dictionary] = []
 var _busy: Dictionary = {}
 var _striking: Dictionary = {}
 var _answered: Dictionary = {}
-## What every event looks like (FxPlayer, FEAT.520): the one player of spell and fight effects, called here and from
-## CombatBlows and CombatStates at the moments they compute; it listens to nothing.
 var fx := FxPlayer.new()
 
 func _init() -> void:
@@ -679,8 +676,6 @@ func on_cast(event: Dictionary) -> void:
 			view.set_casting(true)
 			_casts[key] = [view, Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT]
 			start_ring(view)
-			# Light gathers in the hands, neutral for everybody: the player's own spell is not known at the start
-			# (CombatFeed.own_cast); it goes out with the ring (end_ring()).
 			fx.play("cast/gather", {"caster": view})
 		"step":
 			# The spinner still turning says the action is still under way: its timeout starts again.
@@ -688,9 +683,6 @@ func on_cast(event: Dictionary) -> void:
 				_casts[key][1] = maxf(float(_casts[key][1]), Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT)
 			step_ring(view)
 		"done":
-			# The spell: the words as MUME gave them where the player understands the caster's
-			# language, and where not, the spell MMapper names from its table of incantations
-			# (or the garbled words, for one the table does not know). A spell named gives the burst its colour.
 			var words: String = str(event.get("detail", ""))
 			CombatBlows.release(self, view, words.to_lower())
 			if not words.is_empty():
@@ -699,8 +691,6 @@ func on_cast(event: Dictionary) -> void:
 			_casts.erase(key)
 			view.set_casting(false)
 			var backfired: bool = str(event.get("detail", "")) == "backfire"
-			# The glow gutters into grey puffs, or a backfire pops dark at the caster's own hands and hits it: a flinch
-			# and a dark wash on the body (the body's own, here; the pop is the fx layer's).
 			fx.play("cast/backfire" if backfired else "cast/fizzle", {"caster": view})
 			end_ring(view, "broken")
 			if backfired:
@@ -735,13 +725,6 @@ func on_cast_refused(reason: String, _event: Dictionary) -> void:
 # or Char.Vitals' waiting going back to no, whichever comes first (release()) -- and shatters red
 # when the cast is broken. One that nobody reported the end of, or that the caster's death, a
 # refusal or the victim leaving ended, fades. A figure leaving the room takes its ring with it.
-#
-# MMapper reports MUME's spinner for the player's own action (MMapper f6f0415b on): each `cast` `step` moves the ring
-# on one notch; anyone else's ring, and the player's with the spinner off, runs indeterminate by the clock.
-#
-# The gather glow in the caster's hands (FxPlayer, cue cast/gather) lives exactly as long as the ring: whatever ends
-# the ring here -- the release, a break, a refusal, the timeout of somebody else's silent break, the caster leaving --
-# lets it go (end_ring(), prune_rings(), forget()).
 
 ## The ring over `view` while its action runs, or null.
 func ring_of(view: EntityView) -> CastRing:
@@ -766,7 +749,6 @@ func step_ring(view: EntityView) -> void:
 	if ring != null:
 		ring.step()
 
-## Ends `view`'s ring: `how` is done (the flash), broken (the shatter) or fading. The gather glow goes with it.
 func end_ring(view: EntityView, how: String) -> void:
 	fx.let_go(view)
 	var ring: CastRing = ring_of(view)

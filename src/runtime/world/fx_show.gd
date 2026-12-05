@@ -1,33 +1,16 @@
 class_name FxShow
 extends Node3D
 
-# One effect playing (FEAT.520): a node of FxPlayer's pool, never made per hit. It holds the same few pieces whatever
-# it plays -- a glow, a ring, two strips, sparks and puffs -- and a look (LOOKS) says which of them it moves and how,
-# frame by frame, from the times it was given: when it started and, for a spell that strikes, the moment the blow lands
-# (CombatDirector's impact time, never one of its own). Everything is drawn in three shaders of the project's
-# (fx_glow, fx_ring, fx_beam: one material of each per show, its uniforms set here; no per-instance uniforms) and the
-# fires' spark and smoke materials for the particles. No lights, no trails, no meshes built per frame.
-#
-# Its size comes from one number, `size` (FxPlayer.scale_of() of the spell's level, times the setting's share), and
-# how many dots it throws from `share`; nothing else makes an effect larger.
-
 const GLOW_SHADER: Shader = preload("res://src/runtime/world/shaders/fx_glow.gdshader")
 const RING_SHADER: Shader = preload("res://src/runtime/world/shaders/fx_ring.gdshader")
 const BEAM_SHADER: Shader = preload("res://src/runtime/world/shaders/fx_beam.gdshader")
 
-## The looks a cue of data/fx/effects.json may name.
 const LOOKS: PackedStringArray = ["gather", "release", "fizzle", "backfire", "orb", "bolt", "flame", "grasp", "heal", "sparks"]
-## How long each look plays from its start (orb, bolt, flame and grasp: after the blow lands); a gather is held until
-## let go. Short, as the user asked ("No awfully flashy and long lasting effects"): a second at most but the heal.
 const AFTER: Dictionary[String, float] = {"release": 0.45, "fizzle": 0.8, "backfire": 0.6, "orb": 0.42, "bolt": 0.2,
 	"flame": 0.35, "grasp": 0.35, "heal": 1.6, "sparks": 0.5}
-## An orb's flight: it is launched this long before the blow lands and arrives exactly then (never delaying the
-## hit); with less time left it is drawn from where it would be by now.
 const FLIGHT: float = 0.3
-## How long a gather takes to go out once let go, and a show finished early.
 const LET_GO: float = 0.2
 const CUT: float = 0.1
-## The strip: this many quads from 0 to 1 along z.
 const STRIP_QUADS: int = 24
 
 static var _strip: ArrayMesh
@@ -35,20 +18,16 @@ static var _strip: ArrayMesh
 var cue: String = ""
 var look: String = ""
 var colour: Color = Color.WHITE
-## The scale (FxPlayer.scale_of() of the level, times the setting's) and the share of dots thrown.
 var size: float = 1.0
 var share: float = 1.0
 var caster: EntityView = null
 var target: EntityView = null
-## Where the show plays when it has no figure to play on (a clang, or the air ahead of a caster with no target).
 var point: Vector3 = Vector3.ZERO
 var started: float = 0.0
 var lands_at: float = 0.0
-## Until when it plays; INF while a gather is held.
 var until: float = 0.0
 var priority: int = 0
 var live: bool = false
-## When a held gather was let go, or -1.
 var let_go_at: float = -1.0
 
 var glow := MeshInstance3D.new()
@@ -94,8 +73,6 @@ func _particles(dots: CPUParticles3D, material: Material) -> void:
 	DrawReach.none(dots)
 	add_child(dots)
 
-## The strip every beam and ribbon is drawn on: STRIP_QUADS quads along z from 0 to 1, one unit wide (UV.x across,
-## UV.y along); fx_beam.gdshader turns and moves it. Its bounds are kept wide, since the shader moves it aside.
 static func strip() -> ArrayMesh:
 	if _strip != null:
 		return _strip
@@ -121,8 +98,6 @@ static func strip() -> ArrayMesh:
 	_strip.custom_aabb = AABB(Vector3(-2.0, -2.0, -1.0), Vector3(4.0, 4.0, 3.0))
 	return _strip
 
-# -- Starting and ending ------------------------------------------------------------------------------------------------
-
 func begin(now: float) -> void:
 	live = true
 	visible = true
@@ -137,17 +112,14 @@ func begin(now: float) -> void:
 		until = now + float(AFTER.get(look, 0.5))
 	_from = hands_of(caster) if caster != null else point
 
-## A held gather goes out (its ring ended, its spell released or broken).
 func let_go(now: float) -> void:
 	if live and let_go_at < 0.0:
 		let_go_at = now
 		until = now + LET_GO
 
-## Finished early, to make room for another (FxPlayer's budget).
 func cut(now: float) -> void:
 	until = minf(until, now + CUT)
 
-## Everything hidden and the show back in the pool.
 func stop() -> void:
 	live = false
 	visible = false
@@ -158,10 +130,6 @@ func stop() -> void:
 	sparks.emitting = false
 	puffs.emitting = false
 
-# -- Where on a figure ----------------------------------------------------------------------------------------------------
-
-## Where a figure's hands are: between both hands where it has both bones and holds them near each other, the right
-## hand otherwise (CombatBlows.hand_of()), its chest where it has no hand bone.
 static func hands_of(view: EntityView) -> Vector3:
 	var right: Vector3 = CombatBlows.hand_of(view)
 	var skeleton: Skeleton3D = view.skeleton
@@ -183,7 +151,6 @@ static func chest_of(view: EntityView) -> Vector3:
 func _alive(view: EntityView) -> bool:
 	return view != null and is_instance_valid(view) and view.is_inside_tree()
 
-## Where the show's spell goes: the target's chest, or the point it was given (ahead of a caster with no target).
 func _aim() -> Vector3:
 	return chest_of(target) if _alive(target) else point
 
@@ -192,9 +159,6 @@ func _hands() -> Vector3:
 		_from = hands_of(caster)
 	return _from
 
-# -- Frame by frame -------------------------------------------------------------------------------------------------------
-
-## Moves every piece for `now`; false once the show is over (FxPlayer puts it back in the pool).
 func advance(now: float) -> bool:
 	if not live:
 		return false
@@ -239,7 +203,6 @@ func _ring(at: Vector3, across: float, progress: float, strength: float, flat: b
 	material.set_shader_parameter("progress", clampf(progress, 0.0, 1.0))
 	material.set_shader_parameter("facing", 0.0 if flat else 1.0)
 
-## A strip from `from` to `to` (fx_beam.gdshader).
 func _beam(piece: MeshInstance3D, from: Vector3, to: Vector3, parameters: Dictionary) -> void:
 	var reach: Vector3 = to - from
 	if reach.length() < 0.01:
@@ -262,7 +225,6 @@ func _beam(piece: MeshInstance3D, from: Vector3, to: Vector3, parameters: Dictio
 			value *= size
 		material.set_shader_parameter(key, value)
 
-## Throws `dots` once (each burst of a show only once, by `key`): `amount` dots scaled by the share, from `at`.
 func _throw(key: String, dots: CPUParticles3D, at: Vector3, amount: float, spec: Dictionary) -> void:
 	if _thrown.has(key):
 		return
@@ -295,17 +257,11 @@ func _throw(key: String, dots: CPUParticles3D, at: Vector3, amount: float, spec:
 	dots.restart()
 	dots.emitting = true
 
-# -- The looks --------------------------------------------------------------------------------------------------------------
-
-## Light gathering in the caster's hands while the cast is held, growing as the delayed-action ring fills (the same
-## curve, CastRing.indeterminate()), neutral for everybody (the player's own spell is not known at the start); out
-## within LET_GO once let go.
 func _gather(now: float, t: float) -> void:
 	var charge: float = CastRing.indeterminate(t)
 	var out: float = 1.0 if let_go_at < 0.0 else clampf(1.0 - (now - let_go_at) / LET_GO, 0.0, 1.0)
 	_glow(_hands(), 0.16 + 0.16 * charge, (0.35 + 0.5 * charge) * out, 0.4, 0.3)
 
-## The spell goes off: the gathered light snaps outward from the hands, a ring wave and a few sparks.
 func _release(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["release"]), 0.0, 1.0)
 	var at: Vector3 = _hands()
@@ -313,7 +269,6 @@ func _release(t: float) -> void:
 	_ring(at, 1.0, 0.15 + 0.85 * ease(k, 0.4), 0.9 * (1.0 - k))
 	_throw("burst", sparks, at, 12.0 * size, {"life": 0.35, "speed": Vector2(1.0, 2.4)})
 
-## The cast broken: the glow gutters -- two flickers -- and falls away as grey puffs.
 func _fizzle(t: float) -> void:
 	var at: Vector3 = _hands()
 	if t < 0.35:
@@ -323,8 +278,6 @@ func _fizzle(t: float) -> void:
 		_throw("puffs", puffs, at, 9.0, {"life": 0.6, "speed": Vector2(0.2, 0.6), "gravity": Vector3(0.0, -1.2, 0.0),
 			"radius": 0.08, "dot": 2.4, "colour": Color(0.55, 0.55, 0.55)})
 
-## The spell backfired: a small dark pop at the caster's own hands (the flinch and the dark wash are the body's,
-## CombatDirector's).
 func _backfire(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["backfire"]), 0.0, 1.0)
 	var at: Vector3 = _hands()
@@ -334,7 +287,6 @@ func _backfire(t: float) -> void:
 	_throw("puffs", puffs, at, 5.0, {"life": 0.5, "speed": Vector2(0.2, 0.5), "gravity": Vector3(0.0, 0.4, 0.0),
 		"radius": 0.06, "dot": 2.0, "colour": colour.darkened(0.4)})
 
-## The impact on the one struck: a flash, a ring and sparks, all by the show's size.
 func _impact(now: float, flash: float, dots: float, spec: Dictionary = {}) -> void:
 	var k: float = clampf((now - lands_at) / float(AFTER[look]), 0.0, 1.0)
 	var at: Vector3 = _aim()
@@ -342,11 +294,9 @@ func _impact(now: float, flash: float, dots: float, spec: Dictionary = {}) -> vo
 	_ring(at, flash * 2.0, 0.1 + 0.9 * ease(k, 0.4), 0.8 * (1.0 - k))
 	_throw("impact", sparks, at, dots * size, spec)
 
-## Where the flight is at `now`, 0 at the hands to 1 at the target; below 0 before the launch.
 func flight(now: float) -> float:
 	return 1.0 - (lands_at - now) / FLIGHT
 
-## An orb (fireball, magic missile): from the hands on a short arc, with a streak behind it, arriving as the blow lands.
 func _orb(now: float) -> void:
 	if now >= lands_at:
 		_impact(now, 0.45, 18.0, {"life": 0.5, "speed": Vector2(1.2, 3.2), "gravity": Vector3(0.0, -4.0, 0.0)})
@@ -361,8 +311,6 @@ func _orb(now: float) -> void:
 func orb_at(u: float) -> Vector3:
 	return _hands().lerp(_aim(), u) + Vector3.UP * 0.35 * size * 4.0 * u * (1.0 - u)
 
-## A bolt (lightning bolt): a jagged strip from the hands to the target, drawn anew many times a second, there for a
-## moment before the blow lands and a moment after.
 func _bolt(now: float) -> void:
 	if now >= lands_at:
 		_impact(now, 0.3, 10.0, {"life": 0.3, "speed": Vector2(1.5, 3.0)})
@@ -377,7 +325,6 @@ func _bolt(now: float) -> void:
 	_beam(beam_b, _hands(), _aim(), {"width": 0.025, "jag": 0.24, "rate": 22.0, "strength": 0.7 * fade, "reveal": reveal,
 		"ends": 0.02, "seed": fmod(seed + 0.5, 1.0)})
 
-## Burning hands: a short fan of flame from the hands to the one struck, at arm's reach, then flames on it.
 func _flame(now: float) -> void:
 	var at: Vector3 = _hands()
 	var aim: Vector3 = _aim()
@@ -392,7 +339,6 @@ func _flame(now: float) -> void:
 		var k: float = clampf((now - lands_at) / float(AFTER["flame"]), 0.0, 1.0)
 		_glow(aim, 0.55 + 0.2 * k, 1.0 * (1.0 - k), 0.3, 0.4)
 
-## Shocking grasp: crackling arcs from the hand to the one struck and over it.
 func _grasp(now: float) -> void:
 	if now < lands_at - 0.1:
 		return
@@ -410,8 +356,6 @@ func _grasp(now: float) -> void:
 		_glow(aim, 0.35, 0.7 * strength, 0.4, 0.6)
 		_throw("impact", sparks, aim, 10.0 * size, {"life": 0.3, "speed": Vector2(1.0, 2.2)})
 
-## A heal: two ribbons of light winding up round the one healed from its feet, motes rising, a ring at its feet, and a
-## gentle glow as it ends; one strength for now (MMapper does not yet say which heal it was: FEAT.523).
 func _heal(t: float) -> void:
 	var view: EntityView = target if _alive(target) else caster
 	if not _alive(view):
@@ -430,6 +374,5 @@ func _heal(t: float) -> void:
 	if t > whole - 0.45:
 		_glow(chest_of(view), 0.7, 0.45 * sin(PI * clampf((t - (whole - 0.45)) / 0.45, 0.0, 1.0)), 0.2)
 
-## A parried blow's clang: a short burst of sparks between the blades, thrown out and falling.
 func _sparks(_t: float) -> void:
 	_throw("clang", sparks, point, 14.0, {"life": 0.35, "speed": Vector2(1.2, 2.8), "dot": 0.9})

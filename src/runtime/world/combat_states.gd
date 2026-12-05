@@ -408,8 +408,6 @@ static func on_affect(dir: CombatDirector, who: String, effect: String, phase: S
 			if effect != "heal":
 				view.marks.set_affect(effect, true)
 			else:
-				# Ribbons of light rising round the one healed (FxPlayer, cue affect/heal): one strength until MMapper
-				# says which heal it was; the room's "X glows briefly as healing energy flows into him." too.
 				dir.fx.play("affect/heal", {"target": view})
 			view.marks.pulse(affect_colour(effect))
 		"down":

@@ -11,7 +11,7 @@ extends SceneTree
 #       [--places=bree,fornost,havens,moria,rivendell,weathertop] [--approach=25] [--inside=60] [--pace=8] \
 #       [--frame-ms=50] [--live] [--discovery] [--crowd=0] [--rounds=1] [--limit=840] [--label=run] \
 #       [--route=1877>101422>101423>101424,1906>1908>2346,1578>1577] [--start=local:117089] [--warm-up=on|off]
-#       [--land-mesh=4|adaptive|2|1] [--gpu] [--fx]
+#       [--land-mesh=4|adaptive|2|1] [--gpu]
 #
 # Off screen, for the renderer's part too (never on the user's screen):
 #
@@ -28,8 +28,6 @@ extends SceneTree
 # through a link that sends nothing), so the body is confirmed, visits are live and the session's handlers run;
 # --discovery: with --live, Discovery mode on for a character who has been nowhere, so every room walked is found;
 # --crowd=N: with --live, N figures listed in every room entered (Room.Chars.Set), by names of the mob database.
-# --fx: every spell and fight effect played once on the player's figure after the load (always with --warm-record, so
-# that the recorded list has the kinds they draw: FxPlayer.play_every()).
 # --digest=FILE: after the walk, one line a room the window holds of what was built in it (write_digest()), to compare
 # two runs of the same walk room by room.
 #
@@ -230,8 +228,6 @@ func run() -> void:
 	print("LOADED label=%s ms=%.0f rooms=%d cache=%s static_mb=%.0f rss_mb=%.0f peak_mb=%.0f vram_mb=%.0f mobs=%d" % [label, (Time.get_ticks_usec() - started) / 1000.0,
 		app.window.views.size(), cache_words(), Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576.0, rss_mb(), peak_mb(),
 		Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0, mob_names.size()])
-	# The recording tour plays every spell and fight effect once (FxPlayer.play_every(), FEAT.520), so that `--warm-record`
-	# meets every kind of surface they draw; `--fx` alone does the same for a look at their frames.
 	if HeadlessWorld.flag("warm-record") or HeadlessWorld.flag("fx"):
 		await play_effects()
 	var rounds: int = int(HeadlessWorld.argument("rounds", "1"))
@@ -247,7 +243,6 @@ func run() -> void:
 		write_digest(HeadlessWorld.argument("digest", ""))
 	quit(0)
 
-## Every effect of data/fx/effects.json played once on the player's figure, and a second of frames for them to run.
 func play_effects() -> void:
 	if app.combat == null or app.combat.actor == null:
 		print("FX label=%s no figure to play the effects on" % label)
