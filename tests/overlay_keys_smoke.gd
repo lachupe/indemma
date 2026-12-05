@@ -246,7 +246,7 @@ func fingerprint_checks(first: MapCatalogue, second: MapCatalogue) -> void:
 # -- The overlay across exports ----------------------------------------------------------------------
 
 ## An overlay written with the old keys, against the first export: map ids.
-func old_overlay(first: MapCatalogue) -> String:
+func old_overlay(_first: MapCatalogue) -> String:
 	return JSON.stringify({"schema": 2, "world": "mume", "terrain": {}, "regions": {}, "areas": {},
 		"rooms": {
 			"2": {"elevation": 1.0},

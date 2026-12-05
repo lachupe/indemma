@@ -250,11 +250,23 @@ func draw_state(open: bool, found: bool) -> void:
 		label.visible = now != COVER
 	match now:
 		COVER:
-			cover_node()
+			fade_with_side(cover_node())
 		LEAF:
-			leaf_node()
+			fade_with_side(leaf_node())
 		MARKER:
 			marker()
+
+## What fills the window (a leaf, a cover) and the frame fade with the side's wall they stand in, as the old drawers' leaves did standing
+## in its wall group: every drawn piece under `node` follows the side (Chamber.fade_with_side()). Hung under the room view's HOLDER, not in
+## the wall group, a cover or leaf in the line from the camera stood solid in front of the figure (camera_keep_out_smoke at The Redhorn
+## Pass 15257's rockfall, 2026-12-05).
+func fade_with_side(node: Node) -> void:
+	var view: MapRoomView = room_view()
+	var side: int = Grid.SIDES.find(direction())
+	if view == null or node == null or side < 0:
+		return
+	for piece: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		view.fade_with_side(side, piece as GeometryInstance3D)
 
 ## The frame WayObject draws (the row's `frame`, FRAME_NODE), kept through every draw_state(): today a palisade gate's towers ("gate_towers", WaySides.frame_of()).
 ## The gate towers: as tall as this, their middles this far past the gate's posts on the side's line (the old FenceDoors.build_gate_towers()).
@@ -291,6 +303,7 @@ func frame_node(ground: Callable) -> void:
 			# It fades with its side (Chamber.update_wall_visibility()), which needs the material it fades from (FIX.318).
 			tower.set_meta("opaque_material", tower.material_override)
 		node.add_child(tower)
+	fade_with_side(node)
 
 ## FIX.833: the marker of a way the wall stands over (Fable's call A: "the exit is the marker"): RoomExits.way_marker(), the one drawer of an
 ## exit's marker, naming the room it leads to (the face's `far`) at the window's middle; no mesh and no collider in the window.

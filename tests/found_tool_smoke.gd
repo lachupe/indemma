@@ -313,7 +313,7 @@ func refresh_leg(map_path: String) -> void:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
-	check(both.has("mume") and both.has("fp") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by fingerprint both, and none for a room the map lacks: %s" % [both.keys()])
+	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
 	# Nothing changed: nothing proposed, the file byte for byte as it was.
 	var bytes: String = FileAccess.get_file_as_string(found_path)
 	var answer: Dictionary = tool_run(["refresh", "--since=" + since])[0]

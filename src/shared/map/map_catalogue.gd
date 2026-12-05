@@ -872,7 +872,7 @@ func unresolved(key: String, why: String) -> String:
 ## as a warning, and its `mm:` keys name nothing. Called by load_xml(); a map built room by room stays "unchecked".
 func check_lineage(record: Dictionary = {}) -> String:
 	if record.is_empty() and FileAccess.file_exists(LINEAGE_FILE):
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LINEAGE_FILE))
+		var parsed: Variant = JsonFile.read_quiet(LINEAGE_FILE)
 		if parsed is Dictionary:
 			record = parsed
 	var anchors: Dictionary = record.get("anchors", {}) if record.get("anchors") is Dictionary else {}

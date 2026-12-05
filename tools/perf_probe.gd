@@ -263,6 +263,8 @@ func play(result: Dictionary) -> bool:
 	if catalogue == null:
 		push_error("perf_probe: the map did not load (no catalogue); see the log above")
 		return false
+	if not HeadlessWorld.require_land(app as MapExplorer, "perf_probe"):
+		return false
 	_finish_started = started
 	if _view_opened_ms < 0.0:
 		_view_opened_ms = ms_since(started)
