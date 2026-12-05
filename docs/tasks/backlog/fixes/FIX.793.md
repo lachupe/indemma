@@ -318,6 +318,27 @@ Slice T2-doorway (worker, 2026-12-04, fix/stretch-table-793): no fallback kit in
   side_compose never calls sk.use() (record() l.299 `ruined in TABLE` is empty in the plan too); void_way() gives a void way's
   doorway no `arch` (it stays a gap); the game's own kit doorways (map_room_view.gd, cave_kit.gd mouth_piece()) for kit_client sides.
 
+Slice r7 (worker, 2026-12-05, wide7/cities-stretch): drawers outside the pass own their stretch in plan().
+- r6's finding re-measured (tools/place_walls_census.py --stretches, new held_shared()/shared_holds(): keys held for a drawer outside the
+  pass whose stretch another key's closing pieces stand on, drawn together): not doubles. All 29 `miniature` cases were the in-place
+  miniature's OWN sides laying its land side's line (105495 S held for the miniature, 105510/105511 north its own rooms: the hold's taker in
+  the pass; two pass keys on one line are two_key_census()'s). All 11 `model` cases were two decks apart (6563 deck 2 over 6561 deck 1,
+  96013 over 15690, 101674|101675 vs 101676): two storeys keep their own walls. With the bake's drawn_together(): 0.
+- The source all the same: held keys never entered plan(), so nothing made the owner rule hold for them. side_stretches.plan() takes
+  `outside` (side_pieces.OUTSIDE_HELD: a way-in or building model, an instance's icon, a gem; and the city's own lines, CITY_DRAWN /
+  CITY_LINES, closed/void/opening, never a drawn portal into a space): they own their whole stretch before any key of the pass;
+  outside_of() names the drawer. owners_before() feeds them; a key that ceded its whole line to one is held with the drawer's reason (or
+  listed in the header's `city`), result `handed` {key: drawer}, proven by the drawer's row (unproven_holds()); spans an outside drawer
+  owns leave the pass's T0 unclosed(); a way keeps its own opening's stretch (its frame, its leaf's seat: FIX.907; first trial put
+  113317 north's leaf seat unlaid, T8 1, fixed).
+- Measured (side stage on a world copy, storage scratch w7b, before = b77202eee): two-key census unchanged (9013 positions, double 0,
+  one_floor 9); held_shared 0 -> 0 (land frame); 5 kit sides now handed to the city's own lines (113253 E, 119394 W, 119462 N, 119463 W,
+  119755 S: kit_wall 19626 -> 19621, unchecked by eye); T0-T10 0, failures 0, holds unproven 4 -> 4, leaf seats unseated 0 -> 0.
+- Tests: tests/test_side_stretches.py Outside (made rooms: an outside drawer owns before a kit wall, only its own stretch, rooms apart keep
+  theirs, shared_holds() finds a course on an outside drawer's stretch and hands a miniature's land side to the pass).
+- Not done: the remaining deciders as views (prepare()'s `seated`/`interface`/`city` skips, run()'s inline `land` set, side_frames'
+  drop_keys()/`beside`, side_kits.lay()'s over/twin ways); held_shared reads the land frame only (frames' stones are in their own rooms).
+
 Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() the only chooser of a way's doorway/mouth file.
 - The game's own kit doorways (kit_client sides): MapRoomView.build_cave_boundary()'s arch/mouth, open_arch_kit() and WayOpenings.doorway_piece()/
   plan() read way_piece() on the side's annotated edge record (KitFace.side_record(): the EdgeWays record, annotate()d as the edge bake does)
@@ -333,6 +354,91 @@ Slice w7a (Cities worker, 2026-12-05, wide7/cities-ways): KitFace.way_piece() th
 - Not copies (left): RoomArches' words' arch (edge.arch; CaveKit.mesh(piece, "worked", "") is the dungeon gate for a kit-less stated arch),
   PortalIcon's own arch, legend_house (no doorway segment). Runtime walls still take the family's pack and are dressed (walls, not ways).
 - Needs the edge bake (kit_face.gd) for the void doorways; an edge file baked before it gives a void way no doorway (kit_edge() then lays none).
+
+Slice r8b (Cities worker, 2026-12-05, wide8/cities-owners): the plan names each stretch's owner; decide() answers who lays a leaf way; underwater rooms keep their bottom.
+- side_stretches.plan() returns {key: [(lo, hi, owner)]} (Fable's review, new path 5); spans_of(), owner_of() and outside_of(rows, outside) are
+  its views (outside_of no longer looks for "the outside key covering most": it reads the plan's owners); others() names who lays each island.
+  side_pieces.ceded_owners() (a majority guess on the laid pieces) is deleted: run()'s `ceded_to` is owner_of() of the plan's rows.
+- side_kits.decide() (new path 4): 'client' only where a face's room is another pass's or one face alone (lone_face()); a leaf way between rooms
+  of this world whose kit no pass has modules for answers None and is composed as any way, its course with the gap. Deleted: side_pieces
+  land_way_course(), kitless(), prepare()'s kit_client+leaf_way branch, side_frames.lay_storey()'s kitless branch.
+- Seats closed by classification (new path 6): 112324 W, 116554 S, 116555 S are UNDERWATER rooms (a murky pool's rotting-plant door, a sunken
+  wreck's plank doors): real doors, the wall should stand. side_frames.flat_ground() marked UNDERWATER as surface water (T9 dropped every stone);
+  SURFACE_WATER (WET_TERRAINS less side_bodies.UNDER_WATER, room_floors' "UNDERWATER keeps its bottom") marks it now. The wholly-wet -> `land`
+  rename in candidates() and lay_storey()'s land rows of ways are deleted.
+- Trial (world copy, side stage, before = 4ca1051a7): unseated 0 -> 0, T0-T10 0, unproven 4 -> 4, held_shared 0, double 0 -> 0, one_floor 9;
+  positions 9012 -> 9057, course pieces +421 (the 3 seats, other underwater frame rooms' sides), ways framed 474 -> 477. Underwater walls are
+  a first visible change: wants a look. Items 4+5 alone: side_pieces.bin byte-identical to before.
+- Left (not done): prepare()'s seated/interface/city skips, run()'s inline `land` set, side_frames drop_keys()/`beside`, side_kits.lay()'s
+  over/twin ways (see <storage>/wide-1203/r8b-STATE.md); side_compose.plan_openings() still makes kit_client from a doorway piece "client".
+
+Slice r8a (Cities worker, 2026-12-05, wide8/cities-ways): the Fable review's follow-ups 1, 2, 3, 8 (storage/coordinator/FABLE-REVIEW-fixes-1205.md §1).
+- (1) KitFace.doorway() decides the doorless arch alone: a doorway prop with no door is a bare gap first (before a mouth and an open archway, the
+  order the bake laid through doorless()); bake/side_kits.py doorless() returns the edge's doorway as it is (no arch branch, no fallback for old
+  edge files). tests: test_side_kit_t2.py DoorlessReadsTheEdge (every case), edge_kinds_smoke.gd doorway_owner() (the decisions).
+- (2) The game reads the baked annotation: EdgeWay.from_dict() keeps KitFace.ANNOTATED (`kit_facts`, `doorway` above all); KitFace.side_record()
+  reads it as it is. A record made live (overlay stamp moved by a hand edit or a find; a made map with no table) is annotated once per edge object
+  (its facts must follow the live overlay; memo on the object). MapRoomView.side_record() keeps it per side for the build; way_answer() and
+  open_arch_kit() are deleted (were up to 3 full two-face evaluations a side, uncached).
+- (3) One chooser of the piece: build_cave_boundary() stands the edge's doorway (MapRoomView.side_doorway()); CaveKit.segments(opening, piece, wide)
+  only lays the side out round it; a way that climbs through a kit wall takes KitFace.climb_doorway() (doorway() as a mouth with no door or prop);
+  doorway() returns `of` (the piece whose file it is) and a file for "client". The room's own kit sides now stand what the bake stands (an open way
+  through an elven kit: its archway, as the bake has; no more RoomArches.elven_open() gate in the room's builder). WayOpenings.choose() stays: it
+  picks the way kit's piece (way_arch, way_mouth...) for a wall with NO kit, a different fact. door_mesh() chose the look's face again (cave,
+  building first) where way_piece() took face a: deleted; way_piece() orders faces by cause (KitFace.by_cause()).
+- (8) One pack rule: KitFace.face_pack(); annotate() writes each face's `pack`; way_piece() asks face_pack(); side_kits.own_module() reads the face's
+  `pack`, else the kit's base pack (the kit's stand-in for a slot it lacks), else NoKit.
+- Forbids by shape in facts.json wall.wears only (OTHER_COPIES deleted from the test: one list, tests/test_fact_owners.py holds it), each code-only
+  (`^[^#]*`): KitFace/CaveKit .way_piece/.doorway/.mouth_piece( outside kit_face.gd, a gate file built (`%s/gate`, `+ "/gate"`, WAY_FILES[),
+  ResourceLoader.exists(CaveRule.ROOT, CaveRule.FAMILIES[ / .get(, `return ... PACKS[family]`, `.update(piece=`, a doorway written after the edge
+  bake (known: bake/gem_fronts.py blanks a gem-fronted way's doorway: a follow-up moves that rule into doorway()), sk.use(.
+- Needs the edge bake: an edges file baked before r8a has no face `pack` (own_module() stops on a pack-less worked face with no kit) and no
+  doorway `of` (the room's kit sides then stand no arch).
+- Left (ticket-worthy): KitFace.doorway() stands the kit's arch in every open way through an elven kit (S4b B11b) while DoorLook.elven_open() (the
+  user's Q3 rule: none over water, where the words say "open to", on a wide street, outside a city only an exit's) decides edge.arch: two rules
+  on whether an elven open way has its archway.
+- r8b (same branch): the elven archway has one decider, the user's rule. KitFace.doorway() stands an open way's `gate_open` only where the edge's
+  `arch` is "elven_open" (EdgeWays.lay_looks(): DoorLook.elven_open(), with its exceptions: water, words that say the side is open, a wide
+  street, outside a city a way that is no exit's); elsewhere a kit whose doorway stands open leaves a bare gap (no B11b arch). The edge's arch
+  and its doorway agree by construction (edge_kinds_smoke.gd elven_arch_owner(): each exception, no arch). Look change: elven open ways the
+  rule excludes lose the archway the bake stood there. room_arches.gd's stale open_arch_kit() comment fixed.
+- r8b, not done: gem_fronts.fronted()'s doorway blanking cannot move into doorway() as asked without a stage change. The edge bake (GD,
+  bake_edges.gd) runs before the surface stage; which ways a gem fronts comes from the hand gem rows resolved in Python (socket_bed.resolve():
+  rooms on the map, the piece's gem block) and is undone after the fit check (gem_fronts.after_fit()/restore(), FAILED_KEEPS_OLD), both after
+  the edge bake. Options for a design call: (a) a GD reader of the resolved gem rows in the edge bake (a mirror of resolve(), plus a
+  fit-check flag the edge bake cannot know); (b) doorway() reads a `portal.gem` mark and the Python stage only marks, but then the doorway in
+  the file is stale until a reader asks again (readers decide again); (c) keep gem_fronts as the one post-bake writer, documented as the
+  doorway's second stage (its known copy in wall.wears stays).
+
+Slice r8c (Cities worker, 2026-12-05, wide8/cities-stacked): one rule for "these two rooms are one over the other" (Fable review finding 7).
+- Owner: bake/coarse_bodies.py (fact room.stacked, facts.json, drawn_check the census --stretches). Its levels, each defined once:
+  above() (not at one floor, side_stand.FLOOR_AGREE), way_apart() (a way's storey, WAY_APART 2.0, was side_small.STOREY_APART),
+  storey_apart() (a wall's height of the lower room at its scale, wall_of()); drawn_rect() and rects_share() (grid.rects_overlap(), the
+  one rectangle overlap). stacked() = one rectangle + a storey apart; drawn_apart() = one rectangle + not at one floor.
+- Readers: decks_of() asks stacked() (its separate `f - base >= DECK_APART` test gone: rooms of one cell on rectangles that do not
+  overlap are no longer split into decks); side_stretches.drawn_together() asks drawn_apart() on the overlapping pair itself (was any
+  overlapping pair + below()/storey_apart() over the edges' other rooms); side_small.storey_apart() and same_place() ask way_apart();
+  below() asks above(). Deleted: one_rect(), side_stretches over()/rect(), STOREY_APART and same_place()'s inline overlap (forbidden).
+- Tried and kept out: a way's storey at the wall's height (the one "storey" for all) fails T3 in Moria storey -5 (95999:south|96000:north,
+  a thicket of a room 2-4 units off in the way): the 2.0 level stays, now named. Whether that thicket really stands in the way is a finding.
+- Measured (world copy, side stage, before 4ca1051a7 / after 326718e5b, one census code): T0-T10 0, failures 0, holds unproven 4 -> 4;
+  double 0 -> 0, one_floor 9 -> 9, end_meet 169 -> 167, own_corner 3929 -> 3938, pseudo 505 -> 499; T0 listing twin 12 -> 16.
+  Pieces changed on 164 of 39902 keys: 29 in Moria (37315-37325, 37371, 37391, 37886/37911, 96671/96971/96979, 96672|116587), 135 on
+  the land (112954-113193, 113726/113727, 101908-101929, 111407/111687/112026-112028); not yet attributed to decks_of() vs
+  drawn_together(), no picture. Tests: tests/test_rooms_stacked.py (made rooms: one over the other, side by side, overlapping
+  rectangles a storey apart, corners touching, same floor, half a storey at full and half scale; every reader agrees with the rule).
+- Follow-up (r8c-2, after the coordinator's trace storage/wide-1203/r8c-trace.md: all 164 keys from decks_of(); 4 sides lost): side_compose
+  paired twin sides by (p, q, z, deck), the deck standing in for "same floor"; miniatures side by side in one cell (rects touching, 4.6-13.9
+  apart) now share deck 0, so 113193:west| (twin of 112956:east|), 114558:west|, 37323:north| and rest:south/37316#0 were held with no pieces.
+  Now side_compose.twin_of() pairs by (p, q, z) and the one rule: rooms coarse_bodies.apart() (storey_apart() or drawn_apart()) are no
+  twins, the side lays its room's own composition (own_side(): kit, canopy, else the line's course).
+  Deck key gone from the pairing (forbidden). untwinned()'s aired() skip kept: it still decides twins at 0.3 to a storey apart in the open
+  air (land on a slope), not redundant. Test: tests/test_rooms_stacked.py TwinsByTheRule. NEEDS the census rerun on a world copy (the four
+  sides back; 113193 stands 3.4 over 112956, under a full wall: whether it comes back depends on its cell partner, check it by name).
+- Decision (Cities, 2026-12-05, r8c): the refactor must not lose walls main lays. In decks_of(), rooms in one cell a storey apart by the
+  one rule (storey_apart()) get their own deck whether or not their rectangles overlap: the old in-cell split, now inside the one function
+  (coarse_bodies.stacked(one_cell=True)), not a second path and no untwinned()/aired() change. 113193 (3.4 over its full-cell neighbour
+  112956, under a full wall's 4.15): see the measurement below; if still held, a question for the user.
 
 ## Decisions
 

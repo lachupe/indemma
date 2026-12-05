@@ -36,6 +36,12 @@ census only noted the 1,321 released files nothing reached.
 5. **Nothing unused ships.** tools/asset_census.py check fails on a released file nothing reaches unless its release-list
    line carries `# reserved: PURPOSE`. Out of the release means the release lists only: the file stays in the store and
    keep/ (the pool, tools/assets.py find), never deleted.
+6. **A model is named after what it was made for** (the user, 2026-12-05: "rename the files to the target mobs name").
+   tools/images/tripo_install.py body takes the mobs or notables (`--mob`, `--notable`), names the file after the first
+   (tools/made_for.py model_name: Swarm_Of_Blow_Flies_Tripo.glb; a pool word fused with the word before it, Greywolf, so
+   the name pools nothing) and binds it at once; a binding's `record` cites the history that names its mobs, `said`
+   keeps the user's own words. The installed models are renamed the same way, after pool membership becomes a field of
+   the binding (the user, 2026-12-05: "decisions - all as recommended"; FEAT.508, then FEAT.509).
 
 ## Why
 The user's: a model made for a mob must be drawn for it, and an unused model must not ship.

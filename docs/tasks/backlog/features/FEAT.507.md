@@ -53,6 +53,12 @@ into the release". So nothing is deleted from the store or keep/: an unused mode
 back to the asset pool, findable with tools/assets.py find for new zones' mobs); "can go" in the lists means "out of
 the release", never "delete".
 
+
+### Follow-ups (2026-12-05)
+
+The user, 2026-12-05: "decisions - all as recommended" (the 12 questions of storage asset-audit/made-for-history.md).
+Pool membership as a binding field: FEAT.508. The library rename after it: FEAT.509.
+
 ## Acceptance
 
 - The "made for" table exists with one owner; every model made for a mob is bound; a bound mob is never drawn with

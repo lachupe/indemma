@@ -26,6 +26,8 @@ chat: a wish there links to its row). Steps and statuses: docs/current/model-pro
    `requested` → `picture` (indemma-picture-batches, once the picture is in the inbox and checked) → `modelled` (indemma-create-models or
    indemma-tripo-bodies, after the review says good) → `installed` (indemma-import-meshy-kit or the install step) → `placed` (indemma-place-assets,
    once a rule or hand line names the piece) → `landed` (the coordinator, after the user saw the look).
+   The installed file is named after the mob, notable or place the row is for (`tools/made_for.py name KEY`; a creature is
+   bound to its mobs at install, ADR 0254), never a loose description: Sable_Steed and Blow_Fly lost their targets.
    Side exits, with the reason in the cell: `rejected` (files kept in `keep/`, listed for a redo), `superseded` (by the row it
    names), `pack-covered` (an existing model fits). indemma-fix-models and indemma-rig-and-animate keep the row's status and add what changed.
 4. **From the request to the room**: the open `requested` rows are the model queue, taken by importance (indemma-picture-batches, then

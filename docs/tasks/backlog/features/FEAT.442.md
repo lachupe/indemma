@@ -74,11 +74,21 @@ page's illustration still true to the game's current UI.
 - 2026-12-01, the user (ADR 0209): the guide runs on the logo screen while the world loads and warms, before login and
   before Play; the very first run goes through it first, the Data collection question last; later runs see it as a slide show.
 
+- 2026-12-05, the user, on Fable's second draft (storage guide-draft-2: PITCH.md, DRAFT.md, six pages rendered
+  in the "traveller's notebook" style: the real capture inked on a tilted parchment sheet, pencilled notes, wobbly
+  ochre arrows, wooden keycaps, a small round traveller in a green cloak as the mascot; printed text plain): "This is
+  actually hilarious! I like it." Taken with Fable's recommendations, unless the user says otherwise: the forced first
+  walk is chapters I-III (nine pages, about two minutes) ending on the data question, chapter IV the slide show; the
+  pictures made by code for all sixteen (remakeable when the UI moves), ChatGPT repaints later for chosen pages; the
+  views page carries the starting view and the third-person mouse tick; the data page a sober half-picture with the
+  dialog's own words. Settings: MMapper (built in or separate), starting view and mouse camera, room description,
+  palette (Westmarch default, Imladris, Gondor), data collection last; no graphics preset.
+
 ## Handoff / resume
 
 Updated: 2026-11-30 CET
 Commit: none
 Implemented: none
 Validation: none
-Next action: the user's answers to the open questions; then a page list with one picture each
+Next action: slice 1, the guide shell on the logo screen with the sixteen pages of guide-draft-2/DRAFT.md and its code-made pictures (after the ADR 0209 logo screen lands)
 Blockers / unverified: FEAT.422 (the warm-up progress) for the timing

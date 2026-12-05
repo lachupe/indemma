@@ -9,8 +9,8 @@ the edge bake's rooms mode writes a door patch), and this re-fits those doors' e
   K1,K2  the edge keys to re-fit (the patch's `edges`)
   OUT    {schema, base (the patch's), sides (sha256 of KEPT), edges: {key: {entrance, header, relay}}, skipped: {key: why}}:
            entrance  the entrance's state and look as the full bake writes it (side_frame.entrance_look(), side_kits.kit_look(): state, frame,
-                     leaf, material, leaf_size, opening, a secret's found_leaf and found_material)
-           header    the side_pieces.bin header row's 5th element ({frame, leaf, material, leaf_size}, side_frame.header_look()); None for a
+                     leaf, material, opening, a secret's found_leaf and found_material)
+           header    the side_pieces.bin header row's 5th element ({frame, leaf, material, opening}, side_frame.header_look()); None for a
                      secret (no row: its course runs whole)
            relay     whether the frame changed (posts where there were none, or the other way): records only, no pieces are laid here; the
                      frame's pieces stand as the last full bake laid them until the next one

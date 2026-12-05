@@ -293,7 +293,7 @@ static func build_side(view: MapRoomView, side: int, opening: bool, door: bool, 
 		if placed:
 			planned = WayOpenings.plan(view, side, family, way)
 		view.build_cave_boundary(surface, side, plane, opening or through, door and not plain, family,
-			side < view.mouth_sides.size() and view.mouth_sides[side], side < view.wide_sides.size() and view.wide_sides[side] and not through and not plain,
+			side < view.wide_sides.size() and view.wide_sides[side] and not through and not plain,
 			lift, planned.get("gap", Vector2.ZERO))
 	clock = BuildClock.lap(&"side.kit_walls", clock)
 	var natural: bool = builds and not kit and kind in ["rock", "hedge"] and NatureKit.available()

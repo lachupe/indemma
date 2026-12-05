@@ -78,15 +78,31 @@ const BUILT_INS: Dictionary[String, String] = {
 	"uninclude": "#uninclude [-char] NAME",
 }
 
-var core := InputProfile.new()
-var character := InputProfile.new("")
+# The layers: setting one forgets the built actions (PERF.49: _actions_built()).
+var core := InputProfile.new():
+	set(value):
+		core = value
+		rules_edited()
+var character := InputProfile.new(""):
+	set(value):
+		character = value
+		rules_edited()
 ## The include files the Core and the Character profile name (FEAT.394), each laid just under its profile: restack().
-var core_included: Array[InputProfile] = []
-var character_included: Array[InputProfile] = []
+var core_included: Array[InputProfile] = []:
+	set(value):
+		core_included = value
+		rules_edited()
+var character_included: Array[InputProfile] = []:
+	set(value):
+		character_included = value
+		rules_edited()
 ## Finds and reads the include files; its root is the rules folder (the runner sets it).
 var includes := ConfigIncludes.new(ScriptRun.players(InputProfile.ROOT))
 ## The shipped binding layers under Core (InputBindings.shipped()): the default file, the preset's.
-var shipped: Array[InputProfile] = []
+var shipped: Array[InputProfile] = []:
+	set(value):
+		shipped = value
+		rules_edited()
 ## The game's Client commands by group (Things, Moving, Camera, Windows, Text, Rules, Slots, Developer) and the
 ## short label a menu shows for each: CommandRunner.add() fills them.
 var groups: Dictionary[String, String] = {}
@@ -123,6 +139,19 @@ var _partial: String = ""
 var _patterns: Dictionary[String, Dictionary] = {}
 ## The Gags' hits this session, for #gag's list: key -> count.
 var gag_hits: Dictionary[String, int] = {}
+## The effective actions, built once per change of the rules (PERF.49; _actions_built(), the one builder): every line
+## heard (hear()) and every Log entry (gag_of()) reads them, so a line never walks the layers nor copies an action.
+## Forgotten by rules_edited(): the `changed` signal, a layer set, restack().
+var _built: Array[Dictionary] = []
+## Of those, the ones that are on, with their compiled pattern: [action, compiled] for hear() and for gag_of().
+var _heard_by: Array[Array] = []
+var _gagged_by: Array[Array] = []
+var _fresh: bool = false
+## How many times the effective actions were built (a test counts them: once per change, never per line).
+var actions_builds: int = 0
+
+func _init() -> void:
+	changed.connect(func(_kind: String, _layer: InputProfile) -> void: rules_edited())
 
 # -- Parsing -------------------------------------------------------------------------------------------------------
 
@@ -923,7 +952,19 @@ func group_of(command: String) -> String:
 ## of the same key, then the Character's own. Each entry is the layer's dictionary with "layer" (its name) and "key".
 ## With include files (FEAT.394) the same holds over every layer, lowest first: a later layer's action of a key stands
 ## in the place of the earlier one's.
+## Read only: the built list itself (PERF.49), the same until the rules change.
 func effective_actions() -> Array[Dictionary]:
+	return _actions_built()
+
+## The rules changed where the engine did not see it (a profile's dictionaries written directly, as #import does): the
+## effective actions are built again at the next line. A Client command, a layer set and restack() call it already.
+func rules_edited() -> void:
+	_fresh = false
+
+## The one builder of the effective actions (PERF.49): built when the rules changed since, else the list kept.
+func _actions_built() -> Array[Dictionary]:
+	if _fresh:
+		return _built
 	var out: Array[Dictionary] = []
 	var at: Dictionary[String, int] = {}
 	for layer: InputProfile in layers():
@@ -933,7 +974,18 @@ func effective_actions() -> Array[Dictionary]:
 			else:
 				at[key] = out.size()
 				out.append(_shown_action(layer, key))
-	return out
+	var heard_by: Array[Array] = []
+	var gagged_by: Array[Array] = []
+	for action: Dictionary in out:
+		if bool(action["on"]):
+			(gagged_by if bool(action["gag"]) else heard_by).append([action, _compiled(str(action["pattern"]))])
+	# New lists, never the old ones changed: a hear() loop running an action's #action keeps the list it began with.
+	_built = out
+	_heard_by = heard_by
+	_gagged_by = gagged_by
+	_fresh = true
+	actions_builds += 1
+	return _built
 
 func _shown_action(layer: InputProfile, key: String) -> Dictionary:
 	var action: Dictionary = layer.actions[key].duplicate()
@@ -1139,10 +1191,12 @@ func hear(raw: String) -> int:
 		_sent_recent.remove_at(echoed)
 		return 0
 	var fired: int = 0
-	for action: Dictionary in effective_actions():
-		if bool(action["gag"]) or not bool(action["on"]) or _tripped.has(str(action["key"])):
+	_actions_built()
+	for pair: Array in _heard_by:
+		var action: Dictionary = pair[0]
+		if _tripped.has(str(action["key"])):
 			continue
-		var found: Dictionary = ActionPattern.captures(_compiled(str(action["pattern"])), line)
+		var found: Dictionary = ActionPattern.captures(pair[1], line)
 		if found.is_empty():
 			continue
 		if not _may_fire(action):
@@ -1186,10 +1240,10 @@ func gags_entry(entry: Dictionary) -> bool:
 func gag_of(line: String) -> Dictionary:
 	if line.is_empty():
 		return {}
-	for action: Dictionary in effective_actions():
-		if not bool(action["gag"]) or not bool(action["on"]):
-			continue
-		if not ActionPattern.captures(_compiled(str(action["pattern"])), line).is_empty():
+	_actions_built()
+	for pair: Array in _gagged_by:
+		var action: Dictionary = pair[0]
+		if not ActionPattern.captures(pair[1], line).is_empty():
 			var key: String = str(action["key"])
 			gag_hits[key] = int(gag_hits.get(key, 0)) + 1
 			return action
