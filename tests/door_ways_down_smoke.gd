@@ -92,14 +92,14 @@ func lid_node(view: MapRoomView, named: String) -> MeshInstance3D:
 	var hatch: Node = view.get_node_or_null("Hatch_down")
 	return null if hatch == null else hatch.find_child(named, false, false) as MeshInstance3D
 
-## A way down's leaf or cover, shut, covers exactly its opening (RoomWays.hole(): the throat's outline), in the way's frame: no part of
+## A way down's leaf or cover, shut, covers exactly its opening (WayShape.hole(): the throat's outline), in the way's frame: no part of
 ## the opening is left uncovered, and a plank leaf or cover is no wider than it.
 func covers_opening(view: MapRoomView, named: String) -> void:
 	var piece: MeshInstance3D = lid_node(view, named)
 	if piece == null:
 		check(false, "%s's way down has its %s" % [view.id, named])
 		return
-	var hole: Rect2 = RoomWays.hole(view.anchors.get("exit:down", {}))
+	var hole: Rect2 = WayShape.hole(view.anchors.get("exit:down", {}))
 	var box: AABB = piece.transform * piece.mesh.get_aabb()
 	var flat := Rect2(Vector2(box.position.x, box.position.z), Vector2(box.size.x, box.size.z))
 	var plank: bool = not piece.has_meta("made")
@@ -141,7 +141,7 @@ func run() -> void:
 	# The Ice Mound's way down, as placed.
 	var down: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60221").get("down", {})
 	var up: Dictionary = RoomLayout.placed_ways(catalogue, overlay, "60222").get("up", {})
-	check(str(down.get("way", "")) == "trapdoor" and bool(down.get("way_door", false)) and not RoomWays.arrow_only(down),
+	check(str(down.get("way", "")) == "trapdoor" and bool(down.get("way_door", false)) and not WayShape.arrow_only(down),
 		"The Ice Mound's way down is a trapdoor with its door, built: %s" % [down])
 	check(str(down.get("placed_by", "")) == "hand" and str(up.get("placed_by", "")) == "hand",
 		"Both ends of the Ice Mound's shaft are placed by hand: %s, %s" % [down.get("placed_by"), up.get("placed_by")])
@@ -263,15 +263,15 @@ func run() -> void:
 			if way.is_empty():
 				missing.append("%s %s" % [id, direction])
 				continue
-			if door and RoomWays.arrow_only(way):
+			if door and WayShape.arrow_only(way):
 				var back: Dictionary = RoomLayout.placed_ways(catalogue, overlay, far, [], cache).get("down" if direction == "up" else "up", {})
-				if back.is_empty() or RoomWays.arrow_only(back):
+				if back.is_empty() or WayShape.arrow_only(back):
 					bare_doors.append("%s %s -> %s" % [id, direction, far])
 			var offset: Vector3i = layout.cell_of(far) - layout.cell_of(id)
 			if door and layout.frame_of(far) == layout.frame_of(id) and offset.x == 0 and offset.y == 0 and absi(offset.z) > 1 \
 					and str(way.get("placed_by", "")) in ["default", "toward"]:
 				deep.append("%s %s -> %s (%d storeys, %s)" % [id, direction, far, absi(offset.z), way.get("placed_by")])
-			if layout.realised(id) and (RoomWays.arrow_only(way) or str(way.get("way", "")) == "water"):
+			if layout.realised(id) and (WayShape.arrow_only(way) or str(way.get("way", "")) == "water"):
 				quiet += 1
 	print("Map-wide: %d up or down exits to a room of the map, %d of them doors" % [exits, doors])
 	check(missing.is_empty(), "Every one has a way placed: missing %s" % [missing])

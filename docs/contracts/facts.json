@@ -930,7 +930,7 @@
       "src/shared/ground/room_ground.gd"
      ],
      "known": [],
-     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin RoomWays.OPENING_MARGIN)"
+     "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin WayShape.OPENING_MARGIN)"
     },
     {
      "pattern": "\\bTHROUGH_DECK\\b|\\boff_deck\\b",
@@ -1006,7 +1006,7 @@
       "src/runtime/rooms/stand_in_openings.gd"
      ],
      "known": [],
-     "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads RoomWays.hatch() in the way's well)"
+     "removed_by": "FIX.795 round 3 (RoomExits.build_vertical_door()'s default lid place deleted: the lid reads WayShape.hatch() in the way's well)"
     }
    ],
    "guards": [
@@ -1040,7 +1040,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.795 round 4 (a way's height is RoomWays.reach_of() less the floor it stands on, RoomWays.FLOOR_RISE, set once by CaveShellWays.on_floor(); CaveShellWays.seat()'s own floor read deleted)"
+     "removed_by": "FIX.795 round 4 (a way's height is WayShape.reach_of() less the floor it stands on, WayShape.FLOOR_RISE, set once by CaveShellWays.on_floor(); CaveShellWays.seat()'s own floor read deleted)"
     }
    ],
    "guards": [
@@ -3613,7 +3613,7 @@
    "sees": "what the end of a way up or down looks like: its opening (an irregular dark ring in natural rooms, the straight kerbed well in rough and built ones, none of the game's where the cave shell cut it), the stones on its rim, the piece standing over the rim or hanging from the roof, and the arrow on the floor pointing at it",
    "stage": "6 game",
    "owner": "src/runtime/rooms/way_mouth.gd:opening",
-   "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via RoomWays.mouth(), material, shell_cut)",
+   "record": "data/world/ways.json.gz (the end's kind, opening, arrow point via WayShape.mouth(), material, shell_cut)",
    "readers": [
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/rooms/way_builder.gd",
@@ -3654,10 +3654,10 @@
   },
   {
    "id": "way.opening",
-   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut RoomWays.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
+   "sees": "the outline of a way down's opening: the well's lining, the hole the land cuts over a covered way (way.land_hole), the cut in the room's own floor, the lid over it shut or hidden; the record's `opening` is that outline cut WayShape.OPENING_MARGIN past (the plate fit, the cave shell's cut)",
    "stage": "shared rule",
    "owner": "src/shared/map/room_ways.gd:hole",
-   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by RoomWays.OPENING_MARGIN, WayRecords.encode())",
+   "record": "data/world/ways.json.gz (the end's `opening`: the outline turned and grown by WayShape.OPENING_MARGIN, WayRecords.encode())",
    "readers": [
     "src/shared/map/room_layout.gd:hole_rect",
     "src/shared/map/way_records.gd:encode",
@@ -3682,14 +3682,14 @@
       "src/shared/map/room_ways.gd"
      ],
      "known": [],
-     "removed_by": "FIX.795 step 5 (a way up's trapdoor frame reads RoomWays.hatch(), the lid's one place)"
+     "removed_by": "FIX.795 step 5 (a way up's trapdoor frame reads WayShape.hatch(), the lid's one place)"
     }
    ],
    "guards": [
     "tests/way_openings_smoke.gd",
     "tests/opening_record_smoke.gd"
    ],
-   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly RoomWays.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
+   "drawn_check": "tests/door_ways_down_smoke.gd (a way down's leaf or hidden cover lies over exactly WayShape.hole(); opened, a covered way down is marked for the land's hole and not painted on the land)",
    "ticket": "FIX.795 step 5 (the leaf, the throat and the record read one outline)",
    "state": "settled"
   },

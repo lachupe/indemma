@@ -377,7 +377,7 @@ static func stated_open(view: MapRoomView, side: int) -> bool:
 		return false
 	if not bool(view.door_entries[side].get("secret", false)):
 		return false
-	return str((view._overlay.resolve(view._catalogue, view.id).get("boundaries", {}) as Dictionary).get(MapPresentation.SIDES[side], "")) == "none"
+	return str((view._overlay.resolve(view._catalogue, view.id).get("boundaries", {}) as Dictionary).get(BakedRooms.SIDES[side], "")) == "none"
 
 ## How high side `side`'s walls stand over the room's floor, in the room's own space, for the window's passes after the room is built
 ## (ARCH.15): `roof` false, the top of every mesh of its wall group, what the ceiling's skirts meet (RoomCeiling.tallest_under(), 0 where

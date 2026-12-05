@@ -182,7 +182,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 		# else the side or the corner named (`lumber@north`, `pot@southeast`) is where in the room it stands, as the
 		# room's words put it ("charred pieces of lumber lie against the northern wall"): toward_slots().
 		var way: bool = place_kind == "span" or bool(spec.get("sided", false))
-		var side: int = MapPresentation.SIDES.find(RoomProps.side_of(name)) if way else -1
+		var side: int = BakedRooms.SIDES.find(RoomProps.side_of(name)) if way else -1
 		var toward: String = "" if way or seeded else RoomProps.side_of(name)
 		# What the words set out as architecture (a kind's `arranged`: columns) stands as they say, as many as they say
 		# (arrange()), under the first of the kind's items; the others of the kind are part of it. A hand's place stays.

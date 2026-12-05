@@ -438,7 +438,7 @@ class Solver:
 	## the world side by side, east, west, north or south, no exit along the ground between them (find_pairs() asks
 	## that), both under the open sky, neither water, of the kind "terrain" (classify(): not a tree, not built, so a
 	## road and a road outside a town and its walls are), no hand's `climb: null` on either, and no way between them
-	## that is climbed (RoomWays.CLIMBED: a ladder, a rope, a hole keep their way; the pair is still raised as any).
+	## that is climbed (WayShape.CLIMBED: a ladder, a rope, a hole keep their way; the pair is still raised as any).
 	## The face between the two and the way up it are then drawn as an overlay's climb is, from its rise.
 	## The form a way up or down between two rooms of the grid is drawn in, chosen by the ground between its ends (round 3, the user at 7648:
 	## "this slopes and this way up almost never match"): the rise of the upper floor over the lower's, from GroundHeight. A rise a body walks
@@ -481,7 +481,7 @@ class Solver:
 				if entry is Dictionary and (entry as Dictionary).has("climb") and (entry as Dictionary)["climb"] == null:
 					return false
 		for way: Dictionary in pair["ways"]:
-			if str(RoomWays.way_of(catalogue, overlay, str(way["from"]), str(way["dir"]))["kind"]) in RoomWays.CLIMBED:
+			if str(RoomWays.way_of(catalogue, overlay, str(way["from"]), str(way["dir"]))["kind"]) in WayShape.CLIMBED:
 				return false
 		return classify(pair) == "terrain"
 

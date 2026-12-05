@@ -213,7 +213,7 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		plain_at.append(snappedf(float(at[2]), 0.01))
 	row["at"] = plain_at
 	row["facing"] = snappedf(fposmod(float(place.get("facing", RoomLayout.EXITS[direction]["facing"])), 360.0), 0.01)
-	var size: Vector2 = RoomWays.size_of(place)
+	var size: Vector2 = WayShape.size_of(place)
 	row["size"] = [snappedf(size.x, 0.01), snappedf(size.y, 0.01)]
 	row["way"] = str(place.get("way", ""))
 	row["placed_by"] = str(place.get("placed_by", ""))
@@ -240,7 +240,7 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 	if place.has("climbed"):
 		row["climbed"] = str(place["climbed"])
 	row["ground"] = place.has("ground_way")
-	row["arrow"] = RoomWays.arrow_only(place)
+	row["arrow"] = WayShape.arrow_only(place)
 	row["hand"] = bool(place.get("by_hand", false))
 	# The way's shape, from the game's own geometry, as offsets from its spot (east, north): the bake's stages move a way, never turn it, so
 	# its footprint (RoomLayout.stairwell_rect()), a way down's opening (RoomLayout.hole_rect()) and its arrow's plan point (its mouth,
@@ -249,9 +249,9 @@ static func encode(direction: String, place: Dictionary) -> Dictionary:
 		var here := Vector2(float(at[0]), float(at[1]))
 		var footprint: Rect2 = RoomLayout.stairwell_rect(direction, place)
 		row["footprint_off"] = offsets(footprint, here)
-		# The opening it cuts: a way down's hole in the floor, a way up's in the ceiling, RoomWays.OPENING_MARGIN past it (the one margin).
-		row["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(RoomWays.OPENING_MARGIN), here)
-		var mouth: Vector3 = RoomWays.in_room(direction, place, RoomWays.mouth(place))
+		# The opening it cuts: a way down's hole in the floor, a way up's in the ceiling, WayShape.OPENING_MARGIN past it (the one margin).
+		row["opening_off"] = offsets((RoomLayout.hole_rect(place) if direction == "down" else footprint).grow(WayShape.OPENING_MARGIN), here)
+		var mouth: Vector3 = WayShape.in_room(direction, place, WayShape.mouth(place))
 		row["arrow_off"] = [snappedf(mouth.x - here.x, 0.01), snappedf(-mouth.z - here.y, 0.01)]
 	return row
 

@@ -16,14 +16,14 @@ static func touched(map: MapCatalogue, visited: Array[String]) -> Array[String]:
 		if not map.rooms.has(id):
 			continue
 		for side: int in range(4):
-			var way: String = MapPresentation.SIDES[side]
+			var way: String = BakedRooms.SIDES[side]
 			for other: String in layout.beside(id, side):
 				if int(other) < int(id) or (other in map.known_targets(id, way)
-						and not id in map.known_targets(other, MapPresentation.opposite(way))):
+						and not id in map.known_targets(other, BakedRooms.opposite(way))):
 					found[other] = true
 		for direction: String in map.exits_of(id):
 			for other: String in map.targets(id, direction):
-				var back: String = MapPresentation.opposite(direction)
+				var back: String = BakedRooms.opposite(direction)
 				if id in map.known_targets(other, back) and MapPresentation.shown_one_way(map, other, back, id):
 					found[other] = true
 		# A trodden path's far end and its pivot show once both rooms are known (MapPresentation.path_arms()).

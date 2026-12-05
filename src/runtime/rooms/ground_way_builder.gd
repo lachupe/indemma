@@ -51,7 +51,7 @@ static func drawn_look(piece: String, look: String, natural: bool, by: String = 
 static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
 	if PlaceFloor.terrain_of(catalogue, id) in ["CITY", "INDOORS"]:
 		return false
-	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in RoomWays.BUILT_SPACES
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
 
 ## The looks of the ways over the ground the map draws (FEAT.103; tools/ways_census.gd --looks, tests/way_looks_smoke.gd): one row
 ## per pair drawn, {"pair", "area", "mountain" (either end MOUNTAINS or HILLS), "piece", "look" (as drawn: drawn_look()), "look_by",

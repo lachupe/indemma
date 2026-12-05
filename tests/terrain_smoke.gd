@@ -966,7 +966,7 @@ func check_bands() -> void:
 				var edge: float = (normal * 8.0).dot(across_axis)
 				var far: float = maxf(box.end.dot(across_axis) - edge, edge - box.position.dot(across_axis))
 				# Its line wanders off the edge (RoomBands.band_line(), TODO Y.2b): BAND_REACH either way of it, held within
-				# BAND_LINE_MOST of the edge (RoomWays.WALL_NATURAL into a room with a way up or down, which it keeps off).
+				# BAND_LINE_MOST of the edge (WayShape.WALL_NATURAL into a room with a way up or down, which it keeps off).
 				var limit: float = maxf(BandGrowth.STEEP_REACH if role in ["tree", "scrub", "undergrowth", "boulder"] else RoomBands.BAND_REACH,
 					RoomBands.BAND_LINE_MOST)
 				# Round a corner into the next side, the band's line leaves the edge (MapRoomView.band_curve()).

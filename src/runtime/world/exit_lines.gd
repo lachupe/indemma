@@ -434,7 +434,7 @@ func stairwell(window: MapWindow, id: String, direction: String) -> Vector3:
 	var anchor: Dictionary = anchors.get("exit:" + direction, {})
 	var point := Vector3.ZERO
 	if not anchor.is_empty():
-		point = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor)) if anchor.has("way") else RoomLayout.point(anchor)
+		point = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) if anchor.has("way") else RoomLayout.point(anchor)
 		point.y = 0.0
 		# With the fine grid the way stands on the ground under its footprint (RoomWaysBuilder.sunk()): its end is
 		# where it was set down, on the room's floor (SPEC section 2, the exit lines' ends).

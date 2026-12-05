@@ -77,7 +77,7 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 ## One way per pair (worker ways5, review 2026-10-18 E3 and E15): a pair of exits (A up B, B down A) is ONE way, drawn once, whatever
 ## cells its rooms stand in. 113182 Dry Gulch's climb up and the down of 113193 On a Rocky Shelf beside it each drew their own (a climb,
 ## and "a blue down slot" in the upper room: "unnecessary: going down is the same ladder, as going up"). Whether the end `direction` of
-## room `id`, as placed_own() placed it (`anchor`), draws the pair's piece: "draws", "arrow" (its arrow alone, RoomWays.arrow_only()),
+## room `id`, as placed_own() placed it (`anchor`), draws the pair's piece: "draws", "arrow" (its arrow alone, WayShape.arrow_only()),
 ## or "own" where the rule leaves the end as it was:
 ##   - a way over the ground (GroundWays) already has its one drawer, the pair's lower end;
 ##   - a sideways climb drawn as a trodden path (PathRules, PathClimbs) is the way, a one-sided exit's too: the ends are their arrows;
@@ -89,7 +89,7 @@ static func placed_ways(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 ##     (storey, then floor), else the lower id.
 static func one_drawer(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, direction: String, anchor: Dictionary,
 		cache: Dictionary) -> String:
-	if anchor.has("ground_way") or RoomWays.arrow_only(anchor) or layout == null:
+	if anchor.has("ground_way") or WayShape.arrow_only(anchor) or layout == null:
 		return "own"
 	# A sideways climb drawn as a trodden path is the way, a one-sided exit's too.
 	if layout.paths_drawn:
@@ -102,7 +102,7 @@ static func one_drawer(catalogue: MapCatalogue, overlay: MapOverlay, layout: Map
 			or not layout.rooms.has(id) or layout.frame_of(far) != layout.frame_of(id) or layout.storey_of(far) != layout.storey_of(id):
 		return "own"
 	var theirs: Dictionary = placed_own(catalogue, overlay, far, [back], cache, layout).get(back, {})
-	if theirs.is_empty() or theirs.has("ground_way") or RoomWays.arrow_only(theirs):
+	if theirs.is_empty() or theirs.has("ground_way") or WayShape.arrow_only(theirs):
 		return "own"
 	var mine: Array = drawer_rank(catalogue, overlay, layout, id, direction, anchor)
 	var other: Array = drawer_rank(catalogue, overlay, layout, far, back, theirs)
@@ -483,7 +483,7 @@ static func centred(rect: Rect2) -> bool:
 static func shell_depths(doorways: Array[bool]) -> Array[float]:
 	var depths: Array[float] = []
 	for side: int in range(4):
-		depths.append(RoomWays.WALL_OPEN if side < doorways.size() and doorways[side] else RoomWays.WALL_NATURAL)
+		depths.append(WayShape.WALL_OPEN if side < doorways.size() and doorways[side] else WayShape.WALL_NATURAL)
 	return depths
 
 ## Per side of room `id`, whether an exit along the ground goes through it.
@@ -530,12 +530,12 @@ static func hand_toward(hand: Dictionary, direction: String, layout: MapLayout, 
 	var offset: Vector3i = Grid.OFFSETS[side]
 	return float(at[0]) * offset.x + float(at[1]) * offset.y > 0.0
 
-## How far a stairwell's run (its foot to its head, RoomWays.mouth() to the far end of its footprint) goes toward the room it
+## How far a stairwell's run (its foot to its head, WayShape.mouth() to the far end of its footprint) goes toward the room it
 ## leads to: positive toward it, negative away (the dot of the run with the line between the two rooms' middles, in cells).
 static func run_toward(anchor: Dictionary, direction: String, layout: MapLayout, id: String, far: String) -> float:
-	var size: Vector2 = RoomWays.size_of(anchor)
-	var foot: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
-	var head: Vector3 = RoomWays.in_room(direction, anchor, Vector3(0.0, 0.0, size.y * 0.5))
+	var size: Vector2 = WayShape.size_of(anchor)
+	var foot: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor))
+	var head: Vector3 = WayShape.in_room(direction, anchor, Vector3(0.0, 0.0, size.y * 0.5))
 	var toward: Vector2 = layout.rect_of(far).get_center() - layout.rect_of(id).get_center()
 	return Vector2(head.x - foot.x, -(head.z - foot.z)).dot(toward)
 
@@ -801,7 +801,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 			order.append(direction)
 	for direction: String in order:
 		var anchor: Dictionary = result[direction]
-		if anchor.has("ground_way") or RoomWays.arrow_only(anchor) or anchor.has("support") or not str(anchor.get("way", "")) in CLIMBS:
+		if anchor.has("ground_way") or WayShape.arrow_only(anchor) or anchor.has("support") or not str(anchor.get("way", "")) in CLIMBS:
 			continue
 		var far: String = RoomWays.far_end(catalogue, id, direction)
 		var column: Dictionary = {}
@@ -827,7 +827,7 @@ static func lean(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 				anchor["support"] = shared
 				if str(anchor.get("placed_by", "")) == "well":
 					# A post goes on from the other way where that one now stands (it may have moved to its support).
-					for candidate: Dictionary in RoomWays.well_places(str(anchor["way"]), direction, RoomWays.size_of(anchor), column):
+					for candidate: Dictionary in RoomWays.well_places(str(anchor["way"]), direction, WayShape.size_of(anchor), column):
 						if str(candidate["joined"]) == "post":
 							anchor.merge(candidate, true)
 							break
@@ -952,7 +952,7 @@ static func face_order(layout: MapLayout, id: String, far: String, faces: Array[
 static func against(anchor: Dictionary, direction: String, side: int, depth: float) -> bool:
 	if absf(wrapf(float(anchor.get("facing", 0.0)) - RoomWays.facing_to(direction, side), -180.0, 180.0)) > 1.0:
 		return false
-	var back: Vector3 = RoomWays.in_room(direction, anchor, Vector3(0.0, 0.0, RoomWays.size_of(anchor).y / 2.0))
+	var back: Vector3 = WayShape.in_room(direction, anchor, Vector3(0.0, 0.0, WayShape.size_of(anchor).y / 2.0))
 	var gap: float = Grid.SIZE / 2.0 - Vector2(back.x, -back.z).dot(RoomWays.NORMALS[side])
 	return gap >= depth - 0.1 and gap <= depth + SUPPORT_REACH
 
@@ -968,7 +968,7 @@ static func behind(anchor: Dictionary, direction: String, depths: Array[float], 
 ## A support on room side `side` behind way `anchor`: the face `depth` inside the side's line (as far as the side's wall reaches into the
 ## room, RoomWays.wall_depths()), straight behind the way's back.
 static func side_support(anchor: Dictionary, direction: String, side: int, kind: String, depth: float) -> Dictionary:
-	var back: Vector3 = RoomWays.in_room(direction, anchor, Vector3(0.0, 0.0, RoomWays.size_of(anchor).y / 2.0))
+	var back: Vector3 = WayShape.in_room(direction, anchor, Vector3(0.0, 0.0, WayShape.size_of(anchor).y / 2.0))
 	var normal: Vector2 = RoomWays.NORMALS[side]
 	var spot := Vector2(back.x, -back.z)
 	spot += normal * (Grid.SIZE / 2.0 - depth - spot.dot(normal))
@@ -996,7 +996,7 @@ static func moved_against(anchor: Dictionary, direction: String, side: int, door
 	var rect: Rect2 = RoomLayout.stairwell_rect(direction, moved)
 	if not RoomWays.fits(rect, depths):
 		return {}
-	if not other.is_empty() and not RoomWays.arrow_only(other) and not other.has("ground_way") \
+	if not other.is_empty() and not WayShape.arrow_only(other) and not other.has("ground_way") \
 			and rect.grow(RoomWays.WAY_CLEARANCE).intersects(RoomLayout.stairwell_rect("down" if direction == "up" else "up", other)):
 		return {}
 	return moved
@@ -1011,10 +1011,10 @@ static func stand_free(catalogue: MapCatalogue, id: String, direction: String, a
 	free["way"] = kind
 	# The flight's own material, never the climbed kind's (a slope drawn in a rope's texture, 7316, 2026-12-03).
 	free["way_material"] = RoomWays.material_for(kind, "", RoomWays.terrains_of(catalogue, id, direction))
-	free["size"] = [(RoomWays.SIZES[kind] as Vector2).x, (RoomWays.SIZES[kind] as Vector2).y]
+	free["size"] = [(WayShape.SIZES[kind] as Vector2).x, (WayShape.SIZES[kind] as Vector2).y]
 	var clear := func(placed: Dictionary) -> bool:
 		var rect: Rect2 = RoomLayout.stairwell_rect(direction, placed)
-		return RoomWays.fits(rect, depths) and (other.is_empty() or RoomWays.arrow_only(other) or other.has("ground_way")
+		return RoomWays.fits(rect, depths) and (other.is_empty() or WayShape.arrow_only(other) or other.has("ground_way")
 			or not rect.grow(RoomWays.WAY_CLEARANCE).intersects(RoomLayout.stairwell_rect("down" if direction == "up" else "up", other)))
 	if not clear.call(free):
 		for slot: String in RoomWays.STEPS:
@@ -1065,14 +1065,14 @@ static func arrange(ways: Dictionary, depths_of: Dictionary, doorways: Array[boo
 	var up: Dictionary = ways["up"]
 	var down: Dictionary = ways["down"]
 	# A way drawn as its arrow alone takes no floor, and a way over the ground stands at its edge point: nothing to join.
-	if RoomWays.arrow_only(up) or RoomWays.arrow_only(down) or up.has("ground_way") or down.has("ground_way"):
+	if WayShape.arrow_only(up) or WayShape.arrow_only(down) or up.has("ground_way") or down.has("ground_way"):
 		return
 	var joining: String = well_joiner(up, down)
 	if not joining.is_empty():
 		var moving: Dictionary = ways[joining]
 		var staying: String = "down" if joining == "up" else "up"
 		var anchor: Dictionary = ways[staying]
-		for candidate: Dictionary in RoomWays.well_places(str(moving["way"]), joining, RoomWays.size_of(moving), anchor):
+		for candidate: Dictionary in RoomWays.well_places(str(moving["way"]), joining, WayShape.size_of(moving), anchor):
 			var placed: Dictionary = moving.duplicate()
 			placed.merge(candidate, true)
 			if str(candidate["joined"]) != "post" and not well_clear(joining, placed, staying, anchor, depths_of[joining], doorways):
@@ -1164,7 +1164,7 @@ static func clear_of_rooms(layout: MapLayout, id: String, ways: Dictionary, dept
 	for direction: String in ways:
 		var anchor: Dictionary = ways[direction]
 		if not anchor.has("at") or str(anchor.get("placed_by", "")) in ["hand", "linked", "shell"] or shelled(anchor) \
-				or bool(anchor.get("fit_plate", false)) or RoomWays.arrow_only(anchor) or anchor.has("ground_way") or bool(anchor.get("well", false)):
+				or bool(anchor.get("fit_plate", false)) or WayShape.arrow_only(anchor) or anchor.has("ground_way") or bool(anchor.get("well", false)):
 			continue
 		var crossed: Array[String] = crossed_rooms(layout, id, direction, anchor)
 		if crossed.is_empty():
@@ -1267,7 +1267,7 @@ const WELL_APPROACH: float = 3.5
 ## (a person's floor there, as the stairs smoke test measures it). A path grazing a corner of the other
 ## way's first steps is allowed.
 static func in_approach(direction: String, anchor: Dictionary, rect: Rect2) -> bool:
-	var mouth: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
+	var mouth: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor))
 	var from := Vector2(mouth.x, mouth.z)
 	var inward: Vector2 = -from
 	var reach: float = minf(WELL_APPROACH, inward.length())
@@ -1307,7 +1307,7 @@ static func toward_side(layout: MapLayout, id: String, far: String) -> int:
 const HOLE_STEP: float = 0.1
 
 ## `placed`, a way down of a room of the land (its kind and facing set), moved where the room's plate (surface.json `plates`, of a rim)
-## holds its opening outline (RoomLayout.hole_rect() grown by RoomWays.OPENING_MARGIN, as its record carries it) HOLE_MARGIN inside the rim
+## holds its opening outline (RoomLayout.hole_rect() grown by WayShape.OPENING_MARGIN, as its record carries it) HOLE_MARGIN inside the rim
 ## (RoomGround.opening_on(), the one check): its own spot where it does, else the nearest spot that does in its half of the room (north or
 ## south of the middle), else anywhere; where none does, the same with SMALL_KIND's opening (`small_kind` the kind it was); where that
 ## fits nowhere either, its own spot kept and `plate_fit` NOWHERE, a bake error (bake_ways.gd). `fit_plate` and `plate_fit` ("kept" |
@@ -1325,25 +1325,25 @@ static func fit_on_plate(catalogue: MapCatalogue, overlay: MapOverlay, layout: M
 		return fitted
 	# The room's finish is asked only of a way its plate does not hold.
 	return fit_on(plate, placed, small_kind(RoomWays.finish_of_room(catalogue, overlay, id) if catalogue != null and catalogue.rooms.has(id) \
-		else RoomWays.FINISHED, bool(placed.get("way_door", false))), fitted)
+		else WayShape.FINISHED, bool(placed.get("way_door", false))), fitted)
 
 ## The kind a way down on a plate too small for its own opening takes (fit_on_plate(), small_kind()) in a rough or built room: a trapdoor,
 ## the smallest opening a way down has (1.1 x 0.95).
 const SMALL_KIND: String = "trapdoor"
-## The same in a natural room: a hole with the same opening (RoomWays.hole() of a hole of SMALL_HOLE's size), drawn by WayMouth as an
+## The same in a natural room: a hole with the same opening (WayShape.hole() of a hole of SMALL_HOLE's size), drawn by WayMouth as an
 ## irregular dark ring with a knotted rope (the user, 2026-12-02: "the bad things are - square form, unnatural"; "Cave probably needs just
 ## a dark opening, with some ornament, stones, rope hanging").
 const SMALL_NATURAL: String = "hole"
-const SMALL_HOLE: Vector2 = Vector2(1.1 + RoomWays.HOLE_RIM, 0.95 + RoomWays.HOLE_RIM)
+const SMALL_HOLE: Vector2 = Vector2(1.1 + WayShape.HOLE_RIM, 0.95 + WayShape.HOLE_RIM)
 
-## {"way", "size"} of the small kind for a room of finish `finish` (RoomWays.finish(): the walls' masonry's owner) and a way that has a
+## {"way", "size"} of the small kind for a room of finish `finish` (WayShape.finish(): the walls' masonry's owner) and a way that has a
 ## door or not (its exit's DOOR flag, the record's `way_door`). A way with a door takes SMALL_KIND in any room: the trapdoor's frame and leaf
 ## are what the door opens and shuts; a natural hole has no leaf, so a shut door drew the same open hole (ways trial 2026-12-03: 7211 shut
 ## and open alike, 651's door frame of planks around a hole). The natural hole is for a way with no door.
 static func small_kind(finish: String, door: bool = false) -> Dictionary:
-	if finish == RoomWays.FINISH_NATURAL and not door:
+	if finish == WayShape.FINISH_NATURAL and not door:
 		return {"way": SMALL_NATURAL, "size": SMALL_HOLE}
-	return {"way": SMALL_KIND, "size": RoomWays.SIZES[SMALL_KIND]}
+	return {"way": SMALL_KIND, "size": WayShape.SIZES[SMALL_KIND]}
 
 ## How far every radius of a plate's rim must reach for the plate to hold the opening of either small kind (small_kind(), natural or
 ## not) with the way's spot at its middle: the farthest corner of the opening outline (opening_outline()) from the spot plus
@@ -1352,7 +1352,7 @@ static func small_kind(finish: String, door: bool = false) -> Dictionary:
 ## FIX.731), read from the settle input (bake_facts.gd `way_down_reach`): the one owner of the sizes stays here.
 static func small_plate_reach() -> float:
 	var most: float = 0.0
-	for small: Dictionary in [small_kind(RoomWays.FINISH_NATURAL), small_kind(RoomWays.FINISHED)]:
+	for small: Dictionary in [small_kind(WayShape.FINISH_NATURAL), small_kind(WayShape.FINISHED)]:
 		var size: Vector2 = small["size"]
 		var outline: Rect2 = opening_outline({"way": str(small["way"]), "size": [size.x, size.y], "at": [0.0, 0.0]}, Vector2.ZERO)
 		for corner: Vector2 in [outline.position, outline.end, Vector2(outline.position.x, outline.end.y), Vector2(outline.end.x, outline.position.y)]:
@@ -1372,7 +1372,7 @@ const SUPPORTED: String = "support"
 static func fit_on(plate: Dictionary, placed: Dictionary, small_way: Dictionary = {}, own: Dictionary = {}) -> Dictionary:
 	var fitted: Dictionary = own if not own.is_empty() else _fit_on(plate, placed)
 	if small_way.is_empty():
-		small_way = small_kind(RoomWays.FINISHED)
+		small_way = small_kind(WayShape.FINISHED)
 	if str(fitted.get("plate_fit", "")) != NOWHERE or bool(placed.has("small_kind")):
 		return fitted
 	# FIX.795 step 5 (7211): a plate too small for the way's own opening takes the kind with the small opening (1.1 x 0.95: a natural room's
@@ -1419,11 +1419,11 @@ static func max_radius(plate: Dictionary) -> float:
 	return most
 
 ## A way down's opening outline (east, north of the room's middle, as a Rect2 from its south-west corner) with its spot at `spot`: the
-## record's `opening` (RoomLayout.hole_rect() grown by RoomWays.OPENING_MARGIN).
+## record's `opening` (RoomLayout.hole_rect() grown by WayShape.OPENING_MARGIN).
 static func opening_outline(placed: Dictionary, spot: Vector2) -> Rect2:
 	var moved: Dictionary = placed.duplicate()
 	moved["at"] = [spot.x, spot.y]
-	var cut: Rect2 = RoomLayout.hole_rect(moved).grow(RoomWays.OPENING_MARGIN)     # x east, y south
+	var cut: Rect2 = RoomLayout.hole_rect(moved).grow(WayShape.OPENING_MARGIN)     # x east, y south
 	return Rect2(Vector2(cut.position.x, -cut.end.y), cut.size)
 
 ## The spot nearest `spot` where `plate` holds the opening `outline` (its spot at `spot`) moved there, in rings of HOLE_STEP (on a ring

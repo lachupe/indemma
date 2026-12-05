@@ -161,7 +161,7 @@ def wet_under_decks(fine, final, box, plates, levels, per_cell=8, held=None, she
 ## Never on a portal's door's threshold (doors.threshold(), its whole reach with the fade): the rooms under a deck fill its cell, and the
 ## canyon floor's doors (115326's west, the Narrow Passage; 17694's north) stand on its sides (verify's thresholds, the trial landing's
 ## releases 4 and 5: a ring of 4 units round the door's point left the threshold's ends and its fade).
-## Only under the deck: the rest is the middle half of a side (the deck's width, RoomWays.DECK_WIDTH 7 of the cell's 16), and only on the
+## Only under the deck: the rest is the middle half of a side (the deck's width, WayShape.DECK_WIDTH 7 of the cell's 16), and only on the
 ## deck's own ends (its plate's `along`: "x" rests west and east, "y" north and south; none known, every side's middle). Rested across
 ## the whole side, the land beside the deck's ends stood at its top past the parapet as flat shelves over the fall beside it: A Creaking
 ## Bridge 8537 over its gorge (MAPEDIT.1305, the user 2026-11-28: "a flat light-grey slab sticks out at the bridge's west end"), the

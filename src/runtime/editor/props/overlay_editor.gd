@@ -910,14 +910,14 @@ func turn_selected(degrees: float) -> void:
 	placement["facing"] = stepped(float(placement["facing"]), degrees)
 	place_item(room, item, placement, "Turn the " + label_of(item))
 
-## Says by hand what a room's way up or down is -- one of RoomWays.KINDS -- or, with "", hands it
+## Says by hand what a room's way up or down is -- one of WayShape.KINDS -- or, with "", hands it
 ## back to the room's words. The room is rebuilt with the way in its new shape, standing where
 ## that kind stands by default unless a hand has placed it.
 func set_way(room: String, direction: String, kind: String) -> void:
-	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in RoomWays.KINDS):
+	if room.is_empty() or not direction in ["up", "down"] or not (kind.is_empty() or kind in WayShape.KINDS):
 		return
 	var label: String = ("Let the words say what the %s is" % label_of("exit:" + direction)) if kind.is_empty() \
-		else "Make the %s a %s" % [label_of("exit:" + direction), str(RoomWays.TITLES.get(kind, kind))]
+		else "Make the %s a %s" % [label_of("exit:" + direction), str(WayShape.TITLES.get(kind, kind))]
 	edit_room(room, label, func(entry: Dictionary) -> void:
 		var ways: Dictionary = (entry.get("ways", {}) as Dictionary).duplicate(true)
 		if kind.is_empty():

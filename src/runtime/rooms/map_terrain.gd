@@ -221,7 +221,7 @@ static func road_leaves(catalogue: MapCatalogue, room_id: String, side: int, fac
 		toward = facts["toward"]
 		lists = facts["lists"]
 	else:
-		var targets: Array = (catalogue.exits_of(room_id).get(MapPresentation.SIDES[side], {}) as Dictionary).get("outgoing", [])
+		var targets: Array = (catalogue.exits_of(room_id).get(BakedRooms.SIDES[side], {}) as Dictionary).get("outgoing", [])
 		partner = RoomFacts.way_partner(catalogue, room_id, side, targets)
 		toward = MapRoomView.toward_way(layout, room_id, side, targets, partner)
 	return {"offset": toward.z * dims.y if side % 2 == 0 else toward.x * dims.x, "partner": partner,
@@ -506,7 +506,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 	# the floor's road goes over to at the side (terrain.gdshader's road_partner_styles); -1 where there is no road.
 	var partner_styles := Vector4(-1.0, -1.0, -1.0, -1.0)
 	for side: int in range(4):
-		var road: Dictionary = room.road_data.get(MapPresentation.SIDES[side], {}) if roads else {}
+		var road: Dictionary = room.road_data.get(BakedRooms.SIDES[side], {}) if roads else {}
 		if road.is_empty(): continue
 		widths[side] = float(road["width"])
 		edges[side] = float(road["edge_width"])
@@ -527,7 +527,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		# a road (MapPresentation.roads(), path_offset()), at the course's crossing, where the path over the land comes
 		# to the side and the walk (Walker.path_points()) goes. (Ground part E took this out with the ledge roads that
 		# also said it, and the paths' arms fell back to the door's offset, off their course.)
-		var said: Dictionary = room.road_data.get(MapPresentation.SIDES[side], {})
+		var said: Dictionary = room.road_data.get(BakedRooms.SIDES[side], {})
 		if said.has("offset"):
 			offsets[side] = float(said["offset"])
 			continue

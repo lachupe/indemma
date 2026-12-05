@@ -104,7 +104,7 @@ static func ways_of(id: String, window: MapWindow) -> Array[Rect2]:
 		return out
 	var anchors: Dictionary = RoomLayout.resolve(window.catalogue, window.overlay, id, vertical)
 	for direction: String in vertical:
-		if anchors.has("exit:" + direction) and not RoomWays.arrow_only(anchors["exit:" + direction]):
+		if anchors.has("exit:" + direction) and not WayShape.arrow_only(anchors["exit:" + direction]):
 			out.append(RoomLayout.stairwell_rect(direction, anchors["exit:" + direction]).grow(WAY_MARGIN))
 	return out
 

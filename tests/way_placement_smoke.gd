@@ -145,21 +145,21 @@ func synthetic_checks() -> void:
 
 	# The words' side: the sentence of this room names it, whatever the partner far off (no facing rule since part E).
 	var workshop: Dictionary = RoomLayout.resolve(catalogue, overlay, "50", ["up"])["exit:up"]
-	check(workshop["placed_by"] == "described" and float(workshop["at"][0]) > 4.0 and not RoomWays.arrow_only(workshop)
+	check(workshop["placed_by"] == "described" and float(workshop["at"][0]) > 4.0 and not WayShape.arrow_only(workshop)
 		and same_turn(RoomLayout.exit_turn("up", workshop), deg_to_rad(float(RoomLayout.EXITS["up"]["facing"]) - RoomWays.facing_to("up", 2))),
 		"A ladder up to the loft east of the workshop stands against the east wall, its back to it, as it was: %s %s" % [workshop["placed_by"], workshop["at"]])
 	var gallery: Dictionary = RoomLayout.resolve(catalogue, overlay, "52", ["down"])["exit:down"]
-	check(gallery["placed_by"] == "described" and float(gallery["at"][0]) < -1.0 and not RoomWays.arrow_only(gallery),
+	check(gallery["placed_by"] == "described" and float(gallery["at"][0]) < -1.0 and not WayShape.arrow_only(gallery),
 		"Stairs down \"to the west\" in the gallery's own words stand on the west, whatever the vault's side (the words win, 20 cells off): %s %s" % [gallery["placed_by"], gallery["at"]])
 	var vault: Dictionary = RoomLayout.resolve(catalogue, overlay, "53", ["up"])["exit:up"]
-	check(vault["placed_by"] in ["default", "toward"] and not vault.has("ground_way") and not RoomWays.arrow_only(vault),
+	check(vault["placed_by"] in ["default", "toward"] and not vault.has("ground_way") and not WayShape.arrow_only(vault),
 		"and the vault, far off with nothing said, has a flight of its own in a corner: %s" % [vault])
 	# The room beside: a way over the ground between the two (GroundWays), one piece, drawn by the lower end.
 	var peak: Dictionary = RoomLayout.resolve(catalogue, overlay, "60", ["down"])["exit:down"]
 	var below: Dictionary = RoomLayout.resolve(catalogue, overlay, "61", ["up"])["exit:up"]
 	check(peak["placed_by"] == "ground" and below["placed_by"] == "ground" and peak.has("ground_way") and below.has("ground_way")
 		and str(peak["to"]) == "61" and str(below["to"]) == "60" and float(peak["at"][0]) > 1.0 and float(below["at"][0]) < -1.0
-		and bool(below["drawn_here"]) and not bool(peak["drawn_here"]) and RoomWays.arrow_only(peak),
+		and bool(below["drawn_here"]) and not bool(peak["drawn_here"]) and WayShape.arrow_only(peak),
 		"A way down to the room east of this one is a way over the ground: this room's end on its east side, the other's on its west, drawn once, by the lower end, the upper end the arrow alone: %s / %s" % [
 			peak, below])
 	# Nothing said: the far corners, never the south side; a room with both makes them one well in the
@@ -195,7 +195,7 @@ func lean_checks(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		"The cellar's ladder names the wall it stands against: %s" % [support])
 	if support.has("side"):
 		var side: int = Grid.SIDES.find(str(support["side"]))
-		var back: Vector3 = RoomWays.in_room("up", cellar, Vector3(0.0, 0.0, RoomWays.size_of(cellar).y / 2.0))
+		var back: Vector3 = WayShape.in_room("up", cellar, Vector3(0.0, 0.0, WayShape.size_of(cellar).y / 2.0))
 		var spot := Vector2(float(support["at"][0]), float(support["at"][1]))
 		check(Vector2(back.x, -back.z).distance_to(spot) <= WayRules.SUPPORT_REACH + 0.01 and side >= 0
 			and is_zero_approx(wrapf(float(cellar["facing"]) - RoomWays.facing_to("up", side), -180.0, 180.0)),
@@ -364,7 +364,7 @@ func well_checks() -> void:
 		RoomLayout.stairwell_rect("up", gallery["exit:up"]), gallery["exit:up"].get("joined", "")])
 	var landing: Dictionary = RoomLayout.resolve(catalogue, overlay, "110", ["up", "down"])
 	# Its flight down goes to a room beside it, not under it: a way over the ground, which joins no well.
-	check(landing["exit:down"]["placed_by"] == "ground" and RoomWays.arrow_only(landing["exit:down"]) and landing["exit:up"]["placed_by"] == "described"
+	check(landing["exit:down"]["placed_by"] == "ground" and WayShape.arrow_only(landing["exit:down"]) and landing["exit:up"]["placed_by"] == "described"
 		and not bool(landing["exit:down"].get("well", false)),
 		"A way down to a room beside is the ground's (the arrow alone here, the store's end draws it), the way up stays where the words place it: %s / %s" % [landing["exit:up"]["placed_by"], landing["exit:down"]["placed_by"]])
 	var middle: Dictionary = RoomLayout.resolve(catalogue, overlay, "121", ["up", "down"])
@@ -542,9 +542,9 @@ func map_checks() -> void:
 		else:
 			var why: String = "%s/%s" % [up["placed_by"], down["placed_by"]]
 			apart_by[why] = int(apart_by.get(why, 0)) + 1
-		# A way drawn as its arrow alone (a facing pair's upper end, RoomWays.arrow_only()) takes no floor.
+		# A way drawn as its arrow alone (a facing pair's upper end, WayShape.arrow_only()) takes no floor.
 		if RoomLayout.stairwell_rect("up", up).intersects(RoomLayout.stairwell_rect("down", down)) \
-				and not RoomWays.arrow_only(up) and not RoomWays.arrow_only(down) \
+				and not WayShape.arrow_only(up) and not WayShape.arrow_only(down) \
 				and not (bool(up.get("well", false)) and OverlayIO.same(up["at"], down["at"])):
 			overlapping.append("%s %s/%s" % [id, up["placed_by"], down["placed_by"]])
 	print("Rooms with a way up and a way down: %d; one well %d; apart %d, by up/down rule %s; overlapping %s" % [both, shared,
@@ -639,5 +639,5 @@ func ground_facing_pairs(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		check(not one.is_empty() and absf(float(one["rise"])) >= float(row[2]) and str(one["piece"]) != "arrow",
 			"and it climbs the gap, %.2f at least: rise %.2f, a %s" % [float(row[2]), absf(float(one.get("rise", 0.0))), one.get("piece", "none")])
 		check(str(up.get("placed_by", "")) == "ground" and bool(up.get("drawn_here", false)) and str(down.get("placed_by", "")) == "ground"
-			and RoomWays.arrow_only(down), "the lower end's way up is drawn there and the upper's way down is the arrow alone: %s / %s" % [
+			and WayShape.arrow_only(down), "the lower end's way up is drawn there and the upper's way down is the arrow alone: %s / %s" % [
 				up.get("placed_by", ""), down.get("placed_by", "")])

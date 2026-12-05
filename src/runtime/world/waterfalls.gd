@@ -190,7 +190,7 @@ static func entries_of(map: MapCatalogue, overlay: MapOverlay) -> Dictionary[Str
 	return found
 
 static func is_water(map: MapCatalogue, id: String) -> bool:
-	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in RoomWays.WATER_TERRAINS
+	return map.rooms.has(id) and map.field(id, "terrain", "FIELD") in WayShape.WATER_TERRAINS
 
 ## Whether the window has changed since the falls were built: another map, overlay, layout, frame or origin, what was
 ## discovered, other rooms, or another of the rooms they need built in detail.

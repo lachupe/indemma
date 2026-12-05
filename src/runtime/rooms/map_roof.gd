@@ -528,7 +528,7 @@ func on_house_floor() -> bool:
 func adopt_door(catalogue: MapCatalogue, door_side: Array) -> void:
 	if named_model.is_empty() or catalogue == null or door_side.size() < 3 or str(door_side[2]).is_empty():
 		return
-	var into: String = MapPresentation.SIDES[(int(door_side[1]) + 2) % 4]
+	var into: String = BakedRooms.SIDES[(int(door_side[1]) + 2) % 4]
 	HouseDoor.adopt(catalogue, self, str(door_side[2]), into)
 
 ## The name a house model's pieces go by under the lid (build_turf_model()).
@@ -606,10 +606,10 @@ func ways_out(catalogue: MapCatalogue, covered: Array[Vector3i], present: Dictio
 		if i >= cells.size() or not covered.has(cells[i]) or not catalogue.rooms.has(rooms[i]):
 			continue
 		for side: int in range(4):
-			if not BakedRooms.shown(catalogue, rooms[i], MapPresentation.SIDES[side]) or present.has(cells[i] + Grid.OFFSETS[side]):
+			if not BakedRooms.shown(catalogue, rooms[i], BakedRooms.SIDES[side]) or present.has(cells[i] + Grid.OFFSETS[side]):
 				continue
 			var outward: String = ""
-			for target: String in catalogue.targets(rooms[i], MapPresentation.SIDES[side]):
+			for target: String in catalogue.targets(rooms[i], BakedRooms.SIDES[side]):
 				if not target in rooms:
 					outward = target
 			if not outward.is_empty():

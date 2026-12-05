@@ -517,9 +517,9 @@ static func hidden_down(view: MapRoomView, entry: Dictionary, direction: String)
 ## `found_lid`: the lid's record once a hidden way down is found after its room was built (cover_until_found(): the view no longer holds
 ## its build), drawn found.
 static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction: String, found_lid: Dictionary = {}) -> void:
-	# The door lies on the way, at the end that draws it: an end that is only the way's arrow (RoomWays.arrow_only(), the far room draws
+	# The door lies on the way, at the end that draws it: an end that is only the way's arrow (WayShape.arrow_only(), the far room draws
 	# the way and its lid) has no lid of its own (MAPEDIT.1147: a hatch box stood on the Last Bridge's deck, 5549 down to 5774).
-	if not "DOOR" in entry.get("flags", []) or RoomWays.arrow_only(view.anchors.get("exit:" + direction, {})): return
+	if not "DOOR" in entry.get("flags", []) or WayShape.arrow_only(view.anchors.get("exit:" + direction, {})): return
 	# Nor under a bridge's deck: a way up to a deck would lay its lid on the deck itself, the bridge's own (5774 Under the Last Bridge up to
 	# 5549: a brown lid on the showcase bridge's stones). The way's arrow is all a deck shows of it.
 	var catalogue: MapCatalogue = view.room_build.catalogue if view.room_build != null else null
@@ -529,13 +529,13 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	if hidden and direction != "down": return
 	var anchor: Dictionary = view.anchors.get("exit:" + direction, {})
 	# The lid lies on the way where the way's record stands it, in the way's own frame (its well, MapRoomView.build_vertical_exit()):
-	# over the top of a way up, just under the floor above, or in the floor round a way down (RoomWays.hatch(), the one place). No
+	# over the top of a way up, just under the floor above, or in the floor round a way down (WayShape.hatch(), the one place). No
 	# spot of its own: with no way built there is no lid (FIX.795 round 3; facts.json way.lid).
 	if not anchor.has("border") and not anchor.has("ground_way") and not view.stair_frames.has(direction): return
 	var hatch := Node3D.new()
 	hatch.name = "Hatch_" + direction
 	view.add_child(hatch)
-	var place: Dictionary = RoomWays.hatch(anchor, direction)
+	var place: Dictionary = WayShape.hatch(anchor, direction)
 	# A way on a side, up the face to a raised room beside or down it (MapElevation), has no hatch to
 	# lift: its door is the way itself, a path or a gap in the rock. Where a wall kit dresses the side,
 	# the doorway the way builds hangs that door (WayOpenings.hang_way_door()), and its name is shown
@@ -544,7 +544,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 		# Named once, at the way up, where the two ends of the climb nearly meet.
 		var text: String = BakedRooms.label(view.room_build.catalogue, view.id, direction) if direction == "up" else ""
 		if not text.is_empty():
-			var top: Vector3 = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor)) \
+			var top: Vector3 = WayShape.in_room(direction, anchor, WayShape.mouth(anchor)) \
 				+ Vector3.UP * (maxf(float(anchor.get("rise", 0.0)), 0.0) + 0.9)
 			marker_label(view, text, top, Color("aad6d5") if BakedRooms.secret(view.room_build.catalogue, view.id, direction) else Color("d0c9ae"), hatch)
 		return
@@ -570,7 +570,7 @@ static func build_vertical_door(view: MapRoomView, entry: Dictionary, direction:
 	var opening: Vector2 = place["size"]
 	if hidden:
 		# FIX.795 step 5 (the user, 2026-12-02: "The cover of the secret should go away as soon as its discovered"): until found, a
-		# hidden way down shows its cover over exactly its opening (RoomWays.hatch(): the outline the throat is built on), in the lid's
+		# hidden way down shows its cover over exactly its opening (WayShape.hatch(): the outline the throat is built on), in the lid's
 		# own unfound look, with no rails, no hinge and no name; found, the cover goes at once and the way's lid is hung as any door's.
 		cover_until_found(view, hatch, entry, direction, center, opening)
 		return
@@ -878,7 +878,7 @@ static func keep_clear_of_ways(view: MapRoomView) -> void:
 		if anchor.has("ground_route"):
 			view.kept_clear.append_array(RoomLayout.route_kept(anchor))
 			continue
-		if not anchor.has("way") or RoomWays.arrow_only(anchor):
+		if not anchor.has("way") or WayShape.arrow_only(anchor):
 			continue
 		view.kept_clear.append(RoomLayout.stairwell_rect(direction, anchor))
 
@@ -923,7 +923,7 @@ static func grown_model_rect(layout: MapLayout, space: StringName, into: Transfo
 ## down stands on a side, to a lower room beside it (MapElevation), and goes through no floor.
 static func stair_hole(view: MapRoomView) -> Rect2:
 	var anchor: Dictionary = view.anchors.get("exit:down", {})
-	if anchor.is_empty() or anchor.has("ground_way") or RoomWays.arrow_only(anchor):
+	if anchor.is_empty() or anchor.has("ground_way") or WayShape.arrow_only(anchor):
 		return Rect2()
 	# A ruin standing as the way down (RoomWaysBuilder.way_head()) is walked into: no hole in the floor under it.
 	if WayModel.is_way(view, "down"):

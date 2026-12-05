@@ -73,7 +73,7 @@ static func drawn(anchor: Dictionary) -> bool:
 		return false
 	if anchor.has("ground_way"):
 		return bool(anchor.get("drawn_here", false)) and str((anchor["ground_way"] as Dictionary).get("piece", "arrow")) != "arrow"
-	if RoomWays.arrow_only(anchor):
+	if WayShape.arrow_only(anchor):
 		return false
 	return anchor.has("way")
 
@@ -205,7 +205,7 @@ func run() -> void:
 			if anchor.has("ground_way") and drawn(anchor) and str((anchor["ground_way"] as Dictionary)["piece"]) == "ladder" \
 					and str((anchor["ground_way"] as Dictionary).get("chosen_by", "")) == "words":
 				ladders_by_words += 1
-			if RoomWays.arrow_only(anchor) and not anchor.has("ground_way"):
+			if WayShape.arrow_only(anchor) and not anchor.has("ground_way"):
 				arrow_ends += 1
 			if anchor.has("ground_way") and drawn(anchor) and str((anchor["ground_way"] as Dictionary)["piece"]) == "ladder":
 				ladders += 1

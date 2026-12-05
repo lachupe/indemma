@@ -32,7 +32,7 @@ const EXITS: Dictionary = {
 }
 ## How far a stairwell reaches from its pivot, in the room's frame at its default facing: west,
 ## east, north and south edges, as offsets. The rules keep props and scatter out of this. A place
-## carrying its kind of way takes that kind's footprint instead (RoomWays.footprint).
+## carrying its kind of way takes that kind's footprint instead (WayShape.footprint).
 const STAIRWELL: Dictionary = {
 	"up": Rect2(-1.9, -2.5, 4.3, 6.0),
 	"down": Rect2(-2.4, -2.5, 4.3, 6.0),
@@ -165,7 +165,7 @@ static func exit_pivot(direction: String) -> Vector3:
 
 ## The floor a stairwell takes, as a rectangle in the room's frame (east, south): the stairwell's reach turned with it and boxed square to the room.
 static func stairwell_rect(direction: String, anchor: Dictionary) -> Rect2:
-	var reach: Rect2 = RoomWays.footprint(anchor) if anchor.has("way") else STAIRWELL[direction]
+	var reach: Rect2 = WayShape.footprint(anchor) if anchor.has("way") else STAIRWELL[direction]
 	return turned_rect(reach, point(anchor), exit_turn(direction, anchor))
 
 ## How wide the floor kept clear along a way over the ground is, either side of its line, past the piece's own half width.
@@ -230,7 +230,7 @@ static func spot_clear(stand: Vector2, kept: Array[Rect2]) -> bool:
 
 ## The opening a way down cuts in the floor.
 static func hole_rect(anchor: Dictionary) -> Rect2:
-	return turned_rect(RoomWays.hole(anchor) if anchor.has("way") else HOLE, point(anchor), exit_turn("down", anchor))
+	return turned_rect(WayShape.hole(anchor) if anchor.has("way") else HOLE, point(anchor), exit_turn("down", anchor))
 
 ## `offsets` around a pivot, turned about it and boxed square to the room.
 static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:

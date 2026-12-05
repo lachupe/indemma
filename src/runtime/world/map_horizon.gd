@@ -699,7 +699,7 @@ static func room_pose(layout: MapLayout, id: String, origin: Vector3i) -> Transf
 static func known_roads(catalogue: MapCatalogue, id: String, widths: Color) -> Color:
 	var known: Color = widths
 	for side: int in range(4):
-		if catalogue.discovery.secret_unknown(catalogue, id, MapPresentation.SIDES[side]):
+		if catalogue.discovery.secret_unknown(catalogue, id, BakedRooms.SIDES[side]):
 			known[side] = 0.0
 	return known
 

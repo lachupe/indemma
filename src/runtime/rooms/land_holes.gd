@@ -14,12 +14,12 @@ const META: StringName = &"land_hole"
 static var version: int = 0
 
 ## Marks the opening of `view`'s covered way down, `frame` carrying the way's own frame (x across, z down the way) into the view's,
-## `anchor` its record: the hole RoomWays.hole() (its footprint if it has none) cut RoomWays.OPENING_MARGIN past, the one cut margin.
+## `anchor` its record: the hole WayShape.hole() (its footprint if it has none) cut WayShape.OPENING_MARGIN past, the one cut margin.
 static func mark(view: MapRoomView, frame: Transform3D, anchor: Dictionary) -> void:
-	var cut: Rect2 = RoomWays.hole(anchor)
+	var cut: Rect2 = WayShape.hole(anchor)
 	if cut.size.x <= 0.0 or cut.size.y <= 0.0:
-		cut = RoomWays.footprint(anchor)
-	cut = cut.grow(RoomWays.OPENING_MARGIN)
+		cut = WayShape.footprint(anchor)
+	cut = cut.grow(WayShape.OPENING_MARGIN)
 	var corners := PackedVector3Array()
 	for corner: Vector2 in [cut.position, Vector2(cut.end.x, cut.position.y), cut.end, Vector2(cut.position.x, cut.end.y)]:
 		corners.append(frame * Vector3(corner.x, 0.0, corner.y))

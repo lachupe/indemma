@@ -87,7 +87,7 @@ static func rect(r: Rect2) -> Array:
 
 static func row(direction: String, anchor: Dictionary) -> Dictionary:
 	var at: Array = anchor.get("at", [0.0, 0.0])
-	var size: Vector2 = RoomWays.size_of(anchor)
+	var size: Vector2 = WayShape.size_of(anchor)
 	var out: Dictionary = {
 		"way": str(anchor.get("way", "")),
 		"at": [snappedf(float(at[0]), 0.01), snappedf(float(at[1]), 0.01)],

@@ -76,7 +76,7 @@ static func new_draw(material: String, words: String, seed: String) -> String:
 	var pieces: Array[String] = NatureKit.way_pieces(RoomWaysBuilder.model_kind("slope", material), RoomWaysBuilder.model_material("slope", material))
 	if pieces.is_empty():
 		return "bare"
-	return "ramp" if not RoomWaysBuilder.pick_model(pieces, "slope", 4.6, RoomWays.SIZES["slope"], words, seed).is_empty() else "bare"
+	return "ramp" if not RoomWaysBuilder.pick_model(pieces, "slope", 4.6, WayShape.SIZES["slope"], words, seed).is_empty() else "bare"
 
 ## RoomWays.worked() before FIX.290.
 static func old_worked(catalogue: MapCatalogue, id: String, direction: String) -> bool:
@@ -87,7 +87,7 @@ static func old_worked(catalogue: MapCatalogue, id: String, direction: String) -
 	for room: String in ends:
 		if catalogue.field(room, "terrain", "") in ["CITY", "INDOORS"]:
 			return true
-		if catalogue.layout != null and catalogue.layout.family_of(catalogue.layout.space_of(room)) in RoomWays.BUILT_SPACES:
+		if catalogue.layout != null and catalogue.layout.family_of(catalogue.layout.space_of(room)) in WayShape.BUILT_SPACES:
 			return true
 		var text: String = (str(catalogue.rooms[room].get("name", "")) + " " + catalogue.field(room, "description", "")).to_lower()
 		if RegEx.create_from_string(OLD_WORDS).search(text) != null:

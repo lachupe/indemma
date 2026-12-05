@@ -6,7 +6,7 @@ extends "res://tests/test_support.gd"
 # down pointing towards it." Built into the way's Mesher (RoomWaysBuilder.shape()) for every kind, as the game builds it:
 #   - a natural opening has no straight edge, lies round the floor's whole cut, and has 5-9 stones on its rim, none toward its mouth;
 #   - the piece one goes down by stands over the rim and goes down into the dark (a natural hole or climb: a rope);
-#   - the arrow lies on the floor at the record's arrow point (RoomWays.mouth()), pointing at the opening;
+#   - the arrow lies on the floor at the record's arrow point (WayShape.mouth()), pointing at the opening;
 #   - a way up draws no block: a rope or a ladder from the floor to its top;
 #   - where the cave shell cut the opening (shell_cut) the game draws no second well.
 #
@@ -34,7 +34,7 @@ func anchor_of(kind: String, variant: int, finish: String = WayMouth.NATURAL) ->
 func built(kind: String, direction: String, anchor: Dictionary) -> RoomWaysBuilder.Mesher:
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	var material: String = RoomWays.material_for(kind, "", ["CAVERN"])
-	RoomWaysBuilder.shape(m, kind, direction, RoomWays.size_of(anchor), material, "rock", false, anchor)
+	RoomWaysBuilder.shape(m, kind, direction, WayShape.size_of(anchor), material, "rock", false, anchor)
 	return m
 
 func points_of(mesh: ArrayMesh) -> PackedVector3Array:
@@ -48,7 +48,7 @@ func points_of(mesh: ArrayMesh) -> PackedVector3Array:
 func down_checks(kind: String, variant: int) -> void:
 	var anchor: Dictionary = anchor_of(kind, variant)
 	var said: String = "%s down (variant %d)" % [kind, variant]
-	var cut: Rect2 = RoomWays.hole(anchor)
+	var cut: Rect2 = WayShape.hole(anchor)
 	var ring: PackedVector2Array = WayMouth.ring(cut, variant)
 	# No straight edge: along any stretch of the ring a unit long, some point stands off the chord between its ends.
 	var straight: String = ""
@@ -104,7 +104,7 @@ func arrow_checks(_built: RoomWaysBuilder.Mesher, anchor: Dictionary, said: Stri
 	var m := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
 	WayMouth.arrow(m, anchor, target)
 	var points: PackedVector3Array = points_of(m.plain_mesh())
-	var mouth: Vector3 = RoomWays.mouth(anchor)
+	var mouth: Vector3 = WayShape.mouth(anchor)
 	var from := Vector2(mouth.x, mouth.z)
 	var dir: Vector2 = (target - from).normalized()
 	var wide_behind: int = 0
@@ -126,7 +126,7 @@ func up_checks(kind: String) -> void:
 	var anchor: Dictionary = anchor_of(kind, 0)
 	var said: String = "%s up" % kind
 	var m: RoomWaysBuilder.Mesher = built(kind, "up", anchor)
-	var h: float = RoomWays.reach_of(anchor, "up")
+	var h: float = WayShape.reach_of(anchor, "up")
 	# No block: nothing of rock or stone stands up thick in all three ways (the arrow is flat, a rope and a ladder thin).
 	for mesh: ArrayMesh in [m.solid_mesh(), m.rough_mesh()]:
 		check(mesh == null, "%s: no rock or stone block" % said)

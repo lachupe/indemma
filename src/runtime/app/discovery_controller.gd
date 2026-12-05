@@ -478,7 +478,7 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 	var door: bool = "DOOR" in TypedRead.arr(TypedRead.dict(room_exits, direction), "flags")
 	if (door or evidence == "traversed") and targets.size() == 1 and (crossed_to.is_empty() or targets[0] == crossed_to):
 		var target: String = targets[0]
-		var back: String = MapPresentation.opposite(direction)
+		var back: String = BakedRooms.opposite(direction)
 		var reverse: Array[String] = ports.map.catalogue().targets(target, back)
 		if reverse.size() == 1 and reverse[0] == id and ports.session.knowledge().record_secret(ports.map.catalogue(), target, back, "same-door"):
 			ports.map.catalogue().discovery.learn(target, back)

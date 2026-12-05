@@ -380,9 +380,9 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 		return
 	var hall: MapRoomView = app.window.views["12"]
 	var hole: Rect2 = RoomExits.stair_hole(hall)
-	# The opening is the one its kind of way cuts (RoomWays.hole), carried and turned with it.
-	var cut: Rect2 = RoomWays.hole(hall.anchors["exit:down"])
-	var cut_middle: Vector3 = RoomWays.in_room("down", hall.anchors["exit:down"], Vector3(cut.get_center().x, 0.0, cut.get_center().y))
+	# The opening is the one its kind of way cuts (WayShape.hole), carried and turned with it.
+	var cut: Rect2 = WayShape.hole(hall.anchors["exit:down"])
+	var cut_middle: Vector3 = WayShape.in_room("down", hall.anchors["exit:down"], Vector3(cut.get_center().x, 0.0, cut.get_center().y))
 	check(is_equal_approx(float(hall.anchors["exit:down"]["facing"]), 90.0) and hole.get_center().is_equal_approx(Vector2(cut_middle.x, cut_middle.z))
 		and hole.size.is_equal_approx(Vector2(cut.size.y, cut.size.x)), "A way down turns in quarters, and its opening goes with it: " + str(hole))
 	var covered: bool = false
@@ -393,7 +393,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	editor.select("4", "exit:up")
 	await frames(2)
 	var choice: OptionButton = editor.panel.way_choice
-	check(editor.panel.way_row.visible and choice.item_count == RoomWays.KINDS.size() + 1 and choice.selected == 0,
+	check(editor.panel.way_row.visible and choice.item_count == WayShape.KINDS.size() + 1 and choice.selected == 0,
 		"The way up offers the words' own kind and every kind, the words' chosen: %d items, %d" % [choice.item_count, choice.selected])
 	var ladder: int = -1
 	for index: int in range(choice.item_count):

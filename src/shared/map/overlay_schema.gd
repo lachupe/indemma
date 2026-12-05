@@ -131,7 +131,7 @@ const ROOM_HALF: float = 8.0
 ## degrees; `scale`, how much larger or smaller than its kind it is drawn.
 const PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale"]
 ## What a hand's place for a way up or down ("exit:up", "exit:down") may carry besides: `reach`, how far it climbs, in
-## units (RoomWays.reach_of()), up to two storeys.
+## units (WayShape.reach_of()), up to two storeys.
 const WAY_PLACEMENT_KEYS: Array[String] = ["at", "facing", "scale", "reach"]
 ## What a prop written out as an object may carry: its name under "prop", where it stands, and
 ## why it is in the room -- `origin`, one of ORIGINS, and the `evidence` that earned it.
@@ -295,7 +295,7 @@ const FIELDS: Dictionary = {
 	# Never used for lookup: see stable_key().
 	"server_id": "text",
 	# What the ways up and down are, where a hand has said: {"up": "ladder", "down": "hole"},
-	# each one of RoomWays.KINDS. Unsaid, the room's words decide; see RoomWays.
+	# each one of WayShape.KINDS. Unsaid, the room's words decide; see RoomWays.
 	"ways": "ways",
 	# How far a room stands off its level, in room units (a room is 16 across, a storey 4.6), set by
 	# hand over what the words and rules raise it by (MapElevation); null keeps it on its level. Read

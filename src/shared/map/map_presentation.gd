@@ -1140,7 +1140,7 @@ const PATH_CORNER_CLEAR: float = 0.5
 
 ## The arms the floor of a room draws of the trodden paths that touch it (MapLayout.paths_touching(), PathRecord), by
 ## the side's direction, each a road as road() gives one in the trail style a climb left as a slope has
-## (RoomWays.TRAIL), with `offset` where it leaves its side (path_offset(): the course's crossing there, so that
+## (WayShape.TRAIL), with `offset` where it leaves its side (path_offset(): the course's crossing there, so that
 ## the path over the land meets it), `path` the course's kind and `own` whether the side is the room's own way out
 ## along the course (the from room's named side, the to room's way back by the side it is entered by):
 ##   - the from room: on its named side;
@@ -1185,7 +1185,7 @@ static func add_path_arm(arms: Dictionary, layout: MapLayout, id: String, side: 
 		record: PathRecord, own: bool) -> void:
 	if side < 0 or arms.has(SIDES[side]):
 		return
-	var arm: Dictionary = RoomWays.TRAIL.duplicate()
+	var arm: Dictionary = WayShape.TRAIL.duplicate()
 	arm["edge_width"] = arm["width"]
 	arm["partner_style"] = arm["style"]
 	arm["offset"] = path_offset(layout, id, side, crossing, float(arm["width"]))

@@ -327,11 +327,11 @@ func walk_into(figure: EntityView, from: String, to: String, duration: float) ->
 		# First seen on the new room's own way back, it is in the room from the start: climbed out of, or walked off.
 		size_at_door(figure, to, 0.0)
 		return come_out_of_way(figure, to, back, goal, duration)
-	if back != MapPresentation.opposite(way) or FarWays.leaves_storey(ports.map.catalogue().layout, from, to) or FarWays.apart(ports.map.catalogue().layout, from, way, to):
+	if back != BakedRooms.opposite(way) or FarWays.leaves_storey(ports.map.catalogue().layout, from, to) or FarWays.apart(ports.map.catalogue().layout, from, way, to):
 		# A passage that climbed to another storey, or a level way to a room of the place drawn apart: the figure
 		# comes in by the far room's door, on the side of its way back, and walks on to its spot. The storey it left
 		# is no longer drawn to walk across, and across rooms that do not touch there is no floor to walk.
-		var arrive: String = back if back != MapPresentation.opposite(way) else FarWays.arrival(ports.map.catalogue(), from, way, to)
+		var arrive: String = back if back != BakedRooms.opposite(way) else FarWays.arrival(ports.map.catalogue(), from, way, to)
 		goal = player_spot(to, arrive)
 		var door: Vector3 = doors_of(to).get(arrive, goal)
 		figure.snap(door)
@@ -610,7 +610,7 @@ static func on_the_way(door: Vector3, start: Vector3, goal: Vector3, out: Vector
 ## Walks a figure through `doors` and on to `goal` in one move, facing each stretch as it comes to it, and
 ## returns the way it faces at the end: into the room it has come to. The way round through the doors is
 ## given as much longer than `duration` as it is longer than the way straight there, as a way up or down
-## is (come_out_of_way()), up to RoomWays.LONGEST_STEP, so that the figure keeps its pace. Given the room it
+## is (come_out_of_way()), up to WayShape.LONGEST_STEP, so that the figure keeps its pace. Given the room it
 ## walks `into`, it takes that room's size at a door (size_at_door()): going into a smaller room, at the last
 ## door on its way, after which it is inside; into a larger one, at the first, after which it has left the
 ## smaller one -- so that it always fits the smaller room's door.
@@ -633,7 +633,7 @@ func walk_through(figure: EntityView, doors: PackedVector3Array, goal: Vector3, 
 		reached.append(walked)
 		at = stop
 	var seconds: float = clampf(duration * walked / maxf(figure.position.distance_to(goal), 1.0), duration,
-		maxf(duration, RoomWays.LONGEST_STEP))
+		maxf(duration, WayShape.LONGEST_STEP))
 	if not into.is_empty() and ports.map.catalogue() != null and ports.map.catalogue().rooms.has(into):
 		var door: int = doors.size() - 1 if PlayScale.figure(ports.map.window(), into) < figure.scale.x else 0
 		size_at_door(figure, into, seconds * reached[door] / maxf(walked, 0.001))
@@ -873,9 +873,9 @@ func stairwell_box(id: String, way: String) -> AABB:
 		return AABB()
 	var rect: Rect2 = RoomLayout.stairwell_rect(way, anchor)
 	var floor_y: float = RoomLayout.point(anchor).y
-	# A way on a side reaches only the other floor (RoomWays.reach_of()): up the face to the raised room
+	# A way on a side reaches only the other floor (WayShape.reach_of()): up the face to the raised room
 	# beside, or down it, where the rim is what the eyes are on.
-	var reach: float = RoomWays.reach_of(anchor, way) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
+	var reach: float = WayShape.reach_of(anchor, way) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
 	var bottom: float = floor_y if way == "up" else floor_y - reach
 	var top: float = floor_y + reach if way == "up" else floor_y + FPS_WELL_RIM
 	# In the room's own units, carried to where the room's ground is drawn (MapWindow.ground_placement()): smaller in a
@@ -890,7 +890,7 @@ func stair_point(id: String, direction: String) -> Vector3:
 	if anchors.has("exit:" + direction):
 		var anchor: Dictionary = anchors["exit:" + direction]
 		if anchor.has("way"):
-			var mouth: Vector3 = ports.map.window().in_ground(id, RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor)))
+			var mouth: Vector3 = ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, WayShape.mouth(anchor)))
 			# On the ground there, which slopes near a side where a room beside is raised (MapElevation).
 			if anchor.has("border"):
 				mouth.y = ports.map.window().shaped.surface_at(mouth, mouth.y)
@@ -899,10 +899,10 @@ func stair_point(id: String, direction: String) -> Vector3:
 	return ports.map.window().spot(id, "player")
 
 ## Brings a figure out of a room's way up or down and on to `goal`: from where it is first seen on
-## the way (RoomWays.route) to the mouth and off into the room, in one move. On a ladder, a rope,
+## the way (WayShape.route) to the mouth and off into the room, in one move. On a ladder, a rope,
 ## rock or a trunk it climbs, with the climbing clip, facing the way, then turns and walks; on
 ## stairs and slopes it walks the whole of it. The walk off takes the step's time as any step
-## does, and the way adds its own share at about the walking pace (RoomWays.way_seconds()). Returns the way it then
+## does, and the way adds its own share at about the walking pace (WayShape.way_seconds()). Returns the way it then
 ## faces.
 func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Vector3, duration: float) -> Vector3:
 	var anchor: Dictionary = ports.map.window().places(id).get("exit:" + direction, {})
@@ -919,30 +919,30 @@ func come_out_of_way(figure: EntityView, id: String, direction: String, goal: Ve
 	# hidden in the mountain and then appears in the room in NW corner").
 	var climb_anchor: Dictionary = anchor
 	var climb_direction: String = direction
-	if RoomWays.arrow_only(anchor) and not anchor.has("ground_route"):
+	if WayShape.arrow_only(anchor) and not anchor.has("ground_route"):
 		var far: String = RoomWays.far_end(ports.map.catalogue(), id, direction)
-		var back: String = MapPresentation.opposite(direction)
+		var back: String = BakedRooms.opposite(direction)
 		var drawn: Dictionary = ports.map.window().places(far).get("exit:" + back, {}) if not far.is_empty() else {}
-		if drawn.has("way") and not RoomWays.arrow_only(drawn) and not drawn.has("ground_route"):
-			var out_of: PackedVector3Array = RoomWays.route(drawn, back)
+		if drawn.has("way") and not WayShape.arrow_only(drawn) and not drawn.has("ground_route"):
+			var out_of: PackedVector3Array = WayShape.route(drawn, back)
 			for k: int in range(out_of.size() - 1, -1, -1):
-				points.append(ports.map.window().in_ground(far, RoomWays.in_room(back, drawn, out_of[k])))
+				points.append(ports.map.window().in_ground(far, WayShape.in_room(back, drawn, out_of[k])))
 			climb_anchor = drawn
 			climb_direction = back
-	for local: Vector3 in RoomWays.route(anchor, direction):
-		points.append(ports.map.window().in_ground(id, RoomWays.in_room(direction, anchor, local)))
+	for local: Vector3 in WayShape.route(anchor, direction):
+		points.append(ports.map.window().in_ground(id, WayShape.in_room(direction, anchor, local)))
 	var on_way: float = 0.0
 	for i: int in range(points.size() - 1):
 		on_way += points[i].distance_to(points[i + 1])
 	var off_way: float = points[points.size() - 1].distance_to(goal)
 	points.append(goal)
-	var seconds: float = RoomWays.way_seconds(on_way, duration)
+	var seconds: float = WayShape.way_seconds(on_way, duration)
 	figure.snap(points[0])
 	var off: Vector3 = goal - points[points.size() - 2]
 	off.y = 0.0
-	var climbed: bool = str(climb_anchor["way"]) in RoomWays.CLIMBED
+	var climbed: bool = str(climb_anchor["way"]) in WayShape.CLIMBED
 	var facing: Vector3 = Basis(Vector3.UP, RoomLayout.exit_turn(climb_direction, climb_anchor)) \
-		* RoomWays.climb_facing(climb_anchor, climb_direction)
+		* WayShape.climb_facing(climb_anchor, climb_direction)
 	if climbed:
 		figure.face_towards(facing, 0.0)
 	else:
@@ -1067,9 +1067,9 @@ static func cell_offset(cell: Vector2i, side: int, crossing: PathRecord.Crossing
 	var reach: float = maxf(Grid.SIZE * 0.5 - path_width() * 0.5 - MapPresentation.PATH_CORNER_CLEAR, 0.0)
 	return clampf(along * Grid.SIZE, -reach, reach)
 
-## The width a path is drawn at: the eased trail's the floors draw its arms in (RoomWays.TRAIL).
+## The width a path is drawn at: the eased trail's the floors draw its arms in (WayShape.TRAIL).
 static func path_width() -> float:
-	return float(RoomWays.TRAIL["width"])
+	return float(WayShape.TRAIL["width"])
 
 ## A cell's middle in the window, on the storey `storey`.
 func cell_middle(cell: Vector2i, storey: int) -> Vector3:

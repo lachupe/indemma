@@ -35,7 +35,7 @@ func sorted_names(names: Variant) -> Array:
 ## The client's consts that hold a set of the terrain file (a const cannot call Vocab): each the file's set, as a set.
 func run_water_consts() -> void:
 	var held: Dictionary = {
-		"RoomWays.WATER_TERRAINS": [RoomWays.WATER_TERRAINS, "water_and_under"],
+		"WayShape.WATER_TERRAINS": [WayShape.WATER_TERRAINS, "water_and_under"],
 		"SkyRule.WATER_TERRAIN": [SkyRule.WATER_TERRAIN, "water_and_under"],
 		"RoomHedges.HEDGE_WET": [RoomHedges.HEDGE_WET, "water_and_under"],
 		"EdgeRules.WATER": [EdgeRules.WATER, "water_and_under"],

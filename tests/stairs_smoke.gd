@@ -150,7 +150,7 @@ func geometry_checks() -> void:
 	var index: int = 0
 	var ids: Array[String] = []
 	for terrain: String in ["INDOORS", "TUNNEL"]:
-		for kind: String in RoomWays.KINDS:
+		for kind: String in WayShape.KINDS:
 			# A room with a way up and a way down, walled on every side, the kinds set by hand. The names name a built thing
 			# ("room", PlaceFloor.BUILT_NAME): an INDOORS room called "Middle" is a natural place, MOUNTAINS, since the review of
 			# 2026-10-18 (PlaceFloor), and the fixture would stand on rock.
@@ -234,7 +234,7 @@ func stair_model_checks() -> void:
 	check(flights.size() >= 4 and NatureKit.way_pieces("stairs", "wood").size() >= 2,
 		"Stone flights have several models, wooden ones two or more: %s, %s" % [str(flights), str(NatureKit.way_pieces("stairs", "wood"))])
 	var h: float = Grid.LEVEL_HEIGHT
-	var size: Vector2 = RoomWays.SIZES["stairs"]
+	var size: Vector2 = WayShape.SIZES["stairs"]
 	# The pick: plain words take the untagged and the `anywhere` models, mossy words the mossy ones; a flight too gentle
 	# for a whole storey (the overgrown one) only where the way climbs less; the same seed always the same model.
 	var plain_seen: Dictionary = {}
@@ -256,11 +256,11 @@ func stair_model_checks() -> void:
 	for kind: String in ["winding", "stairs"]:
 		var piece: String = spirals[0] if kind == "winding" else flights[0]
 		var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(mesher, kind, "up", RoomWays.SIZES[kind], "stone", "stone", false, {"way": kind, "way_model": piece})
+		RoomWaysBuilder.shape(mesher, kind, "up", WayShape.SIZES[kind], "stone", "stone", false, {"way": kind, "way_model": piece})
 		check(mesher.model == piece and mesher.steps >= 8, "A %s with a model is the model, not built steps: %s, %d" % [kind, mesher.model, mesher.steps])
 	for direction: String in ["up", "down"]:
 		var up: bool = direction == "up"
-		var node: MeshInstance3D = RoomWaysBuilder.way_model(spirals[0], up, h, RoomWays.SIZES["winding"])
+		var node: MeshInstance3D = RoomWaysBuilder.way_model(spirals[0], up, h, WayShape.SIZES["winding"])
 		var box: AABB = node.transform * node.mesh.get_aabb()
 		check(absf(box.size.y - h) < 0.05 and absf(box.position.y - (0.0 if up else -h)) < 0.05,
 			"The spiral stands the way's reach, %s from the floor: %s" % [direction, str(box)])
@@ -307,7 +307,7 @@ func stepped_checks() -> void:
 		var material: String = case[1]
 		for direction: String in ["up", "down"]:
 			var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-			RoomWaysBuilder.shape(mesher, kind, direction, RoomWays.SIZES[kind], material, "stone", false, {"way": kind})
+			RoomWaysBuilder.shape(mesher, kind, direction, WayShape.SIZES[kind], material, "stone", false, {"way": kind})
 			check(mesher.steps >= 8 and mesher.ramps == 0, "A %s %s of %s is built as steps, not a bare wedge: %d steps, %d ramps"
 				% [kind, direction, material, mesher.steps, mesher.ramps])
 			if direction == "down" and kind != "winding":
@@ -345,10 +345,10 @@ func stepped_checks() -> void:
 		"a natural slope of earth or rock takes the kit's ramp of rock")
 	var ramps: Array[String] = NatureKit.way_pieces("slope", "rock")
 	if not ramps.is_empty():
-		check(not RoomWaysBuilder.pick_model(ramps, "slope", 4.6, RoomWays.SIZES["slope"], "a field of grass", "x|up").is_empty(),
+		check(not RoomWaysBuilder.pick_model(ramps, "slope", 4.6, WayShape.SIZES["slope"], "a field of grass", "x|up").is_empty(),
 			"a natural slope whose words name no loose rock still gets the kit's ramp (no bare wedge)")
 	var worked_slope := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	RoomWaysBuilder.shape(worked_slope, "slope", "up", RoomWays.SIZES["slope"], "stone", "rock", false, {"way": "slope"})
+	RoomWaysBuilder.shape(worked_slope, "slope", "up", WayShape.SIZES["slope"], "stone", "rock", false, {"way": "slope"})
 	check(worked_slope.steps >= 8 and worked_slope.ramps == 0, "and a worked slope, stone, is built as steps")
 	var tunnel_city: Array[String] = ["TUNNEL", "CITY"]
 	var tunnel_only: Array[String] = ["TUNNEL"]
@@ -357,7 +357,7 @@ func stepped_checks() -> void:
 		% [RoomWays.material_for("slope", "", tunnel_city), RoomWays.material_for("slope", "", tunnel_only)])
 	for material: String in ["rock", "earth"]:
 		var natural := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-		RoomWaysBuilder.shape(natural, "slope", "up", RoomWays.SIZES["slope"], material, "rock", false, {"way": "slope"})
+		RoomWaysBuilder.shape(natural, "slope", "up", WayShape.SIZES["slope"], material, "rock", false, {"way": "slope"})
 		check(natural.ramps == 1 and natural.steps == 0, "A slope of %s stays a ramp" % material)
 
 ## Measures one way of a built room: whether its pieces keep inside their footprint and the room,
@@ -373,7 +373,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var descent: Node3D = view.get_node_or_null("Ground/Descent")
 	if direction == "down" and descent != null and not descent.visible:
 		descent.visible = true
-	# The upper end of a facing pair, or either end of a flat one, is drawn as its arrow alone (RoomWays.arrow_only(),
+	# The upper end of a facing pair, or either end of a flat one, is drawn as its arrow alone (WayShape.arrow_only(),
 	# since the facing ways, 11487c32d): the partner's one flight is the way, here nothing is built and no hole is cut.
 	# 100835 Small Cavern's slope down is one (FIX.177).
 	# A way to a room beside is a way over the ground (GroundWays, part E): drawn once, by the room at the pair's lower end, as a
@@ -384,7 +384,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 		var ok: bool = built if drawn else true
 		return {"fits": ok, "summary": ("a way over the ground, drawn here" if built else "a way over the ground, drawn here but not built") if drawn
 			else "a way over the ground, drawn by %s" % anchor.get("to", "?"), "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
-	if RoomWays.arrow_only(anchor):
+	if WayShape.arrow_only(anchor):
 		var bare_arrow: bool = node == null and not RoomExits.stair_hole(view).has_area()
 		return {"fits": bare_arrow, "summary": "the arrow alone, facing %s" % anchor.get("facing_to", "?") if bare_arrow
 			else "the arrow alone, but something is built or cut", "wall_gap": -1.0, "prop_gap": -1.0, "spot_gap": -1.0}
@@ -414,7 +414,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 	var drawn: Rect2 = rect
 	if not ruin:
 		if direction == "down":
-			drawn = drawn.merge(RoomLayout.hole_rect(anchor).grow(RoomWays.OPENING_MARGIN + WayMouth.REACH))
+			drawn = drawn.merge(RoomLayout.hole_rect(anchor).grow(WayShape.OPENING_MARGIN + WayMouth.REACH))
 	if not drawn.grow(0.15).encloses(flat):
 		problems.append("outside its footprint %s by %s" % [rect, flat])
 	# A way down's mouth (its ring and the stones on it) may lie over the room's edge by its reach (WayMouth.REACH) where the opening is cut
@@ -467,7 +467,7 @@ func measure_way(view: MapRoomView, direction: String) -> Dictionary:
 			spots.append(Vector2(at.x, at.z))
 	for other: String in ["up", "down"]:
 		if other != direction and view.anchors.has("exit:" + other):
-			var off: Vector3 = RoomWays.in_room(other, view.anchors["exit:" + other], RoomWays.mouth(view.anchors["exit:" + other]))
+			var off: Vector3 = WayShape.in_room(other, view.anchors["exit:" + other], WayShape.mouth(view.anchors["exit:" + other]))
 			var inward: Vector3 = -off
 			inward.y = 0.0
 			var stand: Vector3 = off + inward.normalized() * minf(3.5, inward.length())
@@ -614,7 +614,7 @@ func map_checks(map_path: String) -> void:
 				if RoomWays.way_of(world, visuals, other, back)["kind"] != kind:
 					disagree += 1
 	print("Ways up and down on the map: %d; by kind %s; by origin %s; ends disagreeing %d" % [total, counts, origins, disagree])
-	for kind: String in RoomWays.KINDS:
+	for kind: String in WayShape.KINDS:
 		# a kind only a way over the ground draws (RoomWays.OWN_KIND, the hand's "ledge", FIX.246 step 6) is another kind in its
 		# own room, so way_of() never names it: zigzag_ledge_smoke guards it
 		if RoomWays.OWN_KIND.has(kind):
@@ -726,7 +726,7 @@ func figure_checks(map_path: String) -> void:
 			continue
 		# A climb out of the way's top: the upper room draws its end (one way per pair, WayRules.one_drawer(): a pair on one storey is
 		# drawn by its lower room, and the upper room has its arrow alone, which a figure comes in at).
-		if RoomWays.arrow_only(RoomLayout.placed_ways(app.catalogue, app.overlay, above, ["down"]).get("down", {})):
+		if WayShape.arrow_only(RoomLayout.placed_ways(app.catalogue, app.overlay, above, ["down"]).get("down", {})):
 			continue
 		var kind: String = RoomWays.way_of(app.catalogue, app.overlay, id, "up")["kind"]
 		if wanted.has(kind) and str(wanted[kind]).is_empty():
@@ -747,7 +747,7 @@ func figure_checks(map_path: String) -> void:
 		var mouth: Vector3 = app.walker.stair_point(above, "down")
 		check(actor.target_position.distance_to(app.walker.player_spot(above, "down")) < 0.01, "%s: the figure makes for its spot off the way" % kind)
 		# What the figure plays as it sets off, read in the frame the walk starts (confirm_room() sends it and starts the
-		# climb at once): a way's climb lasts about as long as its length at the walking pace (RoomWays.way_seconds(),
+		# climb at once): a way's climb lasts about as long as its length at the walking pace (WayShape.way_seconds(),
 		# review 2026-10-18 E11), a tenth of a second for the 1.9 a climber comes up out of a hole, and a frame of this
 		# headless run on the full map lasts about as long. Godot steps a timer made during a frame by that whole frame,
 		# so read a frame later the climb was already over when that frame ran long (FIX.888, 1 run in 3 on 2026-12-04).

@@ -78,6 +78,6 @@ func run() -> void:
 static func way(direction: String, kind: String) -> Dictionary:
 	var anchor: Dictionary = (RoomLayout.EXITS[direction] as Dictionary).duplicate(true)
 	anchor["way"] = kind
-	anchor["size"] = [RoomWays.size_of({"way": kind}).x, RoomWays.size_of({"way": kind}).y]
+	anchor["size"] = [WayShape.size_of({"way": kind}).x, WayShape.size_of({"way": kind}).y]
 	anchor["placed_by"] = "default"
 	return anchor

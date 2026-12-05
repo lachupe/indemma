@@ -158,7 +158,7 @@ func links(id: String) -> Array[Dictionary]:
 		var there: Vector3i = cell(target)
 		if there == here + STEPS[side]:
 			continue
-		var back: String = MapPresentation.opposite(side)
+		var back: String = BakedRooms.opposite(side)
 		var returning: Dictionary = exits_of(target).get(back, {})
 		result.append({"side": side, "to": target, "back": back,
 			"two_way": exit_shown(target, back) and id in returning.get("outgoing", []),

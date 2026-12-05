@@ -503,7 +503,7 @@ func build_quay_edges(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 ## ObjectBridges.build_bulwark()). The deck itself is the room's bridge prop (PropLooks.deck_look(), "ship_deck"), the
 ## water round it the sea its water sides open on (SeaLevel, InstanceSurround).
 func build_vessel_rails(catalogue: MapCatalogue) -> void:
-	if str(deck_front.get("kind", "")) != MapPresentation.VESSEL or miniature or not RoomFacts.unit_room(catalogue.layout, id):
+	if str(deck_front.get("kind", "")) != BakedRooms.VESSEL or miniature or not RoomFacts.unit_room(catalogue.layout, id):
 		return
 	for side: int in range(4):
 		if not Grid.SIDES[side] in deck_front.get("water_sides", []) or not catalogue.targets(id, Grid.SIDES[side]).is_empty():
@@ -907,7 +907,7 @@ func build_vertical_exit(direction: String, hidden: bool = false) -> void:
 	well.name = "Ascent" if direction == "up" else "Descent"
 	var ground: Node3D = RoomGroundFrame.ground_node(self)
 	# The floor it stands on, once, on its anchor (a cave shell's floor, FEAT.212; FIX.795 round 4): every reader of its height
-	# (RoomWays.reach_of(), its pieces, its lid, the ceiling) reads it there.
+	# (WayShape.reach_of(), its pieces, its lid, the ceiling) reads it there.
 	var anchor: Dictionary = CaveShellWays.on_floor(self, ground, anchors["exit:" + direction], direction)
 	anchors["exit:" + direction] = anchor
 	well.position = RoomLayout.point(anchor)
@@ -1269,7 +1269,7 @@ func soften_seams(surface: Node3D, side: int, plane: Vector3, key: String, towar
 		for seam: float in [-4.0, 4.0]:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = ("%s:%s:seam:%.1f" % [key, looking, seam * run]).hash()
-			if rng.randf() > 0.55 or (gap.y > 0.0 and absf(seam - gap.x) < gap.y * 0.5 + RoomWays.SEAM_HALF):
+			if rng.randf() > 0.55 or (gap.y > 0.0 and absf(seam - gap.x) < gap.y * 0.5 + WayShape.SEAM_HALF):
 				continue
 			var size: float = rng.randf_range(0.28, 0.42)
 			var node := MeshInstance3D.new()

@@ -11,7 +11,7 @@ static func deck_look(front: Dictionary) -> String:
 	# A vessel's deck (TODO FIX.77): planks from side to side of the cell on a hull, no pilings. A ferry's (`hull`
 	# "ferry", TODO FIX.113, the user's answer of 2026-10-15): a small hull in the river's channel with gangplanks to
 	# its banks, the water showing round it.
-	if str(front.get("kind", "")) == MapPresentation.VESSEL:
+	if str(front.get("kind", "")) == BakedRooms.VESSEL:
 		return "ferry_hull" if str(front.get("hull", "")) == "ferry" else "ship_deck"
 	match str(front.get("deck", "planks")):
 		"stone":

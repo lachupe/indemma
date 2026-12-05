@@ -250,7 +250,7 @@ func run() -> void:
 	map.rooms["8"]["fields"]["terrain"] = ["UNDERWATER"]
 	check(MapPresentation.water_kind(map, "8") == "dive", "and dives at the bottom of it")
 	check(str(RoomWays.derive(map, "10", "down")["kind"]) == "water", "The way down from a river to its bottom is open water")
-	check(not RoomWays.hole({"way": "water"}).has_area(), "which cuts no hole in the water")
+	check(not WayShape.hole({"way": "water"}).has_area(), "which cuts no hole in the water")
 	# A river's bank with a field across it and no way between is the field's hedge, not boulders.
 	map.rooms["0"]["exits"].erase("north")
 	map.rooms["3"]["exits"].erase("south")

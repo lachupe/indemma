@@ -19,7 +19,7 @@ def piece_box(direction, anchor, room):
 
 def hole_box(anchor, room):
     """The plan rectangle (x0, y0, x1, y1) a way of `room` opens: its record's `opening_off` at its spot (a way down's hole, a way up's in
-    the ceiling, RoomWays.OPENING_MARGIN past the way: the game's shape and margin), read in the room's frame (Room.way_frame, FIX.905)."""
+    the ceiling, WayShape.OPENING_MARGIN past the way: the game's shape and margin), read in the room's frame (Room.way_frame, FIX.905)."""
     from bake import way_records
     return way_records.hole_box(anchor, room.way_frame)
 

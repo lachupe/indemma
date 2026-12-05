@@ -749,7 +749,7 @@ func check_models() -> void:
 				"%s: the model comes out in the walls' rock %s: %s" % [row[0], view.wall_rock(family), drawn_of(model.mesh, drawn) if drawn != null else Color.BLACK])
 			var box: AABB = view.global_transform.affine_inverse() * (model.global_transform * model.mesh.get_aabb())
 			var rect: Rect2 = RoomLayout.stairwell_rect("up", anchor)
-			var reach: float = RoomWays.reach_of(anchor, "up")
+			var reach: float = WayShape.reach_of(anchor, "up")
 			check(rect.grow(0.05).encloses(Rect2(box.position.x, box.position.z, box.size.x, box.size.z)) and absf(box.position.y) < 0.05 and absf(box.size.y - reach) < 0.05,
 				"%s: the model fills the way's floor, %s, from the floor to its reach %.2f: %s" % [row[0], rect, reach, box])
 		window.free()

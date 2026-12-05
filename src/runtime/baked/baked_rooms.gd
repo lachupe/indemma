@@ -8,6 +8,13 @@ const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3
 const OPEN: String = "open"
 const ROOFED: String = "roofed"
 const UNDERGROUND: String = "underground"
+const VESSEL: String = "vessel"
+const TIMBER: String = "timber"
+const ROUGH: String = "rough"
+const EARTH: String = "earth"
+const CANVAS: String = "canvas"
+const LEATHER: String = "leather"
+const PIECE_LOOKS: Array[String] = [TIMBER, ROUGH, EARTH, CANVAS, LEATHER]
 const PLAIN: Dictionary = {"indoor": false, "sky": OPEN, "look_sky": OPEN, "deathtrap": false, "built": false, "house_inside": false,
 	"kit": "", "kit_roofed": false, "exits": {}}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": ""}

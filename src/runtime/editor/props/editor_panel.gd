@@ -576,7 +576,7 @@ func show_item(room: String, item: String) -> void:
 	if is_place:
 		origin_label.text = "One of the room's places. " + ("Moved by hand." if bool(data.get("by_hand", false)) else "Where it has always been.")
 		if data.has("way"):
-			origin_label.text = "%s, %s: %s.\n%s" % [sentence(str(RoomWays.TITLES.get(str(data["way"]), data["way"]))),
+			origin_label.text = "%s, %s: %s.\n%s" % [sentence(str(WayShape.TITLES.get(str(data["way"]), data["way"]))),
 				way_origin_word(str(data.get("way_origin", ""))), str(data.get("way_evidence", "")),
 				"Moved by hand." if bool(data.get("by_hand", false)) else "Stands where its kind stands in this room."]
 	else:
@@ -613,10 +613,10 @@ func show_way(item: String, data: Dictionary) -> void:
 		return
 	way_choice.clear()
 	var said: String = str(data.get("way_said", data["way"]))
-	way_choice.add_item("As the words say (%s)" % str(RoomWays.TITLES.get(said, said)))
+	way_choice.add_item("As the words say (%s)" % str(WayShape.TITLES.get(said, said)))
 	way_choice.set_item_metadata(0, "")
-	for kind: String in RoomWays.KINDS:
-		way_choice.add_item(sentence(str(RoomWays.TITLES.get(kind, kind))))
+	for kind: String in WayShape.KINDS:
+		way_choice.add_item(sentence(str(WayShape.TITLES.get(kind, kind))))
 		way_choice.set_item_metadata(way_choice.item_count - 1, kind)
 		if str(data.get("way_origin", "")) == "hand" and kind == str(data["way"]):
 			way_choice.select(way_choice.item_count - 1)

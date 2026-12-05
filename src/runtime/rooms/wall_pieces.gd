@@ -41,7 +41,7 @@ const WOOD_DARK := Color("58493b")
 const STONE := Color("74726b")
 const EARTH := Color("6e624f")
 const ROOT := Color("5a4c3c")
-## A tent's cloth (MaterialRule.CANVAS, LEATHER; wire what's read package 5): undyed canvas and tanned leather, muted.
+## A tent's cloth (BakedRooms.CANVAS, LEATHER; wire what's read package 5): undyed canvas and tanned leather, muted.
 const CANVAS := Color("958a73")
 const LEATHER := Color("78624b")
 
@@ -80,10 +80,10 @@ static func course(piece: String, look: String) -> Mesh:
 ## The meta a model's mesh carries (is_model()).
 const MODEL_META: StringName = &"wall_piece_model"
 
-## The piece `piece` of the look `look` (MaterialRule.TIMBER, ROUGH, EARTH), or null for a piece or look not built here:
+## The piece `piece` of the look `look` (BakedRooms.TIMBER, ROUGH, EARTH), or null for a piece or look not built here:
 ## its model where one is installed (MODELS), else the shape built here.
 static func mesh(piece: String, look: String) -> Mesh:
-	if not piece in PIECES or not look in MaterialRule.PIECE_LOOKS:
+	if not piece in PIECES or not look in BakedRooms.PIECE_LOOKS:
 		return null
 	return MaterialLibrary.shapes().built("wall_pieces|%s|%s" % [look, piece], func() -> Mesh:
 		var modelled: Mesh = model(piece, look)
@@ -124,7 +124,7 @@ static func is_piece(mesh: Mesh) -> bool:
 ## The palette material a piece of `look` is drawn in, in the room's colours `tint` (the room's kit tint, a shade and a
 ## tone multiplied) and `saturation`: rock grain on stone and earth, none on boards.
 static func material(look: String, tint: Color, saturation: float) -> ShaderMaterial:
-	var detail: int = Palette.DETAIL_NONE if look in [MaterialRule.TIMBER, MaterialRule.CANVAS, MaterialRule.LEATHER] else Palette.DETAIL_ROCK
+	var detail: int = Palette.DETAIL_NONE if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else Palette.DETAIL_ROCK
 	return Palette.shade(MaterialLibrary.standard(Color.WHITE), tint, saturation, 0.0, detail)
 
 static func build(piece: String, look: String) -> ArrayMesh:
@@ -135,11 +135,11 @@ static func build(piece: String, look: String) -> ArrayMesh:
 	var half: float = 1.0 if piece == "wall_half" else HALF
 	if piece == "gate":
 		build_gate(st, rng, look)
-	elif look == MaterialRule.TIMBER:
+	elif look == BakedRooms.TIMBER:
 		build_boards(st, rng, -half, half, 0.0, HEIGHT, -1.0, piece == "wall_detail")
-	elif look == MaterialRule.ROUGH:
+	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, -half, half, 0.0, HEIGHT, -1.0)
-	elif look in [MaterialRule.CANVAS, MaterialRule.LEATHER]:
+	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:
 		build_cloth(st, rng, look, -half, half, 0.0, HEIGHT, -1.0, piece == "wall_detail")
 	else:
 		build_earth(st, rng, -half, half, HEIGHT, -1.0, piece == "wall_detail")
@@ -277,7 +277,7 @@ static func build_earth(st: SurfaceTool, rng: RandomNumberGenerator, from: float
 static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: String, from: float, to: float, low: float,
 		high: float, facing: float, flap: bool) -> void:
 	var deep: float = absf(facing)
-	var leather: bool = look == MaterialRule.LEATHER
+	var leather: bool = look == BakedRooms.LEATHER
 	var base: Color = LEATHER if leather else CANVAS
 	var columns: int = maxi(4, roundi((to - from) * 6.0))
 	var rows: int = 8
@@ -333,7 +333,7 @@ static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String
 		for x: Vector2 in [Vector2(-GATE_HALF, -clear - frame), Vector2(clear + frame, GATE_HALF)]:
 			fill(st, rng, look, x.x, x.y, 0.0, HEIGHT, facing)
 		fill(st, rng, look, -clear - frame, clear + frame, top + frame, HEIGHT, facing)
-	var post: Color = toned(WOOD_DARK, 0.95) if look in [MaterialRule.TIMBER, MaterialRule.CANVAS, MaterialRule.LEATHER] else toned(STONE, 1.0)
+	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
 	for side: float in [-1.0, 1.0]:
 		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, WayOpening.LOOK_DEPTH), post)
 	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, WayOpening.LOOK_DEPTH), post)
@@ -344,11 +344,11 @@ static func fill(st: SurfaceTool, rng: RandomNumberGenerator, look: String, from
 		facing: float) -> void:
 	if to - from < 0.05 or high - low < 0.05:
 		return
-	if look == MaterialRule.TIMBER:
+	if look == BakedRooms.TIMBER:
 		build_boards(st, rng, from, to, low, high, facing, false)
-	elif look == MaterialRule.ROUGH:
+	elif look == BakedRooms.ROUGH:
 		build_courses(st, rng, from, to, low, high, facing)
-	elif look in [MaterialRule.CANVAS, MaterialRule.LEATHER]:
+	elif look in [BakedRooms.CANVAS, BakedRooms.LEATHER]:
 		build_cloth(st, rng, look, from, to, low, high, facing, false)
 	else:
 		# Earth round a doorway: a plain slab of it, its face a little uneven.

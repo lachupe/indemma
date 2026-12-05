@@ -343,9 +343,9 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	return kept_controls(result, raised)
 
 ## How far either way from the middle of a bank's side a bridge's deck stands on the ground at the deck's height
-## (abutment()): the deck's half width (RoomWays.DECK_WIDTH, the rule's, which RoomObjectView builds the deck to) and a
+## (abutment()): the deck's half width (WayShape.DECK_WIDTH, the rule's, which RoomObjectView builds the deck to) and a
 ## little more.
-const ABUTMENT_HALF: float = RoomWays.DECK_WIDTH / 2.0 + 0.3
+const ABUTMENT_HALF: float = WayShape.DECK_WIDTH / 2.0 + 0.3
 ## A stretch of a side (controls_by_point()) coded side + ABUTMENT_CODE runs from its one end's height to the other's
 ## eased (side_lift()), rather than out from a middle as a stretch between two rooms does: a plateau, or a bank dropping
 ## off one.

@@ -33,31 +33,12 @@ const MapElevation = preload("res://src/shared/map/height/map_elevation.gd")
 
 const RULES_PATH: String = "res://data/props/ways.json"
 
-## Every kind of way, as the overlay and the editor name them.
-const KINDS: Array[String] = ["stairs", "winding", "ladder", "rope", "rope_ladder", "trapdoor", "slope", "climb",
-	"tree", "hole", "water", "ledge"]
 ## The kinds only a way over the ground draws (GroundWays) and what the way is in its own room where it is none: a hand's "ledge" is
 ## the zigzag ledge up the face between the two rooms, carved even into a sheer cut (GroundWays.choose(); the user, 2026-10-25, at
 ## 115322 Garbage-strewn Canyon: "let go with hand setting for now"), in its room a slope.
 const OWN_KIND: Dictionary = {"ledge": "slope"}
-## The kinds a figure climbs, with the climbing clip, rather than walks.
-const CLIMBED: Array[String] = ["ladder", "rope", "rope_ladder", "trapdoor", "climb", "tree", "hole"]
-## What the editor calls each kind.
-const TITLES: Dictionary = {"stairs": "stairs", "winding": "winding stair", "ladder": "ladder", "rope": "rope",
-	"rope_ladder": "rope ladder", "trapdoor": "trapdoor and ladder", "slope": "slope", "climb": "climb over rock",
-	"tree": "tree", "hole": "hole", "water": "open water", "ledge": "zigzag ledge"}
 
-## How much floor each kind takes, west to east and north to south, at its default facing. Stairs
-## and slopes run along the wall as far as the room allows, between these two lengths.
-const SIZES: Dictionary = {
-	"ladder": Vector2(1.4, 1.3), "rope": Vector2(1.2, 1.4), "rope_ladder": Vector2(1.4, 1.2),
-	"trapdoor": Vector2(1.6, 1.4), "climb": Vector2(2.2, 1.3), "hole": Vector2(2.0, 2.0),
-	"tree": Vector2(2.2, 2.2), "winding": Vector2(3.2, 3.2), "stairs": Vector2(1.8, 5.0), "slope": Vector2(2.4, 5.0),
-	"water": Vector2(2.2, 2.2),
 }
-## The terrains of water, and of the bottom of it: a way joining the bottom to water, or water to
-## water, is the water itself (derive()).
-const WATER_TERRAINS: Array[String] = ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
 ## The shortest a flight or a slope is cut to where the room is tight.
 const SHORTEST_RUN: float = 3.4
 ## How long a flight or a slope on a side (place_on_side()) runs for each unit it rises.
@@ -67,32 +48,6 @@ const SIDE_GAP: float = 0.05
 ## How far a way keeps from the middle of a side, where the doorways and the gaps between rooms are:
 ## the kit's arch is 2.7 wide, and people walk in along the middle.
 const SIDE_CLEAR: float = 1.6
-## How far into the room a side's wall reaches, by what it is built of: the kit's rock and dressed
-## stone (measured at up to 1.19), a run of boulders or shrubs (up to 2.8 for the largest
-## boulder's box), the leaves round a room up a tree (the bake's canopy, side_canopy.py, stands
-## every clump inside it), and an open side or a plain wall.
-const WALL_KIT: float = 1.25
-const WALL_NATURAL: float = 2.9
-const WALL_CANOPY: float = 2.9
-const WALL_OPEN: float = 0.3
-## A kit wall has a spur of rock now and then where two of its pieces meet, SEAM_AT either side of
-## the middle of the side, reaching SEAM_DEPTH in and SEAM_HALF along it (MapRoomView.soften_seams);
-## a way whose floor reaches that far along the wall keeps clear of it too.
-const SEAM_AT: float = 4.0
-const SEAM_HALF: float = 0.85
-const SEAM_DEPTH: float = 1.95
-## How far in front of its footprint a way's mouth is: the floor where a foot leaves the way.
-const MOUTH: float = 0.25
-## How far out of the way a figure is first seen, coming up or down it: a climber's head just
-## under the floor, or half a flight.
-const EMERGE_CLIMB: float = 1.9
-const EMERGE_WALK: float = 2.3
-## The longest a step through doors is given, however far round they lead (Walker.walk_through()).
-const LONGEST_STEP: float = 1.2
-## How far short of the floor above a way up stops: under the underside of a building's lid
-## (MapRoof, 4.55 over the floor) where the room above stands somewhere else on the map, and
-## inside the opening the ceiling leaves (RoomCeiling's shaft) where it stands right over it.
-const TOP_GAP: float = 0.1
 
 static var _loaded: bool = false
 static var _kind_rules: Array[Dictionary] = []
@@ -157,8 +112,6 @@ static func way_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, dir
 		result["material"] = "stone"
 	return result
 
-## Space families that are a building or a town (MapLayout.family_of() of the space a room stands in).
-const BUILT_SPACES: Array[String] = ["house", "compact", "keep", "village", "quarter", "stack", "tower"]
 # Words that say a way is cut as steps.
 # (the list: data/vocab/room_words.json, "room_ways.WORKED_WORDS")
 # Words of a ruin: a slope is cut as steps in a ruin that is built ground (a town's, a building's), not on a hill or in a wood
@@ -187,7 +140,7 @@ static func worked(catalogue: MapCatalogue, id: String, direction: String) -> bo
 		if catalogue.field(room, "terrain", "") in ["CITY", "INDOORS", "ROAD"]:
 			return true
 		if catalogue.layout != null:
-			if catalogue.layout.family_of(catalogue.layout.space_of(room)) in BUILT_SPACES:
+			if catalogue.layout.family_of(catalogue.layout.space_of(room)) in WayShape.BUILT_SPACES:
 				return true
 		var words: String = RoomWords.joined(catalogue, room)
 		if worked_words.search(words) != null:
@@ -201,14 +154,14 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if overlay == null:
 		return ""
 	var own: String = str((overlay.resolve(catalogue, id).get("ways", {}) as Dictionary).get(direction, ""))
-	if own in KINDS:
+	if own in WayShape.KINDS:
 		return own
 	var other: String = far_end(catalogue, id, direction)
 	if other.is_empty():
 		return ""
 	var theirs: String = str((overlay.resolve(catalogue, other).get("ways", {}) as Dictionary).get(
 		MapPresentation.opposite(direction), ""))
-	return theirs if theirs in KINDS else ""
+	return theirs if theirs in WayShape.KINDS else ""
 
 ## The room the way leads to, or "" when it leads nowhere on the map.
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
@@ -242,7 +195,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 	# surface or dives, and nothing is built. The 165 rooms under water in adra.xml stood on a ramp of
 	# earth to the river over them, the terrain's default.
 	var ends: Array[String] = terrains_of(catalogue, id, direction)
-	if ends.has("UNDERWATER") and ends.all(func(terrain: String) -> bool: return terrain in WATER_TERRAINS):
+	if ends.has("UNDERWATER") and ends.all(func(terrain: String) -> bool: return terrain in WayShape.WATER_TERRAINS):
 		return {"kind": "water", "origin": "terrain", "evidence": "both ends are water, one the bottom of it",
 			"material": "earth", "door": "DOOR" in flags}
 	var door_name: String = str(entry.get("door_name", ""))
@@ -310,7 +263,7 @@ static func derive(catalogue: MapCatalogue, id: String, direction: String) -> Di
 				break
 		result["origin"] = "terrain"
 		result["evidence"] = "the words say nothing; the default for %s" % " and ".join(PackedStringArray(terrains))
-	result["kind"] = kind if kind in KINDS else "stairs"
+	result["kind"] = kind if kind in WayShape.KINDS else "stairs"
 	result["material"] = material_for(str(result["kind"]), "", terrains)
 	return result
 
@@ -434,13 +387,13 @@ static func wall_depths(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 			or (kind == "stone" and CaveRule.available(masonry))
 		# Up a tree a closed side with no door in it is the tree's leaves, whatever it would be on the
 		# ground, and a way keeps as clear of them as of a hedge.
-		var depth: float = WALL_OPEN
+		var depth: float = WayShape.WALL_OPEN
 		if aloft and not bool(boundary["door"]) and kind != "none":
-			depth = WALL_CANOPY
+			depth = WayShape.WALL_CANOPY
 		elif kit:
-			depth = WALL_KIT
+			depth = WayShape.WALL_KIT
 		elif kind in ["rock", "hedge"]:
-			depth = WALL_NATURAL
+			depth = WayShape.WALL_NATURAL
 		result.append(maxf(depth, FaceDepth.face_depth(catalogue, id, side, layout)))
 	return result
 
@@ -467,10 +420,6 @@ const STEPS_SOUTH: String = "sw"
 const STEPS_SLID: Array[String] = ["nw", "ne"]
 ## How far apart two ways of one room keep, where neither is the other's well.
 const WAY_CLEARANCE: float = 0.5
-## How far past a way's own floor its opening is cut: a way down's hole in the ground or the cave's floor (RoomLayout.hole_rect()), a way
-## up's in the ceiling over its stairs (RoomLayout.stairwell_rect()). The ONE cut margin: the way records' `opening` (WayRecords.encode()),
-## which the cave shell cuts (bake/cave_shell/ways.py), and the game's own cuts (CaveShellDraw.cut_holes(), RoomCeiling.opening_for()).
-const OPENING_MARGIN: float = 0.3
 ## The kinds a way up continues straight on from the way down under it, as one post or one ladder:
 ## a winding stair round its post, a ladder or a rope ladder up from the hole's back, a rope, a tree's
 ## trunk, and open water, where nothing is built and one swims on up or down.
@@ -493,18 +442,18 @@ const PERSON: float = 0.45
 ## of the middle of every side: {"at": [east, north], "size": [width, depth], "facing"}. A flight or a
 ## slope runs along `beside` from the corner, as far as the room allows. `depths` are wall_depths().
 static func place_in_corner(kind: String, direction: String, back: int, beside: int, depths: Array[float]) -> Dictionary:
-	var size: Vector2 = SIZES.get(kind, SIZES["stairs"])
+	var size: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
 	var half: float = Grid.SIZE / 2.0
 	var side_depth: float = depths[beside]
 	var back_depth: float = depths[back]
 	var landing: float = LANDING if kind in RUNS else 0.0
 	for attempt: int in range(2):
 		if kind in RUNS:
-			size.y = clampf(half - back_depth - landing - SIDE_CLEAR, SHORTEST_RUN, float((SIZES[kind] as Vector2).y))
-		if is_equal_approx(back_depth, WALL_KIT) and half - side_depth - size.x < SEAM_AT + SEAM_HALF:
-			back_depth = SEAM_DEPTH
-		if is_equal_approx(side_depth, WALL_KIT) and half - back_depth - landing - size.y < SEAM_AT + SEAM_HALF:
-			side_depth = SEAM_DEPTH
+			size.y = clampf(half - back_depth - landing - SIDE_CLEAR, SHORTEST_RUN, float((WayShape.SIZES[kind] as Vector2).y))
+		if is_equal_approx(back_depth, WayShape.WALL_KIT) and half - side_depth - size.x < WayShape.SEAM_AT + WayShape.SEAM_HALF:
+			back_depth = WayShape.SEAM_DEPTH
+		if is_equal_approx(side_depth, WayShape.WALL_KIT) and half - back_depth - landing - size.y < WayShape.SEAM_AT + WayShape.SEAM_HALF:
+			side_depth = WayShape.SEAM_DEPTH
 	var at: Vector2 = NORMALS[back] * (half - back_depth - landing - size.y / 2.0) + NORMALS[beside] * (half - side_depth - size.x / 2.0)
 	return {"at": [snappedf(at.x, 0.01), snappedf(at.y, 0.01)], "size": [snappedf(size.x, 0.01), snappedf(size.y, 0.01)],
 		"facing": facing_to(direction, back)}
@@ -517,7 +466,7 @@ static func place_in_corner(kind: String, direction: String, back: int, beside: 
 static func place_against(kind: String, direction: String, side: int, toward: int, doorway: bool, depths: Array[float]) -> Dictionary:
 	if kind in RUNS or kind == "winding":
 		return place_in_corner(kind, direction, side, toward, depths)
-	var size: Vector2 = SIZES.get(kind, SIZES["stairs"])
+	var size: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
 	var half: float = Grid.SIZE / 2.0
 	var result: Dictionary = {}
 	# Off the middle it keeps as near the corner as the wall `toward` lets it, which is clear of a doorway
@@ -560,7 +509,7 @@ static func facing_to(direction: String, side: int) -> float:
 ## back of the hole it goes up through are one. The facing is turned square, as the hole is cut.
 static func linked(partner: Dictionary, kind: String) -> Dictionary:
 	var at: Array = partner.get("at", [0.0, 0.0])
-	var size: Vector2 = size_of(partner)
+	var size: Vector2 = WayShape.size_of(partner)
 	var facing: float = float(partner.get("facing", RoomLayout.EXITS["up"]["facing"]))
 	if not kind in RUNS:
 		facing += 180.0
@@ -597,12 +546,12 @@ static func well_places(kind: String, direction: String, size: Vector2, anchor: 
 		# ceiling: nothing continues it as a post.
 		if kind in column and anchor_kind in column and not anchor.has("border"):
 			# A post is the same whichever end is the anchor: the same place and the same frame.
-			var post: Vector2 = SIZES.get(kind, SIZES["stairs"])
+			var post: Vector2 = WayShape.SIZES.get(kind, WayShape.SIZES["stairs"])
 			var at: Array = anchor.get("at", [0.0, 0.0])
 			var facing: float = fposmod(float(RoomLayout.EXITS[direction]["facing"]) - rad_to_deg(turn), 360.0)
 			result.append({"at": [float(at[0]), float(at[1])], "size": [post.x, post.y],
 				"facing": fposmod(snappedf(facing, 90.0), 360.0) if direction == "down" else snappedf(facing, 0.01), "joined": "post"})
-	var own: Vector2 = size_of(anchor)
+	var own: Vector2 = WayShape.size_of(anchor)
 	var pivot: Vector3 = RoomLayout.point(anchor)
 	var basis := Basis(Vector3.UP, turn)
 	# The anchor's side nearer the middle of the room first.
@@ -647,13 +596,13 @@ static func seams(depths: Array[float]) -> Array[Rect2]:
 	var result: Array[Rect2] = []
 	var half: float = Grid.SIZE / 2.0
 	for side: int in range(4):
-		if not is_equal_approx(depths[side], WALL_KIT):
+		if not is_equal_approx(depths[side], WayShape.WALL_KIT):
 			continue
 		var normal := Vector2(NORMALS[side].x, -NORMALS[side].y)
 		var along := Vector2(-normal.y, normal.x)
 		for sign: float in [-1.0, 1.0]:
-			var middle: Vector2 = normal * (half - SEAM_DEPTH / 2.0) + along * sign * SEAM_AT
-			var extent: Vector2 = (normal * SEAM_DEPTH / 2.0).abs() + (along * SEAM_HALF).abs()
+			var middle: Vector2 = normal * (half - WayShape.SEAM_DEPTH / 2.0) + along * sign * WayShape.SEAM_AT
+			var extent: Vector2 = (normal * WayShape.SEAM_DEPTH / 2.0).abs() + (along * WayShape.SEAM_HALF).abs()
 			result.append(Rect2(middle - extent, extent * 2.0))
 	return result
 
@@ -670,25 +619,6 @@ static func fits(rect: Rect2, depths: Array[float]) -> bool:
 			return false
 	return true
 
-## How wide a trodden path's trail is painted (the floors' arms, the land's paths: MapPresentation, GroundModel).
-const TRAIL: Dictionary = {"classification": "trail", "style": "trail", "width": 1.6}
-
-## How long a step through a way takes (review 2026-10-18 E11: "a step walks in ~250 ms, a ladder takes ~1 s+"): the step's own
-## `duration` and the way's length `on_way` at about the walking pace, WAY_STEP units of way in one step's time (a flight, a ladder, a
-## climb alike), WAY_MOST at the most and never less than the step. No floor of its own: a short way is about a step.
-const WAY_STEP: float = 10.0
-const WAY_MOST: float = 1.0
-static func way_seconds(on_way: float, duration: float) -> float:
-	return clampf(duration * (1.0 + maxf(on_way, 0.0) / WAY_STEP), duration, maxf(duration, WAY_MOST))
-
-## The rule's deck width (RoomObjectView builds the deck so wide): 7 of the room's 16 since FEAT.124, 12 before
-## (ObjectBridges.DECK_WIDTH says why).
-const DECK_WIDTH: float = 7.0
-
-## Whether a way is drawn as its arrow alone here: the end of a way over the ground that the room at its other end draws
-## (GroundWays), or one with nothing to draw.
-static func arrow_only(anchor: Dictionary) -> bool:
-	return str(anchor.get("facing_way", "")) == "arrow"
 
 ## How the way between a river under a bridge and the bridge goes (FEAT.272 S4, decided by the user 2026-11-30; ADR 0228):
 ## "through" down through the deck, only where the words name a hatch, a trapdoor or a hole (at either end, the sentence the way was
@@ -715,218 +645,9 @@ static func deck_mode(catalogue: MapCatalogue, overlay: MapOverlay, river: Strin
 # The words that put a bridge's way down through its deck (deck_mode()).
 # (the list: data/vocab/room_words.json, "room_ways.HATCH_WORDS")
 
-## How far a way reaches, up or down, from the floor it stands on: a `reach` on the place wins (a way over the ground's rise,
-## GroundWays, or a hand's `place` for the way, RoomLayout.by_hand()), else a whole storey (reach()); less the rise of the floor
-## it was stood on (FLOOR_RISE: a cave shell's floor, CaveShellWays.on_floor()), so that it still ends where it ends (top_of()).
-## The ONE reader of a way's height (facts.json way.height): its pieces, its lid (hatch()), the ceiling's opening and the tests.
-static func reach_of(anchor: Dictionary, direction: String) -> float:
-	var whole: float = maxf(float(anchor["reach"]), 0.3) if anchor.has("reach") else reach(direction)
-	return maxf(whole - float(anchor.get(FLOOR_RISE, 0.0)), 0.3)
-
-## How high the top of a way up stands over its room's own floor (or how far down a way down goes): the floor it stands on and its reach
-## (reach_of()), the same wherever that floor rose.
-static func top_of(anchor: Dictionary, direction: String) -> float:
-	return float(anchor.get(FLOOR_RISE, 0.0)) + reach_of(anchor, direction)
-
-## The anchor key of how far over its room's own floor a way stands (FIX.795 round 4): set once, by CaveShellWays.on_floor().
-const FLOOR_RISE: String = "floor_rise"
-
-## The way a climber faces on a way, in its frame, going up it or down it alike (review 2026-10-18 E13, 7854 Misty Mountains: "Up movement
-## is animated with the backwards movement then"): the ladder, the rope, the rock. A way over the ground (GroundWays) faces its face,
-## up the profile from its foot toward its top, whichever end the figure comes out at (each end's frame faces the other end, so one
-## frame's own facing turned the figure from the face going one of the two ways); a way of the room's own its back (CLIMB_FACING).
-static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
-	if not anchor.has("ground_route"):
-		return CLIMB_FACING
-	var route_points: PackedVector3Array = anchor["ground_route"]
-	if route_points.size() < 2:
-		return CLIMB_FACING
-	var low: Vector3 = route_points[0]
-	var high: Vector3 = route_points[0]
-	for p: Vector3 in route_points:
-		if p.y < low.y:
-			low = p
-		if p.y > high.y:
-			high = p
-	var uphill := Vector3(high.x - low.x, 0.0, high.z - low.z)
-	if uphill.length() < 0.01:
-		return CLIMB_FACING
-	return (Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)).inverse() * uphill).normalized()
-
-## The size of a way from its place, or its kind's own.
-static func size_of(anchor: Dictionary) -> Vector2:
-	var size: Array = anchor.get("size", [])
-	if size.size() == 2:
-		return Vector2(float(size[0]), float(size[1]))
-	return SIZES.get(str(anchor.get("way", "stairs")), SIZES["stairs"])
-
-## The floor a way takes, around its pivot at its default facing.
-static func footprint(anchor: Dictionary) -> Rect2:
-	var size: Vector2 = size_of(anchor)
-	return Rect2(-size / 2.0, size)
-
-## The opening a way down cuts in the floor, around its pivot at its default facing.
-static func hole(anchor: Dictionary) -> Rect2:
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	match str(anchor.get("way", "")):
-		"ladder":
-			return Rect2(-0.6, back - 1.0, 1.2, 1.0)
-		"rope":
-			return Rect2(-0.5, back - 1.1, 1.0, 1.0)
-		"rope_ladder":
-			return Rect2(-0.6, back - 0.9, 1.2, 0.9)
-		"trapdoor":
-			return Rect2(-0.55, back - 1.05, 1.1, 0.95)
-		"climb":
-			return Rect2(-size.x / 2.0 + 0.2, back - 1.05, size.x - 0.4, 1.0)
-		"hole":
-			# 1.4 at its own size; smaller with a smaller size (WayRules.small_kind(): a natural room's small hole, 1.1 x 0.95).
-			var cut := Vector2(minf(size.x - HOLE_RIM, 1.4), minf(size.y - HOLE_RIM, 1.4))
-			return Rect2(-cut / 2.0, cut)
-		"tree":
-			return Rect2(-0.8, -0.8, 1.6, 1.6)
-		"winding":
-			return Rect2(-size / 2.0, size)
-		"stairs", "slope":
-			return Rect2(-size.x / 2.0, -back + 0.3, size.x, size.y - 0.3)
-		"water":
-			return Rect2()
-	return Rect2(-size / 2.0, size)
-
-## How much wider a hole's size is than its opening (hole()).
-const HOLE_RIM: float = 0.6
-
-## The middle of a way down's opening in the floor, in the way's frame, at the floor: where its door lies (hatch()) and the ring of
-## stones round its mouth in the land stands (MapRoomView.build_vertical_exit()), so the two are one object.
-static func opening(anchor: Dictionary) -> Vector3:
-	var middle: Vector3 = hatch(anchor, "down")["center"]
-	return Vector3(middle.x, 0.0, middle.z)
-
-## Where a foot leaves the way for the room, in the way's frame.
-static func mouth(anchor: Dictionary) -> Vector3:
-	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
-
-## A point of the way's frame in the room's.
-static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
-	return RoomLayout.point(anchor) + Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)) * local
-
-## Where a climber's body is on a climbed way, as (x, z) in its frame.
-static func stand(anchor: Dictionary, direction: String) -> Vector2:
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	var sx: float = 1.0 if direction == "up" else -1.0
-	var up: bool = direction == "up"
-	match str(anchor.get("way", "")):
-		"ladder":
-			return Vector2(0.0, (back - 0.08 - LADDER_LEAN * 0.5 if up else back - 0.1) - 0.3)
-		"rope":
-			return Vector2(0.15 * sx if up else 0.0, (back - 0.35 if up else back - 0.6) - 0.25)
-		"rope_ladder", "trapdoor":
-			return Vector2(0.0, back - 0.12 - 0.3)
-		"climb":
-			return Vector2(0.0, back - 0.85 - 0.3 if up else back - 0.4)
-		"hole":
-			return Vector2(0.0, back - 0.85 - 0.3 if up else 0.1)
-		"tree":
-			return Vector2(0.3 * sx, 0.3 - 0.62) if up else Vector2(0.0, 0.1 - 0.55)
-	return Vector2.ZERO
-
-## The way a climber faces while on the way, in its frame: the ladder, the rope, the rock.
-const CLIMB_FACING := Vector3(0.0, 0.0, 1.0)
-
-## The path a figure takes coming out of this way into the room, in the way's frame, from where it
-## is first seen to the mouth: a climber rising out of the hole or coming down the ladder, or a
-## walker coming up or down the last of the flight.
-static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
-	var kind: String = str(anchor.get("way", "stairs"))
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	var up: bool = direction == "up"
-	var sign_y: float = 1.0 if up else -1.0
-	var points := PackedVector3Array()
-	if anchor.has("ground_route"):
-		# A way over the ground (GroundWays): its profile from the other room's end to this one's, in the way's frame.
-		var into := Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)).inverse()
-		for p: Vector3 in anchor["ground_route"] as PackedVector3Array:
-			points.append(into * (p - RoomLayout.point(anchor)))
-		return points
-	if arrow_only(anchor):
-		# Nothing is built where only the arrow stands (the upper room of a facing pair): one comes in at it.
-		points.append(Vector3(0.0, 0.0, 0.0))
-		points.append(mouth(anchor))
-		return points
-	if kind in CLIMBED or kind == "water":
-		# Straight up or down: climbing, or swimming up to the surface and diving.
-		var at: Vector2 = stand(anchor, direction)
-		points.append(Vector3(at.x, sign_y * EMERGE_CLIMB, at.y))
-		points.append(Vector3(at.x, 0.0, at.y))
-	elif kind == "winding":
-		var rise: float = reach(direction) / WINDING_STEPS
-		var sx: float = 1.0 if up else -1.0
-		for i: int in range(WINDING_STEPS >> 1, -1, -1):
-			var angle: float = (i + 0.5) * TAU / WINDING_STEPS
-			points.append(Vector3(sx * sin(angle) * 0.9, sign_y * (i + 1) * rise, -cos(angle) * 0.9))
-	else:
-		var start: float = -back if up else -back + 0.3
-		var fraction: float = EMERGE_WALK / reach(direction)
-		points.append(Vector3(0.0, sign_y * EMERGE_WALK, lerpf(start, back, fraction)))
-		points.append(Vector3(0.0, 0.0, start))
-	points.append(mouth(anchor))
-	return points
 
 # --- How it is built -------------------------------------------------------------------------
 
-## Stairs round a post: this many wedges make one whole turn and one storey.
-const WINDING_STEPS: int = 18
-## How far a leaning ladder's foot stands out from its top.
-const LADDER_LEAN: float = 0.35
-
-## How far a way goes: up to TOP_GAP short of the floor above, or down one whole storey to the
-## floor of the way's lining.
-static func reach(direction: String) -> float:
-	return Grid.LEVEL_HEIGHT - TOP_GAP if direction == "up" else Grid.LEVEL_HEIGHT
-
-## Where a hatch lies over this way, in its frame: {"center", "size"}, the size its leaf and rails
-## are cut to. Over the top of a way up, just under the floor above; in the floor round a way down; a way over the ground's
-## (GroundWays) at its mouth. The one place a way's lid is put (RoomExits.build_vertical_door() lays it in the way's own frame,
-## the way record's spot and facing; FIX.795 round 3: no spot of its own in the game, facts.json way.lid).
-static func hatch(anchor: Dictionary, direction: String) -> Dictionary:
-	if anchor.has("ground_way"):
-		return {"center": Vector3(0.0, 0.12, 0.0), "size": Vector2(1.6, 1.2)}
-	var size: Vector2 = size_of(anchor)
-	var back: float = size.y / 2.0
-	var kind: String = str(anchor.get("way", ""))
-	if direction == "up":
-		var top: float = reach_of(anchor, direction) - 0.25
-		match kind:
-			"winding":
-				return {"center": Vector3(0.0, top, -0.9), "size": Vector2(1.2, 1.0)}
-			"stairs", "slope":
-				return {"center": Vector3(0.0, top, back - 0.65), "size": Vector2(minf(size.x - 0.2, 1.6), 1.2)}
-			"tree":
-				return {"center": Vector3(0.0, top, -0.3), "size": Vector2(1.1, 0.9)}
-		return {"center": Vector3(0.0, top, back - 0.55), "size": Vector2(1.1, 0.9)}
-	# A way down's lid lies over exactly its opening (FIX.795 step 5): the outline the throat is built on (hole(): the lining, the land's
-	# cut, WayMouth's ring) and the record's `opening` is cut OPENING_MARGIN past. Shut or hidden it covers the whole of it, never a part.
-	var cut: Rect2 = hole(anchor)
-	return {"center": Vector3(cut.get_center().x, -0.02, cut.get_center().y), "size": cut.size}
-
-## A room's finish, as its walls have it (FIX.795 B2 step 1, WayMouth; moved here in step 5 so the bake's rules read the same one): rock
-## cut by hand is rough; the rock as found natural; worked stone under rock finished; elsewhere natural ground unless a city's, a
-## building's or a built space's. `hewn` and `masonry` from the owner of the walls' masonry (MasonryRule.of(), through MapOverlay.resolve()).
-const FINISH_NATURAL: String = "natural"
-const FINISH_ROUGH: String = "rough"
-const FINISHED: String = "finished"
-
-static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: bool) -> String:
-	if hewn:
-		return FINISH_ROUGH
-	if masonry == "natural":
-		return FINISH_NATURAL
-	if in_rock:
-		return FINISHED
-	return FINISH_NATURAL if natural_ground else FINISHED
 
 ## finish() of room `id` asked of the map as MapRoomView builds it (its resolved `masonry` and `hewn`, PlaceFloor's terrain, the look
 ## sky, the space it stands in): the bake's rules read a room's finish here (WayRules.small_kind()).
@@ -934,7 +655,7 @@ static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
 	var in_rock: bool = terrain in ["TUNNEL", "CAVERN"] or RoomSky.look_sky_of(catalogue, overlay, id) == RoomSky.UNDERGROUND
-	return finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
+	return WayShape.finish(bool(patch.get("hewn", false)), str(patch.get("masonry", CaveRule.default_family(terrain))), in_rock,
 		natural_ground(catalogue, id, terrain))
 
 ## Whether room `id` (of terrain `terrain`, PlaceFloor's) is natural ground, not a city's, a building's or a built space's: the one rule
@@ -942,13 +663,13 @@ static func finish_of_room(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 static func natural_ground(catalogue: MapCatalogue, id: String, terrain: String) -> bool:
 	if terrain in ["CITY", "INDOORS"] or catalogue == null:
 		return false
-	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in BUILT_SPACES
+	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
 
 ## Whether a value is a room's `ways`, as an overlay may write it: {"up": kind, "down": kind}.
 static func valid_ways(value: Variant) -> bool:
 	if not value is Dictionary:
 		return false
 	for key: Variant in value:
-		if not key in ["up", "down"] or not value[key] in KINDS:
+		if not key in ["up", "down"] or not value[key] in WayShape.KINDS:
 			return false
 	return true

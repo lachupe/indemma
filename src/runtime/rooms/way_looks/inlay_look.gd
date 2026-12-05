@@ -98,10 +98,10 @@ static func build(view: MapRoomView, holder: Node3D, turn: Transform3D, side: in
 	# the side it found free; the face stands at the back of that cut. The game searches no cliff of its own: a door the bake did not lay
 	# stands on the side (the land draws the way).
 	var set_back: float = NAN
-	var cut: float = baked_cut(view.id, MapPresentation.SIDES[side])
+	var cut: float = baked_cut(view.id, BakedRooms.SIDES[side])
 	if cut > 0.0:
 		set_back = cut + INTO_CLIFF
-		turn = turn * Transform3D(Basis(), Vector3(baked_along(view.id, MapPresentation.SIDES[side]), 0.0, 0.0))
+		turn = turn * Transform3D(Basis(), Vector3(baked_along(view.id, BakedRooms.SIDES[side]), 0.0, 0.0))
 	if not is_nan(set_back) and set_back > INTO_CLIFF:
 		turn = turn * Transform3D(Basis(), Vector3(0.0, 0.0, -room_way * (set_back - INTO_CLIFF)))
 		ground = RoomDoors.ground_at(view, holder, turn, Vector3.ZERO)

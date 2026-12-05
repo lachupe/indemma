@@ -6,7 +6,7 @@ extends RefCounted
 ## function takes the room it builds in as `view`, as RoomBands does; the slope constants and slope_up() stay RoomBands's.
 
 ## How far a hedgerow reaches from the edge into either of its rooms, at most: short, by a margin, of where a way up or
-## down stands clear of a side (RoomWays.WALL_NATURAL).
+## down stands clear of a side (WayShape.WALL_NATURAL).
 const HEDGE_REACH: float = 2.6
 ## How far a hedgerow's line wanders either way of the edge, and how near the ends of a side it keeps to the edge, where
 ## the runs of the sides meeting at a corner join.
@@ -273,7 +273,7 @@ static func dress_hedge_foot(view: MapRoomView, batch: BarrierBatch, side: int, 
 
 ## Whether a piece of a side standing in `box`, in the side's frame, keeps off every way up or down and the footprint of
 ## every space standing in the room, as the room lays them out: what a way is measured against (tests/stairs_smoke.gd).
-## This room's own: the room across builds its copy of the side without them. A way stands RoomWays.WALL_NATURAL in
+## This room's own: the room across builds its copy of the side without them. A way stands WayShape.WALL_NATURAL in
 ## from a hedge, past HEDGE_REACH, so only one against the side itself, or a footprint there, could meet that copy; the
 ## map has none of either on 2026-09-30.
 static func clear_for_hedge(view: MapRoomView, box: AABB) -> bool:

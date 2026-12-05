@@ -25,7 +25,7 @@ static func of_house(icon: PortalIcon) -> bool:
 ## Hangs the leaf pieces of `icon`, stood at the way `direction` from `room`, as Doors of that way. Returns how many.
 static func adopt(catalogue: MapCatalogue, icon: Node3D, room: String, direction: String) -> int:
 	var count: int = 0
-	var back: String = MapPresentation.SIDES[(MapPresentation.SIDES.find(direction) + 2) % 4]
+	var back: String = BakedRooms.SIDES[(BakedRooms.SIDES.find(direction) + 2) % 4]
 	for child: Node in icon.get_children():
 		if not child is MeshInstance3D or str(child.get_meta(LEAF, "")).is_empty():
 			continue

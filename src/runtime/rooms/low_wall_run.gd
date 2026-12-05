@@ -77,7 +77,7 @@ static func build(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	# A piece's own length along the side: its `length` where its mesh is not drawn at its size (a Meshy piece).
 	var unit: float = float(spec.get("length", native.x))
 	var spans: Array[Vector2] = [Vector2(-half, half)]
-	var material: ShaderMaterial = WallPieces.material(MaterialRule.TIMBER, view.kit_tint, view.kit_saturation) \
+	var material: ShaderMaterial = WallPieces.material(BakedRooms.TIMBER, view.kit_tint, view.kit_saturation) \
 		if bool(spec.get("built", false)) else Palette.shade(piece.surface_get_material(0) as StandardMaterial3D, WallKitRule.OWN_COLOUR, 1.0)
 	for span: Vector2 in spans:
 		if span.y - span.x < 0.5:

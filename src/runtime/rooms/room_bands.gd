@@ -16,7 +16,7 @@ extends RefCounted
 ##
 ## How far a band's pieces reach from its line (band_line(); from the edge before Y.2b, and still on a side the line has
 ## not swung to) into either room, at most, as they are turned and leaned: short of where a
-## way up or down stands clear of a natural side (RoomWays.WALL_NATURAL), since the room across builds its copy of the
+## way up or down stands clear of a natural side (WayShape.WALL_NATURAL), since the room across builds its copy of the
 ## band without this room's ways. How deep it runs into each room, drawn along the edge from fields of the map, and how
 ## far its middle wanders either way of the edge.
 const BAND_REACH: float = 2.6
@@ -497,7 +497,7 @@ static func band_curve(ctx: Dictionary, along: float) -> Vector2:
 ## edges before and after it along a run find the same line: one line over the run, no break at a cell's corner.
 ## - Between two rooms the band may lie in (band_range()), the line swings either way of the edge by up to
 ##   BAND_LINE_WANDER, into a room only as far as it may reach there: BAND_LINE_MOST from the edge, or a little past
-##   BAND_REACH into a room with a way up or down (RoomWays.WALL_NATURAL), whose way the band keeps off.
+##   BAND_REACH into a room with a way up or down (WayShape.WALL_NATURAL), whose way the band keeps off.
 ## - Where the band lies on one side only (water, a room indoors or nobody across), the line runs into that side: by up
 ##   to BAND_LINE_ONE where the open land is across, a share of it by the land's own line, so that the band stands on the
 ##   floor's fraying edge rather than on the cell's straight one; by up to BAND_LINE_BY by water or a building.
@@ -538,8 +538,8 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
 	var plus_ways: bool = mine if into > 0.0 else theirs
 	var minus_ways: bool = theirs if into > 0.0 else mine
-	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else RoomWays.WALL_NATURAL) if plus_ok else float(ctx["high"])
-	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else RoomWays.WALL_NATURAL) if minus_ok else -float(ctx["low"])
+	var reach_plus: float = (BAND_LINE_MOST if not plus_ways else WayShape.WALL_NATURAL) if plus_ok else float(ctx["high"])
+	var reach_minus: float = (BAND_LINE_MOST if not minus_ways else WayShape.WALL_NATURAL) if minus_ok else -float(ctx["low"])
 	var line: Dictionary = {"mode": "two", "plus": 0.0, "minus": 0.0, "land": false}
 	if shore_only:
 		line["plus"] = BAND_LINE_SHORE
@@ -558,7 +558,7 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	else:
 		line["mode"] = "one"
 		var ways: bool = plus_ways if plus_ok else minus_ways
-		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else RoomWays.WALL_NATURAL - BAND_REACH
+		var most: float = (BAND_LINE_ONE if beside.is_empty() else BAND_LINE_BY) if not ways else WayShape.WALL_NATURAL - BAND_REACH
 		line["plus"] = most if plus_ok else 0.0
 		line["minus"] = most if minus_ok else 0.0
 		line["land"] = beside.is_empty()

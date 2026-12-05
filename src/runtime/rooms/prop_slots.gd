@@ -112,7 +112,7 @@ static func pinned_slot(at: Array) -> Dictionary:
 ## Whether the room across `side` builds the same kind of way through on its facing side,
 ## and outranks this room for it.
 static func built_across(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, side: int) -> bool:
-	var facing_side: String = MapPresentation.SIDES[(side + 2) % 4]
+	var facing_side: String = BakedRooms.SIDES[(side + 2) % 4]
 	for neighbor: String in catalogue.layout.beside(room.id, side):
 		if neighbor == room.id or int(neighbor) >= int(room.id):
 			continue
@@ -611,7 +611,7 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 	else:
 		walls.append(direction)
 	for normal: Vector3 in walls:
-		var index: int = MapPresentation.SIDES.find(side_named(normal))
+		var index: int = BakedRooms.SIDES.find(side_named(normal))
 		var boundary: Dictionary = sides[index] if index >= 0 and index < sides.size() else {"kind": "none", "opening": false}
 		var rough: bool = boundary["kind"] != "stone" or (index < room.cave_sides.size() and not room.cave_sides[index].is_empty()) \
 			or CaveRule.applies_to(room.terrain)
@@ -729,7 +729,7 @@ static func deck_openings(room: MapRoomView, yaw: float) -> Array[Vector3]:
 	# A way beside a deck (a flight down on its bank, or its ladder: FEAT.272 S4, GroundWays.deck_ladder()) is reached through the rail.
 	if anchor.is_empty() or not bool(anchor.get("beside_deck", false)):
 		return result
-	var size: Vector2 = RoomWays.size_of(anchor)
+	var size: Vector2 = WayShape.size_of(anchor)
 	var back: float = size.y / 2.0
 	var landing := Rect2(-size.x / 2.0, back - 0.7, size.x, 0.7)
 	var basis := Basis(Vector3.UP, RoomLayout.exit_turn("down", anchor))
@@ -851,7 +851,7 @@ static func approach_slots(sides: Array[Dictionary], rng: RandomNumberGenerator)
 	for side: int in range(4):
 		if not bool(sides[side]["opening"]):
 			continue
-		var normal: Vector3 = MapPresentation.OFFSETS[side]
+		var normal: Vector3 = BakedRooms.OFFSETS[side]
 		normal = Vector3(normal.x, 0.0, -normal.y)
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
 		for aside: float in [-APPROACH_ASIDE, APPROACH_ASIDE]:

@@ -161,7 +161,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Ma
 		transform = Transform3D(room.basis * unsized * Basis(Vector3.UP, RoomLayout.exit_turn(way, place)),
 			room * RoomLayout.point(place)) if not place.is_empty() else to_parent * RectIndex.footprint_transform(map.layout, id)
 		var shown: Dictionary = record.duplicate()
-		shown["stairwell"] = {"way": way, "size": RoomWays.size_of(place), "hole": RoomWays.hole(place),
+		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
 			"kind": str(place.get("way", ""))}
 		# A legend's home's way up or down is a small hatch there, nothing more (LayoutPlacement.door_only()).
 		shown["icon"] = LayoutPlacement.LEGEND_DOOR if LayoutPlacement.door_only(record) else stairwell_model(record, str(place.get("way", "")))
@@ -667,7 +667,7 @@ func cap_door(id: String, side: int, edge: Dictionary) -> bool:
 	if not bool(edge.get("opening", false)) or not bool(edge.get("door", false)):
 		return false
 	var layout: MapLayout = catalogue.layout
-	for target: Variant in catalogue.exits_of(id).get(MapPresentation.SIDES[side], {}).get("outgoing", []):
+	for target: Variant in catalogue.exits_of(id).get(BakedRooms.SIDES[side], {}).get("outgoing", []):
 		if catalogue.rooms.has(str(target)) and not SpaceNesting.within(layout, layout.space_of(str(target)), space):
 			return true
 	return false

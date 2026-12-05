@@ -601,7 +601,7 @@ static func band_steep(ctx: Dictionary, wooded: bool) -> void:
 
 ## How far over a hillside a band's trees and what grows under them are strewn (band_steep()): into a room the band may
 ## reach into, down or up the slope as far as STEEP_REACH, short of the level cross where its people stand; only as far
-## as BAND_REACH into a room with a way up or down, which stands RoomWays.WALL_NATURAL off the side. The band's own
+## as BAND_REACH into a room with a way up or down, which stands WayShape.WALL_NATURAL off the side. The band's own
 ## frame (ctx) with those bounds.
 static func band_hillside(ctx: Dictionary) -> Dictionary:
 	var hill: Dictionary = ctx.duplicate()

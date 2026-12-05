@@ -100,7 +100,7 @@ func ways_checks() -> void:
 		and absf(rect.position.y) <= 8.01 and absf(rect.end.y) <= 8.01,
 		"between the deck's edge and the side of the cell, in the east half: %s" % rect)
 	var mesher := RoomWaysBuilder.Mesher.new(false, Vector2.ZERO)
-	var size: Vector2 = RoomWays.size_of(down)
+	var size: Vector2 = WayShape.size_of(down)
 	RoomWaysBuilder.shape(mesher, "stairs", "down", size, "stone", "earth", false, down)
 	var head: ArrayMesh = mesher.plain_mesh()
 	var box: AABB = head.get_aabb() if head != null else AABB()

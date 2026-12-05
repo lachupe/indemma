@@ -694,7 +694,7 @@ func part_e(map_path: String) -> void:
 		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
 		for direction: String in ["up", "down"]:
 			var way: Dictionary = placed.get(direction, {})
-			if way.is_empty() or RoomWays.arrow_only(way) or way.has("border") \
+			if way.is_empty() or WayShape.arrow_only(way) or way.has("border") \
 					or str(way.get("way", "")) == "water" or (way.get("at", []) as Array).size() >= 3:
 				continue
 			var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id)
@@ -704,12 +704,12 @@ func part_e(map_path: String) -> void:
 			if not RoomWaysBuilder.sunk(direction, way, true):
 				other += 1
 				continue
-			var rect: Rect2 = RoomWays.hole(way) if direction == "down" else RoomWays.footprint(way)
+			var rect: Rect2 = WayShape.hole(way) if direction == "down" else WayShape.footprint(way)
 			var low: float = INF
 			for i: int in range(5):
 				for j: int in range(5):
 					var local := Vector3(rect.position.x + rect.size.x * i / 4.0, 0.0, rect.position.y + rect.size.y * j / 4.0)
-					var at: Vector3 = RoomWays.in_room(direction, way, local)
+					var at: Vector3 = WayShape.in_room(direction, way, local)
 					low = minf(low, GroundHeight.room_drawn_at(relief, edge, Vector2(at.x, at.z)))
 			ways += 1
 			if absf(floor_y - low) > 0.3:

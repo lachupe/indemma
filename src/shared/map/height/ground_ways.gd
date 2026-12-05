@@ -47,7 +47,7 @@ const MODEL_INSET: float = 0.5
 ## The hand's kinds (the overlay's `ways`) and the piece each chooses.
 const HAND_PIECES: Dictionary = {"stairs": "steps", "winding": "steps", "slope": "path", "climb": "ladder", "ladder": "ladder",
 	"rope": "rope", "rope_ladder": "rope", "trapdoor": "ladder", "ledge": "ledge"}
-## What each piece is called as a way's kind (RoomWays.KINDS), for what reads the kind (the walker's climbing, the editor).
+## What each piece is called as a way's kind (WayShape.KINDS), for what reads the kind (the walker's climbing, the editor).
 const KIND_OF: Dictionary = {"path": "slope", "steps": "stairs", "ladder": "ladder", "rope": "rope_ladder", "arrow": "slope",
 	"model": "stairs", "ledge": "slope"}
 
@@ -351,14 +351,14 @@ const BESIDE_GRADE: float = 0.9
 
 ## The two ends of a flight beside a deck (plan()): [its head at the deck's floor, its foot on the ground of the room under it],
 ## world units. Along the deck from BESIDE_IN inside the cell's `side` (the bank) toward its middle, as far as its rise at
-## BESIDE_GRADE asks (half a cell at most), a flight's half width past the deck's edge (RoomWays.DECK_WIDTH).
+## BESIDE_GRADE asks (half a cell at most), a flight's half width past the deck's edge (WayShape.DECK_WIDTH).
 static func beside_ends(layout: MapLayout, deck: String, under: String, side: int) -> Array:
 	var ground: GroundHeight = layout.ground
 	var middle: Vector2 = layout.rect_of(deck).get_center()
 	var centre := Vector3(middle.x * Grid.SIZE, 0.0, -middle.y * Grid.SIZE)
 	var along := Vector3(Grid.OFFSETS[side].x, 0.0, -Grid.OFFSETS[side].y)
 	var across := Vector3(-along.z, 0.0, along.x)
-	var out: float = RoomWays.DECK_WIDTH * 0.5 + WIDTH * 0.5
+	var out: float = WayShape.DECK_WIDTH * 0.5 + WIDTH * 0.5
 	var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN) + across * out
 	head.y = ground.stand_height(deck)
 	var low: float = ground.at(head.x, head.z) if ground.land_holds(under) else ground.stand_height(under)
@@ -393,7 +393,7 @@ static func deck_ladder(layout: MapLayout, deck: String, under: String, side: in
 		var out := Vector3(-along.z, 0.0, along.x) * sign
 		var t: float = 0.0
 		while t <= Grid.SIZE * 0.5 - BESIDE_IN:
-			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (RoomWays.DECK_WIDTH * 0.5 + LADDER_OUT)
+			var head: Vector3 = centre + along * (Grid.SIZE * 0.5 - BESIDE_IN - t) + out * (WayShape.DECK_WIDTH * 0.5 + LADDER_OUT)
 			head.y = top
 			var low: float = -INF
 			for p: Vector3 in [head + along * LADDER_HALF, head - along * LADDER_HALF, head + out * LADDER_FOOT_OUT,

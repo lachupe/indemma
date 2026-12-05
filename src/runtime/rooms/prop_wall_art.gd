@@ -202,7 +202,7 @@ const WINDOWED_KITS: Array[String] = ["elven_house"]
 ## (across from a side with a way through), a closed side, the middle of a side, fewest things against the wall in front
 ## of it. The slot stands on the wall's face (`fresco` its width). Empty where no side has a kit wall to take it.
 static func fresco_slot(room: MapRoomView, sides: Array[Dictionary], taken: Array[Vector3], toward: String) -> Dictionary:
-	var named: int = MapPresentation.SIDES.find(toward) if not toward.is_empty() else -1
+	var named: int = BakedRooms.SIDES.find(toward) if not toward.is_empty() else -1
 	var tries: Array[Array] = [[FRESCO_SIZE.x, false, true], [FRESCO_NARROW, false, true], [FRESCO_SIZE.x, false, false],
 		[FRESCO_NARROW, false, false], [FRESCO_SIZE.x, true, true], [FRESCO_NARROW, true, false]]
 	for attempt: Array in tries:
@@ -551,7 +551,7 @@ static func art_sides(room: MapRoomView, sides: Array[Dictionary], taken: Array[
 	for side: int in range(4):
 		if side >= sides.size() or sides[side]["kind"] == "none" or PropSlots.way_through(room, side) or art_runs(room, side).is_empty():
 			continue
-		if "all" in named or MapPresentation.SIDES[side] in named:
+		if "all" in named or BakedRooms.SIDES[side] in named:
 			result.append(side)
 	# Where no side the words name has a wall to carry it (a side the map draws open), the art takes the best wall there
 	# is rather than none.

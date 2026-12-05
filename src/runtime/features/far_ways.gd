@@ -45,7 +45,7 @@ const OVER_DOOR: float = 2.6
 ## The doorway a climbing passage leaves by, as the mouse finds it: across the side, into the room, and up.
 const DOORWAY := Vector3(2.7, 2.6, 1.6)
 ## A passage's flight: its steps, how wide it is, where it starts and ends in from the side (the wall's own depth is
-## up to RoomWays.WALL_KIT), how high it rises to the doorway, and its stone, lit and in the dark of a way down.
+## up to WayShape.WALL_KIT), how high it rises to the doorway, and its stone, lit and in the dark of a way down.
 const PASSAGE_STEPS: int = 6
 const PASSAGE_WIDTH: float = 2.2
 const PASSAGE_FROM: float = 3.6
@@ -201,7 +201,7 @@ static func arrival(catalogue: MapCatalogue, from: String, direction: String, to
 ## the side of `to` that leads back (MAPEDIT.924: 4732's way down comes out in 17756 by its north side, whose way up leads to
 ## 4733, so the body climbed out of the wrong way, at the far side of the room).
 static func way_back(catalogue: MapCatalogue, from: String, way: String, to: String) -> String:
-	var back: String = MapPresentation.opposite(way)
+	var back: String = BakedRooms.opposite(way)
 	if not way in ["up", "down"] or catalogue == null or not catalogue.rooms.has(to) or from in catalogue.targets(to, back):
 		return back
 	for side: String in Grid.SIDES:
@@ -299,13 +299,13 @@ func target(window: MapWindow, id: String, direction: String, to: String, text: 
 			return null
 		var rect: Rect2 = RoomLayout.stairwell_rect(direction, anchor)
 		var floor_y: float = RoomLayout.point(anchor).y
-		var reach: float = RoomWays.reach_of(anchor, direction) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
+		var reach: float = WayShape.reach_of(anchor, direction) if anchor.has("border") or anchor.has("reach") else Grid.LEVEL_HEIGHT
 		var bottom: float = floor_y if direction == "up" else floor_y - reach
 		var top: float = floor_y + reach if direction == "up" else floor_y + 1.0
 		extent = AABB(Vector3(rect.position.x, bottom, rect.position.y), Vector3(rect.size.x, top - bottom, rect.size.y))
 		var mouth: Vector3 = RoomLayout.point(anchor)
 		if anchor.has("way"):
-			mouth = RoomWays.in_room(direction, anchor, RoomWays.mouth(anchor))
+			mouth = WayShape.in_room(direction, anchor, WayShape.mouth(anchor))
 		label_at = mouth + Vector3.UP * OVER_WAY
 	node.set_meta("extent", extent)
 	node.set_meta("tooltip", text)

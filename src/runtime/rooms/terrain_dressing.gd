@@ -431,7 +431,7 @@ const LEAN_LEAST: float = 0.6
 ## Which of a room's sides (west, north, east, south) a way leaves by.
 static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
 	var out: Array = []
-	for name: String in MapPresentation.SIDES:
+	for name: String in BakedRooms.SIDES:
 		out.append(catalogue != null and BakedRooms.shown(catalogue, id, name))
 	# A way up or down over the ground to a room beside (GroundWays) leaves by the side toward it, as a level exit does: its gap is
 	# kept (review 2026-10-18 E17, 8739 Broad Ridge's wall at its way down).

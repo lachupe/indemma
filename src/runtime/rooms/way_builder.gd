@@ -20,7 +20,7 @@ static func build(view: MapRoomView, well: Node3D, stairs: Node3D, direction: St
 		return RoomLayout.exit_pivot(direction) + Vector3.UP * 0.35
 	if anchor.has("ground_way"):
 		return build_ground(view, well, direction, anchor)
-	if anchor.has("way") and RoomWays.arrow_only(anchor):
+	if anchor.has("way") and WayShape.arrow_only(anchor):
 		# The upper room of a facing pair, or either end of a flat one (RoomWays.place_facing_arrow()): the lower room's
 		# one flight is the way, and here stands only its arrow, at the side or corner facing it.
 		return RoomLayout.exit_pivot(direction) + Vector3.UP * 0.35
@@ -68,7 +68,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 	way.position = RoomLayout.exit_pivot(direction)
 	stairs.add_child(way)
 	RoomWaysBuilder.build(view, way, direction, anchor)
-	var arrow: Vector3 = way.position + RoomWays.mouth(anchor) + Vector3.UP * 0.35
+	var arrow: Vector3 = way.position + WayShape.mouth(anchor) + Vector3.UP * 0.35
 	# A way down that the land the room stands on covers (a surfaced room: the land draws its ground) is seen through a hole the land
 	# cuts at its opening (LandHoles, ADR 0247): the real well, its lining and its way, never a painting on the land.
 	var far_down: String = RoomWays.far_end(catalogue, view.id, "down") if direction == "down" else ""
@@ -87,10 +87,10 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 			if walk is Node3D:
 				carry = (walk as Node3D).transform * carry
 			walk = walk.get_parent()
-		# At the way's opening, where its door lies over it (RoomExits.build_vertical_door(), RoomWays.opening()): one mouth, the
+		# At the way's opening, where its door lies over it (RoomExits.build_vertical_door(), WayShape.opening()): one mouth, the
 		# door on it, never a ring of stones beside the door's lid (review 2026-10-18 round 5, 104685 Cleared Forest's stump).
 		var ground: Node3D = RoomGroundFrame.ground_node(view)
-		var at: Vector3 = ground.transform.affine_inverse() * (carry * (way.position + RoomWays.opening(anchor)))
+		var at: Vector3 = ground.transform.affine_inverse() * (carry * (way.position + WayShape.opening(anchor)))
 		at.y = GroundHeight.in_room(view, at)
 		# The label stands over the mouth, not under the land.
 		arrow = carry.affine_inverse() * (ground.transform * (at + Vector3.UP * 0.9))

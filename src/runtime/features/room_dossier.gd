@@ -516,7 +516,7 @@ static func height(sources: Sources, id: String) -> Dictionary:
 		add(found, "Bridge", "deck over water at %.2f" % layout.deck_water(id), "MapLayout")
 	for climb: Dictionary in RoomFacts.climbs_of(layout, id):
 		add(found, "Climb", "%s to %s, rise %.2f, side %s (%s)" % [str(climb["kind"]), str(climb["to"]), float(climb["rise"]),
-			MapPresentation.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
+			BakedRooms.SIDES[clampi(int(climb["side"]), 0, 3)], str(climb["lay"])], "RoomFacts.climb_of",
 			("%s: %s" % [str(climb["by"]), str(climb["why"])]).strip_edges())
 	if sources.overlay != null and sources.overlay.room_entry(id).has("elevation"):
 		add(found, "Hand override", str(sources.overlay.room_entry(id)["elevation"]), "hand",
@@ -630,9 +630,9 @@ static func look(sources: Sources, id: String) -> Dictionary:
 	var edges: PackedStringArray = []
 	for side: int in range(4):
 		if MapPresentation.sea_cliff(catalogue, overlay, id, side):
-			edges.append(MapPresentation.SIDES[side] + " cliff")
+			edges.append(BakedRooms.SIDES[side] + " cliff")
 		elif MapPresentation.sea_edge(catalogue, overlay, id, side):
-			edges.append(MapPresentation.SIDES[side] + " sea")
+			edges.append(BakedRooms.SIDES[side] + " sea")
 	add(found, "Sea sides", ", ".join(edges), "hand sea list")
 	add(found, "Indoor", BakedRooms.indoor(catalogue, id), "MapPresentation.is_indoor")
 	var view: MapRoomView = sources.window.view_of(id) if sources.window != null else null
@@ -640,7 +640,7 @@ static func look(sources: Sources, id: String) -> Dictionary:
 		var caves: PackedStringArray = []
 		for side: int in range(mini(4, view.cave_sides.size())):
 			if not view.cave_sides[side].is_empty():
-				caves.append("%s %s" % [MapPresentation.SIDES[side], view.cave_sides[side]])
+				caves.append("%s %s" % [BakedRooms.SIDES[side], view.cave_sides[side]])
 		add(found, "Cave sides", ", ".join(caves), "built view")
 		if view.bridge:
 			add(found, "Bridge", "deck" if layout_of(sources).is_deck(id) else "bridge", "built view")
@@ -700,12 +700,12 @@ static func ways(sources: Sources, id: String) -> Dictionary:
 				var door: Dictionary = BakedEdges.door_on(catalogue, id, side)
 				var look: String = "%s %s" % [str(door.get("leaf", "unbaked")), str(door.get("material", ""))] if door.has("leaf") else "unbaked (no record: a plain plank)"
 				var by: Variant = door.get("by", {})
-				add(found, "Door " + MapPresentation.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
+				add(found, "Door " + BakedRooms.SIDES[side], look.strip_edges(), "BakedEdges.door_on",
 					"the bake's record of the name \"%s\": %s" % [str(door.get("named", "")), str(by)] if not door.is_empty() else "")
 				# A door of growth: how it is drawn (GrowthDoorway, FIX.247), as the bake wrote it.
 				if door.has("growth") and not (door["growth"] as Dictionary).is_empty():
 					var growth: Dictionary = door["growth"]
-					add(found, "Door %s growth" % MapPresentation.SIDES[side], "%s%s%s" % [growth.get("style", ""),
+					add(found, "Door %s growth" % BakedRooms.SIDES[side], "%s%s%s" % [growth.get("style", ""),
 						"" if float(growth.get("tall", 1.0)) == 1.0 else ", %s" % ("tall" if float(growth.get("tall", 1.0)) > 1.0 else "thin"),
 						", thorny" if bool(growth.get("thorny", false)) else ""], "from the bake", str(growth.get("evidence", "")))
 	return found

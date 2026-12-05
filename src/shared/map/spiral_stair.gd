@@ -38,7 +38,7 @@ const NEWEL: float = 0.7
 const REACH: float = 16.0
 const HALF: float = 8.0
 const WALK: float = 8.0
-## The floor a way up or down takes on its step (RoomWays.size_of()): a little, so that what reads its mouth stays on the step.
+## The floor a way up or down takes on its step (WayShape.size_of()): a little, so that what reads its mouth stays on the step.
 const SPIRAL_SIZE := Vector2(1.0, 1.0)
 
 ## Whether the room's words and exits make it a stretch of a spiral stair (the rule, whatever APPLIED_NAMES says).

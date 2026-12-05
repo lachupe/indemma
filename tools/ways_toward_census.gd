@@ -60,14 +60,14 @@ func run() -> void:
 			if str(anchor.get("placed_by", "")) == "ground" or anchor.has("ground_way"):
 				counts["ground"] += 1
 				continue
-			if RoomWays.arrow_only(anchor):
+			if WayShape.arrow_only(anchor):
 				continue
 			counts["room"] += 1
 			if str(anchor.get("placed_by", "")) == "hand":
 				counts["hand"] += 1
-			var size: Vector2 = RoomWays.size_of(anchor)
-			var foot: Vector3 = RoomWays.in_room(d, anchor, RoomWays.mouth(anchor))
-			var head: Vector3 = RoomWays.in_room(d, anchor, Vector3(0.0, 0.0, size.y * 0.5))
+			var size: Vector2 = WayShape.size_of(anchor)
+			var foot: Vector3 = WayShape.in_room(d, anchor, WayShape.mouth(anchor))
+			var head: Vector3 = WayShape.in_room(d, anchor, Vector3(0.0, 0.0, size.y * 0.5))
 			var run_dir := Vector2(head.x - foot.x, -(head.z - foot.z))
 			var toward: Vector2 = (lay.rect_of(far).get_center() - lay.rect_of(id).get_center())
 			var label: String = "%s %s->%s by %s" % [id, d, far, anchor.get("placed_by", "")]

@@ -154,7 +154,7 @@ class PathRow:
 static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[PathRow]:
 	var rows: Array[PathRow] = []
 	var seen: Dictionary[PathRecord, bool] = {}
-	var width: float = float(RoomWays.TRAIL["width"])
+	var width: float = float(WayShape.TRAIL["width"])
 	for key: String in layout.paths:
 		var record: PathRecord = layout.paths[key]
 		if seen.has(record):
@@ -195,7 +195,7 @@ const PATH_CORNER_CLEAR: float = MapPresentation.PATH_CORNER_CLEAR
 ## cell the course crosses it from or into: in units, OFFSET_STEP to a unit about OFFSET_ZERO, x east on a north or
 ## south side and y south on a west or east one, as the floor's road_offsets (MapTerrain.road_leaves()). Worked out
 ## as the floors' MapPresentation.path_offset() works out a room's arm for a room of one cell standing on that cell --
-## along the side from the cell's middle, a road `width` wide (RoomWays.TRAIL's) kept width / 2 +
+## along the side from the cell's middle, a road `width` wide (WayShape.TRAIL's) kept width / 2 +
 ## PATH_CORNER_CLEAR clear of the corners --, which is the walker's Walker.cell_offset() (P4) too: for a side of the
 ## cell itself the crossing's offset from the cell's middle is the offset as it is. So the floors' path arms (P2), the
 ## walk (P4) and the land's path cross at one point. (The walker is of the app layer, which this one may not call.)
