@@ -161,12 +161,18 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, m
 	file.close()
 	return true
 
-## What a room's records read of the layout beyond its own room and exits (FEAT.517 C): its rectangle, storey, frame, group and scale, the
-## rooms drawn beside each side, its ledge and its border way up (MapElevation.eased_between(): heights.json's story and the land the map is
-## laid on reach the records through these), as a hash. The step wakes a room whose view moved, whatever moved it.
+## What a room's records read of the layout and of the last bake's land beyond its own room and exits (FEAT.517 C), as a hash: its
+## rectangle, storey (heights.json's story), frame, group and scale, the rooms drawn beside each side, its ledge and its border way up
+## (MapElevation.eased_between()), whether the land holds it (GroundHeight.land_holds(): a face's closure `path`) and its river banks
+## (WorldSurface.banks, surface.json: MapPresentation.river_bank(), a face's closure `bank`, `open_by` and `kind`). The step wakes a room
+## whose view moved, whatever moved it: a release that changes the land wakes exactly the rooms whose land facts moved.
 static func view_of(layout: MapLayout, id: String) -> String:
 	var beside: Array = []
 	for side: int in range(EdgeWays.SIDE_DIRS.size()):
 		beside.append(layout.beside(id, side))
+	var holds: bool = layout.ground != null and layout.ground.land_holds(id)
+	var banks: Variant = null
+	if layout.ground != null and layout.ground.surface != null:
+		banks = layout.ground.surface.banks.get(id)
 	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside,
-		LayoutLand.has_ledge(layout, id), LayoutLand.border_way(layout, id, "up")]).md5_text()
+		LayoutLand.has_ledge(layout, id), LayoutLand.border_way(layout, id, "up"), holds, banks]).md5_text()
