@@ -200,7 +200,7 @@ func places(id: String) -> Dictionary:
 	for direction: String in ["up", "down"]:
 		if catalogue.rooms.has(id) and BakedRooms.shown(catalogue, id, direction):
 			ways.append(direction)
-	return RoomLayout.resolve(catalogue, overlay, id, ways)
+	return RoomAnchors.resolve(catalogue, overlay, id, ways)
 
 func view_of(id: String) -> MapRoomView:
 	return views.get(id)

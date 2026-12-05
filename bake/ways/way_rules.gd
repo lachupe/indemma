@@ -220,7 +220,7 @@ static func placed_own(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 		anchor["way_said"] = way["said"]
 		anchor["placed_by"] = by
 		if hand.has("exit:" + direction):
-			anchor = RoomLayout.by_hand("exit:" + direction, anchor, hand["exit:" + direction])
+			anchor = RoomSpots.by_hand("exit:" + direction, anchor, hand["exit:" + direction])
 			anchor["placed_by"] = "hand"
 		result[direction] = anchor
 	var shell_pair: bool = result.has("up") and result.has("down") and (shelled(result["up"]) or shelled(result["down"]))
@@ -1103,3 +1103,14 @@ static func nearest_opening(plate: Dictionary, outline: Rect2, spot: Vector2, ro
 				return p
 		ring += HOLE_STEP
 	return null
+
+static var _rules: bool = false
+
+static func use_rules(on: bool = true) -> void:
+	_rules = on
+
+static func rules_on() -> bool:
+	return _rules
+
+static func records_apply(catalogue: Object) -> bool:
+	return not _rules and catalogue != null and catalogue.has_meta(WayRecords.LAID_MAP) and WayRecords.ours(catalogue)

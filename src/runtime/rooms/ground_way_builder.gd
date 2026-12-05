@@ -61,7 +61,7 @@ static func looks(catalogue: MapCatalogue, overlay: MapOverlay, cache: Dictionar
 	var ids: Array = catalogue.rooms.keys()
 	ids.sort()
 	for id: String in ids:
-		var placed: Dictionary = RoomLayout.placed_ways(catalogue, overlay, id, [], cache)
+		var placed: Dictionary = RoomAnchors.placed_ways(catalogue, id)
 		for direction: String in ["up", "down"]:
 			var anchor: Dictionary = placed.get(direction, {})
 			if not anchor.has("ground_way") or not bool(anchor.get("drawn_here", false)):

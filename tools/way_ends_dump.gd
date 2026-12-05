@@ -17,7 +17,7 @@ func run() -> void:
 	var catalogue: MapCatalogue
 	var overlay: MapOverlay
 	if HeadlessWorld.flag("game"):
-		WayRecords.use_rules(rules)
+		WayRules.use_rules(rules)
 		var app: MapExplorer = load("res://scenes/world.tscn").instantiate()
 		app.auto_load = false
 		app.persist_settings = false

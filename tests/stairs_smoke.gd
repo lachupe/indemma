@@ -31,7 +31,7 @@ func room(id: String, terrain: String, name: String, description: String, positi
 	return entry
 
 func run() -> void:
-	WayRecords.use_rules(true)
+	WayRules.use_rules(true)
 	await word_checks()
 	await geometry_checks()
 	stepped_checks()
@@ -41,7 +41,7 @@ func run() -> void:
 			map_path = argument.trim_prefix("--map=")
 	if not map_path.is_empty():
 		await map_checks(map_path)
-	WayRecords.use_rules(false)
+	WayRules.use_rules(false)
 	if not map_path.is_empty():
 		await figure_checks(map_path)
 	if failed:

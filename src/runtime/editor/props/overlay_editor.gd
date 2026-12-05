@@ -334,7 +334,7 @@ func item_of(room: String, item: String) -> Dictionary:
 func places(room: String) -> Dictionary:
 	if ctx.window().view_of(room) != null:
 		return ctx.window().view_of(room).anchors
-	return RoomLayout.resolve(ctx.catalogue(), ctx.overlay(), room, [])
+	return RoomAnchors.resolve(ctx.catalogue(), ctx.overlay(), room, [])
 
 func holder_for(room: String, item: String) -> Node3D:
 	if item.is_empty() or ctx.window().view_of(room) == null:

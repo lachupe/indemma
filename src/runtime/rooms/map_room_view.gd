@@ -138,7 +138,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	paths.assign(road_data.keys())
 	for direction: String in ["up", "down"]:
 		if BakedRooms.shown(catalogue, id, direction): vertical_exits.append(direction)
-	anchors = RoomLayout.resolve(catalogue, overlay, id, vertical_exits, ways_cache)
+	anchors = RoomAnchors.resolve(catalogue, overlay, id, vertical_exits)
 	for direction: String in vertical_exits.duplicate():
 		if not anchors.has("exit:" + direction):
 			vertical_exits.erase(direction)
@@ -159,7 +159,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	sides_known = RoomFacts.side_facts(catalogue, id)
 	if phases != null: phases.lap(RoomPhases.FACTS)
 	FrameBudget.begin(&"room.ground", id)
-	spiral_share = SpiralStair.share_of(catalogue, id)
+	spiral_share = RoomAnchors.spiral(catalogue, id)
 	if not spiral_share.is_empty():
 		SpiralStairSteps.build(RoomGroundFrame.ground_node(self), spiral_share)
 	else:

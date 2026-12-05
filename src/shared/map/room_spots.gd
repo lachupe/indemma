@@ -220,3 +220,59 @@ static func toward_at(layout: MapLayout, room_id: String, side: int, at: float) 
 	if is_zero_approx(along):
 		return Vector3.ZERO
 	return Vector3(0.0, 0.0, -along) if side % 2 == 0 else Vector3(along, 0.0, 0.0)
+
+const SET_BY_HAND: Array[String] = ["loot"]
+
+const QUADRANT: float = 4.7
+
+const CORNER: float = 6.3
+
+const SLOTS: Dictionary = {
+	"quadrant:nw": [-QUADRANT, QUADRANT], "quadrant:ne": [QUADRANT, QUADRANT],
+	"quadrant:sw": [-QUADRANT, -QUADRANT], "quadrant:se": [QUADRANT, -QUADRANT],
+	"corner:nw": [-CORNER, CORNER], "corner:ne": [CORNER, CORNER],
+	"corner:sw": [-CORNER, -CORNER], "corner:se": [CORNER, -CORNER],
+	"center": [0.0, 0.0],
+}
+
+static func by_hand(key: String, anchor: Dictionary, hand: Dictionary) -> Dictionary:
+	var result: Dictionary = anchor.duplicate(true)
+	result.merge(hand, true)
+	result["by_hand"] = true
+	if key == "exit:down":
+		result["facing"] = fposmod(snappedf(float(result.get("facing", 180.0)), 90.0), 360.0)
+	return result
+
+static func assemble(catalogue: MapCatalogue, overlay: MapOverlay, id: String, vertical_exits: Array[String], ways: Dictionary,
+		layout: MapLayout, spiral: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for direction: String in vertical_exits:
+		if not WayShape.EXITS.has(direction) or not ways.has(direction):
+			continue
+		result["exit:" + direction] = (ways[direction] as Dictionary).duplicate(true)
+	var plate: Dictionary = {}
+	var on: MapLayout = layout if layout != null else catalogue.layout
+	if on != null and on.ground != null and on.ground.owns_any() and on.ground.land_holds(id):
+		plate = PlateRim.plate_of(on, id)
+	var kept: Array[Rect2] = ways_kept(result, vertical_exits)
+	for spot: String in SPOTS:
+		if spot in SET_BY_HAND:
+			continue
+		var stand: Vector2 = Vector2.ZERO if plate.is_empty() else PlateRim.clip_slot(plate, Vector2.ZERO)
+		stand = clear_of_ways(stand, plate, kept)
+		result["spot:" + spot] = {"at": [stand.x, stand.y], "facing": 0.0}
+	for slot: String in SLOTS:
+		var spot: Array = (SLOTS[slot] as Array).duplicate()
+		if not plate.is_empty():
+			var clipped: Vector2 = PlateRim.clip_slot(plate, Vector2(float(spot[0]), float(spot[1])))
+			spot = [clipped.x, clipped.y]
+		result["slot:" + slot] = {"at": spot, "facing": 0.0}
+	var placed: Dictionary = overlay.room_places(catalogue, id)
+	for key: String in placed:
+		if not is_place(key):
+			continue
+		if key.begins_with("exit:"):
+			continue
+		result[key] = by_hand(key, result.get(key, {"at": [0.0, 0.0], "facing": 0.0}), placed[key])
+	SpiralShape.lay_spots(spiral, result)
+	return result

@@ -9,6 +9,9 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/way_records.gd": "format: ways.json.gz (the baked up/down way ends and side rows), its reader and writer",
+    "src/shared/map/front_stairs_read.gd": "reader: front_stairs.json, the baked ways of front rooms",
+    "src/shared/map/spiral_shape.gd": "maths: a spiral stair's share of a room per storey and the points on its steps",
     "src/shared/map/sea_read.gd": "reader: the baked sea level per frame storey (layout.json sea_levels) and the drop to water across a side",
     "src/shared/map/water_read.gd": "reader and maths: the baked water flow per room (layout meta water_flow) and its corner vectors",
     "src/shared/map/doorway_openings.gd": "format: the measured doorway openings of data/doorway_openings.json and a look's gate model",

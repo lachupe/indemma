@@ -19,10 +19,10 @@ func room(id: String, terrain: String, name: String, description: String, positi
 	return entry
 
 func run() -> void:
-	WayRecords.use_rules(true)
+	WayRules.use_rules(true)
 	synthetic_checks()
 	well_checks()
-	WayRecords.use_rules(false)
+	WayRules.use_rules(false)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):

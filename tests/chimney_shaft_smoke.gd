@@ -170,12 +170,12 @@ func check_stair() -> void:
 	if view == null:
 		return
 	var stair: Array[Node] = view.find_children("SpiralStair", "Node3D", true, false)
-	check(stair.size() == 1 and int(stair[0].get_meta("steps", 0)) == SpiralStair.STEPS, "38930: its steps are built once: %d" % stair.size())
+	check(stair.size() == 1 and int(stair[0].get_meta("steps", 0)) == SpiralShape.STEPS, "38930: its steps are built once: %d" % stair.size())
 	check(view.find_children("Ascent", "Node3D", true, false).is_empty() and view.find_children("Descent", "Node3D", true, false).is_empty(),
 		"38930: no piece stands for its ways up and down: the steps are the way")
 	check(view.boundary_styles.all(func(style: String) -> bool: return style == "none"), "38930: no walls of its own: %s" % [view.boundary_styles])
 	var spot: Vector3 = WayShape.point(view.anchors.get("spot:player", {}))
-	check(absf(spot.x) < SpiralStair.HALF and absf(spot.z) < SpiralStair.HALF and absf(spot.y) <= SpiralStair.RISE * 0.5,
+	check(absf(spot.x) < SpiralShape.HALF and absf(spot.z) < SpiralShape.HALF and absf(spot.y) <= SpiralShape.RISE * 0.5,
 		"38930: the body stands on the steps in its cell, half way up its quarter: %s" % spot)
 	check(stair.size() == 1 and (stair[0] as Node).has_node("Corner") and (stair[0] as Node).has_node("Newel"),
 		"38930: the corner past the steps' arc is rock and the newel stands in its corner: no dead space")
@@ -183,8 +183,8 @@ func check_stair() -> void:
 	check(arrows.size() == 2, "38930: the usual way arrows, one for the way up and one for the way down: %d" % arrows.size())
 	var down: Vector3 = WayShape.point(view.anchors.get("exit:down", {}))
 	var up: Vector3 = WayShape.point(view.anchors.get("exit:up", {}))
-	check(up.y > down.y and up.y - down.y <= SpiralStair.RISE and absf(down.x) < SpiralStair.HALF - 0.5 and absf(down.z) < SpiralStair.HALF - 0.5
-		and absf(up.x) < SpiralStair.HALF - 0.5 and absf(up.z) < SpiralStair.HALF - 0.5, "38930: its way down at its foot, its way up at its head, a small rise: %s %s" % [down, up])
+	check(up.y > down.y and up.y - down.y <= SpiralShape.RISE and absf(down.x) < SpiralShape.HALF - 0.5 and absf(down.z) < SpiralShape.HALF - 0.5
+		and absf(up.x) < SpiralShape.HALF - 0.5 and absf(up.z) < SpiralShape.HALF - 0.5, "38930: its way down at its foot, its way up at its head, a small rise: %s %s" % [down, up])
 	check(not app.window.chimney_shaft.visible, "38930: inside the stair's shaft the Chimney is not drawn")
 
 func check_readings() -> void:

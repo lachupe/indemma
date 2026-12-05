@@ -21,11 +21,11 @@ func made_up_checks() -> void:
 	record["room_name"] = "Room 1"
 	record["far"] = "2"
 	record["keep_spot"] = true
-	map.set_meta(FrontStairs.HELD, {"1": {"up": record}, "2": {"down": record.merged({"room_name": "Another room"}, true)}})
-	check(not FrontStairs.holds(map, "1"), "A catalogue not laid out as the game lays it reads no front stairs")
+	map.set_meta(FrontStairsRead.HELD, {"1": {"up": record}, "2": {"down": record.merged({"room_name": "Another room"}, true)}})
+	check(not FrontStairsRead.holds(map, "1"), "A catalogue not laid out as the game lays it reads no front stairs")
 	map.set_meta(WayRecords.LAID_MAP, true)
-	check(FrontStairs.holds(map, "1"), "A room of the file is held")
-	check(not FrontStairs.holds(map, "2"), "A room whose name is not the file's is not")
+	check(FrontStairsRead.holds(map, "1"), "A room of the file is held")
+	check(not FrontStairsRead.holds(map, "2"), "A room whose name is not the file's is not")
 	var placed: Dictionary = RoomLayout.placed_ways(map, overlay, "1")
 	check((placed.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and str((placed["up"] as Dictionary).get("way", "")) == "ladder",
 		"placed_ways() answers a held room from the file: %s" % [placed])
@@ -33,9 +33,9 @@ func made_up_checks() -> void:
 	check((places.get("exit:up", {}) as Dictionary).get("at", []) == [1.5, -2.25], "The room's place for its way up is the file's")
 
 func map_checks(map_path: String) -> void:
-	var held: Variant = JsonFile.read_if_exists(BakeFolder.named(FrontStairs.NAME))
+	var held: Variant = JsonFile.read_if_exists(BakeFolder.named(FrontStairsRead.NAME))
 	if not held is Dictionary:
-		print("  %s holds no %s: no seat to check" % [BakeFolder.folder(), FrontStairs.NAME])
+		print("  %s holds no %s: no seat to check" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		return
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
@@ -62,4 +62,4 @@ func map_checks(map_path: String) -> void:
 		check((ways.get("outside", {}) as Dictionary).get("at", []) == wanted["at"],
 			"%s's seat stands at %s's way %s as the file says: %s vs %s" % [space, room, way, (ways.get("outside", {}) as Dictionary).get("at", []), wanted["at"]])
 		seats += 1
-	print("  %d seats read from %s (%d rooms)" % [seats, BakeFolder.named(FrontStairs.NAME), rooms.size()])
+	print("  %d seats read from %s (%d rooms)" % [seats, BakeFolder.named(FrontStairsRead.NAME), rooms.size()])

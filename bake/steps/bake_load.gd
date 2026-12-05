@@ -39,9 +39,9 @@ static func argument(name: String) -> String:
 ## the caller keeps the result while it reads the layout (it holds the WorldSurface the land's sampler reads). `edited_overlay`: a
 ## user's overlay file laid over the shipped layers (the door re-bake of a hand edit, FEAT.207 step 3); never the full bake's.
 ## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
-## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRecords.use_rules()).
+## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
 static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false) -> LayoutPipeline.LayoutResult:
-	WayRecords.use_rules(rules or not WayRecords.present())
+	WayRules.use_rules(rules or not WayRecords.present())
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story

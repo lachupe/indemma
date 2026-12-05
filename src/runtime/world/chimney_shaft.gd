@@ -93,7 +93,7 @@ func follow(window: MapWindow) -> void:
 	var storey: int = layout.storey_of(window.current)
 	var found: Array[Dictionary] = ChimneyLevels.on_storey(catalogue, window.active_frame, storey)
 	# From inside the Endless Stair's shaft (a share of a spiral stair, SpiralStair) the Chimney is behind the rock.
-	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or SpiralStair.applies(catalogue, window.current):
+	if found.is_empty() or layout.frame_of(window.current) != window.active_frame or BakedRooms.flag(catalogue, window.current, "spiral"):
 		visible = false
 		return
 	var key: String = "%s|%d|%s|%d" % [window.active_frame, storey, window.origin, layout.version]

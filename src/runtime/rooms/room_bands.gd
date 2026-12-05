@@ -540,7 +540,7 @@ static func band_foreign(view: MapRoomView, side: int, other: String, rects: Arr
 		if BakedRooms.shown(view.room_build.catalogue, other, direction):
 			ways.append(direction)
 	if not ways.is_empty():
-		var theirs: Dictionary = RoomLayout.resolve(view.room_build.catalogue, view.room_build.overlay, other, ways)
+		var theirs: Dictionary = RoomAnchors.resolve(view.room_build.catalogue, view.room_build.overlay, other, ways)
 		for direction: String in ways:
 			var anchor: Dictionary = theirs.get("exit:" + direction, {})
 			if anchor.is_empty():

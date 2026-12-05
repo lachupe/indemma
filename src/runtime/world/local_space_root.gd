@@ -84,7 +84,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 	var way: String = vertical_of(entry)
 	if not way.is_empty():
 		display = "portal"
-		var place: Dictionary = RoomLayout.resolve(map, visuals, outside_room(), [way]).get("exit:" + way, {})
+		var place: Dictionary = RoomAnchors.resolve(map, visuals, outside_room(), [way]).get("exit:" + way, {})
 		var room: Transform3D = RectIndex.room_transform(map.layout, outside_room(), outer, origin)
 		var unsized: Basis = RectIndex.size_basis(map.layout, outside_room()).inverse()
 		transform = Transform3D(room.basis * unsized * Basis(Vector3.UP, WayShape.exit_turn(way, place)),

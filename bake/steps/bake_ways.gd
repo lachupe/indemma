@@ -36,8 +36,8 @@ func run() -> void:
 	if ledges.is_empty() and not give_shell():
 		quit(1)
 		return
-	if not FileAccess.file_exists(BakeFolder.named(FrontStairs.NAME)):
-		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairs.NAME])
+	if not FileAccess.file_exists(BakeFolder.named(FrontStairsRead.NAME)):
+		push_error("bake_ways: %s has no %s (the edge step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		quit(1)
 		return
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, not ledges.is_empty(), "", true)
@@ -160,7 +160,7 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, counts: Dictio
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(str(a)) < int(str(b)))
 	for key: Variant in ids:
 		var id: String = str(key)
-		var front: Dictionary = FrontStairs.records_of(catalogue, id)
+		var front: Dictionary = FrontStairsRead.records_of(catalogue, id)
 		if not front.is_empty():
 			result[id] = front.duplicate(true)
 			for direction: String in front:

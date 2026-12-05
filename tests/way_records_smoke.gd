@@ -27,9 +27,9 @@ func run() -> void:
 	check(seated["at"] == [2.0, -1.0, 0.4], "The record's own spot wins over the anchor's: %s" % [seated["at"]])
 	moved["shell_cut"] = true
 	check(RoomSpots.baked(WayRecords.decode(moved)) and not RoomSpots.baked(back), "The cave shell's cut is read off the record")
-	check(not WayRecords.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
+	check(not WayRules.rules_on(), "The game reads the records: the rules' mode is a bake step's alone")
 	var made_up := MapCatalogue.new()
-	check(not WayRecords.applies(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
+	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
 	made_up.set_meta(WayRecords.LAID_MAP, true)
-	check(not WayRecords.applies(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
+	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
 	end_test(1 if failed else 0)

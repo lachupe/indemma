@@ -7,8 +7,6 @@ const SCHEMA: int = 1
 
 const PLAIN: Array[String] = ["at", "facing", "size", "way", "placed_by"]
 
-static var _rules: bool = false
-
 const LAID_MAP: StringName = &"way_records_map"
 const LAID_METAS: Array[StringName] = [LAID_MAP]
 const OURS: StringName = &"way_records_ours"
@@ -16,9 +14,6 @@ const OURS: StringName = &"way_records_ours"
 static func mark_laid(catalogue: Object) -> void:
 	for meta: StringName in LAID_METAS:
 		catalogue.set_meta(meta, true)
-
-static func applies(catalogue: Object) -> bool:
-	return not _rules and catalogue != null and catalogue.has_meta(LAID_MAP) and ours(catalogue)
 
 static func ours(catalogue: Object) -> bool:
 	if catalogue.has_meta(OURS):
@@ -38,12 +33,6 @@ static func ours(catalogue: Object) -> bool:
 	catalogue.set_meta(OURS, result)
 	return result
 
-static func use_rules(on: bool = true) -> void:
-	_rules = on
-
-static func rules_on() -> bool:
-	return _rules
-
 static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = []) -> Dictionary:
 	var file: WayRecords = of(catalogue)
 	var own: Dictionary = file.rooms.get(id, {})
@@ -59,7 +48,7 @@ static func ends(catalogue: MapCatalogue, id: String, asked: Array[String] = [])
 	for direction: String in ["down", "up"]:
 		if not own.has(direction):
 			continue
-		if MapPresentation.visible_exit(exits.get(direction, {})) or direction in asked:
+		if ExitRule.exit_of(exits.get(direction, {})) or direction in asked:
 			result[direction] = file.anchor_of(id, direction)
 	return result
 
