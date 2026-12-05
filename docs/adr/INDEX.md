@@ -258,6 +258,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0031 — Mobile on integrated GPUs, Forward+ on discrete; Compatibility is a fallback, not a target](0031-renderer-by-gpu.md) · accepted · rendering, performance
 - [0258 — Shadow cascades are a graphics setting; the perf tours run 2](0258-shadow-cascades-are-a-graphics-setting.md) · accepted · perf, rendering
 - [0264 — Spell effects are muted and short, grow with the spell's level, and one fx player draws them](0264-spell-effects-are-muted-and-short-grow-with-the-spell-s-level-and-one.md) · accepted · combat, rendering, effects
+- [0268 — A spell's impact is drawn on the one struck at its answer; harm and dispel evil centre there](0268-a-spell-s-impact-is-drawn-on-the-one-struck-at-its-answer-harm-and-dis.md) · accepted · combat, rendering, effects
 - [0069 — A landscape camera and a distance dial, measured from the figure](0069-landscape-camera-and-distance-dial.md) · accepted · camera, scale, dial, rendering
 - [0075 — References come from Tolkien's text, the Jackson films, fan art and games; never Rings of Power](0075-tolkien-sources-not-rings-of-power.md) · accepted · art, references
 - [0089 — Great halls and caverns get bigger rooms first; a scaled play zone is the fallback](0089-bigger-rooms-before-play-scale.md) · accepted · scale, caves, blue-mountains, layout
@@ -308,7 +309,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
 - **client**: 0223
-- **combat**: 0264
+- **combat**: 0264, 0268
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
@@ -323,7 +324,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257
-- **effects**: 0264
+- **effects**: 0264, 0268
 - **elven**: 0174
 - **entrances**: 0038, 0040, 0043, 0046, 0050, 0059, 0082, 0099, 0100, 0101, 0131, 0132, 0147, 0154, 0155, 0158, 0249
 - **exits**: 0014, 0044, 0045, 0052, 0053, 0097, 0098
@@ -378,7 +379,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256
 - **render**: 0242, 0243
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174

@@ -9,6 +9,7 @@ const MODE_SIZE: Dictionary[String, float] = {"full": 1.0, "reduced": 0.7, "off"
 const MODE_DOTS: Dictionary[String, float] = {"full": 1.0, "reduced": 0.5, "off": 0.0}
 const LOW_DOTS: float = 0.3
 const BUDGET: Dictionary[String, int] = {"forward_plus": 12, "mobile": 6, "gl_compatibility": 3}
+const SHELLS: Dictionary[String, int] = {"forward_plus": 6, "mobile": 3, "gl_compatibility": 2}
 const SCALE_AT_ZERO: float = 0.62
 const SCALE_PER_LEVEL: float = 0.048
 
@@ -16,6 +17,7 @@ var mode: String = "full"
 var player: EntityView = null
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var most: int = -1
+var shells: int = -1
 var played: Dictionary[String, int] = {}
 
 var _pool: Array[FxShow] = []
@@ -52,8 +54,48 @@ static func scale_of(level: float) -> float:
 	return clampf(SCALE_AT_ZERO + SCALE_PER_LEVEL * level, 0.6, 1.4)
 
 static func spell_cue(spell: String) -> String:
-	var cue: String = "spell/" + spell
+	var named: String = str((table().get("aliases", {}) as Dictionary).get(spell, spell))
+	var cue: String = "spell/" + named
 	return cue if not effect(cue).is_empty() else ""
+
+static func affect_cue(word: String) -> String:
+	var cue: String = "affect/" + word
+	return cue if not effect(cue).is_empty() else ""
+
+static func undrawn() -> Dictionary:
+	return table().get("undrawn", {})
+
+static func shell_budget() -> int:
+	var method: String = RenderPath.method()
+	if method == "forward_plus" and ShaderWarmup.is_intel(RenderingServer.get_video_adapter_vendor(), RenderingServer.get_video_adapter_name()):
+		return SHELLS["mobile"]
+	return int(SHELLS.get(method, SHELLS["mobile"]))
+
+static func shells_shown(views: Array[EntityView], own: EntityView, aimed: EntityView, most: int) -> Array[EntityView]:
+	var wearing: Array[EntityView] = []
+	for view: EntityView in views:
+		if is_instance_valid(view) and not view.marks.shell_kind().is_empty():
+			wearing.append(view)
+	var centre: Vector3 = own.global_position if own != null and is_instance_valid(own) else Vector3.ZERO
+	wearing.sort_custom(func(a: EntityView, b: EntityView) -> bool:
+		var rank_a: int = 0 if a == own else 1 if a == aimed else 2
+		var rank_b: int = 0 if b == own else 1 if b == aimed else 2
+		if rank_a != rank_b:
+			return rank_a < rank_b
+		return a.global_position.distance_squared_to(centre) < b.global_position.distance_squared_to(centre))
+	return wearing.slice(0, maxi(0, most))
+
+func land(show: FxShow, serial: int, now: float) -> void:
+	if show != null and show.serial == serial:
+		show.land(now)
+
+func slain(view: EntityView, now: float) -> void:
+	if view == null:
+		return
+	for show: FxShow in _pool:
+		if show.live and show.target == view and show.look in FxShow.CARRIERS and now - show.lands_at < float(FxShow.AFTER[show.look]):
+			show.land(now)
+			show.slay()
 
 func set_mode(chosen: String) -> void:
 	if not chosen in MODES or chosen == mode:
@@ -78,6 +120,17 @@ static func budget() -> int:
 
 func most_live() -> int:
 	return most if most > 0 else budget()
+
+func shell_limit() -> int:
+	if mode == "off":
+		return 0
+	return shells if shells >= 0 else shell_budget()
+
+func fit_shells(views: Array[EntityView], aimed: EntityView) -> void:
+	var shown: Array[EntityView] = shells_shown(views, player, aimed, shell_limit())
+	for view: EntityView in views:
+		if is_instance_valid(view):
+			view.marks.set_shell_allowed(view in shown or view.marks.shell_kind().is_empty())
 
 func live_shows() -> Array[FxShow]:
 	var found: Array[FxShow] = []
@@ -117,6 +170,8 @@ func play(cue: String, facts: Dictionary = {}) -> FxShow:
 		show.point = point
 	elif caster != null:
 		show.point = FxShow.chest_of(caster) - caster.global_transform.basis.z.normalized() * 3.0
+	elif target != null:
+		show.point = FxShow.chest_of(target)
 	else:
 		show.point = Vector3.ZERO
 	show.priority = _priority(caster, target)
@@ -161,8 +216,9 @@ func play_every(view: EntityView) -> void:
 		var spec: Dictionary = effect(cue)
 		var facts: Dictionary = {"caster": view, "lands_at": now + 0.25}
 		match str(spec.get("look", "")):
-			"heal": facts = {"target": view}
+			"heal", "aura", "ward", "disc", "dust": facts = {"target": view}
 			"sparks": facts = {"point": FxShow.hands_of(view)}
+			"quake": facts = {"caster": view, "point": view.global_position}
 		var saved: int = most
 		most = maxi(most_live(), cues().size())
 		play(cue, facts)

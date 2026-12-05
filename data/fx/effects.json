@@ -2,6 +2,7 @@
 	"_about": [
 		"What an event looks like (FEAT.520; facts row fx.event_look, ADR 0212): cue -> effect. Read by the fx layer only (FxPlayer); CombatDirector and its helpers map events to cues and call FxPlayer.play() at the moments they compute.",
 		"look: the recipe drawn (FxShow.LOOKS); school: its colour (schools); level: the spell's level in MUME's help (data/combat/combat-help-skills.tsv, column level), which alone gives the effect its scale (FxPlayer.scale_of()): a higher level is larger and brighter, within the muted style.",
+		"aliases: a spell word CombatDirector.SPELLS knows by another name; undrawn: a spell of CombatDirector.SPELLS deliberately given no look, with the reason. spell/earthquake is the debris that falls on one struck indoors (a blow with no caster); area/earthquake the wave on the floor round the caster; self/fell the dust where an earthquake throws the player. The shells of sanctuary, armour and shield while they last are BodyMarks' (shell_kind()); affect/<word> is only the moment one takes hold.",
 		"The user, 2026-12-05: muted, serious; short; noticeable in a fight; harm and fireball grander than chill touch and magic missile. Colours are kept desaturated, one hue per school (indemma-knowledge readings/spell-effects-2026-12-05/visual-design.md 3)."
 	],
 	"schools": {
@@ -12,8 +13,13 @@
 		"holy": "#e8d4a0",
 		"dark": "#6c4f8c",
 		"frost": "#b8dce4",
-		"steel": "#f0d690"
+		"steel": "#f0d690",
+		"earth": "#a08a68",
+		"sanctuary": "#eef0f4",
+		"ward": "#a8c4e4"
 	},
+	"aliases": {"color spray": "colour spray", "dark powers": "harm"},
+	"undrawn": {},
 	"effects": {
 		"cast/gather": {"look": "gather", "school": "neutral", "level": 8},
 		"cast/release": {"look": "release", "school": "neutral", "level": 8},
@@ -24,7 +30,20 @@
 		"spell/lightning bolt": {"look": "bolt", "school": "lightning", "level": 9},
 		"spell/burning hands": {"look": "flame", "school": "fire", "level": 5},
 		"spell/shocking grasp": {"look": "grasp", "school": "lightning", "level": 7},
+		"spell/harm": {"look": "harm", "school": "dark", "level": 15},
+		"spell/dispel evil": {"look": "dispel", "school": "holy", "level": 12},
+		"spell/colour spray": {"look": "spray", "school": "arcane", "level": 11},
+		"spell/chill touch": {"look": "chill", "school": "frost", "level": 3},
+		"spell/smother": {"look": "smother", "school": "dark", "level": 3},
+		"spell/black breath": {"look": "breath", "school": "dark", "level": 12},
+		"spell/call lightning": {"look": "skybolt", "school": "lightning", "level": 12},
+		"spell/earthquake": {"look": "debris", "school": "earth", "level": 8},
+		"area/earthquake": {"look": "quake", "school": "earth", "level": 8},
+		"self/fell": {"look": "dust", "school": "earth", "level": 8},
 		"affect/heal": {"look": "heal", "school": "holy", "level": 8},
+		"affect/sanctuary": {"look": "aura", "school": "sanctuary", "level": 18},
+		"affect/armour": {"look": "ward", "school": "ward", "level": 3},
+		"affect/shield": {"look": "disc", "school": "ward", "level": 13},
 		"blow/clang": {"look": "sparks", "school": "steel", "level": 8}
 	}
 }

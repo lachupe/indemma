@@ -173,6 +173,7 @@ var group: GroupState:
 ## last mark_group(): a figure taken out of the room is looked up here.
 var _own: Dictionary[int, int] = {}
 var _marked_at: float = -1.0
+var _shelled_at: float = -1.0
 ## The group's id -> {"at": seconds, "fought": whether it was in a fight, "name": as lines call it} of those whose
 ## figure has just left the room.
 var _gone: Dictionary[int, Dictionary] = {}
@@ -616,6 +617,9 @@ func process_frame_work(delta: float) -> void:
 	if group != null and now - _marked_at >= MARK_EVERY:
 		CombatGroup.mark_group(self)
 		CombatGroup.clear_ways(self, true)
+	if now - _shelled_at >= MARK_EVERY:
+		_shelled_at = now
+		fx.fit_shells(CombatBlows.room_figures(self), occupants.view_of(targets.selected) if occupants != null and targets.selected >= 0 else null)
 	if _own_dead and now - _own_dead_at > DEATH_HOLD_SECONDS:
 		revive()
 	if not _hurried.is_empty() and (now > _hurry_until or _hurry_stepped):
@@ -631,8 +635,6 @@ func process_frame_work(delta: float) -> void:
 			_hurry_stepped = false
 	for key: Variant in _casts.keys():
 		if now > float(_casts[key][1]):
-			# Read untyped and taken out first: a caster freed meanwhile (walked out, died, drawn again) cannot be
-			# assigned to an EntityView, and the error left the entry in place to fail again every frame.
 			var gone: Variant = _casts[key][0]
 			_casts.erase(key)
 			if is_instance_valid(gone):

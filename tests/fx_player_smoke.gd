@@ -8,6 +8,10 @@ func run() -> void:
 	await level_and_setting_checks()
 	await director_checks_fx()
 	await gather_checks()
+	await kill_checks()
+	await impact_first_checks()
+	await quake_checks()
+	await shell_checks()
 	print("fx player smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -19,9 +23,16 @@ func table_checks() -> void:
 		check(str(spec.get("look", "")) in FxShow.LOOKS, "%s names a look the shows know: %s" % [cue, spec.get("look")])
 		check(schools.has(str(spec.get("school", ""))), "%s names a school with a colour" % cue)
 		check(spec.has("level"), "%s has a level" % cue)
-	for spell: String in ["magic missile", "fireball", "lightning bolt", "burning hands", "shocking grasp"]:
-		check(not FxPlayer.spell_cue(spell).is_empty(), "the attack spell %s has its look" % spell)
-		check(spell in CombatDirector.SPELLS, "and is a spell the blows know: %s" % spell)
+	for spell: String in CombatDirector.SPELLS:
+		check(not FxPlayer.spell_cue(spell).is_empty() or FxPlayer.undrawn().has(spell),
+			"the spell %s has a look or is listed as undrawn" % spell)
+	for spell: Variant in FxPlayer.undrawn():
+		check(FxPlayer.spell_cue(str(spell)).is_empty(), "an undrawn spell has no look: %s" % spell)
+	for spell: Variant in (FxPlayer.table().get("aliases", {}) as Dictionary):
+		check(str(spell) in CombatDirector.SPELLS, "an alias names a spell the blows know: %s" % spell)
+	for word: String in BodyMarks.SHELL_ORDER:
+		check(word in CombatFeed.AFFECTS, "a shell is an affect MUME names: %s" % word)
+		check(not FxPlayer.affect_cue(word).is_empty(), "and its taking hold has a look: %s" % word)
 
 func warm_kinds_checks() -> void:
 	var shipped: Dictionary[String, bool] = {}
@@ -200,4 +211,162 @@ func gather_checks() -> void:
 	feed.receive("MMapper.Combat.Event", cast_event("started", "a tall man"))
 	director.forget()
 	check(fx.live_shows().is_empty(), "the link gone, nothing plays")
+	await end_fight(room)
+
+func kill_checks() -> void:
+	var room: Dictionary = await fx_room()
+	var director: CombatDirector = room["director"]
+	var actor: EntityView = room["actor"]
+	var orc: EntityView = room["occupants"].views[10]
+	var fx: FxPlayer = director.fx
+	for cue: String in FxPlayer.cues():
+		var look: String = str(FxPlayer.effect(cue)["look"])
+		if not look in FxShow.CARRIERS:
+			continue
+		check(FxShow.KILL_AFTER.has(look), "%s has a kill variant" % cue)
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3})
+		var plain_until: float = show.until
+		fx.slain(orc, 100.2)
+		check(show.kill and is_equal_approx(show.lands_at, 100.2), "%s: a death lands it at once as a kill" % cue)
+		check(show.until > plain_until - 0.1 + 0.001, "%s: the kill lasts longer than the plain impact" % cue)
+		check(show.until - 100.0 <= 2.0, "%s: and is still short (%.2f s)" % [cue, show.until - 100.0])
+		fx.clear()
+	var other: FxShow = fx.play("spell/harm", {"caster": actor, "target": orc, "lands_at": 100.3})
+	fx.slain(actor, 100.1)
+	check(not other.kill, "a death of somebody else leaves the show as it is")
+	var stale: int = other.serial
+	fx.clear()
+	var reused: FxShow = fx.play("spell/fireball", {"caster": actor, "target": orc, "lands_at": 100.5})
+	fx.land(other, stale, 100.2)
+	check(reused != other or is_equal_approx(reused.lands_at, 100.5), "a landing for a show since reused changes nothing")
+	fx.clear()
+	await end_fight(room)
+
+func impact_first_checks() -> void:
+	var room: Dictionary = await fx_room()
+	var director: CombatDirector = room["director"]
+	var actor: EntityView = room["actor"]
+	var orc: EntityView = room["occupants"].views[10]
+	orc.global_position = actor.global_position + Vector3(0.0, 0.0, -4.0)
+	var fx: FxPlayer = director.fx
+	for cue: String in ["spell/harm", "spell/dispel evil"]:
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.3})
+		fx.advance(100.35)
+		var near: int = 0
+		var drawn: int = 0
+		for piece: MeshInstance3D in show.pieces():
+			if piece.visible:
+				drawn += 1
+				if RoomOccupants.flat_distance(piece.global_position, orc.global_position) < 0.8:
+					near += 1
+		check(drawn > 0 and near == drawn, "%s at its impact is drawn round the one struck (%d of %d)" % [cue, near, drawn])
+		fx.clear()
+	var lv: Dictionary[String, float] = {}
+	for cue: String in ["spell/harm", "spell/chill touch", "spell/smother"]:
+		var show: FxShow = fx.play(cue, {"caster": actor, "target": orc, "lands_at": 100.0})
+		lv[cue] = show.size
+		fx.clear()
+	check(lv["spell/harm"] > lv["spell/chill touch"] * 1.4 and lv["spell/harm"] > lv["spell/smother"] * 1.4,
+		"harm is grander than chill touch and smother: %s" % lv)
+	var feed: CombatFeed = room["feed"]
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "you", "target": "a burly orc",
+		"detail": "harm"})
+	var harm: FxShow = null
+	for show: FxShow in fx.live_shows():
+		if show.cue == "spell/harm":
+			harm = show
+	check(harm != null and harm.target == orc, "a harm blow plays harm on the one struck")
+	feed.receive("MMapper.Combat.Event", {"kind": "death", "actor": "a burly orc"})
+	check(harm != null and harm.kill and harm.lands_at <= CombatBlows.now_seconds(director) + 0.001,
+		"its death line lands it at once, with the answer the death flushes, as a kill")
+	await end_fight(room)
+
+func quake_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var actor: EntityView = room["actor"]
+	var fx: FxPlayer = director.fx
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "actor": "a tall man", "detail": "earthquake"})
+	check(int(fx.played.get("area/earthquake", 0)) == 1, "an earthquake with nobody struck runs its wave on the floor")
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "target": "you", "detail": "earthquake"})
+	var debris: FxShow = null
+	for show: FxShow in fx.live_shows():
+		if show.cue == "spell/earthquake":
+			debris = show
+	check(debris != null and debris.target == actor and debris.caster == null, "debris falls on the one struck, from no caster")
+	feed.receive("MMapper.Combat.Event", {"kind": "self", "phase": "fell", "actor": "you", "detail": "earthquake"})
+	check(int(fx.played.get("self/fell", 0)) == 1, "a fall in an earthquake throws up dust")
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "outcome": "hit", "detail": "earthquake"})
+	check(int(fx.played.get("area/earthquake", 0)) == 1, "one felt from nearby draws nothing")
+	await end_fight(room)
+
+func shell_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc", "a tall man", "a dark shadow"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var actor: EntityView = room["actor"]
+	var fx: FxPlayer = director.fx
+	var orc: EntityView = room["occupants"].views[10]
+	orc.marks.set_affect("blind", true)
+	orc.marks.set_affect("sanctuary", true)
+	await create_timer(BodyMarks.SHELL_IN + 0.15).timeout
+	var tinted: int = 0
+	var meshes: int = 0
+	for node: Node in orc.model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.get_parent() is FireView:
+			continue
+		meshes += 1
+		var over: Material = mesh.material_overlay
+		if over != null and over.next_pass != null and (over.next_pass as ShaderMaterial).shader == BodyMarks.SHELL_SHADER:
+			tinted += 1
+	check(meshes > 0 and tinted == meshes, "a condition's tint and the sanctuary shell are one overlay, the shell its next pass (%d of %d)" % [tinted, meshes])
+	var shipped: Dictionary[String, bool] = {}
+	for kind: Dictionary in ShaderWarmup.read_file(ShaderWarmup.SHIPPED):
+		shipped[ShaderWarmup.kind_id(kind)] = true
+	var warmup := ShaderWarmup.new()
+	var missing: Array[String] = []
+	for node: Node in orc.model.find_children("*", "MeshInstance3D", true, false):
+		for kind: Dictionary in warmup.kinds_of(node as MeshInstance3D):
+			if str(kind["m"]).contains("body_shell") and not shipped.has(ShaderWarmup.kind_id(kind)):
+				missing.append(JSON.stringify(kind))
+	warmup.free()
+	check(missing.is_empty(), "the shell's kinds are in the shipped warm-up list (missing: %s)" % [missing])
+	orc.marks.set_affect("blind", false)
+	await process_frame
+	var bare: int = 0
+	for node: Node in orc.model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		if mesh.material_overlay is ShaderMaterial and (mesh.material_overlay as ShaderMaterial).shader == BodyMarks.SHELL_SHADER:
+			bare += 1
+	check(bare > 0, "the tint gone, the shell alone is the overlay")
+	orc.marks.set_affect("sanctuary", false)
+	await create_timer(BodyMarks.SHELL_OUT + 0.15).timeout
+	check(not orc.marks.overlaid(), "the sanctuary over, nothing is left on the body")
+	var views: Array[EntityView] = [actor]
+	for id: int in [10, 11, 12]:
+		views.append(room["occupants"].views[id])
+	for index: int in range(views.size()):
+		views[index].global_position = Vector3(0.0, 0.0, -1.0 - 2.0 * index)
+	for view: EntityView in views:
+		view.marks.set_affect("armour", true)
+	var picked: EntityView = views[3]
+	var chosen: Array[EntityView] = FxPlayer.shells_shown(views, actor, picked, 2)
+	var want: Array[EntityView] = [actor, picked]
+	check(chosen == want, "the shells go to the player, then the target, within the budget")
+	chosen = FxPlayer.shells_shown(views, actor, null, 3)
+	want = [actor, views[1], views[2]]
+	check(chosen == want, "then to the nearest")
+	fx.shells = 2
+	fx.fit_shells(views, picked)
+	check(views[0].marks.shell_allowed and views[3].marks.shell_allowed and not views[1].marks.shell_allowed
+		and not views[2].marks.shell_allowed, "over the budget the others wear none")
+	fx.set_mode("off")
+	fx.fit_shells(views, picked)
+	check(not views[0].marks.shell_allowed, "with effects off nobody wears a shell")
+	fx.set_mode("full")
+	fx.shells = -1
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "phase": "up", "actor": "a tall man", "detail": "sanctuary"})
+	check(int(fx.played.get("affect/sanctuary", 0)) == 1, "a sanctuary taking hold blooms once")
 	await end_fight(room)

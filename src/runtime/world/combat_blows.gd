@@ -114,8 +114,6 @@ static func on_blow(dir: CombatDirector, event: Dictionary) -> void:
 		strike(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, attacker_id))
 
-## The blow itself, once its turn has come (on_blow()): the swing now, the defender's answer and the words at
-## the impact.
 static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView, defender: EntityView, attacker_id: int) -> void:
 	var attacker_name: String = str(event.get("actor", ""))
 	var target_name: String = str(event.get("target", ""))
@@ -129,18 +127,14 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 		release(dir, attacker, spell_of(event))
 		swung = attacker != null and attacker.actions.acting == "cast_release"
 	else:
-		# The swing's shape by the blow's weight, a stop at contact on a hit, the blade springing back off a parry.
 		if attacker != null:
 			attacker.actions.brace(weight, "" if attempt or not outcome in ["hit", "parry"] or defender == null else outcome)
 		swung = dir.swing(attacker, attacker_id, str(event.get("verb", "")))
 	var lands: float = attacker.actions.impact_in() if swung and attacker.actions.impact_in() > 0.0 else EntityView.IMPACT_FALLBACK
 	reserve(dir, attacker, defender, now_seconds(dir) + lands)
 	if swung and defender != null and not is_spell(event):
-		# Where the other stands out of reach, a step in, so that the blow reads as aimed at them.
-		# Flat: a rider sits a saddle's height above the one on foot. A rider's step is its mount's surge.
 		var apart: float = RoomOccupants.flat_distance(attacker.global_position, defender.global_position)
 		if defender.saddle.mount != null and attacker.saddle.mount == null:
-			# One on foot striking a rider keeps off the mount's flank, which stands between it and the saddle.
 			apart -= MOUNT_FLANK * defender.global_transform.basis.get_scale().z
 		attacker.moves.step_in(apart / maxf(0.01, attacker.global_transform.basis.get_scale().z), lands, 0.35 + 0.25 * weight,
 			weight, defender.global_position)
@@ -151,18 +145,19 @@ static func strike(dir: CombatDirector, event: Dictionary, attacker: EntityView,
 	var lead: float = PARRY_LEAD if outcome == "parry" or outcome == "dodge" else 0.0
 	var answer_at: float = now_seconds(dir) + maxf(0.0, lands - lead)
 	if defender != null and outcome != "miss":
-		# Several blows on one defender: each answer on its own (REACT_SPACING).
 		var key: int = defender.get_instance_id()
 		if dir._answered.has(key):
 			answer_at = maxf(answer_at, float(dir._answered[key]) + REACT_SPACING)
 		dir._answered[key] = answer_at
+	var show: FxShow = null
 	if is_spell(event) and outcome == "hit" and not FxPlayer.spell_cue(spell_of(event)).is_empty():
-		dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender, "lands_at": answer_at})
+		show = dir.fx.play(FxPlayer.spell_cue(spell_of(event)), {"caster": attacker, "target": defender, "lands_at": answer_at})
+	var serial: int = show.serial if show != null else -1
 	later(dir, answer_at, [attacker, defender], func() -> void:
+		dir.fx.land(show, serial, now_seconds(dir))
 		answer(dir, event, attacker if is_instance_valid(attacker) else null,
 			defender if is_instance_valid(defender) else null, jolting))
 	if outcome == "parry" and defender != null and not is_spell(event):
-		# The clang: at contact, after the block went up.
 		later(dir, answer_at + lead, [attacker, defender], func() -> void:
 			clang(dir, attacker if is_instance_valid(attacker) else null, defender if is_instance_valid(defender) else null))
 
@@ -397,10 +392,6 @@ static func on_armour_gap(dir: CombatDirector, event: Dictionary) -> void:
 		aimed.actions.act("flinch")
 	say(dir, aimed if aimed != null else striker, "Armour gap!", blow_colour(dir, event))
 
-## The earthquake with nobody struck: the caster's "The earth trembles beneath your feet!" and the
-## room's "X makes the earth tremble and shiver." shake the view (QUAKE) and every figure standing in
-## the room totters a little, the caster excepted, who releases the spell; "The earth trembles and
-## shivers.", felt from nearby with neither caster nor target, only shakes the view faintly (QUAKE_FAR).
 static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 	var caster_name: String = str(event.get("actor", ""))
 	if caster_name.is_empty():
@@ -408,10 +399,11 @@ static func on_earthquake(dir: CombatDirector, event: Dictionary) -> void:
 		return
 	dir.quake.emit(CombatDirector.QUAKE)
 	var caster: EntityView = dir.figure(caster_name)
-	release(dir, caster)
+	release(dir, caster, "earthquake")
+	if caster != null:
+		dir.fx.play("area/earthquake", {"caster": caster, "point": caster.global_position})
 	for view: EntityView in room_figures(dir):
 		if view != caster:
-			# A figure on the floor or in the saddle does not totter (EntityView.act()).
 			view.actions.act("totter")
 	say(dir, caster if caster != null else dir.actor, "Earthquake", blow_colour(dir, event))
 
