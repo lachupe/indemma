@@ -68,7 +68,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_one_reader_of_the_records_file_a_language(self):
         name = re.compile(r"[\"']ways\.json\.gz[\"']")
-        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py"))     # the registry and the freshness probe name the file, never read it
+        found = (hits("src", ".gd", name, ("src/shared/map/way_records.gd",)) + hits("bake", ".py", name, ("bake/way_records.py", "bake/manifest.py", "bake/stale.py", "bake/godot_variant.py"))     # the registry and the freshness probe name the file, never read it
                  + hits("tools", ".py", name))
         self.assertEqual(found, [], "WayRecords and bake/way_records.py read the records (by NAME, path_in())")
 
@@ -82,7 +82,7 @@ class OnePlacer(unittest.TestCase):
         margin (RoomGround.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
         self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/shared/ground/room_ground.gd:%d" % n for n in self.lines("src/shared/ground/room_ground.gd", cut)]
-                         + ["src/shared/map/room_ways.gd:%d" % n for n in self.lines("src/shared/map/room_ways.gd", cut)])
+                         + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 2)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")
         self.assertEqual(hits("bake", ".py", python) + hits("tools", ".py", python), [])

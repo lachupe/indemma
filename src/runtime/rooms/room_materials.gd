@@ -106,7 +106,7 @@ static func dress_floor(view: MapRoomView) -> bool:
 	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
 	if material == null:
 		return false
-	var kind: int = floor_kind(floor)
+	var kind: int = kind_of_floor(floor)
 	if int(material.get_shader_parameter("terrain_type")) != GroundEdges.TYPES["UNDERWATER"]:
 		material.set_shader_parameter("terrain_type", GroundEdges.TYPES["CITY"])
 	material.set_shader_parameter("floor_kind", kind)
@@ -152,7 +152,7 @@ static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 ## its words name them in a town whose streets are not paved): its floor's kind on the terrain shader, as a roofed
 ## floor's is set (dress_floor()). Returns the kind set, 0 where none was.
 static func dress_street(view: MapRoomView, floor: String) -> int:
-	var kind: int = floor_kind(floor)
+	var kind: int = kind_of_floor(floor)
 	if kind == 0 or view.sky != BakedRooms.OPEN or view.terrain != "CITY":
 		return 0
 	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
@@ -284,5 +284,5 @@ static func dress_piece(view: MapRoomView, wall: MeshInstance3D, piece: String, 
 	wall.set_meta("opaque_material", material)
 	WallPieceFacts.set_look(wall, look if not look.is_empty() else "kit" if in_kit and tint == Color.WHITE else "tint")
 
-static func floor_kind(floor: String) -> int:
+static func kind_of_floor(floor: String) -> int:
 	return TypedRead.int_of(TypedRead.dict(TypedRead.dict_of(JsonFile.cached(FLOOR_KINDS_PATH)), "kinds"), floor)
