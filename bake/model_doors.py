@@ -15,9 +15,11 @@ from __future__ import annotations
 import json
 import os
 
+from bake import vocab
+
 TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "model_doors.json")
 SIDES = ("west", "north", "east", "south")          # MapPresentation.SIDES
-BACK = {"west": "east", "east": "west", "north": "south", "south": "north"}
+BACK = vocab.opposite(4)                         # directions.json's (bake/vocab.py)
 _table = {}
 
 
