@@ -230,11 +230,10 @@ def plank_face(e, here):
 def plank_look(e):
     """The header row's look of a plank door's wall (FEAT.217, side_frame.header_look()): frame flush, the edge bake's leaf of way `e`'s door
     (DoorLook; a plank where it says none) filling the gap the plain wall leaves (2 PLANK_GAP wide, PLANK_OVER high)."""
-    from bake import side_frame as fr
     door = e.get("door") or {}
     leaf = str(door.get("leaf") or "none")
     leaf, material = (leaf, str(door.get("material") or "timber")) if leaf != "none" else (PLANK, "timber")
-    return {"frame": "flush", "leaf": leaf, "material": material, "leaf_size": fr.fitted([2.0 * PLANK_GAP, PLANK_OVER], exact=True)}
+    return {"frame": "flush", "leaf": leaf, "material": material, "opening": [round(2.0 * PLANK_GAP, 3), round(PLANK_OVER, 3)]}
 
 
 def plank_pieces(world, room, side, facts, key):

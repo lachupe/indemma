@@ -1700,7 +1700,7 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
     whose own record lays a closing side and laid nothing (T8))."""
     passes = [result] + [f["result"] for f in framed or () if f.get("result")]
     through = through or {}
-    pieces, recs, held, land, city, over = {}, {}, {}, set(), set(), {}
+    pieces, recs, held, land, city, over, entrances = {}, {}, {}, set(), set(), {}, {}
     for r in passes:
         over.update(r.get("over_wall") or {})
         over.update(r.get("ceded_to") or {})      # a face that ceded its line to another key's course: that course is its wall (ceded_owners())
@@ -1711,6 +1711,8 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
                 recs[k] = rec       # the record of the pass that laid it
         for k, v in (r.get("held") or {}).items():
             held.setdefault(k, v)
+        for k, v in (r.get("entrances") or {}).items():
+            entrances.setdefault(k, v)
         land.update(r.get("land") or ())
         city.update(list(r.get("city") or ()) + list(r.get("interface") or ()))
 
@@ -1759,7 +1761,37 @@ def face_walls(result, framed, rows, edges_by_key, through=None):
                 if own[hinge] and not any(over.get(k) for k in (key, own[hinge])) and ("blocker" in rec or "enclosure" in rec or sb.body_of(rec)) and not rec.get("same_as"):
                     unlaid.append((own[hinge], "seat unlaid"))
         answers[key] = {"faces": {f: {"wall": walls[f], "depth": way_records.depth_of(walls[f], fams[f])} for f in faces}, "hinge": hinge}
+        if not (((edges_by_key.get(key) or {}).get("doorway") or {}).get("opening")):
+            cut = cut_of(row, entrances, pieces, max(a["depth"] for a in answers[key]["faces"].values()))
+            if cut:
+                answers[key]["opening"] = cut
     return answers, unseated, unlaid
+
+
+OPEN_TOP, SQUARE = "open", "square"         # WayOpening's shapes: a cut with no lintel over it, one with
+TOPPED = ("posts_lintel", "recess", "flush", "kit_doorway")      # the frames that set a top over the cut (side_frame.opening_of(), side_frames.plank_look())
+
+
+def cut_of(row, entrances, pieces, depth):
+    """FIX.922 slice 2: the opening the side stage cut for way row `row` where no doorway piece stands (the edge's doorway names no `opening`):
+    {width, height, shape, depth}, or None where no cut was made (no entrance row: the folk's door stays the window). Read off the entrance row
+    the stage wrote (`entrances` {key: [along, width, type, mesh, look]}, side_bodies.entrances_of(), side_frames' plank doors): the gap's
+    width, and its height where the frame sets one (the look's `opening`: posts, a lintel, a mouth, a flush plank wall), else the tallest piece
+    laid beside the gap on the key (a hedge, a kit wall's half walls round a bare gap): open to the top. `depth` the window's (face.wall)."""
+    faces = (row.get("faces") or {}).values()
+    for k in [row["key"]] + ["%s:%s|" % (f.get("room", ""), f.get("dir", "")) for f in faces]:
+        ent = entrances.get(k)
+        if not ent or len(ent) < 2 or (len(ent) > 2 and ent[2] == "model"):
+            continue
+        look = ent[4] if len(ent) > 4 and isinstance(ent[4], dict) else {}
+        said = look.get("opening")
+        if said and len(said) == 2 and float(said[0]) > 0.0 and float(said[1]) > 0.0:
+            shape = SQUARE if look.get("frame") in TOPPED else OPEN_TOP
+            return {"width": round(float(said[0]), 2), "height": round(float(said[1]), 2), "shape": shape, "depth": round(depth, 3)}
+        stood = [p.h for p in pieces.get(k, ()) if p.role not in CLOSING_OFF and p.h > 0.0]
+        if stood and float(ent[1]) > 0.0:
+            return {"width": round(float(ent[1]), 2), "height": round(max(stood), 2), "shape": OPEN_TOP, "depth": round(depth, 3)}
+    return None
 
 
 def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None):

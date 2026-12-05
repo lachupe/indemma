@@ -8,7 +8,7 @@ extends RefCounted
 #
 # No installed piece fits the wall module (2026-10-05 search): the kit's wall is a straight segment 4 wide, 4.15 high and
 # about 2 deep, flat back on the boundary, with a half piece, a broken variant and a doorway arch whose opening the kit's
-# door leaf is sized to (CaveKit.GATE_CLEAR_HALF, GATE_CLEAR_TOP). The nearest, the EmacEArt plank fence
+# door leaf is sized to (WayOpening, FIX.922). The nearest, the EmacEArt plank fence
 # (EA03_Fence_Plank_02a/02d, 4.0 and 1.92 wide), is a fence 3.04 high with no doorway piece, in the gitignored pack;
 # Kenney's wall-wood (assets/nature/fantasytown) is a flat panel one unit across. So these are built here to the
 # kit's module, piece for piece and size for size (docs/current/assets-and-models.md, "Semantic kits" has the wooden wall for Meshy later):
@@ -330,8 +330,8 @@ static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String
 		fill(st, rng, look, -clear - frame, clear + frame, top + frame, HEIGHT, facing)
 	var post: Color = toned(WOOD_DARK, 0.95) if look in [MaterialRule.TIMBER, MaterialRule.CANVAS, MaterialRule.LEATHER] else toned(STONE, 1.0)
 	for side: float in [-1.0, 1.0]:
-		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, GATE_DEPTH * 1.6), post)
-	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, GATE_DEPTH * 1.6), post)
+		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, WayOpening.LOOK_DEPTH), post)
+	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, WayOpening.LOOK_DEPTH), post)
 
 ## The look's wall over a stretch, on one face (the sign of `facing`), at the depth the walls are drawn at (its size,
 ## CaveKit.FACE_DEPTH: a doorway is drawn at full depth, the walls beside it at that share of theirs): round a doorway.

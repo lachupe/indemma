@@ -322,19 +322,8 @@ static func way_mesh(piece: String) -> Mesh:
 		return null
 	return loaded("ways/" + piece, WAY_ROOT % str(WAY_PIECES[piece]))
 
-## The clear opening of the kit's arch, measured by casting rays through the piece (the same
-## in both families): half its width at the jambs, the height of its crown, and half its depth
-## through the wall. A door leaf must pass through this to swing, so it is sized to it.
-const GATE_CLEAR_HALF: float = 1.35
-const GATE_CLEAR_TOP: float = 3.41
-const GATE_HALF_DEPTH: float = 0.7
-## The same for the natural kit's rock with a hole in it, measured the same way: 1.95 wide from
-## half a unit up to three, closing in above that to a crown at 3.6, and 2.45 deep. A leaf stands to
-## ROCK_GATE_LEAF_TOP, its top corners tucked into the rock where the hole rounds over.
-const ROCK_GATE_CLEAR_HALF: float = 0.975
-const ROCK_GATE_CLEAR_TOP: float = 3.6
-const ROCK_GATE_LEAF_TOP: float = 3.35
-const ROCK_GATE_HALF_DEPTH: float = 1.227
+## The clear opening of a doorway piece (its width, height, shape and depth) is WayOpening's (FIX.922), measured on each piece's model by
+## tools/doorway_openings.py: no named numbers here.
 
 ## Where the room's builders take the piece a way's doorway names (`doorway`: KitFace.doorway()'s answer, the edge's `doorway`, its piece and file
 ## decided there alone): {"piece", "family", "kit"} for mesh(), {} for none (a bare gap). A wall kit's own piece is the kit's (its base family);
@@ -361,7 +350,7 @@ const OPENING_STEP: float = 0.05
 
 ## The opening a doorway's piece leaves, measured on the mesh itself by rays through its depth (FIX.261, the user,
 ## 2026-10-23: "Door leafs leave open gaps, which are way too big"): {"half": half its widest width, "top": the height
-## of its crown, "foot": its lowest}, in the mesh's own units, of its doorway_cells(); {} for a mesh with no doorway. GATE_CLEAR_HALF and GATE_CLEAR_TOP are what a leaf must pass to swing; this is what a shut leaf
+## of its crown, "foot": its lowest}, in the mesh's own units, of its doorway_cells(); {} for a mesh with no doorway. WayOpening's clear is what a leaf must pass to swing; this is what a shut leaf
 ## must cover. Once a mesh, kept on it as its meta OPENING_META.
 const OPENING_META: StringName = &"doorway_opening"
 static func opening(mesh: Mesh) -> Dictionary:
@@ -415,14 +404,6 @@ static func doorway_cells(open: Dictionary[Vector2i, bool], columns: int, rows: 
 				cells[Vector2i(column, row)] = true
 		row += 1
 	return cells
-
-## The clear opening a piece in a doorway leaves, for the leaf hung in it: half its width, the top of
-## the leaf, and half its depth through the wall.
-## `kit`: the wall kit the doorway is a piece of, whose own opening it is where the kit says one (WallKitRule).
-static func clear_of(piece: String, kit: String = "") -> Vector3:
-	if piece == "gate_rock":
-		return Vector3(ROCK_GATE_CLEAR_HALF, ROCK_GATE_LEAF_TOP, ROCK_GATE_HALF_DEPTH)
-	return WallKitRule.gate_clear(kit, Vector3(GATE_CLEAR_HALF, GATE_CLEAR_TOP, GATE_HALF_DEPTH))
 
 ## The door leaf that comes with the worked-stone arch, and its native size. It is modelled
 ## closed, three units wide and hinged at its +X edge, so that it overlaps the jambs by the

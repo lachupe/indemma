@@ -4107,16 +4107,22 @@
   },
   {
    "id": "way.side_opening",
-   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it: the door fits the opening (FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
+   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it: the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/way_opening.gd:of",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside the piece; the window and leaf.size of data/world/ways.json.gz#sides follow it, WaySides.row()); the measured table data/doorway_openings.json (tools/doorway_openings.py, from each piece's model)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls",
    "readers": [
-    "src/shared/rooms/kit_face.gd",
-    "src/shared/rooms/way_sides.gd",
-    "src/runtime/rooms/wall_pieces.gd",
+    "bake/door_fit.py",
     "bake/side_kits.py",
-    "bake/door_fit.py"
+    "bake/side_pieces.py",
+    "bake/way_records.py",
+    "src/runtime/rooms/door_arch.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/wall_pieces.gd",
+    "src/runtime/rooms/way_looks/way_looks.gd",
+    "src/runtime/rooms/way_openings.gd",
+    "src/shared/rooms/kit_face.gd",
+    "src/shared/rooms/way_sides.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4143,21 +4149,24 @@
      "removed_by": "FIX.922: the folk's door sizes a window only where no doorway piece cuts one (WaySides.row())"
     },
     {
-     "pattern": "^[^#]*(WallKitRule\\.gate_clear\\(|CaveKit\\.clear_of\\(|CaveKit\\.GATE_CLEAR_(HALF|TOP))",
+     "pattern": "^[^#]*(WallKitRule\\.gate_clear\\(|CaveKit\\.clear_of\\(|CaveKit\\.(ROCK_)?GATE_(CLEAR_HALF|CLEAR_TOP|HALF_DEPTH|LEAF_TOP)|\"gate_clear\")",
      "paths": [
-      "src/**/*.gd"
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/**/*.gd"
      ],
-     "allow": [
-      "src/runtime/rooms/cave_kit.gd"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) or the piece's own measured opening (WayLid.shut_clear())"
+    },
+    {
+     "pattern": "^[^#]*[\"']leaf_size[\"']",
+     "paths": [
+      "bake/*.py"
      ],
-     "known": [
-      "src/runtime/rooms/way_lid.gd",
-      "src/runtime/rooms/room_arches.gd",
-      "src/runtime/rooms/door_arch.gd",
-      "src/runtime/rooms/way_looks/way_looks.gd",
-      "src/shared/rooms/kit_face.gd"
-     ],
-     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) still size a lid's or a model doorway's leaf and the leaf's depth; they go, read from WayOpening"
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 2: the side stage's own leaf size in the entrances header (side_frame.fitted(), LEAF_SIDES/LEAF_UNDER), read by no drawer; the header carries the cut (`opening`), the way's opening"
     }
    ],
    "guards": [
@@ -4166,7 +4175,7 @@
     "tests/test_side_kits.py"
    ],
    "drawn_check": "tests/test_door_fit.py Ratchet: bake/door_fit.py misfits() on the shipped rows (each drawn leaf's size and shape against its edge's doorway.opening), under tests/door_fit_ratchet.json (only falls)",
-   "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's own cut, and the named clear numbers)",
+   "ticket": "FIX.922 (slice 1: the owner, the doorway pieces; slice 2: a way with no piece, the side's cut; the named clear numbers and the header's leaf_size deleted)",
    "state": "open"
   },
   {

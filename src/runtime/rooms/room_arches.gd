@@ -101,7 +101,7 @@ static func hang_bars(view: MapRoomView, surface: Node3D, arch: MeshInstance3D, 
 	if bars == null:
 		return
 	var turn := Transform3D(Basis(Vector3.UP, CaveKit.facing(view.normals[side])), arch.position)
-	var clear: Vector3 = WayLid.shut_clear(arch, turn, CaveKit.clear_of("gate"))
+	var clear: Vector3 = WayLid.shut_clear(arch, turn, Vector3.ZERO)       # the arch's own opening, measured on its mesh
 	var before: Array[Node] = surface.get_children()
 	WayLid.hang_own_leaf(view, surface, turn, false, clear, bars, CaveKit.loaded("look/leaf/%s" % bars.path.get_file(), bars.path))
 	for child: Node in surface.get_children():

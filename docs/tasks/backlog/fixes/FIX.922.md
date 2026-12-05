@@ -51,17 +51,26 @@ shipped rows (expected: the unowned ways only, slice 2 takes them to 0).
   square, not the pack's arch. WaySides.row(): window and leaf.size = the opening (no folk scale) where a piece stands; the plain arched
   leaf ("kit" with no model of its kit) in a square or open opening is a plank (WayOpening.fitted_kind()). bake/side_kits.py reads the
   edge's opening (its own GATE_CLEAR / ROCK_CLEAR copy deleted). WallPieces.build_gate() reads WayOpening.LOOK_CLEAR_*.
-- Consequence: where a piece stands, the folk's door size (Sweep S1: a hobbit's low door) no longer sizes the leaf; the piece decides.
-  A folk-sized doorway would be a piece scaled by the side stage, which then writes that opening (not in this ticket).
-- Slice 2 (open): a way with no piece (thickets, field gates, slabs, hangings in a bare gap): the cut the side makes there is the opening
-  (side_kits WAY_GAP, side_frame.opening_of()); the named clear numbers left (CaveKit.clear_of(), WallKitRule gate_clear, WayLid defaults,
-  WayLooks.hang_model's depth) read WayOpening.
+- Cities' call (2026-12-05, relayed by the Coordinator), on the hobbit door: the door fits the hole it hangs in, so the opening decides.
+  A folk-sized doorway, if wanted, comes from the side stage choosing a smaller piece, never from the leaf (a later ticket line).
+- Slice 2 (same branch): a way with no doorway piece has the cut the side stage made as its opening (bake/side_pieces.py cut_of(), from
+  the entrance row it wrote: the gap's width, the frame's height where it sets one (posts, a lintel, a rock's mouth, a flush plank wall;
+  square where topped, open on posts), else the tallest piece laid beside the gap (a hedge, a kit wall's half walls round a bare gap: open)),
+  written once into the row by way_records.set_walls() (row `opening`, both windows, leaf.size). The folk's door stays only where the stage
+  wrote no entrance row (about 60 ways in the 12-05 world: a city's ways, a model's face, ways another pass lays). A land gap's width is
+  itself the window the stage was given (the folk's door width): the cut follows it, the leaf follows the cut.
+- Slice 2 deletions: CaveKit.clear_of() and its GATE_CLEAR/ROCK_GATE numbers, the kits' gate_clear (WallKitRule, KitFace.table()),
+  WayLid.hang_kit_leaf()'s default clear, WayLooks.hang_model()'s kit depth (now the opening's), and the entrances header's leaf_size
+  (side_frame.fitted(), LEAF_SIDES, LEAF_UNDER; the header carries the cut, `opening`). DoorArch.attach() takes the piece's file
+  (WayOpening.clear()); an arch with no record is measured on its own mesh (WayLid.shut_clear()). doors_smoke measures the table again
+  on the meshes (MEASURE 0.1).
+- The ratchet ceiling stays 1904 until a measurement shows it lower; lowering it after the bake is the Coordinator's.
 
 ## Handoff / resume
 
 Updated: 2026-12-05
 Commit: wide9/cities-doorfit
-Implemented: slice 1 (see Decisions).
-Validation: Python only so far (no Godot while the bake package ran).
-Next action: Godot smokes, then land with the next bake; slice 2.
+Implemented: slices 1 and 2 (see Decisions).
+Validation: see the branch report (Python tests; Godot smokes after the 12-05 bake landed).
+Next action: land with the next bake; measure the ratchet on it; MAPEDIT.1358 picture on the whole room.
 Blockers / unverified: the Godot smokes and the drawn leaf in the room are not run yet.

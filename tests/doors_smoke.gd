@@ -341,34 +341,23 @@ func check_wording() -> String:
 	check(line == "(north)", "and writes an open one as (north): " + line)
 	return "a named secret door reads \"◇ slab\" over it, an unnamed one nothing; shut it reads [north] with \"n: slab\" under it"
 
-## The arch's clear opening is what the leaf is cut to, so the numbers CaveKit keeps for it are
-## measured again here, by casting through each family's arch.
+## The opening a doorway piece cuts is what the leaf is cut to (WayOpening, FIX.922): the table tools/doorway_openings.py measured is
+## measured again here, by casting through each pack's arch and the rock's hole, within MEASURE (the table's step and rounding).
+const MEASURE: float = 0.1
 func check_arch_measurements() -> void:
-	for family: String in ["natural", "worked"]:
-		var arch: Mesh = CaveKit.mesh("gate", family)
+	for pair: Array in [["natural", "gate", "cavekit/gate"], ["worked", "gate", "dungeonkit/gate"], ["natural", "gate_rock", "cavekit/gate-rock"]]:
+		var arch: Mesh = CaveKit.mesh(str(pair[1]), str(pair[0]))
 		if arch == null:
 			continue
+		var clear: Vector3 = WayOpening.clear(str(pair[2]))
 		var faces: PackedVector3Array = arch.get_faces()
 		for x: float in [-1.0, 1.0]:
-			check(not covered(faces, x * (CaveKit.GATE_CLEAR_HALF - 0.03), 1.0), "The %s arch is open inside its jambs" % family)
-			check(covered(faces, x * (CaveKit.GATE_CLEAR_HALF + 0.05), 1.0), "and closed just beyond them (%s)" % family)
-		check(not covered(faces, 0.0, CaveKit.GATE_CLEAR_TOP - 0.03), "The %s arch is open under its crown" % family)
-		check(covered(faces, 0.0, CaveKit.GATE_CLEAR_TOP + 0.05), "and closed just over it (%s)" % family)
+			check(not covered(faces, x * (clear.x - MEASURE), 1.0), "The %s is open inside its jambs: %s" % [pair[2], clear])
+			check(covered(faces, x * (clear.x + MEASURE), 1.0), "and closed just beyond them (%s)" % pair[2])
+		check(not covered(faces, 0.0, clear.y - MEASURE), "The %s is open under its crown" % pair[2])
+		check(covered(faces, 0.0, clear.y + MEASURE), "and closed just over it (%s)" % pair[2])
 		var box: AABB = arch.get_aabb()
-		check(absf(box.end.z - CaveKit.GATE_HALF_DEPTH) < 0.02 and absf(box.position.z + CaveKit.GATE_HALF_DEPTH) < 0.02,
-			"CaveKit.GATE_HALF_DEPTH matches the %s arch" % family)
-	# The same for the rock with a hole in it that a cave's mouth is.
-	var rock: Mesh = CaveKit.mesh("gate_rock", "natural")
-	if rock != null:
-		var faces: PackedVector3Array = rock.get_faces()
-		for x: float in [-1.0, 1.0]:
-			check(not covered(faces, x * (CaveKit.ROCK_GATE_CLEAR_HALF - 0.03), 1.0), "The rock's hole is open inside its sides")
-			check(covered(faces, x * (CaveKit.ROCK_GATE_CLEAR_HALF + 0.05), 1.0), "and closed just beyond them")
-		check(not covered(faces, 0.0, CaveKit.ROCK_GATE_CLEAR_TOP - 0.03), "The rock's hole is open under its crown")
-		check(covered(faces, 0.0, CaveKit.ROCK_GATE_CLEAR_TOP + 0.05), "and closed just over it")
-		var span: AABB = rock.get_aabb()
-		check(absf(span.end.z - CaveKit.ROCK_GATE_HALF_DEPTH) < 0.02 and absf(span.position.z + CaveKit.ROCK_GATE_HALF_DEPTH) < 0.02,
-			"CaveKit.ROCK_GATE_HALF_DEPTH matches the rock")
+		check(absf(box.end.z - clear.z) < MEASURE and absf(box.position.z + clear.z) < MEASURE, "The opening's depth is the %s's: %s" % [pair[2], box])
 
 ## A cave's mouth onto a field: a wall of rock across the side (its rock with a hole in it is the bake's, SideDraw).
 func check_mouths(map: MapCatalogue, overlay: MapOverlay) -> String:

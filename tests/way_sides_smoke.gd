@@ -139,7 +139,7 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 				"%s leaf in %s: window %s and leaf %s are the opening %s, never the folk's door" % [leaf, file, window, size, opening])
 			var arched: bool = str(row["leaf"]["kind"]) == WayOpening.ARCHED_LEAF
 			check(not arched or str(opening["shape"]) == WayOpening.ARCH, "%s leaf in %s: an arched leaf only in an arch (%s)" % [leaf, file, row["leaf"]])
-			check(str(row["leaf"].get("opening", "")) == str(opening["shape"]), "The leaf carries its opening's shape: %s" % [row["leaf"]])
+			check(row["leaf"].get("opening") == opening and row.get("opening") == opening, "The row and its leaf carry the opening: %s" % [row["leaf"]])
 	var bare: Dictionary = made.duplicate(true)
 	bare["kit_a"] = {"kit": "", "look": "timber", "family": "worked", "culture": "hobbit"}
 	bare["doorway"] = {"piece": "", "file": "", "kit": ""}

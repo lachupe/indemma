@@ -98,6 +98,7 @@ static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null
 		"kind": kind,
 		"leaf": leaf_details(fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, catalogue, by),
 		"frame": frame_of(e, portal, by, disagree),
+		"opening": opening.duplicate(),
 		"states": ["open", "closed"] if not door.is_empty() else ["open"],
 		"drawer": drawer_of(layout, e, portal, by),
 		"by": by,
@@ -114,7 +115,7 @@ static func opening_of(e: Dictionary) -> Dictionary:
 	return opening if float(opening.get("width", 0.0)) > 0.0 and float(opening.get("height", 0.0)) > 0.0 else {}
 
 ## The leaf `leaf` fitted to the opening `opening` (FIX.922): its size the opening's (leaf_of() was given it) and its shape one the opening
-## takes (WayOpening.fitted_kind(): the plain arched leaf in a square opening is a plank); its `opening` shape kept for the drawer. Unchanged with
+## takes (WayOpening.fitted_kind(): the plain arched leaf in a square opening is a plank); the opening kept on it for the drawer (its depth: where the leaf hangs in it). Unchanged with
 ## no opening.
 static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: Dictionary, by: Dictionary) -> Dictionary:
 	if opening.is_empty() or str(leaf.get("kind", "none")) == "none":
@@ -128,7 +129,7 @@ static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: D
 	if kind != str(leaf["kind"]):
 		by["leaf"] = str(by.get("leaf", "")) + "; an arched leaf in a %s opening: a %s (WayOpening.fitted_kind(), FIX.922)" % [opening["shape"], kind]
 		leaf["kind"] = kind
-	leaf["opening"] = str(opening["shape"])
+	leaf["opening"] = opening.duplicate()
 	return leaf
 
 ## A door's window, [width, height]: the least door of the folk who built the face it hangs on (data/folk_sizes.json door_wide, door_tall,

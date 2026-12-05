@@ -767,9 +767,9 @@ class Ways(unittest.TestCase):
         composed, result = self.flat((rooms, edges))
         ent = composed["sides"][self.KEY]["entrance"]
         self.assertEqual((ent["frame"], ent["leaf"], ent["material"]), ("kit_doorway", "kit", "stone"))
-        self.assertEqual(ent["leaf_size"], [OPENING["width"], OPENING["height"]])
-        self.assertLessEqual(ent["leaf_size"][0], ent["width"])
-        self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "leaf": "kit", "material": "stone", "leaf_size": ent["leaf_size"]})
+        self.assertEqual(ent["opening"], [OPENING["width"], OPENING["height"]])
+        self.assertLessEqual(ent["opening"][0], ent["width"])
+        self.assertEqual(result["entrances"][self.KEY][4], {"frame": "kit_doorway", "leaf": "kit", "material": "stone", "opening": ent["opening"]})
         # FIX.922: the opening is the edge's (KitFace.doorway() writes WayOpening's), read as it is; none written, none made up
         own = {"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate", "kit": "dwarven", "opening": {"width": 1.5, "height": 3.05, "shape": "arch"}}}
         self.assertEqual(sk.clear_of(own), [1.5, 3.05])

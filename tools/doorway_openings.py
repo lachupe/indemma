@@ -5,13 +5,14 @@
     python3 tools/doorway_openings.py --check    # exit 1 where the table is not what the models measure
 
 The one fact a way's leaf and frame are sized from (WayOpening.of(), read by KitFace.doorway() into the edge's `doorway.opening`): {width,
-height, shape} of the clear way through a doorway piece, by its file under assets/ (no extension). Measured, never named: the piece's
+height, shape, depth} of the clear way through a doorway piece, by its file under assets/ (no extension). Measured, never named: the piece's
 triangles are laid flat on its face (x across, y up) and the cells no triangle covers are open, as CaveKit.opening() casts rays through it;
 the doorway is the open run round the middle in each row from the foot up, for as long as the run stays inside the piece (a run that
 reaches its edge went round the piece, not through it). `width` the narrowest run over the lower half (the jambs a leaf stands between),
 `height` the top of the last such row (the crown, or the lintel's foot), `shape` "arch" where the run near the top has closed in to less
 than ARCH_SHARE of the width (a leaf there must be arched or tucked into the crown), else "square". A piece open to its top (no lintel: a
-ruin's broken gate) is "open", its height the piece's.
+ruin's broken gate) is "open", its height the piece's. `depth` the piece's through the wall (a leaf hangs half of it in from a face).
+A piece shut by its own doors (a kit that carries its own, WallKitRule.hangs_leaf() false) is measured on its open twin (gate-open).
 """
 import argparse
 import glob
@@ -128,7 +129,7 @@ def measure(path):
     width = float(np.median(low)) if len(low) > 4 else min(low)
     near_top = [w for y, w in runs if y >= runs[0][0] + (top - runs[0][0]) * ARCH_AT]
     shape = "open" if open_top else "arch" if near_top and min(near_top) < ARCH_SHARE * width else "square"
-    return {"width": round(width, 2), "height": round(top if not open_top else float(hi[1]), 2), "shape": shape}
+    return {"width": round(width, 2), "height": round(top if not open_top else float(hi[1]), 2), "shape": shape, "depth": round(float(hi[2] - lo[2]), 2)}
 
 
 def table(root=HERE):
@@ -139,6 +140,9 @@ def table(root=HERE):
             if "leaf" in os.path.basename(name):
                 continue
             got = measure(path)
+            twin = path.replace("/gate.glb", "/gate-open.glb")
+            if not got and twin != path and os.path.exists(twin):
+                got = measure(twin)        # shut by its own doors: the open twin's opening
             if got:
                 out[name] = got
     return out
