@@ -58,3 +58,35 @@ Implemented: nothing yet (the record).
 Validation: none.
 Next action: write the measuring tool and its table (models a seat names: way-in models, house models, icons, gems).
 Blockers / unverified: which model file a "model:world" seat names is not on the row (face_walls() names the space, or "world").
+
+Slice 1 (Cities worker, 2026-12-05, branch wide12/model-leaf-934 from wide11/door-form):
+- The table, one measurer: tools/model_doors.py measures every model a seat can name (assets props/meshy-*, town/meshy-*,
+  nature/fantasytown: 1031 files) into data/model_doors.json: per model its bounds and, per face ("front" +Z, "back", "right", "left") that
+  carries `leaf_` nodes (HouseDoor's, GemLeaves'), the leaves and the doorway they stand in (their outline: width, height, sill, shape,
+  depth; model units). 36 models carry a leaf; every house's leaf is on its front. A face with no leaf node is not listed: the model has
+  no door of its own there. `--check` compares the table with the meshes; `--check --world=DIR` fails on a model a seat names that the
+  table lacks (ok on main's world). Facts row model.face_leaf (drawn_check tools/model_door_check.gd).
+- Readers: bake/model_doors.py Faces.of() answers per way face {file, face, leaf}: the building model over the face's room (or the far
+  room's), the face of it the way meets, the table's own leaf there; a way-in portal model's front. The house's turn stays MapRoof.entrance()'s
+  (lid's room order, then SIDES order, a door first); house_front() reads it only where the rooms force it (every way out through a door
+  leaves one room: first in SIDES order); else "unsure" (no model drawer); a way between two rooms of one house is "inside".
+  side_pieces.face_walls() puts it on each "model:" face; way_records.set_walls() writes face.model {file, face} (the open point: the seat
+  names its model file) and, where the answer's leaf is true, drawer "model:<space>" with by.drawer MODEL_LEAF_BY. Elsewhere WayObject keeps
+  the leaf in the way's opening (a doorway piece's or the side stage's cut).
+- Trial (edge step + side stage --stamp on a world copy, <storage>/tmp/w12b/df): door_fit misfits 5 (all unowned), model-drawn 292.
+  Of the 17 model seats: model-drawn 15689|15690 (Village_Timber front), 2224|2227 (Ruined_Stone_Cottage front), 707:west (Small_Cabin),
+  7298|99911 (Small_Cabin); WayObject's leaf in a measured opening: 12 (706:south|707:north meets the cabin's right face: no leaf).
+  Still unowned: 101674|101675 (inside the tower: both rooms one model, no face of it; walled, FIX.935) and 9083|9211 (the hollow tree:
+  no leaf node, no doorway measured: no opening on the record).
+- Left: "unsure" houses (118096, 13235, 18534, 9083): the runtime's lid order picks the front; the bake cannot read it (make
+  MapRoof.entrance() read a bake answer, one decider). A doorway measure for a model with no leaf (the tree's hollow) or a model request.
+  The edge step's 125 SpaceNesting.house_model() rows (drawer model) are not yet checked against the table.
+
+## Handoff / resume (slice 1)
+
+Updated: 2026-12-05
+Commit: wide12/model-leaf-934
+Implemented: the table and its measurer, bake/model_doors.py, set_walls() drawer from the table, model_door_check picks the rows up.
+Validation: Python test_door_fit (ModelSeat, ModelFaces), test_way_sides_carried, test_fact_owners, test_code_stages pass (Ratchet red on the
+pre-bake shipped rows, 468 > 6, as on the base branch); facts check ok; Godot way_sides, way_object, doors, doorway_openings, door_leaf_kits,
+scripts_compile, architecture smokes pass; trial and model_door_check in <storage>/wide-1203/w12b-STATE.md.
