@@ -14,18 +14,20 @@ walks at the seam (rooms up to 0.52 off).
 """
 from __future__ import annotations
 
+import collections
 import contextlib
 import copy
 import hashlib
 import json
 import math
 import os
+import pickle
 import sys
 
 from bake.rect_points import drawn_cell
 
-REGION_CELLS = 128      # a block's side, in cells
-HALO_CELLS = 64         # how far a block's window reaches past it on every side, in cells
+REGION_CELLS = 128
+HALO_CELLS = 64
 
 
 def block_of(room):
@@ -54,25 +56,18 @@ def window_body(rooms, body, block):
 
 _TASK = {}
 
-KIND = "solve_regions.window"     # a window's piece: {"inputs": the sha256 of what the window reads, "result": its heights}
-STEP = "solve_regions"            # the one writer of KIND
+KIND = "solve_regions.window"
+STEP = "solve_regions"
 
 
-def _stable(o):
-    """A value as plain JSON for a key: sets sorted, tuples as lists, anything else by repr()."""
-    if isinstance(o, dict):
-        return {str(k): _stable(v) for k, v in o.items()}
-    if isinstance(o, (list, tuple)):
-        return [_stable(v) for v in o]
+def _plain(o):
     if isinstance(o, (set, frozenset)):
-        return sorted((_stable(v) for v in o), key=lambda v: json.dumps(v, sort_keys=True))
-    if o is None or isinstance(o, (str, int, float, bool)):
-        return o
+        return sorted(o, key=repr)
     return repr(o)
 
 
 def _sha(value):
-    return hashlib.sha256(json.dumps(_stable(value), sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"), default=_plain).encode()).hexdigest()
 
 
 def _ids_of(item):
@@ -91,18 +86,20 @@ def _ids_of(item):
 
 def window_keys(blocks_, rooms, body, land, shared):
     """{block: the sha256 of what its window's solve reads}: `shared` (what every window reads whole: the code key, the recipe, the
-    hand's and the layer's files, the spaces, Arda's key), the records of the rooms drawn in the window, the main body's rooms there, the
-    landform objects that name one of them, and the earlier pass's floor shifts of those rooms (inside `shared` as {room: shift})."""
+    hand's and the layer's files, the spaces, Arda's key), and per room drawn in the window one sha of its record, whether the main body
+    holds it, its landform row and the earlier pass's floor shift (`shared["story_shifts"]`, {room: shift}), plus the landform objects
+    naming one of those rooms. Each room's and object's sha is made once, not once a window."""
     shifts = shared.get("story_shifts") or {}
     common = _sha({k: v for k, v in shared.items() if k != "story_shifts"})
+    body = set(body)
+    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i)]) for i, r in rooms.items()}
+    objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
     keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
     for block in blocks_:
         (bx, by), lo, hi = block, -HALO_CELLS, REGION_CELLS + HALO_CELLS
         inside = {i for i, (x, y) in cells.items() if lo <= x - bx * REGION_CELLS < hi and lo <= y - by * REGION_CELLS < hi}
-        objects = [item for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or []) if _ids_of(item) & inside]
-        keys[block] = _sha({"shared": common, "block": list(block), "rooms": {i: rooms[i] for i in sorted(inside)},
-                            "body": sorted(inside & set(body)), "land_rows": {i: land.rows[i] for i in sorted(inside) if i in land.rows},
-                            "land_objects": objects, "shifts": {i: shifts[i] for i in sorted(inside) if i in shifts}})
+        keys[block] = _sha({"shared": common, "block": list(block), "rooms": [[i, room_sha[i]] for i in sorted(inside)],
+                            "land_objects": [sha for ids, sha in objects if ids & inside]})
     return keys
 
 
@@ -127,7 +124,8 @@ class Regions:
         if keys is not None and store is not None:
             with store.tx() as tx:
                 for block in self.blocks:
-                    piece = tx.get(KIND, _name(block))
+                    data = tx.get_bytes(KIND, _name(block))
+                    piece = pickle.loads(data) if data is not None else None
                     if piece is not None and piece.get("inputs") == keys[block]:
                         self.reused[block] = piece["result"]
         self.solving = [b for b in self.blocks if b not in self.reused]
@@ -152,7 +150,7 @@ class Regions:
         if self.keys is not None and self.store is not None and self.solving:
             with self.store.tx() as tx:
                 for block in self.solving:
-                    tx.put(KIND, _name(block), {"inputs": self.keys[block], "result": results[block]}, STEP)
+                    tx.put_bytes(KIND, _name(block), pickle.dumps({"inputs": self.keys[block], "result": results[block]}, protocol=5), STEP)
         return {block: results[block] for block in self.blocks}
 
 
@@ -160,29 +158,133 @@ def _name(block):
     return "%d,%d" % block
 
 
-def core_of(rooms, block, values):
-    """The entries of `values` ({room: value}) whose room is drawn in `block` itself."""
-    return {i: v for i, v in values.items() if i in rooms and block_of(rooms[i]) == block}
+PER_ROOM = ("first", "first_solve", "landform", "owner", "silent")
+ROWS = ("limits", "faces", "canyon_faces", "drops_across", "faces_across", "sea_cliff_rows")
+SORTED_ROWS = ("flows", "flagged")
+STORY_PER_ROOM = ("held_why", "solved", "cluster_of")
 
 
-def merge(rooms, results, targets):
-    """Each block's own rooms' values from its window into the stage's dicts: `targets` {name: dict} by the result's names. Returns
-    {name: (rooms set, rooms whose value differs from what the dict held)}."""
-    said = {}
-    for name, target in targets.items():
-        if target is None:
-            continue
-        put, moved = 0, []
-        for block, result in results.items():
-            for i, v in core_of(rooms, block, result.get(name) or {}).items():
-                if i in target:
-                    if target[i] != v:
-                        moved.append(abs(target[i] - v))
-                    target[i] = v
-                    put += 1
-        said[name] = (put, len(moved), max(moved) if moved else 0.0)
-    return said
+def _owner(rooms, results):
+    blocks_ = set(results)
+    def owner(i):
+        room = rooms.get(i)
+        if room is None:
+            return None
+        block = block_of(room)
+        return block if block in blocks_ else None
+    return owner
 
 
-def say(message):
-    print(message, file=sys.stdout, flush=True)
+def _per_room(results, name, owner, pick=lambda payload, name: payload.get(name)):
+    merged = {}
+    for block, payload in results.items():
+        for i, v in (pick(payload, name) or {}).items():
+            o = owner(i)
+            if o == block or (o is None and i not in merged):
+                merged[i] = v
+    return merged
+
+
+def _rows(results, name, owner, pick, at=0):
+    merged, seen = [], set()
+    for block, payload in results.items():
+        for row in pick(payload, name) or ():
+            o = owner(row[at])
+            if (o == block or o is None) and repr(row) not in seen:
+                seen.add(repr(row))
+                merged.append(row)
+    return merged
+
+
+def window_payload(height, rh_height, neighbours, report, solve, story, story_solved):
+    """What a window's solve hands the merge: its state after the story's solve, before the gems' nodes are taken out, and `rh_height`,
+    the heights room_heights() left (its report's table and steps are counted on them)."""
+    return {"height": dict(height), "rh_height": dict(rh_height), "neighbours": {i: list(v) for i, v in neighbours.items()}, "report": report,
+            "solve": {k: v for k, v in solve.items() if k not in ("house_rooms", "house_spaces", "sea_cliffs")},
+            "story": {k: story[k] for k in STORY_PER_ROOM + ("guarantees",) if k in story} if story is not None else None,
+            "story_solved": story_solved}
+
+
+def merged(rooms, results, story, land_hills):
+    """The stage's (height, neighbours, report, solve, story report) from the windows' payloads (window_payload()), `story` (the stage's
+    own story_begin(), its solve's keys put in place). Reports the windows cannot add up (the rivers', the readings', the story's
+    numbers, an area's) are kept per window under "by_window"; the counts that can be recounted are."""
+    owner = _owner(rooms, results)
+    height = _per_room(results, "height", owner)
+    rh_height = _per_room(results, "rh_height", owner)
+    neighbours = collections.defaultdict(list)
+    neighbours.update(_per_room(results, "neighbours", owner))
+    solve = {name: _per_room(results, name, owner, lambda p, n: p["solve"].get(n)) for name in PER_ROOM}
+    for name in ROWS:
+        solve[name] = _rows(results, name, owner, lambda p, n: p["solve"].get(n))
+    for name in SORTED_ROWS:
+        solve[name] = sorted(_rows(results, name, owner, lambda p, n: p["solve"].get(n)), key=lambda f: (int(f[0]), int(f[1])))
+    solve["first_solve_local"] = None
+    first_window = next(iter(results.values()))["solve"]
+    solve["areas"] = {}
+    for payload in results.values():
+        for name, row in (payload["solve"].get("areas") or {}).items():
+            solve["areas"].setdefault(name, row)
+    short = _rows(results, "short", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
+    beyond = _rows(results, "beyond", owner, lambda p, n: (p["solve"].get("hills") or {}).get(n))
+    solve["hills"] = {"bodies": land_hills, "rooms": len(solve["landform"]),
+                      "lifted": len(_rows(results, "hill_lifted", owner, lambda p, n: [[i] for i in p.get(n) or ()])),
+                      "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}
+    solve["canyons"] = {"by_window": {_name(b): p["solve"].get("canyons") for b, p in results.items()}}
+    del first_window
+    if story is not None:
+        for name in STORY_PER_ROOM:
+            story[name] = _per_room(results, name, owner, lambda p, n: (p["story"] or {}).get(n))
+        story["guarantees"] = _rows(results, "guarantees", owner, lambda p, n: (p["story"] or {}).get(n), at=1)
+    report = {"by_window": {_name(b): p["report"] for b, p in results.items()}}
+    for name in ("rivers", "readings"):
+        report[name] = {"by_window": {_name(b): p["report"].get(name) for b, p in results.items() if name in p["report"]}}
+    story_solved = None
+    if story is not None:
+        rows = {_name(b): p["story_solved"] for b, p in results.items() if p["story_solved"] is not None}
+        capped = [c for b, p in results.items() for c in (p["story_solved"] or {}).get("capped") or () if owner(c["room"]) == b]
+        story_solved = {"by_window": rows, "capped": capped}
+    return height, rh_height, neighbours, report, solve, story_solved
+
+
+def recount(report, height, limits, ids, moved=frozenset()):
+    """The report's counts the merged heights give again, as room_heights() counts them: rooms, exits, steps, the table's md5."""
+    steps = sorted(abs(height[b] - height[a]) for a, b, _ in limits if a in height and b in height)
+    report.update(rooms=len(ids), exits=len(limits),
+                  steps={"median": round(steps[len(steps) // 2], 2) if steps else 0, "p90": round(steps[9 * len(steps) // 10], 2) if steps else 0,
+                         "p99": round(steps[99 * len(steps) // 100], 2) if steps else 0,
+                         "over_limit": sum(1 for a, b, limit in limits if a in height and b in height and abs(height[b] - height[a]) > limit + 0.01)})
+    table, outside, count = hashlib.md5(), hashlib.md5(), 0
+    for i in sorted(ids, key=int):
+        line = ("%s %r\n" % (i, height[i])).encode()
+        table.update(line)
+        if i not in moved:
+            outside.update(line)
+            count += 1
+    report["table"] = {"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; "
+                               "outside: the same without the rooms of the surface areas solved from the knowledge layer",
+                       "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
+
+
+def in_order(rows, index, at=(0, 1)):
+    """`rows` in the order of `index` ({(a, b): position}, the whole map's order of their pairs); a row it does not name last, by repr."""
+    far = len(index)
+    return sorted(rows, key=lambda r: (index.get(tuple(r[k] for k in at), far), repr(r)))
+
+
+def order_guarantees(rows, limits_index, falls_index, cliffs_index):
+    """story_enforce()'s guarantees in its own order: the kinds sorted, each kind's rows as its source lists them (the kept steps as the
+    limits, the falls as the story's water-fall edges, the sea cliffs as their rows; the rest come sorted)."""
+    sources = {"kept_step": limits_index, "fall": falls_index, "sea_cliff": cliffs_index}
+    out = []
+    for kind in sorted({r[0] for r in rows} - {"kept_step"}) + ["kept_step"]:
+        mine = [r for r in rows if r[0] == kind]
+        out += in_order(mine, sources[kind], at=(1, 2)) if kind in sources else sorted(mine)
+    return out
+
+
+def in_key_order(values, order):
+    """`values` (a dict) with its keys in `order` first, the rest as they come: the whole map's dict order, which later loops follow."""
+    out = {k: values[k] for k in order if k in values}
+    out.update((k, v) for k, v in values.items() if k not in out)
+    return out
