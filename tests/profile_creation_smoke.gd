@@ -92,7 +92,7 @@ func run() -> void:
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
-	# -- Drawn: the form's fit at every window size is tests/window_room_smoke.gd's (FIX.918: WindowColumns, WindowPlace) --
+	# -- Drawn: the form's fit at every window size is tests/window_room_rule.gd (in tests/window_fit_smoke.gd)'s (FIX.918: WindowColumns, WindowPlace) --
 
 	# -- Body and portrait, one choice (FEAT.110 review, 2026-10-25): choosing either one sets the other --
 	var linked_bodies: Array[int] = []

@@ -106,6 +106,12 @@ func enable(button: Button, action: String, ok: bool = true) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED and visible:
 		on_shown()
+	elif what == NOTIFICATION_PREDELETE:
+		# The foot's parts are made with the window but join it only in add_footer(): a window that never had its foot
+		# (the base made bare) frees them itself, or they outlive it.
+		for part: Node in [words, status, cancel_button]:
+			if is_instance_valid(part) and part.get_parent() == null:
+				part.free()
 
 ## Dresses the window each time it shows (a window shown without its open function too): the status line says why
 ## nothing can be asked, the buttons follow the state. A window with a list rebuilds it here.

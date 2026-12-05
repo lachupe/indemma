@@ -1,6 +1,6 @@
 extends RefCounted
 
-# The HUD's window kinds for the window rule tests (tests/window_room_smoke.gd, tests/window_front_smoke.gd): every
+# The HUD's window kinds for the window rule tests (tests/window_room_rule.gd (in tests/window_fit_smoke.gd), tests/window_front_rule.gd (in tests/window_region_smoke.gd)): every
 # script under src/runtime/hud that takes its ground from HudStyle.window_ground() (as tests/window_fit_smoke.gd finds
 # them), and the scripts that extend one of those, made fresh and named after their file.
 

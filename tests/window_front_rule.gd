@@ -1,5 +1,4 @@
-# tier: fast
-extends "res://tests/test_support.gd"
+extends RefCounted
 
 # The window opened last is in front (FIX.920; the user, 2026-12-03: "bug report is hidden behind other dialogs, same
 # will happen with tell and others"). DialogStack.raise() alone decides the order: every HUD window kind (found by its
@@ -8,13 +7,22 @@ extends "res://tests/test_support.gd"
 # the bug report's question: CommandRunner.ask_ticket()) opened last stands over every window; the windows' layer
 # stands over the HUD's own layers. Synthetic, no map.
 #
-#   ./run.sh --headless --script tests/window_front_smoke.gd
+# Run by tests/window_region_smoke.gd (the same bare windows, so the leak allowance of those is shared): run() gives
+# the problems found, empty where the rule holds.
 
 const HudWindows = preload("res://tests/hud_windows.gd")
 
-var failed: bool = false
+var problems: Array[String] = []
+var tree: SceneTree
 
-func run() -> void:
+func check(condition: bool, message: String) -> void:
+	if not condition:
+		problems.append(message)
+
+## Opens every window kind over the others in `on` (the test's tree) and gives what breaks the rule.
+func run(on: SceneTree) -> Array[String]:
+	tree = on
+	var root: Window = on.root
 	root.size = Vector2i(UiScale.DESIGN)
 	var hud := Hud.new()
 	root.add_child(hud)
@@ -38,7 +46,7 @@ func run() -> void:
 			window.hide()
 		for window: Control in order:
 			window.show()
-			await process_frame
+			await tree.process_frame
 			if not in_front(hud, window):
 				behind.append(String(window.name))
 	check(behind.is_empty(), "every window kind opened over the others is in front: behind %s" % [behind])
@@ -46,23 +54,25 @@ func run() -> void:
 	var first: Control = windows[0]
 	first.hide()
 	first.show()
-	await process_frame
+	await tree.process_frame
 	check(in_front(hud, first), "a window shown again comes back to the front")
 	# The prompt field (a tell, the bug report's question) over every window open.
 	prompt.ask("tell", "tell $0")
-	await process_frame
+	await tree.process_frame
 	check(in_front(hud, prompt), "the prompt field (a tell, the bug report) opens over every window")
 	# Asked again while it is up: still in front of a window opened meanwhile.
 	windows[1].hide()
 	windows[1].show()
 	prompt.ask("#createticket", "#createticket $0")
-	await process_frame
+	await tree.process_frame
 	check(in_front(hud, prompt), "the prompt asked again comes back over a window opened meanwhile")
 	hud.queue_free()
 	await settle()
-	if not failed:
-		print("PASS: the window opened last is in front, drawn and for Close dialog")
-	end_test(1 if failed else 0)
+	return problems
+
+func settle(frames: int = 3) -> void:
+	for i: int in range(frames):
+		await tree.process_frame
 
 ## Whether `window` is drawn over every other shown window on the windows' layer and is the top dialog.
 func in_front(hud: Hud, window: Control) -> bool:
@@ -73,7 +83,7 @@ func in_front(hud: Hud, window: Control) -> bool:
 	for child: Node in hud.popup_layer.get_children():
 		if child is CanvasItem and (child as CanvasItem).visible:
 			last = child
-	return last == mine and DialogStack.top(self) == window
+	return last == mine and DialogStack.top(tree) == window
 
 static func reversed(list: Array[Control]) -> Array[Control]:
 	var out: Array[Control] = list.duplicate()

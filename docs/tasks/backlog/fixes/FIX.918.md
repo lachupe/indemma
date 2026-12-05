@@ -59,5 +59,5 @@ and by the Settings window for its pages. Changed: the profile form (stage / ide
 portraits; FittedScroll deleted; the stage small in a room shorter than 1.75 large stages), the Graphics dialog's
 groups, the Settings pages' groups. Every other window already stands whole without a scroll at the four sizes (no
 change needed). The game sets no least window size: the stretch keeps the logical room at least 1280x800. Check:
-tests/window_room_smoke.gd (every window at 1280x800, 1280x720, 1536x864, 1920x1080). Fact ui.window_fits.
+tests/window_room_rule.gd (run by window_fit_smoke) (every window at 1280x800, 1280x720, 1536x864, 1920x1080). Fact ui.window_fits.
 Pictures: <storage>/ui-fit-918/before|after/*.png.

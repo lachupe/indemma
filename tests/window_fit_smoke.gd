@@ -10,10 +10,12 @@ extends "res://tests/test_support.gd"
 # during play (FIX.470) too. Where a window's contents want more than the room there is, it reflows or scrolls; nothing
 # runs off the screen. Synthetic, no map. The windows are those tests/window_region_smoke.gd finds by their ground. At
 # 1920x1080 it runs at two UI scales (UiScale, ADR 0225): 100 % (the most logical room) and the 150 % step (held to
-# the stretch: the least room, about the design size).
+# the stretch: the least room, about the design size). Then tests/window_room_rule.gd (FIX.918): every window, the profile
+# form and a long Settings page at 1280x800, 1280x720, 1536x864 and 1920x1080 use the width before they scroll.
 #
 #   ./run.sh --headless --script tests/window_fit_smoke.gd
 
+const WindowRoomRule = preload("res://tests/window_room_rule.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
 ## The room panel's width shares: the standard one, and the widest (Hud.window_width(): 45 % of the viewport).
 const ROOM_SHARES: Array[float] = [Hud.ROOM_SHARE, 0.45]
@@ -95,6 +97,12 @@ func run() -> void:
 			hud.windows.taken.clear()
 			hud.queue_free()
 			await settle()
+	# Windows use the width before they scroll, and nothing is cut off (FIX.918; tests/window_room_rule.gd).
+	var room_problems: Array[String] = await WindowRoomRule.new().run(self)
+	for line: String in room_problems:
+		print("WINDOW: " + line)
+	check(room_problems.is_empty(), "every window uses the width before it scrolls, and nothing is cut off: %d problems"
+		% room_problems.size())
 	UiScale.apply(root, UiScale.DEFAULT)
 	for line: String in over:
 		print("OVER: " + line)

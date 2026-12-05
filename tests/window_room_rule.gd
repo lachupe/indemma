@@ -1,5 +1,4 @@
-# tier: fast
-extends "res://tests/test_support.gd"
+extends RefCounted
 
 # Windows use the width before they scroll (FIX.918; the user, 2026-12-05: "Profile editor still has some strange lower
 # sections you have to scroll into", "I'd like to fix dialogs sizes. There is enough horizontal space, but somehow we
@@ -17,7 +16,8 @@ extends "res://tests/test_support.gd"
 # what the window's WindowColumns grow by with one more; a window with none fails on any scroll with COLUMN_SPARE left. A list or
 # gallery the window gives a fixed height (the portraits' strip) is a list, not the window scrolling.
 #
-#   ./run.sh --headless --script tests/window_room_smoke.gd
+# Run by tests/window_fit_smoke.gd (the same bare windows, so the leak allowance of those is shared): run() gives the
+# problems found, empty where every window keeps the rule.
 
 const HudWindows = preload("res://tests/hud_windows.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
@@ -27,12 +27,16 @@ const SIZES: Array[Vector2i] = [Vector2i(UiScale.DESIGN), Vector2i(1280, 720), V
 ## The width a further column needs where the window has no WindowColumns of its own to say.
 const COLUMN_SPARE: float = 320.0
 
-var failed: bool = false
 var problems: Array[String] = []
 var base: String = ""
+var tree: SceneTree
+var root: Window
 
-func run() -> void:
-	base = "user://window-room-smoke-%d" % OS.get_process_id()
+## Opens every window at every size in `on` (the test's tree) and gives what breaks the rule.
+func run(on: SceneTree) -> Array[String]:
+	tree = on
+	root = on.root
+	base = "user://window-room-rule-%d" % OS.get_process_id()
 	for screen: Vector2i in SIZES:
 		root.size = screen
 		UiScale.apply(root, UiScale.DEFAULT)
@@ -52,12 +56,11 @@ func run() -> void:
 		hud.queue_free()
 		await settle()
 	UiScale.apply(root, UiScale.DEFAULT)
-	for line: String in problems:
-		print("WINDOW: " + line)
-	check(problems.is_empty(), "every window uses the width before it scrolls, and nothing is cut off: %d problems" % problems.size())
-	if not failed:
-		print("PASS: every window uses the width before it scrolls, and nothing is cut off")
-	end_test(1 if failed else 0)
+	return problems
+
+func settle(frames: int = 3) -> void:
+	for i: int in range(frames):
+		await tree.process_frame
 
 ## The profile editor's creation form, as the start shows it: bound to a store and the shipped races.
 func profile_form(hud: Hud, label: String) -> void:

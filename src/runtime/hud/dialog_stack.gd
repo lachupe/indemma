@@ -49,7 +49,7 @@ static func swallows_letters(key: InputEventKey) -> bool:
 ## of which window is in front: a dialog that opens (join()'s visibility_changed), every window Hud.add_popup() took in
 ## as it shows (WindowPlace.take()), the prompt field (a tell, the bug report's question: PromptField.come_forward())
 ## and a window shown again while already up (a new examine in the examine card, a trade window brought forward) all
-## come here; nothing else reorders the window layer. tests/window_front_smoke.gd holds the rule for every window kind.
+## come here; nothing else reorders the window layer. tests/window_front_rule.gd (in tests/window_region_smoke.gd) holds the rule for every window kind.
 static func raise(node: Control) -> void:
 	if node == null:
 		return

@@ -9,7 +9,7 @@ extends Container
 # A window does not pick the count: WindowPlace.spread() does, for every WindowColumns in a window, before the window's
 # scrolling bodies are shortened: one column more while the window is taller than its room and one more column still
 # fits the room's width. A window therefore uses the width it has before anything in it scrolls; it scrolls only where
-# no more columns fit (docs/current/ui-style.md 8.2; tests/window_room_smoke.gd holds it for every window).
+# no more columns fit (docs/current/ui-style.md 8.2; tests/window_room_rule.gd (in tests/window_fit_smoke.gd) holds it for every window).
 #
 #   var sections := WindowColumns.new()
 #   sections.add_child(identity)    # each a Control: a group, a grid, a picture

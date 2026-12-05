@@ -4261,10 +4261,9 @@
     }
    ],
    "guards": [
-    "tests/window_room_smoke.gd",
     "tests/window_fit_smoke.gd"
    ],
-   "drawn_check": "tests/window_room_smoke.gd (every HUD window, the profile form and a long Settings page shown at 1280x800, 1280x720, 1536x864 and 1920x1080: nothing scrolls while the room beside the window holds a column more, nothing stands cut off)",
+   "drawn_check": "tests/window_room_rule.gd (in tests/window_fit_smoke.gd) (every HUD window, the profile form and a long Settings page shown at 1280x800, 1280x720, 1536x864 and 1920x1080: nothing scrolls while the room beside the window holds a column more, nothing stands cut off)",
    "ticket": "FIX.918",
    "state": "settled"
   },
@@ -4293,9 +4292,9 @@
     }
    ],
    "guards": [
-    "tests/window_front_smoke.gd"
+    "tests/window_region_smoke.gd"
    ],
-   "drawn_check": "tests/window_front_smoke.gd (every window kind opened over the others is the last shown child of the windows' layer and the top dialog; the prompt over all)",
+   "drawn_check": "tests/window_front_rule.gd (in tests/window_region_smoke.gd) (every window kind opened over the others is the last shown child of the windows' layer and the top dialog; the prompt over all)",
    "ticket": "FIX.920",
    "state": "settled"
   },

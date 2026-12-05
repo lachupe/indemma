@@ -16,10 +16,13 @@ extends "res://tests/test_support.gd"
 #   - Godot's Window popups (the inventory's bulk and destination dialogs, the data program's question) pop up through
 #     WindowPlace.popup() and never meet the player's frame either (FEAT.256);
 #   - the read-only Characters window (FIX.470) stands whole on the screen;
-#   - the window ground follows the palette: each preset's surface_window, and readable words on it.
+#   - the window ground follows the palette: each preset's surface_window, and readable words on it;
+#   - the window opened last is in front, drawn and for Close dialog, for every window kind and the prompt field
+#     (FIX.920; tests/window_front_rule.gd).
 #
 #   ./run.sh --headless --script tests/window_region_smoke.gd
 
+const WindowFrontRule = preload("res://tests/window_front_rule.gd")
 const SIZES: Array[Vector2i] = [Vector2i(1280, 800), Vector2i(1920, 1080)]
 ## Window scripts the test cannot make bare, with the reason. Empty: every window can be made with no arguments.
 const CANNOT_MAKE: Dictionary[String, String] = {}
@@ -216,6 +219,11 @@ func run() -> void:
 	for window: Control in made:
 		if is_instance_valid(window) and window.get_parent() == null:
 			window.free()
+
+	# -- The window opened last is in front (FIX.920; tests/window_front_rule.gd) --
+	var behind: Array[String] = await WindowFrontRule.new().run(self)
+	for problem: String in behind:
+		check(false, problem)
 
 	# -- The window ground follows the palette --
 	var palette := HudPalette.new()
