@@ -129,6 +129,7 @@ NOT_READ = ("data/overlays/readings_sides.json",) + tuple(os.path.relpath(_hand_
 # the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
 # it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "ledges": "fine_field", "ways": "planes",
+                   "front_stairs": "planes",
                    "people": "read",       # O1: the people step's record (bake/folk.py), held before any stage and read by the land's fronts
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
@@ -200,6 +201,7 @@ OUTPUTS = {
     "height_fine.bin": ("world", True),         # a file of the world pack since the world branch (store_check.py, FIX.327)
     "heights.json": ("world", True),
     "ledges.json": ("world", True),
+    "front_stairs.json": ("git", True),
     "ways.json.gz": ("world", True),             # the way records (FIX.795): bake_ways.gd's, fitted and seated (bake/way_records.py); WayRecords
     "paint.bin": ("world", True),
     "paint_classes.bin": ("world", False),      # the planes stage's and the crags' own (rock footprints, gravel bars); the game reads the cover

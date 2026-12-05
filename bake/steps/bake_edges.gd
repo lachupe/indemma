@@ -104,7 +104,7 @@ func run() -> void:
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
 	var view_file: String = BakeLoad.argument("view")
-	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, made, owner.sides_rooms if not only_file.is_empty() else []):
+	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, laid.overlay, made, owner.sides_rooms if not only_file.is_empty() else []):
 		quit(1)
 		return
 	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
@@ -137,8 +137,7 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
 
-## The view file (--view): the catalogue's order and the id order of the rooms, each record's rank (EdgeWays.rank_of()), each room's view.
-static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], done: Array) -> bool:
+static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, overlay: MapOverlay, made: Array[EdgeWay], done: Array) -> bool:
 	var rooms: Array = []
 	var order: Dictionary = {}
 	for id: Variant in catalogue.rooms:
@@ -160,7 +159,8 @@ static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, m
 	if file == null:
 		push_error("bake_edges: cannot write %s" % path)
 		return false
-	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done}, "", true))
+	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done,
+		"front_stairs": FrontStairs.made(catalogue, overlay)}, "", true))
 	file.close()
 	return true
 

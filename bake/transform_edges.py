@@ -34,14 +34,16 @@ from bake.common import PROJECT
 
 NAME = "edges"
 INPUTS = ("room", "exit", "cell", "entry", "people")
-RANK, VIEW = "edge_rank", "edge_view"
-KINDS = edge_pieces.KINDS + (RANK, VIEW)
+RANK, VIEW, STAIR = "edge_rank", "edge_view", "front_stair"
+KINDS = edge_pieces.KINDS + (RANK, VIEW, STAIR)
 BY_ROOM = ("edge", "door", "side_row", edge_pieces.LAND, RANK)
-WHOLE = ("frame", "world_moved", "model")           # made for the whole map every run, put per piece
+WHOLE = ("frame", "world_moved", "model", STAIR)
 TABLE_PARTS = ("kit_table", "models_inside", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
 TRIES = 3
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
+STAIRS = "front_stairs.json"
+STAIRS_SCHEMA = 1
 PRODUCER = "bake/steps/bake_edges.gd"
 DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
@@ -255,8 +257,9 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     d = Dirty(NAME, INPUTS, store=store, code=code())
     raw = {kind: d.all_bytes(kind) for kind in KINDS}
     held = {kind: {k: _load(v) for k, v in raw[kind].items()} for kind in KINDS if kind != VIEW}
+    stairs = options.get("front_stairs") or os.path.join(os.path.dirname(os.path.abspath(out)), STAIRS)
     if d.skip and raw["edge"] and raw[RANK]:
-        export(held, keys, out)
+        export(held, keys, out, stairs)
         say("edges: no input changed, code key equal: %d pieces exported -> %s (%.1fs)" % (sum(map(len, held.values())), out, time.time() - t0))
         return {"rooms": len(keys), "woken": 0, "decided": 0, "changed": 0, "removed": 0}
     wake = woken(d, set(held["edge"])) if raw["edge"] and raw[RANK] and raw[VIEW] else None
@@ -290,6 +293,9 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
     for (kind, key), value in pieces.items():
         made[kind][key] = value
     made[RANK] = {file_keys[f]: [r[0], keys[str(r[1])], r[2]] for f, r in view["ranks"].items()}
+    if view["front_stairs"]["schema"] != STAIRS_SCHEMA:
+        raise NotTheEmit("edges: front stairs of schema %r, expected %d" % (view["front_stairs"]["schema"], STAIRS_SCHEMA))
+    made[STAIR] = {keys[str(room)]: ends for room, ends in view["front_stairs"]["rooms"].items()}
     new = {}
     for kind in BY_ROOM:
         kept = {} if done is None else {k: v for k, v in held[kind].items() if not done.intersection(rooms_of(kind, k))}
@@ -317,7 +323,7 @@ def run_step(store, map_path, out, options=None, readings=None, ingest=True, pro
             d.remove(kind, key)
             removed += 1
     d.done()
-    export(new, keys, out)
+    export(new, keys, out, stairs)
     counts = {"rooms": len(keys), "woken": len(keys) if wake is None else len(wake), "decided": len(keys) if done is None else len(done),
               "changed": changed, "removed": removed}
     say("edges: %d rooms in, %s, %d decided, %d pieces put, %d removed -> %s (%.1fs)" % (
@@ -342,10 +348,17 @@ def write(data, out):
     os.replace(temporary, out)
 
 
-def export(new, keys, out):
-    """The file from the step's pieces `new` {kind: {key: value}} (the table's kinds): join + gz."""
+def stairs_text(stairs, keys):
+    ids = {k: str(i) for i, k in keys.items()}
+    rooms = {ids[key]: ends for key, ends in stairs.items()}
+    return json.dumps({"schema": STAIRS_SCHEMA, "rooms": rooms}, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def export(new, keys, out, stairs):
+    """The files from the step's pieces `new` {kind: {key: value}}: the table's kinds joined into `out` (gz), the front stairs into `stairs`."""
     pieces = {(kind, key): value for kind in edge_pieces.KINDS for key, value in new[kind].items()}
     write(edge_pieces.gz(edge_pieces.join(pieces, keys)), out)
+    write(stairs_text(new.get(STAIR, {}), keys), stairs)
     return len(pieces)
 
 
@@ -353,6 +366,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="The edge table (every side of every room one edge) on the piece store: edges.json.gz.")
     parser.add_argument("--map", default=None)
     parser.add_argument("--out", default=OUT)
+    parser.add_argument("--front-stairs", default=None, help="the placed ways of every space's front room and entrance entered up or down, "
+                        "with no land (default: front_stairs.json beside --out)")
     parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
     parser.add_argument("--report", default=None, help="the producer's report file")
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
@@ -364,7 +379,7 @@ def main(argv=None):
     map_path = a.map or paths.map_path()
     store = Store(a.store or store_path())
     try:
-        run_step(store, map_path, a.out, options={"people": a.people, "report": a.report}, readings=a.readings, ingest=not a.no_ingest)
+        run_step(store, map_path, a.out, options={"people": a.people, "report": a.report, "front_stairs": a.front_stairs}, readings=a.readings, ingest=not a.no_ingest)
     except ProducerFailed as failed:
         print("edges: %s; nothing put, no file written" % failed, file=sys.stderr)
         return failed.code
