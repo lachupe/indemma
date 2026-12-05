@@ -13,13 +13,21 @@ const SCHEMA: int = 1
 
 ## The table of `owner`'s layout: every side once (EdgeWays.sides()), and the door of every face.
 static func build(owner: EdgeWays, catalogue: MapCatalogue) -> Dictionary:
+	return build_of(owner, catalogue, owner.sides(), catalogue.rooms.keys())
+
+## The table of the records `made` (EdgeWays.sides(), or EdgeWays.sides_of() for the edge step's --only: the faces of some rooms) and the
+## door of every face of rooms `rooms`.
+static func build_of(owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], rooms: Array) -> Dictionary:
 	var edges: Array = []
 	var counts: Dictionary = {}
-	for edge: EdgeWay in owner.sides():
+	for edge: EdgeWay in made:
 		edges.append(record_of(owner, edge))
 		counts[edge.kind] = int(counts.get(edge.kind, 0)) + 1
 	var doors: Dictionary = {}
-	var ids: Array = catalogue.rooms.keys()
+	var ids: Array = []
+	for id: Variant in rooms:
+		if catalogue.rooms.has(str(id)):
+			ids.append(str(id))
 	ids.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
 	for id: Variant in ids:
 		for direction: String in FACE_DIRS:
@@ -192,14 +200,15 @@ static func problems(edges: Array[EdgeWay], rooms: Array = [], catalogue: MapCat
 			if not faces.has("%s:%s" % [room, direction]):
 				found.append("%s:%s: a side with no edge" % [room, direction])
 	if catalogue != null:
-		found.append_array(exit_problems(edges, catalogue))
+		found.append_array(exit_problems(edges, catalogue, rooms))
 	return found
 
 ## FIX.833 (Fable, 2026-12-03, fact `exit.record`): the exits of the map against the records, three rules any map satisfies:
 ##   (1) every exit of the catalogue with EXIT set and a room of the map to lead to is flagged on exactly one record that names that room;
 ##   (2) no record is CLOSED on a face that has a flagged exit in any record;
 ##   (3) a VOID record with an exit leads nowhere on the map (unmapped).
-static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue) -> PackedStringArray:
+## `rooms`: the rooms whose exits are held to it (every room of the catalogue when empty; the edge step's --only: the rooms it decided).
+static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue, rooms: Array = []) -> PackedStringArray:
 	var found := PackedStringArray()
 	var flagged: Dictionary = {}       # "room:dir" -> [record keys that flag it with its far room]
 	var closed: Dictionary = {}        # "room:dir" -> the closed record's key
@@ -218,7 +227,7 @@ static func exit_problems(edges: Array[EdgeWay], catalogue: MapCatalogue) -> Pac
 				flagged[face] = named
 		if edge.kind == EdgeWay.VOID and (edge.exit_a or edge.exit_b) and not edge.unmapped:
 			found.append("%s: a void with an exit that leads to a room of the map (FIX.833)" % edge.key)
-	for room: Variant in catalogue.rooms.keys():
+	for room: Variant in (rooms if not rooms.is_empty() else catalogue.rooms.keys()):
 		var id: String = str(room)
 		var exits: Dictionary = catalogue.exits_of(id)
 		for direction: String in EdgeWays.SIDE_DIRS + EdgeWays.VERTICAL:

@@ -9,6 +9,13 @@ extends SceneTree
 #
 #   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
 #
+# --only=FILE (FEAT.517, a per-change run; bake/transform_edges.py names it): {"rooms": [map ids]}: the records of those rooms' faces only
+# (EdgeWays.sides_of(): as the whole map decides them), their doors, kit facts and side rows; the whole-map sections (frames with pools and
+# fronts, world, models, kit_table, unplaced) as always. The emit has the table's sections; its `edges` are those records, `counts` theirs.
+# --view=FILE: the producer's view of the map for the step (written in both modes): {"rooms": the catalogue's ids in its order, "sorted":
+# the ids in id order, "ranks": {edge key: EdgeWays.rank_of()}, "views": {id: the hash of what the room's records read of the layout
+# (view_of())}, "done": with --only, the rooms whose every record and door the emit holds (EdgeWays.sides_rooms)}: the step orders the
+# pieces by the ranks and wakes the rooms whose view moved.
 # --overlay: a hand overlay laid over the shipped layers. Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
 # today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
 
@@ -35,8 +42,18 @@ func run() -> void:
 	var times: Dictionary = {"load": (started - begun) / 1000.0}
 	var owner := EdgeWays.new(laid.catalogue, laid.overlay, laid.catalogue.layout)
 	laid.catalogue.layout.edge_ways = owner
+	var only: Array = []
+	var only_file: String = BakeLoad.argument("only")
+	if not only_file.is_empty():
+		var asked: Variant = JSON.parse_string(FileAccess.get_file_as_string(only_file))
+		if not asked is Dictionary or not (asked as Dictionary).get("rooms") is Array:
+			push_error("bake_edges: --only=%s holds no {\"rooms\": [...]}" % only_file)
+			quit(2)
+			return
+		only = (asked as Dictionary)["rooms"]
 	Prof.begin("bake.edge_table")   # Tracy zones when profiling (src/shared/core/prof.gd)
-	var table: Dictionary = EdgeTable.build(owner, laid.catalogue)
+	var made: Array[EdgeWay] = owner.sides_of(only) if not only_file.is_empty() else owner.sides()
+	var table: Dictionary = EdgeTable.build_of(owner, laid.catalogue, made, owner.sides_rooms if not only_file.is_empty() else laid.catalogue.rooms.keys())
 	Prof.end("bake.edge_table")
 	times["table"] = (Time.get_ticks_msec() - started) / 1000.0
 	var facts_from: int = Time.get_ticks_msec()
@@ -61,8 +78,12 @@ func run() -> void:
 	Prof.end("bake.edge_facts")
 	times["facts"] = (Time.get_ticks_msec() - facts_from) / 1000.0
 	var checks_from: int = Time.get_ticks_msec()
-	var edges: Array[EdgeWay] = owner.sides()
-	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys(), laid.catalogue)
+	var edges: Array[EdgeWay] = made
+	# A per-change run holds every record of the rooms it decided (EdgeWays.sides_rooms): the checks hold for those rooms; the joined table's
+	# faces are the step's check (bake/transform_edges.py faces_checked()).
+	var problems := PackedStringArray()
+	if only_file.is_empty() or not owner.sides_rooms.is_empty():
+		problems = EdgeTable.problems(edges, laid.catalogue.rooms.keys() if only_file.is_empty() else owner.sides_rooms, laid.catalogue)
 	problems.append_array(owner.clashes)      # FIX.833: a face decided twice (EdgeWays.record())
 	problems.append_array(KitFace.doorway_problems(table["edges"]))      # FIX.922 F3: a doorway piece with no measured opening
 	if not problems.is_empty():
@@ -79,6 +100,10 @@ func run() -> void:
 		return
 	written.store_buffer(EdgeTable.encode(table))
 	written.close()
+	var view_file: String = BakeLoad.argument("view")
+	if not view_file.is_empty() and not write_view(view_file, owner, laid.catalogue, made, owner.sides_rooms if not only_file.is_empty() else []):
+		quit(1)
+		return
 	var text: String = EdgeTable.report(edges, table.get("unplaced", []))
 	var report: String = BakeLoad.argument("report")
 	if not report.is_empty():
@@ -108,3 +133,40 @@ static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
 		var direction: String = str(way.get("dir", ""))
 		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
 		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
+
+## The view file (--view): the catalogue's order and the id order of the rooms, each record's rank (EdgeWays.rank_of()), each room's view.
+static func write_view(path: String, owner: EdgeWays, catalogue: MapCatalogue, made: Array[EdgeWay], done: Array) -> bool:
+	var rooms: Array = []
+	var order: Dictionary = {}
+	for id: Variant in catalogue.rooms:
+		order[str(id)] = rooms.size()
+		rooms.append(str(id))
+	var by_id: Array = rooms.duplicate()
+	by_id.sort_custom(func(x: Variant, y: Variant) -> bool: return str(x).naturalnocasecmp_to(str(y)) < 0)
+	var ranks: Dictionary = {}
+	for edge: EdgeWay in made:
+		var rank: Array = owner.rank_of(edge, order)
+		if rank.is_empty():
+			push_error("bake_edges: no rank for %s (neither a way's record nor a closed one)" % edge.key)
+			return false
+		ranks[edge.key] = rank
+	var views: Dictionary = {}
+	for id: String in rooms:
+		views[id] = view_of(catalogue.layout, id)
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("bake_edges: cannot write %s" % path)
+		return false
+	file.store_string(JSON.stringify({"rooms": rooms, "sorted": by_id, "ranks": ranks, "views": views, "done": done}, "", true))
+	file.close()
+	return true
+
+## What a room's records read of the layout beyond its own room and exits (FEAT.517 C): its rectangle, storey, frame, group and scale, the
+## rooms drawn beside each side, its ledge and its border way up (MapElevation.eased_between(): heights.json's story and the land the map is
+## laid on reach the records through these), as a hash. The step wakes a room whose view moved, whatever moved it.
+static func view_of(layout: MapLayout, id: String) -> String:
+	var beside: Array = []
+	for side: int in range(EdgeWays.SIDE_DIRS.size()):
+		beside.append(layout.beside(id, side))
+	return var_to_str([layout.rect_of(id), layout.storey_of(id), layout.frame_of(id), layout.group_of(id), layout.scale_of(id), beside,
+		LayoutLand.has_ledge(layout, id), LayoutLand.border_way(layout, id, "up")]).md5_text()

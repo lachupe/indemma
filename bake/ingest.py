@@ -61,7 +61,6 @@ class Ingested:
         self.mm_rr, self.mm_pm, self.keys, self.readings, self.project = mm_rr, mm_pm, keys, readings, project
         self.by_key = {k: i for i, k in keys.items()}
         self.changed, self.counts, self.notes = [], {}, {}
-        self.prepared = None        # what the step's prepare() made before the transaction (bake/transform.py)
 
 
 def _sync(tx, kind, values, got, by=BY):

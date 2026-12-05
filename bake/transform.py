@@ -16,9 +16,9 @@ A transformer T (a module) declares:
     export(tx, got, out)                 the file the bake reads, from the pieces
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (code() must then name every data file the rules read), computes nothing and exports (step skip,
-                                         FEAT.517 worker D). A step that reads what no piece holds (the edge producer: the map itself) is not.
-    prepare(map_path, project, options, say)   optional (D4 of slice 2, ADR 0257): work done BEFORE the transaction, outside the store's
-                                         lock (the edge step's Godot producer, minutes); its result is `got.prepared` for compute()
+                                         FEAT.517 worker D).
+The edge step (bake/transform_edges.py) is no transformer of this driver: its Godot producer runs outside the lock on the rooms its
+dirty set wakes (bake/dirty.py).
 """
 from __future__ import annotations
 
@@ -34,16 +34,13 @@ PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
 
 
-def run(T, store, map_path, out, readings_dir=None, project=None, say=print, options=None, ingest=True):
-    """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result). `options`: what
-    T.prepare() takes besides the map (the edge step's --people, --report)."""
+def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
+    """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
     from bake.common import PROJECT
     project = project or PROJECT
     t0 = time.time()
-    prepared = T.prepare(map_path, project, options or {}, say) if hasattr(T, "prepare") else None
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
-        got.prepared = prepared
         state, code = tx.step(T.NAME), T.code()
         if state["code"] == code and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
             calls, why = set(), "none (step skip: no input piece changed, code key equal)"
