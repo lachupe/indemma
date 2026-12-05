@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from bake import ctx, words
+from bake import ctx, surface_pieces, words
 from bake.common import log
 from bake.ctx import point_cell, pmap, pt_of
 from bake.noise import smoothstep, value_noise
@@ -273,7 +273,7 @@ def border_side(C, r, letter):
     for cx in range(int(math.floor(min(c0x, c1x))) - 1, int(math.floor(max(c0x, c1x))) + 2):
         for cy in range(int(math.floor(min(c0y, c1y))) - 1, int(math.floor(max(c0y, c1y))) + 2):
             ks.update(C.border_corr.get((cx, cy), ()))
-    for k in ks:
+    for k in sorted(ks):                   # (in the walks' order: a set of numbers iterates by their hashes, which a renumbering moves)
         seg, half = C.border_walks[k]
         dd = np.hypot(I[..., None] - seg[None, None, :, 0], J[..., None] - seg[None, None, :, 1]).min(-1) * UNIT
         val *= smoothstep(half + 1.5, half + 3.5, dd)
@@ -303,14 +303,75 @@ def border_side(C, r, letter):
 
 
 def _border_chunk(ids):
+    """[(room, its four sides' rows, its piece's bytes or None where it was read back)]; with C.kept_borders (border_relief(pieces=)) a room
+    whose inputs hash (border_digest()) is its piece's takes the piece's rows (FEAT.517 B1)."""
+    import pickle
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
+    kept = getattr(C, "kept_borders", None)
     out = []
     for i in ids:
         r = C.rooms[i]
+        digest = border_digest(C, r) if kept is not None else None
+        got = surface_pieces.unwrap(kept.get(i), digest) if kept is not None else None
+        if got is not None:
+            out.append((i, pickle.loads(got), None))
+            continue
+        rows = []
         for letter in "nesw":
             code, patch, counts = border_side(C, r, letter)
-            out.append((i, letter, code, patch, counts))
+            rows.append((i, letter, code, patch, counts))
+        out.append((i, rows, surface_pieces.wrap(digest, pickle.dumps(rows, protocol=4)) if kept is not None else None))
     return out
+
+
+def _room_digests(C):
+    """{room: the hash of its records in both indexes and its plate}, once a run: border_digest() names its rooms by these."""
+    out = {}
+    for o in set(C.index.rooms) | set(C.all_index.rooms):
+        hx = surface_pieces.Hasher()
+        hx.value((C.index.rooms.get(o), C.all_index.rooms.get(o), C.plate_by_id.get(o)))
+        out[o] = hx.hexdigest()
+    return out
+
+
+def border_digest(C, r):
+    """The hash of everything border_side() may read for the four sides of room r: the room; every room of either index (C.index,
+    C.all_index) in the cells within G of its rect (G: half its longer side + 2, past the plates near() takes round a side's middle and the
+    rooms at its samples), their plates and records, the pairs, open and portal sides they make with r; the walks bucketed within 2 cells;
+    the cut bits and the coarse water over the rect grown by a cell and 4 points (the patch is the side's length and 0.7 cells past it,
+    the cut bits 3 points more). A superset of the reads: a change outside it cannot move r's relief."""
+    i = r["id"]
+    w, s, ww, hh = r["rect"]
+    hx = surface_pieces.Hasher(C.border_code, C.box, C.rows, C.columns, i, C.border_room_digests[i])
+    g = max(int(math.ceil(ww / 2.0)), int(math.ceil(hh / 2.0))) + 2
+    x0, x1 = int(math.floor(w + 0.5)) - g, int(math.floor(w + ww + 0.5)) + g
+    y0, y1 = int(math.floor(s + 0.5)) - g, int(math.floor(s + hh + 0.5)) + g
+    seen = set()
+    for index in (C.index, C.all_index):
+        for cx in range(x0, x1 + 1):
+            for cy in range(y0, y1 + 1):
+                ids = index.cells.get((cx, cy))
+                if ids:
+                    hx.text("%d,%d:%s" % (cx, cy, ",".join(ids)))
+                    seen.update(ids)
+    for o in sorted(seen, key=int):
+        hx.text("%s %s %d" % (o, C.border_room_digests[o], tuple(sorted((i, o), key=int)) in C.border_pairs))
+    hx.value([((i, letter) in C.open_side_letters, (i, letter) in C.portal_sides) for letter in "nesw"])
+    ks = set()
+    for cx in range(int(math.floor(w)) - 2, int(math.floor(w + ww)) + 3):
+        for cy in range(int(math.floor(s)) - 2, int(math.floor(s + hh)) + 3):
+            ks.update(C.border_corr.get((cx, cy), ()))
+    for k in sorted(ks):            # (a walk by its bytes: its number in C.border_walks is no input)
+        seg, half = C.border_walks[k]
+        hx.array(seg)
+        hx.text(repr(half))
+    pa, pb = pt_of(w - 1.0, s - 1.0), pt_of(w + ww + 1.0, s + hh + 1.0)
+    i0, i1 = max(int(math.floor(min(pa[0], pb[0]))) - 4, 0), min(int(math.ceil(max(pa[0], pb[0]))) + 5, C.columns)
+    j0, j1 = max(int(math.floor(min(pa[1], pb[1]))) - 4, 0), min(int(math.ceil(max(pa[1], pb[1]))) + 5, C.rows)
+    hx.text("window %d %d %d %d" % (i0, i1, j0, j1))
+    hx.array(C.cutbits[j0:j1, i0:i1])
+    hx.array(C.up_water.block(j0, j1, i0, i1))
+    return hx.hexdigest()
 
 
 # --- the barrier record per edge (FEAT.91 package 11): surface.json `borders.edges`, one record per closed edge of a room of whole cells, keyed
@@ -367,14 +428,29 @@ def edge_records(C, rows):
 EDGE_FIELDS = ["code", "height", "material", "reach_in", "reach_across", "flags", "room", "across", "owner"]
 
 
-def border_relief(C, h, cutbits, pairs, workers, say=log):
-    """Adds the borders' relief to h (in place). Returns the report: per room the code of each side (BORDER_CODES), totals by kind."""
+def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
+    """Adds the borders' relief to h (in place). Returns the report: per room the code of each side (BORDER_CODES), totals by kind.
+    `pieces` (surface_pieces.Pieces): each room's four sides are a piece (kind BORDER, key the room) of border_digest(): a room whose inputs
+    hash the same is read back, not computed (FEAT.517 B1)."""
     t = time.time()
     C.cutbits = cutbits
     C.border_pairs = set(pairs)
     C.border_corr = _border_corridors(C, pairs)
     ids = sorted(C.rooms, key=int)
-    rows = pmap(_border_chunk, ids, workers)
+    C.kept_borders, C.border_code = (pieces.kept(surface_pieces.BORDER), surface_pieces.code_of("bake.surface_borders")) if pieces is not None else (None, None)
+    C.border_room_digests = _room_digests(C) if pieces is not None else None
+    rooms = pmap(_border_chunk, ids, workers)
+    rows, made = [], 0
+    for i, room_rows, data in rooms:
+        rows.extend(room_rows)
+        if pieces is not None:
+            if data is None:
+                pieces.live_key(surface_pieces.BORDER, i)
+            else:
+                made += 1
+                pieces.put(surface_pieces.BORDER, i, data)
+    for name in ("kept_borders", "border_code", "border_room_digests"):
+        vars(C).pop(name, None)             # (the run's pieces stay off the context)
     delta = np.zeros(h.shape, np.float32)
     codes = collections.defaultdict(lambda: ["-"] * 4)
     theirs = []
@@ -403,6 +479,7 @@ def border_relief(C, h, cutbits, pairs, workers, say=log):
               "edges": edge_records(C, rows),
               "points": int(moved.sum()), "highest": round(float(delta.max()), 2), "deepest": round(float(delta.min()), 2), "seconds": round(time.time() - t, 1)}
     C.cutbits = None
-    say("  borders: %d sides by the land (%s), %d points moved, %.1fs" % (
-        sum(totals[k] for k in ("ridge", "step", "bank", "gully", "bed")), ", ".join("%s %d" % kv for kv in sorted(totals.items())), report["points"], report["seconds"]))
+    say("  borders: %d sides by the land (%s), %d points moved, %.1fs%s" % (
+        sum(totals[k] for k in ("ridge", "step", "bank", "gully", "bed")), ", ".join("%s %d" % kv for kv in sorted(totals.items())), report["points"], report["seconds"],
+        "" if pieces is None else " (%d of %d rooms computed, the rest read back as pieces)" % (made, len(ids))))
     return report

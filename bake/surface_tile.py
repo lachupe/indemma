@@ -15,6 +15,7 @@ from bake.surface_blades import unblade
 from bake.surface_recipe import BLADE_DROP
 from bake.surface_math import blur, circle_extreme, nearest_value
 from bake.surface_recipe import COVER_OVER_COR, COVER_RISE, COVER_RISE_COR, SADDLE_BLUR, SADDLE_REACH, SADDLE_T, SADDLE_W
+from bake.surface_pieces import unwrap
 from bake.surface_solve import quick_solve, release_solve
 from bake.surface_window import raster_areas, raster_corridors, raster_cuts, raster_plates, raster_summits, tension_window, window_B
 
@@ -66,7 +67,9 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
 
 
 def tile_job(job):
-    """job: (ty, tx, (y0, y1, x0, x1) window, {kind: [indices]}, mode). Returns (ty, tx, window, h float32, ch, cv, stats)."""
+    """job: (ty, tx, (y0, y1, x0, x1) window, {kind: [indices]}, mode). Returns (ty, tx, window, h float32, ch, cv, stats, held: the core's
+    held points, held_core()).
+    With C.kept_tiles ({key: piece bytes}, surface_bake.solve_all()) a release tile's stats carry its inputs' `digest` and `cached`."""
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
     ty, tx, win, idx, mode = job
     y0, y1, x0, x1 = win
@@ -75,29 +78,25 @@ def tile_job(job):
     B, wet, det = window_B(C, y0, y1, x0, x1)
     T = tension_window(C, y0, y1, x0, x1, wet)
     cache_file = None
-    keep_file = None
-    if getattr(C, "keep_dir", None) and mode == "release":
-        # FEAT.163 step 3: a tile outside the touched area is read back from the kept previous bake (no digest: its constraints moved by
-        # the room solve's 1e-4 at most), a tile inside is solved and kept for the next
-        keep_file = os.path.join(C.keep_dir, "tile_%d_%d.npz" % (ty, tx))
-        only = getattr(C, "keep_only", None)
-        if only is not None and (ty, tx) not in only:
-            try:
-                with np.load(os.path.join(C.keep_from, "tile_%d_%d.npz" % (ty, tx))) as z:
-                    if z["h"].shape == (H, W):
-                        h_, ch_, cv_ = z["h"], z["ch"], z["cv"]
-                        if C.keep_from != C.keep_dir:
-                            _save_tile(keep_file, win, h_, ch_, cv_)
-                        return ty, tx, win, h_, ch_, cv_, {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}
-            except (OSError, ValueError, KeyError):
-                pass
+    digest = None
+    kept = getattr(C, "kept_tiles", None)
+    if kept is not None and mode == "release":
+        # FEAT.517 B1: the tile is a piece of the store (kind surface_tile, key "ty/tx"), stamped with the hash of everything it reads
+        # (tile_digest(), bake/surface_pieces.py); a tile whose inputs hash the same is read back, any other is solved. A piece hash, never a tolerance or an area.
+        digest = tile_digest(C, win, idx, B, mode, wet, T)
+        data = unwrap(kept.get(tile_key(ty, tx)), digest)
+        if data is not None:
+            got = decode_tile(data)
+            if got[0] == tuple(win) and got[1].shape == (H, W):
+                return ty, tx, win, got[1], got[2], got[3], {"tile": [ty, tx], "points": H * W, "cached": True, "digest": digest,
+                                                             "seconds": round(time.time() - t_start, 2)}, got[4]
     if getattr(C, "cache_dir", None) and mode == "quick":
         digest = tile_digest(C, win, idx, B, mode, wet, T)
         cache_file = os.path.join(C.cache_dir, "tile_%d_%d.npz" % (ty, tx))
         try:
             with np.load(cache_file) as z:
                 if str(z["digest"]) == digest:
-                    return ty, tx, win, z["h"], z["ch"], z["cv"], {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}
+                    return ty, tx, win, z["h"], z["ch"], z["cv"], {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}, z["held"]
         except (OSError, ValueError, KeyError):
             pass
     owner, pvalue, sdmin, near_v = raster_plates(C, win, idx["plates"], B, wet)
@@ -120,6 +119,7 @@ def tile_job(job):
     floor_field = blur(pv0, SADDLE_BLUR, 2) / np.maximum(fw, 1e-9)
     ctarget, ccentre = raster_corridors(C, win, idx["corridors"], owner)
     cor = ~np.isnan(ctarget)
+    held = held_core(C, ty, tx, win, owner, ctarget)
     # the detail (swell, crest) fades to nothing at the plates and the corridors and is whole 6 units off them (surface.md 2.1), so the slope between two
     # plates is the solve's and no noise stands on a plate's rim
     dist_cor = np.full(B.shape, 8.0)
@@ -219,16 +219,49 @@ def tile_job(job):
     if cache_file:
         os.makedirs(C.cache_dir, exist_ok=True)
         tmp = cache_file + ".tmp.npz"
-        np.savez(tmp, digest=np.array(digest), h=h, ch=ch, cv=cv)
+        np.savez(tmp, digest=np.array(digest), h=h, ch=ch, cv=cv, held=held)
         os.replace(tmp, cache_file)
-    if keep_file:
-        _save_tile(keep_file, win, h, ch, cv)
-    return ty, tx, win, h, ch, cv, stats
+    if digest is not None and kept is not None:
+        stats["digest"] = digest
+    return ty, tx, win, h, ch, cv, stats, held
 
 
-def _save_tile(path, win, h, ch, cv):
-    """A release tile kept (surface_bake.build(keep=...)): written whole, then renamed."""
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp = path + ".tmp.npz"
-    np.savez(tmp, win=np.array(win), h=h, ch=ch, cv=cv)
-    os.replace(tmp, path)
+def held_core(C, ty, tx, win, owner, ctarget):
+    """The held points of a tile's core (uint8: 1 a plate's blob, 2 a walked corridor's point, 0 elsewhere) from its plates' owner raster
+    and its corridors' targets: what unblade_all() and the crags keep (surface_blades.held_points() assembles them)."""
+    y0, y1, x0, x1 = win
+    held = np.where(owner >= 0, 1, np.where(~np.isnan(ctarget), 2, 0)).astype(np.uint8)
+    cy0, cy1 = ty * ctx.CORE, min((ty + 1) * ctx.CORE, C.rows)
+    cx0, cx1 = tx * ctx.CORE, min((tx + 1) * ctx.CORE, C.columns)
+    return np.ascontiguousarray(held[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0])
+
+
+# =============================================================================================================================
+# The tile as a piece (FEAT.517 B1, bake/surface_pieces.py): kind TILE, key "ty/tx", wrapped with tile_digest()
+# =============================================================================================================================
+def tile_key(ty, tx):
+    return "%d/%d" % (ty, tx)
+
+
+def encode_tile(win, h, ch, cv, held):
+    """A solved tile's result bytes: its window and shapes, then h (float32), ch and cv (bool) and its core's held points (uint8) raw,
+    little-endian; the same tile is the same bytes."""
+    y0, y1, x0, x1 = (int(v) for v in win)
+    head = np.array([y0, y1, x0, x1, ch.shape[0], ch.shape[1], cv.shape[0], cv.shape[1], held.shape[0], held.shape[1]], "<i8").tobytes()
+    return b"".join((head, np.ascontiguousarray(h, "<f4").tobytes(), np.ascontiguousarray(ch, bool).tobytes(),
+                     np.ascontiguousarray(cv, bool).tobytes(), np.ascontiguousarray(held, np.uint8).tobytes()))
+
+
+def decode_tile(data):
+    """(window, h, ch, cv, held) of encode_tile()'s bytes."""
+    y0, y1, x0, x1, chr_, chc, cvr, cvc, hr, hc = (int(v) for v in np.frombuffer(data, "<i8", 10, 0))
+    at = 80
+    H, W = y1 - y0, x1 - x0
+    h = np.frombuffer(data, "<f4", H * W, at).reshape(H, W).astype(np.float32)
+    at += 4 * H * W
+    ch = np.frombuffer(data, bool, chr_ * chc, at).reshape(chr_, chc).copy()
+    at += chr_ * chc
+    cv = np.frombuffer(data, bool, cvr * cvc, at).reshape(cvr, cvc).copy()
+    at += cvr * cvc
+    held = np.frombuffer(data, np.uint8, hr * hc, at).reshape(hr, hc).copy()
+    return (y0, y1, x0, x1), h, ch, cv, held
