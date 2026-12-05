@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 22, package 0, baking 0, shots 93, live 0, user 16 (211 in flight).
+Counts: fixing 80, gate 25, package 0, baking 0, shots 93, live 0, user 16 (214 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -89,7 +89,7 @@ Counts: fixing 80, gate 22, package 0, baking 0, shots 93, live 0, user 16 (211 
 - [MAPEDIT.1317](../../docs/tasks/backlog/mapedits/MAPEDIT.1317.md) why are this walls used in thie internals of this city? (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (22) — branch pushed, waiting for or in the quick gate
+## gate (25) — branch pushed, waiting for or in the quick gate
 
 - [FIX.794](../../docs/tasks/backlog/fixes/FIX.794.md) One way record and one drawer per exit: no baked piece closes a way;… (open, P1) — fix/way-object-794 — no note
 - [FIX.795](../../docs/tasks/backlog/fixes/FIX.795.md) One record per way up or down decided once in the bake; the game only… (open, P1) — fix/way-openings-795-ab — no note
@@ -98,10 +98,13 @@ Counts: fixing 80, gate 22, package 0, baking 0, shots 93, live 0, user 16 (211 
 - [FIX.821](../../docs/tasks/backlog/fixes/FIX.821.md) The game takes 13.9 GB at the character select (no rooms cached), swa… (open, P1) — fix/821-start-round1 — no note
 - [FIX.898](../../docs/tasks/backlog/fixes/FIX.898.md) A hidden or covered game window must not block on present (1 fps for… (open, P1) — fix/898-hidden-present — no note
 - [FIX.908](../../docs/tasks/backlog/fixes/FIX.908.md) Tharbad's river in its instance: one body through the water gates, no… (open, P1) — wide5/cities — no note
+- [FIX.925](../../docs/tasks/backlog/fixes/FIX.925.md) One exit predicate for both languages: NO_MATCH is no exit in Python… (open, P1) — fix/exit-predicate-925 — no note
 - [FIX.929](../../docs/tasks/backlog/fixes/FIX.929.md) A space's front that is only its way out draws nothing outside (7268… (open, P1) — wide6/caves — no note
+- [FIX.947](../../docs/tasks/backlog/fixes/FIX.947.md) instance_cache_smoke red: side pieces judged on the loader's layout b… (open, P1) — fix/instance-cache-1205 — no note
+- [FIX.948](../../docs/tasks/backlog/fixes/FIX.948.md) body_scale and relief_scale step checks sampled per rendered frame: a… (open, P1) — fix/pony-sampling-1205 — no note
 - [PERF.2](../../docs/tasks/backlog/perf/PERF.2.md) the game fits the machine's memory and never swaps (room buffer from… (open, P1) — fix/821-start-round1 — no note
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
-- [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (open, P1) — perf/53-idle — no note
+- [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (open, P1) — perf/dim-setting-1205 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (open, P2) — feat/theme-493-s2 — no note
