@@ -547,7 +547,7 @@ func spot_in_room(id: String, came_from: String) -> Vector3:
 		return ports.map.window().in_room(id, PlayZone.stand_of(PlayZone.of(id))) if PlayZone.has(id) else ports.map.window().spot(id, "player")
 	var from_side: int = Grid.SIDES.find(came_from)
 	if from_side >= 0 and ports.map.catalogue() != null:
-		var inner: Dictionary = SpaceNesting.inner_footprint(ports.map.catalogue().layout, id, from_side)
+		var inner: Dictionary = SpaceRead.inner_footprint(ports.map.catalogue().layout, id, from_side)
 		if not inner.is_empty():
 			var towards: Vector3i = Grid.OFFSETS[from_side]
 			var at: Vector2 = inner["at"]
@@ -827,7 +827,7 @@ func path_points(path: PathRecord, from: String, start: Vector3) -> Dictionary:
 	var goal: Vector3 = player_spot(to, Grid.SIDES[enter])
 	if road_record_of(to).is_empty() and MapLayout.unit_room(layout, to) \
 			and not TypedRead.flag(TypedRead.dict(ports.map.window().places(to), "spot:player"), "by_hand") \
-			and SpaceNesting.inner_footprint(layout, to, enter).is_empty():
+			and SpaceRead.inner_footprint(layout, to, enter).is_empty():
 		var widths := Vector4.ZERO
 		var offsets := Vector4.ZERO
 		widths[enter] = path_width()

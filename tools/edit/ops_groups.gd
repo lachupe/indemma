@@ -24,7 +24,7 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 	var into: Transform3D = RectIndex.frame_in(ops.layout, id, frame)
 	if absf(into.basis.x.z) > 0.0001 or absf(into.basis.z.x) > 0.0001 or into.basis.x.x < 0.0 or into.basis.z.z < 0.0:
 		return GeometryOps.refused(&"invalid_value", "%s is drawn turned (facing %d), and a room is never turned: its rooms would not stand where they are drawn. Turn it to face its door (sface) first, or keep it a miniature." % [
-			ops.space_name(id), roundi(LayoutPlacement.fit_facing(record))], [id], sel)
+			ops.space_name(id), roundi(SpaceSchema.fit_facing(record))], [id], sel)
 	var frame_word: String = "" if frame == MapLayout.WORLD else str(frame)
 	var evidence: String = "sdraw group %s" % id
 	var rooms_changed: Dictionary = {}
@@ -107,7 +107,7 @@ static func nested_footprint(ops: GeometryOps, id: StringName, into: Transform3D
 	var middle: Vector3 = into * Vector3(centre.x, 0.0, -centre.y)
 	var across := Vector2(into.basis.x.length(), into.basis.z.length())
 	var size_now: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO) * across
-	var facing: float = fposmod(LayoutPlacement.fit_facing(record), 360.0)
+	var facing: float = fposmod(SpaceSchema.fit_facing(record), 360.0)
 	var before: Dictionary = ops.overlay.space_entry(str(id))
 	var after: Dictionary = before.duplicate(true)
 	var stated: Dictionary = SpaceSchema.portal_said(after, OpsPortals.front_key(after))

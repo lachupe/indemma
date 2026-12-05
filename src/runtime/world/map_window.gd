@@ -1309,7 +1309,7 @@ func sync_masses(id: String) -> void:
 		and not (SettleRead.ring_on_footprint(layout, active_frame) and SettleRead.palisaded(layout, active_frame))
 	var low: int = mini(centre.z, floor_storey(id))
 	var top: int = shown_storey(id)
-	for cell: Vector3i in SpaceNesting.holes(layout, active_frame):
+	for cell: Vector3i in SpaceRead.holes(layout, active_frame):
 		if houses and cell.z <= top and cell.z >= low and maxi(absi(cell.x - centre.x), absi(cell.y - centre.y)) <= reach \
 				and catalogue.discovery.hole_drawn(catalogue, active_frame, cell):
 			near_holes[cell] = true

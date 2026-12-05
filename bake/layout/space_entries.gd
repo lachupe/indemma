@@ -3,7 +3,6 @@ extends RefCounted
 
 
 const SIDE_DOOR_TERRAINS: Array[String] = ["TUNNEL", "CAVERN", "INDOORS"]
-const WATER_GROUNDS: Array[String] = ["WATER", "RAPIDS"]
 const SIDE_DOOR_GROUNDS: Array[String] = ["FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS"]
 const MARKER: String = "waymark"
 
@@ -15,21 +14,21 @@ static func place_side_doors(layout: MapLayout) -> void:
 		var entered: Dictionary = layout.frames.spaces[space]
 		if not str(entered["display"]) in ["portal", SpaceSchema.LEGEND_HOME]:
 			continue
-		for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space):
 			var from_room: String = crossing[0]
 			var into: String = crossing[2]
 			if not str(crossing[1]) in ["up", "down"] or layout.frame_of(into) != space or layout.frame_of(from_room) == space:
 				continue
-			if from_room == front_room(entered) and into == front_into(entered):
+			if from_room == SpaceSchema.front_room(entered) and into == SpaceSchema.front_into(entered):
 				continue
 			layout.doors.add_way_door(from_room, str(crossing[1]), space, into)
 	for space: StringName in layout.frames.spaces:
 		var record: Dictionary = layout.frames.spaces[space]
-		if not str(record["display"]) in ["portal", SpaceSchema.LEGEND_HOME] or front_room(record).is_empty():
+		if not str(record["display"]) in ["portal", SpaceSchema.LEGEND_HOME] or SpaceSchema.front_room(record).is_empty():
 			continue
 		var parent: StringName = record["parent"]
-		if LayoutPlacement.door_only(record):
-			for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		if SpaceSchema.door_only(record):
+			for crossing: Array in SpaceRead.crossings_of(layout, space):
 				var side_of: int = MapLayout.HORIZONTAL.find(str(crossing[1]))
 				if side_of < 0 or layout.frame_of(str(crossing[0])) == space or layout.frame_of(str(crossing[2])) != space:
 					continue
@@ -50,12 +49,12 @@ static func place_side_doors(layout: MapLayout) -> void:
 						pass
 					_:
 						said[said_key] = hand_outside
-		for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space):
 			var outside: String = crossing[0]
 			var member: String = crossing[2]
 			var side: int = MapLayout.HORIZONTAL.find(str(crossing[1]))
 			var hand: Dictionary = said.get("%s|%s" % [outside, crossing[1]], {})
-			var from_water: bool = layout.terrain_of(outside) in WATER_GROUNDS
+			var from_water: bool = layout.terrain_of(outside) in SpaceSchema.WATER_GROUNDS
 			if plain.has("%s|%s" % [outside, crossing[1]]) and not from_water:
 				continue
 			var from: StringName = layout.frame_of(outside)
@@ -64,15 +63,15 @@ static func place_side_doors(layout: MapLayout) -> void:
 			var stands_in: StringName = parent if from == parent or from == MapLayout.WORLD or drawn_beside else from
 			if side < 0 or layout.frame_of(member) != space:
 				continue
-			if from != parent and from != MapLayout.WORLD and front_room(layout.space(from)) == member \
-					and front_into(layout.space(from)) == outside:
+			if from != parent and from != MapLayout.WORLD and SpaceSchema.front_room(layout.space(from)) == member \
+					and SpaceSchema.front_into(layout.space(from)) == outside:
 				continue
 			if hand.is_empty() and not layout.terrain_of(outside) in SIDE_DOOR_GROUNDS:
 				continue
-			if outside == front_room(record) and side == front_side(record):
+			if outside == SpaceSchema.front_room(record) and side == SpaceSchema.front_side(record):
 				continue
 			if layout.side_models_of(outside).has(side) or not SpaceNesting.outer_portal(layout, outside, side).is_empty() \
-					or not SpaceNesting.inner_footprint(layout, outside, side).is_empty():
+					or not SpaceRead.inner_footprint(layout, outside, side).is_empty():
 				continue
 			var cell: Vector3i = layout.cell_of(outside) + Grid.OFFSETS[side]
 			var one_building: bool = (record.get("members", []) as Array).size() <= ONE_BUILDING and str(record.get("icon", "")) in ["house", "hut"]
@@ -121,7 +120,7 @@ static func list_portals(layout: MapLayout, only: Array[StringName] = []) -> voi
 		var front_way: Dictionary = layout.front_way(space)
 		var main_room: String = str(front_way.get("room", ""))
 		var front_dir: String = str(front_way.get("dir", ""))
-		for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space):
 			var outside: String = crossing[0]
 			var direction: String = crossing[1]
 			var member: String = crossing[2]
@@ -235,7 +234,7 @@ static func hand_front(direction: String, _dims: Vector2, at: Variant, size: Var
 	return out
 
 static func drawn_look(layout: MapLayout, record: Dictionary, portal: Dictionary, hand: Dictionary) -> String:
-	var from_water: bool = layout.terrain_of(str(portal["room"])) in WATER_GROUNDS
+	var from_water: bool = layout.terrain_of(str(portal["room"])) in SpaceSchema.WATER_GROUNDS
 	if str(record.get("display", "")) == "hidden" or (not hand.is_empty() and OverlaySchema.entrance_display(hand) == "plain" and not from_water):
 		return "none"
 	if str(portal["dir"]) in MapLayout.VERTICAL:
@@ -252,7 +251,7 @@ static func front_look(record: Dictionary) -> String:
 		return "door"
 	if display == "hidden" or str(record.get("outside", "")) == "none":
 		return "none"
-	return "stairwell" if not front_stair(record).is_empty() else "model"
+	return "stairwell" if not SpaceSchema.front_stair(record).is_empty() else "model"
 
 
 static func give_way(layout: MapLayout, candidates: Array[Dictionary]) -> Array[Dictionary]:
@@ -263,7 +262,7 @@ static func give_way(layout: MapLayout, candidates: Array[Dictionary]) -> Array[
 	for record: Dictionary in candidates:
 		if not (record["found"] as Dictionary).is_empty() and not SpaceSchema.hand_picks_rooms(record["hand"]):
 			continue
-		by_door["%s>%s" % [front_room(record), front_into(record)]] = record["id"]
+		by_door["%s>%s" % [SpaceSchema.front_room(record), SpaceSchema.front_into(record)]] = record["id"]
 		sizes[record["id"]] = (record["claimed"] as Array).size()
 		for room: String in record["claimed"]:
 			hand_of[room] = record["id"]
@@ -278,7 +277,7 @@ static func give_way(layout: MapLayout, candidates: Array[Dictionary]) -> Array[
 		if (record["found"] as Dictionary).is_empty() or not (record["hand"] as Dictionary).is_empty():
 			kept.append(record)
 			continue
-		var instead: StringName = by_door.get("%s>%s" % [front_room(record), front_into(record)], &"")
+		var instead: StringName = by_door.get("%s>%s" % [SpaceSchema.front_room(record), SpaceSchema.front_into(record)], &"")
 		if instead.is_empty():
 			var shared: Dictionary[StringName, int] = {}
 			for room: String in record["claimed"]:
@@ -464,19 +463,6 @@ static func resolve_entry(layout: MapLayout, id: StringName, entry: Dictionary, 
 		"front": {"room": main_room, "dir": direction, "to": entrance}, "entered": entered, "frame_seed": frame_seed,
 		"rule": rule, "seed": seed, "origin": str(merged.get("origin", "hand")), "evidence": str(merged.get("evidence", ""))}
 
-static func front_room(record: Dictionary) -> String:
-	return str((record.get("front", {}) as Dictionary).get("room", ""))
-
-static func front_side(record: Dictionary) -> int:
-	return MapLayout.HORIZONTAL.find(str((record.get("front", {}) as Dictionary).get("dir", "")))
-
-static func front_stair(record: Dictionary) -> String:
-	var direction: String = str((record.get("front", {}) as Dictionary).get("dir", ""))
-	return direction if direction in MapLayout.VERTICAL else ""
-
-static func front_into(record: Dictionary) -> String:
-	return str((record.get("front", {}) as Dictionary).get("to", ""))
-
 static func settle_front(layout: MapLayout, record: Dictionary, holder: Dictionary[String, StringName]) -> bool:
 	var own: Array = record["members"]
 	if own.is_empty():
@@ -513,7 +499,7 @@ static func parent_of(layout: MapLayout, record: Dictionary, holder: Dictionary[
 		if by_id.has(stored) and stored != record["id"]:
 			return stored
 		layout.warnings.append("Space %s: its parent %s is laid out nowhere; nested by its way in" % [record["id"], stored])
-	var main_room: String = front_room(record)
+	var main_room: String = SpaceSchema.front_room(record)
 	return holder.get(main_room, MapLayout.WORLD) if not main_room.is_empty() else MapLayout.WORLD
 
 static func way_in_of(layout: MapLayout, claimed: Dictionary[String, bool]) -> Array:

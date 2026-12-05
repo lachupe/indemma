@@ -380,8 +380,8 @@ func visit(place: String, round: int) -> void:
 	if record.is_empty():
 		print("PLACE %s %s: no such space" % [label, place])
 		return
-	var anchor: String = SpaceEntries.front_room(record)
-	var entrance: String = SpaceEntries.front_into(record)
+	var anchor: String = SpaceSchema.front_room(record)
+	var entrance: String = SpaceSchema.front_into(record)
 	var start: String = far_room(anchor, int(HeadlessWorld.argument("approach", "25")), space)
 	var approach: Array[String] = way_to(start, anchor)
 	# Put there by a relocation, the window let settle: the walk begins from a place at rest.

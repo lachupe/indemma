@@ -338,7 +338,7 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 	if beside.space(square).is_empty() or not map.rooms.has(door):
 		check(false, "White Square (%s) is laid out from the fixture: %s" % [square, why_not_laid_out(beside, square, visuals.spaces())])
 		return
-	var entrance: String = SpaceEntries.front_into(beside.space(square))
+	var entrance: String = SpaceSchema.front_into(beside.space(square))
 	var start: Vector2 = beside.centre_of(door)
 	var level: int = beside.storey_of(door)
 	var rules: SpaceRules = SpaceRulesLoad.derive(map, visuals)
@@ -436,7 +436,7 @@ func check_hand_places(layout: MapLayout, map: MapCatalogue, spaces: Dictionary 
 	var hole: Dictionary = layout.side_door("2773", 0)
 	check(hole.get("space", &"") == tunnels and bool(hole.get("inside", false)) and layout.side_door("2776", 0).get("space", &"") == tunnels,
 		"and Bridgefields' ways into the holes have theirs inside the rooms, the hills taking the cells across: %s" % [hole])
-	var main: int = SpaceEntries.front_side(layout.space(tunnels))
+	var main: int = SpaceSchema.front_side(layout.space(tunnels))
 	check(main >= 0 and layout.side_door("2718", main).is_empty() and SpaceNesting.outer_portal(layout, "2718", main) == tunnels,
 		"The anchor's way in keeps the space's own model")
 	var street: Dictionary = layout.space(space_holding(layout, "mume:8135276"))
@@ -499,19 +499,19 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 					not_entered.append(id)
 			elif str(front.get("room", "")).is_empty() or not bool(entering.get("entering", false)) or entering.get("space") != id:
 				not_entered.append(id)
-		var way: String = SpaceEntries.front_stair(record)
+		var way: String = SpaceSchema.front_stair(record)
 		if way.is_empty() or str(record["display"]) == SpaceSchema.LEGEND_HOME or not BankMouth.way_of(map, id, record, layout.front_way(id)).is_empty():
 			continue
 		stairs += 1
 		var spot: Array = WayShape.EXITS[way]["at"]
 		var seated: bool = bool(record.get("seated", false))
 		var by_hand: bool = record["footprint_by"] == "hand"
-		var at_stairwell: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceEntries.front_side(record) == -1 \
+		var at_stairwell: bool = (record["footprint_by"] == "stairwell" or by_hand) and bool(record["inside"]) and SpaceSchema.front_side(record) == -1 \
 			and (by_hand or seated or (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))) \
 			and (record["icon"] in ["stair", "shaft"] or record["icon_by"] == "hand"
 				or LocalSpaceRoot.stairwell_model_of(map, visuals, record) in ["stair", "shaft"])
 		if at_stairwell and record["display"] == "miniature":
-			var entrance: Vector3 = RectIndex.room_transform(layout, SpaceEntries.front_into(record), record["parent"]).origin
+			var entrance: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), record["parent"]).origin
 			var centre: Vector3 = record["footprint_centre"]
 			var reach: Vector2 = (record.get("reach", Vector2.ZERO) as Vector2) * float(record["scale"]) if seated else Vector2.ZERO
 			var middle := Vector2(centre.x - reach.x, centre.z + reach.y)
@@ -545,9 +545,9 @@ func check_rules_real(layout: MapLayout, rules: SpaceRules, map: MapCatalogue, v
 		"Rivendell keeps its gate, by hand: %s %s" % [rivendell.get("display"), rivendell.get("icon")])
 	var mine: Dictionary = layout.space(space_holding(layout, "mume:13186082"))
 	var mine_front: Dictionary = layout.front_way(space_holding(layout, "mume:13186082"))
-	check(str(mine_front.get("room", "")) == "8224" and SpaceEntries.front_stair(mine) == "down" and str(mine_front.get("to", "")) == "8132",
+	check(str(mine_front.get("room", "")) == "8224" and SpaceSchema.front_stair(mine) == "down" and str(mine_front.get("to", "")) == "8132",
 		"The Misty mine is entered down from 8224 into 8132, not at 8210's one-way way out: %s %s %s" % [mine_front.get("room"),
-			SpaceEntries.front_stair(mine), mine_front.get("to")])
+			SpaceSchema.front_stair(mine), mine_front.get("to")])
 	check(str(rules_entry_holding(layout, rules, "2422").get("icon", "")) == "village", "Bagshot Row, Hobbiton, is a village by the rules")
 	check(str(rules.entries.get(space_holding(layout, "mume:15854124"), {}).get("icon", "")) == "house"
 		and str(rules.entries.get(space_holding(layout, "mume:12552802"), {}).get("icon", "")) == "door",
@@ -597,7 +597,7 @@ func check_stairwell_marker() -> void:
 	var layout: MapLayout = app.layout
 	var chosen: StringName = &""
 	for id: StringName in RectIndex.spaces_in(layout, MapLayout.WORLD):
-		if SpaceEntries.front_stair(layout.space(id)) == "down" and LocalSpaceRoot.way_leads_in(app.catalogue, layout.space(id)) \
+		if SpaceSchema.front_stair(layout.space(id)) == "down" and LocalSpaceRoot.way_leads_in(app.catalogue, layout.space(id)) \
 				and not layout.water_down(str(layout.front_way(id).get("room", "")), "down"):
 			chosen = id
 			break
@@ -742,7 +742,7 @@ func real_crossings() -> void:
 	check(first_floor.is_equal_approx(window.center("1494") + Vector3.UP * Grid.LEVEL_HEIGHT), "one level height up")
 	app.navigator.request_room("1191")
 	await settle_scene()
-	var door: Dictionary = SpaceNesting.inner_footprint(app.layout, "1191", 1)
+	var door: Dictionary = SpaceRead.inner_footprint(app.layout, "1191", 1)
 	check(not door.is_empty() and app.actor.position.z > window.center("1191").z - 0.01, "Out of the tower the body stands in front of its door")
 	app.navigator.request_room("117078", true)
 	await settle_scene()
@@ -859,7 +859,7 @@ func picks_agree(place: String) -> void:
 					while up != MapLayout.WORLD and not within:
 						within = up == on
 						up = layout.space(up).get("parent", MapLayout.WORLD)
-					if picked == SpaceEntries.front_into(layout.space(on)) or within:
+					if picked == SpaceSchema.front_into(layout.space(on)) or within:
 						checks_run += 1
 					else:
 						check(false, "At %s, zoom %d pitch %.2f, %s on %s picks one of its rooms or of a space nested in it, not %s" % [place, int(size), pose.y, point, on, picked])

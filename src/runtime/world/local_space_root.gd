@@ -92,13 +92,13 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 		var shown: Dictionary = record.duplicate()
 		shown["stairwell"] = {"way": way, "size": WayShape.size_of(place), "hole": WayShape.hole(place),
 			"kind": str(place.get("way", ""))}
-		shown["icon"] = LayoutPlacement.LEGEND_DOOR if LayoutPlacement.door_only(record) else stairwell_model(record, str(place.get("way", "")))
+		shown["icon"] = SpaceSchema.LEGEND_DOOR if SpaceSchema.door_only(record) else stairwell_model(record, str(place.get("way", "")))
 		shown.erase("model")
-		var head: String = "" if LayoutPlacement.door_only(record) else str(record.get("stairwell_model", ""))
+		var head: String = "" if SpaceSchema.door_only(record) else str(record.get("stairwell_model", ""))
 		if not head.is_empty():
 			var well: Vector2 = shown["stairwell"]["size"]
 			shown["model"] = head
-			shown["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(maxf(well.x, STAIRWELL_LEAST), maxf(well.y, STAIRWELL_LEAST)) * STAIRWELL_ROOM, 0.0)
+			shown["front_fit"] = SpaceSchema.spot_fit(Vector2.ZERO, Vector2(maxf(well.x, STAIRWELL_LEAST), maxf(well.y, STAIRWELL_LEAST)) * STAIRWELL_ROOM, 0.0)
 		if not way_leads_in(map, record):
 			return
 		if RoomExits.in_piece(map, visuals, outside_room(), way):
@@ -124,7 +124,7 @@ func configure(map: MapCatalogue, visuals: MapOverlay, id: StringName, index: Bu
 			build_cap()
 	else:
 		transform = to_parent * RectIndex.footprint_transform(map.layout, id)
-		if LayoutPlacement.legend_house(record):
+		if SpaceSchema.legend_house(record):
 			LegendHouse.build(self, map, visuals, record)
 			return
 		if str(record.get("outside", "")) == "none" or GemStand.fronts(map.layout, id):
@@ -246,7 +246,7 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 	var facing: float = stands["facing"]
 	var shown: Dictionary = layout.space(space).duplicate()
 	shown.merge({"inside": inside, "footprint_by": "hand" if bool(stands.get("hand", false)) else "side"}, true)
-	shown["front_fit"] = LayoutPlacement.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
+	shown["front_fit"] = SpaceSchema.spot_fit(at, Vector2.ONE * (float(way["sized"]) if way.has("sized") else Grid.SIZE if not inside else SIDE_DOOR_SPOT), facing)
 	var piece: String = GemStand.way_piece(layout, BakedEdges.portal_on(map, room, str(way["dir"]), str(space)), str(space), room)
 	if piece == GemStand.FRONTED: return
 	shown["icon"] = "cave" if piece in CaveMouth.SET_IN_PIECES or way.has(BankMouth.SILL) else "hut"
@@ -732,7 +732,7 @@ static func leave(view: MapRoomView) -> void:
 
 func build_masses() -> void:
 	var level: int = int(record.get("front_level", 0))
-	for cell: Vector3i in SpaceNesting.holes(catalogue.layout, space):
+	for cell: Vector3i in SpaceRead.holes(catalogue.layout, space):
 		if cell.z != level or not catalogue.discovery.hole_drawn(catalogue, space, cell):
 			continue
 		var mass := Node3D.new()
@@ -789,7 +789,7 @@ func build_shell() -> void:
 		return
 	var layout: MapLayout = catalogue.layout
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-	var quarter: bool = posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var made := PortalIcon.new()
 	made.name = "Shell"
 	made.space = space

@@ -16,15 +16,15 @@ static func records(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLay
 			facts["sm"] = true
 		if Settlements.is_home(catalogue, overlay, members):
 			facts["hm"] = true
-		if LayoutPlacement.legend_house(record):
+		if SpaceSchema.legend_house(record):
 			facts["lh"] = legend_house(catalogue, overlay, record)
 		if not facts.is_empty():
 			found[str(space)] = facts
 	return found
 
 static func legend_house(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Dictionary:
-	var entrance: String = SpaceEntries.front_into(record)
-	var front: String = SpaceEntries.front_room(record)
+	var entrance: String = SpaceSchema.front_into(record)
+	var front: String = SpaceSchema.front_room(record)
 	var inside: Dictionary = overlay.resolve(catalogue, entrance) if catalogue.rooms.has(entrance) else {}
 	var terrain: String = catalogue.layout.terrain_of(entrance) if catalogue.rooms.has(entrance) else "INDOORS"
 	var family: String = str(inside.get("masonry", CaveRule.default_family(terrain))) if catalogue.rooms.has(entrance) else WallKits.DEFAULT_FAMILY

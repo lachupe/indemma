@@ -1089,12 +1089,12 @@ func lay_looks(edge: EdgeWay) -> void:
 		if room.is_empty() or side < 0 or not bool(pair[2]):
 			continue
 		var home: StringName = layout.space_of(room)
-		if edge.home.is_empty() and not str(home).is_empty() and home != MapLayout.WORLD and LayoutPlacement.door_only(layout.space(home)):
+		if edge.home.is_empty() and not str(home).is_empty() and home != MapLayout.WORLD and SpaceSchema.door_only(layout.space(home)):
 			edge.home = {"face": edge.face_of(room), "doorway": LegendHomeWay.is_doorway(catalogue, room, side, home, layout),
 				"by": "LegendHomeWay.is_doorway(): the home's words make its way an open doorway"}
-			if LayoutPlacement.legend_house(layout.space(home)) and house_stands([room]):
+			if SpaceSchema.legend_house(layout.space(home)) and house_stands([room]):
 				edge.home["house"] = "model"
-				edge.home["house_by"] = "LayoutPlacement.legend_house() and EdgeWays.house_stands(): the legend home's house is a hobbit's hill or a model"
+				edge.home["house_by"] = "SpaceSchema.legend_house() and EdgeWays.house_stands(): the legend home's house is a hobbit's hill or a model"
 		if edge.arch.is_empty() and edge.door.is_empty() and edge.portal.is_empty() and edge.passage != "water" \
 				and not EdgeRules.portal_way(catalogue, room, side):
 			var reading: Dictionary = RoomFacts.way_reading(catalogue, overlay, room, side)

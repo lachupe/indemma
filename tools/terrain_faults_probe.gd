@@ -1259,4 +1259,4 @@ static func footprint_grounds(audit: Audit, catalogue: MapCatalogue, window: Map
 			audit.seen("k", "footprint ground partly under the land (%s)" % root.display)
 		if over > AUDIT_TOLERANCE:
 			audit.fault("k", "footprint ground over the land under it (%s)" % root.display, over, "%s anchor %s: %+.2f" % [space,
-				room_text(catalogue, SpaceEntries.front_room(root.record)), over])
+				room_text(catalogue, SpaceSchema.front_room(root.record)), over])

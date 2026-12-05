@@ -13,7 +13,7 @@ static func stand(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, sp
 		return
 	var record: Dictionary = layout.space(space)
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-	var quarter: bool = posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var across: float = size.y if quarter else size.x
 	var deep: float = size.x if quarter else size.y
 	var holder := Node3D.new()

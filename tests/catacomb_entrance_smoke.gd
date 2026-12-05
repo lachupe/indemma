@@ -49,7 +49,7 @@ func run() -> void:
 	var layout: MapLayout = app.catalogue.layout
 	for anchor: String in PLACES:
 		var id: StringName = space_holding(layout, PLACES[anchor])
-		check(str(layout.space(id).get("stairwell_model", "")) == CATACOMB and SpaceEntries.front_stair(layout.space(id)) == "down",
+		check(str(layout.space(id).get("stairwell_model", "")) == CATACOMB and SpaceSchema.front_stair(layout.space(id)) == "down",
 			"%s is entered down from %s and has the catacomb" % [id, anchor])
 		app.navigator.request_room(anchor, true)
 		await await_frames_until(func() -> bool: return app.window.drawn_whole())
@@ -92,7 +92,7 @@ func run() -> void:
 	var plain: int = 0
 	for key: Variant in app.window.local_spaces.space_roots:
 		var other: LocalSpaceRoot = app.window.local_spaces.space_roots[key]
-		if other.icon != null and not SpaceEntries.front_stair(layout.space(key)).is_empty() and str(layout.space(key).get("stairwell_model", "")).is_empty():
+		if other.icon != null and not SpaceSchema.front_stair(layout.space(key)).is_empty() and str(layout.space(key).get("stairwell_model", "")).is_empty():
 			plain += 1
 			check(str(other.icon.get_meta("model", "")).is_empty(), "%s keeps its head of a stair or rim of a shaft" % key)
 	print("ways up or down with their built heads in the window: %d" % plain)

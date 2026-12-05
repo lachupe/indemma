@@ -204,7 +204,7 @@ func space_streamed(map: MapCatalogue, space: StringName) -> bool:
 	if space_drawn(map, space):
 		return true
 	var record: Dictionary = map.layout.space(space)
-	if str(record.get("display", "")) != "miniature" or not SpaceEntries.front_stair(record).is_empty():
+	if str(record.get("display", "")) != "miniature" or not SpaceSchema.front_stair(record).is_empty():
 		return false
 	for id: String in record.get("members", []):
 		if drawn(id):
@@ -219,7 +219,7 @@ func building_drawn(map: MapCatalogue, frame: StringName, cell: Vector3i) -> boo
 		for space: StringName in MapLayout.spaces_over(layout, frame, cell):
 			if space_drawn(map, space):
 				return true
-	if SpaceNesting.holes(layout, frame).has(cell):
+	if SpaceRead.holes(layout, frame).has(cell):
 		return hole_drawn(map, frame, cell)
 	return false
 

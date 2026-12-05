@@ -158,7 +158,7 @@ static func settle_groups(layout: MapLayout, groups: Array[Dictionary], holder: 
 		return size_a < size_b or (size_a == size_b and str(a["id"]) < str(b["id"])))
 	for record: Dictionary in groups:
 		var stored: Variant = (record.get("entry", {}) as Dictionary).get("parent")
-		var parent: StringName = StringName(str(stored)) if stored is String else holder.get(SpaceEntries.front_into(record), MapLayout.WORLD)
+		var parent: StringName = StringName(str(stored)) if stored is String else holder.get(SpaceSchema.front_into(record), MapLayout.WORLD)
 		var members: Array[String] = []
 		var names: Dictionary[String, int] = {}
 		for room: String in record["claimed"]:

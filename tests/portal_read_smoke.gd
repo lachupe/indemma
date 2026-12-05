@@ -137,7 +137,7 @@ func run() -> void:
 	# One read path: every crossing into a space from outside it has its one Portal.
 	for space: StringName in [&"cave:test", &"nook:test", &"legend:test", &"wet:test"]:
 		var ways: Dictionary = {}
-		for crossing: Array in SpaceNesting.crossings_of(layout, space):
+		for crossing: Array in SpaceRead.crossings_of(layout, space):
 			if layout.space_of(str(crossing[2])) == space and layout.space_of(str(crossing[0])) != space:
 				ways["%s %s" % [crossing[0], crossing[1]]] = true
 		var keys: Array = layout.portals_of(space).map(func(portal: Dictionary) -> String: return portal["key"])

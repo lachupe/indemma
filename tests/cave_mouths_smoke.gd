@@ -410,7 +410,7 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var seen: int = 0
 	var falls: int = 0
 	for id: String in map.rooms:
-		if not layout.terrain_of(id) in SpaceEntries.WATER_GROUNDS:
+		if not layout.terrain_of(id) in SpaceSchema.WATER_GROUNDS:
 			continue
 		for way: Dictionary in layout.portals_from(id):
 			if str(way.get("look", "")) != "model":

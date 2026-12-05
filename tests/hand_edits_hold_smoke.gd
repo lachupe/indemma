@@ -204,8 +204,8 @@ func spaces() -> void:
 		var front: Variant = (entry as Dictionary).get("front")
 		var anchor_key: String = SpaceIds.way_of(str(front))[0] if front is String else ""
 		if not anchor_key.is_empty() and not room_id(anchor_key).is_empty() and display == "portal":
-			check(SpaceEntries.front_room(record) == room_id(anchor_key), "%s: the hand anchored it at %s, the layout has %s" % [
-					id, label(room_id(anchor_key)), SpaceEntries.front_room(record)])
+			check(SpaceSchema.front_room(record) == room_id(anchor_key), "%s: the hand anchored it at %s, the layout has %s" % [
+					id, label(room_id(anchor_key)), SpaceSchema.front_room(record)])
 		var said: Dictionary = SpaceSchema.said_fit(entry)
 		var fit: Variant = record.get("front_fit")
 		if said.has("cell_at") and said.has("size") and str(record.get("footprint_by", "")) == "hand" and fit is Dictionary:

@@ -78,7 +78,7 @@ static func make(catalogue: MapCatalogue, overlay: MapOverlay, map_path: String)
 	for space_id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space_id)
 		spaces[str(space_id)] = {"display": str(record.get("display", "")), "family": str(record.get("family", "")), "parent": str(record.get("parent", "")),
-			"rule": str(record.get("rule", "")), "origin": str(record.get("origin", "")), "name": str(record.get("name", "")), "drawn_frame": str(layout.drawn_frame(space_id)), "miniature": layout.miniature_space(space_id), "placed": record.get("placed", {}), "anchor": SpaceEntries.front_room(record), "at": _v(RectIndex.frame_in(layout, space_id, MapLayout.WORLD).origin)}
+			"rule": str(record.get("rule", "")), "origin": str(record.get("origin", "")), "name": str(record.get("name", "")), "drawn_frame": str(layout.drawn_frame(space_id)), "miniature": layout.miniature_space(space_id), "placed": record.get("placed", {}), "anchor": SpaceSchema.front_room(record), "at": _v(RectIndex.frame_in(layout, space_id, MapLayout.WORLD).origin)}
 	var claims: Array = []
 	var claimed: Dictionary = SpaceRead.footprints(layout, MapLayout.WORLD)
 	for cell: Variant in claimed:

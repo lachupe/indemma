@@ -335,8 +335,8 @@ func check_rules() -> void:
 	var cellar_id: StringName = space_holding(layout, "20")
 	var platform_id: StringName = space_holding(layout, "40")
 	var cellar: Dictionary = layout.space(cellar_id)
-	check(not cellar.is_empty() and SpaceEntries.front_stair(cellar) == "down" and SpaceEntries.front_side(cellar) == -1 and SpaceEntries.front_into(cellar) == "20",
-		"The cellar is entered by the street's way down, not taken as north: %s %s" % [SpaceEntries.front_stair(cellar), SpaceEntries.front_side(cellar)])
+	check(not cellar.is_empty() and SpaceSchema.front_stair(cellar) == "down" and SpaceSchema.front_side(cellar) == -1 and SpaceSchema.front_into(cellar) == "20",
+		"The cellar is entered by the street's way down, not taken as north: %s %s" % [SpaceSchema.front_stair(cellar), SpaceSchema.front_side(cellar)])
 	if not cellar.is_empty():
 		var spot: Array = WayShape.EXITS["down"]["at"]
 		check(cellar["footprint_by"] == "stairwell" and (LayoutPlacement.fit_in_units(cellar)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))
@@ -353,16 +353,16 @@ func check_rules() -> void:
 			and not bool(up.get("entering", true)) and up.get("arrive") == "down",
 			"Down the stair is entering, arriving off the cellar's way up; up it is leaving: %s %s" % [down, up])
 	var platform: Dictionary = layout.space(platform_id)
-	check(not platform.is_empty() and SpaceEntries.front_stair(platform) == "up" and platform["icon"] == "shaft",
-		"The platform up a ladder is entered by a way up, a shaft: %s %s" % [SpaceEntries.front_stair(platform), platform.get("icon")])
+	check(not platform.is_empty() and SpaceSchema.front_stair(platform) == "up" and platform["icon"] == "shaft",
+		"The platform up a ladder is entered by a way up, a shaft: %s %s" % [SpaceSchema.front_stair(platform), platform.get("icon")])
 	var twins: Dictionary = layout.space(space_holding(layout, "61"))
 	check(not twins.is_empty() and (twins["claimed"] as Array).size() == 5 and layout.space_of("61") == space_holding(layout, "61")
-		and SpaceEntries.front_into(twins) == "50" and twins["name"] == "Twintown" and (found.census["merged"] as Array).size() == 1,
+		and SpaceSchema.front_into(twins) == "50" and twins["name"] == "Twintown" and (found.census["merged"] as Array).size() == 1,
 		"The place of one area drawn in two pieces is one space, entered where its larger piece is: %s" % [twins.get("claimed")])
 	var yard: Dictionary = layout.space(space_holding(layout, "70"))
 	var guard: Dictionary = layout.space(space_holding(layout, "71"))
-	check(not yard.is_empty() and SpaceEntries.front_into(yard) == "70" and layout.space_of("70") == space_holding(layout, "70"),
-		"The yard keeps its only way in, the gatehouse, though the gatehouse is a building's room: %s" % [SpaceEntries.front_into(yard)])
+	check(not yard.is_empty() and SpaceSchema.front_into(yard) == "70" and layout.space_of("70") == space_holding(layout, "70"),
+		"The yard keeps its only way in, the gatehouse, though the gatehouse is a building's room: %s" % [SpaceSchema.front_into(yard)])
 	check(not guard.is_empty() and guard["parent"] == space_holding(layout, "70") and layout.space_of("71") == space_holding(layout, "71")
 		and int(found.census.get("kept_entrances", 0)) == 1, "and the rest of the building nests inside the yard, entered from the gatehouse")
 	LayoutSpaces.apply_spaces(second.layout, {str(cellar_id): {"state": "rejected"}, str(platform_id): {"icon": "stair"}}, found)
@@ -572,7 +572,7 @@ func check_frames(map: MapCatalogue, overlay: MapOverlay) -> void:
 	check(house["display"] == "miniature" and is_equal_approx(float(house["scale"]), 1.0) and house["footprint_by"] == "fit",
 		"A house that fits the cells it stands in is a miniature at 1: %s at %s" % [house["display"], house["scale"]])
 	var cottage: Dictionary = layout.space(&"cottage:test")
-	check(cottage["display"] == "miniature" and is_equal_approx(float(cottage["scale"]), 0.5) and SpaceEntries.front_into(cottage) == "40",
+	check(cottage["display"] == "miniature" and is_equal_approx(float(cottage["scale"]), 0.5) and SpaceSchema.front_into(cottage) == "40",
 		"A cottage of two rooms squeezed into one cell is a miniature at 0.5: %s at %s" % [cottage["display"], cottage["scale"]])
 	var tower: Dictionary = layout.space(&"tower:test")
 	check(tower["display"] == "portal" and tower["icon"] == "tower" and tower["icon_by"] == "rooms" and bool(tower["inside"]),

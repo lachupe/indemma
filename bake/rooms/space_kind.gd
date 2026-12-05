@@ -3,7 +3,6 @@ extends RefCounted
 
 const KINDS: String = "space_kinds"
 const NAMED_OVER: Array[String] = ["house", "hut"]
-const LEGEND_DOOR: String = "legend_home"
 const FOREST_OVER: Array[String] = ["house", "hut", "cave", "door", "gate"]
 const FOREST_KEEPS: Array[String] = ["barrow", "mine", "path"]
 
@@ -17,7 +16,7 @@ static func of(hand: Dictionary, found: Dictionary, name: String, guess: String,
 	elif bool(place.get("forest", false)) and wood_takes(out) and str(place.get("display", "")) in ["", "portal"]:
 		out.merge({"icon": "thicket", "rung": "forest", "under": str(base["icon"])}, true)
 	if bool(place.get("legend", false)):
-		out.merge({"icon": LEGEND_DOOR, "by": "rule", "rung": "legend", "under": ""}, true)
+		out.merge({"icon": SpaceSchema.LEGEND_DOOR, "by": "rule", "rung": "legend", "under": ""}, true)
 	return out
 
 static func wood_takes(kind_of: Dictionary) -> bool:

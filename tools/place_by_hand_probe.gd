@@ -105,9 +105,9 @@ func _initialize() -> void:
 		var space: StringName = layout.space_of(id)
 		if space != MapLayout.WORLD and not spaces.has(str(space)):
 			var record: Dictionary = layout.space(space)
-			spaces[str(space)] = {"display": str(record.get("display", "")), "scale": record.get("scale", 0.0), "anchor": SpaceEntries.front_room(record),
+			spaces[str(space)] = {"display": str(record.get("display", "")), "scale": record.get("scale", 0.0), "anchor": SpaceSchema.front_room(record),
 				"front_fit": str(record.get("front_fit", {})), "footprint_by": str(record.get("footprint_by", "")), "parent": str(record.get("parent", "")),
-				"way": SpaceEntries.front_stair(record), "fallbacks": str(record.get("fallbacks", []))}
+				"way": SpaceSchema.front_stair(record), "fallbacks": str(record.get("fallbacks", []))}
 		var base: Vector3i = RoomPositions.base_cell(layout, id)
 		rooms[id] = {"key": OverlayKeys.stable_key(catalogue, id), "name": str(catalogue.rooms[id]["name"]), "frame": str(layout.frame_of(id)),
 			"base": [base.x, base.y, base.z], "base_frame": "" if space == MapLayout.WORLD else str(space),

@@ -18,8 +18,8 @@ static func nested_in(layout: MapLayout, frame: StringName) -> Array:
 static func outer_portal(layout: MapLayout, id: String, side: int) -> StringName:
 	for space: StringName in SpaceRead.fronts_from(layout, id):
 		var record: Dictionary = layout.frames.spaces[space]
-		if SpaceEntries.front_side(record) == side and not bool(record.get("inside", false)) and record["display"] == "portal" \
-				and SpaceEntries.front_stair(record).is_empty() and not LayoutPlacement.door_only(record) \
+		if SpaceSchema.front_side(record) == side and not bool(record.get("inside", false)) and record["display"] == "portal" \
+				and SpaceSchema.front_stair(record).is_empty() and not SpaceSchema.door_only(record) \
 				and str(record.get("outside", "")) != "none":
 			return space
 	return &""
@@ -27,16 +27,6 @@ static func outer_portal(layout: MapLayout, id: String, side: int) -> StringName
 static func house_apart(layout: MapLayout, space: StringName) -> bool:
 	var record: Variant = layout.frames.spaces.get(space)
 	return record is Dictionary and bool(((record as Dictionary).get("entry", {}) as Dictionary).get("house_apart", false))
-
-static func inner_footprint(layout: MapLayout, id: String, side: int) -> Dictionary:
-	if not layout.frames.fronts_from.has(id):
-		return {}
-	for space: StringName in SpaceRead.fronts_from(layout, id):
-		var record: Dictionary = layout.frames.spaces[space]
-		if SpaceEntries.front_side(record) == side and bool(record.get("inside", false)) and record["display"] != "hidden" and not LayoutPlacement.door_only(record):
-			var fit: Dictionary = record["front_fit"]
-			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
-	return {}
 
 static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
 	if layout.claimed.holes.has(frame):
@@ -106,16 +96,6 @@ static func under_ground(layout: MapLayout, frame: StringName, cell: Vector3i) -
 	var ground: int = 0 if frame == MapLayout.WORLD else int(layout.space(frame).get("front_level", 0))
 	return cell.z < ground
 
-static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
-	if layout.frames.spaces.is_empty():
-		return false
-	var frame: StringName = layout.frame_of(id)
-	var cell: Vector3i = layout.cell_of(id) + Grid.OFFSETS[side]
-	for room: Variant in layout.rooms_at(frame, cell):
-		if not layout.rects.realised.has(str(room)):
-			return false
-	return layout.covered(frame, cell) or holes(layout, frame).has(cell)
-
 static func touch(layout: MapLayout, frame: StringName, cell: Vector3i, id: StringName) -> void:
 	if not layout.claimed.touching.has(frame):
 		layout.claimed.touching[frame] = {}
@@ -124,34 +104,6 @@ static func touch(layout: MapLayout, frame: StringName, cell: Vector3i, id: Stri
 		there[cell] = []
 	if not (there[cell] as Array).has(id):
 		(there[cell] as Array).append(id)
-
-static func crossings_of(layout: MapLayout, frame: StringName) -> Array[Array]:
-	var found: Array[Array] = []
-	var record: Dictionary = layout.frames.spaces.get(frame, {})
-	if record.is_empty():
-		return found
-	layout.build_incoming()
-	var own: Dictionary[String, bool] = {}
-	for room: String in record["claimed"]:
-		own[room] = true
-	for room: String in record["members"]:
-		for direction: String in layout.rooms[room]["exits"]:
-			for target: String in ExitRule.of_room(layout.rooms, room, direction):
-				if not own.has(target):
-					found.append([room, direction, target])
-		for source: String in layout.frames.incoming.get(room, []):
-			if own.has(source):
-				continue
-			for direction: String in layout.rooms[source]["exits"]:
-				if room in ExitRule.of_room(layout.rooms, source, direction):
-					found.append([source, direction, room])
-	found.sort_custom(func(a: Array, b: Array) -> bool:
-		var main_a: bool = a[0] == SpaceEntries.front_room(record) and a[2] == SpaceEntries.front_into(record)
-		var main_b: bool = b[0] == SpaceEntries.front_room(record) and b[2] == SpaceEntries.front_into(record)
-		if main_a != main_b:
-			return main_a
-		return str(a) < str(b))
-	return found
 
 static func warn_shared_cells(layout: MapLayout, frame: StringName, cells: Dictionary) -> void:
 	for cell: Vector3i in cells:

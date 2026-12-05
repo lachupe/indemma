@@ -35,10 +35,10 @@ func run() -> void:
 
 static func ends(catalogue: MapCatalogue, overlay: MapOverlay, record: Dictionary) -> Array[Vector3]:
 	var layout: MapLayout = catalogue.layout
-	var way: String = SpaceEntries.front_stair(record)
+	var way: String = SpaceSchema.front_stair(record)
 	var back: String = "down" if way == "up" else "up"
-	var anchor: String = SpaceEntries.front_room(record)
-	var entrance: String = SpaceEntries.front_into(record)
+	var anchor: String = SpaceSchema.front_room(record)
+	var entrance: String = SpaceSchema.front_into(record)
 	var active: StringName = layout.frame_of(anchor)
 	var asked: Array[String] = [way]
 	var returning: Array[String] = [back]
@@ -71,17 +71,17 @@ func synthetic_checks() -> void:
 	check(layout.warnings.is_empty(), "The made-up spaces apply without warnings: %s" % [layout.warnings])
 	var tower: Dictionary = layout.space(&"tower")
 	var cellar: Dictionary = layout.space(&"cellar")
-	check(SpaceEntries.front_stair(tower) == "up" and SpaceEntries.front_stair(cellar) == "down" and layout.space(&"closet").get("parent", "") == &"tower",
-		"The storey is entered up, the cellar down, and the closet from the storey: %s %s %s" % [SpaceEntries.front_stair(tower), SpaceEntries.front_stair(cellar),
+	check(SpaceSchema.front_stair(tower) == "up" and SpaceSchema.front_stair(cellar) == "down" and layout.space(&"closet").get("parent", "") == &"tower",
+		"The storey is entered up, the cellar down, and the closet from the storey: %s %s %s" % [SpaceSchema.front_stair(tower), SpaceSchema.front_stair(cellar),
 			layout.space(&"closet").get("parent")])
 	for record: Dictionary in [tower, cellar]:
-		var spot: Array = WayShape.EXITS[SpaceEntries.front_stair(record)]["at"]
-		var middle: Vector3 = RectIndex.room_transform(layout, SpaceEntries.front_into(record), MapLayout.WORLD).origin
+		var spot: Array = WayShape.EXITS[SpaceSchema.front_stair(record)]["at"]
+		var middle: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), MapLayout.WORLD).origin
 		var centre: Vector3 = record["footprint_centre"]
 		check(not bool(record["seated"]) and (LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Vector2(float(spot[0]), float(spot[1])))
 			and Vector2(middle.x, middle.z).is_equal_approx(Vector2(centre.x, centre.z)),
 			"Laid out, %s stands with its entrance's middle over the default spot of the way %s: %s under %s" % [record["id"],
-				SpaceEntries.front_stair(record), middle, centre])
+				SpaceSchema.front_stair(record), middle, centre])
 	var before: Dictionary = {"tower": apart(ends(catalogue, overlay, tower)), "cellar": apart(ends(catalogue, overlay, cellar))}
 	var shed_before: Transform3D = layout.frame_transform(&"shed")
 	var closet_before: Transform3D = layout.frame_transform(&"closet")
@@ -91,8 +91,8 @@ func synthetic_checks() -> void:
 	check(met == 2 and layout.version > version, "Seated, the storey's and the cellar's ways meet, and the layout is newer: %d, version %d to %d" % [
 		met, version, layout.version])
 	for record: Dictionary in [tower, cellar]:
-		var anchor: String = SpaceEntries.front_room(record)
-		var way: String = SpaceEntries.front_stair(record)
+		var anchor: String = SpaceSchema.front_room(record)
+		var way: String = SpaceSchema.front_stair(record)
 		var points: Array[Vector3] = ends(catalogue, overlay, record)
 		check(bool(record["ways_meet"]) and apart(points) < 0.01,
 			"Seated, the way back out of %s stands right over or under its anchor's way %s: %.3f apart (%.3f before)" % [record["id"], way,
@@ -105,7 +105,7 @@ func synthetic_checks() -> void:
 		check((LayoutPlacement.fit_in_units(record)["at"] as Vector2).is_equal_approx(Storeys.way_spot(layout, anchor, place))
 			and Vector2(centre.x, centre.z).is_equal_approx(Vector2(points[0].x, points[0].z)),
 			"and its footprint, the distant map's tile, stands at the anchor's way as built: %s at %s" % [LayoutPlacement.fit_in_units(record)["at"], place["at"]])
-		var middle: Vector3 = RectIndex.room_transform(layout, SpaceEntries.front_into(record), MapLayout.WORLD).origin
+		var middle: Vector3 = RectIndex.room_transform(layout, SpaceSchema.front_into(record), MapLayout.WORLD).origin
 		var cell: Vector3i = RectIndex.cell_at(Vector2(middle.x / Grid.SIZE, -middle.z / Grid.SIZE),
 			layout.cell_of(anchor).z + (1 if way == "up" else -1))
 		check(record["display"] == "miniature" and (layout.claimed.vertical.get(MapLayout.WORLD, {}) as Dictionary).get(cell, &"") == record["id"],
@@ -139,8 +139,8 @@ func map_checks() -> void:
 	var ids: Array[StringName] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if SpaceEntries.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceEntries.front_room(record)) \
-				and SpaceEntries.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceEntries.front_into(record), "down" if SpaceEntries.front_stair(record) == "up" else "up"):
+		if SpaceSchema.front_stair(record) in MapLayout.VERTICAL and catalogue.rooms.has(SpaceSchema.front_room(record)) \
+				and SpaceSchema.front_room(record) in ExitRule.of_room(catalogue.rooms, SpaceSchema.front_into(record), "down" if SpaceSchema.front_stair(record) == "up" else "up"):
 			ids.append(id)
 	var first_ms: float = layout.seat_ms
 	var unseated: Array[StringName] = []
@@ -183,17 +183,17 @@ func map_checks() -> void:
 			left.append(id)
 			if bool(record["seated"]) and not (record["reach"] as Vector2).is_zero_approx():
 				apart_met.append("%s unmet but shifted" % id)
-		var centre: Vector3 = RectIndex.frame_in(layout, record["parent"], layout.frame_of(SpaceEntries.front_room(record))) * (record["footprint_centre"] as Vector3)
+		var centre: Vector3 = RectIndex.frame_in(layout, record["parent"], layout.frame_of(SpaceSchema.front_room(record))) * (record["footprint_centre"] as Vector3)
 		if bool(record["seated"]) and Vector2(centre.x - points[0].x, centre.z - points[0].z).length() > 0.01:
 			off_way.append("%s %s / %s" % [id, centre, points[0]])
 		var now: String = "%s %.2f" % [record["display"], float(record["scale"])]
 		if now != str(shown[id]):
-			changed.append("%s (anchor %s) %s -> %s" % [id, SpaceEntries.front_room(record), shown[id], now])
+			changed.append("%s (anchor %s) %s -> %s" % [id, SpaceSchema.front_room(record), shown[id], now])
 	left.sort_custom(func(a: StringName, b: StringName) -> bool: return float(after[a]) > float(after[b]))
 	var worst: Array[String] = []
 	for id: StringName in left.slice(0, 8):
 		var record: Dictionary = layout.space(id)
-		worst.append("%s (%s %s from %s) %.2f, %s %.2f" % [id, SpaceEntries.front_into(record), SpaceEntries.front_stair(record), SpaceEntries.front_room(record), after[id],
+		worst.append("%s (%s %s from %s) %.2f, %s %.2f" % [id, SpaceSchema.front_into(record), SpaceSchema.front_stair(record), SpaceSchema.front_room(record), after[id],
 			record["display"], float(record["scale"])])
 	var count: int = maxi(ids.size(), 1)
 	print("Spaces entered by a way up or down with a way back: %d; plan distance between the two ends, mean %.2f before, %.3f after; %d meet; seated in %.0f ms at first start, %.0f ms again" % [

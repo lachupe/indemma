@@ -131,8 +131,8 @@ func _initialize() -> void:
 		if warning.contains(str(space)):
 			warnings.append(warning)
 	var file := FileAccess.open(out, FileAccess.WRITE)
-	file.store_string(JSON.stringify({"space": str(space), "front_room": SpaceRead.key_of(layout, SpaceEntries.front_room(record)),
-		"front_to": SpaceRead.key_of(layout, SpaceEntries.front_into(record)), "display": str(record.get("display", "")), "rooms": rooms,
+	file.store_string(JSON.stringify({"space": str(space), "front_room": SpaceRead.key_of(layout, SpaceSchema.front_room(record)),
+		"front_to": SpaceRead.key_of(layout, SpaceSchema.front_into(record)), "display": str(record.get("display", "")), "rooms": rooms,
 		"stale": stale, "warnings": warnings}, " "))
 	file.close()
 	print("space_dump: %s, %d rooms, %d stale, %d warnings -> %s" % [space, rooms.size(), stale.size(), warnings.size(), out])
@@ -147,8 +147,8 @@ func dump_all(catalogue: MapCatalogue, out: String, against: String) -> int:
 		var record: Dictionary = layout.space(id)
 		var said: Dictionary = {}
 		# The main way (`front`, FEAT.83 step 5): the room outside, its side or its stair, the room inside.
-		var front: Dictionary = {"front_room": SpaceEntries.front_room(record), "front_side": SpaceEntries.front_side(record),
-			"front_stair": SpaceEntries.front_stair(record), "front_into": SpaceEntries.front_into(record)}
+		var front: Dictionary = {"front_room": SpaceSchema.front_room(record), "front_side": SpaceSchema.front_side(record),
+			"front_stair": SpaceSchema.front_stair(record), "front_into": SpaceSchema.front_into(record)}
 		for field: String in ["parent", "display", "display_by", "icon", "icon_by", "kind", "front_room", "front_side", "front_stair",
 				"front_into", "door", "front_fit", "footprint_by", "scale", "fit", "front_level", "box", "fallbacks", "transform", "placement"]:
 			if front.has(field):
@@ -349,7 +349,7 @@ func walker_fixture(catalogue: MapCatalogue) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
 	var crossings: Dictionary = {}
 	for id: StringName in SpaceRead.space_ids(layout):
-		for crossing: Array in SpaceNesting.crossings_of(layout, id):
+		for crossing: Array in SpaceRead.crossings_of(layout, id):
 			for step: Array in [[str(crossing[0]), str(crossing[2])], [str(crossing[2]), str(crossing[0])]]:
 				var key: String = "%s>%s" % [step[0], step[1]]
 				if crossings.has(key):

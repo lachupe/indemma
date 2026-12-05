@@ -15,7 +15,7 @@ func run() -> void:
 		var icon := PortalIcon.new()
 		root.add_child(icon)
 		icon.build({"id": &"barrow:test", "icon": "door", "kind": "barrow",
-			"front_fit": LayoutPlacement.spot_fit(Vector2.ZERO, Vector2.ONE * size, 180.0)}, {})
+			"front_fit": SpaceSchema.spot_fit(Vector2.ZERO, Vector2.ONE * size, 180.0)}, {})
 		check_mound(icon, size, 0.0)
 		icon.free()
 	check_blocking()
@@ -31,7 +31,7 @@ func check_blocking() -> void:
 	var icon := PortalIcon.new()
 	root.add_child(icon)
 	icon.build({"id": &"barrow:turned", "icon": "door", "kind": "barrow",
-		"front_fit": LayoutPlacement.spot_fit(Vector2.ZERO, Vector2.ONE * 16.0, 180.0)}, {})
+		"front_fit": SpaceSchema.spot_fit(Vector2.ZERO, Vector2.ONE * 16.0, 180.0)}, {})
 	icon.rotation_degrees.y = 45.0
 	var low: float = icon.extent.get_center().y
 	check(icon.blocks(Vector3(0.0, low, -20.0), Vector3(0.0, low, 20.0)), "A look through a turned model is blocked by it")
@@ -124,19 +124,19 @@ func real_map() -> void:
 	var two_way: StringName = &""
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if SpaceEntries.front_stair(record).is_empty():
+		if SpaceSchema.front_stair(record).is_empty():
 			continue
 		if LocalSpaceRoot.way_leads_in(map, record):
-			if two_way.is_empty() and SpaceEntries.front_stair(record) == "down" and layout.frame_of(str(layout.front_way(id).get("room", ""))) == MapLayout.WORLD:
+			if two_way.is_empty() and SpaceSchema.front_stair(record) == "down" and layout.frame_of(str(layout.front_way(id).get("room", ""))) == MapLayout.WORLD:
 				two_way = id
 			continue
 		var outside: String = str(layout.front_way(id).get("room", ""))
-		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.rooms[outside].get("name", ""), SpaceEntries.front_stair(record)])
+		one_way.append("%s at %s \"%s\" (%s)" % [id, outside, map.rooms[outside].get("name", ""), SpaceSchema.front_stair(record)])
 	print("Spaces entered by a way their anchor has not: %d\n  %s" % [one_way.size(), "\n  ".join(PackedStringArray(one_way))])
 	var escape: Dictionary = layout.space(space_holding(layout, "mume:14629994"))
 	var escape_from: String = str(layout.front_way(space_holding(layout, "mume:14629994")).get("room", ""))
-	check(not escape.is_empty() and escape_from == "7642" and SpaceEntries.front_stair(escape) == "down",
-		"The Escape Passage is entered down from A Road through the Grey Mountains: %s %s" % [escape_from, SpaceEntries.front_stair(escape)])
+	check(not escape.is_empty() and escape_from == "7642" and SpaceSchema.front_stair(escape) == "down",
+		"The Escape Passage is entered down from A Road through the Grey Mountains: %s %s" % [escape_from, SpaceSchema.front_stair(escape)])
 	check(not LocalSpaceRoot.way_leads_in(map, escape), "and that road has no way down into it: %s" % [map.exits_of("7642").keys()])
 	var escape_id: String = str(space_holding(layout, "mume:14629994"))
 	check(one_way.any(func(line: String) -> bool: return line.begins_with(escape_id + " at 7642 ")),
@@ -179,7 +179,7 @@ func real_map() -> void:
 	for id: StringName in ids:
 		var candidate: Dictionary = layout.space(id)
 		if str(candidate.get("kind", "")) == "barrow" and str(candidate.get("icon", "")) == "door" and str(candidate.get("display", "")) == "portal" \
-				and not bool(candidate.get("inside", false)) and SpaceEntries.front_stair(candidate).is_empty() \
+				and not bool(candidate.get("inside", false)) and SpaceSchema.front_stair(candidate).is_empty() \
 				and layout.frame_of(str(layout.front_way(id).get("room", ""))) == MapLayout.WORLD \
 				and FootRead.land_owns_foot(layout, id, []):
 			barrow_id = id
@@ -213,7 +213,7 @@ func entrances(map: MapCatalogue) -> void:
 	var wrong: PackedStringArray = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if str(record.get("display", "")) != "portal" or not SpaceEntries.front_stair(record).is_empty():
+		if str(record.get("display", "")) != "portal" or not SpaceSchema.front_stair(record).is_empty():
 			continue
 		var icon: String = str(record.get("icon", ""))
 		var smial: bool = Settlements.hobbit_house(map, overlay, icon, SpaceRead.members_of(layout, id))
@@ -384,8 +384,8 @@ func homes_outside(map: MapCatalogue) -> void:
 		check(room in members and str(layout.front_way(id).get("room", "")) == anchor, "%s is of %s, entered from %s: %s, %s" % [case[3], id, anchor, members, layout.front_way(id).get("room")])
 		check(Settlements.is_home(map, app.overlay, members) and not Settlements.is_smial(map, app.overlay, members),
 			"%s is a hobbit's home outside the Shire (%s)" % [case[3], Settlements.region_around(map, app.overlay, members)])
-		check(str(record.get("display", "")) == "portal" and SpaceEntries.front_stair(record).is_empty() and str(record.get("icon", "")) in ["house", "hut"],
-			"and an instance entered through its model: %s by %s, icon %s, way '%s'" % [record.get("display"), record.get("display_by"), record.get("icon"), SpaceEntries.front_stair(record)])
+		check(str(record.get("display", "")) == "portal" and SpaceSchema.front_stair(record).is_empty() and str(record.get("icon", "")) in ["house", "hut"],
+			"and an instance entered through its model: %s by %s, icon %s, way '%s'" % [record.get("display"), record.get("display_by"), record.get("icon"), SpaceSchema.front_stair(record)])
 		var grass: String = FootRead.ground_terrain(map, record, str(map.layout.front_way(StringName(str(record["id"]))).get("room", "")))
 		check(grass == "FIELD", "on grass: %s" % grass)
 		app.navigator.request_room(anchor, true)

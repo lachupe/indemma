@@ -56,7 +56,7 @@ func find_case(map: MapCatalogue) -> Array:
 			if claim == null or not layout.rooms_at(frame, cell).is_empty():
 				continue
 			var record: Dictionary = layout.space(StringName(str(claim)))
-			if str(record.get("display", "")) != "miniature" or SpaceEntries.front_room(record) == id \
+			if str(record.get("display", "")) != "miniature" or SpaceSchema.front_room(record) == id \
 					or id in (record.get("members", []) as Array):
 				continue
 			return [id, side, cell, StringName(str(claim))]
@@ -138,7 +138,7 @@ func run() -> void:
 	# Finding the rooms names what follows them.
 	var house_rooms: Array[String] = []
 	house_rooms.assign(layout.space(house).get("members", []))
-	var anchor: String = SpaceEntries.front_room(layout.space(house))
+	var anchor: String = SpaceSchema.front_room(layout.space(house))
 	var asked: Array[String] = house_rooms.duplicate()
 	if not anchor.is_empty():
 		asked = [anchor]

@@ -129,8 +129,8 @@ func check_map(map_path: String) -> void:
 	if moved == &"":
 		return
 	var record: Dictionary = layout.space(moved)
-	var anchor: String = SpaceEntries.front_room(record)
-	var way: String = SpaceEntries.front_stair(record)
+	var anchor: String = SpaceSchema.front_room(record)
+	var way: String = SpaceSchema.front_stair(record)
 	var was: Vector2 = LayoutPlacement.fit_in_units(record)["at"]
 	var recorded: Dictionary = Storeys.vertical_ways(catalogue, overlay, record)
 	var spot: Array = [-2.5, -3.5]

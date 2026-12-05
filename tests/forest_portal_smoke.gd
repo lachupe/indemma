@@ -134,7 +134,7 @@ func model_checks() -> void:
 				var icon := PortalIcon.new()
 				root.add_child(icon)
 				icon.build({"id": StringName("space:test:" + variant), "icon": "thicket", "icon_by": "rooms", "variant": variant, "ruin": ruin,
-					"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, size), Vector2.ONE * size, 180.0)}, {})
+					"front_fit": SpaceSchema.spot_fit(Vector2(0.0, size), Vector2.ONE * size, 180.0)}, {})
 				var what: String = "%s%s on %s" % [variant, " with its ruin" if ruin else "", size]
 				var names: Array = icon.pieces.map(func(piece: MeshInstance3D) -> String: return str(piece.get_meta("label", "")))
 				check(icon.pieces.size() >= 8 and "Opening" in names and "Brush" in names, "%s has its opening and its growth: %d pieces" % [what, names.size()])

@@ -57,7 +57,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	var home: StringName = laid.door_only(id, side) if visible_exit(entry) else &""
 	if inlaid:
 		pass
-	elif home.is_empty() and visible_exit(entry) and (not SpaceNesting.inner_footprint(laid, id, side).is_empty() or bool(side_door.get("inside", false))):
+	elif home.is_empty() and visible_exit(entry) and (not SpaceRead.inner_footprint(laid, id, side).is_empty() or bool(side_door.get("inside", false))):
 		entry = {}
 	elif home.is_empty() and visible_exit(entry) and (not SpaceNesting.outer_portal(laid, id, side).is_empty() or not side_door.is_empty()):
 		return {"kind": str(patch.get("boundaries", {}).get(SIDES[side], "none")), "opening": true, "door": false}
@@ -165,7 +165,7 @@ static func stray_way(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	if drawn.is_empty():
 		return false
 	var laid: MapLayout = on(catalogue, layout)
-	if not SpaceNesting.outer_portal(laid, id, side).is_empty() or not SpaceNesting.inner_footprint(laid, id, side).is_empty() \
+	if not SpaceNesting.outer_portal(laid, id, side).is_empty() or not SpaceRead.inner_footprint(laid, id, side).is_empty() \
 			or not laid.side_door(id, side).is_empty() or not laid.door_only(id, side).is_empty() or laid.side_models_of(id).has(side):
 		return false
 	var town: bool = built_room(catalogue, overlay, id, laid)
@@ -652,7 +652,7 @@ static func only_side(named: Array[String], side: int) -> bool:
 
 static func cave_mouth(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, on_layout: MapLayout = null) -> bool:
 	var layout: MapLayout = on(catalogue, on_layout)
-	if not SpaceNesting.outer_portal(layout, id, side).is_empty() or not SpaceNesting.inner_footprint(layout, id, side).is_empty() \
+	if not SpaceNesting.outer_portal(layout, id, side).is_empty() or not SpaceRead.inner_footprint(layout, id, side).is_empty() \
 			or not layout.side_door(id, side).is_empty():
 		return false
 	var others: Array = across(catalogue, id, side, layout)
@@ -697,7 +697,7 @@ static func edge_of_space(catalogue: MapCatalogue, id: String, side: int, on_lay
 	var layout: MapLayout = on(catalogue, on_layout)
 	if layout.space_of(id) == MapLayout.WORLD or not layout.beside(id, side).is_empty():
 		return false
-	return SpaceNesting.outer_portal(layout, id, side).is_empty() and SpaceNesting.inner_footprint(layout, id, side).is_empty() \
+	return SpaceNesting.outer_portal(layout, id, side).is_empty() and SpaceRead.inner_footprint(layout, id, side).is_empty() \
 		and layout.side_door(id, side).is_empty()
 
 static func closed_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> String:

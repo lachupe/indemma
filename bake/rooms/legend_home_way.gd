@@ -11,7 +11,7 @@ static func back_door(catalogue: MapCatalogue, id: String, side: int, entry: Dic
 	if not "HIDDEN" in entry.get("door_flags", []):
 		return entry
 	var home: StringName = laid.space_of(id)
-	if str(home).is_empty() or home == MapLayout.WORLD or not LayoutPlacement.door_only(laid.space(home)):
+	if str(home).is_empty() or home == MapLayout.WORLD or not SpaceSchema.door_only(laid.space(home)):
 		return entry
 	var front: Dictionary = laid.front_way(home)
 	if str(front.get("to", "")) != id or MapPresentation.SIDES[side] != MapPresentation.opposite(str(front.get("dir", ""))):

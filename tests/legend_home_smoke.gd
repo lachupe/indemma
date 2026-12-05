@@ -74,8 +74,8 @@ func run() -> void:
 		var record: Dictionary = layout.space(id)
 		var size: Vector2 = SpaceSchema.fit_units(record, Vector2.INF)
 		var house: bool = houses.has(id)
-		check(str(record.get("display", "")) == "legendhome" and LayoutPlacement.legend_house(record) == house,
-			"%s is a legend's home%s: %s, house %s" % [id, " drawn as one small house" if house else " drawn as its door alone", record.get("display"), LayoutPlacement.legend_house(record)])
+		check(str(record.get("display", "")) == "legendhome" and SpaceSchema.legend_house(record) == house,
+			"%s is a legend's home%s: %s, house %s" % [id, " drawn as one small house" if house else " drawn as its door alone", record.get("display"), SpaceSchema.legend_house(record)])
 		if house:
 			check(str(record.get("outside", "")) != "none" and str(record.get("footprint_by", "")) == "house"
 				and size.is_equal_approx(Vector2.ONE * LayoutPlacement.LEGEND_HOUSE * Grid.SIZE) and not layout.fit_answers.has(id),
@@ -119,7 +119,7 @@ func run() -> void:
 	check(layout.door_only("1", west) == &"house:test:river" and layout.door_only("2", west) == &"house:test:river",
 		"the anchor's side and the side entrance's are the river house's doors: %s %s" % [layout.door_only("1", west), layout.door_only("2", west)])
 	check(layout.door_only("1", north).is_empty() and layout.side_door("2", west).is_empty(), "no other side is, and no side door's model stands at the entrance")
-	check(SpaceNesting.inner_footprint(layout, "1", west).is_empty() and SpaceNesting.outer_portal(layout, "1", west).is_empty(),
+	check(SpaceRead.inner_footprint(layout, "1", west).is_empty() and SpaceNesting.outer_portal(layout, "1", west).is_empty(),
 		"the anchor's side stays the street's own door, the house behind it no portal's open side")
 	check(layout.door_only("7", north) == &"house:test:tiny" and MapPresentation.local_boundary(map, overlay, "7", north).get("door", false),
 		"the crowded street's home is its door alone: %s" % [layout.door_only("7", north)])

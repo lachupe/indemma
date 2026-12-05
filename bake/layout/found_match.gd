@@ -153,16 +153,16 @@ static func same_family(find: Dictionary, id: String, space: Dictionary) -> bool
 	return FoundFamily.refine(str(find["family"]), said) == FoundFamily.refine(stored_family(space), said)
 
 static func placed_was(layout: MapLayout, record: Dictionary) -> Dictionary:
-	var front_room: String = SpaceEntries.front_room(record)
+	var front_room: String = SpaceSchema.front_room(record)
 	var cell: Vector3i = layout.cell_of(front_room)
 	var low: Vector3i = (record.get("box", {}) as Dictionary).get("low", Vector3i.ZERO)
 	var high: Vector3i = (record.get("box", {}) as Dictionary).get("high", Vector3i.ZERO)
 	var was: Dictionary = {"front": [cell.x, cell.y, cell.z], "rooms": (record.get("members", []) as Array).size(),
 		"box": [[low.x, low.y, low.z], [high.x, high.y, high.z]]}
-	if SpaceEntries.front_stair(record).is_empty():
-		was["side"] = SpaceEntries.front_side(record)
+	if SpaceSchema.front_stair(record).is_empty():
+		was["side"] = SpaceSchema.front_side(record)
 	else:
-		was["way"] = SpaceEntries.front_stair(record)
+		was["way"] = SpaceSchema.front_stair(record)
 	return was
 
 static func stored_family(stored: Dictionary) -> String:

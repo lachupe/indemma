@@ -122,7 +122,7 @@ func check_natural_miniatures(catalogue: MapCatalogue, overlay: MapOverlay, layo
 		made.configure(catalogue, overlay, id, window.buildings, Vector3i.ZERO, MapLayout.WORLD)
 		for room: String in made.wanted:
 			made.add_lid_for(room)
-		var anchor: String = SpaceEntries.front_room(record)
+		var anchor: String = SpaceSchema.front_room(record)
 		var settled: bool = catalogue.rooms.has(anchor) and Settlement.settled(layout, layout.cell_of(anchor), layout.frame_of(anchor))
 		if made.natural:
 			natural += 1
@@ -312,8 +312,8 @@ func check_rooms(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout
 func check_back_door(catalogue: MapCatalogue, _overlay: MapOverlay, layout: MapLayout) -> void:
 	var cave: Dictionary = layout.space(space_holding(layout, "mume:14491814"))
 	check(not cave.is_empty() and str(cave.get("display", "")) == "portal", "The Inner Caves are an instance (portal): %s" % cave.get("display", ""))
-	check(SpaceEntries.front_room(cave) == "8107" and SpaceEntries.front_side(cave) == MapLayout.HORIZONTAL.find("north") and SpaceEntries.front_into(cave) == "8130",
-		"Its portal stands at 8107's north door into 8130: anchor %s side %s entrance %s" % [SpaceEntries.front_room(cave), SpaceEntries.front_side(cave), SpaceEntries.front_into(cave)])
+	check(SpaceSchema.front_room(cave) == "8107" and SpaceSchema.front_side(cave) == MapLayout.HORIZONTAL.find("north") and SpaceSchema.front_into(cave) == "8130",
+		"Its portal stands at 8107's north door into 8130: anchor %s side %s entrance %s" % [SpaceSchema.front_room(cave), SpaceSchema.front_side(cave), SpaceSchema.front_into(cave)])
 	var model: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, cave, {}))   # the bake's pick (mouth_seats.json)
 	check(model == "entrance_cave_door", "It is drawn with the cave-door model: '%s'" % model)
 	check(layout.frame_of("8130") == space_holding(layout, "mume:14491814") and layout.frame_of("8115") == space_holding(layout, "mume:14491814"), "8130 and 8115 are rooms of the instance")

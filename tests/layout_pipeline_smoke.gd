@@ -367,7 +367,7 @@ func check_rooms(expected: MapCatalogue, got: MapCatalogue) -> void:
 		if absf(layout.ground.raise_of(id)) > 0.01:
 			raised.append(id)
 		var space: StringName = layout.space_of(id)
-		if space != MapLayout.WORLD and SpaceEntries.front_stair(layout.space(space)) in MapLayout.VERTICAL:
+		if space != MapLayout.WORLD and SpaceSchema.front_stair(layout.space(space)) in MapLayout.VERTICAL:
 			vertical.append(id)
 		var level: int = layout.cell_of(id).z
 		if not by_level.has(level):

@@ -156,7 +156,7 @@ func check_all(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout) 
 			holder.add_child(made)
 			if bool(way["front"]):
 				counts["main"] += 1
-				if str(record.get("outside", "")) == "none" or not SpaceEntries.front_stair(record).is_empty():
+				if str(record.get("outside", "")) == "none" or not SpaceSchema.front_stair(record).is_empty():
 					made.queue_free()
 					continue
 				made.configure(catalogue, overlay, id, window.buildings, Vector3i.ZERO, MapLayout.WORLD)

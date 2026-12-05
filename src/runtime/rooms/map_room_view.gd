@@ -486,7 +486,7 @@ func neighbouring_building(catalogue: MapCatalogue, index: BuildingIndex, side: 
 	for neighbor: String in (across if across is Array else catalogue.layout.beside(id, side)):
 		if not index.key_of(neighbor).is_empty():
 			return true
-	if not SpaceNesting.building_beside(catalogue.layout, id, side):
+	if not SpaceRead.building_beside(catalogue.layout, id, side):
 		return false
 	return catalogue.discovery.building_drawn(catalogue, catalogue.layout.frame_of(id), catalogue.layout.cell_of(id) + Grid.OFFSETS[side])
 

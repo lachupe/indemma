@@ -153,7 +153,7 @@ func stands(id: String) -> bool:
 	if space == MapLayout.WORLD:
 		return false
 	var record: Dictionary = catalogue.layout.space(space)
-	return LayoutPlacement.legend_house(record) and SpaceEntries.front_into(record) == id
+	return SpaceSchema.legend_house(record) and SpaceSchema.front_into(record) == id
 
 func key_of(id: String) -> String:
 	if not catalogue.drawn(id):

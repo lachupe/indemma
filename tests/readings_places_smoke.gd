@@ -118,7 +118,7 @@ func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
 		if record.is_empty() or str((spaces[key] as Dictionary).get("layout", "")) != OverlaySchema.LAYOUT_OVER:
 			wrong.append("%s: not a space of the map laid over" % key)
 			continue
-		var foot: String = SpaceEntries.front_into(record)
+		var foot: String = SpaceSchema.front_into(record)
 		var storeys: Dictionary = {}
 		for id: String in record["members"]:
 			if not map.layout.centre_of(id).is_equal_approx(map.layout.centre_of(foot)) or storeys.has(map.layout.storey_in_space(id)):

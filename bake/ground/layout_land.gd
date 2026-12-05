@@ -282,7 +282,7 @@ static func miniature_on_land(layout: MapLayout, space: StringName) -> bool:
 	if not layout.miniature_space(space):
 		return false
 	var record: Dictionary = layout.space(space)
-	if layout.frame_of(SpaceEntries.front_room(record)) != MapLayout.WORLD:
+	if layout.frame_of(SpaceSchema.front_room(record)) != MapLayout.WORLD:
 		return false
 	var nested: Array[StringName] = [space]
 	var k: int = 0

@@ -68,7 +68,7 @@ static func spaces_beside(map: MapCatalogue, found: Array[String]) -> Array[Stri
 						for other: Variant in layout.rooms_at(frame, (cell as Vector3i) + Grid.OFFSETS[side]):
 							near[str(other)] = true
 		var frame: StringName = layout.frame_of(id)
-		var holes: Array[Vector3i] = SpaceNesting.holes(layout, frame)
+		var holes: Array[Vector3i] = SpaceRead.holes(layout, frame)
 		for side: int in range(4):
 			var cell: Vector3i = layout.cell_of(id) + Grid.OFFSETS[side]
 			if not holes.has(cell):

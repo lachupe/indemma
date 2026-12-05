@@ -36,7 +36,7 @@ func run() -> void:
 	var door := LocalSpaceRoot.new()
 	holder.add_child(door)
 	door.configure_portal(map, MapOverlay.new(), side, null, Vector3i.ZERO)
-	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceEntries.front_room(door.record) != "3",
+	check(door.entry == side and door.outside_room() == "3" and door.space == &"cave:test" and SpaceSchema.front_room(door.record) != "3",
 		"The side door's root stands at its Portal, from 3, by the same path, with no record made up that 3 is the anchor: %s" % [door.entry])
 	check(door.icon != null and not door.icon.pieces.is_empty() and main.icon != null,
 		"A piece is drawn at 3 north, whatever the bake laid: icon %s, look %s" % [door.icon, CaveMouth.look_of(map, door.record, side, door.overlay)])
@@ -64,8 +64,8 @@ func run() -> void:
 		check(made.icon != null and not made.icon.pieces.is_empty(), "A piece is drawn at %s north" % [stood[0]])
 		if made.icon == null or made.icon.pieces.is_empty():
 			continue
-		check(made.entry == way and made.icon.outside_room() == str(stood[0]) and SpaceEntries.front_room(made.record) != str(stood[0]),
-			"and its model goes by %s, the room outside its way, with no record made up that it is the anchor: %s" % [stood[0], SpaceEntries.front_room(made.record)])
+		check(made.entry == way and made.icon.outside_room() == str(stood[0]) and SpaceSchema.front_room(made.record) != str(stood[0]),
+			"and its model goes by %s, the room outside its way, with no record made up that it is the anchor: %s" % [stood[0], SpaceSchema.front_room(made.record)])
 		check(made.icon.way_in() == way and EntranceModels.way_of(field, made.record, made.icon.way_in()) == way,
 			"its look is read from its own way: %s" % [made.icon.way_in()])
 		var at: Dictionary = PositionCensus.against(made.transform * made.icon.transform, ModelFooting.bounds(made.icon), field.layout, str(stood[0]), "north")

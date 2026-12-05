@@ -109,10 +109,10 @@ func walked_spaces(catalogue: MapCatalogue, frame: StringName, holding: Dictiona
 		if not policy.space_streamed(catalogue, space):
 			continue
 		var record: Dictionary = layout.space(space)
-		var held: bool = holding.has(SpaceEntries.front_room(record))
+		var held: bool = holding.has(SpaceSchema.front_room(record))
 		for portal: Dictionary in layout.portals_of(space):
 			held = held or holding.has(str(portal["room"]))
-		if not held and miniature and SpaceEntries.front_stair(record).is_empty():
+		if not held and miniature and SpaceSchema.front_stair(record).is_empty():
 			for room: String in SpaceRead.members_of(layout, space):
 				if holding.has(room):
 					held = true
@@ -169,7 +169,7 @@ func walk(catalogue: MapCatalogue, window: MapWindow, steps: int, windows: Array
 			frames += 1
 			for space: StringName in waiting_of(window):
 				var record: Dictionary = catalogue.layout.space(space)
-				var rooms: Array[String] = [SpaceEntries.front_room(record)]
+				var rooms: Array[String] = [SpaceSchema.front_room(record)]
 				if catalogue.layout.miniature_space(space):
 					rooms.append_array(SpaceRead.members_of(catalogue.layout, space))
 				for room: String in rooms:
@@ -252,7 +252,7 @@ func survey(catalogue: MapCatalogue, window: MapWindow) -> void:
 		times.append(spent)
 		var record: Dictionary = catalogue.layout.space(space)
 		slowest.append([spent, "%s %s icon=%s way=%s cap=%s" % [space, record.get("display", ""), record.get("icon", ""),
-			SpaceEntries.front_stair(record), model.cap != null]])
+			SpaceSchema.front_stair(record), model.cap != null]])
 		window.remove_child(model)
 		model.free()
 	timing("survey_configure", times)

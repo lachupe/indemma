@@ -137,8 +137,8 @@ func record_checks() -> void:
 	check(not OverlaySchema.valid_position({"at": [0, 0], "frame": "space:hut"}) and OverlaySchema.valid_size({"cells": [2, 1], "in": "local"})
 		and not OverlaySchema.valid_size({"cells": [2, 1], "frame": "space:hut"}) and OverlaySchema.valid_local({"space": "space:hut"}),
 		"and the overlay's checks take only that shape")
-	check(SpaceEntries.front_room(layout.space(&"space:hut")) == "1" and SpaceEntries.front_side(layout.space(&"space:hut")) == MapLayout.HORIZONTAL.find("west")
-		and SpaceEntries.front_into(layout.space(&"space:hut")) == "10" and layout.front_portal(&"space:hut").get("key") == "1 west",
+	check(SpaceSchema.front_room(layout.space(&"space:hut")) == "1" and SpaceSchema.front_side(layout.space(&"space:hut")) == MapLayout.HORIZONTAL.find("west")
+		and SpaceSchema.front_into(layout.space(&"space:hut")) == "10" and layout.front_portal(&"space:hut").get("key") == "1 west",
 		"the hut is entered from 1 west into 10, its front Portal there: %s" % [layout.front_way(&"space:hut")])
 	var lean: Dictionary = layout.front_way(&"space:lean-to")
 	check(str(lean.get("room", "")) == "2" and str(lean.get("dir", "")) == "east" and layout.front_portal(&"space:lean-to").is_empty()

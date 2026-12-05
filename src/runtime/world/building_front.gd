@@ -32,7 +32,7 @@ static func of(way: Dictionary) -> Dictionary:
 ## gave the place a model, the bake's model, no taller than its `tall`.
 static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 	var out: Dictionary = shown.duplicate()
-	out["front_fit"] = LayoutPlacement.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
+	out["front_fit"] = SpaceSchema.spot_fit(Vector2.ZERO, Vector2(float(front["width"]), float(front["depth"])), 0.0)
 	out[PortalIcon.INSIDE_ROW] = bool(front.get("inside", false))   # PortalIcon: inside its room no rough cabin, no heap of rock behind it (FIX.539)
 	var piece: String = str(front.get("model", ""))
 	if piece.is_empty() and front.has("tall"):

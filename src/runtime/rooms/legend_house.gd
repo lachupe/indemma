@@ -1,7 +1,7 @@
 class_name LegendHouse
 extends RefCounted
 
-# A legend's home's house (LayoutPlacement.legend_house()): the town's own ordinary roofed house standing in the free cell
+# A legend's home's house (SpaceSchema.legend_house()): the town's own ordinary roofed house standing in the free cell
 # across the side of the room it is entered from, not an instance's cottage icon. The user, 2026-10-25: "Oh, no. I did not
 # mean the cottage houses. I mean the normal city roofed houses"; and of Rivendell: "In rivendell the houses are also not of
 # elven architecture. They should be just like the rest of elven roofed houses".
@@ -29,8 +29,8 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var unturn := Transform3D(root.transform.basis.orthonormalized().inverse(), Vector3.ZERO)
 	house.transform = unturn
 	root.add_child(house)
-	var entrance: String = SpaceEntries.front_into(record)
-	var front: String = SpaceEntries.front_room(record)
+	var entrance: String = SpaceSchema.front_into(record)
+	var front: String = SpaceSchema.front_room(record)
 	var street: Dictionary = overlay.resolve(catalogue, front) if catalogue.rooms.has(front) else {}
 	var family: String = BakedRooms.word(catalogue, entrance, "masonry") if catalogue.rooms.has(entrance) else CaveKit.DEFAULT_FAMILY
 	var baked: Dictionary = SettleRead.legend_house(catalogue.layout, StringName(str(record.get("id", ""))))
@@ -40,7 +40,7 @@ static func build(root: Node3D, catalogue: MapCatalogue, overlay: MapOverlay, re
 	var tint: Color = colours[0]
 	var saturation: float = float(colours[1])
 	# The house's side towards the street, where the street's doorway stands.
-	var door_side: int = (SpaceEntries.front_side(record) + 2) % 4
+	var door_side: int = (SpaceSchema.front_side(record) + 2) % 4
 	var roof := MapRoof.new()
 	roof.transform = unturn
 	roof.map_catalogue = catalogue

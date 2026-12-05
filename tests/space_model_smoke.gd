@@ -86,7 +86,7 @@ func layout_checks() -> void:
 
 func icon_checks() -> void:
 	var record: Dictionary = {"id": &"tower:test", "icon": "tower", "icon_by": "hand", "model": MODEL,
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 180.0),
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 180.0),
 		"box": {"low": Vector3i(0, 0, 0), "high": Vector3i(0, 0, 1)}}
 	var icon := PortalIcon.new()
 	root.add_child(icon)

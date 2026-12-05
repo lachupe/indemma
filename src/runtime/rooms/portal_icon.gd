@@ -74,7 +74,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	set_meta("space", str(space))
 	set_meta("origin", origin); set_meta(INSIDE_ROW, bool(record.get(INSIDE_ROW, false)))
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-	var quarter: bool = posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var across: float = size.y if quarter else size.x
 	var deep: float = size.x if quarter else size.y
 	var box: Dictionary = record.get("box", {})
@@ -150,7 +150,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 				build_cabin(across, deep, look)
 			else:
 				build_hut(across, deep, look)
-		LayoutPlacement.LEGEND_DOOR:
+		SpaceSchema.LEGEND_DOOR:
 			if not stairwell.is_empty():
 				build_hatch(stairwell, look)
 		WAYMARK:
@@ -289,7 +289,7 @@ func town_gates(record: Dictionary) -> Array[int]:
 	if catalogue == null:
 		return gates
 	var outside: Dictionary[String, bool] = {}
-	for crossing: Array in SpaceNesting.crossings_of(catalogue.layout, record.get("id", &"")):
+	for crossing: Array in SpaceRead.crossings_of(catalogue.layout, record.get("id", &"")):
 		outside[str(crossing[2]) if catalogue.layout.frame_of(str(crossing[0])) == record.get("id", &"") else str(crossing[0])] = true
 	if outside.size() > 1:
 		gates.append(3)

@@ -45,7 +45,7 @@ func own_shape() -> PackedStringArray:
 		var icon := PortalIcon.new()
 		root.add_child(icon)
 		icon.build({"id": &"space:test:gate", "icon": "gate", "kind": "gate", "icon_by": "rooms",
-			"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, size.y), size, 180.0)}, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION})
+			"front_fit": SpaceSchema.spot_fit(Vector2(0.0, size.y), size, 180.0)}, {"tint": Palette.COUNTRY, "saturation": Palette.SATURATION})
 		var names: Array = icon.pieces.map(func(each: MeshInstance3D) -> String: return str(each.name))
 		check("Arch" in names and "Wall" in names and "Door" in names, "the gate on %s is a wall with its arch and leaf: %s" % [size, names])
 		for each: MeshInstance3D in icon.pieces:

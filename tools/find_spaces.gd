@@ -109,7 +109,7 @@ static func lines(map: MapCatalogue, rules: SpaceRules, rules_only: bool, with_c
 ## (LocalSpaceRoot.stairwell_model()).
 static func line_of(layout: MapLayout, id: StringName, map: MapCatalogue = null, overlay: MapOverlay = null) -> String:
 	var record: Dictionary = layout.space(id)
-	var anchor: String = SpaceEntries.front_room(record)
+	var anchor: String = SpaceSchema.front_room(record)
 	var found: Dictionary = record.get("found", {})
 	var model: String = LocalSpaceRoot.stairwell_model_of(map, overlay, record) if map != null else str(record["icon"])
 	var fields: PackedStringArray = [str(id), SpaceNesting.record_rule(record), str(record["origin"]), drawn_as(record),

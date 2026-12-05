@@ -686,7 +686,7 @@ func make_tiles(catalogue: MapCatalogue, origin: Vector3i, in_frame: StringName,
 	var spaces: Array[StringName] = []
 	for space: StringName in RectIndex.spaces_in(layout, in_frame):
 		var record: Dictionary = layout.space(space)
-		if layout.storey_of(SpaceEntries.front_room(record)) == in_level and str(record.get("outside", "")) != "none":
+		if layout.storey_of(SpaceSchema.front_room(record)) == in_level and str(record.get("outside", "")) != "none":
 			spaces.append(space)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D

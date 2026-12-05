@@ -228,7 +228,7 @@ func entrance_lift(id: String) -> float:
 			or not (bool(map.frames.spaces[space].get("open", false)) or map.miniature_space(space)):
 		return 0.0
 	var in_town: bool = map.drawn_frame(map.frames.spaces[space]["parent"]) != MapLayout.WORLD
-	return relative_elevation(map, id, in_town) - relative_elevation(map, SpaceEntries.front_into(map.frames.spaces[space]), in_town)
+	return relative_elevation(map, id, in_town) - relative_elevation(map, SpaceSchema.front_into(map.frames.spaces[space]), in_town)
 
 static func write_elevation(layout: MapLayout, solved: Dictionary) -> void: LayoutLand.apply_elevation(layout, solved)
 

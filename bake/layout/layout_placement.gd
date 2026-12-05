@@ -133,16 +133,9 @@ static func face_taken(layout: MapLayout, front_room: String, side: int, at: Vec
 static func put_fit(record: Dictionary, origin: Vector2, at: Vector2, size: Vector2, facing: float) -> void:
 	record["front_fit"] = {"at": origin + at / Grid.SIZE, "size": size / Grid.SIZE, "facing": facing, "toward": -at}
 
-static func spot_fit(at: Vector2, size: Vector2, facing: float) -> Dictionary:
-	return {"size": size / Grid.SIZE, "facing": facing, "toward": -at}
-
 static func fit_in_units(record: Dictionary, missing: Vector2 = Vector2.ONE * Grid.SIZE) -> Dictionary:
 	var fit: Dictionary = record.get("front_fit", {}) if record.get("front_fit") is Dictionary else {}
-	return {"at": -(fit.get("toward", Vector2.ZERO) as Vector2), "size": SpaceSchema.fit_units(record, missing), "facing": fit_facing(record)}
-
-static func fit_facing(record: Dictionary) -> float:
-	var fit: Variant = record.get("front_fit")
-	return float((fit as Dictionary).get("facing", 0.0)) if fit is Dictionary else 0.0
+	return {"at": -(fit.get("toward", Vector2.ZERO) as Vector2), "size": SpaceSchema.fit_units(record, missing), "facing": SpaceSchema.fit_facing(record)}
 
 static func stand_spaces(layout: MapLayout, ground: Callable) -> void:
 	layout.frames.chain.clear()
@@ -377,7 +370,7 @@ static func frame_numbers(layout: MapLayout, record: Dictionary) -> Dictionary:
 			frame["toward"] = cell_from((stored as Dictionary).get("toward", [1, 0, 0]))
 		return frame
 	var seed: String = str(record.get("frame_seed", ""))
-	return seed_frame(layout, record, seed if layout.rooms.has(seed) else SpaceEntries.front_into(record))
+	return seed_frame(layout, record, seed if layout.rooms.has(seed) else SpaceSchema.front_into(record))
 
 static func cell_from(value: Array) -> Vector3i:
 	return Vector3i(int(value[0]), int(value[1]), int(value[2]))
@@ -511,11 +504,11 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 		record["stands"] = "room"
 	else:
 		record.erase("stands")
-	if SpaceSchema.said_nothing_outside(entry) or door_only(record):
+	if SpaceSchema.said_nothing_outside(entry) or SpaceSchema.door_only(record):
 		record["outside"] = "none"
 	else:
 		record.erase("outside")
-	if door_only(record):
+	if SpaceSchema.door_only(record):
 		record["door_look"] = "garden" if forest_says(WordLists.rx("layout_placement.GARDEN_WORDS"), " . ".join(PackedStringArray((record["members"] as Array).map(
 			func(room: Variant) -> String: return str((layout.rooms.get(str(room), {}) as Dictionary).get("name", ""))))).to_lower()) else "house"
 	else:
@@ -532,22 +525,15 @@ static func describe(layout: MapLayout, record: Dictionary) -> void:
 	elif record["icon"] == "tower" and record["icon_by"] == "hand":
 		record["dark"] = false
 
-const LEGEND_DOOR: String = SpaceKind.LEGEND_DOOR
 
 const LEGEND_HOUSE: float = 1.0
 
-static func legend_house(record: Dictionary) -> bool:
-	return door_only(record) and bool(record.get("legend_house", false))
-
-static func door_only(record: Dictionary) -> bool:
-	return str(record.get("display", "")) == LEGEND_HOME or SpaceSchema.said_display(record.get("entry", {})) == LEGEND_HOME
-
 static func legend_placed(record: Dictionary) -> void:
-	if not door_only(record):
+	if not SpaceSchema.door_only(record):
 		return
 	record["display"] = LEGEND_HOME
 	record["display_by"] = "hand"
-	if legend_house(record):
+	if SpaceSchema.legend_house(record):
 		record.erase("outside")
 		return
 	var fit: Dictionary = (record.get("front_fit", {}) as Dictionary).duplicate()
@@ -565,7 +551,7 @@ static func take_kind(record: Dictionary, display: String) -> Dictionary:
 		or str(entry.get("kind", "")) == "path")
 	var said: String = str(entry.get("kind", found.get("kind", "")))
 	var kind_of: Dictionary = SpaceKind.of(record.get("hand", entry), found, str(record["name"]), str(record.get("icon_guess", "house")),
-		{"legend": door_only(record), "path": path, "forest": bool(record.get("forest_way", false)), "display": display, "said": said})
+		{"legend": SpaceSchema.door_only(record), "path": path, "forest": bool(record.get("forest_way", false)), "display": display, "said": said})
 	record["icon"] = str(kind_of["icon"])
 	record["icon_by"] = str(kind_of["by"])
 	record["icon_rung"] = str(kind_of["rung"])
@@ -706,7 +692,7 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var best: Array[int] = []
 	var best_area: int = 0
 	var best_free: int = 0
-	var legend: bool = door_only(record)
+	var legend: bool = SpaceSchema.door_only(record)
 	var stored: Array = [] if legend else stored_fit(layout, record, reach[0], widest, deepest)
 	if stored.size() == 4:
 		best.assign([stored[0], stored[1], stored[2]])
@@ -767,12 +753,12 @@ static func place(layout: MapLayout, record: Dictionary) -> void:
 	var facing: float = stated["facing"]
 	if bool(stated["by_hand"]):
 		by = "hand"
-	if not door_only(record) and face_taken(layout, front_room, side, at, size, fit.has("at")):
+	if not SpaceSchema.door_only(record) and face_taken(layout, front_room, side, at, size, fit.has("at")):
 		at = Vector2(normal.x, normal.y) * (Grid.SIZE * 0.5 - layout.settings.inside_spot * 0.5)
 		size = Vector2.ONE * layout.settings.inside_spot
 		by = "inside"
 	record.erase("legend_house")
-	if door_only(record):
+	if SpaceSchema.door_only(record):
 		var house: Vector2 = Vector2(normal.x, normal.y) * (Grid.SIZE * (0.5 + LEGEND_HOUSE * 0.5))
 		var house_size: Vector2 = Vector2.ONE * (Grid.SIZE * LEGEND_HOUSE)
 		var in_miniature: bool = parent != MapLayout.WORLD and str((layout.frames.spaces.get(parent, {}) as Dictionary).get("display", "")) == "miniature"

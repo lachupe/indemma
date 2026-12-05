@@ -467,7 +467,7 @@ static func band_clear_room(view: MapRoomView, room: String) -> bool:
 		if BakedRooms.shown(view.room_build.catalogue, room, direction):
 			return false
 	for facing: int in range(4):
-		if not SpaceNesting.inner_footprint(view.room_build.layout, room, facing).is_empty():
+		if not SpaceRead.inner_footprint(view.room_build.layout, room, facing).is_empty():
 			return false
 	return true
 
@@ -553,7 +553,7 @@ static func band_foreign(view: MapRoomView, side: int, other: String, rects: Arr
 				var to: float = rect.end.x if side % 2 == 1 else rect.end.y
 				gaps.append(Vector2(from - 0.8, to + 0.8))
 	for facing: int in range(4):
-		var inner: Dictionary = SpaceNesting.inner_footprint(view.room_build.layout, other, facing)
+		var inner: Dictionary = SpaceRead.inner_footprint(view.room_build.layout, other, facing)
 		if not inner.is_empty():
 			var at: Vector2 = inner["at"]
 			var size: Vector2 = inner["size"]

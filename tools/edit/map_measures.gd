@@ -517,8 +517,8 @@ static func claimed_twice(catalogue: MapCatalogue, layout: MapLayout, area_of: D
 
 static func claimed_cells(layout: MapLayout, record: Dictionary) -> Array[Vector3i]:
 	var cells: Array[Vector3i] = []
-	var anchor: String = SpaceEntries.front_room(record)
-	if anchor.is_empty() or not SpaceEntries.front_stair(record).is_empty() or TypedRead.flag(record, "inside"):
+	var anchor: String = SpaceSchema.front_room(record)
+	if anchor.is_empty() or not SpaceSchema.front_stair(record).is_empty() or TypedRead.flag(record, "inside"):
 		return cells
 	if record.get("cells") is Array:
 		cells.assign(TypedRead.arr(record, "cells"))

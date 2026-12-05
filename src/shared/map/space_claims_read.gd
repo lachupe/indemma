@@ -91,3 +91,56 @@ static func floor_in_frame(layout: MapLayout, id: String, space: StringName) -> 
 
 static func world_floor(layout: MapLayout, id: String) -> float:
 	return layout.ground.room_floor(id)
+
+static func inner_footprint(layout: MapLayout, id: String, side: int) -> Dictionary:
+	if not layout.frames.fronts_from.has(id):
+		return {}
+	for space: StringName in SpaceRead.fronts_from(layout, id):
+		var record: Dictionary = layout.frames.spaces[space]
+		if SpaceSchema.front_side(record) == side and bool(record.get("inside", false)) and record["display"] != "hidden" and not SpaceSchema.door_only(record):
+			var fit: Dictionary = record["front_fit"]
+			return {"space": space, "at": -(fit["toward"] as Vector2), "size": (fit["size"] as Vector2) * Grid.SIZE}
+	return {}
+
+static func building_beside(layout: MapLayout, id: String, side: int) -> bool:
+	if layout.frames.spaces.is_empty():
+		return false
+	var frame: StringName = layout.frame_of(id)
+	var cell: Vector3i = layout.cell_of(id) + Grid.OFFSETS[side]
+	for room: Variant in layout.rooms_at(frame, cell):
+		if not layout.rects.realised.has(str(room)):
+			return false
+	return layout.covered(frame, cell) or holes(layout, frame).has(cell)
+
+static func crossings_of(layout: MapLayout, frame: StringName) -> Array[Array]:
+	var found: Array[Array] = []
+	var record: Dictionary = layout.frames.spaces.get(frame, {})
+	if record.is_empty():
+		return found
+	layout.build_incoming()
+	var own: Dictionary[String, bool] = {}
+	for room: String in record["claimed"]:
+		own[room] = true
+	for room: String in record["members"]:
+		for direction: String in layout.rooms[room]["exits"]:
+			for target: String in ExitRule.of_room(layout.rooms, room, direction):
+				if not own.has(target):
+					found.append([room, direction, target])
+		for source: String in layout.frames.incoming.get(room, []):
+			if own.has(source):
+				continue
+			for direction: String in layout.rooms[source]["exits"]:
+				if room in ExitRule.of_room(layout.rooms, source, direction):
+					found.append([source, direction, room])
+	found.sort_custom(func(a: Array, b: Array) -> bool:
+		var main_a: bool = a[0] == SpaceSchema.front_room(record) and a[2] == SpaceSchema.front_into(record)
+		var main_b: bool = b[0] == SpaceSchema.front_room(record) and b[2] == SpaceSchema.front_into(record)
+		if main_a != main_b:
+			return main_a
+		return str(a) < str(b))
+	return found
+
+static func holes(layout: MapLayout, frame: StringName) -> Array[Vector3i]:
+	var kept: Array[Vector3i] = []
+	kept.assign(layout.claimed.holes.get(frame, []))
+	return kept

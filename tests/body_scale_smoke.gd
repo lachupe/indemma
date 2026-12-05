@@ -535,7 +535,7 @@ func map_checks() -> void:
 	var rooms: Array[String] = ["117079"]
 	for space: StringName in SpaceRead.space_ids(layout):
 		if layout.miniature_space(space) and layout.miniature_space(layout.parent_of(space)):
-			rooms.append(SpaceEntries.front_into(layout.space(space)))
+			rooms.append(SpaceSchema.front_into(layout.space(space)))
 	var wrong: PackedStringArray = []
 	for room: String in rooms:
 		if not app.catalogue.rooms.has(room) or not app.catalogue.drawn(room):

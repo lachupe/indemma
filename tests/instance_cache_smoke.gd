@@ -479,10 +479,10 @@ func world_miniature() -> Array:
 		if not layout.miniature_space(space):
 			continue
 		var record: Dictionary = layout.space(space)
-		var outside: String = SpaceEntries.front_room(record)
-		var inside: String = SpaceEntries.front_into(record)
+		var outside: String = SpaceSchema.front_room(record)
+		var inside: String = SpaceSchema.front_into(record)
 		if outside.is_empty() or inside.is_empty() or layout.frame_of(outside) != MapLayout.WORLD or layout.space_of(inside) != space \
-				or SpaceEntries.front_side(record) < 0:
+				or SpaceSchema.front_side(record) < 0:
 			continue
 		return [outside, inside, "%s (%s)" % [space, inside]]
 	return []
@@ -535,8 +535,8 @@ func far(gate: String) -> void:
 	print("Far from the frame kept")
 	var layout: MapLayout = app.catalogue.layout
 	var space: StringName = layout.frame_of(elsewhere)
-	var door: String = SpaceEntries.front_room(layout.space(space))
-	var entrance: String = SpaceEntries.front_into(layout.space(space))
+	var door: String = SpaceSchema.front_room(layout.space(space))
+	var entrance: String = SpaceSchema.front_into(layout.space(space))
 	check(space != MapLayout.WORLD and layout.frame_of(door) == MapLayout.WORLD and layout.frame_of(entrance) == space,
 		"the explorer opened the map in an instance of the world (%s, entered at %s from %s)" % [space, entrance, door])
 	go(gate, true)

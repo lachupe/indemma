@@ -443,9 +443,9 @@ static func space_line(layout: MapLayout, room: String, map: MapCatalogue = null
 			"the world" if frame == MapLayout.WORLD else "that space", SpaceRead.members_of(layout, group).size()])
 	for space: StringName in SpaceRead.fronts_from(layout, room):
 		var record: Dictionary = layout.space(space)
-		var way: String = SpaceEntries.front_stair(record)
+		var way: String = SpaceSchema.front_stair(record)
 		lines.append("%s is entered from here, %s: %s." % [record["name"],
-			"by the way %s" % way if not way.is_empty() else "to the %s" % RectIndex.side_name(SpaceEntries.front_side(record)),
+			"by the way %s" % way if not way.is_empty() else "to the %s" % RectIndex.side_name(SpaceSchema.front_side(record)),
 			drawn_as(record, LocalSpaceRoot.stairwell_model_of(map, visuals, record) if map != null else "")])
 	for way: Dictionary in layout.portals_from(room):
 		if not bool(way["front"]):
@@ -466,13 +466,13 @@ static func drawn_as(record: Dictionary, model: String = "") -> String:
 	var shown: String = model if not model.is_empty() else str(record.get("icon", ""))
 	match str(record.get("display", "")):
 		"miniature":
-			var way: String = SpaceEntries.front_stair(record)
+			var way: String = SpaceSchema.front_stair(record)
 			if not way.is_empty():
 				return "standing %s it at %.2f, shown here as the %s at its stairwell" % ["over" if way == "up" else "under",
 					float(record["scale"]), shown]
 			return "drawn as a miniature at %.2f" % float(record["scale"])
 		"portal":
-			if not SpaceEntries.front_stair(record).is_empty():
+			if not SpaceSchema.front_stair(record).is_empty():
 				return "drawn as the %s at its stairwell" % shown
 			return "drawn as the model of a %s%s" % [record["icon"], ", inside the room it is entered from" if bool(record.get("inside", false)) else ""]
 		"legendhome":

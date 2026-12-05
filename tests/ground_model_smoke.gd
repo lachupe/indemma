@@ -428,7 +428,7 @@ func discovery(terrain: Node3D, catalogue: MapCatalogue) -> void:
 	var doors: Array[String] = []
 	for space: StringName in RectIndex.spaces_in(layout, MapLayout.WORLD):
 		var record: Dictionary = layout.space(space)
-		for id: String in [SpaceEntries.front_room(record), SpaceEntries.front_into(record)]:
+		for id: String in [SpaceSchema.front_room(record), SpaceSchema.front_into(record)]:
 			if catalogue.rooms.has(id) and not known.has(id) and not doors.has(id):
 				doors.append(id)
 		var members: Array = record.get("members", [])

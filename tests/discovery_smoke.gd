@@ -399,18 +399,18 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	var chosen: StringName = &""
 	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
-		var anchor: String = SpaceEntries.front_room(record)
+		var anchor: String = SpaceSchema.front_room(record)
 		if not layout.miniature_space(space) or anchor.is_empty() or layout.frame_of(anchor) != MapLayout.WORLD \
 				or not SpaceRead.members_at(layout, space, int(record.get("front_level", 0)) - 1).is_empty():
 			continue
-		var side: int = SpaceEntries.front_side(record)
+		var side: int = SpaceSchema.front_side(record)
 		if side < 0 or MapPresentation.secret_door(map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})):
 			continue
 		# Its room stands off the room it is entered from: a miniature drawn inside its front room's cell (a small building
 		# fitted against a busy street, the Wooden Shelter 110488 in 110487's cell) stands where the land gives way to that
 		# room once it is entered, so the check below would read the front room's hole as its own. Since FEAT.119 the houses
 		# on their own cells that were chosen here (the Abandoned Farmhouse 929) are rooms of the world.
-		if layout.rect_of(SpaceEntries.front_into(record)).intersects(layout.rect_of(anchor)):
+		if layout.rect_of(SpaceSchema.front_into(record)).intersects(layout.rect_of(anchor)):
 			continue
 		chosen = space
 		if space == space_holding(layout, "mume:9060161"):
@@ -419,9 +419,9 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	if chosen.is_empty():
 		return
 	var record: Dictionary = layout.space(chosen)
-	var member: String = SpaceEntries.front_into(record)
+	var member: String = SpaceSchema.front_into(record)
 	print("Discovery smoke: the miniature %s, its room %s" % [chosen, member])
-	visit(knowledge, map, [SpaceEntries.front_room(record)])
+	visit(knowledge, map, [SpaceSchema.front_room(record)])
 	map.discovery.configure(map, knowledge.data, true)
 	check(map.discovery.space_drawn(map, chosen) and not map.discovery.visited.has(member),
 		"the miniature %s stands, its room %s not entered" % [chosen, member])
@@ -441,7 +441,7 @@ func miniature_cover(map: MapCatalogue, knowledge: ProfileKnowledge) -> void:
 	# The window's own root for it follows its rooms drawn a room at a time (LocalSpaces.sync_spaces()), not only on a
 	# full refresh: a room seen then unseen leaves nothing of it, one entered later is drawn (FIX.12).
 	var window: MapWindow = app.window
-	window.refresh(SpaceEntries.front_room(record))
+	window.refresh(SpaceSchema.front_room(record))
 	var held: Callable = func() -> LocalSpaceRoot: return window.local_spaces.space_roots.get(chosen) as LocalSpaceRoot
 	check(held.call() != null and not member in (held.call() as LocalSpaceRoot).wanted,
 		"the window's root for %s draws nothing of its room %s not entered" % [chosen, member])
@@ -512,12 +512,12 @@ func space_checks(map_path: String) -> void:
 	var hidden: StringName = &""
 	for space: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(space)
-		var anchor: String = SpaceEntries.front_room(record)
-		var side: int = SpaceEntries.front_side(record)
+		var anchor: String = SpaceSchema.front_room(record)
+		var side: int = SpaceSchema.front_side(record)
 		if anchor.is_empty() or side < 0 or record.get("display", "") == "hidden":
 			continue
 		var entry: Dictionary = map.rooms[anchor]["exits"].get(MapPresentation.SIDES[side], {})
-		if not SpaceEntries.front_into(record) in ExitRule.of_room(map.rooms, anchor, MapPresentation.SIDES[side]):
+		if not SpaceSchema.front_into(record) in ExitRule.of_room(map.rooms, anchor, MapPresentation.SIDES[side]):
 			continue
 		if MapPresentation.secret_door(entry):
 			if hidden.is_empty(): hidden = space
@@ -530,12 +530,12 @@ func space_checks(map_path: String) -> void:
 	knowledge.persist = false
 	map.discovery.configure(map, knowledge.data, true)
 	check(not map.discovery.space_drawn(map, plain), "a space whose way in is not known stands nowhere")
-	visit(knowledge, map, [SpaceEntries.front_room(layout.space(plain)), SpaceEntries.front_room(layout.space(hidden))])
+	visit(knowledge, map, [SpaceSchema.front_room(layout.space(plain)), SpaceSchema.front_room(layout.space(hidden))])
 	map.discovery.configure(map, knowledge.data, true)
 	check(map.discovery.space_drawn(map, plain), "a space stands once the room it is entered from is discovered")
 	check(not map.discovery.space_drawn(map, hidden), "a space behind a secret door not found stands nowhere")
-	var anchor: String = SpaceEntries.front_room(layout.space(hidden))
-	var direction: String = MapPresentation.SIDES[SpaceEntries.front_side(layout.space(hidden))]
+	var anchor: String = SpaceSchema.front_room(layout.space(hidden))
+	var direction: String = MapPresentation.SIDES[SpaceSchema.front_side(layout.space(hidden))]
 	knowledge.record_secret(map, anchor, direction, "observed-open")
 	map.discovery.learn(anchor, direction)
 	check(map.discovery.space_drawn(map, hidden), "a space behind a secret door found stands")

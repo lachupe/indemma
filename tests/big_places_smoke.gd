@@ -258,10 +258,10 @@ func rivendell() -> void:
 	for legend: Array in legends:
 		var home: StringName = layout.space_of(room(legend[0]))
 		var home_record: Dictionary = layout.space(home)
-		var side: int = SpaceEntries.front_side(home_record)
+		var side: int = SpaceSchema.front_side(home_record)
 		if str(home_record.get("display", "")) != "legendhome" or str(home_record.get("parent", "")) != str(id) \
-				or SpaceEntries.front_room(home_record) != room(legend[1]) or side != MapLayout.HORIZONTAL.find(legend[2]):
-			not_doors.append([legend[0], home, home_record.get("display"), home_record.get("parent"), SpaceEntries.front_room(home_record), side])
+				or SpaceSchema.front_room(home_record) != room(legend[1]) or side != MapLayout.HORIZONTAL.find(legend[2]):
+			not_doors.append([legend[0], home, home_record.get("display"), home_record.get("parent"), SpaceSchema.front_room(home_record), side])
 	check(not_doors.is_empty(), "Ankor's Bower, Aiddar's Bedchamber and Galadon's Sanctum are legends' homes in Rivendell, "
 		+ "each a door in its anchor's side (Hall of Fire north and west, the Great Library north): %s" % [not_doors])
 	var north: Dictionary = layout.space(space_holding(layout, "mume:14834"))

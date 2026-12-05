@@ -533,7 +533,7 @@ static func keep_clear_of_spaces(view: MapRoomView, catalogue: MapCatalogue) -> 
 		return
 	keep_clear_of_ways(view)
 	for side: int in range(4):
-		var inner: Dictionary = SpaceNesting.inner_footprint(catalogue.layout, view.id, side)
+		var inner: Dictionary = SpaceRead.inner_footprint(catalogue.layout, view.id, side)
 		if inner.is_empty():
 			continue
 		var at: Vector2 = inner["at"]
@@ -656,7 +656,7 @@ static func grown_models(layout: MapLayout) -> Array[StringName]:
 static func grown_model_rect(layout: MapLayout, space: StringName, into: Transform3D) -> Rect2:
 	var record: Dictionary = layout.space(space)
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-	var quarter: bool = posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var wide: float = size.y if quarter else size.x
 	var deep: float = size.x if quarter else size.y
 	var grown: float = float(record.get("model_scale", 1.0))

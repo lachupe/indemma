@@ -14,7 +14,7 @@ var side_doors: Dictionary[String, Dictionary] = {}
 var side_cells: Dictionary[StringName, Dictionary] = {}
 ## The ways up and down into a place from a room outside it: {room: {"up" | "down": {"space", "member"}}} (way_door()).
 var way_doors: Dictionary[String, Dictionary] = {}
-## The sides of rooms that are nothing but a door into a legend's home (LayoutPlacement.door_only(),
+## The sides of rooms that are nothing but a door into a legend's home (SpaceSchema.door_only(),
 ## SpaceEntries.place_side_doors()): {room: {side: space}}.
 var door_only: Dictionary[String, Dictionary] = {}
 ## The Portals of each space, the front first (SpaceEntries.list_portals(), portals_of()), and the same Portals by the

@@ -56,7 +56,7 @@ func check_map(map_path: String) -> void:
 			"%s is a ship instance: %s %s" % [id, record.get("display"), record.get("icon")])
 		if record.is_empty():
 			continue
-		var anchor: String = SpaceEntries.front_room(record)
+		var anchor: String = SpaceSchema.front_room(record)
 		app.navigator.request_room(anchor, true)
 		await settle_scene()
 		var window: MapWindow = app.window
@@ -71,7 +71,7 @@ func check_map(map_path: String) -> void:
 			"%s: hull and sails, no flags or skulls: %s" % [id, labels])
 		check(holder.ground == null, "%s: no ground of its own under the hull" % id)
 		var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-		var deep: float = size.x if posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1 else size.y
+		var deep: float = size.x if posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1 else size.y
 		var hull_box := AABB()
 		for piece: MeshInstance3D in holder.icon.pieces:
 			var placed: AABB = piece.transform * piece.mesh.get_aabb()

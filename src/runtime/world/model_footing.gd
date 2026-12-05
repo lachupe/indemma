@@ -36,7 +36,7 @@ const WAYMARK_BANK_STEP: float = 0.7
 ## the land at its spot and a step either side of it along its facing, not sunk into the bank that rises steeply beside the river
 ## (Tharbad's west gate, 11262 east: the bank 1.5 over its foot). Any other model keeps `height`.
 static func on_bank(layout: MapLayout, room: String, way: Dictionary, at: Vector2, facing: float, height: float, outer: StringName) -> float:
-	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceEntries.WATER_GROUNDS or outer != MapLayout.WORLD \
+	if str(way["icon"]) != PortalIcon.WAYMARK or not layout.terrain_of(room) in SpaceSchema.WATER_GROUNDS or outer != MapLayout.WORLD \
 			or not layout.has_land():
 		return height
 	var middle: Vector2 = layout.centre_of(room) * Grid.SIZE

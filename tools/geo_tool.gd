@@ -313,7 +313,7 @@ func query_box(low: Vector2, high: Vector2, frame: StringName = &"") -> Dictiona
 	var found: Array[StringName] = []
 	for id: StringName in SpaceRead.space_ids(layout):
 		var record: Dictionary = layout.space(id)
-		if record.get("parent", MapLayout.WORLD) != frame or SpaceEntries.front_room(record).is_empty():
+		if record.get("parent", MapLayout.WORLD) != frame or SpaceSchema.front_room(record).is_empty():
 			continue
 		var fit: Dictionary = record.get("front_fit", {})
 		var middle: Vector2 = fit.get("at", Vector2.ZERO)
@@ -989,7 +989,7 @@ func text_of(words: PackedStringArray, answer: Dictionary) -> String:
 					lines.append("  not laid out: %s" % answer.get("reason", ""))
 				else:
 					lines.append("  drawn as %s, %d rooms, entered from %s; in %s" % [answer.get("display", ""), (answer.get("members", []) as Array).size(),
-						SpaceEntries.front_room(answer), "the world" if str(answer.get("parent", "")).is_empty() else answer.get("parent", "")])
+						SpaceSchema.front_room(answer), "the world" if str(answer.get("parent", "")).is_empty() else answer.get("parent", "")])
 					for key: Variant in answer.get("rooms_at", {}):
 						lines.append("  %s at %s" % [key, answer["rooms_at"][key]])
 			else:

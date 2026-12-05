@@ -500,3 +500,33 @@ const LEGEND_HOME: String = "legendhome"
 static func fit_units(record: Dictionary, missing: Vector2) -> Vector2:
 	var fit: Variant = record.get("front_fit")
 	return ((fit as Dictionary)["size"] as Vector2) * Grid.SIZE if fit is Dictionary and (fit as Dictionary).has("size") else missing
+
+static func spot_fit(at: Vector2, size: Vector2, facing: float) -> Dictionary:
+	return {"size": size / Grid.SIZE, "facing": facing, "toward": -at}
+
+static func fit_facing(record: Dictionary) -> float:
+	var fit: Variant = record.get("front_fit")
+	return float((fit as Dictionary).get("facing", 0.0)) if fit is Dictionary else 0.0
+
+static func legend_house(record: Dictionary) -> bool:
+	return door_only(record) and bool(record.get("legend_house", false))
+
+static func door_only(record: Dictionary) -> bool:
+	return str(record.get("display", "")) == LEGEND_HOME or SpaceSchema.said_display(record.get("entry", {})) == LEGEND_HOME
+
+static func front_room(record: Dictionary) -> String:
+	return str((record.get("front", {}) as Dictionary).get("room", ""))
+
+static func front_side(record: Dictionary) -> int:
+	return MapLayout.HORIZONTAL.find(str((record.get("front", {}) as Dictionary).get("dir", "")))
+
+static func front_stair(record: Dictionary) -> String:
+	var direction: String = str((record.get("front", {}) as Dictionary).get("dir", ""))
+	return direction if direction in MapLayout.VERTICAL else ""
+
+static func front_into(record: Dictionary) -> String:
+	return str((record.get("front", {}) as Dictionary).get("to", ""))
+
+const WATER_GROUNDS: Array[String] = ["WATER", "RAPIDS"]
+
+const LEGEND_DOOR: String = "legend_home"

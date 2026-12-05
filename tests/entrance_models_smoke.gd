@@ -177,7 +177,7 @@ func built_entrance(piece: String, record: Dictionary) -> PortalIcon:
 	root.add_child(icon)
 	icon.space = record.get("id", &"")
 	var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
-	var quarter: bool = posmod(roundi(LayoutPlacement.fit_facing(record) / 90.0), 2) == 1
+	var quarter: bool = posmod(roundi(SpaceSchema.fit_facing(record) / 90.0), 2) == 1
 	var box: Dictionary = record.get("box", {})
 	var levels: int = (box["high"] as Vector3i).z - (box["low"] as Vector3i).z + 1 if box.has("low") else 1
 	icon.build_entrance(piece, record, size.y if quarter else size.x, size.x if quarter else size.y, levels)
@@ -186,7 +186,7 @@ func built_entrance(piece: String, record: Dictionary) -> PortalIcon:
 
 func icon_checks() -> void:
 	var size := Vector2(32.0, 16.0)
-	var footprint: Dictionary = LayoutPlacement.spot_fit(Vector2(0.0, 24.0), size, 0.0)
+	var footprint: Dictionary = SpaceSchema.spot_fit(Vector2(0.0, 24.0), size, 0.0)
 	for piece: String in ["stair_passageway_ruin", "orc_skull_arch", "entrance_stone_archway", "entrance_timber_gatehouse", "entrance_gatehouse_door", "entrance_cozy_cottage",
 			"entrance_timbered_house", "entrance_medieval_cottage", "entrance_tudor_cottage",
 			"entrance_gabled_timber_house"]:
@@ -239,14 +239,14 @@ func icon_checks() -> void:
 		"no taller than %.1f, its foot sunk into the ground: %s" % [PortalIcon.CAVE_DOOR_TALL, door_box])
 	door_icon.free()
 	var aside: Dictionary = {"id": id_for("ruin", "entrance_stone_archway"), "icon": "door", "kind": "temple", "name": "Ruined Temple",
-		"front_fit": LayoutPlacement.spot_fit(Vector2(8.0, 16.0), size, 0.0), "placement": Transform3D.IDENTITY}
+		"front_fit": SpaceSchema.spot_fit(Vector2(8.0, 16.0), size, 0.0), "placement": Transform3D.IDENTITY}
 	var off: PortalIcon = built_entrance("entrance_stone_archway", aside)
 	check(off.extent.get_center().x < -1.0, "with the anchor to one side, the arch stands at that side: %.2f" % off.extent.get_center().x)
 	off.free()
 	var tower_id: StringName = id_for("tower", "entrance_stone_watchtower")
 	var levels: int = 3
 	var tower: Dictionary = {"id": tower_id, "icon": "tower", "kind": "tower", "name": "A Tower",
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 0.0),
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), Vector2(16.0, 16.0), 0.0),
 		"box": {"low": Vector3i.ZERO, "high": Vector3i(0, 0, levels - 1)}}
 	var standing: PortalIcon = built_entrance("entrance_stone_watchtower", tower)
 	var height: float = PortalIcon.tower_size(16.0, 16.0, levels, false).y
@@ -273,7 +273,7 @@ func icon_checks() -> void:
 
 func dark_tower(size: Vector2, facing: float = 0.0) -> Dictionary:
 	return {"id": &"tower:test:1", "icon": "dark_tower", "kind": "dark tower", "dark": true, "name": "Barracks",
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 32.0), size, facing), "footprint_by": "fit",
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 32.0), size, facing), "footprint_by": "fit",
 		"box": {"low": Vector3i.ZERO, "high": Vector3i(0, 0, 2)}}
 
 func dark_keep_checks() -> void:
@@ -356,7 +356,7 @@ func place_model_checks() -> void:
 		var row: Array = PLACE_MODELS[path]
 		check(OverlaySchema.valid_model(path), "%s is a model a space may name" % path.get_file())
 		var icon: PortalIcon = built({"id": &"place:test", "icon": row[0], "kind": "gate", "model": path, "name": "A Place",
-			"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), size, 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}})
+			"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), size, 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}})
 		var names: Array = icon.pieces.map(func(each: MeshInstance3D) -> String: return str(each.name))
 		check(str(icon.get_meta("model", "")) == path and not names.is_empty() and names.all(func(label: String) -> bool: return label == "Model"),
 			"%s is drawn as its model alone, not as a %s: %s" % [path.get_file(), row[0], names.slice(0, 4)])
@@ -369,11 +369,11 @@ func place_model_checks() -> void:
 	var plain := PortalIcon.new()
 	root.add_child(plain)
 	plain.build({"id": &"place:plain", "icon": "town", "model": "res://assets/town/meshy-mannish/Bree_Village.glb",
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), Vector2(Grid.SIZE, Grid.SIZE), 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}}, {})
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), Vector2(Grid.SIZE, Grid.SIZE), 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}}, {})
 	var toned := PortalIcon.new()
 	root.add_child(toned)
 	toned.build({"id": &"place:toned", "icon": "town", "model": "res://assets/town/meshy-mannish/Bree_Village.glb",
-		"front_fit": LayoutPlacement.spot_fit(Vector2(0.0, 16.0), Vector2(Grid.SIZE, Grid.SIZE), 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}},
+		"front_fit": SpaceSchema.spot_fit(Vector2(0.0, 16.0), Vector2(Grid.SIZE, Grid.SIZE), 0.0), "box": {"low": Vector3i.ZERO, "high": Vector3i.ZERO}},
 		{"tint": Color(0.69, 0.67, 0.6), "saturation": 0.2})
 	check(not plain.pieces.is_empty() and plain.pieces[0].material_override is StandardMaterial3D, "A model built with no look keeps its file's material")
 	var shaded := toned.pieces[0].material_override as ShaderMaterial if not toned.pieces.is_empty() else null

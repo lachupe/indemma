@@ -117,7 +117,7 @@ static func settle(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverl
 					if claims[cell] == space:
 						cells.append([(cell as Vector3i).x, (cell as Vector3i).y, (cell as Vector3i).z])
 				spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
-					"front_room": SpaceEntries.front_room(record), "miniature": layout.miniature_space(space)}
+					"front_room": SpaceSchema.front_room(record), "miniature": layout.miniature_space(space)}
 	# The rooms of the land a hand stands a building model over (MapLayout.house_floor(), the one rule; FIX.668): {map id: the model's path}.
 	# The bake levels a pad under the model's drawn footprint there, the land's own surface (bake/house_pads.py).
 	var house_floors: Dictionary = {}
