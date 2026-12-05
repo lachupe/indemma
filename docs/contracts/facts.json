@@ -490,7 +490,7 @@
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",
    "owner": "src/shared/rooms/edge_ways.gd:_faces",
-   "record": "data/world/edges.json.gz#edges",
+   "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/transform_edges.py export from the piece store, ADR 0257)",
    "readers": [
     "src/shared/rooms/edge_table.gd",
     "src/shared/rooms/way_sides.gd",
@@ -1035,7 +1035,7 @@
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/way_sides.gd:rows",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; written by bake/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/way_records.py:sides",

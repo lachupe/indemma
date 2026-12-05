@@ -1,21 +1,17 @@
 extends SceneTree
 
-# The edge bake (borders design §1 and §7, slice P1.1): EdgeWays run once, headless, on the map laid out as the game lays it
-# (BakeLoad), every side of every room one EdgeWay with its `kind` (EdgeWay), written to data/world/edges.json.gz; the client's
-# EdgeWays reads the file (use_baked()) in place of computing. Needs the map and the overlays alone: no land bytes are written, so it
-# runs before and apart from the land bake. The checker (EdgeTable.problems(), T10) stops it on a failure.
+# The edge step's producer (borders design §1 and §7, slice P1.1; FEAT.516, ADR 0257): EdgeWays run once, headless, on the whole map
+# laid out as the game lays it (BakeLoad), every side of every room one EdgeWay with its `kind` (EdgeWay), the table written to the
+# scratch file `--emit` names. bake/transform_edges.py (tools/edges_bake.sh) starts it, puts the table into the piece store as pieces and
+# exports data/world/edges.json.gz from them; the client's EdgeWays reads that file (use_baked()). It reads no piece and no store, writes
+# no file but the emit and the report, and has no default output (D3). Needs the map and the overlays alone: no land bytes. The checker
+# (EdgeTable.problems(), T10) stops it on a failure: nothing is emitted.
 #
-#   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml [--out=data/world/edges.json.gz] [--report=FILE]
+#   ./run.sh --headless --script bake/steps/bake_edges.gd -- --map=MAP.xml --emit=FILE [--report=FILE] [--people=FILE] [--overlay=FILE]
 #
-# Rooms mode (FEAT.207 step 3, tools/door_rebake.sh): `-- --map=MAP.xml --rooms=ID,ID --out=PATCH.json [--overlay=FILE] [--base=EDGES.gz] [--whole]` builds the door
-# and edge records of the faces that touch those rooms only, with the same EdgeWays/EdgeTable code, and writes the patch
-# (EdgeTable.patch()) the client lays over the kept edges file; `--overlay` is the user's overlay laid over the shipped layers
-# (the hand edit), `--base` the kept edges file the patch is stamped with (data/world/edges.json.gz by default). `--whole` (tools/preview_bake.sh
-# --rooms, FEAT.222) also writes the file's whole-map tables (kit_table, frames, world) into the patch, so tools/edges_merge.py can lay
-# the patch into a complete edges file and see whether a room moved (then only the full edge bake is right).
-#
-# Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open today).
-# Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
+# --overlay: a hand overlay laid over the shipped layers (tools/door_rebake.sh: the door patch is the difference to the kept file,
+# bake/edge_patch.py). Prints the report (edges by kind and by rule, the through-ways, T0 as a report: closed sides that read open
+# today) and the parts' times. Exit 0 written, 1 the map would not load, a problem was found, or the file could not be written, 2 usage.
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -26,16 +22,11 @@ func run() -> void:
 		quit(2)
 		return
 	var begun: int = Time.get_ticks_msec()
-	var out: String = BakeLoad.argument("out")
-	if not BakeLoad.argument("emit").is_empty():       # FEAT.516: bake/transform_edges.py names the producer's scratch file
-		out = BakeLoad.argument("emit")
-	var rooms_given: String = BakeLoad.argument("rooms")
+	var out: String = BakeLoad.argument("emit")        # the scratch file bake/transform_edges.py names (D3: no default path)
 	if out.is_empty():
-		if not rooms_given.is_empty():
-			push_error("bake_edges: --rooms needs --out=PATCH.json")
-			quit(2)
-			return
-		out = ProjectSettings.globalize_path(EdgeWays.PATH)
+		push_error("bake_edges: --emit=FILE is required (bake/transform_edges.py, tools/edges_bake.sh)")
+		quit(2)
+		return
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, BakeLoad.argument("overlay"))
 	if not laid.error.is_empty():
 		push_error(laid.error)
@@ -45,9 +36,6 @@ func run() -> void:
 	var times: Dictionary = {"load": (started - begun) / 1000.0}
 	var owner := EdgeWays.new(laid.catalogue, laid.overlay, laid.catalogue.layout)
 	laid.catalogue.layout.edge_ways = owner
-	if not rooms_given.is_empty():
-		write_patch(owner, laid.catalogue, rooms_given, out, started)
-		return
 	Prof.begin("bake.edge_table")   # Tracy zones when profiling (src/shared/core/prof.gd)
 	var table: Dictionary = EdgeTable.build(owner, laid.catalogue)
 	Prof.end("bake.edge_table")
@@ -105,39 +93,4 @@ func run() -> void:
 	print("bake_edges: %d edges, %d doors -> %s (%.1f s; load %.1f, table %.1f, facts %.1f, checks %.1f)" % [edges.size(),
 		(table["doors"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0, times["load"], times["table"],
 		times["facts"], times["checks"]])
-	quit(0)
-
-## Rooms mode: the patch of the faces touching `rooms_given` (comma separated ids) written to `out`.
-func write_patch(owner: EdgeWays, catalogue: MapCatalogue, rooms_given: String, out: String, started: int) -> void:
-	var rooms: Array = []
-	for id: String in rooms_given.split(",", false):
-		rooms.append(id.strip_edges())
-	var base_file: String = BakeLoad.argument("base")
-	if base_file.is_empty():
-		base_file = ProjectSettings.globalize_path(EdgeWays.PATH)
-	var patch: Dictionary = EdgeTable.patch(owner, catalogue, rooms, EdgeTable.base_of(base_file))
-	# The same per-edge marks the full bake adds (KitFace), so a patched record equals the full bake's.
-	for key: Variant in patch["edges"]:
-		KitFace.annotate(catalogue, owner.overlay_of(), patch["edges"][key])
-	var unmeasured: PackedStringArray = KitFace.doorway_problems((patch["edges"] as Dictionary).values())
-	if not unmeasured.is_empty():       # FIX.922 F3: as the full bake, a doorway piece with no measured opening stops the patch
-		for line: String in unmeasured:
-			push_error("bake_edges: " + line)
-		quit(1)
-		return
-	if OS.get_cmdline_user_args().has("--whole"):
-		patch["kit_table"] = KitFace.table()
-		patch["frames"] = FrameGeometry.of(catalogue, owner.overlay_of())
-		WaterRooms.mark_pools(catalogue, owner.overlay_of(), patch["frames"])
-		patch["world"] = FrameGeometry.world_moved(catalogue)
-		patch["models"] = EdgeTable.building_models(catalogue, owner.overlay_of())
-		patch["models_inside"] = EdgeTable.inside_models(catalogue, owner.overlay_of(), patch["models"])
-	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
-	if AtomicFile.write_text(out, JSON.stringify(patch, "", true)) != OK:
-		push_error("bake_edges: cannot write %s" % out)
-		quit(1)
-		return
-	print("bake_edges: patch for %d rooms: %d faces, %d doors, %d edges -> %s (%.1f s)" % [(patch["rooms"] as Array).size(),
-		(patch["faces"] as Array).size(), (patch["doors"] as Dictionary).size(), (patch["edges"] as Dictionary).size(), out,
-		(Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)

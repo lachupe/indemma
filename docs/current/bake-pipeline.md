@@ -371,17 +371,16 @@ What it bakes (by default what `bake/stale.py` says the change makes stale, or `
 
 | Step | What runs | Limited to the edit? |
 |---|---|---|
-| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself, not by `--rooms`.** A hand height statement alone (`stale.py heights-only`) solves only the surface and planes tiles its touched area meets (FEAT.163/223); every other change bakes its stages from the first one it reaches. The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
-| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT, then the shipped land's coarse marks carried onto it (`tools/edges_merge.py --marks`) | **Yes, with `--rooms`/`--area`:** `bake_edges.gd --rooms --whole` re-bakes the faces touching those rooms and `tools/edges_merge.py` lays them into the shipped table (the same records the whole step writes: checked byte-equal on an unedited tree). Where a room moved (the table's `frames` or `world` differ) it falls back to the whole step. |
+| land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`: the kept trial `<storage>/release-keep/trials/preview-<worktree>/`, seeded from the release's keep the first time; each stage starts where the change is (`stale.py plan`) | **By itself.** A hand height statement alone (`stale.py heights-only`) solves only the surface and planes tiles its touched area meets (FEAT.163/223); every other change bakes its stages from the first one it reaches. The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
+| edges (the edge step's code, a door or side kind) | `tools/edges_bake.sh` into OUT (the step on the piece store, ADR 0257), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_bodies carry`) | **No**: the whole map (FEAT.516 deleted the rooms mode and `edges_merge.py`; `--rooms` is refused). The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_compose` and `bake.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
 | props | refused: `props_bake.sh` writes `data/overlays` | — |
 
-`--rooms=ID,ID` and `--area=NAME` (an MMapper `<area>`, its rooms) therefore narrow the edge step and name the capture's rooms; they do not
-narrow the side pass, the land bake or a smoke. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
+`--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
 must move land (a body, a height, a moved room) needs the land step, which `stale.py` picks for any input.
 
 Measured on the desktop (2026-11-10, other sessions' gates running beside it): the whole edge step 219 s (195 s inside Godot), the
-rooms mode for two rooms 122 s (95 s inside Godot), the side compose 9 s, the side pieces 51-54 s, a smoke 6 s: a light preview 3-5
+side compose 9 s, the side pieces 51-54 s, a smoke 6 s: a light preview 3-5
 minutes. The land step (desktop, 2026-11-10, another session's gates beside it; per step: reading facts, settle and census, edges,
 stage 1, ledges, stage 2, found land, manifest):
 

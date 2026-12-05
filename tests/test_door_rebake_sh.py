@@ -1,4 +1,5 @@
-"""tools/door_rebake.sh's argument handling (FEAT.207 step 3), by --dry-run, without Godot.
+"""tools/door_rebake.sh's argument handling (FEAT.207 step 3; FEAT.516: the producer whole, then bake/edge_patch.py), by --dry-run,
+without Godot.
 
     python3 -m unittest tests.test_door_rebake_sh
 """
@@ -25,21 +26,28 @@ class DoorRebakeArguments(unittest.TestCase):
     def test_unknown_argument_is_refused(self):
         self.assertEqual(run("--rooms=1", "--frob", "--dry-run").returncode, 2)
 
-    def test_command_names_the_rooms_mode_and_the_local_patch(self):
+    def test_commands_are_the_whole_producer_and_the_patch_of_the_difference(self):
+        """FEAT.516 (ADR 0257 D8): the producer whole with the hand overlay into a scratch emit, then bake/edge_patch.py against the kept
+        file into the machine's local layer; no rooms mode."""
         done = run("--rooms=12,mume:7", "--map=/m.xml", "--overlay=/o.json", "--dry-run")
         self.assertEqual(done.returncode, 0, done.stderr)
-        line = done.stdout.strip()
-        self.assertIn("bake/steps/bake_edges.gd", line)
-        self.assertIn("--rooms=12,mume:7", line)
-        self.assertIn("--map=/m.xml", line)
-        self.assertIn("--overlay=/o.json", line)
-        self.assertIn("--out=user://door_patch.json", line)
-        self.assertNotIn("data/world", line)
+        godot, patch = done.stdout.strip().splitlines()
+        self.assertIn("bake/steps/bake_edges.gd", godot)
+        self.assertIn("--map=/m.xml", godot)
+        self.assertIn("--overlay=/o.json", godot)
+        self.assertIn("--emit=", godot)
+        self.assertNotIn("--rooms", godot)
+        self.assertNotIn("data/world", godot)
+        self.assertIn("-m bake.edge_patch", patch)
+        self.assertIn("--rooms=12,mume:7", patch)
+        self.assertIn("data/world/edges.json.gz", patch.split()[3])
+        self.assertTrue(patch.split()[5].endswith("/door_patch.json"), patch)
+        self.assertNotIn("user://", patch)
 
     def test_out_and_base_are_passed_on(self):
-        line = run("--rooms=1", "--map=/m", "--out=/p.json", "--base=/e.gz", "--dry-run").stdout
-        self.assertIn("--out=/p.json", line)
-        self.assertIn("--base=/e.gz", line)
+        patch = run("--rooms=1", "--map=/m", "--out=/p.json", "--base=/e.gz", "--dry-run").stdout.strip().splitlines()[1]
+        self.assertEqual(patch.split()[3:6][0], "/e.gz")
+        self.assertEqual(patch.split()[5], "/p.json")
 
 
 class DoorRebakeRefit(unittest.TestCase):

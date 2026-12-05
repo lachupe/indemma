@@ -2,7 +2,9 @@
 tests/test_edge_pieces.py standing for the producer's emit (no Godot): for each scripted edit, the incremental export (the edit run on the
 base store) == the cold export (an empty store) == join(split()) of the edited table, byte for byte; the journal lists exactly the
 pieces whose value changed, appeared or went; an equal run moves no seq; `mume:` and `mm:` rooms key right; an id with no room key
-stops the step and a producer exit 1 or 75 stops it before the store: nothing put, no cursor moved, no file written.
+stops the step and a producer exit 1 or 75 stops it before the store: nothing put, no cursor moved, no file written. And principle 1
+(ratchet 0): edges.json.gz is written by the step's export and the coarse marks' writer (bake/coarse_bodies.py) only; the rooms mode
+(EdgeTable.patch(), touched_faces(), bake_edges.gd --rooms) and tools/edges_merge.py stay deleted.
 
     python3 -m unittest tests.test_transform_edges
 """
@@ -146,6 +148,52 @@ class TransformEdges(unittest.TestCase):
                 self.assertIn("--people=P.json", cmd)
                 self.untouched(copy, out)
 
+
+class OneWriter(unittest.TestCase):
+    """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
+    edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
+    touched_faces() or --rooms to bake_edges.gd anywhere."""
+    WRITERS = {os.path.join("bake", "transform_edges.py"), os.path.join("bake", "coarse_bodies.py")}
+    OPENERS = ("open", "GzipFile")
+    ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
+
+    @staticmethod
+    def writes(node):
+        mode = node.args[1] if len(node.args) >= 2 else next((k.value for k in node.keywords if k.arg == "mode"), None)
+        return isinstance(mode, ast.Constant) and any(c in str(mode.value) for c in "wax")
+
+    def test_no_other_writer_of_the_edges_file(self):
+        out = []
+        for top in ("bake", "tools"):
+            for path in sorted(glob.glob(os.path.join(ROOT, top, "**", "*.py"), recursive=True)):
+                rel = os.path.relpath(path, ROOT)
+                if rel in self.WRITERS:
+                    continue
+                for node in ast.walk(ast.parse(open(path, encoding="utf-8").read())):
+                    if isinstance(node, ast.FunctionDef) and node.name == "carry_marks":
+                        out.append("%s:%d defines %s" % (rel, node.lineno, node.name))
+                    if not isinstance(node, ast.Call):
+                        continue
+                    name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+                    if name == "carry_marks":
+                        out.append("%s:%d calls %s" % (rel, node.lineno, name))
+                    named = ast.unparse(node.args[0]) if node.args else ""
+                    if name in self.OPENERS and re.search(r"(?<![A-Za-z_])edges\.json", named) and self.writes(node):
+                        out.append("%s:%d opens %s for writing" % (rel, node.lineno, named))
+        self.assertEqual(out, [])
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "tools", "edges_merge.py")))
+
+    def test_the_rooms_mode_stays_deleted(self):
+        out = []
+        for top in ("bake", "tools", "src", "tests"):
+            for path in sorted(glob.glob(os.path.join(ROOT, top, "**", "*"), recursive=True)):
+                if not path.endswith((".gd", ".sh", ".py")) or os.path.samefile(path, __file__):
+                    continue
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    for n, line in enumerate(handle, 1):
+                        if self.ROOMS_MODE.search(line) and not line.lstrip().startswith("#"):
+                            out.append("%s:%d %s" % (os.path.relpath(path, ROOT), n, line.strip()[:100]))
+        self.assertEqual(out, [])
 
 
 if __name__ == "__main__":
