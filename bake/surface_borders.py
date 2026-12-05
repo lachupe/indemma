@@ -449,7 +449,8 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
             else:
                 made += 1
                 pieces.put(surface_pieces.BORDER, i, data)
-    C.kept_borders = C.border_room_digests = None
+    for name in ("kept_borders", "border_code", "border_room_digests"):
+        vars(C).pop(name, None)             # (the run's pieces stay off the context)
     delta = np.zeros(h.shape, np.float32)
     codes = collections.defaultdict(lambda: ["-"] * 4)
     theirs = []

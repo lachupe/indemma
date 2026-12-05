@@ -106,21 +106,28 @@ def _keep_job(job):
     B, wet, _det = window_B(C, y0, y1, x0, x1)
     owner = raster_plates(C, (y0, y1, x0, x1), idx["plates"], B, wet)[0]
     ctarget = raster_corridors(C, (y0, y1, x0, x1), idx["corridors"], owner)[0]
-    # 1 a plate's blob, 2 a walked corridor's point
-    held = np.where(owner >= 0, 1, np.where(~np.isnan(ctarget), 2, 0)).astype(np.uint8)
-    cy0, cy1 = ty * ctx.CORE, min((ty + 1) * ctx.CORE, C.rows)
-    cx0, cx1 = tx * ctx.CORE, min((tx + 1) * ctx.CORE, C.columns)
-    return cy0, cy1, cx0, cx1, held[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
+    from bake.surface_tile import held_core
+    cy0, cx0 = ty * ctx.CORE, tx * ctx.CORE
+    held = held_core(C, ty, tx, (y0, y1, x0, x1), owner, ctarget)
+    return cy0, cy0 + held.shape[0], cx0, cx0 + held.shape[1], held
 
 
 def held_points(C, workers):
-    """The plates' blobs (1) and the walked corridors (2) over the whole grid (uint8 rows x columns, 0 elsewhere), from the tiles' rasters
-    (_keep_job()); a plate wins where both are."""
+    """The plates' blobs (1) and the walked corridors (2) over the whole grid (uint8 rows x columns, 0 elsewhere), each active tile's core
+    from its rasters: the cores the tile solve gave (C.tile_held, surface_tile.held_core(), read back with a tile piece; taken and
+    cleared here), the others rastered again (_keep_job())."""
     keep = np.zeros((C.rows, C.columns), np.uint8)
-    with _pool(workers) as pool:
-        for cy0, cy1, cx0, cx1, held in pool.imap(_keep_job, list(C.active), chunksize=4):
-            sub = keep[cy0:cy1, cx0:cx1]
-            keep[cy0:cy1, cx0:cx1] = np.where(sub == 1, 1, np.maximum(sub, held))
+    given = vars(C).pop("tile_held", None) or {}
+    left = [t for t in C.active if t not in given]
+    for ty, tx in C.active:
+        if (ty, tx) in given:
+            held = given[(ty, tx)]
+            cy0, cx0 = ty * ctx.CORE, tx * ctx.CORE
+            keep[cy0:cy0 + held.shape[0], cx0:cx0 + held.shape[1]] = held
+    if left:
+        with _pool(workers) as pool:
+            for cy0, cy1, cx0, cx1, held in pool.imap(_keep_job, left, chunksize=4):
+                keep[cy0:cy1, cx0:cx1] = held
     return keep
 
 

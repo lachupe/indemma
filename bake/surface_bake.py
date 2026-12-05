@@ -419,13 +419,15 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     t = time.time()
     done = 0
     C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None    # (read before the pool forks)
+    C.tile_held = {}                        # {(ty, tx): its core's held points}: surface_blades.held_points() takes them
     solved = 0
     with _pool(workers) as pool:
-        for ty, tx, win, h, ch, cv, st in pool.imap(tile_job, jobs, chunksize=1):
+        for ty, tx, win, h, ch, cv, st, held in pool.imap(tile_job, jobs, chunksize=1):
             digest = st.pop("digest", None)
             if C.kept_tiles is not None and digest is not None:
                 solved += 0 if st.get("cached") else 1
-                pieces.put(surface_pieces.TILE, tile_key(ty, tx), surface_pieces.wrap(digest, encode_tile(win, h, ch, cv)))
+                pieces.put(surface_pieces.TILE, tile_key(ty, tx), surface_pieces.wrap(digest, encode_tile(win, h, ch, cv, held)))
+            C.tile_held[(ty, tx)] = held
             y0, y1, x0, x1 = win
             w = tile_weight(C, win, ty, tx).astype(np.float32)
             acc[y0:y1, x0:x1] += w * h
@@ -448,7 +450,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     cut_fractions(C, cutbits)
     if C.kept_tiles is not None:
         say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
-    C.kept_tiles = None                     # (the surface's resume state keeps no pieces)
+    vars(C).pop("kept_tiles", None)         # (the run's pieces stay off the context: its snapshot and the next build are the run's own)
     return out.astype(np.float32), cutbits, stats
 
 
@@ -537,9 +539,9 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     timing["borders"] = borders["seconds"]
     laps.lap("borders")
     t = time.time()
-    rivers_report = finish_rivers(C, h)
+    rivers_report = finish_rivers(C, h, pieces)
     trace(say, "rivers", h)
-    drained = drain_flows(C, h, say)
+    drained = drain_flows(C, h, say, pieces)
     trace(say, "drained", h)
     say("  surface: %d FLOW exits, %d cells let down so that no water rises downstream (residual %.2f)" % (drained["pairs"], drained["lowered_cells"], drained["residual"]))
     rivers_report.append({"id": "FLOW", **drained})
@@ -752,5 +754,6 @@ def build_with_window(inputs, mode, workers, cache=None):
     wanted = set(tiles_in(cells, inputs))
     tiles = [t for t in C.active if t in wanted]
     h, cutbits, stats = solve_all(C, inputs, mode, workers, log, tiles)
+    vars(C).pop("tile_held", None)          # (no held_points() here)
     plates = {p["id"]: {"f": p["f"], "c": [p["cx"], p["cy"]], "class": p["cls"], "rim": rim_of(p), "kind": p["kind"]} for p in C.plates}
     return {"fine": h.astype(np.float16), "cuts": cutbits, "stats": stats, "document": {"plates": plates}, "timing": C.timing}

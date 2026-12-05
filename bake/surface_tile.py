@@ -67,7 +67,8 @@ def tile_digest(C, win, idx, B, mode, wet=None, T=None):
 
 
 def tile_job(job):
-    """job: (ty, tx, (y0, y1, x0, x1) window, {kind: [indices]}, mode). Returns (ty, tx, window, h float32, ch, cv, stats).
+    """job: (ty, tx, (y0, y1, x0, x1) window, {kind: [indices]}, mode). Returns (ty, tx, window, h float32, ch, cv, stats, held: the core's
+    held points, held_core()).
     With C.kept_tiles ({key: piece bytes}, surface_bake.solve_all()) a release tile's stats carry its inputs' `digest` and `cached`."""
     C = ctx.fork_context()                  # a pool job: the context its forked process inherited
     ty, tx, win, idx, mode = job
@@ -88,14 +89,14 @@ def tile_job(job):
             got = decode_tile(data)
             if got[0] == tuple(win) and got[1].shape == (H, W):
                 return ty, tx, win, got[1], got[2], got[3], {"tile": [ty, tx], "points": H * W, "cached": True, "digest": digest,
-                                                             "seconds": round(time.time() - t_start, 2)}
+                                                             "seconds": round(time.time() - t_start, 2)}, got[4]
     if getattr(C, "cache_dir", None) and mode == "quick":
         digest = tile_digest(C, win, idx, B, mode, wet, T)
         cache_file = os.path.join(C.cache_dir, "tile_%d_%d.npz" % (ty, tx))
         try:
             with np.load(cache_file) as z:
                 if str(z["digest"]) == digest:
-                    return ty, tx, win, z["h"], z["ch"], z["cv"], {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}
+                    return ty, tx, win, z["h"], z["ch"], z["cv"], {"tile": [ty, tx], "points": H * W, "cached": True, "seconds": round(time.time() - t_start, 2)}, z["held"]
         except (OSError, ValueError, KeyError):
             pass
     owner, pvalue, sdmin, near_v = raster_plates(C, win, idx["plates"], B, wet)
@@ -118,6 +119,7 @@ def tile_job(job):
     floor_field = blur(pv0, SADDLE_BLUR, 2) / np.maximum(fw, 1e-9)
     ctarget, ccentre = raster_corridors(C, win, idx["corridors"], owner)
     cor = ~np.isnan(ctarget)
+    held = held_core(C, ty, tx, win, owner, ctarget)
     # the detail (swell, crest) fades to nothing at the plates and the corridors and is whole 6 units off them (surface.md 2.1), so the slope between two
     # plates is the solve's and no noise stands on a plate's rim
     dist_cor = np.full(B.shape, 8.0)
@@ -217,11 +219,21 @@ def tile_job(job):
     if cache_file:
         os.makedirs(C.cache_dir, exist_ok=True)
         tmp = cache_file + ".tmp.npz"
-        np.savez(tmp, digest=np.array(digest), h=h, ch=ch, cv=cv)
+        np.savez(tmp, digest=np.array(digest), h=h, ch=ch, cv=cv, held=held)
         os.replace(tmp, cache_file)
     if digest is not None and kept is not None:
         stats["digest"] = digest
-    return ty, tx, win, h, ch, cv, stats
+    return ty, tx, win, h, ch, cv, stats, held
+
+
+def held_core(C, ty, tx, win, owner, ctarget):
+    """The held points of a tile's core (uint8: 1 a plate's blob, 2 a walked corridor's point, 0 elsewhere) from its plates' owner raster
+    and its corridors' targets: what unblade_all() and the crags keep (surface_blades.held_points() assembles them)."""
+    y0, y1, x0, x1 = win
+    held = np.where(owner >= 0, 1, np.where(~np.isnan(ctarget), 2, 0)).astype(np.uint8)
+    cy0, cy1 = ty * ctx.CORE, min((ty + 1) * ctx.CORE, C.rows)
+    cx0, cx1 = tx * ctx.CORE, min((tx + 1) * ctx.CORE, C.columns)
+    return np.ascontiguousarray(held[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0])
 
 
 # =============================================================================================================================
@@ -231,22 +243,25 @@ def tile_key(ty, tx):
     return "%d/%d" % (ty, tx)
 
 
-def encode_tile(win, h, ch, cv):
-    """A solved tile's result bytes: its window, then h (float32), ch and cv (bool) raw, little-endian; the same tile is the same bytes."""
+def encode_tile(win, h, ch, cv, held):
+    """A solved tile's result bytes: its window and shapes, then h (float32), ch and cv (bool) and its core's held points (uint8) raw,
+    little-endian; the same tile is the same bytes."""
     y0, y1, x0, x1 = (int(v) for v in win)
-    head = np.array([y0, y1, x0, x1, ch.shape[0], ch.shape[1], cv.shape[0], cv.shape[1]], "<i8").tobytes()
+    head = np.array([y0, y1, x0, x1, ch.shape[0], ch.shape[1], cv.shape[0], cv.shape[1], held.shape[0], held.shape[1]], "<i8").tobytes()
     return b"".join((head, np.ascontiguousarray(h, "<f4").tobytes(), np.ascontiguousarray(ch, bool).tobytes(),
-                     np.ascontiguousarray(cv, bool).tobytes()))
+                     np.ascontiguousarray(cv, bool).tobytes(), np.ascontiguousarray(held, np.uint8).tobytes()))
 
 
 def decode_tile(data):
-    """(window, h, ch, cv) of encode_tile()'s bytes."""
-    y0, y1, x0, x1, chr_, chc, cvr, cvc = (int(v) for v in np.frombuffer(data, "<i8", 8, 0))
-    at = 64
+    """(window, h, ch, cv, held) of encode_tile()'s bytes."""
+    y0, y1, x0, x1, chr_, chc, cvr, cvc, hr, hc = (int(v) for v in np.frombuffer(data, "<i8", 10, 0))
+    at = 80
     H, W = y1 - y0, x1 - x0
     h = np.frombuffer(data, "<f4", H * W, at).reshape(H, W).astype(np.float32)
     at += 4 * H * W
     ch = np.frombuffer(data, bool, chr_ * chc, at).reshape(chr_, chc).copy()
     at += chr_ * chc
     cv = np.frombuffer(data, bool, cvr * cvc, at).reshape(cvr, cvc).copy()
-    return (y0, y1, x0, x1), h, ch, cv
+    at += cvr * cvc
+    held = np.frombuffer(data, np.uint8, hr * hc, at).reshape(hr, hc).copy()
+    return (y0, y1, x0, x1), h, ch, cv, held
