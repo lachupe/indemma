@@ -8,6 +8,8 @@ extends RefCounted
 
 ## The overlay file the explorer's begin_load() takes for "none": the shipped layers alone (MapOverlay.stack("")).
 const OVERLAY: String = ""
+## The baked land (src/shared/map/world_surface.gd), for require_land().
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 # -- The command line -----------------------------------------------------------------------------------------------
 
@@ -71,6 +73,26 @@ static func require_drawing(tool: String) -> bool:
 	if DisplayServer.get_name() != "headless":
 		return true
 	push_error("%s takes pictures, and a --headless run draws no frame: run it through tools/headless_gpu_run.sh" % tool)
+	return false
+
+## Whether the game `app` (a MapExplorer, its load finished) stands on its baked land, for a tool that measures frames
+## (PERF.45): a world whose land failed to load (data/world/height.bin not matching world.json: a pack pulled for another
+## commit) draws no land rings, crags or ground and runs far faster, and the game says so only in a warning. The perf
+## train of 2026-11-27 measured every "before" point that way and reported the land's cost as a +55 % regression. False,
+## with a pushed error naming the land's own error, where there is no fitting land. Every tool that measures frames
+## asks this after the load (tests/test_measured_land.py).
+static func require_land(app: MapExplorer, tool: String) -> bool:
+	var surface: WorldSurfaceScript = app.world_surface
+	var why: String = ""
+	if surface == null:
+		why = "no land was read"
+	elif not surface.loaded:
+		why = surface.error
+	elif not surface.fits(app.catalogue):
+		why = "the land was baked for another map"
+	if why.is_empty():
+		return true
+	push_error("%s measures the world on its land, and this load has none (%s): pull the store for this commit (tools/store.sh pull)" % [tool, why])
 	return false
 
 ## The overlay files named by --overlay=PATH among `arguments` (the words after --), in the order given and each once,

@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 80, gate 18, package 0, baking 0, shots 88, live 0, user 16 (202 in flight).
+Counts: fixing 80, gate 18, package 0, baking 0, shots 89, live 0, user 16 (203 in flight).
 
 ## fixing (80) — a worker is on it
 
@@ -118,7 +118,7 @@ none
 
 none
 
-## shots (88) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (89) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FEAT.468](../../docs/tasks/backlog/features/FEAT.468.md) The verification feed, slice 1: tied edits feed themselves from the p… (needs-verification, P0) — feat/tied-feed-1 — landed 2026-12-03, test-only: python3 tools/verify_tickets.py prove FEAT.468 (no pictures)
 - [FIX.818](../../docs/tasks/backlog/fixes/FIX.818.md) Crash (signal 11) in EquipmentDoll.place_cells on opening the invento… (needs-verification, P0) — fix/doll-crash-818 — test-only by the verify backlog's reading 2026-12-04 (nothing a room picture shows): python3 tools/verify_tickets.py prove FIX.818 on a main checkout with a Godot slot
@@ -208,6 +208,7 @@ none
 - [FIX.893](../../docs/tasks/backlog/fixes/FIX.893.md) A flat blue hole in the land beside the Prancing Pony (117079): the i… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.909](../../docs/tasks/backlog/fixes/FIX.909.md) layout_pipeline_smoke red since way-records-795: the test's reference… (needs-verification, P2) — no branch — landed 2026-12-04; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.911](../../docs/tasks/backlog/fixes/FIX.911.md) The deck over the body seen through: a room of a storey drawn over th… (needs-verification, P2) — no branch — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.49](../../docs/tasks/backlog/perf/PERF.49.md) CommandEngine: gag_of() and hear() rebuild effective_actions() for ev… (needs-verification, P2) — perf/49-actions-once — landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
 ## live (0) — waiting for verification in the live game
 
