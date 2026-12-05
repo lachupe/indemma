@@ -22,10 +22,6 @@ var dir_b: String = ""
 ## Which faces have an exit of their own on this edge (a two-way exit has both).
 var exit_a: bool = false
 var exit_b: bool = false
-## What closes each face where nothing passes, as today's side owner says it (MapPresentation.boundary() of the face:
-## its kind, opening, door, mouth, named, bank, sea; EdgeRules.accent_at() for a dressed rock or hedge side), and the words' named
-## opening (MapPresentation.named_opening()). {} for a way up or down. No land: the path a side is drawn on is asked of the land live
-## (RoomDossier.land_path(), FEAT.517).
 var closure_a: Dictionary = {}
 var closure_b: Dictionary = {}
 ## How the way passes: level | climb | water | into-space | vertical | none.

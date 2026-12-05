@@ -25,7 +25,7 @@ NAME = "edge_land"
 ANSWER = "land_answer"
 INPUTS = edge_pieces.KINDS
 PRODUCER = "bake/steps/edge_land.gd"
-NO_LAND = {"bank": "", "land": False, "sea": False}       # a face question carries its own: `face|room|side|1` (LandAsk.face())
+NO_LAND = {"bank": "", "land": False, "sea": False}
 
 
 class AnswersFailed(Exception):

@@ -163,7 +163,6 @@ GODOT_CODE = {
     # the pieces' bytes); + every way through a side (FIX.793 S3)
     "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd",
               "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
-    # the edges on the land (FEAT.517): the edge table's records that asked the land, answered by stage 1's land (LandAsk) between the stages
     "edge_land": ("bake/steps/edge_land.gd", "bake/transform_edge_land.py", "bake/edge_pieces.py", "bake/store.py", "bake/dirty.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table

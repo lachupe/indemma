@@ -175,7 +175,6 @@ esac
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
 cmd_edges=(tools/edges_bake.sh "--map=$map" "--out=$out/edges.json.gz")
-# the edge step reads no land (FEAT.517): its records that ask the land answered by the shipped land (a preview keeps it), as a release's step 6
 cmd_edge_land=(python3 -m bake.transform_edge_land "--map=$map" "--land=$root/data/world" "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")

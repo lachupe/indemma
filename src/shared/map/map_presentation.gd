@@ -446,7 +446,6 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	result.erase("unstated")
 	if (result["kind"] == "hedge" or unstated) and not result["opening"] and laid.has_elevation() and not bool(result.get("town_edge", false)) \
 			and not overlay.resolve(catalogue, id).get("boundaries", {}).has(SIDES[side]):
-		# The rise reads the land (raise_of(), room_floor(): heights.json's floors): one of LandAsk's questions (raised_face()).
 		if LandAsk.face(id, side, raised_face.bind(catalogue, id, side, laid)):
 			result["kind"] = "rock"
 	# A side onto open water (`side_kinds` sea_edge, TODO FIX.69(a), tools/readings_sides.py) is open whichever of the two
@@ -459,15 +458,12 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			result.merge({"kind": "none", "sea": true, "open_by": "sea"}, true)
 	return Settlements.closed_or_why(result)
 
-## Whether a raised room's face of rock closes room `id`'s side `side` (boundary()): the room across or this one stands higher by the
-## raising alone (MapElevation.across()), or nobody is across a raised or sunk room; not under a platform up a tree. Reads the land.
 static func raised_face(catalogue: MapCatalogue, id: String, side: int, laid: MapLayout) -> bool:
 	var step: Dictionary = MapElevationScript.across(catalogue, id, side, laid)
 	var higher: String = ""
 	if bool(step.get("face", false)):
 		higher = str(step["room"]) if float(step["rise"]) > 0.0 else id
 	elif step.is_empty() and absf(laid.ground.raise_of(id)) > MapElevationScript.SAME:
-		# Nobody across a raised or sunk room: the face down or up to the level's height.
 		higher = id
 	return not higher.is_empty() and str(laid.elevation_record(higher).get("kind", "")) != "tree"
 

@@ -30,8 +30,6 @@ class NoLand(unittest.TestCase):
                             os.path.join(ROOT, "tools", "lib", "opentrace.c"), "-ldl"], check=True)
             trace, emit = os.path.join(tmp, "opens.txt"), os.path.join(tmp, "emit.json.gz")
             cmd = transform_edges.producer(MAP, emit, {"view": os.path.join(tmp, "view.json")})
-            # INDEMMA_MAP_CHECK=0: run.sh's map warning (tools/store_check.py map-warn) reads the bake's world.json; it is the wrapper's,
-            # not the producer's, and shapes no byte of the table
             env = dict(os.environ, LD_PRELOAD=shim, OPENTRACE_OUT=trace, INDEMMA_MAP_CHECK="0")
             code = subprocess.call(cmd, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if code == 75:
@@ -46,7 +44,7 @@ class NoLand(unittest.TestCase):
     def test_the_producer_refuses_the_land(self):
         with tempfile.TemporaryDirectory() as tmp:
             cmd = transform_edges.producer(MAP, os.path.join(tmp, "emit.json.gz"), {})
-            code = subprocess.call(cmd[3:], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)   # without the env: data/world
+            code = subprocess.call(cmd[3:], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             if code == 75:
                 self.skipTest("no Godot slot came")
             self.assertEqual(code, 2)

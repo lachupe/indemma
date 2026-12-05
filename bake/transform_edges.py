@@ -36,16 +36,13 @@ NAME = "edges"
 INPUTS = ("room", "exit", "cell", "entry", "people")
 RANK, VIEW = "edge_rank", "edge_view"
 KINDS = edge_pieces.KINDS + (RANK, VIEW)
-BY_ROOM = ("edge", "door", "side_row", edge_pieces.LAND, RANK)        # a decided room's pieces are replaced
+BY_ROOM = ("edge", "door", "side_row", edge_pieces.LAND, RANK)
 WHOLE = ("frame", "world_moved", "model")           # made for the whole map every run, put per piece
 TABLE_PARTS = ("kit_table", "models_inside", "unplaced", "meta")
 SIDES = ("west", "north", "east", "south")
 TRIES = 3
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 PRODUCER = "bake/steps/bake_edges.gd"
-# The files the producer reads (an open() trace of a whole run, FEAT.517 C) that neither an input piece nor the Godot reach's res://data
-# literals (manifest.gd_files()) hold: their bytes are in the code key, a change runs the whole map. It reads no bake output (no_land();
-# tests/test_edges_no_land.py traces it).
 DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
 
