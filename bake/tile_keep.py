@@ -1,6 +1,8 @@
-"""The tiles a release keeps for the next one (FEAT.163 step 3): the surface's solved tiles (bake/surface_tile.py, surface_bake.keep_tiles())
-and the planes tiles' outcomes (bake/planes_keep.py), each folder sealed by the sha of the bake's heights.json (basis.json) and read
-back only by the bake that follows the one that sealed it. world_bake.py's flags and the checks it makes before the surface and the planes.
+"""What a release keeps for the next one (FEAT.163 step 3): the surface's rooms.json, from which the touched area the planes stage reads is
+told (surface_bake.keep_tiles()), and the planes tiles' outcomes (bake/planes_keep.py), each folder sealed by the sha of the bake's
+heights.json (basis.json) and read back only by the bake that follows the one that sealed it. world_bake.py's flags and the checks it makes
+before the surface and the planes. The surface's solved tiles are no longer kept here: each is a piece of the bake store, read back where
+the hash of its inputs is the piece's (FEAT.517 B1, bake/surface_tile.py encode_tile(), surface_bake.tile_pieces()).
 """
 import json
 import os
@@ -10,9 +12,10 @@ from bake.common import log
 
 def add_arguments(parser):
     """world_bake.py's flags of the kept tiles."""
-    parser.add_argument("--surface-tiles", default=None, metavar="DIR", help="release surface: keep every solved tile in DIR (FEAT.163 step 3); with --incremental-from "
-                        "and --surface-tiles-from only the tiles a hand height edit touched are solved again")
-    parser.add_argument("--surface-tiles-from", default=None, metavar="DIR", help="the previous bake's kept tiles (its --surface-tiles); used when its basis.json names --incremental-from's heights.json")
+    parser.add_argument("--surface-tiles", default=None, metavar="DIR", help="release surface: keep rooms.json in DIR (FEAT.163 step 3), and the solved tiles "
+                        "as pieces of the bake store (bake/store.py store_path(); FEAT.517 B1): a tile whose inputs hash the same is read back, not solved")
+    parser.add_argument("--surface-tiles-from", default=None, metavar="DIR", help="the previous bake's keep (its --surface-tiles): its rooms.json gives the touched area the planes stage reads; used "
+                        "when its basis.json names --incremental-from's heights.json")
     parser.add_argument("--planes-tiles", default=None, metavar="DIR", help="keep every planes tile's outcome in DIR (bake/planes_keep.py, FEAT.163 step 3); "
                         "with --planes-tiles-from and --touched the tiles the touched area does not meet are replayed, not solved")
     parser.add_argument("--planes-tiles-from", default=None, metavar="DIR", help="the previous bake's kept planes outcomes (its --planes-tiles), used when its basis.json names --out's heights.json as it was")
