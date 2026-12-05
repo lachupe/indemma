@@ -6,7 +6,7 @@
 #
 #   (none)      a dry run: the steps' commands, nothing run (--dry-run says so)
 #   --run       run them, in order, stopping at the first that fails (its log named)
-#   --map=MAP   the MMapper XML map (default: map.conf's, MUME_MAP)
+#   --map=MAP   the map seed folder (default: map.conf's, data/map)
 #   --out=DIR   bake into DIR instead of data/world: a trial. The found refreshes and the store push are left out (they belong to
 #               data/world)
 #   --no-verify leave out step 10 (the verify): only with --out, and only tools/preview_bake.sh asks for it; its --verify runs the checks later on the
