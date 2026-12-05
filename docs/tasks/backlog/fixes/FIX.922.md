@@ -207,4 +207,5 @@ Slice 5b (2026-12-05, same branch; Fable's A conditions 3 and 4 measured, B's ci
   Not built here: no world copy was allowed, and answering `none` alone lifts the unseated count over its ceiling.
   Waits on: FIX.933
 - Python: test_door_fit, test_side_city_stacked, test_city_ring, test_side_pieces, test_leaf_seat, test_fact_owners, test_code_stages 226 passed;
-  tools/facts.py check ok. Godot smokes: see the branch report.
+  tools/facts.py check ok. Godot (after tools/worktree_setup.sh, one at a time): way_sides, doorway_openings, doors, edge_kinds, scripts_compile,
+  architecture smokes pass (architecture first named the check's own ground write; it stands the window by WayObject.stand_on() now).

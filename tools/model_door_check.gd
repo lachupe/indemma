@@ -137,11 +137,12 @@ func from_room(room: String, face: Dictionary, row: Dictionary) -> Dictionary:
 	var view: MapRoomView = app.window.view_of(room)
 	if view == null or not is_instance_valid(view):
 		return {"drawn": false}
-	var local: Transform3D = WayObject.window_transform(face)
-	var ground: Callable = Placement.view_ground(view)
-	var height: float = float(ground.call(local.origin)) if ground.is_valid() else NAN
-	local.origin.y = height if is_finite(height) else 0.0
-	var at: Transform3D = view.global_transform * local
+	# The window stood on its room's ground as WayObject stands it (stand_on()): the game's one ground reading.
+	var stand := WayObject.new()
+	stand.transform = WayObject.window_transform(face)
+	stand.stand_on(Placement.view_ground(view))
+	var at: Transform3D = view.global_transform * stand.transform
+	stand.free()
 	var out: Vector3 = at.basis.z.normalized()
 	var across: Vector3 = at.basis.x.normalized()
 	var window: Dictionary = face.get("window", {}) if face.get("window") is Dictionary else {}
