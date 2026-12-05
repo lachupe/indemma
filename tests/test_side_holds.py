@@ -113,10 +113,10 @@ class Holds(unittest.TestCase):
 
     def test_the_storeys_are_the_games_record_never_worked_out_again(self):
         # found.json's bake.levels carry each realised room's storey (bake_answer.gd: MapLayout.storey_in_space(), lifted.subs): read as written
-        found = {"bake": {"levels": {"hall": {"space": "space:house", "offset": 0.0, "storey": 0},
-                                     "cellar": {"space": "space:house", "offset": -4.6, "storey": -1},
-                                     "loft": {"space": "space:house", "offset": 2.3, "storey": 1},
-                                     "top": {"space": "space:perch", "offset": 4.6, "storey": 0}}}}
+        found = {"bake": {"levels": {"hall": {"space": "space:house", "lift": 0.0, "storey": 0},
+                                     "cellar": {"space": "space:house", "lift": -4.6, "storey": -1},
+                                     "loft": {"space": "space:house", "lift": 2.3, "storey": 1},
+                                     "top": {"space": "space:perch", "lift": 4.6, "storey": 0}}}}
         st = smi.recorded_storeys(found)
         self.assertEqual(st, {"hall": ("space:house", 0), "cellar": ("space:house", -1), "loft": ("space:house", 1), "top": ("space:perch", 0)})
         self.assertFalse(smi.drawn_with(st, "hall", "cellar"))

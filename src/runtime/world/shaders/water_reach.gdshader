@@ -32,6 +32,8 @@ global uniform vec3 water_sky;
 // How much of a clear noon's sun is shining (MapLighting.apply_water_sky()): 0 at night and under rock, where the shallow beds show no
 // caustics.
 global uniform float water_sun;
+// The light's share on the water (CaveLight.light_share()): the foam is lit, never self-bright under rock (FIX.796 step 1).
+global uniform float water_light;
 // Graphics > Water (FEAT.376/377): 0 on Plain, where the foam, the caustics and the surf are not drawn (nor worked out); 1 otherwise.
 global uniform float water_detail;
 uniform vec3 shallow_color : source_color = vec3(0.29, 0.28, 0.21);
@@ -169,7 +171,7 @@ void fragment() {
 	float thin = (1.0 - smoothstep(0.08, 0.45, depth)) * smoothstep(0.02, 0.12, through);
 	float rocks = thin * smoothstep(0.3, 0.8, moving) * smoothstep(0.58, 0.85, churn);
 	float foam_here = clamp(streaks * 0.12 + white * 0.45 + rocks * 0.5, 0.0, 0.6) * near_fade;
-	water = mix(water, srgb_in(foam_color) * (0.85 + 0.15 * churn), foam_here);
+	water = mix(water, srgb_in(foam_color) * (0.85 + 0.15 * churn) * water_light, foam_here);
 	// The sea's water: the sea's colour and its calm waves at the world position (one water with the world's sea across an open side).
 	vec2 sea_wave = sea_waves(p, TIME, SEA_CALM);
 	vec3 sea_here = mix(srgb_in(sea_color) * sea_wave.x, SEA_CAP, sea_wave.y);
@@ -206,7 +208,7 @@ void fragment() {
 		float shore = smoothstep(edge_noise - 0.1, edge_noise + 0.1, reach_in) * smoothstep(0.01, 0.04, through);
 		float shore_most = mix(mix(shore_foam_lake, shore_foam_river, smoothstep(0.1, 0.5, running)), shore_foam_sea, sea);
 		shore_foam = shore * shore_most * (1.0 - marsh) * (1.0 - open_sea * sea) * (1.0 - smoothstep(40.0, 120.0, far));
-		water = mix(water, mix(srgb_in(foam_color), SEA_CAP, sea) * (0.9 + 0.1 * drift.x), shore_foam);
+		water = mix(water, mix(srgb_in(foam_color), SEA_CAP, sea) * (0.9 + 0.1 * drift.x) * water_light, shore_foam);
 	}
 	alpha = mix(alpha, mix(clamp(1.0 - exp(-sea_clarity * through), 0.0, sea_opacity), 1.0, open_sea), sea);
 	// The sky at a glancing angle (Schlick, F0 0.02), held under 0.22 so the water keeps its own colour.

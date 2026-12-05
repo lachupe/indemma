@@ -84,8 +84,9 @@ from bake.arda import arda_classes, arda_dem, arda_pictures, heights_of, lift_of
 from bake.land_blend import blend, carve_coast, clear_footprint_classes, wander  # noqa: E402,F401
 from bake import arda_cache, arda_rivers, land_codecs, miniature_levels  # noqa: E402
 from bake import course_joins, gem_fronts, gem_nodes, manifest, story_cache, tile_keep, valleys, water_falls  # noqa: E402
+from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
-                         rect_of, spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
+                         spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
 from bake.verify import STATEMENT_SHORT, statement_faults, verify_fine  # noqa: E402,F401
 from bake import stage_clocks  # noqa: E402
 from bake.common import flow_order  # noqa: E402,F401
@@ -211,6 +212,25 @@ def room_land(surface, box, texels, width):
     return texels_of, land_at
 
 
+def pieces_on_support(folder):
+    """The pack check of FIX.792 (step 5, release step 10 and the Python gate's tests/test_pieces_on_support.py): nothing in DIR/side_pieces.bin
+    hangs, every piece of the world's storey 0 stands on the support surface (bake/support.py: the drawn land) or on a piece of its side that does
+    (tools/pieces_hang.py, the one rule read from the files alone). A rule, zero failures, no band: on 2026-12-02 45,000 pieces hung while every
+    land.log said "T1 failures: 0". A folder with no side pieces (a lean land stage) is noted, not failed. Returns verify_fine()'s record."""
+    if not os.path.exists(os.path.join(folder, "side_pieces.bin")):
+        line = "      pieces on support: no side_pieces.bin here (a land stage without the side pass): not checked"
+        print(line)
+        return {"check": "support", "ok": True, "count": None, "line": line}
+    from tools import pieces_hang
+    counted, left, c, air = pieces_hang.hanging(folder)
+    worst = left[np.argsort(-air[left])][:6] if len(left) else []
+    line = "pieces on support: %d of %d side pieces (world, storey 0, no canopy) hang on %d sides%s" % (
+        len(left), counted, len(set(c["edge"][left].tolist())),
+        (", e.g. " + ", ".join("edge %d at (%.0f, %.0f) %.2f over" % (c["edge"][i], c["x"][i], c["y"][i], air[i]) for i in worst)) if len(left) else "")
+    print(("ok:   " if not len(left) else "FAIL: ") + line)
+    return {"check": "support", "ok": not len(left), "count": int(len(left)), "line": line}
+
+
 def main(argv=None):
     """The bake's command line. Its scratch (the story passes' shifts, the planes stage's surface inputs) lives under
     store_paths.scratch() and is removed when the bake ends, finished or not (B7b, 2026-10-21)."""
@@ -247,7 +267,7 @@ def bake(argv, made):
                         "(bake/release.sh): both stages then plan the same ridges, and stage 2 reads stage 1's surface back (--surface-resume)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
-                        "the ledges shipped against those planned (with --ledges FILE: against that file too)")
+                        "the ledges shipped against those planned (with --ledges FILE: against that file too), and no side piece hanging off the support (pieces_on_support())")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
@@ -301,7 +321,8 @@ def bake(argv, made):
         print("bake %s: %s" % (args.status, result["reason"]))
         return 0 if result["fresh"] else 1
     if args.verify:
-        return 0 if all(row["ok"] for row in verify_fine(args.verify, args.ledges)) else 1
+        rows = verify_fine(args.verify, args.ledges) + [pieces_on_support(args.verify)]
+        return 0 if all(row["ok"] for row in rows) else 1
     if args.manifest_only:
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py

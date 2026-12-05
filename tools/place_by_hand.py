@@ -8,6 +8,7 @@ the map-wide pass of FIX.52. Nothing of it runs at load time: what it writes are
     tools/place_by_hand.py apply tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json] [--dry-run] [--force]
     tools/place_by_hand.py check tools/place_by_hand/grey_havens.json [--overlay=EMPTY.json]
     tools/place_by_hand.py check --drift [SPEC]      # every spec of tools/place_by_hand/ (or SPEC): where it and the layer disagree
+    tools/place_by_hand.py check --kinds             # hand spaces whose family and icon disagree, placement words no field carries (FIX.797 step 4)
     tools/place_by_hand.py move ROOM --to=X,Y[,Z] --evidence=WORDS --carry=ID,..|all --keep=ID,.. --drop=ID,.. [--dry-run]
                                                      # tools/hand_move.py: each tie to the room decided, or refused
 
@@ -973,6 +974,64 @@ def check(spec, overlay):
 
 
 SPECS = os.path.join(ROOT, "tools", "place_by_hand")
+# One kind for a place (FIX.797 step 4): the settlement families and the icons each agrees with, the file SpaceKind.of() reads.
+SPACE_KINDS = os.path.join(ROOT, "data", "vocab", "space_kinds.json")
+# The hand lines whose family and icon disagree that the user has yet to settle (a ratchet: rows only leave, the user's word).
+KIND_RATCHET = os.path.join(ROOT, "tests", "space_kind_ratchet.json")
+# Placement words a hand line's evidence may quote that no field of it carries: a corner, a side, a size, storeys, a people.
+PLACEMENT_WORDS = re.compile(r"\b(?:corner|north-?west|north-?east|south-?west|south-?east|bigger|smaller|storeys?|stories|"
+                             r"numenor(?:ean)?|elven)\b", re.I)
+# The fields that carry a placement (what PLACEMENT_WORDS would ask for).
+PLACEMENT_FIELDS = ("corner", "at", "turn", "scale", "fit", "storeys", "culture", "portals", "footprint", "frame", "size")
+
+
+def kind_disagreements(layer, kinds=None):
+    """The hand spaces of `layer` whose `family` names a settlement and whose `icon` is none it agrees with (SpaceKind.agrees()):
+    [(space id, family, icon)], sorted. The hand's icon is drawn (it wins); the line is the user's to settle."""
+    if kinds is None:
+        with open(SPACE_KINDS) as handle:
+            kinds = json.load(handle)
+    agrees = kinds.get("agrees", {})
+    found = []
+    for id, entry in sorted((layer.get("spaces") or {}).items()):
+        family, icon = str(entry.get("family", "")), str(entry.get("icon", ""))
+        if family in agrees and icon and icon not in agrees[family]:
+            found.append((id, family, icon))
+    return found
+
+
+def unfielded_placements(layer):
+    """The hand spaces and rooms of `layer` whose evidence quotes a placement word while the line carries no placement field:
+    [(section, id, word)] (a warning for now; the user's facts belong in fields, FIX.797 cause 6)."""
+    found = []
+    for section in ("spaces", "rooms"):
+        for id, entry in sorted((layer.get(section) or {}).items()):
+            if not isinstance(entry, dict):
+                continue
+            hit = PLACEMENT_WORDS.search(str(entry.get("evidence", "")))
+            if hit and not any(field in entry for field in PLACEMENT_FIELDS):
+                found.append((section, id, hit.group(0)))
+    return found
+
+
+def check_kinds(layer=None, ratchet=None):
+    """`check --kinds`: prints every family/icon disagreement and every unfielded placement word; the number of disagreements
+    not in the ratchet's known list (tests/space_kind_ratchet.json), which fail."""
+    layer = load_layer() if layer is None else layer
+    if ratchet is None:
+        with open(KIND_RATCHET) as handle:
+            ratchet = json.load(handle)
+    known = set(ratchet.get("known", []))
+    bad = 0
+    for id, family, icon in kind_disagreements(layer):
+        if id in known:
+            print("KNOWN %s: family %s, icon %s (the user decides; the icon is drawn)" % (id, family, icon))
+        else:
+            print("KIND DISAGREES %s: family %s, icon %s" % (id, family, icon))
+            bad += 1
+    for section, id, word in unfielded_placements(layer):
+        print("warning: %s %s: evidence says \"%s\", no field carries it" % (section, id, word))
+    return bad
 
 
 def differences(held, wrote, ignore=("was",)):
@@ -1113,6 +1172,8 @@ def main(arguments):
         sys.exit(__doc__)
     flags = [argument for argument in arguments[1:] if argument.startswith("--")]
     names = [argument for argument in arguments[1:] if not argument.startswith("--")]
+    if "--kinds" in flags and arguments[0] == "check":
+        sys.exit(1 if check_kinds() else 0)
     if "--drift" in flags and arguments[0] == "check":
         overlay = ""
         for argument in flags:

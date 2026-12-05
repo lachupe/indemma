@@ -366,33 +366,33 @@ def way_through(world, e, opening):
         return None
     rec = record(world, e)
     from bake import side_bodies as sb
-    rec.update({"doorway": doorless(e, rec["family"]), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
+    rec.update({"doorway": doorless(e), "door": bool(e.get("door")), "entrance": dict(opening["entrance"], width=WAY_GAP), "secret": bool(opening.get("secret")),
                 "model": sb.model_of(e["key"], world.get("models") or frozenset()),
                 "frame": opening.get("frame", "land"), "kind": e["kind"]})
     return rec
 
 
-def doorless(e, family):
+def doorless(e):
     """The doorway of a way through kit edge `e` as the edge bake gave it (KitFace.doorway()), but an open way with no door whose closure is "stone"
     (MapPresentation.boundary(): a wall with the way as its opening, between two built rooms, or a tunnel's way into a built one: FEAT.144 T11/T12)
-    is a doorway with no leaf in it, the kit's arch, not a bare gap; read from the edge's own closures and kind. A doorless way whose words stand a
-    doorway prop in it (`doorway_prop`, an archway: FEAT.144's) is a bare gap round that prop."""
+    is a doorway with no leaf in it, the side's arch, not a bare gap; read from the edge's own closures and kind. A doorless way whose words stand a
+    doorway prop in it (`doorway_prop`, an archway: FEAT.144's) is a bare gap round that prop. FIX.793 T2: a reader of KitFace.way_piece(): the
+    arch's file is the doorway's `arch` (the side's own kit's; a pack's only where a face's answer is one), never a file of the bake's choosing
+    (it read its kit table, empty when the plan is composed, and fell back to the dungeon kit's gate). The edge bake decides these arches
+    itself now (KitFace.doorway()); this stands for an edge file baked before it."""
     way = dict(e["doorway"])
     prop = e.get("doorway_prop") or {}
-    row = TABLE.get(way.get("kit") or "") or {}
-    own = (row.get("files") or {}).get("gate") if row.get("base") == family else None
-    if way.get("piece") == "gate_rock" and own:
-        way.update(file=WALLKITS + own)     # a tunnel's mouth into a cavern (KitFace.narrows()) in a kit with its own doorway: that is the kit's mouth, not the plain cave arch
-        return way
+    arch = way.get("arch") or ""
+    own = arch if arch.startswith(WALLKITS) else ""
     if not e.get("door") and not way.get("piece") and e.get("kind") in WAY_KINDS and own:
-        way.update(piece="gate", file=WALLKITS + own)       # S4b B11b: a way through the kit's wall, a road, water or plain, with no leaf: the KIT's doorway (its arch), never a bare gap
+        way.update(piece="gate", file=own)       # S4b B11b: a way through the kit's wall, a road, water or plain, with no leaf: the KIT's doorway (its arch), never a bare gap
         return way
     if not e.get("door") and prop and not prop.get("dropped"):
         way.update(piece="", file="")       # an archway the way's words stand in the gap (its prop, FEAT.144): it is the doorway, no second arch round it (a kit with no doorway of its own)
         return way
-    if e.get("kind") == "open" and not e.get("door") and not way.get("piece") \
+    if e.get("kind") == "open" and not e.get("door") and not way.get("piece") and arch \
             and any((e.get(c) or {}).get("kind") == "stone" for c in ("closure_a", "closure_b")):
-        way.update(piece="gate", file="%s/gate" % PACKS[family])
+        way.update(piece="gate", file=arch)      # the side's arch (KitFace.way_piece()); none given: the gap stays
     return way
 
 
@@ -674,10 +674,10 @@ class NoKit(ValueError):
 def own_module(family, module, face, key, side):
     """FIX.793 S2b: the family's own module, only where it is the face's answer: natural rock's (the cave kit, the face's own family too where the
     side is laid worked); a kit's slot it has no piece of
-    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece"); or the dungeon kit where the face's place states
+    (the kit's own stand-in: WallKitRule.KITS, "every other slot falls back to the base piece": the KIT's base, a rock kit's the cave kit's); or the dungeon kit where the face's place states
     `walls` "dungeon" (OverlaySchema.SPACE_WALLS). A worked face with no kit, no look and no stated dungeon stops the bake: the old `PACKS[family]`
     default for it is gone."""
-    if family == "natural" or face.get("family") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001)
+    if family == "natural" or face.get("family") == "natural" or (TABLE.get(face.get("kit") or "") or {}).get("base") == "natural":      # a rock face of a side the edge lays worked (a house cut into a cave: 15000|15001); a face whose kit is cut in the rock (cut_rock, dwarven_cut, orcish: base natural) on a side laid worked: its kit's base piece, the cave kit's, never the dungeon kit (T2: Moria's 38085|42185)
         return "%s/%s" % (CAVE_PACK, module)
     if face.get("kit") or face.get("walls") == "dungeon":
         return "%s/%s" % (DUNGEON_PACK, module)
@@ -792,14 +792,15 @@ def chosen_face(rec):
 
 
 def door_mesh(rec, key):
-    """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway()), or, where it
-    is the family's own arch and a face's walls have a look, that look's doorway (RoomMaterials.dress_walls(): this room's look, else the other's).
-    "" under a way-in model too (FIX.381: the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
+    """The mesh name of the piece in the way through kit edge `rec`, "" for a bare gap or a secret: the doorway's file (KitFace.doorway(), its file
+    KitFace.way_piece()'s), and where that is a look's doorway, which face's look it is (RoomMaterials.dress_walls(): this room's look, else the
+    other's; w7a: the look itself is way_piece()'s answer, never this reader's choice over a pack's file). "" under a way-in model too (FIX.381:
+    the model is the frame and holds its leaf; side_bodies.model_of(), a frame's own models on `rec`)."""
     from bake import side_bodies as sb
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    if not way["file"].startswith(WALLKITS) and way.get("piece") == "gate":
+    if way["file"].startswith(LOOK) and way.get("piece") == "gate":
         k = chosen_face(rec)
         for face in (k, "b" if k == "a" else "a"):
             look = rec["faces"].get(face, {}).get("look", ["", 0, ""])[2]

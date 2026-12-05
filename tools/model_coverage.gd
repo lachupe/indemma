@@ -290,6 +290,9 @@ func build_index() -> void:
 						if not alias.is_empty() and not index.has(alias):
 							index[alias] = key
 
+## Which model was made for which mob (FEAT.507), as MobDatabase reads it.
+var made_for: MadeFor = MadeFor.load_default()
+
 ## What `name` is drawn with, as RoomOccupants.appearance_for() decides for an NPC: a hand's choice
 ## in mobs.json, then a notable, then the catalogue. `line` is its room line, which a notable may
 ## be found by. Returns the appearance with `how` (hand, notable, name), `notable` and `class`.
@@ -297,6 +300,9 @@ func draw(name: String, line: String = "") -> Dictionary:
 	var identity: String = RoomChars.bare_name({"name": name})
 	var filed: String = str(index.get(MobDatabase.key_of(name), ""))
 	var choice: Variant = (mobs.get(filed, {}) as Dictionary).get("model") if not filed.is_empty() else null
+	# The model made for the mob first (MadeFor, FEAT.507), as MobDatabase.assignment() lays it.
+	if not filed.is_empty():
+		choice = made_for.bind(choice if choice is Dictionary else {}, made_for.model_of_mob([filed]), filed)
 	var appearance: Dictionary
 	var how: String = "name"
 	var notable: String = ""

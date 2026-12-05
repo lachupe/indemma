@@ -125,8 +125,8 @@ class Reserve(Scratch):
         rs.write(self.root, "props", "assets/props", ["kit/Rock.glb", "kit/Tree.glb"], {"kit/Tree.glb": "FEAT.242"})
         rows = {"assets/props/kit/Rock.glb": {"pack": "props", "status": "unreferenced"},
                 "assets/props/kit/Tree.glb": {"pack": "props", "status": "unreferenced"}}
-        _, notes = ac.release_problems(rows, self.root, [("props", "assets/props", None)], False)
-        self.assertTrue(any("1 released files" in n for n in notes), notes)
+        fails, _ = ac.release_problems(rows, self.root, [("props", "assets/props", None)], False)
+        self.assertEqual([f.split(":")[0] for f in fails], ["assets/props/kit/Rock.glb"])
 
 
 class Request(Scratch):

@@ -241,11 +241,26 @@ class CensusCheck(unittest.TestCase):
         self.assertEqual(len(fails), 1)
         self.assertIn("gone.glb", fails[0])
 
-    def test_an_unused_released_file_is_a_note_not_a_failure(self):
+    def test_an_unused_released_file_fails_unless_reserved(self):
+        # FEAT.507 (the user, 2026-12-04: "do not push the models into the release"): nothing unused ships unnoticed.
         rs.write(self.root, "p", "assets/p", ["a.glb", "old.glb"])
-        fails, notes = ac.release_problems(self.rows(a_glb="used", old_glb="unreferenced"), self.root, self.PACKS, False)
+        fails, _ = ac.release_problems(self.rows(a_glb="used", old_glb="unreferenced"), self.root, self.PACKS, False)
+        self.assertEqual(len(fails), 1)
+        self.assertIn("assets/p/old.glb", fails[0])
+        rs.write(self.root, "p", "assets/p", ["a.glb", "old.glb"], {"old.glb": "the warrens (FEAT.242)"})
+        fails, _ = ac.release_problems(self.rows(a_glb="used", old_glb="unreferenced"), self.root, self.PACKS, False)
         self.assertEqual(fails, [])
-        self.assertTrue(any("retire" in n for n in notes))
+
+    def test_a_leftover_no_store_version_holds_is_a_note(self):
+        # FEAT.507: the meshy-rustic *_Image_1.jpg a newer pack version dropped, still on one checkout's disk.
+        rs.write(self.root, "p", "assets/p", ["a.glb"])
+        rows = self.rows(a_glb="used", a_Image_1_jpg="used")
+        fails, notes = ac.release_problems(rows, self.root, self.PACKS, False, library={"assets/p/a.glb": ("p", 1)})
+        self.assertEqual(fails, [])
+        self.assertTrue(any("leftovers" in n for n in notes), notes)
+        fails, _ = ac.release_problems(rows, self.root, self.PACKS, False, library={"assets/p/a.glb": ("p", 1),
+                                                                                    "assets/p/a.Image.1.jpg": ("p", 1)})
+        self.assertEqual(len(fails), 1)
 
     def test_a_release_checkout_holding_an_unreleased_file_fails(self):
         rs.write(self.root, "p", "assets/p", ["a.glb"])

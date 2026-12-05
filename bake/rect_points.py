@@ -12,6 +12,8 @@ interpolated from (bilinear, a point's reach) is then the room's, and the land i
 A room of whole cells is unchanged: its edges lie half way between points, the shared line its bands meet on."""
 from __future__ import annotations
 
+import math
+
 from bake.grid import FINE, fine_points
 
 EPS = 1e-6
@@ -70,10 +72,39 @@ STEP = {"n": (0, 1), "e": (1, 0), "s": (0, -1), "w": (-1, 0)}
 BESIDE_DEPTH = 0.25          # cells: how far past a side the room across is looked for
 
 
-def rect_of(ctx, i):
-    """The room's rectangle (west, south, width, height in cells), or None."""
-    rect = (ctx.rooms.get(i) or {}).get("rect") if hasattr(ctx, "rooms") else None
-    return tuple(rect[:4]) if rect is not None and len(rect) >= 4 else None
+def rect_of(room, own=True):
+    """A room record's rectangle in cells, (west, south, width, height), the cell c spanning [c - 0.5, c + 0.5): its `rect`
+    (spaces.apply_rects(): the client draws it over more, less or other than its cell; a surface record's rect), else its own cell
+    (`x`, `y`: where Indemma stands it, spaces.apply_positions(), else MMapper's) when `own`, else None. The bake's one rectangle
+    accessor (FIX.800 step 8); with drawn_cell() the one answer to "where is this room drawn"."""
+    if not room:
+        return None
+    rect = room.get("rect")
+    if rect is not None and len(rect) >= 4:
+        return tuple(float(v) for v in rect[:4])
+    if own and "x" in room and "y" in room:
+        return (float(room["x"]) - 0.5, float(room["y"]) - 0.5, 1.0, 1.0)
+    return None
+
+
+def drawn_cell(room):
+    """Where a room is drawn, (east, north) in cells: its rectangle's middle (rect_of()), so a room the hand moved half a cell or
+    drew over two cells is read where it stands, not at the cell it was authored on (FIX.798 step 4: the heights' prior, the cell
+    index and every "who stands beside" read). A float pair; a room on its own cell gives that cell."""
+    w, s, ww, hh = rect_of(room)
+    return (w + ww / 2.0, s + hh / 2.0)
+
+
+def drawn_at(room):
+    """The cell a room is drawn on (FIX.798 step 4, drawn_cell(): its rectangle's middle, rounded half up): the key of the
+    solve's cell index and of its "who stands beside" reads, so a room the hand moved or drew over another cell is found where it stands."""
+    x, y = drawn_cell(room)
+    return (int(math.floor(x + 0.5)), int(math.floor(y + 0.5)))
+
+
+def ctx_rect(ctx, i):
+    """A context's room's own rectangle (rect_of() without the own cell: None where it has none)."""
+    return rect_of((ctx.rooms.get(i) or {}) if hasattr(ctx, "rooms") else None, own=False)
 
 
 def cells_of(ctx, known):
@@ -81,7 +112,7 @@ def cells_of(ctx, known):
     from bake.surface_outputs import rect_cells
     out = set()
     for i, (x, y) in known.items():
-        rect = rect_of(ctx, i)
+        rect = ctx_rect(ctx, i)
         if rect is None:
             out.add((int(round(x)), int(round(y))))
             continue
@@ -94,7 +125,7 @@ def beside(ctx, i, letter, point, rooms, skip=()):
     """The room of `rooms` across side `letter` of room `i` (the one whose rectangle reaches furthest into the strip BESIDE_DEPTH past
     that side), or None; for a room with no rectangle, the room at its rounded point's cell next door."""
     dx, dy = STEP[letter]
-    rect = rect_of(ctx, i)
+    rect = ctx_rect(ctx, i)
     if rect is None:
         x, y = point
         rect = (round(x) - 0.5, round(y) - 0.5, 1.0, 1.0)
@@ -105,7 +136,7 @@ def beside(ctx, i, letter, point, rooms, skip=()):
     for j in rooms:
         if j == i or j in skip:
             continue
-        other = rect_of(ctx, j)
+        other = ctx_rect(ctx, j)
         if other is None:
             continue
         ox = min(strip[0] + strip[2], other[0] + other[2]) - max(strip[0], other[0])
@@ -117,7 +148,7 @@ def beside(ctx, i, letter, point, rooms, skip=()):
 
 def inside(ctx, i, point, px, py):
     """A mask of the points (px, py: cells) inside room `i`'s rectangle (its rounded point's cell where it has none)."""
-    rect = rect_of(ctx, i)
+    rect = ctx_rect(ctx, i)
     if rect is None:
         x, y = point
         rect = (round(x) - 0.5, round(y) - 0.5, 1.0, 1.0)
@@ -127,7 +158,7 @@ def inside(ctx, i, point, px, py):
 
 def side_line(ctx, i, letter, point):
     """Where side `letter` of room `i` runs, in cells (x for east and west, y for north and south)."""
-    rect = rect_of(ctx, i)
+    rect = ctx_rect(ctx, i)
     if rect is None:
         x, y = point
         rect = (round(x) - 0.5, round(y) - 0.5, 1.0, 1.0)
@@ -137,8 +168,7 @@ def side_line(ctx, i, letter, point):
 
 def world_room_cells(rooms, left_out=()):
     """The cells {(x, y)} the world's rooms on the land stand over (world_bake.py's `rooms`, storey 0): every cell of each room's rectangle
-    (surface_outputs.rect_cells(), spaces.rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
-    from bake.spaces import rect_of
+    (surface_outputs.rect_cells(), rect_of()), not the cell its middle floors to: a room set off the grid stands over two."""
     from bake.surface_outputs import rect_cells
     out = set()
     for k, r in rooms.items():
