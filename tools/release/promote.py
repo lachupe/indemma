@@ -31,9 +31,13 @@ def git(*args, check=True):
 
 
 def role():
-    done = subprocess.run(["bash", "-c", "source tools/machine.sh >/dev/null 2>&1; echo \"$ROLE\""],
-                          capture_output=True, text=True)
-    return done.stdout.strip() or "worker"
+    """ROLE as tools/machine.sh resolves it (environment, else machine.conf, else worker). Sourcing machine.sh exports
+    only a few keys and never ROLE, so its --export lines are read (2026-12-05: promote refused on the integrator)."""
+    done = subprocess.run(["bash", "tools/machine.sh", "--export"], capture_output=True, text=True)
+    for line in done.stdout.splitlines():
+        if line.startswith("ROLE="):
+            return line.split("=", 1)[1].strip().strip("'\"") or "worker"
+    return "worker"
 
 
 def problems(sha, version, reds, allowed, release_head, is_ancestor, ff, tag_exists):
