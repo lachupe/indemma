@@ -263,6 +263,50 @@ class Cut(unittest.TestCase):
         self.assertEqual(p.way_spots[("1", "down")]["at"], p.way_spots[("2", "up")]["at"])
 
 
+class SeatKeepsInRoom(unittest.TestCase):
+    """FIX.942: a way stands inside its own room. The seat follows the hollow where it deepens, and the lean its support's normal; neither
+    carries the way past its room's line (98609's climb was seated 8.45 north of its middle, half a cell is 8.0)."""
+
+    def test_a_hollow_deepening_past_the_room_does_not_draw_the_way_out(self):
+        for dims in ((1.0, 1.0), (2.0, 1.0)):
+            p = cave("up", "climb", dims=dims, at=(0.0, 7.0))
+            r = p.rooms["1"]
+            edge = r.way_frame.in_plan((0.0, 8.0))[1]
+
+            def f(x, y, edge=edge):
+                return (edge + 6.0) - y
+
+            ways.seat_ups(f, p, 0)
+            at = p.way_spots[("1", "up")]["at"]
+            margin = min(SIZE["climb"]) / 2.0
+            self.assertLessEqual(abs(at[1]) * dims[1], 8.0 * dims[1] - margin + 1e-6, (dims, at))
+
+    def test_a_way_in_the_hollow_is_seated_as_before(self):
+        p = cave("up", "climb", at=(0.0, 0.0))
+        ways.seat_ups(lambda x, y: x * 0.0 - 5.0, p, 0)
+        self.assertEqual(tuple(p.way_spots[("1", "up")]["at"]), (0.0, 0.0))
+
+
+class HollowReachesArrows(unittest.TestCase):
+    """FIX.931 slice 5: the hollow reaches every shown way's arrow (ways.arrow_reach(), StoreyField.arrows): a way at the hollow's edge had
+    its arrow past it, in the rock (3160, 99388, 8595: the census's arrow_buried). A hidden way's arrow stays rock until its patch cuts it."""
+
+    def arrow_field(self, p):
+        from bake import way_records
+        x, y = way_records.arrow_spot(p.way_spots[("1", "up")], p.rooms["1"].way_frame)
+        return float(StoreyField(p, 0)(np.array([x]), np.array([y]))[0])
+
+    def test_an_arrow_past_the_hollows_edge_stands_in_the_hollow(self):
+        for at, off in (((0.0, 7.0), (0.0, 0.65)), ((6.5, 6.5), (1.2, 1.2))):
+            p = cave("up", "climb", at=at)
+            p.way_spots[("1", "up")]["arrow_off"] = list(off)
+            self.assertLess(self.arrow_field(p), 0.0, (at, off))
+
+    def test_a_hidden_ways_arrow_is_not_reached(self):
+        p = cave("up", "climb", hidden=True, at=(6.5, 6.5))
+        self.assertEqual(ways.arrow_reach(p, 0), [])
+
+
 class RoomFrame(unittest.TestCase):
     """FIX.905: a record's `at` is in its room's own frame, which the game draws stretched over the room's rectangle (RectIndex.size_basis()),
     the way's shape turned back about its spot to the room's scale (LocalSpaceRoot.unstretch_by()). The shell reads and writes it through
