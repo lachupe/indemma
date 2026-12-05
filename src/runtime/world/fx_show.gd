@@ -22,7 +22,7 @@ const SPRAY_HUES: Array[Color] = [Color(0.86, 0.5, 0.46), Color(0.6, 0.8, 0.56),
 const FALL_LANDS: float = 0.35
 const EARTH := Color(0.62, 0.52, 0.4)
 const DUST := Color(0.6, 0.55, 0.48)
-const GRIT := Color(0.3, 0.26, 0.22)
+const GRIT := Color(0.42, 0.37, 0.31)
 const DISPEL_WHITE := Color(1.0, 0.96, 0.86)
 const KILL_FLASH := Color(0.95, 0.95, 1.0)
 const FLIGHT: Dictionary[String, float] = {"fireball": 0.3, "darts": 0.22}
@@ -219,7 +219,7 @@ static func head_of(view: EntityView) -> Vector3:
 	return view.global_position + Vector3.UP * height_of(view) * 0.9
 
 static func forward_of(view: EntityView) -> Vector3:
-	var ahead: Vector3 = -view.global_transform.basis.z
+	var ahead: Vector3 = view.global_transform.basis.z
 	ahead.y = 0.0
 	return ahead.normalized() if ahead.length() > 0.01 else Vector3.FORWARD
 
@@ -518,7 +518,7 @@ func _darts(now: float) -> void:
 		var k: float = _k(now)
 		_ring(_aim(), 1.3, 0.15 + 0.85 * ease(k, 0.4), 0.7 * (1.0 - k))
 		if kill and now >= lands_at + 0.06:
-			_glow(_chest(), 1.3, 1.3 * pulse(now - lands_at - 0.06, 0.34), 0.3, 0.0, KILL_FLASH)
+			_glow(_chest(), 1.7, 1.5 * pulse(now - lands_at - 0.06, 0.4), 0.15, 0.0, KILL_FLASH)
 
 func _bolt(now: float) -> void:
 	if now >= lands_at:
@@ -648,23 +648,24 @@ func _harm(now: float) -> void:
 	var chest: Vector3 = _chest()
 	if now < lands_at:
 		var u: float = _ahead(now)
-		_ring(feet + Vector3.UP * 0.03, 1.6, 1.0 - 0.7 * u, 0.9 * u, true)
-		_glow(chest, 0.25 + 0.3 * u, 0.6 * u, 0.1, 0.4)
+		_ring(feet + Vector3.UP * 0.03, 1.6, 1.0 - 0.7 * u, 0.9 * u, true, colour.lightened(0.2))
+		_glow(chest, 0.3 + 0.4 * u, 0.9 * u, 0.1, 0.4, colour.lightened(0.3))
 		return
 	var since: float = now - lands_at
 	var k: float = _k(now)
 	var top: Vector3 = feet + Vector3.UP * (_tall() + 0.35)
 	var fade: float = 1.0 - smoothstep(0.45, 1.0, k)
-	_beam(beam_a, feet + Vector3.UP * 0.02, top, {"width": 0.17, "twist": 0.1, "turns": 1.6, "spin": -5.0,
-		"strength": 1.3 * fade, "reveal": clampf(since / 0.08, 0.0, 1.0), "ends": 0.12})
+	_beam(beam_a, feet + Vector3.UP * 0.02, top, {"width": 0.6, "flare": 0.7, "strength": 0.75 * fade,
+		"reveal": clampf(since / 0.08, 0.0, 1.0), "tail": 0.6 * smoothstep(0.3, 1.0, k), "ends": 0.25,
+		"colour": colour.lightened(0.2)})
 	_beam(beam_b, feet + Vector3.UP * 0.02, top, {"width": 0.07, "twist": 0.16, "turns": 2.2, "spin": 6.0,
 		"strength": 1.5 * fade, "reveal": clampf(since / 0.06, 0.0, 1.0), "ends": 0.1, "seed": 0.5,
 		"colour": colour.lightened(0.3)})
-	_burst(chest, since, 1.15, 1.5, 0.35)
-	_ring(feet + Vector3.UP * 0.03, 1.4, 0.3 + 0.7 * ease(k, 0.4), 0.8 * (1.0 - k), true)
-	_throw("smoke", puffs, chest, (16.0 if kill else 8.0) * size, {"life": 0.8 if kill else 0.5, "speed": Vector2(0.3, 0.8),
-		"gravity": Vector3(0.0, 1.6, 0.0), "radius": 0.22, "dot": 3.5, "colour": colour.darkened(0.55), "light": 0.0,
-		"alpha": 0.7})
+	_burst(chest, since, 1.3, 1.6, 0.4, colour.lightened(0.3))
+	_ring(feet + Vector3.UP * 0.03, 1.4, 0.3 + 0.7 * ease(k, 0.4), 0.8 * (1.0 - k), true, colour.lightened(0.2))
+	_throw("smoke", puffs, chest, (22.0 if kill else 12.0) * size, {"life": 0.9 if kill else 0.6, "speed": Vector2(0.3, 0.8),
+		"gravity": Vector3(0.0, 1.6, 0.0), "radius": 0.3, "dot": 5.0, "colour": colour.darkened(0.45), "light": 0.0,
+		"alpha": 0.8})
 	_throw("motes", sparks, feet + Vector3.UP * _tall() * 0.3, 18.0 * size, {"life": 0.5, "explosive": 0.3,
 		"speed": Vector2(0.4, 1.2), "gravity": Vector3(0.0, 3.0, 0.0), "radius": 0.25, "dot": 1.2})
 
@@ -703,8 +704,8 @@ func _spray(now: float) -> void:
 		var side: Vector3 = way.cross(Vector3.UP).normalized() if way.cross(Vector3.UP).length() > 0.01 else Vector3.RIGHT
 		var fade: float = 1.0 - clampf((now - lands_at) / 0.12, 0.0, 1.0)
 		for index: int in range(beams.size()):
-			var spread: float = (float(index) - 1.0) * 0.22 * size + sin(now * 9.0 + float(index) * 2.0) * 0.06 * size
-			_beam(beams[index], from, aim + side * spread + Vector3.UP * 0.08 * float(index % 2), {"width": 0.05, "flare": 3.0,
+			var spread: float = (float(index) - 1.0) * 0.36 * size + sin(now * 9.0 + float(index) * 2.0) * 0.06 * size
+			_beam(beams[index], from, aim + side * spread + Vector3.UP * 0.12 * float(index % 2), {"width": 0.07, "flare": 3.0,
 				"strength": 0.8 * fade, "ends": 0.2, "reveal": clampf((now - start) / 0.12, 0.0, 1.0),
 				"colour": SPRAY_HUES[index]})
 		if now < lands_at:
@@ -786,7 +787,8 @@ func _skybolt(now: float) -> void:
 	if since >= 0.12:
 		_throw("scorch", puffs, _chest() if kill else feet + Vector3.UP * 0.1, (16.0 if kill else 8.0) * size,
 			{"life": 0.9 if kill else 0.5, "speed": Vector2(0.2, 0.6), "gravity": Vector3(0.0, 1.2, 0.0),
-			"radius": 0.25 if kill else 0.18, "dot": 4.0, "colour": SCORCH, "light": 0.05, "alpha": 0.8})
+			"radius": 0.25 if kill else 0.18, "dot": 5.0 if kill else 4.0, "colour": SCORCH.lightened(0.35) if kill else SCORCH,
+			"light": 0.05, "alpha": 0.8})
 	if _alive(target):
 		_crackle(beam_c, target, now, 1.0 - k)
 
@@ -798,10 +800,14 @@ func _debris(now: float) -> void:
 		return
 	_throw("stones", grit, above, 14.0 * size, {"life": drop + 0.25, "explosive": 0.85, "direction": Vector3.DOWN,
 		"spread": 25.0, "speed": Vector2(0.0, 0.3), "gravity": Vector3(0.0, -9.8, 0.0), "damping": 0.0, "radius": 0.22,
-		"dot": 1.1, "colour": GRIT, "light": 0.05})
-	_throw("dust", puffs, above, 10.0 * size, {"life": 0.9, "explosive": 0.6, "direction": Vector3.DOWN,
-		"speed": Vector2(0.05, 0.25), "gravity": Vector3(0.0, -1.2, 0.0), "radius": 0.3, "dot": 4.0, "colour": DUST,
-		"light": 0.1, "alpha": 0.5})
+		"dot": 1.8, "colour": GRIT, "light": 0.05})
+	if now < lands_at:
+		_throw("dust", puffs, above, 10.0 * size, {"life": drop + 0.2, "explosive": 0.6, "direction": Vector3.DOWN,
+			"speed": Vector2(0.6, 1.2), "gravity": Vector3(0.0, -4.0, 0.0), "damping": 0.3, "radius": 0.3, "dot": 4.0,
+			"colour": DUST, "light": 0.1, "alpha": 0.5})
+	else:
+		_throw("settle", puffs, head, 12.0 * size, {"life": 0.6, "speed": Vector2(0.3, 0.8), "gravity": Vector3(0.0, -0.8, 0.0),
+			"radius": 0.25, "dot": 4.5, "colour": DUST, "light": 0.1, "alpha": 0.55})
 
 func _quake(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["quake"]), 0.0, 1.0)
@@ -831,7 +837,7 @@ func _aura(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["aura"]), 0.0, 1.0)
 	var bloom: float = smoothstep(0.0, 0.25, k) * (1.0 - smoothstep(0.4, 1.0, k))
 	_glow(chest_of(view), 1.5, 0.75 * bloom, 0.15, 0.1)
-	_ring(chest_of(view), 1.7, 0.2 + 0.8 * ease(k, 0.4), 0.5 * (1.0 - k))
+	_ring(chest_of(view), 1.3, 0.2 + 0.8 * ease(k, 0.4), 0.5 * (1.0 - k))
 	_throw("motes", sparks, chest_of(view), 12.0 * size, {"life": 0.8, "explosive": 0.2, "speed": Vector2(0.2, 0.5),
 		"gravity": Vector3(0.0, 1.0, 0.0), "radius": 0.35, "dot": 0.9})
 

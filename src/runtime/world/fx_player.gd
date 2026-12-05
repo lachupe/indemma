@@ -169,7 +169,7 @@ func play(cue: String, facts: Dictionary = {}) -> FxShow:
 	if point is Vector3:
 		show.point = point
 	elif caster != null:
-		show.point = FxShow.chest_of(caster) - caster.global_transform.basis.z.normalized() * 3.0
+		show.point = FxShow.chest_of(caster) + FxShow.forward_of(caster) * 3.0
 	elif target != null:
 		show.point = FxShow.chest_of(target)
 	else:

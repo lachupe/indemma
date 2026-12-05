@@ -24,7 +24,7 @@ const SHELL_ORDER: PackedStringArray = ["sanctuary", "armour", "shield"]
 const SHELLS: Dictionary[String, Dictionary] = {
 	"sanctuary": {"colour": Color(0.94, 0.95, 0.98), "strength": 0.6, "grow": 0.03},
 	"armour": {"colour": Color(0.6, 0.74, 0.95), "strength": 0.32, "grow": 0.022},
-	"shield": {"colour": Color(0.78, 0.84, 0.98), "strength": 0.2, "grow": 0.015},
+	"shield": {"colour": Color(0.78, 0.84, 0.98), "strength": 0.28, "grow": 0.015},
 }
 const SHELL_STEPS: int = 4
 const SHELL_IN: float = 0.6
