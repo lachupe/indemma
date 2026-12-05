@@ -582,7 +582,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if not came.has(target) and catalogue.mapped(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -605,7 +605,7 @@ func choose(here: String, heading: String, visits: Dictionary[String, int], stay
 	var exits: Dictionary = catalogue.exits_of(here)
 	for direction: String in DIRECTIONS:
 		var road: bool = ((exits.get(direction, {}) as Dictionary).get("flags", []) as Array).has("ROAD")
-		for target: String in catalogue.targets(here, direction):
+		for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 			if not catalogue.mapped(target) or MapPresentation.is_deathtrap(catalogue, target):
 				continue
 			if stay and catalogue.layout.frame_of(target) != frame:

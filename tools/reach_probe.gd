@@ -376,7 +376,7 @@ func building_ahead() -> bool:
 
 ## The room a step from `from` leads to: the map's exit, the room the game's own step takes; "" for none.
 func step_from(from: String, direction: String) -> String:
-	var targets: Array[String] = app.catalogue.targets(from, direction)
+	var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, from, direction)
 	for target: String in targets:
 		if not MapPresentation.is_deathtrap(app.catalogue, target):
 			return target
@@ -410,7 +410,7 @@ func route_legs(stops: PackedStringArray) -> Array:
 	for id: String in path:
 		var taken: String = ""
 		for direction: String in DIRECTIONS:
-			if id in app.catalogue.targets(at, direction):
+			if id in ExitRule.of_room(app.catalogue.rooms, at, direction):
 				taken = direction
 				break
 		if taken != way or legs.is_empty():
@@ -454,7 +454,7 @@ func way_to(from: String, to: String) -> Array[String]:
 		var here: String = queue[head]
 		head += 1
 		for direction: String in DIRECTIONS:
-			for target: String in catalogue.targets(here, direction):
+			for target: String in ExitRule.of_room(catalogue.rooms, here, direction):
 				if not came.has(target) and not MapPresentation.is_deathtrap(catalogue, target):
 					came[target] = here
 					queue.append(target)
@@ -553,7 +553,7 @@ func walk(name: String, start: String, legs: Array) -> void:
 			var from: String = app.body_view.body_room
 			for id: String in leg:
 				for direction: String in DIRECTIONS:
-					if id in app.catalogue.targets(from, direction):
+					if id in ExitRule.of_room(app.catalogue.rooms, from, direction):
 						app.navigator.move_sent(direction)
 						break
 				from = id
