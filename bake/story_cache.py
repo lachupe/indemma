@@ -48,7 +48,7 @@ NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cac
 # the stages a story pass runs (snapshots.ORDER up to fine_field)
 PASS_STAGES = ("read", "fit", "solve", "land", "fine_field")
 # entry modules of the caches a pass may hit (a hit replays what their code made): their import graphs join the recorded code
-IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")    # (a pass builds no mountains since FEAT.517 round 2: the floors only)
+IN_PASS_CACHES = ("bake.arda", "bake.arda_cache", "bake.native_cache")
 # the keys' machinery: run during a pass (the stamp's and the field's keys) but shapes no shift (PLAN slice C: not in any code key)
 KEY_MACHINERY = ("bake/manifest.py", "bake/verify.py", "bake/stale.py")
 # this module is the cache's code

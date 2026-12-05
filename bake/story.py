@@ -683,8 +683,6 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 
     over = lambda: [(a, b, limit) for a, b, limit in steps if abs(floor(b) - floor(a)) > limit + STEP_HOLD_TOLERANCE]
     brought = len(over())
-    # The passes visit only the items (the steps, then the full bounds, in that order) a room of which moved since the item was last
-    # looked at (R2-C): an item whose rooms stand as they did does nothing again, so the same bits come out as from full passes.
     items = [(0, a, b, limit) for a, b, limit in steps] + [(1, u, l, need) for u, l, need in full]
     at = collections.defaultdict(list)
     for k, (_, x, y, _) in enumerate(items):
@@ -702,7 +700,7 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
             was = (floor(x), floor(y))
             if kind == 0:
                 d = was[1] - was[0]
-                aim = limit - floor_quantum(was[0], was[1])     # within its limit as written (float16), not only in floats
+                aim = limit - floor_quantum(was[0], was[1])
                 if d > aim + STEP_HOLD_TOLERANCE / 2:
                     changed |= apart(y, x, d - aim)
                 elif d < -aim - STEP_HOLD_TOLERANCE / 2:

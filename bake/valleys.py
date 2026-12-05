@@ -193,9 +193,6 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
     keep = near_rooms((rows, width), box, room_cells, texels)
     texel = FINE * UNIT / texels
     reach = int(math.ceil(LIMIT / texel))
-    # gentle() over every river texel within LIMIT, taken the least of: the least of the water's level plus bank() over the offsets (`want`),
-    # then gentle()'s rule once (min and max are exact, so this is the bytes of gentle() offset by offset). Block by block with a halo of
-    # `reach` texels, and only blocks with a river texel within it: no texel reads farther (FEAT.517 R2 G; tests/test_valleys.py).
     level = np.pad(np.where(river & np.isfinite(land), land, np.inf), reach, constant_values=np.inf)
     offsets = [(dy, dx, math.hypot(dy, dx) * texel) for dy in range(-reach, reach + 1) for dx in range(-reach, reach + 1)]
     offsets = [(dy, dx, bank(dist)) for dy, dx, dist in offsets if 0 < dist <= LIMIT]
@@ -220,7 +217,6 @@ def carve_sides(surface, width, rows, water, room_cells, texels, box):
     return taken
 
 
-## carve_sides()'s blocks (texels a side): any size gives the same bytes; this one keeps numpy's arrays large and skips most of the map.
 SIDE_BLOCK = 128
 
 

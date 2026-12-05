@@ -29,22 +29,20 @@ import multiprocessing as mp
 import os
 import time
 
-# A worker's private memory peak in MB per step (smaps_rollup Private_*: what the worker wrote beyond the inherited state), measured on the
-# kept snapshots (R2-P.md, `piece runner:` lines of a run); a step not named takes DEFAULT_MB.
 STEP_MB = {
     "side_first": 400,
     "side_laid": 400,
     "frame_land": 300,
     "frame_storeys": 600,
     "people": 200,
-    "pmap": 1000,           # ctx.pmap / pmap_shared (the surface's whole-map passes, the water windows): their callers name N
+    "pmap": 1000,
 }
 DEFAULT_MB = 1000
-RESERVE_MB = 3000           # left free for the parent's own growth and the rest of the machine
+RESERVE_MB = 3000
 MIN_KEYS = 8
 ENV = "BAKE_PIECE_WORKERS"
 
-RUNS = []                   # [(step, keys, workers, seconds, peak MB)] of this process: the step's report line reads it
+RUNS = []
 
 
 def _mem_available_mb():
@@ -71,7 +69,7 @@ def workers_for(step, count=None):
     """N for `step` with `count` keys: jobs(), capped by the memory budget and by the keys (at least 1)."""
     n = jobs()
     if os.environ.get(ENV, "").isdigit():
-        return max(1, min(n, count if count is not None else n))   # a proof's N is taken as asked (the budget would make it vary)
+        return max(1, min(n, count if count is not None else n))
     free = _mem_available_mb()
     if free is not None:
         n = min(n, max(1, (free - RESERVE_MB) // STEP_MB.get(step, DEFAULT_MB)))
@@ -89,7 +87,7 @@ def _private_mb():
         return 0
 
 
-_JOB = None     # (fn, chunks): set in the parent just before the pool forks; the workers inherit it (nothing pickled)
+_JOB = None
 
 
 def _run_chunk(index):
@@ -166,12 +164,52 @@ def parts(step, calls, fn):
     return list(zip(split, map_ordered(fn, split, n, step, min_items=2)))
 
 
-def compute(step, keys, fn, workers=None):
-    """{key: fn(key)} for every key of `keys` (in their order), fn run in workers_for(step) forked workers. The caller (the parent) puts the
-    values in the store in key order."""
+class Pending:
+    """start()'s run: the values of fn over the keys as of the moment start() was called, taken with take()."""
+
+    def __init__(self, step, keys, fn, workers, isolate):
+        global _JOB
+        self.step, self.keys, self.t0 = step, list(keys), time.time()
+        self.values, self.pool, self.async_, self.workers = None, None, None, workers
+        if not self.keys or in_worker() or (not isolate and (workers <= 1 or len(self.keys) < MIN_KEYS)):
+            self.values = [fn(k) for k in self.keys]
+            self.workers = 1
+            return
+        chunks = chunks_of(self.keys, workers)
+        saved, _JOB = _JOB, (fn, chunks)
+        try:
+            self.pool = mp.get_context("fork").Pool(max(1, min(workers, len(chunks))))
+        finally:
+            _JOB = saved
+        self.async_ = self.pool.map_async(_run_chunk, range(len(chunks)), chunksize=1)
+
+    def take(self):
+        """{key: fn(key)} in the keys' order."""
+        peak = 0
+        if self.values is None:
+            try:
+                parts = self.async_.get()
+            finally:
+                self.pool.close()
+                self.pool.join()
+            self.values = [v for part, _ in parts for v in part]
+            peak = max((mb for _, mb in parts), default=0)
+        RUNS.append((self.step, len(self.keys), self.workers, time.time() - self.t0, peak))
+        return dict(zip(self.keys, self.values))
+
+
+def start(step, keys, fn, workers=None, isolate=False):
+    """compute() begun now and taken later (Pending.take()): the workers fork at once, so fn sees the state as it is at this call while the
+    parent goes on. `isolate`: fn leaves state behind in its process, so it always runs in a forked worker (unless this is a pool's worker)."""
     keys = list(keys)
     n = workers if workers is not None else workers_for(step, len(keys))
-    return dict(zip(keys, map_ordered(fn, keys, n, step)))
+    return Pending(step, keys, fn, n, isolate)
+
+
+def compute(step, keys, fn, workers=None, isolate=False):
+    """{key: fn(key)} for every key of `keys` (in their order), fn run in workers_for(step) forked workers. The caller (the parent) puts the
+    values in the store in key order."""
+    return start(step, keys, fn, workers, isolate).take()
 
 
 def report(step=None):

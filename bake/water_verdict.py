@@ -652,14 +652,14 @@ class SheetModel:
         self.big = np.bincount(self.group, minlength=self.count)[self.group] > 1
         self.parted = np.array(sorted(parted), np.int64)
         self.parted_set = parted
-        self.key_of = {int(r["id"]): r.get("key", str(r["id"])) for r in reaches}      # water.json `key`: a reach's name across bakes
+        self.key_of = {int(r["id"]): r.get("key", str(r["id"])) for r in reaches}
 
     def joined_with(self, lab, q):
         """Where the water at `q` runs into the water at `lab` (same reach, or one group and no fall between)."""
         out = (q > 0) & (q == lab)
         other = (q > 0) & (q != lab)
         other[other] = self.group[lab[other]] == self.group[q[other]]
-        if other.any():         # the pair parted by a fall is asked only where it can matter
+        if other.any():
             a, b = lab[other], q[other]
             out[other] = ~self.is_parted(np.minimum(a, b) * self.count + np.maximum(a, b))
         return out
@@ -910,18 +910,25 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     model = SheetModel(doc)
     lowered = 0
     tiles = SheetPieces(pieces, doc, model, origin) if pieces is not None else None
-    for y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) in _tiles(final.shape):
+    todo = []
+    for tile in _tiles(final.shape):
+        y0, x0, (a0, a1), (b0, b1), (ty, tx), _ = tile
         lab = final[a0:a1, b0:b1].astype(np.int64)
-        wet = lab > 0
-        if not wet.any():
+        if not (lab > 0).any():
             continue
-        own = (slice(oy, oy + ty), slice(ox, ox + tx))
-        land = h[y0:y0 + ty, x0:x0 + tx]
         if tiles is not None:
-            got = tiles.read(y0, x0, land, lab)
+            got = tiles.read(y0, x0, h[y0:y0 + ty, x0:x0 + tx], lab)
             if got is not None:
                 lowered += got
                 continue
+        todo.append(tile)
+
+    def bed(tile):
+        y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) = tile
+        lab = final[a0:a1, b0:b1].astype(np.int64)
+        wet = lab > 0
+        own = (slice(oy, oy + ty), slice(ox, ox + tx))
+        land = h[y0:y0 + ty, x0:x0 + tx].copy()
         if model.big[lab[wet]].any():
             sheet, level, wet, _free = sheet_window(lab, model)
             ramp = wet[own] & (sheet[own] < level[own] - 1e-3)
@@ -929,15 +936,20 @@ def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
             level = np.where(wet, model.level[lab], np.nan).astype(np.float32)
             sheet, ramp = level, np.zeros(wet[own].shape, bool)
         want = (sheet[own] - SHEET_BED).astype(np.float32)
-        # R8's rule for every wet point, whatever stage left the bed short (a streambed of rooms whose floor the sheet stands a hair over): the
-        # bed is let down to SHEET_BED under the sheet wherever it is short by more than a float16 step
         gap = land - want
         short = wet[own] & ~model.shallow[lab[own]] & (gap > np.maximum(step_of(want), step_of(land))) & (gap <= BED_HAIR)
         cut = (ramp & (land > want)) | short
-        lowered += int(cut.sum())
         land[cut] = f16_down(want[cut])
+        return land, int(cut.sum())
+    from bake import piece_runner
+    laid = piece_runner.compute("sheet_beds", todo, bed)
+    for tile in todo:
+        y0, x0, _, _, (ty, tx), _ = tile
+        land, cut = laid[tile]
+        h[y0:y0 + ty, x0:x0 + tx] = land
+        lowered += cut
         if tiles is not None:
-            tiles.put(y0, x0, land, int(cut.sum()))
+            tiles.put(y0, x0, land, cut)
     count = model.count
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 
@@ -959,7 +971,7 @@ class SheetPieces:
         self.KIND = pieces.kind("sheet") if hasattr(pieces, "kind") else self.KIND
         self.kept = pieces.kept(self.KIND)
         self.code = code_of("bake.water_verdict")
-        self.digest = None
+        self.digests = {}
 
     def _digest(self, y0, x0, land, lab):
         from bake.surface_pieces import Hasher
@@ -971,8 +983,8 @@ class SheetPieces:
     def read(self, y0, x0, land, lab):
         """The tile's points lowered when its piece holds (its land put in place), else None (solve it, then put())."""
         from bake.surface_pieces import unwrap
-        self.digest = self._digest(y0, x0, land, lab)
-        got = unwrap(self.kept.get("%d/%d" % (y0, x0)), self.digest)
+        digest = self.digests[(y0, x0)] = self._digest(y0, x0, land, lab)
+        got = unwrap(self.kept.get("%d/%d" % (y0, x0)), digest)
         if got is None:
             return None
         n = int(np.frombuffer(got, "<i8", 1, 0)[0])
@@ -982,7 +994,7 @@ class SheetPieces:
 
     def put(self, y0, x0, land, lowered):
         from bake.surface_pieces import wrap
-        self.pieces.put(self.KIND, "%d/%d" % (y0, x0), wrap(self.digest, np.array([lowered], "<i8").tobytes()
+        self.pieces.put(self.KIND, "%d/%d" % (y0, x0), wrap(self.digests.pop((y0, x0)), np.array([lowered], "<i8").tobytes()
                                                              + np.ascontiguousarray(land, "<f4").tobytes()))
 
 
@@ -1046,7 +1058,7 @@ def faults(folder, sheets=None):
     decks = deck_mask(plates, box, land.shape) | banks.open_side_mask(land.shape, box, plates, w.get("open_water") or [])
     # a door's threshold opens onto water on purpose (a cave mouth at sea level, a crack by a fall's pool): no bank fault, as a deck's footprint
     thresholds = banks.door_mask(land.shape, box, w.get("doors") or [], w["heights"]["rooms"]) if w.get("doors") else np.zeros(land.shape, bool)
-    sheet = sheet_grid(labels, w["doc"], sheets)            # (the rules R1, R2 read the sheet as shipped, as the bank rule makes it hold)
+    sheet = sheet_grid(labels, w["doc"], sheets)
     return {
         "R1": bank_faults(land, labels, w["levels"], exempt=decks | thresholds, sheet=sheet),
         "R2": shore_faults(land, labels, w["levels"], exempt=decks | thresholds, sheet=sheet),

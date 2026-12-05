@@ -173,13 +173,13 @@ def clamp_steps(height, steps, *, slack=0.0, passes=400, rising=False):
     Each sweep visits only the steps an end of which moved since the step was last looked at (R2-C): a step whose two heights are
     as they were when it was last looked at does nothing again, so the visited steps, in the same order, do exactly what the full
     sweep does (the same bits, the same sweeps made)."""
-    at = collections.defaultdict(list)          # node -> the indices of its steps, rising
+    at = collections.defaultdict(list)
     for k, step in enumerate(steps):
         at[step[0]].append(k)
         if step[1] != step[0]:
             at[step[1]].append(k)
     made, worst = 0, 0.0
-    current = list(range(len(steps)))           # sorted: a valid heap
+    current = list(range(len(steps)))
     for made in range(1, passes + 1):
         moved, worst = False, 0.0
         queued, later = set(current), set()

@@ -90,7 +90,7 @@ _BOUNDS = {}
 def model_size(path):
     """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
     if sk.READ is not None:
-        sk.READ.add(("size", path))      # side_keys.isolated(): the sizes a key read, cached or not
+        sk.READ.add(("size", path))
     if path in _BOUNDS:
         return _BOUNDS[path]
     import json
@@ -403,11 +403,11 @@ def under_mouth(e, laid, ends, west, north, knobs=()):
     for t in (0.25, 0.5, 0.75):
         x, y = x0 + (x1 - x0) * t, y0 + (y1 - y0) * t
         marks.append((int(math.floor((north + 0.5 - y / CELL_UNITS) * FINE)), int(math.floor((x / CELL_UNITS - west + 0.5) * FINE))))
-    first = owners.get(marks[0])        # the mouths whose footprint holds each mark: one holding all three is the answer of the scan over every mouth
+    first = owners.get(marks[0])
     return bool(first) and any(all(i in (owners.get(m) or ()) for m in marks[1:]) for i in first)
 
 
-_MOUTHS = {}        # id(laid), id(knobs) -> (laid, knobs, their faces, {fine point: the numbers of the mouths whose footprint holds it}): read-only inputs of one pass
+_MOUTHS = {}
 
 
 def _mouth_index(laid, knobs):

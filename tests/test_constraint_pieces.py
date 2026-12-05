@@ -246,7 +246,6 @@ class Pieces(unittest.TestCase):
 
 
     def test_a_step_that_does_not_own_them_reads_them_back_and_puts_nothing(self):
-        # (land_features, room_planes, paint_stage on a miss of the constraints' memo: constraint_pieces.Readback; the owner is the surface)
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "a.sqlite")
             a = Store(path)

@@ -416,8 +416,6 @@ step 9 "manifest again" "${command[@]}" --manifest-only
 # world-pending refuses a world without it). Step 9 wrote the manifest before verify: an older stamp is removed first.
 (( run && from <= 10 )) && rm -f "$world/verified.json"
 if (( verify )); then
-  # FEAT.517 (round 2, worker F): under the store each check's verdict is a piece, reused where every file it read is unchanged
-  # (bake/verify.py Verdicts); BAKE_VERIFY_WHOLE=1 runs every check (the nightly run's whole verify)
   verify_args=(); (( store_wrap )) && [[ "${BAKE_VERIFY_WHOLE:-0}" != 1 ]] && verify_args=(--verify-pieces)
   step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}" "${verify_args[@]}"
   if (( run && from <= 10 )); then python3 tools/store_check.py verified "$world" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi

@@ -109,7 +109,7 @@ from bake import landform_field, paint_stage; import land_compile  # noqa: E401,
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
 from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver, stale  # noqa: E402
-from bake import ctx as bake_ctx, sea_cliffs, solve_regions  # noqa: E402
+from bake import sea_cliffs, solve_regions  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
@@ -580,7 +580,7 @@ def solve_stage(ctx, region=None):
             shared["files"] = {os.path.basename(str(f)) + "#%d" % n: v for n, (f, v) in enumerate(shared["files"].items())}
             keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared)
             store = Store(store_path())
-        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, bake_ctx.machine_workers(), keys=keys, store=store)
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, keys=keys, store=store)
     clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
@@ -938,7 +938,7 @@ def land_stage(ctx):
                 for i, j in rect_texels(rect_of(room), box, texels):
                     owned.setdefault(j * width + i, name)
         changed_of = changed_by_area(changed, owned, [area["name"] for area in layer["surface"]], width, rows)
-        pieces = land_pieces.of(ctx.args)   # FEAT.517 R2 G: the relief areas' land read back where all it reads hashes the same
+        pieces = land_pieces.of(ctx.args)
         for number, area in enumerate(layer["surface"]):
             seeds = set(changed_of[area["name"]])
             for room_id in sorted(area["mask"], key=int):
@@ -1122,8 +1122,6 @@ def fine_field_stage(ctx):
     if not args.settle:
         log("  warning: no --settle FILE (bake/steps/bake_facts.gd): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
     land_extras = read_land_extras()
-    # a story pass reads the floors only (fine_stage.fine_stamp() "floors_only": no mountains, no grid, no surface, no coarse bodies, whose
-    # ridges are the surface's and whose files the real pass writes again), unless a room off storey 0 is in the solve: its floor is the grid's
     floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
     # borders design §3 (FEAT.67 P1.2): the coarse bodies over chains of closed sides, as ridges of the solve; masses.json and the edges' marks; P1.4: side_compose plans sides.json after the fine grid
     if floors_only:
@@ -1151,7 +1149,6 @@ def fine_field_stage(ctx):
                                                                           width, rows, float(heights.get("detail", 1.0)), args.settle, solve["flows"], solved)
     log("  the fine grid: %d rooms stamped, %d overlaps (%.0fs)" % (fine_report["rooms"], len(fine_overlaps), time.time() - started)); clock.lap("fine_stage (stamp, surface)")  # noqa: E702
     mark("fine_field")
-    # (floors_only: the rooms off storey 0, whose floors are the grid's, are in no shift: none is in the solve)
     finished = story_finish(dict(story, storeys={}) if floors_only else story, rooms, fine, fine_rooms, box, fine_extra["fixed"]) if story else None
     if not args.story_shifts_only and os.path.exists(os.path.join(args.out, "edges.json.gz")):     # P1.4, FIX.411: the side plan on heights.json's floors (a story pass reads none; kept by its inputs: bake/call_cache.py)
         log("  side compose: %s" % stage_clocks.timed(log, "fine_field_stage", "side_compose.extras", call_cache.side_plan, args.map, os.path.join(args.out, "edges.json.gz"), drawn_floors(side_rows := house_solve.without(story_rows(fine_rooms, story, finished, miniature_levels.off_storey_rows(spaces_source.get("realised") or {}, spaces_source.get("levels") or {}, lambda east, north: ground_at(fine, box, east, north), fine_rooms, under_water_of(rooms, in_spaces, spaces_source.get("realised") or {}))), solve["house_rooms"]), spaces_source.get("levels"), fine_extra["fixed"]), hand_layers.OVERLAYS, args.out, {k: v["landform"] for k, v in ((solve or {}).get("landform") or {}).items()}, off_land(side_rows), args.desolation_of).splitlines()[2])

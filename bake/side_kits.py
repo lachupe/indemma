@@ -101,7 +101,7 @@ LOOKS: list = []                # [palette, saturation, look, tint] as laid, in 
 TABLE: dict = {}                # the edge file's `kit_table` (use()): kit -> {base, files, variants, share, own}
 _BOUNDS: dict = {}
 _BOXES: dict = {}
-READ = None                     # a set while one key or storey is laid alone (side_keys.isolated()): ("box", file) of every box() asked, cached or not
+READ = None
 PROPS: dict = {}                # model file -> its depth across as a share of its own (city_ring.plan_ring()): drawn in its own colours (WallKitRule.OWN_COLOUR)
 PROPS.update({WALLKITS + file: depth for file, _, depth in bl.PIECES.values()})     # FEAT.322's merlon runs (run()): set at import, so a pool worker's storey and the encoder agree
 

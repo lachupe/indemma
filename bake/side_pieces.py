@@ -927,10 +927,10 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}     # beside a city: nothing at all (old builders stand down), never a building's kit wall or its way (S4b B11), nor a tree room's canopy (the city keeps only walls, gates and entrances: FEAT.67 S4c C4)
     gems = sc_city.gem_keys(world, edges) - own - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}       # a gem's closed lines: held by its spans (plots below)
-    touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()      # icon_keys() and held_keys() of one reading
-    plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})      # FEAT.271 plot: lines a model on the land takes by spans (bake/side_takers.py)
+    touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()
+    plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})
     takers, taken, plot_spans = world.get("takers") or [], {}, {}      # taken: {key: the spans its taker stands on} of a line laid as a course past them
-    city = own | interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
+    city = own | interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()      # unreached: decision 9's model sides laid from their words; held: a side another drawer shows (K2: a twin's pieces, a town wall); inside: a building model's kit walls, seen from inside only
     over = world.get("over") or sm.model_rooms(world, edges)      # the rooms a model stands over (the whole table's: table_rooms()): no wall or course of their own
     buildings = world.get("buildings") or sm.building_of(over, edges)      # each model room's building (the whole table's: side_small.table_buildings()): its kit walls' inside_only rooms
@@ -1375,7 +1375,7 @@ def open_gaps(c, ground, memo=None):
         return census.open_gaps(*args, c.geos, *rest)
     views = {k: census_view(c, k, g, ground, memo.land_sign) for k, g in c.geos.items()}
 
-    def measure(keys):      # None: a side open_gaps() does not measure (a way, a held side, a canopy)
+    def measure(keys):
         out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
         return {k: out.get(k) for k in keys}
     got = memo.by_view("side_census", views, compute_many=measure, common=memo.box_view(ground))
@@ -1472,7 +1472,7 @@ def verify(result, world, edges, doc, ground):
     checked = result["way_checks"] = {}
     land_bad = ways_land_bad(ground, result["ways"])
     codes = [(i * 100003 + j) for w in result["ways"].values() for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2)
-             for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2)]      # each way's 3 x 3 cells, in one search
+             for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2)]
     los, his = (np.searchsorted(sc_, np.array(codes, np.int64), side).tolist() for side in ("left", "right")) if codes else ([], [])
     for n_way, (key, w) in enumerate(result["ways"].items()):
         idx = []

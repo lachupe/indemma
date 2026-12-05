@@ -72,14 +72,32 @@ class Runner(unittest.TestCase):
         got = list(piece_runner.imap(lambda k: os.getpid(), [1, 2], 1, isolate=True))
         self.assertTrue(all(p != pid for p in got))
 
+    def test_start_sees_the_state_at_its_call(self):
+        state = {"n": 1}
+        for workers in (1, 4):
+            state["n"] = 1
+            pending = piece_runner.start("t", range(3), lambda k: k * state["n"], workers=workers, isolate=workers > 1)
+            state["n"] = 100
+            self.assertEqual(pending.take(), {0: 0, 1: 1, 2: 2})
+
+    def test_isolated_compute_leaves_the_parent_untouched(self):
+        pid, touched = os.getpid(), []
+
+        def fn(k):
+            touched.append(k)
+            return os.getpid()
+        got = piece_runner.compute("t", [1, 2, 3], fn, workers=2, isolate=True)
+        self.assertEqual(touched, [])
+        self.assertTrue(all(p != pid for p in got.values()))
+
     def test_workers_for_budget(self):
         with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
                 mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):
-            self.assertEqual(piece_runner.workers_for("x"), 2)                   # 2000 MB over DEFAULT_MB 1000
-            self.assertEqual(piece_runner.workers_for("people"), 10)             # 2000 MB over 200 MB
+            self.assertEqual(piece_runner.workers_for("x"), 2)
+            self.assertEqual(piece_runner.workers_for("people"), 10)
             self.assertEqual(piece_runner.workers_for("people", 3), 3)
         with mock.patch.dict(os.environ, {piece_runner.ENV: "12"}):
-            self.assertEqual(piece_runner.workers_for("x"), 12)                  # a proof's N as asked
+            self.assertEqual(piece_runner.workers_for("x"), 12)
 
     def test_parts_cover_the_calls(self):
         got = piece_runner.parts("people", set(range(50)), lambda part: {k: -k for k in part})

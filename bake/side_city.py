@@ -272,7 +272,7 @@ def gem_keys(world, edges):
     gems = world.get("gem_sides") or ()
     if not gems:
         return out
-    by_room, lines = {}, []          # the edges by their rooms, and each land side's line once (not once a gem: one pass over the edges)
+    by_room, lines = {}, []
     for e in edges:
         for k in ("a", "b"):
             if e.get(k):
@@ -286,7 +286,7 @@ def gem_keys(world, edges):
         out |= {e["key"] for r in members for e in by_room.get(r, ())}
         if not cells:
             continue
-        reach = GEM_MARGIN + CELL          # along_dist() finds nothing farther than this from the footprint's squares
+        reach = GEM_MARGIN + CELL
         x0, x1 = min(c[0] for c in cells) * CELL - reach, max(c[0] for c in cells) * CELL + reach
         y0, y1 = min(c[1] for c in cells) * CELL - reach, max(c[1] for c in cells) * CELL + reach
         for e, px, py, qx, qy in lines:

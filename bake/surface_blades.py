@@ -125,7 +125,7 @@ def held_points(C, workers):
             cy0, cx0 = ty * ctx.CORE, tx * ctx.CORE
             keep[cy0:cy0 + held.shape[0], cx0:cx0 + held.shape[1]] = held
     if left:
-        with piece_runner.pooled(workers, "surface_keep", isolate=True) as pool:     # the bake's one fork pool
+        with piece_runner.pooled(workers, "surface_keep", isolate=True) as pool:
             for cy0, cy1, cx0, cx1, held in pool.imap(_keep_job, left, chunksize=4):
                 keep[cy0:cy1, cx0:cx1] = held
     return keep

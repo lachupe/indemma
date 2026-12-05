@@ -67,8 +67,6 @@ class Reach:
         self.ups = ups
         self.head = _sha(code, C.detail, sorted(C.box.items()) if isinstance(C.box, dict) else C.box, C.rows, C.columns,
                          C.entrances is None)
-        # (a plate's and its cuts' stamps read the same rect at the same reach: each is hashed once a build. The land sources and the
-        # cells' index are made before the first stamp and never replaced in a build, so a hash by (rect, margin) stays true)
         self._ids, self._land = {}, {}
 
     # --- records --------------------------------------------------------------------------------------------------------------
@@ -138,8 +136,6 @@ class Reach:
             sources += [(self.mountain.up, None), (self.mountain.up, self.mountain.share)]
         for up, source in sources:
             c = up.coarse if source is None else source
-            # (grid._axis: y0 and y1 = y0 + 1 clamped never fall along the points, so the texels the points read run from y0 of the first
-            # point to y1 of the last: the bounds the slices' min and max gave, without a pass over them)
             ya, yb = int(min(up.y0[j0], up.y1[j0])), int(max(up.y0[j1 - 1], up.y1[j1 - 1]))
             xa, xb = int(min(up.x0[i0], up.x1[i0])), int(max(up.x0[i1 - 1], up.x1[i1 - 1]))
             block = np.ascontiguousarray(c[ya:yb + 1, xa:xb + 1])
@@ -178,8 +174,8 @@ class Reach:
         return _sha(self.head, "lip", _value(ln), [(k, self.plate(plates, k)) for k in near], self.land(rect, LIP_REACH))
 
 
-ENV = "MUME_CONSTRAINT_PIECES"      # the store the owner's pieces are in, for the bake's other processes (announce())
-OWNER = "surface"                   # the one step that puts them (surface_pieces.STEP: bake/store.py's guard, one owner a kind)
+ENV = "MUME_CONSTRAINT_PIECES"
+OWNER = "surface"
 
 
 def announce(keep):

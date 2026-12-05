@@ -638,7 +638,6 @@ def exit_verdict(items):
     return kept, dropped, verdict, verdict_rank
 
 
-## relief_land_kept()'s kind in a bake/land_pieces.py StepPieces (`<step>.area`)
 AREA_PIECE = "area"
 
 

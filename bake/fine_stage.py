@@ -201,8 +201,6 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     if hand_rows:
         settled["hand_floors"] = sum(1 for row in hand_rows if row.get("held"))
     if (solved or {}).get("floors_only"):
-        # a story pass (world_bake.py --story-shifts-only): its shifts are the stamped rooms' floors (`f`, which fine_field() stamps as they
-        # are) and the fixed ones less the solve's heights; the mountains and the grid change neither (FEAT.517 round 2, worker B)
         _log(clock.line("fine stamp (story pass: the floors only)"))
         return {"coarse": coarse, "specs": specs, "extra": extra, "settled": settled, "left_out_floor": left_out_floor, "fine": None,
                 "info": {spec["id"]: {"floor": float(np.float32(spec["f"]))} for spec in specs}, "overlaps": [], "mountain_report": None,
@@ -228,7 +226,6 @@ def fine_stamp(rooms, height, rooms_height, surface, water, in_spaces, realised,
     from bake.regions import form_of_room
     forms = [form_of_room(rooms[spec["id"]]) for spec in specs]
     clock.lap("walks_doors_forms")
-    # by block, each a piece of the bake store where the tiled steps keep theirs (bake/tile_keep.py: a release surface), else whole
     mountain, mountain_report = MountainField.build(box, coarse, water, [(spec["rect"], natural.get(spec["id"], rooms[spec["id"]]["terrain"]), spec["f"])
                                                                          for spec in specs], texels, say=log,
                                                     walks=[(centre_of[a], centre_of[b]) for a, b in walks] + fronts, kept=kept,
@@ -286,7 +283,6 @@ def fine_stage(rooms, height, rooms_height, surface, water, in_spaces, realised,
         "coarse", "specs", "extra", "settled", "left_out_floor", "fine", "info", "overlaps", "mountain_report"))
     deathtraps, waded = set(state["deathtraps"]), state["waded"]
     if fine is None:
-        # a story pass: the floors only (fine_stamp()), no grid, no surface
         return None, info, overlaps, {"rooms": len(specs), "mean_of_the_land_floor": left_out_floor, "overlaps": 0, **settled}, extra
     from bake import snapshots
     snapshots.probe("fine_field.stamped", fine, "the rooms stamped and the mountains' field, before the surface")

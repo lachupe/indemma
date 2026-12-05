@@ -434,8 +434,6 @@ def _sample(grid, box, per_cell, x, y):
     i0 = np.clip(np.floor(fi).astype(np.int64), 0, grid.shape[1] - 2)
     j0 = np.clip(np.floor(fj).astype(np.int64), 0, grid.shape[0] - 2)
     a, b = np.clip(fi - i0, 0, 1), np.clip(fj - j0, 0, 1)
-    # (the four corners taken, then widened: the same float64 values as widening the whole grid first, which cost 0.1 s a sample on the
-    # world's fine grid and ~75 s of the verify's horns)
     def g(j, i):
         return np.asarray(grid[j, i], np.float64)
     return ((1 - a) * (1 - b) * g(j0, i0) + a * (1 - b) * g(j0, i0 + 1) + (1 - a) * b * g(j0 + 1, i0) + a * b * g(j0 + 1, i0 + 1))

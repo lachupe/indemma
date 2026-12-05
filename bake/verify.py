@@ -94,21 +94,11 @@ class _World:
         return self.fine_flat().reshape((box["north"] - box["south"] + 1) * FINE, (box["east"] - box["west"] + 1) * FINE)
 
 
-# --- the verdicts as pieces (FEAT.517 round 2; the user: "Transformers shall be allowed to read inputs they need and write outputs they
-# deem as changed") ---------------------------------------------------------------------------------------------------------------------
-# A check's verdict (its records and what it printed) is a piece of the store, kind VERDICT, key the check's name, of the step `verify`.
-# Its stamp is what the check READ, recorded while it runs: every file it opened (sys.addaudithook "open"), every path it asked about
-# (os.stat: exists, isfile, getsize, a Path's exists), every folder it listed, each by its bytes (sha256), and the code (the import graph of
-# bake.verify, bake/manifest.py code_key()). A check whose recorded reads all have the bytes they had gets its verdict back, printed
-# and recorded as it was; any other runs. The same reads give the same verdict: a check is a function of what it reads. Reads of the bake
-# folder are named by their path in it (a copy of a folder reuses its verdicts); every other read (the hand's files, the count bands, what a
-# module reads when imported) goes into one set shared by all checks (OUTSIDE): one of them changed, every check runs (a module's import
-# reads are recorded only by the check that imported it first). Whole verify: verify_fine(pieces=None), the nightly run's.
 VERDICT = "verify_verdict"
 OUTSIDE = "~outside"
 STEP = "verify"
-SHEET_STEP = "verify.sheet"     # the water sheet's windows (water_verdict.WindowSheets) the held and water rules' checks share
-_REC = []                   # the recordings of the checks running now (one: they run one after another)
+SHEET_STEP = "verify.sheet"
+_REC = []
 _IGNORED = (".py", ".pyc", ".pyi", ".so")
 _HOOKED = []
 
@@ -197,7 +187,7 @@ class Verdicts:
         self.code = manifest.code_key("bake.verify")
         self.quiet = quiet
         self.folder = None
-        self.named = {}                     # absolute path -> "arg:<name>" (an argument's file, by its role, not its scratch path)
+        self.named = {}
         self.digests = {}
         self.reused, self.ran = [], []
         old = self.kept.get(OUTSIDE)
@@ -359,7 +349,6 @@ def _verify_fine(folder, ledges_file, pieces):
         with open(path, "rb") as handle:
             digest = hashlib.sha256(handle.read()).hexdigest()
         expect(digest == spec["sha256"], "sha256 %s... matches world.json" % digest[:12], "fine_sha")
-        # every output as manifest.json records it (the sums bake.json's `artifacts` held until BAKE.3 step 3), where the bake wrote one
         if os.path.exists(os.path.join(folder, "manifest.json")):
             with open(os.path.join(folder, "manifest.json")) as handle:
                 outputs = json.load(handle).get("outputs", {})
@@ -377,23 +366,17 @@ def _verify_fine(folder, ledges_file, pieces):
     def doors():
         world, heights_json, fine = w.world(), w.heights(), w.fine()
         if world.get("doors") is not None:
-            # the portals' doors (bake/doors.py): each threshold at its room's floor, the water's points apart (water.bin, where written)
             from bake.doors import faults
             runs = read_runs(folder)
             wet = None if runs is None else runs_mask(runs, fine.shape)
             door_list = world["doors"]["list"]
             from bake.mouth_land import SEATS, laid_mask
-            # a laid cave mouth's own door is the mouth's: its threshold is the pocket's, checked by mouth_faults() below (threshold clear, floor
-            # at the door's); its walls either side of the pocket stand in the door's threshold window (8320 S, 18518 N: the mouths laid after the doors)
             mouths, steps = set(), {}
             if os.path.exists(os.path.join(folder, SEATS)):
                 with open(os.path.join(folder, SEATS)) as handle:
                     seats = json.load(handle)
-                # the second doors of one house the bake levelled to its front room's floor step into it (ADR 0163: "Full size, level to 1855")
                 for row in (seats.get("buildings") or {}).values():
                     steps.update(row.get("steps") or {})
-                # (a laid building front's door stays in the check, and in the thresholds' contest: dropped, a neighbour's door takes the
-                # points the front's held, 116167 S beside 14379 N's levelled strip; its own laid land is `keep`'s)
                 mouths = set(seats.get("laid") or {}) - set(seats.get("buildings") or {})
             from bake.doors import game_floors
             decks = {}
@@ -412,16 +395,14 @@ def _verify_fine(folder, ledges_file, pieces):
         checked = 0
         surface = world.get("surface")
         if surface:
-            # The solved surface: the old flat cores are gone; a plate's floor reads exactly at its centre, the side files have their sizes.
             with open(os.path.join(folder, surface["document"])) as handle:
                 plates = json.load(handle)["plates"]
             box = world["box"]
             off = []
             for key, plate in plates.items():
-                if plate.get("kind") == "bridge" or key in skip:        # (built plates count: the plates are final, water track 4b)
+                if plate.get("kind") == "bridge" or key in skip:
                     continue
                 if "water" in plate or is_deck(plate):
-                    # a room of water: its floor is the water's level, the land under it the bed; a dock: its deck over it (water.json)
                     continue
                 fx = (plate["c"][0] - box["west"] + 0.5) * FINE - 0.5
                 fy = (box["north"] + 0.5 - plate["c"][1]) * FINE - 0.5
@@ -440,7 +421,6 @@ def _verify_fine(folder, ledges_file, pieces):
                 expect(len(raw) == want, "%s.bin %d bytes as %d x %d" % (name, len(raw), surface[name]["width"], surface[name]["height"]), "surface_sizes")
             faces = surface.get("faces")
             if faces:
-                # FEAT.91 package 6 (bake/face_kinds.py): the faces' kinds map at its size, and every cut had a kind
                 raw = inflate(os.path.join(folder, faces["file"]))
                 expect(len(raw) == faces["width"] * faces["height"] * 2, "faces.bin %d bytes as %d x %d RG8" % (len(raw), faces["width"], faces["height"]), "faces_size")
                 expect(faces.get("untagged_cuts") == 0, "every cut has a face kind (%s without)" % faces.get("untagged_cuts"), "face_kinds")
@@ -462,12 +442,11 @@ def _verify_fine(folder, ledges_file, pieces):
                     fits = spec_p["width"] == (east - west + 1) * per and spec_p["height"] == (north - south + 1) * per
                     expect(len(raw) == spec_p["width"] * spec_p["height"] * 4 and fits, "%s %d bytes as %d x %d RGBA8 over cells %s" % (
                         spec_p["file"], len(raw), spec_p["width"], spec_p["height"], paint["cells"]), "paint_size")
-                # the plates read 1 at their centres (the floor's material there is the room's own)
                 pts = read_raster(folder, paint["points"], np.uint8, 4)
                 low = []
                 for key, plate in plates.items():
                     if plate.get("kind") in ("bridge", "built"):
-                        continue                  # a deck, a miniature's footprint (built ground, not painted as a room's floor)
+                        continue
                     pi = int(round((plate["c"][0] - west + 0.5) * FINE - 0.5))
                     pj = int(round((north + 0.5 - plate["c"][1]) * FINE - 0.5))
                     if 0 <= pj < pts.shape[0] and 0 <= pi < pts.shape[1] and pts[pj, pi, 0] < 250:
@@ -478,7 +457,7 @@ def _verify_fine(folder, ledges_file, pieces):
             if key in skip:
                 continue
             if "core" not in room:
-                continue                      # a room off storey 0 (SPEC section 4) has a floor and a reason, no core
+                continue
             i0, i1, j0, j1 = room["core"]
             core = fine[j0:j1, i0:i1]
             checked += 1
@@ -519,8 +498,6 @@ def _verify_fine(folder, ledges_file, pieces):
     run("surface_floors", surface_floors)
     run("ledges_parity", ledges_parity)
     run("pits", lambda: verify_pits(folder, w.fine(), expect))
-    # the water's sheet by window, worked out once for held's two step sets and the water rules, and with the verdicts' store kept there
-    # by its water's hash (water_verdict.WindowSheets, FEAT.517 R2 G)
     from bake.land_pieces import StepPieces
     from bake.water_verdict import WindowSheets
     sheets = WindowSheets(StepPieces(SHEET_STEP, store=pieces.d.store) if pieces is not None else None)
@@ -542,7 +519,6 @@ def _verify_fine(folder, ledges_file, pieces):
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     if pieces is not None and sheets.counts["asked"]:
-        # the windows no check asked for go only when every check that asks ran (a reused check asked for none of its windows)
         sheets.done(say, prune=all(name in pieces.ran for name in ("held", "water_verdict")))
     return records
 

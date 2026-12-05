@@ -199,7 +199,7 @@ def touching(world, edges):
     if not cells:
         return {}
     rooms, out = world["rooms"], {}
-    grown = {(i + di, j + dj) for i, j in cells for di in (-1, 0, 1) for dj in (-1, 0, 1)}      # on_footprint() reads no cell farther from a point
+    grown = {(i + di, j + dj) for i, j in cells for di in (-1, 0, 1) for dj in (-1, 0, 1)}
     for e in edges:
         if e.get("kind") not in HELD_KINDS or e.get("dir_a") not in cb.SIDES or own_side(world, e) or course_gate(e):
             continue
@@ -210,7 +210,7 @@ def touching(world, edges):
             continue
         pts = line_points(*st)
         if not any((int(round(x / CELL)), int(round(y / CELL))) in grown for x, y in pts):
-            continue        # no footprint cell round any of its points: on_footprint() is 0 at every margin
+            continue
         if touches(cells, pts):
             out[e["key"]] = owner_of(cells, pts)
     return out

@@ -1177,7 +1177,7 @@ def _lay_all(mouths, plates, fine, box, wet, cores, corridors, cuts, rock, roof,
         if m.get("up") and shut:                    # a way up out of a river under a deck: the rock at the water
             rows.append(dict(row, skipped=UP_LOW))
             continue
-        band = taken_beyond(m, plate, plates, index) and not m.get("up")    # (its pocket is cut in its own room's bank, never a lip on the line)
+        band = taken_beyond(m, plate, plates, index) and not m.get("up")
         banked = m["value"] == BANK and not band
         win = window_of(plate, m["side"], box, BANK_IN / CELL if banked else WINDOW_IN)
         j0, j1, i0, i1 = win

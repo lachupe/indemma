@@ -22,7 +22,6 @@ import json
 import math
 import os
 import pickle
-import sys
 
 from bake.rect_points import drawn_cell
 
@@ -53,8 +52,6 @@ def window_body(rooms, body, block):
     """The rooms of `body` the window of `block` solves."""
     return {i for i in body if i in rooms and in_window(rooms[i], block)}
 
-
-_TASK = {}
 
 KIND = "solve_regions.window"
 STEP = "solve_regions"
@@ -103,22 +100,22 @@ def window_keys(blocks_, rooms, body, land, shared):
     return keys
 
 
-def _solve_block(block):
+def _solve_block(solve_one, ctx, block):
     """In a forked worker: the window's solve on a copy of what the stage reads and changes, its own output silenced."""
-    solve_one, ctx = _TASK["solve_one"], _TASK["ctx"]
     with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet):
         mine = copy.copy(ctx)
         for name in ("rooms", "spaces", "spaces_source", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
-        return block, solve_one(mine, block)
+        return solve_one(mine, block)
 
 
 class Regions:
-    """The windows' solves, started in forked workers before the stage changes anything (start()), collected with take(). With `keys`
-    ({block: inputs sha}) and `store` (bake/store.py Store), a window whose stored piece was made from the same inputs is read back and
-    not solved (the same bytes: its solve is a function of those inputs alone); the others are solved and put."""
+    """The windows' solves, started in forked workers of the bake's piece runner before the stage changes anything, collected with
+    take(). With `keys` ({block: inputs sha}) and `store` (bake/store.py Store), a window whose stored piece was made from the same inputs
+    is read back and not solved (the same bytes: its solve is a function of those inputs alone); the others are solved and put."""
 
-    def __init__(self, solve_one, ctx, rooms, body, workers, keys=None, store=None):
+    def __init__(self, solve_one, ctx, rooms, body, keys=None, store=None):
+        from bake import piece_runner
         self.blocks = blocks(rooms, body)
         self.keys, self.store, self.reused = keys, store, {}
         if keys is not None and store is not None:
@@ -129,24 +126,12 @@ class Regions:
                     if piece is not None and piece.get("inputs") == keys[block]:
                         self.reused[block] = piece["result"]
         self.solving = [b for b in self.blocks if b not in self.reused]
-        _TASK.update(solve_one=solve_one, ctx=ctx)
-        self.pool, self.pending = None, None
-        if self.solving:
-            import multiprocessing as mp
-            self.pool = mp.get_context("fork").Pool(max(1, min(workers, len(self.solving))))
-            self.pending = self.pool.map_async(_solve_block, self.solving, chunksize=1)
+        self.pending = piece_runner.start(STEP, self.solving, lambda block: _solve_block(solve_one, ctx, block), isolate=True)
 
     def take(self):
         """{block: the window's result}, in block order; the solved ones put in the store."""
         results = dict(self.reused)
-        try:
-            if self.pending is not None:
-                results.update(dict(self.pending.get()))
-        finally:
-            if self.pool is not None:
-                self.pool.close()
-                self.pool.join()
-            _TASK.clear()
+        results.update(self.pending.take())
         if self.keys is not None and self.store is not None and self.solving:
             with self.store.tx() as tx:
                 for block in self.solving:

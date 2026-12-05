@@ -52,7 +52,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
         else:
             calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
             why = "woken"
-        produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}     # a skipped step computes nothing
+        produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
         before = dict(tx.puts)
         old = set()
         for call in calls:

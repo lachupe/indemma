@@ -658,7 +658,7 @@ def lay_storeys(base, common, jobs, memo=None):
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
     shared = dict(common, base=base)
 
-    def compute(js):        # the bake's one pool (bake/piece_runner.py): `shared` and the jobs inherited by the fork, nothing pickled in
+    def compute(js):
         from bake import piece_runner
         return piece_runner.map_ordered(lambda job: storey_alone(shared, job), js, piece_runner.workers_for("frame_storeys", len(js)), "frame_storeys")
     if memo is None:

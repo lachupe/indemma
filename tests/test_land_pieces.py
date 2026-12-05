@@ -51,9 +51,9 @@ class CarveSidesByBlock(unittest.TestCase):
         rows, width, texels = 70, 90, 2
         land = (rng.random((rows, width)) * 12.0 + np.linspace(0, 8, width)[None, :]).astype(np.float64)
         blue = np.zeros((rows, width), np.uint8)
-        blue[30:33, :] = 200                    # a far river across
-        blue[:, 60] = 180                       # and one down
-        blue[5, 5] = 255                        # the sea is no river
+        blue[30:33, :] = 200
+        blue[:, 60] = 180
+        blue[5, 5] = 255
         box = {"west": 0, "north": rows // texels}
         rooms = [(10, rows // texels - 5)]
         keep = valleys.near_rooms((rows, width), box, rooms, texels)
@@ -108,7 +108,7 @@ class SheetBedsOnAStepsPieces(unittest.TestCase):
             self.assertEqual(back.tobytes(), plain.tobytes())
             self.assertEqual((n_cold, n_back), (n_plain, n_plain))
             edited = land.copy()
-            edited[18, 250:256] += 0.3              # a bed raised at the river's lower end
+            edited[18, 250:256] += 0.3
             inc, n_inc, _ = self.beds(os.path.join(folder, "a.sqlite"), edited, labels, doc)
             fresh, n_fresh, _ = self.beds(os.path.join(folder, "b.sqlite"), edited, labels, doc)
             self.assertEqual(inc.tobytes(), fresh.tobytes())
@@ -138,7 +138,7 @@ class WindowSheetsShared(unittest.TestCase):
 
     def test_is_parted_is_isin(self):
         labels, doc, _land = river()
-        doc["steps"][1]["named"], doc["steps"][1]["drop"] = True, 5.0       # a fall: one pair parted
+        doc["steps"][1]["named"], doc["steps"][1]["drop"] = True, 5.0
         model = V.SheetModel(doc)
         rng = np.random.default_rng(1)
         lab, q = rng.integers(0, model.count, (50, 50)), rng.integers(0, model.count, (50, 50))

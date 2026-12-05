@@ -41,7 +41,7 @@ class RenumberLooks(unittest.TestCase):
             return {"pieces": {"k1": [shared, P("kit:cavekit/wall:m", (1 << 8) | 2)], "k2": [P("boulder", 0x6b5a45)]}, "held": {"k3": [shared]}}
         walked, listed = result(), result()
         kits = sf.kit_pieces(listed)
-        self.assertEqual(len(kits), 2)                         # each kit piece once, the boulder not
+        self.assertEqual(len(kits), 2)
         sf.renumber_looks(walked, own)
         sf.renumber_looks(listed, own, kits)
         tints = lambda r: [p.tint for ps in r["pieces"].values() for p in ps]

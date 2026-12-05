@@ -515,7 +515,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     C.tile_held = {}                        # {(ty, tx): its core's held points}: surface_blades.held_points() takes them
     solved = 0
     capped = []
-    with piece_runner.pooled(workers, "surface_tiles", isolate=True) as pool:     # the bake's one fork pool
+    with piece_runner.pooled(workers, "surface_tiles", isolate=True) as pool:
         for ty, tx, win, h, ch, cv, st, held in pool.imap(tile_job, jobs, chunksize=1):
             digest = st.pop("digest", None)
             if C.kept_tiles is not None and digest is not None:

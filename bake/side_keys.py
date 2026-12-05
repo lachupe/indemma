@@ -256,7 +256,6 @@ def cells_near(index, box, pad):
     return out
 
 
-# ------------------------------------------------------------------------------------------------------------------------ laid alone
 class _Written(dict):
     """side_kits.PROPS while one key is laid alone: a copy that remembers the names written."""
 
@@ -335,7 +334,7 @@ class Memo:
                              "corridors": cells_near(c.index, box, PAD), "walls": cells_near(c.walls, box, PAD)}))
             wide = (box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN)
             self.deps[k] = ({"%d,%d" % t for t in land_tile_range(ground, *wide)}, {"%d,%d" % t for t in world_tile_range(*wide)})
-        self.land_sign = land_tiles(ground)       # {"bi,bj": its digest}: the land a later view by tiles names (census_view())
+        self.land_sign = land_tiles(ground)
         d = Dirty(VIEW, [], store=self.store, code=self.code)
         try:
             for kind, pieces in ((K_KEY, keys), (K_LAND, self.land_sign), (K_WORLD, wtiles), (K_GLOBAL, {"": glob})):
@@ -395,7 +394,6 @@ class Memo:
             dirty = self._dirty(d, keys)
             kept = d.all_bytes(K_FIRST)
             out = {}
-            # the dirty keys in the bake's one pool (bake/piece_runner.py): computed in forked workers, put here in key order
             fresh = piece_runner.compute(FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(sp, c, k))
             for k in keys:
                 data = kept.get(k) if k not in dirty else None
@@ -480,7 +478,7 @@ class Memo:
             if compute_many is not None:
                 fresh = compute_many(todo) if todo else {}
             else:
-                fresh = piece_runner.compute(step, todo, compute)      # the bake's one pool: forked workers, put here in key order
+                fresh = piece_runner.compute(step, todo, compute)
             out = {}
             for k in sorted(views):
                 if k in fresh:

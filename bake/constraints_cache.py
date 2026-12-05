@@ -46,7 +46,7 @@ def constraints(inputs, workers, say, caller, pieces=None):
     from bake import constraint_pieces, surface_bake
     folder = os.environ.get(ENV)
     if pieces is None and caller != constraint_pieces.OWNER:
-        reader = constraint_pieces.readback()           # (a miss of a step that does not own the objects reads the owner's pieces)
+        reader = constraint_pieces.readback()
         if reader is not None:
             try:
                 return constraints(inputs, workers, say, caller, reader)

@@ -475,16 +475,24 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     def solve(k):
         """Tile k's region solved on the world as it stands: ("solved", report, result, today) or ("failed", error, trace, None)."""
         try:
+            began = time.time()
             land = land_key(k)
             replayed = kept.replay(k, land)
             if replayed is not None:
                 return replayed
+            keyed = time.time()
             today = pf.load_today(pc.keep)
             C = ahead.take(k) if ahead is not None else False
-            if not C:
+            built = not C
+            if built:
                 C = build_window(pf, inputs, tiles[k][0])
+            windowed = time.time()
             rep, res = pf.run_region(pc, C, "T%03d" % k, inputs, descs, today)
+            saving = time.time()
             kept.save(k, ("solved", rep, res), land)
+            if isinstance(rep.get("timing"), dict):
+                rep["timing"].update({"keep": round(keyed - began + time.time() - saving, 2),
+                                      "window_built" if built else "window_ahead": round(windowed - keyed, 2)})
             return "solved", rep, res, today
         except Exception as e:                      # the tile keeps the land it had
             import traceback

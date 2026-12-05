@@ -615,24 +615,13 @@ def walked_clearance(box, r0, c0, rows, cols, rooms, walks, hm, kept=()):
     return d_stand, d_walk, d_room, fall
 
 
-# The field by block (FEAT.517, the bake's reshaping round 2, worker B). The texel stage (the valley floor, the peaks, the area, the share:
-# whole-box filters of the coarse land, one cheap pass) stays the box's; the mid grid's work reads only a bounded neighbourhood of each
-# point, so it is made per block of BLOCK points with a halo, and a block whose inputs hash the same as its piece in the bake store
-# (bake/store.py) is read back. A block's core is the same bytes as the whole window's there (tests/test_mountain_blocks.py):
-# - its window reaches PRE_REACH points past the core for everything before the pits' rule (no running sums: _blur_at());
-# - the pits' rule (unpit()) fills a hollow to its spill, which has no fixed reach: it runs on the core and PIT_HALOS[k] points round it
-#   twice, the window's cut edge once as outlets (a lower bound) and once as walls at the land's top (an upper bound); where the two agree
-#   on the core the fill there is the whole window's, else the next halo is tried, and past the last the whole window.
-RIDGE_MEAN = 0.3343   # the ridges' centre (decision 1, the user 2026-12-05): a constant, the release's 2026-12-05 mean rounded; it was the
-                      # mean of the ridged noise over all mountain land, so one room anywhere moved every mountain by a last bit
-BLOCK = 1024          # mid points a block's core is wide and deep (256 cells)
-PRE_REACH = 88        # mid points the field before the pits' rule reads round a point: the knolls' top blur 16, the erosion 56 (the flow's
-                      # 48 rounds, the split and the slope 1 each, the depth's blur 1, the talus 6 rounds), the lakes 12, the water's bank 2
+RIDGE_MEAN = 0.3343
+BLOCK = 1024
+PRE_REACH = 88
 PIT_HALOS = (64, 128, 256, 512)
-ITEM_MARGIN = 5.5     # cells round a room's rect, a walk's line or a kept rect within which it can move a point (walked_clearance()'s
-                      # reach 4.3, the falls 2.3, the banks 3): a block hashes and reads only the items this near its window
-STEP = "mountain"     # the step owning KIND in the bake store
-KIND = "mountain_block"   # key "r/c" (the block's row and column): its relief and share, its report's parts, the halo its pits took
+ITEM_MARGIN = 5.5
+STEP = "mountain"
+KIND = "mountain_block"
 _MAGIC = b"mountain-block-1\0"
 
 
@@ -642,14 +631,12 @@ def _texel_stage(box, coarse, water, rooms, texels, forms, report):
     wet = np.zeros_like(h) if water is None else np.asarray(water, np.float32)
     T = texels
     rows_t, cols_t = h.shape
-    # (a) the height over the valley floor: the lowest dry land within VALLEY_RADIUS, eased
     dry = np.where(wet > 0.5, np.float32(1e6), h)
     low = extreme_filter(dry, VALLEY_RADIUS * T, False)
     low = np.where(low > 1e5, h, low)
     low = np.minimum(_blur(low, VALLEY_RADIUS * T // 2, 2), h)
     above = np.maximum(h - low, 0.0)
     peak = np.maximum(_blur(extreme_filter(above, PEAK_RADIUS * T, True), PEAK_RADIUS * T // 2, 1), above)
-    # (b) the area: the rooms' terrains round each cell, normalised by how many rooms there are
     rows_c, cols_c = box["north"] - box["south"] + 1, box["east"] - box["west"] + 1
     val = np.zeros((rows_c, cols_c), np.float32)
     have = np.zeros((rows_c, cols_c), np.float32)
@@ -664,17 +651,13 @@ def _texel_stage(box, coarse, water, rooms, texels, forms, report):
                     have[a, b] = 1.0
     bv, bw = _blur(val * have, 3, 2), _blur(have, 3, 2)
     area_c = bv / np.maximum(bw, 1e-6) * smoothstep(0.02, 0.15, bw)
-    # ... and the land beside mountain rooms (round 2): a foot of mountain rooms among fields and woods is mountain country too, its
-    # knolls rocky (the mean of the rooms round it alone took a narrow band of mountain rooms for a lowland)
     near = _blur(extreme_filter(np.where(val >= 1.0, val, 0.0) * have, AREA_NEAR, True), 1, 2)
     area_c = np.maximum(area_c, AREA_NEAR_SHARE * near)
     area = _blur(np.repeat(np.repeat(area_c, T, 0), T, 1), max(T // 2, 1), 2)
-    # the regions' form knobs (FEAT.91 package 14), per texel; the defaults leave the field as it was
     knobs_t = None
     if forms:
         knobs_t = {k: _blur(np.repeat(np.repeat(v, T, 0), T, 1), max(T // 2, 1), 1) for k, v in form_cells(box, rooms, forms).items()}
         report["form_texels_changed"] = int(sum(int((np.abs(v - (0.0 if k == "terrace" else 1.0)) > 0.05).sum()) for k, v in knobs_t.items()))
-    # the share, broken by noise along its edges, none on the water
     x, z = _units(box, rows_t, cols_t, T)
     share_h = smoothstep(SHARE_ABOVE[0], SHARE_ABOVE[1], above)
     share_a = area * smoothstep(AREA_ABOVE[0], AREA_ABOVE[1], above)
@@ -733,30 +716,24 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     W = (slice(w0, w1), slice(v0, v1))
     hm, sm, am, pm, arm, wm = (M[k][W] for k in ("hm", "sm", "am", "pm", "arm", "wm"))
     knob = {k: v[W] for k, v in M["knob"].items()}
-    cs = (slice(k0 - w0, k1 - w0), slice(u0 - v0, u1 - v0))     # the core in the window
+    cs = (slice(k0 - w0, k1 - w0), slice(u0 - v0, u1 - v0))
     parts = {}
-    # the clearance: what is walked (the rooms' rects, the corridors along their exits), its line wandering
     t_clear = time.time()
     d_stand, d_walk, d_room, fall_w = walked_clearance(box, A + w0, C + v0, hm.shape[0], hm.shape[1], rooms, walks, hm, kept)
     wander = noise["wander"]
     walked = np.minimum(d_stand, d_walk)
     cm = np.where(walked <= 0.0, 0.0, smoothstep(WALK_CLEAR[0], WALK_CLEAR[1], walked + wander)).astype(np.float32)
     parts["clearance_seconds"] = time.time() - t_clear
-    # warped, so no crest runs straight
     R = noise["ridged"]
     amp = np.clip(RIDGE_AMP[0] + RIDGE_AMP[1] * am, RIDGE_AMP[0], RIDGE_AMP[2])
-    # the big ridges and the concave profile are the high land's (a low knoll among mountain rooms takes the crags below instead)
     high = smoothstep(0.4 * KNOLL_UNDER[0], KNOLL_UNDER[0], am)
     ridges = amp * (R - RIDGE_MEAN) * 2.0 * high * knob["ridge"]
-    # the crags: short ridged octaves, strongest on a knoll's top (the land over its own 2-cell mean)
     top = smoothstep(CRAG_TOP[0], CRAG_TOP[1], hm - _blur_at(hm, 2 * MID, 2))
     knoll = arm * (1.0 - smoothstep(KNOLL_UNDER[0], KNOLL_UNDER[1], am))
     broken = (CRAG_AMP + KNOLL_AMP * knoll) * (np.maximum(noise["crags"], -0.4) + KNOLL_LIFT * knoll) * (0.35 + 0.65 * top) * knob["knolls"]
     t = np.clip(am / np.maximum(pm, 1e-3), 0.0, 1.0)
     profile = np.maximum(pm * (t ** (1.0 + PROFILE_POWER * sm) - t), -PROFILE_MOST) * high
     shaped = hm + sm * (ridges + broken + profile)
-    # a region's terraces (Eregion's and the Ettenmoors' layered rock): the mountainside stepped over its valley floor, where
-    # the share is (never on the low land), its lines wandering with the crags
     if M["terraced"]:
         shaped = terrace(shaped, M["lm"][W], knob["terrace"] * sm, TERRACE_WANDER * noise["crags"])
         parts["terrace_points"] = int((knob["terrace"] * sm > 0.2)[cs].sum())
@@ -764,12 +741,9 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     eroded = erode(shaped.astype(np.float32), sm.astype(np.float32), 16.0 / MID, eroded_report, core=cs).astype(np.float32)
     parts["gully_points"], parts["gully_deepest"] = eroded_report["gully_points"], eroded_report["gully_deepest"]
     relief_w = (eroded - hm) * cm * knob["relief"]
-    # the skirt: inside a room's rect the relief only rises, and its lowering comes in over SKIRT off the rect, wandering
     skirt = np.where(d_room <= 0.0, 0.0, smoothstep(SKIRT[0], SKIRT[1], d_room + 0.5 * wander)).astype(np.float32)
     relief_w = np.where(relief_w < 0.0, relief_w * skirt, relief_w)
     parts["points_skirted"] = int(((eroded - hm) * cm < -1.0)[cs].sum() - (relief_w < -1.0)[cs].sum())
-    # the spires by the trails (round 4, FEAT.95): rock pinnacles in mountain country beside what is walked, after the erosion (the
-    # thermal pass would round them off), only ever rising, never on a room's rect nor over what is walked
     probe = (sm > 0.5) & (walked > SPIRE_PROBE[0]) & (walked < SPIRE_PROBE[1])
     parts["slopes_before"], parts["peaks_before"], parts["band_before"] = _band_parts(hm + relief_w, probe, 16.0 / MID, cs)
     near = cm * smoothstep(SPIRE_BAND[0], SPIRE_BAND[1], walked + 0.3 * wander) \
@@ -780,31 +754,21 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     relief_w = relief_w + spire
     parts["spire_points"] = int((spire[cs] > 2.0).sum())
     parts["spire_tallest"] = float(spire[cs].max()) if spire[cs].size else 0.0
-    # the cliffs: beside a mountain room over the land round it the land falls away as rock, off the corridors and the
-    # other rooms, never under the valley floor's share; depth by noise
     fall_w = fall_w * smoothstep(FALL_REACH[0], FALL_REACH[1], d_room + 0.5 * wander) \
         * smoothstep(WALK_CLEAR[0], WALK_CLEAR[1], d_walk + wander) * (1.0 - smoothstep(0.3, 0.7, wm))
     depth = noise["depth"]
     fall = np.minimum(depth, FALL_OF * am) * fall_w
-    # its face broken by the crags (FIX.264): strongest half way down, so no fall is a flat plane
     fall = np.maximum(fall + FALL_CRAG * noise["crags"] * 4.0 * fall_w * (1.0 - fall_w), 0.0)
     relief_w = relief_w - fall
     parts["fall_points"] = int((fall[cs] > 2.0).sum())
     parts["fall_deepest"] = float(fall[cs].max())
     cm = np.maximum(cm, smoothstep(0.0, 0.3, fall_w).astype(np.float32))
-    # no slot between rooms (the pits round): in a gap narrower than GAP_OPEN between rooms' rects the relief does not dig (its
-    # bottom would follow the gap's middle, a straight trench along the cell row); it digs where the land beyond the rects opens out
-    # (the water and its banks, WATER_BANK points round any water and the rooms of water's rects: never filled nor raised by the pits'
-    # rules, and a hollow beside a lake drains into it, under its level it is the lake's; the lowering there is the field's as before,
-    # so a shore keeps its wander and no lake shows its rooms' cells)
     from bake.common import WATERY
     lakes = lake_reach(box, A + w0, C + v0, hm + relief_w, [(rect, floor) for rect, terrain, floor in rooms if terrain in WATERY])
     bank = extreme_filter(((wm > 0.05) | lakes).astype(np.float32), WATER_BANK, True) > 0.5
     opened = np.where(bank, 1.0, gap_open(d_room, wander))
     parts["points_gap_shut"] = int(((relief_w < -1.0) & (opened < 0.5))[cs].sum())
     relief_w = np.where(relief_w < 0.0, relief_w * opened, relief_w).astype(np.float32)
-    # no pit the rooms did not ask for (2026-10-22, the user: "rooms are pressed in"): what the relief digs drains away (a gully, a
-    # fall toward open land) or is filled to its spill; a gap cell among mountain rooms, a corner where four meet, is no hollow
     t_pit = time.time()
     if pit is None:
         e0, e1, f0, f1 = w0, w1, v0, v1
@@ -814,7 +778,6 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
     hm_e, under_e, bank_e = hm[E], (hm + relief_w)[E], bank[E]
     low, _ = unpit(hm_e, under_e, bank_e)
     if pit is not None:
-        # the upper bound: the cut edges as walls at the land's top (no fill is over it), the lower one above (outlets at their land)
         walls = under_e.copy()
         cap = np.maximum(hm_e, under_e)
         if e0 > 0:
@@ -829,20 +792,15 @@ def _window(M, box, rooms, walks, kept, rivers, any_rivers, win, core, pit, nois
         z = (slice(max(k0 - 1, 0) - e0, min(k1 + 1, R_m) - e0), slice(max(u0 - 1, 0) - f0, min(u1 + 1, C_m) - f0))
         if not np.array_equal(low[z], upper[z]):
             return None
-    ce = (slice(k0 - e0, k1 - e0), slice(u0 - f0, u1 - f0))      # the core in E
+    ce = (slice(k0 - e0, k1 - e0), slice(u0 - f0, u1 - f0))
     parts["points_unpitted"] = int((low[ce] > under_e[ce] + 0.05).sum())
     relief_e = (low - hm_e).astype(np.float32)
     parts["unpit_seconds"] = time.time() - t_pit
-    # the rivers lie lowest (FIX.263, the user at 8187: "River would find the lowest point"): off every room's rect, the land
-    # beside a river's rooms stands at least bank_floor() over it, never in a trench under its water
     sm_e, d_room_e = sm[E], d_room[E]
     if any_rivers:
         least, owner = bank_floor(box, A + e0, C + f0, e1 - e0, f1 - f0, rivers, 16.0 / MID)
-        # in mountain country only (the share sm): a river in the lowland keeps its banks as the field lays them (a city
-        # beside a river that runs higher, 3130, had its side raised 10 units and lost its fence)
         inside = smoothstep(BANK_SHARE[0], BANK_SHARE[1], sm_e)
         lift = np.where(d_room_e > 0.0, np.maximum(least - (hm_e + relief_e), 0.0) * inside, 0.0).astype(np.float32)
-        # what it raises is broken rock like the rest (crags), never under the bank's least
         rough = BANK_CRAG * noise["crags"][E] * smoothstep(0.5, 6.0, lift)
         relief_e = np.maximum(relief_e + lift + rough,
                               np.where((lift > 0.0) & (inside > 0.99), least - hm_e, -np.inf)).astype(np.float32)
@@ -1087,10 +1045,11 @@ class MountainField:
                         read += 1
                     else:
                         todo.append((key, core))
-                # the noises (functions of the place alone) once for the whole window when the blocks to make would cover it anyway
                 area = sum((w[1] - w[0]) * (w[3] - w[2]) for w in (_grown(core, PIT_HALOS[0] + PRE_REACH, R_m, C_m) for _, core in todo))
                 whole_noise = noises(box, R_m, C_m, a * f, c * f) if area >= R_m * C_m else None
-                for key, core in todo:
+
+                def make(job):
+                    _, core = job
                     for halo in PIT_HALOS + (-1,):
                         win = whole if halo < 0 else _grown(core, halo + PRE_REACH, R_m, C_m)
                         W = (slice(win[0], win[1]), slice(win[2], win[3]))
@@ -1101,11 +1060,15 @@ class MountainField:
                                         None if halo < 0 else halo, noise)
                         if parts is not None:
                             break
+                    piece = _MAGIC + b"%d\0" % halo + wrap(_digest(code, box, M, win, core, halo, near), _pack(parts, halo)) if d is not None else None
+                    return parts, piece
+                from bake import piece_runner
+                made = piece_runner.compute(STEP, todo, make)
+                for key, core in todo:
+                    parts, piece = made[(key, core)]
                     placed.append((core, parts))
-                    if d is not None:
-                        piece = _MAGIC + b"%d\0" % halo + wrap(_digest(code, box, M, win, core, halo, near), _pack(parts, halo))
-                        if piece != kept_pieces.get(key):
-                            d.put(KIND, key, piece)
+                    if piece is not None and piece != kept_pieces.get(key):
+                        d.put(KIND, key, piece)
                 report["blocks"] = {"made": len(todo), "read_back": read}
             for (k0, k1, u0, u1), parts in placed:
                 relief[a * f + k0:a * f + k1, c * f + u0:c * f + u1] = parts["relief"]
