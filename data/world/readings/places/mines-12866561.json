@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "mines-12866561",
  "space": "space:mines",
- "bundle_hash": "cb240b392440",
+ "bundle_hash": "e2266bb59538",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An orkish iron mine of the Urughash running from a mountain pass down to an orc camp on the plain. From the pass a natural rock ladder drops into the Sullen Cave and an underground lake; behind a hidden rubble door a collapsed orkish tunnel turns into a long, level, torchlit mine with cart rails running south past a bonfire hall to a wooden door, a hand-delved supply cave and, up from it, the base of a wooden watchtower inside a canopied camp whose ladder climbs to a boarded lookout.",

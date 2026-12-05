@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "an-ancient-tomb-11903239",
  "space": "space:an-ancient-tomb",
- "bundle_hash": "8811ffb2285b",
+ "bundle_hash": "ac8a3f04fba6",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A beehive-shaped stone tomb on a small hill in the grass plains, entered by a hidden stone door leading down into its decorated chamber, panelled in travertine and fouled by bats. Under its floor a second hidden door, in the crypt's ceiling, opens down into a cold beehive crypt with a stone chest and a bear statue, where an unnatural cold bites the skin.",

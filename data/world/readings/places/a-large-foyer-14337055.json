@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "a-large-foyer-14337055",
  "space": "space:a-large-foyer-3",
- "bundle_hash": "f474bba46061",
+ "bundle_hash": "63e04dff2e43",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "An abandoned log meeting hall of Elves and Dwarves in Eregion: a hidden door from the forest opens into a foyer and a ruined feasting hall, behind which a kitchen is dug into the hill. Steep steps under a hidden trapdoor lead down to a stone-walled cellar, and from there a concealed stone-lined tunnel runs south to a passage with a secret vault behind a tapestry and a hidden slab up into a thick clump of trees by the Redhorn Way.",
