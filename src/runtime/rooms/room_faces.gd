@@ -168,7 +168,7 @@ static func lay_face(view: MapRoomView, surface: Node3D, side: int, plane: Vecto
 	node.name = "Rock"
 	SightLand.mark(node)
 	node.mesh = tool.commit()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	node.material_override = view.face_material(str(step.get("kind", "")) == "tree")
 	# Never faded with the wall it stands in: the face is ground, drawn only from the lower room's side,
 	# where whatever stands on the higher floor is over it anyway, and see-through it would show the

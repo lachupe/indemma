@@ -232,7 +232,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 			clump.rotation.y = rng.randf_range(0.0, TAU)
 			var out := Vector3(tip.x, 0.0, tip.z).normalized()
 			clump.position = tip + out * (layer * 1.2 - 0.3) + Vector3.UP * (layer * -0.9 + rng.randf_range(-0.2, 0.3))
-			clump.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(clump)
 			view.add_child(clump)
 	var placements: Array[Transform3D] = []
 	for i: int in range(10):
@@ -258,7 +258,7 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	var crown := MultiMeshInstance3D.new()
 	crown.name = "TreeCrown"
 	crown.multimesh = instances
-	crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(crown)
 	crown.set_meta("decorative", true)
 	crown.set_meta("overhead", true)
 	view.add_child(crown)

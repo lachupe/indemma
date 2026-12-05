@@ -490,7 +490,7 @@
    "sees": "every exit of the map is exactly one way record naming its far room: a mirrored pair one record, a bent exit (its far room's face across is not its mirror), a loop and an exit with several rooms their own one-face record (far, bent, loop, also), a VOID only for an exit to no room of the map (unmapped)",
    "stage": "4 edges",
    "owner": "src/shared/rooms/edge_ways.gd:_faces",
-   "record": "data/world/edges.json.gz#edges",
+   "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/transform_edges.py export from the piece store, ADR 0257)",
    "readers": [
     "src/shared/rooms/edge_table.gd",
     "src/shared/rooms/way_sides.gd",
@@ -1035,7 +1035,7 @@
    "sees": "a way through a side: its window, leaf and state",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/way_sides.gd:rows",
-   "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
+   "record": "data/world/edges.json.gz#sides (decided once in bake/steps/bake_edges.gd; written by bake/transform_edges.py export from the piece store, ADR 0257; carried unchanged into data/world/ways.json.gz#sides by bake/steps/bake_ways.gd:_sides for the game)",
    "readers": [
     "src/shared/map/way_records.gd:sides",
     "bake/way_records.py:sides",
@@ -2325,6 +2325,71 @@
    "drawn_check": "",
    "ticket": "FIX.809",
    "state": "open"
+  },
+  {
+   "id": "draw.reach",
+   "sees": "how far a drawn piece is drawn (its visibility range: by its size and the Graphics preset, from the body, following the zoom) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/prop_detail.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/hud/graphics_dialog.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(visibility_range_[a-z_]+|cast_shadow)\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.41"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/block_batch_smoke.gd"
+   ],
+   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes) and tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin)",
+   "ticket": "PERF.41",
+   "state": "settled"
+  },
+  {
+   "id": "sun.cascades",
+   "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:lay_cascades",
+   "record": "",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdirectional_shadow_mode\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/map_lighting.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.40"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_cascades() (a sun's shadow mode for each stored count)",
+   "ticket": "PERF.40",
+   "state": "settled"
   },
   {
    "id": "figure.spot",
@@ -4379,11 +4444,40 @@
    "state": "settled"
   },
   {
+   "id": "overlay.merged",
+   "sees": "every look, place and reading the overlay layers state for a room, as a load has them: the shipped layers merged field by field, their room keys translated to the map's ids",
+   "stage": "1-2 hand and found layer",
+   "owner": "src/shared/map/overlay_io.gd:merge_layer",
+   "record": "user://cache/products/overlay/<stamp key>-<binding tag>.bin (OverlayCompiled, a LoadProduct: the stamp never names the map, the header holds the binding of every key to the map's ids; a release: data/world/overlay.bin)",
+   "readers": [
+    "src/shared/map/overlay_compiled.gd",
+    "src/shared/core/load_product.gd",
+    "tools/overlay_compile.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\bMapOverlay\\.layer\\(",
+     "allow": [
+      "src/shared/map/overlay_io.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.51"
+    }
+   ],
+   "guards": [
+    "tests/overlay_compiled_smoke.gd"
+   ],
+   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp; a key bound otherwise breaks the binding; a file found wrong is removed)",
+   "ticket": "PERF.51",
+   "state": "settled"
+  },
+  {
    "id": "way.side_opening",
    "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/way_opening.gd:of",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of()",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of(); a way the city keeps with a leaf and no ring or doorway piece: the gap of the course the city lays there, bake/city_ring.py:own_ways() with course_cut() (FIX.933), read by cut_of()",
    "readers": [
     "bake/city_ring.py",
     "bake/side_city.py",

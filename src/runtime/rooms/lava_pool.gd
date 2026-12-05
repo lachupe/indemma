@@ -92,7 +92,7 @@ static func build(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	sheet.name = SHEET
 	sheet.mesh = surface.commit()
 	sheet.material_override = MaterialLibrary.shaded(LavaShader)
-	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(sheet)
 	# Its layer before it is in the tree (RenderLayers.UNDRAWN_LAYER says why).
 	if view.sky == RoomSky.UNDERGROUND:
 		sheet.layers = RenderLayers.ROCK_LAYER
