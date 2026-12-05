@@ -1095,9 +1095,6 @@ exit east
 exit west
   to 103154
   exitflag DOOR
-exit down
-  exitflag NO_MATCH
-  exitflag UNMAPPED
 description
 |What had once been a storage room of the temple is now used as a guardroom by a
 |band of orcs. A few torches flare in the brackets on the walls, and in the dim

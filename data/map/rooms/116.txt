@@ -1969,6 +1969,7 @@ exit west
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 description
 |Tangled brambles in all directions rising as high as an ordinary housetop - if
 |there were houses or any sign of civilisation here - obscure the vision and

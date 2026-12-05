@@ -4733,6 +4733,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 5175
 exit east
@@ -5578,6 +5579,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 5192
 exit east
@@ -5585,6 +5587,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5202
 description
@@ -5611,6 +5614,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 5201
 exit east
@@ -5619,6 +5623,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5207
 description
@@ -5652,6 +5657,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 5200
 exit east
@@ -5740,6 +5746,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 114462
 exit east
@@ -5748,11 +5755,13 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5151
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 description
 |Little can be seen or perceived here beyond the thorny net of brush which
 |enshrouds this spot. The open sky above seems distant, fragile; indeed some
@@ -5783,6 +5792,7 @@ exit north
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit south
   to 114468
 exit east
@@ -5791,6 +5801,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5210
 description
@@ -5854,6 +5865,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5212
 description
@@ -6191,6 +6203,7 @@ exit west
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 description
 |You find yourself amid a stand of thorny bushes which tear your clothes and skin
 |as you try to wade through it. It is at times so thick and dense that you wonder
@@ -8865,6 +8878,7 @@ exit south
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   to 99384
 exit west
@@ -8901,6 +8915,7 @@ exit south
   to 5156
   doorflag HIDDEN
   exitflag DOOR
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   to 5334
 exit west
@@ -8940,6 +8955,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5364
 description
@@ -8969,11 +8985,13 @@ exit south
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   to 5152
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5338
 description
@@ -9005,6 +9023,7 @@ exit south
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   to 5337
 exit west
@@ -9647,6 +9666,7 @@ exit south
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   to 5361
 exit west
@@ -9680,6 +9700,7 @@ exit south
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit east
   doorname brush
   to 114476
@@ -9687,6 +9708,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5360
 description
@@ -9719,6 +9741,7 @@ exit east
   doorflag DELAYED
   exitflag DOOR
   exitflag DAMAGE
+  door_kept FIX.927: the brush lets you in, not out; the door back is closed and hard to open (the user, 2026-12-05)
 exit west
   to 5366
 description

@@ -11131,9 +11131,6 @@ exit north
   exitflag DOOR
 exit up
   to 96013
-exit down
-  exitflag NO_MATCH
-  exitflag UNMAPPED
 description
 |Hidden in a crevice, this camp is carefully concealed within the side of the
 |slopes of the hill. Bushes and rocks ensure that the entrance to the small

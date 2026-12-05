@@ -3616,9 +3616,6 @@ exit north
 exit west
   to 120219
   exitflag DOOR
-exit down
-  exitflag NO_MATCH
-  exitflag UNMAPPED
 description
 |A thick stone wall stretches far both north and south, framing a metal gate set
 |within. The dirt-packed road transitions into stone slabs before the gate, just
