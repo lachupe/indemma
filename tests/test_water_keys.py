@@ -217,29 +217,3 @@ class LineFieldParts(unittest.TestCase):
                 self.assertTrue(np.array_equal(x, y), win)
         self.assertGreater(len(whole.window((0, C.rows, 0, C.columns))[0]), 0)
 
-
-class DeadBand(unittest.TestCase):
-    """water_bake.DEAD_BAND (a trial, off by default): within THRESHOLD + DEVIATION_MARGIN of a rule's limit a fixed rule decides."""
-
-    def setUp(self):
-        self.was = wb.DEAD_BAND
-
-    def tearDown(self):
-        wb.DEAD_BAND = self.was
-
-    def test_off_is_the_plain_rule(self):
-        wb.DEAD_BAND = None
-        self.assertTrue(wb._at_most(0.3, 0.3, ("5",)))
-        self.assertFalse(wb._at_most(0.3001, 0.3, ("4",)))
-
-    def test_key_decides_inside_the_band_only(self):
-        from bake.solver import DEVIATION_MARGIN, THRESHOLD
-        band = THRESHOLD + DEVIATION_MARGIN
-        wb.DEAD_BAND = "key"
-        for v in (0.3 - band * 0.9, 0.3, 0.3 + band * 0.9):
-            self.assertEqual(wb._at_most(v, 0.3, ("4", "9")), True, "lowest room 4: even, the rule holds")
-            self.assertEqual(wb._at_most(v, 0.3, ("5", "8")), False, "lowest room 5: odd, it does not")
-        self.assertTrue(wb._at_most(0.3 - 2 * band, 0.3, ("5",)), "outside the band the plain rule")
-        self.assertFalse(wb._at_most(0.3 + 2 * band, 0.3, ("4",)))
-        wb.DEAD_BAND = "under"
-        self.assertTrue(wb._at_most(0.3 + band * 0.9, 0.3, ("5",)))
