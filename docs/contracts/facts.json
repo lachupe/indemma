@@ -1046,7 +1046,7 @@
     {
      "pattern": "HOLE_(MARGIN|GROW)\\s*(:\\s*\\w+\\s*)?[:=]",
      "allow": [
-      "bake/ground/room_ground.gd"
+      "src/runtime/ground/room_ground.gd"
      ],
      "known": [],
      "removed_by": "FIX.795 steps 1-2 (one opening in the record; one plate margin RoomGround.HOLE_MARGIN, one cut margin WayShape.OPENING_MARGIN)"

@@ -213,3 +213,10 @@ static func cut_points(cuts: Array[float], from: float, to: float, epsilon: floa
 			points.append(at)
 	points.append(to)
 	return points
+
+static func toward_at(layout: MapLayout, room_id: String, side: int, at: float) -> Vector3:
+	var span: Vector2 = side_span(layout.rect_of(room_id), side)
+	var along: float = ((at - span.x) / maxf(span.y - span.x, ALONG_EPSILON) - 0.5) * Grid.SIZE
+	if is_zero_approx(along):
+		return Vector3.ZERO
+	return Vector3(0.0, 0.0, -along) if side % 2 == 0 else Vector3(along, 0.0, 0.0)

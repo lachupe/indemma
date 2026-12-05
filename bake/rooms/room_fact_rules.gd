@@ -87,6 +87,10 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"wall_look": MaterialRule.wall_look(patch.get("materials")),
 		"wall_tint": colour(MaterialRule.wall_tint(patch.get("materials"), "")),
 		"tint_by_culture": tint_by_culture(patch.get("materials")),
+		"aloft": RoomFacts.stands_aloft(catalogue, overlay, id),
+		"canopy": str(GroundCanopy.of(catalogue, overlay, id)),
+		"gnarled": GroundCanopy.gnarled(catalogue, id),
+		"one_tree": GroundCanopy.one_tree(catalogue, id),
 		"culture_tint": colour(MaterialRule.wall_tint({}, PlacePeople.read_culture(catalogue, id))),
 	}
 	facts.merge(sides)

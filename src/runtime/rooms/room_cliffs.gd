@@ -309,7 +309,7 @@ static func corner_ground(view: MapRoomView, point: Vector3, known: Dictionary) 
 		return RoomGroundFrame.ground_here(view, point)
 	var layout: MapLayout = view._catalogue.layout
 	var there: Array = layout.rooms_at(MapLayout.WORLD, view.cell() + Vector3i(east, -south, 0))
-	if there.size() != 1 or not RoomFacts.land_cell(layout, str(there[0])):
+	if there.size() != 1 or not layout.ground.land_cell(str(there[0])):
 		return RoomFaces.face_land(view, point)
 	var other: String = str(there[0])
 	if not known.has(other):

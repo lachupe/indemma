@@ -8,7 +8,7 @@ static func holds(plate: Dictionary, at: Vector2, radius: float = PlateRim.PROP_
 
 const MARSH_FROM: float = 0.5
 static func is_marsh(catalogue: MapCatalogue, id: String) -> bool:
-	if GroundEdges.marshiness(catalogue, id) >= MARSH_FROM:
+	if catalogue.layout.ground.marshiness(id) >= MARSH_FROM:
 		return true
 	var story: Variant = BakeFolder.heights_of() if BakeFolder.story_on() else null
 	return story is Dictionary and ((story as Dictionary).get("marsh_land", []) as Array).has(id)

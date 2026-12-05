@@ -184,8 +184,8 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 		if RoomExits.in_stairwell(room, point, 0.0): continue
 		positions.append(point)
 	var deep: bool = float(patch.get("canopy", 0.0)) > 0.0 and terrain in DEEP_TERRAINS and not room.has_meta("canopy")
-	var tier: StringName = GroundCanopy.NONE if deep or room.has_meta("canopy") else GroundCanopy.of(catalogue, overlay, room.id)
-	var wood: bool = deep or tier == GroundCanopy.CLOSED or tier == GroundCanopy.SHADED
+	var tier: StringName = Canopy.NONE if deep or room.has_meta("canopy") else BakedRooms.canopy(catalogue, room.id)
+	var wood: bool = deep or tier == Canopy.CLOSED or tier == Canopy.SHADED
 	if wood or terrain == "FOREST":
 		room.tree_mood = NatureKit.room_mood(catalogue, room.id)
 		room.tree_species = TreeSpecies.room_species(catalogue, room.id)
@@ -230,11 +230,11 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 		"UNDERWATER":
 			for i: int in range(mini(8, positions.size())):
 				plant(groups, "reed", positions[i], 0.3 * rng.randf_range(0.7, 1.3), rng.randf_range(0, TAU))
-	if tier == GroundCanopy.LONE: CanopyWood.dress(groups, room, rng, catalogue, tier)
+	if tier == Canopy.LONE: CanopyWood.dress(groups, room, rng, catalogue, tier)
 	SideDressing.dress(groups, room, catalogue)
 	if clean_top(str(catalogue.rooms.get(room.id, {}).get("name", ""))) or RoomGround.is_marsh(catalogue, room.id): drop_rocks(groups)
 	var dial: bool = DialRanks.on_dial(room, catalogue)
-	lay_groups(room, catalogue, groups, rng, deep or tier != GroundCanopy.NONE, ground_tint, "Terrain_", dial)
+	lay_groups(room, catalogue, groups, rng, deep or tier != Canopy.NONE, ground_tint, "Terrain_", dial)
 	if overlay != null and FeatureDressing.wanted():
 		var features: Dictionary[String, Array] = {}
 		if FeatureDressing.dress(features, room, catalogue, overlay) > 0 \
@@ -242,7 +242,7 @@ static func build_details(room: MapRoomView, catalogue: MapCatalogue, patch: Dic
 			var feature_rng := RandomNumberGenerator.new()
 			feature_rng.seed = (OverlayKeys.stable_key(catalogue, room.id) + ":features-v1").hash()
 			lay_groups(room, catalogue, features, feature_rng, false, ground_tint, FeatureDressing.BATCH_PREFIX)
-	if tier != GroundCanopy.NONE: CanopyWood.close(room, rng, catalogue, tier, groups)
+	if tier != Canopy.NONE: CanopyWood.close(room, rng, catalogue, tier, groups)
 	if deep:
 		close_canopy(room, rng, patch, catalogue, groups)
 		hang_webs(room, rng, groups, int(patch.get("cobwebs", 0)))

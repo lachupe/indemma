@@ -135,7 +135,7 @@ static func lay_face(view: MapRoomView, surface: Node3D, side: int, plane: Vecto
 static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, result: Array[Dictionary], open: bool) -> void:
 	var layout: MapLayout = catalogue.layout
 	view.side_facts.face_spans = []
-	var readable: bool = layout.frame_of(view.id) == MapLayout.WORLD and layout.has_land() and not open and RoomFacts.land_cell(layout, view.id)
+	var readable: bool = layout.frame_of(view.id) == MapLayout.WORLD and layout.has_land() and not open and layout.ground.land_cell(view.id)
 	var own_spans: Array = []
 	if readable:
 		own_spans = catalogue.layout.ground.land_spans(view.id).duplicate()
@@ -167,7 +167,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 			else catalogue.layout.ground.edge(other)
 		step["runs_on"] = face_runs_on(catalogue, view.id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
-		if readable and RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:
+		if readable and layout.ground.land_cell(other) and layout.frame_of(other) == MapLayout.WORLD:
 			step["spans"] = catalogue.layout.ground.floor_spans(other)
 
 static func cliff_facts(_view: MapRoomView, _catalogue: MapCatalogue) -> Array:
@@ -179,12 +179,12 @@ static func face_meets(_view: MapRoomView, _catalogue: MapCatalogue, _overlay: M
 static func face_runs_on(catalogue: MapCatalogue, id: String, side: int, other: String, ground: float) -> Vector2:
 	var layout: MapLayout = catalogue.layout
 	var found := Vector2.ZERO
-	if layout.frame_of(id) != MapLayout.WORLD or not RoomFacts.land_cell(layout, id):
+	if layout.frame_of(id) != MapLayout.WORLD or not layout.ground.land_cell(id):
 		return found
 	var ends := Vector2i(1, 3) if side % 2 == 0 else Vector2i(0, 2)
 	for end: int in range(2):
 		var beside: Array = layout.beside(id, ends[end])
-		if beside.size() != 1 or not RoomFacts.land_cell(layout, str(beside[0])):
+		if beside.size() != 1 or not layout.ground.land_cell(str(beside[0])):
 			continue
 		var next: Dictionary = MapElevation.across(catalogue, str(beside[0]), side)
 		var runs: bool = false

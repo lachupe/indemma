@@ -152,7 +152,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		frontage = 2 if BakedRooms.flag(catalogue, id, "many_buildings") else 1
 	if not bridge:
 		ground_across = catalogue.layout.ground.cell_grounds(id)
-	aloft = RoomFacts.stands_aloft(catalogue, overlay, id)
+	aloft = BakedRooms.flag(catalogue, id, "aloft")
 	if aloft:
 		set_meta("canopy", true)
 		set_meta("aloft", true)
@@ -911,7 +911,7 @@ var soil: Dictionary = {}
 
 
 static func toward_way(layout: MapLayout, room_id: String, side: int, targets: Array, partner: String = "") -> Vector3:
-	return RoomFacts.toward_at(layout, room_id, side, RoomFacts.way_along(layout, room_id, side, targets, partner))
+	return RoomSpots.toward_at(layout, room_id, side, RoomFacts.way_along(layout, room_id, side, targets, partner))
 
 static func side_pieces(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, present: bool,
 		facts: Dictionary = {}) -> Array[Dictionary]:

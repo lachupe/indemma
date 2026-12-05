@@ -144,7 +144,7 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var edge: EdgeWay = ways.record(id, Grid.SIDES[side])
 	if edge != null and edge.kind == EdgeWay.OPEN:
 		return "open"
-	if RoomFacts.canopy_of(catalogue, overlay, id) != RoomFacts.CANOPY_NONE:
+	if BakedRooms.flag(catalogue, id, "aloft"):
 		return "aloft"
 	var way: Dictionary = ways.closure(id, side)
 	var opening: bool = bool(way.get("opening", false)) or MapRoomView.listed_openings.has(id + ":" + str(side))

@@ -11,6 +11,7 @@ ROOT = manifest.PROJECT
 SHARED = {
     "src/shared/map/room_spots.gd": "maths: spots in a room's frame (keeper, counter, far spot, kept way rects) and the keeper's name words",
     "src/shared/map/road_offsets.gd": "format and maths: a road room's side snapshot and the offsets where its roads leave it, with what is found",
+    "src/shared/map/canopy.gd": "vocab: the canopy tiers of a wooded room and their gloom",
     "src/shared/map/foot_read.gd": "reader: a footprint's ground as the layout and its baked space_grounds records hold it",
     "src/shared/map/space_claims_read.gd": "reader: a laid-out space's members, fronts, footprints, nesting and keys as the layout holds them",
     "src/shared/map/wall_kits.gd": "format: the wall and cave kit catalogue (pieces, leaves, pillars, tints, files)",

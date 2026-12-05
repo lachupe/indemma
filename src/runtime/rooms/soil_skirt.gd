@@ -83,7 +83,7 @@ static func context(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOver
 	var id: String = view.id
 	var place: Transform3D = RectIndex.room_transform(layout, id, MapLayout.WORLD, Vector3i.ZERO) * RoomGroundFrame.ground_node(view).transform
 	var cell: Vector3i = layout.cell_of(id)
-	var by_cell: bool = RoomFacts.land_cell(layout, id)
+	var by_cell: bool = layout.ground.land_cell(id)
 	var spans: Array = view.ground_facts.land_spans if by_cell else [[], [], [], []]
 	var cliff: Array = RoomFaces.cliff_facts(view, catalogue) if by_cell and not view.miniature else [Vector4.ZERO, [[], [], [], []], Vector4.ZERO]
 	var closed: Array[bool] = [false, false, false, false]
@@ -390,7 +390,7 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 		relief = catalogue.layout.ground.relief(other)
 	var spans: Array = [[], [], [], []]
 	var land_any: bool = false
-	if RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:
+	if layout.ground.land_cell(other) and layout.frame_of(other) == MapLayout.WORLD:
 		spans = catalogue.layout.ground.land_spans(other)
 		for side: int in range(4):
 			land_any = land_any or not (spans[side] as Array).is_empty()

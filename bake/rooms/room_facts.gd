@@ -63,12 +63,6 @@ static func climbed_into_tree(catalogue: MapCatalogue, room_id: String) -> bool:
 	return WordLists.rx("room_facts.FOREST_GROUND_NAME").search(name) == null or WordLists.rx("room_facts.ALOFT_NAME").search(name) != null
 
 
-static func land_cell(layout: MapLayout, room_id: String) -> bool:
-	if not layout.rect_of(room_id).size.is_equal_approx(Vector2.ONE):
-		return false
-	var relief: float = ReliefScale.of(layout, room_id)
-	return is_equal_approx(MapLayout.room_scale(layout, room_id), 1.0 if relief >= ReliefScale.HIGHEST - ReliefMaths.NONE_EPSILON else relief)
-
 static func elsewhere_way(catalogue: MapCatalogue, neighbor: String, back: int, id: String, laid: MapLayout) -> bool:
 	var way: Dictionary = catalogue.exits_of(neighbor).get(Grid.SIDES[back], {})
 	if not MapPresentation.visible_exit(way) or id in way.get("outgoing", []):
@@ -120,13 +114,6 @@ static func way_along(layout: MapLayout, room_id: String, side: int, targets: Ar
 		return clampf(float(cell.y if side % 2 == 0 else cell.x), span.x, span.y)
 	return (span.x + span.y) * 0.5
 
-static func toward_at(layout: MapLayout, room_id: String, side: int, at: float) -> Vector3:
-	var span: Vector2 = RoomSpots.side_span(layout.rect_of(room_id), side)
-	var along: float = ((at - span.x) / maxf(span.y - span.x, RoomSpots.ALONG_EPSILON) - 0.5) * Grid.SIZE
-	if is_zero_approx(along):
-		return Vector3.ZERO
-	return Vector3(0.0, 0.0, -along) if side % 2 == 0 else Vector3(along, 0.0, 0.0)
-
 static func way_partner(catalogue: MapCatalogue, room_id: String, side: int, targets: Array, lists: Array = []) -> String:
 	var next: Array = lists[side] if lists.size() == 4 else catalogue.layout.beside(room_id, side)
 	for target: Variant in targets:
@@ -158,7 +145,7 @@ static func _side_facts_body(catalogue: MapCatalogue, room_id: String) -> Array[
 		var partner: String = way_partner(catalogue, room_id, side, targets, lists)
 		var along: float = way_along(layout, room_id, side, targets, partner, lists)
 		facts.append({"beside": lists[side], "lists": lists, "targets": targets, "partner": partner, "along": along,
-			"toward": toward_at(layout, room_id, side, along)})
+			"toward": RoomSpots.toward_at(layout, room_id, side, along)})
 	return facts
 
 

@@ -68,7 +68,7 @@ static func mark_tree_steps(view: MapRoomView, catalogue: MapCatalogue, overlay:
 			continue
 		var other: String = str(step.get("room", ""))
 		var ours: bool = other.is_empty() or float(step.get("ground", step.get("rise", 0.0))) < 0.0
-		step["aloft"] = view.aloft if ours else RoomFacts.stands_aloft(catalogue, overlay, other)
+		step["aloft"] = view.aloft if ours else BakedRooms.flag(catalogue, other, "aloft")
 
 static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var rng := RandomNumberGenerator.new()

@@ -936,6 +936,13 @@ func _floats(id: String, key: String) -> PackedFloat32Array:
 		return PackedFloat32Array(found)
 	return PackedFloat32Array()
 
+func land_cell(id: String) -> bool:
+	var map: MapLayout = layout()
+	if map == null or not map.rect_of(id).size.is_equal_approx(Vector2.ONE):
+		return false
+	var relief: float = relief_scale(id)
+	return is_equal_approx(MapLayout.room_scale(map, id), 1.0 if relief >= 1.0 - ReliefMaths.NONE_EPSILON else relief)
+
 func ground_colour(id: String) -> Color:
 	return _record(id).get("gc", Color(GroundKinds.COLOUR_NONE))
 

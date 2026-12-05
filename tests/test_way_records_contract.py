@@ -81,7 +81,7 @@ class OnePlacer(unittest.TestCase):
         """F6 (the one-writer audit, 2026-12-02): a way's opening has one cut margin (WayShape.OPENING_MARGIN) and its plate one keep-in
         margin (RoomGround.HOLE_MARGIN), each defined once; Python reads the record's shapes and copies no opening check or margin."""
         cut = re.compile(r"\b(HOLE_MARGIN|OPENING_MARGIN|HOLE_GROW|HOLE_REACH)\s*(:\s*float\s*)?=")
-        self.assertEqual(sorted(hits("src", ".gd", cut)), ["bake/ground/room_ground.gd:%d" % n for n in self.lines("bake/ground/room_ground.gd", cut)]
+        self.assertEqual(sorted(hits("src", ".gd", cut)), ["src/runtime/ground/room_ground.gd:%d" % n for n in self.lines("src/runtime/ground/room_ground.gd", cut)]
                          + ["src/shared/map/way_shape.gd:%d" % n for n in self.lines("src/shared/map/way_shape.gd", cut)])
         self.assertEqual(len(hits("src", ".gd", cut)), 2)
         python = re.compile(r"\bdef (opening_on|radius_toward|plate_from|nearest_opening|fit_on_plate)\b|\b(HOLE_MARGIN|HOLE_GROW|HOLE_REACH|OPENING_R)\s*=")

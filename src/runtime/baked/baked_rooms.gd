@@ -26,7 +26,8 @@ const PLAIN: Dictionary = {"look": {}, "masonry": "natural", "cave": false, "flo
 	"text": "", "biome_density": 0.0, "natural_ground": false, "encloses": false, "stops_eave": false, "mark_rooms": [],
 	"path_rooms": [], "course_kinds": [], "waded": false, "pool": FOUR_ZERO, "roads": {}, "sea_cliff": FOUR_FALSE, "sea_edge": FOUR_FALSE,
 	"stated": FOUR_FALSE, "climb": FOUR_FALSE, "inlaid": FOUR_FALSE, "maze": false, "watery": false, "shire": false,
-	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0]}
+	"wall_look": "", "wall_tint": [1.0, 1.0, 1.0, 1.0], "tint_by_culture": false, "culture_tint": [1.0, 1.0, 1.0, 1.0],
+	"aloft": false, "canopy": "", "gnarled": false, "one_tree": false}
 const NO_EXIT: Dictionary = {"visible": false, "secret": false, "seamless": false, "delayed": false, "label": "", "door_name": "",
 	"target": "", "tied": false, "manner": "", "climb_way": "", "into_noride": false, "far_end": "", "road": {}, "flag_words": [],
 	"targets": [], "one_way": {}, "back_unmapped": {}, "said": {}, "shifting": false, "way": {}, "derived_kind": "stairs"}
@@ -215,3 +216,9 @@ static func water_bank_shown(catalogue: MapCatalogue, water: String, water_open:
 static func tint(catalogue: MapCatalogue, id: String, key: String) -> Color:
 	var held: Array = value(catalogue, id, key) as Array
 	return Color(float(held[0]), float(held[1]), float(held[2]), float(held[3]))
+
+static func canopy(catalogue: MapCatalogue, id: String) -> StringName:
+	return StringName(word(catalogue, id, "canopy"))
+
+static func gloom(catalogue: MapCatalogue, id: String) -> float:
+	return Canopy.gloom_of(canopy(catalogue, id), catalogue.field(id, "light", "") == "DARK")
