@@ -71,7 +71,7 @@
     "pace": 1.07
    }
   },
-  "fp:0afedd48b7e0": {
+  "mm:4017": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"water quickly rushes down\"",
     "origin": "reading",
@@ -99,21 +99,21 @@
     "pace": 1.4
    }
   },
-  "fp:0eaf25f820e2": {
+  "mm:17668": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:31a090a5d819, fp:81bf37cb7fa6, fp:c8a8c8c9e0aa",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:120025, mm:120026, mm:120017",
     "origin": "reading",
     "pace": 0.31
    }
   },
-  "fp:0eb05c121687": {
+  "mm:120020": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:31a090a5d819, fp:81bf37cb7fa6, fp:c8a8c8c9e0aa",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:120025, mm:120026, mm:120017",
     "origin": "reading",
     "pace": 0.54
    }
   },
-  "fp:0f0a833a95ac": {
+  "mm:112313": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (implied) \"Warm currents seem to swish around\"",
     "origin": "reading",
@@ -206,7 +206,7 @@
     "side": ""
    }
   },
-  "fp:203341e62c54": {
+  "mm:98613": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:337140",
     "origin": "reading",
@@ -227,14 +227,14 @@
     "pace": 1.52
    }
   },
-  "fp:223b4f6cbcd7": {
+  "mm:119476": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (stated) \"chaotic and roaring frenzy\"",
     "origin": "reading",
     "pace": 1.84
    }
   },
-  "fp:23a3080fd02e": {
+  "mm:3280": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (implied) \"flows over a short fall\"",
@@ -265,9 +265,9 @@
     "pace": 0.6
    }
   },
-  "fp:2838ad8f0d4e": {
+  "mm:17669": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:31a090a5d819, fp:81bf37cb7fa6",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:120025, mm:120026",
     "origin": "reading",
     "pace": 0.33
    }
@@ -286,7 +286,7 @@
     "pace": 0.93
    }
   },
-  "fp:2bccc22095d8": {
+  "mm:116552": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:12535201, mume:2948324, mume:5779749",
     "origin": "reading",
@@ -321,7 +321,7 @@
     "pace": 0.15
    }
   },
-  "fp:31a090a5d819": {
+  "mm:120025": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"moving slowly up and down\"",
     "origin": "reading",
@@ -342,9 +342,9 @@
     "pace": 1.4
    }
   },
-  "fp:3276772fce88": {
+  "mm:117164": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:6428c039845e",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:117165",
     "origin": "reading",
     "pace": 0.72
    }
@@ -356,7 +356,7 @@
     "pace": 0.6
    }
   },
-  "fp:352ce1dd97f7": {
+  "mm:97471": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"The waterfall dominates the entire cave\"",
@@ -390,7 +390,7 @@
     "side": ""
    }
   },
-  "fp:38190124d9ab": {
+  "mm:1764": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"gurgles over a steep cliff\"",
@@ -414,9 +414,9 @@
     "pace": 0.84
    }
   },
-  "fp:3cc9fbd44808": {
+  "mm:18158": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:00f4a291a0e6, fp:d084d7600fe5, mume:5852447",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:18157, mm:18159, mume:5852447",
     "origin": "reading",
     "pace": 0.29
    }
@@ -435,7 +435,7 @@
     "pace": 0.6
    }
   },
-  "fp:3ea0b6b8057c": {
+  "mm:17691": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"cold water that flows swiftly\"",
     "origin": "reading",
@@ -456,7 +456,7 @@
     "pace": 0.6
    }
   },
-  "fp:3ff9b442be58": {
+  "mm:785": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"swiftly moving underground stream\"",
     "origin": "reading",
@@ -508,7 +508,7 @@
     "side": ""
    }
   },
-  "fp:48ff019652d0": {
+  "mm:116113": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (implied) \"makes swimming difficult\"",
     "origin": "reading",
@@ -672,7 +672,7 @@
     "pace": 0.93
    }
   },
-  "fp:6428c039845e": {
+  "mm:117165": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"no current in the cold water\"",
     "origin": "reading",
@@ -700,7 +700,7 @@
     "pace": 0.76
    }
   },
-  "fp:6965e9de1b8b": {
+  "mm:119477": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"strong current can be felt\"",
     "origin": "reading",
@@ -714,7 +714,7 @@
     "pace": 0.6
    }
   },
-  "fp:6add1eae0e59": {
+  "mm:96433": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"dripping water from the cavern\"",
     "origin": "reading",
@@ -763,7 +763,7 @@
     "pace": 0.51
    }
   },
-  "fp:75957f1e5217": {
+  "mm:116031": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"The cold water plunges around\"",
     "origin": "reading",
@@ -895,7 +895,7 @@
     "pace": 1.4
    }
   },
-  "fp:81bf37cb7fa6": {
+  "mm:120026": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"tiny ripples are sent across the lake\"",
     "origin": "reading",
@@ -937,14 +937,14 @@
     "pace": 0.6
    }
   },
-  "fp:88ed8cfa6888": {
+  "mm:17158": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"hardly show any sign of motion\"",
     "origin": "reading",
     "pace": 0.25
    }
   },
-  "fp:91992d6a77a0": {
+  "mm:102782": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"runs slowly southwards\"",
     "origin": "reading",
@@ -1001,7 +1001,7 @@
     "pace": 1.64
    }
   },
-  "fp:98d90a2d6b23": {
+  "mm:116030": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"rushes noisily southwards through the dark\"",
     "origin": "reading",
@@ -1018,7 +1018,7 @@
     "side": ""
    }
   },
-  "fp:9b7b3407d170": {
+  "mm:116029": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"wave-less\"",
     "origin": "reading",
@@ -1091,7 +1091,7 @@
     "side": ""
    }
   },
-  "fp:a69c5895534d": {
+  "mm:98606": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"floating near all\"",
     "origin": "reading",
@@ -1105,7 +1105,7 @@
     "pace": 0.6
    }
   },
-  "fp:00f4a291a0e6": {
+  "mm:18157": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"now they stand, almost stagnant\"",
     "origin": "reading",
@@ -1119,9 +1119,9 @@
     "pace": 0.6
    }
   },
-  "fp:aa7ae1174f8c": {
+  "mm:17157": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:125ded7151d0, fp:88ed8cfa6888, fp:f0eabdcabe72",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:17156, mm:17158, mm:17155",
     "origin": "reading",
     "pace": 0.39
    }
@@ -1217,16 +1217,16 @@
     "pace": 1.08
    }
   },
-  "fp:bba13ca41a18": {
+  "mm:102784": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"Silence hangs over it\"",
     "origin": "reading",
     "pace": 0.27
    }
   },
-  "fp:bcc84d012ada": {
+  "mm:105752": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, fp:bc2e68d4b4ca",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, mm:105885",
     "origin": "reading",
     "pace": 0.66
    }
@@ -1252,7 +1252,7 @@
     "pace": 0.84
    }
   },
-  "fp:c0a28545990a": {
+  "mm:102845": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"No water flow can be\"",
     "origin": "reading",
@@ -1287,7 +1287,7 @@
     "pace": 1.52
    }
   },
-  "fp:c8a8c8c9e0aa": {
+  "mm:120017": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (implied) \"Tiny ripples move across the surface\"",
     "origin": "reading",
@@ -1315,14 +1315,14 @@
     "pace": 0.66
    }
   },
-  "fp:d084d7600fe5": {
+  "mm:18159": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): still (stated) \"almost complete\nstandstill\"",
     "origin": "reading",
     "pace": 0.15
    }
   },
-  "fp:081362c678bc": {
+  "mm:3279": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (implied) \"flows over a short fall\"",
@@ -1388,7 +1388,7 @@
     "pace": 0.27
    }
   },
-  "fp:dccf022baca4": {
+  "mm:103423": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:8229673, mume:8979223",
     "origin": "reading",
@@ -1480,7 +1480,7 @@
     "pace": 0.15
    }
   },
-  "fp:e84fd825d9a7": {
+  "mm:112310": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (stated) \"the waterfall's shimmering curtain\"",
@@ -1553,7 +1553,7 @@
     "pace": 1.4
    }
   },
-  "fp:f0eabdcabe72": {
+  "mm:17155": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"in a slow but steady\"",
     "origin": "reading",
@@ -1591,7 +1591,7 @@
     "side": ""
    }
   },
-  "fp:fbd8a94148f3": {
+  "mm:8162": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): torrent (implied) \"dashed against the walls\"",
     "origin": "reading",
@@ -1633,7 +1633,7 @@
     "pace": 1.4
    }
   },
-  "local:reading:17335": {
+  "mume:4211566": {
    "waterfall": {
     "basis": "drop",
     "evidence": "reading (tools/readings_water.py, Y.15): waterfall (implied) \"flows over a short fall\"",
@@ -1643,7 +1643,7 @@
     "side": ""
    }
   },
-  "local:reading:3278": {
+  "mm:3278": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:14544031",
     "origin": "reading",
@@ -2186,7 +2186,7 @@
   },
   "mume:10797729": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:1aa683d4b241, mume:11207079, mume:12595576, mume:12710044",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:13375, mume:11207079, mume:12595576, mume:12710044",
     "origin": "reading",
     "pace": 0.89
    }
@@ -2339,7 +2339,7 @@
     "pace": 1.4
    }
   },
-  "fp:d8cf52779d8f": {
+  "mm:12365": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): fast (stated) \"its flow is powerful\"",
     "origin": "reading",
@@ -3312,7 +3312,7 @@
   },
   "mume:12224214": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:d8cf52779d8f, mume:3084302",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:12365, mume:3084302",
     "origin": "reading",
     "pace": 1.2
    }
@@ -3952,7 +3952,7 @@
   },
   "mume:10963649": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:d8cf52779d8f, mume:2633139, mume:590292",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:12365, mume:2633139, mume:590292",
     "origin": "reading",
     "pace": 1.08
    }
@@ -4064,7 +4064,7 @@
   },
   "mume:12977452": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, fp:bc2e68d4b4ca",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, mm:105885",
     "origin": "reading",
     "pace": 0.66
    }
@@ -4466,7 +4466,7 @@
   },
   "mume:13495820": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, fp:bc2e68d4b4ca, mume:4202755",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:122640, mume:12523724, mm:105885, mume:4202755",
     "origin": "reading",
     "pace": 0.73
    }
@@ -4997,7 +4997,7 @@
   },
   "mume:14119973": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:223b4f6cbcd7, fp:6965e9de1b8b, mume:12581255, mume:16111052",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:119476, mm:119477, mume:12581255, mume:16111052",
     "origin": "reading",
     "pace": 1.37
    },
@@ -5606,7 +5606,7 @@
   },
   "mume:14828063": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:d8cf52779d8f, mume:3084302, mume:590292",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:12365, mume:3084302, mume:590292",
     "origin": "reading",
     "pace": 0.94
    }
@@ -5709,7 +5709,7 @@
     "pace": 1.4
    }
   },
-  "fp:bc2e68d4b4ca": {
+  "mm:105885": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): slow (stated) \"drift lazily southwards\"",
     "origin": "reading",
@@ -6363,7 +6363,7 @@
   },
   "mume:16188187": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:fbd8a94148f3",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:8162",
     "origin": "reading",
     "pace": 1.17
    }
@@ -8362,7 +8362,7 @@
   },
   "mume:3424807": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:d8cf52779d8f, mume:2965184, mume:4275114",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:12365, mume:2965184, mume:4275114",
     "origin": "reading",
     "pace": 1.22
    }
@@ -10486,7 +10486,7 @@
   },
   "mume:5931738": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:91992d6a77a0, fp:bba13ca41a18, fp:c0a28545990a",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:102782, mm:102784, mm:102845",
     "origin": "reading",
     "pace": 0.43
    }
@@ -10836,7 +10836,7 @@
     "pace": 0.74
    }
   },
-  "fp:36aa148ea68f": {
+  "mm:11800": {
    "water_pace": {
     "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mume:1586603, mume:16624293, mume:2715745, mume:4013919",
     "origin": "reading",
@@ -11982,7 +11982,7 @@
   },
   "mume:7920746": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:fbd8a94148f3, mume:7131583",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:8162, mume:7131583",
     "origin": "reading",
     "pace": 1.08
    },
@@ -13407,7 +13407,7 @@
   },
   "mume:96703": {
    "water_pace": {
-    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from fp:1aa683d4b241, mume:11207079, mume:12595576, mume:12710044",
+    "evidence": "reading (tools/readings_water.py, Y.9): spread along the water from mm:13375, mume:11207079, mume:12595576, mume:12710044",
     "origin": "reading",
     "pace": 1.67
    }

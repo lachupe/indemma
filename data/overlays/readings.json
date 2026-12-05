@@ -72,7 +72,7 @@
 			"hand": [{"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches at the gate"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the guards' axes"}, {"prop": "banner", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the banner of Durin's House"}],
 			"curated": true
 		},
-		"fp:99a3bfdfcb75": {
+		"mm:97407": {
 			"hand": [{"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the desk"}, {"prop": "drafting_desk", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a drafting desk beside the silver-topped one"}],
 			"curated": true
 		},
@@ -168,7 +168,7 @@
 			"hand": [{"prop": "wall_lantern", "n": 3, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: \"brightly lit by many lanterns along the walls\""}],
 			"curated": true
 		},
-		"fp:1b2bbdd73e15": {
+		"mm:17678": {
 			"hand": [{"prop": "wall_lantern", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a lantern by the bed"}, {"prop": "shield", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the trophies hanging from the walls"}, {"prop": "weapon_rack:axes", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: trophy axes"}, {"prop": "armour_display", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a trophy armour in a corner"}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the owner's chest"}],
 			"curated": true
 		},
@@ -280,7 +280,7 @@
 			"hand": [{"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets between the carved columns"}, {"prop": "bench", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: a stone bench by the offices' doorways"}],
 			"curated": true
 		},
-		"fp:6afe46382d6b": {
+		"mm:102666": {
 			"hand": [{"prop": "hearth", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); ours: the kitchen's cooking fire, the great dwarven fireplace"}, {"prop": "cauldron", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"allowing many Dwarves to create a large feast\""}, {"prop": "table", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); ours: a long work table for the cooks"}, {"prop": "barrel", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"Since Dwarves are generally very fond of food and drink\""}, {"prop": "shelf", "evidence": "by hand, FEAT.285 curator pass, block 1 the halls (2026-11-30); the words: \"there are large pantries leading away from the kitchen, where any number of delicacies can always be found\""}],
 			"curated": true
 		},
@@ -297,12 +297,12 @@
 			"suppress": ["fountain"],
 			"curated": true
 		},
-		"fp:ea0a4f7cbfef": {
+		"mm:102657": {
 			"hand": [{"prop": "shelf:books", "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"A large bookshelf sits against the wall\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
 			"suppress": ["shelf"],
 			"curated": true
 		},
-		"fp:f59e9a2af48f": {
+		"mm:97416": {
 			"hand": [{"prop": "shelf:books", "n": 2, "evidence": "by hand, FEAT.285 curator pass, round 4 (the user 2026-11-30: \"Do all models you need\"); the words: \"bookshelves adorn every inch of wall\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
 			"suppress": ["shelf"],
 			"curated": true
@@ -345,7 +345,7 @@
 			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torch brackets along the Hall of Rubies"}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: crimson hangings in the crimson hall"}],
 			"curated": true
 		},
-		"fp:85a62ffa5678": {
+		"mm:119446": {
 			"hand": [{"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"The three columns along the north wall, and the three columns along the south wall\""}, {"prop": "wall_lantern", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Lamps mounted on the smooth stone walls cast flickering shadows\""}],
 			"curated": true
 		},
@@ -390,17 +390,17 @@
 			"suppress": ["counter", "table"],
 			"curated": true
 		},
-		"fp:879a00f8b55e": {
+		"mm:102665": {
 			"suppress": ["table"],
 			"hand": [{"prop": "table:feast", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Several large tables have been placed around the hall, apparently made for a large number of Dwarves to feast at\""}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}],
 			"curated": true
 		},
-		"fp:56255a5e0eb9": {
+		"mm:97411": {
 			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"In the center an old table with 24 chairs around it waits to host the next feast\"", "at": [0, 3.0], "facing": 0}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}, {"prop": "torch", "n": 4, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the \"numerous torches\""}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: gem chandeliers under the starry ceiling"}, {"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: banners of Durin's House"}],
 			"suppress": ["table"],
 			"curated": true
 		},
-		"fp:a1e69f398f23": {
+		"mm:113426": {
 			"hand": [{"prop": "table:feast", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Centered in the room is a long table made from dark mahogany\"", "at": [0, 2.5], "facing": 0}, {"prop": "throne:ebony", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"At the head of the table is an ebony chair, almost looking like a throne\"", "at": [-3.4, 2.5], "facing": 90}, {"prop": "gem_chandelier", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Exquisite chandeliers of glimmering metals embedded with shining gemstones have been mounted on the walls\""}, {"prop": "crimson_drapery", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Parts of the walls are covered with heavy draperies of crimson, hemlined with gilded thread\""}, {"prop": "column", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}],
 			"suppress": ["table", "throne"],
 			"curated": true
@@ -409,15 +409,15 @@
 			"hand": [{"prop": "banner", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"the walls bedecked with paintings and some tapestries\""}, {"prop": "torch", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: torches among the new paintings"}],
 			"curated": true
 		},
-		"fp:2723c158f0f9": {
+		"mm:119447": {
 			"hand": [{"prop": "chair:fur", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Between the large black bear fur covering the floor and the roaring fireplace, the chamber is quite cosy\""}],
 			"curated": true
 		},
-		"fp:24f629cae048": {
+		"mm:119416": {
 			"hand": [{"prop": "chair:fur", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"At the table stands a very large comfortable chair\""}],
 			"curated": true
 		},
-		"fp:d71269a5abd5": {
+		"mm:102655": {
 			"hand": [{"prop": "chair:fur", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Comfortable chairs have been placed around the fireplace\""}, {"prop": "column", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: square pillars along a great hall (the user, 2026-11-29: pillars in the grand and long halls)"}],
 			"curated": true
 		},
@@ -426,7 +426,7 @@
 			"hand": [{"prop": "throne:obsidian", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Rising from the center of the hall is an obsidian throne\"", "at": [0, 3.0], "facing": 180}, {"prop": "column:obsidian", "n": 4, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tall obsidian pillars rise from the dark floor\""}, {"prop": "chair:fur", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: seats by the two roaring fireplaces"}],
 			"curated": true
 		},
-		"fp:cf32749d290d": {
+		"mm:119451": {
 			"hand": [{"prop": "tool_rack:smith", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Tool racks along the eastern wall are neatly kept and well organized\""}],
 			"curated": true
 		},
@@ -434,7 +434,7 @@
 			"hand": [{"prop": "armour_display", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"home to a great many various type of weapons and armour\""}, {"prop": "chest", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: the soldiers' chest"}],
 			"curated": true
 		},
-		"fp:5efb4aa95036": {
+		"mm:102663": {
 			"hand": [{"prop": "armour_display", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Glittering armour both new and old lines the walls\""}],
 			"curated": true
 		},
@@ -443,7 +443,7 @@
 			"suppress": ["throne"],
 			"curated": true
 		},
-		"fp:2d27026b04ee": {
+		"mm:17": {
 			"hand": [{"prop": "armour_display", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Suits of completed armour line the far wall\""}, {"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"Dori the armourer is here pounding on iron\""}],
 			"curated": true
 		},
@@ -458,12 +458,12 @@
 			"curated": true,
 			"note": "sky underground by hand, 2026-11-30 (FEAT.285; the user, of the Blue Mountains halls: \"Some house roofs when looking from above look silly in underground BM\"): Trader's Way (81) is an avenue cut in the mountain (\"On the ceiling high above can be seen a bright blue sky\": a painted one), not a building under a roof; it opens east to the outside, which drew a lid over it. Undo: drop this entry."
 		},
-		"fp:19c122134f93": {
+		"mm:102664": {
 			"hand": [{"prop": "weapon_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the army's arms waiting for the smith: \"be it a dent too large or a scratch too deep\""}, {"prop": "shield", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): a dented shield of Durin's Army under repair"}, {"prop": "grinding_wheel", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"be it a dent too large or a scratch too deep\""}, {"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: the smithy's anvil"}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: the smith's quenching trough"}, {"prop": "smithy:dwarven@north", "n": 2, "evidence": "by hand, FEAT.285 curator pass (two forges in the dwarven look over the derived one), block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"The tall chimneys of the smithy of Durin's Army extend high above the ground\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
 			"suppress": ["smithy"],
 			"curated": true
 		},
-		"fp:a7bb7236ab6f": {
+		"mm:97415": {
 			"hand": [{"prop": "tool_rack:dwarven", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the smith's hammers and tongs"}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"A small cart filled with bars of iron rests in the corner\""}, {"prop": "anvil", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"filled with the ringing of hammer and anvil\""}, {"prop": "trough:quench", "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); ours: the smith's quenching trough beside the anvil"}, {"prop": "smithy:dwarven@west", "evidence": "by hand, FEAT.285 curator pass (the forge in the dwarven look over the derived one), block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"Waves of heat spread from the furnace cut into the western face of the room\"; \"the ringing of hammer and anvil\" (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
 			"suppress": ["smithy"],
 			"curated": true
@@ -489,11 +489,11 @@
 			"hand": [{"prop": "crate", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"Carts are wheeled up to the entrance, where they deposit their ore in large bins\""}, {"prop": "ore_bin", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"they deposit their ore in large bins\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns in the ironworks"}, {"prop": "cart:iron", "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: an ore cart at the entrance (\"Carts are wheeled up to the entrance\")"}],
 			"curated": true
 		},
-		"fp:4ee2e96f8984": {
+		"mm:13": {
 			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"A few Dwarves sit over cluttered workbenches, adding to the stocks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 3.5], "facing": 90}, {"prop": "toy_shelf", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"This room is filled with a wide variety of toys\""}],
 			"curated": true
 		},
-		"fp:8225d95c5f41": {
+		"mm:12": {
 			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"There is a variety of materials spread about the workbenches\""}, {"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"leather and cotton seem to predominate\""}, {"prop": "shelf:boots", "n": 2, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"a master cobbler and several journeymen produce most of the footwear for the city\""}],
 			"curated": true
 		},
@@ -513,17 +513,17 @@
 			"hand": [{"prop": "drafting_desk", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"filled with orderly desks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 4.5], "facing": 0}, {"prop": "drafting_desk", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"filled with orderly desks\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, -4.5], "facing": 0}, {"prop": "scroll_rack", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"more paper than tools\""}, {"prop": "lectern", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the plans of the works, \"All the tunnelling and digging and carving is overseen from this room\""}, {"prop": "lamp", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"The light is bright and diffuse\""}, {"prop": "wall_lantern", "n": 2, "evidence": "by hand, FEAT.285 dressing pass (the user 2026-11-30: \"Adding more lights (new dwarven torches on the walls) adding new items where they fit, despite the room descriptions\"); ours: lanterns over the desks (\"The light is bright and diffuse\")"}],
 			"curated": true
 		},
-		"fp:e4cca61016a7": {
+		"mm:6": {
 			"hand": [{"prop": "hide_frame:dwarven", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"a few Dwarves pounding various oils into fresh hides\""}, {"prop": "vat:tanning@north", "n": 2, "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"In the back are vats of soaking hides ... a series of tanning vats\" (the tanning look over the derived vat) (a hand line with its kind suppressed, not `add`: an `add` makes the hand layer own the room and drops every other kind its words place, tools/props_bake.py)"}],
 			"suppress": ["vat"],
 			"curated": true
 		},
-		"fp:a42ef1396951": {
+		"mm:4": {
 			"hand": [{"prop": "lamp", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"brightly lit by several wall-lanterns\""}, {"prop": "cloth_bolts@north", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); ours (no word names it): the woven cloth, stacked at the back"}, {"prop": "loom", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"The room is filled by several looms at each of which sits a nimble dwarf\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [-4.5, 3], "facing": 180}, {"prop": "loom", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"The room is filled by several looms at each of which sits a nimble dwarf\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [0, 3], "facing": 180}, {"prop": "loom", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"The room is filled by several looms at each of which sits a nimble dwarf\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [4.5, 3], "facing": 180}, {"prop": "wall_lantern", "n": 3, "evidence": "by hand, FEAT.285 curator pass (the set-2 models, the user 2026-11-30: \"Do all models you need\"); the words: \"brightly lit by several wall-lanterns\""}],
 			"suppress": ["workbench"],
 			"curated": true
 		},
-		"fp:b1753a934845": {
+		"mm:3": {
 			"hand": [{"prop": "workbench", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"First the wool is sifted through and all rocks and twigs removed\""}, {"prop": "cloth_bolts", "evidence": "by hand, FEAT.285 curator pass, block 1 the crafts quarter (the user, 2026-11-29: \"Apply edits with existing props right away\"); the words: \"spun into long strands of yarn, spindles of which are brought to the back of the room\""}, {"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [-3, -1.5], "facing": 160}, {"prop": "spinning_wheel", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"the shaggy clumps are loaded onto the distaff, and spun into long strands of yarn\" Moved into the room's middle by hand (the user, 2026-11-30: \"Fix the wrong stuff\"; the eye-level capture showed the work set along one wall and the floor bare).", "at": [3, -1.5], "facing": 200}, {"prop": "wool_bales", "evidence": "by hand, FEAT.285 curator pass, block 1 (the Tier 1 models, 2026-11-30); the words: \"Bales of wool are brought here from the upper levels\""}],
 			"curated": true
 		},
@@ -662,7 +662,7 @@
 			"note": "hand, 2026-10-16 (MAPEDIT.47; the user: \"It is a citadel, so need roofs. This rock in the middle is not clear, why is it here?\"): Inside a Towering Keep (102812, Angmar), the round base of the guard keep's tower, built of stone blocks with a staircase, roofed: its \"tall tunnel with a rounded roof\" fired the rock words and drew the keep as a mound of rock in the courtyard",
 			"sky": "roofed"
 		},
-		"fp:bf75e690aeb0": {
+		"mm:102813": {
 			"curated": true,
 			"note": "hand, 2026-10-16 (MAPEDIT.47; the user: \"It is a citadel, so need roofs. This rock in the middle is not clear, why is it here?\"): Inside a Towering Keep (102813, Angmar), the keep's east room with its hexagonal column, roofed: its \"narrow tunnel with rounded roof\" fired the rock words (the other half of the rock mound)",
 			"sky": "roofed"
@@ -752,7 +752,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-15 (TODO FIX.89, rock caps over places that are no caves; the night run's ground worker, by the room's words): Crazy Wizard's Hut (104099, entered from 101335 above the Bruinen valley), a wooden hut drawn as a hill of rock because the rule read it under rock; a roof over it. \"This little hut is made entirely out of wood\""
 		},
-		"fp:b6a1c9f919fd": {
+		"mm:116488": {
 			"sky": "roofed",
 			"materials": {"evidence": "by hand (TODO FIX.89, 2026-10-15): walls cut in the rock, \"This spacious lounge has been carved out of rock\"; the floor under blankets, \"thick blankets covering the floor\"", "walls": "hewn_rock", "floor": "carpet"},
 			"curated": true,
@@ -772,7 +772,7 @@
 		"mume:4977996": {
 			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): Nerak's Study (101434, the Wooden Foyer's home): culture unknown, the words name no people (a tree house: its site reading's \"natural\" is the tree, and still ends the chain): \"This entire area is cluttered with an assortment of books and tomes. ... A desk constructed from driftwood\""
 		},
-		"fp:a657e7935861": {
+		"mm:101435": {
 			"culture": "elven",
 			"note": "O1 culture line (2026-12-03, the Coordinator: \"Each line quotes the room words it rests on. If the words name no people, write \"unknown\" with the quote and let the chain fall through; never guess\"): A Cozy Loft (101435, the Wooden Foyer's home): culture elven, by its own words: \"An Elven steward stands here, watching over the household.\" (its contents: the household's steward is an Elf)."
 		},
@@ -838,47 +838,47 @@
 			"waterfall": {"side": "south", "partner": "across", "role": "top", "width": 10.0, "along": -0.12, "origin": "hand", "evidence": "hand entry, 2026-10-25 (MAPEDIT.108): The Naragul (16476) is the top of its first drop into The Dimrill Stair (16477), south of it (\"Southwards the Naragul begins a steep series of falls carrying into the dale below\"): the same water wall, the way down at the east end beside it, a climb. Undo: drop this entry"},
 			"ways": {"down": "climb"}
 		},
-		"fp:0961eaf486d5": {
+		"mm:38949": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Enclosed Chamber (38949), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"Although there is no dust here, no signs\""
 		},
-		"fp:3e42a21536db": {
+		"mm:96481": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Soot-filled Smithy (96481), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"Around you is a large and soot-choked chamber.\""
 		},
-		"fp:4a943a22d07a": {
+		"mm:96480": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Smokey Corridor (96480), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"The walls and floor and ceiling have been\""
 		},
-		"fp:6f187b7e65eb": {
+		"mm:38948": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): A Crystal Chamber (38948), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This great crystal chamber was cut with great\""
 		},
-		"fp:734d7869929e": {
+		"mm:96478": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Smokey Corridor (96478), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This corridor was created for function, not form.\""
 		},
-		"fp:8e8b3edc35d8": {
+		"mm:96971": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Burial Chamber (96971), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This chamber is situated between two sets of\""
 		},
-		"fp:d63d8aa63c94": {
+		"mm:96483": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Ingot Room (96483), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"A large metal table fills the south-east corner\""
 		},
-		"fp:ee85b0d4fbb3": {
+		"mm:97215": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Iron Chamber (97215), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"Far from ornamented, this chamber is bleak and\""
 		},
-		"fp:ef2dbc006f81": {
+		"mm:96482": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Armoury (96482), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"Racks and tables fill this small room. Pegs\""
@@ -938,7 +938,7 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-09 (the handover's sky-sealed dry run, finished by hand; the user: \"Finish all open tasks of the handover\"): Mustering Hall (37304), Moria, a room sealed by rock in the heart of the mountain, drawn under an open sky or a house's roof by the rule; rock overhead. \"This is the northwest corner of the hall.\""
 		},
-		"fp:4e8f6f3d2405": {
+		"mm:102656": {
 			"curated": true,
 			"hand": [{"prop": "statue:durin", "at": [-5.4, -5.4], "facing": 45, "evidence": "by hand: \"A statue in the likeness of Durin the Deathless stands is the corner, a monument to the great Dwarf-lord.\""}],
 			"remove": ["baked:statue#0"],
@@ -956,18 +956,18 @@
 			"remove": ["baked:throne#0"],
 			"note": "hand entry, 2026-10-09 (the user: \"We need the graven throne, in balrogs throne room. At least some throne put in the room for now.\"): The Graven Throne (96694), the throne at the hall's middle where the words put it, larger; since the same day its own model (Meshy, Graven_Throne.glb, the throne's `graven` look); the rule's throne stood at a wall."
 		},
-		"fp:d39bb8586e62": {
+		"mm:17812": {
 			"curated": true,
 			"hand": [{"prop": "statue:dwarven", "at": [0, 2.6], "facing": 180, "scale": 1.35, "evidence": "by hand: \"one larger statue honouring the god Thoiram is the focal point of this area\""}],
 			"remove": ["baked:statue#0"],
 			"note": "hand entry, 2026-10-08 (the prominent statues; the user, 2026-10-08: \"This were players, if there is no desc, better place some common dwarf or troll statue\"; docs/statues/prominent-statues.md): Hall of Heroes (17812), Thoiram, a name of the game's with no look in the text: the common dwarf statue, larger (3.0 m, under the hall's ceiling), by the room's middle. The many small figurines are not drawn (no piece for them)."
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:95615": {
+		"mm:95615": {
 			"curated": true,
 			"materials": {"evidence": "by hand (TODO FIX.77, the user: the decks below as a hull's inside): Below Decks (95615), under the White Ship's Aftdeck at the Grey Havens", "floor": "planks", "walls": "timber"},
 			"note": "FIX.77: the hold of the White Ship, planks and timber, not a paved stone room"
 		},
-		"local:541dc62a232f881647ce7e8a5c87f3fe3ed579436db8f8ac4da54f65a9188dfb:95624": {
+		"mm:95624": {
 			"curated": true,
 			"materials": {"evidence": "by hand (TODO FIX.77, the user: the decks below as a hull's inside): Below Decks (95624), under the White Ship's Aftdeck at Avallone", "floor": "planks", "walls": "timber"},
 			"note": "FIX.77: the hold of the White Ship, planks and timber, not a paved stone room"
@@ -1089,17 +1089,17 @@
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Foredeck (the Grey Havens) (1841), a deck of the White Ship by its name",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["east", "south", "west"]}
 		},
-		"fp:8d33ffb91331": {
+		"mm:1814": {
 			"curated": true,
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): Upon the White Ship (Avallone) (1814), midships of the same ship at Avallone; the way north is the gangway to the Lamplit Quays (1802)",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["south"]}
 		},
-		"fp:17edd1eb04d0": {
+		"mm:1842": {
 			"curated": true,
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Foredeck (Avallone) (1842), a deck of the White Ship by its name",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["north", "west", "south"]}
 		},
-		"fp:19334920d6ce": {
+		"mm:1843": {
 			"curated": true,
 			"note": "FIX.77: a vessel's deck, by hand (the user, 2026-10-04/05, TODO FIX.77: rooms aboard big boats and ferries \"cannot be like this, without water outside too\", \"fix the ferries everywhere\"): The Aftdeck (Avallone) (1843), a deck of the White Ship by its name",
 			"waterfront": {"deck": "planks", "kind": "vessel", "water_sides": ["north", "east", "south"]}
@@ -1139,12 +1139,12 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Alvedon's Resting Room (17894, rivendell), a building: proofreading class A1 (I1), \"cold dreary home\"; roofed and indoors."
 		},
-		"fp:04c66fd8ff70": {
+		"mm:98947": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance (98947, rivendell), a building: an entrance room with a ladder, pictures and a carpet; roofed and indoors."
 		},
-		"fp:079dbe731d3d": {
+		"mm:8063": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Naril's Library (8063, rivendell), a building: proofreading class A1 (I1), \"As there are no windows\"; roofed and indoors."
@@ -1159,7 +1159,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Isengard/Dunland (113226, valinor), a building: proofreading class A1 (I1), \"a very small, rectangular room\"; roofed and indoors."
 		},
-		"fp:0c4e6da0e5b1": {
+		"mm:1704": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Cluttered Observatory (1704, grey-havens), a building: proofreading class A1 (I1), \"constructed of glass panes\"; roofed and indoors."
@@ -1169,12 +1169,12 @@
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (the bridge survey, bridge looks: \"names/descriptions saying stone, marble, white, gleaming, iron, gilded, rope, log/trunk should pick the matching variant\", the user): marble, 'A High, White Bridge' with carved banisters. Was: read from the room's words: a wooden bridge, west-east, over open air. White bridge with carved banisters (a marble harp stands on it), likely white stone but material not stated; continues east as The Curving Bridge, 'down' leads to the High Garden below."
 		},
-		"fp:0fdd7c1c13a0": {
+		"mm:17859": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Dimly-lit Sanctuary (17859, fornost), a building: proofreading class A1 (I1), \"This tower room is wide\"; roofed and indoors."
 		},
-		"fp:1181b77a0b20": {
+		"mm:1763": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Grand Foyer (1763, grey-havens), a building: proofreading class A1 (I1), \"This magnificent hall has\"; roofed and indoors."
@@ -1185,7 +1185,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Through the Bank (1811, valinor), a building: proofreading class A1 (I1), \"a short mosaic tunnel which cuts\"; roofed and indoors."
 		},
-		"fp:11fff08e6698": {
+		"mm:8070": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Library (8070, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -1210,7 +1210,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Armazac's Home Sweet Home (1777, grey-havens), a building: proofreading class A1 (I1), \"As you enter this room\"; roofed and indoors."
 		},
-		"fp:2cc7a1008945": {
+		"mm:17858": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Holy Chapel (17858, fornost), a building: proofreading class A1 (I1), \"top of the stairs leading\"; roofed and indoors."
@@ -1225,12 +1225,12 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Dwarven Council (97061, rivendell), a building: proofreading class A1 (I1), \"A circular council chamber\"; roofed and indoors."
 		},
-		"fp:30c2719dedd0": {
+		"mm:8069": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Bedchamber (8069, rivendell), a building: proofreading class A1 (I1), \"The room has no windows so\"; roofed and indoors."
 		},
-		"fp:318300b04da4": {
+		"mm:17836": {
 			"environment": "interior",
 			"sky": "roofed",
 			"curated": true,
@@ -1246,12 +1246,12 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Nain's Chamber (97060, rivendell), a building: proofreading class A1 (I1), \"A small, warm chamber\"; roofed and indoors."
 		},
-		"fp:38190124d9ab": {
+		"mm:1764": {
 			"add": ["bridge@north"],
 			"curated": true,
 			"note": "read from the room's words: a wooden bridge, north-south, over water. Redwood footbridge inside a residence, with benches and a table on it; stream flows east to west beneath and over a cliff. Left open by the town roofs (FIX.50, 2026-10-15; one of the six A1 doubts, decided by its words): a footbridge over a stream \"between the two sections of the building\", \"The view is commanding\", the stream pouring out of a lush forest: under the sky between the foyer's house and the study's, which then has a way out under the open sky and its lid."
 		},
-		"fp:388999eb4cc7": {
+		"mm:8054": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Naril's Chambers (8054, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -1266,7 +1266,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Rilmamir's House of Healing (96867, rivendell), a building: proofreading class A1 (I1), \"covering the walls\"; roofed and indoors."
 		},
-		"fp:3acafbed5ef0": {
+		"mm:103176": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Elrond's Suite (103176, rivendell), a building: proofreading class A1 (I1), \"tastefully decorated with long curtains\"; roofed and indoors."
@@ -1302,7 +1302,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Domed Chamber (17950, rivendell), a building: proofreading class A1 (I1), \"dome-shaped ceiling shaped as to create\"; roofed and indoors."
 		},
-		"fp:418a2c5a516a": {
+		"mm:96849": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Storage Room (96849, rivendell), a building: proofreading class A1 (I1), \"abandoned cellar room is filled\"; roofed and indoors."
@@ -1327,7 +1327,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Bedroom (95166, fornost), a building: proofreading class A1 (I1), \"owner of this house\"; roofed and indoors."
 		},
-		"fp:48c71003cbb9": {
+		"mm:11496": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hidden Shelves (11496, tharbad), a building: proofreading class A1 (I1), \"This tiny room is lined\"; roofed and indoors."
@@ -1357,17 +1357,17 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Bright Oakhall (97488, rivendell), a building: proofreading class A1 (I1), \"this huge hall which is built\"; roofed and indoors."
 		},
-		"fp:58be3d26012b": {
+		"mm:114375": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Thiwzan's Study Room (114375, rivendell), a building: proofreading class A1 (I1), \"looks like a study, with\"; roofed and indoors."
 		},
-		"fp:59e86e070d91": {
+		"mm:1691": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Cirdan's Home (1691, grey-havens), a building: proofreading class A1 (I1), \"This beautiful house is richly\"; roofed and indoors."
 		},
-		"fp:5de611efb4b7": {
+		"mm:8022": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Galawon's Living Room (8022, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -1382,12 +1382,12 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Laboratory (1762, grey-havens), a building: proofreading class A1 (I2); roofed and indoors."
 		},
-		"fp:61ff775f50d6": {
+		"mm:8071": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): White Hall (8071, rivendell), a building: proofreading class A1 (I1), \"covered in a shimmering white stone\"; roofed and indoors."
 		},
-		"fp:62ce18ee309e": {
+		"mm:98948": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Quaint Living Room (98948, rivendell), a building: proofreading class A1 (I1), \"Large plates of glass mix\"; roofed and indoors."
@@ -1397,7 +1397,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Prayer Room (17944, rivendell), a building: proofreading class A1 (I1), \"shrouded in silence\"; roofed and indoors."
 		},
-		"fp:65b359130570": {
+		"mm:11605": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Cluttered Loft (11605, tharbad), a building: proofreading class A1 (I1), \"Cabinets with open drawers\"; roofed and indoors."
@@ -1417,17 +1417,17 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Garrison (1734, grey-havens), a building: proofreading class A1 (I1), \"This very large building\"; roofed and indoors."
 		},
-		"fp:6cd067a8f117": {
+		"mm:18151": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Mithrel's Patio (18151, rivendell), a building: proofreading class A1 (I1), \"Two five-foot high windows\"; roofed and indoors."
 		},
-		"fp:6ee04cd3e5ce": {
+		"mm:8074": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Olorion's Bedroom (8074, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
 		},
-		"fp:706d0fd56edc": {
+		"mm:17952": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Galawon's Private Quarters (17952, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
@@ -1498,7 +1498,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): An Ivy Covered Portico (101442, grey-havens), a building: proofreading class A1 (S2), \"portico of this Elven home looks out\"; roofed and indoors."
 		},
-		"fp:a96575296dc9": {
+		"mm:96837": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Dark Cellar (96837, rivendell), a building: proofreading class A1 (I1), \"disused cellar holds a murky\"; roofed and indoors."
@@ -1507,7 +1507,7 @@
 			"note": "hand entry, 2026-09-30 (the bridge survey: black rock round On a Graceful Bridge, the sky rule putting the cliff path and its ledges under rock by \"carved into\"; the user approved): A Ledge above the Bruinen (111187), under the cliff's natural roof, its statues carved into the wall: sky roofed.",
 			"sky": "roofed"
 		},
-		"fp:aa8d1e5c4e0e": {
+		"mm:120132": {
 			"add": ["bridge_cross"],
 			"curated": true,
 			"note": "read from the room's words: wooden spans meeting here, over water. Slippery gangways lead between the shores of several pools; four exits, so the gangways run in both axes."
@@ -1517,7 +1517,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Chamber of Eternal Sleep (103419, rivendell), a building: proofreading class A1 (I1), \"chamber look old and grey\"; roofed and indoors."
 		},
-		"fp:aadd661b464a": {
+		"mm:119444": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Gray's Dwelling (119444, rivendell), a building: proofreading class A1 (I1), \"small, quiet home\"; roofed and indoors."
@@ -1532,7 +1532,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Tower Workshop (101441, grey-havens), a building: proofreading class A1 (I1), \"This dimly lit tower looks\"; roofed and indoors."
 		},
-		"fp:b0bb53971387": {
+		"mm:103425": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Eolo's Tree House (103425, rivendell), a building: proofreading class A1 (I1), \"the tree house remains quiet\"; roofed and indoors."
@@ -1542,7 +1542,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hall of Crystal (8032, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
 		},
-		"fp:b5a4995db54a": {
+		"mm:13977": {
 			"sky": "underground",
 			"curated": true,
 			"note": "hand entry, 2026-10-08 (TODO B.6, place readings; the survey's recommendation \"apply\", taken through the found layer's run and review): A Small Chamber (private-tomb-12401207): place reading pr-1 (data/world/readings/places/private-tomb-12401207.json): under_rock, hewn (stated: \"You have entered a small chamber\"), down from the Altar Room \"cut out of the surrounding rock\"; all seven rooms are one tomb under the ground; sky underground (the sky rule drew it roofed: mapped INDOORS)."
@@ -1567,7 +1567,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Orkish Roleplaying Board (113259, valinor), a building: proofreading class A1 (I1), \"A huge hall stretches away\"; roofed and indoors."
 		},
-		"fp:c84a98c84d76": {
+		"mm:98949": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Small Bedroom (98949, rivendell), a building: proofreading class A1 (I1), \"inside a small room surrounded\"; roofed and indoors."
@@ -1577,17 +1577,17 @@
 			"curated": true,
 			"note": "hand entry, 2026-10-07 (TODO B.6, place readings; the user, 2026-10-07, who saw the before and after pictures and chose the recommended ones): In the Kiln (alley-13448803): place reading pr-1 (data/world/readings/places/alley-13448803.json): pit, built (implied: \"The wind whistles over the top\"); sky open (the sky rule drew it roofed)."
 		},
-		"fp:ca3cc1ee7d21": {
+		"mm:8064": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance (8064, rivendell), a building: an entrance room with a mirror, a fur rug and a window; roofed and indoors."
 		},
-		"fp:cbeb244a6b07": {
+		"mm:17951": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Galawon's Study (17951, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
 		},
-		"fp:cd012d789e49": {
+		"mm:8072": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Hallway (8072, rivendell), a building: proofreading class A1 (I1), \"this strange house is\"; roofed and indoors."
@@ -1597,7 +1597,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Dusty Hall (101440, grey-havens), a building: proofreading class A1 (I1), \"dark small hall covered in dust\"; roofed and indoors."
 		},
-		"fp:ce1b0c0b66af": {
+		"mm:1649": {
 			"environment": "interior",
 			"sky": "roofed",
 			"curated": true,
@@ -1613,17 +1613,17 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Night's Bedchamber (102532, fornost), a building: proofreading class A1 (I1), \"This is a large chamber\"; roofed and indoors."
 		},
-		"fp:d0c70c270ace": {
+		"mm:8065": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Magnolia's Resting Place (8065, rivendell), a building: proofreading class A1 (I2); roofed and indoors."
 		},
-		"fp:d1543fc4d3c2": {
+		"mm:113309": {
 			"environment": "interior",
 			"curated": true,
 			"note": "town words: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Builders' Waiting Room for Mudlle Effects (113309, valinor), a building: the builders' waiting room; roofed and indoors."
 		},
-		"fp:d3920483e349": {
+		"mm:8068": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Hallway (8068, rivendell), a building: proofreading class A1 (I1), \"hallway to and old building\"; roofed and indoors."
@@ -1658,7 +1658,7 @@
 			"curated": true,
 			"note": "read from the room's words: a rope bridge platform, north-south, over open air. Room is the anchoring branch of a beech tree; the rope-and-beech-plank bridge leaves north to a matching branch on another tree, over open air."
 		},
-		"fp:e046ee459eb4": {
+		"mm:1706": {
 			"environment": "interior",
 			"curated": true,
 			"note": "town words: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Lighthouse Pub (1706, grey-havens), a building: the bar buried under the lighthouse, below sea level (FOOD_SHOP; added 2026-10-15); roofed and indoors."
@@ -1682,7 +1682,7 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Foyer (95164, fornost), a building: proofreading class A1 (I1), \"After climbing through the secret entrance\"; roofed and indoors."
 		},
-		"fp:e82937ab610d": {
+		"mm:1765": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Book Lined Study (1765, grey-havens), a building: proofreading class A1 (I1), \"line the walls of this large room\"; roofed and indoors."
@@ -1692,12 +1692,12 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Guard's Quarters (1693, grey-havens), a building: proofreading class A1 (I1), \"This large undecorated building houses\"; roofed and indoors."
 		},
-		"fp:eba06f6316ce": {
+		"mm:112362": {
 			"up_a_tree": false,
 			"curated": true,
 			"note": "hand entry, 2026-09-30 (TODO 2.15): Camouflaged Hideout (adra.xml 112362, Mirkwood by the Old Forest Road), an orcs' lookout 'on top of a small, steep hill' over the road south, with a hammock of vines. Reached by a climb up from the forest, so the way-up rule (MapRoomView.climbed_into_tree()) put it up a tree, and its name says nothing either way: it is the top of a hill, not a tree."
 		},
-		"fp:edb125a422d2": {
+		"mm:113262": {
 			"environment": "interior",
 			"curated": true,
 			"note": "town words: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Jail (113262, valinor), a building: a jail (no words); roofed and indoors."
@@ -1707,27 +1707,27 @@
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Staircase (3863, fornost), a building: proofreading class A1 (I1), \"winding steps up the tower\"; roofed and indoors."
 		},
-		"fp:f6d034636a11": {
+		"mm:103424": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): The Oak Hall (103424, rivendell), a building: proofreading class A1 (I1), \"branches of wood make the walls\"; roofed and indoors."
 		},
-		"fp:f7b5ab51fdb1": {
+		"mm:1648": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Inside the Lighthouse (1648, grey-havens), a building: proofreading class A1 (I1), \"walls are of solid stone\"; roofed and indoors."
 		},
-		"fp:fbb6114ffa8a": {
+		"mm:8067": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): Entrance (8067, rivendell), a building: the entrance of a house (\"an entrance to a building\"); roofed and indoors."
 		},
-		"fp:fbd3e3338a45": {
+		"mm:1776": {
 			"environment": "interior",
 			"curated": true,
 			"note": "A1: hand entry, 2026-10-03 (FIX.50, town roofs; the user, 2026-10-03: \"most rooms lack roofs\"): A Luxurious Pipeweed Lounge (1776, grey-havens), a building: proofreading class A1 (I1), \"This broad hall has been\"; roofed and indoors."
 		},
-		"fp:fbd8a94148f3": {
+		"mm:8162": {
 			"environment": "interior",
 			"note": "hand entry, 2026-10-05 (the Pandora misty-block smokes, after Y.8's skies): Icy Blackness (8162, the Misty Mountains), the last of the flooded tube under the mountain, \"through a narrow cleft barely big enough to hold you\": under rock and inside, like the two Icy Blackness rooms east of it that Y.8 wrote (A2 I3). Left open, it stood alone in the world as the anchor of cave:mume:11747211, which turned the cave from its in-place stairwell under A Small Depression (8224) into a model; stated, the whole tube stays with its cave.",
 			"sky": "underground"

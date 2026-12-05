@@ -75,7 +75,7 @@ def held_rooms(map_path, overlays_dir):
         return set()
     from bake import pandora_match as pm
     mm = pm.load_mmapper(map_path)
-    return {str(i) for i, key in pm.overlay_keys(mm, pm.file_hash(map_path, "sha256")).items() if key in members}
+    return {str(i) for i, key in pm.overlay_keys(mm).items() if key in members}
 
 
 def city_rooms(map_path):

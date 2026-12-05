@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "between-the-gates-4220235",
  "space": "space:between-the-gates",
- "bundle_hash": "6b27f59912b6",
+ "bundle_hash": "65a8e830703a",
  "reader": "claude-opus-5-5",
  "read_on": "2026-10-07",
  "summary": "Wulfston, the Dunlending camp on a low flat hill: behind double gates in the earthworks lie muddy tracks between tents, an inn, shops, barracks, fighting pits and the chieftain's great open-air tent. A rope ladder climbs twenty feet from the earthworks to a watch platform, and a hidden trapdoor under the chieftain's tent leads by a ladder into a limestone cavern covered in chalk writing, with a laboratory and store rooms.",
@@ -198,7 +198,7 @@
    "quote": "This wooden platform slightly overhangs"
   },
   {
-   "key": "fp:ce69f00c6728",
+   "key": "mm:96179",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -225,7 +225,7 @@
    "quote": "Tents lie to both sides of the track"
   },
   {
-   "key": "fp:07ddeb86b368",
+   "key": "mm:96190",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -234,7 +234,7 @@
    "quote": "naturally formed with many stalagmites"
   },
   {
-   "key": "fp:c86b2b3ca061",
+   "key": "mm:96180",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -243,7 +243,7 @@
    "quote": "a tall vaulted ceiling"
   },
   {
-   "key": "fp:ea3298f7b746",
+   "key": "mm:96189",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -252,7 +252,7 @@
    "quote": "numerous large formations of limestone"
   },
   {
-   "key": "fp:0a11e5bbb989",
+   "key": "mm:96192",
    "name": "Underground Laboratory",
    "setting": "under_rock",
    "made": "natural",
@@ -261,7 +261,7 @@
    "quote": "formed naturally with the rest of the cavern"
   },
   {
-   "key": "fp:827c546ec473",
+   "key": "mm:96181",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -270,7 +270,7 @@
    "quote": "This corner of the cavern"
   },
   {
-   "key": "fp:9b36a46ca184",
+   "key": "mm:96187",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -279,7 +279,7 @@
    "quote": "small stalagmites and stalactites"
   },
   {
-   "key": "fp:23b4e9a65420",
+   "key": "mm:96182",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -288,7 +288,7 @@
    "quote": "a smaller part of the cavern"
   },
   {
-   "key": "fp:e9ea2400a872",
+   "key": "mm:96188",
    "name": "Sleeping Room",
    "setting": "under_rock",
    "made": "natural",
@@ -297,7 +297,7 @@
    "quote": "this part of the cavern somewhat homely"
   },
   {
-   "key": "fp:fee49a939dcf",
+   "key": "mm:96186",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -306,7 +306,7 @@
    "quote": "This cavern is a little more than a tunnel"
   },
   {
-   "key": "fp:becb7b23aa46",
+   "key": "mm:96183",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -315,7 +315,7 @@
    "quote": "broken pieces of limestone"
   },
   {
-   "key": "fp:2fdfd02a61be",
+   "key": "mm:96184",
    "name": "Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -324,7 +324,7 @@
    "quote": "This area of the cavern splits"
   },
   {
-   "key": "fp:2c17ef714ccc",
+   "key": "mm:96191",
    "name": "Potion Storage",
    "setting": "under_rock",
    "made": "natural",
@@ -333,7 +333,7 @@
    "quote": "The cavern walls lack any writing"
   },
   {
-   "key": "fp:05497b766467",
+   "key": "mm:96185",
    "name": "Botched Experiments",
    "setting": "under_rock",
    "made": "natural",
@@ -342,7 +342,7 @@
    "quote": "near:Cavern"
   },
   {
-   "key": "fp:976efdb51882",
+   "key": "mm:98625",
    "name": "Storage Room",
    "setting": "under_rock",
    "made": "natural",
@@ -364,7 +364,7 @@
    "quote": "a twenty foot rope ladder"
   },
   {
-   "from": "fp:ce69f00c6728",
+   "from": "mm:96179",
    "exit": "up",
    "to": "mume:6969112",
    "run": "over",

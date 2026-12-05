@@ -100,9 +100,9 @@ func run() -> void:
 	check(landed[0]["code"] == FoundTool.DONE, "land is done: %s %s" % [landed[0]["out"], landed[0]["err"]])
 	check((landed[1] as FoundTool).land_holder() != null, "the land was laid under the rooms")
 	var made: Dictionary = land_json()
-	check(str(made.get("land", "")) == "test" and int(made.get("format", 0)) == FoundLayer.LAND_FORMAT and str(made.get("map", "")) == (landed[1] as FoundTool).catalogue.source_hash
+	check(str(made.get("land", "")) == "test" and int(made.get("format", 0)) == FoundLayer.LAND_FORMAT and not made.has("map")
 		and str(made.get("placements", "")) == FoundLayer.placement_inputs((landed[1] as FoundTool).overlay.data),
-		"the file names the map, the land the answers were searched on and the statements: %s" % [made.keys()])
+		"the file names no map (ADR 0255), the land the answers were searched on and the statements: %s" % [made.keys()])
 	# A way's spots are the way records' alone (fact way.vertical): the file keeps no copy of them, and the map laid out from it
 	# seats its space entered down by the ways RoomLayout gives, as a load and a relayout do.
 	check(stairwells(made).is_empty(), "the file keeps no way's spot: %s" % [stairwells(made)])

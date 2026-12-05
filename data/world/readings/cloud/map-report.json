@@ -4113,7 +4113,7 @@
 "105840",
 "105871"
 ],
-"key": "fp:bc2e68d4b4ca",
+"key": "mm:105885",
 "name": "A Ruined Log Dock in the River Anduin",
 "nearest": 2,
 "room": "105885"
@@ -20801,7 +20801,7 @@
 ],
 "frame": "space:the-river-bottom",
 "keys": [
-"fp:36aa148ea68f",
+"mm:11800",
 "mume:4013919"
 ],
 "kind": "far",
@@ -39163,7 +39163,7 @@
 "frame": "",
 "keys": [
 "mume:5372100",
-"fp:bc2e68d4b4ca"
+"mm:105885"
 ],
 "kind": "other level",
 "names": [
@@ -39275,7 +39275,7 @@
 "frame": "",
 "keys": [
 "mume:9460777",
-"fp:bc2e68d4b4ca"
+"mm:105885"
 ],
 "kind": "other level",
 "names": [
@@ -39538,7 +39538,7 @@
 "frame": "",
 "keys": [
 "mume:2612508",
-"fp:bc2e68d4b4ca"
+"mm:105885"
 ],
 "kind": "other level",
 "names": [
@@ -39726,7 +39726,7 @@
 "frame": "",
 "keys": [
 "mume:122640",
-"fp:bc2e68d4b4ca"
+"mm:105885"
 ],
 "kind": "other level",
 "names": [
@@ -39839,7 +39839,7 @@
 "frame": "",
 "keys": [
 "mume:14985150",
-"fp:bc2e68d4b4ca"
+"mm:105885"
 ],
 "kind": "other level",
 "names": [

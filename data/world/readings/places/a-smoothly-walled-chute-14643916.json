@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "a-smoothly-walled-chute-14643916",
  "space": "space:a-smoothly-walled-chute",
- "bundle_hash": "2e77f2d0d4de",
+ "bundle_hash": "1bc58d234f78",
  "reader": "claude-opus-5-5, a cloud session, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A hidden chute under the scree of the rock-strewn flats near Lorien. A narrow tunnel with smooth, finely grooved sides, as if a master mason had worked it, slides down very steeply into the dark and ends in a natural grotto of stalactites and pools, out of which several bored, tube-like tunnels run; the climb back up the glassy chute is for the most skilled.",
  "kind": "shaft and grotto",
  "rooms": [
   {
-   "key": "fp:fdc5283f338b",
+   "key": "mm:112629",
    "name": "A Smoothly-walled Chute",
    "setting": "under_rock",
    "made": "hewn",
@@ -18,7 +18,7 @@
    "quote": "This narrow tunnel slides down into the darkness"
   },
   {
-   "key": "fp:bff6309782a7",
+   "key": "mm:119883",
    "name": "An Open Cavern",
    "setting": "under_rock",
    "made": "natural",
@@ -29,9 +29,9 @@
  ],
  "ways": [
   {
-   "from": "fp:bff6309782a7",
+   "from": "mm:119883",
    "exit": "up",
-   "to": "fp:fdc5283f338b",
+   "to": "mm:112629",
    "run": "along",
    "bearing": "",
    "bearing_by": "",
@@ -50,7 +50,7 @@
  },
  "openings": [
   {
-   "room": "fp:fdc5283f338b",
+   "room": "mm:112629",
    "exit": "up",
    "to": "Rock-strewn Flats",
    "what": "a hidden opening under the scree and detritus of the flats"

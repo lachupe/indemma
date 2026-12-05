@@ -1053,7 +1053,7 @@
    "quote": "this hollowed out workshop"
   },
   {
-   "key": "fp:1664874babef",
+   "key": "mm:13365",
    "name": "Coruscate Hall",
    "setting": "under_rock",
    "made": "hewn",
@@ -1080,7 +1080,7 @@
    "quote": "far below the great elven city"
   },
   {
-   "key": "fp:e6b0179f43ec",
+   "key": "mm:13366",
    "name": "Glass Works",
    "setting": "under_rock",
    "made": "hewn",
@@ -1170,7 +1170,7 @@
    "quote": "this dimly lit corridor"
   },
   {
-   "key": "fp:e11ed6b14853",
+   "key": "mm:13363",
    "name": "Gemstone Works",
    "setting": "under_rock",
    "made": "hewn",
@@ -1197,7 +1197,7 @@
    "quote": "Carved out of the granite and polished smooth"
   },
   {
-   "key": "fp:1aa683d4b241",
+   "key": "mm:13375",
    "name": "Infusion of the Water",
    "setting": "water",
    "made": "natural",
@@ -1462,7 +1462,7 @@
    "quote": "straight down to the waters below"
   },
   {
-   "from": "fp:1aa683d4b241",
+   "from": "mm:13375",
    "exit": "north",
    "to": "mume:96703",
    "run": "along",
@@ -1486,7 +1486,7 @@
   {
    "from": "mume:12710044",
    "exit": "up",
-   "to": "fp:1aa683d4b241",
+   "to": "mm:13375",
    "run": "over",
    "bearing": "",
    "bearing_by": "",
