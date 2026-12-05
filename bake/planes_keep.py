@@ -149,7 +149,7 @@ class PieceKeep:
         got.add("heights.rooms", hdoc.get("rooms", {}))
         got.add("plane", {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()})
         got.add("water.level", {str(r): levels.get(int(n)) for r, n in wdoc.get("rooms", {}).items()})
-        for name in ("side_facts", "rock_edges", "hold", "waded", "vacated_cells", "footprint_cells", "land_shapes", "aprons", "sea"):
+        for name in ("side_facts", "rock_edges", "hold", "waded", "vacated_cells", "footprint_cells", "land_shapes", "aprons", "sea", "front_stairs"):
             value = getattr(pc, name, None)
             if value is not None:
                 got.add("pc." + name, value if not isinstance(value, set) or not value or not all(isinstance(x, str) for x in value)

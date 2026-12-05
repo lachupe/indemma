@@ -251,6 +251,23 @@ class Cut(unittest.TestCase):
         self.assertNotIn("shell_cut", doc["ends"]["1"]["up"])
         self.assertTrue(doc["ends"]["1"]["down"]["shell_cut"])
 
+    def test_a_front_stair_is_cut_where_it_stands_and_the_hollow_opens_round_it(self):
+        """A front stair (FrontStairs, `keep_spot`) never moves: the shell cuts it where it stands, its seat_ups() leaves it, and the hollow
+        opens round its footprint even off the wall's line, where seat_ups() would have stood a way in."""
+        p = cave("up", "stairs", at=(7.0, 6.5), placed_by="default")
+        from bake import way_records
+        doc = {"schema": 1, "ends": {"1": {"up": record("up", "stairs", at=(7.0, 6.5), placed_by="default", keep_spot=True)}}}
+        p.way_spots = way_records.shell_spots(doc, ["1"], set())
+        a = p.way_spots[("1", "up")]
+        self.assertTrue(a["fixed"])
+        self.assertFalse(a["seat_only"])
+        f = StoreyField(p, 0)
+        step.storey_parts(f, p, 0)
+        self.assertEqual(tuple(a["at"]), (7.0, 6.5))
+        x0, y0, x1, y1 = ways.piece_box("up", a, p.rooms["1"])
+        corners = np.array([x0, x1, x1, x0]), np.array([y0, y0, y1, y1])
+        self.assertTrue(np.all(f(*corners) < -ways.SEAT_CLEAR * 0.5))
+
     def test_a_linked_way_down_follows_the_way_up_seated_under_it(self):
         upper = R.Room("1", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, 0, 0.0, "", "natural", True)
         lower = R.Room("2", "Cavern", "CAVERN", 9.5, 9.5, 1.0, 1.0, -1, 0.0, "", "natural", True)

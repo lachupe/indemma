@@ -1,0 +1,105 @@
+"""A front stair (FrontStairs, front_stairs.json) never moves: the planes stage makes its room's plate where it stands
+(bake/planes_region.py core_holding_stairs()), by the game's footing check of a way's opening (RoomGround.opening_on():
+surface_plates.box_on_plate()). Rules on made-up cores and stairs, not the map's numbers."""
+from __future__ import annotations
+
+import gzip
+import json
+import os
+import tempfile
+import unittest
+
+os.environ.setdefault("PYTHONHASHSEED", "0")
+
+from bake import planes_faces as pf  # noqa: E402
+from bake import planes_region as R  # noqa: E402
+from bake import surface_plates as S  # noqa: E402
+from bake import way_records as W  # noqa: E402
+
+MARGIN = 0.5
+CORE = (17, 21, 17, 21)
+CI = CJ = 18.5
+HOLE = (-1.3, -1.3, 1.3, 1.3)
+
+
+def at(x, y, box=HOLE):
+    return (x + box[0], y + box[1], x + box[2], y + box[3])
+
+
+def end(direction, x, y, **flags):
+    return dict({"at": [x, y], "facing": 0.0, "size": [2.0, 2.0], "way": "hole", "footprint_off": [-1.0, -1.0, 1.0, 1.0],
+                 "opening_off": list(HOLE), "arrow_off": [0.0, 1.0], "keep_spot": True}, **flags)
+
+
+class Footing(unittest.TestCase):
+    def test_a_box_on_the_plate_and_one_off_it(self):
+        rim = [4.0] * S.RIM_BEARINGS
+        self.assertTrue(S.box_on_plate(rim, (0.0, 0.0), at(0.0, 0.0), MARGIN))
+        self.assertFalse(S.box_on_plate(rim, (0.0, 0.0), at(2.5, 0.0), MARGIN))
+        self.assertTrue(S.box_on_plate(rim, (2.5, 0.0), at(2.5, 0.0), MARGIN))
+
+    def test_the_rim_is_read_as_the_client_eases_it(self):
+        rim = [float(k % 2) for k in range(S.RIM_BEARINGS)]
+        step = 2.0 * 3.141592653589793 / S.RIM_BEARINGS
+        self.assertAlmostEqual(float(S.rim_radius(rim, step * 0.5)), 0.5)
+        self.assertAlmostEqual(float(S.rim_radius(rim, step)), 1.0)
+
+
+class PlateAtTheStair(unittest.TestCase):
+    def test_a_stair_on_the_plate_leaves_the_core(self):
+        self.assertEqual(R.core_holding_stairs(CORE, CI, CJ, [at(0.0, 0.0)], MARGIN), CORE)
+
+    def test_a_stair_in_the_corner_takes_the_plate_there(self):
+        stairs = [at(6.7, 6.7)]
+        self.assertFalse(R.core_holds(CORE, CI, CJ, stairs, MARGIN))
+        made = R.core_holding_stairs(CORE, CI, CJ, stairs, MARGIN)
+        self.assertTrue(R.core_holds(made, CI, CJ, stairs, MARGIN))
+        centre, _rim = R.core_plate(made, CI, CJ)
+        self.assertGreater(centre[0], 0.0)
+        self.assertGreater(centre[1], 0.0)
+
+    def test_the_nearest_placement_of_its_own_size_first(self):
+        made = R.core_holding_stairs(CORE, CI, CJ, [at(4.0, 0.0)], MARGIN)
+        self.assertEqual((made[1] - made[0], made[3] - made[2]), (CORE[1] - CORE[0], CORE[3] - CORE[2]))
+        self.assertEqual((made[2], made[3]), (CORE[2], CORE[3]))
+        for shift in range(1, made[0] - CORE[0]):
+            nearer = (CORE[0] + shift, CORE[1] + shift, CORE[2], CORE[3])
+            self.assertFalse(R.core_holds(nearer, CI, CJ, [at(4.0, 0.0)], MARGIN))
+
+    def test_a_small_core_grows_to_hold_two_stairs(self):
+        small = (18, 20, 18, 20)
+        stairs = [at(-3.0, 0.0), at(3.0, 0.0)]
+        made = R.core_holding_stairs(small, CI, CJ, stairs, MARGIN)
+        self.assertGreater(made[1] - made[0], small[1] - small[0])
+        self.assertTrue(R.core_holds(made, CI, CJ, stairs, MARGIN))
+
+    def test_none_where_no_core_holds_them(self):
+        far = [at(-20.0, 0.0), at(20.0, 0.0)]
+        self.assertIsNone(R.core_holding_stairs(CORE, CI, CJ, far, MARGIN))
+
+    def test_the_plate_of_a_core_is_the_moved_plates(self):
+        centre, rim = R.core_plate(CORE, CI, CJ)
+        self.assertEqual(centre, (0.0, 0.0))
+        self.assertEqual(rim, pf.core_rim(*CORE))
+
+
+class Boxes(unittest.TestCase):
+    def test_a_way_downs_opening_and_a_way_ups_footprint_in_the_rooms_frame(self):
+        with tempfile.TemporaryDirectory() as folder:
+            rooms = {"1": {"down": end("down", 6.7, 6.7)}, "2": {"up": end("up", 0.25, 0.0)}, "3": {"down": end("down", 0.0, 0.0, ground=True)}}
+            with open(os.path.join(folder, W.FRONT_STAIRS), "w") as handle:
+                json.dump({"schema": 1, "rooms": rooms}, handle)
+            with gzip.open(os.path.join(folder, "edges.json.gz"), "wt") as handle:
+                json.dump({"world": {"2": [0.0, 0.0, 2.0, 1.0, 0, 0.5]}, "frames": {}}, handle)
+            boxes = W.front_stair_boxes(folder)
+        self.assertEqual(boxes["1"], [(5.4, 5.4, 8.0, 8.0)])
+        self.assertEqual(boxes["2"], [(0.0, -0.5, 1.0, 0.5)])
+        self.assertNotIn("3", boxes)
+
+    def test_no_file_no_boxes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertEqual(W.front_stair_boxes(folder), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

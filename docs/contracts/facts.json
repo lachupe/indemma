@@ -1404,13 +1404,19 @@
    "owner": "src/shared/map/height/plate_rim.gd",
    "record": "",
    "readers": [],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/surface_plates.py",
+     "of": "src/shared/map/height/plate_rim.gd",
+     "parity": "tests/test_front_stair_plates.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_rim_easing_owner.py"
    ],
    "drawn_check": "",
-   "ticket": "FIX.795 (way_records.py radius_toward(): no Python copy)",
+   "ticket": "FIX.795; the bake's one Python reading of a rim: surface_plates.rim_radius()",
    "state": "settled"
   },
   {

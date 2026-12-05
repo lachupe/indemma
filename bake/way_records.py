@@ -8,6 +8,7 @@ nowhere else, and write it back (write()):
   take_in()      the planes stage: the records taken into the world folder (a way down the rules stood on a plate is where
                  WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
                  FIX.795 step 5; nothing here recomputes it);
+  front_stair_boxes()  the planes stage: what the front stairs (front_stairs.json) stand on, which their rooms' plates are made to hold;
   shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
                  hollow (seat_ups() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
 
@@ -341,16 +342,51 @@ def take_in(world_dir, given=None, say=print):
     return len(ends(doc))
 
 
+# --- the front stairs ---------------------------------------------------------------------------------------------------------------------
+
+FRONT_STAIRS = "front_stairs.json"
+
+
+def front_stair_boxes(world_dir):
+    """{room: [(x0, y0, x1, y1)]}: what each front stair of `world_dir`'s front_stairs.json (FrontStairs) stands on, in plan units from its
+    room's middle, read in the room's frame (RoomFrame, the edge table's world rows; a room it does not list one cell at scale 1): a way
+    down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
+    path = os.path.join(world_dir, FRONT_STAIRS)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        rooms = json.load(handle).get("rooms") or {}
+    edges = os.path.join(world_dir, "edges.json.gz")
+    rows = {}
+    if os.path.exists(edges):
+        with gzip.open(edges, "rt", encoding="utf-8") as handle:
+            rows = json.load(handle).get("world") or {}
+    out = {}
+    for k, own in sorted(rooms.items()):
+        row = rows.get(k)
+        frame = RoomFrame((0.0, 0.0), (row[2], row[3]) if row else (1.0, 1.0), float(row[5]) if row and len(row) > 5 else 1.0)
+        for d, end in sorted(own.items()):
+            if end.get("ground") or end.get("arrow"):
+                continue
+            a = anchor_of(end)
+            box = hole_box(a, frame) if d == "down" else piece_box(d, a, frame)
+            if box is not None:
+                out.setdefault(k, []).append(tuple(round(float(v), 4) for v in box))
+    return out
+
+
 # --- the cave shell ---------------------------------------------------------------------------------------------------------------------
 
 def shell_spots(doc, rooms, hidden):
     """{(room, direction): anchor} the cave shell cuts and seats, of the ends of `rooms` (its frame's shell rooms): the ways its rock's rule
-    placed (`shell_rule`: cut, seated), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
+    placed (`shell_rule`: cut, seated) and the front stairs (`keep_spot`, `fixed`: cut where they stand, never moved; the hollow opens round
+    them, field.StoreyField), and any other way up of a shell room drawn here (`seat_only`: seated in the hollow, nothing
     cut; a way over the ground and an arrow alone are not). `hidden` the (room, direction) of hidden ways: their opening is not cut."""
     out = {}
     for k in rooms:
         for d, end in (doc["ends"].get(k) or {}).items():
-            shelled = bool(end.get("shell_rule"))      # placed by the rock's rule (WayRules.shell_placed()), arrange()d or not
+            fixed = bool(end.get("keep_spot"))
+            shelled = bool(end.get("shell_rule")) or fixed
             if end.get("ground") or end.get("arrow") or end.get("spiral") or not (shelled or d == "up"):     # a spiral's steps are its way
                 continue
             a = anchor_of(end)
@@ -358,7 +394,7 @@ def shell_spots(doc, rooms, hidden):
             a["linked"] = bool(end.get("shell_linked"))
             a["seat_only"] = not shelled
             a["far"] = end.get("far", "")
-            a["seated"] = bool(end.get("keep_spot"))      # a way into a space a hand placed: its ends meet where the rules put them
+            a["fixed"] = a["seated"] = fixed
             if (end.get("support") or {}).get("normal"):
                 a["support"] = dict(end["support"])       # FIX.795 step 4: what a climbed way leans on (ways.seat_ups() keeps it there)
             out[(k, d)] = a

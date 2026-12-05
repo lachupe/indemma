@@ -4,6 +4,7 @@
   finish   one dial a room: natural rock wanders and melts, rough-dug rock runs nearly straight, a finished room is square and clean.
            It blends by distance, so a natural cave tightens into a dug tunnel
   ways     along each walking line: a round tube in natural rock, a straight box in dug rock
+  stairs   a front stair (way_records.shell_spots() `fixed`) never moves: the hollow opens round where it stands (fixed_seats())
   blocks   four rooms joined all round are one cave: their middle is hollow, no rock island
   wander   the plan is read through the land's natural face line (bake/face_line.py) and a finer noise. It fades to nothing on the
            walking lines, so a way can never be bent into the rock
@@ -25,6 +26,7 @@ from bake import face_line
 from bake.cave_shell import outline
 from bake.cave_shell import rooms as R
 from bake.cave_shell.rooms import CELL
+from bake.cave_shell.ways import SEAT_CLEAR
 from bake.noise import value_noise
 
 STEP = 0.5
@@ -235,6 +237,22 @@ def way_end(room, direction):
     return (ex - abs(dy) * wide, ey - abs(dx) * wide, ex + abs(dy) * wide, ey + abs(dx) * wide)
 
 
+def fixed_seats(place, storey):
+    """[(x, y, half width, half depth)] in plan units: the footprint of each front stair of the storey's shell rooms (way_records.shell_spots()
+    `fixed`), SEAT_CLEAR round it: the hollow opens there, where the stair stands, as seat_ups() would have stood a way in (it never moves one)."""
+    from bake.cave_shell import ways
+    out = []
+    for (k, direction), anchor in sorted(getattr(place, "way_spots", {}).items()):
+        room = place.rooms.get(k)
+        if not anchor.get("fixed") or room is None or room.storey != storey:
+            continue
+        box = ways.piece_box(direction, anchor, room)
+        if box is not None:
+            x0, y0, x1, y1 = box
+            out.append(((x0 + x1) / 2.0, (y0 + y1) / 2.0, (x1 - x0) / 2.0 + SEAT_CLEAR, (y1 - y0) / 2.0 + SEAT_CLEAR))
+    return out
+
+
 def blocks(place, members):
     """The middles of four rooms joined all round: [(x, y)]."""
     ids = {r.id for r in members}
@@ -288,6 +306,7 @@ class StoreyField:
         self.lines = [tuple(p[i]) + tuple(p[i + 1]) for _, _, _, p in self.links for i in range(len(p) - 1)]
         self._guarded = None
         self.way_rooms = {row[0] for row in place.vertical}
+        self.fixed_seats = fixed_seats(place, storey)
         self.lines += [stub_line(r, d) for r, d, _, _ in self.stubs]
         # FIX.795 step 3: a side passage of this storey (Place.passages, from the way records: the rules' branch, never the shell's own): its
         # hollow runs from its foot to its head, a walking line, so no wander bends it into the rock (passage_hollow())
@@ -454,6 +473,8 @@ class StoreyField:
             d = smin(d, line, melt)
         for x, y in self.blocks:
             d = smin(d, np.hypot(qx - x, qy - y) - BLOCK_RADIUS, MELT_WIDE)
+        for cx, cy, hx, hy in self.fixed_seats:
+            d = smin(d, rounded_rect(px, py, cx, cy, hx, hy, SEAT_CLEAR), MELT_WIDE)
         for x0, y0, x1, y1 in self.place.open_over(self.storey):     # a shaft under a void: hollow, its rock only past it (mesh.open_voids())
             d = np.minimum(d, outline_rect(px, py, x0, y0, x1, y1))
         far = self.vast(px, py, fade)
