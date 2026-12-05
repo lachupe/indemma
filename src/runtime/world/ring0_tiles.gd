@@ -250,7 +250,7 @@ func show_square(tile: Vector2i) -> void:
 		piece.position = Vector3(origin.x, 0.0, origin.y)
 		piece.mesh = meshes.get(at, lattice_mesh)
 		piece.material_override = material
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(piece)
 		add_child(piece)
 		shown[at] = piece
 	_want()

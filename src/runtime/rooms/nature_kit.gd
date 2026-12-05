@@ -722,15 +722,6 @@ static func trial_value(wood: Dictionary, key: String, otherwise: Variant) -> Va
 		return wood[key]
 	return tree_trial().get(key, otherwise)
 
-## How far from the camera, in units, a room's scattered kit trees are still drawn (0: no end; the classic trees have
-## none): the trial's `ranges` for the Graphics dialog's small-prop detail (GraphicsSettings.live_prop_detail()). Since
-## 2026-10-21 tied to that row, as Kit (light) (120) and Kit (full) (no end) were to the Balanced and Full presets.
-static func trial_range() -> float:
-	var ranges: Variant = tree_trial().get("ranges", {})
-	if not ranges is Dictionary:
-		return 0.0
-	return maxf(0.0, float((ranges as Dictionary).get(GraphicsSettings.live_prop_detail(), 0.0)))
-
 ## The models of a list that are there to be drawn (the level's model under each one's name: ModelSet.entry()).
 static func trial_models(named: Variant) -> Array:
 	if not named is Array:
@@ -799,50 +790,9 @@ static func trial_swap_pool(looks: Dictionary, pool: Array[String]) -> Array[Str
 				swapped.append(str(each))
 	return swapped
 
-## How far from the camera, in units, trees still cast their shadow under Tree shadows "near" (cast_tree_shadow()):
-## about three rooms, where at a play framing (the camera some 29 back) the player's room and those beside it stand.
-const TREE_SHADOW_NEAR: float = 48.0
-## The name of a tree's shadow twin (cast_tree_shadow()).
-const TREE_SHADOW_TWIN: String = "TreeShadow"
-
 ## Whether a piece is a tree, classic or a kit's (the trees whose shadow follows the Tree shadows row).
 static func is_tree(piece: String) -> bool:
 	return piece.begins_with("tree_") or piece.begins_with("fir_") or is_kit_tree(piece)
-
-## Lays Game > Graphics… > Tree shadows (GraphicsSettings.live_tree_shadows(), or `mode`) on a tree's node, once it has
-## its mesh and material: "off" no shadow, "all" its shadow, "near" none from the node itself but from a twin child
-## (TREE_SHADOW_TWIN) that shares its mesh or MultiMesh and material and draws only into the shadow map, ending
-## TREE_SHADOW_NEAR from the camera (its visibility range, which Godot measures from the camera for the shadow pass
-## too): far trees leave the sun's pass, with nothing to update as the camera moves. The Shadows row off turns the sun's
-## shadow off, these with it. Trees built from then on.
-static func cast_tree_shadow(node: GeometryInstance3D, mode: String = "") -> void:
-	if mode.is_empty():
-		mode = GraphicsSettings.live_tree_shadows()
-	if mode == "all":
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		return
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if mode != "near":
-		return
-	var twin: GeometryInstance3D
-	if node is MultiMeshInstance3D:
-		var many := MultiMeshInstance3D.new()
-		many.multimesh = (node as MultiMeshInstance3D).multimesh
-		twin = many
-	elif node is MeshInstance3D:
-		var one := MeshInstance3D.new()
-		one.mesh = (node as MeshInstance3D).mesh
-		twin = one
-	else:
-		return
-	twin.name = TREE_SHADOW_TWIN
-	twin.material_override = node.material_override
-	twin.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-	twin.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-	twin.layers = node.layers
-	twin.visibility_range_end = TREE_SHADOW_NEAR if node.visibility_range_end <= 0.0 \
-		else minf(TREE_SHADOW_NEAR, node.visibility_range_end)
-	node.add_child(twin)
 
 ## What a room's description says of its trees, for a room of one of the trial's `woods`: "dead", "gnarled",
 ## "ancient" or "".

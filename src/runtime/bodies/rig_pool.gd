@@ -309,7 +309,7 @@ static func reset(body: Node3D, pristine: Pristine) -> void:
 	for entry: Array in pristine.meshes:
 		var mesh: MeshInstance3D = entry[0]
 		mesh.layers = entry[1]
-		mesh.cast_shadow = entry[2]
+		DrawReach.put_back(mesh, entry[2])
 		mesh.material_override = entry[3]
 		mesh.material_overlay = entry[4]
 		mesh.transparency = entry[5]

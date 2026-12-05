@@ -1080,7 +1080,7 @@ func add_chimney(covered: Array, anchor: Vector3i, ridge_x: bool, eaves: Diction
 	var material: ShaderMaterial = Palette.shade(null, Color(0.42, 0.40, 0.37) * weathering(), 1.0, 0.0, Palette.DETAIL_ROCK)
 	view.material_override = material
 	view.set_meta("opaque_material", material)
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	# In the roof node's frame: the roof mesh sits at the building's origin, with its eaves at
 	# `base`, and lift() moves that node, so the stack goes with it.
 	var roof: MeshInstance3D = pieces[0]
@@ -1415,7 +1415,7 @@ func add_mesh(mesh: Mesh, material: Material, label: String) -> void:
 	view.set_meta("opaque_material", material)
 	# No shadow: the plain lid is one surface drawn from both sides and shadowed itself (every roof in Bree came out black); the
 	# pack's pieces could cast one, but a town where half the roofs do and half do not is worse than one where none do.
-	view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(view)
 	add_child(view)
 	pieces.append(view)
 	labels.append(label)
