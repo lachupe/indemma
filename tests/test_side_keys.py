@@ -142,5 +142,26 @@ class MemoComputesWhatChanged(unittest.TestCase):
         self.assertEqual(calls, ["far"])
 
 
+
+
+class ModelSizes(unittest.TestCase):
+    """A model file an earlier run read with another size now recomputes everything; a file first read now is no change."""
+
+    def test_changed_size(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "p.sqlite"))
+            try:
+                memo = side_keys.Memo(store, code="c1")
+                self.assertFalse(memo.models_changed())          # nothing read before
+                with store.tx() as tx:
+                    tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon([1.0, 2.0, 3.0])), side_keys.MODELS)
+                self.assertTrue(side_keys.Memo(store, code="c1").models_changed())     # unreadable now (None): not the size it had
+                with store.tx() as tx:
+                    tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon(None)), side_keys.MODELS)
+                self.assertFalse(side_keys.Memo(store, code="c1").models_changed())
+            finally:
+                store.close()
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -16,6 +16,11 @@ is one piece. Four in-process steps, each its own kinds (bake/store.py's guard: 
                 is new); every other key's comes from the store.
     side_plan   owners_before()'s `given` per key (whole: one plan over every key's stones), put so the next step wakes on real changes.
     side_laid   a key's candidates round its `given`: again for a dirty key or one whose `given` changed.
+    side_models the size of every model file (.glb) a run read, one piece a file (finish()): a size changed since recomputes every key,
+                frame land and storey (models_changed()).
+
+Memo.by_view() runs any call by its view the same way: the frames' land (frame_land.make_all(), a frame a call) and the frames'
+storeys (side_frames.lay_storeys(), a (frame, storey, deck) a call, in the pool), each with a common view (what every call reads).
 
 Kit looks (side_kits.LOOKS) are a process-wide list numbered by first use: each key is computed against a list of its own and renumbered
 into the process's in key order (side_frames.renumber_looks(), as the frames' pool does), so a key read from the store numbers its looks
@@ -38,7 +43,7 @@ from bake.dirty import ALL, Dirty
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
 K_KEY, K_LAND, K_WORLD, K_GLOBAL = "side_view:key", "side_view:land", "side_view:world", "side_view:global"
 K_FIRST, K_GIVEN, K_LAID = "side_first:cand", "side_plan:given", "side_laid:cand"
-MODELS, K_MODELS = "side_models", "side_models:read"       # the model files a run read (finish()), read again by the next (models_view())
+MODELS, K_MODELS = "side_models", "side_models:size"       # the size of each model file a run read (finish()), compared by the next (models_changed())
 VIEW_KINDS = (K_KEY, K_LAND, K_WORLD, K_GLOBAL)
 TILE_POINTS = 32           # a land tile: 32 x 32 points of height_fine (4 x 4 cells at 8 points a cell)
 WORLD_CELLS = 4            # a world tile: 4 x 4 cells (side_pieces.TILE units)
@@ -253,8 +258,7 @@ class Memo:
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
         wtiles, glob, names = world_pieces(world, extra)
         glob = pack(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
-                      "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None,
-                           "models": self.models_view().decode("utf-8")}))
+                      "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
         self.report["global_tables"] = names
         keys = {}
         for k in sorted(c.geos):
@@ -282,6 +286,9 @@ class Memo:
     def _dirty(self, d, keys):
         """The keys of `keys` whose view changed since step `d`'s cursor (all of them on ALL or a changed global piece)."""
         moved = {kind: d.keys(kind) for kind in VIEW_KINDS}
+        if self.models_changed():
+            self.report["dirty_by"][d.step] = "all (a model's size changed: %s)" % ",".join(self._models[:3])
+            return set(keys)
         if any(v is ALL for v in moved.values()):
             self.report["dirty_by"][d.step] = "all (new store or code changed)"
             return set(keys)
@@ -400,7 +407,7 @@ class Memo:
         d = Dirty(step, [vkind, ckind], store=self.store, code=self.code)
         try:
             moved, moved_common = d.keys(vkind), d.keys(ckind)
-            dirty = set(views) if moved is ALL or moved_common else set(moved)
+            dirty = set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)
             kept = d.all_bytes(okind)
             todo = [k for k in sorted(views) if k in dirty or k not in kept]
             if compute_many is not None:
@@ -424,22 +431,34 @@ class Memo:
         return out
 
     # ........................................................................................................ model sizes
-    def models_view(self):
-        """The sizes of every model file the last run read (side_kits.box(), side_small.model_size()), read again now: a changed .glb changes
-        this view (every key, every storey). The list is the last run's (finish())."""
+    def models_changed(self):
+        """Whether a model file an earlier run read has another size now (side_kits.box(), side_small.model_size(); the sizes as pieces
+        of kind side_models:size, one a file): then every key, frame land and storey is computed again (who read which model is not kept).
+        A file first read by this run is no change: it is put at finish()."""
         if self._models is None:
             from bake import side_kits as sk, side_small as sm
-            row = self.store.db.execute("SELECT value FROM piece WHERE kind=? AND key=''", (K_MODELS,)).fetchone()
-            files = json.loads(unpack(row[0])) if row else {"boxes": [], "sizes": []}
-            self._models = canon({"boxes": {f: sk.box(f) for f in files["boxes"]}, "sizes": {f: sm.model_size(f) for f in files["sizes"]}})
-        return self._models
+            changed = []
+            for name, data in sorted(self.store_rows(K_MODELS).items()):
+                kind, _, f = name.partition(":")
+                now = sk.box(f) if kind == "box" else sm.model_size(f)
+                if pack(canon(now)) != data:
+                    changed.append(f)
+            self._models = changed
+            self.report["models_changed"] = changed
+        return bool(self._models)
+
+    def store_rows(self, kind):
+        return {k: v for k, v in self.store.db.execute("SELECT key, value FROM piece WHERE kind=?", (kind,))}
 
     def finish(self):
-        """Puts the list of model files this run read (step side_models), for the next run's models_view()."""
+        """Puts the size of every model file this process read (step side_models, one piece a file): what models_changed() compares next run."""
         from bake import side_kits as sk, side_small as sm
         d = Dirty(MODELS, [], store=self.store, code=self.code)
         try:
-            d.put(K_MODELS, "", pack(canon({"boxes": sorted(sk._BOXES), "sizes": sorted(sm._BOUNDS)})))
+            for f, v in sorted(sk._BOXES.items()):
+                d.put(K_MODELS, "box:" + f, pack(canon(v)))
+            for f, v in sorted(sm._BOUNDS.items()):
+                d.put(K_MODELS, "size:" + f, pack(canon(v)))
             d.done()
         finally:
             d.close()

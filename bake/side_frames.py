@@ -669,7 +669,7 @@ def lay_storeys(base, common, jobs, memo=None):
     else:
         from bake import side_keys
         keyed = {job_key(job): job for job in jobs}
-        common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms"), "models": memo.models_view()})
+        common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})       # a model's size: memo.models_changed()
         got = memo.by_view("frame_storeys", {k: storey_view(shared, job) for k, job in keyed.items()},
                            compute_many=lambda keys: dict(zip(keys, compute([keyed[k] for k in keys]))), common=common_view)
         packed = [got[job_key(job)] for job in jobs]
