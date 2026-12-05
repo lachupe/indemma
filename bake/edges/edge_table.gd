@@ -68,6 +68,9 @@ static func unplaced(catalogue: MapCatalogue) -> Array:
 static func record_of(owner: EdgeWays, edge: EdgeWay) -> Dictionary:
 	owner.lay_looks(edge)
 	var kept: Dictionary = compact(edge.to_dict())
+	kept["runs_a"] = owner.segments(edge.a, EdgeWays.SIDE_DIRS.find(edge.dir_a))
+	if not edge.b.is_empty():
+		kept["runs_b"] = owner.segments(edge.b, EdgeWays.SIDE_DIRS.find(edge.dir_b))
 	if not edge.door.is_empty() and edge.passage != "vertical":
 		var room: String = edge.a if str(edge.door.get("face", "a")) == "a" else edge.b
 		var door: Dictionary = edge.door.duplicate()

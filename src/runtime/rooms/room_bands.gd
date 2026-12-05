@@ -462,7 +462,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 		var facing: int = side if not here.is_empty() else (side + 2) % 4
 		if not band_shore(view, room, [], kind) or MapPresentation.is_indoor(view.room_build.catalogue, view.room_build.overlay, room):
 			return false
-		var bound: Dictionary = MapPresentation.boundary(view.room_build.catalogue, view.room_build.overlay, room, facing, [])
+		var bound: Dictionary = BakedEdges.run_closure_on(view.room_build.catalogue, room, facing, [], true)
 		return str(bound["kind"]) == kind and not bool(bound["opening"]) and not bool(bound["door"])
 	if here.size() != 1 or there.size() != 1 or str(here[0]) == str(there[0]):
 		return false
@@ -474,7 +474,7 @@ static func band_closed(view: MapRoomView, layout: MapLayout, frame: StringName,
 			return false
 		if not RoomFacts.unit_room(layout, room) and not band_clear_room(view, room):
 			return false
-		var bound: Dictionary = MapPresentation.boundary(view.room_build.catalogue, view.room_build.overlay, room, int(pair[1]), [pair[2]])
+		var bound: Dictionary = BakedEdges.run_closure_on(view.room_build.catalogue, room, int(pair[1]), [pair[2]], true)
 		if str(bound["kind"]) != kind or bool(bound["opening"]) or bool(bound["door"]):
 			return false
 	return true

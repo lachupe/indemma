@@ -24,6 +24,8 @@ var exit_a: bool = false
 var exit_b: bool = false
 var closure_a: Dictionary = {}
 var closure_b: Dictionary = {}
+var runs_a: Dictionary = {}
+var runs_b: Dictionary = {}
 ## How the way passes: level | climb | water | into-space | vertical | none.
 var passage: String = "none"
 ## The opening in the closure, EdgeRules.kind_of() on the edge (portal, hidden, door, arch, ford, gate, gateway,
@@ -137,6 +139,8 @@ static func from_dict(data: Dictionary) -> EdgeWay:
 	edge.exit_b = bool(data.get("exit_b", false))
 	edge.closure_a = data.get("closure_a", {})
 	edge.closure_b = data.get("closure_b", {})
+	edge.runs_a = data.get("runs_a", {})
+	edge.runs_b = data.get("runs_b", {})
 	edge.passage = str(data.get("passage", "none"))
 	edge.way_kind = str(data.get("way_kind", ""))
 	edge.door = data.get("door", {})
@@ -188,6 +192,10 @@ func face_of(id: String) -> String:
 ## The closure of room `id`'s face.
 func closure_of(id: String) -> Dictionary:
 	return closure_a if id == a else (closure_b if id == b else {})
+
+## The baked closures of the runs of face `id`:`direction` (EdgeWays.segments()), keyed by the rooms across a run joined with ",".
+func runs_of(id: String, direction: String) -> Dictionary:
+	return runs_a if id == a and direction == dir_a else (runs_b if id == b and direction == dir_b else {})
 
 ## Whether a face is closed: something stands across it where nothing passes (a wall, rock, a hedge, a fence).
 static func closed(closure: Dictionary) -> bool:

@@ -30,8 +30,8 @@ static func kit_walls(catalogue: MapCatalogue, overlay: MapOverlay, report: Dict
 	var bare: Dictionary = {"count": 0, "edges": 0, "by_terrain": {}, "examples": []}
 	var ways_kit: Dictionary = {"count": 0, "by_cause": {}, "examples": []}
 	var move: Dictionary = {"B1": 0, "B2": 0, "C": 0}
-	var ways_table: EdgeWays = EdgeWays.owner_for(catalogue, overlay)
-	var pieces: SidePieces = SidePieces.of(ways_table) if ways_table != null and ways_table.baked_loaded() else null
+	var ways_table: BakedEdges = BakedEdges.of(catalogue)
+	var pieces: SidePieces = SidePieces.of(ways_table) if ways_table != null and ways_table.loaded() else null
 	var by_bake_kit: Dictionary = {"count": 0, "by_cause": {}, "examples": []}
 	var seen_edges: Dictionary = {}
 	var seen_doubles: Dictionary = {}

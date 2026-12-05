@@ -469,3 +469,33 @@ static func arch_reading(catalogue: MapCatalogue, id: String, side: int) -> Dict
 				return {"word": "gateway" if found.get_string().contains("gateway") else "arch", "ruin": ruin_rx.search(clause) != null,
 					"wood": wood_rx.search(clause) != null}
 	return {}
+
+## A side from `span.x` to `span.y` (cells) cut into runs with the same rooms across, `others` the rooms beside it, each [key, the interval
+## of the side it shares]: [{"from", "to", "rooms"}], end to end over the whole side, two cuts a sliver apart taken as one (cut_points()).
+static func side_runs(span: Vector2, others: Array) -> Array[Dictionary]:
+	var at_rooms: Array[float] = []
+	for entry: Array in others:
+		var shared: Vector2 = entry[1]
+		at_rooms.append(shared.x)
+		at_rooms.append(shared.y)
+	var cuts: Array[float] = cut_points(at_rooms, span.x, span.y, ALONG_EPSILON)
+	var runs: Array[Dictionary] = []
+	for k: int in range(cuts.size() - 1):
+		var middle: float = (cuts[k] + cuts[k + 1]) * 0.5
+		var rooms: Array[String] = []
+		for entry: Array in others:
+			var shared: Vector2 = entry[1]
+			if shared.x <= middle and middle <= shared.y:
+				rooms.append(str(entry[0]))
+		if not runs.is_empty() and runs.back()["rooms"] == rooms:
+			runs.back()["to"] = cuts[k + 1]
+		else:
+			runs.append({"from": cuts[k], "to": cuts[k + 1], "rooms": rooms})
+	return runs
+
+## The runs of room `id`'s side `side` on `layout` (side_runs()), by the rooms beside it.
+static func side_runs_of(layout: MapLayout, id: String, side: int, beside: Array) -> Array[Dictionary]:
+	var others: Array = []
+	for other: Variant in beside:
+		others.append([str(other), RectIndex.overlap(layout, id, str(other), side)])
+	return side_runs(side_span(layout.rect_of(id), side), others)

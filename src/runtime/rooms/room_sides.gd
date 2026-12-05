@@ -61,13 +61,13 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 	var open_way: bool = false
 	for piece: Dictionary in pieces:
 		if bool(piece["way"]) or bool(piece["open"]):
-			var leaving: Dictionary = MapPresentation.boundary(catalogue, overlay, view.id, side, piece["rooms"], bool(piece["way"]))
+			var leaving: Dictionary = BakedEdges.run_closure_on(catalogue, view.id, side, piece["rooms"], bool(piece["way"]))
 			RoomDoors.close_to_frame(view, catalogue, overlay, side, piece["rooms"], leaving)
 			open_way = open_way or (str(leaving["kind"]) == "none" and not bool(leaving["door"]))
 	for piece: Dictionary in pieces:
 		var neighbours: Array = piece["rooms"]
 		var own_way: bool = bool(piece["way"])
-		var boundary: Dictionary = MapPresentation.boundary(catalogue, overlay, view.id, side, neighbours, own_way)
+		var boundary: Dictionary = BakedEdges.run_closure_on(catalogue, view.id, side, neighbours, own_way)
 		RoomDoors.close_to_frame(view, catalogue, overlay, side, neighbours, boundary)
 		open_to_unclaimed(view, catalogue, overlay, side, piece, boundary)
 		if open_way and neighbours.is_empty() and not own_way and not bool(piece["open"]) and not bool(piece["closed"]):

@@ -112,6 +112,7 @@ static func owner_for(on_catalogue: MapCatalogue, on_overlay: MapOverlay, on_lay
 		return null
 	var made := EdgeWays.new(on_catalogue, on_overlay, laid)
 	laid.edge_ways = made
+	SideAnswers.use(LandAsk.new())
 	return made
 
 ## The door of the edge room `id` leaves by side `side` (EdgeWay.door), {} where none: what every builder of either face
@@ -926,6 +927,67 @@ func _leads(id: String, direction: String, to: String) -> bool:
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
 	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
 	return MapPresentation.visible_exit(entry) and to in entry.get("outgoing", [])
+
+## What closes each run of room `id`'s side `side` (RoomFacts.side_runs_of(): the stretches with the same rooms across), keyed by those rooms
+## joined with ",": {"way": the closure where the room's own way leads across the run, "still" where it does not (only where it differs)}.
+## A side with a secret exit, its own or the way back of a room across, also holds "hidden" and "hidden_still": the closures while the secret
+## is not found (only where they differ). The game draws a side piece from these (BakedEdges.run_closure()) and never asks boundary().
+func segments(id: String, side: int) -> Dictionary:
+	var overlay: MapOverlay = _overlay.get_ref() as MapOverlay
+	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
+	var layout: MapLayout = _layout.get_ref() as MapLayout
+	if side < 0 or not catalogue.rooms.has(id):
+		return {}
+	var beside: Array = layout.beside(id, side)
+	var sets: Array = []
+	for run: Dictionary in RoomFacts.side_runs_of(layout, id, side, beside):
+		if not run["rooms"] in sets:
+			sets.append(run["rooms"])
+	var out: Dictionary = {}
+	for rooms: Array in sets:
+		var way: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
+		var still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
+		var entry: Dictionary = {"way": way}
+		if still != way:
+			entry["still"] = still
+		out[",".join(rooms)] = entry
+	if _secret_on(catalogue, id, side, beside):
+		var known: DiscoveryPolicy = catalogue.discovery
+		catalogue.discovery = _unfound(catalogue)
+		for rooms: Array in sets:
+			var entry: Dictionary = out[",".join(rooms)]
+			var hidden: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, true, layout)
+			var hidden_still: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side, rooms, false, layout)
+			if hidden != entry["way"]:
+				entry["hidden"] = hidden
+			if hidden_still != entry.get("still", entry["way"]):
+				entry["hidden_still"] = hidden_still
+		out[WHOLE_SIDE] = {"hidden": MapPresentation.boundary(catalogue, overlay, id, side, beside, true, layout)}
+		catalogue.discovery = known
+	return out
+
+const WHOLE_SIDE: String = "*"
+
+## Whether a secret exit stands on room `id`'s side `side`: its own, or the way back of a room `beside` it.
+static func _secret_on(catalogue: MapCatalogue, id: String, side: int, beside: Array) -> bool:
+	if MapPresentation.secret_door(catalogue.rooms[id]["exits"].get(SIDE_DIRS[side], {})):
+		return true
+	var back: String = SIDE_DIRS[(side + 2) % 4]
+	for other: Variant in beside:
+		if catalogue.rooms.has(str(other)) and MapPresentation.secret_door(catalogue.rooms[str(other)]["exits"].get(back, {})):
+			return true
+	return false
+
+## Discovery on with every room drawn and no secret found: the map as a character sees it before finding any secret door.
+var _unfound_policy: DiscoveryPolicy = null
+
+func _unfound(catalogue: MapCatalogue) -> DiscoveryPolicy:
+	if _unfound_policy == null:
+		_unfound_policy = DiscoveryPolicy.new()
+		_unfound_policy.enabled = true
+		for room: String in catalogue.rooms:
+			_unfound_policy.visited[room] = true
+	return _unfound_policy
 
 ## What closes room `id`'s side `side`, as the side's owner says it today.
 func _closure(id: String, side: int) -> Dictionary:

@@ -6,6 +6,7 @@ const HELD: StringName = &"baked_edges"
 const SIDE_DIRS: Array[String] = ["west", "north", "east", "south"]
 const VERTICAL: Array[String] = ["up", "down"]
 const PIECE_COURSE: String = "course"
+const WHOLE_SIDE: String = "*"
 
 var records: Dictionary[String, EdgeWay] = {}
 var doors: Dictionary = {}
@@ -93,8 +94,47 @@ const OPEN_SIDE: Dictionary = {"kind": "none", "opening": false, "door": false, 
 
 func closure(id: String, side: int) -> Dictionary:
 	var edge: EdgeWay = record_at(id, side)
-	var said: Dictionary = edge.closure_of(id) if edge != null else {}
+	if edge == null:
+		return OPEN_SIDE.duplicate()
+	var said: Dictionary = edge.closure_of(id)
+	var unfound: Dictionary = (edge.runs_of(id, SIDE_DIRS[side]).get(WHOLE_SIDE, {}) as Dictionary).get("hidden", {})
+	var catalogue: MapCatalogue = catalogue_of()
+	if not unfound.is_empty() and catalogue != null and _secret_unknown(catalogue, id, side, catalogue.layout.beside(id, side)):
+		said = unfound
 	return OPEN_SIDE.merged(said, true)
+
+## The baked closure of the run of room `id`'s side `side` with `rooms` across it, `own_way` whether the room's own way out leads across the
+## run: the found or the unfound version as the character knows the secret exits on it. A run the bake did not write reads as the face's.
+func run_closure(id: String, side: int, rooms: Array, own_way: bool) -> Dictionary:
+	var edge: EdgeWay = record_at(id, side)
+	if edge == null:
+		return OPEN_SIDE.duplicate()
+	var runs: Dictionary = edge.runs_of(id, SIDE_DIRS[side])
+	var names: PackedStringArray = []
+	for room: Variant in rooms:
+		names.append(str(room))
+	var run: Dictionary = runs.get(",".join(names), {})
+	if run.is_empty():
+		return closure(id, side)
+	var catalogue: MapCatalogue = catalogue_of()
+	var hidden: bool = catalogue != null and _secret_unknown(catalogue, id, side, rooms)
+	var said: Dictionary = run["way"] if own_way else run.get("still", run["way"])
+	if hidden:
+		said = run.get("hidden" if own_way else "hidden_still", said)
+	return OPEN_SIDE.merged(said, true)
+
+static func _secret_unknown(catalogue: MapCatalogue, id: String, side: int, rooms: Array) -> bool:
+	if catalogue.discovery.secret_unknown(catalogue, id, SIDE_DIRS[side]):
+		return true
+	var back: String = SIDE_DIRS[(side + 2) % 4]
+	for room: Variant in rooms:
+		if catalogue.discovery.secret_unknown(catalogue, str(room), back):
+			return true
+	return false
+
+static func run_closure_on(catalogue: MapCatalogue, id: String, side: int, rooms: Array, own_way: bool) -> Dictionary:
+	var ways: BakedEdges = of(catalogue)
+	return ways.run_closure(id, side, rooms, own_way) if ways != null else OPEN_SIDE.duplicate()
 
 func of_room(id: String) -> Dictionary[String, EdgeWay]:
 	var found: Dictionary[String, EdgeWay] = {}

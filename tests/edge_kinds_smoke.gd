@@ -142,6 +142,7 @@ func kind_order() -> void:
 
 func run() -> void:
 	kind_order()
+	run_closures()
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
@@ -444,10 +445,10 @@ func doorway_owner() -> void:
 ## r8a (finding 2): the game reads the edge bake's annotation from the file (EdgeWay.from_dict() keeps KitFace.ANNOTATED as `kit_facts`), never
 ## works it out again; a record made live is annotated once, the same as the bake's annotate() on it.
 func baked_kit_facts() -> void:
-	var baked: EdgeWay = EdgeWay.from_dict({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "kind": EdgeWay.OPENING,
+	var parsed: EdgeWay = EdgeWay.from_dict({"key": "1:east|2:west", "a": "1", "b": "2", "dir_a": "east", "dir_b": "west", "kind": EdgeWay.OPENING,
 		"doorway": {"piece": "gate", "file": "wallkits/dwarven/gate"}, "side_kit": "dwarven", "kit_a": {"kit": "dwarven", "pack": ""}})
-	check(baked.annotated and baked.kit_facts.get("doorway", {}).get("file", "") == "wallkits/dwarven/gate" and baked.kit_facts.has("kit_a"),
-		"r8a: a baked edge keeps its doorway and kit facts: %s" % baked.kit_facts)
+	check(parsed.annotated and parsed.kit_facts.get("doorway", {}).get("file", "") == "wallkits/dwarven/gate" and parsed.kit_facts.has("kit_a"),
+		"r8a: a baked edge keeps its doorway and kit facts: %s" % parsed.kit_facts)
 	var made: Array = make_map()
 	var map: MapCatalogue = made[0]
 	var overlay: MapOverlay = made[1]
@@ -494,3 +495,41 @@ func elven_arch_owner() -> void:
 					"r8b: %s (%s): the elven archway stands: %s" % [said, kind, got])
 			else:
 				check_eq([str(got.get("piece", "?")), str(got.get("file", "?"))], ["", ""], "r8b: %s (%s): no arch stands" % [said, kind])
+
+## The side pieces' closures are the bake's (EdgeWays.segments(), BakedEdges.run_closure()): each run of a side reads what boundary() says of
+## it, and a secret door the character has not found reads as the bake's unfound closure, found as the found one.
+func run_closures() -> void:
+	var map := MapCatalogue.new()
+	var hidden: Dictionary = exit_to("201", "stone")
+	hidden["door_flags"] = ["HIDDEN"]
+	var back: Dictionary = exit_to("200", "stone")
+	back["door_flags"] = ["HIDDEN"]
+	add_room(map, "200", [0, 0, 0], "INDOORS", "A vault.", {"east": hidden, "north": exit_to("202")})
+	add_room(map, "201", [1, 0, 0], "INDOORS", "A passage.", {"west": back})
+	add_room(map, "202", [0, 1, 0], "FIELD", "A yard.", {"south": exit_to("200")})
+	var overlay := MapOverlay.new()
+	PropsLayerFixture.lay(overlay, map)
+	map.layout.apply_spaces(overlay.spaces())
+	LayoutLand.apply_elevation(map.layout, SpaceElevation.solve(map, overlay))
+	var baked: BakedEdges = EdgeFixture.bake(map, overlay)
+	for id: String in map.rooms:
+		for side: int in range(4):
+			for run: Dictionary in RoomFacts.side_runs_of(map.layout, id, side, map.layout.beside(id, side)):
+				for own_way: bool in [true, false]:
+					check_eq(baked.run_closure(id, side, run["rooms"], own_way).get("kind"),
+						MapPresentation.boundary(map, overlay, id, side, run["rooms"], own_way, map.layout).get("kind"),
+						"closures: %s %s %s (own way %s) is the bake's" % [id, Grid.SIDES[side], run["rooms"], own_way])
+	var found: Dictionary = baked.run_closure("200", 2, ["201"], true)
+	check(bool(found.get("door", false)), "closures: a secret door with Discovery off is a door: %s" % found)
+	map.discovery.enabled = true
+	for room: String in map.rooms:
+		map.discovery.visited[room] = true
+	var unfound: Dictionary = baked.run_closure("200", 2, ["201"], true)
+	check(not bool(unfound.get("door", false)) and not bool(unfound.get("opening", false)),
+		"closures: a secret door not found is no door nor opening: %s" % unfound)
+	check_eq(unfound, BakedEdges.OPEN_SIDE.merged(MapPresentation.boundary(map, overlay, "200", 2, ["201"], true, map.layout), true),
+		"closures: the unfound closure is what boundary() says with the secret hidden")
+	map.discovery.secrets["200"] = {"east": true}
+	map.discovery.secrets["201"] = {"west": true}
+	map.discovery.map_revision += 1
+	check(bool(baked.run_closure("200", 2, ["201"], true).get("door", false)), "closures: found, the secret door is the bake's door again")

@@ -122,7 +122,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 		# vegetational", where a wall stood in the middle of a field.
 		# Between two rooms under the open sky it is what the name, the rooms' words or their land say it is
 		# (door_look()): a nameless door in a thicket is growth, not a wall of dressed stone with an arch.
-		var made: String = EdgeWays.look_on(catalogue, overlay, id, side, laid)
+		var made: String = SideAnswers.now().door_look(catalogue, overlay, id, side, laid)
 		if made == "ground":
 			made = "rock" if terrain in ["HILLS", "MOUNTAINS"] else "growth"
 		var roofed: bool = is_indoor(catalogue, overlay, id, laid) and not terrain in ["TUNNEL", "CAVERN"]
@@ -164,7 +164,7 @@ static func local_boundary(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 			for neighbor: String in across:
 				if not catalogue.field(neighbor, "terrain", "") in WATERY and not rocky_bank(catalogue, neighbor):
 					kind = "hedge"
-			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and LandAsk.land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
+			if across.is_empty() and laid.frame_of(id) == MapLayout.WORLD and SideAnswers.now().land_at(laid, id, side, laid.cell_of(id) + OFFSETS[side]):
 				kind = "hedge"
 	# A palisaded settlement's one ring on its footprint (FEAT.201): an open room of it drawn as a miniature looks out up to that
 	# ring (a hut keeps its walls), and a room of the land looks onto it (Settlements.palisade_inner(), faces_ring()): open.
@@ -289,7 +289,7 @@ static func natural_city(catalogue: MapCatalogue, id: String) -> bool:
 ## The bank the river's bend made of a side (FEAT.91 package 12, WorldSurface.banks: surface.json borders `banks` {land room: {side
 ## letter: "cut" | "bar"}}), from the room's own record or the record of a room across it on the side back; "" where none says.
 static func river_bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	return LandAsk.bank(laid, id, side, neighbours)
+	return SideAnswers.now().bank(laid, id, side, neighbours)
 
 ## Whether room `id` is walled in: a cave or a tunnel, or a room under a roof (is_indoor()).
 static func walled_in(catalogue: MapCatalogue, overlay: MapOverlay, id: String, layout: MapLayout = null) -> bool:
@@ -438,7 +438,7 @@ static func _boundary_body(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	result.erase("unstated")
 	if (result["kind"] == "hedge" or unstated) and not result["opening"] and laid.has_elevation() and not bool(result.get("town_edge", false)) \
 			and not overlay.resolve(catalogue, id).get("boundaries", {}).has(SIDES[side]):
-		if LandAsk.face(id, side, raised_face.bind(catalogue, id, side, laid)):
+		if SideAnswers.now().face(id, side, raised_face.bind(catalogue, id, side, laid)):
 			result["kind"] = "rock"
 	# A side onto open water (`side_kinds` sea_edge, TODO FIX.69(a), tools/readings_sides.py) is open whichever of the two
 	# rooms says so: no hedge, rock or wall, and the water drawn out from it (`sea`). The room of water across closed it

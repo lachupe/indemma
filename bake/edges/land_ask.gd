@@ -1,5 +1,5 @@
 class_name LandAsk
-extends RefCounted
+extends SideAnswers
 
 const BANK: String = "bank"
 const LAND: String = "land"
@@ -11,6 +11,7 @@ static var _hypothesis: Dictionary = {}
 static var _stack: Array[Dictionary] = []
 
 static func asking(hypothesis: Dictionary) -> void:
+	SideAnswers.use(LandAsk.new())
 	_asking = true
 	_hypothesis = hypothesis
 
@@ -41,43 +42,35 @@ static func _ask(question: String, otherwise: Variant) -> Variant:
 		_stack.back()[question] = true
 	return _hypothesis.get(question, otherwise)
 
-static func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
-	if _asking:
-		var across: PackedStringArray = []
-		for n: Variant in neighbours:
-			across.append(str(n))
-		return str(_ask("%s|%s|%d|%s" % [BANK, id, side, ",".join(across)], ""))
-	if laid == null or laid.ground == null or laid.ground.surface == null:
-		return ""
-	var banks: Dictionary = laid.ground.surface.banks
-	if banks.is_empty():
-		return ""
-	var letter: String = MapPresentation.SIDES[side].substr(0, 1)
-	var own: Variant = (banks.get(id, {}) as Dictionary).get(letter)
-	if own != null:
-		return str(own)
-	var back: String = MapPresentation.SIDES[(side + 2) % 4].substr(0, 1)
-	for neighbor: Variant in neighbours:
-		var theirs: Variant = (banks.get(str(neighbor), {}) as Dictionary).get(back)
-		if theirs != null:
-			return str(theirs)
-	return ""
+static func land() -> SideAnswers:
+	return SideAnswers.new()
 
-static func land_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
-	if _asking:
-		return bool(_ask("%s|%s|%d|%d,%d" % [LAND, id, side, cell.x, cell.y], false))
-	return laid.has_land() and laid.ground.at_cell(cell) > 0.5
+func bank(laid: MapLayout, id: String, side: int, neighbours: Array) -> String:
+	if not _asking:
+		return super.bank(laid, id, side, neighbours)
+	var across: PackedStringArray = []
+	for n: Variant in neighbours:
+		across.append(str(n))
+	return str(_ask("%s|%s|%d|%s" % [BANK, id, side, ",".join(across)], ""))
 
-static func sea_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
-	if _asking:
-		return bool(_ask("%s|%s|%d|%d,%d" % [SEA, id, side, cell.x, cell.y], false))
-	return laid.has_land() and LandClasses.is_sea(LayoutLand.land_kind(laid, cell))
+func land_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
+	if not _asking:
+		return super.land_at(laid, id, side, cell)
+	return bool(_ask("%s|%s|%d|%d,%d" % [LAND, id, side, cell.x, cell.y], false))
 
-static func face(id: String, side: int, rule: Callable) -> bool:
-	if _asking:
-		var none: bool = bool(rule.call())
-		return bool(_ask("%s|%s|%d|%d" % [FACE, id, side, 1 if none else 0], none))
-	return bool(rule.call())
+func sea_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bool:
+	if not _asking:
+		return super.sea_at(laid, id, side, cell)
+	return bool(_ask("%s|%s|%d|%d,%d" % [SEA, id, side, cell.x, cell.y], false))
+
+func face(id: String, side: int, rule: Callable) -> bool:
+	if not _asking:
+		return bool(rule.call())
+	var none: bool = bool(rule.call())
+	return bool(_ask("%s|%s|%d|%d" % [FACE, id, side, 1 if none else 0], none))
+
+func door_look(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, laid: MapLayout) -> String:
+	return EdgeWays.look_on(catalogue, overlay, id, side, laid)
 
 static func answers_of(question: String) -> Array:
 	if question.begins_with(BANK + "|"):
