@@ -70,8 +70,8 @@ class EveryPassAsksIt(unittest.TestCase):
     def test_drawn_together(self):
         for name, (low, high, _stacked, apart) in CASES.items():
             together = st.drawn_together({"rooms": {"1": low, "2": high}})
-            self.assertEqual(together(lone("1", "north"), lone("2", "north")), not apart, name)
-            self.assertTrue(together(lone("1", "north"), lone("2", "south")) or not apart, name)    # opposite sides: never one over the other's
+            self.assertEqual(together(lone("1", "north"), lone("2", "north")), not (apart or cb.storey_apart(low, high)), name)
+            self.assertEqual(together(lone("1", "north"), lone("2", "south")), not cb.storey_apart(low, high), name)   # back to back: a storey apart only
 
     def test_a_way_on_another_storey(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
@@ -89,6 +89,34 @@ class EveryPassAsksIt(unittest.TestCase):
             rooms = {"1": low, "2": high}
             self.assertEqual(sm.below(rooms, lone("2", "north"), lone("1", "north")), cb.above(high, low), name)
             self.assertFalse(sm.below(rooms, lone("1", "north"), lone("2", "north")), name)
+
+
+class TwinsByTheRule(unittest.TestCase):
+    """Two rooms in one cell whose rectangles only touch, a storey apart, the higher in the open air, beside a full-cell neighbour on a
+    shared line (FIX.793 r8c: miniature 113193 beside 112956, one deck since decks_of() asks stacked()): both keep their own side."""
+
+    def world(self, high_floor):
+        rooms = {"L": dict(at((0, 0, 0.5, 1), 0.0, scale=0.5), terrain="CAVERN"),
+                 "H": dict(at((0.5, 0, 1, 1), high_floor, scale=0.5), terrain="FIELD"),
+                 "N": dict(at((1, 0, 2, 1), 0.0), x=1, terrain="FIELD")}
+        cb.decks_of(rooms)
+        edges = [dict(lone("N", "west"), kind="closed"), dict(lone("H", "east"), kind="closed")]
+        return rooms, edges
+
+    def test_a_storey_apart_keeps_its_own_side(self):
+        from bake import side_compose
+        rooms, edges = self.world(STOREY)
+        self.assertEqual({r["deck"] for r in rooms.values()}, {0})              # one deck: the deck is no stand-in for the floor
+        segs = cb.segments({"rooms": rooms}, edges)
+        self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))     # the line's composition, laid as H's own
+        self.assertFalse(st.drawn_together({"rooms": rooms})(edges[0], edges[1]))           # and each keeps its own course on the line
+
+    def test_at_one_floor_it_is_a_twin(self):
+        from bake import side_compose
+        rooms, edges = self.world(0.2)
+        segs = cb.segments({"rooms": rooms}, edges)
+        self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", False))
+        self.assertTrue(st.drawn_together({"rooms": rooms})(edges[0], edges[1]))
 
 
 if __name__ == "__main__":

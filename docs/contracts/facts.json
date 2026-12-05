@@ -510,7 +510,7 @@
   },
   {
    "id": "room.stacked",
-   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it)",
+   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (coarse_bodies.apart())",
    "stage": "3 bake Python",
    "owner": "bake/coarse_bodies.py:stacked",
    "record": "",
@@ -556,6 +556,15 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.793 r8c: the side passes' inline rectangle overlaps (one_rect(), over(), same_place()) read coarse_bodies.rects_share()"
+    },
+    {
+     "pattern": "s\\[\"z\"\\], s\\[\"deck\"\\]\\) ==",
+     "paths": [
+      "bake/side_compose.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: side_compose paired twin sides by (p, q, z, deck), the deck standing in for the floor; twin_of() asks coarse_bodies.apart()"
     }
    ],
    "guards": [

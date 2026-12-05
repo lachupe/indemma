@@ -211,6 +211,13 @@ def stacked(r, q):
     return storey_apart(r, q) and rects_share(drawn_rect(r), drawn_rect(q))
 
 
+def apart(r, q):
+    """Whether rooms `r` and `q` each keep their own walls on a line they share: a storey apart (storey_apart(): two rooms side by side in one
+    cell with a cliff step between, a miniature over its full-cell neighbour) or one over the other on one rectangle not at one floor
+    (drawn_apart()). Two sides of such rooms are never one side (side_compose.twin_of(), side_stretches.drawn_together())."""
+    return storey_apart(r, q) or drawn_apart(r, q)
+
+
 def drawn_apart(r, q):
     """Whether rooms `r` and `q` stand one over the other at all: drawn on one rectangle, not at one floor (above() either way: a tower's top
     over its inside, a gallery half a storey up). Their sides are two rooms' walls, each at its own floor (side_stretches.drawn_together()),

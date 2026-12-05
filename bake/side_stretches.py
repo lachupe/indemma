@@ -322,9 +322,10 @@ def drawn_together(world, inside=None):
     def shown(a, b):        # b's pieces are shown to every room of a: b is no building's inside, or a's rooms are among those it is shown to
         return b["key"] not in inside or all(r in inside[b["key"]] for r in sm.rooms_of(a))
 
-    def stacked(a, b):      # the same side of two rooms one over the other (coarse_bodies.drawn_apart()), not two rooms side by side on one ground
-        same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")
-        return same and any(r != q and cb.drawn_apart(every.get(r), every.get(q)) for r in sm.rooms_of(a) for q in sm.rooms_of(b))
+    def stacked(a, b):      # two rooms a storey apart on the line (coarse_bodies.storey_apart()), or the same side of two rooms one over the other
+        same = bool({(a.get("dir_a"), a.get("dir_b"))} & {(b.get("dir_a"), b.get("dir_b"))}) or a.get("dir_a") == b.get("dir_a")   # (drawn_apart()), not two rooms side by side on one ground
+        return any(r != q and (cb.storey_apart(every.get(r), every.get(q)) or same and cb.drawn_apart(every.get(r), every.get(q)))
+                   for r in sm.rooms_of(a) for q in sm.rooms_of(b))
 
     def together(a, b):
         return not stacked(a, b) and not (sm.twin_unseen(storeys, a, b) or sm.twin_unseen(storeys, b, a)) and shown(a, b) and shown(b, a)
