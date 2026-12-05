@@ -675,11 +675,11 @@ def lay_storeys(base, common, jobs, memo=None):
                            compute_many=lambda keys: dict(zip(keys, compute([keyed[k] for k in keys]))), common=common_view)
         packed = [got[job_key(job)] for job in jobs]
     results = []
-    for result, looks, props, models in packed:
+    for result, looks, props, models, kits in packed:
         sk.PROPS.update(props)
         sk._BOXES.update(models.get("boxes") or {})
         side_small._BOUNDS.update(models.get("sizes") or {})
-        results.append(renumber_looks(result, looks))
+        results.append(renumber_looks(result, looks, kits))
     return [{"frame": fid, "storey": storey, "deck": deck, "result": result} for (fid, storey, deck, _), result in zip(jobs, results) if result is not None]
 
 
@@ -730,7 +730,7 @@ def storey_alone(shared, job):
         else:
             del sk.PROPS[f]
     models = {"boxes": {f: v for f, v in sk._BOXES.items() if f not in boxes}, "sizes": {f: v for f, v in side_small._BOUNDS.items() if f not in sizes}}
-    return result, looks, added, models
+    return result, looks, added, models, kit_pieces(result)
 
 
 def _pooled_storey(_, shared, job):
@@ -739,14 +739,40 @@ def _pooled_storey(_, shared, job):
     return storey_alone(shared, job)
 
 
-def renumber_looks(result, looks):
+def kit_pieces(result):
+    """Every kit piece of `result` once (a piece whose mesh is "kit:..."), found by renumber_looks()' walk: stored with a storey (pickled with
+    it, the same objects), so a storey read back is renumbered without walking its whole result again."""
+    out, seen = [], set()
+
+    def walk(value):
+        if isinstance(value, dict):
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, (list, tuple)):
+            for v in value:
+                walk(v)
+        elif hasattr(value, "tint") and hasattr(value, "mesh") and id(value) not in seen:
+            seen.add(id(value))
+            if str(value.mesh).startswith("kit:"):
+                out.append(value)
+    if result is not None:
+        walk(result)
+    return out
+
+
+def renumber_looks(result, looks, kits=None):
     """`result` with its kit pieces' look numbers (Piece.tint >> 8, side_kits.piece()) moved from the storey's own list `looks` into this
-    process's (side_kits.look_of(), in the storey's order of first use: the numbers one storey after another would give)."""
+    process's (side_kits.look_of(), in the storey's order of first use: the numbers one storey after another would give). `kits`: its kit
+    pieces (kit_pieces()), else found by walking it."""
     if result is None:
         return None
     to = [sk.look_of(row) for row in looks]
     if to == list(range(len(to))):
         return result       # every number stays: nothing to walk
+    if kits is not None:
+        for p in kits:
+            p.tint = (to[p.tint >> 8] << 8) | (p.tint & 255)
+        return result
     seen = set()
 
     def walk(value):

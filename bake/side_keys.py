@@ -59,6 +59,17 @@ def pack(data):
     return zstd.compress(data, LEVEL)
 
 
+def sign(data):
+    """A view's piece: the digest of its bytes (a view is only compared, never read back: no need to keep or compress the bytes)."""
+    return hashlib.sha256(data).digest()
+
+
+def row_order(row):
+    """The order of a world table's rows in a tile's view: string keys by themselves, any other by its canon() (one total order, cheap)."""
+    k = row[0]
+    return (0, k) if isinstance(k, str) else (1, canon(k).decode("utf-8"))
+
+
 def unpack(data):
     from compression import zstd
     return zstd.decompress(data)
@@ -78,7 +89,14 @@ def code_key():
 def plain(o):
     """`o` as plain JSON values: dicts with string keys (a tuple key as its JSON), sets sorted, tuples as lists, numpy as numbers, an
     object by its fields (its class named)."""
-    if o is None or isinstance(o, (str, bool, int, float)):
+    t = type(o)
+    if t is str or t is float or t is int or t is bool or o is None:
+        return o
+    if t is list or t is tuple:
+        return [plain(v) for v in o]
+    if t is dict:
+        return {k if isinstance(k, str) else json.dumps(plain(k), sort_keys=True): plain(v) for k, v in o.items()}
+    if isinstance(o, (str, bool, int, float)):
         return o
     if isinstance(o, dict):
         return {k if isinstance(k, str) else json.dumps(plain(k), sort_keys=True): plain(v) for k, v in o.items()}
@@ -143,7 +161,7 @@ def land_tiles(ground):
             parts = [np.ascontiguousarray(ground.fine[sl]).astype("<f2").tobytes()]      # height_fine.bin's own precision
             parts.append(np.ascontiguousarray(ground.cuts[sl]).tobytes() if ground.cuts is not None else b"")
             parts.append(np.ascontiguousarray(ground.sheet[sl]).tobytes() if ground.sheet is not None else b"")
-            out["%d,%d" % (bi, bj)] = pack(b"|".join(parts))
+            out["%d,%d" % (bi, bj)] = sign(b"|".join(parts))
     return out
 
 
@@ -221,8 +239,8 @@ def world_pieces(world, extra):
                 tiles.setdefault(t, {}).setdefault(name, []).append([k, v])
     out = {}
     for t, tables in tiles.items():
-        out["%d,%d" % t] = pack(canon({n: sorted(rows, key=lambda r: canon(r[0])) for n, rows in tables.items()}))
-    gl = {n: (sorted(v, key=lambda r: canon(r[0])) if isinstance(v, list) and v and isinstance(v[0], list) and len(v[0]) == 2 else v) for n, v in glob.items()}
+        out["%d,%d" % t] = sign(canon({n: sorted(rows, key=row_order) for n, rows in tables.items()}))
+    gl = {n: (sorted(v, key=row_order) if isinstance(v, list) and v and isinstance(v[0], list) and len(v[0]) == 2 else v) for n, v in glob.items()}
     return out, gl, sorted(glob)
 
 
@@ -247,6 +265,7 @@ class Memo:
         self.report = {"computed_first": 0, "kept_first": 0, "computed_laid": 0, "kept_laid": 0, "dirty_by": {}, "global_tables": []}
         self.dirty = None
         self.deps = {}
+        self.land_sign = {}
         self._models = None
 
     # .......................................................................................................... side_view
@@ -257,7 +276,7 @@ class Memo:
         from bake import side_kits as sk
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
         wtiles, glob, names = world_pieces(world, extra)
-        glob = pack(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
+        glob = sign(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
         self.report["global_tables"] = names
         keys = {}
@@ -265,15 +284,16 @@ class Memo:
             g = c.geos[k]
             box = sp.box_of(g)
             e = c.by_key.get(k) or {}
-            keys[k] = pack(canon({"rec": c.sides.get(k), "edge": c.by_key.get(k), "geo": vars(g), "trimmed": c.trimmed.get(k), "taken": c.taken.get(k),
+            keys[k] = sign(canon({"rec": c.sides.get(k), "edge": c.by_key.get(k), "geo": vars(g), "trimmed": c.trimmed.get(k), "taken": c.taken.get(k),
                              "towered": c.towered.get(k), "gate_yield": k in c.gate_yield, "tower_gate": k in c.tower_gate,
                              "material": c.materials.get(str(e.get("coarse"))), "ruin": sp.RUIN_MAKE.get(k),
                              "corridors": cells_near(c.index, box, PAD), "walls": cells_near(c.walls, box, PAD)}))
             wide = (box[0] - MARGIN, box[1] - MARGIN, box[2] + MARGIN, box[3] + MARGIN)
             self.deps[k] = ({"%d,%d" % t for t in land_tile_range(ground, *wide)}, {"%d,%d" % t for t in world_tile_range(*wide)})
+        self.land_sign = land_tiles(ground)       # {"bi,bj": its digest}: the land a later view by tiles names (census_view())
         d = Dirty(VIEW, [], store=self.store, code=self.code)
         try:
-            for kind, pieces in ((K_KEY, keys), (K_LAND, land_tiles(ground)), (K_WORLD, wtiles), (K_GLOBAL, {"": glob})):
+            for kind, pieces in ((K_KEY, keys), (K_LAND, self.land_sign), (K_WORLD, wtiles), (K_GLOBAL, {"": glob})):
                 old = set(d.all_bytes(kind))
                 for key, data in pieces.items():
                     d.put(kind, key, data)
@@ -282,6 +302,12 @@ class Memo:
             self.report["view"] = d.done()
         finally:
             d.close()
+
+    @staticmethod
+    def box_view(ground):
+        """The bytes of the land's box (the global piece's part every view by land tiles reads too): its corner, size, points a cell, shape."""
+        return canon({"box": [ground.west, ground.north, ground.wide, ground.deep, ground.per], "shape": list(ground.fine.shape),
+                      "cuts": ground.cuts is not None, "sheet": ground.sheet is not None})
 
     def _dirty(self, d, keys):
         """The keys of `keys` whose view changed since step `d`'s cursor (all of them on ALL or a changed global piece)."""
@@ -397,10 +423,10 @@ class Memo:
         try:
             old = set(v.all_bytes(vkind))
             for k in sorted(views):
-                v.put(vkind, k, pack(views[k]))
+                v.put(vkind, k, sign(views[k]))
             for k in sorted(old - set(views)):
                 v.remove(vkind, k)
-            v.put(ckind, "", pack(common or b""))
+            v.put(ckind, "", sign(common or b""))
             v.done()
         finally:
             v.close()

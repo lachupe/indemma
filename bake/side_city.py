@@ -269,18 +269,32 @@ def gem_keys(world, edges):
     2026-11-30)."""
     from bake import coarse_bodies as cb
     out = set()
-    for cells, members in world.get("gem_sides") or ():
-        out |= {e["key"] for e in edges if e.get("a") in members or e.get("b") in members}
+    gems = world.get("gem_sides") or ()
+    if not gems:
+        return out
+    by_room, lines = {}, []          # the edges by their rooms, and each land side's line once (not once a gem: one pass over the edges)
+    for e in edges:
+        for k in ("a", "b"):
+            if e.get(k):
+                by_room.setdefault(e.get(k), []).append(e)
+        room = world["rooms"].get(e.get("a"))
+        if room is None or e.get("dir_a") not in cb.SIDES:
+            continue
+        p, q = cb.corners_of(room, e["dir_a"])
+        lines.append((e, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2))
+    for cells, members in gems:
+        out |= {e["key"] for r in members for e in by_room.get(r, ())}
         if not cells:
             continue
-        for e in edges:
-            room = world["rooms"].get(e.get("a"))
-            if room is None or e.get("dir_a") not in cb.SIDES:
+        reach = GEM_MARGIN + CELL          # along_dist() finds nothing farther than this from the footprint's squares
+        x0, x1 = min(c[0] for c in cells) * CELL - reach, max(c[0] for c in cells) * CELL + reach
+        y0, y1 = min(c[1] for c in cells) * CELL - reach, max(c[1] for c in cells) * CELL + reach
+        for e, px, py, qx, qy in lines:
+            if max(px, qx) < x0 or min(px, qx) > x1 or max(py, qy) < y0 or min(py, qy) > y1:
                 continue
             if any((e.get("kit_" + k) or {}).get("built") for k in ("a", "b") if e.get(k) and e.get(k) not in members):
                 continue
-            p, q = cb.corners_of(room, e["dir_a"])
-            if along_dist(cells, p[0] * CELL - CELL / 2, p[1] * CELL - CELL / 2, q[0] * CELL - CELL / 2, q[1] * CELL - CELL / 2, GEM_MARGIN) <= GEM_MARGIN:
+            if along_dist(cells, px, py, qx, qy, GEM_MARGIN) <= GEM_MARGIN:
                 out.add(e["key"])
     return out
 

@@ -24,6 +24,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import pickle
 import random
 import struct
 import sys
@@ -926,9 +927,10 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     interface = sc_city.interface_keys(world, edges) - {k for k, r in sides.items() if r.get("blocker") in (sk.KIT, cn.CANOPY)}     # beside a city: nothing at all (old builders stand down), never a building's kit wall or its way (S4b B11), nor a tree room's canopy (the city keeps only walls, gates and entrances: FEAT.67 S4c C4)
     gems = sc_city.gem_keys(world, edges) - own - interface
     gem_lines = {k for k in gems if by_key.get(k, {}).get("kind") in ("closed", "void")}       # a gem's closed lines: held by its spans (plots below)
-    plots = dict({k: st.ICON for k in side_miniature.icon_keys(world, edges)}, **{k: GEM_HELD for k in gem_lines})      # FEAT.271 plot: lines a model on the land takes by spans (bake/side_takers.py)
+    touching, framed_minis = side_miniature.touching(world, edges), world.get("mini_framed") or set()      # icon_keys() and held_keys() of one reading
+    plots = dict({k: st.ICON for k, sid in touching.items() if sid in framed_minis}, **{k: GEM_HELD for k in gem_lines})      # FEAT.271 plot: lines a model on the land takes by spans (bake/side_takers.py)
     takers, taken, plot_spans = world.get("takers") or [], {}, {}      # taken: {key: the spans its taker stands on} of a line laid as a course past them
-    city = own | interface | (gems - gem_lines); seated = side_miniature.held_keys(world, edges); deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
+    city = own | interface | (gems - gem_lines); seated = {k: sid for k, sid in touching.items() if sid not in framed_minis}; deck = sm.deck_sides(bridges, edges) - city      # a bridge's sides along its deck: the bridge's parapet, drawn by its prop (side_small.deck_sides())
     made_fine, landed, held, why, lone, inside, unreached, laid_inside = set(), set(), {}, {}, {}, {}, set(), set()      # unreached: decision 9's model sides laid from their words; held: a side another drawer shows (K2: a twin's pieces, a town wall); inside: a building model's kit walls, seen from inside only
     over = world.get("over") or sm.model_rooms(world, edges)      # the rooms a model stands over (the whole table's: table_rooms()): no wall or course of their own
     buildings = world.get("buildings") or sm.building_of(over, edges)      # each model room's building (the whole table's: side_small.table_buildings()): its kit walls' inside_only rooms
@@ -1044,7 +1046,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     by_kind, by_role, bodies = Counter(), Counter(), {}
     to_outside, handed, joined = {}, {}, {}       # FIX.793: {key: lattice spans of its line a drawer outside the pass owns}; {key held whole for such a drawer: the drawer's key}; {key: line} the keys whose courses stand on one line together (owners_before(), side_stretches.one_lines())
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()      # a gate tower's footprint (city_ring.plan_ring(), set by run()): spans the side lays round; the gate side's keys; the sides under a stone ring's gate
-    return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b")})
+    return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b", "touching", "framed_minis")})
 
 
 def candidates(c, key, given=()):
@@ -1359,8 +1361,39 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     own, interface, city, made_fine, landed = c.own, c.interface, c.city, c.made_fine, c.landed
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}      # FIX.922 slice 5: each laid ring gate's gap (city_ring.gate_cut())
     gate_cuts.update(own_ways["cuts"])      # FIX.933: a city's own leaf way's gap in the course the city laid (city_ring.own_ways())
-    return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": census.open_gaps(P, world, by_key, sides, geos, pieces, ground, c.index, c.wall_extra, held, c.small_gaps), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
+    return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "city": sorted(own | sc_city.city_twins(sides, by_key, own) | {k for k, d in c.handed.items() if d in own}), "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
+
+
+def open_gaps(c, ground, memo=None):
+    """side_census.open_gaps() of the pass `c` (run()): with `memo`, each side's measure from the piece store where what it reads is the same
+    (census_view(): its frame, scale, pieces, ways near, extra spans and the land tiles under its band), else every side measured."""
+    P = sys.modules[__name__]
+    args = (P, c.world, c.by_key, c.sides)
+    rest = (c.pieces, ground, c.index, c.wall_extra, c.held, c.small_gaps)
+    if memo is None:
+        return census.open_gaps(*args, c.geos, *rest)
+    views = {k: census_view(c, k, g, ground, memo.land_sign) for k, g in c.geos.items()}
+
+    def measure(keys):      # None: a side open_gaps() does not measure (a way, a held side, a canopy)
+        out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
+        return {k: out.get(k) for k in keys}
+    got = memo.by_view("side_census", views, compute_many=measure, common=memo.box_view(ground))
+    return {k: got[k] for k in c.geos if got[k] is not None}
+
+
+def census_view(c, key, g, ground, land_sign):
+    """What side_census.open_gaps() reads of side `key` (bytes): its edge's kind, its record's entrance and canopy, its hold and small gap, its
+    scale, frame, pieces (every field), the ways near its line, its extra spans and the digests of the land tiles under its band."""
+    from bake import side_keys
+    e, rec = c.by_key.get(key) or {}, c.sides.get(key) or {}
+    box = box_of(g)
+    reach = max(abs(g.lo), abs(g.hi)) + 1.0
+    tiles = sorted("%d,%d" % t for t in side_keys.land_tile_range(ground, box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach))
+    head = side_keys.canon({"kind": e.get("kind"), "entrance": "entrance" in rec, "canopy": rec.get("blocker") == cn.CANOPY, "held": key in c.held,
+                            "small": (c.small_gaps or {}).get(key), "k": sm.scale_of(c.world, e), "geo": vars(g),
+                            "ways": corridors_near(c.index, *box), "extra": c.wall_extra.get(key), "land": [[t, land_sign.get(t, b"").hex()] for t in tiles]})
+    return head + b"|" + pickle.dumps([tuple(getattr(p, f, None) for f in Piece.__slots__) for p in c.pieces.get(key) or ()], protocol=4)
 
 
 PAST_REACH = 2.0        # FIX.666: a piece may stand this far past its side's end, in its room's units, beyond its own half size (a kit's corner module, a tower)
@@ -1437,13 +1470,15 @@ def verify(result, world, edges, doc, ground):
     order = np.argsort(cell, kind="stable")
     sc_ = cell[order]
     checked = result["way_checks"] = {}
-    for key, w in result["ways"].items():
+    land_bad = ways_land_bad(ground, result["ways"])
+    codes = [(i * 100003 + j) for w in result["ways"].values() for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2)
+             for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2)]      # each way's 3 x 3 cells, in one search
+    los, his = (np.searchsorted(sc_, np.array(codes, np.int64), side).tolist() for side in ("left", "right")) if codes else ([], [])
+    for n_way, (key, w) in enumerate(result["ways"].items()):
         idx = []
-        for i in range(int(math.floor(w["cx"] / CELL)) - 1, int(math.floor(w["cx"] / CELL)) + 2):
-            for j in range(int(math.floor(w["cy"] / CELL)) - 1, int(math.floor(w["cy"] / CELL)) + 2):
-                k = i * 100003 + j
-                lo, hi = np.searchsorted(sc_, k, "left"), np.searchsorted(sc_, k, "right")
-                idx.extend(order[lo:hi])
+        for c9 in range(n_way * 9, n_way * 9 + 9):
+            if his[c9] > los[c9]:
+                idx.extend(order[los[c9]:his[c9]])
         lets = set()
         if idx:
             idx = np.array(idx)
@@ -1465,7 +1500,7 @@ def verify(result, world, edges, doc, ground):
             if hits:
                 fails["T3"].append((key, "piece:" + ps[hits[0]].mesh))
         checked[key] = way_row(w, lets)
-        if chk.way_land_bad(ground, w["cx"], w["cy"], w["ax"], w["ay"], w["hl"]):
+        if land_bad[key]:
             why = side_land.class_reason(edge_of.get(key) or {})          # P1.8: a swum join or a way into a plate is not the land's to walk
             warn["T3_land_steep" + ("_exempt_" + why if why else "")] += 1
     for b in result.get("bridges", ()):                                     # T9: nothing taller than 0.2 on a bridge's deck or in its way at either end
@@ -1528,6 +1563,31 @@ def verify(result, world, edges, doc, ground):
                 fails["T8"].append((e["key"], "enclosure does not run %.0f units" % sc.ENTRANCE_RUN_LEAST))
     fails["T0"].extend(unproven_holds(result, world, edges))
     return result
+
+
+def ways_land_bad(ground, ways):
+    """{key: side_checks.way_land_bad()} of every way of `ways` in one reading of the land (the same points and the same arithmetic, point by
+    point: a step is only counted between two points of one way)."""
+    keys = list(ways)
+    if not keys:
+        return {}
+    Xs, Ys, last = [], [], []
+    for key in keys:
+        w = ways[key]
+        t = np.arange(-w["hl"], w["hl"] + 0.01, 0.5)
+        Xs.append(w["cx"] + w["ax"] * t)
+        Ys.append(w["cy"] + w["ay"] * t)
+    X, Y = np.concatenate(Xs), np.concatenate(Ys)
+    H = ground.at(X, Y)
+    if getattr(ground, "sheet", None) is not None:
+        H = np.fmax(H, side_land.Fine(ground.fine, ground.west, ground.north, ground.per, sheet=ground.sheet).level(X, Y))
+    step = np.abs(np.diff(H)) > chk.WALK_STEP
+    out, at = {}, 0
+    for key, xs in zip(keys, Xs):
+        n = len(xs)
+        out[key] = bool(step[at:at + n - 1].any()) if n > 1 else False
+        at += n
+    return out
 
 
 def unproven_holds(result, world, edges):
