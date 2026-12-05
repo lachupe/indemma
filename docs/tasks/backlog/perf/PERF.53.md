@@ -1,5 +1,5 @@
 ---
-id: "PERF.52"
+id: "PERF.53"
 kind: "perf"
 status: "open"
 priority: "P1"
@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# PERF.52 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
+# PERF.53 — The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a 60 fps cap): measure the frame's GPU passes and stop drawing what does not change
 ## Goal and scope
 
 The user, 2026-12-05, on v0.0.1 on their second Windows machine (RTX 5060 Ti 16 GB, Ryzen 5 5600X, 32 GB RAM):
@@ -39,6 +39,8 @@ GPU timings before and after on arch (NVIDIA) and on the user's Windows machine;
 
 ## Decisions and evidence
 
+- The user, 2026-12-05: "Only like 20%  or gpu memory is used" (about 3 GB of 16): the load is GPU work per frame,
+  not memory pressure.
 - Missing: the user's resolution, display scaling and graphics preset (Settings > Graphics).
 
 ## Handoff / resume
