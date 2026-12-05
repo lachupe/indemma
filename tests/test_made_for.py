@@ -73,6 +73,12 @@ class Rules(unittest.TestCase):
         self.assertTrue(any("no binding uses it" in f for f in problems({"bindings": []}, made=made)))
         self.assertEqual(problems({"bindings": [], "waiting": [{"model": WOLF}]}, made=made), [])
 
+    def test_a_bound_model_may_wait_for_more_mobs_only_when_it_says_so(self):
+        table = {"bindings": [{"model": WOLF, "mobs": ["demon wolf"]}], "waiting": [{"model": WOLF}]}
+        self.assertTrue(any("both bound and waiting" in f for f in problems(table)))
+        table["waiting"][0]["more"] = True
+        self.assertEqual(problems(table), [])
+
     def test_bind_writes_one_line_and_moves_a_key(self):
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root)

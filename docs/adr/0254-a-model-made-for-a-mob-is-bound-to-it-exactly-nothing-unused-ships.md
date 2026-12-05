@@ -40,7 +40,8 @@ census only noted the 1,321 released files nothing reached.
    tools/images/tripo_install.py body takes the mobs or notables (`--mob`, `--notable`), names the file after the first
    (tools/made_for.py model_name: Swarm_Of_Blow_Flies_Tripo.glb; a pool word fused with the word before it, Greywolf, so
    the name pools nothing) and binds it at once; a binding's `record` cites the history that names its mobs, `said`
-   keeps the user's own words. Renaming the installed models is the user's call (a plan in storage, asset-audit).
+   keeps the user's own words. The installed models are renamed the same way, after pool membership becomes a field of
+   the binding (the user, 2026-12-05: "decisions - all as recommended"; FEAT.508, then FEAT.509).
 
 ## Why
 The user's: a model made for a mob must be drawn for it, and an unused model must not ship.

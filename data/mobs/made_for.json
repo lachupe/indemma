@@ -195,6 +195,7 @@
     "large dark fly",
     "mosquito swarm",
     "swarm of blow-flies",
+    "swarm of hornets",
     "swarm of midges"
    ],
    "on": "2026-11-19",
@@ -203,7 +204,8 @@
    "said": "Swarm of flies",
    "said_on": "2026-12-05",
    "record": [
-    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #2: Creature: Fly (`swarm of blow-flies` 62, `mosquito swarm` 97, `swarm of midges` 33 and other swarms: one body, drawn several times as a swarm by the game)"
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #2: Creature: Fly (`swarm of blow-flies` 62, `mosquito swarm` 97, `swarm of midges` 33 and other swarms: one body, drawn several times as a swarm by the game)",
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 1: the swarm of hornets too, the large dark fly kept)"
    ]
   },
   {
@@ -261,23 +263,29 @@
     "angry bee",
     "bee",
     "drone bee",
+    "huge, bulky queen bee",
     "queen bee"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
    "request": "mob:bee",
    "record": [
-    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #3: Creature: Bee (`bee` 64, `angry bee` 23, `queen bee`, `drone bee`)"
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #3: Creature: Bee (`bee` 64, `angry bee` 23, `queen bee`, `drone bee`)",
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 2: the huge, bulky queen bee too)"
    ]
   },
   {
    "model": "res://assets/creatures/tripo/Butterfly_Insect_Tripo.glb",
    "mobs": [
-    "butterfly"
+    "butterfly",
+    "colourful butterfly"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
-   "request": "mob:butterfly"
+   "request": "mob:butterfly",
+   "record": [
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 3: the colourful butterfly too)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
@@ -460,11 +468,15 @@
   {
    "model": "res://assets/creatures/tripo/Falcon_Tripo.glb",
    "mobs": [
+    "black merlin",
     "falcon"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
-   "request": "mob:falcon"
+   "request": "mob:falcon",
+   "record": [
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 5: the black merlin, a merlin, to the falcon)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Fell_Beast_Tripo.glb",
@@ -928,14 +940,21 @@
    "on": "2026-10-09",
    "pack": "tripo-trial-2026-10-06",
    "mobs": [
+    "dark maned lion",
     "dark-maned lion",
     "large, predatory brush-lion",
+    "lion",
+    "lioness",
     "massive lion",
     "mountain lion",
-    "powerful lioness"
+    "mountain lioness",
+    "powerful lioness",
+    "young brush-lion",
+    "young mountain lion"
    ],
    "record": [
-    "docs/tripo-generation-list.md (as of f9fc49e02) entry 13, Great cat: lion, lioness, brush-lion: (`massive lion`); (`dark-maned lion`); (`large, predatory brush-lion`); (`powerful lioness`); (`mountain lion`)"
+    "docs/tripo-generation-list.md (as of f9fc49e02) entry 13, Great cat: lion, lioness, brush-lion: (`massive lion`); (`dark-maned lion`); (`large, predatory brush-lion`); (`powerful lioness`); (`mountain lion`)",
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 6: the six lion keys the list did not quote)"
    ]
   },
   {
@@ -1390,7 +1409,8 @@
    "said": "roots",
    "said_on": "2026-12-05",
    "record": [
-    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #14: Creature: Root tangle (`clump of roots` 54, `massive tangle of roots` 35; also `broomrape plant` 15 and other vine and root mobs)"
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #14: Creature: Root tangle (`clump of roots` 54, `massive tangle of roots` 35; also `broomrape plant` 15 and other vine and root mobs)",
+    "the user, 2026-12-05: \"decisions - all as recommended\" (question 4: the vines stay on Vines_Meshy)"
    ]
   },
   {
@@ -1761,7 +1781,14 @@
    "model": "res://assets/creatures/tripo/Sable_Steed_Tripo.glb",
    "pack": "tripo-studio-beasts-1-2026-10-27",
    "guess": "the Black Numenorean horse",
-   "why": "the user, 2026-10-27: 'Use one of the rohirrims for the black numenorean horse, forgot the name'; 2026-12-05: 'some horse'. No mob of that name in mobs.json yet (none in the logs either); bind it when the mob is met. The horse pool draws it today for unbound horses"
+   "why": "the user, 2026-10-27: 'Use one of the rohirrims for the black numenorean horse, forgot the name'; 2026-12-05: 'some horse'. No mob of that name in mobs.json yet (none in the logs either); bind it when the mob is met. The horse pool draws it today for unbound horses; stays waiting (the user, 2026-12-05: \"decisions - all as recommended\", question 8)"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Mountain_Troll_Hulk_Tripo.glb",
+   "pack": "tripo-studio-mobs-e-2026-11-19",
+   "guess": "the hill trolls (green-skinned hill troll, strong hill troll)",
+   "why": "mobs-e #16 made it for the mountain trolls 'also the hill trolls'; no hill troll key in mobs.json yet: bind them when they are met (the user, 2026-12-05: \"decisions - all as recommended\", question 7). Bound already for its mountain trolls",
+   "more": true
   }
  ]
 }

@@ -11,7 +11,8 @@
     python3 tools/made_for.py name KEY     the file stem a model made for KEY gets (Swarm_Of_Blow_Flies)
 
 The table, data/mobs/made_for.json: `bindings` (model, mobs, notables, on, pack, request, said, said_on, record) and `waiting`
-(models made for a mob that no line binds yet, with a guess, for the user). The game (src/runtime/data/made_for.gd) draws a
+(models made for a mob that no line binds yet, with a guess, for the user; `more`: true for a bound model that waits
+for further mobs not met yet). The game (src/runtime/data/made_for.gd) draws a
 bound mob with its model before any hand choice, notable, name match, archetype or zone model.
 
 check fails on:
@@ -23,7 +24,7 @@ check fails on:
     notable's binding, or a bound mob key that a notable with another model names (the hand entry wins in play);
   - a model the user made for a mob (a pack whose provenance author says "made by the user") that neither a binding nor
     `waiting` holds;
-  - a waiting model that is also bound.
+  - a waiting model that is also bound, unless its waiting line says `more`: true (more mobs to bind when met).
 The Godot smoke tests/made_for_smoke.gd builds each bound mob's figure through RoomOccupants and checks the model.
 """
 import argparse
@@ -129,10 +130,12 @@ def table_problems(root, table, mobs, notables, made, released):
                 if n and (subject == n or subject.startswith(n + " ") or subject.startswith(n + ",")):
                     fails.append("shadow: notable %r (%s) names %r, whose room line %r is bound to %s: one of the two "
                                  "goes" % (nk, own.split("/")[-1], n, k, model.split("/")[-1]))
+    # A bound model may also wait for mobs not met yet (`more`: true, the hill trolls of the mountain troll's body).
     waiting = {w.get("model", "") for w in table.get("waiting", [])}
     bound = {b.get("model", "") for b in table.get("bindings", [])}
-    for m in sorted(waiting & bound):
-        fails.append("%s: both bound and waiting" % m)
+    more = {w.get("model", "") for w in table.get("waiting", []) if w.get("more")}
+    for m in sorted((waiting - more) & bound):
+        fails.append("%s: both bound and waiting (a bound model waiting for more mobs says \"more\": true)" % m)
     for m, pack in sorted(made.items()):
         if m not in bound and m not in waiting:
             fails.append("%s: made by the user for a mob (%s), but no binding uses it and it is not waiting: bind it "
@@ -219,7 +222,7 @@ def bind(root, model, mobs=(), notables=(), said="", said_on="", pack="", on="",
     if record and record not in mine.get("record", []):
         mine["record"] = mine.get("record", []) + [record]
     table["bindings"].sort(key=lambda b: b["model"])
-    table["waiting"] = [w for w in table.get("waiting", []) if w.get("model") != model]
+    table["waiting"] = [w for w in table.get("waiting", []) if w.get("model") != model or w.get("more")]
     with open(path, "w", encoding="utf-8") as f:
         f.write(json.dumps(table, indent=1, ensure_ascii=False) + "\n")
     return mine
