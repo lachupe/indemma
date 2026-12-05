@@ -5,6 +5,8 @@ extends RefCounted
 ##   bank  the bank the river's bend made of a side (WorldSurface.banks, surface.json): "cut", "bar" or "" (MapPresentation.river_bank())
 ##   land  whether the land stands out of the sea at a cell's middle (GroundHeight.at_cell() > 0.5): a water room's side onto land
 ##   sea   whether the land's class at a cell is the sea (LandClasses.is_sea(LayoutLand.land_kind())): a land room's shore
+##   face  whether a raised room's face of rock closes a side (MapPresentation.boundary(): the rise and the floors read the land); its
+##         answer with no land is the rule's own on the layout without land, written into the question (`face|room|side|0` or `|1`)
 ## The game asks the land it loaded. The edge step's producer loads no land (bake/steps/bake_edges.gd) and asks with a HYPOTHESIS
 ## instead (asking()): each question is answered from the hypothesis ("", false, false where it says nothing) and noted against every
 ## record being made (begin()/end()), so the step can give, per record, the record under each answer (EdgeWays.land_if()) and the bake
@@ -13,6 +15,7 @@ extends RefCounted
 const BANK: String = "bank"
 const LAND: String = "land"
 const SEA: String = "sea"
+const FACE: String = "face"
 
 static var _asking: bool = false
 static var _hypothesis: Dictionary = {}
@@ -87,3 +90,19 @@ static func sea_at(laid: MapLayout, id: String, side: int, cell: Vector3i) -> bo
 	if _asking:
 		return bool(_ask("%s|%s|%d|%d,%d" % [SEA, id, side, cell.x, cell.y], false))
 	return laid.has_land() and LandClasses.is_sea(LayoutLand.land_kind(laid, cell))
+
+## Whether a raised room's face of rock closes room `id`'s side `side`: `rule` (MapPresentation.boundary()'s), on the land loaded; asked with
+## no land, the rule's answer then is the question's own "no land" answer.
+static func face(id: String, side: int, rule: Callable) -> bool:
+	if _asking:
+		var none: bool = bool(rule.call())
+		return bool(_ask("%s|%s|%d|%d" % [FACE, id, side, 1 if none else 0], none))
+	return bool(rule.call())
+
+## The answers a question may have, its "no land" answer first.
+static func answers_of(question: String) -> Array:
+	if question.begins_with(BANK + "|"):
+		return ["", "cut", "bar"]
+	if question.begins_with(FACE + "|"):
+		return [true, false] if question.ends_with("|1") else [false, true]
+	return [false, true]

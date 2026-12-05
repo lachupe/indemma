@@ -25,7 +25,7 @@ NAME = "edge_land"
 ANSWER = "land_answer"
 INPUTS = edge_pieces.KINDS
 PRODUCER = "bake/steps/edge_land.gd"
-NO_LAND = {"bank": "", "land": False, "sea": False}
+NO_LAND = {"bank": "", "land": False, "sea": False}       # a face question carries its own: `face|room|side|1` (LandAsk.face())
 
 
 class AnswersFailed(Exception):
@@ -47,7 +47,8 @@ def code():
 
 
 def no_land_answer(question):
-    return NO_LAND[question.split("|", 1)[0]]
+    kind = question.split("|", 1)[0]
+    return question.endswith("|1") if kind == "face" else NO_LAND[kind]
 
 
 def answers_of(questions, map_path, land, scratch):
