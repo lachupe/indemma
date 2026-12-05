@@ -1,7 +1,7 @@
 extends SceneTree
 
 # PERF.51: the shipped overlay merged for a map, fresh (OverlayIO.merge_fresh(), merge_layer() over MapOverlay.DEFAULTS):
-# the keys each layer cannot place on this map, counts and keys (the `local:` keys always, every one with --keys), and with
+# the keys each layer cannot place on this map, counts by form (mume, mm, old, spaces) and every key with --keys, and with
 # --release=PATH the release's compiled file for the stack a release loads (DEFAULTS whole): what
 # LoadProduct.shipped_path("overlay") reads in an export. A tool has no code key (LoadProduct.code_key()), so nothing here
 # reads or keeps the tests' and the game's cache: the tests and the game compile it themselves at their first load.
@@ -41,11 +41,10 @@ func run() -> void:
 	files.sort()
 	for file: Variant in files:
 		var counts: Dictionary = whole.unplaced[file]
-		print("  %-30s mume %5d  mm %5d  local %5d  old %5d  spaces %5d" % [file, counts["mume"], counts["mm"], counts["local"], counts["old"], counts["spaces"]])
-		if HeadlessWorld.flag("keys") or int(counts["local"]) > 0:
+		print("  %-30s mume %5d  mm %5d  old %5d  spaces %5d" % [file, counts["mume"], counts["mm"], counts["old"], counts["spaces"]])
+		if HeadlessWorld.flag("keys"):
 			for key: Variant in counts["keys"]:
-				if HeadlessWorld.flag("keys") or str(key).begins_with(RoomKey.LOCAL_PREFIX):
-					print("      %s" % key)
+				print("      %s" % key)
 	var release: String = HeadlessWorld.argument("release")
 	if not release.is_empty():
 		var stamp: Dictionary = OverlayCompiled.stamp(MapOverlay.DEFAULTS)

@@ -22,7 +22,7 @@ extends RefCounted
 #
 # The payload (pack(); storage/coordinator/PERF51-HANDOFF.md, "The compiled overlay's shape", for the per-room store
 # that will take it over): groups of entries, a room's under its stable key (the key the layers name it by, mume: before
-# fp: before local: before a map id) and a space's under its id as written, each {"entry": the merged entry, "layers":
+# mm: before any other stored form before a map id) and a space's under its id as written, each {"entry": the merged entry, "layers":
 # the indices into "loaded" of the layers that named it}; the found layer bound; the files, the reading's warnings, the
 # keys each layer could not place. The entries hold map ids inside (a space's members, a frame), as a load has them:
 # the binding in the header is what makes them true for a map.
@@ -179,8 +179,8 @@ static func pack(state: Variant, overlay: MapOverlay) -> Dictionary:
 		payload[group] = out
 	return payload
 
-## The key each bound id is kept under: of the keys the layers name it by, a `mume:` one first, then `fp:`, then
-## `local:`, then a map id, the least of them where two are alike. `rooms`: the table is the rooms' ([map id, server id]
+## The key each bound id is kept under: of the keys the layers name it by, a `mume:` one first, then `mm:`, then any
+## other stored form, then a map id, the least of them where two are alike. `rooms`: the table is the rooms' ([map id, server id]
 ## values), else the spaces' (a bound id).
 static func stable_keys(section: Dictionary, rooms: bool) -> Dictionary:
 	var best: Dictionary = {}
@@ -201,9 +201,7 @@ static func _rank(key: String) -> int:
 		return 3
 	if key.contains(RoomKey.LINEAGE_PREFIX):
 		return 2
-	if key.contains(RoomKey.LOCAL_PREFIX):
-		return 1
-	return 0
+	return 1 if SpaceIds.stored_key(key) else 0
 
 ## The id a kept entry is under in a load on `catalogue`: a room's stable key bound as bind_rooms() binds it, a space's id
 ## as bind_spaces() does; another group's name as it is.
@@ -214,23 +212,23 @@ static func bound_id(group: String, key: String, catalogue: MapCatalogue) -> Str
 		return SpaceIds.bound_space_id(key, catalogue)
 	return key
 
-## The keys a layer names that this map cannot place, by layer file: {file: {"mume": n, "mm": n, "local": n, "old": n,
-## "spaces": n, "keys": [..]}}. A `mume:` key the map lacks, an `mm:` key that names no room here, a `local:` key, any
-## other stored form (the retired ones name no room, ADR 0255), and a space whose id still holds a stored key.
+## The keys a layer names that this map cannot place, by layer file: {file: {"mume": n, "mm": n, "old": n, "spaces": n,
+## "keys": [..]}}. A `mume:` key the map lacks, an `mm:` key that names no room here, any other stored form (the retired
+## ones name no room, ADR 0255; FIX.915: only RoomKey reads them), and a space whose id still holds such a key.
 ## Kept, never dropped (a map that has them reads them); counted so that the compile says so.
 static func note_unplaced(unplaced: Dictionary, path: String, candidate: Dictionary) -> void:
-	var counts: Dictionary = {"mume": 0, "mm": 0, "local": 0, "old": 0, "spaces": 0, "keys": []}
+	var counts: Dictionary = {"mume": 0, "mm": 0, "old": 0, "spaces": 0, "keys": []}
 	for key: Variant in candidate.get("rooms", {}):
 		var text: String = str(key)
 		var kind: String = "mume" if text.begins_with(RoomKey.SERVER_PREFIX) else "mm" if text.begins_with(RoomKey.LINEAGE_PREFIX) \
-			else "local" if text.begins_with(RoomKey.LOCAL_PREFIX) else "old" if SpaceIds.stored_key(text) else ""
+			else "old" if SpaceIds.stored_key(text) else ""
 		if kind.is_empty():
 			continue
 		counts[kind] = int(counts[kind]) + 1
 		(counts["keys"] as Array).append(text)
 	for key: Variant in candidate.get("spaces", {}):
 		var text: String = str(key)
-		if text.contains(RoomKey.LINEAGE_PREFIX) or text.contains(RoomKey.LOCAL_PREFIX):
+		if text.contains(RoomKey.LINEAGE_PREFIX):
 			counts["spaces"] = int(counts["spaces"]) + 1
 			(counts["keys"] as Array).append(text)
 	if not (counts["keys"] as Array).is_empty():
