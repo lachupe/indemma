@@ -1,21 +1,7 @@
 class_name SpaceRulesLoad
 extends RefCounted
 
-# How the space rules' result is had (ARCH.16): from this session's memory, the cache file an earlier run left, found.json
-# (R.4), or a run of the rules (SpaceRules); and found.json's ids adopted over it. None of this decides what the rules
-# find, so none of it is hashed (RulesHash.SOURCES): an edit here leaves found.json's stamp as it is.
-#
-# Threads: derive() and for_load() are safe on the loader thread; the session's memory is behind _lock.
 
-## Where results are kept between runs, a file per map, overlay and rules' version (the key): up to
-## CACHE_FILES for one map and CACHE_TOTAL in all, the least recently used going first. Since R.4 a load of the
-## found layer takes its spaces from there (for_load()) and writes nothing here; the cache serves
-## only the fallback: no found layer, a live area
-## over a hand's statements (run_area()), and the tools and tests that ask derive() directly. A few results per
-## map still stand side by side, for a worktree running other rules on the same map (TODO FIX.2), so that
-## `main`'s next computed load does not run the rules again; landing 8 took it down from 6 and 24.
-## `cache_dir` is CACHE_DIR, or a folder in it named by the code's key where run.sh gives one (tests, TODO T.15), or a
-## test's own.
 const CACHE_DIR: String = "user://cache/spaces"
 
 const CACHE_FILES: int = 3
@@ -24,37 +10,20 @@ const CACHE_TOTAL: int = 8
 
 static var cache_dir: String = default_cache_dir()
 
-## The environment's word for the project's code, the hash run.sh makes for a test of every script and shader under
-## src/ (TODO T.15). Every worktree's tests share one user:// (~/.local/share/indemma-tests), and the key above hashes
-## only the rules' own scripts, not the code they call (MapPresentation, RoomSky, MapLayout, RectIndex ...): a result
-## left by a worktree on another commit was read as this one's, and a checkout bisected back read its later self's.
-## A folder per code keeps them apart; the shader caches beside it stay shared.
 const CODE_KEY: String = "INDEMMA_CODE_KEY"
 
-## How many code folders are kept, the most lately written; older ones go when a result is written.
 const CODE_FOLDERS: int = 6
 
-## CACHE_DIR, or its folder for the code run.sh named (CODE_KEY: twelve hexadecimal digits).
 static func default_cache_dir() -> String:
 	var key: String = OS.get_environment(CODE_KEY)
 	if key.length() != 12 or not key.is_valid_hex_number():
 		return CACHE_DIR
 	return "%s/%s" % [CACHE_DIR, key]
 
-## The results worked out this session, by key, the newest last, and a lock for the loader thread.
 static var _memory: Dictionary[String, SpaceRules] = {}
 
 static var _lock := Mutex.new()
 
-## The rules' result for a map and an overlay: this session's where it has one for the same map
-## and the same stated skies, else the file an earlier run left (CACHE_DIR), else a run of the rules
-## now, which then leaves its file. With `use_cache` off the rules run whatever is kept. A map read
-## from no file (a test's, built room by room) is never cached. Safe on the loader thread.
-##
-## With `adopt_ids` (TODO 2.22), where the overlay holds a found layer made from this map, the spaces take found.json's
-## ids through the found tool's own matcher (adopt_found_ids()), after the run and after a cache hit alike: the cache
-## keeps the rules' fresh names, adoption is a step after it. So a hand `frame` naming a stored id (`house:...#2`)
-## resolves on this path as on found.json's. The found tool, which matches once itself, passes false.
 static func derive(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool = true, adopt_ids: bool = true) -> SpaceRules:
 	var rules: SpaceRules = _derive_fresh(catalogue, overlay, use_cache)
 	if not adopt_ids or catalogue == null or overlay == null:
@@ -67,12 +36,6 @@ static func derive(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool
 	adopted.elapsed_ms = rules.elapsed_ms + (Time.get_ticks_usec() - started) / 1000.0
 	return adopted
 
-## The rules' result under found.json's ids (TODO 2.22): FoundLayer.match_ids() over these spaces (as the found tool's
-## finds: their members, front and parent) against `found`'s stored spaces (MapOverlay.found, bound to map ids), with its
-## retired ids and the hand's own space ids not among these taken, then every id and `parent_id` renamed
-## (FoundLayer.renamer(), renamed_entries()). An unmatched space keeps today's id where it is free, else (a found file of
-## schema 4) an id minted again from its name, `-2` on, as the tool gives it. A new result: this one, which the session's
-## memory may hold, is left as it was.
 static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: MapCatalogue, overlay: MapOverlay) -> SpaceRules:
 	var finds: Dictionary = {}
 	for id: StringName in rules.entries:
@@ -90,8 +53,6 @@ static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: Map
 	for id: Variant in section:
 		if not finds.has(str(id)):
 			reserved.append(str(id))
-	# A new space's id as the found tool gives it (found_tool.gd run(), FEAT.83 step 5a): the rules' own where free, else
-	# minted again from its name past the ids taken, so that a hand's line names it alike on both paths.
 	var mint: Callable = Callable()
 	if int(found.get("schema", 0)) == SpaceSchema.SCHEMA:
 		mint = func(today: String, taken: Dictionary) -> String:
@@ -103,8 +64,6 @@ static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: Map
 	var matched: Dictionary = FoundLayer.match_ids(finds, {"spaces": found.get("spaces", {}), "retired": retired}, reserved, mint)
 	var result := SpaceRules.new(null, null)
 	result.entries.assign(FoundLayer.renamed_entries(rules.entries, FoundLayer.renamer(matched), matched.get("families", {})))
-	# A stored space keeps its frame's numbers (found.json of schema 4, FEAT.83 DESIGN 2.3: seeded once), whichever path
-	# finds its rooms, and the room its front leads into (SpaceSchema.reframe()).
 	var stored: Dictionary = found.get("spaces", {})
 	var targets: Callable = SpaceSchema.catalogue_targets(catalogue)
 	var cell_of: Callable = SpaceSchema.catalogue_cells(catalogue)
@@ -112,7 +71,6 @@ static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: Map
 		var kept: Variant = (stored.get(str(id), {}) as Dictionary).get("frame") if stored.get(str(id)) is Dictionary else null
 		if kept is Dictionary:
 			result.entries[id] = SpaceSchema.reframe(result.entries[id].duplicate(), (kept as Dictionary).duplicate(true), targets, cell_of)
-	# And its stored number (FEAT.106), which settles the placing order's ties and seeds its looks on either path.
 	carry_numbers(result, found)
 	result.census = rules.census
 	result.dropped = rules.dropped
@@ -122,7 +80,6 @@ static func adopt_found_ids(rules: SpaceRules, found: Dictionary, catalogue: Map
 	result.adopted = matched.get("how", {})
 	return result
 
-## derive() before its ids are adopted: the session's, the cache file's or a run's.
 static func _derive_fresh(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool) -> SpaceRules:
 	var started: int = Time.get_ticks_usec()
 	var rules := SpaceRules.new(catalogue, overlay)
@@ -153,15 +110,11 @@ static func _derive_fresh(catalogue: MapCatalogue, overlay: MapOverlay, use_cach
 		remember(rules)
 	return rules
 
-## What the rules read of an overlay, as a short hash: every stated sky, environment and building
-## flag, and which region each area and room is in, since those decide which rooms are roofed or
-## under rock.
 static func fingerprint(overlay: MapOverlay) -> String:
 	if overlay == null:
 		return "none"
 	return fingerprint_of(overlay.data)
 
-## fingerprint() of an overlay's sections as merged (`data` or `base` of a MapOverlay).
 static func fingerprint_of(data: Dictionary) -> String:
 	var lines: PackedStringArray = []
 	for section: String in STATED_SECTIONS:
@@ -176,34 +129,13 @@ static func fingerprint_of(data: Dictionary) -> String:
 	lines.sort()
 	return "|".join(lines).md5_text().left(12)
 
-## The overlay's sections and fields the rules read (fingerprint()): a stated sky, environment and building, and the
-## region a room or an area is in.
 const STATED_SECTIONS: Array[String] = ["terrain", "regions", "areas", "rooms"]
 
 const STATED_FIELDS: Array[String] = ["sky", "environment", "building", "region"]
 
-# --- The stored spaces (R.4, docs/current/map-knowledge.md, "The found layer") -------------------------------------------------------
 
-## Past this many rooms stated otherwise than found.json was made with, the live area gives up and the rules run as
-## before (section 5, "How bounded"): a terrain-wide or region-wide sky.
 const LIVE_AREA_LIMIT: int = 2000
 
-## The spaces the rules found on `catalogue` for `overlay`, from found.json (MapOverlay.found) where it holds for
-## them and else as derive() works them out; `found_state` says which and why:
-##   "stored"       found.json's spaces, read (from_found()), on any map their keys bind in (no map hash, ADR 0255),
-##                  and the overlay states what it was made with
-##   "rules changed" the same, but made by other rules than the code's: a warning (found_fresh_smoke fails such a
-##                  landing, so it happens only on a branch)
-##   "layers changed" the same, but a layer states a sky, environment, building or region otherwise than found.json
-##                  was made with: the stored answers all the same, said aloud; `tools/found.gd run` folds the
-##                  statements in (TODO 2.22: found.json is frozen base data)
-##   "live area"    with `live_edits` only (the editor's relayout): the edited layer states one otherwise for at most
-##                  LIVE_AREA_LIMIT rooms: the rules' answer for the spaces those reach, found.json's for the rest
-##                  (run_area()); past the limit, "computed"
-##   "computed"     derive(), as before found.json: no found layer
-## A hand's entry asking for a rules' space found.json does not hold (unheld_entries()) is no reason to compute: its ids
-## go into `why` and `unheld`. `found_state` = {"state", "why", "warn": whether a load says so}. Safe on the loader
-## thread.
 static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool = true, live_edits: bool = false) -> SpaceRules:
 	var started: int = Time.get_ticks_usec()
 	var found: Dictionary = overlay.found if overlay != null else {}
@@ -224,9 +156,6 @@ static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bo
 			"warn": state != "fresh" or not wanted.is_empty()}
 		stored.elapsed_ms = (Time.get_ticks_usec() - started) / 1000.0
 		return stored
-	# Statements differ from what found.json was made with. Those of the layers under the edited one are what it
-	# was made with where their hash says so; the edited layer's own are then the difference, which the editor's
-	# relayout (`live_edits`) works out live. Otherwise the stored answers stand, and the load says so.
 	var shipped: bool = fingerprint_of(overlay.base) != made_with
 	if live_edits and not shipped:
 		var seeds: Dictionary[String, bool] = stated_rooms(catalogue, overlay.base, overlay.data)
@@ -239,8 +168,6 @@ static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bo
 		live.found_state["why"] = joined([str(live.found_state.get("why", "")) + rules_note, unheld_note])
 		live.elapsed_ms = (Time.get_ticks_usec() - started) / 1000.0
 		return live
-	# How many rooms: the edited layer's own difference where only it differs; found.json keeps only the hash of the
-	# shipped layers' statements, so their rooms cannot be counted.
 	var said: String = "the shipped layers state a sky, environment, building or region otherwise than found.json was made with"
 	if not shipped:
 		var count: int = stated_rooms(catalogue, overlay.base, overlay.data).size()
@@ -249,15 +176,11 @@ static func for_load(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bo
 	stored.elapsed_ms = (Time.get_ticks_usec() - started) / 1000.0
 	return stored
 
-## derive(), said so in `found_state` ("computed", `why`; `warn` where a load should say it aloud).
 static func _computed(catalogue: MapCatalogue, overlay: MapOverlay, use_cache: bool, why: String, warn: bool) -> SpaceRules:
 	var rules: SpaceRules = derive(catalogue, overlay, use_cache)
 	rules.found_state = {"state": "computed", "why": why, "warn": warn}
 	return rules
 
-## Each space the rules worked out afresh with the number found.json stores for it (FEAT.106, SpaceSchema.number_of()),
-## by its id, in place: the rules do not say it, and the placing order's ties and the looks read it. A space found.json
-## does not hold stays without one (its id settles them).
 static func carry_numbers(rules: SpaceRules, found: Dictionary) -> void:
 	var stored: Dictionary = found.get("spaces", {}) if found.get("spaces") is Dictionary else {}
 	if stored.is_empty():
@@ -270,10 +193,6 @@ static func carry_numbers(rules: SpaceRules, found: Dictionary) -> void:
 			copy["number"] = said["number"]
 			rules.entries[id] = copy
 
-## The stored spaces in the shape LayoutSpaces.apply_spaces() reads from SpaceRules (section 5): `entries` by id, each with
-## its `members` (the file's `rooms`) and `parent_id` (its `parent`), `census`, `dropped`, and `source` "found". `found`
-## is a layer as a load holds it (MapOverlay.found, its keys bound to map ids); a member `catalogue` lacks is left out,
-## and a space with none left goes to `dropped`.
 static func as_rules(found: Dictionary, catalogue: MapCatalogue) -> SpaceRules:
 	var rules := SpaceRules.new(null, null)
 	rules.source = "found"
@@ -295,8 +214,6 @@ static func as_rules(found: Dictionary, catalogue: MapCatalogue) -> SpaceRules:
 		entry["own"] = FoundLayer.present(stored.get("own", members), catalogue)
 		entry["origin"] = "rule"
 		entry["parent_id"] = StringName(str(stored.get("parent", "")))
-		# Schema 4 as SpaceRules.emit() hands it on (`front`, `frame`, `into`; FEAT.83 step 4), as the layout reads it
-		# (SpaceEntries.resolve_entry(), SpaceIds.room_inside()).
 		rules.entries[StringName(str(id))] = entry
 		var label: String = "%s %s" % [entry.get("rule", ""), "hidden" if str(entry.get("front", "")).is_empty() else str(entry.get("icon", ""))]
 		counts[label] = int(counts.get(label, 0)) + 1
@@ -304,12 +221,6 @@ static func as_rules(found: Dictionary, catalogue: MapCatalogue) -> SpaceRules:
 		"header": (found.get("found", {}) as Dictionary).duplicate(true)}
 	return rules
 
-## found.json's spaces (as_rules(), its keys bound to `catalogue`'s map ids) as emit() hands them on, so
-## that the layout cannot tell the two apart: every space's rooms in the map's numeric order, its flags as
-## {"kind", "reason"} again (the file keeps the kinds and puts each reason last among the notes, "kind: reason"),
-## its counts as whole numbers, a name and an icon where the file leaves an empty one out, and the spaces in emit()'s
-## order (outermost first, then by their lowest own room). The rules' `scores` are not stored, and nothing past the
-## rules reads them; nor are the candidates they left out (`dropped`).
 static func from_found(found: Dictionary, catalogue: MapCatalogue) -> SpaceRules:
 	var started: int = Time.get_ticks_usec()
 	var read: SpaceRules = as_rules(found, catalogue)
@@ -359,10 +270,6 @@ static func from_found(found: Dictionary, catalogue: MapCatalogue) -> SpaceRules
 	rules.elapsed_ms = (Time.get_ticks_usec() - started) / 1000.0
 	return rules
 
-## The ids of the overlay's entries that ask for a rules' space without saying its rooms (no `rule`, no `rooms`,
-## not turned down) and that `stored` does not hold: derive() may find one -- a space the shipped layers turn down
-## and found.json therefore leaves out, turned up again by a hand -- and found.json cannot say.
-## What a load says of unheld_entries() `wanted`: the ids, that the layout ignores them, and the fix; "" for none.
 static func unheld_text(wanted: Array[String]) -> String:
 	if wanted.is_empty():
 		return ""
@@ -370,7 +277,6 @@ static func unheld_text(wanted: Array[String]) -> String:
 		wanted.size(), "y" if wanted.size() == 1 else "ies", "s" if wanted.size() == 1 else "", "is" if wanted.size() == 1 else "are",
 		", ".join(wanted), "it" if wanted.size() == 1 else "each", "it" if wanted.size() == 1 else "them", "it" if wanted.size() == 1 else "them"]
 
-## `parts` that say something, joined by "; ": no empty field in a message.
 static func joined(parts: Array[String]) -> String:
 	var said: PackedStringArray = []
 	for part: String in parts:
@@ -391,11 +297,6 @@ static func unheld_entries(overlay: MapOverlay, stored: SpaceRules) -> Array[Str
 	result.sort()
 	return result
 
-## The overlay's space entries that bind no room of `catalogue` (FIX.660), each as "<id>: <why>", sorted: those asking for
-## a rules' space `stored` does not hold (unheld_entries()), and those not turned down whose own `rooms` (or `add`), with no
-## space `stored` holds under their id, name no room of this map. The layout ignores either ("Space ... has no rooms in this
-## map", SpaceEntries), so a space a hand asked for is not drawn; tools/place_by_hand.py check fails on any
-## (tools/place_by_hand_probe.gd `unbound`), and so does tests/hand_lines_fresh_smoke.gd on the real map.
 static func unbound_entries(overlay: MapOverlay, stored: SpaceRules, catalogue: MapCatalogue) -> Array[String]:
 	var result: Array[String] = []
 	var unheld: Array[String] = unheld_entries(overlay, stored)
@@ -415,7 +316,7 @@ static func unbound_entries(overlay: MapOverlay, stored: SpaceRules, catalogue: 
 		var bound: int = 0
 		for key: Variant in listed:
 			var room: String = SpaceIds.bound_key(str(key), catalogue)
-			if room.begins_with(OverlayKeys.SERVER_PREFIX):	# as the layout resolves it (SpaceNesting.resolve_key())
+			if room.begins_with(OverlayKeys.SERVER_PREFIX):
 				room = str(catalogue.server_ids.get(room.trim_prefix(OverlayKeys.SERVER_PREFIX), ""))
 			if catalogue.rooms.has(room):
 				bound += 1
@@ -424,9 +325,6 @@ static func unbound_entries(overlay: MapOverlay, stored: SpaceRules, catalogue: 
 	result.sort()
 	return result
 
-## The rooms whose stated sky, environment, building or region (STATED_FIELDS, what fingerprint() reads) differs
-## between two overlays' merged sections, `before` and `after`: a room's own statement, every room of an area, of a
-## region (the rooms and areas either side puts in it) and of a terrain whose statement differs. By map id.
 static func stated_rooms(catalogue: MapCatalogue, before: Dictionary, after: Dictionary) -> Dictionary[String, bool]:
 	var seeds: Dictionary[String, bool] = {}
 	var changed: Dictionary = {}
@@ -471,13 +369,6 @@ static func stated_rooms(catalogue: MapCatalogue, before: Dictionary, after: Dic
 				break
 	return seeds
 
-## The live area (section 5, "The live-area stopgap"): the rules' answer for the spaces that the rooms `seeds` (stated
-## otherwise than found.json was made with) reach, and `stored`'s, found.json's, for the rest. The rules run over the
-## whole map, through derive() and its cache, since what a statement reaches is only known by running them; a space
-## of found.json is kept only where the rules give it again as it is (its id, rooms, front room, parent and everything
-## they said of it), so the result is the rules' own whatever the statements reach. `found_state` says how many
-## spaces the area took ("live area"). Ids of the area are the rules' own, today's, which are found.json's while the
-## found tool has renamed nothing.
 static func run_area(catalogue: MapCatalogue, overlay: MapOverlay, stored: SpaceRules, seeds: Dictionary[String, bool], use_cache: bool = true) -> SpaceRules:
 	var live: SpaceRules = derive(catalogue, overlay, use_cache)
 	var result := SpaceRules.new(null, null)
@@ -485,7 +376,6 @@ static func run_area(catalogue: MapCatalogue, overlay: MapOverlay, stored: Space
 	result.census = live.census
 	result.dropped = live.dropped
 	result.key = live.key
-	# The spaces a layer turns down, which found.json leaves out: the rules' own, but not counted as the area's.
 	var section: Dictionary = overlay.data.get("spaces", {}) if overlay != null else {}
 	var taken: int = 0
 	for id: StringName in live.entries:
@@ -502,25 +392,19 @@ static func run_area(catalogue: MapCatalogue, overlay: MapOverlay, stored: Space
 		seeds.size(), "" if seeds.size() == 1 else "s", taken, live.entries.size()], "warn": false, "rooms": seeds.size(), "spaces": taken}
 	return result
 
-## Whether a space holds, or is entered from or into, one of `rooms`.
 static func _reaches(entry: Dictionary, rooms: Dictionary[String, bool]) -> bool:
 	for room: Variant in entry.get("members", []):
 		if rooms.has(str(room)):
 			return true
-	# Schema 4 (emit()): the room outside its front, and the room inside where it names one (else a member).
 	if entry.get("front") is String and rooms.has(SpaceIds.way_of(str(entry["front"]))[0]):
 		return true
 	return rooms.has(str(entry.get("into", "")))
 
-## Whether a stored space (from_found()) is the rules' `now` as it is: every field both hand on, `scores` aside, which
-## found.json does not keep.
 static func same_space(stored: Dictionary, now: Dictionary) -> bool:
 	var fields: Dictionary = {}
 	fields.merge(stored)
 	fields.merge(now)
 	for field: Variant in fields:
-		# `frame`: a stored space's frame numbers (FEAT.83 step 3), and `number`, its stored number (FEAT.106), which the
-		# rules do not say.
 		if field == "scores" or field == "frame" or field == "number":
 			continue
 		if var_to_str(stored.get(field)) != var_to_str(now.get(field)):
@@ -530,8 +414,6 @@ static func same_space(stored: Dictionary, now: Dictionary) -> bool:
 static func cache_path(rules: SpaceRules) -> String:
 	return "%s/%s.bin" % [cache_dir, rules.key]
 
-## Takes the result from the file an earlier run left for the same key; false where there is none or
-## it cannot be read. A file read is marked as used (touch()), so that it is the last to go.
 static func read_cache(rules: SpaceRules) -> bool:
 	if not FileAccess.file_exists(cache_path(rules)):
 		return false
@@ -550,8 +432,6 @@ static func read_cache(rules: SpaceRules) -> bool:
 	touch(cache_path(rules))
 	return true
 
-## Marks a file as just used: its first byte written again as it is, which moves its modified time on, the
-## time write_cache() takes the least recently used by.
 static func touch(path: String) -> void:
 	var file := FileAccess.open(path, FileAccess.READ_WRITE)
 	if file == null:
@@ -562,8 +442,6 @@ static func touch(path: String) -> void:
 		file.store_8(first)
 	file.close()
 
-## Leaves the result in its file, then takes out the least recently used files past CACHE_FILES of this
-## map (whatever rules they came from) and past CACHE_TOTAL in all.
 static func write_cache(rules: SpaceRules) -> void:
 	DirAccess.make_dir_recursive_absolute(cache_dir)
 	var file := FileAccess.open(cache_path(rules), FileAccess.WRITE)
@@ -583,8 +461,6 @@ static func write_cache(rules: SpaceRules) -> void:
 		if name.ends_with(".bin"):
 			files.append(name)
 			used[name] = FileAccess.get_modified_time("%s/%s" % [cache_dir, name])
-	# Oldest first; this run's own file last whatever the clock says, and ties by name so that every run
-	# drops the same one.
 	files.sort_custom(func(a: String, b: String) -> bool:
 		if (a == own) != (b == own):
 			return b == own
@@ -601,7 +477,6 @@ static func write_cache(rules: SpaceRules) -> void:
 	if cache_dir.get_base_dir() == CACHE_DIR:
 		prune_code_folders(cache_dir.get_file())
 
-## Removes the code folders under CACHE_DIR past CODE_FOLDERS, the least lately written first, never `own`.
 static func prune_code_folders(own: String) -> void:
 	var folders: Array[String] = []
 	var used: Dictionary[String, int] = {}
@@ -616,7 +491,6 @@ static func prune_code_folders(own: String) -> void:
 			DirAccess.remove_absolute("%s/%s" % [folder, file])
 		DirAccess.remove_absolute(folder)
 
-## Keeps the result for this session, the last two only.
 static func remember(rules: SpaceRules) -> void:
 	_lock.lock()
 	_memory[rules.key] = rules

@@ -1,19 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# The room data cache (RoomDataCache, MapLayout.data_cache; on with "fast rooms", the default since 2026-10-10), on the
-# real map. It sets the memo by hand, so the test switches the cache itself off (INDEMMA_ROOM_DATA_CACHE=0):
-#
-#   ./run.sh --headless --script tests/room_data_cache_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-#   - same: rooms of Bree (117089) and of the Old Forest (3162, its bands) built with the memo off, on and empty (cold),
-#     and on and filled (warm) are the same room (tools/room_fingerprint.gd's fingerprint);
-#   - layout: an edit in place (the layout's counts of changes) forgets everything, and a layout made again carries
-#     its own, empty memo;
-#   - overlay: forget_resolved() (every edit through the overlay) and another overlay forget everything;
-#   - secret: with Discovery on, a secret door found forgets everything, and the side's boundary read through the memo
-#     after it is the boundary worked out afresh; with the mode off a room entered keeps the memo;
-#   - cap: no more than RoomDataCache.MOST answers are ever held.
 
 const MapSource = preload("res://tests/map_source.gd")
 const RoomFingerprint = preload("res://tools/room_fingerprint.gd")
@@ -100,8 +87,6 @@ func same(reference: String) -> void:
 
 func fill(catalogue: MapCatalogue, memo: RoomDataCache, ids: Array) -> void:
 	for room: String in ids:
-		# What a room's build reads most; resolve() is the overlay's own memo's (FIX.126), so the
-		# three reads leave this one boundary and relief an answer, two a room.
 		app.overlay.resolve(catalogue, room)
 		MapPresentation.boundary(catalogue, app.overlay, room, 0)
 		TerrainFacts.relief_of(catalogue, room)
@@ -149,7 +134,6 @@ func secret(catalogue: MapCatalogue, memo: RoomDataCache) -> void:
 	if side < 0:
 		return
 	var discovery: DiscoveryPolicy = catalogue.discovery
-	# The mode off: a room entered moves nothing the memo reads.
 	MapPresentation.boundary(catalogue, app.overlay, room, side)
 	var clears: int = memo.clears
 	discovery.visit(room)

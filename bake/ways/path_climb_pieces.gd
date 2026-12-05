@@ -1,15 +1,9 @@
 class_name PathClimbPieces
 extends RefCounted
 
-# The pieces of a steep trodden path's climb (PathClimbs builds them, the bake's ledge input reads them): the pure half of
-# PathClimbs, moved word for word so the bake does not reach the room builders (ARCH.22b L3).
 
-## How far into the cell across the side a climb's piece runs, in units.
 const ACROSS: float = 4.0
 
-## The pieces a room stands of the steep paths that touch it, each {"side", "direction" ("up" where the far side of the
-## crossing stands higher, else "down"), "way" (GroundWays.between()'s), "record"}. None while the layout does not draw
-## paths; none for a course Discovery mode does not show yet. Pure: what build() builds and the tests read.
 static func pieces(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	var layout: MapLayout = catalogue.layout
@@ -33,7 +27,6 @@ static func pieces(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) ->
 		var pair: Array = [record.from, record.to]
 		pair.sort()
 		var way: Dictionary = GroundWays.between(layout, a, b, land, "", false, false, false, false, "", true, "|".join(PackedStringArray(pair)))
-		# Its look by the room's own words, seeded on the room and the side (FEAT.103).
 		GroundWays.look_of(way, "", RoomWords.joined(catalogue, id),
 			"%s#%d" % [id, side])
 		found.append({"side": side, "direction": "up" if rise >= 0.0 else "down", "way": way, "record": record})

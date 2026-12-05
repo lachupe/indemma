@@ -3,33 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# LayoutPipeline (bake/layout/layout_pipeline.gd, docs/current/architecture.md, "Core services") lays a map out as the game's
-# loader does. With --map:
-#
-# - the map is laid out once by LayoutPipeline.load() on a thread of its own and commit() on this one, reporting to a
-#   StartupMonitor, and once by MapExplorer.begin_load()'s loader order written out below (reference()) with
-#   finish_load()'s seat_vertical() after it;
-# - the two have the same layout version, the same spaces (their parents, how they are drawn, their transforms), the
-#   same hand checks, and for 50 rooms picked by a fixed seed -- spread over the levels, with bridges set at their
-#   banks, raised rooms and the rooms of a space entered up or down among them -- the same transforms, floors,
-#   raisings and decks; the fingerprints of the two are equal, which covers every room;
-# - a second load() (the land kept this time) has the same fingerprint as the first;
-# - a load with Options.prepare_vertical (package 1.12b) works the ways into the spaces entered up or down out on its
-#   thread, commit() takes them (`used`), and the fingerprint is the first's;
-# - relayout() of the loaded map and its overlay, on a thread with commit() here, as the explorer's editor lays the map
-#   out again after a step (package 1.4c), has the load's fingerprint too (and so with Options.prepare_vertical, whose
-#   ways commit() takes, package 1.12c): its bridges stand at their banks as after a
-#   load, and it takes the land from the layout it starts from;
-# - a load with Options.parallel off (everything on the loader's thread, package 1.11) is the parallel load's
-#   twin, byte for byte: the fingerprint, and the catalogue's rooms, cells, ids, markers, warnings and keys in their
-#   order, the raised groups with their words, the water's way and the ground's input, as var_to_bytes() writes them;
-#   and SpaceElevation.solve() of one layout gives the same with its words read on the pool as without;
-# - the timings and the monitor's numbers are printed, to compare with a normal load's (no assert: speed is the probe's).
-#
-# Without --map only the failures are checked: a map that is not there fails in the "map" stage, the monitor is told,
-# and commit() and fingerprint() leave such a result alone.
-#
-#   ./run.sh --headless --script tests/layout_pipeline_smoke.gd -- --map=/path/to/arda.xml
 
 const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
@@ -55,8 +28,6 @@ func run() -> void:
 	print("Layout pipeline smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
 
-## A map that is not there: the error is the catalogue's, the monitor's "map" stage failed, and the result is left
-## alone by commit() and fingerprint().
 func check_failure() -> void:
 	var monitor := StartupMonitor.new()
 	monitor.log_path = ""
@@ -109,18 +80,16 @@ static func synthetic_markers() -> String:
 				floori(n / 50.0) * 100, (n % 50) * 100 + 250, floori(n / 50.0) * 100 + 50])
 	return "\n".join(marks)
 
-## begin_load()'s loader thread as it stands (map_explorer.gd, begin_load()), without the monitor, and
-## finish_load()'s seat_vertical(): the order LayoutPipeline copies, written out as this test's reference.
 static func reference(path: String, visual_path: String, known_surface: WorldSurfaceScript) -> Dictionary:
 	var map_data := MapCatalogue.new()
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items
 	if not map_data.load_map(path):
 		return {"error": map_data.error}
-	WayRecords.mark_laid(map_data)      # as LayoutPipeline.load() does once the map is read: the ways are the bake's records (one list, WayRecords.LAID_METAS)
+	WayRecords.mark_laid(map_data)
 	if not OverlayIO.load_files(visuals, OverlayIO.stack(visual_path), map_data, not visual_path.is_empty()):
 		return {"error": visuals.error}
-	map_data.open_skies = visuals.open_skies()      # as LayoutPipeline.load() does once the overlay is read (FIX.266)
+	map_data.open_skies = visuals.open_skies()
 	var surface: WorldSurfaceScript = known_surface
 	if surface == null:
 		surface = WorldSurfaceScript.new()
@@ -130,28 +99,18 @@ static func reference(path: String, visual_path: String, known_surface: WorldSur
 	var on_land: bool = surface.loaded and surface.fits(map_data)
 	if on_land:
 		LayoutLand.set_land(map_data.layout, surface.height_at)
-	# The load takes the rules' spaces from found.json where it holds (SpaceRulesLoad.for_load(), R.4's landing 4), as
-	# LayoutPipeline does by default; derive() named a split or merged space afresh where found.json keeps its id.
 	var rules: SpaceRules = SpaceRulesLoad.for_load(map_data, visuals)
-	map_data.layout.story = HeightStory.read()      # as LayoutPipeline._lay_out() reads the bake's storeys (height-field step 3)
+	map_data.layout.story = HeightStory.read()
 	LayoutSpaces.apply_spaces(map_data.layout, visuals.spaces(), rules, visuals.room_positions())
-	# The pipeline's step after the spaces since R.2 L4-B (LayoutPipeline._lay_out()): the rooms a layer draws as mild
-	# miniatures. Left out here until the Misty block's ship candidate (2026-10-02), and unseen, since no shipped layer
-	# gave a room a `relief_scale`; data/overlays/relief_scale.json does, and the fingerprints differed.
 	ReliefScale.apply(map_data.layout, visuals)
 	LayoutLand.apply_elevation(map_data.layout, SpaceElevation.solve(map_data, visuals))
 	WaterFlow.field(map_data)
 	var stale: Dictionary = visuals.check_edits(map_data)
 	var dead: Array[Dictionary] = visuals.dead_positions(map_data.layout)
-	# finish_load(), on the main thread.
 	map_data.layout.seat_vertical(map_data, visuals)
 	return {"catalogue": map_data, "overlay": visuals, "stale": stale, "dead_positions": dead, "surface": surface,
 		"on_land": on_land}
 
-## load() on a thread, as the loader runs it, then commit() here.
-## With `prepare`, the ways into the spaces entered up or down are worked out on that thread (Options.prepare_vertical),
-## the rules warmed here first as begin_load() warms them.
-## Where two loads' fingerprints part (LayoutPipeline.fingerprint()'s lines): the first few rooms or spaces that differ, for the message.
 func differing(a: LayoutPipeline.LayoutResult, b: LayoutPipeline.LayoutResult) -> String:
 	var found: PackedStringArray = []
 	for id: StringName in SpaceNesting.space_ids(a.layout):
@@ -174,9 +133,7 @@ func pipeline_load(map_path: String, surface: WorldSurfaceScript, monitor: Start
 	opts.progress = monitor
 	opts.parallel = parallel
 	opts.prepare_vertical = prepare
-	# Seeded as the game's load is (startup_watch.gd), so the check of the hand's changes reads the accents too.
 	opts.seeding = RoomSeeding.seeded_items
-	# And the ground's input made as the game's load makes it (LayoutPipeline.Options.ground_prep).
 	if prepare:
 		LayoutPipeline.warm()
 	var worker := Thread.new()
@@ -214,8 +171,6 @@ func check_parity(map_path: String) -> void:
 	var expected: MapCatalogue = ref["catalogue"]
 	var got: MapCatalogue = first.catalogue
 	check(got.layout == first.layout, "commit() leaves the layout the catalogue's")
-	# The reference copy of the loader's order must set every catalogue meta the loader sets (2026-12-04: it did not, after
-	# way-records-795, and the ways came from the rules in one path and from the records in the other).
 	var got_metas: Array = got.get_meta_list()
 	var expected_metas: Array = expected.get_meta_list()
 	got_metas.sort()
@@ -243,14 +198,9 @@ func check_parity(map_path: String) -> void:
 		"the fingerprint is the SHA-256 of fingerprint_lines(), one newline after each line")
 	check(LayoutPipeline.fingerprint_lines(first, func(id: String) -> String: return id) == held_lines,
 		"fingerprint_lines() through an identity `rename` is the lines of none")
-	# Again, with the land the first load read: the same layout.
 	var again := StartupMonitor.new()
 	again.log_path = ""
 	again.start_run(map_path)
-	# And with the ways worked out on the loader's thread (package 1.12b): commit() takes them, and the layout is the
-	# same. One load for both since 2026-10-08, the game's own second load of a run (startup_watch.gd keeps the land and
-	# asks for the ways); they were two loads of the whole map, the first with neither the land read nor the ways asked
-	# for, which the first load above (the land read, no ways) and this one hold between them.
 	var second: LayoutPipeline.LayoutResult = pipeline_load(map_path, first.surface, again, true, true)
 	check(second.error.is_empty(), "the second load reads the map")
 	print("  pipeline timings (land kept, the ways worked out): %s" % second.timings)
@@ -264,7 +214,6 @@ func check_parity(map_path: String) -> void:
 	print("  ways worked out on the loader's thread in %d ms, seated in %.1f ms" % [int(ahead.timings.get("seat_ms", -1)),
 		ahead.layout.seat_ms])
 	check_serial(map_path, first)
-	# Laid out again from the first load, as the editor does after a step (the editor's relayout).
 	var opts := LayoutPipeline.Options.new()
 	opts.share_from = first.layout
 	opts.check_edits = false
@@ -279,8 +228,6 @@ func check_parity(map_path: String) -> void:
 	check(relaid.layout.version >= first.layout.version, "relayout() carries the layout's version on (%d, %d)" %
 		[relaid.layout.version, first.layout.version])
 	check(LayoutPipeline.fingerprint(relaid) == print_first, "relayout() has the load's fingerprint: the bridges stand as after a load")
-	# Again with the ways worked out on its thread for its new layout (package 1.12c), as the overlay reloaded from disk
-	# asks: commit() takes them, and the layout is the same.
 	var ahead_opts := LayoutPipeline.Options.new()
 	ahead_opts.share_from = first.catalogue.layout
 	ahead_opts.check_edits = false
@@ -296,7 +243,6 @@ func check_parity(map_path: String) -> void:
 		relaid_ahead.layout.seat_ms)
 	check(LayoutPipeline.fingerprint(relaid_ahead) == print_first, "the ways relayout() worked out give the same fingerprint")
 
-## A load with Options.parallel off against the parallel `first`: the same bytes wherever the pool's work lands.
 func check_serial(map_path: String, first: LayoutPipeline.LayoutResult) -> void:
 	var quiet := StartupMonitor.new()
 	quiet.log_path = ""
@@ -316,15 +262,11 @@ func check_serial(map_path: String, first: LayoutPipeline.LayoutResult) -> void:
 			differ.append(key)
 	check(differ.is_empty(), "a serial load and a parallel one write the same %d tables byte for byte%s" % [a.size(),
 		"" if differ.is_empty() else ": these differ: " + ", ".join(differ)])
-	# The solve itself, on the pool and off it, over one layout.
 	var on_pool: Dictionary = SpaceElevation.solve(first.catalogue, first.overlay, first.layout, true)
 	var alone: Dictionary = SpaceElevation.solve(first.catalogue, first.overlay, first.layout, false)
 	check(solve_bytes(on_pool) == solve_bytes(alone), "SpaceElevation.solve() gives the same heights, records, groups and ways with its words read on the pool")
 	check_memo_owner(first.catalogue, first.overlay)
 
-## ARCH.27 S2: a snapshot's memo is its claiming thread's. A worker that claim()s the copy keeps the answer of its first
-## resolve() and serves the second from it; an unclaimed copy and the live overlay (owned by the main thread) asked from a
-## worker keep nothing; commit()'s claim gives the main thread the live overlay's memo back.
 func check_memo_owner(map: MapCatalogue, overlay: MapOverlay) -> void:
 	var id: String = ""
 	for key: Variant in map.rooms:
@@ -352,7 +294,6 @@ func check_memo_owner(map: MapCatalogue, overlay: MapOverlay) -> void:
 	overlay.resolve(map, id)
 	check(overlay.memo_size() > 0, "the main thread's memo of the live overlay is used")
 
-## What a load made, table by table, as bytes (key order included); the timings left out.
 func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 	var map: MapCatalogue = result.catalogue
 	var layout: MapLayout = result.layout
@@ -372,7 +313,6 @@ func loaded_bytes(result: LayoutPipeline.LayoutResult) -> Dictionary:
 		"stale": var_to_bytes(result.stale), "dead": var_to_bytes(result.dead),
 	}
 
-## The level-0 table's contents (GroundModel.GroundTable), without its references and its clock.
 func table_bytes(table: GroundModel.GroundTable) -> Array:
 	if table == null:
 		return []
@@ -380,14 +320,12 @@ func table_bytes(table: GroundModel.GroundTable) -> Array:
 		table.secret_sides, table.ranks, table.rank_count, table.level_rooms, table.rank_of, table.realised,
 		table.realised_storey, table.ground_overlay.data if table.ground_overlay != null else {}]
 
-## Every room's key (MapCatalogue.stable_key()), in the map's order.
 func keys_of(map: MapCatalogue) -> PackedStringArray:
 	var keys: PackedStringArray = []
 	for id: String in map.rooms:
 		keys.append(map.stable_key(id))
 	return keys
 
-## A solve's result as bytes, without its lambda and its clocks.
 func solve_bytes(solved: Dictionary) -> PackedByteArray:
 	var counts: Dictionary = (solved["counts"] as Dictionary).duplicate()
 	for key: String in counts.keys():
@@ -395,7 +333,6 @@ func solve_bytes(solved: Dictionary) -> PackedByteArray:
 			counts.erase(key)
 	return var_to_bytes([solved["heights"], solved["records"], solved["groups"], solved["ways"], counts])
 
-## Each stage's time parallel over serial, for the log.
 func stage_ratios(parallel: Dictionary, serial: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for key: String in serial:
@@ -415,8 +352,6 @@ func check_spaces(expected: MapLayout, got: MapLayout) -> void:
 	check(differ.is_empty(), "every space has the same parent, display and transform%s" %
 		("" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 10))))
 
-## The rooms compared: SAMPLE picked by SEED, a level at a time round the levels so that every level gives some,
-## with a few bridges set at their banks, raised rooms and rooms of a space entered up or down put in first.
 func check_rooms(expected: MapCatalogue, got: MapCatalogue) -> void:
 	var layout: MapLayout = expected.layout
 	var ids: Array = expected.rooms.keys()
@@ -474,7 +409,6 @@ func check_rooms(expected: MapCatalogue, got: MapCatalogue) -> void:
 		if not same:
 			differ.append("%s (%s %s floor %.2f / %s %s floor %.2f)" % [id, a.frame_of(id), a.cell_of(id), a.ground.room_floor(id),
 				b.frame_of(id), b.cell_of(id), b.ground.room_floor(id)])
-	# (A check that SAMPLE rooms were picked stood here until 2026-10-08: the loop above ends on nothing else.)
 	print("  %d rooms picked over %d levels" % [picked.size(), levels.size()])
 	check(differ.is_empty(), "the %d rooms stand, rise and deck the same%s" % [picked.size(),
 		"" if differ.is_empty() else ": " + ", ".join(differ.slice(0, 10))])

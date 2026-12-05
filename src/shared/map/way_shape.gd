@@ -85,7 +85,7 @@ static func climb_facing(anchor: Dictionary, direction: String) -> Vector3:
 	var uphill := Vector3(high.x - low.x, 0.0, high.z - low.z)
 	if uphill.length() < 0.01:
 		return CLIMB_FACING
-	return (Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)).inverse() * uphill).normalized()
+	return (Basis(Vector3.UP, exit_turn(direction, anchor)).inverse() * uphill).normalized()
 
 static func size_of(anchor: Dictionary) -> Vector2:
 	var size: Array = anchor.get("size", [])
@@ -134,7 +134,7 @@ static func mouth(anchor: Dictionary) -> Vector3:
 	return Vector3(0.0, 0.0, -size_of(anchor).y / 2.0 - MOUTH)
 
 static func in_room(direction: String, anchor: Dictionary, local: Vector3) -> Vector3:
-	return RoomLayout.point(anchor) + Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)) * local
+	return point(anchor) + Basis(Vector3.UP, exit_turn(direction, anchor)) * local
 
 static func stand(anchor: Dictionary, direction: String) -> Vector2:
 	var size: Vector2 = size_of(anchor)
@@ -166,9 +166,9 @@ static func route(anchor: Dictionary, direction: String) -> PackedVector3Array:
 	var sign_y: float = 1.0 if up else -1.0
 	var points := PackedVector3Array()
 	if anchor.has("ground_route"):
-		var into := Basis(Vector3.UP, RoomLayout.exit_turn(direction, anchor)).inverse()
+		var into := Basis(Vector3.UP, exit_turn(direction, anchor)).inverse()
 		for p: Vector3 in anchor["ground_route"] as PackedVector3Array:
-			points.append(into * (p - RoomLayout.point(anchor)))
+			points.append(into * (p - point(anchor)))
 		return points
 	if arrow_only(anchor):
 		points.append(Vector3(0.0, 0.0, 0.0))
@@ -232,3 +232,41 @@ static func finish(hewn: bool, masonry: String, in_rock: bool, natural_ground: b
 	if in_rock:
 		return FINISHED
 	return FINISH_NATURAL if natural_ground else FINISHED
+
+const EXITS: Dictionary = {
+	"up": {"at": [5.6, 4.5], "facing": 0.0},
+	"down": {"at": [-5.6, 4.5], "facing": 180.0},
+}
+
+const STAIRWELL: Dictionary = {
+	"up": Rect2(-1.9, -2.5, 4.3, 6.0),
+	"down": Rect2(-2.4, -2.5, 4.3, 6.0),
+}
+
+const HOLE := Rect2(-1.3, -1.7, 2.6, 3.4)
+
+static func point(anchor: Dictionary) -> Vector3:
+	var at: Array = anchor.get("at", [0.0, 0.0])
+	return Vector3(float(at[0]), float(at[2]) if at.size() > 2 else 0.0, -float(at[1]))
+
+static func exit_turn(direction: String, anchor: Dictionary) -> float:
+	var default_facing: float = float(EXITS[direction]["facing"])
+	return deg_to_rad(default_facing - float(anchor.get("facing", default_facing)))
+
+static func exit_pivot(direction: String) -> Vector3:
+	return point(EXITS[direction])
+
+static func turned_rect(offsets: Rect2, pivot: Vector3, turn: float) -> Rect2:
+	var basis := Basis(Vector3.UP, turn)
+	var corners: Array[Vector2] = [offsets.position, Vector2(offsets.end.x, offsets.position.y), offsets.end,
+		Vector2(offsets.position.x, offsets.end.y)]
+	var result := Rect2()
+	for i: int in range(corners.size()):
+		var turned: Vector3 = pivot + basis * Vector3(corners[i].x, 0.0, corners[i].y)
+		var flat := Vector2(turned.x, turned.z)
+		result = Rect2(flat, Vector2.ZERO) if i == 0 else result.expand(flat)
+	return result
+
+static func stairwell_rect(direction: String, anchor: Dictionary) -> Rect2:
+	var reach: Rect2 = WayShape.footprint(anchor) if anchor.has("way") else STAIRWELL[direction]
+	return turned_rect(reach, point(anchor), exit_turn(direction, anchor))

@@ -207,7 +207,7 @@ spread_distant, minimap, after_commit, mark)`, through `Contexts.EditorContext`)
 | `MaterialLibrary` | `src/runtime/render/material_library.gd` | `standard()`, `shaded()`, `shaded_with()`, `see_through()`: one shared material per look; `keep()`/`pin()` for those warmed |
 | `RenderLayers` | `src/runtime/render/layers.gd` | The visual layer bits and node groups light and rock read |
 | `FastRooms` | `src/runtime/core/fast_rooms.gd` | One switch for the native band body, the plan workers and the room data cache; on unless `--no-fast-rooms` or `INDEMMA_FAST_ROOMS=0` |
-| `QuitClock`, `QuitExit` | `src/runtime/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
+| `QuitClock`, `QuitExit` | `src/shared/core/quit_clock.gd`, `src/runtime/core/quit_exit.gd` | Times each quit step; after the tree has left, `save_at_exit()` everything and end the process without freeing |
 | `script_keeper.gd` | `src/shared/core/` and `src/runtime/core/` | Holds every loaded script to engine exit, so the exit clears them all; preloaded first by `tests/test_support.gd` |
 
 ## Native extensions and their twins

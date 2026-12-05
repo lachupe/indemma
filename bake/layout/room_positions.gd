@@ -1,15 +1,7 @@
 class_name RoomPositions
 extends RefCounted
 
-# Where a hand or a rule moved a room, moved out of MapLayout (docs/current/architecture.md, "Split files"): a hand's
-# `position` and `size` read and applied, the positions that no longer hold and why, and the rule that moves a small
-# group MMapper drew away from the room it opens onto to where its exits say it stands. MapLayout holds the state
-# (places.hand, places.moved, places.local, rects.centres, rects.sizes ...) and the small questions that read it (moved(), kept(),
-# hand_position(), stacks()); what works something out is here, as static functions given the layout. Nothing here is
-# kept between calls, so any thread that may ask its layout may ask these. The state is `layout.places` (RoomPlaces).
 
-## The size a hand gave a room in `frame`: its `size`, where it was given in that frame (no frame for the
-## world), each side kept from ROOM_SIZE_MIN to ROOM_SIZE_MAX; Vector2.ONE where none.
 static func hand_size(layout: MapLayout, id: String, frame: StringName) -> Vector2:
 	var size: Dictionary = hand_size_line(layout, id, frame)
 	if size.is_empty():
@@ -17,7 +9,6 @@ static func hand_size(layout: MapLayout, id: String, frame: StringName) -> Vecto
 	var cells: Array = size["cells"]
 	return Vector2(clampf(float(cells[0]), MapLayout.ROOM_SIZE_MIN, MapLayout.ROOM_SIZE_MAX), clampf(float(cells[1]), MapLayout.ROOM_SIZE_MIN, MapLayout.ROOM_SIZE_MAX))
 
-## A room's `size` line where it was given in `frame`, else {}.
 static func hand_size_line(layout: MapLayout, id: String, frame: StringName) -> Dictionary:
 	var entry: Variant = layout.places.hand.get(id)
 	var size: Variant = (entry as Dictionary).get("size") if entry is Dictionary else null
@@ -27,24 +18,17 @@ static func hand_size_line(layout: MapLayout, id: String, frame: StringName) -> 
 		return {}
 	return size
 
-## Where a hand stood room `id`'s way across side `direction` in the room (its `place` "exit:<side>" `at`, MapOverlay.room_positions()
-## `exits_at`): units round the room's middle (x east, y north), or null where it said none. The one reader: the Portal's `hand_front`
-## (SpaceEntries.list_portals()), which the game stands the model at and the bake lays its pocket at (FIX.555).
 static func hand_exit_at(layout: MapLayout, id: String, direction: String) -> Variant:
 	var entry: Variant = layout.places.hand.get(id)
 	var exits: Variant = (entry as Dictionary).get("exits_at") if entry is Dictionary else null
 	return (exits as Dictionary).get(direction) if exits is Dictionary else null
 
-## How far a room's centre stands from the point its position or its cell gives, in cells: for a size a
-## schema-2 line gave (`"grow": "ne"`, MapOverlay.convert_v2()), half of what it adds east and north, as that
-## schema grew a room from its cell; zero otherwise, a rectangle being centred on its `at`.
 static func hand_shift(layout: MapLayout, id: String, frame: StringName) -> Vector2:
 	var size: Dictionary = hand_size_line(layout, id, frame)
 	if size.is_empty() or str(size.get("grow", "")) != "ne":
 		return Vector2.ZERO
 	return (hand_size(layout, id, frame) - Vector2.ONE) * 0.5
 
-## The `scale` a hand gave a room's contents, or NAN.
 static func hand_scale(layout: MapLayout, id: String) -> float:
 	var entry: Variant = layout.places.hand.get(id)
 	var scale: Variant = (entry as Dictionary).get("scale") if entry is Dictionary else null
@@ -52,13 +36,9 @@ static func hand_scale(layout: MapLayout, id: String) -> float:
 		return float(scale)
 	return NAN
 
-## Every cell of its frame a room covers: its own, and east and north of it as far as its size reaches.
 static func covered_cells(layout: MapLayout, id: String) -> Array[Vector3i]:
 	return layout.cells_under(id)
 
-## Takes the size, the scale and the centre a hand gave a room of `frame` (hand_size(), hand_scale(),
-## hand_shift()), `exact` the centre its position gives or null for its cell: sets rects.sizes, rects.scales and
-## rects.centres, and returns the centre's cell (centre_cell()), `cell` where the room's centre is its cell.
 static func take_hand_rect(layout: MapLayout, id: String, frame: StringName, cell: Vector3i, exact: Variant) -> Vector3i:
 	var size: Vector2 = hand_size(layout, id, frame)
 	if size != Vector2.ONE:
@@ -74,9 +54,6 @@ static func take_hand_rect(layout: MapLayout, id: String, frame: StringName, cel
 		layout.rects.centres[id] = centre
 	return at
 
-## Stands the rooms of the world a hand sized over the cells east and north of their own as well
-## (hand_size()), so that whatever looks for a room there finds it: a wall, a way, a click, a footprint's fit,
-## the land giving way (WorldTerrain). "Native, without miniatures".
 static func apply_world_sizes(layout: MapLayout) -> void:
 	for key: Variant in layout.places.hand:
 		var id: String = str(key)
@@ -89,7 +66,6 @@ static func apply_world_sizes(layout: MapLayout) -> void:
 		var shift: Vector2 = hand_shift(layout, id, MapLayout.WORLD)
 		if size == Vector2.ONE and shift == Vector2.ZERO:
 			continue
-		# Entered again by its rectangle, in the cells it covers now (enter()): its own first, as before.
 		var before: Array[Vector3i] = layout.cells_under(id)
 		layout.rects.sizes[id] = size
 		if shift != Vector2.ZERO:
@@ -103,10 +79,7 @@ static func apply_world_sizes(layout: MapLayout) -> void:
 		RectIndex.leave(cells, id, before.filter(func(cell: Vector3i) -> bool: return not cell in now))
 		RectIndex.enter(cells, id, now)
 
-## Where a room would stand without a hand's position or a rule's move: MMapper's cell in the world, the
-## stacked cell in a space. What a hand's `was` is compared with.
 static func base_cell(layout: MapLayout, id: String) -> Vector3i:
-	# A room of a miniature: in its miniature's own frame, where its lines are read (realise()).
 	if layout.space_of(id) == MapLayout.WORLD:
 		return layout.mmapper_cell(id)
 	if layout.places.stacked.has(id):
@@ -115,46 +88,26 @@ static func base_cell(layout: MapLayout, id: String) -> Vector3i:
 		return layout.places.moved[id]["from"]
 	return RectIndex.authored_cell(layout, id)
 
-## A hand's position that is not applied, as `places.stale` keeps it: {"room", "frame", "reason",
-## "was", "now", "in", "entry", "text"} -- the room's map id; the frame the position was made in, "" for
-## the world; why (frame_reason(), or "moved_by_map" where its frame holds the room but MMapper's map or
-## the local layout no longer puts it where the hand found it: the position is then applied all the same and the
-## entry goes to MapLayout.base_moved); where the hand found it (`was`, a Vector3i
-## or null) and where the layout puts it now (`now`), in cells of `in`, the frame the room is in now; the
-## overlay's position itself; and the same in words. Enough for a panel to offer moving it with the map
-## (`at` shifted by now - was), keeping it where it is (`was` set to now) or dropping it
-## (MapOverlay.dead_positions() adds the sizes and a layer's refusals).
 static func stale_entry(layout: MapLayout, id: String, hand: Dictionary, reason: String, now: Vector3i, now_in: StringName) -> Dictionary:
 	var entry: Dictionary = {"room": id, "frame": str(hand["frame"]), "reason": reason, "was": hand["was"], "now": now,
 		"in": str(now_in), "entry": layout.places.hand[id]}
-	# A room's `local` (MapLayout.hand_local()) rather than its `position`.
 	if str(hand.get("field", "")) == "local":
 		entry["field"] = "local"
 	entry["text"] = stale_text(entry)
 	return entry
 
-## Records a hand's position that is not applied (stale_entry()) in `places.stale`, unless the Pandora seed made it in a
-## space since turned down (seed_answered()).
 static func note_stale(layout: MapLayout, id: String, hand: Dictionary, reason: String, now: Vector3i, now_in: StringName) -> void:
 	if not seed_answered(layout.places.hand.get(id), str(hand.get("field", "position")), reason):
 		layout.places.stale.append(stale_entry(layout, id, hand, reason, now, now_in))
 
-## Whether the line `field` of a room's merged entry `entry` is the Pandora seed's (origin "pandora", data/overlays/
-## pandora_seed.json, which only seeds places) made in a frame turned down (`reason` "frame_rejected"): the turning down
-## answers it, so it is no lost hand place (FIX.593: MAPEDIT.322 turned down space:mountain-stream, and the seed's
-## places of its seven rooms in it were listed lost, though the hand had put the rooms back in the world).
 static func seed_answered(entry: Variant, field: String, reason: String) -> bool:
 	if reason != "frame_rejected" or not entry is Dictionary:
 		return false
 	var line: Variant = (entry as Dictionary).get(field)
 	return line is Dictionary and str((line as Dictionary).get("origin", "")) == LINE_SEED
 
-## The origin of a line the Pandora seed wrote (OverlaySchema.LINE_ORIGINS).
 const LINE_SEED: String = "pandora"
 
-## Why a position made in `frame` does not hold for a room that is not in it: the frame turned down
-## ("frame_rejected"), no space by that id laid out ("frame_undefined"), or a space laid out that holds
-## other rooms, or the world, which the room has left for a space ("room_not_in_frame").
 static func frame_reason(layout: MapLayout, frame: String) -> String:
 	if frame.is_empty():
 		return "room_not_in_frame"
@@ -164,7 +117,6 @@ static func frame_reason(layout: MapLayout, frame: String) -> String:
 		return "frame_undefined"
 	return "room_not_in_frame"
 
-## A stale position or size (stale_entry(), MapOverlay.dead_positions()) in words.
 static func stale_text(entry: Dictionary) -> String:
 	var frame: String = str(entry.get("frame", ""))
 	var named: String = "the world" if frame.is_empty() else frame
@@ -181,9 +133,6 @@ static func stale_text(entry: Dictionary) -> String:
 			return "the base of the room moved from %s to %s in %s; the hand's position still applies" % [entry.get("was"), entry.get("now"), now_in]
 	return "its %s no longer matches" % line
 
-## Puts the rooms of the world where a hand's `position` says. A room of a space is placed by lay_out().
-## A place made in a space (`local`) is not applied and is reported in `places.stale` (stale_entry()); a position
-## made against a cell MMapper's map no longer gives the room is applied and noted in `base_moved`.
 static func place_by_hand(layout: MapLayout) -> void:
 	var ids: Array = layout.places.hand.keys()
 	ids.sort()
@@ -191,7 +140,6 @@ static func place_by_hand(layout: MapLayout) -> void:
 		var id: String = str(key)
 		if not layout.rooms.has(id) or layout.frame_of(id) != MapLayout.WORLD:
 			continue
-		# Its place in a space that does not hold it now: not applied, and said.
 		var local: Dictionary = layout.hand_local(id)
 		if not local.is_empty():
 			note_stale(layout, id, local, frame_reason(layout, str(local["frame"])), layout.mmapper_cell(id), MapLayout.WORLD)
@@ -199,7 +147,6 @@ static func place_by_hand(layout: MapLayout) -> void:
 		if hand.is_empty() or bool(hand["keep"]):
 			continue
 		var base: Vector3i = layout.mmapper_cell(id)
-		# The hand wins: a `was` the map no longer agrees with is noted (MapLayout.base_moved), and applied (TODO 2.22).
 		if hand["was"] != null and hand["was"] != base:
 			layout.places.base_moved.append(stale_entry(layout, id, hand, "moved_by_map", base, MapLayout.WORLD))
 		if (hand["exact"] as Vector3).is_equal_approx(Vector3(base)):
@@ -207,11 +154,7 @@ static func place_by_hand(layout: MapLayout) -> void:
 		move_world_room(layout, id, hand["at"], {"by": "hand", "rule": "", "evidence": "put here by hand", "from": base, "anchor": ""},
 			Vector2((hand["exact"] as Vector3).x, (hand["exact"] as Vector3).y))
 
-## Moves a room of the world to another cell of the world's frame, and says why; `centre` the centre of its
-## rectangle there where it is not the cell's middle (a hand's position between cells).
 static func move_world_room(layout: MapLayout, id: String, to: Vector3i, why: Dictionary, centre: Vector2 = Vector2.INF) -> void:
-	# The world's cells are the catalogue's until a space takes a room: copied before they change, and
-	# a cell's list replaced rather than changed, since the copy shares the lists.
 	var cells: Dictionary = layout.own_world_cells()
 	RectIndex.leave(cells, id, layout.cells_under(id))
 	layout.places.local[id] = to
@@ -222,28 +165,6 @@ static func move_world_room(layout: MapLayout, id: String, to: Vector3i, why: Di
 	RectIndex.enter(cells, id, layout.cells_under(id))
 	layout.places.moved[id] = why
 
-## Puts small groups of rooms of the world that MMapper drew away from the room they open onto where
-## their exits say they stand. The group is the rooms reached from the room across the exit without
-## coming back through the room it leaves from: at most DETACHED_ROOMS, joined to nothing else of the
-## world, no water standing in for a river (rivers have their own rule). It moves as a whole, and only
-## onto free cells:
-##
-##   a way up or down drawn anywhere but straight over or under -- further than RAISED_REACH cells
-##   away on its own level, which the raised rooms lift instead, or on another level off the column.
-##   What stands over or under its way -- a platform in a tree, a loft, a wall walk, a cellar, the
-##   bottom of a lake -- moves so that the room the way leads to stands right over (or under) the room
-##   it leaves from, one storey up (or down): "exit up? Place it above". Open country -- a peak, an
-##   outlook, a dip in a valley -- moves beside it on its own level, on the side facing where MMapper
-##   drew it, and the raised rooms lift it there as they lift a scarp's edge over its foot;
-##
-##   an exit along the ground to a room drawn anywhere but across that side: the group moves so that
-##   the room stands across it, where its own way back, if it has one, says the same.
-##
-## A room a hand placed or kept is never moved, and a room moved once stays.
-##
-## Where found.json keeps the rule's answer (R.4 landing 5, MapLayout.found_moves["detached"]), the groups are moved
-## where it says, in the order the rule moves them, instead of searched for; a stored move that no longer starts where
-## the rule found its room has the whole rule worked out again.
 static func place_detached(layout: MapLayout) -> void:
 	var stored: Variant = layout.found_moves.get("detached")
 	if stored is Array:
@@ -253,7 +174,6 @@ static func place_detached(layout: MapLayout) -> void:
 			place_cellars(layout)
 			place_treetops(layout)
 			return
-		# Said where a test or a tool looks (LayoutPipeline's moves stage): the rule works the moves out after all.
 		layout.found_moves["refused"] = "detached"
 	var reserved: Dictionary[Vector3i, bool] = {}
 	var incoming_ready: bool = false
@@ -265,7 +185,6 @@ static func place_detached(layout: MapLayout) -> void:
 		var vertical: bool = side < 0
 		if layout.frame_of(anchor) != MapLayout.WORLD or layout.frame_of(target) != MapLayout.WORLD:
 			continue
-		# A hand or an earlier move may have put it where it belongs already.
 		var step: Vector3i = layout.cell_of(target) - layout.cell_of(anchor)
 		if vertical:
 			var rise: int = 1 if direction == "up" else -1
@@ -286,8 +205,6 @@ static func place_detached(layout: MapLayout) -> void:
 		var group: Array[String] = detached_group(layout, target, anchor)
 		if group.is_empty():
 			continue
-		# The smaller side of the exit moves: where the anchor's own side is no larger, the pair is
-		# the anchor's to be moved, when the exit back is looked at.
 		if not detached_group(layout, anchor, target, group.size()).is_empty():
 			continue
 		var own: Dictionary[String, bool] = {}
@@ -317,12 +234,6 @@ static func place_detached(layout: MapLayout) -> void:
 	place_cellars(layout)
 	place_treetops(layout)
 
-## Puts an INDOORS room of the world whose only ways out are up (or down), all to one room, under (or over) that room,
-## in its cell, a storey down (up): a cellar or a hollow below the land, not a room of the open grid beside it (the user,
-## 2026-10-18, of 761 Dank Grove, whose one exit is up to 610 Humid Forest: "i guess the room should be UNDER its exit up
-## instead"). place_detached() leaves such a pair drawn within RAISED_REACH cells on one level to the raised rooms, as it
-## does for open country; this is the class it must not. Only onto a free cell; a room a hand placed or kept, a moved one
-## (a stored move already did it) or a deathtrap stays. Run after place_detached()'s moves, stored or searched.
 static func place_cellars(layout: MapLayout) -> void:
 	var ids: Array = layout.rooms.keys()
 	ids.sort()
@@ -348,22 +259,12 @@ static func place_cellars(layout: MapLayout) -> void:
 				str(layout.rooms[anchor].get("name", "")), anchor, "under" if rise < 0 else "over"],
 			"from": from, "anchor": anchor})
 
-## The room an INDOORS room of the world's frame leads to by its only ways out, up or down (place_cellars(), only_way_anchor()), or "".
 static func cellar_anchor(layout: MapLayout, room: String) -> String:
 	if layout.terrain_of(room) != "INDOORS":
 		return ""
 	return only_way_anchor(layout, room)
 
-# Words that put a room up in a tree (place_treetops()): its crown, its top, its branches, the canopy; not "treetops" (the view
-# from a mountain, 20806 High Ridge: "treetops march down the slopes"). Built where asked:
-# no static state (architecture_smoke).
-# (the list: data/vocab/room_words.json, "room_positions.TREETOP_WORDS")
 
-## Puts a room of the world whose only way out is down, to one room, and whose words put it up a tree (TREETOP_WORDS, in its name
-## or description) over that room, in its cell, a storey up: the tree's crown over its foot, not a room of the open grid beside it
-## (review point E9; MAPEDIT.63 item 8, the user, 2026-10-18: "106254 mmust be above it's parent room", "107233 must be storey up
-## the parent room"). The sibling of place_cellars(), with its limits: only onto a free cell; a room a hand placed or kept, a
-## moved one or a deathtrap stays. Run after place_cellars().
 static func place_treetops(layout: MapLayout) -> void:
 	var words: RegEx = WordLists.rx("room_positions.TREETOP_WORDS")
 	var ids: Array = layout.rooms.keys()
@@ -390,7 +291,6 @@ static func place_treetops(layout: MapLayout) -> void:
 				str(layout.rooms[room].get("name", "")), room, str(layout.rooms[anchor].get("name", "")), anchor],
 			"from": from, "anchor": anchor})
 
-## Whether a room's name or description says it is up a tree (place_treetops()).
 static func treetop_words(layout: MapLayout, room: String, words: RegEx) -> bool:
 	var text: String = str(layout.rooms[room].get("name", ""))
 	var fields: Dictionary = layout.rooms[room].get("fields", {})
@@ -398,9 +298,6 @@ static func treetop_words(layout: MapLayout, room: String, words: RegEx) -> bool
 		text += " " + str(fields["description"][0])
 	return words.search(text) != null
 
-## The room a room of the world's frame leads to by its only ways out, up or down (place_cellars(), place_treetops()), or "": every
-## exit of it up or down (never both), to one room of the world, nothing else leading in but that room, neither a deathtrap, kept or
-## moved.
 static func only_way_anchor(layout: MapLayout, room: String) -> String:
 	if layout.frame_of(room) != MapLayout.WORLD or layout.places.moved.has(room) or layout.kept(room) or layout.deathtrap(room):
 		return ""
@@ -431,7 +328,6 @@ static func only_way_anchor(layout: MapLayout, room: String) -> String:
 static func misplaced_exits(layout: MapLayout) -> Array[Array]:
 	if layout.places.misplaced_rooms == layout.rooms.size():
 		return layout.places.misplaced
-	# A new list, not the old one emptied: another layout of the map may share it (share_caches()).
 	layout.places.misplaced = []
 	layout.places.misplaced_rooms = layout.rooms.size()
 	var ids: Array = layout.rooms.keys()
@@ -457,8 +353,6 @@ static func misplaced_exits(layout: MapLayout) -> Array[Array]:
 					layout.places.misplaced.append([anchor, direction, target])
 	return layout.places.misplaced
 
-## Whether a group moved by `offset` lands on cells of the world no other room stands in, and no room
-## moved before it in the same pass was put in.
 static func group_fits(layout: MapLayout, group: Array[String], own: Dictionary[String, bool], offset: Vector3i, reserved: Dictionary[Vector3i, bool]) -> bool:
 	for room: String in group:
 		var to: Vector3i = layout.cell_of(room) + offset
@@ -469,11 +363,6 @@ static func group_fits(layout: MapLayout, group: Array[String], own: Dictionary[
 				return false
 	return true
 
-## Where the room `target` belongs, reached from `anchor` by the exit `direction`: the cells to try, the
-## best first, or none where it stands there already or the raised rooms take the pair. Over or under
-## the anchor for a way up or down to what stands over or under it, else beside it on its own level on
-## the sides facing where MMapper drew it; across the anchor's side for an exit along the ground whose
-## way back, if any, agrees.
 static func belongs_at(layout: MapLayout, anchor: String, direction: String, target: String) -> Array[Vector3i]:
 	var found: Array[Vector3i] = []
 	var from: Vector3i = layout.cell_of(anchor)
@@ -482,7 +371,6 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 		if layout.stacks(target):
 			found.append(from + Vector3i(0, 0, 1 if direction == "up" else -1))
 			return found
-		# Open country: beside the anchor, the sides facing where the mappers drew it first.
 		var toward := Vector2(there.x - from.x, there.y - from.y)
 		var sides: Array[int] = [0, 1, 2, 3]
 		sides.sort_custom(func(a: int, b: int) -> bool:
@@ -491,7 +379,6 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 			return da > db or (is_equal_approx(da, db) and a < b))
 		for side: int in sides:
 			var beside_cell: Vector3i = from + Grid.OFFSETS[side]
-			# Across a side the anchor has an exit through, a room of its own belongs: not this one.
 			var through: bool = false
 			for other: String in ExitRule.of_room(layout.rooms, anchor, MapLayout.HORIZONTAL[side]):
 				through = through or other != target
@@ -499,17 +386,12 @@ static func belongs_at(layout: MapLayout, anchor: String, direction: String, tar
 				found.append(beside_cell)
 		return found
 	var side: int = MapLayout.HORIZONTAL.find(direction)
-	# Its own way back must lead the other way, or be missing: a room whose exit back to the anchor runs
-	# another way is bent by the mappers for a reason of their own.
 	for back: String in MapLayout.HORIZONTAL + MapLayout.VERTICAL:
 		if anchor in ExitRule.of_room(layout.rooms, target, back) and back != MapPresentation.opposite(direction):
 			return found
 	found.append(from + Grid.OFFSETS[side])
 	return found
 
-## The rooms reached from `start` by exits either way without coming back through `anchor`, all in
-## the world's frame, at most DETACHED_ROOMS and none of them water or moved: the group a rule may move
-## as a whole. Empty where it is larger, joined to anything else of the world, or not to be moved.
 static func detached_group(layout: MapLayout, start: String, anchor: String, most: int = -1) -> Array[String]:
 	if most < 0:
 		most = layout.settings.detached_rooms
@@ -538,16 +420,10 @@ static func detached_group(layout: MapLayout, start: String, anchor: String, mos
 				return []
 	return group
 
-# --- The rule's moves kept in found.json (R.4 landing 5, docs/current/map-knowledge.md, "The found layer") ------------------
 
-## The rule ids (docs/current/map-knowledge.md, "The dynamic rules") of the moves found.json keeps as positions: L-4's detached groups, and L-2's
-## rivers under their bridges (LayoutLand.place_under_bridges()).
 const DETACHED_RULE: String = "L-4"
 const UNDER_RULE: String = "L-2b"
 
-## Whether found.json holds the rule's moves at all: a found layer (FoundLayer.check(); made by
-## other rules, it holds, as the spaces do, with their warning) and by a run that took step 5. {"state": ""} where it
-## does; else {"state": "computed", "why", "warn"}, `warn` where a load should say so aloud.
 static func found_holds(found: Dictionary) -> Dictionary:
 	var check: Dictionary = FoundLayer.check(found)
 	if check["state"] == "missing":
@@ -558,10 +434,6 @@ static func found_holds(found: Dictionary) -> Dictionary:
 		return {"state": "computed", "why": "found.json holds no rule moves (steps %s): run tools/found.gd" % steps, "warn": true}
 	return {"state": ""}
 
-## What the rule's moves read of an overlay's statements, as a short hash: every room's `position`, `local`, `size` and `scale`
-## (where a hand stood, sized or kept a room, which the moves go round or keep) and every space entry of the layers
-## (which rooms stand in the world). found.json keeps the shipped layers' as `layers.layout_inputs`; a load whose
-## layers state otherwise works the moves out (stored_moves()). `data` is a MapOverlay's `data` or `base`.
 static func inputs_fingerprint(data: Dictionary) -> String:
 	var lines: PackedStringArray = []
 	var rooms: Dictionary = data.get("rooms", {})
@@ -577,14 +449,9 @@ static func inputs_fingerprint(data: Dictionary) -> String:
 	lines.sort()
 	return "|".join(lines).md5_text().left(12)
 
-## [x, y, z] (found.json's `at` and `was`) as a cell; a missing z is level 0.
 static func cell_of_list(at: Array) -> Vector3i:
 	return Vector3i(int(at[0]), int(at[1]) if at.size() > 1 else 0, int(at[2]) if at.size() > 2 else 0)
 
-## Whether L-4's moves found.json keeps (`stored`, [room, cell, why] each) may be made in this layout as the rule would
-## make them: every room and anchor of the world, the room not moved, kept nor a deathtrap and standing where the rule
-## found it (`from`), no room moved twice and no cell taken twice. Under LayoutPipeline's condition it always holds;
-## it is the guard against moves that do not belong to the layout, which then has the rule worked out again.
 static func stored_detached_holds(layout: MapLayout, stored: Array) -> bool:
 	var seen: Dictionary[String, bool] = {}
 	var cells: Dictionary[Vector3i, bool] = {}
@@ -603,16 +470,11 @@ static func stored_detached_holds(layout: MapLayout, stored: Array) -> bool:
 			return false
 	return true
 
-## L-4's moves in a laid-out layout, as found.json keeps them (the found tool's step 5): every room the rule moved, in
-## the order it moved them, each {"room", "at", "from", "how", "evidence", "anchor", "way", "start", "n"} -- where it
-## stands, where it stood, the rule's words, the anchor, the anchor's exit and the room it leads to that the group
-## grew from, and the room's place in its group.
 static func detached_moves_of(layout: MapLayout) -> Array[Dictionary]:
 	var groups: Array[Array] = []
 	var last: String = ""
 	for room: String in layout.places.moved:
 		var why: Dictionary = layout.places.moved[room]
-		# (a room heights.json put back on storey 0, HeightStory: the bake's, with no anchor, not one of L-4's)
 		if str(why.get("by", "")) != "rule" or str(why.get("rule", "")) == "storeys":
 			continue
 		var group: String = "%s|%s" % [why.get("anchor", ""), why.get("evidence", "")]
@@ -635,12 +497,8 @@ static func detached_moves_of(layout: MapLayout) -> Array[Dictionary]:
 				"evidence": str(why["evidence"]), "anchor": anchor, "way": way, "start": start, "n": n})
 	return result
 
-## How many of dead_notice()'s lines it names; the rest it counts.
 const DEAD_NAMED: int = 12
 
-## The notice for dead_positions() when a map or an overlay is opened: "11 hand positions no longer
-## match (7 frame_rejected, 4 frame_undefined)", with the sizes after, then the lines by room and what each says,
-## and the fix; "" where there are none.
 static func dead_notice(dead: Array[Dictionary]) -> String:
 	var counts: Dictionary[String, int] = {}
 	var positions: int = 0

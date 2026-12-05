@@ -1,17 +1,5 @@
 extends SceneTree
 
-# What "a stair or a doorway, no line" (FarWays) does to every space of the map, by the setting View > Exit lines
-# inside places. For each frame: the exits whose two rooms do not touch (ExitLines.jump()), which are the lines the
-# game draws there with the setting TICKED (and drew until 2026-10-02); UNTICKED, the default, none of them is a line:
-# how many are a stair, a shaft or a climbing passage to another storey, and how many a level doorway to a room
-# apart. A maze's ways, which draw no line and say no words under either value, are counted apart. Headless; it loads
-# the map and the layers as the map report does and writes nothing.
-#
-#   ./run.sh --headless --script tools/far_ways_report.gd -- --map=$(tools/store_paths.py map) [--overlay=PATH ...] [--top=20] [--list=FRAME] [--frame=FRAME ...]
-#
-# --list=FRAME (repeatable) prints every such way of a frame with its words; --frame=FRAME (repeatable) that frame's row
-# whatever its rank. The world's own row says how many of its lines lead to another storey: neither value touches
-# those, since a line in the world says a room was drawn out of its place.
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -38,8 +26,7 @@ func _initialize() -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var layout: MapLayout = catalogue.layout
-	# The map's maze rule, which the lines and the far ways read (MazeRule; load_map() told it the overlay).
-	var rule: MazeRule = catalogue.maze
+	var rule: MazeRule = MazeRule.of(catalogue)
 	var rows: Dictionary[StringName, Dictionary] = {}
 	for id: String in catalogue.rooms:
 		var frame: StringName = layout.frame_of(id)

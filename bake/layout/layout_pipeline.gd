@@ -83,8 +83,8 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 		return _failed(result, progress, "overlay", overlay.error)
 	_end(result, progress, "overlay", "overlay_ms", at, {"done": overlay.sources.size(), "warnings": overlay.warnings.size()})
 	catalogue.open_skies = overlay.open_skies()
-	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
-	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
+	catalogue.house_floors = overlay.house_models(catalogue)
+	catalogue.rock_floors = overlay.rock_floors()
 	var surface: WorldSurfaceScript = opts.surface
 	if surface == null:
 		at = _begin(progress, "land")
@@ -170,8 +170,8 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	result.overlay = overlay
 	overlay.claim()
 	catalogue.open_skies = overlay.open_skies()
-	catalogue.house_floors = overlay.house_models(catalogue)   # a house model's room stands on the land, levelled under it (FIX.668)
-	catalogue.rock_floors = overlay.rock_floors()   # walls stated natural rock: a cavern's floor (PlaceFloor, FIX.537)
+	catalogue.house_floors = overlay.house_models(catalogue)
+	catalogue.rock_floors = overlay.rock_floors()
 	result.layout = MapLayout.new(catalogue)
 	result.layout.plan_ledges = opts.plan_ledges
 	result.surface = opts.surface
@@ -200,10 +200,8 @@ static func commit(result: LayoutResult) -> void:
 		result.catalogue.layout = result.layout
 	result.overlay.claim()
 	result.overlay.forget_resolved()
-	if result.layout.data_cache != null:
-		result.layout.data_cache.claim()
 	result.layout.seat_vertical(result.catalogue, result.overlay, result.vertical)
-	result.catalogue.maze.adopt(result.overlay)
+	MazeRule.of(result.catalogue).adopt(result.overlay)
 
 static func warm() -> void:
 	RoomWays.warm()
@@ -255,7 +253,7 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 	var overlay: MapOverlay = result.overlay
 	var layout: MapLayout = result.layout
 	if layout.story == null and opts.apply_story:
-		layout.story = HeightStory.read()      # heights.json (the bake's storeys), for HeightStory.settle_storeys() and the room panel
+		layout.story = HeightStory.read()
 	var at: int = _begin(progress, "spaces")
 	var rules: SpaceRules = opts.rules
 	if rules == null:
@@ -325,7 +323,7 @@ static func _read_land(into: Dictionary) -> void:
 	into["ms"] = _ms_since(started)
 
 static func _begin(progress: StartupMonitor, id: String) -> int:
-	Prof.begin("load." + id)   # Tracy, when profiling (src/shared/core/prof.gd)
+	Prof.begin("load." + id)
 	if progress != null:
 		progress.begin(id)
 	return Time.get_ticks_usec()

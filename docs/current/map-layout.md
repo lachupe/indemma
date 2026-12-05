@@ -23,7 +23,7 @@ looks like is in [room-rendering.md](room-rendering.md); the ground under it in 
 | `bake/layout/room_positions.gd` | `RoomPositions`: a hand's `position`, `size` and `scale` applied; stale positions; the detached-group rule (L-4) |
 | `bake/layout/layout_placement.gd` | `LayoutPlacement`: each space's local layout, its kind and model (`describe()`), fit, footprint, display, transform |
 | `bake/layout/space_entries.gd` | `SpaceEntries`: a hand's entry over the rules' (`resolve_entry()`), `give_way()`, side doors at other ways in |
-| `bake/layout/space_doors.gd` | `SpaceDoors`: the state of the ways into the spaces (side doors, way doors, Portals, main ways); `SpaceEntries` writes it, `layout.doors` holds it, MapLayout's readers answer from it |
+| `src/shared/map/space_doors.gd` | `SpaceDoors`: the state of the ways into the spaces (side doors, way doors, Portals, main ways); `SpaceEntries` writes it, `layout.doors` holds it, MapLayout's readers answer from it |
 | `bake/layout/space_nesting.gd` | `SpaceNesting`: spaces of a frame, members, claims of footprint cells, holes |
 | `bake/layout/storeys.gd` | `Storeys`: which storeys of a space are drawn, spaces over or under their anchor, shafts |
 | `bake/layout/space_rules.gd`, `src/map/space_rules_{map,frames}.gd`, `space_rules_finds.gd` | `SpaceRules`: the rules that find spaces on a whole map, and their cache |

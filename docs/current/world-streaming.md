@@ -24,7 +24,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/map/reach.gd` | `Reach`: the rooms the body can be in within X seconds of spammed moves, searched in slices |
 | `src/runtime/session/move_queue.gd` | `MoveQueue`: moves sent to MUME and not yet answered, the line the reach raises |
 | `src/runtime/rooms/room_plans.gd` | `RoomPlans`: a room built in steps, its band bodies and floor arrays made on a worker |
-| `src/runtime/rooms/room_phases.gd`, `src/runtime/core/build_clock.gd` | timing marks inside a room's build, for the probes |
+| `src/runtime/rooms/room_phases.gd`, `src/shared/core/build_clock.gd` | timing marks inside a room's build, for the probes |
 | `src/shared/map/room_data_cache.gd` | `RoomDataCache`: a memo of the map accessors a room build reads most, one per layout |
 | `src/runtime/world/kit_warmer.gd` | `KitWarmer`: the kits' model files read in the background before the rooms that stand them |
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |

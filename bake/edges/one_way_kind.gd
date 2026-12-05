@@ -1,43 +1,16 @@
 class_name OneWayKind
 extends RefCounted
 
-# What kind of one-way a way with no way back is (FEAT.158, the one-ways study of 2026-10-29 in indemma-knowledge
-# proposals/oneways-2026-10-29/, README §1.2): a slide down a slope, a drop off a ledge, a climb on one side only, a
-# current, a chute, a portal, a door on one side, growth that closes behind you, and so on. The one owner of the kind:
-# EdgeWays keeps it on the edge's record (EdgeWay.one_way_kind), the dossier shows it, tools/exits_today.gd dumps it for
-# tools/exits_census.py's counts. Nothing is drawn by it yet: every one-way gets the same small mark (RoomExits'
-# one-way marks, the user's Q2 of FEAT.159), whatever its kind; the land steps of FEAT.159 will read it.
-#
-# The tests run in the study's order (its tools/oneways_census.py classify()), with one kind the user added
-# (2026-10-29, FEAT.159 Q1: "some dense bushes that close behind you"): growth-closes-behind. Words come from the map's
-# rules (RuleSettings `oneway_*`, not in the digest's keys: a drawing rule), read in the sentences of A's text that name
-# the way's direction, A's name, and anywhere in B's text and name (B's arrival words: "you land", "you slid").
-#
-# Where it differs from the study's census, on purpose: the weak slope test has no drawn height (the study joined the
-# exits census's `dh`), only MMapper's z; growth-closes-behind takes rows the study called silent, bent-way or far-jump.
-#
-# Map layer: it reads the catalogue (rooms, exits, flags, terrain, MMapper's grid, the maze rule) and nothing drawn.
 
-## Every kind, the study's names; "" is no one-way.
 const KINDS: Array[String] = ["into-deathtrap", "reverse-unmapped", "random-or-special", "maze", "water-current",
 	"trapdoor-or-chute", "slide-or-slope", "drop-or-ledge", "climb-one-side", "portal-or-magic", "guarded-or-door",
 	"growth-closes-behind", "far-jump", "bent-way", "silent"]
-## The kinds the marks leave out, as MapPresentation.says_one_way() does: exits out of order are the maze, and a way at
-## random is the map's to say nothing of (the user's Q5 undecided: unmarked, as before).
 const UNMARKED: Array[String] = ["maze", "random-or-special", "into-deathtrap", "reverse-unmapped"]
 const WATERY: Array[String] = ["WATER", "RAPIDS", "UNDERWATER", "SHALLOW"]
 const GROWN: Array[String] = ["FOREST", "BRUSH"]
-## The words that name a direction in a sentence: grammar, not fitted, so here and not in the rules.
-# (the compass and the vertical words: data/vocab/room_words.json, "one_way_kind.DIR_*")
-## The strong slide words: a slide, not merely a slope.
 const STRONG_SLIDE: Array[String] = ["slid", "slip", "slick", "scree", "slither", "loose", "shale", "tumbl", "chute"]
-## How far the way back is looked for, in steps (the evidence only).
 const RETURN_CAP: int = 60
 
-## The kind of the way `direction` out of room `from` into `to`, with why: {kind, reason, cue (the sentence of A's
-## that names the way, or ""), words_from, words_to (kind -> words found), reverse (none | unmapped | elsewhere),
-## way_back (fewest steps from `to` back to `from` over every mapped exit, -1 past RETURN_CAP or into a deathtrap)}.
-## {"kind": ""} where the way is not one way: `to` has a way back to `from` in the opposite direction.
 static func of(catalogue: MapCatalogue, from: String, direction: String, to: String) -> Dictionary:
 	var back: String = MapPresentation.opposite(direction)
 	if not catalogue.rooms.has(from) or not catalogue.rooms.has(to) or from == to or back.is_empty() \
@@ -72,11 +45,9 @@ static func of(catalogue: MapCatalogue, from: String, direction: String, to: Str
 	return {"kind": made[0], "reason": made[1], "cue": cue, "words_from": words_a, "words_to": words_b, "reverse": reverse,
 		"way_back": -1 if deathtrap else way_back(catalogue, to, from)}
 
-## Whether a way of this kind gets the one-way marks (the -|-> and the -x->): every kind but those UNMARKED.
 static func marked(kind: String) -> bool:
 	return not kind.is_empty() and not kind in UNMARKED
 
-## The tests, in the study's order (README §1.2), the user's growth before the far jumps and the bent ways.
 static func _classify(catalogue: MapCatalogue, from: String, direction: String, flags: Array, reverse: String, deathtrap: bool,
 		wa: Dictionary, wb: Dictionary, arrival: bool, dz: int, jump: bool, terrain_a: String, terrain_b: String) -> Array:
 	var down: bool = direction == "down" or dz < 0
@@ -86,7 +57,7 @@ static func _classify(catalogue: MapCatalogue, from: String, direction: String, 
 		return ["reverse-unmapped", "B has an exit back that nobody mapped"]
 	if "RANDOM" in flags or "SPECIAL" in flags:
 		return ["random-or-special", "RANDOM/SPECIAL flag"]
-	if catalogue.maze != null and catalogue.maze.is_maze(from):
+	if MazeRule.of(catalogue).is_maze(from):
 		return ["maze", "A is a maze's room (MazeRule)"]
 	var water: bool = terrain_a in WATERY or terrain_b in WATERY
 	if "FLOW" in flags:
@@ -130,7 +101,6 @@ static func _strong_slide(found: Array) -> bool:
 				return true
 	return false
 
-## The kinds' words found in `said`: kind -> the words, lower case, sorted, once each.
 static func words_of(settings: RuleSettings, said: PackedStringArray) -> Dictionary:
 	var found: Dictionary = {}
 	for kind: String in ["water", "chute", "slide", "drop", "magic", "guard", "growth"]:
@@ -145,7 +115,6 @@ static func words_of(settings: RuleSettings, said: PackedStringArray) -> Diction
 			found[kind] = listed
 	return found
 
-## A text's sentences, its white space made one space.
 static func sentences(text: String) -> PackedStringArray:
 	var spaced: String = WordLists.rx("one_way_kind.WHITESPACE").sub(text, " ", true).strip_edges()
 	var cut: String = WordLists.rx("one_way_kind.SENTENCE_END").sub(spaced, "\n", true)
@@ -155,7 +124,6 @@ static func sentences(text: String) -> PackedStringArray:
 			found.append(part.strip_edges())
 	return found
 
-## The sentences of `text` that name `direction` (room_words.json, one_way_kind.DIR_*).
 static func direction_sentences(text: String, direction: String) -> PackedStringArray:
 	var found: PackedStringArray = []
 	var named: RegEx = null
@@ -173,7 +141,6 @@ static func direction_sentences(text: String, direction: String) -> PackedString
 			found.append(sentence)
 	return found
 
-## The fewest steps from `start` back to `goal` over every mapped exit, deathtraps not entered; -1 past RETURN_CAP.
 static func way_back(catalogue: MapCatalogue, start: String, goal: String) -> int:
 	if start == goal:
 		return 0

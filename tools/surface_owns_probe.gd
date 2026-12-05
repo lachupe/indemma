@@ -1,9 +1,5 @@
 extends SceneTree
 
-# What the surface owns (R2, docs/tasks/archive/height-field/render.md): loads the map and the land, then prints per reported place whether
-# its room is on the surface and retires its plate, and why not; and over the owned area a count by reason.
-#
-#   MUME_WORLD_FINE=DIR MUME_SURFACE=off|data|all ./run.sh --headless --script res://tools/surface_owns_probe.gd -- --map=$(tools/store_paths.py map) [--rooms=8186,8569] [--dump=retired.json]  (the cells of the rooms that retire their plate, for tools/see_through.py --retired)
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")

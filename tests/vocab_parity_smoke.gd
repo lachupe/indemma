@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The shared vocabularies (ARCH.6, data/vocab/*.json): that Vocab reads each file as written, and that the client's sources hold no
-# copy of their own (the files' terrain sets and step patterns written out). tests/test_vocab_parity.py is the Python twin
-# (bake/vocab.py and the bake's names against the same files).
-#
-#   ./run.sh --headless --script tests/vocab_parity_smoke.gd
 
 var failed: bool = false
 
@@ -32,7 +27,6 @@ func sorted_names(names: Variant) -> Array:
 	out.sort()
 	return out
 
-## The client's consts that hold a set of the terrain file (a const cannot call Vocab): each the file's set, as a set.
 func run_water_consts() -> void:
 	var held: Dictionary = {
 		"WayShape.WATER_TERRAINS": [WayShape.WATER_TERRAINS, "water_and_under"],
@@ -68,7 +62,6 @@ func run_directions() -> void:
 	for name: String in PathRules.OPPOSITE:
 		same("PathRules.OPPOSITE %s" % name, [PathRules.OPPOSITE[name]], [compass[name]])
 
-## data/vocab/hash_noise.json: ValueHash gives the spec's vectors (tests/test_vocab_parity.py recomputes them from the spec's constants).
 func run_hashes() -> void:
 	var spec: Dictionary = JsonFile.read(Vocab.DIR + "hash_noise.json") as Dictionary
 	for row: Array in spec["cell_hash"]["vectors"]:
@@ -78,8 +71,6 @@ func run_hashes() -> void:
 	for row: Array in spec["lattice24"]["vectors"]:
 		same("ValueHash.lattice24%s" % [row.slice(0, 2)], [roundi(ValueHash.lattice24(int(row[0]), int(row[1])) * 16777215.0)], [int(row[2])])
 
-# The hashes as the copies they replaced worked them (git c6918be87), over negative, large and 64-bit values: the replacement is the
-# same function (ARCH.6). Written here once so that a later edit to ValueHash cannot change a noise's output without this going red.
 static func old_mul32(a: int, b: int) -> int:
 	return (a * (b & 0xFFFF) + (((a * (b >> 16)) & 0xFFFF) << 16)) & 0xFFFFFFFF
 

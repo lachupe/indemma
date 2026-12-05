@@ -94,9 +94,6 @@ static func commit(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	assert(Threads.main(), "BakedMapLoad.commit() runs on the main thread")
 	overlay.claim()
 	overlay.forget_resolved()
-	if catalogue.layout.data_cache != null:
-		catalogue.layout.data_cache.claim()
-	catalogue.maze.adopt(overlay)
 
 
 static func _begin(progress: StartupMonitor, id: String) -> int:

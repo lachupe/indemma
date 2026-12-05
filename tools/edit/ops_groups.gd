@@ -1,25 +1,7 @@
 class_name OpsGroups
 extends RefCounted
 
-# A miniature made a group (sdraw group: its rooms' lines rewritten in the frame it is drawn in, its footprint nested)
-# and a group scaled (sscale), moved out of GeometryOps (docs/current/architecture.md, "Split files";
-# docs/current/editor-and-map-edits.md, "The commands", docs/current/map-layout.md, "Groups, macros and the relax
-# solver"). GeometryOps holds the state; everything here is a static function given the ops, keeping nothing between
-# calls. Callers call them here directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## Makes a miniature a group, as one step (`sdraw group`): writes what MapLayout.realise() drew of it as ordinary
-## lines of the frame it is drawn in -- the world's, or an instance's -- and takes its frame away. For each of its
-## rooms: `position.at` its centre there and its storey, `was` the cell MMapper gives it where that frame is the
-## world's (an instance's own layout is not known until it is laid out again, and `was` is left out); its size
-## there, and its `scale` where that is not the square root of its area up to 1; its lift off the storey as
-## its `elevation` for a loft or a cellar, standing over the same rectangle (MapLayout.group_lifts()), and none
-## otherwise, since its floors were level. The lines it had in the miniature's frame go. A room standing where
-## MMapper has it at one cell's size is kept there ({"keep": true}), out of the rules' way, as it was in the
-## miniature. The space's entry says `display: "group"` and loses its footprint, scale and ground. Each space
-## entered from one of its rooms -- a house inside a village -- stood in the miniature's units, which become the
-## frame's: its footprint is written where it was drawn, in the frame's units (nested_footprint()). Refused for a
-## space that is not a miniature entered across a side of its anchor, one nested in another miniature (group that
-## one first), and one drawn turned, whose rooms would not stand as rectangles where they were drawn.
 static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -88,11 +70,9 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 	var space_before: Dictionary = ops.overlay.space_entry(str(id))
 	var space_after: Dictionary = space_before.duplicate(true)
 	space_after["display"] = "group"
-	# Its parent stored, the frame it stands in (FEAT.105: a group takes it from the record, not from a room).
 	space_after["parent"] = str(ops.layout.space(id).get("parent", MapLayout.WORLD))
 	for field: String in ["scale", "ground"]:
 		space_after.erase(field)
-	# A group stands nowhere of its own: its front Portal keeps no fit.
 	var fitted: Dictionary = SpaceSchema.portal_said(space_after, OpsPortals.front_key(space_after))
 	for field: String in ["at", SpaceSchema.OFFSET, "size", "facing", "own"]:
 		fitted.erase(field)
@@ -115,14 +95,6 @@ static func group_space(ops: GeometryOps, id: StringName, sel: EditSelection) ->
 		"the world" if frame == MapLayout.WORLD else ops.space_name(frame), ", %d space%s inside it written in its units" % [nested, "" if nested == 1 else "s"] if nested > 0 else ""],
 		rooms_changed, spaces_changed, sel)
 
-## The entry of a space nested in a miniature being made a group (group_space()), `into` the miniature's units into
-## the frame it is drawn in: {"entry"} with its footprint where it was drawn, absolute in that frame (its front Portal's
-## rectangle there -- its middle carried through `into`, its size by the miniature's scale along each axis, its
-## facing as it stood (the miniature was not turned) -- its display as it was drawn, and a scale only where the
-## size alone would not give the one drawn: the layout gives a footprint a hand sized the largest scale it holds
-## its rooms at, stretched along its longer side (MapLayout.place()), so an entry that states no scale keeps the
-## miniature's stretch too, where a stated scale would lose it. {"why"} beside it where the scale drawn cannot be
-## written exactly, or instead of it where the space is not moved at all (hidden, or entered up or down).
 static func nested_footprint(ops: GeometryOps, id: StringName, into: Transform3D) -> Dictionary:
 	var record: Dictionary = ops.layout.space(id)
 	var front: Dictionary = ops.layout.front_way(id)
@@ -130,31 +102,27 @@ static func nested_footprint(ops: GeometryOps, id: StringName, into: Transform3D
 		return {"why": "(hidden: it has no footprint)"}
 	if str(front.get("dir", "")) in MapLayout.VERTICAL:
 		return {"why": "(entered by its way %s, drawn over or under the room it is entered from)" % str(front["dir"])}
-	# The front Portal's rectangle (LayoutPlacement.put_fit()), in the units of the frame it stands in.
 	var fit: Dictionary = record["front_fit"]
 	var centre: Vector2 = (fit["at"] as Vector2) * Grid.SIZE
 	var middle: Vector3 = into * Vector3(centre.x, 0.0, -centre.y)
 	var across := Vector2(into.basis.x.length(), into.basis.z.length())
-	var size_now: Vector2 = LayoutPlacement.fit_units(record, Vector2.ZERO) * across
+	var size_now: Vector2 = SpaceSchema.fit_units(record, Vector2.ZERO) * across
 	var facing: float = fposmod(LayoutPlacement.fit_facing(record), 360.0)
 	var before: Dictionary = ops.overlay.space_entry(str(id))
 	var after: Dictionary = before.duplicate(true)
 	var stated: Dictionary = SpaceSchema.portal_said(after, OpsPortals.front_key(after))
 	stated.erase("own")
 	stated.erase(SpaceSchema.OFFSET)
-	# Its front Portal's middle, absolute in the frame it is drawn in now (FEAT.83, OpsPortals), its size in cells.
 	stated["at"] = [snappedf(middle.x / Grid.SIZE, 0.0001), snappedf(-middle.z / Grid.SIZE, 0.0001)]
 	stated["size"] = [snappedf(snappedf(size_now.x, 0.01) / SpaceSchema.UNITS, 0.0001), snappedf(snappedf(size_now.y, 0.01) / SpaceSchema.UNITS, 0.0001)]
 	stated["facing"] = OverlayIO.whole_or_float(snappedf(facing, 0.01))
 	SpaceSchema.put_portal(after, OpsPortals.front_key(after), stated)
 	if not after.has("display") or str(after["display"]) == OverlaySchema.AUTO:
 		after["display"] = SpaceSchema.written_display(str(record["display"]))
-	# The scale drawn, in the frame's units, and what the layout makes of the new footprint.
 	var drawn: Basis = RectIndex.frame_in(ops.layout, id, ops.layout.drawn_frame(id)).basis
 	var wanted := Vector3(drawn.x.length(), drawn.y.length(), drawn.z.length())
 	var result: Dictionary = {}
 	if before.has("scale") and str(before["scale"]) != OverlaySchema.AUTO:
-		# A scale a hand gave has no stretch, and keeps none: the miniature's is lost where it had one.
 		after["scale"] = snappedf(clampf(wanted.y, 0.01, 1.0), 0.0001)
 		if absf(wanted.x - wanted.z) > 0.001:
 			result["why"] = "(drawn at the scale a hand gave it, it loses the miniature's stretch: its rooms stand %.3f by %.3f where they stood %.3f by %.3f)" % [
@@ -171,9 +139,6 @@ static func nested_footprint(ops: GeometryOps, id: StringName, into: Transform3D
 	result["entry"] = after
 	return result
 
-## The scale along east, up and north a footprint of `size` room units facing `facing` holds a space's rooms at
-## where no hand gives the scale, as MapLayout.place() works it out: the largest that holds them, stretched along
-## the longer side up to `max_stretch` (RuleSettings).
 static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, facing: float) -> Vector3:
 	var miniature: bool = str(record.get("display", "")) == "miniature"
 	var box: Dictionary = record["box"]
@@ -191,10 +156,6 @@ static func fitted_basis(ops: GeometryOps, record: Dictionary, size: Vector2, fa
 		clampf((east if quarter else north) / scale, 1.0, ops.catalogue.rule_settings.max_stretch))
 	return Vector3(scale * stretch.x, scale, scale * stretch.y)
 
-## Scales a group's rooms about its middle by `factor`, as one step (sscale on a group): each room's centre moves
-## away from or toward the middle of the rectangle round them all, its size and any `scale` a hand gave its
-## contents grow or shrink by as much. Refused where a room would be smaller than a quarter of a cell or larger
-## than six, or would stand where a room not of the group does (place_rects()).
 static func scale_group(ops: GeometryOps, id: StringName, factor: float, sel: EditSelection) -> GeometryOps.OpResult:
 	var rooms: Array[String] = SpaceNesting.members_of(ops.layout, id)
 	if rooms.is_empty():

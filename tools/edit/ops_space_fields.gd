@@ -1,14 +1,7 @@
 class_name OpsSpaceFields
 extends RefCounted
 
-# A space's own fields -- its name, kind, how it is drawn, -- and turning it down, taking it back or resetting it, with
-# sshow's text, moved out of GeometryOps (docs/current/architecture.md, "Split files"; docs/current/editor-and-map-
-# edits.md, "The commands"). Which rooms a space holds is OpsMembership's, its Portals OpsPortals'. GeometryOps holds
-# the state; everything here is a static function given the ops, keeping nothing between calls. Callers call them here
-# directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## A space in a few lines: its name and id, how it is drawn, its rooms, its size and footprint, its way in and
-## what it stands in; or why it is not laid out.
 static func space_text(ops: GeometryOps, id: StringName) -> String:
 	if id.is_empty():
 		return "No" + GeometryOps.NO_SPACE.substr(2) + "."
@@ -21,11 +14,9 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 		return "%s  (%s)\nGroup · %d rooms, drawn as rooms of %s · %.2f × %.2f cells, its middle at %.2f, %.2f" % [record["name"], id,
 			(record["members"] as Array).size(), "the world" if parent_frame == MapLayout.WORLD else "%s (%s)" % [ops.space_name(parent_frame), ops.drawn_word(parent_frame).to_lower()],
 			bounds.size.x, bounds.size.y, bounds.get_center().x, bounds.get_center().y]
-	# Where the steps not laid out yet put its footprint.
 	var footprint: Dictionary = OpsPortals.footprint_now(ops, id)
 	var at: Vector2 = footprint["at"]
 	var size: Vector2 = footprint["size"]
-	# How many rooms across its own frame is, east by north, and how many storeys.
 	var span := Vector3i.ONE
 	var box: Dictionary = record.get("box", {})
 	if box.has("low") and box.has("high"):
@@ -38,8 +29,6 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 	var lines: PackedStringArray = ["%s  (%s)" % [record["name"], id]]
 	lines.append("%s%s · %d rooms%s" % [ops.drawn_word(id), " at %.2f" % float(record["scale"]) if miniature else ", a %s" % str(record.get("icon", "")).replace("_", " "),
 		(record["members"] as Array).size(), " · %d spaces inside" % inside if inside > 1 else " · 1 space inside" if inside == 1 else ""])
-	# Its front Portal's middle where ssetx and ssety put it: the frame's own cells, as a room's X and Y after the panel's
-	# arrow (FEAT.83: the file keeps it absolute, OpsPortals).
 	var front: Dictionary = ops.layout.front_way(id)
 	var door: String = str(front.get("room", ""))
 	var from: Vector3i = ops.authored_now(door) if ops.catalogue.rooms.has(door) else Vector3i.ZERO
@@ -61,11 +50,6 @@ static func space_text(ops: GeometryOps, id: StringName) -> String:
 	lines.append("In %s" % ("the world" if parent == MapLayout.WORLD else "%s (%s)" % [ops.space_name(parent), ops.drawn_word(parent).to_lower()]))
 	return "\n".join(lines)
 
-## Changes one field of the entry of the space a step acts on (target_space()), as one step; null or "" hands
-## the field back to the rules and the fit. Over a value a layer under the file says, the file says "auto"
-## where the overlay takes that word (OverlaySchema.space_error()); where it does not, it is refused, since a
-## field left out of the file is not saved (MapOverlay.difference()) and the layer's word would come back at
-## the next load.
 static func set_space_field(ops: GeometryOps, field: String, value: Variant, label: String, sel: EditSelection) -> GeometryOps.OpResult:
 	var id: StringName = ops.target_space(sel)
 	if id.is_empty():
@@ -84,24 +68,18 @@ static func set_space_field(ops: GeometryOps, field: String, value: Variant, lab
 	else:
 		after[field] = value
 	if field == "display":
-		# As a layer says it (overlay schema 4, SpaceSchema): an "instance" for a portal and for a legend's home, whose front
-		# Portal then looks "door"; any other display takes that door away.
 		var key: String = OpsPortals.front_key(after)
 		var front: Dictionary = SpaceSchema.portal_said(after, key)
 		var said: String = str(after.get("display", ""))
 		if after.has("display") and said != OverlaySchema.AUTO:
 			after["display"] = SpaceSchema.written_display(said)
-		if said == LayoutPlacement.LEGEND_HOME:
+		if said == SpaceSchema.LEGEND_HOME:
 			front["look"] = SpaceSchema.LOOK_DOOR
 		elif str(front.get("look", "")) == SpaceSchema.LOOK_DOOR:
 			front.erase("look")
 		SpaceSchema.put_portal(after, key, front)
 	return ops.written(label, {}, {id: [before, after]}, sel)
 
-## salias add|remove NAME (FEAT.83, docs/tasks/archive/space-model/DESIGN.md 4.3): a nickname players use for a space ("vellum" for
-## the troll place west of the Slag Pit, where the vellum scroll loads), kept in the hand's layer as its `aliases`; every
-## space lookup -- sselect, mframe, the map's search -- finds the space by it as by its name (SpaceNames). The list is the
-## edited file's, over whatever a layer under it says.
 static func set_alias(ops: GeometryOps, id: StringName, alias: String, add: bool, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -130,9 +108,6 @@ static func set_alias(ops: GeometryOps, id: StringName, alias: String, add: bool
 	var label: String = ("Call %s also %s" if add else "No longer call %s %s") % [ops.space_name(id), word]
 	return ops.written(label, {}, {id: [before, after]}, sel)
 
-## sreject: turns a rule's space, or one a layer under the file names, down, or dissolves a hand's own, its
-## rooms handed back to the space round it (hand_back()). One turned down stays selected, so that srestore
-## takes it straight back; one dissolved is no longer selected.
 static func reject_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ".", [], sel)
@@ -147,9 +122,6 @@ static func reject_space(ops: GeometryOps, id: StringName, sel: EditSelection) -
 		result.selection.space = &""
 	return result
 
-## srestore: takes a space turned down back. Where the file being edited turned it down its line goes; where a
-## layer under the file did -- the spaces that ship turn seven down -- the file says `accepted` over it, since a
-## field taken out is not saved and the layer's rejection would come back at the next load.
 static func restore_space(ops: GeometryOps, id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + "; sselect ID selects one turned down as well.", [], sel)

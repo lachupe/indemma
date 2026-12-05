@@ -1,23 +1,11 @@
 class_name FaceDepth
 extends RefCounted
 
-# How far the rock of a face reaches into a room (FIX.217): what the ways keep clear of. Split from MapElevation and
-# TerrainFacts (ARCH.13 part 4): TerrainFacts reads MapElevation, so MapElevation names no TerrainFacts (the smoke holds
-# it); this file reads both and neither reads it.
 
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
-## How far into the room `id` the rock of the face at `side` reaches (FIX.217; the user at Ice Mound, 60221, 2026-10-15:
-## "Whats up with the exit down?"): its way down stood in the north-west corner under the foot of the cliff up to the
-## room 15 higher, and nothing of it showed. In the lower room the cliff's foot (MapElevation.CLIFF_REACH.z: its buttresses and
-## batter take it that far whatever the gap), in the upper its shoulder (MapElevation.CLIFF_SHOULDER at the most), each and
-## MapElevation.FACE_CLEAR; 0 where no face stands there, or one that is not drawn as rock (MapRoomView.face_look(): a ledge's face,
-## one a way climbs, a tree's, one up to the cliff look's least height); with nobody across,
-## land_face_depth(). Reads `on` (the catalogue's layout where null), as MapElevation.across() does: any thread.
 static func face_depth(catalogue: MapCatalogue, id: String, side: int, on: MapLayout = null) -> float:
 	var layout: MapLayout = on if on != null else catalogue.layout
-	# A miniature walked in place keeps its floors level and draws no face (MapRoomView.steps_across()), but for the
-	# rooms of an open space, whose faces are drawn one off the other; land_face_depth() leaves those out too.
 	if layout.realised(id) and not layout.in_open_space(id):
 		return 0.0
 	var step: Dictionary = MapElevation.across(catalogue, id, side, layout)
@@ -29,14 +17,9 @@ static func face_depth(catalogue: MapCatalogue, id: String, side: int, on: MapLa
 	var ground: float = float(step.get("ground", step.get("rise", 0.0)))
 	if absf(ground) <= TerrainFacts.CLIFF_LEAST:
 		return 0.0
-	# The foot's buttresses and batter take it out to MapElevation.CLIFF_REACH.z whatever the gap (build_cliff() clamps it there).
 	return (MapElevation.CLIFF_REACH.z if ground > 0.0 else clampf(0.6 + 0.25 * absf(ground), MapElevation.CLIFF_SHOULDER.x, MapElevation.CLIFF_SHOULDER.y)) + MapElevation.FACE_CLEAR
 
 
-## face_depth() at a side with nobody across, where the room meets the land of the cell beside at a face
-## (MapRoomView.steps_across()'s first branch, land_side() on `layout`): in the lower room the cliff's toe
-## (TerrainFacts.CLIFF_TOE.y at the most), in the upper the floor its top cuts back (TerrainFacts.CLIFF_WANDER), each
-## and MapElevation.FACE_CLEAR; 0 where no face stands there or one under the cliff look's least height. Rooms of the world only.
 static func land_face_depth(layout: MapLayout, id: String, side: int) -> float:
 	if layout.frame_of(id) != MapLayout.WORLD or not layout.has_land() or layout.in_open_space(id) or MapElevation.on_grid(layout, id):
 		return 0.0

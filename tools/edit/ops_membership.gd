@@ -1,24 +1,12 @@
 class_name OpsMembership
 extends RefCounted
 
-# Which rooms a space holds: making a space of rooms (snew, ssquash, sinto), taking rooms in and out (sadd, sremove),
-# handing their positions back to the frame round it when they leave, moved out of GeometryOps
-# (docs/current/architecture.md, "Split files"; docs/current/editor-and-map-edits.md, "The commands"). GeometryOps holds
-# the state; everything here is a static function given the ops, keeping nothing between calls. Callers call them here
-# directly: GeometryOps' forwarders went in FEAT.83 step 6 (R8).
 
-## A space's entry once it is dissolved: a hand's own space written only in the edited file goes; one the rules
-## find, or one a layer under the file names -- a hand's space that ships with the project -- is turned down,
-## since taking the edited file's line out would only bring the layer's back.
 static func dissolved(ops: GeometryOps, id: StringName) -> Dictionary:
 	if ops.layout.derived.has(id) or not ops.overlay.space_under(str(id)).is_empty():
 		return {"state": SpaceIds.REJECTED}
 	return {}
 
-## Where a space's own layout -- its storeys stacked from MMapper's cells (MapLayout.lay_out()) -- stands each
-## of `members` once it holds them, by map id, with no hand's position: what a position written into that frame
-## is measured against, its `was`. Laid out on a layout of its own, which leaves the one in use alone, by the frame's
-## numbers (LayoutPlacement.frame_numbers()): the space's own, or `frame` for one not laid out yet.
 static func stacked_cells(ops: GeometryOps, id: StringName, members: Array[String], frame: Dictionary = {}) -> Dictionary:
 	var record: Dictionary = ops.layout.space(id)
 	var probe: Dictionary = {"id": id, "members": members.duplicate(), "entry": record.get("entry", {}), "found": record.get("found", {}),
@@ -32,16 +20,11 @@ static func stacked_cells(ops: GeometryOps, id: StringName, members: Array[Strin
 		cells[room] = scratch.cell_of(room)
 	return cells
 
-## Hands rooms leaving a space back to the space round it: named there, and standing on the free cell of its
-## frame nearest where they were drawn -- the cell the space's footprint took, where the space goes with them --
-## with the cell that space's own layout gives them as its `was`. Into the world they go back to their own
-## cells, as ever. The changes are added to `spaces_changed` and `rooms_changed`, each [before, after].
 static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], going: bool, spaces_changed: Dictionary[StringName, Array], rooms_changed: Dictionary[String, Array]) -> void:
 	var record: Dictionary = ops.layout.space(id)
 	var parent: StringName = record.get("parent", MapLayout.WORLD)
 	if record.is_empty() or parent == MapLayout.WORLD or leaving.is_empty():
 		return
-	# Named in the space round it: its own list, or its rules' list with the hand's additions.
 	var before: Dictionary = spaces_changed[parent][0] if spaces_changed.has(parent) else ops.overlay.space_entry(str(parent))
 	var after: Dictionary = (spaces_changed[parent][1] if spaces_changed.has(parent) else before).duplicate(true)
 	var own_list: bool = after.has("rooms") or not ops.layout.derived.has(parent)
@@ -62,14 +45,11 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 		after["remove"] = removed
 	if not OverlayIO.same(before, after):
 		spaces_changed[parent] = [before, after]
-	# The cells the space round them stacks them on, once it holds them.
 	var members: Array[String] = SpaceNesting.members_of(ops.layout, parent)
 	for room: String in leaving:
 		if not room in members:
 			members.append(room)
 	var stacked: Dictionary = stacked_cells(ops, parent, members)
-	# Where each stands: the nearest cell of the parent's frame to where it was drawn that no room of the
-	# parent, no other footprint and no room handed back before it takes.
 	var front: String = str(ops.layout.front_way(id).get("room", ""))
 	var level: int = RectIndex.authored_cell(ops.layout, front).z if not front.is_empty() else RectIndex.authored_cell(ops.layout, leaving[0]).z
 	var placed: Transform3D = RectIndex.frame_in(ops.layout, id, parent)
@@ -100,8 +80,6 @@ static func hand_back(ops: GeometryOps, id: StringName, leaving: Array[String], 
 		if not OverlayIO.same(entry_before, entry_after):
 			rooms_changed[room] = [entry_before, entry_after]
 
-## Puts rooms into a space: `add` over a rule's list, `rooms` for a hand's own space. The smallest space that
-## names a room holds it, so a room of a town put into a house of the town goes to the house.
 static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_SPACE + ": sselect ID, or click one in Spaces.", [], sel)
@@ -110,10 +88,6 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 		return not_laid
 	var record: Dictionary = ops.layout.space(id)
 	var parent: StringName = record.get("parent", MapLayout.WORLD)
-	# A room of another space stands for that space: it goes in whole, nested, by the room it is entered from,
-	# and keeps its rooms. A click on an instance's model picks its entrance, and taken room by room the smaller
-	# of the two spaces would have taken them from the other. "Is it not possible to add instance to the new
-	# miniature?"
 	var taking: Array[String] = []
 	var whole: PackedStringArray = []
 	for room: String in group:
@@ -143,8 +117,6 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 	var keys: Array = (after.get("rooms", []) as Array).duplicate() if own_list else (after.get("add", []) as Array).duplicate()
 	var removed: Array = (after.get("remove", []) as Array).duplicate()
 	var added: int = 0
-	# The room its main way leaves from may go in too (FEAT.83: no room is the space's): the space is then entered by
-	# another way into its rooms, chosen once here and written as its main way, its Portals staying where they stand.
 	var door: String = str(ops.layout.front_way(id).get("room", ""))
 	if door in group:
 		var held: Dictionary[String, bool] = {}
@@ -159,8 +131,6 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 		var stored: Variant = (record.get("frame", {}) as Dictionary).get("base") if record.get("frame") is Dictionary else null
 		var front: Dictionary = front_of(ops, way, held, stored)
 		SpaceSchema.move_front(after, str(front["key"]), str(front["into"]))
-	# Where a hand put a room in the frame it leaves is kept, unapplied while it is in the space (mwhere lists
-	# it): taken out again it stands there once more.
 	for room: String in group:
 		var key: String = SpaceNesting.key_of(ops.layout, room)
 		removed.erase(key)
@@ -189,7 +159,6 @@ static func add_rooms_to_space(ops: GeometryOps, group: Array[String], id: Strin
 	reparent(ops, group, id, spaces_changed)
 	return ops.written(label, pin_others(ops, id, staying, joined), spaces_changed, sel)
 
-## Whether a frame is a space nested in `id`, however deep: its parent's parent, and so on out.
 static func nested_in(ops: GeometryOps, frame: StringName, id: StringName) -> bool:
 	var up: StringName = frame
 	for depth: int in range(16):
@@ -200,11 +169,6 @@ static func nested_in(ops: GeometryOps, frame: StringName, id: StringName) -> bo
 			return true
 	return false
 
-## The way into the rooms `held` (a set) a space is entered by, chosen once when it is made or its main way's room joins
-## it, as [the room outside, the direction, the room it leads into], or [] where none leads in: across a side before up
-## or down; a way from a room of `frame` (the space it will stand in) before others, where `frame` is given; then into
-## `into`; then from the room the body stands in or the one looked at; then the first in SpaceEntries.way_in_of()'s order
-## (the lower room id outside). No room of it is kept as the space's: the frame's numbers are seeded once (seed_entry()).
 static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: EditSelection, frame: Variant = null, into: String = "") -> Array:
 	ops.layout.build_incoming()
 	var outside: Dictionary[String, bool] = {}
@@ -235,10 +199,6 @@ static func way_in(ops: GeometryOps, held: Dictionary[String, bool], sel: EditSe
 					best = [room, direction, target]
 	return best
 
-## A way (way_in()) as a hand's entry names its main way (overlay schema 4, SpaceSchema): {"key": its `front`, "<room
-## outside> <direction>", "into": the room inside, only where the map would give another (the way's room on the frame's
-## base cell `base` else the member there, SpaceIds.way_into(), among `held`), else ""}. A space made from the way
-## seeds its frame from that room, so names none.
 static func front_of(ops: GeometryOps, way: Array, held: Dictionary = {}, base: Variant = null) -> Dictionary:
 	var front: Dictionary = {"key": SpaceIds.way_key(SpaceNesting.key_of(ops.layout, str(way[0])), str(way[1])), "into": ""}
 	if base is Vector3i and not held.is_empty():
@@ -249,14 +209,11 @@ static func front_of(ops: GeometryOps, way: Array, held: Dictionary = {}, base: 
 			front["into"] = SpaceNesting.key_of(ops.layout, str(way[2]))
 	return front
 
-## A new space's entry entered by the way `front` (front_of()): its `front`, and `into` where it names the room inside.
 static func put_front(entry: Dictionary, front: Dictionary) -> void:
 	entry["front"] = front["key"]
 	if not str(front["into"]).is_empty():
 		entry["into"] = front["into"]
 
-## The space a new space stands in, derived once (DESIGN 2.5): the one holding the rooms outside most of its ways in, a
-## tie to the shallower, then the lower id; the world for a space no way leads into.
 static func derived_parent(ops: GeometryOps, held: Dictionary[String, bool]) -> StringName:
 	ops.layout.build_incoming()
 	var counts: Dictionary[StringName, int] = {}
@@ -274,7 +231,6 @@ static func derived_parent(ops: GeometryOps, held: Dictionary[String, bool]) -> 
 			best = frame
 	return best
 
-## How deep a frame is nested: 0 for the world.
 static func depth_of(ops: GeometryOps, frame: StringName) -> int:
 	var depth: int = 0
 	var up: StringName = frame
@@ -283,11 +239,6 @@ static func depth_of(ops: GeometryOps, frame: StringName) -> int:
 		depth += 1
 	return depth
 
-## Takes rooms out of the spaces they are in, back into the frames those spaces are entered from: out of a space
-## nested in another into that one, standing where they were drawn (hand_back()), out of one in the world into
-## the world. Any room may go, the one its way in leads into too (FEAT.83, the user's decision A): the space stays,
-## entered by another way where one leads in (SpaceEntries.settle_front()), its other rooms where they stood
-## (pin_others()); taking out its last room dissolves it.
 static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: EditSelection) -> GeometryOps.OpResult:
 	var by_space: Dictionary[StringName, Array] = {}
 	for room: String in group:
@@ -310,8 +261,6 @@ static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: EditSele
 		var before: Dictionary = ops.overlay.space_entry(str(id))
 		var after: Dictionary = dissolved(ops, id)
 		if not whole:
-			# The room its way in led into may go too, and any other: the space keeps its frame's numbers and its parent,
-			# and every room staying stands where it stood (pin_others()).
 			after = with_frame(ops, id, without_rooms(ops, id, before, leaving))
 			var staying: Array[String] = []
 			staying.assign(members.filter(func(room: String) -> bool: return not room in leaving))
@@ -322,8 +271,6 @@ static func take_rooms_out(ops: GeometryOps, group: Array[String], sel: EditSele
 		taken.append(("%s, the last of %s, dissolving it" if whole else "%s out of %s") % [ops.label_of(leaving), ops.space_name(id)])
 	return ops.written("Take " + "; ".join(taken), rooms_changed, spaces_changed, sel)
 
-## A space's entry `entry` with `leaving` no longer its rooms: out of a hand's own list, or out of the hand's additions
-## and named in `remove` over a rule's list.
 static func without_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, leaving: Array[String]) -> Dictionary:
 	var after: Dictionary = entry.duplicate(true)
 	var own_list: bool = after.has("rooms") or not ops.layout.derived.has(id)
@@ -344,8 +291,6 @@ static func without_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, l
 			after["remove"] = removed
 	return after
 
-## A space's entry `entry` with `joining` among its rooms: in a hand's own list, or in the hand's additions over a rule's
-## list and out of its `remove`.
 static func with_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, joining: Array[String]) -> Dictionary:
 	var after: Dictionary = entry.duplicate(true)
 	var own_list: bool = after.has("rooms") or not ops.layout.derived.has(id)
@@ -363,19 +308,12 @@ static func with_rooms(ops: GeometryOps, id: StringName, entry: Dictionary, join
 		after["remove"] = removed
 	return after
 
-## A room's entry with its place and size in space `from` made its place and size in space `to` (smerge): its `local`
-## of `from` (SpaceSchema.repoint_room()); `was` the cell `to`'s own layout gives it, where it has a place.
 static func reframed(entry: Dictionary, from: StringName, to: StringName, was: Variant) -> Dictionary:
 	var after: Dictionary = entry.duplicate(true)
 	if SpaceSchema.repoint_room(after, str(from), str(to)) and was is Vector3i and SpaceSchema.place_in(after, str(to)).has("at"):
 		after["local"]["was"] = [was.x, was.y, was.z]
 	return after
 
-## smerge (FEAT.84, DESIGN 2.9): the rooms of space `gone` join space `id` as they are arranged in it, and `gone` goes
-## with its Portals. Both frames are MMapper's cells (storey 0 at its rooms' own cells, LayoutPlacement.lay_out()), so a
-## room keeps the cell it has in `gone`: a hand's place in it carries over as it is, and a room `id`'s own layout would
-## stand elsewhere is pinned there as its `local`; every room of `id` stays where it stood (pin_others()). The ways into
-## `gone` from outside `id` are ways into `id` now, its Portals derived as ever; the spaces standing in `gone` stand in `id`.
 static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel: EditSelection) -> GeometryOps.OpResult:
 	if id.is_empty() or gone.is_empty():
 		return GeometryOps.refused(&"bad_args", "smerge takes the space that stays and the one joining it, as smerge A B (or smerge B with A selected).", [], sel)
@@ -399,7 +337,6 @@ static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel
 	var before: Dictionary = ops.overlay.space_entry(str(id))
 	var spaces_changed: Dictionary[StringName, Array] = {id: [before, with_frame(ops, id, with_rooms(ops, id, before, joining))]}
 	spaces_changed[gone] = [ops.overlay.space_entry(str(gone)), dissolved(ops, gone)]
-	# The spaces that stood in `gone`, by a stored parent, stand in `id`; one whose parent is derived follows its way's room.
 	for space: StringName in ops.layout.frames.spaces:
 		if space == gone or space == id or ops.layout.space(space).get("parent", MapLayout.WORLD) != gone:
 			continue
@@ -408,7 +345,6 @@ static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel
 			var moved: Dictionary = entry.duplicate(true)
 			moved["parent"] = str(id)
 			spaces_changed[space] = [entry, moved]
-	# Every room of both where it stood: `id`'s pinned as ever, `gone`'s at its cell in `gone`.
 	var rooms_changed: Dictionary[String, Array] = pin_others(ops, id, staying, joined)
 	var stacked: Dictionary = stacked_cells(ops, id, joined)
 	for room: String in joining:
@@ -434,12 +370,6 @@ static func merge_spaces(ops: GeometryOps, id: StringName, gone: StringName, sel
 		result.selection.space = id
 	return result
 
-## ssplit (FEAT.84, DESIGN 2.9): the rooms `group`, all of one space, leave it as a new space of the same family and
-## display, named `given` (else the most common of their names), arranged as they stand in it: a room the new space's own
-## layout would stand elsewhere keeps its cell as its place there (positions_in()). Its main way, frame's numbers and
-## parent are chosen and seeded once, as snew's (way_in(), seed_entry(), derived_parent()): none of its rooms is the
-## space's, and any may be taken out, moved or gone right after. Every room staying in the old space stands where it
-## stood (pin_others()). Its Portals are derived from its ways in, and the new space is selected to show them.
 static func split_space(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
@@ -470,11 +400,9 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 	var entry: Dictionary = {"rooms": keys, "family": family if not family.is_empty() else EDITOR_FAMILY, "origin": "hand", "name": title,
 		"evidence": "split from %s in the editor, %d rooms" % [ops.space_name(old), group.size()]}
 	var display: String = str(record.get("display", ""))
-	if display in ["portal", "miniature", "hidden", LayoutPlacement.LEGEND_HOME]:
-		# As a layer says it (overlay schema 4): an instance, a legend's home's front Portal a door (set with its way below).
+	if display in ["portal", "miniature", "hidden", SpaceSchema.LEGEND_HOME]:
 		entry["display"] = SpaceSchema.written_display(display)
 	var id: StringName = minted_id(ops, title)
-	# The way in is chosen with the old space's rooms outside it: its parent is derived from them as from any other.
 	var leaving: Array[String] = group.duplicate()
 	var staying: Array[String] = []
 	staying.assign(members.filter(func(room: String) -> bool: return not held.has(room)))
@@ -486,7 +414,7 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 		seed_entry(ops, entry, group, group[0], old)
 	else:
 		put_front(entry, front_of(ops, chosen))
-		if display == LayoutPlacement.LEGEND_HOME:
+		if display == SpaceSchema.LEGEND_HOME:
 			entry["portals"] = {entry["front"]: {"look": SpaceSchema.LOOK_DOOR}}
 		seed_entry(ops, entry, group, str(chosen[2]), parent)
 	var before: Dictionary = ops.overlay.space_entry(str(old))
@@ -500,8 +428,6 @@ static func split_space(ops: GeometryOps, group: Array[String], given: String, s
 		result.selection.space = id
 	return result
 
-## A space's entry with the numbers of its frame and its parent stored where it has neither (FEAT.83, DESIGN 2.3 and
-## 2.5): as the layout has them now, seeded once, so that no room it holds or held decides them again.
 static func with_frame(ops: GeometryOps, id: StringName, entry: Dictionary) -> Dictionary:
 	var record: Dictionary = ops.layout.space(id)
 	if record.is_empty() or entry.is_empty() or SpaceIds.is_rejected(entry):
@@ -513,17 +439,12 @@ static func with_frame(ops: GeometryOps, id: StringName, entry: Dictionary) -> D
 		result["parent"] = str(record.get("parent", MapLayout.WORLD))
 	return result
 
-## Seeds a new space's entry once (snew, ssquash, sinto): its frame's numbers from the room `seed` of `rooms` (the room
-## its way in leads into; LayoutPlacement.seed_frame()) and its parent, `parent`, the frame of the room it is entered
-## from. Neither is read from a room again.
 static func seed_entry(ops: GeometryOps, entry: Dictionary, rooms: Array[String], seed: String, parent: StringName) -> void:
 	entry["frame"] = LayoutPlacement.stored_frame(LayoutPlacement.seed_frame(ops.layout, {"members": rooms}, seed))
 	entry["parent"] = str(parent)
 	if not entry.has("number"):
 		entry["number"] = next_number(ops)
 
-## The number a new space takes (FEAT.106, SpaceSchema.number_of()): one past the highest any laid out space or the
-## overlay's spaces store; minted once, never changed after.
 static func next_number(ops: GeometryOps) -> int:
 	var highest: int = 0
 	for id: StringName in ops.layout.frames.spaces:
@@ -535,11 +456,6 @@ static func next_number(ops: GeometryOps) -> int:
 			highest = maxi(highest, int(number))
 	return highest + 1
 
-## Every room of space `id` staying in it (`after` of `before`) that its own layout would stand elsewhere once it holds
-## `after` and not `before` -- a storey that lost the way it was stacked by, a new storey 0 -- pinned where it stands
-## now: its `local` (OverlaySchema), the cell `before` gives it, `was` the cell `after` would. A room a hand placed in
-## the space stands where the hand put it either way. Each pinned room's [entry before, after] (FEAT.83, DESIGN 2.3:
-## deleting, removing or moving any room of a space leaves every other where it is).
 static func pin_others(ops: GeometryOps, id: StringName, before: Array[String], after: Array[String]) -> Dictionary[String, Array]:
 	var changed: Dictionary[String, Array] = {}
 	var was: Dictionary = stacked_cells(ops, id, before)
@@ -560,9 +476,6 @@ static func pin_others(ops: GeometryOps, id: StringName, before: Array[String], 
 			changed[room] = [entry_before, entry_after]
 	return changed
 
-## The spaces entered from `rooms` (SpaceNesting.fronts_from()) whose entry stores a parent, stored as `to` now that
-## those rooms stand in it: a space's parent is stored, not read from the room it is entered from (FEAT.83 step 2), so a
-## step that moves that room from one frame to another moves the space with it. Added to `spaces_changed`.
 static func reparent(ops: GeometryOps, rooms: Array[String], to: StringName, spaces_changed: Dictionary[StringName, Array]) -> void:
 	for room: String in rooms:
 		for space: StringName in SpaceNesting.fronts_from(ops.layout, room):
@@ -575,19 +488,14 @@ static func reparent(ops: GeometryOps, rooms: Array[String], to: StringName, spa
 			after["parent"] = str(to)
 			spaces_changed[space] = [before, after]
 
-## The keys of every room a space holds now, for a hand's own list.
 static func layout_keys(ops: GeometryOps, id: StringName) -> Array:
 	var keys: Array = []
 	for room: String in SpaceNesting.members_of(ops.layout, id):
 		keys.append(SpaceNesting.key_of(ops.layout, room))
 	return keys
 
-## The family of a space a hand makes in the editor (FEAT.83), stored in its entry and the word its id is minted with.
 const EDITOR_FAMILY: String = "space"
 
-## The id of a new space named `title` (FEAT.83, DESIGN 2.4): `space:<slug>` of the name, `-2`, `-3` ... on it where a
-## space of that id is laid out, named in the overlay or found by the rules already (SpaceIds.mint()). Never changed
-## after: sname changes the name only.
 static func minted_id(ops: GeometryOps, title: String) -> StringName:
 	var taken: Dictionary = {}
 	for id: StringName in ops.layout.frames.spaces:
@@ -598,11 +506,6 @@ static func minted_id(ops: GeometryOps, title: String) -> StringName:
 		taken[str(id)] = true
 	return StringName(SpaceIds.mint(title, taken))
 
-## Makes a local space of the rooms (FEAT.83, DESIGN 2.9): a hand's entry of them, its id minted from its name (`snew NAME`,
-## else the most common of their names), its main way the way into them way_in() chooses, its frame's numbers and its
-## parent seeded once (seed_entry(), derived_parent()): none of its rooms is the space's, and any may be taken out, moved
-## or gone from the map right after. Its other ways in are its Portals, as the map gives them. Where no room outside them
-## leads in, it is hidden: drawn only from inside.
 static func make_space(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.is_empty():
 		return GeometryOps.refused(&"nothing_selected", GeometryOps.NO_ROOMS, [], sel)
@@ -620,7 +523,6 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "origin": "hand", "name": title, "evidence": "made in the editor from %d rooms" % group.size()}
 	var id: StringName = minted_id(ops, title)
 	var parent: StringName = derived_parent(ops, held)
-	# The main way: from a room of the space it stands in, the room stood in or looked at among ways alike.
 	var chosen: Array = way_in(ops, held, sel, parent)
 	if chosen.is_empty():
 		entry["display"] = "hidden"
@@ -639,9 +541,6 @@ static func make_space(ops: GeometryOps, group: Array[String], given: String, se
 		result.selection.space = id
 	return result
 
-## Positions for rooms going into a new space, drawn where they stand now in the frame they leave: where the new
-## space's own layout would not stand them anyway, its `local` {"space", "at", "was"}, `was` that layout's cell
-## (stacked_cells(), by the frame numbers `entry` was seeded with, seed_entry()). Each room's [before, after].
 static func positions_in(ops: GeometryOps, id: StringName, rooms: Array[String], entry: Dictionary) -> Dictionary[String, Array]:
 	var stacked: Dictionary = stacked_cells(ops, id, rooms, LayoutPlacement.frame_numbers(ops.layout, {"entry": entry, "members": rooms}))
 	var changed: Dictionary[String, Array] = {}
@@ -656,11 +555,6 @@ static func positions_in(ops: GeometryOps, id: StringName, rooms: Array[String],
 			changed[room] = [before, after]
 	return changed
 
-## Squashes rooms into the cell of the first of them: a miniature of them all filling exactly that cell, its front Portal
-## the window there (DESIGN 2.9), the cells of the others left free. They keep the arrangement they are drawn in now,
-## side by side as they stand, not MMapper's; its main way is a way into them from a room of their frame, across into the
-## first where one leads so. "take this two rooms A and B, and squash them together where room A is. Take exactly one room
-## slot".
 static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.size() < 2:
 		return GeometryOps.refused(&"nothing_selected", "select two rooms or more to squash, the first the one whose cell they take (Ctrl+click, or mselect A B).", group, sel)
@@ -681,14 +575,11 @@ static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, 
 		keys.append(SpaceNesting.key_of(ops.layout, room))
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else str(ops.catalogue.rooms[first]["name"])
 	var id: StringName = minted_id(ops, title)
-	# The window: the first room's cell, absolute in their frame (the front Portal's `at`, OpsPortals).
 	var entry: Dictionary = {"rooms": keys, "family": EDITOR_FAMILY, "display": "miniature", "origin": "hand", "name": title,
 		"evidence": "squashed into the cell of %s in the editor, %d rooms" % [ops.label_of([first]), group.size()]}
 	put_front(entry, front_of(ops, best))
 	entry["portals"] = {entry["front"]: {"at": [at_first.x, at_first.y], "size": [1.0, 1.0]}}
 	seed_entry(ops, entry, group, str(best[2]), frame)
-	# Drawn as they stand now: a room off the cell the new space's own layout gives it keeps where it stands. A space
-	# entered from one of them stands in the new one now (its stored parent, reparent()).
 	var spaces_changed: Dictionary[StringName, Array] = {id: [{}, entry]}
 	reparent(ops, group, id, spaces_changed)
 	var result: GeometryOps.OpResult = ops.written("Squash %s into the cell of %s" % [ops.label_of(group), ops.label_of([first])], positions_in(ops, id, group, entry), spaces_changed, sel)
@@ -696,10 +587,6 @@ static func squash_rooms(ops: GeometryOps, group: Array[String], given: String, 
 		result.selection.space = id
 	return result
 
-## Squashes rooms into a part of another: the first stays a room of its frame, and the rest become a miniature whose
-## window (its front Portal) stands inside it against the side of it they lie on -- the side its way across into them
-## crosses -- the whole width of that side and half its depth, joined as they are and drawn as they stand. That way is
-## its main way. "take rooms A B and C, squash B and C together and place in As northern part".
 static func squash_into(ops: GeometryOps, group: Array[String], given: String, sel: EditSelection) -> GeometryOps.OpResult:
 	if group.size() < 2:
 		return GeometryOps.refused(&"nothing_selected", "select the room to squash into first, then the rooms to stand in its front (Ctrl+click, or mselect A B C).", group, sel)
@@ -710,7 +597,6 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 	for room: String in rest:
 		if ops.layout.space_of(room) != frame:
 			return GeometryOps.refused(&"not_in_frame", "%s and %s are drawn in different frames; squash rooms of one frame." % [ops.label_of([host]), ops.label_of([room])], [host, room], sel)
-	# The side of the first they stand against: its way across into one of them.
 	var side: int = -1
 	var entrance: String = ""
 	for direction: String in MapLayout.HORIZONTAL:
@@ -725,7 +611,6 @@ static func squash_into(ops: GeometryOps, group: Array[String], given: String, s
 		keys.append(SpaceNesting.key_of(ops.layout, room))
 	var normal: Vector3i = Grid.OFFSETS[side]
 	var size: Vector2 = Vector2(Grid.SIZE, GeometryOps.FRONT_DEPTH) if normal.x == 0 else Vector2(GeometryOps.FRONT_DEPTH, Grid.SIZE)
-	# The window's middle, absolute in their frame: the host's middle, out to the side half a front's depth short of it.
 	var centre: Vector3 = ops.centre_now(host)
 	var middle: Vector2 = Vector2(centre.x, centre.y) + Vector2(normal.x, normal.y) * (0.5 - GeometryOps.FRONT_DEPTH * 0.5 / Grid.SIZE)
 	var title: String = given.strip_edges() if not given.strip_edges().is_empty() else str(ops.catalogue.rooms[entrance]["name"])

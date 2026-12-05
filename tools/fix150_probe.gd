@@ -1,18 +1,9 @@
-# ticket: FIX.150
 extends SceneTree
 
-# FIX.150 probe: what closes the view underground at the end of the drawn rooms. Headless, off screen:
-# it draws into a hidden compositor and prints the window's state, the distant map's own parameters and
-# pictures of several views for a pixel reading. Nothing is written outside --out.
-#
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --out=/tmp/opencode/fix150 --method=forward_plus \
-#       --display=cage --size=1280x800 --timeout=1200 -- --script res://tools/fix150_probe.gd -- \
-#       --map=$(tools/store_paths.py map) --room=33
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const RoomSky = preload("res://bake/rooms/room_sky.gd")
 
-## name, yaw in degrees (0 north, positive to the west), the view, and what to hide.
 const SHOTS: Array[Dictionary] = [
 	{"name": "fpv-west", "yaw": 90.0, "view": "fpv"},
 	{"name": "fpv-west-horizon-off", "yaw": 90.0, "view": "fpv", "hide": "horizon"},
@@ -115,7 +106,6 @@ func take(name: String, yaw_deg: float, view: String, hide: String) -> void:
 	profile(name, path)
 	say("[%s] wrote " % [name] + path)
 
-## The rows' mean brightness across the middle of the frame, and the brightest pixel of each row.
 func profile(name: String, path: String) -> void:
 	var image: Image = Image.load_from_file(path)
 	var width: int = image.get_width()

@@ -81,6 +81,9 @@ static func look_sky(catalogue: MapCatalogue, id: String) -> String:
 static func deathtrap(catalogue: MapCatalogue, id: String) -> bool:
 	return bool(room(catalogue, id)["deathtrap"])
 
+static func maze(catalogue: MapCatalogue, id: String) -> bool:
+	return flag(catalogue, id, "maze")
+
 static func built(catalogue: MapCatalogue, id: String) -> bool:
 	return bool(room(catalogue, id)["built"])
 

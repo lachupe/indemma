@@ -10,6 +10,8 @@ ROOT = manifest.PROJECT
 
 SHARED = {
     "src/shared/core/atomic_file.gd": "utility: the one atomic file writer",
+    "src/shared/core/build_clock.gd": "utility: timing laps",
+    "src/shared/core/quit_clock.gd": "utility: the close request's clock",
     "src/shared/core/fan_out.gd": "utility: may this thread fan out",
     "src/shared/core/grid.gd": "vocab: cell and level sizes",
     "src/shared/core/io_job.gd": "utility: a queued write",
@@ -66,6 +68,7 @@ SHARED = {
     "src/shared/map/room_words.gd": "utility: a room's words normalised",
     "src/shared/map/rule_settings.gd": "reader: the rule settings file",
     "src/shared/map/space_claims.gd": "holder: claimed cells",
+    "src/shared/map/space_doors.gd": "holder: the models at a portal's other ways in",
     "src/shared/map/space_ids.gd": "format: space ids",
     "src/shared/map/space_schema.gd": "format: a space entry",
     "src/shared/map/water_sheet.gd": "reader: the baked water sheets",

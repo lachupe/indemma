@@ -1,17 +1,9 @@
 class_name RoomRelief
 extends RefCounted
 
-## The meta a floor mesh a worker is still making keeps its arrays' inputs under (RoomPlans.defer_floor()).
 const FLOOR_INPUTS: StringName = &"floor_inputs"
 
-# The ground a room's own floor draws (moved out of MapTerrain, 2026-10-17 part B): what stands in a room reads its height
-# here. A room the surface owns reads GroundHeight.at() (the land is its ground); a room with a plate of its own (an indoor or
-# built floor, a deck, a room of a space) reads the grid its floor mesh was laid on.
 
-## The grid a shaped floor was laid on (R.3, docs/current/ground-and-ways.md, "Heights: GroundHeight": the floor as drawn is the truth, never the
-## function worked out again): its lines east (`xs`) and north (`zs`), and the height where they cross (`ys`, row by
-## row), read back from relief_arrays()' vertices, the lines a hole adds included and the copy laid under it (`drop`)
-## left out. Kept on the floor's mesh as its "floor_grid" (keep_grid()).
 static func relief_grid(arrays: Array) -> Dictionary:
 	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	if vertices.is_empty():
@@ -26,7 +18,6 @@ static func relief_grid(arrays: Array) -> Dictionary:
 	var row: int = 0
 	while (row + 1) * width <= vertices.size():
 		var z: float = vertices[row * width].z
-		# The copy laid under the floor starts again from the first row.
 		if row > 0 and z <= zs[row - 1]:
 			break
 		zs.append(z)
@@ -35,12 +26,9 @@ static func relief_grid(arrays: Array) -> Dictionary:
 		row += 1
 	return {"xs": xs, "zs": zs, "ys": ys}
 
-## Keeps the grid `arrays` were laid on with the floor's `mesh` they are added to (relief_grid()).
 static func keep_grid(mesh: ArrayMesh, arrays: Array) -> void:
 	mesh.set_meta("floor_grid", relief_grid(arrays))
 
-## The height of a kept grid (relief_grid()) at `at`, on the triangle its mesh splits the square round `at` into
-## (corner a to corner c, as relief_arrays() does), clamped to the grid at its edges. NAN for no grid.
 static func grid_height(grid: Dictionary, at: Vector2) -> float:
 	var xs: PackedFloat32Array = grid.get("xs", PackedFloat32Array())
 	var zs: PackedFloat32Array = grid.get("zs", PackedFloat32Array())
@@ -60,9 +48,6 @@ static func grid_height(grid: Dictionary, at: Vector2) -> float:
 	var d: float = ys[(row + 1) * width + column]
 	return a + fz * (d - a) + fx * (c - d)
 
-## The lines a shaped floor is laid on (relief_arrays()): [xs, zs, cuts] -- its lines east and north, the regular
-## RELIEF_STEP lattice with lines added along the edges of the openings so that they are cut exactly, and the openings
-## that cut it. Shared with deferred_height(), so the ground read before a worker's arrays come is the mesh's.
 static func relief_lines(holes: Array[Rect2]) -> Array:
 	var cuts: Array[Rect2] = []
 	for hole: Rect2 in holes:
@@ -86,12 +71,6 @@ static func relief_lines(holes: Array[Rect2]) -> Array:
 		zs.sort()
 	return [xs, zs, cuts]
 
-## The height a floor whose arrays a worker is still making (RoomPlans.defer_floor(): relief_arrays()' arguments as
-## `inputs`) will have at `at`, exactly as grid_height() will read it off the grid kept with its mesh once they are laid:
-## the same lines (relief_lines()), the same corners worked out by the same function and kept as the mesh keeps its
-## vertices (32-bit), the same triangle, clamped at the edges alike. drawn_height() is the even lattice, unclamped: on a
-## floor cut by an opening and past the edges it stood up to 0.2 off, so a room built in steps differed from the room
-## built at once in everything its build stood on the ground (props, sides' pieces, markers).
 static func deferred_height(inputs: Array, at: Vector2) -> float:
 	var relief: PackedFloat32Array = inputs[0]
 	var holes: Array[Rect2] = []

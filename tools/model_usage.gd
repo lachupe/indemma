@@ -1,29 +1,5 @@
 extends SceneTree
 
-# Which installed models the map actually draws, counted, not guessed (the user, 2026-10-08: "all the new props
-# imported, new kits, the hanging props, new mobs - are they all assigned and in use?").
-#
-#   ./run.sh --headless --script tools/model_usage.gd -- --map=$(tools/store_paths.py map) --out=/tmp/usage.json \
-#       [--rooms=all|props] [--from=N] [--limit=M]
-#   tools/model_usage_merge.py /tmp/usage-*.json > /tmp/usage.json     (a whole map in parts of 8,000 rooms: about
-#       40 ms a room, and run.sh stops a run after 900 s)
-#
-# One pass over the map under the shipped layers. Every drawn room is built alone, as MapWindow.make_room() builds it
-# (tools/room_fingerprint.gd: build_map_room(), RoomMaterials.dress(), MapProps.build(), BridgeAbutment), and every
-# mesh under it is told by which kit handed it out:
-#
-#   - a prop or scenery piece by NatureKit's own table of loaded meshes (piece name -> Mesh), so an `any` model picked
-#     by the room's hash, an appearance's swap and an `indoor` look are counted as drawn, not as written;
-#   - a wall, doorway, corner, pillar or way-kit piece by CaveKit's table ("<family or kit>/<piece>");
-#   - a stair model by its node (StairModel), named from the way the room's plan chose;
-#   - anything else with a file by its resource path.
-#
-# Then the portals: the entrance model EntranceModels chooses for each (as tests/portal_icons_smoke.gd asks it), and a
-# space's own `model`.
-#
-# The output: {"rooms": N, "pieces": {name: {"rooms": n, "count": n}}, "cave": {key: {...}}, "ways": {...},
-# "files": {...}, "wall_kits": {kit: rooms wearing it}, "entrances": {piece: [space ids]}, "space_models": {...}}.
-# --rooms=props builds only the rooms that hold an item (faster; the walls' and ways' counts are then partial).
 
 const MapReportTool = preload("res://tools/map_report.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
@@ -53,8 +29,6 @@ func run() -> void:
 	buildings.configure(catalogue, overlay)
 	var only_props: bool = HeadlessWorld.argument("rooms", "all") == "props"
 	var limit: int = int(HeadlessWorld.argument("limit", "0"))
-	# --from=N --limit=M: the rooms N to N+M of the list, so a whole map goes in parts under run.sh's time limit
-	# (tools/model_usage_merge.py adds the parts up).
 	var skip_first: int = int(HeadlessWorld.argument("from", "0"))
 	var eligible: int = 0
 	var pieces: Dictionary = {}
@@ -113,7 +87,6 @@ func run() -> void:
 			if drawn.mesh == null:
 				continue
 			if str(drawn.name).begins_with("StairModel"):
-				# A flight is the piece's own mesh; a spiral a turned copy RoomWaysBuilder keeps ("model|<piece>|<up>").
 				var named: Variant = by_mesh.get(drawn.mesh.get_instance_id())
 				var stair: String = str(named[1]) if named is Array else "?"
 				for kept: Variant in RoomWaysBuilder._meshes:
@@ -131,7 +104,6 @@ func run() -> void:
 			print("model_usage: %d rooms built, %d s" % [built, (Time.get_ticks_msec() - began) / 1000])
 	print("model_usage: %d rooms built in %d s" % [built, (Time.get_ticks_msec() - began) / 1000])
 
-	# The portals: the entrance model of each, as tests/portal_icons_smoke.gd asks.
 	var entrances: Dictionary = {}
 	var space_models: Dictionary = {}
 	var towns: Array[Dictionary] = []
@@ -148,9 +120,8 @@ func run() -> void:
 		var icon: String = str(record.get("icon", ""))
 		var members: Array[String] = SpaceNesting.members_of(layout, id)
 		portals.append([str(id), str(record.get("name", "")), icon, Settlements.region_around(catalogue, overlay, members), members.size()])
-		# A town or a village seen from outside (TownModel.walled(), village()): which, where, how large, whose.
 		if icon in ["town", "village"]:
-			var size: Vector2 = LayoutPlacement.fit_units(record, Vector2.ONE * Grid.SIZE)
+			var size: Vector2 = SpaceSchema.fit_units(record, Vector2.ONE * Grid.SIZE)
 			var areas: Dictionary = {}
 			for member: String in members:
 				var area: String = catalogue.field(member, "area", "")
@@ -160,7 +131,7 @@ func run() -> void:
 				"anchor": SpaceEntries.front_room(record), "size": [size.x, size.y], "model": own,
 				"by": str(record.get("by", record.get("origin", "")))})
 		var smial: bool = icon in ["house", "hut"] and (Settlements.is_smial(catalogue, overlay, members) or Settlements.is_home(catalogue, overlay, members))
-		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, record, {}))   # the bake's pick (mouth_seats.json)
+		var piece: String = BuildingFront.entrance_of(EntranceModels.way_of(catalogue, record, {}))
 		if piece.is_empty():
 			continue
 		if not entrances.has(piece):

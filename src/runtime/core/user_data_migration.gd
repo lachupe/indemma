@@ -1,35 +1,17 @@
 class_name UserDataMigration
 extends RefCounted
 
-# The player's user folder across the rename to Indemma (ADR 0192, FEAT.441; tools/rename_repos.py --names). Its
-# name follows the project's: a release and its launcher keep user:// in <data>/indemma (custom_user_dir_name, in
-# the release's override.cfg and project.godot), which was <data>/mume3d; a checkout keeps it in Godot's
-# app_userdata/<application/config/name>, which was "MUME · Room Playground" before the name became Indemma. Godot
-# makes the new folder at the start and finds nothing in it, so at the game's start, once:
-#   - every entry of the old folder the new one does not have yet (the settings, the profiles and rules, the play
-#     databases, the caches) is moved over, a rename on the same disk; what the engine already made in the new
-#     folder (its logs, a shader cache) stays and the old one's is left behind;
-#   - the renderer file's settings section under its old name ([mume3d]) is renamed to the game's section, and its
-#     values are set for this run, since the engine read the file before it was there.
-# The old folder keeps a note (NOTE) saying where everything went. Before the rename the names are the same and
-# nothing happens. A leaf with no state. rename_repos: keep-file
 
-## A user folder's name now -> its name before the rename.
 const OLD_FOLDERS: Dictionary[String, String] = {"indemma": "mume3d", "Indemma": "MUME · Room Playground"}
-## The settings section's old name (renderer.cfg, override.cfg).
 const OLD_SECTION: String = "mume3d"
-## The note left in the old folder after a move.
 const NOTE: String = "MOVED-TO-INDEMMA.txt"
 
-## The folder `user_dir` had before the rename, beside it, or "" where its name never changed.
 static func old_folder(user_dir: String) -> String:
 	var name: String = user_dir.trim_suffix("/").get_file()
 	if not OLD_FOLDERS.has(name):
 		return ""
 	return user_dir.trim_suffix("/").get_base_dir().path_join(OLD_FOLDERS[name])
 
-## Moves each entry of `old_dir` that `new_dir` lacks into `new_dir`; the names moved. Nothing where `old_dir` is
-## empty, missing or `new_dir` itself.
 static func move_over(old_dir: String, new_dir: String) -> PackedStringArray:
 	var moved := PackedStringArray()
 	if old_dir.is_empty() or old_dir == new_dir or not DirAccess.dir_exists_absolute(old_dir):
@@ -52,8 +34,6 @@ static func move_over(old_dir: String, new_dir: String) -> PackedStringArray:
 			new_dir, ", ".join(moved)])
 	return moved
 
-## The settings file at `path`: its [`old_section`] keys that [`new_section`] lacks put there and the old section
-## dropped. Whether the file changed.
 static func rename_section(path: String, old_section: String, new_section: String) -> bool:
 	if old_section == new_section or not FileAccess.file_exists(path):
 		return false
@@ -66,8 +46,6 @@ static func rename_section(path: String, old_section: String, new_section: Strin
 	file.erase_section(old_section)
 	return file.save(path) == OK
 
-## The running settings "<section>/<key>" from the file's [`section`] where this run has none yet (the engine read
-## the file at the start, before it was moved or renamed). How many were set.
 static func load_section(path: String, section: String) -> int:
 	var file := ConfigFile.new()
 	if section.is_empty() or file.load(path) != OK or not file.has_section(section):
@@ -80,8 +58,6 @@ static func load_section(path: String, section: String) -> int:
 			count += 1
 	return count
 
-## At the game's start: the old user folder moved over and the renderer file's section renamed (`section` is the
-## game's own, GraphicsSettings.SECTION). The line to log, or "" where nothing was to do.
 static func at_start(section: String, settings_file: String = "user://renderer.cfg",
 		user_dir: String = OS.get_user_data_dir()) -> String:
 	var moved: PackedStringArray = move_over(old_folder(user_dir), user_dir)

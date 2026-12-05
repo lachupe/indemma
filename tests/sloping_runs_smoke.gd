@@ -1,32 +1,11 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# Rooms under a roof or rock whose floors stand at different heights, where they meet inside an instance (the readings'
-# ways, data/overlays/readings_ways.json until FEAT.109, lines of the hand layer since: 261 rooms of Moria on slope runs; TODO FEAT.18 and data/world/readings/cloud/moria-ways/
-# APPLIED.md: "dark pointed wedges along its south wall and two pale triangles at its west end, where rooms of different
-# heights meet"). The map is laid out as the game lays it (LayoutPipeline.load(): the tests' bare layout has no
-# instance and none of the ways' heights where the game draws them).
-#
-#   ./run.sh --headless --script tests/sloping_runs_smoke.gd -- --map=$(tools/store_paths.py map)
-#
-# - The count: the rooms of the ways' layer on the map, and every other room under a roof or rock in an instance
-#   with a neighbour of its frame and storey on another height.
-# - Round rooms of four runs, built as the window builds them, with their ceilings: along every side two such rooms
-#   are joined across (the floor runs on as a slope, MapElevation.across()),
-#     floor:   the two floors meet at the side (no step, no hole);
-#     ceiling: where the side is open under both ceilings, they meet too, or the higher comes down to the lower;
-#     walls:   a wall piece on a side stands on the ground under it, and goes up to its room's ceiling there.
-# - The surround (InstanceSurround, the rock round the rooms): between rooms on different heights its ground is one
-#   slope, not the nearest room's height with a jump where the nearest room changes (the wedges), and beside a
-#   sloping room it follows that room's edge. A side over an open shaft's void (Durin's Chimney, ChimneyShaft) is not
-#   the surround's: it is counted apart ("void_edges").
 
 const MapSource = preload("res://tests/map_source.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
-## The rooms the windows are built round: Azaghal's Way west of the Chimney at three places, A Sloping Tunnel, the
-## Great Stairway inside Durin's Gate, Hwain's Way.
 const CENTRES: Array[String] = ["41110", "37211", "37206", "38132", "34356", "37880"]
 
 var _probes: Dictionary = {}
@@ -47,8 +26,6 @@ func run() -> void:
 	var world: MapCatalogue = laid.catalogue
 	var visuals: MapOverlay = laid.overlay
 	var layout: MapLayout = world.layout
-	# The count.
-	# The ways reading's rooms: the hand layer's lines from it (readings_ways.json, retired into it 2026-10-24, FEAT.109).
 	var ways := MapOverlay.new()
 	check(OverlayIO.load_files(ways, [MapOverlay.SPACES], world), ways.error)
 	var of_ways: Dictionary = {}
@@ -109,19 +86,11 @@ func run() -> void:
 	print("sloping_runs_smoke: in all %s" % total)
 	end_test(1 if failed else 0)
 
-## The steepest the floor the rock stands on (Field.s_base) may be between two points of its lattice
-## (InstanceSurround.FINE apart) within SURROUND_NEAR of a room: a slope between two rooms. A jump from one room's
-## height to another's (the wedges) was up to 12.5 on this map.
 const SURROUND_STEEPEST: float = 6.0
 const SURROUND_NEAR: float = 12.0
-## How far from every room a point is looked at: nearer, at the end of a face between two rooms that touch on
-## different heights, the rock has to climb the face's height within the corner.
 const SURROUND_OFF: float = 2.0
 
-## The surround's field alone, no map: between two holes on different floors its ground is one slope.
 func check_field() -> void:
-	# A room rising eastward by one: half under its middle at its west side, half over it at its east
-	# (TerrainFacts.relief_of(): from LIFT_AT the middle, west, north, east, south, and the four corners from north-west).
 	var sloping := PackedFloat32Array()
 	sloping.resize(TerrainFacts.LIFT_AT + 9)
 	for entry: Array in [[1, -0.5], [3, 0.5], [5, -0.5], [6, 0.5], [7, 0.5], [8, -0.5]]:
@@ -132,7 +101,6 @@ func check_field() -> void:
 		{"rect": Rect2(16.0, 0.0, 16.0, 16.0), "floor": 1.0, "sky": RoomSky.UNDERGROUND, "relief": sloping},
 	]
 	var field := SurroundField.new(holes, {"rock": Color(0.3, 0.3, 0.3)}, 7)
-	# Midway between the two rooms twelve apart: no jump along the line, and neither room's own height.
 	var last: float = NAN
 	var steepest: float = 0.0
 	for step: int in range(0, 33):
@@ -145,13 +113,11 @@ func check_field() -> void:
 	check(absf(field.s_base) < 0.4, "At the lower room's edge the rock's ground is that room's floor: %.2f" % field.s_base)
 	field.sample(Vector2(8.0, 31.8))
 	check(absf(field.s_base - 12.0) < 0.4, "At the higher room's edge it is that room's: %.2f" % field.s_base)
-	# Beside a sloping room: its edge's height where the point is nearest it.
 	field.sample(Vector2(31.0, 16.2))
 	check(absf(field.s_base - 1.5) < 0.3, "Beside a sloping room's high end the rock's ground is that end's: %.2f" % field.s_base)
 	field.sample(Vector2(17.0, -0.2))
 	check(absf(field.s_base - 0.5) < 0.4, "Beside its low end, the low end's (between it and the room next to it): %.2f" % field.s_base)
 
-## Round the rooms of a window that stand on another height than a room joined to them across a side.
 func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 	var found: Dictionary = {"pairs": 0, "decks": 0, "floor_steps": 0, "floor_at": [], "open_sides": 0, "ceiling_gaps": 0, "ceiling_at": [],
 		"pieces": 0, "posts_off": 0, "floating": 0, "floating_at": [], "walls": 0, "short": 0, "short_at": []}
@@ -169,11 +135,8 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			var other: MapRoomView = window.views.get(str(step["room"]))
 			if other == null or other.miniature or int(id) > int(other.id):
 				continue
-			# Only two rooms of one whole cell side by side: their sides are one line.
-			if not RoomFacts.unit_room(world.layout, id) or not RoomFacts.unit_room(world.layout, other.id):
+			if not MapLayout.unit_room(world.layout, id) or not MapLayout.unit_room(world.layout, other.id):
 				continue
-			# A bridge's deck is level whatever its neighbours (MapTerrain.build()): two decks on two heights meet at a
-			# step, which nothing draws yet. Counted, not held.
 			if view.bridge or other.bridge:
 				found["decks"] += 1
 				continue
@@ -193,7 +156,6 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 						found["floor_at"].append("%s|%s side %d at %.0f: %.2f against %.2f" % [id, other.id, side, along, mine, theirs])
 				if view.ceiling == null or other.ceiling == null or view.boundary_styles[side] != "none":
 					continue
-				# Under a way up the shaft takes the edge (ceilings_smoke looks at it).
 				var plan: Dictionary = view.ceiling.get_meta("ceiling_plan")
 				var plan_there: Dictionary = other.ceiling.get_meta("ceiling_plan")
 				if (plan["room_hole"] as Rect2).grow(1.0).has_point(Vector2(inside.x, inside.z)) \
@@ -208,9 +170,6 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				var b: float = other.global_position.y + over_there
 				if absf(a - b) <= 0.3:
 					continue
-				# Open is what one sees out through: from under the lower of the two, a little back from the side, a line
-				# up and across it at half a right angle either way meets neither ceiling (a rib at a vault's springing
-				# hangs under the vault, and is no hole).
 				var low: float = minf(a, b) - 0.3
 				var seen_out: bool = false
 				for way: float in [1.0, -1.0]:
@@ -236,10 +195,8 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 				any = true
 				top = maxf(top, box.end.y)
 				found["pieces"] += 1
-				# Its foot against the ground under its middle (as ceilings_smoke reads a floating piece).
 				var worst: float = box.position.y - GroundHeight.in_room(view, box.get_center())
 				if worst > 0.12 and not RoomSides.piece_kind(piece) in ["wall", "wall_half", "wall_detail"]:
-					# A corner's post and a door's leaf stand by the ground round them, not under their middle: counted.
 					found["posts_off"] += 1
 				elif worst > 0.12:
 					found["floating"] += 1
@@ -248,19 +205,14 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			if not any or view.ceiling == null or view.boundary_styles[side] == "none":
 				continue
 			var step: Dictionary = view.side_steps[side] if side < view.side_steps.size() else {}
-			# A wall in a face between two rooms stands in tiers, and is not carried up (RoomSides.raise_walls()).
 			if bool(step.get("face", false)) and not str(step.get("room", "")).is_empty():
 				continue
 			found["walls"] += 1
-			# The wall's top where it stands, its courses included, against the ceiling's edge over it: the edge's height
-			# by the ceiling's plan, lifted as the ceiling is along the side (RoomCeiling.lifted()).
 			var plan: Dictionary = view.ceiling.get_meta("ceiling_plan")
 			var relief: PackedFloat32Array = view.ground_facts.relief
 			var normal: Vector3 = view.normals[side]
 			var axis: Vector3 = Vector3(-normal.z, 0.0, normal.x).abs()
 			var worst: float = 0.0
-			# A wall the bake draws (FEAT.67) stands on the ground at its foot, its kit's height over it (RoomBuild.side() `top`); the room's
-			# own pieces on that side are dressing (a scramble's stones), not its wall.
 			var baked_top: float = float(RoomBuild.side(view, side).get("top", 0.0))
 			for along: float in [-6.0, -2.0, 2.0, 6.0]:
 				var reach: float = -INF
@@ -269,7 +221,6 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 					reach = baked_top + GroundHeight.room_lift_at(relief, Vector2(foot.x, foot.z))
 				for child: Node in group.get_children() if baked_top <= 0.0 else []:
 					var piece := child as MeshInstance3D
-					# Not the wall of the room above a face (RoomSides.stand_in_tiers()); the courses of a risen wall count.
 					if piece == null or piece.mesh == null or (piece.has_meta(RoomSides.OVER_FACE) and not piece.has_meta(RoomSides.RISEN)):
 						continue
 					var box: AABB = RoomCeiling.box_in(piece, view)
@@ -286,8 +237,6 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 					found["short_at"].append("%s side %d: the wall's top %.2f under the ceiling's edge" % [id, side, worst])
 	return found
 
-## The rock round the rooms of a window as InstanceSurround makes it for their storey: how steep its ground stands
-## between two neighbouring points near the rooms, and whether at a room's edge it stands at that edge's floor.
 func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay) -> Dictionary:
 	var found: Dictionary = {"points": 0, "steepest": 0.0, "steepest_at": "", "edges": 0, "over_edges": 0, "over_at": [], "void_edges": 0}
 	var centre: String = window.current
@@ -299,7 +248,6 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 		return found
 	var holes: Array[Dictionary] = known["holes"]
 	var field := SurroundField.new(holes, known["look"], int(known["seed"]))
-	# Round the window's rooms, on the lattice's spacing.
 	var box := Rect2()
 	var first: bool = true
 	for id: String in window.views:
@@ -333,12 +281,10 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 				if apart > float(found["steepest"]):
 					found["steepest"] = apart
 					found["steepest_at"] = "%s" % [box.position + Vector2(i, j) * step]
-	# At the edges of the window's rooms: the rock's foot against the floor drawn there.
 	var half: float = Grid.SIZE / 2.0
 	for id: String in window.views:
 		var view: MapRoomView = window.views[id]
-		# Not a bridge: its deck is laid level over a drop whatever its neighbours (MapTerrain.build()).
-		if view.miniature or not RoomFacts.unit_room(world.layout, id) or view.sky != RoomSky.UNDERGROUND or view.bridge:
+		if view.miniature or not MapLayout.unit_room(world.layout, id) or view.sky != RoomSky.UNDERGROUND or view.bridge:
 			continue
 		for side: int in range(4):
 			if not world.layout.beside(id, side).is_empty():
@@ -347,16 +293,12 @@ func survey_surround(window: MapWindow, world: MapCatalogue, visuals: MapOverlay
 			var tangent := Vector3(-normal.z, 0.0, normal.x)
 			for along: float in [-6.0, 0.0, 6.0]:
 				var edge: Vector3 = view.global_transform * (normal * (half + 0.1) + tangent * along)
-				# Not a side over an open shaft's void (ChimneyShaft, MAPEDIT.22): the surround draws nothing there
-				# (Field.in_void()), the shaft's own face falls from under the floor, and the hole's floor is only its
-				# storey's level, under a room raised off it (Durin's Chimney 37216, 37218: 64.40 under 66.70).
 				if field.in_void(edge):
 					found["void_edges"] += 1
 					continue
 				field.sample(Vector2(edge.x, edge.z))
 				var floor_there: float = view.global_position.y + GroundHeight.in_room(view, normal * (half - 0.1) + tangent * along)
 				found["edges"] += 1
-				# The rock's foot stands InstanceSurround.FOOT under the floor at the edge; over it, it would cover the floor.
 				if absf(field.s_base - floor_there) > 0.45:
 					found["over_edges"] += 1
 					if (found["over_at"] as Array).size() < 4:
@@ -383,7 +325,6 @@ func probe_of(mesh: Mesh) -> Dictionary:
 	_probes[key] = probe
 	return probe
 
-## How high over the floor's level the lowest part of a room's ceiling is, straight above a point of the room.
 func height_over(view: MapRoomView, at: Vector2) -> float:
 	var local: Vector3 = view.ceiling.transform.affine_inverse() * Vector3(at.x, 0.0, at.y)
 	var probe: Dictionary = probe_of(view.ceiling.mesh)
@@ -396,7 +337,6 @@ func height_over(view: MapRoomView, at: Vector2) -> float:
 			lowest = minf(lowest, (hit as Vector3).y * view.ceiling.scale.y)
 	return lowest
 
-## Whether a short line in the world crosses any part of a room's ceiling.
 func crosses(view: MapRoomView, from: Vector3, to: Vector3) -> bool:
 	var into: Transform3D = (view.global_transform * view.ceiling.transform).affine_inverse()
 	var a: Vector3 = into * from
