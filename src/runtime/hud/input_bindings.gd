@@ -149,6 +149,9 @@ const MODIFIER_WORDS: Dictionary = {
 	"meta": KEY_META, "command": KEY_META, "cmd": KEY_META, "windows": KEY_META, "super": KEY_META,
 }
 const MODIFIER_NAMES: Dictionary = {KEY_CTRL: "Ctrl", KEY_SHIFT: "Shift", KEY_ALT: "Alt", KEY_META: "Meta"}
+## Every key the system holds as a modifier, those the files have no word for among them (Godot's "Hyper"): a combo's two
+## keys are never one of these, so "Hyper+X" is no combo of Hyper and X but refused (a modifier the client cannot read).
+const MODIFIER_KEYS: Array[Key] = [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META, KEY_HYPER]
 
 ## A key's name as the binding files write it: the modifiers in the files' words on every system, any other key under
 ## Godot's name. The one way the client names a key (OS.get_keycode_string() elsewhere is refused by
@@ -641,8 +644,8 @@ static func keys_named(parts: PackedStringArray) -> int:
 			count += 1
 	return count
 
-## A two-key combo (FEAT.45, FEAT.478): any modifiers, then exactly two different keys off the pad; null when it is
-## not one.
+## A two-key combo (FEAT.45, FEAT.478): any modifiers, then exactly two different keys off the pad, neither a modifier
+## key (MODIFIER_KEYS); null when it is not one.
 static func parse_combo(parts: PackedStringArray, spec: Spec) -> Spec:
 	var names: Array[String] = []
 	for part: String in parts:
@@ -655,7 +658,7 @@ static func parse_combo(parts: PackedStringArray, spec: Spec) -> Spec:
 			_:
 				var chord: Chord = parse_chord(word)
 				if chord == null or chord.ctrl or chord.shift or chord.alt or chord.meta or chord.physical \
-						or chord.keycode in spec.combo:
+						or chord.keycode in spec.combo or chord.keycode in MODIFIER_KEYS:
 					return null
 				spec.combo.append(chord.keycode)
 				names.append(key_name(chord.keycode))

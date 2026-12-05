@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
+
+## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
+
+## 2026-12-05 — Developer tools only: perf tours and quick perf probes stop when the world loaded without its land, instead of measuring a world far lighter than the game's.
+
 ## 2026-12-05 — A game window you are not using (another window has the keyboard and the pointer is outside it) now draws only 10 frames a second, so the graphics card rests; the game keeps reading MUME and the transcript as before, and draws fully again the moment you click, type or move the pointer into it.
 
 ## 2026-12-05 — Developer tests only: the profile and HUD checks read the transcript the current way again.
@@ -291,9 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
 
 ## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)
-
-## 2026-12-03 — Hold Alt to see when each line of the Transcript and the Log arrived; the times blend in at the left and go when you let go. Settings › Log and Transcript › Always show times keeps them.
-
-## 2026-12-03 — The HUD palette menu names today's palette "Claude"; palettes are now files in data/ui/themes, and a user's own can go in user://themes.
-
-## 2026-12-03 — Your own key bindings to the old transcript toggle and key hints keep working after the bindings update.
