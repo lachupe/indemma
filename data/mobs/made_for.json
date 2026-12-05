@@ -4,7 +4,7 @@
   "Made for (FEAT.507, ADR 0254): which model was made for which mob or group of mobs. The one owner of the model a bound mob is drawn with: the game draws it for every mob listed, before any hand choice, notable, name match, archetype or zone model; a model that fails to load gives the generic body with one named warning (MadeFor).",
   "mobs: keys of data/mobs/mobs.json (its primary keys and line: keys); notables: keys of data/mobs/notables.json. A key is in one binding at most. Neither file names a model for a bound key (tools/made_for.py check).",
   "The user, 2026-12-04: \"When we drop a model, i often say - this is the model for a \\\"demon wolf\\\". This means, I 100% want this model to be used for all demon wolves. If it is not, a warning must happen. There must be a line somewhere demon wolf -> exactly this model. Only if file load fails (warning) it may be replaced by some generic.\"",
-  "A new model made for a mob gets its line here when it is installed (tools/images/tripo_install.py pin), with the user's words (said, said_on) where there are any. waiting: models made for a mob that no line binds yet, each with a guess, for the user to decide (bind, or drop from the release)."
+  "A new model made for a mob gets its line here when it is installed (tools/images/tripo_install.py body --mob, or pin), with the user's words (said, said_on) where there are any and the history naming its mobs (record). waiting: models made for a mob that no line binds yet, each with a guess, for the user to decide (bind, or drop from the release)."
  ],
  "bindings": [
   {
@@ -193,13 +193,18 @@
    "model": "res://assets/creatures/tripo/Blow_Fly_Tripo.glb",
    "mobs": [
     "large dark fly",
-    "swarm of blow-flies"
+    "mosquito swarm",
+    "swarm of blow-flies",
+    "swarm of midges"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
    "request": "mob:blow-fly",
    "said": "Swarm of flies",
-   "said_on": "2026-12-05"
+   "said_on": "2026-12-05",
+   "record": [
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #2: Creature: Fly (`swarm of blow-flies` 62, `mosquito swarm` 97, `swarm of midges` 33 and other swarms: one body, drawn several times as a swarm by the game)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb",
@@ -240,20 +245,30 @@
   {
    "model": "res://assets/creatures/tripo/Bullfrog_Tripo.glb",
    "mobs": [
+    "brown toad",
     "frog"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
-   "request": "mob:frog"
+   "request": "mob:frog",
+   "record": [
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #11: Creature: Frog (`frog` 89, `brown toad` 18)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Bumble_Bee_Tripo.glb",
    "mobs": [
-    "bee"
+    "angry bee",
+    "bee",
+    "drone bee",
+    "queen bee"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-b-2026-11-19",
-   "request": "mob:bee"
+   "request": "mob:bee",
+   "record": [
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #3: Creature: Bee (`bee` 64, `angry bee` 23, `queen bee`, `drone bee`)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Butterfly_Insect_Tripo.glb",
@@ -634,7 +649,13 @@
     "great warg"
    ],
    "on": "2026-10-06",
-   "pack": "tripo-trial-2026-10-06"
+   "pack": "tripo-trial-2026-10-06",
+   "mobs": [
+    "line:a great, black warg pads around, looking to rip something apart"
+   ],
+   "record": [
+    "docs/tripo-generation-list.md (as of f9fc49e02) entry 9, Great warg: Room lines: \"A great, black warg pads around, looking to rip something apart.\" (the key is `great`: the comma cut the name)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
@@ -903,6 +924,21 @@
    "pack": "tripo-studio-people-1-2026-10-28"
   },
   {
+   "model": "res://assets/creatures/tripo/Lion_Tripo.glb",
+   "on": "2026-10-09",
+   "pack": "tripo-trial-2026-10-06",
+   "mobs": [
+    "dark-maned lion",
+    "large, predatory brush-lion",
+    "massive lion",
+    "mountain lion",
+    "powerful lioness"
+   ],
+   "record": [
+    "docs/tripo-generation-list.md (as of f9fc49e02) entry 13, Great cat: lion, lioness, brush-lion: (`massive lion`); (`dark-maned lion`); (`large, predatory brush-lion`); (`powerful lioness`); (`mountain lion`)"
+   ]
+  },
+  {
    "model": "res://assets/creatures/tripo/Maranwe_Mirdain_Tripo.glb",
    "mobs": [
     "maranwë"
@@ -978,11 +1014,15 @@
   {
    "model": "res://assets/creatures/tripo/Morgundul_Uruk_Tripo.glb",
    "mobs": [
+    "line:a relentless uruk of the morgundul tribe is leading his soldiers here",
     "uruk of the morgundul tribe"
    ],
    "on": "2026-11-19",
    "pack": "tripo-studio-mobs-e-2026-11-19",
-   "request": "mob:uruk-morgundul"
+   "request": "mob:uruk-morgundul",
+   "record": [
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-e.md #11: Creature: Uruks of the Morgundul tribe (`uruk of the Morgundul tribe` 16 ...; \"A relentless uruk of the Morgundul tribe is leading his soldiers here.\")"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
@@ -1339,6 +1379,7 @@
   {
    "model": "res://assets/creatures/tripo/Roots_Tangle_Tripo.glb",
    "mobs": [
+    "broomrape plant",
     "clump of roots",
     "massive tangle of roots",
     "small tangle of roots"
@@ -1347,7 +1388,10 @@
    "pack": "tripo-studio-mobs-b-2026-11-19",
    "request": "mob:root-tangle",
    "said": "roots",
-   "said_on": "2026-12-05"
+   "said_on": "2026-12-05",
+   "record": [
+    "indemma-knowledge generations/image-batches/2026-11-19-mobs-b.md #14: Creature: Root tangle (`clump of roots` 54, `massive tangle of roots` 35; also `broomrape plant` 15 and other vine and root mobs)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Scaly_Tripo.glb",
@@ -1669,6 +1713,18 @@
    ],
    "on": "2026-10-28",
    "pack": "tripo-studio-people-2-2026-10-28"
+  },
+  {
+   "model": "res://assets/creatures/tripo/Werewolf_Tripo.glb",
+   "on": "2026-10-09",
+   "pack": "tripo-trial-2026-10-06",
+   "mobs": [
+    "great werewolf",
+    "grizzled werewolf"
+   ],
+   "record": [
+    "docs/tripo-generation-list.md (as of f9fc49e02) entry 10, Werewolf and demon wolf: Great werewolf (`mobs.json[\"great werewolf\"]`) ...; Grizzled werewolf (mumedb level 11); the demon wolf took the huge black wolf's body (the user, beasts-1)"
+   ]
   },
   {
    "model": "res://assets/creatures/tripo/Wild_Ox_Tripo.glb",
