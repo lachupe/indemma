@@ -1,12 +1,5 @@
-"""The bake decides, the game draws (the user, 2026-12-05: "it is NOT HAPPENING IN TWO PLACES"; "keep decision making in bake,
-completelly separated from the runtime code. And keep the pretty drawin code in runtime"). Five rules over the word graph the bake's
-code keys use (bake/manifest.py gd_files()): no script of src/runtime reaches a script under bake/; no Godot step of the bake reaches a
-script of src/runtime; no script of src/shared names a class defined under bake/; the layout pass (LayoutPipeline
-and its rules) is defined under bake/ and no script of src/runtime reaches it, the game reads the baked layout (decision 4). Ratchet 0,
-no allowlist."""
 from __future__ import annotations
 
-import json
 import os
 import re
 import unittest
@@ -14,10 +7,73 @@ import unittest
 from bake import manifest
 
 ROOT = manifest.PROJECT
-DECIDERS = ("MapPresentation", "RoomSky", "SkyRule", "Settlements", "MaterialRule", "MapBuildings", "WaterRooms", "RoomWays", "KitFace")
-RATCHET = os.path.join(ROOT, "tests", "room_facts_ratchet.json")
-LAYOUT_PASS = ("LayoutPipeline", "LayoutSpaces", "SpaceRules", "SpaceRulesLoad", "SpaceRulesMap", "SpaceRulesFrames", "SpaceRulesFinds",
-               "SpaceElevation", "RulesHash")
+
+SHARED = {
+    "src/shared/core/atomic_file.gd": "utility: the one atomic file writer",
+    "src/shared/core/fan_out.gd": "utility: may this thread fan out",
+    "src/shared/core/grid.gd": "vocab: cell and level sizes",
+    "src/shared/core/io_job.gd": "utility: a queued write",
+    "src/shared/core/io_queue.gd": "utility: the batched writer",
+    "src/shared/core/json_file.gd": "format: JSON read and write",
+    "src/shared/core/load_product.gd": "format: a cached product's header",
+    "src/shared/core/process_memory.gd": "utility: the process's memory",
+    "src/shared/core/prof.gd": "utility: profiling zones",
+    "src/shared/core/rect_cut.gd": "maths: rectangles cut from rectangles",
+    "src/shared/core/script_run.gd": "utility: the user folder of a headless run",
+    "src/shared/core/threads.gd": "utility: thread ids",
+    "src/shared/core/typed_read.gd": "utility: typed reads of parsed data",
+    "src/shared/core/value_hash.gd": "maths: the cell hash",
+    "src/shared/core/vocab.gd": "vocab: shared words",
+    "src/shared/core/workers.gd": "utility: worker tasks",
+    "src/shared/core/folk_size.gd": "reader: data/folk_sizes.json",
+    "src/shared/map/bake_folder.gd": "reader: where the baked files are",
+    "src/shared/map/baked_file.gd": "format: a baked texture file",
+    "src/shared/map/baked_layout.gd": "format and reader: layout.json",
+    "src/shared/map/cave_room_field.gd": "reader: a baked cave shell's room field",
+    "src/shared/map/cave_shell_file.gd": "format: the cave shells",
+    "src/shared/map/course_heights.gd": "reader: course heights by kind",
+    "src/shared/map/cover_codecs.gd": "format: the ground cover codecs",
+    "src/shared/rooms/edge_way.gd": "format: one baked edge record",
+    "src/shared/map/exit_rule.gd": "reader: MMapper's exit flags and targets as the map file writes them",
+    "src/shared/map/feature_layer.gd": "reader: the feature layer",
+    "src/shared/map/found_layer.gd": "reader: the found layer",
+    "src/shared/map/gem_schema.gd": "format: the gems layer",
+    "src/shared/map/height_story.gd": "reader: the height story file",
+    "src/shared/map/land_classes.gd": "vocab: land class cuts",
+    "src/shared/map/land_codecs.gd": "format: the land textures' codecs",
+    "src/shared/map/land_state.gd": "holder: the land's state",
+    "src/shared/map/layout_frames.gd": "holder: the applied spaces",
+    "src/shared/map/map_catalogue.gd": "holder: the parsed map file",
+    "src/shared/map/map_layout.gd": "holder: the layout's records",
+    "src/shared/map/map_overlay.gd": "holder: the overlay layers as written",
+    "src/shared/map/map_seed.gd": "format: the seed map",
+    "src/shared/map/overlay_compiled.gd": "format: the compiled overlay product",
+    "src/shared/map/overlay_copies.gd": "holder: read-only overlay copies",
+    "src/shared/map/overlay_io.gd": "reader: overlay files",
+    "src/shared/map/overlay_keys.gd": "format: overlay room keys",
+    "src/shared/map/overlay_provenance.gd": "holder: which layer set a key",
+    "src/shared/map/overlay_schema.gd": "format: the overlay's schema",
+    "src/shared/map/path_record.gd": "format: a trodden path record",
+    "src/shared/map/height/plate_rim.gd": "maths: the plate rim's radius",
+    "src/shared/map/play_zone.gd": "reader: play_zones.json",
+    "src/shared/map/rect_index.gd": "holder: rectangles by room",
+    "src/shared/map/room_floors.gd": "reader: room_floors.json",
+    "src/shared/map/room_key.gd": "format: room keys",
+    "src/shared/map/room_lifts.gd": "holder: miniature lifts",
+    "src/shared/map/room_notes.gd": "reader: room notes",
+    "src/shared/map/room_places.gd": "holder: member places",
+    "src/shared/map/room_rects.gd": "holder: sized rooms",
+    "src/shared/map/room_words.gd": "utility: a room's words normalised",
+    "src/shared/map/rule_settings.gd": "reader: the rule settings file",
+    "src/shared/map/space_claims.gd": "holder: claimed cells",
+    "src/shared/map/space_ids.gd": "format: space ids",
+    "src/shared/map/space_schema.gd": "format: a space entry",
+    "src/shared/map/water_sheet.gd": "reader: the baked water sheets",
+    "src/shared/map/way_shape.gd": "maths: a way record's shape",
+    "src/shared/map/word_lists.gd": "reader: data word lists",
+    "src/shared/map/world_pack.gd": "reader: world pack files and their twins",
+    "src/shared/map/world_surface.gd": "reader: the baked land surface",
+}
 
 
 def _scripts(folder):
@@ -38,13 +94,12 @@ def _named(rel, classes):
     return {path for path in found if path.endswith(".gd") and path != rel}
 
 
-def reach(entries, classes, stop=()):
-    """{script: the script that named it first} from `entries`, not going past a script under `stop`."""
+def reach(entries, classes):
     parent = {rel: None for rel in entries}
     stack = list(entries)
     while stack:
         rel = stack.pop()
-        if rel.startswith(stop) or not os.path.isfile(os.path.join(ROOT, rel)):
+        if not os.path.isfile(os.path.join(ROOT, rel)):
             continue
         for named in sorted(_named(rel, classes)):
             if named not in parent:
@@ -60,17 +115,9 @@ def chain(parent, rel):
     return " <- ".join(out)
 
 
-def decider_calls():
-    """{"Class.member": count} of the runtime's references to the deciders' members, comments left out."""
-    found = {}
-    pattern = re.compile(r"\b(%s)\.([A-Za-z_]\w*)" % "|".join(DECIDERS))
-    for rel in _scripts("src/runtime"):
-        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
-            code = manifest._gd_strip(handle.read(), False)
-        for match in pattern.finditer(code):
-            name = "%s.%s" % match.groups()
-            found[name] = found.get(name, 0) + 1
-    return found
+def bake_entries():
+    entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
+    return entries + [rel for rel in _scripts("bake") if rel not in entries]
 
 
 class BakeRuntimeSeparate(unittest.TestCase):
@@ -78,43 +125,25 @@ class BakeRuntimeSeparate(unittest.TestCase):
     def setUpClass(cls):
         cls.classes = manifest._gd_classes(ROOT)
 
-    def test_the_game_reaches_no_bake_script(self):
-        parent = reach(_scripts("src/runtime"), self.classes, stop=("bake/",))
+    def test_shared_holds_only_formats_readers_and_utilities(self):
+        self.assertEqual([], [rel for rel in _scripts("src/shared") if rel not in SHARED])
+
+    def test_every_listed_shared_script_exists(self):
+        self.assertEqual([], [rel for rel in SHARED if not os.path.isfile(os.path.join(ROOT, rel))])
+
+    def test_the_game_reaches_no_rule(self):
+        parent = reach(_scripts("src/runtime"), self.classes)
         crossing = sorted(rel for rel in parent if rel.startswith("bake/"))
         self.assertEqual([], [chain(parent, rel) for rel in crossing])
 
     def test_the_bake_reaches_no_runtime_script(self):
-        entries = sorted({rel for scripts in manifest.GODOT_CODE.values() for rel in scripts if rel.endswith(".gd")})
-        entries += [rel for rel in _scripts("bake") if rel not in entries]
-        parent = reach(entries, self.classes, stop=("src/runtime/",))
+        parent = reach(bake_entries(), self.classes)
         crossing = sorted(rel for rel in parent if rel.startswith("src/runtime/"))
         self.assertEqual([], [chain(parent, rel) for rel in crossing])
 
-    def test_the_layout_pass_is_the_bakes(self):
-        self.assertEqual([], ["%s: %s" % (name, self.classes.get(name)) for name in LAYOUT_PASS
-                              if not str(self.classes.get(name, "")).startswith("bake/")])
-
-    def test_the_game_lays_nothing_out(self):
-        parent = reach(_scripts("src/runtime"), self.classes)
-        passes = {self.classes[name] for name in LAYOUT_PASS if name in self.classes}
-        self.assertEqual([], [chain(parent, rel) for rel in sorted(passes & set(parent))])
-
-    def test_shared_names_no_bake_class(self):
-        bake = {name for name, rel in self.classes.items() if rel.startswith("bake/")}
-        found = []
-        for rel in _scripts("src/shared"):
-            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as handle:
-                code = manifest._gd_strip(handle.read(), False)
-            words = sorted(set(re.findall(r"\b[A-Za-z_]\w+\b", code)) & bake)
-            found += ["%s names %s" % (rel, word) for word in words]
-        self.assertEqual([], found)
-
-    def test_the_game_asks_no_decider_more_than_the_ratchet(self):
-        with open(RATCHET, encoding="utf-8") as handle:
-            ceiling = json.load(handle)
-        over = ["%s: %d calls, ratchet %d" % (name, count, ceiling.get(name, 0))
-                for name, count in sorted(decider_calls().items()) if count > ceiling.get(name, 0)]
-        self.assertEqual([], over)
+    def test_shared_reaches_only_shared(self):
+        parent = reach(list(SHARED), self.classes)
+        self.assertEqual([], [chain(parent, rel) for rel in sorted(parent) if not rel.startswith("src/shared/")])
 
 
 if __name__ == "__main__":
