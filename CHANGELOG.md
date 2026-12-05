@@ -6,6 +6,72 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — A warm start lets you click Play as soon as the world is ready; the shader check goes on under the small progress line
+
+## 2026-12-05 — the town sides check counts a side a way is walked through (the side stage's corridor) as a way out, whoever walks it.
+
+## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
+
+## 2026-12-05 — No flat blue hole beside the Prancing Pony: where a building's rooms stand in a town's own frame off their cells, the ground round them now gives way only to their floors.
+
+## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
+
+## 2026-12-05 — A model made for a mob is now always the one drawn for it, and the release check fails on any shipped model nothing uses.
+
+## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
+
+## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
+
+## 2026-12-05 — On a start whose shaders are already prepared, the shader warm-up no longer pauses between its batches.
+
+## 2026-12-05 — On a start whose shaders are already prepared, the shader warm-up after the first view no longer waits 1.5 seconds per batch, so online Play opens much sooner.
+
+## 2026-12-05 — kit doorways are the room's own kit's arch, never the dungeon kit's gate outside a stated dungeon
+
+## 2026-12-05 — FIX.793's record notes the lines a miniature or model owns but another key also lays.
+
+## 2026-12-05 — An upper storey's walls stand on its own floor and no longer hang down over the room below (FIX.793).
+
+## 2026-12-05 — Foam on lakes, rivers and banks is dark under rock, lit as the water is
+
+## 2026-12-05 — The wall round a plank door is built of its room's own wall kit, never the dungeon kit (FIX.793).
+
+## 2026-12-05 — A small room drawn over another keeps its walls on its own floor, not on the floor below (FIX.793).
+
+## 2026-12-05 — The default bindings' Alt peeks and the ghost's way home work on macOS (Godot calls Alt "Option" there); a release build's console lines are written at once.
+
+## 2026-12-05 — The minimap tints dark and no-sundeath rooms in MMapper's own default colours
+
+## 2026-12-05 — Cave shells bake again where a jamb's lintel is only two columns wide.
+
+## 2026-12-05 — The frame log now says how long each frame held the game's main thread, with a summary each minute, and the performance tour reports it.
+
+## 2026-12-05 — The land is cut for a room's own floor exactly where that floor is drawn, so a room placed in a building's own frame off its cell (the Prancing Pony's door) no longer leaves a flat blue hole beside it (once the land's cut reads it).
+
+## 2026-12-05 — A way down in the open land (stairs, slope, ladder, rope) is now seen through a real hole in the ground, with its well and stairs going down, instead of flat stairs painted over a black patch.
+
+## 2026-12-05 — The bake decides a twin wall's hold in one call (FIX.793).
+
+## 2026-12-05 — Doors on an instance's border stand in their wall: the gate's hedge, fence or stone course is laid on its own side instead of the leaf hanging alone.
+
+## 2026-12-05 — internal, FIX.792 leftovers (no change to what is laid).
+
+## 2026-12-05 — Cave ceilings, walls and floors now meet edge to edge, so the cave lid no longer tears open (118902 Lofty Cavern).
+
+## 2026-12-05 — Under rock the water's foam and the light through a water's surface go dark with the cave, every opening's dark takes its colours from the cave's own dark, and a closed room of an instance no longer shows a sky behind it.
+
+## 2026-12-05 — FIX.793 ticket: the S3-rest slice's measurements and hand-off
+
+## 2026-12-05 — From the river under Tharbad's bridges the bridge over you is seen through, as over any swimmer.
+
+## 2026-12-05 — Walls: two rooms side by side in one cell, or on lines a rounding apart, no longer lay two courses on one line; rock-cut kit faces no longer wear the dungeon kit
+
+## 2026-12-05 — A place a hand calls a village, or whose name says village or town, is drawn as a village, not a cottage; a one-level house no longer takes a two- or three-storey model.
+
+## 2026-12-05 — The vertical ways census now gates: its three classes and the unfitted plates are held to ceilings that only fall.
+
+## 2026-12-05 — The land under a room the hand moved half a cell or drew over two cells now follows where the room stands, not the cell it was authored on.
+
 ## 2026-12-04 — From a river under a town's streets (Tharbad's Greyflood) the town, its bridges and banks are drawn, not the river alone in a bare plain.
 
 ## 2026-12-04 — a door's wall, depth and seat are read only from the side stage's answer; the game refuses an unfinished bake's rows
@@ -231,69 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-03 — Bushes, hedges, grass and flowers on a hillside grow out of the slope instead of floating over its low side.
 
 ## 2026-12-03 — Ways up and down between cave rooms side by side on two storeys are now a ramp (steps or a slope) through the rock between them, seen from both rooms (FIX.795 step 3).
-
-## 2026-12-03 — The Redhorn road's steps are all walkable again, and the drop west of 15269 is a cliff: the height solve no longer lets a step past the walk limit or flattens a drop the words state.
-
-## 2026-12-03 — A reloaded overlay lays the spaces entered up or down out exactly as the load does: their way spots are read from the way records alone, never from a stored copy in found_land.json
-
-## 2026-12-03 — Every way into a place now draws exactly what the bake decided for it; Tharbad's river cave north has its rock at the water
-
-## 2026-12-03 — Walls: a wall a storey up no longer counts as standing in a way below it; the hand's side lines are laid as drawn or as the nearest kind of their family, and the report says which.
-
-## 2026-12-03 — Walls: where two rooms' walls or courses stood on one stretch (twins, rooms back to back, a room drawn inside another), one now stands; cave mouths close the rest of their side; hand side lines win over town and yard courses and are reported when they cannot stand.
-
-## 2026-12-03 — The doors package's stand-in catalogue and docs follow the one door drawer.
-
-## 2026-12-03 — A lantern, a candlestick or pottery the room's words put on a table, a cart, a counter or a shelf stands on its top, not hung on a wall or set along it (the lantern on the mine cart in the Abandoned Mining Tunnel).
-
-## 2026-12-03 — Keys can run on press, on release or while held (press:, release:, hold:), and two-key combos like W+E work without Shift; every key the game reacts to is now a rebindable binding.
-
-## 2026-12-03 — A creature that stops fighting you is no longer shown as still fighting, and a keeper's Rent comes back after a fight.
-
-## 2026-12-03 — Settings are kept by one store of sections; an older settings file loads as it was.
-
-## 2026-12-03 — Open windows hold still when a fight starts; with a group the inventory and windows fit under (or just over) the roster
-
-## 2026-12-03 — The avatar's state row says "riding" while on a mount, for the player and for group members in the same room
-
-## 2026-12-03 — Each avatar's status row now starts with its state: standing, fighting (red), resting, sleeping, incap, or dead for 90 seconds after a death
-
-## 2026-12-03 — In a fight the fight line reads like MUME's prompt: your hit points, the target and its condition, and who is tanking ("→ you" in red).
-
-## 2026-12-03 — Tests follow the window area for Settings.
-
-## 2026-12-03 — Windows and the inventory may use the screen up to the player's HP bars, above the action bar and off the minimap.
-
-## 2026-12-03 — The character list shows MUME's "retired" as MUME's word without dimming or reordering the characters.
-
-## 2026-12-03 — The loading line in play no longer covers windows or the action bar, windows keep off the minimap, the character list marks only retired characters, and every dialog marks its default choice.
-
-## 2026-12-03 — Shop, trophies, settings and the character sheet keep their head, foot and size whatever they show
-
-## 2026-12-03 — Hovers on items, spells, skills and effects keep their full information; the hover over room props no longer says where they came from (room details does).
-
-## 2026-12-03 — The interface follows one UI guide: one UI scale, a quieter loading line and a wider character select, a tidy lower-right HUD corner, a reworked character sheet, the service windows (shop, guild, inn, trophies, skills, loot) on one list look with one row of buttons, and a Settings window sized to its content.
-
-## 2026-12-03 — The character sheet shows its figures as data: a lead block with the portrait and hit points, mana and moves as bars; OB, DB, PB and Armour as tiles; experience and travel points as bars; the rest in aligned rows; the ability sets are asked from their column heads.
-
-## 2026-12-03 — The Settings window is sized to its content, with one row look (words left, controls in one column, keys right, notes under) and headed groups
-
-## 2026-12-03 — The trophies, shop, guild, skills, inn and loot windows share one list look, one sort by column heads and one row of buttons at the bottom; the shop has one search and one price column, the guild one Practise button.
-
-## 2026-12-03 — The loading bar is one thin line along the bottom that never covers a window; the character select shows last login, retired and race again, with the character's details on the right and smaller rows that sort by their column heads.
-
-## 2026-12-03 — The lower right is one tidy block with line-glyph system buttons that name themselves on hover; figures and modes say what they are and show when they wait for MUME.
-
-## 2026-12-03 — The interface has one UI scale setting (View › Interface › UI scale; Auto grows half as fast as the window), windows use a smaller type, and every button lights the same brass highlight under the pointer.
-
-## 2026-12-03 — Texts MUME sends to its viewer (board notes with `view`, `help -v`, books, mail) now appear whole in the Transcript under their title.
-
-## 2026-12-03 — The room panel drops or adds a thing lying in the room as soon as MUME confirms a get or drop, together with the Ground drawer.
-
-## 2026-12-03 — The transcript's chunk path costs less under fast text (FEAT.481 measurement).
-
-## 2026-12-03 — The light around your character follows MUME's prompt light symbol, whoever carries the light; a lantern or ruby on your belt is drawn dark when snuffed, covered or out of oil.
-
-## 2026-12-03 — In the real game the character no longer carries a lantern it does not have: the figure shows the light it really uses (a lantern, a torch, a glowing staff, a gem such as a red ruby on the belt), or none.
-
-## 2026-12-03 — The ground loot dialog, the room card and the inventory's Ground drawer now name and pick up things on the floor by one rule.

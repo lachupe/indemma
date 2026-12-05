@@ -69,7 +69,7 @@ static func course(piece: String, look: String) -> Mesh:
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
 	return MaterialLibrary.shapes().built("wall_pieces|%s|%s|course" % [look, piece], func() -> Mesh:
-		var node: Node = (ModelTextures.load_scene(path)).instantiate()
+		var node: Node = (KitLoad.scene(path)).instantiate()
 		var found: Mesh = GpuReadback.copy((node.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh)
 		node.free()
 		found.resource_name = "wall_pieces_%s_%s_course" % [look, piece]
@@ -99,7 +99,7 @@ static func model(piece: String, look: String) -> Mesh:
 	var path: String = str((MODELS.get(look, {}) as Dictionary).get(piece, ""))
 	if path.is_empty() or not ResourceLoader.exists(path):
 		return null
-	var node: Node = (ModelTextures.load_scene(path)).instantiate()
+	var node: Node = (KitLoad.scene(path)).instantiate()
 	var found: Mesh = null
 	for child: Node in node.find_children("*", "MeshInstance3D", true, false):
 		found = (child as MeshInstance3D).mesh

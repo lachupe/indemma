@@ -11,7 +11,7 @@ import numpy as np
 
 from bake import ctx, words
 from bake.common import log
-from bake.ctx import cell_of, pmap, pt_of
+from bake.ctx import point_cell, pmap, pt_of
 from bake.noise import smoothstep, value_noise
 from bake.surface_cuts import SIDE_NAME, SIDE_VEC
 from bake.grid import STEP_MAX, rects_meet
@@ -105,8 +105,8 @@ def _border_corridors(C, pairs):
     C.border_walks = walks
     out = collections.defaultdict(list)
     for k, (seg, _) in enumerate(walks):
-        x0, y1 = cell_of(seg[:, 0].min(), seg[:, 1].min())
-        x1, y0 = cell_of(seg[:, 0].max(), seg[:, 1].max())
+        x0, y1 = point_cell(seg[:, 0].min(), seg[:, 1].min())
+        x1, y0 = point_cell(seg[:, 0].max(), seg[:, 1].max())
         for cx in range(int(math.floor(x0 - 0.5)), int(math.floor(x1 + 0.5)) + 2):
             for cy in range(int(math.floor(y0 - 0.5)), int(math.floor(y1 + 0.5)) + 2):
                 out[(cx, cy)].append(k)
@@ -248,7 +248,7 @@ def border_side(C, r, letter):
     if i0 >= i1 or j0 >= j1:
         return "tight", None, dict(counts)
     I, J = np.meshgrid(np.arange(i0, i1), np.arange(j0, j1))
-    X, Y = cell_of(I, J)
+    X, Y = point_cell(I, J)
     a_pt = ((X - start[0]) * along[0] + (Y - start[1]) * along[1]) * 16.0
     c_pt = ((X - start[0]) * ex + (Y - start[1]) * ny) * 16.0
     A = np.interp(np.clip(a_pt, 0.0, L), a_u, amps)

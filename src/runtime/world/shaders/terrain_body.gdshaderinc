@@ -92,6 +92,8 @@ uniform float caustics = 1.0;
 // of its own. MapLighting turns it linear, and it is mixed in here among colours authored in sRGB, darker
 // than the sky; that is the water's look, on every renderer alike.
 global uniform vec3 water_sky;
+// The light's share on the water (CaveLight.light_share(), MapLighting.apply_water_sky()): foam is lit, not self-bright (FIX.796 step 1).
+global uniform float water_light;
 // One sea (TODO FIX.112, the user's "the whole west edge should already be open sea"): a room of the sea's open water
 // (MapTerrain.sea_look(): the world's sea in its cell, or a side of it read as a sea edge) is drawn as the world's sea
 // is (world_terrain.gdshader: water_color, its slow mottle and grain, lit flat), not as a river's dark streaked water,
@@ -1972,7 +1974,7 @@ void fragment() {
 		// A line of foam where the water laps at a bank; none against a marsh, whose pools run into it.
 		float lap = exp(-pow((margin - 0.35) * 3.0, 2.0)) * (0.3 + rapids * 0.4) * (1.0 - marshy);
 		foam = clamp(max(foam, lap), 0.0, 1.0) * (1.0 - icing);
-		water = mix(water, vec3(0.53, 0.57, 0.57), foam * 0.85);
+		water = mix(water, vec3(0.53, 0.57, 0.57) * water_light, foam * 0.85);
 		// The bank: the ground of the land across, wet earth down to the waterline.
 		vec3 mud = ground * vec3(0.58, 0.54, 0.47) * (0.9 + noise(p * 2.7) * 0.2);
 		vec3 bank_color = mix(ground, mud, smoothstep(-1.1, -0.1, margin) * (1.0 - marshy * 0.85) * stream_fade);

@@ -1,7 +1,8 @@
 class_name CaveLight
 extends RefCounted
 ## One record of the dark under rock and under a roof (FIX.796 step 1): what stands behind the rooms, the haze the far walls fade into,
-## the void down a shaft, a ceiling lost in darkness, and the carried light's strength and reach there. Every one of these reads here;
+## the void down a shaft, a ceiling lost in darkness, the deep of a way in (OpeningDark), the share of the light the water's own
+## bright terms take (light_share()), and the carried light's strength and reach there. Every one of these reads here;
 ## none is a free number of its own drawer.
 ##
 ## Why: the backdrop under rock was a constant (0.14, 0.13, 0.12), tuned in October when the lit cave walls came out at about 0.18 on
@@ -41,6 +42,14 @@ const VOID: Color = Color(0.0303, 0.0285, 0.0303)
 ## A ceiling lost in darkness: derived(BACKDROP_SHARE * UNSEEN_SHARE).
 const UNSEEN: Color = Color(0.0121, 0.0114, 0.0121)
 
+## The deep of a way in (OpeningDark, opening_dark.gdshaderinc's `deep`): the albedo (sRGB) the far inside of every opening's dark is
+## mottled from, a near black umber, never blue (the user, 2026-11-30: "a little bit more mixed colour, like shades in the darkness").
+## Lit as the rock round it is, so it is held under the backdrop: lit by the underground fill alone it is no lighter than BACKDROP
+## (lighting_smoke's `dark:`), and an opening never stands lighter than what is behind the rooms.
+const OPENING_DEEP: Color = Color(0.09, 0.07, 0.052)
+## The haze at an opening's rim (opening_dark.gdshaderinc's `haze`): the grey a share of the rock round it is mixed toward, an albedo.
+const OPENING_HAZE: Color = Color(0.18, 0.17, 0.16)
+
 ## `albedo` (sRGB) lit by an ambient fill of `strength` in `colour` (sRGB), as the screen shows it (sRGB): the renderer lights a
 ## surface's albedo by the ambient light in linear light, as flat_light() takes it (colour turned linear times its strength).
 static func lit(albedo: Color, colour: Color, strength: float) -> Color:
@@ -58,3 +67,13 @@ static func darkest_lit() -> Color:
 static func derived(share: float) -> Color:
 	var rock: Color = darkest_lit()
 	return Color(rock.r * share, rock.g * share, rock.b * share)
+
+## How much of a clear noon's light (sun and fill, on screen, linear luminance) lights a place now: `sun` and `fill` the energies
+## and `sun_color`, `fill_color` their colours (sRGB), against the open sky's (`open`, MapLighting.SKIES' OPEN). What the water's
+## own bright terms (foam, caps, the light coming down through a sheet) are multiplied by, so they never stand lighter than the light
+## that falls on them (water_surface.gdshader's `water_light`): about 0.12 under rock, 1 at a clear noon.
+static func light_share(sun: float, sun_color: Color, fill: float, fill_color: Color, open: Dictionary) -> float:
+	var now: float = sun_color.srgb_to_linear().get_luminance() * sun + fill_color.srgb_to_linear().get_luminance() * fill
+	var noon: float = (open["sun_color"] as Color).srgb_to_linear().get_luminance() * float(open["sun"]) \
+		+ (open["ambient_color"] as Color).srgb_to_linear().get_luminance() * float(open["ambient"])
+	return clampf(now / maxf(noon, 0.0001), 0.0, 1.0)

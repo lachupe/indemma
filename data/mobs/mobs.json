@@ -44,8 +44,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An agile Durbuk-hai spear-guard"
@@ -214,7 +213,6 @@
     "archetype": "elf",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Aldereon_Noldo_Tripo.glb",
     "height": 1.95
    }
   },
@@ -242,7 +240,6 @@
     "archetype": "dwarf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
     "size": 0.95
    }
   },
@@ -269,8 +266,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "althof the shopkeeper": {
@@ -407,7 +403,6 @@
     "archetype": "elf",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Amanrandil_Daedeltir_Tripo.glb",
     "height": 1.95
    }
   },
@@ -435,7 +430,6 @@
     "archetype": "elf",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Amanrandil_Daedeltir_Tripo.glb",
     "height": 1.95
    }
   },
@@ -707,8 +701,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "angrim's ghost": {
@@ -1118,7 +1111,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -1168,8 +1160,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An assassin",
@@ -1369,8 +1360,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Brock_Tripo.glb"
+    "by": "hand"
    }
   },
   "baker": {
@@ -1772,8 +1762,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "barman watches you calmly": {
@@ -1797,8 +1786,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "bass": {
@@ -1982,8 +1970,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dam_Builder_Tripo.glb"
+    "by": "hand"
    }
   },
   "bee": {
@@ -2152,7 +2139,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "body_tint": "#a39684"
    }
   },
@@ -2214,7 +2200,6 @@
     "archetype": "bear",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
     "height": 1.45
    },
    "side": "neutral"
@@ -2423,7 +2408,6 @@
     "archetype": "bear",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Ursus_Tripo.glb",
     "height": 1.15
    }
   },
@@ -2752,7 +2736,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
     "height": 0.08
    }
   },
@@ -2760,8 +2743,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Huge_Black_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A black wolf",
@@ -2871,8 +2853,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "bloodthirsty bat": {
@@ -3088,8 +3069,7 @@
      "run": "Gallop",
      "sit": "Idle_2_HeadLow",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Wild_Sus_Tripo.glb"
+    }
    },
    "names": [
     "A boar",
@@ -3268,8 +3248,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "bouncing rabbit": {
@@ -3326,8 +3305,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A Bounder"
@@ -3826,8 +3804,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+    "by": "hand"
    }
   },
   "broghha": {
@@ -4085,7 +4062,6 @@
     "archetype": "cattle",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Kine_Tripo.glb",
     "body_tint": "#9a7a62"
    }
   },
@@ -4158,8 +4134,7 @@
    "model": {
     "archetype": "fox",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Vulpes_Brown_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A brown fox",
@@ -4320,8 +4295,7 @@
    "model": {
     "archetype": "fowl",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb"
+    "by": "hand"
    }
   },
   "brown snake": {
@@ -4397,8 +4371,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A brown-skinned orc"
@@ -4442,8 +4415,7 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb"
+    "by": "hand"
    },
    "names": [
     "A brutish forest troll"
@@ -4510,8 +4482,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+    "by": "hand"
    }
   },
   "bulky cave troll": {
@@ -4601,8 +4572,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb"
+    "by": "hand"
    }
   },
   "bullfrog": {
@@ -4681,8 +4651,7 @@
    "model": {
     "archetype": "giant",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb"
+    "by": "hand"
    }
   },
   "burly orc-guard": {
@@ -4712,16 +4681,14 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+    "by": "hand"
    }
   },
   "busy hobbit female": {
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A busy hobbit female"
@@ -5075,7 +5042,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
     "body_tint": "#ece8e0",
     "height": 0.8
    }
@@ -5106,7 +5072,6 @@
     "archetype": "bear",
     "at": "2026-11-21",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
     "height": 1.5
    }
   },
@@ -5452,8 +5417,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "chief thug": {
@@ -5610,8 +5574,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hired_Sword_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A citizen mercenary"
@@ -5702,16 +5665,14 @@
    "model": {
     "archetype": "civilian",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Clerk_Tripo.glb"
+    "by": "hand"
    }
   },
   "clint": {
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "Clint"
@@ -5930,8 +5891,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Star_Captain_Tripo.glb"
+    "by": "hand"
    }
   },
   "commandant of fornost": {
@@ -5961,8 +5921,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Star_Captain_Tripo.glb"
+    "by": "hand"
    }
   },
   "commanding rohir officer presides here": {
@@ -5992,8 +5951,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Gold_Rider_Tripo.glb"
+    "by": "hand"
    }
   },
   "copperhead snake": {
@@ -6098,8 +6056,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Kine_Tripo.glb"
+    "by": "hand"
    }
   },
   "cowled sorcerer": {
@@ -6150,8 +6107,7 @@
    "model": {
     "archetype": "crawler",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/River_Crawdad_Tripo.glb"
+    "by": "hand"
    }
   },
   "crazed dwarf": {
@@ -6233,16 +6189,14 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "crippled deer": {
    "model": {
     "archetype": "deer",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dama_Fallow_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A crippled deer",
@@ -6343,7 +6297,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "size": 0.97
    }
   },
@@ -6614,7 +6567,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb",
     "size": 0.65
    }
   },
@@ -6732,8 +6684,7 @@
    "model": {
     "archetype": "pony",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shaggy_Equus_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -6866,8 +6817,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A dark orkish archer"
@@ -7038,8 +6988,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb"
+    "by": "hand"
    }
   },
   "dark-haired warrior": {
@@ -7107,8 +7056,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+    "by": "hand"
    }
   },
   "dark-skinned orkish veteran guard": {
@@ -7138,8 +7086,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb"
+    "by": "hand"
    }
   },
   "dead knight": {
@@ -7314,8 +7261,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Huge_Black_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A demon wolf"
@@ -7341,8 +7287,7 @@
    "model": {
     "archetype": "uruk",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A dirty uruk"
@@ -7368,8 +7313,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -7911,8 +7855,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "dubious-looking man": {
@@ -8061,8 +8004,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A Dunadan gateguard"
@@ -8161,8 +8103,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Chief_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending forester": {
@@ -8186,8 +8127,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending herdsman in ragged leather": {
@@ -8211,8 +8151,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending hunter": {
@@ -8264,8 +8203,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending huntsman": {
@@ -8289,8 +8227,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending outcast": {
@@ -8316,7 +8253,6 @@
     "archetype": "dunlending",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb",
     "body_tint": "#a39684"
    }
   },
@@ -8341,8 +8277,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending warrior": {
@@ -8366,8 +8301,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "dunlending woman": {
@@ -8458,8 +8392,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven captain": {
@@ -8591,8 +8524,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven child": {
@@ -8619,7 +8551,6 @@
     "archetype": "dwarf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
     "size": 0.7
    }
   },
@@ -8629,8 +8560,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A dwarven cityguard",
@@ -8800,16 +8730,14 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven female": {
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Bearded_Matron_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A dwarven female"
@@ -8920,8 +8848,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven miner": {
@@ -9021,8 +8948,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven peasant": {
@@ -9082,8 +9008,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven potter": {
@@ -9109,8 +9034,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven prospector": {
@@ -9176,8 +9100,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven sergeant": {
@@ -9342,8 +9265,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven soldier": {
@@ -9423,8 +9345,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven statue": {
@@ -9568,8 +9489,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dwarven surveyor": {
@@ -9621,8 +9541,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "dúnadan": {
@@ -9648,8 +9567,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb"
+    "by": "hand"
    }
   },
   "dúnadan gateguard": {
@@ -9658,8 +9576,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb"
+    "by": "hand"
    },
    "names": [],
    "race": "man",
@@ -9707,8 +9624,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A Dúnadan ranger"
@@ -9736,8 +9652,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ranger_Guard_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A Dúnadan soldier"
@@ -9981,8 +9896,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb"
+    "by": "hand"
    }
   },
   "ecthelion the elven-smith": {
@@ -10282,8 +10196,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elf of the galadhrim": {
@@ -10309,8 +10222,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "elite bree guard": {
@@ -10423,7 +10335,6 @@
     "archetype": "soldier",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
     "girth": 1.06,
     "size": 1.04
    }
@@ -10433,8 +10344,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An elite Durbuk-hai guard"
@@ -10570,8 +10480,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "elite orc-guard": {
@@ -10601,8 +10510,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+    "by": "hand"
    }
   },
   "elk cow": {
@@ -10693,7 +10601,6 @@
     "archetype": "stag",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Cervus_Canadensis_Tripo.glb",
     "height": 1.5
    }
   },
@@ -10787,8 +10694,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven archer dressed in green": {
@@ -10818,8 +10724,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven baker": {
@@ -10910,8 +10815,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven bartender": {
@@ -10996,8 +10900,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven beekeeper": {
@@ -11075,8 +10978,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven boat-fisher": {
@@ -11128,8 +11030,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven boy": {
@@ -11215,7 +11116,6 @@
     "archetype": "elf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb",
     "size": 0.78
    }
   },
@@ -11247,8 +11147,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven citizen": {
@@ -11331,8 +11230,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven cook": {
@@ -11634,8 +11532,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven fisher": {
@@ -11853,8 +11750,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven grocer": {
@@ -11933,8 +11829,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven guard": {
@@ -11943,8 +11838,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Warden_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An elven guard",
@@ -12181,8 +12075,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An elven hunter",
@@ -12427,8 +12320,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven innkeeper": {
@@ -12513,8 +12405,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven knight": {
@@ -12523,8 +12414,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-22",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Noldo_Warden_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An elven knight"
@@ -12648,8 +12538,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven landowner": {
@@ -12929,8 +12818,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven merchant": {
@@ -12987,8 +12875,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven navigator": {
@@ -13090,8 +12977,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven priest": {
@@ -13167,8 +13053,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven priest (forlond cleric gm)": {
@@ -13308,8 +13193,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven ropemaker": {
@@ -13465,8 +13349,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shackled_Silvan_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven steward": {
@@ -13492,8 +13375,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven tailor": {
@@ -13592,8 +13474,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "elven trapper": {
@@ -13714,8 +13595,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An elven woman",
@@ -13812,7 +13692,6 @@
     "archetype": "elf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb",
     "size": 0.96
    }
   },
@@ -13937,7 +13816,6 @@
     "archetype": "dwarf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb",
     "girth": 1.08
    }
   },
@@ -14007,8 +13885,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Star_Captain_Tripo.glb"
+    "by": "hand"
    }
   },
   "experienced explorer": {
@@ -14080,8 +13957,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "falcon": {
@@ -14249,8 +14125,7 @@
    "model": {
     "archetype": "deer",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dama_Fallow_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A fallow deer",
@@ -14428,8 +14303,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "farmer green": {
@@ -14453,8 +14327,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "farmer's wife": {
@@ -14531,8 +14404,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "fat rabbit": {
@@ -14708,8 +14580,7 @@
    "model": {
     "archetype": "warg",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ferocious_Wolfkin_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A ferocious warg",
@@ -15140,8 +15011,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "fisherman": {
@@ -15265,8 +15135,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "forest cat": {
@@ -15360,8 +15229,7 @@
    "model": {
     "archetype": "giant",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb"
+    "by": "hand"
    }
   },
   "forest spider": {
@@ -15381,8 +15249,7 @@
      "run": "Gallop",
      "sit": "Idle",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Forest_Araneid_Tripo.glb"
+    }
    },
    "names": [
     "A forest spider",
@@ -15743,8 +15610,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb"
+    "by": "hand"
    }
   },
   "gathrain": {
@@ -15969,8 +15835,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "giant and ancient yew": {
@@ -15998,7 +15863,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "girth": 1.2,
     "height": 7.5
    }
@@ -16202,8 +16066,7 @@
      "run": "Gallop",
      "sit": "Idle_2_HeadLow",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Great_Rattus_Tripo.glb"
+    }
    },
    "names": [
     "A giant rat",
@@ -16628,7 +16491,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "height": 1.15
    }
   },
@@ -16744,8 +16606,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "goldberry": {
@@ -16877,8 +16738,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb"
+    "by": "hand"
    }
   },
   "gorcrow": {
@@ -16926,8 +16786,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb"
+    "by": "hand"
    }
   },
   "gramps": {
@@ -17087,7 +16946,6 @@
     "archetype": "goblin",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Gate_Gobbler_Tripo.glb",
     "girth": 1.25,
     "size": 1.3
    }
@@ -17110,8 +16968,7 @@
      "run": "Gallop",
      "sit": "Idle_2_HeadLow",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Great_Rattus_Tripo.glb"
+    }
    },
    "names": [
     "A great rat",
@@ -17389,8 +17246,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "grey hare": {
@@ -17431,8 +17287,7 @@
      "run": "Gallop",
      "sit": "Idle",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Forest_Araneid_Tripo.glb"
+    }
    },
    "names": [
     "A grey spider"
@@ -17480,8 +17335,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A grey wolf",
@@ -17570,8 +17424,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "grey-cloaked elf": {
@@ -17597,8 +17450,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "grey-cloaked man": {
@@ -17713,8 +17565,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "grey-haired elf (forlond mage gm)": {
@@ -17803,7 +17654,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Brock_Tripo.glb",
     "body_tint": "#6a5848",
     "girth": 1.12,
     "size": 1.15
@@ -17814,8 +17664,7 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "height": 1.7,
-    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb"
+    "height": 1.7
    },
    "names": [
     "A grizzled Durbuk-scarazot"
@@ -17976,7 +17825,6 @@
     "archetype": "bear",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
     "height": 1.4
    }
   },
@@ -18234,8 +18082,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb"
+    "by": "hand"
    }
   },
   "guard of bree": {
@@ -18274,8 +18121,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb"
+    "by": "hand"
    }
   },
   "guardian": {
@@ -18426,8 +18272,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "half wolf": {
@@ -18455,8 +18300,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A hardened ranger"
@@ -18524,8 +18368,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb"
+    "by": "hand"
    }
   },
   "harry the gatekeeper": {
@@ -18749,8 +18592,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Linen_Haunt_Tripo.glb"
+    "by": "hand"
    }
   },
   "hawk": {
@@ -18804,8 +18646,7 @@
    "model": {
     "archetype": "bird",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb"
+    "by": "hand"
    }
   },
   "heap of rooting stems": {
@@ -18873,8 +18714,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+    "by": "hand"
    }
   },
   "heidi the stable-hand": {
@@ -18971,8 +18811,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "hen": {
@@ -19033,8 +18872,7 @@
    "model": {
     "archetype": "fowl",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb"
+    "by": "hand"
    }
   },
   "heron": {
@@ -19088,7 +18926,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
     "height": 1.0
    }
   },
@@ -19166,8 +19003,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit baker": {
@@ -19387,7 +19223,6 @@
     "archetype": "hobbit",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
     "size": 0.7
    }
   },
@@ -19464,8 +19299,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit female": {
@@ -19534,8 +19368,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Goodwife_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit fishtrader": {
@@ -19614,8 +19447,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit guard": {
@@ -19737,8 +19569,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit maiden": {
@@ -19864,8 +19695,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit shopkeeper": {
@@ -19957,8 +19787,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit smuggler": {
@@ -20069,8 +19898,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobbit trader": {
@@ -20147,8 +19975,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "hobwill": {
@@ -20171,8 +19998,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -20252,8 +20078,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Rohirrim_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -20362,7 +20187,6 @@
     "archetype": "bear",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Ursus_Tripo.glb",
     "height": 1.4
    },
    "side": "neutral"
@@ -20420,8 +20244,7 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Armoured_Stonehide_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A huge olog-hai troll"
@@ -20448,8 +20271,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A huge orc bodyguard"
@@ -20494,16 +20316,14 @@
    "model": {
     "archetype": "giant",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Crag_Colossus_Tripo.glb"
+    "by": "hand"
    }
   },
   "huge stone troll looms overhead": {
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Granite_Hulk_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A huge stone troll looms overhead"
@@ -20579,16 +20399,14 @@
    "model": {
     "archetype": "spider",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hairy_Theraphosa_Tripo.glb"
+    "by": "hand"
    }
   },
   "huge troll": {
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb"
+    "by": "hand"
    },
    "names": [
     "A huge troll",
@@ -20649,8 +20467,7 @@
    "model": {
     "archetype": "warg",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Huge_Wolfkin_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A huge warg"
@@ -20697,7 +20514,6 @@
     "archetype": "dragon",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mere_Leviathan_Tripo.glb",
     "height": 1.5
    }
   },
@@ -20705,8 +20521,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Huge_Black_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A huge, black wolf",
@@ -20799,7 +20614,6 @@
     "archetype": "bear",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Spelaean_Ursus_Tripo.glb",
     "height": 1.5
    },
    "side": "neutral"
@@ -20821,8 +20635,7 @@
      "run": "Gallop",
      "sit": "Idle",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Forest_Araneid_Tripo.glb"
+    }
    },
    "names": [
     "A huge, poisonous spider"
@@ -20918,7 +20731,6 @@
     "archetype": "man",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Humble_Keeper_Tripo.glb",
     "height": 1.72
    },
    "names": [
@@ -21077,7 +20889,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "height": 1.15
    }
   },
@@ -21101,7 +20912,6 @@
     "archetype": "demon",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Rime_Horror_Tripo.glb",
     "height": 3.0
    }
   },
@@ -21447,7 +21257,6 @@
     "archetype": "troll",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Karcarak_Guardchief_Tripo.glb",
     "height": 3.2
    }
   },
@@ -21563,8 +21372,7 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "height": 1.7,
-    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb"
+    "height": 1.7
    }
   },
   "kid": {
@@ -21619,7 +21427,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "height": 0.55
    }
   },
@@ -21720,8 +21527,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+    "by": "hand"
    }
   },
   "kraken": {
@@ -21732,8 +21538,7 @@
     "clips": {
      "attack_bash": "Slam",
      "attack_heavy": "Slam"
-    },
-    "model": "res://assets/creatures/tripo/Fornost_Cephalopod_Tripo.glb"
+    }
    },
    "names": [
     "Kraken"
@@ -21974,8 +21779,7 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Earth_Delver_Hulk_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A large earth troll"
@@ -22001,8 +21805,7 @@
    "model": {
     "archetype": "stag",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cervus_Canadensis_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A large elk",
@@ -22121,8 +21924,7 @@
    "model": {
     "archetype": "bird",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb"
+    "by": "hand"
    }
   },
   "large hawk-like bird": {
@@ -22148,8 +21950,7 @@
    "model": {
     "archetype": "bird",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb"
+    "by": "hand"
    }
   },
   "large leech": {
@@ -22176,8 +21977,7 @@
    "model": {
     "archetype": "crawler",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mire_Sucker_Tripo.glb"
+    "by": "hand"
    }
   },
   "large marmot": {
@@ -22204,16 +22004,14 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb"
+    "by": "hand"
    }
   },
   "large mean-looking troll": {
    "model": {
     "archetype": "troll",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb"
+    "by": "hand"
    },
    "names": [
     "A large mean-looking troll"
@@ -22260,7 +22058,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb",
     "size": 1.2
    }
   },
@@ -22351,8 +22148,7 @@
    "model": {
     "archetype": "deer",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cervus_Red_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A large red deer"
@@ -22402,8 +22198,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Barded_Destrier_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -22528,8 +22323,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "librarian of fornost": {
@@ -22631,7 +22425,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "body_tint": "#a39684"
    }
   },
@@ -22687,7 +22480,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -22728,7 +22520,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Horned_Strix_Tripo.glb",
     "height": 0.25
    }
   },
@@ -22766,8 +22557,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a dwarven peasant runs like crazy to keep his house clean": {
@@ -22789,8 +22579,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a dwarven stablehand checks on the horses": {
@@ -22812,8 +22601,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a field vole has frozen to the spot, sensitive to your presence": {
@@ -22852,8 +22640,7 @@
    "model": {
     "archetype": "fish",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a furious, wild dog is snarling here and lurking to rip you apart": {
@@ -22875,8 +22662,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a giant, strange looking green fungus is here, ready to devour you in seconds": {
@@ -22917,8 +22703,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Huge_Black_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [],
    "race": "wolf",
@@ -23022,7 +22807,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb",
     "height": 0.45
    }
   },
@@ -23045,8 +22829,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a huge and awesome dealer in black leather is here": {
@@ -23131,7 +22914,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -23172,7 +22954,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Horned_Strix_Tripo.glb",
     "height": 0.5
    }
   },
@@ -23280,8 +23061,7 @@
    "model": {
     "archetype": "bird",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Peregrine_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a lonely, sad-looking elf is sitting here in deep thoughts": {
@@ -23303,8 +23083,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a long rat with a white-tipped tail seems indifferent to your presence": {
@@ -23343,8 +23122,7 @@
    "model": {
     "archetype": "fish",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Anguilla_River_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a long-bodied animal with thick brown fur bounds through the trees": {
@@ -23361,7 +23139,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
     "body_tint": "#7a5a40",
     "height": 0.26
    }
@@ -23458,8 +23235,7 @@
    "model": {
     "archetype": "fowl",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Partridge_Tripo.glb"
+    "by": "hand"
    },
    "names": [],
    "race": "bird",
@@ -23587,8 +23363,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a silvery fish quickly darts through the water": {
@@ -23625,8 +23400,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a singing, happy drunk is staggering about here": {
@@ -23664,7 +23438,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
     "body_tint": "#c4c0b8",
     "height": 0.18
    }
@@ -23705,8 +23478,7 @@
    "model": {
     "archetype": "giant",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a sly cat prepares to pounce from its grassy hiding place": {
@@ -23746,7 +23518,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
     "height": 0.18
    }
   },
@@ -23888,8 +23659,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a stray dog snuffles around as he searches for something of interest": {
@@ -23911,8 +23681,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a strong, tall orc-guard is looking for enemies here": {
@@ -23955,8 +23724,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a suspicious innkeeper watches you carefully as you enter, wondering whether to give you a room": {
@@ -24163,8 +23931,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:a wet, gilled reptile-like creature lurks in the water here": {
@@ -24249,7 +24016,6 @@
     "archetype": "wraith",
     "at": "2026-11-21",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Naugrim_Spectyre_Tripo.glb",
     "height": 1.4
    }
   },
@@ -24276,8 +24042,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Gold_Rider_Tripo.glb"
+    "by": "hand"
    }
   },
   "line:an elven shepherd of indeterminate age assesses you with an inquisitive look": {
@@ -24334,7 +24099,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -24424,7 +24188,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -24493,7 +24256,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
     "height": 0.18
    }
   },
@@ -24536,7 +24298,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -24962,7 +24723,6 @@
     "archetype": "dog",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
     "size": 0.6
    }
   },
@@ -25177,8 +24937,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "lonely giant": {
@@ -25202,8 +24961,7 @@
    "model": {
     "archetype": "giant",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hill_Colossus_Tripo.glb"
+    "by": "hand"
    }
   },
   "lonely goatherd": {
@@ -25338,8 +25096,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "lurg leader": {
@@ -25394,8 +25151,7 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "height": 1.7,
-    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb"
+    "height": 1.7
    }
   },
   "lurg leader of the uruk-moragog": {
@@ -25758,16 +25514,14 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "man passes by": {
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A man passes by"
@@ -25832,7 +25586,6 @@
     "archetype": "elf",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Maranwe_Mirdain_Tripo.glb",
     "height": 1.9
    }
   },
@@ -25878,8 +25631,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb"
+    "by": "hand"
    }
   },
   "marten": {
@@ -26087,8 +25839,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silent_Knife_Tripo.glb"
+    "by": "hand"
    }
   },
   "master thief": {
@@ -26186,8 +25937,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "mature linden tree": {
@@ -26235,7 +25985,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -26458,8 +26207,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Highway_Robber_Tripo.glb"
+    "by": "hand"
    }
   },
   "menacing looking tree": {
@@ -26487,7 +26235,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "height": 6.0
    }
   },
@@ -26533,8 +26280,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hired_Sword_Tripo.glb"
+    "by": "hand"
    }
   },
   "mercenary-guard": {
@@ -26667,8 +26413,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "mewlip": {
@@ -26816,8 +26561,7 @@
      "cast_start": "FireBreathStart",
      "get_up": "GetUp",
      "sleep": "Sleep"
-    },
-    "model": "res://assets/creatures/tripo/Mithnaur_Tripo.glb"
+    }
    },
    "names": [
     "Mithnaur the Dragon"
@@ -26951,8 +26695,7 @@
      "cast_release": "WebCast",
      "cast_start": "RearUp",
      "fidget": "RearUp"
-    },
-    "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+    }
    },
    "names": [
     "Mormaeg"
@@ -27006,8 +26749,7 @@
      "cast_release": "WebCast",
      "cast_start": "RearUp",
      "fidget": "RearUp"
-    },
-    "model": "res://assets/creatures/tripo/Mormaeg_Tripo.glb"
+    }
    },
    "names": [
     "Mormaeg the Spider"
@@ -27353,7 +27095,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "height": 1.15
    }
   },
@@ -27381,7 +27122,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "height": 1.15
    }
   },
@@ -27493,8 +27233,7 @@
    "model": {
     "archetype": "pony",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mountain_Mule_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -27668,8 +27407,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "Mr. Mugwort"
@@ -28041,7 +27779,6 @@
     "archetype": "wraith",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Naugrim_Spectyre_Tripo.glb",
     "height": 1.4
    }
   },
@@ -28161,8 +27898,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "newborn spider": {
@@ -28189,7 +27925,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
     "clips": {
      "idle": "Idle",
      "walk": "Walk",
@@ -28349,8 +28084,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "noble elf": {
@@ -28376,8 +28110,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "noble stag": {
@@ -28484,8 +28217,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "an Ohurk-uai soldier"
@@ -28560,8 +28292,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb"
+    "by": "hand"
    }
   },
   "old fisherman": {
@@ -28658,8 +28389,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "old innkeeper": {
@@ -28792,7 +28522,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "girth": 0.92,
     "size": 0.95
    }
@@ -29013,7 +28742,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb",
     "size": 0.95
    }
   },
@@ -29091,8 +28819,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "one of the strong town gatekeepers": {
@@ -29112,8 +28839,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb"
+    "by": "hand"
    }
   },
   "one-eyed old wolf": {
@@ -29190,7 +28916,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Masked_Procyon_Tripo.glb",
     "body_tint": "#c8c0b8"
    }
   },
@@ -29277,8 +29002,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb"
+    "by": "hand"
    }
   },
   "orc sentry": {
@@ -29287,8 +29011,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An orc sentry"
@@ -29316,8 +29039,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Slavemaster_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An orc slavemaster"
@@ -29374,8 +29096,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An orc-guard"
@@ -29427,8 +29148,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb"
+    "by": "hand"
    }
   },
   "orcish shaman": {
@@ -29536,8 +29256,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb"
+    "by": "hand"
    }
   },
   "orkish female": {
@@ -29598,8 +29317,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An orkish scout"
@@ -29701,8 +29419,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+    "by": "hand"
    }
   },
   "orkish warrior of the durghash": {
@@ -29776,8 +29493,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "Orophin"
@@ -29901,7 +29617,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Dam_Builder_Tripo.glb",
     "body_tint": "#6e5a48",
     "girth": 0.85
    }
@@ -29956,8 +29671,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Sturdy_Pack_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -30144,8 +29858,7 @@
    "model": {
     "archetype": "fowl",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Partridge_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "a partridge"
@@ -30213,8 +29926,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A patrolling ranger roams the land"
@@ -30257,8 +29969,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "pheasant": {
@@ -30314,7 +30025,6 @@
     "archetype": "fowl",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
     "body_tint": "#a87850"
    }
   },
@@ -30364,8 +30074,7 @@
    "model": {
     "archetype": "pony",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shaggy_Equus_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -30524,8 +30233,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hystrix_Quill_Tripo.glb"
+    "by": "hand"
    }
   },
   "powerful lioness": {
@@ -30608,7 +30316,6 @@
     "archetype": "cattle",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb",
     "girth": 1.08,
     "size": 1.1
    }
@@ -30636,8 +30343,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Maiden_Tripo.glb"
+    "by": "hand"
    }
   },
   "prison guard": {
@@ -30663,7 +30369,6 @@
     "archetype": "soldier",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
     "body_tint": "#9aa2ac"
    }
   },
@@ -30729,7 +30434,6 @@
     "archetype": "fowl",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
     "size": 0.6
    }
   },
@@ -31008,7 +30712,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Masked_Procyon_Tripo.glb",
     "body_tint": "#9a8a80"
    }
   },
@@ -31016,8 +30719,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A rabid, grey wolf",
@@ -31119,8 +30821,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Masked_Procyon_Tripo.glb"
+    "by": "hand"
    }
   },
   "raging bear": {
@@ -31199,8 +30900,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Highway_Robber_Tripo.glb"
+    "by": "hand"
    }
   },
   "ram": {
@@ -31279,8 +30979,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ranger_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A ranger",
@@ -31459,8 +31158,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Brownhide_Ork_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A reckless Durbuk-hai warrior"
@@ -31557,7 +31255,6 @@
     "archetype": "fowl",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
     "size": 0.6
    }
   },
@@ -31603,7 +31300,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
     "clips": {
      "idle": "Idle",
      "walk": "Walk",
@@ -31751,8 +31447,7 @@
    "model": {
     "archetype": "uruk",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grimed_Renegade_Tripo.glb"
+    "by": "hand"
    }
   },
   "rengold the bard": {
@@ -31840,8 +31535,7 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "robber": {
@@ -31947,8 +31641,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "robin": {
@@ -32102,8 +31795,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "rohir door-warden": {
@@ -32133,8 +31825,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "rohir marksman": {
@@ -32186,8 +31877,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "rohir marksman surveys the landscape": {
@@ -32217,8 +31907,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "rohir outrider": {
@@ -32248,8 +31937,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "rohir scavenger": {
@@ -32400,8 +32088,7 @@
    "model": {
     "archetype": "fowl",
     "at": "2026-11-21",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb"
+    "by": "hand"
    }
   },
   "rubb grumm": {
@@ -32493,8 +32180,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "rugged-looking man": {
@@ -32585,8 +32271,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Stonedelver_Tripo.glb"
+    "by": "hand"
    }
   },
   "ruhnor the lumberjack": {
@@ -32679,8 +32364,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Golden_Wood_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "rumpled-looking dwarf": {
@@ -32706,8 +32390,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "sad farmer": {
@@ -32733,8 +32416,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "sage": {
@@ -32835,8 +32517,7 @@
      "attack_heavy": "ClawRake",
      "attack_slash": "ClawRake",
      "fidget": "Hiss"
-    },
-    "model": "res://assets/creatures/tripo/Scaly_Tripo.glb"
+    }
    },
    "names": [
     "The scaly beast",
@@ -33124,8 +32805,7 @@
    "model": {
     "archetype": "civilian",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Clerk_Tripo.glb"
+    "by": "hand"
    }
   },
   "sergeant of the dwarven guard": {
@@ -33155,8 +32835,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Iron_Cap_Warden_Tripo.glb"
+    "by": "hand"
    }
   },
   "servant": {
@@ -33200,8 +32879,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "shade": {
@@ -33228,8 +32906,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Inky_Shade_Tripo.glb"
+    "by": "hand"
    }
   },
   "shadow": {
@@ -33285,8 +32962,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Creeping_Shadow_Tripo.glb"
+    "by": "hand"
    }
   },
   "shadowy and lithe orc": {
@@ -33312,8 +32988,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Hooded_Scout_Tripo.glb"
+    "by": "hand"
    }
   },
   "shadowy priest": {
@@ -33409,7 +33084,6 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Shaghosh_Durghash_Tripo.glb",
     "height": 1.7
    }
   },
@@ -33467,8 +33141,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A shepherd"
@@ -33570,8 +33243,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Creeping_Shadow_Tripo.glb"
+    "by": "hand"
    }
   },
   "shirriff": {
@@ -33580,8 +33252,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Watchman_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A Shirriff",
@@ -33809,8 +33480,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "simple servant quietly": {
@@ -33834,8 +33504,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "sinor the elven ranger": {
@@ -34336,7 +34005,6 @@
     "archetype": "fowl",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Gallus_Speckled_Tripo.glb",
     "body_tint": "#e8d8a0",
     "size": 0.35
    }
@@ -34433,7 +34101,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hystrix_Quill_Tripo.glb",
     "size": 0.55
    }
   },
@@ -34481,8 +34148,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "small leech": {
@@ -34536,7 +34202,6 @@
     "archetype": "crawler",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mire_Sucker_Tripo.glb",
     "size": 0.5
    }
   },
@@ -34585,7 +34250,6 @@
     "archetype": "dog",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb",
     "size": 0.6
    }
   },
@@ -34714,7 +34378,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
     "clips": {
      "idle": "Idle",
      "walk": "Walk",
@@ -34756,7 +34419,6 @@
     "archetype": "hobbit",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
     "size": 0.7
    }
   },
@@ -34803,8 +34465,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "snaga orc": {
@@ -34867,7 +34528,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Ardea_Tripo.glb",
     "body_tint": "#ece8e0",
     "height": 0.8
    }
@@ -34899,8 +34559,7 @@
    "model": {
     "archetype": "soldier",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Spearman_Tripo.glb"
+    "by": "hand"
    }
   },
   "solitary hermit": {
@@ -34924,8 +34583,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb"
+    "by": "hand"
    }
   },
   "somber elf moves about here": {
@@ -34951,8 +34609,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "something": {
@@ -35213,8 +34870,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "spirit floats around": {
@@ -35244,8 +34900,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "spirit knight": {
@@ -35282,8 +34937,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "spirit slave": {
@@ -35310,8 +34964,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "spirit-soldier": {
@@ -35339,8 +34992,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Restless_Revenant_Tripo.glb"
+    "by": "hand"
    }
   },
   "squirrel": {
@@ -35439,8 +35091,7 @@
    "model": {
     "archetype": "wolf",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Lupus_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A starved grey wolf"
@@ -35515,7 +35166,6 @@
     "archetype": "cattle",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Kine_Tripo.glb",
     "girth": 0.82
    }
   },
@@ -35624,7 +35274,6 @@
     "archetype": "hobbit",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb",
     "girth": 1.1
    }
   },
@@ -35695,8 +35344,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Dark_Ork_Archer_Tripo.glb"
+    "by": "hand"
    }
   },
   "stoor child": {
@@ -35723,7 +35371,6 @@
     "archetype": "hobbit",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
     "size": 0.7
    }
   },
@@ -35812,8 +35459,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "stout rohir lieutenant": {
@@ -35844,7 +35490,6 @@
     "archetype": "soldier",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mark_Gold_Rider_Tripo.glb",
     "girth": 1.1
    }
   },
@@ -35917,8 +35562,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "striped snake": {
@@ -36037,8 +35681,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Wayfarer_Tripo.glb"
+    "by": "hand"
    }
   },
   "sturdy billy goat": {
@@ -36092,7 +35735,6 @@
     "archetype": "sheep",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Capra_Ibex_Tripo.glb",
     "girth": 1.1,
     "height": 1.15
    }
@@ -36101,8 +35743,7 @@
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Sturdy_Pack_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -36523,16 +36164,14 @@
    "model": {
     "archetype": "dunlending",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb"
+    "by": "hand"
    }
   },
   "swift buck": {
    "model": {
     "archetype": "stag",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cervus_Red_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A swift buck",
@@ -36610,8 +36249,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Cave_Guard_Tripo.glb"
+    "by": "hand"
    }
   },
   "tall and haughty elm": {
@@ -36658,8 +36296,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Eldar_Lord_Tripo.glb"
+    "by": "hand"
    }
   },
   "tall and strong guard": {
@@ -36684,7 +36321,6 @@
     "archetype": "soldier",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Town_Watch_Tripo.glb",
     "girth": 1.06,
     "size": 1.04
    }
@@ -36739,7 +36375,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "body_tint": "#c8c0b0",
     "height": 6.5
    }
@@ -36766,7 +36401,6 @@
     "archetype": "dunlending",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hillfolk_Raider_Tripo.glb",
     "size": 1.05
    }
   },
@@ -36812,7 +36446,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb",
     "girth": 1.05,
     "size": 1.05
    }
@@ -36852,8 +36485,7 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "height": 1.75,
-    "model": "res://assets/creatures/tripo/Ork_Sentry_Tripo.glb"
+    "height": 1.75
    }
   },
   "tall scots pine": {
@@ -36902,8 +36534,7 @@
    "model": {
     "archetype": "stag",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cervus_Red_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A tall stag",
@@ -36957,8 +36588,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Riding_Woman_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A tall woman in riding leathers"
@@ -37134,7 +36764,6 @@
     "archetype": "spider",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hairy_Theraphosa_Tripo.glb",
     "size": 0.6
    }
   },
@@ -37545,8 +37174,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "thief [is here]": {
@@ -37569,8 +37197,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "thief [lurks here]": {
@@ -37593,8 +37220,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "thrakghash of the mordor flame": {
@@ -37758,7 +37384,6 @@
     "archetype": "spider",
     "at": "2026-11-19",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Tiny_Spiderling_Tripo.glb",
     "clips": {
      "idle": "Idle",
      "walk": "Walk",
@@ -37797,8 +37422,7 @@
    "model": {
     "archetype": "brigand",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb"
+    "by": "hand"
    }
   },
   "tom bombadil": {
@@ -37902,16 +37526,14 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "trained horse": {
    "model": {
     "archetype": "horse",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Chestnut_Riding_Steed_Tripo.glb"
+    "by": "hand"
    },
    "mount": true,
    "names": [
@@ -38009,8 +37631,7 @@
    "model": {
     "archetype": "wraith",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Eyed_Shroud_Tripo.glb"
+    "by": "hand"
    }
   },
   "tree-snake": {
@@ -38185,8 +37806,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Border_Walker_Tripo.glb"
+    "by": "hand"
    }
   },
   "trout": {
@@ -38303,8 +37923,7 @@
      "run": "Gallop",
      "sit": "Idle_2_HeadLow",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Wild_Sus_Tripo.glb"
+    }
    },
    "names": [
     "A tusky boar",
@@ -38359,8 +37978,7 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Mossy_Forest_Hulk_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "An ugly forest troll"
@@ -38722,8 +38340,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A very strong orkish leader"
@@ -38769,8 +38386,7 @@
     "archetype": "orc",
     "at": "2026-11-19",
     "by": "hand",
-    "height": 1.7,
-    "model": "res://assets/creatures/tripo/Ork_Warleader_Tripo.glb"
+    "height": 1.7
    }
   },
   "vicious rat": {
@@ -38791,8 +38407,7 @@
      "run": "Gallop",
      "sit": "Idle_2_HeadLow",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Great_Rattus_Tripo.glb"
+    }
    },
    "names": [
     "A vicious rat",
@@ -38979,8 +38594,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "vulture": {
@@ -39055,8 +38669,7 @@
    "model": {
     "archetype": "goblin",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Gate_Gobbler_Tripo.glb"
+    "by": "hand"
    }
   },
   "wary elf": {
@@ -39082,8 +38695,7 @@
    "model": {
     "archetype": "elf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Silvan_Hunter_Tripo.glb"
+    "by": "hand"
    }
   },
   "water moccasin": {
@@ -39178,7 +38790,6 @@
     "archetype": "dragon",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mere_Leviathan_Tripo.glb",
     "height": 0.8
    }
   },
@@ -39226,7 +38837,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "girth": 0.92,
     "size": 0.95
    }
@@ -39254,8 +38864,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "wealthy merchant": {
@@ -39279,8 +38888,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb"
+    "by": "hand"
    }
   },
   "weaponsmith": {
@@ -39414,7 +39022,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mustela_Ermine_Tripo.glb",
     "height": 0.18
    }
   },
@@ -39488,8 +39095,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Red_Kine_Tripo.glb"
+    "by": "hand"
    }
   },
   "whimbrel": {
@@ -39582,8 +39188,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "wight bodyguard": {
@@ -39887,8 +39492,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb"
+    "by": "hand"
    }
   },
   "wild dog": {
@@ -39914,8 +39518,7 @@
    "model": {
     "archetype": "dog",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Feral_Canid_Tripo.glb"
+    "by": "hand"
    }
   },
   "wild mare": {
@@ -39947,8 +39550,7 @@
    "model": {
     "archetype": "cattle",
     "at": "2026-10-27",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Wild_Ox_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A wild ox"
@@ -40131,8 +39733,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "wise old hobbit sage": {
@@ -40214,8 +39815,7 @@
    "model": {
     "archetype": "hobbit",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb"
+    "by": "hand"
    }
   },
   "wise-looking barn-owl": {
@@ -40243,7 +39843,6 @@
     "archetype": "bird",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Horned_Strix_Tripo.glb",
     "body_tint": "#d8ccb8",
     "height": 0.45
    }
@@ -40301,7 +39900,6 @@
     "archetype": "plant",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Black_Alder_Walker_Tripo.glb",
     "body_tint": "#9a948a",
     "height": 5.0
    }
@@ -40329,8 +39927,7 @@
    "model": {
     "archetype": "dwarf",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb"
+    "by": "hand"
    }
   },
   "wolf cub": {
@@ -40398,8 +39995,7 @@
      "run": "Gallop",
      "sit": "Idle",
      "walk": "Walk"
-    },
-    "model": "res://assets/creatures/tripo/Forest_Araneid_Tripo.glb"
+    }
    },
    "names": [
     "A wolf spider"
@@ -40474,7 +40070,6 @@
     "archetype": "smallbeast",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Grey_Brock_Tripo.glb",
     "body_tint": "#6a5848",
     "girth": 1.12,
     "size": 1.15
@@ -40544,8 +40139,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townswoman_Tripo.glb"
+    "by": "hand"
    }
   },
   "woodchuck": {
@@ -40571,8 +40165,7 @@
    "model": {
     "archetype": "smallbeast",
     "at": "2026-10-29",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Rock_Whistler_Tripo.glb"
+    "by": "hand"
    }
   },
   "woodpecker": {
@@ -40681,7 +40274,6 @@
     "archetype": "crawler",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Mire_Sucker_Tripo.glb",
     "body_tint": "#b08070",
     "size": 0.6
    }
@@ -40820,8 +40412,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Wandering_Recluse_Tripo.glb"
+    "by": "hand"
    }
   },
   "young bard": {
@@ -41008,7 +40599,6 @@
     "archetype": "dwarf",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Hooded_Delver_Tripo.glb",
     "size": 0.95
    }
   },
@@ -41016,8 +40606,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Straw_Hat_Yeoman_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A young farm-hand"
@@ -41126,7 +40715,6 @@
     "archetype": "hobbit",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Shire_Smallfolk_Tripo.glb",
     "size": 0.92
    }
   },
@@ -41180,7 +40768,6 @@
     "archetype": "giant",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Crag_Colossus_Tripo.glb",
     "size": 0.8
    }
   },
@@ -41218,7 +40805,6 @@
     "archetype": "man",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Plain_Townsman_Tripo.glb",
     "size": 0.97
    }
   },
@@ -41226,8 +40812,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/meshy/Ranger_Meshy.glb"
+    "by": "hand"
    },
    "names": [
     "A young man in ranger's attire"
@@ -41302,8 +40887,7 @@
    "model": {
     "archetype": "man",
     "at": "2026-10-06",
-    "by": "hand",
-    "model": "res://assets/creatures/meshy/Ranger_Meshy.glb"
+    "by": "hand"
    },
    "names": [
     "a young ranger"
@@ -41470,7 +41054,6 @@
     "archetype": "brigand",
     "at": "2026-10-28",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Cutpurse_Sly_Tripo.glb",
     "size": 0.95
    }
   },
@@ -41553,8 +41136,7 @@
    "model": {
     "archetype": "troll",
     "at": "2026-10-28",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Young_Stonehide_Tripo.glb"
+    "by": "hand"
    },
    "names": [
     "A young troll"
@@ -41600,7 +41182,6 @@
     "archetype": "cattle",
     "at": "2026-10-29",
     "by": "hand",
-    "model": "res://assets/creatures/tripo/Bison_Sire_Tripo.glb",
     "size": 0.6
    }
   },
@@ -41656,8 +41237,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ork_Bodyguard_Tripo.glb"
+    "by": "hand"
    }
   },
   "zaugurz soldier": {
@@ -41686,8 +41266,7 @@
    "model": {
     "archetype": "orc",
     "at": "2026-11-19",
-    "by": "hand",
-    "model": "res://assets/creatures/tripo/Ohurk_Uai_Grunt_Tripo.glb"
+    "by": "hand"
    }
   }
  },

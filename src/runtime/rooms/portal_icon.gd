@@ -325,7 +325,7 @@ func build_entrance(piece: String, record: Dictionary, across: float, deep: floa
 ## footprint). What the model occupies (refresh_extent()) is then the file's own bounds as drawn. False, drawing
 ## nothing, where the file does not load or holds no mesh.
 func place_model(path: String, across: float, deep: float, tallest: float, aside: float, to_front: bool, label: String) -> bool:
-	var scene: PackedScene = ModelTextures.load_scene(path) if ResourceLoader.exists(path) else null
+	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		push_warning("PortalIcon: the model %s of space %s does not load; its icon is drawn instead" % [path, space])
 		return false

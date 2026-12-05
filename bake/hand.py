@@ -20,7 +20,7 @@ from bake.common import f16_at_least, f16_at_most, flow_order, log
 from bake.fine import natural_places, water_of_the_land
 from bake.grid import east_cells, north_cells, rects_touch
 from bake.room_heights import RIVER_TOLERANCE
-from bake.spaces import rect_of
+from bake.rect_points import rect_of
 from bake.story import STORY_LEVEL_TOLERANCE, STORY_TOLERANCE
 
 

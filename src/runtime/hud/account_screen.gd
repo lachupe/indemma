@@ -107,7 +107,7 @@ var profile_of: Callable
 ## false holds it, and play_now() sends it later (the character's profile being made first).
 var before_play: Callable
 ## Whether a character may be put in the game now (MapContext.world_ready(); ADR 0209 item 3: online Play waits until
-## the world is built and its shaders are ready), and how far the start is (0..1) for Play's words meanwhile. Not given
+## the world is built and no shader is being compiled, ADR 0242 item 9), and how far the start is (0..1) for Play's words meanwhile. Not given
 ## (the tests), Play never waits.
 var world_ready: Callable
 var world_progress: Callable
