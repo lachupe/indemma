@@ -1,14 +1,16 @@
 """The transformer driver (option A, ADR 0256; FABLE-per-room-bake.md B.3): one run of one step on the piece store (bake/store.py).
 
 In ONE transaction (D4): the ingest (bake/ingest.py); the calls to make (every call where the step's code key differs from the one it last
-ran with, else the calls its declared reach wakes for the pieces changed since its cursor); the step's compute of those calls only; its
-outputs put read-on-write, the woken calls' old outputs not made again removed; the outputs index and the cursor; then the export, read
-inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
+ran with, or where its declared reach is the whole map; else the calls its reach wakes for the pieces changed since its cursor); the
+step's compute of those calls only; its outputs put read-on-write, the woken calls' old outputs not made again removed; the outputs index
+and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
 
 A transformer T (a module) declares:
-    NAME, INPUTS (piece kinds it wakes on), OUTPUT (its piece kind), code()          its code key (D8: manifest.code_key())
+    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind), code()          its code key (D8: manifest.code_key())
+    REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
+                                         puts per piece, read-on-write: the outputs that really changed are the only ones that move)
     all_calls(got)                       every call on the map now
-    wakes(changed, tx, got)              the calls `changed` [(kind, key)] wake (its declared reach)
+    wakes(changed, tx, got)              (PER_CALL only) the calls `changed` [(kind, key)] wake
     compute(calls, tx, got)              {(kind, key): value} of the outputs of `calls`; all of them, and only theirs
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
     export(tx, got, out)                 the file the bake reads, from the pieces
@@ -21,6 +23,9 @@ import time
 from bake import ingest as ingest_mod
 from bake.store import Store, store_path
 
+PER_CALL = "per call"
+WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+
 
 def run(T, store, map_path, out, readings_dir=None, project=None, say=print):
     """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
@@ -30,9 +35,9 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print):
     with store.tx() as tx:
         got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say)
         state, code = tx.step(T.NAME), T.code()
-        if state["code"] != code:
+        if state["code"] != code or T.REACH == WHOLE_MAP:
             calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
-            why = "every call (code key %s)" % ("new" if state["code"] is None else "changed")
+            why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code key new" if state["code"] is None else "code key changed")
         else:
             calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
             why = "woken"

@@ -23,7 +23,6 @@ import os
 
 from bake import folk
 from bake.common import PROJECT
-from bake.store import canon, digest
 
 BY = "ingest"
 FOUND = "data/overlays/found.json"
@@ -55,34 +54,24 @@ def entries(project=PROJECT):
 
 
 class Ingested:
-    """What one ingest read, for the steps of the same transaction: the two loaders' maps, the keys, the readings, the layer documents
-    and `before` {(kind, key): old value} of the changed `room.pm` pieces (the facts step's old cell and exits)."""
+    """What one ingest read, for the steps of the same transaction: the two loaders' maps, the keys, the readings, the layer documents;
+    `notes` {step: what its compute leaves for its export}."""
 
     def __init__(self, mm_rr, mm_pm, keys, readings, project):
         self.mm_rr, self.mm_pm, self.keys, self.readings, self.project = mm_rr, mm_pm, keys, readings, project
         self.by_key = {k: i for i, k in keys.items()}
-        self.changed, self.before, self.counts = [], {}, {}
-
-
-KEEP_BEFORE = ("room.pm",)
+        self.changed, self.counts, self.notes = [], {}, {}
 
 
 def _sync(tx, kind, values, got, by=BY):
     """Put every value of `kind`, remove the pieces of `kind` not among them; the changed keys go into got.changed."""
     n = 0
     for key, value in values.items():
-        if kind in KEEP_BEFORE:
-            data = canon(value)
-            old = tx._hash(kind, key)
-            if old is not None and old != digest(data):
-                got.before[(kind, key)] = tx.get(kind, key)
         if tx.put(kind, key, value, by):
             got.changed.append((kind, key))
             n += 1
     for key in tx.keys(kind):
         if key not in values:
-            if kind in KEEP_BEFORE:
-                got.before[(kind, key)] = tx.get(kind, key)
             if tx.remove(kind, key, by):
                 got.changed.append((kind, key))
                 n += 1

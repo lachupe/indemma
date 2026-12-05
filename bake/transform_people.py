@@ -16,8 +16,10 @@ import os
 import sys
 
 from bake import folk
+from bake.transform import PER_CALL
 
 NAME = "people"
+REACH = PER_CALL
 INPUTS = ("room.rr", "entry")
 OUTPUT = "people"
 ## the sections whose entries are keyed by the room they speak for

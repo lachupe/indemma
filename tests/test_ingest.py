@@ -142,7 +142,6 @@ class Ingest(unittest.TestCase):
         got, _ = self.ingest()
         self.assertEqual(sorted(got.changed), [("cell", "1,0,0"), ("cell", "2,0,0"), ("room", "mm:3"), ("room.pm", "mm:3"),
                                                ("room.rr", "mm:3")])
-        self.assertEqual(got.before[("room.pm", "mm:3")]["x"], 1, "the old record goes to the facts step")
 
     def test_the_declared_layers_are_what_the_people_step_reads(self):
         self.assertEqual([rel for rel in ingest.LAYERS if rel != ingest.FOUND], list(folk.INPUTS))

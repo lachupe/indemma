@@ -67,6 +67,8 @@ INPUTS = {
                                                            # (PART_SUMS: bake/spaces.py found_read())
     "data/vocab/step_words.json": "read",                  # bake/vocab.py, read when bake/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/vocab.py (bake/common.py WATER_TERRAINS, at import)
+    "data/vocab/directions.json": "read",                  # bake/vocab.py, at import: the compass of most bake modules and the reading facts'
+                                                           # rules (tools/terrain_facts.py; tests/test_transform_rules.py's open() audit)
     "data/vocab/landform_words.json": "read",              # bake/lexicon.py, the one landform lexicon (FEAT.226): land_compile at the bake's
                                                            # start (world_bake.py land_objects()), the sides' hill words
     "data/overlays/readings_ceilings.json": "read",        # land_compile's inputs (land_world.load(): ceilings, places, the readings),

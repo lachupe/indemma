@@ -3883,6 +3883,44 @@
    "state": "open"
   },
   {
+   "id": "reading.facts",
+   "sees": "how the land rises between rooms where a room's reading says so (a hill to the north, a cliff below, a place named far off): the height facts the bake's first solve holds, so the drawn floors follow what MUME's text says",
+   "stage": "3 bake Python (the release's reading facts step, before the people step and the bake's first solve; its one writer the piece store's export, tools/transform_facts.py, ADR 0256: whole map, per-piece compare)",
+   "owner": "tools/terrain_facts.py:reading_facts",
+   "record": "data/world/reading_facts.json facts",
+   "readers": [
+    "bake/readings.py:read_reading_facts",
+    "tools/world_bake.py",
+    "bake/room_heights.py",
+    "tools/room_planes.py",
+    "tools/planes_faces_stage.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\breadings_everywhere\\b|--readings-everywhere",
+     "paths": [
+      "bake/**/*.py",
+      "tools/**/*.py",
+      "bake/*.sh",
+      "tools/*.sh"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.514 (ADR 0256): the old whole-map writer terrain_facts.readings_everywhere() is deleted; the facts transformer's export is the file's one writer (tests/test_transform_rules.py OneWriter)"
+    }
+   ],
+   "guards": [
+    "tests/test_terrain_facts_readings.py",
+    "tests/test_transform_rules.py",
+    "tests/test_landform_facts.py",
+    "tests/test_hand_layers.py"
+   ],
+   "drawn_check": "",
+   "ticket": "FEAT.514 (the writer on the piece store); FEAT.515 (its drawn check: the drawn floors hold the held order facts)",
+   "state": "open"
+  },
+  {
    "id": "window.unseen_draw",
    "sees": "whether the player's game window draws while it is not seen: once it has had the keyboard and lost it, held presents in a row (each 0.5 s or more, 3 s together, 10 s with the pointer inside) stop the drawing and the loop goes on in low-processor mode at the frame cap, so the link, telnet answers and sent lines keep their per-frame rate; drawing again at once on the keyboard, the pointer, a key or a probe (1 s after stopping, doubling to 60 s) whose frames go through; vsync and the window's size untouched; tools, probes and tests never have one (FIX.898)",
    "stage": "game runtime",

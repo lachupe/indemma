@@ -30,11 +30,22 @@ people and the reading facts run per room on a keyed store with exports equal to
 - Slice 1: people (`bake/transform_people.py`) and the reading facts (`tools/transform_facts.py`, in tools/ beside its rules). The old
   whole-map writers (`folk.write_people()`, `terrain_facts.readings_everywhere()`) are deleted; tests/test_transform_rules.py forbids
   another writer of people.json or reading_facts.json.
+- **Reach of each slice-1 step (Fable, after the review of slice 1, 2026-12-05).** People: per room (a room's own pieces wake it, a group
+  entry wakes every room; people read nothing of another room, so the order of runs cannot hurt them). The reading facts: **whole map,
+  per-piece compare**: every run computes every room's facts (about 4 s) and puts them read-on-write, so only the facts that really
+  changed move and later steps still see a per-fact change list. Declared in the transformer (`REACH`), one path in the driver.
 
 ## Why
 A map edit becomes the few pieces it changes, and each step redoes only what those pieces reach: the user's "special procedures for
 the original inputs". SQLite is in Python's standard library, one file, one writer, a step one transaction, and "changed since my
 cursor" one indexed query. Dolt was tried and rejected: three systems where one does (FABLE-STORAGE-ADVICE.md).
+
+Why the facts step is whole map (FABLE-REVIEW-S1.md): F1, a moved room's old neighbourhood was known only to the ingest run that saw
+the change, so when the people step ingested first (bake/release.sh --probe runs it alone) the facts step lost it and two facts stayed
+missing (room 20818 Cliff Brink moved 100 cells: a neighbour's "cliff" named another place). F2, the facts rules read data tables that
+are neither pieces nor in the step's code key (data/vocab/terrain_kinds.json, directions.json, data/world/bake.json's step_max): an
+edit of one woke nothing. A per-room reach for the facts returns only with the step's own old view kept in the store by the step and
+those tables as pieces or in its key; tests/test_transform_rules.py runs every edit in three orders and changes both tables.
 
 ## Consequences
 - The first landing bake writes people.json without `inputs` and reading_facts.json without `map`, `reading_counts`,

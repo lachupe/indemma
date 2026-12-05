@@ -5,9 +5,11 @@ data, about two minutes. Prints PROOF lines; exit 1 on any difference.
 
 - cold: an empty store's exports == the whole-map run of the rules (build_people() / reading_facts() over the whole map, in the
   files' form), byte for byte, both files. (At FEAT.514's commit B it also equalled the old whole-map writers, since deleted.)
-- for each edit (a moved room, a room's area, a renamed place a fact names, a per-room hand entry, a group hand entry):
-  the incremental export (the edit run on a copy of the cold store) == the cold export of the edited inputs == the whole-map run of
-  the edited inputs, both files; and, where the edit must change something, the whole-map run differs from the base.
+- for each edit (a moved room, a room's area, a renamed place a fact names, Cliff Brink moved 100 cells east (Fable's review F1: a
+  neighbour's phrase names another place), a per-room hand entry, a group hand entry): the incremental export (the edit run on a copy
+  of the cold store) == the cold export of the edited inputs == the whole-map run of the edited inputs, both files, in the bake's order
+  (facts, then people) and in the other (people first, as bake/release.sh --probe leaves a store); and, where the edit must change
+  something, the whole-map run differs from the base.
 Edits are made in a scratch folder (bake.paths.scratch_dir()); no repository file is touched.
 """
 from __future__ import annotations
@@ -50,12 +52,16 @@ def whole(map_path, project, out, readings=READINGS):
     transform_facts.write(transform_facts.document(transform_facts.unstamped(facts)), os.path.join(out, FILES[1]))
 
 
-def store_run(store_path, map_path, project, out):
+BAKE_ORDER = ((transform_facts, FILES[1]), (transform_people, FILES[0]))    # bake/recipe.py inputs()
+OTHER_ORDER = BAKE_ORDER[::-1]
+
+
+def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
     os.makedirs(out, exist_ok=True)
     store = Store(store_path)
     try:
         got = {}
-        for T, name in ((transform_people, FILES[0]), (transform_facts, FILES[1])):
+        for T, name in order:
             got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name), READINGS, project, say=QUIET)
     finally:
         store.close()
@@ -138,6 +144,8 @@ def main(argv=None):
                 "<area>the Grey Havens</area>", "<area>the Shire</area>")), PROJECT), FILES[0]),
             ("Cliff Brink renamed Brink", lambda d: (edit_room(base, os.path.join(d, "map.xml"), cliff, lambda b: b.replace(
                 'name="Cliff Brink"', 'name="Brink"')), PROJECT), FILES[1]),
+            ("Cliff Brink moved x+100", lambda d: (edit_room(base, os.path.join(d, "map.xml"), cliff, lambda b: re.sub(
+                r'<coord x="(-?\d+)"', lambda m: '<coord x="%d"' % (int(m.group(1)) + 100), b, count=1)), PROJECT), FILES[1]),
             ("layout_hand culture on a room", lambda d: (base, hand_room(d)), FILES[0]),
             ("instances_hand spaces row", lambda d: (base, hand_group(d)), FILES[0]),
         ]
@@ -149,16 +157,20 @@ def main(argv=None):
             shutil.copyfile(cold_store, os.path.join(d, "inc.sqlite"))
             counts = store_run(os.path.join(d, "inc.sqlite"), map_path, project, os.path.join(d, "inc"))
             dt = time.time() - t
+            shutil.copyfile(cold_store, os.path.join(d, "other.sqlite"))
+            store_run(os.path.join(d, "other.sqlite"), map_path, project, os.path.join(d, "other"), OTHER_ORDER)
             store_run(os.path.join(d, "cold.sqlite"), map_path, project, os.path.join(d, "cold"))
             whole(map_path, project, os.path.join(d, "whole"))
             d1 = same(os.path.join(d, "inc"), os.path.join(d, "cold"))
+            d0 = same(os.path.join(d, "other"), os.path.join(d, "cold"))
             d2 = same(os.path.join(d, "cold"), os.path.join(d, "whole"))
             moved_from_base = same(os.path.join(d, "whole"), os.path.join(scratch, "whole"))
-            ok = not d1 and not d2 and (must_change is None or must_change in moved_from_base)
+            ok = not d1 and not d0 and not d2 and (must_change is None or must_change in moved_from_base)
             bad += not ok
-            print("PROOF %s: incremental == cold %s, cold == whole %s; whole differs from base in %s; %s (%.0fs) -> %s" % (
-                name, "EQUAL" if not d1 else "DIFFER " + ",".join(d1), "EQUAL" if not d2 else "DIFFER " + ",".join(d2),
-                ", ".join(moved_from_base) or "nothing", say_counts(counts), dt, "OK" if ok else "FAIL"))
+            word = lambda diff: "EQUAL" if not diff else "DIFFER " + ",".join(diff)    # noqa: E731
+            print("PROOF %s: incremental == cold %s (facts, people) %s (people, facts), cold == whole %s; whole differs from base in %s; "
+                  "%s (%.0fs) -> %s" % (name, word(d1), word(d0), word(d2), ", ".join(moved_from_base) or "nothing", say_counts(counts), dt,
+                                       "OK" if ok else "FAIL"))
     finally:
         if a.keep:
             print("kept %s" % scratch)

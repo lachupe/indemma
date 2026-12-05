@@ -1,16 +1,21 @@
 """The transformers' rules on the piece store (option A, ADR 0256; FEAT.514): on a made-up map, for each scripted edit the incremental
-export (the edit run on the base store) == the cold export (an empty store) == the whole-map run of the rules, both files; a new code key
-wakes every call and changes nothing; the facts step's declared reach covers what it reads (a room 12 cells away names the moved one).
-And principle 1 (ratchet 0): people.json and reading_facts.json have one writer each, the transformers' exports (ratchet 0).
+export (the edit run on the base store) == the cold export (an empty store) == the whole-map run of the rules, both files, in every order
+of runs (the bake's: facts, then people; people first; people alone, as bake/release.sh --probe runs it, then both: Fable's review F1);
+a move that makes a neighbour's phrase name a second place of the same word; a changed data table the facts rules read (terrain kinds,
+bake.json's step_max) changes the facts with no piece changed (F2), and every data file the facts step opens is a bake input; a new code
+key wakes every call and changes nothing. And principle 1 (ratchet 0): people.json and reading_facts.json have one writer each, the
+transformers' exports.
 
     python3 -m unittest tests.test_transform_rules
 """
 import ast
+import contextlib
 import filecmp
 import glob
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,8 +24,10 @@ from xml.sax.saxutils import escape, quoteattr
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import pieces_proof  # noqa: E402
+import terrain_facts  # noqa: E402
 import transform_facts  # noqa: E402
-from bake import transform, transform_people  # noqa: E402
+from unittest import mock  # noqa: E402
+from bake import landform_facts, manifest, transform, transform_people  # noqa: E402
 from bake.store import Store  # noqa: E402
 
 QUIET = lambda *a, **k: None    # noqa: E731
@@ -37,6 +44,7 @@ BASE = {
     7: ["107", "A Cliff Edge", "Bree", "MOUNTAINS", (0, -5, 0), {}],
     8: ["108", "Lonely Hut", "the Shire", "INDOORS", (30, 30, 0), {}],
     9: ["", "A Pasture", "Bree", "FIELD", (2, 1, 0), {"south": [5]}],
+    11: ["111", "The Stone Ridge", "Bree", "HILLS", (11, 1, 0), {}],     # the second place of the word: 101's phrase names 106 first
 }
 READINGS = {
     "mume:101": {"rises": [["north", "+", "stated", "the hill rises to the north"], ["east", "=", "stated", "flat to the east"]],
@@ -45,7 +53,7 @@ READINGS = {
     "mume:103": {"verdicts": {"elevation": ["peak", "stated", "the top of the hill"]}},
     "mume:104": {"rises": [["*", "=", "stated", "the meadow is flat all around"], ["east", "+", "stated", "the land rises east"]]},
     "mume:105": {"rises": [["west", "+", "stated", "the meadow climbs west"]]},
-    "mm:9": {"verdicts": {"elevation": ["low", "implied", "a hollow"]}},
+    "mm:9": {"verdicts": {"elevation": ["pit", "implied", "a pit"]}},     # a pit's ring: bake.json's step_max
 }
 LAYERS = {
     "data/overlays/regions.json": {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
@@ -89,11 +97,20 @@ def write_inputs(folder, rooms, readings, layers):
     return map_path, rdir, project
 
 
-def run(store_path, inputs, out, people=transform_people, facts=transform_facts):
+BAKE_ORDER = ("facts", "people")             # bake/recipe.py inputs()
+ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))   # the last: release.sh --probe's people alone, then a bake
+
+
+def run(store_path, inputs, out, people=transform_people, facts=transform_facts, order=BAKE_ORDER):
+    """The steps in `order` on one store; each writes its file into `out`. Returns {step: the counts of its last run}."""
+    steps = {people.NAME: (people, FILES[0]), facts.NAME: (facts, FILES[1])}
     store = Store(store_path)
     try:
-        return {T.NAME: transform.run(T, store, inputs[0], os.path.join(out, name), inputs[1], inputs[2], say=QUIET)
-                for T, name in ((people, FILES[0]), (facts, FILES[1]))}
+        counts = {}
+        for name in order:
+            T, file = steps[name]
+            counts[T.NAME] = transform.run(T, store, inputs[0], os.path.join(out, file), inputs[1], inputs[2], say=QUIET)
+        return counts
     finally:
         store.close()
 
@@ -119,7 +136,9 @@ class Rules(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
-    def check(self, name, rooms_fn=None, readings_fn=None, layers_fn=None, changes=()):
+    def check(self, name, rooms_fn=None, readings_fn=None, layers_fn=None, changes=(), data=()):
+        """The edit in every order of ORDERS (each from a copy of the base store) == cold == whole-map; `data`: patches of the rules'
+        data tables held over the runs. Returns the bake order's counts."""
         rooms = {k: [v[0], v[1], v[2], v[3], v[4], {d: list(t) for d, t in v[5].items()}] for k, v in BASE.items()}
         readings, layers = deep(READINGS), deep(LAYERS)
         for fn, what in ((rooms_fn, rooms), (readings_fn, readings), (layers_fn, layers)):
@@ -127,11 +146,19 @@ class Rules(unittest.TestCase):
                 fn(what)
         d = os.path.join(self.tmp.name, name)
         inputs = write_inputs(d, rooms, readings, layers)
-        shutil.copyfile(self.store, os.path.join(d, "inc.sqlite"))
-        counts = run(os.path.join(d, "inc.sqlite"), inputs, os.path.join(d, "inc"))
-        run(os.path.join(d, "cold.sqlite"), inputs, os.path.join(d, "cold"))
-        pieces_proof.whole(inputs[0], inputs[2], os.path.join(d, "whole"), inputs[1])
-        self.assertEqual(differ(os.path.join(d, "inc"), os.path.join(d, "cold")), [], name + ": incremental == cold")
+        with contextlib.ExitStack() as stack:
+            for patch in data:
+                stack.enter_context(patch)
+            counts = None
+            for n, order in enumerate(ORDERS):
+                shutil.copyfile(self.store, os.path.join(d, "inc%d.sqlite" % n))
+                got = run(os.path.join(d, "inc%d.sqlite" % n), inputs, os.path.join(d, "inc%d" % n), order=order)
+                counts = counts or got
+            run(os.path.join(d, "cold.sqlite"), inputs, os.path.join(d, "cold"))
+            pieces_proof.whole(inputs[0], inputs[2], os.path.join(d, "whole"), inputs[1])
+        for n, order in enumerate(ORDERS):
+            self.assertEqual(differ(os.path.join(d, "inc%d" % n), os.path.join(d, "cold")), [],
+                             "%s: incremental (%s) == cold" % (name, ", then ".join(order)))
         self.assertEqual(differ(os.path.join(d, "cold"), os.path.join(d, "whole")), [], name + ": cold == whole-map")
         moved = differ(os.path.join(d, "whole"), os.path.join(self.tmp.name, "base-whole"))
         for f in changes:
@@ -159,6 +186,50 @@ class Rules(unittest.TestCase):
         def move(r):
             r[6][4] = (14, 0, 0)
         self.check("moved-far", move, changes=(FILES[1],))
+
+    def test_a_move_makes_a_neighbours_phrase_name_a_second_place(self):
+        """F1's form: 101's "the stone ridge" names 106; 106 moves out of reach, the phrase names 111. Neither room of the new fact
+        is the moved room."""
+        def move(r):
+            r[6][4] = (40, 0, 0)
+        self.check("second-place", move, changes=(FILES[1],))
+        with open(os.path.join(self.tmp.name, "second-place", "cold", FILES[1])) as handle:
+            ids = {f["id"] for f in json.load(handle)["facts"]}
+        self.assertIn("rl:mume:101>mume:111", ids)
+        self.assertNotIn("rl:mume:101>mume:106", ids)
+
+    def test_a_changed_terrain_kind_changes_the_facts(self):
+        """data/vocab/terrain_kinds.json's enclosed terrains (terrain_facts.ENCLOSED), no piece changed (F2)."""
+        self.check("terrain-kinds", data=(mock.patch.object(terrain_facts, "ENCLOSED", terrain_facts.ENCLOSED | {"FIELD", "HILLS"}),),
+                   changes=(FILES[1],))
+
+    def test_a_changed_step_max_changes_the_facts(self):
+        """data/world/bake.json's heights.step_max (bake.grid.STEP_MAX, as landform_facts took it at import), no piece changed (F2)."""
+        v = 3.0
+        self.check("step-max", data=(
+            mock.patch.object(landform_facts, "STEP_MAX", v),
+            mock.patch.dict(landform_facts.CLIFF_HEIGHT, {"low": v}),
+            mock.patch.dict(landform_facts.ELEVATION_RING, {"pit": (v, "low")}),
+            mock.patch.dict(landform_facts.LANDFORM_RING, dict({k: (v, "low") for k in ("ravine", "gorge", "chasm", "canyon")},
+                                                               summit=(-v, "high")))), changes=(FILES[1],))
+
+    def test_every_data_file_the_facts_step_opens_is_a_bake_input(self):
+        """The facts step computes the whole map every run, so a data table it reads is covered when the bake reruns it: the bake's
+        stale check (bake/manifest.py INPUTS) must name every file under data/ it opens (an open() audit of one run)."""
+        d = os.path.join(self.tmp.name, "audit")
+        os.makedirs(d)
+        script = ("import os, sys\nopened = []\n"
+                  "sys.addaudithook(lambda ev, a: opened.append(a[0]) if ev == 'open' and isinstance(a[0], str) else None)\n"
+                  "sys.path[:0] = [%r, %r]\nimport transform_facts\nfrom bake import transform\nfrom bake.store import Store\n"
+                  "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
+                  "print('\\n'.join(sorted(set(os.path.abspath(p) for p in opened))))\n") % (
+            ROOT, os.path.join(ROOT, "tools"), os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),
+            self.base[1], self.base[2])
+        out = subprocess.run([sys.executable, "-c", script], cwd=d, capture_output=True, text=True, check=True).stdout.split()
+        data = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out if p.startswith(os.path.join(ROOT, "data") + os.sep)]
+        self.assertTrue(data, "the audit saw the step open its data tables")
+        dirs = tuple(k for k in manifest.INPUTS if k.endswith("/"))
+        self.assertEqual([rel for rel in data if rel not in manifest.INPUTS and not rel.startswith(dirs)], [])
 
     def test_rename_the_place_a_quote_names(self):
         def rename(r):
@@ -215,8 +286,9 @@ class Rules(unittest.TestCase):
         moved = []
         for T in (transform_people, transform_facts):
             o = Other()
-            for name in ("NAME", "INPUTS", "OUTPUT", "all_calls", "wakes", "compute", "makers", "export"):
-                setattr(o, name, getattr(T, name))
+            for name in ("NAME", "INPUTS", "REACH", "OUTPUT", "all_calls", "wakes", "compute", "makers", "export"):
+                if hasattr(T, name):
+                    setattr(o, name, getattr(T, name))
             o.code = lambda: "another code key"
             moved.append(o)
         counts = run(os.path.join(d, "s.sqlite"), self.base, os.path.join(d, "out"), *moved)

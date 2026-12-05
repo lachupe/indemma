@@ -75,6 +75,29 @@ tests/test_transform_rules.py), `python3 tools/pieces_proof.py` (output below). 
 - Python suite at C: 508 modules, 19 failed, every one also red before this branch's files (assets and baked files missing in this
   worktree: wallkits/meshy .glb, heights.json, height_fine.bin, cave_shell.bin; place readings' bundle_hash; props layer stale;
   world_bake_found's found sha; data/world_overlay.json's fp: keys, fixed on origin/fix/found-per-entry since).
+- Fable decides, overnight (review of slice 1, `<storage>/bake-model/FABLE-REVIEW-S1.md`, verdict LAND AFTER FIXES; its "Recommended
+  fix"): the reading facts step's reach is **whole map, per-piece compare**. Every run computes every room's facts (about 4 s) and puts
+  them read-on-write, so later steps still see only the facts that really changed. Reason: F1, a moved room's old cell lived only in the
+  memory of the ingest run that saw the change (`got.before`), so a people run first (bake/release.sh --probe) swallowed it and the facts
+  step lost two facts (room 20818 Cliff Brink x 364 -> 464: a neighbour's "cliff" names Base of a Cliff); F2, the facts rules read
+  data/vocab/terrain_kinds.json, directions.json and data/world/bake.json (step_max), neither pieces nor in the step's key. Deleted:
+  `Reach`, the facts `wakes()`, `got.before`, `KEEP_BEFORE` and the mask. A transformer declares `REACH` (per call / whole map); the
+  driver has one path for "every call". The people step stays per room. Recorded in ADR 0256. The per-room facts reach comes back
+  only with the step's own old view in the store and those tables as pieces or in its key.
+- Worker, with the fix: data/vocab/directions.json was no bake input at all (manifest INPUTS); added (stage `read`). A test audits the
+  facts step's open() calls and holds every data/ file it opens to manifest INPUTS. The step prints the readings' counts and the
+  contradictions again (as the old writer did). Rule tests: every edit in three orders (facts, people; people, facts; people alone, then
+  both), a move that makes a neighbour's phrase name a second place, a changed terrain kind and a changed step_max (no piece changed)
+  change the facts; on the old code the last three and the people-first order were red, now green.
+- Worker: docs/contracts/facts.json gains the `reading.facts` row (owner tools/terrain_facts.py:reading_facts, record
+  data/world/reading_facts.json, writer the transformer's export); no drawn_check in this slice (it needs a bake and Godot): FEAT.515
+  (the drawn floors hold the held order facts). Unchecked rows 27 = the ceiling.
+- Proof after the review fixes (tools/pieces_proof.py, real map; each edit in the bake's order and people first), every line EQUAL:
+  cold == whole-map rules; moved 11998 1N (facts 0 changed); A Dusty Trail's area (people 1 changed); Cliff Brink renamed (facts 5
+  changed); **Cliff Brink moved x+100 (facts 4 changed, EQUAL in both orders: F1's repro)**; layout_hand culture (people 1); instances_hand
+  site (people 5 changed). Facts: every run 30,035 calls, 68,433 computed. Log: `<storage>/bake-model/s1-logs/proof-F.log`.
+- Python suite after the fixes: 17 failed, all also red at commit C (missing assets/baked files in this worktree, place readings, props
+  layer); none new. Log: `<storage>/bake-model/s1-logs/pyF`.
 
 ## Handoff / resume
 
@@ -84,6 +107,7 @@ Implemented: commits A, B, C (owner block: `place.people` and the reading facts 
 `bake/transform_people.py` and `tools/transform_facts.py`; `folk.write_people()`, `bake.folk write`, `terrain_facts.readings_everywhere()`
 and `--readings-everywhere` deleted; tests/test_transform_rules.py OneWriter forbids another, ratchet 0)
 Validation: proofs at B and C all EQUAL; Python suite as above. No quick_gate (the parent session runs it).
-Next action: merge origin/fix/found-per-entry (advanced since), quick_gate once, handover_check, PLEASE LAND. A NEEDS BAKE line is
+Review fixes (FABLE-REVIEW-S1.md F1/F2) done: facts whole map, per-piece compare; proof all EQUAL in both orders.
+Next action: quick_gate once, handover_check, PLEASE LAND. A NEEDS BAKE line is
 expected (manifest CODE changed). The landing bake is the last proof: its people.json == `python3 -m bake.transform_people` on main's inputs.
 Blockers / unverified: the first release bake on the store (Godot steps unchanged, not run here).
