@@ -1075,22 +1075,45 @@ def selftest():
 EVERYWHERE = '*'
 
 
-def readings_everywhere(mm, keys, readings, rev):
-    """The readings' height facts of the whole map, for the bake's first map-wide solve (TODO Y.1 option A,
-    world_bake.py --readings): reading_facts() once with every room of the map as the mask and the area `*`. The
-    context facts and the long-range tier are written held, as in an area (release_long() is not called); the
-    bake reads the unheld rises and exit orders. Returns the file's data (write()'s form)."""
-    facts, info = reading_facts(set(keys.values()), mm, keys, readings, rev, EVERYWHERE)
+READING_FACTS_BY = 'tools/terrain_facts.py reading_facts(), every room the mask, area "*"'
+READING_FACTS_WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
+                      'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
+                      'heights.readings.mode is not "off". Generated, never edited by hand.')
+
+
+def everywhere_counts(facts):
+    """reading_facts.json's `counts`: facts by kind, basis and held."""
     counts = collections.Counter()
     for f in facts:
         counts['%s %s%s' % (f['kind'], f.get('basis', ''), ' held' if f.get('held') else '')] += 1
-    return {'schema': SCHEMA, 'generated_by': 'tools/terrain_facts.py --readings-everywhere', 'map': {'sha1': rev},
-            'area': EVERYWHERE,
-            'what': 'The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
-                    'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
-                    'heights.readings.mode is not "off". Generated, never edited by hand.',
-            'counts': dict(sorted(counts.items())), 'reading_counts': dict(sorted(info['counts'].items())),
-            'contradictions': len(info['contradictions']), 'facts': facts}
+    return dict(sorted(counts.items()))
+
+
+def unstamped(facts):
+    """The facts without `rev` (a result carries no input stamp: the user, 2026-12-05, "We should never reference the map hash")."""
+    return [{k: v for k, v in f.items() if k != 'rev'} for f in facts]
+
+
+def readings_everywhere(mm, keys, readings):
+    """The readings' height facts of the whole map, for the bake's first map-wide solve (TODO Y.1 option A,
+    world_bake.py --readings): reading_facts() once with every room of the map as the mask and the area `*`. The
+    context facts and the long-range tier are written held, as in an area (release_long() is not called); the
+    bake reads the unheld rises and exit orders. Returns (the file's data, info): no map stamp, no `rev`."""
+    facts, info = reading_facts(set(keys.values()), mm, keys, readings, '', EVERYWHERE)
+    facts = unstamped(facts)
+    return {'schema': SCHEMA, 'generated_by': READING_FACTS_BY, 'area': EVERYWHERE,
+            'what': READING_FACTS_WHAT, 'counts': everywhere_counts(facts), 'facts': facts}, info
+
+
+def write_reading_facts(data, path):
+    """reading_facts.json: the header, then one fact to a line, every object's keys sorted (a fact read back from the piece
+    store has lost its key order; terrain_facts.json keeps write())."""
+    head = {k: v for k, v in data.items() if k != 'facts'}
+    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
+    lines += [json.dumps(f, sort_keys=True) + (',' if n + 1 < len(data['facts']) else '') for n, f in enumerate(data['facts'])]
+    lines.append(']}')
+    with open(path, 'w', encoding='utf-8') as handle:
+        handle.write('\n'.join(lines) + '\n')
 
 
 def readings_everywhere_main(a):
@@ -1098,14 +1121,16 @@ def readings_everywhere_main(a):
         print('missing map %s' % a.map, file=sys.stderr)
         return 2
     mm = pm.load_mmapper(a.map)
-    rev = pm.file_hash(a.map, 'sha1')
     keys = pm.overlay_keys(mm)
-    data = readings_everywhere(mm, keys, load_readings(mm, a.readings), rev)
+    data, info = readings_everywhere(mm, keys, load_readings(mm, a.readings))
     out = a.out or os.path.join(ROOT, 'data/world/reading_facts.json')
     if not a.dry:
-        write(data, out)
+        write_reading_facts(data, out)
     for line, n in data['counts'].items():
         print('%-28s %d' % (line, n))
+    for line, n in sorted(info['counts'].items()):
+        print('reading: %-40s %d' % (line, n))
+    print('%d contradictions (queue)' % len(info['contradictions']))
     print('%d facts%s' % (len(data['facts']), '' if a.dry else ' -> ' + out))
     return 0
 

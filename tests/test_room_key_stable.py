@@ -160,7 +160,6 @@ KNOWN_MAP_HASH_CODE = {
     "bake/knowledge.py",
     "bake/masonry.py",
     "bake/pandora_match.py",
-    "bake/readings.py",
     "bake/room_reading.py",
     "bake/sky.py",
     "src/runtime/features/edit/mapedit_request.gd",

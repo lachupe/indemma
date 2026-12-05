@@ -365,10 +365,10 @@ def bake(argv, made):
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
-    stage reads "no people"), and shipped as OUT/people.json, which the land's fronts read."""
+    stage reads "no people"; whether it is current is bake/stale.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
     from bake import folk
     os.makedirs(args.out, exist_ok=True)
-    people = folk.load_record(args.people, args.map)
+    people = folk.load_record(args.people)
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
         shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))

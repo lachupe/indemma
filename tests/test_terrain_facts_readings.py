@@ -251,7 +251,7 @@ class Everywhere(unittest.TestCase):
     def setUp(self):
         mm, keys, readings = made_up()
         readings[4]["features"].append(["view", "north", "a hilltop", "stated", "you stand below the hilltop"])
-        self.data = tf.readings_everywhere(mm, keys, readings, "rev")
+        self.data, _info = tf.readings_everywhere(mm, keys, readings)
 
     def test_no_context_or_long_fact_unheld(self):
         facts = self.data["facts"]
@@ -273,13 +273,11 @@ class Everywhere(unittest.TestCase):
     def test_the_same_as_the_area_of_every_room(self):
         mm, keys, readings = made_up()
         facts, _ = tf.reading_facts(set(keys.values()), mm, keys, readings, "rev", "*")
-        self.assertEqual(facts, tf.readings_everywhere(mm, keys, readings, "rev")["facts"])
+        self.assertEqual(tf.unstamped(facts), tf.readings_everywhere(mm, keys, readings)[0]["facts"])
 
-    def test_the_cli_writes_only_its_file(self):
-        import inspect
-        source = inspect.getsource(tf.readings_everywhere_main)
-        self.assertIn("reading_facts.json", source)
-        self.assertNotIn("terrain_facts.json", source)
+    def test_no_input_stamp_on_the_file_or_a_fact(self):
+        self.assertNotIn("map", self.data)
+        self.assertFalse([f["id"] for f in self.data["facts"] if "rev" in f])
 
 
 if __name__ == "__main__":

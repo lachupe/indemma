@@ -10,7 +10,7 @@ import sys
 
 from bake import solver
 from bake.grid import CLIMB_MAX
-from bake.common import TOOLS as HERE, WATERY, sha1_of
+from bake.common import TOOLS as HERE, WATERY
 from bake.knowledge import SOURCE_RANK, sign_of
 from bake.relief_land import exit_verdict
 
@@ -52,12 +52,9 @@ def readings_settings(heights, overrides=None):
 def read_reading_facts(map_path, path, hand_path=None):
     """The one reader of the reading facts (tools/terrain_facts.py --readings-everywhere, the bake's --readings FILE) and the hand's facts
     (terrain_facts_hand.json, through bake.hand_layers: a broken one stops the bake): (data, hand, veto, id_of), id_of the map's
-    overlay keys to room ids. A file of another map stops the bake (load_reading_facts() and room_planes.story_orders() alike)."""
+    overlay keys to room ids. The file carries no map stamp: a fact naming a room not on the map is skipped and counted."""
     with open(path, encoding="utf-8") as handle:
         data = json.load(handle)
-    if data.get("map", {}).get("sha1") != sha1_of(map_path):
-        sys.exit("%s was made from another map than %s: run tools/terrain_facts.py --readings-everywhere again" % (
-            path, os.path.basename(map_path)))
     from bake import hand_layers
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
@@ -85,7 +82,7 @@ def exit_orders(map_path, path, hand_path=None):
 def load_reading_facts(rooms, map_path, path, hand_path, settings):
     """The readings' facts of the whole map (tools/terrain_facts.py --readings-everywhere) as the first solve takes
     them: the unheld rises and exit orders, rooms as ids, sorted by id; the hand's `veto` (terrain_facts_hand.json)
-    applies to them too. Returns {"settings", "facts", "veto", "report"}. A file of another map stops the bake."""
+    applies to them too. Returns {"settings", "facts", "veto", "report"}."""
     data, _hand, veto, id_all = read_reading_facts(map_path, path, hand_path)
     id_of = {key: i for key, i in id_all.items() if i in rooms}
     facts, skipped = [], collections.Counter()
