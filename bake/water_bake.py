@@ -54,6 +54,7 @@ from bake.grid import east_cells, north_cells, shift, side_touch
 from bake import water_model  # noqa: E402
 from bake.water_grid import N4, N8, _box, _depth_in, _dilate  # noqa: E402,F401
 from bake.water_joins import FALL_NAMES, real_fall, water_links  # noqa: F401
+from bake.water_pieces import WindowInputs, decode_window, encode_window, reach_record, window_key  # noqa: E402
 from bake.water_model import CASCADE_LEAST, FALL_CURTAIN, FALL_LEAST, is_fall, step_kind  # noqa: F401
 
 FINE = S.FINE
@@ -417,6 +418,78 @@ def number_reaches(keys):
     return {k: n + 1 for n, k in enumerate(sorted(set(keys), key=key_order))}
 
 
+def _steps_slack(drop, walk):
+    """How near a line's drop lies to one rapid (cascade) more or less: the distance to the next multiple of its step (RAPID_STEP, or
+    WALK_STEP along a walk)."""
+    q = WALK_STEP if walk else RAPID_STEP
+    x = drop / q
+    return abs(x - round(x)) * q if abs(x - round(x)) > 1e-9 else 0.0
+
+
+def _bank_room(m, banks, level):
+    """The room of water whose bank set `level` (its least bank)."""
+    return min((i for i in m if i in banks), key=lambda i: (banks[i], int(i)))
+
+
+def reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea, held):
+    """Every yes/no rule that decided a roomed reach, as its slack (the distance of the deciding value from the rule's threshold), in place:
+    r["slack"] {rule: least slack} and r["cause"] (the room that sets its level). A small slack is a near tie: one grid step there flips
+    the outcome (FEAT.517 water; FABLE-WATER.md: about one flip in 10 000 floor steps, so no hysteresis, only the record).
+    same_level: SAME_LEVEL against the spread of the reach's river rooms, and against the spread two river reaches side by side would have
+    joined; lake_spread: LAKE_SPREAD against a lake's spread (not named); held: HELD_SHORT against the floors of the hand's rooms in it;
+    bank: BANK_UNDER under the bank and BANK_DROP_MOST; sea: the sea's level against the reach's lowest floor."""
+    fall_set = {frozenset(tf) for tf in falls}
+    lowest = []
+    for r in reaches:
+        m = r["rooms"]
+        f = [floor[i] for i in m]
+        lo = min(f)
+        lowest.append(lo)
+        sl = {}
+        if r["kind"] in ("lake", "shallow_lake"):
+            named = any(LAKE_NAMES.search(rooms[i].get("name", "")) for i in m) or any(i in hand for i in m)
+            if len(m) > 1 and not named:
+                sl["lake_spread"] = LAKE_SPREAD - (max(f) - lo)
+        else:
+            sl["same_level"] = SAME_LEVEL - (max(f) - lo)
+        hs = [floor[i] - lo for i in m if i in held]
+        if hs:
+            sl["held"] = min(abs(HELD_SHORT - v) for v in hs)
+        b = min((banks[i] for i in m if i in banks), default=None)
+        if b is not None:
+            f16_lo = float(f16(lo))
+            sl["bank"] = min(abs(f16_lo - (b - BANK_UNDER)), abs(f16_lo - (b - BANK_UNDER) - BANK_DROP_MOST))
+        if sea is not None:
+            sl["sea"] = abs(lo - float(sea[1]))
+        r["slack"] = sl
+        low_room = min(m, key=lambda i: (floor[i], int(i)))
+        if r["level"] == float(f16(lo)):
+            r["cause"] = "floor of %s" % low_room
+        else:
+            r["cause"] = "the sea" if r.get("sea") else ("its bank %s" % _bank_room(m, banks, r["level"]) if b is not None and abs(
+                r["level"] - float(f16_down(b - BANK_UNDER))) < 1e-6 else "a fall or a reach upstream (lowest floor %s)" % low_room)
+    for a, b in links:
+        ka, kb = reach_of.get(a), reach_of.get(b)
+        if ka is None or kb is None or ka == kb or frozenset((a, b)) in fall_set:
+            continue
+        ra, rb = reaches[ka], reaches[kb]
+        if ra["kind"] in ("lake", "shallow_lake") or rb["kind"] in ("lake", "shallow_lake"):
+            continue
+        f = [floor[i] for i in ra["rooms"] + rb["rooms"]]
+        v = abs((max(f) - min(f)) - SAME_LEVEL)
+        for r in (ra, rb):
+            r["slack"]["same_level"] = min(r["slack"].get("same_level", math.inf), v)
+    if sea is not None:
+        # only the reaches the sea's rule could reach (joined to a reach of the sea) keep a sea slack
+        near = {k for k, r in enumerate(reaches) if r.get("sea")}
+        for a, b in links:
+            if a in reach_of and b in reach_of and (reach_of[a] in near or reach_of[b] in near):
+                near |= {reach_of[a], reach_of[b]}
+        for k, r in enumerate(reaches):
+            if k not in near:
+                r["slack"].pop("sea", None)
+
+
 def room_reaches(rooms, floor, links, hand, falls, banks=None, sea=None, drops=None, held=None):
     """The reaches of the rooms of water by their floors (one rule for the bake's floors, water_levels(), and the water stage, plan()): every
     lake body (lake_bodies()) one reach at its lowest floor; a river's rooms side by side whose floors all lie within SAME_LEVEL one reach at
@@ -558,8 +631,10 @@ def plan(C, h, say):
         hand.update(m for m in lk.get("rooms", []) if m in rooms)
     falls, drops = fall_pairs(getattr(C, "falls", None) or [], rooms)
     sea = (set(getattr(C, "sea_rooms", None) or ()), float(getattr(C, "sea_level", OS.SEA_LEVEL)))
-    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, bank_floors(rooms, land_beside(C.rooms, rooms)), sea if sea[0] else None,
-                                     drops, set(getattr(C, "water_held", None) or ()))
+    banks = bank_floors(rooms, land_beside(C.rooms, rooms))
+    held = set(getattr(C, "water_held", None) or ())
+    reaches, reach_of = room_reaches(rooms, floor, links, hand, falls, banks, sea if sea[0] else None, drops, held)
+    reach_slacks(reaches, reach_of, rooms, floor, links, hand, falls, banks, sea if sea[0] else None, held)
     bodies = []
     for k, r in enumerate(reaches):
         if r["kind"] not in ("lake", "shallow_lake"):
@@ -664,7 +739,8 @@ def plan(C, h, say):
                     k = lo_k
                 else:
                     reaches.append({"level": float(f16(level)), "rooms": [], "kind": reaches[hi_k]["kind"] if reaches[hi_k]["kind"] != "lake" else reaches[lo_k]["kind"],
-                                    "course": None, "flow": way.copy(), "key": rapid_key(a, b, m)})
+                                    "course": None, "flow": way.copy(), "key": rapid_key(a, b, m), "slack": {"steps": _steps_slack(hi_l - lo_l, follows)},
+                                    "cause": "%s-%s" % (a, b)})
                     k = len(reaches) - 1
                 k_of[from_hi >= at] = k
             for k in (hi_k, lo_k):
@@ -1177,7 +1253,15 @@ def water_reaches(C, h, say=print):
             for ty, tx in sorted(occupied)}
     # (protected_window() reads no array of this stage: every window's ahead, over the workers)
     protected = dict(zip(wins.values(), S.ctx.pmap_shared(_protected_of, wins.values(), S.ctx.machine_workers(), {"rooms": rooms, "docks": docks})))
-    for (ty, tx), win in wins.items():
+    kept = getattr(C, "kept_water", None)       # FEAT.517: {window key: piece bytes} (water_pieces()); None: every window solved, no pieces
+    C.solved_water = {} if kept is not None else None
+    inputs_of = WindowInputs(C, P, reaches, levels, bed_most, rooms, marsh_shares, pid, pi, pj, sd_line, core_line, reach, rect_rooms, other_rects,
+                             rimmed_rects, columns, MARGIN, marsh.BLEND, S.pt_of) if kept is not None else None
+    read_back = 0
+
+    def solve_window(ty, tx, win, steps_here):
+        """One window (WIN points and MARGIN round it) on h as the windows before left it: its core's land, label (handle + 1) and open
+        apron, or None (no water in it)."""
         y0, y1, x0, x1 = win
         H, W = y1 - y0, x1 - x0
         land = h[y0:y1, x0:x1].astype(np.float32).copy()
@@ -1252,7 +1336,7 @@ def water_reaches(C, h, say=print):
                 if shallow:
                     waded |= mid
         if not (sdw < 0).any():
-            continue
+            return None
         levw = np.where(kw >= 0, levels[np.maximum(kw, 0)], np.nan).astype(np.float32)
         # the shore never runs on a cell's line: the two rows (columns) of points either side of a line stand LINE_PUSH further out of the
         # water's shape, so its edge crosses there, never lies along it (a river's straight row of rooms: the shape's edge a constant way off
@@ -1314,7 +1398,7 @@ def water_reaches(C, h, say=print):
         steps_at["kept_off_drops"] = wet.copy()
         if marsh_ids:
             stats["marsh_guard"] += marsh.guard(wet, kw, levw, Iw, Jw, marsh_ids, marsh_rects, marsh_dry, prot | cor, rooms, reach_of, levels,
-                                                steps_at, marsh_steps, (ty * WIN, (ty + 1) * WIN, tx * WIN, (tx + 1) * WIN))
+                                                steps_at, steps_here, (ty * WIN, (ty + 1) * WIN, tx * WIN, (tx + 1) * WIN))
         # M1 (TERRAIN-METHOD 5.6): the label closed, so that no dry point stands inside a body: a free dry strip as wide as the census
         # sees (CLOSE_WIDTH), with the same shape's water on both sides of it along a row, a column or a diagonal, is that water (its bed carved
         # below); never a plate, a corridor, a walk or a corridor's bank
@@ -1408,14 +1492,45 @@ def water_reaches(C, h, say=print):
         a0, a1 = ty * WIN - y0, min((ty + 1) * WIN, rows) - y0
         b0, b1 = tx * WIN - x0, min((tx + 1) * WIN, columns) - x0
         stats["corridor_points_under_water"] += int((cor & (lab > 0))[a0:a1, b0:b1].sum())
-        h[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = land[a0:a1, b0:b1]
-        final[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = lab[a0:a1, b0:b1]
-        P["open_apron"][y0 + a0:y0 + a1, x0 + b0:x0 + b1] |= open_apron[a0:a1, b0:b1]
         if DEBUG is not None:
             DEBUG.setdefault("prot", np.zeros((rows, columns), np.uint8))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = (prot + 2 * cor)[a0:a1, b0:b1]
             DEBUG.setdefault("sd", np.full((rows, columns), np.inf, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = sdw[a0:a1, b0:b1]
             DEBUG.setdefault("walk", np.full((rows, columns), np.nan, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = walk[a0:a1, b0:b1]
             DEBUG.setdefault("levw", np.full((rows, columns), np.nan, np.float32))[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = levw[a0:a1, b0:b1]
+        return land[a0:a1, b0:b1].copy(), lab[a0:a1, b0:b1].copy(), open_apron[a0:a1, b0:b1].copy()
+
+    for (ty, tx), win in wins.items():
+        digest = inputs_of.digest(ty, tx, win, h, protected[win]) if kept is not None else None
+        if digest is not None:
+            got = decode_window(kept.get(window_key(ty, tx)), digest, win)
+            if got is not None:
+                out, st, ms = got[0], got[1], got[2]
+                if out is not None:
+                    out = (out[0], inputs_of.handles(out[1], out[3]), out[2])
+                protected.pop(win)
+                read_back += 1
+        if digest is None or got is None:
+            before = collections.Counter(stats)
+            ms = collections.defaultdict(collections.Counter)
+            out = solve_window(ty, tx, win, ms)
+            st = {k: v - before.get(k, 0) for k, v in stats.items() if v != before.get(k, 0)}
+            if digest is not None:
+                C.solved_water[window_key(ty, tx)] = encode_window(digest, win, out, st, ms, [r["key"] for r in reaches])
+        else:
+            for k_, v_ in st.items():
+                stats[k_] += v_
+        for rid_, c_ in ms.items():
+            marsh_steps[rid_].update(c_)
+        if out is not None:
+            land_c, lab_c, apron_c = out
+            a0, a1 = ty * WIN, min((ty + 1) * WIN, rows)
+            b0, b1 = tx * WIN, min((tx + 1) * WIN, columns)
+            h[a0:a1, b0:b1] = land_c
+            final[a0:a1, b0:b1] = lab_c
+            P["open_apron"][a0:a1, b0:b1] |= apron_c
+    if kept is not None:
+        say("  water: %d of %d windows solved, %d read back as pieces" % (len(wins) - read_back, len(wins), read_back))
+    records = {r["key"]: reach_record(r) for r in reaches}
     final, reaches, reach_of, levels, mapping = merge_levels(final, reaches, reach_of, levels)
     P["seed_reach"] = mapping[seeds["reach"] + 1] - 1
     sills = find_steps(final, levels)
@@ -1445,7 +1560,7 @@ def water_reaches(C, h, say=print):
     say("  water: %d reaches, %d points, %d carved, %d levee points, %d bank points of other rooms under the water, %d steps (%s), checks %s" % (
         len(reaches), int((final > 0).sum()), stats["carved"], stats["levee"], stats["bank_sunk"], len(doc["steps"]),
         dict(collections.Counter(s["kind"] for s in doc["steps"])), json.dumps(doc["checks"])))
-    return {"runs": runs, "document": doc, "label": final}
+    return {"runs": runs, "document": doc, "label": final, "records": records, "windows": [window_key(ty, tx) for ty, tx in wins]}
 
 
 def _bands(rows, step=512):

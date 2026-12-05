@@ -101,3 +101,63 @@ class NoHashSeed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowPieces(unittest.TestCase):
+    """bake/water_pieces.py: a window whose inputs hash the same is read back; incremental == cold by bytes; the change log names the
+    reaches whose records changed."""
+
+    def run_with(self, store, rooms_edit=None):
+        from bake import surface_bake as sb
+        from bake import water_pieces as wp
+        orig = wb.water_reaches
+        seen = {}
+
+        def wrapped(C, h, say=print):
+            d = wp.water_pieces(C, store)
+            out = orig(C, h, say)
+            seen["solved"] = len(C.solved_water)
+            seen["windows"] = len(out["windows"])
+            seen["lines"] = wp.put_water_pieces(C, d, out["records"], out["windows"], lambda m: None)
+            return out
+        wb.water_reaches = wrapped
+        try:
+            inputs = made_up()
+            if rooms_edit:
+                rooms_edit(inputs)
+            res = sb.build(inputs, "quick", 1, lambda m: None)
+        finally:
+            wb.water_reaches = orig
+        return res, seen
+
+    def digest(self, res):
+        d = hashlib.sha256()
+        d.update(res["fine"].tobytes())
+        d.update(res["water"]["runs"].tobytes())
+        return d.hexdigest()
+
+    def test_read_back_and_incremental_equals_cold(self):
+        import tempfile
+        from bake.store import Store
+
+        def lower(inputs):           # the river's last room lowered: its reach's level moves
+            for s in inputs["specs"]:
+                if str(s["id"]) == "17":
+                    s["f"] -= 0.5
+            if "17" in inputs.get("info", {}):
+                inputs["info"]["17"] = dict(inputs["info"]["17"], floor=inputs["info"]["17"]["floor"] - 0.5)
+        with tempfile.TemporaryDirectory() as tmp:
+            a = Store(os.path.join(tmp, "a.sqlite"))
+            cold, s1 = self.run_with(a)
+            self.assertEqual(s1["solved"], s1["windows"], "a new store: every window solved")
+            again, s2 = self.run_with(a)
+            self.assertEqual(s2["solved"], 0, "the same inputs: every window read back")
+            self.assertEqual(self.digest(again), self.digest(cold))
+            self.assertEqual(s2["lines"], [])
+            inc, s3 = self.run_with(a, lower)
+            b = Store(os.path.join(tmp, "b.sqlite"))
+            cold2, _ = self.run_with(b, lower)
+            self.assertEqual(self.digest(inc), self.digest(cold2), "incremental == cold after an edit")
+            self.assertTrue(any("r17" in ln or "r16" in ln for ln in s3["lines"]), s3["lines"])
+            a.close()
+            b.close()
