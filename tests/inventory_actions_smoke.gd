@@ -114,6 +114,7 @@ func run() -> void:
 	check_shop()
 	check_more_actions()
 	await check_loot()
+	await check_nothing_worn()
 	app.queue_free()
 	await settle(2)
 	print("inventory_actions_smoke: %d checks, %s" % [checks_run, "FAILED" if failed else "all passed"])
@@ -505,6 +506,54 @@ func check_loot() -> void:
 	check_get_all()
 	check_ground_in_fight()
 	state(0)
+
+## FIX.921: with nothing worn (MUME's "You are using: Nothing.", an empty Char.Equipment) the window works as with
+## anything worn: opened where MMapper confirms commands, its refresh asks the equipment, then the inventory, and ends;
+## the carried things are listed, a drag onto the doll and the menu work. Where MMapper does not confirm, the same drag
+## goes at once.
+func check_nothing_worn() -> void:
+	var window: Variant = inventory.window
+	inventory.close()
+	inventory.forget()
+	inventory.set_process(true)
+	state(7)
+	inventory.open()
+	var asked: Array[String] = []
+	for lap: int in range(6):
+		await settle(2)
+		if not inventory.operations.active:
+			break
+		var command: String = inventory.operations.command
+		asked.append(command)
+		var id: String = "naked%d" % lap
+		feed("MMapper.Char.Command", {"id": id, "command": command, "status": "pending"})
+		if command == "equipment":
+			feed("MMapper.Char.Equipment", {"owner": "you", "items": []})
+		elif command == "inventory":
+			feed("MMapper.Char.Inventory", {"owner": "you", "peek": false, "items": [thing("a pair of leather boots"),
+				thing("a long sword"), thing("a loaf of bread")]})
+		feed("MMapper.Char.Command", {"id": id, "status": "observed"})
+	check(not inventory.operations.active and inventory._recovery_commands.is_empty() and asked.size() >= 2
+		and asked[0] == "equipment" and asked[1] == "inventory", "nothing worn: the refresh on opening ends: %s" % [asked])
+	check(inventory.model.equipment_known and inventory.model.equipment.is_empty() and window.equipment_note.text.is_empty()
+		and inventory.model.inventory.size() == 3 and window.cell_for("inventory", 2) != null,
+		"nothing worn: equipment known and empty, the three carried things listed")
+	var mark: int = link.sent.size()
+	window.transfer(drag_of("inventory", 0), window.doll.cell("feet").target())
+	await settle()
+	check(since(mark) == ["wear boots feet"], "nothing worn: a drag onto Feet wears the boots: %s" % [since(mark)])
+	inventory.operations.cancel()
+	open_menu("inventory", 1)
+	check(menu_has("Wield") or menu_has("Wear"), "nothing worn: a carried thing has its menu")
+	window.context_menu.hide()
+	inventory.close()
+	state(0)
+	wear([])
+	inventory.open()
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 1), window.doll.hand("right").target())
+	check(since(mark) == ["wield sword"], "nothing worn, unconfirmed: a drag onto the right Hand wields: %s" % [since(mark)])
+	inventory.close()
 
 ## The commands sent since the last call.
 func fresh() -> Array[String]:

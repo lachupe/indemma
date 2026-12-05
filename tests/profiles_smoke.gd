@@ -880,7 +880,7 @@ func unobserved() -> bool:
 ## How many times the Info tab has said the game and the profile disagree.
 func count_doubts() -> int:
 	var found: int = 0
-	for line: String in app.console._others.get("info", PackedStringArray()):
+	for line: String in app.console.lines_of("info"):
 		if "Not acted on yet" in line:
 			found += 1
 	return found
