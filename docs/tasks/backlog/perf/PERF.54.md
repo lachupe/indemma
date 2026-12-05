@@ -35,8 +35,9 @@ scripts_compile smokes; quick gate.
 - Measured 2026-12-05 on the test machine, main c04bc1109, headless probe (<storage>/fix821/NOTES.md):
   start's worst frame 7372 / 5167 / 4942 ms before (room.build 4419 / 3335 / 3205 ms, memory +1126 MB in the frame);
   after 2313 ms (room.build 699 ms, memory +400 MB).
-- Left in the first build: SidePieces.of() 656 ms (it reads the catalogue's layout, which on the loader's thread is not
-  yet the new one: move it once it takes the layout it is given), body_room 351 ms, 877 ms unnamed ("other").
+- SidePieces.of() (side_pieces.bin, 656 ms in the first build) read in the same stage: it now takes the layout its EdgeWays
+  is laid on (EdgeWays.layout_of(); place_of/off_land/framed_here take a layout). Start's worst frame 2270 ms, room.build 476 ms.
+- Left in the start frame: body_room ~370 ms, ~900 ms unnamed ("other").
 - Discovery mode reads the table early too: the baked table does not depend on it (EdgeWays keeps it across a stamp
   change; only the records worked out from it are cleared).
 

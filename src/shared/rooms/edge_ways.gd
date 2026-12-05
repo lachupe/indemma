@@ -199,6 +199,10 @@ func catalogue_of() -> MapCatalogue:
 func overlay_of() -> MapOverlay:
 	return _overlay.get_ref() as MapOverlay
 
+## The layout the records are laid on (null once freed): on the loader's thread not yet the catalogue's (PERF.54).
+func layout_of() -> MapLayout:
+	return _layout.get_ref() as MapLayout
+
 ## Whether the records are read through `on_overlay` (and are `on_catalogue`'s, where given).
 func reads(on_overlay: MapOverlay, on_catalogue: MapCatalogue = null) -> bool:
 	return _overlay.get_ref() == on_overlay and (on_catalogue == null or _catalogue.get_ref() == on_catalogue)
