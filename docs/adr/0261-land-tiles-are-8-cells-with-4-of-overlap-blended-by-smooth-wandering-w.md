@@ -36,6 +36,9 @@ tile size (Fable's measurements, the knowledge base's bake-model study FABLE-TIL
   cuts by the room id, a corridor by its exit pair, a lip line by "ridge/room" (bake/constraint_pieces.py), each stamped with the hash of
   what its builder reads within a stated reach (a recorded-read test fails a read outside it). A plate's tie-break between two rooms is
   the room id, not its place in the specs list (a removal renumbered every later plate and re-solved nearly every tile).
+- The land under the rooms' old blocks is filled hole by hole from the land round each hole (surface_bake.fill_coarse()); the user,
+  2026-12-05, on the choice between that, a fill from the bare heightmap and a local-radius fill: "Fill under a room is the correct thing
+  to take". A removal inside a large hole refills that hole (measured: about 40 cells); that is accepted.
 - The land blocks are blended block by block from the tiles over them; a block whose tiles' inputs hashes are unchanged is read back.
 - The long land stays a step of its own (the base land, the mountains' field, the explicit ridges and courses with their own ids), not a
   wider tile. Making it per change (mountain blocks) is the next brief.
@@ -49,7 +52,7 @@ blocks make "no change" exact ("same holding given threshold and deviations marg
 - Every tile piece's bytes change once (VERSION surface-6); the land between the rooms moves by up to a few tenths of a unit in a few
   places (pictures for the user's look before landing). Plates and corridors do not move.
 - About three times as many tiles; each smaller. Seconds and the proof: PC-TILES in the bake-model study.
-- Open: mountain blocks; the context steps before the objects (the coarse fill under the covers first) per change.
+- Open: mountain blocks; the other context steps before the objects per change.
 
 ## Alternatives considered
 Tiles of 4 cells (9 times their core in overlap, measured worse); a brick layout (keeps the straight row lines, gains nothing measured);
