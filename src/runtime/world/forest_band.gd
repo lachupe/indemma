@@ -4,8 +4,6 @@ extends RefCounted
 
 const SALT: String = "filler-v1"
 const REACH_MOST: int = 5
-const VOTERS: Array[String] = ["FIELD", "HILLS", "MOUNTAINS", "CITY"]
-const DEFAULT_SEEDS: Array[String] = ["FOREST", "BRUSH"]
 const DEFAULT_KEEP: Array = [1.0, 0.9, 0.7, 0.4, 0.2]
 const WANDER: float = 0.7
 const CLOSE_TREES: int = 14
@@ -33,34 +31,18 @@ static func for_map(catalogue: MapCatalogue, overlay: MapOverlay) -> ForestBand:
 	var band := ForestBand.new()
 	band.specs = specs_of(overlay)
 	var layout: MapLayout = catalogue.layout
-	for id: String in catalogue.rooms:
-		var at: Vector3i = seat_of(catalogue, id)
-		var cell := Vector2i(at.x, at.y)
-		var terrain: String = str(catalogue.field(id, "terrain", ""))
-		var region: String = overlay.region_of(catalogue, id)
-		var spec: Dictionary = band.specs.get(region, {})
-		if not spec.is_empty() and terrain in (spec.get("seeds", DEFAULT_SEEDS) as Array) \
-				and not MapPresentation.is_indoor(catalogue, overlay, id, layout):
-			if not band.seeds.has(cell):
-				band.seeds[cell] = [region, at.z, []]
-			(band.seeds[cell][2] as Array).append(id)
-			continue
-		if terrain == "HILLS" and not spec.is_empty():
-			for dy: int in range(-1, 2):
-				for dx: int in range(-1, 2):
-					band.hills[cell + Vector2i(dx, dy)] = true
-		if terrain in VOTERS and (terrain != "CITY" or not MapPresentation.is_indoor(catalogue, overlay, id, layout)):
-			band.voters[cell] = true
-	for cell: Vector2i in band.seeds:
-		band.voters.erase(cell)
+	var held: Dictionary = layout.forest
+	var seeds: Dictionary = held.get("seeds", {})
+	for cell: Variant in seeds:
+		band.seeds[cell as Vector2i] = seeds[cell]
+	for cell: Variant in held.get("voters", []):
+		band.voters[cell as Vector2i] = true
+	for cell: Variant in held.get("hills", []):
+		band.hills[cell as Vector2i] = true
 	band.open = open_on(layout)
 	if layout.has_land():
 		band.height = func(cell: Vector2i) -> float: return layout.ground.at_cell(Vector3i(cell.x, cell.y, 0))
 	return band
-
-static func seat_of(catalogue: MapCatalogue, id: String) -> Vector3i:
-	var layout: MapLayout = catalogue.layout
-	return layout.cell_of(id) if layout.frame_of(id) == MapLayout.WORLD else catalogue.coordinate(id)
 
 static func specs_of(overlay: MapOverlay) -> Dictionary:
 	var found: Dictionary = {}
