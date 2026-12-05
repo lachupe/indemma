@@ -1194,14 +1194,7 @@ func write_layout(map_path: String) -> String:
 	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
-	laid.catalogue.layout.grounds = (laid.catalogue.layout.ground as GroundChoice).records(laid.overlay)
-	laid.catalogue.layout.space_grounds = (laid.catalogue.layout.ground as GroundChoice).space_records(laid.overlay)
-	laid.catalogue.layout.storeys = Storeys.records(laid.catalogue, laid.overlay, laid.catalogue.layout)
-	laid.catalogue.layout.buildings = MapBuildings.records(laid.catalogue, laid.overlay)
-	laid.catalogue.layout.space_facts = SpaceFacts.records(laid.catalogue, laid.overlay, laid.catalogue.layout)
-	laid.catalogue.layout.forest = ForestSeeds.records(laid.catalogue, laid.overlay)
-	WaterFlow.field(laid.catalogue)
-	laid.catalogue.layout.sea_levels = SeaLevel.records(laid.catalogue, laid.overlay)
+	LayoutFacts.fill(laid.catalogue, laid.overlay)
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
 	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
 		return "Could not write " + BakedLayout.path_in(land_dir)
