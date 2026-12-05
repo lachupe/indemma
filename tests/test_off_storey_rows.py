@@ -12,7 +12,7 @@ from bake import spaces
 
 class OffStoreyRows(unittest.TestCase):
     realised = {"10": (5.5, 5.5, 1, 1, 1), "11": (5.5, 5.5, 1, 1, 1), "12": (7.5, 5.5, 1, 1, 0), "13": (9.5, 5.5, 1, 1, 1)}
-    levels = {"10": {"space": "s", "offset": 0, "lift": 0}, "11": {"space": "s", "offset": 4.6, "lift": 4.6}, "12": {"space": "s", "offset": 0, "lift": 0}}
+    levels = {"10": {"space": "s", "lift": 0}, "11": {"space": "s", "lift": 4.6}, "12": {"space": "s", "lift": 0}}
 
     def rows(self, held=()):
         return ml.off_storey_rows(self.realised, self.levels, lambda east, north: 8.0, held)

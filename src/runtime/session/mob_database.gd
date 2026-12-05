@@ -67,6 +67,8 @@ const NOTE_EACH: int = 5
 const DEFAULT_PATH: String = "res://data/mobs/mobs.json"
 ## This install's own parts of the creatures (FEAT.417, ADR 0175): the only file this client writes; never mobs.json.
 const LOCAL_PATH: String = "user://play/mobs.json"
+## Which model was made for which mob (data/mobs/made_for.json, FEAT.507): asked first by assignment().
+var made_for: MadeFor = MadeFor.load_default()
 const SCHEMA: int = 2
 ## The sources this client writes. Everything else in the file belongs to the importer.
 const OWN_SOURCES: PackedStringArray = ["seen", "examined"]
@@ -624,11 +626,18 @@ static func merge_into(target: Array, values: Variant) -> void:
 
 ## The model a hand chose for this creature: {"archetype", "model"}, or empty when none did; by its name, else by the
 ## room line it was seen with (`desc`, Room.Chars), for a creature filed only under its line ("line:...").
+##
+## A mob bound to the model made for it (MadeFor, data/mobs/made_for.json) is drawn with that model whatever the hand's
+## entry says: the hand's look (archetype, height, tint, clips) stays, its model does not (FEAT.507).
 func assignment(key: String, desc: String = "") -> Dictionary:
-	var model: Variant = (mobs.get(primary(key), {}) as Dictionary).get("model")
-	if not model is Dictionary and not desc.is_empty():
-		model = (mobs.get(str(_lines.get(line_key(desc), "")), {}) as Dictionary).get("model")
-	return model if model is Dictionary else {}
+	var own: String = primary(key)
+	var by_line: String = str(_lines.get(line_key(desc), "")) if not desc.is_empty() else ""
+	var model: Variant = (mobs.get(own, {}) as Dictionary).get("model")
+	if not model is Dictionary and not by_line.is_empty():
+		model = (mobs.get(by_line, {}) as Dictionary).get("model")
+	var choice: Dictionary = model if model is Dictionary else {}
+	var bound: String = made_for.model_of_mob([own, by_line])
+	return made_for.bind(choice, bound, own if made_for.by_mob.has(own) else by_line)
 
 ## Every creature whose name, tags or keywords contain `text`: those met first, the most widely
 ## met first, then those known only from what players have written, so that a body can be chosen

@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"made": "2026-12-04",
+	"made": "2026-12-05",
 	"tool": "tools/world_bake.py",
 	"recipe": "data/world/bake.json",
 	"map": {
@@ -81,8 +81,8 @@
 		"units": "world units above the sea",
 		"min": -14.891,
 		"max": 312.75,
-		"sha256": "43eb3735eefc5c20d3f0b2fdc74d1b9dddaaecab40f285f80f6fdd7d91e4b9a3",
-		"bytes": 52447103
+		"sha256": "8c8fe50174def4c51adf0da3a444267c1cbb0c701a62c421ebddfd22e26a8822",
+		"bytes": 52448230
 	},
 	"doors": {
 		"what": "the portals' doors (bake/doors.py doors_of()): each threshold lies at its room's floor (doors.hold()), which world_bake.py --verify reads back (doors.faults())",
@@ -1523,7 +1523,7 @@
 				"space": "space:beorns-farmstead",
 				"room": "115027",
 				"side": "east",
-				"icon": "house",
+				"icon": "village",
 				"x": 497.5,
 				"y": -63.0,
 				"cx": 497.0,
@@ -2844,7 +2844,7 @@
 				"space": "space:elven-village-2",
 				"room": "1597",
 				"side": "north",
-				"icon": "house",
+				"icon": "village",
 				"x": 102.0,
 				"y": -84.5,
 				"cx": 102.0,
@@ -3178,7 +3178,7 @@
 				"space": "space:farmyard",
 				"room": "104576",
 				"side": "east",
-				"icon": "house",
+				"icon": "village",
 				"x": 497.5,
 				"y": -79.0,
 				"cx": 497.0,
@@ -3694,7 +3694,7 @@
 				"space": "space:hidden-village",
 				"room": "12112",
 				"side": "south",
-				"icon": "house",
+				"icon": "village",
 				"x": 281.0,
 				"y": -166.5,
 				"cx": 281.0,
@@ -4543,7 +4543,7 @@
 				"space": "space:jasper-s-tavern",
 				"room": "11969",
 				"side": "east",
-				"icon": "house",
+				"icon": "village",
 				"x": 237.5,
 				"y": -160.0,
 				"cx": 237.0,
@@ -7396,8 +7396,8 @@
 		],
 		"held": {
 			"doors": 508,
-			"held": 438,
-			"points_moved": 6460,
+			"held": 439,
+			"points_moved": 6507,
 			"most": 43.87
 		}
 	},
@@ -7452,7 +7452,7 @@
 				607,
 				-14
 			],
-			"seconds": 9.4,
+			"seconds": 9.3,
 			"classes": {
 				"file": "paint_classes.bin",
 				"width": 1160,
@@ -7470,8 +7470,8 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated: R the plate (the room's floor share), G the walked path's distance from its centre line over its half width / 4 (0.25 its edge, 1 four half widths and more), B the path's kind and wear (a trail 0..0.5, a road 0.65, cobbles 0.9), A wet ground",
-				"sha256": "a83688ec2fce1eb21ffc2b442b016ef1bd2003f672e69862d681644be146e674",
-				"bytes": 2740382
+				"sha256": "5d240f022486d8079a0d11beb94716bb7eb077755d08bf10389657c91cde32f1",
+				"bytes": 2740086
 			},
 			"ways": {
 				"file": "paint_ways.bin",
@@ -7479,47 +7479,47 @@
 				"height": 1952,
 				"per_cell": 8,
 				"format": "RGBA8 a fine point, deflated, the same points as paint.bin: RG the offset from the point to the nearest walked route's centre line in units (east, south; 128 + 16 a unit), B that route's half width (32 a unit), A 255 where a route is that near (0: none)",
-				"sha256": "376c26504cc141bb99d837eab0befef580f52b356a0b92b6c4355dd318707538",
-				"bytes": 4270779
+				"sha256": "1a61f6f67bcd8895554cb5358afa56a39197642aa46cb3d4b2bd7adaccbc2895",
+				"bytes": 4270968
 			},
 			"stats": {
 				"plate_affinity": 0.221,
-				"plate_edges": 356835,
+				"plate_edges": 356851,
 				"path_affinity": 0.679,
-				"path_edges": 420651
+				"path_edges": 420675
 			}
 		},
 		"water": {
 			"file": "water.json",
 			"runs": "water.bin",
 			"format": "deflated int32 little-endian runs [row, first column, length, reach id] of height_fine's points",
-			"reaches": 3171,
-			"runs_count": 13760,
-			"steps": 1098
+			"reaches": 3173,
+			"runs_count": 13763,
+			"steps": 1100
 		},
 		"document": "surface.json",
 		"corridors": "corridors.bin",
 		"timing": {
-			"cuts: side cuts": 1.0,
+			"cuts: side cuts": 0.8,
 			"cuts: cut_cover": 0.2,
-			"cuts: cut_joins": 0.1,
-			"cuts: lip_cuts": 1.5,
+			"cuts: cut_joins": 0.5,
+			"cuts: lip_cuts": 1.3,
 			"tile_index": 0.1,
-			"read_back": 5.6,
-			"blades": 0.1,
-			"notch": 0.1,
-			"outputs": 1.7,
-			"paint": 3.5,
-			"total": 10.9,
+			"read_back": 2.9,
+			"blades": 0.0,
+			"notch": 0.0,
+			"outputs": 0.9,
+			"paint": 1.3,
+			"total": 5.2,
 			"tiles": 283,
 			"tiles_cached": 0,
-			"tile_seconds_sum": 269.9,
-			"cg_iterations_mean": 511.4,
+			"tile_seconds_sum": 226.3,
+			"cg_iterations_mean": 511.7,
 			"cg_residual_max": 3.6499315664695734e-06
 		},
 		"plates": 21051,
-		"corridor_count": 32097,
-		"steep_walks": 595,
+		"corridor_count": 32098,
+		"steep_walks": 600,
 		"cuts_made": {
 			"side": 2123,
 			"portal": 33,
@@ -7529,7 +7529,7 @@
 		"water_sheet": {
 			"file": "water_sheet.bin",
 			"runs_count": 35206,
-			"points": 146262,
+			"points": 146259,
 			"falls": 128,
 			"codec": "deflate",
 			"readers": [
@@ -8268,8 +8268,8 @@
 			"raised_pairs_left_to_the_client": 1201,
 			"water_let_below_its_banks": 1708,
 			"water_lowered_by": {
-				"median": 1.28,
-				"p90": 4.33,
+				"median": 1.27,
+				"p90": 4.37,
 				"capped": 40
 			}
 		},
@@ -8277,7 +8277,7 @@
 			"median": 0.66,
 			"p90": 2.4,
 			"p99": 6.8,
-			"over_limit": 1370
+			"over_limit": 1374
 		},
 		"rivers": {
 			"what": "The rooms the water runs through (the channel): the rooms of MMapper's FLOW exits, and the water without the flag that joins one run of them to the next (a gap) or carries a run on along a single line of water rooms (below its end, above its head). In the solve they are made level wherever they rose downstream, a fall too steep to walk is shared out along the river, and the rooms round them are raised or let down with them; then they are let down under their banks, and cut down last so that no room of the channel stands over a room upstream of it.",
@@ -9381,18 +9381,18 @@
 				}
 			],
 			"reaches_made_level": 72,
-			"rooms_made_level": 613,
+			"rooms_made_level": 614,
 			"moved_by_the_profile": {
-				"over_0.05": 632,
-				"over_1": 180,
-				"over_2": 100,
-				"max": 63.38
+				"over_0.05": 633,
+				"over_1": 181,
+				"over_2": 101,
+				"max": 63.31
 			},
 			"land_moved_with_it": {
-				"over_0.05": 3919,
-				"over_1": 715,
-				"over_2": 534,
-				"max": 45.93
+				"over_0.05": 3921,
+				"over_1": 710,
+				"over_2": 533,
+				"max": 45.84
 			},
 			"stretches_moved_by_more_than_2": [
 				{
@@ -9407,14 +9407,14 @@
 						-55
 					],
 					"raised_by": 0.0,
-					"let_down_by": 63.38,
+					"let_down_by": 63.31,
 					"solve": [
 						74.65,
 						134.1
 					],
 					"now": [
-						59.66,
-						94.76
+						59.74,
+						94.98
 					]
 				},
 				{
@@ -9428,15 +9428,15 @@
 						-54,
 						-51
 					],
-					"raised_by": 46.96,
+					"raised_by": 47.07,
 					"let_down_by": 0.0,
 					"solve": [
-						47.8,
-						88.81
+						47.91,
+						91.42
 					],
 					"now": [
-						94.76,
-						94.76
+						94.98,
+						94.98
 					]
 				},
 				{
@@ -9484,7 +9484,7 @@
 					]
 				},
 				{
-					"rooms": 25,
+					"rooms": 26,
 					"name": "Tributary of the Bruinen",
 					"x": [
 						398,
@@ -9494,20 +9494,20 @@
 						-62,
 						-53
 					],
-					"raised_by": 15.11,
+					"raised_by": 15.19,
 					"let_down_by": 0.0,
 					"solve": [
-						22.3,
+						22.33,
 						47.21
 					],
 					"now": [
-						27.14,
-						54.86
+						24.83,
+						54.94
 					]
 				},
 				{
 					"rooms": 4,
-					"name": "Rough Whitewater Rapids",
+					"name": "Tributary of the Bruinen",
 					"x": [
 						425,
 						428
@@ -9517,14 +9517,14 @@
 						-54
 					],
 					"raised_by": 0.0,
-					"let_down_by": 13.41,
+					"let_down_by": 13.58,
 					"solve": [
-						98.8,
-						108.17
+						98.95,
+						108.56
 					],
 					"now": [
-						94.76,
-						94.76
+						94.98,
+						94.98
 					]
 				},
 				{
@@ -9550,25 +9550,25 @@
 					]
 				},
 				{
-					"rooms": 5,
+					"rooms": 4,
 					"name": "Twisting Silverlode",
 					"x": [
 						397,
-						400
+						399
 					],
 					"y": [
 						-160,
 						-159
 					],
-					"raised_by": 4.99,
+					"raised_by": 4.88,
 					"let_down_by": 0.0,
 					"solve": [
-						25.93,
-						35.38
+						25.89,
+						35.23
 					],
 					"now": [
-						28.02,
-						37.62
+						30.26,
+						37.46
 					]
 				},
 				{
@@ -9583,14 +9583,14 @@
 						-157
 					],
 					"raised_by": 0.0,
-					"let_down_by": 4.88,
+					"let_down_by": 4.76,
 					"solve": [
-						45.51,
-						55.09
+						45.28,
+						54.88
 					],
 					"now": [
-						42.42,
-						52.02
+						42.26,
+						51.86
 					]
 				},
 				{
@@ -9617,7 +9617,7 @@
 				}
 			],
 			"steepest_fall_left_over_its_limit_in_the_solve": 0.0,
-			"falls_over_their_limit": 25,
+			"falls_over_their_limit": 27,
 			"left_over_a_bank_more_than_water_drop_below": [
 				{
 					"room": "258",
@@ -9893,9 +9893,9 @@
 				}
 			],
 			"cut_down_last": {
-				"rooms": 538,
-				"median": 1.04,
-				"p90": 2.66,
+				"rooms": 537,
+				"median": 1.06,
+				"p90": 2.61,
 				"max": 7.6
 			},
 			"in_a_ring_of_flow_exits": [],
@@ -9907,7 +9907,7 @@
 				"cells_let_down": {
 					"cells": 83,
 					"over_0.3": 39,
-					"over_1": 28,
+					"over_1": 29,
 					"median": 0.289,
 					"max": 13.391
 				},
@@ -10014,7 +10014,7 @@
 							"River Anduin",
 							"Sloping Riverbank"
 						],
-						"by": 0.782,
+						"by": 0.783,
 						"cells": [
 							[
 								464,
@@ -10052,7 +10052,7 @@
 							"Glanduin Delta",
 							"Marsh"
 						],
-						"by": 0.125,
+						"by": 0.126,
 						"cells": [
 							[
 								255,
@@ -10086,7 +10086,7 @@
 				],
 				"rising_on_the_derived_land": {
 					"count": 9,
-					"most": 1.552,
+					"most": 1.602,
 					"note": "height.bin is the mean of the points of a cell, bands included; the water runs on the floors (heights.json), which do not rise",
 					"exits": [
 						{
@@ -10096,7 +10096,7 @@
 								"The Nan Duin",
 								"Beneath the Wooden Bridge"
 							],
-							"by": 1.552,
+							"by": 1.602,
 							"cells": [
 								[
 									54,
@@ -10319,31 +10319,31 @@
 			},
 			"orders": {
 				"taken": 8082,
-				"made_edges": 1585,
+				"made_edges": 1586,
 				"after_the_solve": {
 					"broken": 136,
 					"short": 479,
 					"kept": 7467
 				},
 				"after_the_rivers": {
-					"broken": 138,
-					"short": 506,
+					"broken": 139,
+					"short": 505,
 					"kept": 7438
 				},
 				"after_the_lifts_and_the_clamps": {
 					"broken": 1190,
-					"short": 559,
-					"kept": 6333
+					"short": 563,
+					"kept": 6329
 				},
 				"after_the_water": {
 					"broken": 1213,
-					"short": 576,
-					"kept": 6293
+					"short": 580,
+					"kept": 6289
 				},
 				"at_the_end": {
-					"broken": 1186,
-					"short": 574,
-					"kept": 6322
+					"broken": 1185,
+					"short": 578,
+					"kept": 6319
 				}
 			},
 			"rounds": [
@@ -10351,33 +10351,33 @@
 					"sweeps": 96,
 					"edges": 0,
 					"unsettled": 0,
-					"orders_short_or_broken_outside": 1447
+					"orders_short_or_broken_outside": 1448
 				},
 				{
 					"sweeps": 119,
-					"edges": 1447,
+					"edges": 1448,
 					"unsettled": 0,
 					"orders_short_or_broken_outside": 124
 				},
 				{
 					"sweeps": 103,
-					"edges": 1571,
+					"edges": 1572,
 					"unsettled": 0,
 					"orders_short_or_broken_outside": 14
 				},
 				{
 					"sweeps": 73,
-					"edges": 1585,
+					"edges": 1586,
 					"unsettled": 0,
 					"orders_short_or_broken_outside": 0
 				}
 			],
 			"moved": {
-				"rooms": 15213,
+				"rooms": 15208,
 				"median": 0.41,
 				"p90": 1.831,
 				"max": 6.9,
-				"at_the_cap": 123,
+				"at_the_cap": 124,
 				"landform_rooms": 5506
 			},
 			"held_rooms": 1034
@@ -10386,17 +10386,17 @@
 		"table": {
 			"what": "md5 of the lines '<room id> <height>' of every room the solve stood on the land, by id; outside: the same without the rooms of the surface areas solved from the knowledge layer",
 			"rooms": 20379,
-			"md5": "20e18d93cc4d10f19e4075a93cd61dd6",
+			"md5": "8b1f488ad8f3a989e7c65fe49be50b08",
 			"outside": {
 				"rooms": 18736,
-				"md5": "54db3c7c32964c71c79407700d1960a5"
+				"md5": "96c52766c458d57c416302a4fd11de17"
 			}
 		},
 		"groups": 236,
 		"hills": {
 			"bodies": 1351,
 			"rooms": 4213,
-			"lifted": 1576,
+			"lifted": 1581,
 			"faces_short": 281,
 			"short": [
 				[
@@ -10512,7 +10512,7 @@
 				[
 					"107493",
 					"107708",
-					2.79
+					2.75
 				],
 				[
 					"107805",
@@ -10597,12 +10597,12 @@
 				[
 					"110529",
 					"110494",
-					2.2
+					2.12
 				],
 				[
 					"110552",
 					"110463",
-					3.21
+					3.23
 				],
 				[
 					"110552",
@@ -10612,7 +10612,7 @@
 				[
 					"110757",
 					"110838",
-					-6.55
+					-6.54
 				],
 				[
 					"111373",
@@ -10687,7 +10687,7 @@
 				[
 					"112753",
 					"112752",
-					3.11
+					3.1
 				],
 				[
 					"112880",
@@ -10882,7 +10882,7 @@
 				[
 					"118803",
 					"118819",
-					1.94
+					1.93
 				],
 				[
 					"118804",
@@ -10922,7 +10922,7 @@
 				[
 					"120218",
 					"6978",
-					1.56
+					1.59
 				],
 				[
 					"120267",
@@ -11102,12 +11102,12 @@
 				[
 					"14551",
 					"14550",
-					-5.27
+					-5.39
 				],
 				[
 					"14552",
 					"14549",
-					-6.35
+					-6.48
 				],
 				[
 					"14559",
@@ -11122,12 +11122,12 @@
 				[
 					"14679",
 					"14682",
-					4.01
+					4.1
 				],
 				[
 					"14702",
 					"14676",
-					-10.57
+					-10.56
 				],
 				[
 					"14869",
@@ -11162,7 +11162,7 @@
 				[
 					"15148",
 					"15151",
-					1.96
+					2.04
 				],
 				[
 					"15171",
@@ -11172,17 +11172,17 @@
 				[
 					"15190",
 					"15196",
-					-14.55
+					-14.47
 				],
 				[
 					"15198",
 					"15196",
-					-13.45
+					-13.37
 				],
 				[
 					"15199",
 					"15162",
-					-4.85
+					-4.77
 				],
 				[
 					"15642",
@@ -11382,7 +11382,7 @@
 				[
 					"4733",
 					"3509",
-					1.83
+					1.84
 				],
 				[
 					"4950",
@@ -11392,7 +11392,7 @@
 				[
 					"542",
 					"539",
-					-2.09
+					-2.07
 				],
 				[
 					"5522",
@@ -11482,7 +11482,7 @@
 				[
 					"6961",
 					"6964",
-					-0.64
+					-0.63
 				],
 				[
 					"7020",
@@ -11492,7 +11492,7 @@
 				[
 					"7021",
 					"7003",
-					3.6
+					3.59
 				],
 				[
 					"7030",
@@ -11537,12 +11537,12 @@
 				[
 					"7054",
 					"7063",
-					1.82
+					1.72
 				],
 				[
 					"7062",
 					"6980",
-					2.1
+					2.12
 				],
 				[
 					"7072",
@@ -11637,7 +11637,7 @@
 				[
 					"7451",
 					"116024",
-					-24.96
+					-24.99
 				],
 				[
 					"7589",
@@ -11805,7 +11805,7 @@
 					1.8
 				]
 			],
-			"faces_beyond": 37,
+			"faces_beyond": 38,
 			"beyond": [
 				[
 					"111373",
@@ -11825,17 +11825,17 @@
 				[
 					"114802",
 					"7433",
-					29.09
+					29.08
 				],
 				[
 					"116255",
 					"8204",
-					11.24
+					11.22
 				],
 				[
 					"118540",
 					"118532",
-					17.11
+					17.12
 				],
 				[
 					"118733",
@@ -11865,7 +11865,7 @@
 				[
 					"14702",
 					"14676",
-					22.96
+					22.78
 				],
 				[
 					"15110",
@@ -11900,12 +11900,12 @@
 				[
 					"16494",
 					"16493",
-					18.0
+					17.97
 				],
 				[
 					"16499",
 					"16500",
-					18.34
+					18.33
 				],
 				[
 					"20473",
@@ -11925,7 +11925,7 @@
 				[
 					"7439",
 					"7440",
-					11.23
+					11.22
 				],
 				[
 					"7637",
@@ -11935,7 +11935,7 @@
 				[
 					"7741",
 					"7421",
-					16.28
+					16.22
 				],
 				[
 					"7959",
@@ -11950,12 +11950,12 @@
 				[
 					"8330",
 					"8775",
-					14.69
+					14.68
 				],
 				[
 					"8416",
 					"8413",
-					12.4
+					12.54
 				],
 				[
 					"8516",
@@ -11965,32 +11965,37 @@
 				[
 					"8517",
 					"8502",
-					11.15
+					11.16
 				],
 				[
 					"8543",
 					"8544",
-					11.43
+					10.16
 				],
 				[
 					"8545",
 					"8544",
-					12.65
+					11.24
 				],
 				[
 					"8678",
 					"8679",
-					10.8
+					10.79
 				],
 				[
 					"8693",
 					"8679",
-					12.21
+					12.18
+				],
+				[
+					"8735",
+					"8736",
+					9.34
 				],
 				[
 					"8738",
 					"8745",
-					14.95
+					18.94
 				]
 			]
 		},
@@ -12196,13 +12201,13 @@
 					"6716",
 					"6717",
 					7.8,
-					1.11
+					1.12
 				],
 				[
 					"6704",
 					"6717",
 					7.8,
-					-0.6
+					-0.61
 				],
 				[
 					"6796",
@@ -12226,19 +12231,19 @@
 					"7487",
 					"6945",
 					7.8,
-					2.2
+					2.19
 				],
 				[
 					"6943",
 					"6945",
 					7.8,
-					1.97
+					1.96
 				],
 				[
 					"6977",
 					"6969",
 					6.0,
-					2.05
+					2.04
 				],
 				[
 					"6968",
@@ -12250,13 +12255,13 @@
 					"6961",
 					"6964",
 					2.3,
-					-0.64
+					-0.63
 				],
 				[
 					"6988",
 					"6989",
 					6.0,
-					1.18
+					1.21
 				],
 				[
 					"6811",
@@ -12280,7 +12285,7 @@
 					"7505",
 					"7065",
 					7.8,
-					3.08
+					3.04
 				],
 				[
 					"7494",
@@ -12310,7 +12315,7 @@
 					null,
 					"7136",
 					13.8,
-					2.54
+					2.53
 				],
 				[
 					null,
@@ -12562,7 +12567,7 @@
 					"14702",
 					"14678",
 					5.98,
-					-8.17
+					-8.16
 				],
 				[
 					"14676",
@@ -12574,13 +12579,13 @@
 					"14548",
 					"14685",
 					10.0,
-					4.44
+					4.53
 				],
 				[
 					"14550",
 					"14685",
 					10.0,
-					-0.36
+					-0.27
 				],
 				[
 					"14995",
@@ -12628,7 +12633,7 @@
 					"15198",
 					"15196",
 					6.0,
-					-13.45
+					-13.37
 				],
 				[
 					"15167",
@@ -12718,19 +12723,19 @@
 					"16418",
 					"16344",
 					7.8,
-					4.77
+					4.83
 				],
 				[
 					"16343",
 					"16344",
 					7.8,
-					6.21
+					6.27
 				],
 				[
 					"16431",
 					"16432",
 					7.8,
-					1.8
+					1.83
 				],
 				[
 					"16571",
@@ -12742,7 +12747,7 @@
 					"17760",
 					"17765",
 					7.8,
-					1.93
+					1.91
 				],
 				[
 					"4735",
@@ -13036,19 +13041,19 @@
 					"111687",
 					"112026",
 					13.0,
-					2.19
+					2.25
 				],
 				[
 					null,
 					"112026",
 					13.0,
-					1.6
+					1.7
 				],
 				[
 					"111407",
 					"112026",
 					13.0,
-					-0.5
+					-0.28
 				],
 				[
 					"112733",
@@ -13362,13 +13367,13 @@
 				[
 					"6979",
 					"6978",
-					6.1,
+					5.99,
 					2.4
 				],
 				[
 					"6979",
 					"6980",
-					6.66,
+					6.57,
 					2.4
 				],
 				[
@@ -13380,13 +13385,13 @@
 				[
 					"7061",
 					"7056",
-					6.8,
+					6.72,
 					4.6
 				],
 				[
 					"7061",
 					"7062",
-					6.36,
+					6.29,
 					4.6
 				],
 				[
@@ -13404,7 +13409,7 @@
 				[
 					"7065",
 					"7505",
-					3.08,
+					3.04,
 					2.4
 				],
 				[
@@ -13638,7 +13643,7 @@
 				[
 					"15246",
 					"15245",
-					14.35,
+					14.44,
 					4.6
 				],
 				[
@@ -13782,19 +13787,19 @@
 				[
 					"20982",
 					"20829",
-					5.5,
+					5.49,
 					2.4
 				],
 				[
 					"21071",
 					"20980",
-					6.66,
+					6.65,
 					2.4
 				],
 				[
 					"20982",
 					"20981",
-					7.75,
+					7.74,
 					2.4
 				],
 				[
@@ -14106,7 +14111,7 @@
 				[
 					"113967",
 					"113892",
-					9.83,
+					9.86,
 					2.4
 				],
 				[
@@ -14124,7 +14129,7 @@
 				[
 					"113964",
 					"113959",
-					5.16,
+					5.17,
 					2.4
 				],
 				[
@@ -14409,7 +14414,7 @@
 			"nodes": 20355,
 			"unions": 10,
 			"springs": 31417,
-			"inequalities": 9376,
+			"inequalities": 9334,
 			"sweeps": 21000,
 			"rounds": 6,
 			"weight": 163840.0,
@@ -14420,26 +14425,26 @@
 				"u7",
 				"u9"
 			],
-			"moved": 9940,
+			"moved": 9926,
 			"capped": [
 				{
 					"room": "520",
-					"wanted": -9.322,
+					"wanted": -9.325,
 					"got": -9.2
 				},
 				{
 					"room": "521",
-					"wanted": -9.512,
+					"wanted": -9.502,
 					"got": -9.2
 				},
 				{
-					"room": "527",
-					"wanted": -9.206,
+					"room": "526",
+					"wanted": -9.203,
 					"got": -9.2
 				},
 				{
 					"room": "535",
-					"wanted": -9.269,
+					"wanted": -9.268,
 					"got": -9.2
 				},
 				{
@@ -14449,12 +14454,12 @@
 				},
 				{
 					"room": "537",
-					"wanted": -9.243,
+					"wanted": -9.244,
 					"got": -9.2
 				},
 				{
 					"room": "557",
-					"wanted": -9.312,
+					"wanted": -9.311,
 					"got": -9.2
 				},
 				{
@@ -14499,7 +14504,7 @@
 				},
 				{
 					"room": "15266",
-					"wanted": -9.815,
+					"wanted": -9.832,
 					"got": -9.2
 				},
 				{
@@ -14509,7 +14514,7 @@
 				},
 				{
 					"room": "16484",
-					"wanted": 9.316,
+					"wanted": 9.319,
 					"got": 9.2
 				},
 				{
@@ -14544,7 +14549,7 @@
 				},
 				{
 					"room": "111687",
-					"wanted": -9.966,
+					"wanted": -9.967,
 					"got": -9.2
 				},
 				{
@@ -14578,7 +14583,7 @@
 					"got": 9.2
 				}
 			],
-			"step_limit_inequalities": 7282,
+			"step_limit_inequalities": 7240,
 			"steps_held": {
 				"over_before": 585,
 				"over_after": 477,
@@ -14586,7 +14591,7 @@
 					[
 						"263",
 						"264",
-						9.71
+						10.07
 					],
 					[
 						"274",
@@ -14596,7 +14601,7 @@
 					[
 						"275",
 						"276",
-						2.78
+						2.77
 					],
 					[
 						"543",
@@ -14624,24 +14629,24 @@
 						4.6
 					],
 					[
+						"616",
+						"618",
+						2.47
+					],
+					[
 						"618",
 						"628",
 						3.8
 					],
 					[
 						"618",
+						"620",
+						2.47
+					],
+					[
+						"618",
 						"629",
 						2.99
-					],
-					[
-						"104453",
-						"875",
-						4.6
-					],
-					[
-						"1025",
-						"996",
-						3.0
 					]
 				],
 				"largest_move": 3.359
@@ -14680,11 +14685,6 @@
 					4.6
 				],
 				[
-					"16454",
-					"16472",
-					4.6
-				],
-				[
 					"16426",
 					"16444",
 					4.6
@@ -14697,6 +14697,11 @@
 				[
 					"11251",
 					"11252",
+					4.6
+				],
+				[
+					"16454",
+					"16472",
 					4.6
 				],
 				[
@@ -14715,31 +14720,31 @@
 					"255",
 					"104401",
 					5.79,
-					6.31
+					6.3
 				],
 				[
 					"255",
 					"104381",
 					5.0,
-					5.3
+					5.29
 				],
 				[
 					"256",
 					"104382",
 					5.18,
-					5.42
+					5.41
 				],
 				[
 					"7442",
 					"7433",
 					5.0,
-					5.3
+					5.29
 				],
 				[
 					"110593",
 					"110694",
-					3.33,
-					5.85
+					3.34,
+					5.86
 				],
 				[
 					"110680",
@@ -14750,18 +14755,18 @@
 				[
 					"110681",
 					"110694",
-					5.33,
-					5.63
+					5.34,
+					5.64
 				]
 			],
 			"held": 2311,
-			"moved_over_0.05": 9935,
+			"moved_over_0.05": 9918,
 			"median_move": 0.092,
-			"p90_move": 1.243,
-			"max_move": 16.611,
+			"p90_move": 1.232,
+			"max_move": 16.557,
 			"steps_over_their_limit": {
-				"before": 1370,
-				"after": 1908
+				"before": 1374,
+				"after": 1921
 			},
 			"checked": {
 				"links": 729,
@@ -22557,7 +22562,7 @@
 						"sea_cliff",
 						"256",
 						"104382",
-						5.175
+						5.176
 					],
 					[
 						"sea_cliff",
@@ -22569,7 +22574,7 @@
 						"sea_cliff",
 						"110593",
 						"110694",
-						3.333
+						3.342
 					],
 					[
 						"sea_cliff",
@@ -22581,7 +22586,7 @@
 						"sea_cliff",
 						"110681",
 						"110694",
-						5.333
+						5.342
 					],
 					[
 						"kept_step",
@@ -62079,18 +62084,6 @@
 						"kept_step",
 						"6762",
 						"6763",
-						2.4
-					],
-					[
-						"kept_step",
-						"6762",
-						"6974",
-						2.4
-					],
-					[
-						"kept_step",
-						"6763",
-						"6973",
 						2.4
 					],
 					[
@@ -175195,12 +175188,6 @@
 					],
 					[
 						"kept_step",
-						"110780",
-						"110843",
-						2.4
-					],
-					[
-						"kept_step",
 						"110782",
 						"110783",
 						2.4
@@ -208505,7 +208492,7 @@
 									"room": "mume:237265",
 									"name": "North Bruinen",
 									"under": "mume:2304065",
-									"by": 1.727
+									"by": 1.778
 								}
 							]
 						},
@@ -209992,7 +209979,7 @@
 									"room": "mume:15758418",
 									"name": "At the Wolf Gate",
 									"against": "-1790725662",
-									"by": 6.177,
+									"by": 6.171,
 									"fact": "rd:valley:mume:15758418",
 									"why": "both rooms are held"
 								},
@@ -210156,14 +210143,14 @@
 						"given_at_a_held_room": 2,
 						"pinched_rooms": 0,
 						"water_sweeps": 4,
-						"over_limit_in_the_first_solve": 291,
+						"over_limit_in_the_first_solve": 292,
 						"over_limit": [
 							{
 								"exit": [
 									"-1790725662",
 									"mume:15758418"
 								],
-								"step": 6.177,
+								"step": 6.171,
 								"limit": 4.6,
 								"held": [
 									true,
@@ -210343,7 +210330,7 @@
 									"mume:15793471",
 									"mume:8484482"
 								],
-								"step": 3.08,
+								"step": 3.043,
 								"limit": 2.4,
 								"held": [
 									true,
@@ -210415,7 +210402,7 @@
 									"mume:12247845",
 									"mume:393842"
 								],
-								"step": 2.537,
+								"step": 2.534,
 								"limit": 2.4,
 								"held": [
 									true,
@@ -211159,7 +211146,7 @@
 									"mume:8473872",
 									"mume:9605579"
 								],
-								"step": 26.206,
+								"step": 26.197,
 								"limit": 2.4,
 								"held": [
 									true,
@@ -211171,7 +211158,7 @@
 									"mume:14589841",
 									"mume:9605579"
 								],
-								"step": 22.706,
+								"step": 22.697,
 								"limit": 2.4,
 								"held": [
 									true,
@@ -211183,7 +211170,7 @@
 									"mume:11593995",
 									"mume:3523310"
 								],
-								"step": 27.764,
+								"step": 27.759,
 								"limit": 2.4,
 								"held": [
 									true,
@@ -213415,7 +213402,7 @@
 									"mume:8173840",
 									"mume:631825"
 								],
-								"step": 7.375,
+								"step": 7.366,
 								"limit": 2.4,
 								"held": [
 									false,
@@ -214306,9 +214293,9 @@
 					},
 					"moved": {
 						"rooms": 1407,
-						"median": 14.786,
-						"p90": 45.523,
-						"max": 112.834
+						"median": 14.676,
+						"p90": 45.553,
+						"max": 112.837
 					},
 					"height_src_counts": {
 						"dem": 9,
@@ -216637,19 +216624,19 @@
 							0.0
 						],
 						"mume:8875886": [
-							18.437,
+							18.438,
 							"dem",
-							-1.612
+							-1.617
 						],
 						"mume:7910088": [
-							18.854,
+							18.856,
 							"dem",
-							0.303
+							0.3
 						],
 						"mume:9844192": [
-							18.721,
+							18.723,
 							"dem",
-							0.581
+							0.577
 						],
 						"mume:12206087": [
 							23.3,
@@ -218994,7 +218981,7 @@
 						"mume:2297987": [
 							59.5,
 							"dem",
-							26.851
+							26.597
 						],
 						"mume:11187317": [
 							61.9,
@@ -219839,7 +219826,7 @@
 						"mume:1182123": [
 							95.1,
 							"dem",
-							44.193
+							43.869
 						],
 						"mume:2894869": [
 							97.5,
@@ -219859,32 +219846,32 @@
 						"mume:16314125": [
 							67.7,
 							"dem",
-							14.263
+							14.362
 						],
 						"mume:8173840": [
-							40.748,
+							40.757,
 							"dem",
-							-6.433
+							-6.439
 						],
 						"mume:631825": [
-							48.124,
+							48.123,
 							"reading",
 							1.5
 						],
 						"mume:2509517": [
-							48.124,
+							48.123,
 							"reading",
-							1.193
+							1.194
 						],
 						"mume:644151": [
-							47.397,
+							47.398,
 							"reading",
 							0.594
 						],
 						"mume:15748687": [
-							48.724,
+							48.723,
 							"reading",
-							0.326
+							0.325
 						],
 						"mume:5271142": [
 							72.0,
@@ -220199,7 +220186,7 @@
 						"mume:14358179": [
 							119.8,
 							"dem",
-							55.705
+							55.696
 						],
 						"mume:213084": [
 							122.2,
@@ -221117,9 +221104,9 @@
 							0.0
 						],
 						"mume:14232660": [
-							19.05,
+							19.052,
 							"dem",
-							-0.104
+							-0.108
 						],
 						"mume:1640392": [
 							91.1,
@@ -222787,22 +222774,22 @@
 					"residual": {
 						"reading": {
 							"facts": 158,
-							"rms": 2.77,
-							"median": 2.4,
+							"rms": 2.8,
+							"median": 2.424,
 							"max": 8.6
 						},
 						"room_desc": {
 							"facts": 24,
-							"rms": 2.733,
-							"median": 2.4,
+							"rms": 2.735,
+							"median": 2.422,
 							"max": 6.6
 						}
 					},
 					"residual_at_the_seam": {
 						"facts": 10,
-						"rms": 3.364,
-						"median": 3.52,
-						"max": 5.613
+						"rms": 3.225,
+						"median": 2.732,
+						"max": 5.611
 					},
 					"inequalities": {
 						"pairs": {
@@ -222815,7 +222802,7 @@
 						"rounds": [
 							{
 								"passes": 66,
-								"last_change": 8.8e-05,
+								"last_change": 8.7e-05,
 								"active": 0
 							},
 							{
@@ -222825,7 +222812,7 @@
 							},
 							{
 								"passes": 208,
-								"last_change": 9.7e-05,
+								"last_change": 9.8e-05,
 								"active": 111
 							},
 							{
@@ -222834,7 +222821,7 @@
 								"active": 108
 							},
 							{
-								"passes": 26,
+								"passes": 29,
 								"last_change": 9.1e-05,
 								"active": 107
 							}
@@ -222866,7 +222853,7 @@
 									"against": "mume:4372093",
 									"by": 9.0,
 									"fact": "hand:redhorn-15269-15270",
-									"why": "the steps and the bounds before it leave 2.219"
+									"why": "the steps and the bounds before it leave 2.058"
 								},
 								{
 									"room": "mume:14970383",
@@ -222880,7 +222867,7 @@
 									"room": "mume:2463241",
 									"name": "A Narrow Track at Mountain Ridge",
 									"against": "mume:10211953",
-									"by": 5.655,
+									"by": 5.735,
 									"fact": "ro:mume:10211953>mume:2463241",
 									"why": "the steps and the bounds before it leave -0.400"
 								},
@@ -222960,7 +222947,7 @@
 									"room": "mume:10211953",
 									"name": "A Narrow Track at the Mountain Ridge",
 									"against": "mume:6844066",
-									"by": 1.345,
+									"by": 1.265,
 									"fact": "ro:mume:6844066>mume:10211953",
 									"why": "the steps and the bounds before it leave -0.400"
 								},
@@ -222973,12 +222960,20 @@
 									"why": "the steps and the bounds before it leave -4.000"
 								},
 								{
+									"room": "mume:9880567",
+									"name": "Scree Slope",
+									"against": "mume:8444678",
+									"by": 5.1,
+									"fact": "ro:mume:8444678>mume:9880567",
+									"why": "the steps and the bounds before it leave -2.424"
+								},
+								{
 									"room": "mume:16107442",
 									"name": "Hollin Hills",
 									"against": "mume:8558643",
 									"by": 1.9,
 									"fact": "ro:mume:8558643>mume:16107442",
-									"why": "the steps and the bounds before it leave 2.217"
+									"why": "the steps and the bounds before it leave 2.056"
 								}
 							],
 							"peak": [
@@ -223030,7 +223025,7 @@
 									"against": "mume:669649",
 									"by": 4.6,
 									"fact": "rd:valley:mume:8374735",
-									"why": "the steps and the bounds before it leave -3.937"
+									"why": "the steps and the bounds before it leave -2.424"
 								}
 							]
 						}
@@ -223059,7 +223054,7 @@
 									"mume:298794",
 									"mume:15862208"
 								],
-								"step": 4.096,
+								"step": 4.016,
 								"limit": 2.4,
 								"held": [
 									false,
@@ -223083,7 +223078,7 @@
 									"mume:12914880",
 									"mume:12907761"
 								],
-								"step": 3.321,
+								"step": 3.24,
 								"limit": 2.4,
 								"held": [
 									false,
@@ -223119,7 +223114,7 @@
 									"mume:715490",
 									"mume:4310637"
 								],
-								"step": 4.121,
+								"step": 4.068,
 								"limit": 2.4,
 								"held": [
 									false,
@@ -223239,7 +223234,7 @@
 									"mume:5428055",
 									"mume:4310637"
 								],
-								"step": 8.679,
+								"step": 8.732,
 								"limit": 2.4,
 								"held": [
 									false,
@@ -223470,9 +223465,9 @@
 					},
 					"moved": {
 						"rooms": 234,
-						"median": 7.737,
-						"p90": 26.542,
-						"max": 48.689
+						"median": 7.797,
+						"p90": 26.623,
+						"max": 48.609
 					},
 					"height_src_counts": {
 						"dem": 52,
@@ -223483,11 +223478,11 @@
 						"prior": "the heightmap under the room",
 						"prior_weight": 0.12,
 						"rooms": {
-							"min": 56.02,
+							"min": 55.86,
 							"p5": 62.47,
-							"median": 87.22,
+							"median": 87.06,
 							"p95": 122.52,
-							"max": 135.76
+							"max": 135.68
 						},
 						"heightmap": {
 							"min": 41.58,
@@ -223509,9 +223504,9 @@
 					"consumed_exits": 0,
 					"height_src": {
 						"mume:9553125": [
-							68.162,
+							68.082,
 							"reading",
-							3.262
+							3.266
 						],
 						"mume:10253676": [
 							72.973,
@@ -223639,24 +223634,24 @@
 							2.2
 						],
 						"mume:16107442": [
-							64.562,
+							64.482,
 							"reading",
 							1.409
 						],
 						"mume:8558643": [
-							64.062,
+							63.982,
 							"reading",
 							1.518
 						],
 						"mume:4583272": [
-							63.562,
+							63.482,
 							"reading",
-							3.194
+							3.217
 						],
 						"mume:298794": [
 							61.866,
 							"reading",
-							4.096
+							4.016
 						],
 						"mume:2188648": [
 							64.92,
@@ -223674,14 +223669,14 @@
 							-18.119
 						],
 						"mume:12907761": [
-							62.962,
+							62.882,
 							"reading",
 							3.0
 						],
 						"mume:15862208": [
-							65.962,
+							65.882,
 							"reading",
-							2.822
+							2.797
 						],
 						"mume:15680654": [
 							74.517,
@@ -223689,7 +223684,7 @@
 							-14.26
 						],
 						"mume:656654": [
-							75.962,
+							75.882,
 							"reading",
 							6.44
 						],
@@ -223699,37 +223694,37 @@
 							1.2
 						],
 						"mume:6842039": [
-							79.962,
+							79.882,
 							"reading",
 							4.123
 						],
 						"mume:7350843": [
-							83.962,
+							83.882,
 							"reading",
 							4.123
 						],
 						"mume:1671803": [
-							87.962,
+							87.882,
 							"reading",
 							3.0
 						],
 						"mume:12287921": [
-							91.962,
+							91.882,
 							"dem",
-							-17.034
+							-17.115
 						],
 						"mume:3165025": [
-							95.962,
+							95.882,
 							"dem",
-							-6.16
+							-6.24
 						],
 						"mume:13232760": [
-							99.962,
+							99.882,
 							"dem",
-							7.761
+							7.68
 						],
 						"mume:8078352": [
-							103.962,
+							103.882,
 							"reading",
 							2.5
 						],
@@ -223819,7 +223814,7 @@
 							3.1
 						],
 						"mume:13403618": [
-							101.762,
+							101.682,
 							"reading",
 							3.1
 						],
@@ -223854,12 +223849,12 @@
 							3.1
 						],
 						"mume:5576007": [
-							97.162,
+							97.082,
 							"reading",
 							6.1
 						],
 						"mume:13591237": [
-							92.562,
+							92.482,
 							"reading",
 							6.1
 						],
@@ -223886,12 +223881,12 @@
 						"mume:8899080": [
 							117.473,
 							"reading",
-							0.418
+							0.459
 						],
 						"mume:10128951": [
-							115.562,
+							115.482,
 							"reading",
-							0.41
+							0.491
 						],
 						"mume:3143919": [
 							107.773,
@@ -223914,632 +223909,632 @@
 							3.1
 						],
 						"mume:2463241": [
-							106.362,
+							106.282,
 							"reading",
-							4.131
+							4.168
 						],
 						"mume:7586762": [
-							110.962,
+							110.882,
 							"reading",
 							3.1
 						],
 						"mume:10211953": [
 							110.517,
 							"reading",
-							4.329
+							4.36
 						],
 						"mume:6844066": [
-							111.362,
+							111.282,
 							"reading",
-							3.038
+							3.007
 						],
 						"mume:13786311": [
-							115.962,
+							115.882,
 							"reading",
 							3.099
 						],
 						"mume:1707470": [
-							111.362,
+							111.282,
 							"reading",
 							0.9
 						],
 						"mume:5446339": [
-							119.962,
+							119.882,
 							"reading",
 							2.5
 						],
 						"mume:1252174": [
-							117.562,
+							117.482,
 							"dem",
-							10.19
+							10.109
 						],
 						"mume:1177831": [
-							123.962,
+							123.882,
 							"dem",
-							31.837
+							31.756
 						],
 						"mume:6131215": [
-							128.362,
+							128.282,
 							"reading",
 							2.9
 						],
 						"mume:5184319": [
-							132.762,
+							132.682,
 							"reading",
 							3.002
 						],
 						"mume:2455552": [
-							128.162,
+							128.082,
 							"reading",
 							3.1
 						],
 						"mume:16224941": [
-							123.562,
+							123.482,
 							"reading",
 							3.359
 						],
 						"mume:8802974": [
-							118.962,
+							118.882,
 							"reading",
 							3.1
 						],
 						"mume:1505757": [
-							114.362,
+							114.282,
 							"reading",
 							3.1
 						],
 						"mume:4680821": [
-							109.762,
+							109.682,
 							"reading",
 							2.816
 						],
 						"mume:2491160": [
-							113.762,
+							113.682,
 							"reading",
 							2.707
 						],
 						"mume:235758": [
-							118.162,
+							118.082,
 							"reading",
 							2.094
 						],
 						"mume:14543314": [
-							122.162,
+							122.082,
 							"reading",
 							2.094
 						],
 						"mume:8458813": [
-							126.562,
+							126.482,
 							"reading",
 							4.459
 						],
 						"mume:13219284": [
-							131.162,
+							131.082,
 							"reading",
 							4.526
 						],
 						"mume:4240139": [
-							135.762,
+							135.682,
 							"reading",
 							3.002
 						],
 						"mume:5660169": [
-							113.221,
+							113.06,
 							"reading",
 							3.1
 						],
 						"mume:4894342": [
-							117.562,
+							117.482,
 							"room_desc",
-							2.474
+							2.513
 						],
 						"mume:4372093": [
-							131.362,
+							131.282,
 							"reading",
 							2.9
 						],
 						"mume:1698720": [
-							126.762,
+							126.682,
 							"reading",
 							3.1
 						],
 						"mume:3293659": [
-							122.162,
+							122.082,
 							"reading",
 							2.192
 						],
-						"mm:15272": [
-							106.621,
+						"fp:6001131f8362": [
+							106.46,
 							"reading",
 							3.6
 						],
-						"mm:15273": [
-							106.621,
+						"fp:c8fdc00012cd": [
+							106.46,
 							"reading",
 							3.6
 						],
 						"mume:5278588": [
-							107.621,
+							107.46,
 							"reading",
 							4.499
 						],
 						"mume:12917040": [
-							108.621,
+							108.46,
 							"reading",
 							4.713
 						],
 						"mume:13791218": [
-							104.021,
+							103.86,
 							"reading",
 							3.1
 						],
 						"mume:14151316": [
-							99.421,
+							99.26,
 							"reading",
 							3.1
 						],
 						"mume:16490480": [
-							118.962,
+							118.882,
 							"reading",
 							3.6
 						],
 						"mume:9893543": [
-							102.521,
+							102.36,
 							"reading",
 							3.1
 						],
 						"mume:29233": [
-							97.921,
+							97.76,
 							"reading",
 							2.22
 						],
 						"mume:719933": [
-							98.421,
+							98.26,
 							"reading",
 							0.5
 						],
 						"mume:2681774": [
-							98.921,
+							98.76,
 							"reading",
 							0.791
 						],
 						"mume:6899915": [
-							99.421,
+							99.26,
 							"reading",
 							0.816
 						],
 						"mume:406831": [
-							105.621,
+							105.46,
 							"dem",
-							-20.598
+							-21.276
 						],
 						"mume:2271324": [
-							101.021,
+							100.86,
 							"dem",
-							-20.334
+							-21.312
 						],
 						"mume:13991957": [
-							96.421,
+							96.26,
 							"dem",
-							-17.387
+							-18.041
 						],
 						"mume:7582436": [
-							91.821,
+							91.66,
 							"reading",
 							1.951
 						],
 						"mume:2440546": [
-							94.221,
+							94.06,
 							"reading",
 							2.223
 						],
 						"mume:4067857": [
-							97.821,
+							97.66,
 							"reading",
 							2.1
 						],
 						"mume:6640134": [
-							98.321,
+							98.16,
 							"reading",
 							0.0
 						],
 						"mume:2801861": [
-							102.921,
+							102.76,
 							"dem",
-							-28.196
+							-28.371
 						],
 						"mume:9880567": [
-							100.521,
+							100.36,
 							"reading",
-							1.0
+							6.1
 						],
 						"mume:8444678": [
-							100.021,
+							104.96,
 							"reading",
-							2.872
+							4.642
 						],
 						"mume:10519374": [
-							91.321,
+							91.16,
 							"reading",
 							1.0
 						],
 						"mume:1159328": [
-							95.921,
+							95.76,
 							"dem",
-							-12.081
+							-12.999
 						],
 						"mume:8374735": [
-							87.221,
+							87.06,
 							"reading",
 							2.405
 						],
 						"mume:669649": [
-							82.621,
+							82.46,
 							"reading",
 							3.1
 						],
 						"mume:4878138": [
-							79.7,
+							79.592,
 							"reading",
 							0.0
 						],
 						"mume:4916749": [
-							80.421,
+							80.26,
 							"reading",
 							3.1
 						],
 						"mume:2124429": [
-							75.821,
+							75.66,
 							"reading",
 							2.657
 						],
 						"mume:16716630": [
-							71.221,
+							71.06,
 							"reading",
 							1.616
 						],
 						"mume:715490": [
-							68.821,
+							68.66,
 							"reading",
-							1.565
+							1.53
 						],
 						"mume:1904650": [
-							65.3,
+							65.192,
 							"reading",
-							2.617
+							2.596
 						],
 						"mume:13715119": [
-							60.7,
+							60.592,
 							"reading",
-							2.366
+							2.387
 						],
 						"mume:4573169": [
-							61.621,
+							61.46,
 							"reading",
-							0.122
+							0.206
 						],
 						"mume:13341751": [
-							78.021,
+							77.86,
 							"reading",
 							2.405
 						],
 						"mume:2753905": [
-							73.421,
+							73.26,
 							"room_desc",
 							0.4
 						],
 						"mume:15539703": [
-							74.5,
+							74.392,
 							"reading",
 							2.2
 						],
 						"mume:1412441": [
-							78.2,
+							78.092,
 							"reading",
-							3.481
+							3.452
 						],
 						"mume:10511007": [
-							80.421,
+							80.26,
 							"reading",
 							2.657
 						],
 						"mume:5163481": [
-							85.021,
+							84.86,
 							"dem",
-							-29.197
+							-29.369
 						],
 						"mume:1756472": [
-							85.021,
+							84.86,
 							"reading",
 							3.002
 						],
 						"mume:14788923": [
-							80.621,
+							80.46,
 							"reading",
 							3.002
 						],
 						"mume:1444729": [
-							80.021,
+							79.86,
 							"reading",
 							1.5
 						],
 						"mume:8511289": [
-							83.021,
+							82.86,
 							"reading",
 							0.9
 						],
 						"mume:1866395": [
-							87.621,
+							87.46,
 							"reading",
 							2.012
 						],
 						"mume:13823452": [
-							84.921,
+							84.76,
 							"reading",
 							2.012
 						],
 						"mume:9196998": [
-							84.321,
+							84.16,
 							"reading",
 							0.9
 						],
 						"mume:11490830": [
-							86.821,
+							86.66,
 							"dem",
-							-69.659
+							-69.821
 						],
 						"mume:60581": [
-							91.421,
+							91.26,
 							"reading",
 							6.1
 						],
 						"mume:16325755": [
-							91.621,
+							91.46,
 							"dem",
-							-42.916
+							-43.078
 						],
 						"mume:13674710": [
-							96.221,
+							96.06,
 							"dem",
-							-30.177
+							-30.339
 						],
 						"mume:4299397": [
-							89.221,
+							89.06,
 							"dem",
-							3.549
+							3.385
 						],
 						"mume:9045383": [
-							71.021,
+							70.86,
 							"dem",
-							-0.286
+							-0.449
 						],
 						"mume:8385212": [
-							66.421,
+							66.26,
 							"dem",
-							1.291
+							1.128
 						],
 						"mume:5428055": [
-							56.021,
+							55.86,
 							"dem",
-							-5.363
+							-5.525
 						],
 						"mume:13184609": [
-							61.021,
+							60.86,
 							"dem",
-							-3.036
+							-3.195
 						],
 						"mume:9881977": [
-							56.221,
+							56.06,
 							"dem",
-							-5.139
+							-5.288
 						],
 						"mume:9199148": [
-							60.1,
+							59.992,
 							"dem",
-							-2.233
+							-2.34
 						],
 						"mume:4310637": [
-							64.7,
+							64.592,
 							"dem",
-							1.392
+							1.283
 						],
 						"mume:4114050": [
-							65.821,
+							65.66,
 							"reading",
 							1.5
 						],
 						"mume:8150529": [
-							65.821,
+							65.66,
 							"reading",
 							2.563
 						],
 						"mume:5639949": [
-							89.721,
+							89.56,
 							"dem",
-							-8.399
+							-8.562
 						],
 						"mume:1592686": [
-							85.121,
+							84.96,
 							"reading",
 							5.9
 						],
 						"mume:8341074": [
-							87.021,
+							86.86,
 							"reading",
 							4.41
 						],
 						"mume:3966146": [
-							84.321,
+							84.16,
 							"reading",
 							4.478
 						],
 						"mume:7165232": [
-							82.421,
+							82.26,
 							"reading",
 							0.9
 						],
 						"mume:4984672": [
-							80.021,
+							79.86,
 							"reading",
 							3.575
 						],
 						"mume:13610263": [
-							78.221,
+							78.06,
 							"reading",
 							3.45
 						],
 						"mume:2614697": [
-							75.821,
+							75.66,
 							"reading",
 							0.9
 						],
 						"mume:5993490": [
-							70.621,
+							70.46,
 							"reading",
 							2.766
 						],
 						"mume:16629568": [
-							90.021,
+							89.86,
 							"reading",
 							2.283
 						],
 						"mume:2173121": [
-							92.421,
+							92.26,
 							"dem",
-							-47.209
+							-47.371
 						],
 						"mume:6028220": [
-							94.321,
+							94.16,
 							"dem",
-							-34.305
+							-34.466
 						],
 						"mume:16105321": [
-							90.221,
+							90.06,
 							"reading",
 							2.649
 						],
 						"mume:13591638": [
-							94.821,
+							94.66,
 							"reading",
 							1.556
 						],
 						"mume:14573450": [
-							98.921,
+							98.76,
 							"reading",
 							1.0
 						],
 						"mume:4523279": [
-							99.421,
+							99.26,
 							"reading",
 							3.6
 						],
 						"mume:16439988": [
-							94.821,
+							94.66,
 							"reading",
 							2.546
 						],
 						"mume:7243374": [
-							90.221,
+							90.06,
 							"reading",
 							2.192
 						],
 						"mume:13454532": [
-							85.621,
+							85.46,
 							"reading",
 							2.22
 						],
 						"mume:12147896": [
-							84.621,
+							84.46,
 							"reading",
 							0.5
 						],
 						"mume:3365550": [
-							80.021,
+							79.86,
 							"reading",
 							1.5
 						],
 						"mume:13776088": [
-							85.421,
+							85.26,
 							"reading",
 							1.935
 						],
 						"mume:12756708": [
-							87.821,
+							87.66,
 							"reading",
 							2.83
 						],
 						"mume:7269731": [
-							90.221,
+							90.06,
 							"reading",
 							2.816
 						],
 						"mume:503671": [
-							93.721,
+							93.56,
 							"reading",
 							0.707
 						],
 						"mume:7541112": [
-							93.221,
+							93.06,
 							"reading",
 							1.0
 						],
 						"mume:5372021": [
-							89.621,
+							89.46,
 							"reading",
 							2.657
 						],
 						"mume:6335643": [
-							85.021,
+							84.86,
 							"reading",
 							3.1
 						],
 						"mume:6222991": [
-							84.521,
+							84.36,
 							"dem",
-							-30.269
+							-30.449
 						],
 						"mume:1809920": [
-							89.121,
+							88.96,
 							"dem",
-							-29.414
+							-29.589
 						],
 						"mume:14970383": [
-							86.221,
+							86.06,
 							"reading",
 							1.803
 						],
 						"mume:6695240": [
-							85.221,
+							85.06,
 							"reading",
 							2.568
 						],
 						"mume:13171313": [
-							89.621,
+							89.46,
 							"reading",
 							3.15
 						],
 						"mume:10074041": [
-							89.721,
+							89.56,
 							"reading",
 							1.0
 						],
 						"mume:12750399": [
-							69.9,
+							69.792,
 							"dem",
-							-0.469
+							-0.582
 						],
 						"mume:10433311": [
-							107.962,
+							107.882,
 							"reading",
 							2.5
 						],
 						"mume:13837028": [
-							111.962,
+							111.882,
 							"reading",
 							1.879
 						],
 						"mume:7087868": [
-							94.821,
+							94.66,
 							"reading",
 							3.1
 						],
@@ -224649,42 +224644,42 @@
 							0.046
 						],
 						"mume:12743119": [
-							66.162,
+							66.082,
 							"dem",
-							-37.2
+							-37.28
 						],
 						"mume:6370740": [
-							61.562,
+							61.482,
 							"reading",
 							0.6
 						],
 						"mume:9031060": [
-							56.962,
+							56.882,
 							"reading",
 							1.5
 						],
 						"mume:5537526": [
-							59.962,
+							59.882,
 							"reading",
 							2.062
 						],
 						"mume:2253080": [
-							63.962,
+							63.882,
 							"reading",
 							2.5
 						],
 						"mume:3113547": [
-							67.962,
+							67.882,
 							"dem",
-							-61.31
+							-61.39
 						],
 						"mume:15041599": [
-							71.962,
+							71.882,
 							"reading",
 							8.6
 						],
 						"mume:9121913": [
-							107.121,
+							106.96,
 							"reading",
 							3.1
 						]
@@ -224710,52 +224705,68 @@
 							"room": "15260",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 108.6,
-							"lowest": 96.6,
+							"level": 108.5,
+							"lowest": 96.5,
 							"texels": 16
 						},
 						{
 							"room": "15261",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 112.3,
-							"lowest": 100.3,
+							"level": 112.2,
+							"lowest": 100.2,
 							"texels": 8
 						},
 						{
 							"room": "15261",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 112.3,
-							"lowest": 112.3,
+							"level": 112.2,
+							"lowest": 112.2,
 							"texels": 0
 						},
 						{
 							"room": "15262",
 							"name": "The Redhorn Pass",
 							"side": "north",
-							"level": 116.3,
-							"lowest": 116.3,
+							"level": 116.2,
+							"lowest": 116.2,
 							"texels": 0
 						},
 						{
 							"room": "15262",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 116.3,
-							"lowest": 116.3,
+							"level": 116.2,
+							"lowest": 116.2,
 							"texels": 0
 						},
 						{
 							"room": "15268",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 112.8,
-							"lowest": 102.8,
+							"level": 112.7,
+							"lowest": 102.7,
 							"texels": 1
 						},
 						{
 							"room": "15269",
+							"name": "The Redhorn Pass",
+							"side": "west",
+							"level": 121.6,
+							"lowest": 121.6,
+							"texels": 0
+						},
+						{
+							"room": "15270",
+							"name": "The Redhorn Pass",
+							"side": "south",
+							"level": 121.7,
+							"lowest": 109.7,
+							"texels": 2
+						},
+						{
+							"room": "15270",
 							"name": "The Redhorn Pass",
 							"side": "west",
 							"level": 121.7,
@@ -224763,59 +224774,43 @@
 							"texels": 0
 						},
 						{
-							"room": "15270",
-							"name": "The Redhorn Pass",
-							"side": "south",
-							"level": 121.8,
-							"lowest": 109.8,
-							"texels": 2
-						},
-						{
-							"room": "15270",
-							"name": "The Redhorn Pass",
-							"side": "west",
-							"level": 121.8,
-							"lowest": 121.8,
-							"texels": 0
-						},
-						{
 							"room": "15275",
 							"name": "The Redhorn Pass",
 							"side": "east",
-							"level": 103.8,
-							"lowest": 103.8,
+							"level": 103.7,
+							"lowest": 103.7,
 							"texels": 0
 						},
 						{
 							"room": "15161",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 80.1,
-							"lowest": 70.1,
+							"level": 80.0,
+							"lowest": 70.0,
 							"texels": 16
 						},
 						{
 							"room": "15166",
 							"name": "The Redhorn Pass",
 							"side": "north",
-							"level": 100.5,
-							"lowest": 86.5,
+							"level": 100.4,
+							"lowest": 86.4,
 							"texels": 7
 						},
 						{
 							"room": "15166",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 100.5,
-							"lowest": 86.5,
+							"level": 100.4,
+							"lowest": 86.4,
 							"texels": 13
 						},
 						{
 							"room": "15256",
 							"name": "The Redhorn Pass",
 							"side": "south",
-							"level": 120.0,
-							"lowest": 108.0,
+							"level": 119.9,
+							"lowest": 107.9,
 							"texels": 14
 						},
 						{
@@ -224832,16 +224827,16 @@
 							"room": "15279",
 							"name": "Mountain Trail",
 							"side": "north",
-							"level": 119.0,
-							"highest": 126.5,
+							"level": 118.9,
+							"highest": 126.4,
 							"texels": 4
 						},
 						{
 							"room": "15279",
 							"name": "Mountain Trail",
 							"side": "west",
-							"level": 119.0,
-							"highest": 119.0,
+							"level": 118.9,
+							"highest": 118.9,
 							"texels": 0
 						},
 						{
@@ -225240,12 +225235,12 @@
 				{
 					"room": "119562",
 					"name": "The Redhorn Pass",
-					"height": 60.0
+					"height": 60.3
 				},
 				{
 					"room": "15161",
 					"name": "The Redhorn Pass",
-					"height": 80.1
+					"height": 80.0
 				},
 				{
 					"room": "15189",
@@ -225255,7 +225250,7 @@
 				{
 					"room": "15251",
 					"name": "The Redhorn Pass",
-					"height": 117.3
+					"height": 117.2
 				},
 				{
 					"room": "15257",
@@ -225265,32 +225260,32 @@
 				{
 					"room": "15262",
 					"name": "The Redhorn Pass",
-					"height": 116.3
+					"height": 116.2
 				},
 				{
 					"room": "15269",
 					"name": "The Redhorn Pass",
-					"height": 121.7
+					"height": 121.6
 				},
 				{
 					"room": "15275",
 					"name": "The Redhorn Pass",
-					"height": 103.8
+					"height": 103.7
 				},
 				{
 					"room": "16500",
 					"name": "The Redhorn Pass",
-					"height": 85.8
+					"height": 85.6
 				},
 				{
 					"room": "16477",
 					"name": "The Dimrill Stair",
-					"height": 70.6
+					"height": 70.5
 				},
 				{
 					"room": "16468",
 					"name": "The Dimrill Stair",
-					"height": 65.8
+					"height": 65.7
 				}
 			],
 			"High Pass: the western trail to the eastern": [
@@ -225454,12 +225449,12 @@
 				{
 					"room": "6707",
 					"name": "Entering a Green Valley",
-					"height": 10.9
+					"height": 10.8
 				},
 				{
 					"room": "7124",
 					"name": "Path to the High Pass",
-					"height": 18.2
+					"height": 18.0
 				},
 				{
 					"room": "7184",
@@ -225641,8 +225636,8 @@
 	],
 	"ledges": {
 		"file": "ledges.json",
-		"count": 53,
-		"planned": 53,
+		"count": 54,
+		"planned": 54,
 		"left_to_ladders": 0,
 		"why_left": "a stretch between two lane points steeper than a lane (bake/hand.py read_ledges())",
 		"from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"

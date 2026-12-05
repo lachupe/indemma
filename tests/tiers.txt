@@ -768,6 +768,11 @@ stat_peek_smoke fast
 spammed_moves_gait_smoke map
 prop_amount_dial_smoke fast
 prop_floor_clear_smoke fast
+bank_storey_smoke fast
+land_holes_smoke fast
+made_for_smoke fast
 unseen_window_smoke fast
 bank_storey_smoke fast
 error_ring_smoke fast
+plate_cut_smoke fast
+space_kind_smoke fast

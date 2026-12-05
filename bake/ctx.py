@@ -44,7 +44,9 @@ def pt_of(x, y):
     return (x - b["west"] + 0.5) * FINE - 0.5, (b["north"] + 0.5 - y) * FINE - 0.5
 
 
-def cell_of(i, j):
+def point_cell(i, j):
+    """A fine point's place in cells (east, north), from its global indices (i = column, j = row): pt_of()'s inverse. Not a room's cell
+    (rect_points.drawn_at() is that)."""
     b = _C.box
     return east_cells(b, i), north_cells(b, j)
 

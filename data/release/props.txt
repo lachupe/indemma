@@ -4,79 +4,79 @@
 # drawn. tools/asset_census.py check fails on a used file missing here.
 ambientcg-planks/weathered_deck_planks_albedo.jpg
 ambientcg-planks/weathered_deck_planks_normal.jpg
-meshy-alchemists-works/Alchemy_Bench_Laboratory.glb
-meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_0.jpg
-meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_2.jpg
+meshy-alchemists-works/Alchemy_Bench_Laboratory.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Bench_Laboratory_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Book_Lectern.glb
 meshy-alchemists-works/Alchemy_Book_Lectern_Image_0.jpg
 meshy-alchemists-works/Alchemy_Book_Lectern_Image_2.jpg
-meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars.glb
-meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars_Image_0.jpg
-meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars_Image_2.jpg
+meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Cabinet_Drawers_Jars_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Cabinet_Small.glb
 meshy-alchemists-works/Alchemy_Cabinet_Small_Image_0.jpg
 meshy-alchemists-works/Alchemy_Cabinet_Small_Image_2.jpg
 meshy-alchemists-works/Alchemy_Candelabra_Brass.glb
 meshy-alchemists-works/Alchemy_Candelabra_Brass_Image_0.jpg
 meshy-alchemists-works/Alchemy_Candelabra_Brass_Image_2.jpg
-meshy-alchemists-works/Alchemy_Potion_Tray.glb
-meshy-alchemists-works/Alchemy_Potion_Tray_Image_0.jpg
-meshy-alchemists-works/Alchemy_Potion_Tray_Image_2.jpg
+meshy-alchemists-works/Alchemy_Potion_Tray.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Potion_Tray_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Potion_Tray_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Shelf_Books_Bottles.glb
 meshy-alchemists-works/Alchemy_Shelf_Books_Bottles_Image_0.jpg
 meshy-alchemists-works/Alchemy_Shelf_Books_Bottles_Image_2.jpg
-meshy-alchemists-works/Alchemy_Shelf_Long_Potions.glb
-meshy-alchemists-works/Alchemy_Shelf_Long_Potions_Image_0.jpg
-meshy-alchemists-works/Alchemy_Shelf_Long_Potions_Image_2.jpg
+meshy-alchemists-works/Alchemy_Shelf_Long_Potions.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Shelf_Long_Potions_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Shelf_Long_Potions_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Shelf_Low_Potions.glb
 meshy-alchemists-works/Alchemy_Shelf_Low_Potions_Image_0.jpg
 meshy-alchemists-works/Alchemy_Shelf_Low_Potions_Image_2.jpg
 meshy-alchemists-works/Alchemy_Shelf_Narrow_Book.glb
 meshy-alchemists-works/Alchemy_Shelf_Narrow_Book_Image_0.jpg
 meshy-alchemists-works/Alchemy_Shelf_Narrow_Book_Image_2.jpg
-meshy-alchemists-works/Alchemy_Shelf_Open_Bottles.glb
-meshy-alchemists-works/Alchemy_Shelf_Open_Bottles_Image_0.jpg
-meshy-alchemists-works/Alchemy_Shelf_Open_Bottles_Image_2.jpg
+meshy-alchemists-works/Alchemy_Shelf_Open_Bottles.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Shelf_Open_Bottles_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Shelf_Open_Bottles_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Shelf_Open_Papers.glb
 meshy-alchemists-works/Alchemy_Shelf_Open_Papers_Image_0.jpg
 meshy-alchemists-works/Alchemy_Shelf_Open_Papers_Image_2.jpg
-meshy-alchemists-works/Alchemy_Side_Table_Candle.glb
-meshy-alchemists-works/Alchemy_Side_Table_Candle_Image_0.jpg
-meshy-alchemists-works/Alchemy_Side_Table_Candle_Image_2.jpg
+meshy-alchemists-works/Alchemy_Side_Table_Candle.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Side_Table_Candle_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Side_Table_Candle_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Sideboard_Large.glb
 meshy-alchemists-works/Alchemy_Sideboard_Large_Image_0.jpg
 meshy-alchemists-works/Alchemy_Sideboard_Large_Image_2.jpg
-meshy-alchemists-works/Alchemy_Stool_A.glb
-meshy-alchemists-works/Alchemy_Stool_A_Image_0.jpg
-meshy-alchemists-works/Alchemy_Stool_A_Image_2.jpg
-meshy-alchemists-works/Alchemy_Stool_B.glb
-meshy-alchemists-works/Alchemy_Stool_B_Image_0.jpg
-meshy-alchemists-works/Alchemy_Stool_B_Image_2.jpg
+meshy-alchemists-works/Alchemy_Stool_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Stool_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Stool_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Stool_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Stool_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Stool_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-alchemists-works/Alchemy_Workbench_Long.glb
 meshy-alchemists-works/Alchemy_Workbench_Long_Image_0.jpg
 meshy-alchemists-works/Alchemy_Workbench_Long_Image_2.jpg
-meshy-alchemists-works/Alchemy_Writing_Desk_Lamp.glb
-meshy-alchemists-works/Alchemy_Writing_Desk_Lamp_Image_0.jpg
-meshy-alchemists-works/Alchemy_Writing_Desk_Lamp_Image_2.jpg
-meshy-amonsul/Arch_Fragment.glb
-meshy-amonsul/Arch_Fragment_Image_0.jpg
-meshy-amonsul/Cairn_Burnt.glb
-meshy-amonsul/Cairn_Burnt_Image_0.jpg
+meshy-alchemists-works/Alchemy_Writing_Desk_Lamp.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Writing_Desk_Lamp_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-alchemists-works/Alchemy_Writing_Desk_Lamp_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-amonsul/Arch_Fragment.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Arch_Fragment_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Cairn_Burnt.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Cairn_Burnt_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-amonsul/Crown_Whole.glb
 meshy-amonsul/Crown_Whole_Image_0.jpg
 meshy-amonsul/Fallen_Blocks.glb
 meshy-amonsul/Fallen_Blocks_Image_0.jpg
-meshy-amonsul/Flagstones.glb
-meshy-amonsul/Flagstones_Image_0.jpg
-meshy-amonsul/Ring_Segment_Low.glb
-meshy-amonsul/Ring_Segment_Low_Image_0.jpg
-meshy-amonsul/Rune_Stone.glb
-meshy-amonsul/Rune_Stone_Image_0.jpg
-meshy-amonsul/Tower_Stump_Tall.glb
-meshy-amonsul/Tower_Stump_Tall_Image_0.jpg
-meshy-arcane-workshop/Arcane_Banners_Pair.glb
-meshy-arcane-workshop/Arcane_Banners_Pair_Image_0.jpg
-meshy-arcane-workshop/Arcane_Banners_Pair_Image_2.jpg
+meshy-amonsul/Flagstones.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Flagstones_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Ring_Segment_Low.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Ring_Segment_Low_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Rune_Stone.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Rune_Stone_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Tower_Stump_Tall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-amonsul/Tower_Stump_Tall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-arcane-workshop/Arcane_Banners_Pair.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Banners_Pair_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Banners_Pair_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Barrel_Banded_A.glb
 meshy-arcane-workshop/Arcane_Barrel_Banded_A_Image_0.jpg
 meshy-arcane-workshop/Arcane_Barrel_Banded_A_Image_2.jpg
@@ -113,18 +113,18 @@ meshy-arcane-workshop/Arcane_Block_Pile_70_Image_2.jpg
 meshy-arcane-workshop/Arcane_Block_Pile_73.glb
 meshy-arcane-workshop/Arcane_Block_Pile_73_Image_0.jpg
 meshy-arcane-workshop/Arcane_Block_Pile_73_Image_2.jpg
-meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall.glb
-meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall_Image_0.jpg
-meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall_Image_2.jpg
-meshy-arcane-workshop/Arcane_Cabinet_Narrow.glb
-meshy-arcane-workshop/Arcane_Cabinet_Narrow_Image_0.jpg
-meshy-arcane-workshop/Arcane_Cabinet_Narrow_Image_2.jpg
+meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Brazier_Goblet_Tall_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Cabinet_Narrow.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Cabinet_Narrow_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Cabinet_Narrow_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Candelabra.glb
 meshy-arcane-workshop/Arcane_Candelabra_Image_0.jpg
 meshy-arcane-workshop/Arcane_Candelabra_Image_2.jpg
-meshy-arcane-workshop/Arcane_Cauldron_Trivet.glb
-meshy-arcane-workshop/Arcane_Cauldron_Trivet_Image_0.jpg
-meshy-arcane-workshop/Arcane_Cauldron_Trivet_Image_2.jpg
+meshy-arcane-workshop/Arcane_Cauldron_Trivet.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Cauldron_Trivet_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Cauldron_Trivet_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Chain_Hanging_A.glb
 meshy-arcane-workshop/Arcane_Chain_Hanging_A_Image_0.jpg
 meshy-arcane-workshop/Arcane_Chain_Hanging_A_Image_2.jpg
@@ -158,93 +158,93 @@ meshy-arcane-workshop/Arcane_Column_Drum_A_Image_2.jpg
 meshy-arcane-workshop/Arcane_Column_Drum_B.glb
 meshy-arcane-workshop/Arcane_Column_Drum_B_Image_0.jpg
 meshy-arcane-workshop/Arcane_Column_Drum_B_Image_2.jpg
-meshy-arcane-workshop/Arcane_Crank_Pillar.glb
-meshy-arcane-workshop/Arcane_Crank_Pillar_Image_0.jpg
-meshy-arcane-workshop/Arcane_Crank_Pillar_Image_2.jpg
+meshy-arcane-workshop/Arcane_Crank_Pillar.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crank_Pillar_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crank_Pillar_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Crate_Carved_Wide.glb
 meshy-arcane-workshop/Arcane_Crate_Carved_Wide_Image_0.jpg
 meshy-arcane-workshop/Arcane_Crate_Carved_Wide_Image_2.jpg
-meshy-arcane-workshop/Arcane_Crate_Rune_Panel.glb
-meshy-arcane-workshop/Arcane_Crate_Rune_Panel_Image_0.jpg
-meshy-arcane-workshop/Arcane_Crate_Rune_Panel_Image_2.jpg
+meshy-arcane-workshop/Arcane_Crate_Rune_Panel.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crate_Rune_Panel_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crate_Rune_Panel_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Crate_Small.glb
 meshy-arcane-workshop/Arcane_Crate_Small_Image_0.jpg
 meshy-arcane-workshop/Arcane_Crate_Small_Image_2.jpg
 meshy-arcane-workshop/Arcane_Crates_Pair.glb
 meshy-arcane-workshop/Arcane_Crates_Pair_Image_0.jpg
 meshy-arcane-workshop/Arcane_Crates_Pair_Image_2.jpg
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan.glb
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan_Image_0.jpg
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan_Image_2.jpg
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple.glb
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple_Image_0.jpg
-meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple_Image_2.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_1.glb
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_1_Image_0.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_1_Image_2.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_2.glb
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_2_Image_0.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_2_Image_2.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_3.glb
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_3_Image_0.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_3_Image_2.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_4.glb
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_4_Image_0.jpg
-meshy-arcane-workshop/Arcane_Door_Arch_Stone_4_Image_2.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A.glb
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A_Image_0.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A_Image_2.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B.glb
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B_Image_0.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B_Image_2.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C.glb
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C_Image_0.jpg
-meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C_Image_2.jpg
-meshy-arcane-workshop/Arcane_Flask_Green_Large.glb
-meshy-arcane-workshop/Arcane_Flask_Green_Large_Image_0.jpg
-meshy-arcane-workshop/Arcane_Flask_Green_Large_Image_2.jpg
-meshy-arcane-workshop/Arcane_Flask_On_Jar.glb
-meshy-arcane-workshop/Arcane_Flask_On_Jar_Image_0.jpg
-meshy-arcane-workshop/Arcane_Flask_On_Jar_Image_2.jpg
-meshy-arcane-workshop/Arcane_Flasks_On_Dish.glb
-meshy-arcane-workshop/Arcane_Flasks_On_Dish_Image_0.jpg
-meshy-arcane-workshop/Arcane_Flasks_On_Dish_Image_2.jpg
-meshy-arcane-workshop/Arcane_Flasks_Tray.glb
-meshy-arcane-workshop/Arcane_Flasks_Tray_Image_0.jpg
-meshy-arcane-workshop/Arcane_Flasks_Tray_Image_2.jpg
-meshy-arcane-workshop/Arcane_Flasks_Trio.glb
-meshy-arcane-workshop/Arcane_Flasks_Trio_Image_0.jpg
-meshy-arcane-workshop/Arcane_Flasks_Trio_Image_2.jpg
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Cyan_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Crystal_Cluster_Purple_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_1.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_1_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_1_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_2.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_2_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_2_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_3.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_3_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_3_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_4.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_4_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Door_Arch_Stone_4_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Fire_Cage_Hanging_C_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_Green_Large.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_Green_Large_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_Green_Large_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_On_Jar.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_On_Jar_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flask_On_Jar_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_On_Dish.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_On_Dish_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_On_Dish_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Tray.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Tray_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Tray_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Trio.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Trio_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Flasks_Trio_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_1.glb
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_1_Image_0.jpg
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_1_Image_2.jpg
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2.glb
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2_Image_0.jpg
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2_Image_2.jpg
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_2_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_3.glb
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_3_Image_0.jpg
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_3_Image_2.jpg
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4.glb
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4_Image_0.jpg
-meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4_Image_2.jpg
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gate_Arch_Barred_4_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_5.glb
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_5_Image_0.jpg
 meshy-arcane-workshop/Arcane_Gate_Arch_Barred_5_Image_2.jpg
-meshy-arcane-workshop/Arcane_Gear_Post.glb
-meshy-arcane-workshop/Arcane_Gear_Post_Image_0.jpg
-meshy-arcane-workshop/Arcane_Gear_Post_Image_2.jpg
-meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging.glb
-meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging_Image_0.jpg
-meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging_Image_2.jpg
+meshy-arcane-workshop/Arcane_Gear_Post.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gear_Post_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Gear_Post_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Goblet_Potion_Hanging_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Grille_Wide.glb
 meshy-arcane-workshop/Arcane_Grille_Wide_Image_0.jpg
 meshy-arcane-workshop/Arcane_Grille_Wide_Image_2.jpg
-meshy-arcane-workshop/Arcane_Handcart_Small.glb
-meshy-arcane-workshop/Arcane_Handcart_Small_Image_0.jpg
-meshy-arcane-workshop/Arcane_Handcart_Small_Image_2.jpg
-meshy-arcane-workshop/Arcane_Lantern_Green_Gem.glb
-meshy-arcane-workshop/Arcane_Lantern_Green_Gem_Image_0.jpg
-meshy-arcane-workshop/Arcane_Lantern_Green_Gem_Image_2.jpg
+meshy-arcane-workshop/Arcane_Handcart_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Handcart_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Handcart_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Lantern_Green_Gem.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Lantern_Green_Gem_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Lantern_Green_Gem_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Lantern_Hanging_A.glb
 meshy-arcane-workshop/Arcane_Lantern_Hanging_A_Image_0.jpg
 meshy-arcane-workshop/Arcane_Lantern_Hanging_A_Image_2.jpg
@@ -269,27 +269,27 @@ meshy-arcane-workshop/Arcane_Lantern_Hanging_G_Image_2.jpg
 meshy-arcane-workshop/Arcane_Lantern_Jar_Hanging.glb
 meshy-arcane-workshop/Arcane_Lantern_Jar_Hanging_Image_0.jpg
 meshy-arcane-workshop/Arcane_Lantern_Jar_Hanging_Image_2.jpg
-meshy-arcane-workshop/Arcane_Lantern_Standing.glb
-meshy-arcane-workshop/Arcane_Lantern_Standing_Image_0.jpg
-meshy-arcane-workshop/Arcane_Lantern_Standing_Image_2.jpg
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet.glb
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B.glb
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B_Image_0.jpg
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B_Image_2.jpg
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet_Image_0.jpg
-meshy-arcane-workshop/Arcane_Orb_Stand_Violet_Image_2.jpg
-meshy-arcane-workshop/Arcane_Panel_Carved_Tall.glb
-meshy-arcane-workshop/Arcane_Panel_Carved_Tall_Image_0.jpg
-meshy-arcane-workshop/Arcane_Panel_Carved_Tall_Image_2.jpg
-meshy-arcane-workshop/Arcane_Pelt_Roll_Bench.glb
-meshy-arcane-workshop/Arcane_Pelt_Roll_Bench_Image_0.jpg
-meshy-arcane-workshop/Arcane_Pelt_Roll_Bench_Image_2.jpg
-meshy-arcane-workshop/Arcane_Pole_Pommel.glb
-meshy-arcane-workshop/Arcane_Pole_Pommel_Image_0.jpg
-meshy-arcane-workshop/Arcane_Pole_Pommel_Image_2.jpg
-meshy-arcane-workshop/Arcane_Post_Finial.glb
-meshy-arcane-workshop/Arcane_Post_Finial_Image_0.jpg
-meshy-arcane-workshop/Arcane_Post_Finial_Image_2.jpg
+meshy-arcane-workshop/Arcane_Lantern_Standing.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Lantern_Standing_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Lantern_Standing_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Orb_Stand_Violet_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Panel_Carved_Tall.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Panel_Carved_Tall_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Panel_Carved_Tall_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pelt_Roll_Bench.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pelt_Roll_Bench_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pelt_Roll_Bench_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pole_Pommel.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pole_Pommel_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Pole_Pommel_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Post_Finial.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Post_Finial_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Post_Finial_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-arcane-workshop/Arcane_Ruin_Stack_Corner.glb
 meshy-arcane-workshop/Arcane_Ruin_Stack_Corner_Image_0.jpg
 meshy-arcane-workshop/Arcane_Ruin_Stack_Corner_Image_2.jpg
@@ -302,47 +302,47 @@ meshy-arcane-workshop/Arcane_Ruin_Stack_Tall_Narrow_Image_2.jpg
 meshy-arcane-workshop/Arcane_Ruin_Stack_Tall_Stepped.glb
 meshy-arcane-workshop/Arcane_Ruin_Stack_Tall_Stepped_Image_0.jpg
 meshy-arcane-workshop/Arcane_Ruin_Stack_Tall_Stepped_Image_2.jpg
-meshy-arcane-workshop/Arcane_Seal_Disc_Bronze.glb
-meshy-arcane-workshop/Arcane_Seal_Disc_Bronze_Image_0.jpg
-meshy-arcane-workshop/Arcane_Seal_Disc_Bronze_Image_2.jpg
-meshy-arcane-workshop/Arcane_Skull_Horned.glb
-meshy-arcane-workshop/Arcane_Skull_Horned_Image_0.jpg
-meshy-arcane-workshop/Arcane_Skull_Horned_Image_2.jpg
-meshy-arcane-workshop/Arcane_Table_Alchemy_Small.glb
-meshy-arcane-workshop/Arcane_Table_Alchemy_Small_Image_0.jpg
-meshy-arcane-workshop/Arcane_Table_Alchemy_Small_Image_2.jpg
-meshy-arcane-workshop/Arcane_Tome_Brass.glb
-meshy-arcane-workshop/Arcane_Tome_Brass_Image_0.jpg
-meshy-arcane-workshop/Arcane_Tome_Brass_Image_2.jpg
-meshy-arcane-workshop/Arcane_Tome_Gem_Clasp.glb
-meshy-arcane-workshop/Arcane_Tome_Gem_Clasp_Image_0.jpg
-meshy-arcane-workshop/Arcane_Tome_Gem_Clasp_Image_2.jpg
-meshy-arcane-workshop/Arcane_Torch_Goblet_A.glb
-meshy-arcane-workshop/Arcane_Torch_Goblet_A_Image_0.jpg
-meshy-arcane-workshop/Arcane_Torch_Goblet_A_Image_2.jpg
-meshy-arcane-workshop/Arcane_Torch_Goblet_B.glb
-meshy-arcane-workshop/Arcane_Torch_Goblet_B_Image_0.jpg
-meshy-arcane-workshop/Arcane_Torch_Goblet_B_Image_2.jpg
-meshy-arcane-workshop/Arcane_Torch_Hand.glb
-meshy-arcane-workshop/Arcane_Torch_Hand_Image_0.jpg
-meshy-arcane-workshop/Arcane_Torch_Hand_Image_2.jpg
-meshy-arcane-workshop/Arcane_Wheel_Stand.glb
-meshy-arcane-workshop/Arcane_Wheel_Stand_Image_0.jpg
-meshy-arcane-workshop/Arcane_Wheel_Stand_Image_2.jpg
-meshy-arcane-workshop/Arcane_Winch_Chain_Pillar.glb
-meshy-arcane-workshop/Arcane_Winch_Chain_Pillar_Image_0.jpg
-meshy-arcane-workshop/Arcane_Winch_Chain_Pillar_Image_2.jpg
-meshy-arcane-workshop/Arcane_Winch_Drum.glb
-meshy-arcane-workshop/Arcane_Winch_Drum_Image_0.jpg
-meshy-arcane-workshop/Arcane_Winch_Drum_Image_2.jpg
-meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb
-meshy-bm-crafts/Dwarven_Bloomery_Furnace_Image_0.jpg
+meshy-arcane-workshop/Arcane_Seal_Disc_Bronze.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Seal_Disc_Bronze_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Seal_Disc_Bronze_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Skull_Horned.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Skull_Horned_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Skull_Horned_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Table_Alchemy_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Table_Alchemy_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Table_Alchemy_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Brass.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Brass_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Brass_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Gem_Clasp.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Gem_Clasp_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Tome_Gem_Clasp_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Goblet_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Hand.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Hand_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Torch_Hand_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Wheel_Stand.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Wheel_Stand_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Wheel_Stand_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Chain_Pillar.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Chain_Pillar_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Chain_Pillar_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Drum.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Drum_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-arcane-workshop/Arcane_Winch_Drum_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-bm-crafts/Dwarven_Bloomery_Furnace.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Bloomery_Furnace_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-crafts/Dwarven_Hide_Frame.glb
 meshy-bm-crafts/Dwarven_Hide_Frame_Image_0.jpg
-meshy-bm-crafts/Dwarven_Loom.glb
-meshy-bm-crafts/Dwarven_Loom_Image_0.jpg
-meshy-bm-crafts/Dwarven_Potters_Wheel.glb
-meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg
+meshy-bm-crafts/Dwarven_Loom.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Loom_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Potters_Wheel.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Potters_Wheel_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-crafts/Dwarven_Pottery_Kiln.glb
 meshy-bm-crafts/Dwarven_Pottery_Kiln_Image_0.jpg
 meshy-bm-crafts/Dwarven_Smelting_Pot.glb
@@ -351,8 +351,8 @@ meshy-bm-crafts/Dwarven_Spinning_Wheel.glb
 meshy-bm-crafts/Dwarven_Spinning_Wheel_Image_0.jpg
 meshy-bm-crafts/Dwarven_Tanning_Vat.glb
 meshy-bm-crafts/Dwarven_Tanning_Vat_Image_0.jpg
-meshy-bm-crafts/Dwarven_Toy_Shelf.glb
-meshy-bm-crafts/Dwarven_Toy_Shelf_Image_0.jpg
+meshy-bm-crafts/Dwarven_Toy_Shelf.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-crafts/Dwarven_Toy_Shelf_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-crafts/Wool_Bales.glb
 meshy-bm-crafts/Wool_Bales_Image_0.jpg
 meshy-bm-halls/Dwarven_Ale_Barrels.glb
@@ -361,8 +361,8 @@ meshy-bm-halls/Dwarven_Altar.glb
 meshy-bm-halls/Dwarven_Altar_Image_0.jpg
 meshy-bm-halls/Dwarven_Anvil.glb
 meshy-bm-halls/Dwarven_Anvil_Image_0.jpg
-meshy-bm-halls/Dwarven_Armour_Stand.glb
-meshy-bm-halls/Dwarven_Armour_Stand_Image_0.jpg
+meshy-bm-halls/Dwarven_Armour_Stand.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Armour_Stand_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Axe_Rack.glb
 meshy-bm-halls/Dwarven_Axe_Rack_Image_0.jpg
 meshy-bm-halls/Dwarven_Bookshelf.glb
@@ -371,12 +371,12 @@ meshy-bm-halls/Dwarven_Boot_Shelf.glb
 meshy-bm-halls/Dwarven_Boot_Shelf_Image_0.jpg
 meshy-bm-halls/Dwarven_Cloth_Bolts.glb
 meshy-bm-halls/Dwarven_Cloth_Bolts_Image_0.jpg
-meshy-bm-halls/Dwarven_Coal_Bin.glb
-meshy-bm-halls/Dwarven_Coal_Bin_Image_0.jpg
-meshy-bm-halls/Dwarven_Crimson_Drapery.glb
-meshy-bm-halls/Dwarven_Crimson_Drapery_Image_0.jpg
-meshy-bm-halls/Dwarven_Drafting_Desk.glb
-meshy-bm-halls/Dwarven_Drafting_Desk_Image_0.jpg
+meshy-bm-halls/Dwarven_Coal_Bin.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Coal_Bin_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Crimson_Drapery.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Crimson_Drapery_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Drafting_Desk.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Drafting_Desk_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Ebony_High_Seat.glb
 meshy-bm-halls/Dwarven_Ebony_High_Seat_Image_0.jpg
 meshy-bm-halls/Dwarven_Feast_Table.glb
@@ -385,22 +385,22 @@ meshy-bm-halls/Dwarven_Fireplace.glb
 meshy-bm-halls/Dwarven_Fireplace_Image_0.jpg
 meshy-bm-halls/Dwarven_Fur_Armchair.glb
 meshy-bm-halls/Dwarven_Fur_Armchair_Image_0.jpg
-meshy-bm-halls/Dwarven_Gem_Chandelier.glb
-meshy-bm-halls/Dwarven_Gem_Chandelier_Image_0.jpg
-meshy-bm-halls/Dwarven_Gem_Shelf.glb
-meshy-bm-halls/Dwarven_Gem_Shelf_Image_0.jpg
-meshy-bm-halls/Dwarven_Gem_Stalactite.glb
-meshy-bm-halls/Dwarven_Gem_Stalactite_Image_0.jpg
+meshy-bm-halls/Dwarven_Gem_Chandelier.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Gem_Chandelier_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Gem_Shelf.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Gem_Shelf_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Gem_Stalactite.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Gem_Stalactite_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Great_Clock.glb
 meshy-bm-halls/Dwarven_Great_Clock_Image_0.jpg
-meshy-bm-halls/Dwarven_Grinding_Wheel.glb
-meshy-bm-halls/Dwarven_Grinding_Wheel_Image_0.jpg
+meshy-bm-halls/Dwarven_Grinding_Wheel.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Grinding_Wheel_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Iron_Bar_Cart.glb
 meshy-bm-halls/Dwarven_Iron_Bar_Cart_Image_0.jpg
-meshy-bm-halls/Dwarven_Iron_Stacks.glb
-meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg
-meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb
-meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg
+meshy-bm-halls/Dwarven_Iron_Stacks.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Iron_Stacks_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Mahal_Stalagmite.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Mahal_Stalagmite_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Marble_Counter.glb
 meshy-bm-halls/Dwarven_Marble_Counter_Image_0.jpg
 meshy-bm-halls/Dwarven_Mountain_Banner.glb
@@ -411,30 +411,30 @@ meshy-bm-halls/Dwarven_Obsidian_Pillar.glb
 meshy-bm-halls/Dwarven_Obsidian_Pillar_Image_0.jpg
 meshy-bm-halls/Dwarven_Obsidian_Throne.glb
 meshy-bm-halls/Dwarven_Obsidian_Throne_Image_0.jpg
-meshy-bm-halls/Dwarven_Ore_Bin.glb
-meshy-bm-halls/Dwarven_Ore_Bin_Image_0.jpg
+meshy-bm-halls/Dwarven_Ore_Bin.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Ore_Bin_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Pedestal_Lamp.glb
 meshy-bm-halls/Dwarven_Pedestal_Lamp_Image_0.jpg
 meshy-bm-halls/Dwarven_Quench_Trough.glb
 meshy-bm-halls/Dwarven_Quench_Trough_Image_0.jpg
 meshy-bm-halls/Dwarven_Square_Pillar.glb
 meshy-bm-halls/Dwarven_Square_Pillar_Image_0.jpg
-meshy-bm-halls/Dwarven_Stone_Bowl_Lamp.glb
-meshy-bm-halls/Dwarven_Stone_Bowl_Lamp_Image_0.jpg
+meshy-bm-halls/Dwarven_Stone_Bowl_Lamp.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Stone_Bowl_Lamp_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Stone_Bread_Shelf.glb
 meshy-bm-halls/Dwarven_Stone_Bread_Shelf_Image_0.jpg
-meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb
-meshy-bm-halls/Dwarven_Stone_Jewel_Tree_Image_0.jpg
+meshy-bm-halls/Dwarven_Stone_Jewel_Tree.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Stone_Jewel_Tree_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Stone_Well.glb
 meshy-bm-halls/Dwarven_Stone_Well_Image_0.jpg
 meshy-bm-halls/Dwarven_Tool_Board.glb
 meshy-bm-halls/Dwarven_Tool_Board_Image_0.jpg
 meshy-bm-halls/Dwarven_Torch_Bracket.glb
 meshy-bm-halls/Dwarven_Torch_Bracket_Image_0.jpg
-meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb
-meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg
-meshy-bm-halls/Dwarven_Wall_Lantern.glb
-meshy-bm-halls/Dwarven_Wall_Lantern_Image_0.jpg
+meshy-bm-halls/Dwarven_Travel_Gear_Wall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Travel_Gear_Wall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Wall_Lantern.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-bm-halls/Dwarven_Wall_Lantern_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-bm-halls/Dwarven_Workbench.glb
 meshy-bm-halls/Dwarven_Workbench_Image_0.jpg
 meshy-bm-mountains/Barazinbar.glb
@@ -504,69 +504,69 @@ meshy-corpses/Corpse_Lying_Human.glb
 meshy-corpses/Corpse_Lying_Human_Image_0.jpg
 meshy-corpses/Skeleton_Lying_Humanoid.glb
 meshy-corpses/Skeleton_Lying_Humanoid_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest.glb
-meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais.glb
-meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Banner_Red_Crest_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Banner_Stand_Stone_Dais_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Bone_Pile.glb
 meshy-demon-dungeon-wall/Dungeon_Bone_Pile_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Bone_Pile_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull.glb
-meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Brown_Lump_And_Skull_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Candelabrum_Three.glb
 meshy-demon-dungeon-wall/Dungeon_Candelabrum_Three_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Candelabrum_Three_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose.glb
-meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Candle_Cup_Loose_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_A.glb
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_A_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_A_Image_2.jpg
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_B.glb
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_B_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Candlestick_Tall_B_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket.glb
-meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Chain_Hook_Bracket_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Crossbones.glb
 meshy-demon-dungeon-wall/Dungeon_Crossbones_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Crossbones_Image_2.jpg
 meshy-demon-dungeon-wall/Dungeon_Crossbones_Large.glb
 meshy-demon-dungeon-wall/Dungeon_Crossbones_Large_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Crossbones_Large_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small.glb
-meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster.glb
-meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base.glb
-meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A.glb
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B.glb
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A.glb
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B.glb
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner.glb
-meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Goblets_Red.glb
-meshy-demon-dungeon-wall/Dungeon_Goblets_Red_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Goblets_Red_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar.glb
-meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_Cluster_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_Dish_Cluster_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Crystal_On_Base_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Dragon_Banner_Orange_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Ember_Pile_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Fire_Altar_And_Tall_Banner_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Goblets_Red.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Goblets_Red_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Goblets_Red_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Hanging_Chains_Bar_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Hanging_Lantern_Chain_A.glb
 meshy-demon-dungeon-wall/Dungeon_Hanging_Lantern_Chain_A_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Hanging_Lantern_Chain_A_Image_2.jpg
@@ -579,30 +579,30 @@ meshy-demon-dungeon-wall/Dungeon_Hook_Chain_A_Image_2.jpg
 meshy-demon-dungeon-wall/Dungeon_Hook_Chain_B.glb
 meshy-demon-dungeon-wall/Dungeon_Hook_Chain_B_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Hook_Chain_B_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate.glb
-meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long.glb
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short.glb
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Horned_Skull_Plate_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Long_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Iron_Fence_Spiked_Short_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_A.glb
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_A_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_A_Image_2.jpg
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_B.glb
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_B_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Rib_Bones_B_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown.glb
-meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Rock_Lump_Brown_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Skeleton_Heap.glb
 meshy-demon-dungeon-wall/Dungeon_Skeleton_Heap_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Skeleton_Heap_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall.glb
-meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Skull_Archway_Wall_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-demon-dungeon-wall/Dungeon_Skull_Human.glb
 meshy-demon-dungeon-wall/Dungeon_Skull_Human_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Skull_Human_Image_2.jpg
@@ -615,9 +615,9 @@ meshy-demon-dungeon-wall/Dungeon_Skull_Plain_Image_2.jpg
 meshy-demon-dungeon-wall/Dungeon_Skull_Small.glb
 meshy-demon-dungeon-wall/Dungeon_Skull_Small_Image_0.jpg
 meshy-demon-dungeon-wall/Dungeon_Skull_Small_Image_2.jpg
-meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single.glb
-meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single_Image_0.jpg
-meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single_Image_2.jpg
+meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-demon-dungeon-wall/Dungeon_Wall_Torch_Single_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-desolation-models/Barn_Collapsed_Timber.glb
 meshy-desolation-models/Barn_Collapsed_Timber_Image_0.jpg
 meshy-desolation-models/Charred_Beams_Heap.glb
@@ -632,8 +632,8 @@ meshy-desolation-models/Ruin_Doorway_Mannish.glb
 meshy-desolation-models/Ruin_Doorway_Mannish_Image_0.jpg
 meshy-desolation-models/Ruin_Wall_Mannish_Breach.glb
 meshy-desolation-models/Ruin_Wall_Mannish_Breach_Image_0.jpg
-meshy-desolation-models/Ruin_Wall_Mannish_Corner.glb
-meshy-desolation-models/Ruin_Wall_Mannish_Corner_Image_0.jpg
+meshy-desolation-models/Ruin_Wall_Mannish_Corner.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-desolation-models/Ruin_Wall_Mannish_Corner_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-desolation-models/Ruin_Wall_Mannish_Run.glb
 meshy-desolation-models/Ruin_Wall_Mannish_Run_Image_0.jpg
 meshy-desolation-models/Ruin_Wall_Numenorean_Run.glb
@@ -653,18 +653,18 @@ meshy-elven/Elven_Street_Lamp_Image_0.jpg
 meshy-enchanted-forest/Forest_Bracken_Orange.glb
 meshy-enchanted-forest/Forest_Bracken_Orange_Image_0.jpg
 meshy-enchanted-forest/Forest_Bracken_Orange_Image_2.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Mud.glb
-meshy-enchanted-forest/Forest_Floor_Tile_Mud_Image_0.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Mud_Image_2.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Roots.glb
-meshy-enchanted-forest/Forest_Floor_Tile_Roots_Image_0.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Roots_Image_2.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Stone.glb
-meshy-enchanted-forest/Forest_Floor_Tile_Stone_Image_0.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Stone_Image_2.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss.glb
-meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss_Image_0.jpg
-meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss_Image_2.jpg
+meshy-enchanted-forest/Forest_Floor_Tile_Mud.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Mud_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Mud_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Roots.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Roots_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Roots_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Floor_Tile_Stone_Moss_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-enchanted-forest/Forest_Flowers_Purple_Spikes.glb
 meshy-enchanted-forest/Forest_Flowers_Purple_Spikes_Image_0.jpg
 meshy-enchanted-forest/Forest_Flowers_Purple_Spikes_Image_2.jpg
@@ -680,12 +680,12 @@ meshy-enchanted-forest/Forest_Log_Fallen_Mossy_Image_2.jpg
 meshy-enchanted-forest/Forest_Mushroom_Fly_Agaric.glb
 meshy-enchanted-forest/Forest_Mushroom_Fly_Agaric_Image_0.jpg
 meshy-enchanted-forest/Forest_Mushroom_Fly_Agaric_Image_2.jpg
-meshy-enchanted-forest/Forest_Mushrooms_Purple.glb
-meshy-enchanted-forest/Forest_Mushrooms_Purple_Image_0.jpg
-meshy-enchanted-forest/Forest_Mushrooms_Purple_Image_2.jpg
-meshy-enchanted-forest/Forest_Mushrooms_Yellow.glb
-meshy-enchanted-forest/Forest_Mushrooms_Yellow_Image_0.jpg
-meshy-enchanted-forest/Forest_Mushrooms_Yellow_Image_2.jpg
+meshy-enchanted-forest/Forest_Mushrooms_Purple.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Mushrooms_Purple_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Mushrooms_Purple_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Mushrooms_Yellow.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Mushrooms_Yellow_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-enchanted-forest/Forest_Mushrooms_Yellow_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-enchanted-forest/Forest_Rock_Mossy_Fungus.glb
 meshy-enchanted-forest/Forest_Rock_Mossy_Fungus_Image_0.jpg
 meshy-enchanted-forest/Forest_Rock_Mossy_Fungus_Image_2.jpg
@@ -695,16 +695,16 @@ meshy-enchanted-forest/Forest_Stump_Hollow_Image_2.jpg
 meshy-entrances/Cave_Door_Lantern_Gate.glb
 meshy-entrances/Cave_Door_Lantern_Gate_Image_0.jpg
 meshy-entrances/Cave_Door_Lantern_Gate_Image_2.jpg
-meshy-entrances/Entrance_Castle_Keep.glb
-meshy-entrances/Entrance_Castle_Keep_Image_0.jpg
-meshy-entrances/Entrance_Castle_Tower.glb
-meshy-entrances/Entrance_Castle_Tower_Image_0.jpg
-meshy-entrances/Entrance_Castle_Wall_Towers.glb
-meshy-entrances/Entrance_Castle_Wall_Towers_Image_0.jpg
+meshy-entrances/Entrance_Castle_Keep.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Castle_Keep_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Castle_Tower.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Castle_Tower_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Castle_Wall_Towers.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Castle_Wall_Towers_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-entrances/Entrance_Dark_Keep.glb
 meshy-entrances/Entrance_Dark_Keep_Image_0.jpg
-meshy-entrances/Entrance_Ruined_Arch.glb
-meshy-entrances/Entrance_Ruined_Arch_Image_0.jpg
+meshy-entrances/Entrance_Ruined_Arch.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-entrances/Entrance_Ruined_Arch_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-entrances/Entrance_Skull_Gate.glb
 meshy-entrances/Entrance_Skull_Gate_Image_0.jpg
 meshy-entrances/Gatehouse_Door.glb
@@ -747,33 +747,33 @@ meshy-evolution-of-a-tree/Tree_Stump_Leaning_Snag_Image_2.jpg
 meshy-evolution-of-a-tree/Tree_Stump_Splintered.glb
 meshy-evolution-of-a-tree/Tree_Stump_Splintered_Image_0.jpg
 meshy-evolution-of-a-tree/Tree_Stump_Splintered_Image_2.jpg
-meshy-forgotten-temple/Temple_Banner_Rail_Triple.glb
-meshy-forgotten-temple/Temple_Banner_Rail_Triple_Image_0.jpg
-meshy-forgotten-temple/Temple_Banner_Rail_Triple_Image_2.jpg
+meshy-forgotten-temple/Temple_Banner_Rail_Triple.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Banner_Rail_Triple_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Banner_Rail_Triple_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Bookshelf_Cabinet.glb
 meshy-forgotten-temple/Temple_Bookshelf_Cabinet_Image_0.jpg
 meshy-forgotten-temple/Temple_Bookshelf_Cabinet_Image_2.jpg
 meshy-forgotten-temple/Temple_Candelabra_Double.glb
 meshy-forgotten-temple/Temple_Candelabra_Double_Image_0.jpg
 meshy-forgotten-temple/Temple_Candelabra_Double_Image_2.jpg
-meshy-forgotten-temple/Temple_Candelabra_Roots.glb
-meshy-forgotten-temple/Temple_Candelabra_Roots_Image_0.jpg
-meshy-forgotten-temple/Temple_Candelabra_Roots_Image_2.jpg
+meshy-forgotten-temple/Temple_Candelabra_Roots.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candelabra_Roots_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candelabra_Roots_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Candelabra_Triple.glb
 meshy-forgotten-temple/Temple_Candelabra_Triple_Image_0.jpg
 meshy-forgotten-temple/Temple_Candelabra_Triple_Image_2.jpg
-meshy-forgotten-temple/Temple_Candle_Single.glb
-meshy-forgotten-temple/Temple_Candle_Single_Image_0.jpg
-meshy-forgotten-temple/Temple_Candle_Single_Image_2.jpg
-meshy-forgotten-temple/Temple_Candles_Base.glb
-meshy-forgotten-temple/Temple_Candles_Base_Image_0.jpg
-meshy-forgotten-temple/Temple_Candles_Base_Image_2.jpg
-meshy-forgotten-temple/Temple_Candles_Base_Small.glb
-meshy-forgotten-temple/Temple_Candles_Base_Small_Image_0.jpg
-meshy-forgotten-temple/Temple_Candles_Base_Small_Image_2.jpg
-meshy-forgotten-temple/Temple_Chalice_Rubble.glb
-meshy-forgotten-temple/Temple_Chalice_Rubble_Image_0.jpg
-meshy-forgotten-temple/Temple_Chalice_Rubble_Image_2.jpg
+meshy-forgotten-temple/Temple_Candle_Single.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candle_Single_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candle_Single_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Candles_Base_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Chalice_Rubble.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Chalice_Rubble_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Chalice_Rubble_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Clay_Pot_A.glb
 meshy-forgotten-temple/Temple_Clay_Pot_A_Image_0.jpg
 meshy-forgotten-temple/Temple_Clay_Pot_A_Image_2.jpg
@@ -786,9 +786,9 @@ meshy-forgotten-temple/Temple_Clay_Pot_C_Image_2.jpg
 meshy-forgotten-temple/Temple_Clay_Vase.glb
 meshy-forgotten-temple/Temple_Clay_Vase_Image_0.jpg
 meshy-forgotten-temple/Temple_Clay_Vase_Image_2.jpg
-meshy-forgotten-temple/Temple_Coffin_And_Lid.glb
-meshy-forgotten-temple/Temple_Coffin_And_Lid_Image_0.jpg
-meshy-forgotten-temple/Temple_Coffin_And_Lid_Image_2.jpg
+meshy-forgotten-temple/Temple_Coffin_And_Lid.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Coffin_And_Lid_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Coffin_And_Lid_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Column_1.glb
 meshy-forgotten-temple/Temple_Column_1_Image_0.jpg
 meshy-forgotten-temple/Temple_Column_1_Image_2.jpg
@@ -804,18 +804,18 @@ meshy-forgotten-temple/Temple_Column_4_Image_2.jpg
 meshy-forgotten-temple/Temple_Column_5.glb
 meshy-forgotten-temple/Temple_Column_5_Image_0.jpg
 meshy-forgotten-temple/Temple_Column_5_Image_2.jpg
-meshy-forgotten-temple/Temple_Column_Pair_Stone.glb
-meshy-forgotten-temple/Temple_Column_Pair_Stone_Image_0.jpg
-meshy-forgotten-temple/Temple_Column_Pair_Stone_Image_2.jpg
+meshy-forgotten-temple/Temple_Column_Pair_Stone.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Column_Pair_Stone_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Column_Pair_Stone_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Column_Stump_Short.glb
 meshy-forgotten-temple/Temple_Column_Stump_Short_Image_0.jpg
 meshy-forgotten-temple/Temple_Column_Stump_Short_Image_2.jpg
 meshy-forgotten-temple/Temple_Column_Stump_Tall.glb
 meshy-forgotten-temple/Temple_Column_Stump_Tall_Image_0.jpg
 meshy-forgotten-temple/Temple_Column_Stump_Tall_Image_2.jpg
-meshy-forgotten-temple/Temple_Desk_Candle_Jar.glb
-meshy-forgotten-temple/Temple_Desk_Candle_Jar_Image_0.jpg
-meshy-forgotten-temple/Temple_Desk_Candle_Jar_Image_2.jpg
+meshy-forgotten-temple/Temple_Desk_Candle_Jar.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Desk_Candle_Jar_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Desk_Candle_Jar_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Headstone_Rubble.glb
 meshy-forgotten-temple/Temple_Headstone_Rubble_Image_0.jpg
 meshy-forgotten-temple/Temple_Headstone_Rubble_Image_2.jpg
@@ -831,30 +831,30 @@ meshy-forgotten-temple/Temple_Ivy_Hanging_C_Image_2.jpg
 meshy-forgotten-temple/Temple_Ivy_Hanging_D.glb
 meshy-forgotten-temple/Temple_Ivy_Hanging_D_Image_0.jpg
 meshy-forgotten-temple/Temple_Ivy_Hanging_D_Image_2.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_A.glb
-meshy-forgotten-temple/Temple_Jungle_Plant_A_Image_0.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_A_Image_2.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_B.glb
-meshy-forgotten-temple/Temple_Jungle_Plant_B_Image_0.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_B_Image_2.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_C.glb
-meshy-forgotten-temple/Temple_Jungle_Plant_C_Image_0.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_C_Image_2.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_D.glb
-meshy-forgotten-temple/Temple_Jungle_Plant_D_Image_0.jpg
-meshy-forgotten-temple/Temple_Jungle_Plant_D_Image_2.jpg
-meshy-forgotten-temple/Temple_Pillar_Frame.glb
-meshy-forgotten-temple/Temple_Pillar_Frame_Image_0.jpg
-meshy-forgotten-temple/Temple_Pillar_Frame_Image_2.jpg
+meshy-forgotten-temple/Temple_Jungle_Plant_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_C.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_C_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_C_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_D.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_D_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Jungle_Plant_D_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Pillar_Frame.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Pillar_Frame_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Pillar_Frame_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Stone_Altar.glb
 meshy-forgotten-temple/Temple_Stone_Altar_Image_0.jpg
 meshy-forgotten-temple/Temple_Stone_Altar_Image_2.jpg
-meshy-forgotten-temple/Temple_Stone_Box_Sack.glb
-meshy-forgotten-temple/Temple_Stone_Box_Sack_Image_0.jpg
-meshy-forgotten-temple/Temple_Stone_Box_Sack_Image_2.jpg
-meshy-forgotten-temple/Temple_Stone_Trough_Set.glb
-meshy-forgotten-temple/Temple_Stone_Trough_Set_Image_0.jpg
-meshy-forgotten-temple/Temple_Stone_Trough_Set_Image_2.jpg
+meshy-forgotten-temple/Temple_Stone_Box_Sack.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Stone_Box_Sack_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Stone_Box_Sack_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Stone_Trough_Set.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Stone_Trough_Set_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Stone_Trough_Set_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Stone_Urn.glb
 meshy-forgotten-temple/Temple_Stone_Urn_Image_0.jpg
 meshy-forgotten-temple/Temple_Stone_Urn_Image_2.jpg
@@ -876,26 +876,26 @@ meshy-forgotten-temple/Temple_Tomb_Slab_Sword_C_Image_2.jpg
 meshy-forgotten-temple/Temple_Tomb_Slab_Sword_D.glb
 meshy-forgotten-temple/Temple_Tomb_Slab_Sword_D_Image_0.jpg
 meshy-forgotten-temple/Temple_Tomb_Slab_Sword_D_Image_2.jpg
-meshy-forgotten-temple/Temple_Urn_Toppled.glb
-meshy-forgotten-temple/Temple_Urn_Toppled_Image_0.jpg
-meshy-forgotten-temple/Temple_Urn_Toppled_Image_2.jpg
-meshy-forgotten-temple/Temple_Wall_Niche_Grate.glb
-meshy-forgotten-temple/Temple_Wall_Niche_Grate_Image_0.jpg
-meshy-forgotten-temple/Temple_Wall_Niche_Grate_Image_2.jpg
+meshy-forgotten-temple/Temple_Urn_Toppled.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Urn_Toppled_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Urn_Toppled_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Wall_Niche_Grate.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Wall_Niche_Grate_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Wall_Niche_Grate_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Wall_Niche_Shrine.glb
 meshy-forgotten-temple/Temple_Wall_Niche_Shrine_Image_0.jpg
 meshy-forgotten-temple/Temple_Wall_Niche_Shrine_Image_2.jpg
-meshy-forgotten-temple/Temple_Wall_Niche_Skull.glb
-meshy-forgotten-temple/Temple_Wall_Niche_Skull_Image_0.jpg
-meshy-forgotten-temple/Temple_Wall_Niche_Skull_Image_2.jpg
+meshy-forgotten-temple/Temple_Wall_Niche_Skull.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Wall_Niche_Skull_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-forgotten-temple/Temple_Wall_Niche_Skull_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-forgotten-temple/Temple_Wicker_Pot.glb
 meshy-forgotten-temple/Temple_Wicker_Pot_Image_0.jpg
 meshy-forgotten-temple/Temple_Wicker_Pot_Image_2.jpg
 meshy-forgotten-temple/Temple_Wooden_Chair.glb
 meshy-forgotten-temple/Temple_Wooden_Chair_Image_0.jpg
 meshy-forgotten-temple/Temple_Wooden_Chair_Image_2.jpg
-meshy-fornost-1123/Fornost_Town.glb
-meshy-fornost-1123/Fornost_Town_Image_0.jpg
+meshy-fornost-1123/Fornost_Town.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-fornost-1123/Fornost_Town_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-fornost-1123/Fornost_Town_Leaves.glb
 meshy-fornost-1123/Fornost_Town_Leaves_Image_0.jpg
 meshy-fornost-ruins/Fornost_House_Roofless.glb
@@ -982,8 +982,8 @@ meshy-houses/Boat_House.glb
 meshy-houses/Boat_House_Image_0.jpg
 meshy-houses/Cosy_Hut.glb
 meshy-houses/Cosy_Hut_Image_0.png
-meshy-houses/Dark_Chapel.glb
-meshy-houses/Dark_Chapel_Image_0.jpg
+meshy-houses/Dark_Chapel.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-houses/Dark_Chapel_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-houses/Dunland_Round.glb
 meshy-houses/Dunland_Round_Image_0.jpg
 meshy-houses/Elven_Cottage.glb
@@ -1018,8 +1018,8 @@ meshy-houses/Large_Tent.glb
 meshy-houses/Large_Tent_Image_0.jpg
 meshy-houses/Old_Mill.glb
 meshy-houses/Old_Mill_Image_0.jpg
-meshy-houses/Orc_Log_House.glb
-meshy-houses/Orc_Log_House_Image_0.jpg
+meshy-houses/Orc_Log_House.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-houses/Orc_Log_House_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-houses/Ruined_Cabin.glb
 meshy-houses/Ruined_Cabin_Image_0.jpg
 meshy-houses/Ruined_Stone_Cottage.glb
@@ -1054,14 +1054,14 @@ meshy-icons/Fornost_Citadel.glb
 meshy-icons/Fornost_Citadel_Image_0.jpg
 meshy-icons/Fornost_Square_Well.glb
 meshy-icons/Fornost_Square_Well_Image_0.jpg
-meshy-icons/Fornost_Tile.glb
-meshy-icons/Fornost_Tile_Image_0.jpg
-meshy-icons/Goblin_Town_Wolfs_Gate.glb
-meshy-icons/Goblin_Town_Wolfs_Gate_Image_0.jpg
+meshy-icons/Fornost_Tile.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Fornost_Tile_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Goblin_Town_Wolfs_Gate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Goblin_Town_Wolfs_Gate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves.glb
 meshy-icons/Goblin_Town_Wolfs_Gate_Leaves_Image_0.jpg
-meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb
-meshy-icons/Hollow_Oak_Trunk_Fallen_Span_Image_0.jpg
+meshy-icons/Hollow_Oak_Trunk_Fallen_Span.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Hollow_Oak_Trunk_Fallen_Span_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Hythe_Boathouse_Elven.glb
 meshy-icons/Hythe_Boathouse_Elven_Image_0.jpg
 meshy-icons/Old_Castle_Gatehouse.glb
@@ -1070,30 +1070,30 @@ meshy-icons/Old_Castle_Lone_Lands.glb
 meshy-icons/Old_Castle_Lone_Lands_Image_0.jpg
 meshy-icons/Orc_Guard_Tower_Stairs.glb
 meshy-icons/Orc_Guard_Tower_Stairs_Image_0.jpg
-meshy-icons/Orc_War_Camp.glb
-meshy-icons/Orc_War_Camp_Image_0.jpg
-meshy-icons/Orc_War_Camp_Leaves.glb
-meshy-icons/Orc_War_Camp_Leaves_Image_0.jpg
-meshy-icons/Orc_War_Camp_No_Plate.glb
-meshy-icons/Orc_War_Camp_No_Plate_Image_0.jpg
+meshy-icons/Orc_War_Camp.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Orc_War_Camp_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Orc_War_Camp_Leaves.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-icons/Orc_War_Camp_Leaves_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-icons/Orc_War_Camp_No_Plate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Orc_War_Camp_No_Plate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Orc_War_Camp_No_Plate_Leaves.glb
 meshy-icons/Orc_War_Camp_No_Plate_Leaves_Image_0.jpg
 meshy-icons/Tent_Camp_Eregion.glb
 meshy-icons/Tent_Camp_Eregion_Image_0.jpg
-meshy-icons/Trail_In_The_Camp.glb
-meshy-icons/Trail_In_The_Camp_Image_0.jpg
+meshy-icons/Trail_In_The_Camp.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Trail_In_The_Camp_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Troll_Caves_Mouth.glb
 meshy-icons/Troll_Caves_Mouth_Image_0.jpg
-meshy-icons/Village_Palisaded_Woodmen.glb
-meshy-icons/Village_Palisaded_Woodmen_Image_0.jpg
+meshy-icons/Village_Palisaded_Woodmen.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Village_Palisaded_Woodmen_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-icons/Watermill_Ruined_Stone.glb
 meshy-icons/Watermill_Ruined_Stone_Image_0.jpg
-meshy-icons/Way_Station_Gamma.glb
-meshy-icons/Way_Station_Gamma_Image_0.jpg
-meshy-instances/Pavilion_Rohan.glb
-meshy-instances/Pavilion_Rohan_Image_0.jpg
-meshy-instances/Talan_Mallorn.glb
-meshy-instances/Talan_Mallorn_Image_0.jpg
+meshy-icons/Way_Station_Gamma.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-icons/Way_Station_Gamma_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-instances/Pavilion_Rohan.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-instances/Pavilion_Rohan_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-instances/Talan_Mallorn.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-instances/Talan_Mallorn_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-instances/Tent_Dunland_Hide.glb
 meshy-instances/Tent_Dunland_Hide_Image_0.jpg
 meshy-instances/Trunk_Bee_Hollow.glb
@@ -1106,10 +1106,10 @@ meshy-ks2/Fountain_Grey_Stone_Town.glb
 meshy-ks2/Fountain_Grey_Stone_Town_Image_0.jpg
 meshy-ks2/Fountain_White_Carved.glb
 meshy-ks2/Fountain_White_Carved_Image_0.jpg
-meshy-ks2/Sign_Board_Wall.glb
-meshy-ks2/Sign_Board_Wall_Image_0.jpg
-meshy-ks2/Sign_Hanging_Bracket.glb
-meshy-ks2/Sign_Hanging_Bracket_Image_0.jpg
+meshy-ks2/Sign_Board_Wall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ks2/Sign_Board_Wall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ks2/Sign_Hanging_Bracket.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ks2/Sign_Hanging_Bracket_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-ks2/Tent_Orc_Black.glb
 meshy-ks2/Tent_Orc_Black_Image_0.jpg
 meshy-ks2/Tower_Small_Elven.glb
@@ -1206,10 +1206,10 @@ meshy-mapedit-models/Ruined_Village_Street_Mannish.glb
 meshy-mapedit-models/Ruined_Village_Street_Mannish_Image_0.jpg
 meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman.glb
 meshy-mapedit-models/Shelter_Leaning_Logs_Woodsman_Image_0.jpg
-meshy-mapedit-models/Stoor_Village_Valley.glb
-meshy-mapedit-models/Stoor_Village_Valley_Image_0.jpg
-meshy-mapedit-models/Tree_Lookout_Platform_Woodsman.glb
-meshy-mapedit-models/Tree_Lookout_Platform_Woodsman_Image_0.jpg
+meshy-mapedit-models/Stoor_Village_Valley.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-mapedit-models/Stoor_Village_Valley_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-mapedit-models/Tree_Lookout_Platform_Woodsman.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-mapedit-models/Tree_Lookout_Platform_Woodsman_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-mapedit-models/Village_Hamlet_Two_Entrances.glb
 meshy-mapedit-models/Village_Hamlet_Two_Entrances_Image_0.jpg
 meshy-mapedits-b/Stables_Wooden_Hamlet.glb
@@ -1246,27 +1246,27 @@ meshy-mapedits/Village_Small_Cluster_Mannish.glb
 meshy-mapedits/Village_Small_Cluster_Mannish_Image_0.jpg
 meshy-mapedits/Windmill_Post_Mill_Broken.glb
 meshy-mapedits/Windmill_Post_Mill_Broken_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Basket_Wicker.glb
-meshy-medieval-rustic-decor/Decor_Basket_Wicker_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Basket_Wicker_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Basket_Wicker.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Basket_Wicker_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Basket_Wicker_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Candelabra_Iron.glb
 meshy-medieval-rustic-decor/Decor_Candelabra_Iron_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Candelabra_Iron_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled.glb
-meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Candle_Holder_Handled_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Candlestick_Brass_Tall.glb
 meshy-medieval-rustic-decor/Decor_Candlestick_Brass_Tall_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Candlestick_Brass_Tall_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Candlesticks_Pair.glb
-meshy-medieval-rustic-decor/Decor_Candlesticks_Pair_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Candlesticks_Pair_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Candlesticks_Pair.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Candlesticks_Pair_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Candlesticks_Pair_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Crate_Iron_Bound.glb
 meshy-medieval-rustic-decor/Decor_Crate_Iron_Bound_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Crate_Iron_Bound_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Iron_Shackles.glb
-meshy-medieval-rustic-decor/Decor_Iron_Shackles_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Iron_Shackles_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Iron_Shackles.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Iron_Shackles_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Iron_Shackles_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Jar_Speckled_Cream.glb
 meshy-medieval-rustic-decor/Decor_Jar_Speckled_Cream_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Jar_Speckled_Cream_Image_2.jpg
@@ -1294,24 +1294,24 @@ meshy-medieval-rustic-decor/Decor_Pot_Dark_Round_A_Image_2.jpg
 meshy-medieval-rustic-decor/Decor_Pot_Dark_Round_B.glb
 meshy-medieval-rustic-decor/Decor_Pot_Dark_Round_B_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Pot_Dark_Round_B_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy.glb
-meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Rubble_Pile_Mossy_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Ruined_Shrine_Mossy.glb
 meshy-medieval-rustic-decor/Decor_Ruined_Shrine_Mossy_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Ruined_Shrine_Mossy_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins.glb
-meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Sacks_Open_Coins_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Skull.glb
 meshy-medieval-rustic-decor/Decor_Skull_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Skull_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot.glb
-meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot_Image_2.jpg
-meshy-medieval-rustic-decor/Decor_Straw_Bundle.glb
-meshy-medieval-rustic-decor/Decor_Straw_Bundle_Image_0.jpg
-meshy-medieval-rustic-decor/Decor_Straw_Bundle_Image_2.jpg
+meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Spilled_Coins_Pot_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Straw_Bundle.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Straw_Bundle_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-medieval-rustic-decor/Decor_Straw_Bundle_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-medieval-rustic-decor/Decor_Trough_Wooden.glb
 meshy-medieval-rustic-decor/Decor_Trough_Wooden_Image_0.jpg
 meshy-medieval-rustic-decor/Decor_Trough_Wooden_Image_2.jpg
@@ -1339,12 +1339,12 @@ meshy-models-1119/Dwarven_Table.glb
 meshy-models-1119/Dwarven_Table_Image_0.jpg
 meshy-models-1119/Minhiriath_Castle_Whole.glb
 meshy-models-1119/Minhiriath_Castle_Whole_Image_0.jpg
-meshy-models-1119/Numenorean_Arch_Open.glb
-meshy-models-1119/Numenorean_Arch_Open_Image_0.jpg
-meshy-models-1119/Numenorean_Paving_Slab.glb
-meshy-models-1119/Numenorean_Paving_Slab_Image_0.jpg
-meshy-models-1119/Numenorean_Stair_Flight.glb
-meshy-models-1119/Numenorean_Stair_Flight_Image_0.jpg
+meshy-models-1119/Numenorean_Arch_Open.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1119/Numenorean_Arch_Open_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1119/Numenorean_Paving_Slab.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1119/Numenorean_Paving_Slab_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1119/Numenorean_Stair_Flight.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1119/Numenorean_Stair_Flight_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-models-1121-light/Light_Boulder.glb
 meshy-models-1121-light/Light_Boulder_Image_0.jpg
 meshy-models-1121-light/Light_Bush.glb
@@ -1471,18 +1471,18 @@ meshy-models-1121/Wild_Rose_Briar.glb
 meshy-models-1121/Wild_Rose_Briar_Image_0.jpg
 meshy-models-1121/Wildflowers_Meadow_Patch.glb
 meshy-models-1121/Wildflowers_Meadow_Patch_Image_0.jpg
-meshy-models-1123/Battlement_Corner_Numenorean.glb
-meshy-models-1123/Battlement_Corner_Numenorean_Image_0.jpg
-meshy-models-1123/Battlement_Crown_Numenorean.glb
-meshy-models-1123/Battlement_Crown_Numenorean_Image_0.jpg
+meshy-models-1123/Battlement_Corner_Numenorean.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Battlement_Corner_Numenorean_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Battlement_Crown_Numenorean.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Battlement_Crown_Numenorean_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-models-1123/Battlement_Mannish_Ruined.glb
 meshy-models-1123/Battlement_Mannish_Ruined_Image_0.jpg
-meshy-models-1123/Breastwork_Timber_Stakes.glb
-meshy-models-1123/Breastwork_Timber_Stakes_Image_0.jpg
-meshy-models-1123/Shed_Small_Mannish.glb
-meshy-models-1123/Shed_Small_Mannish_Image_0.jpg
-meshy-models-1123/Tower_Mill_Rundown.glb
-meshy-models-1123/Tower_Mill_Rundown_Image_0.jpg
+meshy-models-1123/Breastwork_Timber_Stakes.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Breastwork_Timber_Stakes_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Shed_Small_Mannish.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Shed_Small_Mannish_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Tower_Mill_Rundown.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-1123/Tower_Mill_Rundown_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-models-1123/Tower_Mill_Rundown_Leaves.glb
 meshy-models-1123/Tower_Mill_Rundown_Leaves_Image_0.jpg
 meshy-models-3-1119/Carcass_Animal_Large.glb
@@ -1503,8 +1503,8 @@ meshy-models-3-1119/Elven_Chest.glb
 meshy-models-3-1119/Elven_Chest_Image_0.jpg
 meshy-models-3-1119/Elven_Table.glb
 meshy-models-3-1119/Elven_Table_Image_0.jpg
-meshy-models-3-1119/Numenorean_Column_Intact.glb
-meshy-models-3-1119/Numenorean_Column_Intact_Image_0.jpg
+meshy-models-3-1119/Numenorean_Column_Intact.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-models-3-1119/Numenorean_Column_Intact_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-moria-gate/Durins_Chimney_Tower.glb
 meshy-moria-gate/Durins_Chimney_Tower_Image_0.jpg
 meshy-moria-gate/Durins_Tower.glb
@@ -1515,24 +1515,24 @@ meshy-moria-gate/Moria_Great_Gates.glb
 meshy-moria-gate/Moria_Great_Gates_Image_0.jpg
 meshy-moria-gate/Moria_Marble_Stair.glb
 meshy-moria-gate/Moria_Marble_Stair_Image_0.jpg
-meshy-mossy-stone/Mossy_Arch_Frame_A.glb
-meshy-mossy-stone/Mossy_Arch_Frame_A_Image_0.jpg
-meshy-mossy-stone/Mossy_Arch_Frame_A_Image_2.jpg
-meshy-mossy-stone/Mossy_Arch_Frame_B.glb
-meshy-mossy-stone/Mossy_Arch_Frame_B_Image_0.jpg
-meshy-mossy-stone/Mossy_Arch_Frame_B_Image_2.jpg
+meshy-mossy-stone/Mossy_Arch_Frame_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Arch_Frame_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Arch_Frame_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Arch_Frame_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Arch_Frame_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Arch_Frame_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mossy-stone/Mossy_Arch_Frame_C.glb
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_0.jpg
 meshy-mossy-stone/Mossy_Arch_Frame_C_Image_2.jpg
-meshy-mossy-stone/Mossy_Door_Arched_A.glb
-meshy-mossy-stone/Mossy_Door_Arched_A_Image_0.jpg
-meshy-mossy-stone/Mossy_Door_Arched_A_Image_2.jpg
-meshy-mossy-stone/Mossy_Door_Arched_B.glb
-meshy-mossy-stone/Mossy_Door_Arched_B_Image_0.jpg
-meshy-mossy-stone/Mossy_Door_Arched_B_Image_2.jpg
-meshy-mossy-stone/Mossy_Floor_Slab.glb
-meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg
-meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg
+meshy-mossy-stone/Mossy_Door_Arched_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Door_Arched_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Door_Arched_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Door_Arched_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Door_Arched_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Door_Arched_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Floor_Slab.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Floor_Slab_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-mossy-stone/Mossy_Floor_Slab_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-mossy-stone/Mossy_Pillar_Square_A.glb
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_0.jpg
 meshy-mossy-stone/Mossy_Pillar_Square_A_Image_2.jpg
@@ -1554,10 +1554,10 @@ meshy-mossy-stone/Mossy_Wall_Fragment_Low_Image_2.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped.glb
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_0.jpg
 meshy-mossy-stone/Mossy_Wall_Fragment_Stepped_Image_2.jpg
-meshy-next/Amon_Sul_Ring_Wall.glb
-meshy-next/Amon_Sul_Ring_Wall_Image_0.jpg
-meshy-next/Amon_Sul_Tower_Stump.glb
-meshy-next/Amon_Sul_Tower_Stump_Image_0.jpg
+meshy-next/Amon_Sul_Ring_Wall.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Amon_Sul_Ring_Wall_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Amon_Sul_Tower_Stump.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Amon_Sul_Tower_Stump_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-next/Cave_Door_Iron.glb
 meshy-next/Cave_Door_Iron_Image_0.jpg
 meshy-next/Cave_Door_Rockslab.glb
@@ -1568,20 +1568,20 @@ meshy-next/Dunland_Cattle_Byre.glb
 meshy-next/Dunland_Cattle_Byre_Image_0.jpg
 meshy-next/Dunland_Chiefs_Hall.glb
 meshy-next/Dunland_Chiefs_Hall_Image_0.jpg
-meshy-next/Dunland_Granary_Raised.glb
-meshy-next/Dunland_Granary_Raised_Image_0.jpg
+meshy-next/Dunland_Granary_Raised.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Dunland_Granary_Raised_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-next/Dunland_Longhouse.glb
 meshy-next/Dunland_Longhouse_Image_0.jpg
 meshy-next/Dunland_Palisade_Gate.glb
 meshy-next/Dunland_Palisade_Gate_Image_0.jpg
 meshy-next/Dunland_Round_House.glb
 meshy-next/Dunland_Round_House_Image_0.jpg
-meshy-next/Farm_Court_Wall_Gate.glb
-meshy-next/Farm_Court_Wall_Gate_Image_0.jpg
-meshy-next/Farm_Gate_Drystone.glb
-meshy-next/Farm_Gate_Drystone_Image_0.jpg
-meshy-next/Hedgerow_Run_Laid.glb
-meshy-next/Hedgerow_Run_Laid_Image_0.jpg
+meshy-next/Farm_Court_Wall_Gate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Farm_Court_Wall_Gate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Farm_Gate_Drystone.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Farm_Gate_Drystone_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Hedgerow_Run_Laid.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Hedgerow_Run_Laid_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-next/Hill_Bank_Grassy_Body.glb
 meshy-next/Hill_Bank_Grassy_Body_Image_0.jpg
 meshy-next/Hut_Hearth_Fire_Pit.glb
@@ -1594,8 +1594,8 @@ meshy-next/Post_Rail_Fence_Run.glb
 meshy-next/Post_Rail_Fence_Run_Image_0.jpg
 meshy-next/Rock_Outcrop_Rounded_Flank.glb
 meshy-next/Rock_Outcrop_Rounded_Flank_Image_0.jpg
-meshy-next/Rough_Bank_Step_Stone.glb
-meshy-next/Rough_Bank_Step_Stone_Image_0.jpg
+meshy-next/Rough_Bank_Step_Stone.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-next/Rough_Bank_Step_Stone_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-night/Banner_Pole_Plain.glb
 meshy-night/Banner_Pole_Plain_Image_0.jpg
 meshy-night/Brazier_Ground_Large.glb
@@ -1626,8 +1626,8 @@ meshy-openings/Door_Leaf_Iron_Grate.glb
 meshy-openings/Door_Leaf_Iron_Grate_Image_0.jpg
 meshy-openings/Door_Leaf_Planks.glb
 meshy-openings/Door_Leaf_Planks_Image_0.jpg
-meshy-openings/Door_Leaf_Stone_Slab.glb
-meshy-openings/Door_Leaf_Stone_Slab_Image_0.jpg
+meshy-openings/Door_Leaf_Stone_Slab.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-openings/Door_Leaf_Stone_Slab_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-openings/Door_Leaf_Studded_Gate.glb
 meshy-openings/Door_Leaf_Studded_Gate_Image_0.jpg
 meshy-openings/Durins_Bridge.glb
@@ -1682,33 +1682,33 @@ meshy-orcish/Table_Rickety.glb
 meshy-orcish/Table_Rickety_Image_0.jpg
 meshy-orcish/Weapon_Rack_Crooked.glb
 meshy-orcish/Weapon_Rack_Crooked_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_2.jpg
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Banner_Skull_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs.glb
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Campfire_Logs_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire.glb
-meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire_Image_2.jpg
+meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Cauldron_Tripod_Fire_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers.glb
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_B.glb
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_B_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_B_Image_2.jpg
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Fire_Pit_Embers_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small.glb
-meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Palisade_Platform.glb
-meshy-outpost-forge-watchtower/Outpost_Palisade_Platform_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Palisade_Platform_Image_2.jpg
+meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Gate_Wooden_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Palisade_Platform.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Palisade_Platform_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Palisade_Platform_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-outpost-forge-watchtower/Outpost_Polearm_Rack.glb
 meshy-outpost-forge-watchtower/Outpost_Polearm_Rack_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Polearm_Rack_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Punching_Bag.glb
-meshy-outpost-forge-watchtower/Outpost_Punching_Bag_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Punching_Bag_Image_2.jpg
+meshy-outpost-forge-watchtower/Outpost_Punching_Bag.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Punching_Bag_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Punching_Bag_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-outpost-forge-watchtower/Outpost_Round_Shield_Spear.glb
 meshy-outpost-forge-watchtower/Outpost_Round_Shield_Spear_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Round_Shield_Spear_Image_2.jpg
@@ -1730,15 +1730,15 @@ meshy-outpost-forge-watchtower/Outpost_Totem_Skull_Horns_Image_2.jpg
 meshy-outpost-forge-watchtower/Outpost_Training_Dummy.glb
 meshy-outpost-forge-watchtower/Outpost_Training_Dummy_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Training_Dummy_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Tripod_Frame.glb
-meshy-outpost-forge-watchtower/Outpost_Tripod_Frame_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Tripod_Frame_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced.glb
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced_Image_2.jpg
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof.glb
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof_Image_0.jpg
-meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof_Image_2.jpg
+meshy-outpost-forge-watchtower/Outpost_Tripod_Frame.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Tripod_Frame_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Tripod_Frame_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Braced_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-outpost-forge-watchtower/Outpost_Watchtower_Hide_Roof_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-outpost-forge-watchtower/Outpost_Watchtower_Low.glb
 meshy-outpost-forge-watchtower/Outpost_Watchtower_Low_Image_0.jpg
 meshy-outpost-forge-watchtower/Outpost_Watchtower_Low_Image_2.jpg
@@ -1746,8 +1746,8 @@ meshy-p1/Dunland_Bronze_Gate.glb
 meshy-p1/Dunland_Bronze_Gate_Image_0.jpg
 meshy-p1/Gate_Arch.glb
 meshy-p1/Gate_Arch_Image_0.jpg
-meshy-p1/Hall_Dwarven.glb
-meshy-p1/Hall_Dwarven_Image_0.jpg
+meshy-p1/Hall_Dwarven.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-p1/Hall_Dwarven_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-p1/House_Ruined.glb
 meshy-p1/House_Ruined_Image_0.jpg
 meshy-p1/Natural_Rock_Arch.glb
@@ -1756,8 +1756,8 @@ meshy-p1/Tower_Intact.glb
 meshy-p1/Tower_Intact_Image_0.jpg
 meshy-p1/Wall_Ashlar_Corner.glb
 meshy-p1/Wall_Ashlar_Corner_Image_0.jpg
-meshy-p1/Wall_Ashlar_End_Half.glb
-meshy-p1/Wall_Ashlar_End_Half_Image_0.jpg
+meshy-p1/Wall_Ashlar_End_Half.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-p1/Wall_Ashlar_End_Half_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-p1/Wall_Ashlar_Straight.glb
 meshy-p1/Wall_Ashlar_Straight_Image_0.jpg
 meshy-p1/Wall_Door.glb
@@ -1772,21 +1772,21 @@ meshy-rivendell-roofs/Rivendell_Roof_Span.glb
 meshy-rivendell-roofs/Rivendell_Roof_Span_Image_0.jpg
 meshy-rivendell-roofs/Rivendell_Roof_Square.glb
 meshy-rivendell-roofs/Rivendell_Roof_Square_Image_0.jpg
-meshy-rustic-lod/Rustic_Bush_A_Far.glb
+meshy-rustic-lod/Rustic_Bush_A_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_A_Lod.glb
-meshy-rustic-lod/Rustic_Bush_B_Far.glb
+meshy-rustic-lod/Rustic_Bush_B_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_B_Lod.glb
-meshy-rustic-lod/Rustic_Bush_C_Far.glb
+meshy-rustic-lod/Rustic_Bush_C_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_C_Lod.glb
-meshy-rustic-lod/Rustic_Bush_D_Far.glb
+meshy-rustic-lod/Rustic_Bush_D_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_D_Lod.glb
-meshy-rustic-lod/Rustic_Bush_Double_Far.glb
+meshy-rustic-lod/Rustic_Bush_Double_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_Double_Lod.glb
-meshy-rustic-lod/Rustic_Bush_E_Far.glb
+meshy-rustic-lod/Rustic_Bush_E_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_E_Lod.glb
-meshy-rustic-lod/Rustic_Bush_F_Far.glb
+meshy-rustic-lod/Rustic_Bush_F_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_F_Lod.glb
-meshy-rustic-lod/Rustic_Bush_Wide_Far.glb
+meshy-rustic-lod/Rustic_Bush_Wide_Far.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic-lod/Rustic_Bush_Wide_Lod.glb
 meshy-rustic/Rustic_Banner_Post.glb
 meshy-rustic/Rustic_Banner_Post_Image_0.jpg
@@ -1797,9 +1797,9 @@ meshy-rustic/Rustic_Barrel_Image_2.jpg
 meshy-rustic/Rustic_Boulders_Cluster.glb
 meshy-rustic/Rustic_Boulders_Cluster_Image_0.jpg
 meshy-rustic/Rustic_Boulders_Cluster_Image_2.jpg
-meshy-rustic/Rustic_Boundary_Post.glb
-meshy-rustic/Rustic_Boundary_Post_Image_0.jpg
-meshy-rustic/Rustic_Boundary_Post_Image_2.jpg
+meshy-rustic/Rustic_Boundary_Post.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Boundary_Post_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Boundary_Post_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Bush_A.glb
 meshy-rustic/Rustic_Bush_A_Image_0.jpg
 meshy-rustic/Rustic_Bush_A_Image_2.jpg
@@ -1836,9 +1836,9 @@ meshy-rustic/Rustic_Campfire_Image_2.jpg
 meshy-rustic/Rustic_Cart.glb
 meshy-rustic/Rustic_Cart_Image_0.jpg
 meshy-rustic/Rustic_Cart_Image_2.jpg
-meshy-rustic/Rustic_Cauldron_Fire.glb
-meshy-rustic/Rustic_Cauldron_Fire_Image_0.jpg
-meshy-rustic/Rustic_Cauldron_Fire_Image_2.jpg
+meshy-rustic/Rustic_Cauldron_Fire.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Cauldron_Fire_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Cauldron_Fire_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Crate.glb
 meshy-rustic/Rustic_Crate_Image_0.jpg
 meshy-rustic/Rustic_Crate_Image_2.jpg
@@ -1848,24 +1848,24 @@ meshy-rustic/Rustic_Crate_Small_Image_2.jpg
 meshy-rustic/Rustic_Drying_Rack.glb
 meshy-rustic/Rustic_Drying_Rack_Image_0.jpg
 meshy-rustic/Rustic_Drying_Rack_Image_2.jpg
-meshy-rustic/Rustic_Drying_Rack_Leaning.glb
+meshy-rustic/Rustic_Drying_Rack_Leaning.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Drying_Rack_Leaning_Image_0.jpg
 meshy-rustic/Rustic_Drying_Rack_Leaning_Image_2.jpg
-meshy-rustic/Rustic_Drying_Rack_Long.glb
+meshy-rustic/Rustic_Drying_Rack_Long.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Drying_Rack_Long_Image_0.jpg
 meshy-rustic/Rustic_Drying_Rack_Long_Image_2.jpg
-meshy-rustic/Rustic_Fence_Broken.glb
-meshy-rustic/Rustic_Fence_Broken_Image_0.jpg
-meshy-rustic/Rustic_Fence_Broken_Image_2.jpg
+meshy-rustic/Rustic_Fence_Broken.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fence_Broken_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fence_Broken_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Fence_Gate_Braced.glb
 meshy-rustic/Rustic_Fence_Gate_Braced_Image_0.jpg
 meshy-rustic/Rustic_Fence_Gate_Braced_Image_2.jpg
 meshy-rustic/Rustic_Fence_Low_Braced.glb
 meshy-rustic/Rustic_Fence_Low_Braced_Image_0.jpg
 meshy-rustic/Rustic_Fence_Low_Braced_Image_2.jpg
-meshy-rustic/Rustic_Fence_Picket_Gate.glb
-meshy-rustic/Rustic_Fence_Picket_Gate_Image_0.jpg
-meshy-rustic/Rustic_Fence_Picket_Gate_Image_2.jpg
+meshy-rustic/Rustic_Fence_Picket_Gate.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fence_Picket_Gate_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fence_Picket_Gate_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Fence_Rail.glb
 meshy-rustic/Rustic_Fence_Rail_Heavy.glb
 meshy-rustic/Rustic_Fence_Rail_Heavy_Image_0.jpg
@@ -1878,27 +1878,27 @@ meshy-rustic/Rustic_Fence_Rail_Roped_Image_2.jpg
 meshy-rustic/Rustic_Fence_Rail_Three_Post.glb
 meshy-rustic/Rustic_Fence_Rail_Three_Post_Image_0.jpg
 meshy-rustic/Rustic_Fence_Rail_Three_Post_Image_2.jpg
-meshy-rustic/Rustic_Fern_Tuft.glb
-meshy-rustic/Rustic_Fern_Tuft_Image_0.jpg
-meshy-rustic/Rustic_Fern_Tuft_Image_2.jpg
-meshy-rustic/Rustic_Frame_Broken.glb
-meshy-rustic/Rustic_Frame_Broken_Image_0.jpg
-meshy-rustic/Rustic_Frame_Broken_Image_2.jpg
-meshy-rustic/Rustic_Grass_Tuft.glb
-meshy-rustic/Rustic_Grass_Tuft_A.glb
-meshy-rustic/Rustic_Grass_Tuft_A_Image_0.jpg
-meshy-rustic/Rustic_Grass_Tuft_A_Image_2.jpg
-meshy-rustic/Rustic_Grass_Tuft_B.glb
-meshy-rustic/Rustic_Grass_Tuft_B_Image_0.jpg
-meshy-rustic/Rustic_Grass_Tuft_B_Image_2.jpg
-meshy-rustic/Rustic_Grass_Tuft_C.glb
-meshy-rustic/Rustic_Grass_Tuft_C_Image_0.jpg
-meshy-rustic/Rustic_Grass_Tuft_C_Image_2.jpg
-meshy-rustic/Rustic_Grass_Tuft_D.glb
-meshy-rustic/Rustic_Grass_Tuft_D_Image_0.jpg
-meshy-rustic/Rustic_Grass_Tuft_D_Image_2.jpg
-meshy-rustic/Rustic_Grass_Tuft_Image_0.jpg
-meshy-rustic/Rustic_Grass_Tuft_Image_2.jpg
+meshy-rustic/Rustic_Fern_Tuft.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fern_Tuft_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Fern_Tuft_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Frame_Broken.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Frame_Broken_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Frame_Broken_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_C.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_C_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_C_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_D.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_D_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_D_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Grass_Tuft_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Grass_Tuft_Large.glb
 meshy-rustic/Rustic_Grass_Tuft_Large_Image_0.jpg
 meshy-rustic/Rustic_Grass_Tuft_Large_Image_2.jpg
@@ -1908,60 +1908,60 @@ meshy-rustic/Rustic_Jug_Image_2.jpg
 meshy-rustic/Rustic_Lamp_Post.glb
 meshy-rustic/Rustic_Lamp_Post_Image_0.jpg
 meshy-rustic/Rustic_Lamp_Post_Image_2.jpg
-meshy-rustic/Rustic_Log_A_Frame.glb
-meshy-rustic/Rustic_Log_A_Frame_Image_0.jpg
-meshy-rustic/Rustic_Log_A_Frame_Image_2.jpg
+meshy-rustic/Rustic_Log_A_Frame.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Log_A_Frame_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Log_A_Frame_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Log_Heap.glb
 meshy-rustic/Rustic_Log_Heap_Image_0.jpg
 meshy-rustic/Rustic_Log_Heap_Image_2.jpg
 meshy-rustic/Rustic_Logs_Crossed.glb
 meshy-rustic/Rustic_Logs_Crossed_Image_0.jpg
 meshy-rustic/Rustic_Logs_Crossed_Image_2.jpg
-meshy-rustic/Rustic_Logs_Fallen.glb
-meshy-rustic/Rustic_Logs_Fallen_Image_0.jpg
-meshy-rustic/Rustic_Logs_Fallen_Image_2.jpg
-meshy-rustic/Rustic_Palisade_Broken.glb
-meshy-rustic/Rustic_Palisade_Broken_Image_0.jpg
-meshy-rustic/Rustic_Palisade_Broken_Image_2.jpg
-meshy-rustic/Rustic_Palisade_Corner.glb
-meshy-rustic/Rustic_Palisade_Corner_Image_0.jpg
-meshy-rustic/Rustic_Palisade_Corner_Image_2.jpg
+meshy-rustic/Rustic_Logs_Fallen.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Logs_Fallen_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Logs_Fallen_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Broken.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Broken_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Broken_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Corner.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Corner_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Palisade_Corner_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Palisade_Wall.glb
 meshy-rustic/Rustic_Palisade_Wall_Image_0.jpg
 meshy-rustic/Rustic_Palisade_Wall_Image_2.jpg
-meshy-rustic/Rustic_Plank_Flat.glb
-meshy-rustic/Rustic_Plank_Flat_Image_0.jpg
-meshy-rustic/Rustic_Plank_Flat_Image_2.jpg
+meshy-rustic/Rustic_Plank_Flat.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Plank_Flat_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Plank_Flat_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Planter_Herbs.glb
 meshy-rustic/Rustic_Planter_Herbs_Image_0.jpg
 meshy-rustic/Rustic_Planter_Herbs_Image_2.jpg
-meshy-rustic/Rustic_Post_Banded.glb
-meshy-rustic/Rustic_Post_Banded_Image_0.jpg
-meshy-rustic/Rustic_Post_Banded_Image_2.jpg
-meshy-rustic/Rustic_Posts_Pair.glb
-meshy-rustic/Rustic_Posts_Pair_Image_0.jpg
-meshy-rustic/Rustic_Posts_Pair_Image_2.jpg
-meshy-rustic/Rustic_Signpost.glb
-meshy-rustic/Rustic_Signpost_Boards.glb
-meshy-rustic/Rustic_Signpost_Boards_Image_0.jpg
-meshy-rustic/Rustic_Signpost_Boards_Image_2.jpg
-meshy-rustic/Rustic_Signpost_Image_0.jpg
-meshy-rustic/Rustic_Signpost_Image_2.jpg
-meshy-rustic/Rustic_Signpost_Two_Arms.glb
-meshy-rustic/Rustic_Signpost_Two_Arms_Image_0.jpg
-meshy-rustic/Rustic_Signpost_Two_Arms_Image_2.jpg
-meshy-rustic/Rustic_Stand_Wooden.glb
-meshy-rustic/Rustic_Stand_Wooden_Image_0.jpg
-meshy-rustic/Rustic_Stand_Wooden_Image_2.jpg
-meshy-rustic/Rustic_Stone_Lantern.glb
-meshy-rustic/Rustic_Stone_Lantern_Image_0.jpg
-meshy-rustic/Rustic_Stone_Lantern_Image_2.jpg
-meshy-rustic/Rustic_Stone_Plinth.glb
-meshy-rustic/Rustic_Stone_Plinth_Image_0.jpg
-meshy-rustic/Rustic_Stone_Plinth_Image_2.jpg
-meshy-rustic/Rustic_Stone_Post_Short.glb
-meshy-rustic/Rustic_Stone_Post_Short_Image_0.jpg
-meshy-rustic/Rustic_Stone_Post_Short_Image_2.jpg
+meshy-rustic/Rustic_Post_Banded.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Post_Banded_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Post_Banded_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Posts_Pair.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Posts_Pair_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Posts_Pair_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Boards.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Boards_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Boards_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Two_Arms.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Two_Arms_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Signpost_Two_Arms_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stand_Wooden.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stand_Wooden_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stand_Wooden_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Lantern.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Lantern_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Lantern_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Plinth.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Plinth_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Plinth_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Post_Short.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Post_Short_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Stone_Post_Short_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Stones_Heap_Dark.glb
 meshy-rustic/Rustic_Stones_Heap_Dark_Image_0.jpg
 meshy-rustic/Rustic_Stones_Heap_Dark_Image_2.jpg
@@ -1983,61 +1983,61 @@ meshy-rustic/Rustic_Stones_Heap_Wide_Image_2.jpg
 meshy-rustic/Rustic_Stones_Stack_Small.glb
 meshy-rustic/Rustic_Stones_Stack_Small_Image_0.jpg
 meshy-rustic/Rustic_Stones_Stack_Small_Image_2.jpg
-meshy-rustic/Rustic_Thistle_Dry.glb
-meshy-rustic/Rustic_Thistle_Dry_Image_0.jpg
-meshy-rustic/Rustic_Thistle_Dry_Image_2.jpg
-meshy-rustic/Rustic_Thorn_Bush_Dry.glb
-meshy-rustic/Rustic_Thorn_Bush_Dry_Image_0.jpg
-meshy-rustic/Rustic_Thorn_Bush_Dry_Image_2.jpg
+meshy-rustic/Rustic_Thistle_Dry.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Thistle_Dry_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Thistle_Dry_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Thorn_Bush_Dry.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Thorn_Bush_Dry_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Thorn_Bush_Dry_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Urn.glb
 meshy-rustic/Rustic_Urn_Image_0.jpg
 meshy-rustic/Rustic_Urn_Image_2.jpg
-meshy-rustic/Rustic_Waymark_Post.glb
-meshy-rustic/Rustic_Waymark_Post_Image_0.jpg
-meshy-rustic/Rustic_Waymark_Post_Image_2.jpg
+meshy-rustic/Rustic_Waymark_Post.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Waymark_Post_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Waymark_Post_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-rustic/Rustic_Well.glb
 meshy-rustic/Rustic_Well_Image_0.jpg
 meshy-rustic/Rustic_Well_Image_2.jpg
 meshy-rustic/Rustic_Well_Low.glb
 meshy-rustic/Rustic_Well_Low_Image_0.jpg
 meshy-rustic/Rustic_Well_Low_Image_2.jpg
-meshy-rustic/Rustic_Wheelbarrow.glb
-meshy-rustic/Rustic_Wheelbarrow_Image_0.jpg
-meshy-rustic/Rustic_Wheelbarrow_Image_2.jpg
-meshy-singles-b/Single_Archway_Mossy_Slabs.glb
-meshy-singles-b/Single_Archway_Mossy_Slabs_Image_0.jpg
-meshy-singles-b/Single_Bones_Heap.glb
-meshy-singles-b/Single_Bones_Heap_Image_0.jpg
+meshy-rustic/Rustic_Wheelbarrow.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Wheelbarrow_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-rustic/Rustic_Wheelbarrow_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Archway_Mossy_Slabs.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Archway_Mossy_Slabs_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Bones_Heap.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Bones_Heap_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Cart_Weathered.glb
 meshy-singles-b/Single_Cart_Weathered_Image_0.jpg
-meshy-singles-b/Single_Counter_Bar_Timber.glb
-meshy-singles-b/Single_Counter_Bar_Timber_Image_0.jpg
+meshy-singles-b/Single_Counter_Bar_Timber.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Counter_Bar_Timber_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Driftwood_Bough.glb
 meshy-singles-b/Single_Driftwood_Bough_Image_0.jpg
 meshy-singles-b/Single_Driftwood_Bough_Image_0.png
-meshy-singles-b/Single_Fountain_Lion_Head.glb
-meshy-singles-b/Single_Fountain_Lion_Head_Image_0.jpg
-meshy-singles-b/Single_Gate_Ruined_Carved.glb
-meshy-singles-b/Single_Gate_Ruined_Carved_Image_0.jpg
+meshy-singles-b/Single_Fountain_Lion_Head.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Fountain_Lion_Head_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Gate_Ruined_Carved.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Gate_Ruined_Carved_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Pickaxe_Stone.glb
 meshy-singles-b/Single_Pickaxe_Stone_Image_0.jpg
 meshy-singles-b/Single_Pickaxe_Stone_Image_0.png
-meshy-singles-b/Single_Ruin_Stairs_Arched.glb
-meshy-singles-b/Single_Ruin_Stairs_Arched_Image_0.jpg
-meshy-singles-b/Single_Shield_Gilded_Kite.glb
-meshy-singles-b/Single_Shield_Gilded_Kite_Image_0.jpg
-meshy-singles-b/Single_Stool_Timber.glb
-meshy-singles-b/Single_Stool_Timber_Image_0.jpg
-meshy-singles-b/Single_Stool_Timber_Image_2.jpg
+meshy-singles-b/Single_Ruin_Stairs_Arched.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Ruin_Stairs_Arched_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Shield_Gilded_Kite.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Shield_Gilded_Kite_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Stool_Timber.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Stool_Timber_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-b/Single_Stool_Timber_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-b/Single_Table_Plank_Stools.glb
 meshy-singles-b/Single_Table_Plank_Stools_Image_0.jpg
 meshy-singles-b/Single_Tree_Hollow_Old.glb
 meshy-singles-b/Single_Tree_Hollow_Old_Image_0.jpg
 meshy-singles-b/Single_Well_Stone_Roofed.glb
 meshy-singles-b/Single_Well_Stone_Roofed_Image_0.jpg
-meshy-singles-c/Deathtrap_Skull_Pole.glb
-meshy-singles-c/Deathtrap_Skull_Pole_Image_0.jpg
-meshy-singles-c/Deathtrap_Skull_Pole_Image_2.jpg
+meshy-singles-c/Deathtrap_Skull_Pole.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-c/Deathtrap_Skull_Pole_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-c/Deathtrap_Skull_Pole_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-c/Iron_Prison_Cage.glb
 meshy-singles-c/Iron_Prison_Cage_Image_0.jpg
 meshy-singles-c/Iron_Prison_Cage_Image_2.jpg
@@ -2061,20 +2061,20 @@ meshy-singles-d/Single_Shelf_Weathered_Timber.glb
 meshy-singles-d/Single_Shelf_Weathered_Timber_Image_0.jpg
 meshy-singles-d/Single_Signboard_Rustic.glb
 meshy-singles-d/Single_Signboard_Rustic_Image_0.jpg
-meshy-singles-d/Single_Trapdoor_Hatch.glb
-meshy-singles-d/Single_Trapdoor_Hatch_Image_0.jpg
+meshy-singles-d/Single_Trapdoor_Hatch.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-d/Single_Trapdoor_Hatch_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-d/Single_Wagon_Stones.glb
 meshy-singles-d/Single_Wagon_Stones_Image_0.jpg
 meshy-singles-d/Single_Wall_Crenellated_Mossy.glb
 meshy-singles-d/Single_Wall_Crenellated_Mossy_Image_0.jpg
 meshy-singles-e/Single_Arch_Stone_Mossy.glb
 meshy-singles-e/Single_Arch_Stone_Mossy_Image_0.jpg
-meshy-singles-e/Single_Doorway_Roofed.glb
-meshy-singles-e/Single_Doorway_Roofed_Image_0.jpg
+meshy-singles-e/Single_Doorway_Roofed.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-e/Single_Doorway_Roofed_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-e/Single_Signboard_Posts.glb
 meshy-singles-e/Single_Signboard_Posts_Image_0.jpg
-meshy-singles-e/Single_Stair_Wooden_Open.glb
-meshy-singles-e/Single_Stair_Wooden_Open_Image_0.jpg
+meshy-singles-e/Single_Stair_Wooden_Open.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles-e/Single_Stair_Wooden_Open_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-singles-e/Single_Workbench_Rustic.glb
 meshy-singles-e/Single_Workbench_Rustic_Image_0.jpg
 meshy-singles/Single_Boulder_Granite_Cracked.glb
@@ -2114,65 +2114,65 @@ meshy-singles/Single_Tree_Dead_Spreading_Image_2.jpg
 meshy-singles/Single_Tree_Poplar_Face.glb
 meshy-singles/Single_Tree_Poplar_Face_Image_0.jpg
 meshy-singles/Single_Tree_Poplar_Face_Image_2.jpg
-meshy-singles/Single_Wall_Stepped_Blocks.glb
-meshy-singles/Single_Wall_Stepped_Blocks_Image_0.jpg
-meshy-stairs/Stair_Flight_Mossy_Block.glb
-meshy-stairs/Stair_Flight_Mossy_Block_Image_0.jpg
-meshy-stairs/Stair_Flight_Mossy_Walled.glb
-meshy-stairs/Stair_Flight_Mossy_Walled_Image_0.jpg
-meshy-stairs/Stair_Flight_Overgrown.glb
-meshy-stairs/Stair_Flight_Overgrown_Image_0.jpg
-meshy-stairs/Stair_Flight_Overgrown_Image_2.jpg
-meshy-stairs/Stair_Flight_Rustic_Wood.glb
-meshy-stairs/Stair_Flight_Rustic_Wood_Image_0.jpg
+meshy-singles/Single_Wall_Stepped_Blocks.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-singles/Single_Wall_Stepped_Blocks_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Mossy_Block.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Mossy_Block_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Mossy_Walled.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Mossy_Walled_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Overgrown.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Overgrown_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Overgrown_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Rustic_Wood.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Rustic_Wood_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stairs/Stair_Flight_Sandstone.glb
 meshy-stairs/Stair_Flight_Sandstone_Image_0.jpg
 meshy-stairs/Stair_Flight_Weathered.glb
 meshy-stairs/Stair_Flight_Weathered_Image_0.jpg
-meshy-stairs/Stair_Flight_Wood_Branch_Rail.glb
-meshy-stairs/Stair_Flight_Wood_Branch_Rail_Image_0.jpg
+meshy-stairs/Stair_Flight_Wood_Branch_Rail.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Flight_Wood_Branch_Rail_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stairs/Stair_Passageway_Ruin.glb
 meshy-stairs/Stair_Passageway_Ruin_Image_0.jpg
-meshy-stairs/Stair_Spiral_Stone.glb
-meshy-stairs/Stair_Spiral_Stone_Image_0.jpg
-meshy-stairs/Stair_Steps_Fan.glb
-meshy-stairs/Stair_Steps_Fan_Image_0.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_A_Image_0.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_A_Image_2.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_B.glb
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_B_Image_0.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_B_Image_2.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_C.glb
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_C_Image_0.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_C_Image_2.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_D.glb
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_D_Image_0.jpg
-meshy-stone-towers-garden/Towers_Broadleaf_Plant_D_Image_2.jpg
+meshy-stairs/Stair_Spiral_Stone.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Spiral_Stone_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Steps_Fan.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stairs/Stair_Steps_Fan_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_C.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_C_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_C_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_D.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_D_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Broadleaf_Plant_D_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stone-towers-garden/Towers_Fern_Dark.glb
 meshy-stone-towers-garden/Towers_Fern_Dark_Image_0.jpg
 meshy-stone-towers-garden/Towers_Fern_Dark_Image_2.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_A.glb
-meshy-stone-towers-garden/Towers_Grass_Tuft_A_Image_0.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_A_Image_2.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_B.glb
-meshy-stone-towers-garden/Towers_Grass_Tuft_B_Image_0.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_B_Image_2.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_C.glb
-meshy-stone-towers-garden/Towers_Grass_Tuft_C_Image_0.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_C_Image_2.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_D.glb
-meshy-stone-towers-garden/Towers_Grass_Tuft_D_Image_0.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_D_Image_2.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_Small.glb
-meshy-stone-towers-garden/Towers_Grass_Tuft_Small_Image_0.jpg
-meshy-stone-towers-garden/Towers_Grass_Tuft_Small_Image_2.jpg
-meshy-stone-towers-garden/Towers_Leafy_Bush_Large.glb
-meshy-stone-towers-garden/Towers_Leafy_Bush_Large_Image_0.jpg
-meshy-stone-towers-garden/Towers_Leafy_Bush_Large_Image_2.jpg
-meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub.glb
-meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub_Image_0.jpg
-meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub_Image_2.jpg
+meshy-stone-towers-garden/Towers_Grass_Tuft_A.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_A_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_A_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_B.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_B_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_B_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_C.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_C_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_C_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_D.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_D_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_D_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_Small.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_Small_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Grass_Tuft_Small_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Leafy_Bush_Large.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Leafy_Bush_Large_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Leafy_Bush_Large_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Pale_Flowering_Scrub_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stone-towers-garden/Towers_Plantain_Rosette.glb
 meshy-stone-towers-garden/Towers_Plantain_Rosette_Image_0.jpg
 meshy-stone-towers-garden/Towers_Plantain_Rosette_Image_2.jpg
@@ -2191,9 +2191,9 @@ meshy-stone-towers-garden/Towers_Primrose_Yellow_Small_Image_2.jpg
 meshy-stone-towers-garden/Towers_Purple_Flower_Spikes.glb
 meshy-stone-towers-garden/Towers_Purple_Flower_Spikes_Image_0.jpg
 meshy-stone-towers-garden/Towers_Purple_Flower_Spikes_Image_2.jpg
-meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top.glb
-meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top_Image_0.jpg
-meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top_Image_2.jpg
+meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Outcrop_Flat_Top_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stone-towers-garden/Towers_Rock_Pile_Block_Centre.glb
 meshy-stone-towers-garden/Towers_Rock_Pile_Block_Centre_Image_0.jpg
 meshy-stone-towers-garden/Towers_Rock_Pile_Block_Centre_Image_2.jpg
@@ -2212,12 +2212,12 @@ meshy-stone-towers-garden/Towers_Rock_Pile_Round_Image_2.jpg
 meshy-stone-towers-garden/Towers_Rock_Pile_Small.glb
 meshy-stone-towers-garden/Towers_Rock_Pile_Small_Image_0.jpg
 meshy-stone-towers-garden/Towers_Rock_Pile_Small_Image_2.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Broad.glb
-meshy-stone-towers-garden/Towers_Rock_Spire_Broad_Image_0.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Broad_Image_2.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Great.glb
-meshy-stone-towers-garden/Towers_Rock_Spire_Great_Image_0.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Great_Image_2.jpg
+meshy-stone-towers-garden/Towers_Rock_Spire_Broad.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Broad_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Broad_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Great.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Great_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Great_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stone-towers-garden/Towers_Rock_Spire_Narrow.glb
 meshy-stone-towers-garden/Towers_Rock_Spire_Narrow_Image_0.jpg
 meshy-stone-towers-garden/Towers_Rock_Spire_Narrow_Image_2.jpg
@@ -2227,9 +2227,9 @@ meshy-stone-towers-garden/Towers_Rock_Spire_Needle_Image_2.jpg
 meshy-stone-towers-garden/Towers_Rock_Spire_Slender.glb
 meshy-stone-towers-garden/Towers_Rock_Spire_Slender_Image_0.jpg
 meshy-stone-towers-garden/Towers_Rock_Spire_Slender_Image_2.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Stepped.glb
-meshy-stone-towers-garden/Towers_Rock_Spire_Stepped_Image_0.jpg
-meshy-stone-towers-garden/Towers_Rock_Spire_Stepped_Image_2.jpg
+meshy-stone-towers-garden/Towers_Rock_Spire_Stepped.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Stepped_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-stone-towers-garden/Towers_Rock_Spire_Stepped_Image_2.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-stone-towers-garden/Towers_Rock_Spire_Tall_Single.glb
 meshy-stone-towers-garden/Towers_Rock_Spire_Tall_Single_Image_0.jpg
 meshy-stone-towers-garden/Towers_Rock_Spire_Tall_Single_Image_2.jpg
@@ -2282,10 +2282,10 @@ meshy-trees-1119/Tree_Pine.glb
 meshy-trees-1119/Tree_Pine_Image_0.jpg
 meshy-trees-1119/Tree_Willow.glb
 meshy-trees-1119/Tree_Willow_Image_0.jpg
-meshy-trees-test/Tree_Ancient_Forest_Giant.glb
-meshy-trees-test/Tree_Ancient_Forest_Giant_Image_0.jpg
-meshy-trees-test/Tree_Broad_Oak_Common.glb
-meshy-trees-test/Tree_Broad_Oak_Common_Image_0.jpg
+meshy-trees-test/Tree_Ancient_Forest_Giant.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-trees-test/Tree_Ancient_Forest_Giant_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-trees-test/Tree_Broad_Oak_Common.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-trees-test/Tree_Broad_Oak_Common_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Petrified_Troll.glb
 meshy-troll-warrens/Petrified_Troll.glb.import
 meshy-troll-warrens/Petrified_Troll_Image_0.jpg
@@ -2302,9 +2302,9 @@ meshy-troll-warrens/Troll_Hanging_Roots.glb
 meshy-troll-warrens/Troll_Hanging_Roots.glb.import
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg
 meshy-troll-warrens/Troll_Hanging_Roots_Image_0.jpg.import
-meshy-troll-warrens/Troll_Hoard.glb
+meshy-troll-warrens/Troll_Hoard.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Hoard.glb.import
-meshy-troll-warrens/Troll_Hoard_Image_0.jpg
+meshy-troll-warrens/Troll_Hoard_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Hoard_Image_0.jpg.import
 meshy-troll-warrens/Troll_Refuse_Mound.glb
 meshy-troll-warrens/Troll_Refuse_Mound.glb.import
@@ -2314,9 +2314,9 @@ meshy-troll-warrens/Troll_Skull_Niche.glb
 meshy-troll-warrens/Troll_Skull_Niche.glb.import
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg
 meshy-troll-warrens/Troll_Skull_Niche_Image_0.jpg.import
-meshy-troll-warrens/Troll_Slab_Stair.glb
+meshy-troll-warrens/Troll_Slab_Stair.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Slab_Stair.glb.import
-meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg
+meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-troll-warrens/Troll_Slab_Stair_Image_0.jpg.import
 meshy-troll-warrens/Troll_Sleeping_Pile.glb
 meshy-troll-warrens/Troll_Sleeping_Pile.glb.import
@@ -2334,46 +2334,46 @@ meshy-troll-warrens/Troll_Timber_Supports.glb
 meshy-troll-warrens/Troll_Timber_Supports.glb.import
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg
 meshy-troll-warrens/Troll_Timber_Supports_Image_0.jpg.import
-meshy-urgent/Aqueduct_Bridge_Three_Arch.glb
-meshy-urgent/Aqueduct_Bridge_Three_Arch_Image_0.jpg
-meshy-urgent/Bank_Cut_Face_Strip.glb
-meshy-urgent/Bank_Cut_Face_Strip_Image_0.jpg
-meshy-urgent/Bank_Notched_Lip.glb
-meshy-urgent/Bank_Notched_Lip_Image_0.jpg
+meshy-urgent/Aqueduct_Bridge_Three_Arch.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Aqueduct_Bridge_Three_Arch_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Bank_Cut_Face_Strip.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Bank_Cut_Face_Strip_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Bank_Notched_Lip.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Bank_Notched_Lip_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Cave_Mouth_Overhang_Rock.glb
-meshy-urgent/Cave_Mouth_Overhang_Rock_8k.glb
+meshy-urgent/Cave_Mouth_Overhang_Rock_8k.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Cave_Mouth_Overhang_Rock_8k_Image_0.jpg
 meshy-urgent/Cave_Mouth_Overhang_Rock_Image_0.jpg
-meshy-urgent/Column_Stump_Ruin.glb
-meshy-urgent/Column_Stump_Ruin_Image_0.jpg
+meshy-urgent/Column_Stump_Ruin.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Column_Stump_Ruin_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Crest_Overhang_Crag.glb
 meshy-urgent/Crest_Overhang_Crag_Image_0.jpg
-meshy-urgent/Dry_Stone_Field_Wall_Run.glb
-meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg
+meshy-urgent/Dry_Stone_Field_Wall_Run.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Dry_Stone_Field_Wall_Run_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Dwarven_Tunnel_Portal.glb
 meshy-urgent/Dwarven_Tunnel_Portal_Image_0.jpg
-meshy-urgent/Ford_Stepping_Stones.glb
-meshy-urgent/Ford_Stepping_Stones_Image_0.jpg
+meshy-urgent/Ford_Stepping_Stones.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Ford_Stepping_Stones_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Forest_Edge_Thicket_Dark.glb
 meshy-urgent/Forest_Edge_Thicket_Dark_Image_0.jpg
 meshy-urgent/Hill_Entrance_Timber_Stone.glb
 meshy-urgent/Hill_Entrance_Timber_Stone_Image_0.jpg
-meshy-urgent/Landing_Slab_Water.glb
-meshy-urgent/Landing_Slab_Water_Image_0.jpg
+meshy-urgent/Landing_Slab_Water.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Landing_Slab_Water_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Palisade_Run_Village.glb
 meshy-urgent/Palisade_Run_Village_Image_0.jpg
-meshy-urgent/Rubble_Heap_Dressed.glb
-meshy-urgent/Rubble_Heap_Dressed_Image_0.jpg
+meshy-urgent/Rubble_Heap_Dressed.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Rubble_Heap_Dressed_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Ruin_Wall_Run_Mannish.glb
 meshy-urgent/Ruin_Wall_Run_Mannish_Image_0.jpg
-meshy-urgent/Scree_Talus_Skirt.glb
-meshy-urgent/Scree_Talus_Skirt_Image_0.jpg
+meshy-urgent/Scree_Talus_Skirt.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Scree_Talus_Skirt_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Stone_Arch_Elven.glb
 meshy-urgent/Stone_Arch_Elven_Image_0.jpg
 meshy-urgent/Stone_Arch_Mannish.glb
 meshy-urgent/Stone_Arch_Mannish_Image_0.jpg
-meshy-urgent/Town_Gatehouse_Mannish.glb
-meshy-urgent/Town_Gatehouse_Mannish_Image_0.jpg
+meshy-urgent/Town_Gatehouse_Mannish.glb  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
+meshy-urgent/Town_Gatehouse_Mannish_Image_0.jpg  # reserved: FEAT.507 list a, unused: out of the release on the user's word (the file stays in the pool)
 meshy-urgent/Town_House_Bree_Row.glb
 meshy-urgent/Town_House_Bree_Row_Image_0.jpg
 meshy-urgent/Town_Wall_Corner_Tower.glb
@@ -2386,29 +2386,29 @@ meshy-urgent/Village_House_Thatched_Long.glb
 meshy-urgent/Village_House_Thatched_Long_Image_0.jpg
 meshy-urgent/Village_House_Timber_Mannish.glb
 meshy-urgent/Village_House_Timber_Mannish_Image_0.jpg
-meshy-urgent/Wall_Door_Stone_Mannish.glb
-meshy-urgent/Wall_Door_Stone_Mannish_Image_0.jpg
+meshy-urgent/Wall_Door_Stone_Mannish.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-urgent/Wall_Door_Stone_Mannish_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-ways/Way_Cave_Cleft_Tall.glb
 meshy-ways/Way_Cave_Cleft_Tall_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Narrow.glb
 meshy-ways/Way_Cave_Mouth_Narrow_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Wide.glb
 meshy-ways/Way_Cave_Mouth_Wide_Image_0.jpg
-meshy-ways/Way_Iron_Throne_Raised_Dais.glb
-meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg
+meshy-ways/Way_Iron_Throne_Raised_Dais.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/Way_Iron_Throne_Raised_Dais_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-ways/Way_Mine_Timber_Opening.glb
 meshy-ways/Way_Mine_Timber_Opening_Image_0.jpg
-meshy-ways/Way_Rock_Cut_Steps.glb
-meshy-ways/Way_Rock_Cut_Steps_Image_0.jpg
+meshy-ways/Way_Rock_Cut_Steps.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/Way_Rock_Cut_Steps_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-ways/Way_Rock_Lintel.glb
 meshy-ways/Way_Rock_Lintel_Image_0.jpg
-meshy-ways/Way_Scree_Slope.glb
-meshy-ways/Way_Scree_Slope_Image_0.jpg
+meshy-ways/Way_Scree_Slope.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/Way_Scree_Slope_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-ways/Way_Stone_Arch_Plain.glb
 meshy-ways/Way_Stone_Arch_Plain_Image_0.jpg
-meshy-ways/measure.py
-meshy-ways/pictures.png
-meshy-ways/way_trim.py
+meshy-ways/measure.py  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/pictures.png  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-ways/way_trim.py  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 quaternius-items/Backpack.fbx
 quaternius-items/Bag.fbx
 quaternius-items/Chest_Closed.fbx

@@ -1,7 +1,7 @@
 """FIX.366: the bake owns the floor of a miniature (bake/miniature_levels.py), on synthetic inputs.
 
-- Every room of a "room" or "cells" space, built or held, is at the space's level + its offset; the rooms of a space nested in it
-  (named by the outermost space, with their own offsets) too.
+- Every room of a "room" or "cells" space, built or held, is at the space's level + its lift + its space's relief (the front room's plane at
+  its spot, FIX.914); the rooms of a space nested in it (named by the outermost space, with their own lifts) too.
 - A "room" space's level is the baked floor of its front room, which may itself be a room of another space (solved first).
 - The planes set flat at the floors put the land under every room at its floor (planes hold the land: a plane with no tilt at floor f).
 - Two spaces never share a level: each takes its own front room's floor.
@@ -20,7 +20,7 @@ from bake.miniature_levels import miniature_levels  # noqa: E402
 
 
 def levels(rooms, spaces):
-    return {"rooms": {r: {"space": s, "offset": o, "lift": o} for r, (s, o) in rooms.items()}, "spaces": spaces}
+    return {"rooms": {r: {"space": s, "lift": o} for r, (s, o) in rooms.items()}, "spaces": spaces}
 
 
 def planes_of(**floors):
@@ -45,20 +45,31 @@ class MiniatureLevels(unittest.TestCase):
         self.assertEqual(floors, {"2": 7.0, "3": 6.0, "4": 5.0})
         self.assertEqual(stands, floors)
 
-    def test_on_the_ground_is_read_from_the_lift_not_the_offset(self):
-        # FIX.366 (Entering a Damp Chamber, 101674-101676): the offset holds the relief inside the front room (0.28, the land's own), the
+    def test_on_the_ground_is_read_from_the_lift_not_the_relief(self):
+        # FIX.366 (Entering a Damp Chamber, 101674-101676): the space stands 0.281 up inside its front room (its relief, the land's own), the
         # lift is 0; the game holds these rooms on the land (GroundHeight.lifted_off_land() reads the lift), so the bake lays the land at
-        # their floor -- read from the offset, they counted as lifted, kept their plane 0.52 under the level and stood 0.8 over the land.
-        planes = planes_of(r1=9.9055, r2=9.38, r3=9.38, r4=9.38)
-        spec = {"rooms": {"2": {"space": "s", "offset": 0.281, "lift": 0.0}, "3": {"space": "s", "offset": 0.281, "lift": 0.0},
-                          "4": {"space": "s", "offset": 1.288, "lift": 1.007}},
-                "spaces": {"s": {"by": "room", "front": "1"}}}
+        # their floor -- read with the relief, they counted as lifted, kept their plane 0.52 under the level and stood 0.8 over the land.
+        # FIX.914: the relief is this bake's front room plane at the space's spot (relief_at, 4.496 units north of its middle).
+        planes = planes_of(r2=9.38, r3=9.38, r4=9.38)
+        planes["1"] = (9.9055, 0.0, 0.0625)
+        spec = {"rooms": {"2": {"space": "s", "lift": 0.0}, "3": {"space": "s", "lift": 0.0}, "4": {"space": "s", "lift": 1.007}},
+                "spaces": {"s": {"by": "room", "front": "1", "relief_at": (0.0, 4.496)}}}
         floors, space_levels, stands = miniature_levels(spec, planes)
         self.assertEqual(space_levels["s"], 9.9055)
-        self.assertEqual(floors, {"2": 10.1865, "3": 10.1865}, "on the ground: the land is laid at level + offset")
+        self.assertEqual(floors, {"2": 10.1865, "3": 10.1865}, "on the ground: the land is laid at level + relief")
         self.assertEqual(stands["2"], floors["2"], "and the room stands where the land is")
         self.assertNotIn("4", floors, "a room lifted by its lift keeps its plane under it")
-        self.assertAlmostEqual(stands["4"], 9.9055 + 1.288, places=4)
+        self.assertAlmostEqual(stands["4"], 9.9055 + 0.281 + 1.007, places=4)
+
+    def test_the_relief_is_read_off_this_bakes_land_alone(self):
+        # FIX.914: the relief follows the plane the bake solved for the front room, never a number found.json carried from the last bake
+        # (an old answer's `offset` is not read): two lands give two reliefs, one answer.
+        spec = {"rooms": {"2": {"space": "s", "lift": 0.0, "offset": 3.0}}, "spaces": {"s": {"by": "room", "front": "1", "relief_at": (8.0, -2.0)}}}
+        for gx, gy, want in ((0.0, 0.0, 5.0), (0.1, 0.0, 5.8), (0.05, 0.2, 5.0)):
+            floors, _, _ = miniature_levels(spec, {"1": (5.0, gx, gy), "2": (5.0, 0.0, 0.0)})
+            self.assertAlmostEqual(floors["2"], want, places=4)
+        floors, _, _ = miniature_levels({"rooms": spec["rooms"], "spaces": {"s": {"by": "room", "front": "1"}}}, {"1": (5.0, 0.3, 0.3), "2": (5.0, 0.0, 0.0)})
+        self.assertEqual(floors["2"], 5.0, "no spot (not on its ground inside its front room): no relief")
 
     def test_built_and_held_rooms_of_one_level_get_the_same_floor(self):
         planes = planes_of(r1=5.0, r2=5.5, r3=4.2)       # r2 built (held at a terrace), r3 held (the land's)
