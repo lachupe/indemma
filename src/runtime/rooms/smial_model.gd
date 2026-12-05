@@ -213,7 +213,7 @@ static func as_vector(values: Variant) -> Vector3:
 static func parts(name: String) -> Array[Array]:
 	var path: String = str((models().get(name, {}) as Dictionary).get("path", ""))
 	var found: Array[Array] = []
-	var scene: PackedScene = ModelTextures.load_scene(path) if not path.is_empty() and ResourceLoader.exists(path) else null
+	var scene: PackedScene = KitLoad.scene(path) if not path.is_empty() and ResourceLoader.exists(path) else null
 	if scene == null:
 		return found
 	var root: Node = scene.instantiate()

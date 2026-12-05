@@ -373,7 +373,7 @@ class Lip(unittest.TestCase):
         rec = {"id": "coarse:ridge:x:0", "rooms": ["a"], "toward": 90.0, "cells": 5.0, "coarse": "ridge", "crests": {"a": crest}, "lengths": {"a": 5.0},
                "avoid": {"a": list(avoid)}}
         plates = {"a": {"ci": 64.0, "cj": 64.0, "f": 0.0}}
-        with mock.patch.object(rl, "cell_of", lambda i, j: ((i - 64.0) / 8.0, (64.0 - j) / 8.0)), mock.patch.object(rl, "bases_at", lambda C_, x, y: np.full(np.shape(x), base, float)), \
+        with mock.patch.object(rl, "point_cell", lambda i, j: ((i - 64.0) / 8.0, (64.0 - j) / 8.0)), mock.patch.object(rl, "bases_at", lambda C_, x, y: np.full(np.shape(x), base, float)), \
                 mock.patch.object(rl, "wet_at", lambda C_, x, y: wet):
             return rl.lip_cuts(C, [rec], plates, why)
 

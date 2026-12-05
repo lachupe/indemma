@@ -50,7 +50,7 @@ from bake.ridge_lips import lip_cuts, why_text as lip_why_text  # noqa: E402
 from bake import surface_resume  # noqa: E402
 from bake.constraints_cache import constraints  # noqa: E402,F401  (the one way to take the whole map's constraints)
 from bake import open_sides as OS  # noqa: E402
-from bake.ctx import CORE, SurfaceContext, OVERLAP, _pool, cell_of, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
+from bake.ctx import CORE, SurfaceContext, OVERLAP, _pool, point_cell, chunks, pmap, pt_of, tiles_of  # noqa: E402,F401
 from bake.surface_plates import (BRIDGE_UNDER, FLOOR_OVER, PLATE_TERRAINS, RectIndex, TERRACE_WANDER, base_at, base_points,  # noqa: E402,F401
                                  bridge_plate, class_of, make_rooms, miniature_terraces, plate_plane, plate_rule, plate_sd,
                                  radius_at, rim_of, wet_at)
@@ -137,7 +137,7 @@ def setup_context(C, inputs):
     # lies under the sea (open_water_areas()), the water stage finds the same reaches
     C.sea_rooms = {str(k) for k in inputs.get("sea_rooms") or ()}
     C.deck_fronts = dict(inputs["deck_fronts"])      # FIX.807: every room the client stands over water as a deck (water.json `deck_fronts`); inputs before it stop here
-    C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, offset}}: the rooms under the water (water_reaches()' bed)
+    C.under_water = dict(inputs.get("under_water") or {})        # {room: {rect, host, lift}}: the rooms under the water (water_reaches()' bed)
     C.sea_level = float(inputs.get("sea_level", OS.SEA_LEVEL))
     C.sea_water = {str(k) for k in inputs.get("sea_water") or ()} | C.sea_rooms
     C.sea_cliffs = {(str(r), str(sd)) for r, sd in inputs.get("sea_cliffs") or ()}     # FIX.617: the cliff tops' sides onto the sea (water_bake.cliff_feet())

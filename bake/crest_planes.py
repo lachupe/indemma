@@ -111,7 +111,7 @@ def _lay(ctx, known, segs, rows, cells, part, value, mine, top_of):
     # room's floor inside that room's own walls (route A, 2026-11-29: knife faces 22-31 units deep beside the squeezed strips' floors).
     keep = np.ones(len(jj), bool)
     for j in across:
-        rect = rect_points.rect_of(ctx, j)
+        rect = rect_points.ctx_rect(ctx, j)
         if rect is not None:
             keep &= ~rect_points.inside(ctx, j, None, px, py)
     jj, ii, px, py = jj[keep], ii[keep], px[keep], py[keep]

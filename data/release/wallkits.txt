@@ -60,16 +60,16 @@ dwarven_defiled/wall-niche.glb
 dwarven_defiled/wall-niche_Image_0.jpg
 dwarven_defiled/wall.glb
 dwarven_defiled/wall_Image_0.jpg
-eaves/eaves-hide.glb
-eaves/eaves-hide_Image_0.jpg
-eaves/eaves-shingle.glb
-eaves/eaves-shingle_Image_0.jpg
-eaves/eaves-slate.glb
-eaves/eaves-slate_Image_0.jpg
-eaves/eaves-thatch.glb
-eaves/eaves-thatch_Image_0.jpg
-eaves/eaves-turf.glb
-eaves/eaves-turf_Image_0.jpg
+eaves/eaves-hide.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-hide_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-shingle.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-shingle_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-slate.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-slate_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-thatch.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-thatch_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-turf.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+eaves/eaves-turf_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 elven/corner.glb
 elven/corner_Image_0.jpg
 elven/door-leaf.glb

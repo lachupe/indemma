@@ -83,8 +83,8 @@ class Census(unittest.TestCase):
         v, t = self.view[C.WALLS]
         mid = v[t].mean(axis=1)
         (cx, cy), (_hx, hy) = self.place.rooms["2"].centre, self.place.rooms["2"].half
-        north = mid[:, 2] < -(cy + hy * 0.3)             # the north wall of room 2, a strip a unit wide across it
-        torn = north & (np.abs(mid[:, 0] - cx) < 0.6)
+        north = mid[:, 2] < -(cy + hy * 0.3)             # the north wall of room 2, a strip two units wide across it (its columns stand
+        torn = north & (np.abs(mid[:, 0] - cx) < 1.0)    # on the grid's edges, from a fifth of a unit to 1.4 apart: outline.cells())
         self.assertTrue(torn.any())
         view = dict(self.view)
         view[C.WALLS] = (v, t[~torn])

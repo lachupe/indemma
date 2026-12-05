@@ -226,3 +226,48 @@ class BusyAndDedupe(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Fill(unittest.TestCase):
+    """PERF.51 step 9: a new worktree's cache is hard links to main's live files, never a replaced name, never a stale file."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.main = make_checkout(self.tmp.name, "main")
+        self.wt = make_checkout(self.tmp.name, "wt")
+        make_import(self.main, "assets/a.png", ["a.png-%s.ctex" % H1])
+        make_import(self.main, "assets/b.png", ["b.png-%s.ctex" % H2])
+        cache(self.main, "a.png-%s.ctex" % H1, b"AAAA")
+        cache(self.main, "b.png-%s.ctex" % H2, b"BBBB")
+        cache(self.main, "gone.png-%s.ctex" % H3, b"old")     # stale: no .import names it
+        cache(self.wt, "b.png-%s.ctex" % H2, b"mine")         # the worktree's own, newer file
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def path(self, root, name):
+        return os.path.join(root, ic.IMPORTED, name)
+
+    def test_links_live_files_keeps_own_and_skips_stale(self):
+        a, b = "a.png-%s.ctex" % H1, "b.png-%s.ctex" % H2
+        self.assertEqual(ic.fill_from(self.wt, self.main), (1, 0))
+        self.assertTrue(os.path.samefile(self.path(self.main, a), self.path(self.wt, a)))
+        with open(self.path(self.wt, b), "rb") as f:
+            self.assertEqual(f.read(), b"mine")
+        self.assertFalse(os.path.lexists(self.path(self.wt, "gone.png-%s.ctex" % H3)))
+        self.assertEqual(ic.fill_from(self.wt, self.main), (0, 0))
+
+    def test_a_rename_over_a_linked_name_leaves_main_alone(self):
+        """What Godot's safe save does on a reimport: write a temporary file and rename it over the name."""
+        a = "a.png-%s.ctex" % H1
+        ic.fill_from(self.wt, self.main)
+        tmp = self.path(self.wt, a) + ".tmp"
+        write(tmp, b"new")
+        os.replace(tmp, self.path(self.wt, a))
+        with open(self.path(self.main, a), "rb") as f:
+            self.assertEqual(f.read(), b"AAAA")
+
+    def test_copy_when_asked(self):
+        a = "a.png-%s.ctex" % H1
+        self.assertEqual(ic.fill_from(self.wt, self.main, link=False), (0, 1))
+        self.assertFalse(os.path.samefile(self.path(self.main, a), self.path(self.wt, a)))

@@ -8,7 +8,7 @@ import math
 
 import numpy as np
 
-from bake.ctx import cell_of
+from bake.ctx import point_cell
 from bake.grid import FINE
 from bake.surface_plates import rim_of
 from bake.surface_recipe import UNIT
@@ -20,7 +20,7 @@ from bake.surface_recipe import UNIT
 def rect_cells(rect):
     """(xs, ys): every cell a room's rect (west, south, width, height in cells; a cell x spans x - 0.5 .. x + 0.5) lies over by more
     than a sliver. A rect of whole cells gives its cells; a rect set off them by half a cell (a hand's half-cell position: MAPEDIT.64's
-    107789 On a Flat Shelf of Rock at -75.5) gives both cells it straddles, so the cell the client rounds it into (MapLayout.cell_of())
+    107789 On a Flat Shelf of Rock at -75.5) gives both cells it straddles, so the cell the client rounds it into (MapLayout.point_cell())
     is owned whichever way it rounds. Before, one cell by floor(middle + 0.5) was marked and the client's other one was not: the
     room stood on a plinth of its own beside the land (the user, 2026-10-25: "Floor is flat, this is not even a miniature")."""
     w, s, ww, hh = rect
@@ -157,7 +157,7 @@ def corridor_rows(C):
         prof = r["prof"][::step]
         flat = []
         for (x, y), v in zip(seg, prof):
-            cx, cy = cell_of(x, y)
+            cx, cy = point_cell(x, y)
             flat.extend([round(cx, 3), round(cy, 3), round(float(v), 3)])
         corridors.append([r["a"], r["b"], r["width"], r["g_walk"], round(r["ha"], 3), round(r["hb"], 3), r["bend"], r["steep"], flat])
     return corridors
