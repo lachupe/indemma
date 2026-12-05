@@ -139,7 +139,12 @@ static func hands_of(view: EntityView) -> Vector3:
 			var left: Vector3 = skeleton.global_transform * skeleton.get_bone_global_pose(bone).origin
 			if left.distance_to(right) < height_of(view) * 0.35:
 				return (left + right) * 0.5
+			return left if reach_of(view, left) > reach_of(view, right) else right
 	return right
+
+static func reach_of(view: EntityView, hand: Vector3) -> float:
+	var out: Vector3 = hand - view.global_position
+	return Vector2(out.x, out.z).length() + out.y
 
 static func height_of(view: EntityView) -> float:
 	var height: float = view.figure_height() * view.global_transform.basis.get_scale().y
