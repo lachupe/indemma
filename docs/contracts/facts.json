@@ -4718,6 +4718,35 @@
    "drawn_check": "tools/plate_cut_check.gd --frames-only (a frame's footprint cells that rooms of the footprint stand in: no point cut by InstanceSurround.footprint_cut() and under no plate; 13 cells before FIX.893, 0 after); --world-only for the world's land, red until its cut reads plate_rects() (Caves, round 6), so out of the gate's tiers until then",
    "ticket": "FIX.893 (frames: InstanceSurround.footprint_cut() reads it; the world's land: Caves, round 6: show_owned()'s world_owned and the mask (mark_rect()/GroundRaster.mark_in()) cut a plated storey-0 room by GroundHeight.plate_rects(), not its whole cell)",
    "state": "open"
+  },
+  {
+   "id": "world.pack_twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "stage": "release world pack",
+   "owner": "bake/godot_variant.py:write_twin",
+   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/godot_variant.py TWINNED), world-pack outputs of bake/manifest.py, carried by the store push",
+   "readers": [
+    "src/shared/map/world_pack.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.519"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
+   "ticket": "FEAT.519",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -18,7 +18,7 @@ import os
 import subprocess
 import sys
 
-from bake import edge_pieces
+from bake import edge_pieces, godot_variant
 from bake.common import PROJECT
 from bake.transform import WHOLE_MAP
 
@@ -105,7 +105,8 @@ def pieces(tx):
 
 
 def write(data, out):
-    """edges.json.gz of the edge step: the ONE writer (tests/test_transform_edges.py forbids any other)."""
+    """edges.json.gz of the edge step: the ONE writer (tests/test_transform_edges.py forbids any other), and its binary twin edges.var
+    (bake/godot_variant.py, the twins' one writer)."""
     folder = os.path.dirname(os.path.abspath(out))
     os.makedirs(folder, exist_ok=True)
     if os.path.islink(out):
@@ -114,6 +115,7 @@ def write(data, out):
     with open(temporary, "wb") as handle:
         handle.write(data)
     os.replace(temporary, out)
+    godot_variant.write_twin(out)       # edges.var, the table the game reads (FEAT.519)
 
 
 def export(tx, got, out, say=print):
