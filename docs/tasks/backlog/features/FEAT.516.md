@@ -60,9 +60,15 @@ one slot, 4 runs at B, 3 at C). Then the whole Python suite vs origin/main; quic
 
 ## Handoff / resume
 
-Updated: 2026-12-05
-Commit: (see SLICE2-STATE.md)
-Implemented: A (pieces, patch), B (step, proof), C (switch, deletions)
-Validation: see SLICE2-STATE.md
-Next action: the coordinator's quick_gate and landing bake
-Blockers / unverified: none
+Updated: 2026-12-05 (Europe)
+Commit: see the branch head (feat/piece-store-s2); A f2e02f381, B c98a05655, C 752fe2f87
+Implemented: A edge_pieces/edge_patch; B transform_edges + prepare hook + tools/edges_proof.py; C the switch, deletions, forbid, ADR 0257.
+Validation: tools/edges_proof.py (storage bake-model/edges-proof, edges-proof-C): proof 1 cold == bake_edges.gd --out byte for byte
+  (88,354,349 bytes, .gz equal); at C the step's cold export == B's byte for byte; proof 2 (room 11998 1N) incremental == cold == emit,
+  journal 7 pieces (6 edges + order), at B and C; proof 3 (words: 1003:east thicket sentence) incremental == cold == emit, journal 4
+  pieces, at B and C; proof 4 people/facts/edges in three orders: the same three files, at B and C. tools/door_rebake.sh --rooms=8186
+  with a door_sizes overlay: exit 0, patch empty (8186 has no door: its edges equal the base, as the emit with that overlay).
+  tests/door_rebake_smoke.gd green (23 checks); whole Python suite 515 modules, 0 failed.
+Next action: the coordinator's quick_gate (NEEDS BAKE expected: manifest GODOT_CODE["edges"] changed) and landing bake
+Blockers / unverified: the door re-bake on a room with a door, on the real map, was not run (one more Godot run); covered by
+  door_rebake_smoke and tests/test_edge_patch.py on made-up tables.
