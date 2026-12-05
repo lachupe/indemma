@@ -317,6 +317,47 @@ class Ratchet(unittest.TestCase):
 
 
 
+class Opening(unittest.TestCase):
+    def made(self, x, y, role=0x80 | 1, edge=0):
+        import numpy as np
+        from bake import side_pieces_file
+        rec = np.zeros(1, side_pieces_file.RECORD)
+        rec["x"], rec["y"], rec["role"], rec["edge"] = int(x / 64.0 * 65535), int(y / 64.0 * 65535), role, edge
+        head = {"tile": 64.0, "tiles": [[0, 0, 0, 1, 0, 0]], "edges": ["k", "other"]}
+        row = {"key": "k", "drawer": "way_object", "leaf": {"kind": "plank"}, "faces": {"a": {"window": {"depth": 0.6}}}}
+        corridor = {"cx": 10.0, "cy": 10.0, "ax": 0.0, "ay": 1.0, "hw": 1.2, "hl": 4.0, "h": 0.4}
+        return {"k": row}, head, rec, corridor
+
+    def test_a_closing_piece_in_the_opening_is_counted(self):
+        rows, head, rec, w = self.made(10.5, 10.2)
+        self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset())]}, head, rec), {"k": 1})
+
+    def test_beside_the_opening_behind_it_or_not_closing_is_not(self):
+        for x, y, role in ((11.4, 10.0, 0x81), (10.0, 10.5, 0x81), (10.2, 10.0, 0x01)):
+            rows, head, rec, w = self.made(x, y, role)
+            self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset())]}, head, rec), {}, (x, y, role))
+
+    def test_a_piece_t3_lets_stand_is_not(self):
+        rows, head, rec, w = self.made(10.2, 10.1, edge=1)
+        self.assertEqual(door_fit.crossed(rows, {"k": [(0, (0, 0), w, frozenset({"other"}))]}, head, rec), {})
+
+    def test_the_shipped_openings_stay_under_the_ceiling(self):
+        from bake import side_pieces_file
+        from tools import place_walls_census
+        world = os.path.join(ROOT, "data", "world")
+        paths = [os.path.join(world, n) for n in ("ways.json.gz", "side_pieces.bin", "side_ways.json.gz")]
+        if not all(os.path.exists(p) for p in paths):
+            self.skipTest("no world")
+        with gzip.open(paths[0], "rt", encoding="utf-8") as handle:
+            rows = (json.load(handle).get("sides") or {}).get("rows") or {}
+        head, rec = side_pieces_file.read(paths[1])
+        with gzip.open(paths[2], "rt", encoding="utf-8") as handle:
+            ways = place_walls_census.stage_ways(json.load(handle), head)
+        with open(os.path.join(ROOT, "tests", "door_opening_ratchet.json")) as handle:
+            most = json.load(handle)["most"]["crossed"]
+        found = door_fit.crossed(rows, ways, head, rec)
+        self.assertLessEqual(len(found), most, sorted(found.items())[:10])
+
 class Table(unittest.TestCase):
     """FIX.922 review F2: data/doorway_openings.json is what the doorway models measure (tools/doorway_openings.py --check, run here): a
     re-exported or refitted gate model (fit_box.py, widen_opening.py) with the table left stale would size every leaf in it wrong."""
