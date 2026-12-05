@@ -224,7 +224,7 @@ static func doorway(record: Dictionary) -> Dictionary:
 		if not varied.is_empty() and varied != WallKits.PLAIN:
 			file = (WallKits.ROOT % varied).trim_prefix("res://assets/").trim_suffix(".glb")
 	return {"piece": named, "file": file, "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
-		"of": str(stands["piece"]), "opening": WayOpening.of(file), "drawn": WayOpening.drawn_file(file)}
+		"of": str(stands["piece"]), "opening": DoorwayOpenings.of(file), "drawn": DoorwayOpenings.drawn_file(file)}
 
 static func doorway_problems(records: Array) -> PackedStringArray:
 	var found := PackedStringArray()

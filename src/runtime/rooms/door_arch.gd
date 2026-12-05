@@ -7,7 +7,7 @@ extends RefCounted
 
 const META: StringName = &"door_arch"
 
-## The opening the leaf shuts (WayOpening.clear() of the piece's file, FIX.922: half its width, its height, half its depth).
+## The opening the leaf shuts (DoorwayOpenings.clear() of the piece's file, FIX.922: half its width, its height, half its depth).
 var clear: Vector3 = Vector3.ZERO
 ## The kit whose own leaf hangs here, or "".
 var leaf_kit: String = ""
@@ -19,7 +19,7 @@ var stone_leaf: bool = false
 ## KitFace.doorway()), whose opening is measured (WayOpening).
 static func attach(piece: Node, kit: String, file: String) -> DoorArch:
 	var arch := DoorArch.new()
-	arch.clear = WayOpening.clear(file)
+	arch.clear = DoorwayOpenings.clear(file)
 	arch.leaf_kit = kit
 	arch.hangs_leaf = WallKits.hangs_leaf(kit)
 	arch.stone_leaf = WallKits.stone_leaf(kit)

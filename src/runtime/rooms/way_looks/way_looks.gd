@@ -517,9 +517,9 @@ static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3
 	var thickness: float = 0.12
 	var material: Material = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic and not secret \
 		else view.make_material(Color("48545a") if secret else Color(0.32, 0.23, 0.14))
-	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than WayOpening.PAIR_WIDTH is shut by a pair of boards, each
+	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than DoorwayOpenings.PAIR_WIDTH is shut by a pair of boards, each
 	# hinged on its own jamb and meeting in the middle, not one stretched board (until a narrower house-door doorway piece per kit exists).
-	var leaves: int = WayOpening.leaves("plank", 2.0 * half)
+	var leaves: int = DoorwayOpenings.leaves("plank", 2.0 * half)
 	var width: float = 2.0 * half / float(leaves)
 	# Hinged at the room face of the opening (its depth, the row's leaf.opening; a gap with no piece: the old 0.12 in from the side).
 	var face: float = depth * 0.5 if depth > 0.0 else 0.12

@@ -49,7 +49,7 @@ const LEATHER := Color("78624b")
 ## 2026-10-08 with Meshy): look -> piece -> file. Each is fitted to the built piece's own module, the doorway's
 ## opening spread to the kit arch's (tools/blender/fit_box.py, widen_opening.py), so RoomMaterials swaps it in as it
 ## swaps the built one. A piece with no file, or whose file is not there, is built. The doorway ("gate") is not here: which look's
-## doorway is a model is WayOpening.LOOK_MODELS alone (FIX.922 review F1), the list its leaf is sized from.
+## doorway is a model is DoorwayOpenings.LOOK_MODELS alone (FIX.922 review F1), the list its leaf is sized from.
 const MODELS: Dictionary = {
 	"timber": {"wall": "res://assets/wallkits/timber/wall.glb", "wall_half": "res://assets/wallkits/timber/wall-half.glb",
 		"wall_detail": "res://assets/wallkits/timber/wall-braced.glb"},
@@ -97,12 +97,12 @@ static func mesh(piece: String, look: String) -> Mesh:
 
 ## The installed model of a piece (MODELS), its own copy so that the name it is told by is not the file's, or null.
 static func model(piece: String, look: String) -> Mesh:
-	var path: String = WayOpening.look_gate(look) if piece == "gate" else str((MODELS.get(look, {}) as Dictionary).get(piece, ""))
+	var path: String = DoorwayOpenings.look_gate(look) if piece == "gate" else str((MODELS.get(look, {}) as Dictionary).get(piece, ""))
 	if path.is_empty():
 		return null
 	if not ResourceLoader.exists(path):
-		if piece == "gate":       # the leaf is sized from the model's opening (WayOpening.of()): a built gate in its place would not fit it
-			push_error("WallPieces: the doorway model %s of look %s is not installed (WayOpening.LOOK_MODELS; tools/store.sh pull)" % [path, look])
+		if piece == "gate":       # the leaf is sized from the model's opening (DoorwayOpenings.of()): a built gate in its place would not fit it
+			push_error("WallPieces: the doorway model %s of look %s is not installed (DoorwayOpenings.LOOK_MODELS; tools/store.sh pull)" % [path, look])
 		return null
 	var node: Node = (KitLoad.scene(path)).instantiate()
 	var found: Mesh = null
@@ -323,11 +323,11 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 		box(st, Vector3(at + 0.2, low + (high - low) * 0.5, facing * 0.36), Vector3(0.04, 0.12, 0.08 * deep), toned(WOOD_DARK, 0.9))
 		box(st, Vector3(from + 1.1, low + 1.6, facing * 0.3), Vector3(0.6, 0.5, 0.03 * deep), toned(base, 1.05), 0.05)
 
-## A doorway in the look's wall: posts and a lintel round its opening (WayOpening.LOOK_CLEAR_HALF, LOOK_CLEAR_TOP: the one owner of the opening a way's leaf is sized from, FIX.922,
+## A doorway in the look's wall: posts and a lintel round its opening (DoorwayOpenings.LOOK_CLEAR_HALF, LOOK_CLEAR_TOP: the one owner of the opening a way's leaf is sized from, FIX.922,
 ## the way's leaf fills it, WaySides.row()), the look's wall either side of it and over it, faced both ways.
 static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String) -> void:
-	var clear: float = WayOpening.LOOK_CLEAR_HALF
-	var top: float = WayOpening.LOOK_CLEAR_TOP
+	var clear: float = DoorwayOpenings.LOOK_CLEAR_HALF
+	var top: float = DoorwayOpenings.LOOK_CLEAR_TOP
 	var frame: float = 0.24
 	for facing: float in [-CaveKit.FACE_DEPTH, CaveKit.FACE_DEPTH]:
 		for x: Vector2 in [Vector2(-GATE_HALF, -clear - frame), Vector2(clear + frame, GATE_HALF)]:
@@ -335,8 +335,8 @@ static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String
 		fill(st, rng, look, -clear - frame, clear + frame, top + frame, HEIGHT, facing)
 	var post: Color = toned(WOOD_DARK, 0.95) if look in [BakedRooms.TIMBER, BakedRooms.CANVAS, BakedRooms.LEATHER] else toned(STONE, 1.0)
 	for side: float in [-1.0, 1.0]:
-		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, WayOpening.LOOK_DEPTH), post)
-	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, WayOpening.LOOK_DEPTH), post)
+		box(st, Vector3(side * (clear + frame * 0.5), (top + frame) * 0.5, 0.0), Vector3(frame, top + frame, DoorwayOpenings.LOOK_DEPTH), post)
+	box(st, Vector3(0.0, top + frame * 0.5, 0.0), Vector3((clear + frame) * 2.0 + 0.1, frame, DoorwayOpenings.LOOK_DEPTH), post)
 
 ## The look's wall over a stretch, on one face (the sign of `facing`), at the depth the walls are drawn at (its size,
 ## CaveKit.FACE_DEPTH: a doorway is drawn at full depth, the walls beside it at that share of theirs): round a doorway.

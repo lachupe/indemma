@@ -337,7 +337,7 @@ func kit_doorways() -> void:
 		var ruined: Dictionary = KitFace.doorway({"key": "%d:east|%d:west" % [n, n + 1], "kind": EdgeWay.OPENING, "door": door, "kit_a": ruin,
 			"kit_b": ruin, "side_kit": "dwarven_ruined"})
 		ruin_files[str(ruined.get("file", ""))] = true
-		check_eq(ruined.get("opening"), WayOpening.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
+		check_eq(ruined.get("opening"), DoorwayOpenings.of(str(ruined.get("file", ""))), "F4: the opening is of the variant that stands (%d)" % n)
 	check(ruin_files.has("wallkits/dwarven/gate") and ruin_files.has("wallkits/dwarven/gate-ruined"),
 		"F4: a ruined hall's doorways are whole or cracked, each by its edge: %s" % [ruin_files.keys()])
 	check_eq(CaveKit.way_source(KitFace.doorway({"kind": EdgeWay.OPENING, "door": door, "kit_a": bare, "kit_b": bare, "side_kit": ""})), {},

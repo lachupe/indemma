@@ -425,7 +425,7 @@ func build_house(across: float, deep: float, look: Dictionary) -> void:
 	add_door(Vector3(0.0, 0.0, -depth * 0.5 - 0.02), tint)
 
 func build_door(across: float, deep: float, look: Dictionary) -> void:
-	var z: float = -deep * 0.5 + WayOpening.clear("dungeonkit/gate").z
+	var z: float = -deep * 0.5 + DoorwayOpenings.clear("dungeonkit/gate").z
 	for segment: Dictionary in CaveKit.segments(true, "gate"):
 		var piece: String = str(segment["piece"])
 		var mesh: Mesh = CaveKit.mesh(piece, "worked")
@@ -440,7 +440,7 @@ func build_door(across: float, deep: float, look: Dictionary) -> void:
 			for yaw: float in [0.0, PI]:
 				add_piece(mesh, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stretch, 1.0, CaveKit.FACE_DEPTH)), at),
 					material, "Wall")
-	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), WayOpening.of(CaveKit.path_of("gate", "worked").trim_prefix("res://assets/").trim_suffix(".glb")),
+	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), DoorwayOpenings.of(CaveKit.path_of("gate", "worked").trim_prefix("res://assets/").trim_suffix(".glb")),
 		across / Grid.SIZE)
 
 func build_stair(across: float, deep: float, look: Dictionary) -> void:

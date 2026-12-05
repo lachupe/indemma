@@ -534,7 +534,7 @@ func check_lookup() -> void:
 		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
 		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
 		if WallKits.has_piece(kit, "gate"):
-			var clear: Vector3 = WayOpening.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+			var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
 			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKits.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
@@ -562,7 +562,7 @@ func check_lookup() -> void:
 							"%s stands round the kit's own post's place: %s" % [file, varied_box])
 				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKits.KITS), "and is told as a %s of a kit" % piece)
 	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock"]:
-		check(str(WayOpening.of(file).get("shape", "")) == WayOpening.ARCH, "The pack's %s is measured, arched: %s" % [file, WayOpening.of(file)])
+		check(str(DoorwayOpenings.of(file).get("shape", "")) == DoorwayOpenings.ARCH, "The pack's %s is measured, arched: %s" % [file, DoorwayOpenings.of(file)])
 
 ## A kit's several files for one piece (WallKits.variant(), 2026-10-08): the same file for the same key in every
 ## run; a wall's variants follow one another along a side, so no two walls side by side show the same one; only the

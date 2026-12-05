@@ -369,7 +369,7 @@ func check_box_doorway(view: MapRoomView) -> String:
 	frame.free()
 	return "box %.2fx%.2f leaf in a gap of %.2f" % [maxf(open.size.x, open.size.z), open.size.y, gap]
 
-## FIX.922, Fable's call: a board in an opening wider than WayOpening.PAIR_WIDTH (a look's 2.7 built gate) is a pair, each half the opening,
+## FIX.922, Fable's call: a board in an opening wider than DoorwayOpenings.PAIR_WIDTH (a look's 2.7 built gate) is a pair, each half the opening,
 ## hinged on its own jamb at the opening's room face (its depth) and meeting in the middle; both swing into the room and keep inside the gap.
 func check_box_pair(view: MapRoomView) -> String:
 	var gap: float = 2.7
@@ -401,7 +401,7 @@ func check_box_pair(view: MapRoomView) -> String:
 	check(open_a.position.x >= -half - 0.01 and open_a.end.x <= half + 0.01 and open_b.position.x >= -half - 0.01 and open_b.end.x <= half + 0.01,
 		"Open, both leaves keep inside the opening: %s, %s" % [open_a, open_b])
 	check(open_a.end.z <= a.end.z + 0.05 and open_b.end.z <= b.end.z + 0.05, "and both swing into the room")
-	check(WayOpening.leaves("plank", 1.4) == 1 and WayOpening.leaves("kit", gap) == 1, "A narrow board, and the arched leaf, stay one leaf")
+	check(DoorwayOpenings.leaves("plank", 1.4) == 1 and DoorwayOpenings.leaves("kit", gap) == 1, "A narrow board, and the arched leaf, stay one leaf")
 	view.remove_child(frame)
 	frame.free()
 	return "a pair of %.2f boards in a %.2f opening" % [a.size.x, gap]

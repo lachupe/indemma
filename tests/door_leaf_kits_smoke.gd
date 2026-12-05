@@ -189,7 +189,7 @@ func check_leaves() -> void:
 
 	# The dwarven doorway's leaf is the kit's own, filling its opening (FIX.261; until 2026-10-08 the shared leaf, stretched). The row
 	# says "kit" at the opening's size; WayObject draws it by its look (WayLooks), the kit's leaf model, not a plain board.
-	var clear: Vector3 = WayOpening.clear("wallkits/dwarven/gate")
+	var clear: Vector3 = DoorwayOpenings.clear("wallkits/dwarven/gate")
 	check(near(clear, Vector3(0.75, 3.05, 0.7), 0.06), "The dwarven opening, measured on its doorway, is 1.5 x 3.05: %s" % clear)
 	var doors := WayFixture.FakeDoors.new()
 	root.add_child(doors)

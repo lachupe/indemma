@@ -35,7 +35,7 @@ static func lid_of(view: MapRoomView, direction: String) -> Dictionary:
 		return {}
 	return BakedEdges.lid_on(build.catalogue, view.id, direction)
 
-## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (WayOpening.clear() of
+## What a shut leaf in the arch `arch` must cover, in the leaf's frame `turn`: the opening `clear` the arch's piece cuts (DoorwayOpenings.clear() of
 ## its file: half its width, its height, half its depth; FIX.922), carried through the arch's own place and stretch. WayOpening is the ONE
 ## measurer (FIX.922 F5, slice 5): nothing is measured here at run time (CaveKit.opening() stays the tests' check of the table, and the larger
 ## of two measures sized a climbing way's door by another route than WayObject's). Vector3.ZERO for no opening (nothing to fill).

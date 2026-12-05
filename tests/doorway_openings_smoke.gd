@@ -1,10 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.922 review F3: the contract between the opening a leaf is sized from (WayOpening.of(), the table tools/doorway_openings.py measured)
+# FIX.922 review F3: the contract between the opening a leaf is sized from (DoorwayOpenings.of(), the table tools/doorway_openings.py measured)
 # and the doorway piece that is drawn. Over EVERY file KitFace.doorway() can name -- the packs' gate and rock mouth, every wall kit's gate,
 # gate_open and gate_rock and its gate's variants (the ruins' broken gates, bake/side_kits.py door_mesh()), every wall look's gate
-# ("look/<look>/gate": WallPieces.mesh(), its model where WayOpening.LOOK_MODELS lists one, else built) -- the opening is known (an unknown
+# ("look/<look>/gate": WallPieces.mesh(), its model where DoorwayOpenings.LOOK_MODELS lists one, else built) -- the opening is known (an unknown
 # piece would fall back to the folk's door: the edge bake stops on it, KitFace.doorway_problems()) and agrees with rays cast through the mesh
 # that is drawn: open just inside its jambs and under its crown, closed just beyond them, within MEASURE (the table's step and rounding).
 # The jambs are measured from the piece's middle, as the table's are. A kit whose gate is shut by its own doors is measured on its open
@@ -52,7 +52,7 @@ func run() -> void:
 	var files: Dictionary = doorway_files()
 	var measured: int = 0
 	for file: String in files:
-		var opening: Dictionary = WayOpening.of(file)
+		var opening: Dictionary = DoorwayOpenings.of(file)
 		check(not opening.is_empty(), "%s: a doorway piece KitFace.doorway() can name has a measured opening (tools/doorway_openings.py)" % file)
 		if opening.is_empty():
 			continue
@@ -87,6 +87,6 @@ func agrees(file: String, mesh: Mesh, opening: Dictionary) -> void:
 		check(not covered(faces, middle + x * (half - MEASURE), low), "%s is open inside its jambs (%s)" % [file, opening])
 		check(covered(faces, middle + x * (half + MEASURE), low), "%s is closed just beyond its jambs (%s)" % [file, opening])
 	check(not covered(faces, middle, top - MEASURE), "%s is open under its crown (%s, foot %.2f)" % [file, opening, box.position.y])
-	if str(opening["shape"]) != WayOpening.OPEN:
+	if str(opening["shape"]) != DoorwayOpenings.OPEN:
 		check(covered(faces, middle, top + MEASURE), "%s is closed just over its crown (%s, foot %.2f)" % [file, opening, box.position.y])
 	check(absf(box.size.z - float(opening["depth"])) < MEASURE, "%s: the opening's depth is the piece's: %.2f, %s" % [file, box.size.z, opening])

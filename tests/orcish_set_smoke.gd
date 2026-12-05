@@ -48,7 +48,7 @@ func check_kits() -> void:
 		check(seen.has("orcish/wall-eye") and seen.has("orcish/wall-shored") and seen.has(WallKits.PLAIN),
 			"%s's varied walls: the Red Eye, the shored one, and plain: %s" % [kit, seen.keys()])
 		var leaf: WallKits.Leaf = WallKits.leaf_of(kit, "irondoor")
-		var clear: Vector3 = WayOpening.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+		var clear: Vector3 = DoorwayOpenings.clear(WallKits.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
 		check(leaf != null and leaf.path.ends_with("orcish/door-leaf.glb") and CaveKit.kit_leaf(kit) != null, "%s hangs the orcs' iron leaf" % kit)
 		check(leaf != null and leaf.size.x <= clear.x * 2.0 and leaf.size.y <= clear.y, "which passes its doorway's opening: %s in %s" % [leaf.size if leaf != null else Vector3.ZERO, clear])
 	check(CaveKit.mesh("wall", "natural", "orcish") != cave_wall and CaveKit.family_of(CaveKit.mesh("wall", "natural", "orcish")) == "natural",

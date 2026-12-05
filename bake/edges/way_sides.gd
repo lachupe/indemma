@@ -107,7 +107,7 @@ static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null
 		made["disagree"] = disagree
 	return made
 
-## The opening the edge's doorway piece cuts (KitFace.doorway()'s `opening`, WayOpening.of()), {} where no piece stands (a bare gap) or the
+## The opening the edge's doorway piece cuts (KitFace.doorway()'s `opening`, DoorwayOpenings.of()), {} where no piece stands (a bare gap) or the
 ## piece's opening is not known.
 static func opening_of(e: Dictionary) -> Dictionary:
 	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}

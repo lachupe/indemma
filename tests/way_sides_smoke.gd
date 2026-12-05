@@ -31,7 +31,7 @@ func run() -> void:
 	# The door's own leaf where its form and shape fit the opening (WayOpening.fitted_leaf()): the dwarven square leaf in a square doorway of
 	# about its shape (the troll gate, 1.6 x 3.1); with no piece (the side stage's cut, its size not known yet) a model leaf is a board.
 	var fitting: Dictionary = secret.duplicate(true)
-	fitting["doorway"] = {"piece": "gate", "kit": "", "file": "wallkits/troll/gate", "of": "gate", "opening": WayOpening.of("wallkits/troll/gate")}
+	fitting["doorway"] = {"piece": "gate", "kit": "", "file": "wallkits/troll/gate", "of": "gate", "opening": DoorwayOpenings.of("wallkits/troll/gate")}
 	check(row["states"] == ["open", "closed"] and WaySides.row(layout, fitting)["leaf"]["kind"] == "kit", "MUME's door: open or closed, the door record's leaf")
 	check(row["leaf"]["kind"] == "plank", "A kit's model leaf in a cut of no known size: a board (%s)" % [row["leaf"]["kind"]])
 	check(row["drawer"] == "way_object", "No model: WayObject draws it")
@@ -121,14 +121,14 @@ func run() -> void:
 	end_test(1 if failed else 0)
 
 ## FIX.922 (MAPEDIT.1358, the player: "the door does not quite fit the opening"): for each kind of doorway (a pack's arch, a rock's hole, a
-## wall kit's own gate, a look's built gate) the window and the leaf are the opening the piece cuts (WayOpening.of(), the edge's
+## wall kit's own gate, a look's built gate) the window and the leaf are the opening the piece cuts (DoorwayOpenings.of(), the edge's
 ## doorway.opening), in width, height and shape; a bare gap (no piece) keeps the folk's door. Tolerance: none (the same numbers).
 func door_fit(layout: MapLayout, made: Dictionary) -> void:
 	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock", "wallkits/dwarven/gate", "wallkits/numenorean/gate", "look/rough/gate",
 			"look/timber/gate"]:
-		var opening: Dictionary = WayOpening.of(file)
+		var opening: Dictionary = DoorwayOpenings.of(file)
 		check(float(opening.get("width", 0.0)) > 0.5 and float(opening.get("height", 0.0)) > 1.0 and str(opening.get("shape", "")) in
-			[WayOpening.ARCH, WayOpening.SQUARE, WayOpening.OPEN], "%s cuts an opening: %s" % [file, opening])
+			[DoorwayOpenings.ARCH, DoorwayOpenings.SQUARE, DoorwayOpenings.OPEN], "%s cuts an opening: %s" % [file, opening])
 		for leaf: String in ["kit", "plank", "pair", "timber_gate", "boulder", "slab", "field_gate", "iron_gate"]:
 			var e: Dictionary = made.duplicate(true)
 			e["kit_a"] = {"kit": "", "look": "rough", "family": "worked", "culture": "hobbit"}
@@ -143,7 +143,7 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 				and is_equal_approx(float(size[0]), float(opening["width"])) and is_equal_approx(float(size[1]), float(opening["height"])),
 				"%s leaf in %s: window %s and leaf %s are the opening %s, never the folk's door" % [leaf, file, window, size, opening])
 			var form: String = leaf_form(row["leaf"])
-			check(form.is_empty() or (form == WayOpening.ARCH) == (str(opening["shape"]) == WayOpening.ARCH),
+			check(form.is_empty() or (form == DoorwayOpenings.ARCH) == (str(opening["shape"]) == DoorwayOpenings.ARCH),
 				"%s leaf in %s: the leaf's form is the opening's, both ways (%s, %s)" % [leaf, file, form, row["leaf"]])
 			check(row["leaf"].get("opening") == opening and row.get("opening") == opening, "The row and its leaf carry the opening: %s" % [row["leaf"]])
 	door_form()
@@ -157,11 +157,11 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 	cloak["kit_b"] = cloak["kit_a"]
 	cloak["door"]["leaf"] = "kit"
 	cloak["door"].erase("kit")
-	cloak["doorway"] = {"piece": "gate", "kit": "", "file": "look/rough/gate", "of": "gate", "opening": WayOpening.of("look/rough/gate")}
+	cloak["doorway"] = {"piece": "gate", "kit": "", "file": "look/rough/gate", "of": "gate", "opening": DoorwayOpenings.of("look/rough/gate")}
 	var leaf: Dictionary = WaySides.row(layout, cloak)["leaf"]
-	# The rough look's doorway is a model (WayOpening.LOOK_MODELS, the one list WallPieces draws from: FIX.922 review F1): the leaf is the hole
+	# The rough look's doorway is a model (DoorwayOpenings.LOOK_MODELS, the one list WallPieces draws from: FIX.922 review F1): the leaf is the hole
 	# tools/doorway_openings.py measured on it (2.1 x 3.15 on 2026-12-05), never the built gate's 2.7 x 3.41.
-	var hole: Dictionary = WayOpening.table().get(str(WayOpening.LOOK_MODELS.get("rough", "")), {})
+	var hole: Dictionary = DoorwayOpenings.table().get(str(DoorwayOpenings.LOOK_MODELS.get("rough", "")), {})
 	check(not hole.is_empty() and leaf["kind"] == "plank" and is_equal_approx(float(leaf["size"][0]), float(hole["width"]))
 		and is_equal_approx(float(leaf["size"][1]), float(hole["height"])),
 		"The Cloak Room's door: a board filling the rough gate model's measured hole %s, not the built gate's nor the narrow arched leaf: %s" % [hole, leaf])
@@ -171,7 +171,7 @@ func door_fit(layout: MapLayout, made: Dictionary) -> void:
 func leaf_form(leaf: Dictionary) -> String:
 	var kind: String = str(leaf.get("kind", ""))
 	if kind in WayOpening.BOARDS:
-		return WayOpening.SQUARE
+		return DoorwayOpenings.SQUARE
 	var file: String = ""
 	match kind:
 		"timber_gate":
@@ -191,9 +191,9 @@ func door_form() -> void:
 	var models: Dictionary = WayOpening.leaf_models()
 	for file: String in [WayOpening.PLAIN_LEAF, "wallkits/dwarven/door-leaf", "wallkits/elven/door-leaf", "wallkits/timber/gate-leaf"]:
 		check(models.has(file), "The leaf model %s is measured (tools/doorway_openings.py leaves)" % file)
-	var arch: Dictionary = WayOpening.of("dungeonkit/gate")
-	var elven: Dictionary = WayOpening.of("wallkits/elven/gate")
-	var square: Dictionary = WayOpening.of("wallkits/timber/gate")
+	var arch: Dictionary = DoorwayOpenings.of("dungeonkit/gate")
+	var elven: Dictionary = DoorwayOpenings.of("wallkits/elven/gate")
+	var square: Dictionary = DoorwayOpenings.of("wallkits/timber/gate")
 	var dwarf: WallKits.Leaf = WallKits.leaf_of("dwarven")
 	var elf: WallKits.Leaf = WallKits.leaf_of("elven")
 	var cases: Array = [
@@ -219,10 +219,10 @@ func door_form() -> void:
 		var got: Dictionary = WayOpening.fitted_leaf(str(c[0]), c[1], c[2])
 		check(got["kind"] == c[3] and bool(got["own"]) == c[4], "%s: %s (got %s)" % [c[0], c[5], got])
 	# FIX.922 slice 6b's "pair" line: no leaf leaves the one chooser as "pair" (WayObject drew it as two square blocks)
-	for opening: Dictionary in [arch, elven, square, WayOpening.of("wallkits/mannish/gate"), {}]:
+	for opening: Dictionary in [arch, elven, square, DoorwayOpenings.of("wallkits/mannish/gate"), {}]:
 		for owns: Array in [[null], [elf, elf], [dwarf, dwarf], [WallKits.leaf_of("mannish"), null]]:
 			var chosen: Dictionary = WayOpening.fitted_leaf(WayOpening.PAIR_LEAF, opening, owns)
 			check(str(chosen["kind"]) != WayOpening.PAIR_LEAF, "A pair leaf is chosen as a kit leaf or a board in %s, never drawn as two blocks: %s" % [opening, chosen])
 	check(WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, arch), "The plain leaf keeps its shape in the packs' arch")
-	check(not WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, WayOpening.of("cavekit/gate-rock")),
+	check(not WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, DoorwayOpenings.of("cavekit/gate-rock")),
 		"The plain leaf is out of its shape in the rock's narrow arch (a model request, module:door-leaf-arched-narrow)")

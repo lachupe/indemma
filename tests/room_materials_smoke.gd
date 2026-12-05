@@ -128,7 +128,7 @@ func check_models() -> void:
 	check(WallPieces.mesh("wall", MaterialRule.TIMBER) != WallPieces.mesh("wall_detail", MaterialRule.TIMBER), "The braced wall is another model than the plain one")
 	# The doorway: nothing of it inside its opening (WayOpening, measured on the model: FIX.922), through the wall's depth.
 	var gate: Mesh = WallPieces.mesh("gate", MaterialRule.TIMBER)
-	var clear: Vector3 = WayOpening.clear("look/timber/gate")
+	var clear: Vector3 = DoorwayOpenings.clear("look/timber/gate")
 	var inside: int = 0
 	for surface: int in range(gate.get_surface_count()):
 		for vertex: Vector3 in gate.surface_get_arrays(surface)[Mesh.ARRAY_VERTEX]:
