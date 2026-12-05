@@ -28,7 +28,8 @@ Goal: the merge and key translation run once per change of their inputs, by one 
    translation, not the parse, hold most of the 6.7 s; the design below holds either way.
 2. One writer, the compile step: reads the 23 layers and the map file, merges and translates exactly as MapOverlay does today, and
    writes one compiled overlay in Godot's own binary form (var_to_bytes / binary Resource; no protobuf, no add-on), stamped with the
-   sha256 of every layer file, of the map file and of the merge code's version.
+   sha256 of every layer file and the merge code's version, never the map's hash (Slice 2): what it holds for a map is its
+   binding, checked key by key against the map that loads it.
 3. Every reader (MapOverlay's load path, tests, the game, bake steps) loads the compiled file when its stamp matches the inputs; on a
    mismatch it compiles first (or, in a release, refuses: a release ships only the compiled file, never the 23 JSONs).
 4. The compile step reports every key it cannot place (the 94 `local:<map hash>:<id>` keys that stop applying after any map edit,
@@ -73,8 +74,8 @@ Slice 1 (2026-12-05 night, branch perf/51-overlay-once; no Godot run: the wide b
 probe ready. One merge of a layer, `OverlayIO.merge_layer()` (facts.json `overlay.merged`); `load_files()` takes the shipped part
 of a shipped stack (`OverlayCompiled.covered()`: every layer of `MapOverlay.DEFAULTS` but the edited one) from a load product
 (`LoadProduct`, `user://cache/products/overlay/<stamp key>.bin`, store_var form: the header with the stamp, then the payload),
-stamped with `MERGE_VERSION`, the merge scripts' digest, the sha256 of every layer and of space_ids.json, the map's sha256 and room
-count; on a miss `compile_shipped()` runs merge_layer() over them and keeps the file. Keys a layer cannot place are counted per
+stamped with `MERGE_VERSION`, the merge scripts' digest, the sha256 of every layer and of space_ids.json (Slice 1 also stamped the
+map's sha256 and room count; Slice 2 removed both: the stamp never names the map, the binding digest in the header does); on a miss `compile_shipped()` runs merge_layer() over them and keeps the file. Keys a layer cannot place are counted per
 layer (`MapOverlay.unplaced`), kept in the merge, printed by every compile and listed by `tools/overlay_compile.gd`. Any writer of
 a layer changes its hash, so nothing invalidates by hand; the hand layer the editor saves (layout_hand.json) is the edited one in
 its stack and is never in the compiled part. A release whose layers are not there reads `res://data/world/overlay.bin` by its
