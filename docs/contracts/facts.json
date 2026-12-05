@@ -509,6 +509,73 @@
    "state": "open"
   },
   {
+   "id": "room.stacked",
+   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it); two sides on one line are one side (twins) only for rooms not apart (coarse_bodies.apart())",
+   "stage": "3 bake Python",
+   "owner": "bake/coarse_bodies.py:stacked",
+   "record": "",
+   "readers": [
+    "bake/side_stretches.py",
+    "bake/side_small.py",
+    "bake/side_frames.py",
+    "bake/side_kits.py",
+    "bake/side_pieces.py",
+    "bake/side_compose.py",
+    "tools/place_walls_census.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "def one_rect\\(|\\bone_rect\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: coarse_bodies.one_rect() is gone; a room's rectangle is drawn_rect(), the overlap rects_share() (grid.rects_overlap())"
+    },
+    {
+     "pattern": "^def rect\\(room\\)|^    def over\\(r, q\\)",
+     "paths": [
+      "bake/side_stretches.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: side_stretches.rect() and drawn_together()'s over(), a copy of one_rect(), are gone; drawn_together() asks coarse_bodies.drawn_apart()"
+    },
+    {
+     "pattern": "STOREY_APART",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: side_small's STOREY_APART is gone; a way's storey is coarse_bodies.WAY_APART / way_apart()"
+    },
+    {
+     "pattern": "min\\(p\\[2\\], s\\[2\\]\\) - max\\(p\\[0\\], s\\[0\\]\\)|min\\(a\\[2\\], b\\[2\\]\\) - max\\(a\\[0\\], b\\[0\\]\\)",
+     "paths": [
+      "bake/coarse_bodies.py",
+      "bake/side_stretches.py",
+      "bake/side_small.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: the side passes' inline rectangle overlaps (one_rect(), over(), same_place()) read coarse_bodies.rects_share()"
+    },
+    {
+     "pattern": "s\\[\"z\"\\], s\\[\"deck\"\\]\\) ==",
+     "paths": [
+      "bake/side_compose.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.793 r8c: side_compose paired twin sides by (p, q, z, deck), the deck standing in for the floor; twin_of() asks coarse_bodies.apart()"
+    }
+   ],
+   "guards": [
+    "tests/test_rooms_stacked.py",
+    "tests/test_side_frames.py"
+   ],
+   "drawn_check": "tools/place_walls_census.py --stretches (one_floor: two keys drawn apart by their floors whose laid pieces stand on one floor; double: two keys drawn together laying one line twice; both read the laid side_pieces.bin)",
+   "ticket": "FIX.793 r8c (Fable review 2026-12-05 finding 7: four deciders of \"stacked\")",
+   "state": "settled"
+  },
+  {
    "id": "side.hold",
    "sees": "a side laid with no piece of its own because something else is meant to show it (the header's `held`): held only by a proven reason (side_checks.HOLD_PROOFS: a drawer's spans, a twin or model seen, another key's course, a way's face, a stated opening, a game-side drawer the census finds: a miniature; a hand line whose family nothing fits, by its own receipt in the hand receipt book (waiting, unlaid), `hand_unlaid` until FIX.843); a reason with no proof holds nothing; no hold says \"the room's own builders keep it\" but side_checks.ROOM_DRAWN (the header's `room_drawn`, the client's one list)",
    "stage": "bake: side pieces",
