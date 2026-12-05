@@ -93,7 +93,7 @@ from bake.common import flow_order  # noqa: E402,F401
 from bake.ctx import configured_workers  # noqa: E402
 from bake.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
 from bake.room_heights import (COMPASS_STEP, DIRECTION, DOWN_WORDS, RIVER_TOLERANCE, SEAT_LIMIT,  # noqa: E402,F401
-                               SEEN, UP_WORDS, channel_flows, corridor_cells, flat_clusters,
+                               SEEN, UP_WORDS, channel_flows, corridor_cells, exit_edges, flat_clusters,
                                main_body, profile, river_fall, river_joins, river_profile, river_spread,
                                river_stretches, room_heights, slope_cues)
 from bake.knowledge import (LAYER_DEFAULTS, RANGE_NOT_A_TOP, SOURCE_RANK, area_facts,  # noqa: E402,F401
@@ -109,6 +109,7 @@ from bake import landform_field, paint_stage; import land_compile  # noqa: E401,
 from bake.surface_io import surface_entrances, surface_inputs, surface_stage, write_paint, write_surface  # noqa: E402,F401
 from bake.fine_stage import fine_stage  # noqa: E402,F401
 from bake import call_cache, cave_shell, coarse_bodies, hand_layers, hand_receipts, horns, side_hand, side_pieces, snapshots, solver, stale  # noqa: E402
+from bake import ctx as bake_ctx, sea_cliffs, solve_regions  # noqa: E402
 from bake.open_sides import hand_open_sides  # noqa: E402
 from bake.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
@@ -526,13 +527,17 @@ def fit_stage(ctx):
     ctx.arda, ctx.fit_report, ctx.box, ctx.grid = arda, fit_report, box, grid
 
 
-def solve_stage(ctx):
+def solve_stage(ctx, region=None):
     """The rooms' heights: the main body, the knowledge layer, the readings, the story's solve, and laid() and blended(), which
-    lay them on the land."""
+    lay them on the land. Every room of the main body takes its heights from its block's window (bake/solve_regions.py: the same
+    solve over the rooms drawn in the window only, in forked workers), so an edit moves no room outside the blocks round it; the
+    whole-map solve beside them gives the stage's reports and everything else it hands on. `region` (a block): this call is one
+    window's solve, which returns its heights after the story's solve and stops."""
     (args, started, story_shifts, recipe, dem_path, gis_root, rooms, spaces, spaces_source, paths, moved, shaped, arda, box, grid,
      mark) = (
         ctx.args, ctx.started, ctx.story_shifts, ctx.recipe, ctx.dem_path, ctx.gis_root, ctx.rooms, ctx.spaces, ctx.spaces_source,
         ctx.paths, ctx.moved, ctx.shaped, ctx.arda, ctx.box, ctx.grid, ctx.mark)
+    clock, story_solves = stage_clocks.Laps(), []
     log("drawing Arda")
     heights = recipe["heights"]
     sea = heights["sea_value"]
@@ -557,6 +562,26 @@ def solve_stage(ctx):
 
     body, groups = main_body(rooms, heights["displaced_cut"])
     log("  the map's main body: %d of %d rooms; %d patches drawn away from it" % (len(body), len(rooms), groups - 1))
+    regions = None
+    if region is not None:
+        body = solve_regions.window_body(rooms, body, region)
+    elif solve_regions.REGION_CELLS:
+        keys = store = None
+        if getattr(args, "tile_pieces", None):
+            from bake.store import Store, store_path
+            files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
+                     args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
+                     os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
+            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story", "solve_states")},
+                      "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
+                      "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
+                      "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
+            shared["files"][str(args.map)] = None
+            shared["files"] = {os.path.basename(str(f)) + "#%d" % n: v for n, (f, v) in enumerate(shared["files"].items())}
+            keys = solve_regions.window_keys(solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared)
+            store = Store(store_path())
+        regions = solve_regions.Regions(solve_stage, ctx, rooms, body, bake_ctx.machine_workers(), keys=keys, store=store)
+    clock.lap("main_body")
     if spaces is None:
         sys.exit("cannot read the spaces of %s (--spaces FILE)" % args.spaces)
     left_out = set()
@@ -586,6 +611,7 @@ def solve_stage(ctx):
     left_out |= layer["absent"]; house_rooms, solve_spaces, solve_out = house_solve.held(spaces, left_out, layer["absent"], rooms=rooms, ids=(keys_of := overlay_ids(rooms, args.map))); all_spaces, spaces, left_out = spaces, solve_spaces, solve_out     # FEAT.271: a house's rooms are the land's until the join
     way_in = way_in_of(spaces)     # a space's front room stands for it to a room the spaces cut off (bake/spaces.py cut_off_ways())
     story, (bed_nodes, stand_in, solve_body) = None, gem_nodes.enter(rooms, spaces, body, left_out, log)     # the AWAY gems' beds: nodes (bake/gem_nodes.py)
+    clock.lap("layer")
     id_of_key = None
     if not args.no_story:
         id_of_key = keys_of
@@ -621,6 +647,7 @@ def solve_stage(ctx):
     log("  the knowledge layer: %s%s" % (", ".join("%s (%s%s)" % (area["name"], area["kind"], ", a draft" if area["draft"] else "")
                                                    for area in layer["areas"]) or "no area applied",
                                          "; not applied: " + ", ".join(sorted(layer["report"]["not_applied"])) if layer["report"]["not_applied"] else ""))
+    clock.lap("story_begin")
     overrides = {}
     for item in args.readings_set:
         key, _, value = item.partition("=")
@@ -644,30 +671,92 @@ def solve_stage(ctx):
     # FEAT.517/518: the first solve starts clean (the user: "we always start clean, from clean inputs"); only the trial mode --solve-states
     # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
     # only round what changed (solver.local_solve(), ADR 0260)
+    clock.lap("readings_load")
     from bake import solve_pieces
     solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
-    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only
+    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only and region is None
     stored_first = solve_pieces.load_first() if pieces_first else None
-    height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                            stored_first=stored_first)
-    if pieces_first:
-        solve_pieces.put_first(solve["first_solve"])
-    if solve["first_solve_local"] is not None:
-        r = solve["first_solve_local"]
-        log("  the first solve, incremental: %d rooms changed, a window of %d, %d rounds, %d sweeps (%.1fs)" % (r["seeds"], r["window"], r["rounds"], r["sweeps"], r["seconds"]))
-    if "readings" in height_report:
-        r = height_report["readings"]
-        log("  readings: %d exits rewired, %d orders taken (%d made edges); orders after the solve %s, at the end %s; "
-            "%d rooms moved 0.05 or more (p90 %.2f, max %.2f, %d at the cap)" % (
-                r["exits"]["wires_changed"], r["orders"]["taken"], r["orders"]["made_edges"], r["orders"]["after_the_solve"],
-                r["orders"]["at_the_end"], r["moved"]["rooms"], r["moved"]["p90"], r["moved"]["max"], r["moved"]["at_the_cap"]))
+    rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
+    if regions is None:
+        height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
+                                                                stored_first=stored_first, clock=rh_clock)
+        rh_height = dict(height) if region is not None else None
+        hill_lifted = solve.pop("hill_lifted")
+        clock.lap("room_heights")
+        log(rh_clock.line("room_heights"))
+        if pieces_first:
+            solve_pieces.put_first(solve["first_solve"])
+        if solve["first_solve_local"] is not None:
+            r = solve["first_solve_local"]
+            log("  the first solve, incremental: %d rooms changed, a window of %d, %d rounds, %d sweeps (%.1fs)" % (r["seeds"], r["window"], r["rounds"], r["sweeps"], r["seconds"]))
+        if "readings" in height_report:
+            r = height_report["readings"]
+            log("  readings: %d exits rewired, %d orders taken (%d made edges); orders after the solve %s, at the end %s; "
+                "%d rooms moved 0.05 or more (p90 %.2f, max %.2f, %d at the cap)" % (
+                    r["exits"]["wires_changed"], r["orders"]["taken"], r["orders"]["made_edges"], r["orders"]["after_the_solve"],
+                    r["orders"]["at_the_end"], r["moved"]["rooms"], r["moved"]["p90"], r["moved"]["max"], r["moved"]["at_the_cap"]))
+        story_clock = stage_clocks.Laps()
+        solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1])); story_solved = story_enforce(story, rooms, height, neighbours, solve, solve_spaces, body, solve_out, story_shifts, clock=story_clock, solves=story_solves) if story is not None else None  # noqa: E702
+        clock.lap("story_enforce")
+        solver.on_grid(height)
+        if solve.get("first") is not None:
+            solver.on_grid(solve["first"])
+        if region is not None:
+            return dict(solve_regions.window_payload(height, rh_height, neighbours, height_report, solve, story, story_solved), hill_lifted=hill_lifted)
+    else:
+        land = landform_field.load(args.out)
+        height, rh_height, neighbours, height_report, solve, story_solved = solve_regions.merged(rooms, regions.take(), story, len(land.hills))
+        members = solve_body - solve_out
+        ids = [i for i, r in rooms.items() if r["z"] == 0 and i in members and i not in layer["absent"]]
+        in_areas = set().union(*[area["mask"] for area in layer["surface"]]) if layer and layer.get("surface") else set()
+        for area in (layer["surface"] if layer and layer.get("surface") else []):
+            if area["settings"]["prior"] == "relief" and area.get("relief"):
+                in_areas |= set(area["relief"]["ring"])
+        order = ids + [i for i, r in rooms.items() if r["z"] == 0 and i not in members and i not in layer["absent"]]
+        height, rh_height = solve_regions.in_key_order(height, order), solve_regions.in_key_order(rh_height, order)
+        for name in ("first", "first_solve"):
+            solve[name] = solve_regions.in_key_order(solve[name], ids)
+        if story is not None:
+            for name in ("solved", "held_why"):
+                story[name] = solve_regions.in_key_order(story[name], list(story["land"]))
+        edges, raised_pair = exit_edges(rooms, ids, set(ids), stand_in, way_in)
+        limits_index = {pair: n for n, pair in enumerate(edges)}
+        solve["limits"] = solve_regions.in_order(solve["limits"], limits_index)
+        for name in ("faces", "canyon_faces", "faces_across", "drops_across"):
+            solve[name] = sorted(solve[name])
+        solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1]))
+        if story is not None:
+            base = {i: rh_height[i] for i in story["land"] if i in rh_height and i not in (solve.get("silent") or {})}
+            sea_cliffs.story_rows(solve, rooms, base)
+            clusters = flat_clusters(rooms, rh_height, body, solve_out)
+            story["cluster_of"] = {room: index for index, (group, _) in enumerate(clusters) for room in group}
+            story["guarantees"] = solve_regions.order_guarantees(
+                story["guarantees"], limits_index, {(x, y): n for n, (x, y, *_) in enumerate(story.get("water_fall_edges") or ())},
+                {(u, l): n for n, (u, l, *_) in enumerate(solve["sea_cliff_rows"])})
+        solve_regions.recount(height_report, rh_height, solve["limits"], ids, in_areas)
+        height_report["detached_rooms"] = sum(1 for i, r in rooms.items() if r["z"] == 0 and i not in layer["absent"]) - len(ids)
+        height_report["evidence"] = {"words": sum(1 for e in edges.values() if e["word"]), "climb": sum(1 for e in edges.values() if e["climb"]),
+                                     "fall": sum(1 for e in edges.values() if e["fall"]), "flow": sum(1 for e in edges.values() if e["flow"]),
+                                     "raised_pairs_left_to_the_client": len(raised_pair),
+                                     "by_window": {name: row.get("evidence") for name, row in height_report["by_window"].items()}}
+        if layer["absent"]:
+            height_report["rooms_of_local_space_areas"] = len(layer["absent"])
+        clock.lap("regions")
+        log("  the heights by regions (blocks of %d cells, windows %d cells wider each side): %d blocks, %d solved, %d read back" % (
+            solve_regions.REGION_CELLS, solve_regions.HALO_CELLS, len(regions.blocks), len(regions.solving), len(regions.reused)))
     height_report["groups"] = groups; height_report["hills"] = solve["hills"]; height_report["canyons"] = solve["canyons"]  # the landform field's census (bake/landform_field.py)
-    solve["sea_cliffs"] = (side_hand.sea_cliffs(args.map), float(heights["height_curve"][0][1])); story_solved = story_enforce(story, rooms, height, neighbours, solve, solve_spaces, body, solve_out, story_shifts) if story is not None else None  # noqa: E702
-    solver.on_grid(height)      # every height that leaves the stage on the grid, the land's copy too (ADR 0260)
-    if solve.get("first") is not None:
-        solver.on_grid(solve["first"])
     solve["beds"] = gem_nodes.strip(bed_nodes, rooms, height, neighbours, solve, story); solve["house_rooms"], solve["house_spaces"] = house_rooms, all_spaces     # the nodes out again; the houses' rooms stay
+    clock.lap("strip")
     if story is not None:
+        log(story_clock.line("story_enforce") + "; story_solve calls (sweeps, rounds): %s" % story_solves)
+    log(clock.line("solve stage"))
+    if story is not None and "by_window" in story_solved:
+        height_report["story"] = story_solved
+        log("  the story's solve, by window: %s; %d rooms stopped at the cap (%.1f)" % (", ".join(
+            "%s %d moved" % (name, row["moved"]) for name, row in story_solved["by_window"].items()), len(story_solved["capped"]), STORY_CAP))
+        if env("BAKE_STOP_AFTER") == "story":
+            return 0
+    elif story is not None:
         log("  the story's solve: %d inequalities, %d unions, %d rooms moved 0.05 or more (median %.2f, p90 %.2f, max %.2f), %d sweeps in %d rounds; "
             "steps over their limit %s; kernel %s%s" % (story_solved["inequalities"], story_solved["unions"], story_solved["moved"], story_solved["median_move"],
                                            story_solved["p90_move"], story_solved["max_move"], story_solved["sweeps"], story_solved["rounds"],
