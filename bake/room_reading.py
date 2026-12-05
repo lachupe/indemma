@@ -175,6 +175,16 @@ def exit_dirs(room):
     return [d for d in 'neswud' if d in room['exs'] and exit_rule.is_exit(room['xf'].get(d, ()))]
 
 
+def far_of(mm, i, d, among):
+    """The one room room `i`'s exit `d` (a letter) pairs with (exit_rule.far(), FIX.926: the target whose exit back leads here, else
+    the first), of `among` (its targets this reader takes); None where it is none of them. `mm` the reading's letter graph."""
+    def rows(k):
+        return [(WORD[x], list(mm[k]['exs'][x]), list(mm[k]['xf'].get(x, ()))) for x in mm[k]['exs']] if k in mm else []
+    view = {k: rows(k) for k in [i] + [t for t in mm[i]['exs'][d] if t in mm]}
+    far = exit_rule.far(view, i, WORD[d])
+    return far if far in among else (among[0] if among else None)
+
+
 def text_hash(mm, i):
     """What a reading reads: the room's own words, flags and exits, and the names of the rooms its exits reach.
     A change to any of them makes the reading stale."""
@@ -1397,10 +1407,10 @@ def height_census(mm, keys, index, readings):
         for d in exit_dirs(mm[i]):
             here = grade_of(r, WORD[d])
             targets = [t for t in mm[i]['exs'][d] if t in mm and t != i]
-            other = readings.get(keys[targets[0]]) if targets else None
+            t = far_of(mm, i, d, targets)
+            other = readings.get(keys[t]) if t is not None else None
             if here is None or other is None:
                 continue
-            t = targets[0]
             back = [WORD[b] for b in exit_dirs(mm[t]) if i in mm[t]['exs'][b]]
             there = grade_of(other, back[0]) if back else None
             if there is not None and key < keys[t]:      # each pair once
@@ -1783,7 +1793,7 @@ def zone_heights(mm, keys, index, readings, rounds=400):
             w = WEIGHT.get(basis.get(WORD[d], basis.get('*')), 0.1)
             if d in 'ud' and grade in ('++', '--'):
                 w *= 0.5            # a storey up a tree or a stair is not all terrain
-            other = keys[targets[0]]
+            other = keys[far_of(mm, i, d, targets)]
             rows[key].append((other, STEP[grade], w, WORD[d], grade))
             rows[other].append((key, -STEP[grade], w, None, None))
     nodes = sorted(set(rows) | set(pulls))
