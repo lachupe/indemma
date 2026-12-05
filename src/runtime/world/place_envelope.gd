@@ -1052,7 +1052,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		veils.name = "Mist"
 		veils.mesh = mesh
 		veils.material_override = PlaceEnvelopeShell.hot_material(self) if PlaceEnvelopeShell.hot(plan) else mist_material()
-		veils.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(veils)
 		veils.set_meta("sides", mist["sides"])
 		holder.add_child(veils)
 		mists[place] = veils
@@ -1067,7 +1067,7 @@ func take(result_made: Variant, place: String, plan: Dictionary) -> void:
 		dark.name = "Canopy"
 		dark.mesh = mesh
 		dark.material_override = canopy_material()
-		dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(dark)
 		var window: MapWindow = attached
 		dark.visible = window != null and window.ceilings_shown()
 		holder.add_child(dark)
@@ -1102,7 +1102,7 @@ static func mesh_node(label: String, points: PackedVector3Array, normals: Packed
 	node.name = label
 	node.mesh = mesh
 	node.material_override = material
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	if under:
 		node.layers = RenderLayers.ROCK_LAYER
 	return node
@@ -1157,9 +1157,8 @@ static func batch_of(batch: String, placed: Array, under: bool) -> MultiMeshInst
 	node.name = "Dressing_" + batch
 	node.multimesh = multimesh
 	node.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, MaterialLibrary.VERTEX_COLOURS)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.visibility_range_end = DRESSING_EYE_FAR
-	node.visibility_range_end_margin = 16.0
+	DrawReach.none(node)
+	DrawReach.camera_end(node, DRESSING_EYE_FAR, 16.0)
 	if under:
 		node.layers = RenderLayers.ROCK_LAYER
 	return node

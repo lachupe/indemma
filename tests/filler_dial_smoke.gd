@@ -130,8 +130,8 @@ func one_owner(window: MapWindow, filler: Node) -> void:
 			twice.append("%s (%.0f..%.0f)" % [batch.name, batch.visibility_range_begin, batch.visibility_range_end])
 	# A side's trees stand among the rooms' and the filler's: they have no hide distance either.
 	for kind: String in SideDraw.TREES:
-		if SideDraw.range_of(kind) > 0.0:
-			twice.append("side %s (..%.0f)" % [kind, SideDraw.range_of(kind)])
+		if SideDraw.ranged(kind):
+			twice.append("side %s (ranged)" % kind)
 	var all_drawn: bool = true
 	for chunk: Vector2i in filler.chunks:
 		for child: Node in filler.chunks[chunk].get_children():

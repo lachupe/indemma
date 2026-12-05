@@ -333,6 +333,23 @@ class WaysStandLevel(unittest.TestCase):
             self.assertLess(float(np.ptp(ground)), 0.02, (direction, kind, hidden))
             self.assertLess(float(ground.max()), mesh.FLOOR_OVER + 0.02, (direction, kind, hidden))
 
+    def test_a_way_at_a_side_stands_at_its_own_rooms_floor(self):
+        """FIX.931: the storey's floors blend between rooms (heights()), inside a room too: a way at the side of a sloping cave's room stood on
+        the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor."""
+        for direction, kind in (("down", "hole"), ("up", "climb")):
+            p = cave(direction, kind, at=(6.5, 0.0))
+            high = R.Room("3", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 1.5, "", "natural", True)    # east of 1, a storey's slope higher
+            p.rooms["3"] = high
+            r = p.rooms["1"]
+            f = StoreyField(p, 0)
+            a = p.way_spots[("1", direction)]
+            x0, y0, x1, y1 = ways.hole_box(a, r) if direction == "down" else ways.piece_box("up", a, r)
+            X, Y = np.meshgrid(np.linspace(x0, x1, 7), np.linspace(y0, y1, 7))
+            inside = f(X, Y) < 0.0
+            self.assertTrue(inside.any(), direction)
+            ground = (mesh.floor_field(f, X, Y, f(X, Y), mesh.SEED) - r.floor)[inside]
+            self.assertLess(float(np.abs(ground - mesh.FLOOR_OVER).max()), 0.02, (direction, kind, float(ground.max())))
+
     def test_the_ground_lies_level_at_every_door_threshold_hidden_too(self):
         """FIX.764 (ceilings_smoke): a door's leaf stands at its threshold; at a hidden door, no walking line, the ground rose to the
         wall's foot (1.4 to 2.3 at 34286, 34302, 750). Level from the side in to where the hollow opens and a step past it."""

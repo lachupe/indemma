@@ -69,8 +69,8 @@ func build(fire_kind: String, width: float, height: float) -> void:
 	flame.mesh = quad()
 	flame.material_override = flame_material(kind)
 	flame.scale = Vector3(width, height, 1.0)
-	flame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	flame.visibility_range_end = FLAME_REACH
+	DrawReach.none(flame)
+	DrawReach.camera_end(flame, FLAME_REACH)
 	add_child(flame)
 	if TypedRead.num(spec, "glow") > 0.0:
 		add_glow(width * TypedRead.num(spec, "halo"), height * 0.35, TypedRead.num(spec, "glow"))
@@ -88,8 +88,8 @@ func add_glow(across: float, at: float, strength: float) -> void:
 	glow.mesh = shape
 	glow.material_override = glow_material(strength)
 	glow.position = Vector3(0.0, at, 0.0)
-	glow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	glow.visibility_range_end = GLOW_REACH
+	DrawReach.none(glow)
+	DrawReach.camera_end(glow, GLOW_REACH)
 	add_child(glow)
 
 ## Sparks thrown up off the flame, each a speck that rises, slows and dies out red.
@@ -118,8 +118,8 @@ func add_sparks(count: int, width: float, height: float) -> void:
 	sparks.color_ramp = spark_ramp()
 	sparks.mesh = dot(maxf(width * 0.08, 0.02))
 	sparks.material_override = spark_material()
-	sparks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	sparks.visibility_range_end = SPARK_REACH
+	DrawReach.none(sparks)
+	DrawReach.camera_end(sparks, SPARK_REACH)
 	add_child(sparks)
 
 ## A thin smoke rising off the top of the flame, spreading and thinning as it goes.
@@ -151,8 +151,8 @@ func add_smoke(count: int, width: float, height: float) -> void:
 	smoke.color_ramp = smoke_ramp()
 	smoke.mesh = dot(width * 1.2)
 	smoke.material_override = smoke_material()
-	smoke.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	smoke.visibility_range_end = SMOKE_REACH
+	DrawReach.none(smoke)
+	DrawReach.camera_end(smoke, SMOKE_REACH)
 	add_child(smoke)
 
 # -- Shared pieces ----------------------------------------------------------------------------------

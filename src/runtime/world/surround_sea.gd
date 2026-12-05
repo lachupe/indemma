@@ -32,7 +32,7 @@ func take(kept: Dictionary, job: Dictionary) -> void:
 		sea.name = "Sea"
 		sea.mesh = kept["sea"]
 		sea.material_override = sea_material()
-		sea.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(sea)
 		sea.layers = RenderLayers.OUTSIDE_LAYER
 		surround.body.add_child(sea)
 	if job.has("under_sea"):
@@ -66,7 +66,7 @@ func add_under_sea(under: Dictionary) -> void:
 	sheet.position = Vector3(rect.get_center().x, float(under["y"]), rect.get_center().y)
 	sheet.material_override = MaterialLibrary.shaded_with(MapTerrain.WATER_SURFACE_SHADER,
 		{"map_origin": rect.get_center(), "daylight": 0.6})
-	sheet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(sheet)
 	sheet.set_meta("decorative", true)
 	surround.body.add_child(sheet)
 

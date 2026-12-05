@@ -458,7 +458,7 @@ func build_chunk(key: Vector2i) -> void:
 		view.name = "Sheets"
 		view.mesh = mesh
 		view.material_override = material
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		view.set_meta("decorative", true)
 		holder.add_child(view)
 	var falls: int = 0 if mode == "sheets" else build_falls(key, holder, base, labels, size, i0, j0)
@@ -636,7 +636,7 @@ func build_falls(key: Vector2i, holder: Node3D, base: Vector2, labels: PackedInt
 		view.name = str(pair[3])
 		view.mesh = (pair[0] as SurfaceTool).commit()
 		view.material_override = pair[2]
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		view.set_meta("decorative", true)
 		if pair[0] == crash:
 			view.extra_cull_margin = CRASH_MARGIN

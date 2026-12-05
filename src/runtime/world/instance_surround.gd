@@ -883,7 +883,7 @@ func add_views(wanted: Array) -> void:
 		earth.roughness = 1.0
 		land.material_override = earth
 		land.layers = RenderLayers.OUTSIDE_LAYER
-		land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(land)
 		node.add_child(land)
 		# A round view stands on the land's heights (stand_on_land()): its land plane at the sea's level, under the valleys.
 		var sunk: float = front_height(entry) if wedge.has("half") else 0.0
@@ -902,7 +902,7 @@ func add_views(wanted: Array) -> void:
 				part.name = "World"
 				part.multimesh = batch
 				part.material_override = tiles
-				part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				DrawReach.none(part)
 				node.add_child(part)
 		if horizon == null or not bool(horizon.get("built")):
 			continue
@@ -955,7 +955,7 @@ func add_views(wanted: Array) -> void:
 			part.mesh = item[0]
 			part.scale = Vector3(1.0, maxf(float(item[1]), 0.001), 1.0)
 			part.material_override = relief
-			part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(part)
 			holder.add_child(part)
 
 ## The land's height under a view's front room (WorldTerrain.height_under()), 0 where no land is loaded.
@@ -1126,7 +1126,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		rock.name = "Rock"
 		rock.mesh = kept["rock"]
 		rock.material_override = looks["rock"]
-		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(rock)
 		rock.layers = RenderLayers.ROCK_LAYER
 		body.add_child(rock)
 	if bool(job.get("frame_land", false)):
@@ -1136,7 +1136,7 @@ func take(made: Dictionary, job: Dictionary) -> void:
 		ground.name = "Ground"
 		ground.mesh = kept["ground"]
 		ground.material_override = looks["ground"]
-		ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(ground)
 		# Lit as the open sky lights it, whatever the character stands under (MapLighting.apply_outside()).
 		ground.layers = RenderLayers.OUTSIDE_LAYER
 		body.add_child(ground)

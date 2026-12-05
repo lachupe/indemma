@@ -238,7 +238,7 @@ static func walk(view: MapRoomView, node: Node, path: String, lines: Array[Strin
 ## colour taken into the tint as the palette's shader takes it (palette.gdshaderinc), its lift and its metas.
 static func pieces_of(node: GeometryInstance3D, path: String) -> Array[String]:
 	var made: Array[String] = []
-	var shadow: String = "shadow %d twin %s layers %d shown %s" % [node.cast_shadow, node.has_node(NodePath(NatureKit.TREE_SHADOW_TWIN)),
+	var shadow: String = "shadow %d twin %s layers %d shown %s" % [node.cast_shadow, node.has_node(NodePath(DrawReach.TREE_SHADOW_TWIN)),
 		node.layers, node.visible]
 	var metas: String = "accent %s side %s door %s" % [BarrierFacts.accent_of(node), BarrierFacts.side_of(node),
 		BarrierFacts.of(node) != null and BarrierFacts.of(node).door]
