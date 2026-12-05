@@ -15,7 +15,7 @@ The user: "We likely need a way to stop spread when changes drip below certain t
 to be rational and small"; on the four options: "I mean, literally all 4"; on the safety net: "I'd soften the rule to 'same holding
 given threshold and deviations margin'". ADR 0260.
 
-Owned paths: bake/solver.py (GRID, THRESHOLD, SLOPE_GRID, DEVIATION_MARGIN, STOP; on_grid, same_heights, drift, same_holding, parts,
+Owned paths: bake/solver.py (GRID, THRESHOLD, SLOPE_GRID, DEVIATION_MARGIN, SLOPE_MARGIN, STOP; same_planes_holding, on_grid, same_heights, drift, same_holding, parts,
 gauss_seidel_parts, local_solve), bake/room_heights.py (first solve cold or local, gridded; river_spread and listen per part),
 bake/story.py (silent rooms per part), tools/world_bake.py (stage-end grid, --heights-incremental), bake/snapshots.py
 (stored_first_solve), tools/room_planes.py (planes on their grids), bake/water_verdict.py (reach levels on the grid),
@@ -44,9 +44,15 @@ ADR 0260. Fable's review (FABLE-RIPPLE) argued for the grid alone; the user chos
 
 Updated: 2026-12-05 (CET)
 Commit: feat/pc-grid
-Implemented: the four mechanisms and the safety net; probe P1-P5.
-Validation: see PC-GRID notes.
+Implemented: the four mechanisms and the safety net for the room heights and the room planes (room_planes.pcg per part / local
+from solve.state); probe P1-P5 and the planes proof on the planes workers' edit.
+Validation: tests/test_height_grid.py (11) + 185 related tests pass. Probe (PC-GRID notes): cold deterministic; a one-room edit
+changes 45-455 gridded room heights within 10-35 cells (raw 369-2286 within 26-60); incremental first solve within 3/1024 of cold
+in 25 cases; final heights after the later stages up to 0.5 off near bank edits (discrete flips inside the edit's radius);
+planes: 25 of 21068 change within 7 cells (was 17863), incremental holds within the margins.
 Next action: final merge with the piece-store workers (B1/B2): same_heights() as the heights/planes/levels pieces' compare, then
 delete touched.py TOLERANCE/PLANE_TOLERANCE compares and the heights-sha seal; the stored first solve as a store piece.
-Blockers / unverified: the stages after the solve (land, fine field, planes, surface) on gridded heights are judged in the combined
+Blockers / unverified: the final heights do not hold the margin inside a bank edit's radius (river/clamp/story choices near a
+tie flip on a one-step difference of the first solve); mountain edits reach 34-35 cells (over the 32-cell margin); the stored first
+solve and planes state live in a snapshot / solve.state, not yet store pieces. The stages after the solve (land, fine field, planes, surface) on gridded heights are judged in the combined
 proof bake.
