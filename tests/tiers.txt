@@ -777,3 +777,4 @@ error_ring_smoke fast
 plate_cut_smoke fast
 space_kind_smoke fast
 subviewport_jobs_smoke map
+head_twist_smoke fast

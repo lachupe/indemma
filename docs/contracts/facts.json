@@ -4237,7 +4237,7 @@
   },
  {
   "id": "figure.head_turn",
-  "sees": "how a figure's head turns aside: the turn about the neck's line a clip gives the head is shared between the head and the neck joints, the head ending where the clip put it, so a chin and beard skinned partly to the neck and chest stay under the face (FIX.917)",
+  "sees": "how a figure's head turns aside: the whole turn about the neck's line a clip gives the neck and the head is spread evenly over the neck and the head joints, the head ending where the clip put it, so a chin and beard skinned partly to the neck and chest stay under the face (FIX.917)",
   "stage": "game runtime",
   "owner": "src/runtime/bodies/retargeted_body.gd:NeckShare",
   "record": "RetargetedBody.NECK_SHARE",
@@ -4247,7 +4247,7 @@
   "guards": [
    "tests/head_twist_smoke.gd"
   ],
-  "drawn_check": "tests/head_twist_smoke.gd (every installed player body: no joint turns the head about the neck by more than 40 degrees in the cast clips and the library's six furthest-turning clips; the look on the chest kept)",
+  "drawn_check": "tests/head_twist_smoke.gd (every installed player body, in the cast clips and the library's eight furthest-turning clips: neither the neck nor the head joint carries more than half the look plus 5 degrees; the look on the chest the same as with the spread off, within 1 degree)",
   "ticket": "FIX.917",
   "state": "open"
  }

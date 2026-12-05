@@ -305,24 +305,26 @@ const LOOSE_SKIN: float = 0.2
 const SEAT_GIVE: float = 0.06
 const SEATED_TRUNK: float = 0.7
 
-## How much of the head's turn about the neck's line (looking aside) the neck takes from the head joint. The library's
-## clips turn the head alone, up to 72 degrees on the neck (Sword_Regular_A_Rec; the cast's Spell_Simple_* 46, which a
-## caster holds as long as the spell lasts); a body whose chin and beard are skinned partly to the neck, the chest and
-## the collarbones (every Tripo and Meshy body: about 0.6 of the dwarf's beard) had its mouth and beard dragged round
-## under a face that turned without them (FIX.917). Shared, each joint carries half and the head ends where the clip
-## put it.
+## How much of the head's whole turn about the neck's line (looking aside: the neck's turn on the chest and the head's on
+## the neck together) the neck joint carries, the head joint the rest. The library's clips turn the head mostly alone,
+## up to 72 degrees on the neck (Sword_Regular_A_Rec; the cast's Spell_Simple_* 44, which a caster holds as long as the
+## spell lasts), and a few the neck more than the head (Sword_Attack: 49 on the neck, 28 on the head); a body whose chin
+## and beard are skinned partly to the neck, the chest and the collarbones (every Tripo and Meshy body: about 0.6 of
+## the dwarf's beard) had its mouth and beard dragged round under a face that turned without them (FIX.917). Spread
+## evenly, each joint carries half, and the head ends where the clip put it.
 const NECK_SHARE: float = 0.5
 
-## Hands part of the head's turn about the neck's line down to the neck, the head itself kept where the clip turned it:
-## see NECK_SHARE. A modifier on the body's own skeleton, run after the retarget has set the rotations and before the
-## hip motion (which may bend the neck to keep a lying head out of the floor).
+## Spreads the head's turn about the neck's line over the neck and the head joints (NECK_SHARE of it on the neck), the
+## head itself kept where the clip turned it. A modifier on the body's own skeleton, run after the retarget has set the
+## rotations and before the hip motion (which may bend the neck to keep a lying head out of the floor).
 class NeckShare extends SkeletonModifier3D:
 	var neck: int = -1
 	var head: int = -1
 	## The neck's line, in the neck's own space: towards where the head stands on it.
 	var axis: Vector3 = Vector3.UP
 	var head_rest: Quaternion = Quaternion.IDENTITY
-	## The head's turn about the neck's line on the neck, in degrees, before and after the share, in the last frame,
+	var neck_rest: Quaternion = Quaternion.IDENTITY
+	## The head's turn about the neck's line on the neck, in degrees, before and after the spread, in the last frame,
 	## for tests and tools to read.
 	var turned: float = 0.0
 	var kept: float = 0.0
@@ -332,16 +334,18 @@ class NeckShare extends SkeletonModifier3D:
 		if skeleton == null or neck < 0 or head < 0:
 			return
 		var head_turn: Quaternion = skeleton.get_bone_pose_rotation(head)
-		var twist: float = RetargetedBody.twist_about(head_turn * head_rest.inverse(), axis)
-		var moved: float = twist * RetargetedBody.NECK_SHARE
-		turned = rad_to_deg(twist)
-		kept = rad_to_deg(twist - moved)
+		var neck_turn: Quaternion = skeleton.get_bone_pose_rotation(neck)
+		var on_neck: float = RetargetedBody.twist_about(head_turn * head_rest.inverse(), axis)
+		var on_chest: float = RetargetedBody.twist_about(neck_turn * neck_rest.inverse(), neck_rest * axis)
+		var moved: float = (on_neck + on_chest) * RetargetedBody.NECK_SHARE - on_chest
+		turned = rad_to_deg(on_neck)
+		kept = rad_to_deg(on_neck - moved)
 		if absf(moved) < 0.0001:
 			return
 		var share := Quaternion(axis, moved)
 		# Turning the neck in its own space about the line the head stands on leaves the head where it is and turns it
 		# with the neck; the head is turned back by as much, in the same space, so it faces where the clip had it.
-		skeleton.set_bone_pose_rotation(neck, skeleton.get_bone_pose_rotation(neck) * share)
+		skeleton.set_bone_pose_rotation(neck, neck_turn * share)
 		skeleton.set_bone_pose_rotation(head, share.inverse() * head_turn)
 
 ## The angle, in radians from -PI to PI, by which `turn` turns about `axis` (a unit vector): its twist, the swing taken
@@ -544,7 +548,7 @@ var source_skeleton: Skeleton3D
 var target_skeleton: Skeleton3D
 ## The modifier moving the body's hips (add_hip_motion()), or null.
 var hip_motion: HipMotion
-## The modifier sharing the head's turn with the neck (add_neck_share()), or null.
+## The modifier spreading the head's turn over the neck and the head (add_neck_share()), or null.
 var neck_share: NeckShare
 var failure: String = ""
 
@@ -1033,8 +1037,8 @@ func attach(model_path: String, later_contact: bool = false) -> bool:
 	add_hip_motion(model_path, later_contact)
 	return true
 
-## Shares the head's turn about the neck with the neck (NeckShare), on a body with both bones and a head standing
-## off its neck.
+## Spreads the head's turn about the neck's line over the neck and the head (NeckShare), on a body with both bones
+## and a head standing off its neck.
 func add_neck_share() -> void:
 	var neck: int = target_skeleton.find_bone("Neck")
 	var head: int = target_skeleton.find_bone("Head")
@@ -1048,6 +1052,7 @@ func add_neck_share() -> void:
 	share.head = head
 	share.axis = rest.origin.normalized()
 	share.head_rest = rest.basis.get_rotation_quaternion()
+	share.neck_rest = target_skeleton.get_bone_rest(neck).basis.get_rotation_quaternion()
 	target_skeleton.add_child(share)
 	neck_share = share
 
