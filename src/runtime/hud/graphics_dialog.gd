@@ -97,8 +97,8 @@ var renderer_choice: String = "auto"
 var path: String = RendererChoice.CFG
 
 var title := HudStyle.label("Graphics", HudStyle.WINDOW_SIZE, &"title")
-## The groups, each its heading and rows, in order: side by side where the window is wide and short (FIX.918).
-var row_box := WindowColumns.new()
+## The groups' headings and rows, in order.
+var row_box := VBoxContainer.new()
 var close_button := Button.new()
 ## Each row's drop-down and note, by the row's key: "preset", "renderer", "window", "size", "fps", "scale",
 ## "textures", "characters", "full_textures", "warm", "shadows", "props", "trees", "tree_shadows", "water", "features", "barrier",
@@ -135,7 +135,7 @@ func _init() -> void:
 	_head = HudStyle.window_head(title, close, [], close_button)
 	column.add_child(_head)
 	row_box.name = "Rows"
-	row_box.gap_rows = float(HudStyle.GAP_GROUP)
+	row_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	restart_line.name = "RestartLine"
 	restart_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	restart_line.visible = false
@@ -172,11 +172,15 @@ func _init() -> void:
 	for row: String in GraphicsSettings.LIGHTING_ROWS:
 		add_row(row, LIGHTING_NAMES[row])
 
-## A group's heading (FEAT.432; HudStyle.group_heading()), a section of row_box (WindowColumns: GAP_GROUP between).
+## A group's heading (FEAT.432; HudStyle.group_heading()), a group's gap above all but the first.
 func add_heading(words: String) -> void:
 	var group := VBoxContainer.new()
 	group.name = "Group" + words.replace(" ", "")
 	group.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	if row_box.get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = float(HudStyle.GAP)
+		row_box.add_child(gap)
 	row_box.add_child(group)
 	HudStyle.group_heading(group, words)
 

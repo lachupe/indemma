@@ -61,3 +61,9 @@ groups, the Settings pages' groups. Every other window already stands whole with
 change needed). The game sets no least window size: the stretch keeps the logical room at least 1280x800. Check:
 tests/window_room_rule.gd (run by window_fit_smoke) (every window at 1280x800, 1280x720, 1536x864, 1920x1080). Fact ui.window_fits.
 Pictures: <storage>/ui-fit-918/before|after/*.png.
+
+Slice 1, after the user's look (2026-12-05): "Windows - graphics shouldstay as it was - one column". The Graphics dialog is
+back to one column (as on main); tests/window_room_rule.gd keeps it out of the scroll check by name (ONE_COLUMN), with
+the user's words. The Settings window's columns stay. The profile editor: "still does not take available space on the
+screen and packs stuff in a strange way ... There is space left and right of the figure. Figure selector up or below
+figure the rest in sections left and right": a Fable adviser reviews its layout (<storage>/ui-fit-918/FABLE-REVIEW.md).

@@ -24,6 +24,10 @@ const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
 
 const SIZES: Array[Vector2i] = [Vector2i(UiScale.DESIGN), Vector2i(1280, 720), Vector2i(1536, 864), Vector2i(1920, 1080)]
+## Windows kept to one column by the user's word, with it: checked for nothing cut off, not for their scroll.
+const ONE_COLUMN: Dictionary[String, String] = {
+	"graphics_dialog": "the user, 2026-12-05: \"Windows - graphics shouldstay as it was - one column\"",
+}
 ## The width a further column needs where the window has no WindowColumns of its own to say.
 const COLUMN_SPARE: float = 320.0
 
@@ -117,7 +121,7 @@ func measure(hud: Hud, window: Control, label: String, room: Vector2) -> void:
 	var cut: String = cut_part(window, rect)
 	if not cut.is_empty():
 		problems.append("%s: %s" % [name_at, cut])
-	var scrolling: String = scrolls(window)
+	var scrolling: String = "" if ONE_COLUMN.has(String(window.name)) else scrolls(window)
 	if not scrolling.is_empty() and rect.size.x + spare(window) <= room.x:
 		problems.append("%s: %s scrolls while %.0f px of the room's %.0f are left beside the window" % [name_at, scrolling,
 			room.x - rect.size.x, room.x])
