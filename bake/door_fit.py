@@ -1,0 +1,49 @@
+"""FIX.922 (MAPEDIT.1358, the player: "the door does not quite fit the opening"): the rule a way's leaf and the opening its side cuts keep, read
+off the shipped records (no game rule worked out again): a leaf in a doorway piece is as wide and as tall as the opening the piece cuts (the
+edge's `doorway.opening`, KitFace.doorway() / WayOpening), within TOLERANCE, and an arched leaf (WayOpening.ARCHED_LEAF with no model of its
+kit) hangs only in an arched opening. A leaf in a way with no doorway piece, or a piece whose opening is not on the record, has no owner of
+its opening yet (FIX.922 slice 2: the cut the side makes there): counted as "unowned". tests/door_fit_ratchet.json holds the count; it
+only falls.
+"""
+
+TOLERANCE = 0.02        # units: the leaf's size against the opening's, both rounded to the centimetre by their writers
+ARCHED_LEAF = "kit"     # WayOpening.ARCHED_LEAF: the dungeon kit's plain leaf, arched
+ARCH = "arch"
+
+
+def leaf_row(row):
+    """Whether side row `row` hangs a leaf that WayObject draws."""
+    return (row.get("leaf") or {}).get("kind", "none") not in ("none", "") and row.get("drawer", "way_object") == "way_object"
+
+
+def misfit(row, edge):
+    """Why the leaf of side row `row` does not fit the opening of its edge record `edge`: "" where it fits, "unowned" where no opening is on
+    the record, else the words ("width 1.3 in 2.7", "height ...", "arched leaf in a square opening")."""
+    opening = (edge.get("doorway") or {}).get("opening") or {}
+    if not opening.get("width") or not opening.get("height"):
+        return "unowned"
+    leaf = row.get("leaf") or {}
+    size = leaf.get("size") or []
+    why = []
+    if len(size) != 2:
+        return "no leaf size"
+    if abs(float(size[0]) - float(opening["width"])) > TOLERANCE:
+        why.append("width %s in %s" % (size[0], opening["width"]))
+    if abs(float(size[1]) - float(opening["height"])) > TOLERANCE:
+        why.append("height %s in %s" % (size[1], opening["height"]))
+    seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
+    if leaf.get("kind") == ARCHED_LEAF and not seat.get("model") and opening.get("shape", ARCH) != ARCH:
+        why.append("arched leaf in a %s opening" % opening.get("shape"))
+    return ", ".join(why)
+
+
+def misfits(rows, edges):
+    """{key: why} of every leaf row of `rows` (ways.json.gz sides rows by key) whose leaf does not fit, edges by key (edges.json.gz)."""
+    out = {}
+    for key, row in rows.items():
+        if not leaf_row(row):
+            continue
+        why = misfit(row, edges.get(key) or {})
+        if why:
+            out[key] = why
+    return out

@@ -318,11 +318,11 @@ static func build_cloth(st: SurfaceTool, rng: RandomNumberGenerator, look: Strin
 		box(st, Vector3(at + 0.2, low + (high - low) * 0.5, facing * 0.36), Vector3(0.04, 0.12, 0.08 * deep), toned(WOOD_DARK, 0.9))
 		box(st, Vector3(from + 1.1, low + 1.6, facing * 0.3), Vector3(0.6, 0.5, 0.03 * deep), toned(base, 1.05), 0.05)
 
-## A doorway in the look's wall: posts and a lintel round the kit arch's opening (CaveKit.GATE_CLEAR_HALF, GATE_CLEAR_TOP,
-## so the kit's leaf hangs in it as in the arch), the look's wall either side of it and over it, faced both ways.
+## A doorway in the look's wall: posts and a lintel round its opening (WayOpening.LOOK_CLEAR_HALF, LOOK_CLEAR_TOP: the one owner of the opening a way's leaf is sized from, FIX.922,
+## the way's leaf fills it, WaySides.row()), the look's wall either side of it and over it, faced both ways.
 static func build_gate(st: SurfaceTool, rng: RandomNumberGenerator, look: String) -> void:
-	var clear: float = CaveKit.GATE_CLEAR_HALF
-	var top: float = CaveKit.GATE_CLEAR_TOP
+	var clear: float = WayOpening.LOOK_CLEAR_HALF
+	var top: float = WayOpening.LOOK_CLEAR_TOP
 	var frame: float = 0.24
 	for facing: float in [-CaveKit.FACE_DEPTH, CaveKit.FACE_DEPTH]:
 		for x: Vector2 in [Vector2(-GATE_HALF, -clear - frame), Vector2(clear + frame, GATE_HALF)]:

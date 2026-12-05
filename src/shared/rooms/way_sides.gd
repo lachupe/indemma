@@ -77,22 +77,26 @@ static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null
 	var by: Dictionary = {}
 	var disagree: Array = []
 	var kind: String = kind_of(e, by)
-	var size: Array = door_window(e, door) if kind == "door" else WINDOWS[kind]
-	var scale: float = float(door.get("size", 1.0)) if not door.is_empty() else 1.0
+	# FIX.922: where a doorway piece stands, the window is the opening it cuts (the edge's doorway.opening, WayOpening, written once by
+	# KitFace.doorway()) and the leaf fills it; the folk's door (door_window()) and the kinds' table (WINDOWS) only where no piece cuts one.
+	var opening: Dictionary = opening_of(e)
+	var size: Array = [opening["width"], opening["height"]] if not opening.is_empty() else door_window(e, door) if kind == "door" else WINDOWS[kind]
+	var scale: float = float(door.get("size", 1.0)) if not door.is_empty() and opening.is_empty() else 1.0
 	var faces: Dictionary = {}
 	for f: String in ["a", "b"]:
 		var id: String = str(e.get(f, ""))
 		if id.is_empty() or str(e.get("dir_" + f, "")) not in Grid.SIDES:
 			continue
 		faces[f] = face_of(layout, e, f, id, door, size, scale)
-	by["window"] = ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]") \
-			+ " x the door's size; at: RectIndex.door_local(); its depth the side stage's (face.wall)"
+	by["window"] = ("the doorway piece's opening (edge.doorway.opening, WayOpening, FIX.922)" if not opening.is_empty()
+			else ("door_window(): data/folk_sizes.json, the least door of %s" % folk_of(e, door) if kind == "door" else "WaySides.WINDOWS[kind]")
+			+ " x the door's size") + "; at: RectIndex.door_local(); its depth the side stage's (face.wall)"
 	by["cover"] = "KitFace.room_kit() of a secret face (edges.json.gz kit_a / kit_b), MapPresentation.secret_door() (discovery)"
 	var made: Dictionary = {
 		"key": str(e.get("key", "")),
 		"faces": faces,
 		"kind": kind,
-		"leaf": leaf_details(leaf_of(door, portal, size, scale, by, disagree), door, e, catalogue, by),
+		"leaf": leaf_details(fitted(leaf_of(door, portal, size, scale, by, disagree), opening, door, e, by), door, e, catalogue, by),
 		"frame": frame_of(e, portal, by, disagree),
 		"states": ["open", "closed"] if not door.is_empty() else ["open"],
 		"drawer": drawer_of(layout, e, portal, by),
@@ -101,6 +105,31 @@ static func row(layout: MapLayout, e: Dictionary, catalogue: MapCatalogue = null
 	if not disagree.is_empty():
 		made["disagree"] = disagree
 	return made
+
+## The opening the edge's doorway piece cuts (KitFace.doorway()'s `opening`, WayOpening.of()), {} where no piece stands (a bare gap) or the
+## piece's opening is not known.
+static func opening_of(e: Dictionary) -> Dictionary:
+	var doorway: Dictionary = e.get("doorway", {}) if e.get("doorway") is Dictionary else {}
+	var opening: Dictionary = doorway.get("opening", {}) if doorway.get("opening") is Dictionary else {}
+	return opening if float(opening.get("width", 0.0)) > 0.0 and float(opening.get("height", 0.0)) > 0.0 else {}
+
+## The leaf `leaf` fitted to the opening `opening` (FIX.922): its size the opening's (leaf_of() was given it) and its shape one the opening
+## takes (WayOpening.fitted_kind(): the plain arched leaf in a square opening is a plank); its `opening` shape kept for the drawer. Unchanged with
+## no opening.
+static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: Dictionary, by: Dictionary) -> Dictionary:
+	if opening.is_empty() or str(leaf.get("kind", "none")) == "none":
+		return leaf
+	var own: bool = false       # a kit leaf's own model on either face it may hang on (seat_details(): the door's kit, else the face's)
+	for f: String in ["a", "b"]:
+		var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
+		var kit: String = str(door.get("kit", wear.get("kit", "")))
+		own = own or not kit.is_empty() and WallKitRule.leaf_of(kit, "") != null
+	var kind: String = WayOpening.fitted_kind(str(leaf["kind"]), opening, own)
+	if kind != str(leaf["kind"]):
+		by["leaf"] = str(by.get("leaf", "")) + "; an arched leaf in a %s opening: a %s (WayOpening.fitted_kind(), FIX.922)" % [opening["shape"], kind]
+		leaf["kind"] = kind
+	leaf["opening"] = str(opening["shape"])
+	return leaf
 
 ## A door's window, [width, height]: the least door of the folk who built the face it hangs on (data/folk_sizes.json door_wide, door_tall,
 ## folk.sizes: a man's 1.2 x 2.2, a hobbit's 1.0 x 1.6, a troll's 2.5 x 3.9). Sweep S1: no door size of its own here.

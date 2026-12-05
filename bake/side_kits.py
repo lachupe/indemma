@@ -792,17 +792,11 @@ def door_mesh(rec, key):
     return mesh_name(way["file"])
 
 
-GATE_CLEAR = (1.35, 3.41)       # CaveKit.GATE_CLEAR_HALF, GATE_CLEAR_TOP: the kit arch's clear opening (half its width, a leaf's top), a look's doorway's too
-ROCK_CLEAR = (0.975, 3.35)      # CaveKit.ROCK_GATE_CLEAR_HALF, ROCK_GATE_LEAF_TOP: the natural kit's rock with a hole in it
-
-
 def clear_of(rec):
-    """[w, h] of the clear opening the doorway's piece in kit way `rec` leaves a leaf (CaveKit.clear_of()): the rock's hole, a wall kit's own
-    doorway's (`gate_clear` of the edge file's kit table, WallKitRule.gate_clear()), else the kit arch's."""
-    way = rec.get("doorway") or {}
-    own = (TABLE.get(way.get("kit") or "") or {}).get("gate_clear")
-    half, top = ROCK_CLEAR if way.get("piece") == "gate_rock" else own if own else GATE_CLEAR
-    return [round(2.0 * half, 3), round(top, 3)]
+    """[w, h] of the opening the doorway's piece in kit way `rec` cuts: the edge's `doorway.opening` as KitFace.doorway() wrote it
+    (WayOpening, measured on the piece's model, FIX.922), read and never sized again; [] where it names none."""
+    opening = (rec.get("doorway") or {}).get("opening") or {}
+    return [opening["width"], opening["height"]] if opening.get("width") and opening.get("height") else []
 
 
 def kit_look(e, rec, opening=None):

@@ -322,6 +322,7 @@ const WAY_FILES: Dictionary = {"gate": "gate", "gate_open": "gate-open", "gate_r
 ##   of      the piece whose file `file` is (way_piece()'s: a mouth in a kit with a doorway of its own is that kit's "gate"): what the room's
 ##           builders make the mesh of (CaveKit.way_source())
 ##   kit     the kit whose piece stands (way_piece(): its variants of it, a ruin's cracked one, and its clear opening), "" for a pack's
+##   opening {width, height, shape} the piece cuts (WayOpening.of(), FIX.922): what the leaf and window are sized from; absent for a gap
 ##   arch    the file of the side's arch, way_piece()'s "gate" (FIX.793 T2): a way with no leaf that is the kit's arch is decided here
 ##           (piece "gate"); bake/side_kits.py doorless() and the room's builders read this answer and decide nothing (r8a)
 ## A secret's doorway is not framed (the user, 2026-11-08, D4: never a built frame on a natural face): the bake runs its wall whole.
@@ -375,8 +376,10 @@ static func doorway(record: Dictionary) -> Dictionary:
 		return {"piece": "", "file": "", "family": family, "kit": "", "arch": ""}      # no piece is the side's answer: a bare gap, never a pack's
 	# "client": the room builds the doorway itself (it swaps its own shut and open meshes); its file is still this answer's.
 	var named: String = "client" if piece == "gate" and not mouth and bool(open_arch["own"]) and not WallKitRule.hangs_leaf(str(open_arch["kit"])) else piece
+	# FIX.922: the opening the piece cuts (WayOpening.of(), measured on its model), written once here beside it: the way's window, its
+	# leaf's size and shape are read from it (WaySides.row()), never chosen again.
 	return {"piece": named, "file": str(stands["file"]), "family": family, "kit": str(stands["kit"]), "arch": str(arch["file"]),
-		"of": str(stands["piece"])}
+		"of": str(stands["piece"]), "opening": WayOpening.of(str(stands["file"]))}
 
 ## Whether the way's words stand a doorway prop in its gap (`doorway_prop`, an archway: FEAT.144) that is not dropped: it is the doorway, no
 ## arch of the kit round it, no mouth (doorway()).
