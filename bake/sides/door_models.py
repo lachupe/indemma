@@ -1,0 +1,223 @@
+"""The model a room's building is drawn as (DoorLook.building_model): the one the hand names, the house in place its words make, or a
+Dunland hut of a palisaded settlement (Settlements.hut_model)."""
+from __future__ import annotations
+
+import functools
+import json
+import os
+
+from bake.common import PROJECT
+from bake.room_facts import presentation as p, words
+
+PIECES = "data/props/imported_pieces.json"
+DUNLAND_HUT = "res://assets/props/meshy-next/Dunland_Round_House.glb"
+DUNLAND_LODGE = "res://assets/props/meshy-next/Dunland_Longhouse.glb"
+DUNLAND_HALL = "res://assets/props/meshy-next/Dunland_Chiefs_Hall.glb"
+DUNLAND_CULTURE = "dunlending"
+PALISADE_RING_FAMILIES = ("patch", "enclosed")
+PALISADE_RING_MAX_ROOMS = 40
+ENTRANCE_ICONS = {"ruin": ("door", "gate", "house", "hut", "stair"), "evil": ("door", "gate"), "guardpost": ("gate", "house", "hut"),
+                  "tower": ("tower",), "cottage": ("house",), "chapel": ("chapel",), "dwarf_portal": ("cave", "door", "gate"),
+                  "arch_natural": ("cave",), "arch_mannish": ("door", "gate"), "wall_door": ("door",)}
+OWN_SHAPE_KINDS = ("barrow", "cave", "mine")
+EVIL_REGIONS = ("angmar", "dol_guldur", "goblin_caves", "isengard", "mordor")
+WHITE_TOWER_REGIONS = ("grey_havens", "lindon", "rivendell", "lorien", "valinor")
+HOUSE_ICONS = ("house", "hut")
+TOWN_REGIONS = ("bree",)
+DUNLAND_REGIONS = ("dunland",)
+HOUSE_FAMILIES = (("SMIAL_WORDS", "smial"), ("CAVE_WORDS", "cave_door"), ("TENT_WORDS", "tent"), ("TREE_WORDS", "tree"),
+                  ("MILL_WORDS", "mill"), ("BOATHOUSE_WORDS", "boathouse"), ("FARM_WORDS", "farm"), ("BARN_WORDS", "barn"),
+                  ("INN_WORDS", "inn"), ("SHELTER_WORDS", "shelter"), ("CABIN_WORDS", "cabin"))
+SHIRE_REGIONS = ("shire", "buckland")
+HOBBIT_HOUSE = "hobbit_house"
+TEMPLE = "temple"
+SHIRE_HOUSE_LOOKS = ("smial", "inn", "cabin")
+
+
+def exists(path, project=PROJECT):
+    return path.startswith("res://") and os.path.exists(os.path.join(project, path[len("res://"):]))
+
+
+@functools.lru_cache(maxsize=None)
+def pieces(project=PROJECT):
+    with open(os.path.join(project, PIECES), encoding="utf-8") as handle:
+        return json.load(handle).get("pieces", {})
+
+
+def godot_hash(text):
+    value = 5381
+    for ch in text:
+        value = (value * 33 + ord(ch)) & 0xFFFFFFFF
+    return value
+
+
+def said(key, text):
+    return words.rx("entrance_models." + key).search(text) is not None
+
+
+def house_look(region, text, building=False):
+    shire = region in SHIRE_REGIONS
+    if shire and words.rx("smial.HOLE_WORDS").search(text):
+        return "smial"
+    for key, family in HOUSE_FAMILIES:
+        if said(key, text):
+            return HOBBIT_HOUSE if shire and family in SHIRE_HOUSE_LOOKS else family
+    if not building and said("NOT_BUILDING_WORDS", text):
+        return ""
+    if shire:
+        return HOBBIT_HOUSE
+    if region in TOWN_REGIONS:
+        return "cottage"
+    if region in DUNLAND_REGIONS:
+        return "dunland_house"
+    if region in WHITE_TOWER_REGIONS:
+        return "elven_house"
+    return "cabin"
+
+
+def entrance_model(icon, kind, dark, evil, region, name, said_words, own=""):
+    if kind in OWN_SHAPE_KINDS:
+        return ""
+    if icon in ENTRANCE_ICONS["chapel"]:
+        return "chapel"
+    text = (name + " " + said_words).lower()
+    home = (name + " " + own).lower() if own else text
+    if evil or kind == "dark tower" or region in EVIL_REGIONS or said("EVIL_WORDS", text):
+        return "evil" if icon in ENTRANCE_ICONS["evil"] else ""
+    if icon in HOUSE_ICONS and (said("RUIN_WORDS", home) or said("HOUSE_RUIN_WORDS", home)):
+        return "ruined_house"
+    if said("RUIN_WORDS", text) and icon in ENTRANCE_ICONS["ruin"] and icon not in HOUSE_ICONS:
+        return "ruin"
+    if icon in ENTRANCE_ICONS["dwarf_portal"] and said("DWARF_WORDS", text):
+        return "dwarf_portal"
+    if icon in ENTRANCE_ICONS["arch_natural"] and said("ARCH_WORDS", text):
+        return "arch_natural"
+    if icon in ENTRANCE_ICONS["arch_mannish"] and said("ARCH_WORDS", text):
+        return "arch_elven" if region in WHITE_TOWER_REGIONS or said("ELVEN_WORDS", text) else "arch_mannish"
+    if icon in ENTRANCE_ICONS["wall_door"] and said("WALL_DOOR_WORDS", text):
+        return "wall_door"
+    if region in SHIRE_REGIONS and (icon in ENTRANCE_ICONS["tower"] or (icon in ENTRANCE_ICONS["guardpost"] and said("GUARD_WORDS", text))):
+        return "cottage"
+    if icon in ENTRANCE_ICONS["guardpost"] and said("GUARD_WORDS", text):
+        return "guardpost"
+    if icon in ENTRANCE_ICONS["tower"] and not dark and not said("NOT_TOWER_WORDS", text):
+        if said("RUIN_WORDS", text):
+            return "ruined_tower"
+        return "white_tower" if region in WHITE_TOWER_REGIONS or said("WHITE_TOWER_WORDS", name.lower()) else "tower"
+    if icon in HOUSE_ICONS:
+        return TEMPLE if kind == TEMPLE else house_look(region, home)
+    return ""
+
+
+def pieces_of(look):
+    if not look:
+        return []
+    table = pieces()
+    return [name for name in sorted(table) if look in ((table[name].get("entrance") or {}).get("looks") or [])
+            and exists(str(table[name].get("path", "")))]
+
+
+def in_place_model(icon, region, name, said_words, seed):
+    look = entrance_model(icon, "", False, False, region, name, "", name)
+    if not look:
+        look = house_look(region, (name + " " + said_words).lower(), True)
+    pool = sorted(pieces_of(look))
+    if not pool:
+        return ""
+    return str(pieces()[pool[godot_hash(seed) % len(pool)]].get("path", ""))
+
+
+def in_place_rooms(w, rid, building):
+    found, queue = {rid: True}, [rid]
+    while queue:
+        at = queue.pop()
+        for direction in w.catalogue.rooms[at]["exits"]:
+            for nxt in w.catalogue.targets(at, direction):
+                if nxt in found:
+                    continue
+                if str((w.resolve(nxt).get("house_in_place") or {}).get("with", "")) == building:
+                    found[nxt] = True
+                    queue.append(nxt)
+    return sorted(found)
+
+
+def palisaded(w, settlement):
+    members = settlement.get("members") or []
+    if not members or len(members) > PALISADE_RING_MAX_ROOMS:
+        return False
+    c = w.catalogue
+    palisade = words.rx("map_presentation.PALISADE_WORDS")
+    open_rooms = orcish = named = 0
+    for room in members:
+        if room not in c.rooms:
+            continue
+        if c.field(room, "terrain") not in ("INDOORS", "TUNNEL", "CAVERN"):
+            open_rooms += 1
+        if w.people.read_culture(room) == "orcish":
+            orcish += 1
+        if palisade.search(p.text(w, room)):
+            named += 1
+    if open_rooms < 2 or orcish * 2 > len(members):
+        return False
+    if named >= 2:
+        return True
+    front = settlement.get("front", "")
+    if front in c.rooms and palisade.search(p.text(w, front)):
+        return True
+    return any(n not in members and n in c.rooms and palisade.search(p.text(w, n)) for n in settlement.get("claimed") or [])
+
+
+def settlement_culture(w, settlement):
+    read, given = {}, {}
+    for member in settlement.get("members") or []:
+        if member not in w.catalogue.rooms:
+            continue
+        tally = read if w.people.read_culture(member) else given
+        culture = w.people.kit_culture(member)
+        if culture:
+            tally[culture] = tally.get(culture, 0) + 1
+    tally = read if read else given
+    most = ""
+    for culture in tally:
+        if not most or tally[culture] > tally[most]:
+            most = culture
+    return most
+
+
+def dunland_hut(w, rid):
+    c = w.catalogue
+    if c.field(rid, "terrain") != "INDOORS":
+        return False
+    name = c.name(rid)
+    if words.rx("settlements.TENT").search(name):
+        return False
+    own = w.people.kit_culture(rid) == DUNLAND_CULTURE
+    if own and words.rx("settlements.DUNLAND_BUILDING").search(name):
+        return True
+    settlement = w.layout.settlement(rid)
+    return bool(settlement) and palisaded(w, settlement) and (own or settlement_culture(w, settlement) == DUNLAND_CULTURE)
+
+
+def hut_model(w, rooms):
+    for rid in rooms:
+        if rid not in w.catalogue.rooms or not dunland_hut(w, rid):
+            continue
+        name = w.catalogue.name(rid)
+        path = DUNLAND_HALL if words.rx("settlements.DUNLAND_HALL").search(name) else \
+            DUNLAND_LODGE if words.rx("settlements.DUNLAND_LODGE").search(name) else DUNLAND_HUT
+        return path if exists(path) else ""
+    return ""
+
+
+def building_model(w, rid):
+    resolved = w.resolve(rid)
+    path = str(resolved.get("house_model", ""))
+    if path and exists(path):
+        return path
+    in_place = resolved.get("house_in_place") if isinstance(resolved.get("house_in_place"), dict) else {}
+    if in_place:
+        rooms = in_place_rooms(w, rid, str(in_place.get("with", "")))
+        names = " ".join(w.catalogue.field(r, "name") for r in rooms)
+        said_words = " ".join(w.catalogue.field(r, "description") for r in rooms)
+        return in_place_model(str(in_place.get("icon", "")), p.region_around(w, rooms), names, said_words, str(in_place.get("with", "")))
+    return hut_model(w, [rid])

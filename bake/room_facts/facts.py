@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from bake.room_facts import look, presentation as p, water, ways, words
+from bake.sides import door_models
 
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 SPIRAL_NAMES = ("The Endless Stair",)
@@ -155,6 +156,7 @@ def room_of(w, rid):
         "read_culture": w.people.read_culture(rid),
         "people": w.people.of(rid),
         "people_by": w.people.by(rid),
+        "house_model": door_models.building_model(w, rid),
         "open_water": p.open_water(w, rid),
         "sea_words": p.sea_words(c.name(rid), c.field(rid, "description")),
         "ceiling_art": p.ceiling_only(c.field(rid, "description")),

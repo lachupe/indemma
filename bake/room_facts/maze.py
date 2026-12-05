@@ -32,14 +32,13 @@ class Maze:
         return reads.memo(self._seed, rid, lambda: self._seeded_body(rid))
 
     def _seeded_body(self, rid):
-        if True:
-            c = self.catalogue
-            exits = c.rooms[rid]["exits"]
-            found = any("RANDOM" in exits[d].get("flags", ()) and c.targets(rid, d) for d in DIRECTIONS if d in exits)
-            found = found or any(to == rid for side in SIDES for to in c.targets(rid, side))
-            if not found:
-                found = words.settings_rx("maze_name").search(c.name(rid).lower()) is not None
-            return found
+        c = self.catalogue
+        exits = c.rooms[rid]["exits"]
+        found = any("RANDOM" in exits[d].get("flags", ()) and c.targets(rid, d) for d in DIRECTIONS if d in exits)
+        found = found or any(to == rid for side in SIDES for to in c.targets(rid, side))
+        if not found:
+            found = words.settings_rx("maze_name").search(c.name(rid).lower()) is not None
+        return found
 
     def heart(self, rid):
         return reads.memo(self._core, rid, lambda: self._heart_body(rid))
@@ -59,30 +58,28 @@ class Maze:
         return reads.memo(self._odd, rid, lambda: self._odd_body(rid))
 
     def _odd_body(self, rid):
-        if True:
-            c = self.catalogue
-            here = c.rooms[rid]["coord"]
-            count = 0
-            for side in range(4):
-                for to in c.targets(rid, SIDES[side]):
-                    there = c.rooms[to]["coord"]
-                    if tuple(a - b for a, b in zip(there, here)) != OFFSETS[side]:
-                        count += 1
-            return count
+        c = self.catalogue
+        here = c.rooms[rid]["coord"]
+        count = 0
+        for side in range(4):
+            for to in c.targets(rid, SIDES[side]):
+                there = c.rooms[to]["coord"]
+                if tuple(a - b for a, b in zip(there, here)) != OFFSETS[side]:
+                    count += 1
+        return count
 
     def near(self, rid):
         return reads.memo(self._near, rid, lambda: self._near_body(rid))
 
     def _near_body(self, rid):
-        if True:
-            c = self.catalogue
-            found = []
-            name = c.name(rid)
-            if name:
-                x0, y0, z0 = c.rooms[rid]["coord"]
-                for y in range(-REACH, REACH + 1):
-                    for x in range(-REACH, REACH + 1):
-                        for other in c.cells.get((x0 + x, y0 + y, z0), ()):
-                            if other != rid and c.name(other) == name:
-                                found.append(other)
-            return found
+        c = self.catalogue
+        found = []
+        name = c.name(rid)
+        if name:
+            x0, y0, z0 = c.rooms[rid]["coord"]
+            for y in range(-REACH, REACH + 1):
+                for x in range(-REACH, REACH + 1):
+                    for other in c.cells.get((x0 + x, y0 + y, z0), ()):
+                        if other != rid and c.name(other) == name:
+                            found.append(other)
+        return found

@@ -9,7 +9,8 @@ under [rooms] (taken under its rect a storey down), level [[room, floor]] (taken
 deck_over (the river a deck or bridge stands over), under_bridge (the bridge over this river room), river_under (the river under this
 bridge), deck_banks [2] (a deck's banks), flow [x, y] (the water's flow through the room, WaterFlow); by_cell (its floor follows the
 world's cells), cell_rooms [9] (the room on each ground cell round it, rows south to north... as GroundEdges.cell_room(): south -1..1
-outer, east -1..1 inner, the room itself in the middle, "" for none)."""
+outer, east -1..1 inner, the room itself in the middle, "" for none); settlement {space, members, front, claimed} (the patch or
+enclosed space it stands in, Settlements.settlement_of(), as the layout holds it; {} in the world)."""
 from __future__ import annotations
 
 WORLD = "world"
@@ -120,6 +121,9 @@ class Layout:
 
     def under_bridge(self, rid):
         return str(self.of(rid).get("under_bridge", ""))
+
+    def settlement(self, rid):
+        return self.of(rid).get("settlement") or {}
 
     def parents(self, rid):
         return list(self.of(rid).get("parents", ()))

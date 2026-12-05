@@ -93,13 +93,20 @@ static func room_of(catalogue: MapCatalogue, layout: MapLayout, id: String) -> D
 	var level: Array = []
 	for other: String in layout.taken_by(in_space, space, cell.z, [id]):
 		level.append([other, layout.ground.room_floor(other)])
+	var settlement: Dictionary = {}
+	var village: StringName = Settlements.settlement_of(layout, id)
+	if village != MapLayout.WORLD:
+		var record: Dictionary = layout.space(village)
+		settlement = {"space": str(village), "members": (record.get("members", []) as Array).map(func(m: Variant) -> String: return str(m)),
+			"front": str((record.get("front", {}) as Dictionary).get("room", "")),
+			"claimed": (record.get("claimed", []) as Array).map(func(m: Variant) -> String: return str(m))}
 	var flow: Vector2 = WaterFlow.flow(catalogue, id)
 	var cell_rooms: Array = []
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):
 			cell_rooms.append(id if east == 0 and south == 0 else GroundEdges.cell_room(layout, id, east, south))
 	return {"deck_over": LayoutLand.deck_over(layout, id), "under_bridge": LandRead.under_bridge(layout, id),
-		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms,
+		"river_under": MapLayout.river_under(layout, id), "deck_banks": LandRead.deck_banks(layout, id), "flow": [flow.x, flow.y], "by_cell": ElevationRead.by_cell(layout, id), "cell_rooms": cell_rooms, "settlement": settlement,
 		"frame": str(frame), "space": str(space), "family": layout.family_of(space), "walls": str((layout.space(space).get("entry", {}) as Dictionary).get("walls", "")), "parents": parents, "group": str(layout.group_of(id)),
 		"cell": [cell.x, cell.y, cell.z], "centre": [rect.get_center().x, rect.get_center().y], "size": [rect.size.x, rect.size.y],
 		"scale": layout.scale_of(id), "realised": layout.realised(id), "floor": layout.ground.room_floor(id), "beside": beside,
