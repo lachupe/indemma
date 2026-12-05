@@ -36,6 +36,7 @@ The contract test; tools/quick_gate.sh; an edge bake compared with today's (the 
 ## Decisions and evidence
 
 - 2026-12-05, the user (above): one-face doors on two-way passages are no doors. Against Fable's review's D1 (keep them), which the user's word replaces.
+- 2026-12-05, the user, on a one-way's door (one face only, no exit back): "If there is such a situation, we can probably move the door a bit more into the room, where the door is present. But hnestly there is no godo way". An option for the look of a one-way door (set inside the room that has it, not on the shared side), not a requirement; decide with a picture.
 
 ## Handoff / resume
 
