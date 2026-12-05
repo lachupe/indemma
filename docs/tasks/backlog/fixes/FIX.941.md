@@ -39,6 +39,11 @@ shipped layers' `mm:` entries on a map not of their lineage. Notes: `<storage>/m
 ## Handoff / resume
 
 Updated: 2026-12-05
+Commit: none
+Implemented: nothing (diagnosed in the main-reds batch, FIX.940).
+Validation: none
+Next action: decide the rule with FIX.915's owner, then one change in the overlay merge.
+Blockers / unverified: the design call above.
 Commit: branch fix/shipped-mm-lineage-941
 Implemented: the rule (ADR 0255 addendum, decided by FIX.915's owner): RoomKey.Source {SHIPPED, OWN}, the one parameter of
 MapCatalogue.room_of_key(); a SHIPPED `mm:` key binds only on lineage "same" (unchecked and other: unresolved, said), an OWN one

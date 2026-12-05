@@ -198,6 +198,20 @@ static func hall_name(catalogue_data: MapCatalogue, id: String) -> String:
 			return name.substr(article.length()).strip_edges()
 	return name
 
+## Whether a lid stands over room `id`, and so a building model where the room has one (fact house.model_stands, FIX.934 slice 1c): a
+## building's room (key_of(), the window's and a miniature's lids), or the way in of a legend's home that stands as the town's house
+## (LayoutPlacement.legend_house(), LegendHouse's lid over SpaceEntries.front_into()). The bake's model rooms read it
+## (EdgeTable.building_models()), never a copy of its rules: it asked its own lidless rule, and gave the ways of a ruined cottage (2227)
+## and a camp under the open sky (15690) to models the game never stood.
+func stands(id: String) -> bool:
+	if not key_of(id).is_empty():
+		return true
+	var space: StringName = catalogue.layout.space_of(id) if catalogue.rooms.has(id) else MapLayout.WORLD
+	if space == MapLayout.WORLD:
+		return false
+	var record: Dictionary = catalogue.layout.space(space)
+	return LayoutPlacement.legend_house(record) and SpaceEntries.front_into(record) == id
+
 ## The building a room belongs to, or "" when it is not in one.
 func key_of(id: String) -> String:
 	if not catalogue.drawn(id):

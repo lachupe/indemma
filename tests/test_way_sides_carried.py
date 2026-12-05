@@ -28,11 +28,13 @@ def section(name):
 
 
 def gem_drawn(decided, carried):
-    """Whether `carried` differs from `decided` only by the one change take_in() may write: a way_object row given to a ringed gem
-    (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer)."""
-    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith(way_records.GEM_DRAWER):
+    """Whether `carried` differs from `decided` only by the one drawer change the stages may write: a way_object row given to a ringed gem
+    (bake/way_records.py ring_gates(): drawer "model:gem:<space>" and by.drawer, socket_bed.gates_of()'s answer), or to a model whose own leaf
+    is the way's door (set_walls(), FIX.934: drawer "model:<space>" and by.drawer MODEL_LEAF_BY, the table tools/model_doors.py measured)."""
+    if decided.get("drawer") != "way_object" or not str(carried.get("drawer", "")).startswith("model:"):
         return False
-    if (carried.get("by") or {}).get("drawer") != way_records.GEM_BY:
+    by = (carried.get("by") or {}).get("drawer")
+    if not ((by == way_records.GEM_BY and str(carried["drawer"]).startswith(way_records.GEM_DRAWER)) or by == way_records.MODEL_LEAF_BY):
         return False
     strip = lambda r: {k: ({x: y for x, y in v.items() if x != "drawer"} if k == "by" else v) for k, v in r.items() if k != "drawer"}  # noqa: E731
     return strip(decided) == strip(carried)
@@ -47,6 +49,7 @@ def unstaged(row):
     out.pop("opening", None)
     for face in (out.get("faces") or {}).values():
         face.pop("wall", None)
+        face.pop("model", None)         # FIX.934: the model a "model:" face stands in (set_walls())
         for field in ("depth",) + (("width", "height") if cut else ()):
             (face.get("window") or {}).pop(field, None)
     if isinstance(out.get("leaf"), dict):

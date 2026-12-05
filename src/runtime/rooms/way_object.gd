@@ -538,13 +538,6 @@ func leaf_node() -> Node3D:
 		var stretch := Vector3(board.x / maxf(box.size.x, 0.01), board.y / maxf(box.size.y, 0.01), 1.0)
 		piece.transform = Transform3D(Basis.from_scale(stretch), middle) * Transform3D(Basis(), -box.get_center())
 		node.add_child(piece)
-	elif kind == "pair":
-		for half: float in [-0.25, 0.25]:
-			var part := MeshInstance3D.new()
-			part.name = "LeafHalf"
-			part.mesh = block(Vector3(board.x * 0.5 - 0.02, board.y, board.z), colour)
-			part.position = middle + Vector3(board.x * half, 0.0, 0.0)
-			node.add_child(part)
 	elif kind in GATE_LEAVES:
 		# A gate (the door record's own word: a field's, a hedge's, a timber gate, a palisade's): the gate set's model, else the built gate,
 		# hinged on the +X post and reaching across the window.

@@ -17,11 +17,19 @@ extends SceneTree
 #
 #   ./run.sh --headless --script tools/model_door_check.gd -- --map=MAP.xml [--out=FILE] [--keys=K1,K2] [--seat-only]
 #
-# --seat-only: only the ways whose drawer the side stage's seat gives (a leaf way with drawer way_object whose seat face a model holds on a
-# world baked before slice 5; drawer "model:" with by.drawer the stage's after): the 17 of the 12-05 bake. Exit 0 when every way passes,
-# 1 when any fails, 2 on bad arguments.
+# --seat-only: only the ways set_walls() gives to a model's own leaf (FIX.934, by.drawer bake/model_doors.py's); without it every way a model
+# draws. A way WayObject draws the leaf of is no model door: never tested. Secret faces are measured as found (DiscoveryPolicy.learn()).
+# Exit 0 when every way passes or waits on FIX.935 (WAITS: walled, its leaf moving), 1 on any other failure, 2 on bad arguments.
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
+## The model-drawn ways that fail by their walling alone (FIX.935: a space's rooms, a shell or a neighbour's mesh stand across the way):
+## key -> why. The list may only shrink (tests/test_door_fit.py WalledOnlyShrink); a way on it still fails if anything but the walling fails.
+const WAITS: String = "res://tools/model_door_waits.json"
+
+static func walled_waits() -> Dictionary:
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(WAITS))
+	return (doc as Dictionary).get("FIX.935", {}) if doc is Dictionary else {}
 
 ## Heights over the room's ground the rays cross the side at; the middle column's at WALK_HEIGHTS must be clear for the body to pass.
 const HEIGHTS: Array[float] = [0.4, 1.1, 1.8]
@@ -57,16 +65,35 @@ func run() -> void:
 		if (keys.is_empty() or str(key) in keys) and wanted(row, seat_only):
 			chosen.append(str(key))
 	chosen.sort()
+	# A secret face is measured as found (the Coordinator, 2026-12-05: a hidden leaf is the secret working, not a missing leaf): each chosen
+	# way's secret faces are learnt through the game's own path (DiscoveryPolicy.learn(), as DiscoveryController.learn_discovery_secret()
+	# does), before any room is drawn, so HouseDoor.leaves_of() hands the model's leaves as it does once the player has found the door.
+	var learnt: int = 0
+	for key: String in chosen:
+		for face: Variant in ((rows[key] as Dictionary).get("faces", {}) as Dictionary).values():
+			var room: String = str((face as Dictionary).get("room", ""))
+			var dir: String = str((face as Dictionary).get("dir", ""))
+			if app.catalogue.discovery != null and app.catalogue.discovery.secret_unknown(app.catalogue, room, dir):
+				learnt += 1 if app.catalogue.discovery.learn(room, dir) else 0
+	print("model_door_check: %d secret faces learnt as found" % learnt)
+	var walled: Dictionary = walled_waits()
 	print("model_door_check: %d ways drawn by a model (%s)" % [chosen.size(), "seat only" if seat_only else "all"])
 	var results: Array[Dictionary] = []
 	var failed: int = 0
 	for key: String in chosen:
 		var result: Dictionary = await judge(key, rows[key])
+		# A way FIX.935 names (WAITS, its row's reason) may fail only by its walling: passage walled, and its leaf moving
+		result["waits"] = str(walled.get(key, ""))
+		var excused: bool = not bool(result["pass"]) and walled.has(key) and str(result["passage"]) == "walled" \
+				and str(result["state"]).begins_with("moves")
 		results.append(result)
-		failed += 0 if bool(result["pass"]) else 1
-		print("%s %s [%s] seat %s: passage %s, state %s%s" % ["PASS" if result["pass"] else "FAIL", key, result["drawer"], result["seat"],
-			result["passage"], result["state"], "" if str(result["why"]).is_empty() else " -- " + str(result["why"])])
-	print("model_door_check: %d ways, %d pass, %d fail" % [results.size(), results.size() - failed, failed])
+		failed += 0 if bool(result["pass"]) or excused else 1
+		print("%s %s [%s] seat %s: passage %s, state %s%s%s" % ["PASS" if result["pass"] else ("WAITS" if excused else "FAIL"), key,
+			result["drawer"], result["seat"], result["passage"], result["state"], "" if str(result["why"]).is_empty() else " -- " + str(result["why"]),
+			(" (%s)" % result["waits"]) if excused else (" (passes: may leave %s)" % WAITS if bool(result["pass"]) and walled.has(key) else "")])
+	print("model_door_check: %d ways, %d pass, %d wait on FIX.935, %d fail" % [results.size(),
+		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), results.size() - failed -
+		results.filter(func(r: Dictionary) -> bool: return bool(r["pass"])).size(), failed])
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
 		var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
@@ -81,18 +108,14 @@ static func seat_of(row: Dictionary) -> String:
 		return ""
 	return str(leaf.get("hinge", "a"))
 
-## Whether `row` is a leaf way a model draws: drawer "model:<...>", or (a world baked before slice 5's set_walls()) drawer way_object with
-## its seat face held by a model. `seat_only`: only the ways the side stage's seat gives to a model (not an entrance model's own row).
+## Whether `row` is a leaf way a model draws: drawer "model:<...>" (WayObject draws none). `seat_only`: only the ways the side stage gives
+## to a model's own leaf (FIX.934: set_walls(), by.drawer bake/model_doors.py's, the measured table), not an entrance model's own row. A way
+## whose leaf WayObject draws is no model door and is never tested here.
 static func wanted(row: Dictionary, seat_only: bool) -> bool:
-	var seat: String = seat_of(row)
-	if seat.is_empty():
+	if seat_of(row).is_empty() or not str(row.get("drawer", "")).begins_with("model:"):
 		return false
-	var faces: Dictionary = row.get("faces", {}) if row.get("faces") is Dictionary else {}
-	var wall: String = str((faces.get(seat, {}) as Dictionary).get("wall", "")) if faces.get(seat) is Dictionary else ""
-	var drawer: String = str(row.get("drawer", ""))
 	var by: String = str((row.get("by", {}) as Dictionary).get("drawer", "")) if row.get("by") is Dictionary else ""
-	var by_seat: bool = wall.begins_with("model:") and (drawer == WayObject.DRAWER or by.begins_with("bake/side_pieces.py:face_walls()"))
-	return by_seat if seat_only else (by_seat or drawer.begins_with("model:"))
+	return by.begins_with("bake/model_doors.py") or not seat_only
 
 ## One way from both its faces' rooms: {key, drawer, seat, passage, state, pass, why, faces: {f: {...}}}.
 func judge(key: String, row: Dictionary) -> Dictionary:

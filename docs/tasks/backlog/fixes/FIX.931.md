@@ -48,11 +48,39 @@ Rule test; tools/vertical_ways_census.py on the baked world; quick_gate.
   blend, -3.57 against the floor -4.6. Fix: mesh.way_floors(): over a way's footprint and WAY_APRON round it the ground's base is its own
   room's floor, easing back over WAY_LEVEL. Probe on the landed world's space:dunland: -4.57 at the arrow now.
 
+- After wide12bake (census over 6382f829c): arrow_buried 92; the floor rule cleared 60833 only. The census's measure was checked first
+  (the Coordinator): no face facing down lies between any buried arrow and the top over it, so no ceiling or plate above is counted; the
+  92 are real. 56 stand 0.1 to 0.9 under a rolled floor, 36 under the rock rim (2.2 to 2.9 over the floor).
+- Slice 3 (2026-12-05): the ways up the shell only seats (`seat_only`: placed by another rule, way_records.shell_spots()) were left out
+  of way_boxes(), so of stands_flat() and way_floors() too (since FIX.795 steps 1 and 2, no reason given): their ground rolled. Now in.
+  Estimate on the landed world with the change (floor_field at each arrow, <storage>/caves/wide6/probe_estimate.py): of the 75 buried ends
+  with a shell spot, 64 clear; 11 stand past the hollow in the rock (field > 0: 3160, 99388, 8595, 104828, 108048, 116782, 117166,
+  117169, 119374 up; 111037, 118674 down hidden). 18 more have no shell spot (ways down another rule placed).
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (Europe)
 Commit: wide7/caves-arrow (landed in wide11bake); slice 2 on wide12/caves-wayfloor.
 Implemented: the rim cut round a way down's arrow; a way's ground at its own room's floor (mesh.way_floors()).
 Validation: tests/test_cave_shell_ways.py (the new rule fails without the change); probe of 60833 as above.
-Next action: after the bake, the census's arrow_buried (how many of the other 92 were the blend) and a view of 60833.
+Next action: after the bake, the census (arrow_buried about 28); then the 11 arrows past the hollow (the hollow to reach a way's arrow) and the 18 with no shell spot.
 Blockers / unverified: none.
+
+### Slice 4 (2026-12-05, Blue Mountains, after wide14bake)
+
+The census over the landed world (c55264ec7, `tools/vertical_ways_census.py --json`): arrow_buried 44 rooms, 45 ends (19821 has two),
+not the estimated 28; ceiling lowered 92 -> 44 (tests/way_plate_ratchet.json). Sorted by the end record's `placed_by` and by depth
+(clearance: about -2.2 is an arrow under the 2.5 rock cap, outside the hollow; -0.2 to -0.6 is an arrow under the rolled floor):
+
+- **A. In the rock past the hollow, the hand-off's 11** (all still there): up 3160, 99388, 8595, 104828, 108048, 116782, 117166,
+  117169, 119374 (`default`); down 111037, 118674 (`shell`). Slice 5: the hollow reaches a way's arrow.
+- **B. Ways down placed by `linked`, 14 ends**: 786, 11612, 19821, 38112, 38116, 41092, 106309, 106513, 111727, 112181, 112193,
+  112332, 116245, 119129. Deep (under the cap): 786, 19821, 106309, 106513, 111727, 112181, 112193. Shallow (under the floor's roll):
+  11612, 38112, 38116, 41092, 112332, 116245, 119129. The hand-off's "ends with no shell spot": slice 6, into way_boxes() by one rule.
+- **C. Placed by `default` outside group A, 12 ends**: up 101156, 111042, 111541, 123132, 7314, 12033, 122978, 19023; down 3159,
+  115989 (deep); down 116557, 116468 (shallow). The same hollow-reach rule as A should take the deep ones; check after slice 5.
+- **D. Placed by `shell` and still buried, 7 ends**: up 111525, 118958, 101824, 60210; down 115995, 10333, 60828; plus 19821 up
+  (`well`). All deep. Slice 3 seats ways up on the shell; these sit outside it. Read one (60210 or 60828) before slice 5:
+  either the shell spot lies under the cap, or the hollow is cut short of it.
+
+Next action: slice 5 (A, C and D: the hollow reaches every way's arrow, one rule beside arrow_boxes()), then slice 6 (B).
