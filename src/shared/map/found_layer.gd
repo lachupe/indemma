@@ -11,7 +11,7 @@ extends RefCounted
 # apart as MapOverlay.found and never merges it into `data`. Its own sections:
 #
 #   found     the header: the tool's version, the rules' hash, the layers' hashes, the steps run, when, and a census; `format`
-#             is FORMAT. No map hash (ADR 0254, the user: "We should never reference the map hash"): the stored answers apply to
+#             is FORMAT. No map hash (ADR 0255, the user: "We should never reference the map hash"): the stored answers apply to
 #             any map their keys bind in; a key that binds to no room is reported (MapCatalogue.unresolved_keys)
 #   retired   the ids once used and gone: never given again
 #   spaces    by stored id, each space's members, front room and what the rules said of it (OverlaySchema.FOUND_SPACE_FIELDS)
@@ -60,7 +60,7 @@ static func empty(header: Dictionary = {}) -> Dictionary:
 		"facts": {}, "held": {}, "bake": {}}
 
 ## The header a run writes: what the caller gives (`tool`, `rules`, `layers`, `steps`, `census`) and when. Nothing of the
-## map's file: the answers are keyed by stable room keys and hold for any map those keys bind in (no map hash, ADR 0254).
+## map's file: the answers are keyed by stable room keys and hold for any map those keys bind in (no map hash, ADR 0255).
 static func header(given: Dictionary = {}) -> Dictionary:
 	var top: Dictionary = given.duplicate(true)
 	top.erase("map")
@@ -198,7 +198,7 @@ static func spread(value: Variant, depth: int, indent: int) -> String:
 ##   "missing"        no found layer: the load computes as today
 ##   "rules changed"  made by other rules than `rules_hash` (when given): the stored answers are used, with a warning
 ##   "fresh"          made by these rules
-## Never "another map": the answers are keyed by stable room keys and apply to whatever map they bind in (ADR 0254, the user:
+## Never "another map": the answers are keyed by stable room keys and apply to whatever map they bind in (ADR 0255, the user:
 ## "We should never reference the map hash"); a key that binds to no room is reported by the binding (MapCatalogue.unresolved_keys).
 ## Which answers an edit changes is the found refresh's question (run the rules, diff the results), never the load's.
 static func check(found: Dictionary, rules_hash: String = "") -> Dictionary:
@@ -594,7 +594,7 @@ static func land_file(answers: Dictionary, inputs: String, land: String) -> Dict
 	return {"format": LAND_FORMAT, "land": land, "placements": inputs, "spaces": answers}
 
 ## The answers file of the bake folder `dir` (BakeFolder.folder() when ""), its space ids bound to the map as found.json's are
-## ({} where the file is absent, unreadable or of another format). No map hash (ADR 0254): the bake folder is its own bake's.
+## ({} where the file is absent, unreadable or of another format). No map hash (ADR 0255): the bake folder is its own bake's.
 static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
 	var path: String = (dir if not dir.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
 	if catalogue == null or not FileAccess.file_exists(path):

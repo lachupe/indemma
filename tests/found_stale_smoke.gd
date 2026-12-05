@@ -7,7 +7,7 @@ extends "res://tests/test_support.gd"
 #
 # - fresh, the stored spaces are read ("stored") and the layout is the rules' own: the same fingerprint as a load that
 #   computes (Options.use_found off);
-# - the map edited (another file, its hash another: ADR 0254, "We should never reference the map hash"): the stored spaces
+# - the map edited (another file, its hash another: ADR 0255, "We should never reference the map hash"): the stored spaces
 #   still, quietly ("stored"), the same fingerprint; the header names no map;
 # - a header made by other rules: the stored spaces still, said aloud ("rules changed");
 # - no found layer: the rules' path, quietly;
@@ -58,7 +58,7 @@ func run() -> void:
 	check(state(stored) == "stored" and not warned(stored) and stored.rules.source == "found", "fresh, the stored spaces are read: %s" % [stored.rules.found_state])
 	check(LayoutPipeline.fingerprint(stored) == want, "and lay out as the rules' own")
 
-	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0254): the stored spaces apply.
+	# The map edited: another file (its hash another), the same rooms. No map hash anywhere (ADR 0255): the stored spaces apply.
 	check(not (written["found"] as Dictionary).has("map"), "the header names no map: %s" % [written["found"]])
 	var edited_map: String = dir + "/map-edited.xml"
 	var edited_file := FileAccess.open(edited_map, FileAccess.WRITE)
@@ -126,7 +126,7 @@ func run() -> void:
 	# A hand space entry that binds no room is named by unbound_entries() (FIX.660), which tools/place_by_hand.py check
 	# fails on: the one asking for a space found.json lacks, and an own space whose rooms the map lacks; an own space with
 	# a room of the map is not. `members` outside a rejection does not load (Farthing Lane's instance listed its rooms so).
-	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "fp:000000000000"]}
+	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "mm:999996"]}
 	asked["spaces"]["space:turned-down"] = {"state": "rejected", "members": ["mume:999997"]}
 	var some_room: String = str(unheld.catalogue.rooms.keys()[0])
 	asked["spaces"]["space:own-rooms"] = {"name": "Own", "rooms": [OverlayKeys.stable_key(unheld.catalogue, some_room)]}

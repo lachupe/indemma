@@ -20,13 +20,16 @@ readings_materials.json) are stamped with the map file's sha256 and dropped on a
 ## Decision
 - A file names a room by `mume:<server id>`; a room MUME gave no id by `mm:<MMapper id>`. One maker: MapCatalogue.stable_key()
   (unserved_key() for the id-less rooms), mirrored by bake/keys.py overlay_keys().
-- Never by the map file's hash, never by the room's content. `fp:` is read only, by a fallback matcher, for an old file.
+- Never by the map file's hash, never by the room's content. `fp:` and `local:<hash>` are read nowhere (the user: "no old ways should stay"); only
+  tools/fix915_rekey.py, the one-off rewrite, knows them.
 - `mm:` keys hold within the map's lineage (data/world/map_lineage.json: anchors {map id: server id}). A map of another lineage,
   MMapper's `map compact-ids` (which renumbers every room) and File > Merge (merged-in rooms take new ids) break them: such a key is
   reported unplaced (MapCatalogue.unresolved_keys, a warning in the load; a failure in the overlay check,
   tests/hand_edits_hold_smoke.gd keys_resolve(), tests/test_hand_room_keys.py), never silent.
-- No new code or data refers to the map file's hash (tests/test_room_key_stable.py, a ratchet that only shrinks). Stored answers
-  are to be tied per entry to the input facts they were made from (coordinates, the room's facts, terrain): the next slice.
+- No new code or data refers to the map file's hash (tests/test_room_key_stable.py, a ratchet that only shrinks). found.json and
+  found_land.json name no map: their answers apply to whatever map their keys bind in, and which answers an edit changes is the
+  found refresh's question, never the load's. Stored answers carry no input stamps (the user, 2026-12-05: "results do not have to
+  know which inputs exactly caused them"): change is detected at the input and at the result.
 
 ## Why
 The user: the project is tied to its inputs and the one game and its server ids; "We should never reference the map hash".

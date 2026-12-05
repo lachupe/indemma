@@ -5,7 +5,7 @@ extends "res://tests/test_support.gd"
 # a landing that changes a space rule, a rule's threshold or a statement the rules read in a shipped layer
 # without running the found tool again fails here. With --map (the map found.json was made from):
 #
-# - the header names the code's rules hash (FoundLayer.check() says "fresh"; no map hash, ADR 0254);
+# - the header names the code's rules hash (FoundLayer.check() says "fresh"; no map hash, ADR 0255);
 # - its statements' hash (`layers.rule_inputs`) is the shipped layers' (SpaceRulesLoad.fingerprint()), and so is the hash of
 #   the positions, sizes and spaces the rule's moves read (`layers.layout_inputs`, RoomPositions.inputs_fingerprint());
 #   it was made with step 5;

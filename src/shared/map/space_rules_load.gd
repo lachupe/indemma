@@ -190,7 +190,7 @@ const LIVE_AREA_LIMIT: int = 2000
 
 ## The spaces the rules found on `catalogue` for `overlay`, from found.json (MapOverlay.found) where it holds for
 ## them and else as derive() works them out; `found_state` says which and why:
-##   "stored"       found.json's spaces, read (from_found()), on any map their keys bind in (no map hash, ADR 0254),
+##   "stored"       found.json's spaces, read (from_found()), on any map their keys bind in (no map hash, ADR 0255),
 ##                  and the overlay states what it was made with
 ##   "rules changed" the same, but made by other rules than the code's: a warning (found_fresh_smoke fails such a
 ##                  landing, so it happens only on a branch)

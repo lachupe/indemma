@@ -2,7 +2,7 @@ class_name OverlayKeys
 extends RefCounted
 
 # How an overlay names rooms and spaces: in a file by keys that outlast an export of the map (`mume:<server
-# id>`, else `mm:<MMapper id>`, MapCatalogue.unserved_key(); an old `fp:` still read), in memory by the map file's ids, and
+# id>`, else `mm:<MMapper id>`, MapCatalogue.unserved_key(); ADR 0255), in memory by the map file's ids, and
 # the translation between the two when a file is read (bind_*()) and when one is written (portable_*()).
 # Also the checks of what a file's keys still mean in this map (revalidate()) and the re-pointing of the
 # frames a hand's lines name (repoint_frame()). These were MapOverlay's own functions; they moved here as
@@ -16,12 +16,10 @@ extends RefCounted
 const SERVER_PREFIX: String = RoomKey.SERVER_PREFIX
 
 ## Turns the room keys of a file just read into the map file's ids, which is what everything
-## downstream looks rooms up by: `mume:<server id>`, `mm:<map id>` and an older `fp:<fingerprint>`
-## (MapCatalogue.room_of_key(), which says a key that names no room). A key this map cannot resolve stays as it is. The same room named
-## twice in one file is merged field by field: the entry under the game's id is the more deliberate one
-## and wins over one under the map id, and that wins over one under the fingerprint, since a line under
-## the map id in a file already keyed by fingerprints is a later word, from a tool that still writes map
-## ids. The frames of its position and size are bound as a space's id is (SpaceIds.bound_space_id()).
+## downstream looks rooms up by: `mume:<server id>` and `mm:<map id>` (MapCatalogue.room_of_key(), which says a key that names no
+## room; the old `fp:` and `local:` forms name none, ADR 0255). A key this map cannot resolve stays as it is. The same room named
+## twice in one file is merged field by field: the entry under the game's id is the more deliberate one and wins over one under
+## the map id. The frames of its position and size are bound as a space's id is (SpaceIds.bound_space_id()).
 static func bind_rooms(candidate: Dictionary, catalogue: MapCatalogue) -> void:
 	var rooms: Dictionary = candidate.get("rooms", {})
 	var bound: Dictionary = {}
@@ -169,8 +167,8 @@ static func bind_found(candidate: Dictionary, catalogue: MapCatalogue) -> void:
 		elif value is Array:
 			facts[fact] = (value as Array).map(func(key: Variant) -> Variant: return room.call(key) if key is String else key)
 
-## The map id a room key of found.json names in `catalogue`: a `mume:` key's by the game's id, a `fp:` or `local:`
-## key's as SpaceIds.bound_key() finds it; a key the map lacks comes back as it is.
+## The map id a room key of found.json names in `catalogue`: a `mume:` key's by the game's id, an `mm:` key's as
+## SpaceIds.bound_key() finds it; a key the map lacks comes back as it is.
 static func found_room(key: String, catalogue: MapCatalogue) -> String:
 	if catalogue == null:
 		return key
