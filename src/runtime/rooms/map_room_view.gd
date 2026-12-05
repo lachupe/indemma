@@ -1132,7 +1132,8 @@ func build_cave_boundary(surface: Node3D, side: int, plane: Vector3, opening: bo
 			if source.is_empty():
 				continue
 			var gate_kit: String = str(source["kit"])
-			var arch: MeshInstance3D = cave_piece(surface, str(source["piece"]), at, yaw, stretch, str(source["family"]), 1.0, gate_kit, key)
+			var arch: MeshInstance3D = cave_piece(surface, str(source["piece"]), at, yaw, stretch, str(source["family"]), 1.0, gate_kit,
+					CaveKit.doorway_mesh(source))      # the record's file, a ruin's variant as KitFace.doorway() chose it (FIX.922 F4)
 			if arch != null:
 				arch.name = "DoorArch" if door else "Mouth"
 				# The side's kit where the piece is a kit's at all (kit_of() names any kit that shares the file), none
@@ -1297,8 +1298,8 @@ func soften_seams(surface: Node3D, side: int, plane: Vector3, key: String, towar
 ## family's own pieces and dressed after (RoomMaterials.dress_walls(): each face in the kit of the room it looks into);
 ## what belongs to both rooms, the doorway, is built in the side's kit here, for the leaf hung in it.
 func cave_piece(surface: Node3D, piece: String, where: Vector3, yaw: float, stretch: float = 1.0,
-		family: String = "", depth: float = CaveKit.FACE_DEPTH, kit: String = "", variant_at: String = "") -> MeshInstance3D:
-	var mesh: Mesh = CaveKit.mesh(piece, family if not family.is_empty() else masonry, kit, variant_at)
+		family: String = "", depth: float = CaveKit.FACE_DEPTH, kit: String = "", given: Mesh = null) -> MeshInstance3D:
+	var mesh: Mesh = given if given != null else CaveKit.mesh(piece, family if not family.is_empty() else masonry, kit)
 	if mesh == null:
 		return null
 	var material: ShaderMaterial = kit_material(mesh)

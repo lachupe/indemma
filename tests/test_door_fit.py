@@ -51,6 +51,51 @@ class Rule(unittest.TestCase):
         self.assertEqual(list(door_fit.misfits(rows, {k: edge for k in rows})), ["k"])
 
 
+class ModelSeat(unittest.TestCase):
+    """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
+    leaf's drawer: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf"). set_walls()
+    writes no drawer; WayObject keeps the leaf until the model's own leaf per face is a measured fact (the follow-up ticket). A row the edge step
+    gave a model (an entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
+
+    def test_a_way_whose_seat_a_model_holds_keeps_way_objects_leaf(self):
+        from bake import way_records
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
+               "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6},
+                                                                                "b": {"wall": "none", "depth": 0.0}}, "hinge": "a"}})
+        self.assertEqual(row["drawer"], "way_object")
+        self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
+
+    def test_a_row_a_model_draws_is_reported_model_drawn(self):
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "model:space:hut", "kind": "door", "leaf": {"kind": "plank", "hinge": "a"}, "faces": {"a": {}, "b": {}}}
+        self.assertEqual(door_fit.misfits({key: row}, {}), {})
+        self.assertEqual(door_fit.report({key: row}, {}), {key: door_fit.MODEL_DRAWN})
+
+
+class NoLeafInNothing(unittest.TestCase):
+    """Slice 5, B (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course")."""
+
+    class P:
+        def __init__(self, h):
+            self.h = h
+
+    def test_a_course_rings_gate_cuts_the_gap_as_tall_as_its_course(self):
+        from bake import city_ring
+        self.assertEqual(city_ring.course_cut([self.P(1.1), self.P(1.6)], 2.6), {"width": 2.6, "height": 1.6, "shape": "open"})
+        self.assertIsNone(city_ring.course_cut([], 2.6), "nothing stood: no seat, no opening (the way stays unowned, never a leaf in nothing)")
+
+    def test_a_doors_way_is_never_the_interfaces(self):
+        from unittest import mock
+        from bake import side_city
+        edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
+        with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
+                mock.patch.object(side_city, "city_keys", return_value=set()):
+            self.assertEqual(side_city.interface_keys({"rooms": {}}, edges), {"3:east|4:west"})
+
+
 class Cut(unittest.TestCase):
     """Slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written into the row once
     (way_records.set_walls()); the window and the leaf follow it. No entrance row: no cut, the folk's door stays."""
@@ -79,6 +124,17 @@ class Cut(unittest.TestCase):
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
+    def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
+        """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
+        flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
+        from bake import city_ring, side_pieces as sp
+        cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
+        self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
+        self.assertEqual(city_ring.gate_cut({"ruined": True}, city_ring.STONE, 3.4, 1.0)["height"], city_ring.MODULE["ruin"][2])
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {"1:east|": cut}), dict(cut, depth=0.6))
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {self.ROW["key"]: cut}), dict(cut, depth=0.6))
+        self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6, {}))
+
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
         from bake import way_records
@@ -106,7 +162,8 @@ class Ratchet(unittest.TestCase):
         with open(os.path.join(ROOT, "tests", "door_fit_ratchet.json")) as handle:
             most = json.load(handle)["most"]["misfits"]
         found = door_fit.misfits(rows, by_key)
-        self.assertLessEqual(len(found), most, sorted(found.items())[:10])
+        drawn = [k for k, why in door_fit.report(rows, by_key).items() if why == door_fit.MODEL_DRAWN]
+        self.assertLessEqual(len(found), most, "%s; model-drawn (no leaf of WayObject's): %d" % (sorted(found.items())[:10], len(drawn)))
 
 
 

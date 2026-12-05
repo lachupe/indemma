@@ -625,7 +625,7 @@ func build_door(across: float, deep: float, look: Dictionary) -> void:
 			for yaw: float in [0.0, PI]:
 				add_piece(mesh, Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(Vector3(stretch, 1.0, CaveKit.FACE_DEPTH)), at),
 					material, "Wall")
-	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), CaveKit.opening(CaveKit.mesh("gate", "worked")),
+	add_door(Vector3(0.0, 0.0, z), (look.get("tint", Palette.COUNTRY) as Color), WayOpening.of(CaveKit.path_of("gate", "worked").trim_prefix("res://assets/").trim_suffix(".glb")),
 		across / Grid.SIZE)
 
 ## The head of a stair going down to the space: the kit's flight, turned to lead away from the
@@ -1478,7 +1478,8 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
 
 ## The castle kit's wooden door, standing with its face across Z at `at`. In an arch whose opening `opening` is
-## (CaveKit.opening(), the arch stretched `wide` times along X), it fills it, jamb to jamb and up to the crown (FIX.261);
+## (WayOpening.of() of the arch's file, FIX.922 F5: no measure of its own; the arch stretched `wide` times along X), it fills it, jamb to jamb
+## and up to the crown (FIX.261);
 ## else it stands DOOR_HEIGHT tall.
 func add_door(at: Vector3, tint: Color, opening: Dictionary = {}, wide: float = 1.0) -> void:
 	var mesh: Mesh = NatureKit.mesh("tower_door")
@@ -1489,7 +1490,7 @@ func add_door(at: Vector3, tint: Color, opening: Dictionary = {}, wide: float = 
 	var bounds: AABB = mesh.get_aabb()
 	if not opening.is_empty() and bounds.size.z > 0.0 and bounds.size.y > 0.0:
 		# Turned a quarter, the model's depth (Z) runs across the arch.
-		scale = Vector3(stretch, float(opening["top"]) / bounds.size.y, 2.0 * float(opening["half"]) * wide / bounds.size.z)
+		scale = Vector3(stretch, float(opening["height"]) / bounds.size.y, float(opening["width"]) * wide / bounds.size.z)
 	add_piece(mesh, Transform3D(Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(scale), at),
 		Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint * Color(0.72, 0.6, 0.48), 0.35), "Door")
 
