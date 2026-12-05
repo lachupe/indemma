@@ -343,5 +343,21 @@ class WaitsOnlyShrink(unittest.TestCase):
             self.assertIn("| `%s` |" % request, text, request)
 
 
+class WalledOnlyShrink(unittest.TestCase):
+    """FIX.934 (the Coordinator, 2026-12-05): tools/model_door_check.gd excuses a model-drawn way only by its walling, FIX.935's (the list
+    tests/model_door_waits.json). It may only shrink: no row may be added, and each row says why it fails."""
+
+    ALLOWED = ("15689:south|15690:north", "2224:south|2227:north")
+
+    def test_no_row_is_added_and_each_says_why(self):
+        with open(os.path.join(ROOT, "tests", "model_door_waits.json"), encoding="utf-8") as handle:
+            doc = json.load(handle)
+        self.assertEqual(set(doc) - {"_comment"}, {"FIX.935"}, "only FIX.935's walling excuses a model door")
+        for key, why in doc["FIX.935"].items():
+            self.assertIn(key, self.ALLOWED, "the list may only shrink (%s is new)" % key)
+            self.assertIn("FIX.935", why, key)
+            self.assertTrue(why.startswith("walled"), key)
+
+
 if __name__ == "__main__":
     unittest.main()

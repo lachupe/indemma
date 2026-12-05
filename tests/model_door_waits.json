@@ -1,0 +1,7 @@
+{
+ "_comment": "tools/model_door_check.gd WAITS: model-drawn ways that fail only because something stands across the way (FIX.935). May only shrink (tests/test_door_fit.py WalledOnlyShrink); each row says why.",
+ "FIX.935": {
+  "15689:south|15690:north": "walled: the space hidden-camp is drawn across face a (15689) (FIX.935)",
+  "2224:south|2227:north": "walled: room 2223's mesh stands across face a (2224) (FIX.935)"
+ }
+}
