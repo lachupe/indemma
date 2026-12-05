@@ -1,11 +1,13 @@
 extends SceneTree
 
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
+
 # Pictures of the logo screen (ADR 0209, FEAT.441) for a look: the launcher's window as a player sees it once a release
 # is installed (READY: Play, "Update automatically", the reset in the corner; nothing fetched, no network), and the
 # logo screen alone at 1920x1080 (what the boot splash, tools/make_boot_splash.py, draws). Needs a display: off screen,
 #
-#   xvfb-run -s "-screen 0 1920x1080x24" ./run.sh --rendering-method gl_compatibility --script \
-#       tools/logo_screen_picture.gd -- --out=<storage>/logo-screen
+#   tools/headless_gpu_run.sh --out=<storage>/logo-screen --method=gl_compatibility --gpu=auto -- \
+#       --script res://tools/logo_screen_picture.gd -- --out=<storage>/logo-screen
 
 const LAUNCHER_WINDOW: String = "res://src/runtime/launcher/launcher.tscn"
 
@@ -15,10 +17,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	var out: String = ""
-	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--out="):
-			out = arg.trim_prefix("--out=")
+	if not HeadlessWorld.require_drawing("logo_screen_picture"):
+		quit(2)
+		return
+	var out: String = HeadlessWorld.argument("out")
 	if out.is_empty():
 		printerr("logo_screen_picture: --out=FOLDER")
 		quit(2)
