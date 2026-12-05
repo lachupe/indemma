@@ -600,8 +600,8 @@ def write_doc(a):
     if os.path.isfile(log):
         with open(log, encoding='utf-8', errors='replace') as f:
             probe = ' '.join(line.strip() for line in f if line.startswith('proofreading_rules_probe:'))
-    with open(a.map, 'rb') as f:
-        sha = hashlib.sha1(f.read()).hexdigest()
+    from bake import map_seed
+    sha = map_seed.file_digest(a.map, "sha1")
     by_verdict = collections.defaultdict(list)
     for c in classes:
         by_verdict[c['verdict']].append(c)

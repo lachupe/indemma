@@ -210,20 +210,13 @@ def write_deflated(path, data):
 
 
 def sha256_of(path):
-    """The map's sha256 as found.json's header names it (MapCatalogue.source_hash)."""
-    digest = hashlib.sha256()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    from bake import map_seed
+    return map_seed.file_digest(path, "sha256")
 
 
 def sha1_of(path):
-    digest = hashlib.sha1()
-    with open(path, "rb") as handle:
-        for chunk in iter(lambda: handle.read(1 << 20), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    from bake import map_seed
+    return map_seed.file_digest(path, "sha1")
 
 
 def flow_order(flows):

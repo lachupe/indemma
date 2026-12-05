@@ -49,6 +49,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake import map_seed  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
 ROOT = store_paths.ROOT
@@ -456,7 +457,7 @@ def main(argv=None):
         print("group %-3s %6d rooms, %6d unread" % (g, len(rs), sum(1 for r in rs if not r["read"])))
     if a.out:
         layer = {"schema": 1, "made": datetime.date.today().isoformat(), "generated_by": "tools/reading_targets.py",
-                 "map": os.path.basename(a.map), "reasons": counts,
+                 "map": map_seed.file_name(a.map), "reasons": counts,
                  "rooms": {ctx["keys"][i]: rooms[i] for i in sorted(rooms)}}
         with open(a.out, "w") as fh:
             fh.write('{"schema": 1, "made": %s, "generated_by": "tools/reading_targets.py", "map": %s,\n"reasons": %s,\n"rooms": {\n'

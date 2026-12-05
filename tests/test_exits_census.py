@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 
 import exits_census as census  # noqa: E402
+import map_import  # noqa: E402
 
 OPP = census.OPP
 
@@ -55,9 +56,12 @@ class MapFixture:
             f.write(self.xml())
             path = f.name
         try:
-            rooms = census.load_map(path)
+            seed = map_import.fresh_seed(path)
+            rooms = census.load_map(seed)
         finally:
             os.unlink(path)
+            import shutil
+            shutil.rmtree(seed, ignore_errors=True)
         rows = census.build_rows(rooms, self.today, {}, steps or {}, {frozenset(p) for p in ledges}, reads or {})
         return {(r["from"], r["dir"]): r for r in rows}
 

@@ -354,7 +354,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         say("planes and faces: rock barrier masses on %d sides (%s)" % (mass_counts["terrain mass sides"], ", ".join(
             "%s %d" % (k[len("terrain mass "):], v) for k, v in sorted(mass_counts.items()) if k.startswith("terrain mass ") and k != "terrain mass sides")))
     feat.lap("terrain_facts")
-    descs = pf.load_descs(pc.out, pc.mapxml)
+    descs = pf.load_descs(pc.mapxml)
     feat.lap("load_descs")
     say("planes and faces:" + feat.line("land features and inputs (catalogue to load_descs)"))
     lap("inputs, features fitted")

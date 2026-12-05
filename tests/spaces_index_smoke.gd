@@ -88,7 +88,7 @@ func run() -> void:
 ## The loader thread's work, as MapExplorer.begin_load() does it (and tools/perf_probe.gd after it).
 func lay_out(path: String) -> Dictionary:
 	var map_data := MapCatalogue.new()
-	if not map_data.load_xml(path):
+	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	var visuals := MapOverlay.new()
 	visuals.seeding = RoomSeeding.seeded_items

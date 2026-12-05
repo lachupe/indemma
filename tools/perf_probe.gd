@@ -170,7 +170,7 @@ func lay_out(path: String, visual_path: String) -> Dictionary:
 	var total: int = Time.get_ticks_usec()
 	var started: int = Time.get_ticks_usec()
 	var map_data := MapCatalogue.new()
-	if not map_data.load_xml(path):
+	if not map_data.load_map(path):
 		return {"error": map_data.error}
 	perf("parse_ms", ms_since(started))
 	perf("rooms_total", map_data.rooms.size())

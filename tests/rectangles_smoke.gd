@@ -1,6 +1,8 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 # The rectangle index of step R1 (docs/current/map-layout.md, "Rooms as rectangles"): over today's cells and
 # whole-cell sizes every question the index answers gives what the cell lookups it replaced gave.
 #
@@ -434,12 +436,10 @@ func made_up_spaces() -> void:
 	var xml_path: String = "user://rectangles-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://rectangles-test-%d.json" % OS.get_process_id()
 	scratch.append_array([xml_path, overlay_path])
-	var file := FileAccess.open(xml_path, FileAccess.WRITE)
-	file.store_string(LocalSpaces.made_up_map())
-	file.close()
+	SeedMaps.write(xml_path, LocalSpaces.made_up_map())
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(LocalSpaces.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
-	check(map.load_xml(xml_path), map.error)
+	check(map.load_map(xml_path), map.error)
 	# With no spaces: the catalogue's own cells.
 	all_agree(map.layout, map.rooms.keys(), "made-up, no spaces")
 	var overlay := MapOverlay.new()

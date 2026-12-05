@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 const ExitLines = preload("res://src/runtime/world/exit_lines.gd")
 
 # The minimap's lines and the mapper's marks (FEAT.495 slice 3), on a small made-up map. Rules any map keeps: a two-way
@@ -113,21 +115,14 @@ func run() -> void:
 		print("PASS: minimap lines: long jumps, one-way arrowheads, stubs, Discovery; the mapper's marks read and written")
 	end_test(1 if failed else 0)
 
-## MMapper's marker read: pos2 and the angle, and a marker without pos2 has none.
 func marker_reading() -> void:
-	var xml: String = "\n".join(PackedStringArray(["<?xml version=\"1.0\" encoding=\"UTF-8\"?>",
-		"<map type=\"mmapper2xml\" version=\"1.0.0\">",
-		"    <room id=\"1\" name=\"One\">", "        <terrain>FIELD</terrain>", "        <coord x=\"0\" y=\"0\" z=\"0\"/>", "    </room>",
-		"    <marker type=\"ARROW\" class=\"GENERIC\">", "        <pos1 x=\"50\" y=\"150\" z=\"0\"/>", "        <pos2 x=\"350\" y=\"150\" z=\"0\"/>", "    </marker>",
-		"    <marker type=\"TEXT\" class=\"RIVER\" angle=\"90\">", "        <pos1 x=\"120\" y=\"-80\" z=\"0\"/>", "        <text>Greyflood</text>", "    </marker>",
-		"</map>"])) + "\n"
-	var path: String = test_path("minimap_marks.xml")
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	file.store_string(xml)
-	file.close()
+	var path: String = test_path("minimap_marks")
+	SeedMaps.write(path, SeedMaps.room("1", "", "One", Vector3i.ZERO, "FIELD"),
+		"marker\n  type ARROW\n  class GENERIC\n  pos1 50 150 0\n  pos2 350 150 0\n\n"
+		+ "marker\n  type TEXT\n  class RIVER\n  angle 90\n  pos1 120 -80 0\n  text Greyflood\n")
 	var map := MapCatalogue.new()
-	check(map.load_xml(path, Callable(), false), map.error)
-	DirAccess.remove_absolute(path)
+	check(map.load_map(path, Callable(), false), map.error)
+	SeedMaps.remove(path)
 	check(map.markers.size() == 2, "both marks read: %s" % [map.markers])
 	if map.markers.size() != 2:
 		return

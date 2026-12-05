@@ -11,6 +11,8 @@ from contextlib import redirect_stdout
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from bake import room_reading as rr  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools'))
+import map_import  # noqa: E402
 
 
 DEATHTRAP = '<loadflag>DEATHTRAP</loadflag>'
@@ -47,6 +49,7 @@ def made_up_map(path):
     ]
     with open(path, 'w', encoding='utf-8') as f:
         f.write('<map>%s</map>' % ''.join(rooms))
+    return map_import.fresh_seed(path)
 
 
 def feature_rows(*rows):
@@ -100,7 +103,7 @@ class RoomReading(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.map = os.path.join(cls.tmp.name, 'map.xml')
-        made_up_map(cls.map)
+        cls.map = made_up_map(cls.map)
         cls.mm = rr.load(cls.map)
         cls.keys, cls.index = rr.by_key(cls.mm)
 

@@ -300,7 +300,7 @@ func load_real_map() -> MapCatalogue:
 	if path.is_empty():
 		return null
 	var map := MapCatalogue.new()
-	if not map.load_xml(path):
+	if not map.load_map(path):
 		check(false, "The map reads: " + map.error)
 		end_test(1)
 		return null

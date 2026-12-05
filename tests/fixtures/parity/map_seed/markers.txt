@@ -1,0 +1,12 @@
+marker
+  type TEXT
+  class RIVER
+  angle 90
+  pos1 6852 -5024 0
+  text Lhun
+
+marker
+  type ARROW
+  class GENERIC
+  pos1 50 150 -1
+  pos2 350 150 -1

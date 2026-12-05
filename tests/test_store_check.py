@@ -196,10 +196,11 @@ class StoreRepo(unittest.TestCase):
             self.assertFalse(store_check.report(b.root)['ok'])
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
-        # The map is not copied out (S1): map.conf and store_paths.map_path() read the store's current one.
         self.assertFalse(os.path.exists(os.path.join(b.beside, 'adra.xml')))
         with b.here():
-            self.assertEqual(open(store_paths.map_path(), 'rb').read(), self.map)
+            with open(os.path.join(b.repo, 'maps', 'current.txt')) as handle:
+                current = handle.read().strip()
+            self.assertEqual(open(os.path.join(b.repo, 'maps', current), 'rb').read(), self.map)
             self.assertEqual(store_paths.pandora(), os.path.join(b.repo, 'maps', store_paths.PANDORA_FILE))
         self.assertEqual(b.read('indemma/data/world/height_fine.bin'), self.grid)
         self.assertEqual(b.read('arda-in/me-gis/Coast.shp'), b'coast')
