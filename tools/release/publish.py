@@ -46,7 +46,7 @@ SIGNATURE = MANIFEST + sign.SUFFIX
 BUCKET = "indemma-releases"  # made 2026-12-02 with the user's go
 PREFIX = "delta"
 WRANGLER = ("npx", "--yes", "wrangler")
-UPLOAD_LIMIT = 300 << 20  # wrangler r2 object put takes at most 300 MiB an object; chunks are 64 MiB
+UPLOAD_LIMIT = 300 << 20  # wrangler r2 object put takes at most 300 MiB an object; chunks are at most about 128 MiB
 ABSENT = "The specified key does not exist"
 
 
@@ -116,7 +116,7 @@ def check_local(folder, pem=None):
     if bad:
         raise Refused(f"publish.py: {len(bad)} chunks missing or not matching in {folder}, e.g. {', '.join(bad[:3])}")
     if big:
-        raise Refused(f"publish.py: chunks over the 300 MiB wrangler uploads (compress.py makes 64 MiB ones): "
+        raise Refused(f"publish.py: chunks over the 300 MiB wrangler uploads (compress.py makes ones of at most about 128 MiB): "
                       f"{', '.join(big[:3])}")
     return manifest
 
