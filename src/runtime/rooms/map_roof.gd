@@ -553,7 +553,7 @@ func named_house_model(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 ## The meshes of the model file at `path`, each [mesh, its transform in the file, its material]; [] where it is missing.
 static func file_parts(path: String) -> Array[Array]:
 	var found: Array[Array] = []
-	var scene: PackedScene = ModelTextures.load_scene(path) if ResourceLoader.exists(path) else null
+	var scene: PackedScene = KitLoad.scene(path) if ResourceLoader.exists(path) else null
 	if scene == null:
 		return found
 	var root: Node = scene.instantiate()

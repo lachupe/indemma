@@ -51,6 +51,3 @@ static func imported(copy: String) -> bool:
 		return true
 	var result: String = str(record.get_value("remap", "path", ""))
 	return result.is_empty() or FileAccess.file_exists(result)
-
-static func load_scene(path: String, preview: bool = false) -> PackedScene:
-	return load(resolve(path, preview)) as PackedScene
