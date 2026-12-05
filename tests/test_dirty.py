@@ -212,6 +212,6 @@ class EdgeIndex(unittest.TestCase):
         from bake.cave_shell import rooms
         edges = [{"a": "r%d" % (n % 7), "b": "r%d" % ((n * 3) % 11) if n % 5 else None} for n in range(200)]
         for rows in ({"r1": 1}, {"r2": 1, "r9": 1}, {"zz": 1}, {}):
-            self.assertEqual(rooms._edges_of(edges, rows), [e for e in edges if e.get("a") in rows or e.get("b") in rows])
+            self.assertEqual(rooms._edges_of({"edges": edges}, rows), [e for e in edges if e.get("a") in rows or e.get("b") in rows])
         edges.append({"a": "r1", "b": "r1"})           # the same list grown: indexed again
-        self.assertEqual(rooms._edges_of(edges, {"r1": 1}), [e for e in edges if e.get("a") == "r1" or e.get("b") == "r1"])
+        self.assertEqual(rooms._edges_of({"edges": edges}, {"r1": 1}), [e for e in edges if e.get("a") == "r1" or e.get("b") == "r1"])

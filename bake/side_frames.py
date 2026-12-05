@@ -554,7 +554,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None):
+def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's own or its interface (the city draws its outer walls, gates and entrances, S3.2 and S4b B6: no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -576,11 +576,11 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     lands = None
     if land is not None:
         from bake import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir)
-    return lay_frames(base, table, city, edges, lands)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo)      # `memo`: side_keys.Memo (make_all())
+    return lay_frames(base, table, city, edges, lands, memo)
 
 
-def lay_frames(base, table, city=frozenset(), edges=None, lands=None):
+def lay_frames(base, table, city=frozenset(), edges=None, lands=None, memo=None):
     """lay() on `base`, a world (coarse_bodies.make_world()) holding the frames' rooms with the map's facts (terrain, name, text, region); `lands`
     {frame: frame_land.Land}."""
     frames = table.get("frames") or {}
@@ -602,7 +602,7 @@ def lay_frames(base, table, city=frozenset(), edges=None, lands=None):
                 jobs.append((fid, storey, deck, by_storey[storey]))
     common = {"rooms": {fid: f["rooms"] for fid, f in frames.items()}, "models": {fid: f.get("models") or () for fid, f in frames.items()},
               "edges_of": edges_of, "city": city, "own": None, "lands": lands or {}}
-    out = lay_storeys(base, common, jobs)
+    out = lay_storeys(base, common, jobs, memo)
     if out:     # a side the ring stands on, with no piece of its own, is the ring's: its row (the palisade half a cell out, city_ring.plan_ring())
         drawn = {k for f in out for k, ps in f["result"]["pieces"].items() if ps}
         out[0]["result"].setdefault("held", {}).update({k: RING_HELD for k in sorted(ringed_sides(table) - drawn)})
@@ -647,21 +647,63 @@ def world_storeys(world, storeys, edges, taken=frozenset(), own=frozenset()):
     return lay_storeys(world, common, jobs)
 
 
-def lay_storeys(base, common, jobs):
+def lay_storeys(base, common, jobs, memo=None):
     """[{"frame", "storey", "deck", "result"}] of lay_storey() for each (frame, storey, deck, rooms) of `jobs` with a result, in their order;
     `common` the frames' rows and models by frame, edges_of, city and own. The storeys are independent of one another (each composes and lays its
     own world): with BAKE_JOBS > 1 they run in a fork pool (bake/ctx.py pmap_shared: `base` and `common` set before the fork, only the jobs
-    pickled), the same results as one after another."""
+    pickled), the same results as one after another. Each storey is laid against a look list of its own (side_kits.LOOKS) and renumbered in
+    job order, its prop depths (side_kits.PROPS) and the model sizes it read registered here, pooled or not (storey_alone()). `memo`: a
+    bake.side_keys.Memo: a storey from the piece store where its view (storey_view()) is the same."""
     from bake import ctx
     if base.get("city_rooms") is None:          # storey_world()'s one lazy fact of the base, made once before any fork
         base["city_rooms"] = frozenset(side_city.city_rooms(base))
     shared = dict(common, base=base)
-    workers = ctx.machine_jobs() if len(jobs) >= 8 else 1
-    if workers > 1:
-        results = [renumber_looks(result, looks) for result, looks in ctx.pmap_shared(_pooled_storey, jobs, workers, shared)]
+
+    def compute(js):
+        workers = ctx.machine_jobs() if len(js) >= 8 else 1
+        if workers > 1:
+            return list(ctx.pmap_shared(_pooled_storey, js, workers, shared))
+        return [storey_alone(shared, job) for job in js]
+    if memo is None:
+        packed = compute(jobs)
     else:
-        results = [_storey_job(shared, job) for job in jobs]
+        from bake import side_keys
+        keyed = {job_key(job): job for job in jobs}
+        common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})       # a model's size: memo.models_changed()
+        frames = {}      # a frame's part of its storeys' views, made once a frame (a city's hundreds of rooms in each of its storeys)
+        got = memo.by_view("frame_storeys", {k: storey_view(shared, job, frames) for k, job in keyed.items()},
+                           compute_many=lambda keys: dict(zip(keys, compute([keyed[k] for k in keys]))), common=common_view)
+        packed = [got[job_key(job)] for job in jobs]
+    results = []
+    for result, looks, props, models in packed:
+        sk.PROPS.update(props)
+        sk._BOXES.update(models.get("boxes") or {})
+        side_small._BOUNDS.update(models.get("sizes") or {})
+        results.append(renumber_looks(result, looks))
     return [{"frame": fid, "storey": storey, "deck": deck, "result": result} for (fid, storey, deck, _), result in zip(jobs, results) if result is not None]
+
+
+def job_key(job):
+    fid, storey, deck, _ = job
+    return "%s|%s|%s" % (fid, storey, deck)
+
+
+def storey_view(shared, job, frames=None):
+    """What lay_storey() reads of one job beyond the base (lay_storeys()' common view): its frame's rows, the edges of the frame's rooms, the
+    frame's models and land and the land pass's city keys naming one of the frame's rooms (the frame's part, made once a frame in `frames`),
+    and the job's rooms, storey and deck."""
+    from bake import side_keys
+    fid, storey, deck, rids = job
+    if frames is None or fid not in frames:
+        rows = shared["rooms"][fid]
+        named = lambda k: any(half.split(":")[0] in rows for half in str(k).split("|"))
+        part = side_keys.canon({"rows": rows, "models": shared["models"][fid], "edges": {rid: shared["edges_of"].get(rid, []) for rid in sorted(rows)},
+                                "land": (shared.get("lands") or {}).get(fid), "city": sorted(k for k in shared["city"] if named(k)),
+                                "own": None if shared["own"] is None else sorted(k for k in shared["own"] if named(k))})
+        if frames is None:
+            frames = {}
+        frames[fid] = part
+    return frames[fid] + b"|" + side_keys.canon({"rids": list(rids), "storey": storey, "deck": deck})
 
 
 def _storey_job(shared, job):
@@ -670,11 +712,31 @@ def _storey_job(shared, job):
                       land=(shared.get("lands") or {}).get(fid))
 
 
-def _pooled_storey(_, shared, job):
-    """A storey laid in a pool worker against a look list of its own (side_kits.LOOKS is the process's, numbered in the order looks are first
-    used): (result, the storey's looks in that order), for renumber_looks()."""
+def storey_alone(shared, job):
+    """One storey laid against a look list of its own: (result, its looks in order of first use, the prop depths it registered, the model sizes
+    it read {"boxes", "sizes"}); the process's LOOKS and PROPS as they were before (lay_storeys() registers them in job order)."""
+    saved, props = list(sk.LOOKS), dict(sk.PROPS)
+    boxes, sizes = set(sk._BOXES), set(side_small._BOUNDS)
     sk.LOOKS[:] = []
-    return _storey_job(shared, job), list(sk.LOOKS)
+    try:
+        result = _storey_job(shared, job)
+        looks = list(sk.LOOKS)
+    finally:
+        sk.LOOKS[:] = saved
+    added = {f: d for f, d in sk.PROPS.items() if props.get(f, None) != d}
+    for f in added:
+        if f in props:
+            sk.PROPS[f] = props[f]
+        else:
+            del sk.PROPS[f]
+    models = {"boxes": {f: v for f, v in sk._BOXES.items() if f not in boxes}, "sizes": {f: v for f, v in side_small._BOUNDS.items() if f not in sizes}}
+    return result, looks, added, models
+
+
+def _pooled_storey(_, shared, job):
+    """storey_alone() in a pool worker: its prop depths and model sizes come back with it (a house row laid only in a worker had no prop depth
+    in the header before: the pool returned LOOKS alone)."""
+    return storey_alone(shared, job)
 
 
 def renumber_looks(result, looks):
@@ -683,6 +745,8 @@ def renumber_looks(result, looks):
     if result is None:
         return None
     to = [sk.look_of(row) for row in looks]
+    if to == list(range(len(to))):
+        return result       # every number stays: nothing to walk
     seen = set()
 
     def walk(value):
@@ -700,13 +764,13 @@ def renumber_looks(result, looks):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys()).
     `land` (the folder of the bake's world water, the folder frame_land.bin goes into or None): the frames' own land first (lay())."""
     city = set(result["city"]) | set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     land = (land[0], land[1], world["rooms"]) if land is not None else None
-    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land) + world_storeys(world, off_storey(heights_rows), edges, taken, result["city"])
+    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo) + world_storeys(world, off_storey(heights_rows), edges, taken, result["city"])
 
 
 def table_rooms(world, table, map_path, overlays_dir):
