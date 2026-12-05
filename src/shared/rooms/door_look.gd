@@ -683,7 +683,8 @@ static func front_of(words: String, open: bool) -> String:
 
 ## The look fields portal_of() lays on an edge's `portal`, named once: EdgeWays._carry_looks() carries exactly these from the bake
 ## onto a live record (a natural cave mouth and a stone slab had been dropped, review 2026-11-10 item 3).
-const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "mine", "mouth", "piece"]
+const PORTAL_KEYS: Array[String] = ["front", "leaf", "ramp", "natural", "slab", "entrance_model", "entrance_piece", "entrance_fallback", "mine", "mouth",
+	"piece"]
 
 ## What a way into a place shows (the edge's `portal`): {"front" (front_of(), "" none), "leaf" (portal_leaf()), "ramp" (the words go
 ## down into it: the client adds the ramp where the land's heights do not drop already), "natural", "slab", "entrance_model"
@@ -708,8 +709,15 @@ static func portal_of(facts: Dictionary) -> Dictionary:
 	if str(look["mouth"]) in MOUTH_SEATED and str(look["entrance_model"]) == "cave_door" and not bool(facts.get("hand_icon", false)):
 		look["entrance_model"] = ""
 	# The piece that draws the look (FIX.797 step 3d: picked here, once, by the place's stored seed `seed`, SpaceSchema.seed_of(); the bake's
-	# bake/entrance_fronts.py reads it and picks nothing)
-	look["entrance_piece"] = pick_piece(str(look["entrance_model"]), str(facts.get("seed", "")))
+	# bake/entrance_fronts.py reads it and picks nothing), of the pieces that fit the place's storeys (step 3, fitting()); where none fits,
+	# the lowest is taken and the portal says so (`entrance_fallback`: counted, never silent)
+	var pool: Array[String] = pieces_of(str(look["entrance_model"]))
+	var storeys: int = int(facts.get("storeys", 0))
+	var fit: Array[String] = fitting(pool, storeys)
+	look["entrance_piece"] = pool_pick(fit, str(facts.get("seed", "")))
+	look["entrance_fallback"] = ""
+	if not pool.is_empty() and not fit.is_empty() and storeys > 0 and storeys < piece_storeys(fit[0]):
+		look["entrance_fallback"] = "no piece of %s stands %d storey%s; the lowest taken" % [look["entrance_model"], storeys, "" if storeys == 1 else "s"]
 	return look
 
 ## The way-in piece (the portal's `piece`, FEAT.224 package 2; the game reads it and decides nothing from the land): what stands at the
@@ -1010,6 +1018,29 @@ static func pool_pick(pool: Array[String], key: String) -> String:
 	var sorted: Array[String] = pool.duplicate()
 	sorted.sort()
 	return sorted[absi(key.hash()) % sorted.size()]
+
+## Of `pool`, the pieces a place of `storeys` storeys may take (FIX.797 step 3: "A one-room, one-level place cannot take a piece of more
+## than one storey"; REQ-51's five-storey house on the one-storey Bee-keeper's Abode): those of no more storeys than the place (a piece's
+## `entrance.storeys` in imported_pieces.json, piece_storeys()); where none is that low, the lowest of them, so a hand-made look never draws
+## nothing (ADR 0216) and the portal names the fallback (portal_of()). `storeys` 0: the place's storeys are not known, the whole pool.
+## bake/model_pool.py fitting() is its mirror (facts.json building.pool_pick).
+static func fitting(pool: Array[String], storeys: int) -> Array[String]:
+	if storeys <= 0 or pool.is_empty():
+		return pool
+	var least: int = 1 << 30
+	for piece: String in pool:
+		least = mini(least, piece_storeys(piece))
+	var fit: Array[String] = []
+	for piece: String in pool:
+		if piece_storeys(piece) <= maxi(storeys, least):
+			fit.append(piece)
+	return fit
+
+## How many storeys piece `piece` stands (its `entrance.storeys`, 1 where its catalogue row says none: a piece with no storeys is never
+## taller than a one-storey place; tests/test_entrance_fronts.py holds every house look's pieces to carry it).
+static func piece_storeys(piece: String) -> int:
+	var entry: Dictionary = TypedRead.dict(TypedRead.dict(TypedRead.dict_of(JsonFile.fixed(PIECES_FILE)), "pieces"), piece)
+	return maxi(1, int(TypedRead.dict(entry, "entrance").get("storeys", 1)))
 
 ## The installed pieces that may draw a place of `look` (their `entrance.looks` in data/props/imported_pieces.json, a `path` that
 ## exists), by name: the one pool a way in (pick_piece(), written as the portal's `entrance_piece`) and a building in place

@@ -606,8 +606,10 @@ func target(name: String, open_now: Dictionary) -> Dictionary:
 			roof["tint"] = open_now["tint"]
 			# In an instance nothing of the world stands round the rooms to be seen through a door but
 			# the surround (InstanceSurround), which fades into the fog: the open sky's colours, at the
-			# hour and in the weather outside, not the roof's near-black backdrop.
-			if in_instance:
+			# hour and in the weather outside, not the roof's near-black backdrop. Only where a way leads out to the open sky
+			# (outside_seen, sees_outside()): a shop or an inner hall of an instance with no door out keeps the dark's own
+			# backdrop (CaveLight), as the outside lights give it nothing (apply_outside(), FIX.796).
+			if in_instance and outside_seen:
 				for key: String in ["background", "zenith", "horizon"]:
 					roof[key] = open_now[key]
 				roof["fog_color"] = open_now["horizon"]
@@ -1467,6 +1469,7 @@ func apply() -> void:
 ## changes, which is while the light moves.
 var _water_sky := Color(-1.0, -1.0, -1.0)
 var _water_sun: float = -1.0
+var _water_light: float = -1.0
 func apply_water_sky() -> void:
 	var horizon: Color = shown.get("horizon", SkyModel.DAY_HORIZON)
 	var zenith: Color = shown.get("zenith", SkyModel.DAY_ZENITH)
@@ -1479,6 +1482,14 @@ func apply_water_sky() -> void:
 	if not is_equal_approx(sun_share, _water_sun):
 		_water_sun = sun_share
 		RenderingServer.global_shader_parameter_set("water_sun", sun_share)
+	# And the light's whole share, the fill with the sun (CaveLight.light_share(), FIX.796): what the water's own bright terms
+	# (water_surface.gdshader's caps and the light coming down through it) are multiplied by, so under rock they are no lighter
+	# than the dark round them. Sent only when it changes by a hundredth.
+	var light_share: float = snappedf(CaveLight.light_share(sun_now, sun.light_color, environment.ambient_light_energy,
+		environment.ambient_light_color, SKIES[RoomSky.OPEN]), 0.01)
+	if not is_equal_approx(light_share, _water_light):
+		_water_light = light_share
+		RenderingServer.global_shader_parameter_set("water_light", light_share)
 	if sky.is_equal_approx(_water_sky):
 		return
 	_water_sky = sky

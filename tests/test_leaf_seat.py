@@ -21,6 +21,10 @@ from bake import side_stretches as st
 from bake import way_records
 from tests import way_windows  # noqa: F401  (FIX.793 S3: the fixtures state their windows)
 from tests import test_side_kits as tk
+from tests import test_side_frames as tf
+from tests import test_side_portals as tp
+from bake import side_frames as sf
+from bake import side_portals as portals
 
 KEY = "a:east|b:west"
 
@@ -172,6 +176,67 @@ class Owner(unittest.TestCase):
         self.assertEqual(got["enclosure"]["kind"], sp.KIT_COURSE["worked"])
         self.assertNotEqual(got["entrance"]["frame"], "kit_doorway")
         self.assertEqual(got["entrance"]["at"], rec["entrance"]["at"])
+
+
+class InstanceBorder(unittest.TestCase):
+    """FIX.907 slice 2: a door on an instance's border (a way between the world's land and a frame, side_portals.split(): a way of each face) whose
+    frame face is an open room with no kit facts (its letter the room's kit, kit_less): the land pass lays no room of a frame, so the frame's
+    pass lays that face's seat course (side_frames.seat_way()); before, the storey composed and laid it and kept nothing (113316 E, 9191 S)."""
+
+    PAIR = "w:west|h0r0:east"
+
+    def setUp(self):
+        sk.use({"edges": [], "kit_table": tk.KIT_TABLE})
+
+    def tearDown(self):
+        sk.use({"edges": []})
+
+    def table(self):
+        table, facts = tf.house_frame(n=1, faceless=("h0r0",))
+        facts["h0r0"] = tf.fact("FIELD")
+        table["edges"] = [e for e in table["edges"] if e["key"] != "h0r0:east|"]
+        table["edges"].append({"a": "w", "b": "h0r0", "dir_a": "west", "dir_b": "east", "kind": "opening", "key": self.PAIR, "way_kind": "door",
+                               "passage": "level", "exit_a": True, "exit_b": True, "discovery": {},
+                               "closure_a": {"kind": "hedge", "opening": True, "door": True}, "closure_b": {"kind": "hedge", "opening": True, "door": True},
+                               "door": {"family": "", "flags": [], "secret": False, "size": 1.0, "leaf": "field_gate", "face": "b"}})
+        return table, facts
+
+    def test_the_frame_face_of_a_border_door_lays_its_seat_course(self):
+        table, facts = self.table()
+        row = leaf_row(self.PAIR)
+        row["faces"]["a"].update(room="w", dir="west")
+        row["faces"]["b"].update(room="h0r0", dir="east", frame=tf.HOUSE)
+        base = cb.make_world(facts)
+        base["way_sides"] = {self.PAIR: row}
+        world = cb.make_world({"w": dict(tf.fact("FIELD"), x=0, y=0, floor=10.0)})
+        world["plates"] = {"h0r0": dict(facts["h0r0"])}
+        edges = portals.split(world, table)
+        face = portals.face_key("h0r0", "east")
+        self.assertIn(face, {e["key"] for e in edges})
+        framed = sf.lay_frames(base, table, edges=edges)
+        r = next(f["result"] for f in framed if face in f["result"]["pieces"])
+        ps = r["pieces"][face]
+        course = [p for p in ps if p.role not in sp.CLOSING_OFF]
+        self.assertTrue(course, "the frame's pass lays the seat course of its face")
+        self.assertTrue(any(p.role in fr.FRAME_ROLES for p in ps), "and the way's frame")
+        self.assertNotIn(face, r.get("open_ways") or {})
+        land = tp.land_pass(world, edges)
+        answers, unseated, unlaid = sp.face_walls(land, framed, {self.PAIR: row}, {self.PAIR: table["edges"][-1]})
+        self.assertEqual(answers[self.PAIR]["hinge"], "b")
+        self.assertTrue(answers[self.PAIR]["faces"]["b"]["wall"].startswith("course:"), answers[self.PAIR])
+        self.assertEqual((unseated, unlaid), ([], []))
+
+
+class CededLine(unittest.TestCase):
+    """A face that ceded its line to another key's course (one owner a stretch) stands in that owner's wall (side_pieces.ceded_owners())."""
+
+    def test_a_ceded_face_reads_its_owners_course(self):
+        res = passes(pieces={"c:east|": ["core", "core"]}, sides={"c:east|": {"enclosure": {"kind": "drystone_wall"}}, "a:east|": {"enclosure": {"kind": "drystone_wall"}, "entrance": {}}})
+        res["ceded_to"] = {"a:east|": "c:east|"}
+        rows = {"a:east|": dict(leaf_row("a:east|"), faces={"a": leaf_row()["faces"]["a"]})}
+        answers, unseated, unlaid = walls(res, rows=rows, edges={"a:east|": door_way()})
+        self.assertEqual(answers["a:east|"]["faces"]["a"]["wall"], "course:drystone_wall")
+        self.assertEqual((unseated, unlaid), ([], []))
 
 
 class Ratchet(unittest.TestCase):

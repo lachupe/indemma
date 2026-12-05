@@ -1,0 +1,82 @@
+"""FIX.793 S3/T3: who is drawn together on one line (side_stretches.drawn_together()), the one rule of a twin's hold (twin_holds()) and the
+census of positions with two keys' pieces (tools/place_walls_census.pair_class()): rules any correct map satisfies, no map state."""
+from __future__ import annotations
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bake import side_stretches as st  # noqa: E402
+from tools import place_walls_census as pw  # noqa: E402
+
+
+def lone(room, side):
+    return {"key": "%s:%s|" % (room, side), "a": room, "dir_a": side}
+
+
+def shared(a, da, b, db):
+    return {"key": "%s:%s|%s:%s" % (a, da, b, db), "a": a, "dir_a": da, "b": b, "dir_b": db}
+
+
+class Together(unittest.TestCase):
+    def test_two_rooms_side_by_side_in_one_cell_are_drawn_together(self):
+        # 107784 / 107787: two half-cell rooms beside each other, their floors half a unit apart; both lay the forest on the cell's line
+        rs = {"84": {"rect": (546.5, -75, 547, -74), "floor": 10.9}, "87": {"rect": (546, -75, 546.5, -74), "floor": 11.4}}
+        self.assertTrue(st.drawn_together({"rooms": rs})(lone("84", "south"), lone("87", "south")))
+
+    def test_twins_on_one_rectangle_at_one_floor_are_drawn_together(self):
+        rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (0, 0, 1, 1), "floor": 0.1}}
+        self.assertTrue(st.drawn_together({"rooms": rs})(lone("1", "north"), lone("2", "north")))
+
+
+class Lines(unittest.TestCase):
+    def test_a_frame_rows_third_and_a_whole_cell_meet_on_one_line(self):
+        # Bree 117700 north (a whole cell's top at -105) and 120171 south (a third-cell row's foot at -104.999): one line, one owner
+        rs = {"00": {"rect": (239.0, -106.0, 240.0, -105.0)}, "71": {"rect": (239.167, -104.999, 239.833, -104.666)}}
+        a, b = st.line_of(rs, lone("00", "north")), st.line_of(rs, lone("71", "south"))
+        self.assertEqual(a[0], b[0])
+        by = {e["key"]: e for e in (lone("00", "north"), lone("71", "south"))}
+        got = st.plan(rs, by, {k: {"blocker": "kit_wall"} for k in by}, lambda rec: True)
+        self.assertEqual(len(got), 1)
+
+
+class Twins(unittest.TestCase):
+    sides = {"t:north|": {"same_as": "s:north|"}, "u:north|": {"same_as": "v:north|"}}
+    by = {"t:north|": lone("t", "north"), "u:north|": lone("u", "north")}
+
+    def test_a_twin_of_a_laid_side_shows_it(self):
+        got = st.twin_holds({"aloft": set()}, self.sides, self.by, (), {"s:north|": [1]})
+        self.assertEqual(got, {"t:north|": st.TWIN})
+
+    def test_a_twin_of_a_line_another_key_lays_shows_that_key(self):
+        got = st.twin_holds({"aloft": set()}, self.sides, self.by, (), {"v:north|": [1]}, held={"s:north|": st.HELD}, ceded={"v:north|": [(0.0, 1.0)]})
+        self.assertEqual(got, {"t:north|": st.HELD, "u:north|": st.HELD})
+
+
+class Census(unittest.TestCase):
+    def test_classes_by_rule(self):
+        world = {"rooms": {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0},
+                           "3": {"rect": (0, 0, 1, 1), "floor": 0.0}, "4": {"rect": (0, 0, 1, 1), "floor": 4.0}}}
+        together = st.drawn_together(world)
+
+        def cls(k1, k2, base=None):
+            return pw.pair_class(k1, k2, {}, None, world, together, base)
+        self.assertEqual(cls("ring:bree:3", "1:north|"), "pseudo")
+        self.assertEqual(cls("1:north|", "1:east|"), "own_corner")
+        self.assertEqual(cls("1:north|", "2:west|"), "corner")
+        self.assertEqual(cls("1:north|", "2:north|"), "end_meet")       # two stretches meeting at a point of one line
+        self.assertEqual(cls("1:north|", "3:north|"), "double")         # twins at one floor, both laying the line
+        self.assertEqual(cls("1:north|", "4:north|"), "apart")          # a storey over it on one rectangle
+        self.assertEqual(cls("1:north|", "4:north|", lambda k: 0.0), "one_floor")     # ... whose course stands on the floor under it
+        world["rooms"]["5"] = {"rect": (0, -1, 1, 0), "floor": 0.0, "deck": 1}
+        world["rooms"]["6"] = {"rect": (0, -1, 1, 0), "floor": 0.0}
+        self.assertEqual(cls("5:north|", "6:north|"), "apart")          # two decks of one cell: two passes, each on its floor
+
+    def test_a_buildings_inside_not_shown_to_the_other_room_is_apart(self):
+        self.assertEqual(pw.pair_class("1:north|", "2:south|", {"2:south|": ["2"]}), "inside_apart")
+
+
+if __name__ == "__main__":
+    unittest.main()

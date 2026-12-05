@@ -9,7 +9,7 @@ import numpy as np
 
 from bake.common import log
 from bake import ctx, valleys
-from bake.ctx import cell_of
+from bake.ctx import point_cell
 from bake.grid import FINE
 from bake.surface_plates import plate_sd
 from bake.surface_recipe import CUT_GRADE, UNIT
@@ -52,7 +52,7 @@ def finish_rivers(C, h):
         end_plate = None
         if canyon:
             for k in range(8, len(path)):
-                x, y = cell_of(path[k, 0], path[k, 1])
+                x, y = point_cell(path[k, 0], path[k, 1])
                 hit = None
                 for rid in C.index.near(x, y, 0):
                     p = C.plate_by_id.get(rid)
