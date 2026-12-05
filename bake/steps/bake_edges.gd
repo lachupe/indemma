@@ -25,7 +25,10 @@ func run() -> void:
 	if map_path.is_empty():
 		quit(2)
 		return
+	var begun: int = Time.get_ticks_msec()
 	var out: String = BakeLoad.argument("out")
+	if not BakeLoad.argument("emit").is_empty():       # FEAT.516: bake/transform_edges.py names the producer's scratch file
+		out = BakeLoad.argument("emit")
 	var rooms_given: String = BakeLoad.argument("rooms")
 	if out.is_empty():
 		if not rooms_given.is_empty():
@@ -39,6 +42,7 @@ func run() -> void:
 		quit(1)
 		return
 	var started: int = Time.get_ticks_msec()
+	var times: Dictionary = {"load": (started - begun) / 1000.0}
 	var owner := EdgeWays.new(laid.catalogue, laid.overlay, laid.catalogue.layout)
 	laid.catalogue.layout.edge_ways = owner
 	if not rooms_given.is_empty():
@@ -47,6 +51,8 @@ func run() -> void:
 	Prof.begin("bake.edge_table")   # Tracy zones when profiling (src/shared/core/prof.gd)
 	var table: Dictionary = EdgeTable.build(owner, laid.catalogue)
 	Prof.end("bake.edge_table")
+	times["table"] = (Time.get_ticks_msec() - started) / 1000.0
+	var facts_from: int = Time.get_ticks_msec()
 	Prof.begin("bake.edge_facts")
 	# Each face's kit facts on a closed side (KitFace, FEAT.67 P2.2 S3.3): what bake/side_kits.py lays kit modules from.
 	for record: Dictionary in table["edges"]:
@@ -65,6 +71,8 @@ func run() -> void:
 	# here; bake/steps/bake_ways.gd carries the same rows into ways.json.gz for the game.
 	table["sides"] = {"schema": WaySides.SCHEMA, "rows": WaySides.rows(laid.catalogue.layout, table["edges"], {}, laid.catalogue)}
 	Prof.end("bake.edge_facts")
+	times["facts"] = (Time.get_ticks_msec() - facts_from) / 1000.0
+	var checks_from: int = Time.get_ticks_msec()
 	var edges: Array[EdgeWay] = owner.sides()
 	var problems: PackedStringArray = EdgeTable.problems(edges, laid.catalogue.rooms.keys(), laid.catalogue)
 	problems.append_array(owner.clashes)      # FIX.833: a face decided twice (EdgeWays.record())
@@ -91,8 +99,12 @@ func run() -> void:
 			file.store_string(text + "\n")
 			file.close()
 	print(text)
-	print("bake_edges: %d edges, %d doors -> %s (%.1f s)" % [edges.size(), (table["doors"] as Dictionary).size(), out,
-		(Time.get_ticks_msec() - started) / 1000.0])
+	times["checks"] = (Time.get_ticks_msec() - checks_from) / 1000.0
+	# The clock of the step's parts (SLICE2-PLAN section 9 (3)): load and layout, the table (sides(), record_of), the facts (KitFace,
+	# FrameGeometry, WaySides), the checks and the write.
+	print("bake_edges: %d edges, %d doors -> %s (%.1f s; load %.1f, table %.1f, facts %.1f, checks %.1f)" % [edges.size(),
+		(table["doors"] as Dictionary).size(), out, (Time.get_ticks_msec() - started) / 1000.0, times["load"], times["table"],
+		times["facts"], times["checks"]])
 	quit(0)
 
 ## Rooms mode: the patch of the faces touching `rooms_given` (comma separated ids) written to `out`.

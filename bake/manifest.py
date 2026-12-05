@@ -151,15 +151,18 @@ CODE = {
 # contexts, so an edit of either changes the bake; only the retention split off it shapes no byte.
 NO_BYTES = ("bake.manifest", "bake.verify", "bake.snapshot_retention")
 CODE_STOP = {"world": ("planes_faces_stage", "bake.stale") + NO_BYTES, "facts": ("bake.stale",) + NO_BYTES, "planes": ("bake.stale",) + NO_BYTES,
-             "people": ("bake.stale",) + NO_BYTES}
+             "people": ("bake.stale",) + NO_BYTES, "edges": ("bake.stale",) + NO_BYTES}
 GODOT_CODE = {
     # one Godot start writes both (found.gd bake-input, BAKE.7): the tool that lays the map out and BakeFacts, which says what is written
     "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     # the planner's own code beside the step (GroundLedges.ledge_course()): the step loads through BakeLoad and names no GroundWays
     "ledges": ("bake/steps/ledge_input.gd", "src/shared/map/height/ground_ledges.gd", "src/shared/map/height/ground_ways.gd"),
-    # the edge bake (tools/edges_bake.sh, borders P1.1): EdgeWays run headless on the map; data/world/edges.json.gz is made by it
-    "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd"),   # + every way through a side (FIX.793 S3)
+    # the edge step (tools/edges_bake.sh, borders P1.1; FEAT.516, ADR 0257): EdgeWays run headless on the map (the producer), its table split
+    # into pieces of the store and data/world/edges.json.gz exported by bake/transform_edges.py from them (edge_pieces.py the layout, store.py
+    # the pieces' bytes); + every way through a side (FIX.793 S3)
+    "edges": ("bake/steps/bake_edges.gd", "src/shared/rooms/way_sides.gd", "src/shared/core/folk_size.gd",
+              "bake/transform_edges.py", "bake/edge_pieces.py", "bake/store.py"),
     # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "src/shared/map/way_rules.gd", "src/shared/map/way_records.gd"),
