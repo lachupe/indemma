@@ -81,6 +81,16 @@ The user's decisions on the first pictures (2026-12-05, through the coordinator)
     impact fire enveloping the one struck (MUME: "completely envelops X in flames") and a short scorch, no flat ring;
     grander than magic missile.
 
+Round 3, the user's choice "Round 3, muted fire" on the round-2 sheet (2026-12-05, through the coordinator):
+  - Fire gets its own muted flame. The user allowed a material_new allowance for it; none was needed: the muted
+    flame is one shared material of the fires' shader with muted colours (MaterialLibrary.shaded_with(), constant
+    uniforms), so the allowlist is unchanged.
+  - The fireball flies level from the hands to the chest, a ball with a trailing tail and embers, no upright flame.
+  - Burning hands: a wide cone from the hands onto the front of the one struck, and the fire on its front.
+  - The fizzle: a soft puff that disperses. A bigger magic missile impact.
+  - The caster turns to its foe when it starts casting, through the one owner of facing in a fight
+    (CombatBlows.face_off(), the foe from CombatDirector.foe_view()).
+
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
@@ -100,7 +110,7 @@ Validation:
   - Pictures: `tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto --out=DIR --method=mobile --timeout=600 --
     --script res://tools/fx_capture.gd -- --out=DIR [--only=fireball,heal] [--mode=full|reduced]`: two figures on a
     plain floor, each effect frozen at a telling moment on the fx clock, DIR/fx-<shot>.png.
-Next action: the user's look at the round-2 pictures (<storage>/fx520/pictures-r2 on the test machine: mobile,
+Next action: the user's look at the round-3 pictures (<storage>/fx520/pictures-r3 on the test machine: mobile,
   gl_compatibility, forward_plus), then the perf tour on Mobile (follow-up, not this branch).
 Blockers / unverified: the effects are seen only in close pictures on a plain floor (fx_capture), not in a fight in
   the game; no perf tour; the record run met the fx kinds in Bree only. Round 2 (the user's decisions above) is in the branch; its pictures are

@@ -665,6 +665,19 @@ func update_tether() -> void:
 
 # -- Delayed actions -------------------------------------------------------------------
 
+func foe_view(view: EntityView) -> EntityView:
+	if occupants == null or view == null:
+		return null
+	if view == actor:
+		return occupants.view_of(targets.opponent_id())
+	var id: int = occupants.id_of(view)
+	if id < 0:
+		return null
+	var foe: int = occupants.foe_of(id)
+	if foe == RoomChars.PLAYER:
+		return actor
+	return occupants.view_of(foe) if foe >= 0 else null
+
 func on_cast(event: Dictionary) -> void:
 	var name: String = str(event.get("actor", ""))
 	var view: EntityView = figure(name)
@@ -676,6 +689,7 @@ func on_cast(event: Dictionary) -> void:
 			view.set_casting(true)
 			_casts[key] = [view, Time.get_ticks_msec() / 1000.0 + CastRing.CAST_TIMEOUT]
 			start_ring(view)
+			CombatBlows.face_off(self, view, foe_view(view))
 			fx.play("cast/gather", {"caster": view})
 		"step":
 			# The spinner still turning says the action is still under way: its timeout starts again.

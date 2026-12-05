@@ -17,7 +17,8 @@ const FLAMES: int = 4
 const LET_GO: float = 0.2
 const CUT: float = 0.1
 const STRIP_QUADS: int = 24
-const FIRE_KIND: String = "campfire"
+const MUTED_FIRE: Dictionary = {"core": Color(0.86, 0.68, 0.5), "flame": Color(0.66, 0.38, 0.22), "tip": Color(0.42, 0.22, 0.15),
+	"intensity": 0.72, "speed": 1.2, "body": 0.85}
 const SCORCH := Color(0.2, 0.17, 0.15)
 const FIZZLE_GREY := Color(0.64, 0.64, 0.64)
 
@@ -61,7 +62,7 @@ func _init() -> void:
 	for index: int in range(FLAMES):
 		var flame := MeshInstance3D.new()
 		flame.mesh = FireView.quad()
-		flame.material_override = FireView.flame_material(FIRE_KIND)
+		flame.material_override = MaterialLibrary.shaded_with(FireView.FLAME_SHADER, MUTED_FIRE)
 		flames.append(flame)
 	for piece: MeshInstance3D in pieces():
 		DrawReach.none(piece)
@@ -264,6 +265,17 @@ func _fire(index: int, base: Vector3, height: float) -> void:
 	flame.visible = height > 0.02
 	flame.global_transform = Transform3D(Basis.from_scale(Vector3(height * 0.62, height, 1.0)), base)
 
+func _fire_front(view: EntityView, from: Vector3, height: float) -> void:
+	var front: Vector3 = struck_at(view, from)
+	var toward := Vector3(from.x - front.x, 0.0, from.z - front.z)
+	toward = toward.normalized() if toward.length() > 0.01 else Vector3.FORWARD
+	var across: Vector3 = toward.cross(Vector3.UP).normalized()
+	var base_y: float = view.global_position.y + height_of(view) * 0.3
+	for index: int in range(FLAMES):
+		var spread: float = (float(index) - float(FLAMES - 1) * 0.5) * 0.14 * size
+		var at := Vector3(front.x, base_y, front.z) + across * spread + toward * 0.06
+		_fire(index, at, height * (1.0 - 0.18 * absf(float(index) - float(FLAMES - 1) * 0.5)))
+
 func _fire_round(view: EntityView, from: float, height: float, count: int, turn: float) -> void:
 	var feet: Vector3 = view.global_position
 	var tall: float = height_of(view)
@@ -297,7 +309,7 @@ func _throw(key: String, dots: CPUParticles3D, at: Vector3, amount: float, spec:
 	dots.mesh = FireView.dot(snappedf(0.05 * float(spec.get("dot", 1.0)) * size, 0.01))
 	var tint: Color = spec.get("colour", colour)
 	var ramp: Gradient = dots.color_ramp
-	ramp.set_color(0, Color(tint.lightened(float(spec.get("light", 0.45))), 1.0))
+	ramp.set_color(0, Color(tint.lightened(float(spec.get("light", 0.45))), float(spec.get("alpha", 1.0))))
 	ramp.set_color(1, Color(tint.darkened(0.3), 0.0))
 	dots.global_transform = Transform3D(Basis.IDENTITY, at)
 	dots.restart()
@@ -321,8 +333,8 @@ func _fizzle(t: float) -> void:
 		var gutter: float = (1.0 if sin(t * 45.0) > 0.0 else 0.15) * (1.0 - t / 0.35)
 		_glow(at, 0.26, 0.7 * gutter, 0.2)
 	if t >= 0.12:
-		_throw("puffs", puffs, at, 14.0, {"life": 0.8, "speed": Vector2(0.35, 0.8), "gravity": Vector3(0.0, 0.5, 0.0),
-			"radius": 0.14, "dot": 6.0, "colour": FIZZLE_GREY, "light": 0.1})
+		_throw("puffs", puffs, at, 18.0, {"life": 0.85, "speed": Vector2(0.4, 1.0), "gravity": Vector3(0.0, 0.4, 0.0),
+			"radius": 0.1, "dot": 3.5, "colour": FIZZLE_GREY, "light": 0.1, "alpha": 0.45})
 
 func _backfire(t: float) -> void:
 	var k: float = clampf(t / float(AFTER["backfire"]), 0.0, 1.0)
@@ -344,7 +356,7 @@ func flight(now: float) -> float:
 	return 1.0 - (lands_at - now) / float(FLIGHT.get(look, 0.3))
 
 func orb_at(u: float) -> Vector3:
-	return _hands().lerp(_aim(), u) + Vector3.UP * 0.35 * size * 4.0 * u * (1.0 - u)
+	return _hands().lerp(_aim(), u)
 
 func _fireball(now: float) -> void:
 	if now >= lands_at:
@@ -364,9 +376,15 @@ func _fireball(now: float) -> void:
 	if u < 0.0 or caster == null:
 		return
 	var at: Vector3 = orb_at(u)
-	_glow(at, 0.34, 1.1, 0.6, 0.3)
-	_fire(0, at - Vector3.UP * 0.1 * size, 0.32 * size)
-	_beam(beam_a, orb_at(maxf(0.0, u - 0.2)), at, {"width": 0.04, "flare": 3.5, "strength": 0.8, "ends": 0.3})
+	var seed: float = fmod(floor(now * 24.0) * 0.37, 1.0)
+	_glow(at, 0.4, 1.15, 0.55, 0.45)
+	_beam(beam_a, orb_at(maxf(0.0, u - 0.3)), at, {"width": 0.02, "flare": 6.0, "strength": 0.75, "ends": 0.45,
+		"jag": 0.025, "rate": 30.0, "seed": seed})
+	_beam(beam_b, orb_at(maxf(0.0, u - 0.18)), at, {"width": 0.01, "flare": 5.0, "strength": 0.9, "ends": 0.4,
+		"jag": 0.02, "rate": 30.0, "seed": fmod(seed + 0.5, 1.0), "colour": colour.lightened(0.35)})
+	_throw("embers", sparks, at, 14.0 * size, {"life": 0.22, "explosive": 0.0, "speed": Vector2(0.1, 0.4),
+		"gravity": Vector3(0.0, 0.6, 0.0), "radius": 0.08, "dot": 1.4})
+	sparks.global_position = at
 
 func dart_at(index: int, now: float) -> Vector3:
 	var arrives: float = lands_at - DART_GAP * float(DARTS - 1 - index)
@@ -385,7 +403,7 @@ func _darts(now: float) -> void:
 		var u: float = 1.0 - (arrives - now) / float(FLIGHT["darts"])
 		if u < 0.0 or u > 1.0 or caster == null:
 			if u > 1.0:
-				_throw("hit%d" % index, sparks, _aim(), 8.0, {"life": 0.25, "speed": Vector2(0.8, 2.0), "dot": 1.4})
+				_throw("hit%d" % index, sparks, _aim(), 10.0, {"life": 0.3, "speed": Vector2(1.0, 2.6), "dot": 1.6})
 			continue
 		var tail: Vector3 = dart_at(index, now - 0.025)
 		var tip: Vector3 = dart_at(index, now)
@@ -395,7 +413,8 @@ func _darts(now: float) -> void:
 			_glow(tip, 0.16, 1.2, 0.8)
 	if now >= lands_at:
 		var k: float = clampf((now - lands_at) / float(AFTER["darts"]), 0.0, 1.0)
-		_glow(_aim(), 0.75 * (0.8 + 0.5 * k), 1.3 * pow(1.0 - k, 1.5), 0.6)
+		_glow(_aim(), 1.0 * (0.8 + 0.5 * k), 1.4 * pow(1.0 - k, 1.4), 0.6)
+		_ring(_aim(), 1.3, 0.15 + 0.85 * ease(k, 0.4), 0.7 * (1.0 - k))
 
 func _bolt(now: float) -> void:
 	if now >= lands_at:
@@ -419,10 +438,12 @@ func _flame(now: float) -> void:
 		var reveal: float = clampf((now - start) / 0.12, 0.0, 1.0)
 		var fade: float = 1.0 - clampf((now - lands_at) / 0.15, 0.0, 1.0)
 		var seed: float = fmod(floor(now * 24.0) * 0.37, 1.0)
-		_beam(beam_a, at, aim, {"width": 0.07, "flare": 5.0, "jag": 0.05, "rate": 30.0, "strength": 0.85 * fade,
-			"reveal": reveal, "ends": 0.2, "seed": seed})
-		_beam(beam_b, at, aim, {"width": 0.035, "flare": 4.0, "jag": 0.04, "rate": 30.0, "strength": 0.9 * fade,
-			"reveal": reveal, "ends": 0.2, "seed": fmod(seed + 0.5, 1.0), "colour": colour.lightened(0.4)})
+		_beam(beam_a, at, aim, {"width": 0.06, "flare": 10.0, "jag": 0.04, "rate": 30.0, "strength": 0.6 * fade,
+			"reveal": reveal, "ends": 0.25, "seed": seed})
+		_beam(beam_b, at, aim, {"width": 0.04, "flare": 6.0, "jag": 0.05, "rate": 30.0, "strength": 0.75 * fade,
+			"reveal": reveal, "ends": 0.25, "seed": fmod(seed + 0.33, 1.0)})
+		_beam(beam_c, at, aim, {"width": 0.02, "flare": 4.0, "jag": 0.03, "rate": 30.0, "strength": 0.9 * fade,
+			"reveal": reveal, "ends": 0.2, "seed": fmod(seed + 0.66, 1.0), "colour": colour.lightened(0.4)})
 		_glow(at, 0.24, 0.9 * fade, 0.5, 0.4)
 		var way: Vector3 = aim - at
 		_throw("fan", sparks, at, 20.0 * size, {"life": 0.3, "explosive": 0.3, "direction": way.normalized(),
@@ -432,7 +453,7 @@ func _flame(now: float) -> void:
 		var k: float = clampf((now - lands_at) / float(AFTER["flame"]), 0.0, 1.0)
 		if _alive(target):
 			var rise: float = smoothstep(0.0, 0.12, k) * (1.0 - smoothstep(0.45, 1.0, k))
-			_fire_round(target, 0.15, height_of(target) * 0.75 * size * rise, FLAMES, now * 2.0)
+			_fire_front(target, at, height_of(target) * 0.5 * size * rise)
 		if now >= lands_at + 0.15:
 			_glow(aim, 0.5, 0.8 * (1.0 - k), 0.3, 0.4)
 
