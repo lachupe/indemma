@@ -439,8 +439,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     """Runs the tiles and blends them; returns (h float32 rows x columns, cut bits uint8, stats). `pieces` (surface_pieces.Pieces, release):
     a tile whose inputs hash is its piece's is read back, every other is solved and put (FEAT.517 B1)."""
     old = inputs["fine_old"]
-    acc = np.zeros((C.rows, C.columns), np.float32)
-    wsum = np.zeros((C.rows, C.columns), np.float32)
+    results = {}                            # {(ty, tx): (window, h, its inputs hash or None)}, in the jobs' order
     cutbits = np.zeros((C.rows, C.columns), np.uint8)
     jobs = []
     for (ty, tx) in (tiles if tiles is not None else C.active):
@@ -461,10 +460,8 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
                 solved += 0 if st.get("cached") else 1
                 pieces.put(surface_pieces.TILE, tile_key(ty, tx), surface_pieces.wrap(digest, encode_tile(win, h, ch, cv, held)))
             C.tile_held[(ty, tx)] = held
+            results[(ty, tx)] = (win, h, digest)
             y0, y1, x0, x1 = win
-            w = tile_weight(C, win, ty, tx).astype(np.float32)
-            acc[y0:y1, x0:x1] += w * h
-            wsum[y0:y1, x0:x1] += w
             cy0, cy1 = max(ty * ctx.CORE, y0), min((ty + 1) * ctx.CORE, y1)
             cx0, cx1 = max(tx * ctx.CORE, x0), min((tx + 1) * ctx.CORE, x1)
             sub = cutbits[cy0:cy1, cx0:cx1]
@@ -478,14 +475,9 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
             done += 1
             if done % 200 == 0:
                 say("    %d of %d tiles (%.0fs)" % (done, len(jobs), time.time() - t))
-    # blend: where the weights make 1 the tiles' mean; where they fall short the old grid (bare land there) fills the rest
-    touched = wsum > 0
-    out = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * old.astype(np.float32))
-    out = on_grid(np.where(touched, out, old.astype(np.float32)))
     for ty, tx, rel in capped:
         say("  WARN surface: tile %d/%d met the solver's cap of %d iterations (residual %.2e, the stop is %.0e)" % (ty, tx, CG_ITERATIONS, rel or 0.0, CG_TOL))
-    if pieces is not None and mode == "release":
-        put_land_blocks(out, pieces, say)
+    out = blend_blocks(C, results, old, pieces if mode == "release" else None, say)
     cut_fractions(C, cutbits)
     if C.kept_tiles is not None:
         say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
@@ -505,45 +497,93 @@ def land_block_key(by, bx):
     return "%d/%d" % (by, bx)
 
 
-def land_blocks(h):
-    """{key: bytes} of the land in blocks of LAND_BLOCK_CELLS x LAND_BLOCK_CELLS cells (the blocks at the box's far edges smaller): each the
-    block's shape then its heights as int32 steps of the grid, little-endian, zlib-packed. The same land is the same bytes."""
+def encode_block(block):
+    """A land block's bytes: its shape, then its heights as int32 steps of the grid, little-endian, zlib-packed (the same land, the same bytes)."""
     import zlib
+    steps = np.ascontiguousarray(np.rint(block * np.float32(LAND_GRID)).astype("<i4"))     # (exact: a power of two scales a float32 on the grid)
+    return zlib.compress(np.array(steps.shape, "<i4").tobytes() + steps.tobytes(), 1)
+
+
+def decode_block(data):
+    import zlib
+    raw = zlib.decompress(data)
+    H, W = (int(v) for v in np.frombuffer(raw, "<i4", 2))
+    return (np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / np.float32(LAND_GRID)).astype(np.float32)
+
+
+def land_block_bounds(rows, columns):
+    """[(key, j0, j1, i0, i1)] of the land's blocks of LAND_BLOCK_CELLS x LAND_BLOCK_CELLS cells (the blocks at the box's far edges smaller)."""
     n = LAND_BLOCK_CELLS * FINE
-    out = {}
-    steps = np.rint(h * np.float32(LAND_GRID)).astype("<i4")     # (exact: a power of two scales a float32 on the grid without rounding)
-    for j0 in range(0, h.shape[0], n):
-        for i0 in range(0, h.shape[1], n):
-            block = np.ascontiguousarray(steps[j0:j0 + n, i0:i0 + n])
-            head = np.array(block.shape, "<i4").tobytes()
-            out[land_block_key(j0 // n, i0 // n)] = zlib.compress(head + block.tobytes(), 1)
-    return out
+    return [(land_block_key(j0 // n, i0 // n), j0, min(j0 + n, rows), i0, min(i0 + n, columns))
+            for j0 in range(0, rows, n) for i0 in range(0, columns, n)]
+
+
+def land_blocks(h):
+    """{key: encode_block()} of the land `h` (on the grid) by blocks."""
+    return {key: encode_block(h[j0:j1, i0:i1]) for key, j0, j1, i0, i1 in land_block_bounds(*h.shape)}
 
 
 def land_from_blocks(blocks, rows, columns):
     """The land (float32) of land_blocks()'s pieces: their inverse, for the readers after the tiles and the tests."""
-    import zlib
-    n = LAND_BLOCK_CELLS * FINE
     h = np.zeros((rows, columns), np.float32)
-    for key, data in blocks.items():
-        by, bx = (int(v) for v in key.split("/"))
-        raw = zlib.decompress(data)
-        H, W = (int(v) for v in np.frombuffer(raw, "<i4", 2))
-        h[by * n:by * n + H, bx * n:bx * n + W] = np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / LAND_GRID
+    for key, j0, j1, i0, i1 in land_block_bounds(rows, columns):
+        if key in blocks:
+            h[j0:j1, i0:i1] = decode_block(blocks[key])
     return h
 
 
-def put_land_blocks(h, pieces, say):
-    """The land as it leaves the tiles, put as `land_block` pieces (the one writer, ADR 0261): a block is put only when its bytes changed,
-    so the readers after the tiles wake on the blocks whose land moved by a step of the grid, and on no other."""
+def blend_blocks(C, results, old, pieces, say):
+    """The tiles blended, block by block, on the grid (ADR 0261): in a block the tiles over it, weighted by tile_weight() (the one owner of
+    the weights), added in the jobs' order; where their weights make 1 their mean, where they fall short the old grid fills the rest, and
+    the old grid where no tile reaches. With `pieces` (release) each block is the one writer of a `land_block` piece stamped with the hash of
+    its tiles' inputs hashes and its old grid: a block whose stamp is its piece's is read back, not blended again; a block is put only when
+    its bytes change, so the readers after the tiles wake on the blocks whose land moved by a step of the grid."""
     t = time.time()
-    blocks = land_blocks(h)
-    kept = pieces.kept(surface_pieces.LAND_BLOCK)
-    changed = sum(1 for k, v in blocks.items() if kept.get(k) != v)
-    for key in sorted(blocks):
-        pieces.put(surface_pieces.LAND_BLOCK, key, blocks[key])
-    say("  surface: land blocks %d of %d changed (%.1fs)" % (changed, len(blocks), time.time() - t))
-    return changed
+    out = np.empty((C.rows, C.columns), np.float32)
+    order = {k: n for n, k in enumerate(results)}
+    kept = pieces.kept(surface_pieces.LAND_BLOCK) if pieces is not None else {}
+    stamps = pieces.kept(surface_pieces.LAND_STAMP) if pieces is not None else {}
+    weights = {}
+    blended = changed = 0
+    for key, j0, j1, i0, i1 in land_block_bounds(C.rows, C.columns):
+        over = sorted((k for k in ((ty, tx) for ty in range(max(j0 - ctx.OVERLAP, 0) // ctx.CORE, (j1 - 1 + ctx.OVERLAP) // ctx.CORE + 1)
+                                   for tx in range(max(i0 - ctx.OVERLAP, 0) // ctx.CORE, (i1 - 1 + ctx.OVERLAP) // ctx.CORE + 1)) if k in results),
+                      key=order.get)
+        ob = old[j0:j1, i0:i1].astype(np.float32)
+        stamp = None
+        if pieces is not None:
+            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, LAND_GRID, (j0, j1, i0, i1),
+                                         [(k, results[k][2]) for k in over])).encode() + ob.tobytes()).hexdigest()
+            if key in kept and stamps.get(key) == stamp.encode() and all(results[k][2] for k in over):
+                out[j0:j1, i0:i1] = decode_block(kept[key])
+                pieces.live_key(surface_pieces.LAND_BLOCK, key)
+                pieces.live_key(surface_pieces.LAND_STAMP, key)
+                continue
+        acc = np.zeros((j1 - j0, i1 - i0), np.float32)
+        wsum = np.zeros((j1 - j0, i1 - i0), np.float32)
+        for k in over:
+            (y0, y1, x0, x1), h, _ = results[k]
+            if k not in weights:
+                weights[k] = tile_weight(C, (y0, y1, x0, x1), *k).astype(np.float32)
+            a, b, c, d = max(j0, y0), min(j1, y1), max(i0, x0), min(i1, x1)
+            if a >= b or c >= d:
+                continue
+            w = weights[k][a - y0:b - y0, c - x0:d - x0]
+            acc[a - j0:b - j0, c - i0:d - i0] += w * h[a - y0:b - y0, c - x0:d - x0]
+            wsum[a - j0:b - j0, c - i0:d - i0] += w
+        blk = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * ob)
+        blk = on_grid(np.where(wsum > 0, blk, ob))
+        out[j0:j1, i0:i1] = blk
+        blended += 1
+        if pieces is not None:
+            data = encode_block(blk)
+            changed += kept.get(key) != data
+            pieces.put(surface_pieces.LAND_BLOCK, key, data)            # (the land alone: a reader wakes only when it moved)
+            pieces.put(surface_pieces.LAND_STAMP, key, stamp.encode())
+    if pieces is not None:
+        say("  surface: land blocks: %d blended again, %d of them changed, of %d (%.1fs)" % (blended, changed, len(land_block_bounds(C.rows, C.columns)),
+                                                                                          time.time() - t))
+    return out
 
 
 def keep_tiles(C, inputs, keep, say):
