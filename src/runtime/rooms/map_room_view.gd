@@ -568,7 +568,7 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 		var higher: String = other if float(step.get("ground", step["rise"])) > 0.0 else id
 		step["kind"] = str(catalogue.layout.elevation_record(higher).get("kind", ""))
 		if bool(step["face"]):
-			step["relief"] = TerrainFacts.relief_of(catalogue, other, not BakedRooms.indoor(catalogue, other))
+			step["relief"] = catalogue.layout.ground.relief(other)
 		result[side] = step
 	for side: int in range(4):
 		if not result[side].is_empty():

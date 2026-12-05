@@ -921,6 +921,22 @@ func holes_in(frame: StringName) -> Array[Vector3i]:
 		kept.assign(map.claimed.holes.get(frame, []))
 	return kept
 
+func relief(id: String) -> PackedFloat32Array:
+	var found: Variant = _record(id).get("rl")
+	return found if found is PackedFloat32Array else PackedFloat32Array()
+
+func edge(id: String) -> PackedFloat32Array:
+	var found: Variant = _record(id).get("ed")
+	return found if found is PackedFloat32Array else PackedFloat32Array()
+
+func plain_relief(id: String) -> PackedFloat32Array:
+	var found: Variant = _record(id).get("rf")
+	return found if found is PackedFloat32Array else relief(id)
+
+func land_side(id: String, side: int) -> int:
+	var sides: Variant = _record(id).get("ls")
+	return int((sides as Array)[side]) if sides is Array and side >= 0 and side < (sides as Array).size() else ReliefMaths.NONE
+
 func house(id: String) -> bool:
 	return bool(_record(id).get("H", false))
 
@@ -965,3 +981,28 @@ static func floor_ray(layout: MapLayout, active: StringName, start: Vector3, dir
 			break
 		level = next
 	return hit
+
+static func land_between(layout: MapLayout, point: Vector2) -> float:
+	return lands_between(layout, PackedVector2Array([point]))[0]
+
+static func lands_between(layout: MapLayout, points: PackedVector2Array) -> PackedFloat32Array:
+	var result := PackedFloat32Array()
+	for point: Vector2 in points:
+		result.append(layout.ground.at(point.x * Grid.SIZE, -point.y * Grid.SIZE))
+	return result
+
+static func land_drawn(layout: MapLayout, point: Vector2) -> float:
+	if layout.ground != null and layout.ground.has_fine():
+		return layout.ground.at(point.x * Grid.SIZE, -point.y * Grid.SIZE)
+	var per_cell: float = Grid.SIZE / ReliefMaths.EDGE_STEP
+	var x: float = point.x * per_cell
+	var z: float = -point.y * per_cell
+	var x0: float = floorf(x)
+	var z0: float = floorf(z)
+	var u: float = x - x0
+	var v: float = z - z0
+	var heights: PackedFloat32Array = lands_between(layout, PackedVector2Array([Vector2(x0, -z0) / per_cell, Vector2(x0 + 1.0, -z0) / per_cell,
+		Vector2(x0, -(z0 + 1.0)) / per_cell, Vector2(x0 + 1.0, -(z0 + 1.0)) / per_cell]))
+	if u + v <= 1.0:
+		return heights[0] + u * (heights[1] - heights[0]) + v * (heights[2] - heights[0])
+	return heights[3] + (1.0 - u) * (heights[2] - heights[3]) + (1.0 - v) * (heights[1] - heights[3])

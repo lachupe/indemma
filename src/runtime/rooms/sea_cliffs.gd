@@ -69,7 +69,7 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 			if lowest == INF or is_nan(lowest):
 				var cell: Vector3i = view.cell()
 				var beyond: Vector3i = cell + Grid.OFFSETS[side]
-				lowest = TerrainFacts.land_drawn(layout, Vector2(beyond.x, beyond.y))
+				lowest = GroundHeight.land_drawn(layout, Vector2(beyond.x, beyond.y))
 			if lowest != INF and not is_nan(lowest):
 				drop = lowest - own
 	if is_nan(drop):

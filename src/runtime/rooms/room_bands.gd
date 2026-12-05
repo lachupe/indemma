@@ -523,11 +523,11 @@ static func band_across(view: MapRoomView, side: int) -> Dictionary:
 			return {}
 	var indoors: bool = BakedRooms.indoor(view.room_build.catalogue, other)
 	var relief: PackedFloat32Array = PackedFloat32Array() if layout.realised(other) \
-		else TerrainFacts.relief_of(view.room_build.catalogue, other, not indoors)
+		else view.room_build.catalogue.layout.ground.relief(other)
 	var edge: PackedFloat32Array = PackedFloat32Array() if layout.realised(other) or indoors \
-		else TerrainFacts.land_edge(view.room_build.catalogue, other)
+		else view.room_build.catalogue.layout.ground.edge(other)
 	if relief.is_empty() and not edge.is_empty():
-		relief = TerrainFacts.flat_relief(view.room_build.catalogue, other)
+		relief = view.room_build.catalogue.layout.ground.relief(other)
 	return {"room": other, "ground": layout.ground.room_floor(other) - layout.ground.room_floor(view.id), "relief": relief, "edge": edge, "indoor": indoors, "shift": shift, "squash": squash,
 		"wet": view.room_build.catalogue.field(other, "terrain", "FIELD") in RoomHedges.HEDGE_WET}
 

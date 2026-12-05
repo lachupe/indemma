@@ -157,31 +157,6 @@ static func bank_sides(layout: MapLayout, id: String) -> int:
 
 const EASE_TERRAINS: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 
-static func land_between(layout: MapLayout, point: Vector2) -> float:
-	return lands_between(layout, PackedVector2Array([point]))[0]
-
-static func lands_between(layout: MapLayout, points: PackedVector2Array) -> PackedFloat32Array:
-	var result := PackedFloat32Array()
-	for point: Vector2 in points:
-		result.append(layout.ground.at(point.x * Grid.SIZE, -point.y * Grid.SIZE))
-	return result
-
-static func land_drawn(layout: MapLayout, point: Vector2) -> float:
-	if layout.ground != null and layout.ground.has_fine():
-		return layout.ground.at(point.x * Grid.SIZE, -point.y * Grid.SIZE)
-	var per_cell: float = Grid.SIZE / ReliefMaths.EDGE_STEP
-	var x: float = point.x * per_cell
-	var z: float = -point.y * per_cell
-	var x0: float = floorf(x)
-	var z0: float = floorf(z)
-	var u: float = x - x0
-	var v: float = z - z0
-	var heights: PackedFloat32Array = lands_between(layout, PackedVector2Array([Vector2(x0, -z0) / per_cell, Vector2(x0 + 1.0, -z0) / per_cell,
-		Vector2(x0, -(z0 + 1.0)) / per_cell, Vector2(x0 + 1.0, -(z0 + 1.0)) / per_cell]))
-	if u + v <= 1.0:
-		return heights[0] + u * (heights[1] - heights[0]) + v * (heights[2] - heights[0])
-	return heights[3] + (1.0 - u) * (heights[2] - heights[3]) + (1.0 - v) * (heights[1] - heights[3])
-
 static func land_side(catalogue: MapCatalogue, id: String, side: int) -> int:
 	var layout: MapLayout = catalogue.layout
 	if MapElevation.on_grid(layout, id):
@@ -273,7 +248,7 @@ static func eased_edge(catalogue: MapCatalogue, id: String) -> PackedFloat32Arra
 	for j: int in range(ReliefMaths.EDGE_LATTICE):
 		for i: int in range(ReliefMaths.EDGE_LATTICE):
 			points.append(Vector2(cell.x + (-8.0 + ReliefMaths.EDGE_STEP * i) / Grid.SIZE, cell.y - (-8.0 + ReliefMaths.EDGE_STEP * j) / Grid.SIZE))
-	for height: float in lands_between(layout, points):
+	for height: float in GroundHeight.lands_between(layout, points):
 		var target: float = height - ReliefMaths.LAND_UNDER + ReliefMaths.EASE_LIFT - floor
 		far = maxf(far, absf(target))
 		result.append(target)

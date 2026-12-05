@@ -348,7 +348,7 @@ static func ground_at(ctx: Dictionary, out: Vector2, near_y: float) -> float:
 	return land if is_nan(footprint) else minf(land, footprint)
 
 static func land_at(ctx: Dictionary, spot: Vector2) -> float:
-	return TerrainFacts.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - ReliefMaths.LAND_UNDER
+	return GroundHeight.land_drawn(ctx["layout"], Vector2(spot.x, -spot.y) / Grid.SIZE) - ReliefMaths.LAND_UNDER
 
 static func room_ground(ctx: Dictionary, other: String, spot: Vector3) -> float:
 	var known: Dictionary = ctx["near"]
@@ -384,10 +384,10 @@ static func room_facts(ctx: Dictionary, other: String, place: Transform3D) -> Di
 		return {"none": true}
 	var realised: bool = layout.realised(other)
 	var indoors: bool = BakedRooms.indoor(catalogue, other)
-	var relief: PackedFloat32Array = PackedFloat32Array() if realised else TerrainFacts.relief_of(catalogue, other, not indoors)
-	var edge: PackedFloat32Array = PackedFloat32Array() if realised or indoors else TerrainFacts.land_edge(catalogue, other)
+	var relief: PackedFloat32Array = PackedFloat32Array() if realised else catalogue.layout.ground.relief(other)
+	var edge: PackedFloat32Array = PackedFloat32Array() if realised or indoors else catalogue.layout.ground.edge(other)
 	if relief.is_empty() and not edge.is_empty():
-		relief = TerrainFacts.flat_relief(catalogue, other)
+		relief = catalogue.layout.ground.relief(other)
 	var spans: Array = [[], [], [], []]
 	var land_any: bool = false
 	if RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:

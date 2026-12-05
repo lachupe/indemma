@@ -403,7 +403,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 						for other: Variant in layout.rooms_at(space, cell + Vector3i(dx, dy, 0)):
 							apart = apart or absf(layout.ground.raise_of(str(other)) - own) > 0.02
 			if apart:
-				var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, false)
+				var relief: PackedFloat32Array = catalogue.layout.ground.plain_relief(id)
 				if relief.size() >= ReliefMaths.LIFT_AT + 9:
 					var tilted: bool = false
 					for k: int in range(9):

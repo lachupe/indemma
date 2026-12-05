@@ -281,8 +281,8 @@ func configure_portal(map: MapCatalogue, visuals: MapOverlay, way: Dictionary, i
 				height = 0.0
 	elif inside:
 		var indoor: bool = BakedRooms.indoor(map, room)
-		var relief: PackedFloat32Array = TerrainFacts.relief_of(map, room, not indoor)
-		height = ModelFooting.on_bank(layout, room, way, at, facing, GroundHeight.room_drawn_at(relief, PackedFloat32Array() if indoor else TerrainFacts.land_edge(map, room), Vector2(at.x, -at.y)), outer)
+		var relief: PackedFloat32Array = map.layout.ground.relief(room)
+		height = ModelFooting.on_bank(layout, room, way, at, facing, GroundHeight.room_drawn_at(relief, PackedFloat32Array() if indoor else map.layout.ground.edge(room), Vector2(at.x, -at.y)), outer)
 	var placement := Transform3D(Basis(Vector3.UP, -deg_to_rad(facing)), Vector3(at.x, height, -at.y))
 	shown["placement"] = placement
 	record = shown
@@ -1008,7 +1008,7 @@ func build_foot(layout: MapLayout, placed: Transform3D) -> void:
 		for i: int in range(5):
 			var local := Vector3(lerpf(low.x - FOOT_REACH, high.x + FOOT_REACH, i / 4.0), 0.0, lerpf(low.y, high.y + FOOT_REACH, j / 4.0))
 			var at: Vector3 = placed * local
-			lowest = minf(lowest, TerrainFacts.land_between(layout, Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)) - LAND_UNDER - float(record.get("land", 0.0)))
+			lowest = minf(lowest, GroundHeight.land_between(layout, Vector2(at.x / Grid.SIZE, -at.z / Grid.SIZE)) - LAND_UNDER - float(record.get("land", 0.0)))
 	var depth: float = -lowest + FOOT_SINK
 	var lean: float = minf(depth * FOOT_BATTER, FOOT_REACH)
 	var top: float = box.position.y + GROUND_DROP
@@ -1054,7 +1054,7 @@ static func seated_space(layout: MapLayout, space: StringName, memo: Dictionary 
 				continue
 			for j: int in range(5):
 				for i: int in range(5):
-					var land: float = TerrainFacts.land_between(layout, Vector2((cell as Vector3i).x - 0.5 + i * 0.25, (cell as Vector3i).y - 0.5 + j * 0.25))
+					var land: float = GroundHeight.land_between(layout, Vector2((cell as Vector3i).x - 0.5 + i * 0.25, (cell as Vector3i).y - 0.5 + j * 0.25))
 					seated = seated or absf(land - LAND_UNDER - level) > SEAT_LIMIT
 	memo[key] = seated
 	return seated
@@ -1068,12 +1068,12 @@ static func across_level(catalogue: MapCatalogue, across: Array, cell: Vector3i,
 		var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 		var point: Vector2 = Vector2(cell.x, cell.y) + normal * 0.5 \
 			+ (Vector2(along / Grid.SIZE, 0.0) if side % 2 == 1 else Vector2(0.0, -along / Grid.SIZE))
-		return TerrainFacts.land_between(layout, point) - LAND_UNDER
+		return GroundHeight.land_between(layout, point) - LAND_UNDER
 	return float(layout.space(other).get("land", 0.0)) + GROUND_DROP
 
 static func seat_of(layout: MapLayout, placed: Transform3D, level: float) -> float:
 	var middle := Vector2(placed.origin.x / Grid.SIZE, -placed.origin.z / Grid.SIZE)
-	return TerrainFacts.land_between(layout, middle) - LAND_UNDER - level
+	return GroundHeight.land_between(layout, middle) - LAND_UNDER - level
 
 const GROUND_DROP: float = -0.03
 const LAND_UNDER: float = ReliefMaths.LAND_UNDER
@@ -1089,7 +1089,7 @@ static func rim_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, level
 		for i: int in range(RIM_STEPS + 1):
 			var local := Vector2(-8.0 + 16.0 * i / RIM_STEPS, -8.0 + 16.0 * j / RIM_STEPS)
 			var share: float = 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
-			var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
+			var land: float = GroundHeight.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
 			heights[j * (RIM_STEPS + 1) + i] = share * (land - LAND_UNDER - level)
 	return heights
 
@@ -1105,7 +1105,7 @@ static func edge_heights(layout: MapLayout, cell: Vector3i, sides: Vector4, targ
 			if sides != Vector4.ZERO or seated:
 				var share: float = 1.0 if seated else 1.0 - smoothstep(RIM_REACH, RIM_REACH + RIM_EASE, GroundKinds.from_land(sides, local))
 				if share > 0.0:
-					var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
+					var land: float = GroundHeight.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE))
 					height += share * (land - LAND_UNDER - level)
 			var own: float = height
 			var pull: float = 0.0

@@ -131,7 +131,7 @@ func run() -> void:
 func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Vector2, reliefs: Dictionary, cut: Array = []) -> float:
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(id)
-	var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE)) \
+	var land: float = GroundHeight.land_between(layout, Vector2(cell.x + local.x / Grid.SIZE, cell.y - local.y / Grid.SIZE)) \
 		- ReliefMaths.LAND_UNDER - layout.ground.room_floor(id)
 	if absf(local.x) <= 8.0 and absf(local.y) <= 8.0:
 		if to_land(cut, local) < ReliefMaths.edge_reach(Vector2(cell.x * Grid.SIZE + local.x, -cell.y * Grid.SIZE + local.y)):

@@ -150,7 +150,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 			var beside: Vector3i = view.cell() + Grid.OFFSETS[side]
 			var land_there: bool = readable and MapElevation.across(catalogue, view.id, side).is_empty() and is_nan(layout.footprint_level(beside))
 			if step.is_empty():
-				if land_there and face_side_cut(own_spans, side) and TerrainFacts.land_side(catalogue, view.id, side) != ReliefMaths.FACED:
+				if land_there and face_side_cut(own_spans, side) and catalogue.layout.ground.land_side(view.id, side) != ReliefMaths.FACED:
 					result[side] = {"room": "", "rise": 0.0, "ground": 0.0, "joined": false, "face": false, "climb": false, "kind": "",
 						"relief": PackedFloat32Array(), "lip": true, "least": RoomCliffs.CLIFF_LOOK_LEAST if watery else RoomCliffs.LIP_LEAST,
 						"sampled": true, "spans_own": own_spans, "runs_on": face_runs_on(catalogue, view.id, side, "", 0.0)}
@@ -164,7 +164,7 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 		if not (bool(step.get("face", false)) or bool(step.get("plinth", false))):
 			continue
 		step["edge"] = PackedFloat32Array() if open or layout.realised(other) or BakedRooms.indoor(catalogue, other) \
-			else TerrainFacts.land_edge(catalogue, other)
+			else catalogue.layout.ground.edge(other)
 		step["runs_on"] = face_runs_on(catalogue, view.id, side, other, float(step.get("ground", step["rise"])))
 		step["spans_own"] = own_spans
 		if readable and RoomFacts.land_cell(layout, other) and layout.frame_of(other) == MapLayout.WORLD:
@@ -443,7 +443,7 @@ static func face_land(view: MapRoomView, point: Vector3) -> float:
 	if layout.frame_of(view.id) != MapLayout.WORLD:
 		return 0.0
 	var cell: Vector3i = view.cell()
-	return TerrainFacts.land_drawn(layout, Vector2(cell.x + point.x / Grid.SIZE, cell.y - point.z / Grid.SIZE)) \
+	return GroundHeight.land_drawn(layout, Vector2(cell.x + point.x / Grid.SIZE, cell.y - point.z / Grid.SIZE)) \
 		- ReliefMaths.LAND_UNDER - layout.ground.room_floor(view.id)
 
 static func land_read(view: MapRoomView) -> bool:

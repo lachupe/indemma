@@ -421,7 +421,7 @@ func check_eased_edges(catalogue: MapCatalogue) -> void:
 					if ReliefMaths.ease_weight(edges[id], at) < 0.999:
 						continue
 					var ground: float = floor + GroundHeight.room_ground_at(reliefs[id], edges[id], at)
-					var land: float = TerrainFacts.land_between(layout, Vector2(cell.x + at.x / Grid.SIZE, cell.y - at.y / Grid.SIZE)) \
+					var land: float = GroundHeight.land_between(layout, Vector2(cell.x + at.x / Grid.SIZE, cell.y - at.y / Grid.SIZE)) \
 						- ReliefMaths.LAND_UNDER
 					worst_line = maxf(worst_line, absf(ground - land - ReliefMaths.EASE_LIFT))
 					lines += 1

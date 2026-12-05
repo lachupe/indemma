@@ -22,6 +22,17 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var lift: float = entrance_lift(id)
 		if lift != 0.0:
 			record["e"] = lift
+		var shape: Array = ground_shape(id)
+		if not (shape[0] as PackedFloat32Array).is_empty():
+			record["rl"] = shape[0]
+		if not (shape[1] as PackedFloat32Array).is_empty():
+			record["ed"] = shape[1]
+		var plain: PackedFloat32Array = TerrainFacts.relief_of(map.catalogue(), id, false)
+		if plain != shape[0]:
+			record["rf"] = plain
+		var sides: Array = [land_side(id, 0), land_side(id, 1), land_side(id, 2), land_side(id, 3)]
+		if sides.any(func(kind: int) -> bool: return kind != ReliefMaths.NONE):
+			record["ls"] = sides
 		var scale: float = relief_scale(id)
 		if scale != 1.0:
 			record["s"] = scale
@@ -109,6 +120,32 @@ func entrance_lift(id: String) -> float:
 static func write_elevation(layout: MapLayout, solved: Dictionary) -> void: LayoutLand.apply_elevation(layout, solved)
 
 static func drop_elevation(layout: MapLayout) -> void: LayoutLand.clear_elevation(layout)
+
+func ground_shape(id: String) -> Array:
+	var map: MapLayout = layout()
+	var catalogue: MapCatalogue = map.catalogue() if map != null else null
+	if catalogue == null or overlay == null:
+		return [PackedFloat32Array(), PackedFloat32Array()]
+	var indoor: bool = MapPresentation.is_indoor(catalogue, overlay, id)
+	var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, id, not indoor)
+	var edge: PackedFloat32Array = PackedFloat32Array() if indoor else TerrainFacts.land_edge(catalogue, id)
+	if relief.is_empty() and not edge.is_empty():
+		relief = TerrainFacts.flat_relief(catalogue, id)
+	return [relief, edge]
+
+func relief(id: String) -> PackedFloat32Array:
+	return ground_shape(id)[0]
+
+func edge(id: String) -> PackedFloat32Array:
+	return ground_shape(id)[1]
+
+func plain_relief(id: String) -> PackedFloat32Array:
+	var map: MapLayout = layout()
+	return TerrainFacts.relief_of(map.catalogue(), id, false) if map != null else PackedFloat32Array()
+
+func land_side(id: String, side: int) -> int:
+	var map: MapLayout = layout()
+	return TerrainFacts.land_side(map.catalogue(), id, side) if map != null and map.catalogue() != null else ReliefMaths.NONE
 
 func house(id: String) -> bool:
 	var map: MapLayout = layout()

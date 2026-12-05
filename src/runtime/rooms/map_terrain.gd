@@ -62,12 +62,12 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 			GroundKinds.TYPES["WATER"] if water else GroundKinds.TYPES.get(room.terrain, 2), drop, false)
 		return
 	if not room.miniature:
-		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, room.id, not room.indoor)
-		var edge: PackedFloat32Array = PackedFloat32Array() if room.indoor else TerrainFacts.land_edge(catalogue, room.id)
+		var relief: PackedFloat32Array = catalogue.layout.ground.relief(room.id)
+		var edge: PackedFloat32Array = PackedFloat32Array() if room.indoor else catalogue.layout.ground.edge(room.id)
 		if not edge.is_empty():
 			room.ground_facts.land_edge = edge
 			if relief.is_empty():
-				relief = TerrainFacts.flat_relief(catalogue, room.id)
+				relief = catalogue.layout.ground.relief(room.id)
 		else:
 			room.ground_facts.land_edge = PackedFloat32Array()
 		if not relief.is_empty():
@@ -548,11 +548,11 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 				for k: int in range(3):
 					slopes[k][side] = rise
 			continue
-		var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, other)
+		var relief: PackedFloat32Array = catalogue.layout.ground.relief(other)
 		var outward: Vector2 = [Vector2(-1.0, 0.0), Vector2(0.0, -1.0), Vector2(1.0, 0.0), Vector2(0.0, 1.0)][(side + 2) % 4]
 		var along: Vector2 = Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
 		if relief.is_empty() and GroundHeight.room_on_grid(layout, other):
-			var grid: PackedFloat32Array = TerrainFacts.land_edge(catalogue, other)
+			var grid: PackedFloat32Array = catalogue.layout.ground.edge(other)
 			if grid.size() == ReliefMaths.GRID_SIZE:
 				for k: int in range(3):
 					var at: Vector2 = outward * Grid.SIZE * 0.5 + along * [0.0, -8.0, 8.0][k]

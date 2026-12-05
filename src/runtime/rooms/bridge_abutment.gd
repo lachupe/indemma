@@ -75,8 +75,8 @@ static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> Strin
 static func bank_edge(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: int, bank: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
 	var indoor: bool = BakedRooms.indoor(catalogue, bank)
-	var relief: PackedFloat32Array = TerrainFacts.relief_of(catalogue, bank, not indoor)
-	var edge: PackedFloat32Array = PackedFloat32Array() if indoor else TerrainFacts.land_edge(catalogue, bank)
+	var relief: PackedFloat32Array = catalogue.layout.ground.relief(bank)
+	var edge: PackedFloat32Array = PackedFloat32Array() if indoor else catalogue.layout.ground.edge(bank)
 	var normal: Vector2 = outward(side)
 	var tangent := Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
 	var lift: float = layout.ground.room_floor(bank) - layout.ground.room_floor(id)

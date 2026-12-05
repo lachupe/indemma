@@ -314,8 +314,8 @@ static func corner_ground(view: MapRoomView, point: Vector3, known: Dictionary) 
 	var other: String = str(there[0])
 	if not known.has(other):
 		var indoor: bool = BakedRooms.indoor(view._catalogue, other)
-		known[other] = [TerrainFacts.relief_of(view._catalogue, other, not indoor),
-			PackedFloat32Array() if indoor or layout.realised(other) else TerrainFacts.land_edge(view._catalogue, other)]
+		known[other] = [view._catalogue.layout.ground.relief(other),
+			PackedFloat32Array() if indoor or layout.realised(other) else view._catalogue.layout.ground.edge(other)]
 	return layout.ground.room_floor(other) - layout.ground.room_floor(view.id) + GroundHeight.room_drawn_at(known[other][0], known[other][1],
 		Vector2(point.x - east * Grid.SIZE, point.z - south * Grid.SIZE))
 

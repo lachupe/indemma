@@ -561,7 +561,7 @@ func check_blend(barrow: LocalSpaceRoot, space: StringName) -> void:
 			var in_from: float = GroundKinds.from_land(sides, Vector2(vertex.x, vertex.z))
 			var at: Vector3 = view.global_transform * vertex
 			var there := Vector2(cell.x + vertex.x / Grid.SIZE, cell.y - vertex.z / Grid.SIZE)
-			var land: float = TerrainFacts.land_between(layout, there) - LocalSpaceRoot.LAND_UNDER
+			var land: float = GroundHeight.land_between(layout, there) - LocalSpaceRoot.LAND_UNDER
 			var y: float = at.y - barrow.ground.global_position.y
 			var near_room: bool = joined.any(func(side: int) -> bool:
 				return Vector4(vertex.x + 8.0, vertex.z + 8.0, 8.0 - vertex.x, 8.0 - vertex.z)[side] < ease)
