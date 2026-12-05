@@ -2,13 +2,11 @@ class_name GroundWays
 extends RefCounted
 
 
-const PATH_GRADE: float = 0.45
 const FACE_GRADE: float = 1.6
 const FACE_LEAST: float = 1.2
 const FLAT: float = 0.3
 const SAMPLE: float = 0.5
 const REACH_CELLS: float = 2.5
-const STAIR_MOST: float = Grid.LEVEL_HEIGHT * 1.5
 
 const MODEL_GRADE: float = 0.6
 const MODEL_INSET: float = 0.5
@@ -187,7 +185,7 @@ static func passage_ends(layout: MapLayout, id: String, way: Dictionary, from: f
 	var b: Vector3 = way["b"]
 	var foot: Vector3 = a if a.y <= b.y else b
 	var head: Vector3 = b if a.y <= b.y else a
-	var ends: PackedVector3Array = local_points(layout, id, PackedVector3Array([foot.lerp(head, from), head]))
+	var ends: PackedVector3Array = WayShape.local_points(layout, id, PackedVector3Array([foot.lerp(head, from), head]))
 	var out: Array = []
 	for p: Vector3 in ends:
 		out.append_array([snappedf(p.x, 0.01), snappedf(-p.z, 0.01), snappedf(p.y, 0.01)])
@@ -493,16 +491,6 @@ const STAGE_CLEAR: float = 0.12
 const STAGE_LEAN: float = 0.6
 const STAGE_MOST: float = 6.0
 
-static func local_faces(layout: MapLayout, id: String, way: Dictionary) -> Array:
-	var faces: Array = way.get("faces", [])
-	if str(way["lo"]) == id:
-		return faces
-	var n: int = (way["profile"] as PackedVector3Array).size()
-	var out: Array = []
-	for face: Array in faces:
-		out.append([n - 1 - int(face[1]), n - 1 - int(face[0])])
-	return out
-
 const SHEER_GRADE: float = 2.4
 const LEDGE_ROOM: float = 0.75
 
@@ -541,7 +529,7 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 			way["face"] = step
 			way["faces"] = [way["face"]]
 			return "ladder"
-		if absf(rise) <= STAIR_MOST:
+		if absf(rise) <= WayShape.STAIR_MOST:
 			return "steps"
 		return "arrow"
 	var face: Array = face_of(section, false)
@@ -568,7 +556,7 @@ static func choose(way: Dictionary, hand: String, words: String = "", wide: bool
 	var window: int = maxi(int(roundf(2.0 / SAMPLE)), 1)
 	for i: int in range(section.size() - window):
 		steepest = maxf(steepest, absf(section[i + window].y - section[i].y) / (window * SAMPLE))
-	return "path" if steepest <= PATH_GRADE else "steps"
+	return "path" if steepest <= WayShape.PATH_GRADE else "steps"
 
 const LOOK_SCRAMBLE_RISE: float = 3.5
 const LOOK_SCRAMBLE_SHARE: float = 0.5
@@ -735,39 +723,4 @@ static func anchor_for(layout: MapLayout, id: String, way: Dictionary) -> Dictio
 	return {"at": [snappedf(east, 0.01), snappedf(north, 0.01), snappedf(here.y - layout.ground.stand_height(id), 0.01)],
 		"facing": snappedf(bearing, 0.1), "size": [WayShape.WIDTH, 2.0], "way": KIND_OF[piece], "ground_way": way, "to": str(way["hi"] if str(way["lo"]) == id else way["lo"]),
 		"drawn_here": str(way["builder"]) == id and piece != "arrow", "facing_way": "arrow" if piece == "arrow" or str(way["builder"]) != id else "ground",
-		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": route(layout, id, way)}
-
-static func local_profile(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
-	var out: PackedVector3Array = local_points(layout, id, way["profile"])
-	if str(way["lo"]) != id:
-		out.reverse()
-	return out
-
-static func local_points(layout: MapLayout, id: String, points: PackedVector3Array) -> PackedVector3Array:
-	var middle: Vector2 = layout.rect_of(id).get_center()
-	var base := Vector3(middle.x * Grid.SIZE, layout.ground.stand_height(id), -middle.y * Grid.SIZE)
-	var out := PackedVector3Array()
-	for p: Vector3 in points:
-		out.append(p - base)
-	return out
-
-static func walked(way: Dictionary) -> PackedVector3Array:
-	var section: PackedVector3Array = way["profile"]
-	var course: PackedVector3Array = way.get("course", PackedVector3Array())
-	if course.size() < 2 or (way.get("face", []) as Array).size() != 2:
-		return section
-	var first: int = int(way["face"][0])
-	var last: int = int(way["face"][1])
-	var ordered := PackedVector3Array(course)
-	if section[first].y > section[last].y:
-		ordered.reverse()
-	var out := PackedVector3Array(section.slice(0, first))
-	out.append_array(ordered)
-	out.append_array(section.slice(last + 1))
-	return out
-
-static func route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
-	var points: PackedVector3Array = local_points(layout, id, walked(way))
-	if str(way["lo"]) == id:
-		points.reverse()
-	return points
+		"reach": snappedf(maxf(absf(float(way["rise"])), 0.3), 0.01), "ground_route": WayShape.route(layout, id, way)}

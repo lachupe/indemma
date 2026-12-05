@@ -45,6 +45,19 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var rings: Array = [0, 1, 2, 3].map(func(side: int) -> bool: return Settlements.faces_ring(map.catalogue(), with_overlay, id, side, map))
 		if rings.has(true):
 			record["rg"] = rings
+		var way_sides: Dictionary = {}
+		for direction: String in MapLayout.VERTICAL:
+			var far: String = RoomWays.far_end(map.catalogue(), id, direction)
+			if GroundWays.applies(map, id, far):
+				way_sides[direction] = GroundWays.side_toward(map, id, far)
+		if not way_sides.is_empty():
+			record["gw"] = way_sides
+		var climbs: Array = []
+		for piece: Dictionary in PathClimbPieces.pieces(map.catalogue(), with_overlay, id):
+			var path: PathRecord = piece["record"]
+			climbs.append({"side": piece["side"], "direction": piece["direction"], "way": piece["way"], "from": path.from, "dir": path.dir})
+		if not climbs.is_empty():
+			record["pc"] = climbs
 		var deck: String = LayoutLand.deck_over(map, id)
 		if not deck.is_empty():
 			record["dk"] = deck

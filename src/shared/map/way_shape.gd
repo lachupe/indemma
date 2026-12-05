@@ -282,3 +282,54 @@ static func valid_ways(value: Variant) -> bool:
 const WIDTH: float = 1.6
 
 const MODEL_WIDEST: float = 9.0
+
+static func local_faces(layout: MapLayout, id: String, way: Dictionary) -> Array:
+	var faces: Array = way.get("faces", [])
+	if str(way["lo"]) == id:
+		return faces
+	var n: int = (way["profile"] as PackedVector3Array).size()
+	var out: Array = []
+	for face: Array in faces:
+		out.append([n - 1 - int(face[1]), n - 1 - int(face[0])])
+	return out
+
+static func local_profile(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+	var out: PackedVector3Array = local_points(layout, id, way["profile"])
+	if str(way["lo"]) != id:
+		out.reverse()
+	return out
+
+static func local_points(layout: MapLayout, id: String, points: PackedVector3Array) -> PackedVector3Array:
+	var middle: Vector2 = layout.rect_of(id).get_center()
+	var base := Vector3(middle.x * Grid.SIZE, layout.ground.stand_height(id), -middle.y * Grid.SIZE)
+	var out := PackedVector3Array()
+	for p: Vector3 in points:
+		out.append(p - base)
+	return out
+
+static func walked(way: Dictionary) -> PackedVector3Array:
+	var section: PackedVector3Array = way["profile"]
+	var course: PackedVector3Array = way.get("course", PackedVector3Array())
+	if course.size() < 2 or (way.get("face", []) as Array).size() != 2:
+		return section
+	var first: int = int(way["face"][0])
+	var last: int = int(way["face"][1])
+	var ordered := PackedVector3Array(course)
+	if section[first].y > section[last].y:
+		ordered.reverse()
+	var out := PackedVector3Array(section.slice(0, first))
+	out.append_array(ordered)
+	out.append_array(section.slice(last + 1))
+	return out
+
+static func route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+	var points: PackedVector3Array = local_points(layout, id, walked(way))
+	if str(way["lo"]) == id:
+		points.reverse()
+	return points
+
+const STAIR_MOST: float = Grid.LEVEL_HEIGHT * 1.5
+
+const PATH_GRADE: float = 0.45
+
+const LEDGE_INTO: float = 1.2

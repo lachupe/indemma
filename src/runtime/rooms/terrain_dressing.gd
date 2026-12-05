@@ -333,9 +333,9 @@ static func open_sides_of(catalogue: MapCatalogue, id: String) -> Array:
 		for direction: String in MapLayout.VERTICAL:
 			if not BakedRooms.shown(catalogue, id, direction):
 				continue
-			var far: String = BakedRooms.far_end(catalogue, id, direction)
-			if GroundWays.applies(layout, id, far):
-				out[GroundWays.side_toward(layout, id, far)] = true
+			var side: int = layout.ground.ground_way_side(id, direction)
+			if side >= 0 and not BakedRooms.far_end(catalogue, id, direction).is_empty():
+				out[side] = true
 	return out
 
 static func closed_lean(open: Array, point: Vector3) -> float:

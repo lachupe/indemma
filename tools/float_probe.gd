@@ -1,7 +1,7 @@
 extends SceneTree
 # Why things float (2026-10-19): the ways over the ground as they are DRAWN, against the land under them. tools/way_contact.gd
 # measures a way's planned points (GroundWays: world units) against GroundHeight.at(); this carries the same points through the
-# transform the builder room's view draws them in (MapRoomView.build_vertical_exit(): GroundWays.local_points() subtracts the
+# transform the builder room's view draws them in (MapRoomView.build_vertical_exit(): WayShape.local_points() subtracts the
 # room's rectangle middle and stand height, then the points stand in the view's Ground, under RectIndex.room_transform() and
 # MapRoomView.ground_basis()) and measures them where they land.
 #

@@ -955,6 +955,12 @@ func marshiness(id: String) -> float:
 func lies_open(id: String) -> bool:
 	return bool(_record(id).get("lo", false))
 
+func ground_way_side(id: String, direction: String) -> int:
+	return int((_record(id).get("gw", {}) as Dictionary).get(direction, -1))
+
+func path_climbs(id: String) -> Array:
+	return _record(id).get("pc", [])
+
 func settled(id: String) -> bool:
 	return bool(_record(id).get("st", false))
 

@@ -118,7 +118,7 @@ func drawn_ways(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 			var stages: Array = way.get("stages", [])
 			if not stages.is_empty():
 				points.append_array([stages[0][0] as Vector3, stages[stages.size() - 1][1] as Vector3])
-			var locals: PackedVector3Array = GroundWays.local_points(layout, builder, PackedVector3Array(points))
+			var locals: PackedVector3Array = WayShape.local_points(layout, builder, PackedVector3Array(points))
 			for k: int in range(points.size()):
 				var drawn: Vector3 = holder * locals[k]
 				ends += 1

@@ -14,7 +14,7 @@ static func pieces(catalogue: MapCatalogue, _overlay: MapOverlay, id: String) ->
 		if not record.steep or record.climb.is_empty() or str(record.climb.get("room", "")) != id:
 			continue
 		var side: int = int(record.climb["side"])
-		if sides.has(side) or not MapPresentation.path_shown(catalogue, record):
+		if sides.has(side):
 			continue
 		sides[side] = true
 		var rise: float = float(record.climb["rise"])

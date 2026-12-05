@@ -93,6 +93,11 @@ static func encode(value: Variant, typed: bool = false) -> Variant:
 			for colour: Color in value:
 				colours.append_array([colour.r, colour.g, colour.b, colour.a])
 			return {TAG: "pc", "v": colours}
+		TYPE_PACKED_VECTOR3_ARRAY:
+			var points3: Array = []
+			for point: Vector3 in value:
+				points3.append_array([point.x, point.y, point.z])
+			return {TAG: "pv3", "v": points3}
 		TYPE_PACKED_VECTOR2_ARRAY:
 			var points: Array = []
 			for point: Vector2 in value:
@@ -189,6 +194,11 @@ static func decode(value: Variant) -> Variant:
 			for at: int in range(0, (v as Array).size() - 1, 2):
 				points.append(Vector2(v[at], v[at + 1]))
 			return points
+		"pv3":
+			var points3 := PackedVector3Array()
+			for at: int in range(0, (v as Array).size() - 2, 3):
+				points3.append(Vector3(v[at], v[at + 1], v[at + 2]))
+			return points3
 		"t3":
 			return Transform3D(Basis(Vector3(v[0], v[1], v[2]), Vector3(v[3], v[4], v[5]), Vector3(v[6], v[7], v[8])), Vector3(v[9], v[10], v[11]))
 		"ps":

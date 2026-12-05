@@ -69,7 +69,7 @@ func run() -> void:
 ## TEXTURED: every way piece GroundWayBuilder draws, and the Mesher's surfaces, on WayMaterial's grain.
 func check_textured(course: PackedVector3Array) -> void:
 	check(not WayMaterial.pictures().is_empty(), "TEXTURED: the land's rock and gravel pictures are installed (tools/store.sh pull)")
-	# A profile up a slope with a face in it (points 2..3), as GroundWays.local_profile() gives one.
+	# A profile up a slope with a face in it (points 2..3), as WayShape.local_profile() gives one.
 	var points := PackedVector3Array([Vector3(0.0, 0.0, 6.0), Vector3(0.0, 0.6, 3.0), Vector3(0.0, 1.0, 1.0), Vector3(0.0, 5.0, 0.6),
 		Vector3(0.0, 5.4, -2.0), Vector3(0.0, 6.0, -5.0)])
 	var faces: Array = [[2, 3]]

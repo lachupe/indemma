@@ -266,7 +266,7 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 				view.queue_free()
 				continue
 			laid += 1
-			var points: PackedVector3Array = GroundWays.local_profile(layout, id, way)
+			var points: PackedVector3Array = WayShape.local_profile(layout, id, way)
 			var foot: Vector3 = points[0] if points[0].y <= points[points.size() - 1].y else points[points.size() - 1]
 			var head: Vector3 = points[points.size() - 1] if foot == points[0] else points[0]
 			var box: AABB = found.transform * found.mesh.get_aabb()

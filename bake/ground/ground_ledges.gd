@@ -8,7 +8,6 @@ const LEDGE_OFF: float = 0.75
 const LEDGE_FACE_OFF: float = 2.3
 const LEDGE_STEP: float = 0.4
 const LEDGE_OVER: float = 0.12
-const LEDGE_INTO: float = 1.2
 
 static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Array:
 	var section: PackedVector3Array = way["profile"]
@@ -56,7 +55,7 @@ static func ledge_course(layout: MapLayout, way: Dictionary) -> PackedVector3Arr
 		var at: Vector2 = from + up_line * along
 		if not land:
 			return Vector3(at.x, h, at.y)
-		var inner: Vector2 = at - out * LEDGE_INTO
+		var inner: Vector2 = at - out * WayShape.LEDGE_INTO
 		var y: float = minf(ground.at(at.x, at.y) + LEDGE_OVER, ground.at(inner.x, inner.y) + 0.03)
 		return Vector3(at.x, y, at.y)
 	course.append(foot)

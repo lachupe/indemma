@@ -23,7 +23,7 @@ const RUNG_EVERY: float = 0.34
 const OVER_TOP: float = 0.6
 
 ## The node the way is built into, named, as children of `parent` (the drawing room's Ground): `points` the profile in
-## that frame (GroundWays.local_profile()), `piece` and `faces` (the faces a ladder climbs, GroundWays.faces_of()) as GroundWays.plan()
+## that frame (WayShape.local_profile()), `piece` and `faces` (the faces a ladder climbs, GroundWays.faces_of()) as GroundWays.plan()
 ## gives them; `course` a ledge's lanes in the same frame (GroundLedges.ledge_course()).
 ## `rock`: the material of the face the way climbs (MapRoomView.face_material()) where the room is natural, which a ledge's rock and the
 ## treads of steps are drawn in ("Rock"); null in a built room (a city, a building), whose treads are laid stone. A ledge's rock is
@@ -320,7 +320,7 @@ static func ledge_sections(course: PackedVector3Array) -> Array:
 		var p: Vector3 = course[i]
 		if i > 1:
 			along += Vector2(p.x - course[i - 1].x, p.z - course[i - 1].z).length()
-		sections.append([p - out * GroundLedges.LEDGE_INTO, p, along, out])
+		sections.append([p - out * WayShape.LEDGE_INTO, p, along, out])
 	return sections
 
 ## The eleven points of a ledge's section at course point `p` (ledge()), outer foot first.
@@ -330,8 +330,8 @@ static func ledge_cut(p: Vector3, out: Vector3, along: float) -> Array[Vector3]:
 	var notch: float = lerpf(LEDGE_NOTCH.x, LEDGE_NOTCH.y, smooth(along, 3.0))
 	var shape: Array = [
 		[LEDGE_HALF + 0.35, -1.4], [LEDGE_HALF * 0.85, cheek * 0.5 - 0.5], [tread + 0.35, cheek], [tread, 0.0], [tread * 0.5, -0.03],
-		[0.0, -0.05], [-tread * 0.5, -0.03], [-tread, 0.0], [-(tread + 0.3), notch], [-GroundLedges.LEDGE_INTO, notch * 0.85],
-		[-(GroundLedges.LEDGE_INTO + 0.7), -0.9]]
+		[0.0, -0.05], [-tread * 0.5, -0.03], [-tread, 0.0], [-(tread + 0.3), notch], [-WayShape.LEDGE_INTO, notch * 0.85],
+		[-(WayShape.LEDGE_INTO + 0.7), -0.9]]
 	var points: Array[Vector3] = []
 	for k: int in range(shape.size()):
 		# Broken off its place: more on the rock's sides than on the tread, most on the outer face under the lip.
@@ -490,7 +490,7 @@ static func lump(st: SurfaceTool, centre: Vector3, size: Vector3, yaw: float, co
 
 ## How a ladder way's profile is drawn, foot to top in profile order (review 2026-10-18 E13, 7854 Misty Mountains: "a slab ledge, a
 ## short ladder piece, another slab, with bare face between"): each face of `faces` climbed ("climb"), and every stretch between
-## walked, as treads where any of it is steeper than GroundWays.PATH_GRADE ("steps"), as stones otherwise ("stones"). Each part
+## walked, as treads where any of it is steeper than WayShape.PATH_GRADE ("steps"), as stones otherwise ("stones"). Each part
 ## [kind, first, last] (profile indices); the parts meet end to end and cover the whole profile, so no face is left bare.
 static func parts(points: PackedVector3Array, faces: Array) -> Array:
 	var result: Array = []
@@ -510,11 +510,11 @@ static func parts(points: PackedVector3Array, faces: Array) -> Array:
 		result.append([walk_kind(points, at, points.size() - 1), at, points.size() - 1])
 	return result
 
-## "steps" where a stretch of the profile from `first` to `last` is steeper anywhere than GroundWays.PATH_GRADE, else "stones".
+## "steps" where a stretch of the profile from `first` to `last` is steeper anywhere than WayShape.PATH_GRADE, else "stones".
 static func walk_kind(points: PackedVector3Array, first: int, last: int) -> String:
 	for i: int in range(first, last):
 		var run: float = Vector2(points[i + 1].x - points[i].x, points[i + 1].z - points[i].z).length()
-		if absf(points[i + 1].y - points[i].y) > GroundWays.PATH_GRADE * maxf(run, 0.05):
+		if absf(points[i + 1].y - points[i].y) > WayShape.PATH_GRADE * maxf(run, 0.05):
 			return "steps"
 	return "stones"
 
@@ -837,7 +837,7 @@ static func stair_model(view: MapRoomView, direction: String, anchor: Dictionary
 	return RoomWaysBuilder.pick_model(pieces, "stairs", absf(float(way["rise"])), Vector2(WayShape.WIDTH, float(way["run"])), words,
 		"%s|%s" % [view.id, direction])
 
-## The stair model `piece` laid on the way's profile `points` (the drawing room's Ground frame, GroundWays.local_profile()) as
+## The stair model `piece` laid on the way's profile `points` (the drawing room's Ground frame, WayShape.local_profile()) as
 ## children of `parent`: from the lower end, standing on the ground there (Placement, SLOPE, sunk MODEL_BED), up to the upper
 ## end's floor; as long as the way, as wide as WayShape.WIDTH, or for a hand's model (`hand`) as wide as its own
 ## proportions make it up to MODEL_WIDEST. The node "GroundWay" (meta "piece" "model", "model" the piece) holds
