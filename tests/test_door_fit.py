@@ -345,14 +345,14 @@ class WaitsOnlyShrink(unittest.TestCase):
 
 class WalledOnlyShrink(unittest.TestCase):
     """FIX.934 (the Coordinator, 2026-12-05): tools/model_door_check.gd excuses a model-drawn way only for a reason another slice owns (the list
-    tests/model_door_waits.json): FIX.935's walling, or FIX.934 slice 2's model the run time never stands (one decider for whether and where a
+    tools/model_door_waits.json): FIX.935's walling, or FIX.934 slice 2's model the run time never stands (one decider for whether and where a
     house model stands). It may only shrink: no row may be added, and each row says why it fails."""
 
     ALLOWED = {"FIX.935": ("15689:south|15690:north", "2224:south|2227:north"),
                "FIX.934 slice 2": ("15689:south|15690:north", "2224:south|2227:north")}
 
     def test_no_row_is_added_and_each_says_why(self):
-        with open(os.path.join(ROOT, "tests", "model_door_waits.json"), encoding="utf-8") as handle:
+        with open(os.path.join(ROOT, "tools", "model_door_waits.json"), encoding="utf-8") as handle:
             doc = json.load(handle)
         self.assertLessEqual(set(doc) - {"_comment"}, set(self.ALLOWED), "only FIX.935's walling or FIX.934 slice 2 excuses a model door")
         for section, rows in doc.items():

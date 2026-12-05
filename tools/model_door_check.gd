@@ -27,7 +27,7 @@ const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 ## The model-drawn ways that fail for a reason another slice owns: key -> why. The list may only shrink (tests/test_door_fit.py
 ## WalledOnlyShrink). FIX.935's fail by their walling alone (a space's rooms, a shell or a neighbour's mesh stand across the way), their leaf
 ## moving; FIX.934 slice 2's are given by the bake to a house model the run time never stands (no lid: MapBuildings.key_of()), so no leaf moves.
-const WAITS: String = "res://tests/model_door_waits.json"
+const WAITS: String = "res://tools/model_door_waits.json"
 const WALLED: String = "FIX.935"
 const NOT_STANDING: String = "FIX.934 slice 2"
 

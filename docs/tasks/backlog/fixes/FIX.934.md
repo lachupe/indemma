@@ -103,7 +103,7 @@ Slice 1b (Cities worker, 2026-12-05, same branch): why 15689 S and 2224 S have n
   named_model, and a lid exists only where MapBuildings.key_of() registers a building (encloses(), not lidless, not aloft, not streets,
   sunk, under rock or ruined()). 2227's name says ruined: no lid, no model, no adopt_door(). 15690 is not enclosed (encloses() false: a camp whose
   portal is a cave's mouth): no lid. The world faces show the miniatures' portal icons (a hut, a cave), not the house models.
-- Option (a) taken: both rows move to tests/model_door_waits.json section "FIX.934 slice 2" (shrink-only, WalledOnlyShrink); model_door_check
+- Option (a) taken: both rows move to tools/model_door_waits.json section "FIX.934 slice 2" (shrink-only, WalledOnlyShrink); model_door_check
   excuses them only while no leaf moves. Their leaves are not handed to WayObject in this slice: any rule for it in the bake would be a
   third copy of MapBuildings.key_of(); the one decider is slice 2's.
 - Slice 2 (one decider for whether and where a house model stands): the bake's edge step asks MapBuildings (key_of(), and the front as
@@ -115,3 +115,8 @@ Slice 1b (Cities worker, 2026-12-05, same branch): why 15689 S and 2224 S have n
   (WayObject's leaf), the run time's lid (Roof_118095, rooms 118096 then 118095) fronts the model north of 118096 and its own leaves move too: a double door. Slice 2 removes it.
 - 9083:north|9211:south (the hollow tree, space inside-the-belly-of-an-old-tree, leaf "roots"): no leaf node and no doorway measured on the
   model, so no opening on the record; needs a doorway measure for leafless models (tools/model_doors.py) or a model request.
+- Validation (slice 1b, merged with wide11/door-form e343c4616): model_door_check --seat-only on the trial world: 4 ways, 2 PASS (707:west,
+  7298:north), 2 WAITS on FIX.934 slice 2 (15689 S, 2224 S), 0 fail, exit 0. Python test_door_fit, test_way_sides_carried,
+  test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (468 > 6, shipped rows); facts check ok; Godot
+  scripts_compile, architecture, way_sides, way_object, doors, doorway_openings, door_leaf_kits smokes pass. The waits list moved to
+  tools/model_door_waits.json (architecture: a tool reads nothing under tests/).
