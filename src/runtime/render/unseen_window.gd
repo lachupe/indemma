@@ -28,6 +28,16 @@ extends Node
 # held again doubles the wait, up to PROBE_MAX_USEC, so a window hidden for long pays one held present a minute. A
 # window with the keyboard is never stopped; vsync, the swapchain and the window's size are never touched, so drawing
 # again needs no new swapchain and shows no resize. What was set before stopping is put back.
+#
+# Out of use (PERF.53 part a). The user, 2026-12-05, on v0.0.1 (an RTX 5060 Ti): "GPU on the other hand is working
+# nonstop. Even when idling." A window that had the keyboard and lost it, with the pointer outside it, is dimmed: it
+# draws DIM_FPS frames a second (render_loop_enabled on in one frame of each DIM_FRAME_USEC) and the loop goes on in
+# low-processor mode, so the frames between draw nothing, and a frame with nothing changed draws nothing either. The
+# loop's process goes on at the frame cap as stopped does (Godot sleeps the longer of the low-processor sleep and the
+# cap's frame): the link, MUME's lines and the transcript are served every frame, only their picture comes at
+# DIM_FPS. The keyboard back, the pointer in the window, a key or a click: full drawing in the same frame. Minimised,
+# the engine draws nothing by itself and the dim changes nothing more. Held presents of a dimmed window still stop
+# it as above.
 
 ## A frame's drawing this long is a present held by the display, not a slow frame.
 const STALL_USEC: int = 500_000
@@ -40,6 +50,10 @@ const POINTER_SPAN_USEC: int = 10_000_000
 const PROBE_FRAMES: int = 3
 const PROBE_FIRST_USEC: int = 1_000_000
 const PROBE_MAX_USEC: int = 60_000_000
+## The frames a second a dimmed window draws (see above): enough to follow the transcript and the view beside another
+## window, a sixth of a 60 fps cap's drawing.
+const DIM_FPS: int = 10
+const DIM_FRAME_USEC: int = 1_000_000 / DIM_FPS
 
 enum State { DRAWING, STOPPED, PROBING }
 
@@ -59,6 +73,10 @@ var _pre_draw_at: int = -1
 var _stopped_at: int = 0
 var _probe_left: int = 0
 var _low_processor_before: bool = false
+## Whether _low_processor_before holds what was there before this node first changed it (stopped or dimmed).
+var _saved: bool = false
+## When a dimmed window last drew.
+var _dim_drawn_at: int = -DIM_FRAME_USEC
 
 
 func _ready() -> void:
@@ -70,12 +88,13 @@ func _ready() -> void:
 	RenderingServer.frame_pre_draw.connect(_on_pre_draw)
 	RenderingServer.frame_post_draw.connect(_on_post_draw)
 	get_tree().process_frame.connect(_on_frame)
-	window.mouse_entered.connect(_on_pointer.bind(true))
-	window.mouse_exited.connect(_on_pointer.bind(false))
+	window.mouse_entered.connect(pointer_in.bind(true))
+	window.mouse_exited.connect(pointer_in.bind(false))
 
 
 func _exit_tree() -> void:
 	seen("the window left the tree")
+	_put_back()
 	if RenderingServer.frame_pre_draw.is_connected(_on_pre_draw):
 		RenderingServer.frame_pre_draw.disconnect(_on_pre_draw)
 	if RenderingServer.frame_post_draw.is_connected(_on_post_draw):
@@ -92,17 +111,23 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		focused = false
 		_reset_held()
+		pace(Time.get_ticks_usec())
 
 
 func _input(event: InputEvent) -> void:
-	if state != State.DRAWING and (event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion):
+	if event is InputEventMouse:
+		pointer_inside = true
+	if (state != State.DRAWING or dimmed()) and (event is InputEventKey or event is InputEventMouseButton or event is InputEventMouseMotion):
 		seen("a key or the pointer")
 
 
-func _on_pointer(inside: bool) -> void:
+## The pointer entered (`inside`) or left the window.
+func pointer_in(inside: bool) -> void:
 	pointer_inside = inside
 	if inside:
 		seen("the pointer entered")
+	else:
+		pace(Time.get_ticks_usec())
 
 
 func _on_pre_draw() -> void:
@@ -117,15 +142,40 @@ func _on_post_draw() -> void:
 		note_drawing(drawing_usec, now)
 
 
-## Each frame's start: a stopped window's probe when due (also on a frame the engine drew anyway).
+## Each frame's start: a stopped window's probe when due (also on a frame the engine drew anyway); a dimmed window's
+## frame drawn or not.
 func _on_frame() -> void:
-	if state == State.STOPPED and Time.get_ticks_usec() - _stopped_at >= probe_wait_usec:
+	var now: int = Time.get_ticks_usec()
+	if state == State.STOPPED and now - _stopped_at >= probe_wait_usec:
 		_probe()
+	pace(now)
 
 
-## Whether the drawing is on (a probe's frames included).
+## Whether the drawing is on (a probe's frames and a dimmed window's included).
 func drawing() -> bool:
 	return state != State.STOPPED
+
+
+## Whether the window is dimmed (see above): drawing, had the keyboard and lost it, the pointer outside it.
+func dimmed() -> bool:
+	return state == State.DRAWING and ever_focused and not focused and not pointer_inside
+
+
+## A frame beginning at `now` (Time.get_ticks_usec()) while drawing: dimmed, whether it is drawn (one in each
+## DIM_FRAME_USEC) in low-processor mode; not dimmed, what dimming set put back.
+func pace(now: int) -> void:
+	if state != State.DRAWING:
+		return
+	if not dimmed():
+		if _saved:
+			_put_back()
+		return
+	_save()
+	OS.low_processor_usage_mode = true
+	var draw: bool = now - _dim_drawn_at >= DIM_FRAME_USEC
+	if draw:
+		_dim_drawn_at = now
+	RenderingServer.render_loop_enabled = draw
 
 
 ## One frame's drawing took `usec` (frame_pre_draw to frame_post_draw); `now` is the clock then.
@@ -138,7 +188,6 @@ func note_drawing(usec: int, now: int = Time.get_ticks_usec()) -> void:
 	if state == State.DRAWING:
 		var span: int = POINTER_SPAN_USEC if pointer_inside else HELD_SPAN_USEC
 		if ever_focused and not focused and held_frames >= HELD_FRAMES and held_usec >= span:
-			_low_processor_before = OS.low_processor_usage_mode
 			print("The game window is not seen (%d frames in a row waited on the display, %.1f s): drawing stops, the game goes on at %s."
 				% [held_frames, held_usec / 1_000_000.0, "%d frames a second" % Engine.max_fps if Engine.max_fps > 0 else "its full rate"])
 			probe_wait_usec = PROBE_FIRST_USEC
@@ -152,19 +201,20 @@ func note_drawing(usec: int, now: int = Time.get_ticks_usec()) -> void:
 			seen("a probe drew %d frames without waiting" % PROBE_FRAMES)
 
 
-## The window is seen again (`why`): drawing again from this frame, what stopping set put back.
+## The window is seen again (`why`): drawing again from this frame, what stopping set put back; still without the
+## keyboard and the pointer, dimmed (its first frame drawn).
 func seen(why: String) -> void:
-	if state == State.DRAWING:
-		return
-	RenderingServer.render_loop_enabled = true
-	OS.low_processor_usage_mode = _low_processor_before
-	state = State.DRAWING
-	probe_wait_usec = PROBE_FIRST_USEC
-	_reset_held()
-	print("The game window is seen again (%s): drawing again." % why)
+	if state != State.DRAWING:
+		state = State.DRAWING
+		probe_wait_usec = PROBE_FIRST_USEC
+		_reset_held()
+		print("The game window is seen again (%s): drawing again." % why)
+	_dim_drawn_at = -DIM_FRAME_USEC
+	pace(Time.get_ticks_usec())
 
 
 func _stop(now: int) -> void:
+	_save()
 	RenderingServer.render_loop_enabled = false
 	OS.low_processor_usage_mode = true
 	state = State.STOPPED
@@ -179,6 +229,21 @@ func _probe() -> void:
 	# In low-processor mode the engine draws only what changed: a probe has to draw.
 	OS.low_processor_usage_mode = _low_processor_before
 	RenderingServer.render_loop_enabled = true
+
+
+## What this node changes is kept once, before its first change.
+func _save() -> void:
+	if not _saved:
+		_low_processor_before = OS.low_processor_usage_mode
+		_saved = true
+
+
+## Full drawing, low-processor mode as it was before this node changed it.
+func _put_back() -> void:
+	RenderingServer.render_loop_enabled = true
+	if _saved:
+		OS.low_processor_usage_mode = _low_processor_before
+		_saved = false
 
 
 func _reset_held() -> void:

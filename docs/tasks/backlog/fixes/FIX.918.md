@@ -1,0 +1,49 @@
+---
+id: "FIX.918"
+kind: "fix"
+status: "open"
+priority: "P1"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.918 — Profile editor: sections still need scrolling on the user's Windows screen; the form must fit any window down to the minimum size
+## Goal and scope
+
+The user, 2026-12-05, on the published v0.0.1 on their Windows machine: "Profile editor still has some strange lower
+sections you have to scroll into".
+
+FIX.857 slice 2 (in v0.0.1) made the creation form fit with no scroll at 1280x1040 only. A real screen is often
+shorter in Godot's logical pixels (1920x1080 at 125-150 % scaling is 864-720 tall, minus the taskbar and title bar).
+Remove the class, not this one size: the profile editor's sections lay out to the window they get (columns beside the
+figure preview, a section that folds, or a smaller preview) so nothing hides below the fold, down to the game's
+minimum window size. Same rule for every service and start window that scrolls today (check the others, list them).
+
+Fact and owner: new: `ui.window_fits` (a window's content fits its window down to the minimum size), owner the
+layout helper the fix adds; drawn_check: the smoke below.
+
+## Acceptance
+
+- At the minimum window size and at 1920x1080 with 125 % and 150 % scaling, the profile editor shows every section
+  with no scroll bar.
+- A rule test opens each start and service window at the minimum size and fails if its content is taller than the
+  window (no per-window numbers).
+
+## Validation
+
+quick_gate; off-screen pictures of the profile editor at the minimum size, 1280x720 and 1536x864.
+
+## Decisions and evidence
+
+- FIX.857 point 4 and slice 2: the earlier fix and its 1280x1040 capture.
+- The user's Windows resolution and scaling are not known yet.
+
+## Handoff / resume
+
+Updated: 2026-12-05 CET
+Commit: none
+Implemented: nothing
+Validation: none
+Next action: the game's minimum window size and the Windows logical size at common scalings; then the layout rule
+Blockers / unverified: the user's screen size and scaling
