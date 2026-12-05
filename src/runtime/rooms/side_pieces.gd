@@ -5,7 +5,6 @@ const RECORD: int = 21
 const CLOSES_BIT: int = 0x80
 const ROLE_MASK: int = 0x7f
 const TILE: float = 64.0
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 var loaded: bool = false
 var meshes: PackedStringArray = []
@@ -149,7 +148,7 @@ static func drawer_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 	var way: Dictionary = ways.closure(id, side)
 	var opening: bool = bool(way.get("opening", false)) or MapRoomView.listed_openings.has(id + ":" + str(side))
 	for other: String in catalogue.layout.beside(id, side):
-		opening = opening or MapElevation.eased_between(catalogue.layout, id, other)
+		opening = opening or ElevationRead.eased_between(catalogue.layout, id, other)
 	if bool(way.get("door", false)):
 		return "door"
 	if opening:

@@ -124,7 +124,7 @@ func run() -> void:
 func falls_and_gates(map: MapCatalogue) -> void:
 	var layout: MapLayout = map.layout
 	var fall: String = "15252"
-	check(layout.deathtrap(fall) and not MapElevation.level_floor(layout, fall), "Bottom of a Crevice (15252) is a fall and keeps no level floor of a hall")
+	check(layout.deathtrap(fall) and not ElevationRead.level_floor(layout, fall), "Bottom of a Crevice (15252) is a fall and keeps no level floor of a hall")
 	var held: PackedStringArray = []
 	var stone: PackedStringArray = []
 	for id: String in ["15251", "15254", "15279"]:

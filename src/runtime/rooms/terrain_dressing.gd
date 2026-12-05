@@ -3,7 +3,6 @@ extends RefCounted
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const VARIANTS: Dictionary = {
 	"FOREST": 4, "FIELD": 3, "ROAD": 3, "BRUSH": 3, "HILLS": 3, "MOUNTAINS": 3,
@@ -482,7 +481,7 @@ static func dark_wood(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 		return false
 	if float(overlay.resolve(catalogue, id).get("canopy", 0.0)) <= 0.0 or BakedRooms.indoor(catalogue, id):
 		return false
-	return not (catalogue.layout.ground.raise_of(id) > MapElevation.SAME \
+	return not (catalogue.layout.ground.raise_of(id) > ElevationRead.SAME \
 		and str(catalogue.layout.elevation_record(id).get("kind", "")) == "tree")
 
 static func stand_tall(groups: Dictionary[String, Array], piece: String, point: Vector3, height: float, yaw: float,

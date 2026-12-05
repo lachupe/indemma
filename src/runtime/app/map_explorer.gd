@@ -48,7 +48,6 @@ var first_person: bool:
 var fps := FirstPersonView.new()
 const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const HorizonViewScript = preload("res://src/runtime/world/horizon_view.gd")
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
 var horizon_view: HorizonViewScript = HorizonViewScript.new()
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")

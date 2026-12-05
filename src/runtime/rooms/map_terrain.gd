@@ -4,7 +4,6 @@ extends RefCounted
 const GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain.gdshader")
 const CLIFF_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_cliff.gdshader")
 const LAND_GROUND_SHADER: Shader = preload("res://src/runtime/world/shaders/terrain_land.gdshader")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const LIFT_SHADE: float = 0.35
 const STYLE_IDS: Dictionary = {"trail": 0.0, "dirt": 1.0, "gravel": 2.0, "paved": 3.0}
 
@@ -100,7 +99,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		return
 	if room.indoor: return
 	if room.has_meta("aloft"): return
-	if catalogue.layout.ground.raise_of(room.id) > MapElevation.SAME \
+	if catalogue.layout.ground.raise_of(room.id) > ElevationRead.SAME \
 			and str(catalogue.layout.elevation_record(room.id).get("kind", "")) == "tree":
 		room.set_meta("canopy", true)
 	FrameBudget.begin(&"room.dressing", room.id)
@@ -461,7 +460,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		shaped.mesh = relief_mesh(relief, holes, 0.0, raise_controls(catalogue, room.id) if relief.size() >= ReliefMaths.LIFT_AT + 9 else PackedFloat32Array(),
 			edge, plans)
 		room.set_meta("floor_mesh", shaped.mesh)
-		if not MapElevation.whole_cells(catalogue.layout, room.id):
+		if not ElevationRead.whole_cells(catalogue.layout, room.id):
 			var sized: Vector2 = catalogue.layout.dims_of(room.id)
 			shaped.scale = Vector3(1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.x, 0.01)), 1.0, 1.0 + FLOOR_SKIRT / (8.0 * maxf(sized.y, 0.01)))
 		material.set_shader_parameter("relief_in_uv2", relief.size() >= ReliefMaths.LIFT_AT + 9 or not edge.is_empty())
@@ -478,7 +477,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 		if "down" in room.vertical_exits:
 			holes.append(RoomExits.stair_hole(room))
 	var rectangles: Array[Rect2] = floor_without(holes)
-	if not MapElevation.whole_cells(catalogue.layout, room.id):
+	if not ElevationRead.whole_cells(catalogue.layout, room.id):
 		rectangles = with_skirt(rectangles, catalogue.layout.dims_of(room.id))
 	for rectangle: Rect2 in rectangles:
 		var a := Vector3(rectangle.position.x, height, rectangle.position.y)
@@ -500,7 +499,7 @@ static func lay_floor(room: MapRoomView, catalogue: MapCatalogue, tint: Color, t
 const NATURAL_LAND: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD"]
 static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 	var layout: MapLayout = catalogue.layout
-	if not MapElevation.by_cell(layout, id):
+	if not ElevationRead.by_cell(layout, id):
 		return 0
 	var bits: int = 0
 	for south: int in range(-1, 2):
@@ -536,8 +535,8 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 		var other: String = LandRead.facing_in(layout, id, layout.beside(id, side))
 		if other.is_empty():
 			continue
-		if not MapElevation.whole_cells(layout, other) or layout.dims_of(other) != Vector2.ONE:
-			var controls: PackedFloat32Array = MapElevation.controls(catalogue, other)
+		if not ElevationRead.whole_cells(layout, other) or layout.dims_of(other) != Vector2.ONE:
+			var controls: PackedFloat32Array = catalogue.layout.ground.controls(other)
 			if controls.size() >= 5:
 				var rise: float = -controls[1 + (side + 2) % 4] / (Grid.SIZE * 0.5)
 				for k: int in range(3):
@@ -774,8 +773,8 @@ static func quay_corners(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 		if edges[0 if corner.x < 0 else 2] < 0.5 or edges[1 if corner.y > 0 else 3] < 0.5:
 			continue
 		var point := Vector2(rect.end.x if corner.x > 0 else rect.position.x, rect.end.y if corner.y > 0 else rect.position.y) \
-			+ Vector2(corner) * MapElevation.PROBE
-		var holders: Array = MapElevation.rooms_holding(layout, frame, storey, point)
+			+ Vector2(corner) * ElevationRead.PROBE
+		var holders: Array = ElevationRead.rooms_holding(layout, frame, storey, point)
 		if holders.is_empty() and frame == MapLayout.WORLD and layout.covered(frame, RectIndex.cell_at(point, storey)):
 			result[k] = 1.0
 			continue
@@ -844,7 +843,7 @@ static func inner_floors(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 			continue
 		var placed: Transform3D = layout.frame_transform(space)
 		for member: String in SpaceRead.members_at(layout, space, int(record.get("front_level", 0))):
-			if layout.ground.entrance_lift(member) > MapElevation.SAME:
+			if layout.ground.entrance_lift(member) > ElevationRead.SAME:
 				continue
 			if not catalogue.drawn(member):
 				continue
@@ -874,7 +873,7 @@ static func raise_shade(standing: float, raises: PackedFloat32Array, local: Vect
 static func raise_controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
 	var result := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
-	if not MapElevation.by_cell(layout, id):
+	if not ElevationRead.by_cell(layout, id):
 		return result
 	var frame: StringName = layout.frame_of(id)
 	var own: float = layout.ground.raise_of(id)
@@ -882,7 +881,7 @@ static func raise_controls(catalogue: MapCatalogue, id: String) -> PackedFloat32
 	for dy: int in [-1, 0, 1]:
 		for dx: int in [-1, 0, 1]:
 			var room: String = id if dx == 0 and dy == 0 \
-				else MapElevation.standing_in(layout, layout.rooms_at(frame, layout.around_cell(id, dx, dy)), id)
+				else ElevationRead.standing_in(layout, layout.rooms_at(frame, layout.around_cell(id, dx, dy)), id)
 			raised.append(layout.ground.raise_of(room) if not room.is_empty() else 0.0)
 	var sides: Array[int] = [3, 7, 5, 1]
 	for side: int in range(4):

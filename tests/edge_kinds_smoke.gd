@@ -271,7 +271,7 @@ func outdoors_faces() -> void:
 				wrong.append("%s %s" % [record["key"], face])
 			marked += 1 if record.has("outdoors_" + face) else 0
 		var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
-		var eased: bool = map.rooms.has(ids[0]) and map.rooms.has(ids[1]) and MapElevation.eased_between(map.layout, ids[0], ids[1])
+		var eased: bool = map.rooms.has(ids[0]) and map.rooms.has(ids[1]) and ElevationRead.eased_between(map.layout, ids[0], ids[1])
 		var closed: bool = str(record.get("kind", "")) in [EdgeWay.CLOSED, EdgeWay.VOID]
 		if record.has("eased") != (eased and walled and not closed):
 			wrong.append("%s eased" % record["key"])

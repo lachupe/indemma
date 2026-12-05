@@ -49,4 +49,4 @@ static func is_bridge(catalogue: MapCatalogue, overlay: MapOverlay, id: String) 
 	return not MapPresentation.waterfront_deck(catalogue, overlay, id).is_empty()
 
 static func raised_into_tree(layout: MapLayout, id: String) -> bool:
-	return layout.ground != null and layout.ground.raise_of(id) > MapElevation.SAME and str(layout.elevation_record(id).get("kind", "")) == "tree"
+	return layout.ground != null and layout.ground.raise_of(id) > ElevationRead.SAME and str(layout.elevation_record(id).get("kind", "")) == "tree"

@@ -2,7 +2,6 @@ class_name BridgeAbutment
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const DEPTH: float = 1.4
 const REACH: float = ObjectBridges.DECK_WIDTH / 2.0 - 0.3
@@ -62,13 +61,12 @@ static func colour_for(look: String) -> Color:
 
 static func bank_across(catalogue: MapCatalogue, id: String, side: int) -> String:
 	var layout: MapLayout = catalogue.layout
-	var back: int = (side + 2) % 4
 	for other: Variant in layout.beside(id, side):
 		var bank: String = str(other)
-		if bank == MapLayout.river_under(layout, id) or not MapElevation.whole_cells(layout, bank) or layout.water(bank) \
-				or not MapElevation.joined_across(catalogue, id, side, bank):
+		if bank == MapLayout.river_under(layout, id) or not ElevationRead.whole_cells(layout, bank) or layout.water(bank) \
+				or not ElevationRead.joined_across(catalogue, id, side, bank):
 			continue
-		if MapElevation.abutment(catalogue, bank, back, id, MapElevation.water_level(layout, bank)):
+		if bank in layout.ground.abutting(id, side):
 			return bank
 	return ""
 

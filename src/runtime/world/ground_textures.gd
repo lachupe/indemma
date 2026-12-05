@@ -3,7 +3,6 @@ extends RefCounted
 
 
 const WorldTerrainScript = preload("res://src/runtime/world/world_terrain.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const MASK_TEXELS: int = GroundRaster.MASK_TEXELS
 
 var terrain: WorldTerrainScript

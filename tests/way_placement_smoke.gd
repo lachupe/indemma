@@ -488,7 +488,7 @@ func map_checks() -> void:
 				or (str(bend["placed_by"]) == "ground" and east > 0.5 and east > absf(float(bend["at"][1]))),
 				"With no step to give, the way down from 8238 stands on its east side, towards 8258: %s %s" % [bend["placed_by"], bend["at"]])
 		else:
-			check(layout.ground.room_floor("8258") < layout.ground.room_floor("8238") - MapElevation.SAME and float(border["rise"]) < 0.0,
+			check(layout.ground.room_floor("8258") < layout.ground.room_floor("8238") - ElevationRead.SAME and float(border["rise"]) < 0.0,
 				"The way down from 8238 to 8258 goes down: floors %.2f and %.2f, rise %.2f" % [layout.ground.room_floor("8238"),
 					layout.ground.room_floor("8258"), float(border["rise"])])
 		print("8238 down: %s at %s, floors %.2f -> %.2f" % [bend["placed_by"], bend["at"], layout.ground.room_floor("8238"), layout.ground.room_floor("8258")])
@@ -499,7 +499,7 @@ func map_checks() -> void:
 		var rise: float = layout.ground.room_floor(to) - layout.ground.room_floor(from)
 		if layout.realised(from) or layout.realised(to):
 			continue
-		if (key.ends_with(":up") and rise < -MapElevation.SAME) or (key.ends_with(":down") and rise > MapElevation.SAME):
+		if (key.ends_with(":up") and rise < -ElevationRead.SAME) or (key.ends_with(":down") and rise > ElevationRead.SAME):
 			wrong.append("%s %.2f" % [key, rise])
 	check(wrong.is_empty(), "No way up on a side goes down, nor a way down up: %s" % [wrong.slice(0, 8)])
 	app.queue_free()

@@ -4,16 +4,9 @@ extends RefCounted
 const NEAR: int = 3
 const STOREY: float = Grid.LEVEL_HEIGHT
 const RAMP: float = STOREY * 0.5
-const SAME: float = 0.05
 const GRID_WALK: float = 2.4
 const GRID_STEEP: float = 6.9
 const CLIFF: float = 5.0
-static func whole_cells(layout: MapLayout, id: String) -> bool:
-	var rect: Rect2 = layout.rect_of(id)
-	for value: float in [rect.position.x + 0.5, rect.position.y + 0.5, rect.size.x, rect.size.y]:
-		if absf(value - roundf(value)) > 0.001:
-			return false
-	return true
 const HAND_REACH: float = 2.0 * Grid.LEVEL_HEIGHT
 const KINDS: Dictionary = {
 	"terrain": {"title": "outdoor terrain step", "raised": true},
@@ -30,9 +23,6 @@ const KINDS: Dictionary = {
 }
 
 
-static func on_grid(layout: MapLayout, id: String) -> bool:
-	return layout.frame_of(id) == MapLayout.WORLD and layout.storey_of(id) == 0
-
 static func across(catalogue: MapCatalogue, id: String, side: int, on: MapLayout = null) -> Dictionary:
 	if not BuildClock.on:
 		return _across_body(catalogue, id, side, on)
@@ -43,7 +33,7 @@ static func across(catalogue: MapCatalogue, id: String, side: int, on: MapLayout
 
 static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: MapLayout = null) -> Dictionary:
 	var layout: MapLayout = on if on != null else catalogue.layout
-	if on_grid(layout, id):
+	if ElevationRead.on_grid(layout, id):
 		return {}
 	var beyond: Array = layout.beside(id, side)
 	if beyond.is_empty():
@@ -51,15 +41,15 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var other: String = LandRead.facing_in(layout, id, beyond)
 	var rise: float = layout.ground.raise_of(other) - layout.ground.raise_of(id)
 	var ground: float = layout.ground.room_floor(other) - layout.ground.room_floor(id)
-	var joined: bool = joined_across(catalogue, id, side, other) or eased_between(layout, id, other) \
+	var joined: bool = ElevationRead.joined_across(catalogue, id, side, other) or ElevationRead.eased_between(layout, id, other) \
 		or squeezed(catalogue, id, other, layout)
-	var ledge: bool = ledge_between(layout, id, other)
+	var ledge: bool = ElevationRead.ledge_between(layout, id, other)
 	var cliff: bool = not joined and (absf(ground) > face_step(layout, id, other) or ledge)
 	var climb: bool = false
 	for direction: String in ["up", "down"]:
 		climb = climb or other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction)
 	var open_air: bool = not joined and not MapLayout.river_under(layout, id).is_empty()
-	return {"room": other, "rise": rise, "ground": ground, "joined": joined, "face": not joined and not open_air and (absf(rise) > SAME or cliff),
+	return {"room": other, "rise": rise, "ground": ground, "joined": joined, "face": not joined and not open_air and (absf(rise) > ElevationRead.SAME or cliff),
 		"climb": climb, "held": "", "plinth": false, "ledge": ledge,
 		"rocky": ledge or LandRead.has_ledge(layout, id) or LandRead.has_ledge(layout, other)}
 
@@ -72,7 +62,7 @@ static func face_step(layout: MapLayout, id: String, other: String) -> float:
 	for room: String in [id, other]:
 		if room.is_empty():
 			continue
-		if layout.frame_of(room) != MapLayout.WORLD or absf(layout.ground.raise_of(room)) > SAME:
+		if layout.frame_of(room) != MapLayout.WORLD or absf(layout.ground.raise_of(room)) > ElevationRead.SAME:
 			return 2.0 * CLIFF
 		terrains.append(layout.terrain_of(room))
 	var rock: bool = false
@@ -82,58 +72,31 @@ static func face_step(layout: MapLayout, id: String, other: String) -> float:
 		rock = rock or terrain in ROCK_FACE_TERRAIN
 	return ROCK_FACE if rock else LAND_FACE
 
-const CLIFF_REACH: Vector3 = Vector3(0.6, 0.2, 4.0)
-const CLIFF_FORWARD: float = 1.8
-const CLIFF_SHOULDER: Vector2 = Vector2(0.8, 4.0)
-const CLIFF_SHOULDER_PLAIN: float = 0.8
-const FALL_REACH: float = 1.0
 const FACE_CLEAR: float = 0.3
-
-static func ledge_between(layout: MapLayout, id: String, other: String) -> bool:
-	if not LandRead.has_ledge(layout, id):
-		return false
-	for pair: Array in [[id, other], [other, id]]:
-		var way: Dictionary = LandRead.border_way(layout, str(pair[0]), "up")
-		if bool(way.get("ledge", false)) and str(way.get("to", "")) == str(pair[1]):
-			return true
-	return false
-
-static func eased_between(layout: MapLayout, id: String, other: String) -> bool:
-	if not LandRead.has_ledge(layout, id):
-		return false
-	for pair: Array in [[id, other], [other, id]]:
-		var way: Dictionary = LandRead.border_way(layout, str(pair[0]), "up")
-		if bool(way.get("eased", false)) and str(way.get("to", "")) == str(pair[1]):
-			return true
-	return false
 
 static func squeezed(catalogue: MapCatalogue, id: String, other: String, on: MapLayout = null) -> bool:
 	var layout: MapLayout = on if on != null else catalogue.layout
 	if other.is_empty() or not (ReliefScale.lone(layout, id) or ReliefScale.lone(layout, other)):
 		return false
-	if holds_level(layout, id) or holds_level(layout, other) or ledge_between(layout, id, other):
+	if ElevationRead.holds_level(layout, id) or ElevationRead.holds_level(layout, other) or ElevationRead.ledge_between(layout, id, other):
 		return false
 	for direction: String in ["up", "down"]:
 		if other in ExitRule.of_room(catalogue.rooms, id, direction) or id in ExitRule.of_room(catalogue.rooms, other, direction):
 			return false
 	return true
 
-static func joined_across(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
-	return other in ExitRule.of_room(catalogue.rooms, id, Grid.SIDES[side]) \
-		or id in ExitRule.of_room(catalogue.rooms, other, Grid.SIDES[(side + 2) % 4])
-
 static func continuous(catalogue: MapCatalogue, id: String, side: int, other: String) -> bool:
 	var layout: MapLayout = catalogue.layout
-	if joined_across(catalogue, id, side, other) or eased_between(layout, id, other) or squeezed(catalogue, id, other):
+	if ElevationRead.joined_across(catalogue, id, side, other) or ElevationRead.eased_between(layout, id, other) or squeezed(catalogue, id, other):
 		return true
-	if ledge_between(layout, id, other):
+	if ElevationRead.ledge_between(layout, id, other):
 		return false
-	return absf(layout.ground.raise_of(other) - layout.ground.raise_of(id)) < SAME \
+	return absf(layout.ground.raise_of(other) - layout.ground.raise_of(id)) < ElevationRead.SAME \
 		and absf(layout.ground.room_floor(other) - layout.ground.room_floor(id)) <= face_step(layout, id, other)
 
 static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
-	if on_grid(layout, id):
+	if ElevationRead.on_grid(layout, id):
 		return PackedFloat32Array()
 	var land: bool = layout.has_land()
 	if not layout.has_elevation() and not land:
@@ -142,17 +105,17 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 	var cell: Vector3i = layout.cell_of(id)
 	var raised: float = layout.ground.raise_of(id)
 	var own: float = layout.ground.room_floor(id)
-	if holds_level(layout, id):
+	if ElevationRead.holds_level(layout, id):
 		return PackedFloat32Array()
-	var watery: bool = water_level(layout, id)
+	var watery: bool = ElevationRead.water_level(layout, id)
 	var ground_of: Dictionary = {"own": own, "watery": watery}
-	if not by_cell(layout, id):
+	if not ElevationRead.by_cell(layout, id):
 		return controls_by_point(catalogue, id, ground_of)
 	var around: Array[String] = []
 	var any: bool = land or absf(raised) > 0.0001
 	for dy: int in [-1, 0, 1]:
 		for dx: int in [-1, 0, 1]:
-			var room: String = standing_in(layout, layout.rooms_at(frame, layout.around_cell(id, dx, dy)), id)
+			var room: String = ElevationRead.standing_in(layout, layout.rooms_at(frame, layout.around_cell(id, dx, dy)), id)
 			if dx == 0 and dy == 0:
 				room = id
 			around.append(room)
@@ -172,7 +135,7 @@ static func controls(catalogue: MapCatalogue, id: String) -> PackedFloat32Array:
 			layout.corner_cell(id, dx, dy, Vector2i(0, dy)), layout.corner_cell(id, dx, dy, Vector2i(dx, dy))]
 		var at_corner: Array[String] = []
 		for there: Vector3i in corner_cells:
-			at_corner.append(standing_in(layout, layout.rooms_at(frame, there), ""))
+			at_corner.append(ElevationRead.standing_in(layout, layout.rooms_at(frame, there), ""))
 		corners.append(corner_height(catalogue, id, at_corner, corner_cells, int(corner[3]), int(corner[4]), ground_of))
 	var result := PackedFloat32Array([0.0, edges[0], edges[1], edges[2], edges[3],
 		corners[0], corners[1], corners[2], corners[3]])
@@ -203,9 +166,6 @@ static func kept_controls(result: PackedFloat32Array, raised: float) -> PackedFl
 			return result
 	return PackedFloat32Array()
 
-static func standing_in(layout: MapLayout, there: Array, asker: String) -> String:
-	return LandRead.facing_in(layout, asker, there)
-
 static func side_height(catalogue: MapCatalogue, id: String, side: int, other: String, beyond: Vector3i, ground_of: Dictionary) -> float:
 	var layout: MapLayout = catalogue.layout
 	var own: float = ground_of["own"]
@@ -214,10 +174,10 @@ static func side_height(catalogue: MapCatalogue, id: String, side: int, other: S
 		return 0.0
 	if not continuous(catalogue, id, side, other):
 		return 0.0
-	if not watery and (holds_level(layout, other) or not MapLayout.river_under(layout, other).is_empty() or layout.is_deck(other)
+	if not watery and (ElevationRead.holds_level(layout, other) or not MapLayout.river_under(layout, other).is_empty() or layout.is_deck(other)
 			or layout.is_bridge(other)):
 		return layout.ground.room_floor(other) - own
-	if watery != water_level(layout, other):
+	if watery != ElevationRead.water_level(layout, other):
 		return 0.0 if watery else layout.ground.room_floor(other) - own
 	return (layout.ground.room_floor(other) - own) * 0.5
 
@@ -248,14 +208,14 @@ static func corner_height(catalogue: MapCatalogue, id: String, at_corner: Array[
 				grew = true
 	var held: float = NAN
 	for room: String in reached:
-		if holds_level(layout, room) and not watery:
+		if ElevationRead.holds_level(layout, room) and not watery:
 			held = layout.ground.room_floor(room)
 			break
 	if is_nan(held):
 		var water_total: float = 0.0
 		var water_rooms: int = 0
 		for room: String in reached:
-			if water_level(layout, room):
+			if ElevationRead.water_level(layout, room):
 				water_total += layout.ground.room_floor(room)
 				water_rooms += 1
 		if water_rooms > 0 and water_rooms < reached.size():
@@ -266,43 +226,6 @@ static func corner_height(catalogue: MapCatalogue, id: String, at_corner: Array[
 	for room: String in reached:
 		total += layout.ground.room_floor(room)
 	return total / reached.size() - own
-
-static func by_cell(layout: MapLayout, id: String) -> bool:
-	if not BuildClock.on:
-		return _by_cell_body(layout, id)
-	var clock_at: int = BuildClock.enter()
-	var result: bool = _by_cell_body(layout, id)
-	BuildClock.leave(&"MapElevation.by_cell", clock_at)
-	return result
-
-static func _by_cell_body(layout: MapLayout, id: String) -> bool:
-	var cell: Vector3i = layout.cell_of(id)
-	if not layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(cell)):
-		return false
-	var frame: StringName = layout.frame_of(id)
-	for dy: int in [-1, 0, 1]:
-		for dx: int in [-1, 0, 1]:
-			for other: Variant in layout.rooms_at(frame, cell + Vector3i(dx, dy, 0)):
-				if not whole_cells(layout, str(other)):
-					return false
-	return true
-
-const PROBE: float = 0.03
-
-static func rooms_holding(layout: MapLayout, frame: StringName, storey: int, point: Vector2) -> Array:
-	if not BuildClock.on:
-		return _rooms_holding_body(layout, frame, storey, point)
-	var clock_at: int = BuildClock.enter()
-	var result: Array = _rooms_holding_body(layout, frame, storey, point)
-	BuildClock.leave(&"MapElevation.rooms_holding", clock_at)
-	return result
-
-static func _rooms_holding_body(layout: MapLayout, frame: StringName, storey: int, point: Vector2) -> Array:
-	var found: Array = []
-	for other: Variant in layout.rooms_at(frame, RectIndex.cell_at(point, storey)):
-		if layout.rect_of(str(other)).has_point(point):
-			found.append(other)
-	return found
 
 static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Dictionary) -> PackedFloat32Array:
 	var layout: MapLayout = catalogue.layout
@@ -349,7 +272,7 @@ static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Di
 				var shared: Vector2 = entry[1]
 				if shared.x <= middle and middle <= shared.y:
 					holding.append(entry[0])
-			var other: String = standing_in(layout, holding, id)
+			var other: String = ElevationRead.standing_in(layout, holding, id)
 			if not runs.is_empty() and str((runs.back() as Array)[2]) == other:
 				var last: Array = runs.back()
 				last[1] = cuts[k + 1]
@@ -358,7 +281,7 @@ static func controls_by_point(catalogue: MapCatalogue, id: String, ground_of: Di
 		var here: Array = []
 		for run: Array in runs:
 			var middle: float = (float(run[0]) + float(run[1])) * 0.5
-			var point: Vector2 = (Vector2(line, middle) if side % 2 == 0 else Vector2(middle, line)) + normal * PROBE
+			var point: Vector2 = (Vector2(line, middle) if side % 2 == 0 else Vector2(middle, line)) + normal * ElevationRead.PROBE
 			var height: float = side_height(catalogue, id, side, str(run[2]), RectIndex.cell_at(point, storey), ground_of)
 			here.append([float(run[0]), float(run[1]), height, knot_height(catalogue, id, side, line, float(run[0]), knots, ground_of),
 				knot_height(catalogue, id, side, line, float(run[1]), knots, ground_of)])
@@ -399,29 +322,18 @@ static func knot_height(catalogue: MapCatalogue, id: String, side: int, line: fl
 	var rect: Rect2 = layout.rect_of(id)
 	var normal := Vector2(Grid.OFFSETS[side].x, Grid.OFFSETS[side].y)
 	var tangent := Vector2(0.0, 1.0) if side % 2 == 0 else Vector2(1.0, 0.0)
-	var inward: float = 1.0 if rect.has_point(point - normal * PROBE + tangent * PROBE) else -1.0
-	var quarters: Array[Vector2] = [point + normal * PROBE + tangent * PROBE * inward,
-		point - normal * PROBE - tangent * PROBE * inward, point + normal * PROBE - tangent * PROBE * inward]
+	var inward: float = 1.0 if rect.has_point(point - normal * ElevationRead.PROBE + tangent * ElevationRead.PROBE) else -1.0
+	var quarters: Array[Vector2] = [point + normal * ElevationRead.PROBE + tangent * ElevationRead.PROBE * inward,
+		point - normal * ElevationRead.PROBE - tangent * ElevationRead.PROBE * inward, point + normal * ElevationRead.PROBE - tangent * ElevationRead.PROBE * inward]
 	var at_corner: Array[String] = []
 	var cells: Array[Vector3i] = []
 	for quarter: Vector2 in quarters:
-		at_corner.append(standing_in(layout, rooms_holding(layout, frame, storey, quarter), ""))
+		at_corner.append(ElevationRead.standing_in(layout, ElevationRead.rooms_holding(layout, frame, storey, quarter), ""))
 		cells.append(RectIndex.cell_at(quarter, storey))
 	var along_side: int = (3 if inward > 0.0 else 1) if side % 2 == 0 else (0 if inward > 0.0 else 2)
 	var height: float = corner_height(catalogue, id, at_corner, cells, side, along_side, ground_of)
 	knots[key] = height
 	return height
-
-static func water_level(layout: MapLayout, id: String) -> bool:
-	return layout.has_land() and layout.frame_of(id) == MapLayout.WORLD \
-		and layout.terrain_of(id) in Vocab.terrain("open_water") and absf(layout.ground.raise_of(id)) <= SAME and not layout.is_deck(id)
-
-static func level_floor(layout: MapLayout, id: String) -> bool:
-	return layout.has_land() and layout.frame_of(id) == MapLayout.WORLD and layout.built_or_dug(id) \
-		and absf(layout.ground.raise_of(id)) <= SAME and not layout.deathtrap(id)
-
-static func holds_level(layout: MapLayout, id: String) -> bool:
-	return level_floor(layout, id) or layout.realised(id)
 
 static func title_of(kind: String) -> String:
 	return str((KINDS.get(kind, {}) as Dictionary).get("title", kind))

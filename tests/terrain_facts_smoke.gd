@@ -102,7 +102,7 @@ func check_whole_cells() -> void:
 	for id: String in ["plain", "narrow", "off", "two", "two_off", "small", "untouched"]:
 		LayoutOrder.add_room(map, id, Vector3i(["plain", "narrow", "off", "two", "two_off", "small", "untouched"].find(id) * 5, 0, 0), "FIELD")
 	var layout: MapLayout = map.layout
-	check(MapElevation.whole_cells(layout, "plain"), "A room on MMapper's grid is one whole cell before anything is laid out")
+	check(ElevationRead.whole_cells(layout, "plain"), "A room on MMapper's grid is one whole cell before anything is laid out")
 	LayoutSpaces.apply_spaces(layout, {}, null, {
 		"narrow": {"at": [4.875, 0, 0], "size": {"cells": [0.75, 1]}},
 		"off": {"at": [10.25, 0.25, 0]},
@@ -110,15 +110,15 @@ func check_whole_cells() -> void:
 		"two_off": {"at": [20, 0, 0], "size": {"cells": [2, 1]}},
 		"small": {"at": [25.25, 0.25, 0], "size": {"cells": [0.5, 0.5]}},
 	})
-	check(MapElevation.whole_cells(layout, "plain") and MapElevation.whole_cells(layout, "untouched")
+	check(ElevationRead.whole_cells(layout, "plain") and ElevationRead.whole_cells(layout, "untouched")
 		and layout.rect_of("plain") == Rect2(-0.5, -0.5, 1.0, 1.0), "and after: its rectangle is its cell, %s" % layout.rect_of("plain"))
-	check(not MapElevation.whole_cells(layout, "narrow"), "A room 0.75 wide is not whole cells: %s" % layout.rect_of("narrow"))
-	check(not MapElevation.whole_cells(layout, "off") and layout.dims_of("off") == Vector2.ONE,
+	check(not ElevationRead.whole_cells(layout, "narrow"), "A room 0.75 wide is not whole cells: %s" % layout.rect_of("narrow"))
+	check(not ElevationRead.whole_cells(layout, "off") and layout.dims_of("off") == Vector2.ONE,
 		"A room of one cell a quarter off the grid is not whole cells, though it is one cell wide: %s" % layout.rect_of("off"))
-	check(MapElevation.whole_cells(layout, "two") and layout.dims_of("two") == Vector2(2.0, 1.0),
+	check(ElevationRead.whole_cells(layout, "two") and layout.dims_of("two") == Vector2(2.0, 1.0),
 		"A room of two cells with its edges on the cells' edges is whole cells: %s" % layout.rect_of("two"))
-	check(not MapElevation.whole_cells(layout, "two_off"), "A room of two cells centred on a cell's middle is half a cell off: %s" % layout.rect_of("two_off"))
-	check(not MapElevation.whole_cells(layout, "small"), "A room half a cell each way is not whole cells: %s" % layout.rect_of("small"))
+	check(not ElevationRead.whole_cells(layout, "two_off"), "A room of two cells centred on a cell's middle is half a cell off: %s" % layout.rect_of("two_off"))
+	check(not ElevationRead.whole_cells(layout, "small"), "A room half a cell each way is not whole cells: %s" % layout.rect_of("small"))
 
 
 func check_cells() -> void:
@@ -239,8 +239,8 @@ func check_relief_of() -> void:
 	check(same_nine(TerrainFacts.relief_of(map, "d"), LONE), "Hills under mountains on the storey above read their own storey: %s" % [nine(TerrainFacts.relief_of(map, "d"))])
 	check(same_nine(TerrainFacts.relief_of(map, "d_over"), [4.6, 2.3, 2.3, 4.6, 2.3, 1.15, 2.3, 2.3, 1.15]),
 		"and the mountains above read theirs: %s" % [nine(TerrainFacts.relief_of(map, "d_over"))])
-	check(not MapElevation.by_cell(layout, "r0") and not MapElevation.by_cell(layout, "off") and not MapElevation.by_cell(layout, "two")
-		and MapElevation.by_cell(layout, "lone"), "Rooms not of one whole cell read the rooms round them by point")
+	check(not ElevationRead.by_cell(layout, "r0") and not ElevationRead.by_cell(layout, "off") and not ElevationRead.by_cell(layout, "two")
+		and ElevationRead.by_cell(layout, "lone"), "Rooms not of one whole cell read the rooms round them by point")
 	check(same_nine(TerrainFacts.relief_of(map, "r0"), [3.4, 1.7, 1.7, 3.4, 1.7, 0.85, 1.7, 1.7, 0.85])
 		and same_nine(TerrainFacts.relief_of(map, "r1"), [3.4, 3.4, 1.7, 3.4, 1.7, 1.7, 1.7, 1.7, 1.7])
 		and same_nine(TerrainFacts.relief_of(map, "r2"), [3.4, 3.4, 1.7, 1.7, 1.7, 1.7, 0.85, 0.85, 1.7]),
@@ -298,7 +298,7 @@ func check_land() -> void:
 		"Rooms east and north take bits 5 and 7: %d" % TerrainFacts.land_cells_round(layout, "h"))
 	check(TerrainFacts.land_cells_round(layout, "shore") == 495 - 4 - 32 - 256,
 		"The sea is not open land: the three cells east of the shore are out (bits 2, 5, 8): %d" % TerrainFacts.land_cells_round(layout, "shore"))
-	check(TerrainFacts.land_cells_round(layout, "sized") == 0 and MapElevation.whole_cells(layout, "sized"),
+	check(TerrainFacts.land_cells_round(layout, "sized") == 0 and ElevationRead.whole_cells(layout, "sized"),
 		"A room of two cells has none, whole cells though it is")
 	var sides: int = ReliefMaths.side_bit(0) | ReliefMaths.side_bit(1) | ReliefMaths.side_bit(2) | ReliefMaths.side_bit(3)
 	check(TerrainFacts.land_sides_round(layout, "sized") == sides and TerrainFacts.land_sides_round(layout, "lone") == 0
@@ -499,7 +499,7 @@ func check_forwarders() -> void:
 	add_room(map, "1", Vector3i(0, 0, 0), "HILLS")
 	add_room(map, "2", Vector3i(1, 0, 0), "MOUNTAINS")
 	var relief: PackedFloat32Array = TerrainFacts.relief_of(map, "1")
-	check(TerrainFacts.relief_of(map, "1") == relief and MapElevation.whole_cells(map.layout, "1") == MapElevation.whole_cells(map.layout, "1")
+	check(TerrainFacts.relief_of(map, "1") == relief and ElevationRead.whole_cells(map.layout, "1") == ElevationRead.whole_cells(map.layout, "1")
 		and GroundHeight.room_relief_at(relief, Vector2(7.0, 6.0)) == GroundHeight.room_relief_at(relief, Vector2(7.0, 6.0))
 		and TerrainFacts.land_cells_round(map.layout, "1") == TerrainFacts.land_cells_round(map.layout, "1"),
 		"MapTerrain's forwarders give TerrainFacts' answers")
@@ -588,7 +588,7 @@ func check_map(path: String) -> void:
 			var id: String = entry[0]
 			var relief: PackedFloat32Array = TerrainFacts.relief_of(map, id)
 			var expected: Array = entry[4]
-			check(layout.cell_of(id) == entry[2] and map.field(id, "terrain") == entry[3] and MapElevation.whole_cells(layout, id),
+			check(layout.cell_of(id) == entry[2] and map.field(id, "terrain") == entry[3] and ElevationRead.whole_cells(layout, id),
 				"%s %s is %s at %s, one whole cell: %s at %s" % [id, entry[1], entry[3], entry[2], map.field(id, "terrain"), layout.cell_of(id)])
 			check(relief.is_empty(), "%s %s has no relief, its floor is the grid's (the nine %s were its hills'): %s" % [id, entry[1], expected, relief])
 	var with_relief: int = 0

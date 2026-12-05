@@ -2,7 +2,6 @@ class_name RoomFaces
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 static func build_face(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, step: Dictionary) -> void:
 	if view.surfaced:
@@ -142,13 +141,13 @@ static func face_facts(view: MapRoomView, catalogue: MapCatalogue, overlay: MapO
 		for _side: int in range(4):
 			own_spans.append([])
 		view.side_facts.face_spans = own_spans
-	var watery: bool = MapElevation.water_level(layout, view.id)
+	var watery: bool = ElevationRead.water_level(layout, view.id)
 	for side: int in range(mini(4, result.size())):
 		var step: Dictionary = result[side]
 		var other: String = str(step.get("room", ""))
 		if other.is_empty():
 			var beside: Vector3i = view.cell() + Grid.OFFSETS[side]
-			var land_there: bool = readable and MapElevation.across(catalogue, view.id, side).is_empty() and is_nan(layout.footprint_level(beside))
+			var land_there: bool = readable and catalogue.layout.ground.across(view.id, side).is_empty() and is_nan(layout.footprint_level(beside))
 			if step.is_empty():
 				if land_there and face_side_cut(own_spans, side) and catalogue.layout.ground.land_side(view.id, side) != ReliefMaths.FACED:
 					result[side] = {"room": "", "rise": 0.0, "ground": 0.0, "joined": false, "face": false, "climb": false, "kind": "",
@@ -186,7 +185,7 @@ static func face_runs_on(catalogue: MapCatalogue, id: String, side: int, other: 
 		var beside: Array = layout.beside(id, ends[end])
 		if beside.size() != 1 or not layout.ground.land_cell(str(beside[0])):
 			continue
-		var next: Dictionary = MapElevation.across(catalogue, str(beside[0]), side)
+		var next: Dictionary = catalogue.layout.ground.across(str(beside[0]), side)
 		var runs: bool = false
 		if other.is_empty():
 			runs = next.is_empty() and layout.rooms_at(MapLayout.WORLD, layout.cell_of(str(beside[0])) + Grid.OFFSETS[side]).is_empty()

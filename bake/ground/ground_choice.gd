@@ -45,6 +45,22 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		var rings: Array = [0, 1, 2, 3].map(func(side: int) -> bool: return Settlements.faces_ring(map.catalogue(), with_overlay, id, side, map))
 		if rings.has(true):
 			record["rg"] = rings
+		var steps: Array = [0, 1, 2, 3].map(func(side: int) -> Dictionary: return MapElevation.across(map.catalogue(), id, side))
+		if steps.any(func(step: Dictionary) -> bool: return not step.is_empty()):
+			record["ac"] = steps
+		var knots: PackedFloat32Array = MapElevation.controls(map.catalogue(), id)
+		if not knots.is_empty():
+			record["ct"] = knots
+		if not MapLayout.river_under(map, id).is_empty() or map.is_deck(id) or map.is_bridge(id):
+			var banks: Array = []
+			for side: int in range(4):
+				var abutting: Array = []
+				for other: Variant in map.beside(id, side):
+					if MapElevation.abutment(map.catalogue(), str(other), (side + 2) % 4, id, ElevationRead.water_level(map, str(other))):
+						abutting.append(str(other))
+				banks.append(abutting)
+			if banks.any(func(side: Array) -> bool: return not side.is_empty()):
+				record["ab"] = banks
 		var way_sides: Dictionary = {}
 		for direction: String in MapLayout.VERTICAL:
 			var far: String = RoomWays.far_end(map.catalogue(), id, direction)

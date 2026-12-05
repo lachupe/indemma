@@ -534,7 +534,7 @@ static func room_tag(layout: MapLayout, view: MapRoomView) -> String:
 	var kind: String = str(layout.elevation_record(view.id).get("kind", ""))
 	if view.aloft or view.has_meta("aloft") or kind == "tree":
 		return " [up a tree]"
-	if layout.ground.raise_of(view.id) > MapElevation.SAME and not kind in ["terrain", "water"]:
+	if layout.ground.raise_of(view.id) > ElevationRead.SAME and not kind in ["terrain", "water"]:
 		return " [raised: %s]" % ("climb" if kind.is_empty() else kind)
 	return ""
 

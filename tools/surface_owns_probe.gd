@@ -16,7 +16,7 @@ func why(catalogue: MapCatalogue, id: String) -> String:
 	if ground == null or not ground.owns_any():
 		return "nothing owned"
 	var cell: Vector3i = layout.cell_of(id)
-	if not MapElevation.on_grid(layout, id):
+	if not ElevationRead.on_grid(layout, id):
 		return "not on the grid (storey or frame)"
 	if not ground.owns(Vector2i(cell.x, cell.y)):
 		return "cell not owned"
@@ -50,7 +50,7 @@ func run() -> void:
 	var reasons: Dictionary = {}
 	for id: String in catalogue.rooms:
 		var cell: Vector3i = layout.cell_of(id)
-		if ground != null and ground.owns(Vector2i(cell.x, cell.y)) and MapElevation.on_grid(layout, id):
+		if ground != null and ground.owns(Vector2i(cell.x, cell.y)) and ElevationRead.on_grid(layout, id):
 			var reason: String = why(catalogue, id)
 			reasons[reason] = int(reasons.get(reason, 0)) + 1
 			if reason == "retired":

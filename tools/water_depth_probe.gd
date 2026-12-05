@@ -80,7 +80,7 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 	row["surface_of"] = layout.ground.ground_under(id)
 	row["elevation"] = layout.ground.raise_of(id)
 	row["land"] = layout.ground.at_cell(layout.cell_of(id))
-	row["water_level"] = MapElevation.water_level(layout, id)
+	row["water_level"] = ElevationRead.water_level(layout, id)
 	row["under_bridge"] = LandRead.under_bridge(layout, id)
 	row["bridge"] = view.bridge if view != null else false
 	row.merge(bones if not bones.is_empty() else bone_heights(body))

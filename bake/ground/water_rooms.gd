@@ -9,7 +9,7 @@ const COURSE_WET: Array[int] = [4, 5, 6]
 static func course_kinds(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> PackedInt32Array:
 	var kinds := PackedInt32Array()
 	var layout: MapLayout = catalogue.layout
-	if not MapElevation.by_cell(layout, id):
+	if not ElevationRead.by_cell(layout, id):
 		return kinds
 	for south: int in range(-1, 2):
 		for east: int in range(-1, 2):

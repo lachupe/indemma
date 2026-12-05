@@ -142,7 +142,7 @@ func doors(catalogue: MapCatalogue) -> void:
 	var worst: Array = []
 	for id: String in catalogue.rooms:
 		if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "FIELD") in TerrainFacts.RELIEF_TERRAINS \
-				or layout.dims_of(id) != Vector2.ONE or not MapElevation.whole_cells(layout, id):
+				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
 		var exits: Dictionary = catalogue.rooms[id]["exits"]
 		var relief := PackedFloat32Array()

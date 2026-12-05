@@ -79,7 +79,7 @@ func run() -> void:
 				var land: float = (footprint if not is_nan(footprint) else layout.ground.at_cell(beside)) - layout.ground.ground_under(id)
 				var edge: float = land if not is_nan(footprint) else land * 0.5
 				var own: float = layout.ground.raise_of(id)
-				if absf(own) > MapElevation.SAME or (not MapElevation.water_level(layout, id) and absf(edge) > MapElevation.CLIFF):
+				if absf(own) > ElevationRead.SAME or (not ElevationRead.water_level(layout, id) and absf(edge) > MapElevation.CLIFF):
 					what = "face against the land"
 					height = absf(edge - own)
 			else:
@@ -819,7 +819,7 @@ static func lip_cause(catalogue: MapCatalogue, id: String) -> String:
 		return "not one room of one whole cell"
 	if not LandRead.under_bridge(layout, id).is_empty():
 		return "under a bridge"
-	if absf(layout.ground.raise_of(id)) > MapElevation.SAME:
+	if absf(layout.ground.raise_of(id)) > ElevationRead.SAME:
 		return "raised or sunk"
 	return "a face against the land on another side"
 

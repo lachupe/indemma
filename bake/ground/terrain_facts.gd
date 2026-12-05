@@ -40,7 +40,7 @@ static func _relief_of_body(catalogue: MapCatalogue, id: String, hills: bool = t
 	if controls.max() <= 0.0 and lift.is_empty():
 		return PackedFloat32Array()
 	var result := PackedFloat32Array([cell.x * Grid.SIZE, -cell.y * Grid.SIZE])
-	if MapElevation.water_level(catalogue.layout, id):
+	if ElevationRead.water_level(catalogue.layout, id):
 		controls[0] = -1.0
 	result.append_array(PackedFloat32Array(controls))
 	result.append(float(((land_cells_round(catalogue.layout, id) | land_sides_round(catalogue.layout, id)) & ReliefMaths.LAND_MASK)
@@ -52,7 +52,7 @@ static func _relief_of_body(catalogue: MapCatalogue, id: String, hills: bool = t
 	return result
 
 static func land_cells_round(layout: MapLayout, id: String) -> int:
-	if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD or not MapElevation.whole_cells(layout, id) \
+	if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD or not ElevationRead.whole_cells(layout, id) \
 			or layout.dims_of(id) != Vector2.ONE:
 		return 0
 	var cell: Vector3i = layout.cell_of(id)
@@ -67,7 +67,7 @@ static func land_cells_round(layout: MapLayout, id: String) -> int:
 
 static func land_sides_round(layout: MapLayout, id: String) -> int:
 	if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD \
-			or (MapElevation.whole_cells(layout, id) and layout.dims_of(id) == Vector2.ONE):
+			or (ElevationRead.whole_cells(layout, id) and layout.dims_of(id) == Vector2.ONE):
 		return 0
 	var rect: Rect2 = layout.rect_of(id)
 	var storey: int = layout.storey_of(id)
@@ -103,14 +103,14 @@ static func way_sides(catalogue: MapCatalogue, id: String) -> int:
 			continue
 		if not ((other in (out.get("outgoing", []) as Array) and way_marked(out)) or (id in (back.get("outgoing", []) as Array) and way_marked(back))):
 			continue
-		if way_room(catalogue, other) and not MapElevation.ledge_between(layout, id, other) and not MapElevation.ledge_between(layout, other, id):
+		if way_room(catalogue, other) and not ElevationRead.ledge_between(layout, id, other) and not ElevationRead.ledge_between(layout, other, id):
 			bits |= 1 << side
 	return bits
 
 static func way_room(catalogue: MapCatalogue, id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD or not catalogue.field(id, "terrain", "FIELD") in RELIEF_TERRAINS \
-			or layout.dims_of(id) != Vector2.ONE or not MapElevation.whole_cells(layout, id) or layout.realised(id):
+			or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id) or layout.realised(id):
 		return false
 	var cell: Vector3i = layout.cell_of(id)
 	return cell.z == 0 and layout.rooms_at(MapLayout.WORLD, cell).size() == 1 and not layout.is_bridge(id) and not layout.is_deck(id) \
@@ -122,12 +122,12 @@ static func way_marked(entry: Dictionary) -> bool:
 static func around_relief(catalogue: MapCatalogue, id: String, dx: int, dy: int) -> float:
 	var layout: MapLayout = catalogue.layout
 	var frame: StringName = layout.frame_of(id)
-	if MapElevation.by_cell(layout, id):
+	if ElevationRead.by_cell(layout, id):
 		return cell_relief(catalogue, layout.around_cell(id, dx, dy), frame)
 	var rect: Rect2 = layout.rect_of(id)
 	var half: Vector2 = rect.size * 0.5
-	var point: Vector2 = rect.get_center() + Vector2(dx * (half.x + MapElevation.PROBE), dy * (half.y + MapElevation.PROBE))
-	return rooms_relief(catalogue, MapElevation.rooms_holding(layout, frame, layout.storey_of(id), point))
+	var point: Vector2 = rect.get_center() + Vector2(dx * (half.x + ElevationRead.PROBE), dy * (half.y + ElevationRead.PROBE))
+	return rooms_relief(catalogue, ElevationRead.rooms_holding(layout, frame, layout.storey_of(id), point))
 
 static func cell_relief(catalogue: MapCatalogue, cell: Vector3i, frame: StringName = MapLayout.WORLD) -> float:
 	return rooms_relief(catalogue, catalogue.layout.rooms_at(frame, cell))
@@ -159,15 +159,15 @@ const EASE_TERRAINS: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUN
 
 static func land_side(catalogue: MapCatalogue, id: String, side: int) -> int:
 	var layout: MapLayout = catalogue.layout
-	if MapElevation.on_grid(layout, id):
+	if ElevationRead.on_grid(layout, id):
 		return ReliefMaths.NONE
 	var beside: Vector3i = layout.cell_of(id) + Grid.OFFSETS[side]
 	if not layout.rooms_at(MapLayout.WORLD, beside).is_empty() or layout.covered(MapLayout.WORLD, beside) \
 			or not is_nan(layout.footprint_level(beside)):
 		return ReliefMaths.NONE
-	if absf(layout.ground.raise_of(id)) > MapElevation.SAME:
+	if absf(layout.ground.raise_of(id)) > ElevationRead.SAME:
 		return ReliefMaths.FACED
-	if MapElevation.water_level(layout, id):
+	if ElevationRead.water_level(layout, id):
 		return ReliefMaths.MERGED
 	return ReliefMaths.FACED if absf((layout.ground.at_cell(beside) - layout.ground.ground_under(id)) * 0.5) > MapElevation.CLIFF else ReliefMaths.MERGED
 
@@ -185,12 +185,12 @@ static func land_sides(catalogue: MapCatalogue, id: String) -> Vector2i:
 static func may_ease(catalogue: MapCatalogue, id: String) -> bool:
 	var layout: MapLayout = catalogue.layout
 	if not catalogue.field(id, "terrain", "FIELD") in EASE_TERRAINS or not layout.has_land() \
-			or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or MapElevation.on_grid(layout, id):
+			or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or ElevationRead.on_grid(layout, id):
 		return false
 	var cell: Vector3i = layout.cell_of(id)
 	return layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(cell)) and LandRead.under_bridge(layout, id).is_empty() \
 		and not layout.is_bridge(id) \
-		and absf(layout.ground.raise_of(id)) <= MapElevation.SAME and layout.rooms_at(MapLayout.WORLD, cell).size() == 1
+		and absf(layout.ground.raise_of(id)) <= ElevationRead.SAME and layout.rooms_at(MapLayout.WORLD, cell).size() == 1
 
 static func eases_whole(catalogue: MapCatalogue, id: String) -> bool:
 	if not may_ease(catalogue, id):
@@ -274,7 +274,7 @@ static func ledge_between(layout: MapLayout, a: Vector3i, b: Vector3i) -> bool:
 static func grid_floor(layout: MapLayout, id: String) -> bool:
 	return layout != null and layout.frame_of(id) == MapLayout.WORLD \
 		and not (layout.ground != null and layout.ground.is_fixed(id)) and not layout.realised(id) and layout.storey_of(id) == 0 \
-		and layout.dims_of(id) == Vector2.ONE and MapElevation.whole_cells(layout, id)
+		and layout.dims_of(id) == Vector2.ONE and ElevationRead.whole_cells(layout, id)
 
 static func floor_grid(layout: MapLayout, id: String) -> PackedFloat32Array:
 	var cell: Vector3i = layout.cell_of(id)

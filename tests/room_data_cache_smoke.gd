@@ -161,7 +161,7 @@ func cap(catalogue: MapCatalogue, memo: RoomDataCache) -> void:
 	var most: int = 0
 	var asked: int = 0
 	for id: String in catalogue.rooms:
-		MapElevation.by_cell(catalogue.layout, id)
+		ElevationRead.by_cell(catalogue.layout, id)
 		most = maxi(most, memo.entries())
 		asked += 1
 		if asked > RoomDataCache.MOST + 100:

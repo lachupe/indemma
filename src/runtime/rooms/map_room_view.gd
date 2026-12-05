@@ -83,7 +83,6 @@ var plans: RoomPlans
 var soil_near: Variant = null
 var plan_pending: bool = false
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 const FACE_ROCK := Color(0.64, 0.62, 0.57)
 const FACE_LEAVES := Color(0.33, 0.39, 0.29)
@@ -197,7 +196,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		if listed_openings.has(id + ":" + str(side)):
 			boundary["opening"] = true
 		for other: String in facts["beside"]:
-			if MapElevation.eased_between(catalogue.layout, id, other):
+			if ElevationRead.eased_between(catalogue.layout, id, other):
 				boundary["opening"] = true
 		RoomDoors.close_to_frame(self, catalogue, overlay, side, facts["beside"], boundary)
 		RoomSides.open_to_unclaimed(self, catalogue, overlay, side, pieces[0], boundary)
@@ -216,7 +215,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 		door_faces.append(int(BakedEdges.door_on(catalogue, id, side).get("faces", 3)))
 		var across: bool = false
 		for other: String in facts["beside"]:
-			across = across or MapElevation.joined_across(catalogue, id, side, other)
+			across = across or ElevationRead.joined_across(catalogue, id, side, other)
 		doors_away.append(bool(boundary["door"]) and not across)
 		if (bridge or not spiral_share.is_empty()) and not boundary["door"]:
 			boundary_styles[side] = "none"
@@ -553,16 +552,16 @@ func steps_across(catalogue: MapCatalogue, overlay: MapOverlay) -> Array[Diction
 	if not (layout.has_elevation() or layout.has_land()) or (miniature and not open):
 		return result
 	var own: float = layout.ground.open_lift(id) if open else layout.ground.raise_of(id)
-	if MapElevation.on_grid(layout, id) and not open:
+	if ElevationRead.on_grid(layout, id) and not open:
 		return result
 	for side: int in range(4):
-		var step: Dictionary = MapElevation.across(catalogue, id, side)
+		var step: Dictionary = catalogue.layout.ground.across(id, side)
 		if step.is_empty():
-			if absf(own) > MapElevation.SAME:
+			if absf(own) > ElevationRead.SAME:
 				result[side] = {"room": "", "rise": -own, "ground": -own, "joined": false, "face": true, "climb": false,
 					"kind": str(layout.elevation_record(id).get("kind", "")), "relief": PackedFloat32Array()}
 			continue
-		if not bool(step["face"]) and absf(float(step["rise"])) <= MapElevation.SAME:
+		if not bool(step["face"]) and absf(float(step["rise"])) <= ElevationRead.SAME:
 			continue
 		var other: String = step["room"]
 		var higher: String = other if float(step.get("ground", step["rise"])) > 0.0 else id

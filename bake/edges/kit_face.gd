@@ -16,7 +16,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, id: String, side: i
 		return {}
 	var beside: Array = layout.beside(id, side)
 	for other: Variant in beside:
-		if MapElevation.eased_between(layout, id, str(other)) and way_between(catalogue, id, str(other), side):
+		if ElevationRead.eased_between(layout, id, str(other)) and way_between(catalogue, id, str(other), side):
 			return {}
 	var said: Dictionary = MapPresentation.boundary(catalogue, overlay, id, side)
 	var kind: String = str(said.get("kind", "none"))
@@ -103,7 +103,7 @@ static func annotate(catalogue: MapCatalogue, overlay: MapOverlay, record: Dicti
 	if outdoors(catalogue, overlay, str(record.get("a", ""))):
 		record["outdoors_a"] = true
 	var ids: Array = [str(record.get("a", "")), str(record.get("b", ""))]
-	if catalogue.rooms.has(ids[0]) and catalogue.rooms.has(ids[1]) and MapElevation.eased_between(catalogue.layout, ids[0], ids[1]) \
+	if catalogue.rooms.has(ids[0]) and catalogue.rooms.has(ids[1]) and ElevationRead.eased_between(catalogue.layout, ids[0], ids[1]) \
 			and str(record.get("kind", "")) != EdgeWay.CLOSED and str(record.get("kind", "")) != EdgeWay.VOID:
 		record["eased"] = true
 	for face: String in ["a", "b"]:

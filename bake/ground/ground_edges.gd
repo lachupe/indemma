@@ -23,7 +23,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 	var city: bool = terrain_type == GroundKinds.TYPES["CITY"] and catalogue.field(id, "terrain", "") == "CITY" and overlay != null
 	if not layout.has_land() or not standing or layout.frame_of(id) != MapLayout.WORLD \
 			or not (terrain_type in GroundKinds.BLENDED_TYPES or city) \
-			or absf(layout.ground.raise_of(id)) > MapElevation.SAME \
+			or absf(layout.ground.raise_of(id)) > ElevationRead.SAME \
 			or layout.deathtrap(id):
 		return spans
 	var sides_open: Array[bool] = [true, true, true, true]
@@ -70,7 +70,7 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 			var middle: float = (cuts[k] + cuts[k + 1]) * 0.5
 			if taken.any(func(shared: Vector2) -> bool: return shared.x <= middle and middle <= shared.y):
 				continue
-			var across: Vector3i = RectIndex.cell_at((Vector2(line, middle) if side % 2 == 0 else Vector2(middle, line)) + normal * MapElevation.PROBE, storey)
+			var across: Vector3i = RectIndex.cell_at((Vector2(line, middle) if side % 2 == 0 else Vector2(middle, line)) + normal * ElevationRead.PROBE, storey)
 			if layout.covered(MapLayout.WORLD, across) or layout.ground.at_cell(across) <= 0.5:
 				continue
 			if not open.is_empty() and absf(open.back().y - cuts[k]) <= MapLayout.RECT_EPSILON:
@@ -97,13 +97,13 @@ static func land_spans(catalogue: MapCatalogue, id: String, terrain_type: int, s
 				or (spans[y_side] as Array).any(func(s: Vector2) -> bool: return s.x <= x and x <= s.y):
 			continue
 		var point: Vector2 = Vector2(rect.end.x if corner.x > 0 else rect.position.x, rect.end.y if corner.y > 0 else rect.position.y)
-		var beyond: Vector2 = point + Vector2(corner) * MapElevation.PROBE
+		var beyond: Vector2 = point + Vector2(corner) * ElevationRead.PROBE
 		var there: Vector3i = RectIndex.cell_at(beyond, storey)
-		if not MapElevation.rooms_holding(layout, MapLayout.WORLD, storey, beyond).is_empty() \
+		if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, storey, beyond).is_empty() \
 				or layout.covered(MapLayout.WORLD, there) or layout.ground.at_cell(there) <= 0.5:
 			continue
-		var across_x: bool = not open_land(layout, storey, point + Vector2(corner.x, -corner.y) * MapElevation.PROBE)
-		var across_y: bool = not open_land(layout, storey, point + Vector2(-corner.x, corner.y) * MapElevation.PROBE)
+		var across_x: bool = not open_land(layout, storey, point + Vector2(corner.x, -corner.y) * ElevationRead.PROBE)
+		var across_y: bool = not open_land(layout, storey, point + Vector2(-corner.x, corner.y) * ElevationRead.PROBE)
 		if across_x and across_y:
 			(spans[x_side] as Array).append(Vector2(z, z))
 	return spans
@@ -140,7 +140,7 @@ static func paving_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 	return true
 
 static func open_land(layout: MapLayout, storey: int, at: Vector2) -> bool:
-	if not MapElevation.rooms_holding(layout, MapLayout.WORLD, storey, at).is_empty():
+	if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, storey, at).is_empty():
 		return false
 	var cell: Vector3i = RectIndex.cell_at(at, storey)
 	return not layout.covered(MapLayout.WORLD, cell) and layout.ground.at_cell(cell) > 0.5
@@ -216,7 +216,7 @@ static func cell_room(layout: MapLayout, id: String, east: int, south: int) -> S
 
 static func rect_grid(layout: MapLayout, id: String) -> bool:
 	var dims: Vector2 = layout.dims_of(id)
-	return dims.x <= 3.001 and dims.y <= 3.001 and not MapElevation.by_cell(layout, id)
+	return dims.x <= 3.001 and dims.y <= 3.001 and not ElevationRead.by_cell(layout, id)
 
 static func ground_rects(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
 	var layout: MapLayout = catalogue.layout
@@ -326,7 +326,7 @@ static func marshiness(catalogue: MapCatalogue, id: String) -> float:
 
 static func world_grid(layout: MapLayout, id: String) -> bool:
 	var dims: Vector2 = layout.dims_of(id)
-	return not MapElevation.whole_cells(layout, id) and dims.x <= 2.0 + 0.001 and dims.y <= 2.0 + 0.001
+	return not ElevationRead.whole_cells(layout, id) and dims.x <= 2.0 + 0.001 and dims.y <= 2.0 + 0.001
 
 static func ground_room(layout: MapLayout, frame: StringName, cell: Vector3i) -> String:
 	var own: String = LandRead.facing_in(layout, "", on_ground(layout, layout.rooms_at(frame, cell)))
@@ -345,8 +345,8 @@ static func land_sides_of(layout: MapLayout, cell: Vector3i, claimed: Dictionary
 		var along := Vector2(absf(normal.y), absf(normal.x))
 		var open: bool = true
 		for share: float in [-0.25, 0.0, 0.25]:
-			var at: Vector2 = Vector2(cell.x, cell.y) + normal * (0.5 + MapElevation.PROBE) + along * share
-			if not MapElevation.rooms_holding(layout, MapLayout.WORLD, cell.z, at).is_empty() \
+			var at: Vector2 = Vector2(cell.x, cell.y) + normal * (0.5 + ElevationRead.PROBE) + along * share
+			if not ElevationRead.rooms_holding(layout, MapLayout.WORLD, cell.z, at).is_empty() \
 					or layout.ground.at_cell(RectIndex.cell_at(at, cell.z)) <= 0.5:
 				open = false
 				break
@@ -408,7 +408,7 @@ static func cell_ground(catalogue: MapCatalogue, overlay: MapOverlay, cell: Vect
 		GroundKinds.ROOM:
 			var id: String = str(here[1])
 			result["level"] = layout.ground.room_floor(id)
-			if absf(layout.ground.raise_of(id)) <= MapElevation.SAME:
+			if absf(layout.ground.raise_of(id)) <= ElevationRead.SAME:
 				result["kind"] = blend_kind(catalogue, overlay, id)
 		GroundKinds.FOOT:
 			var space := StringName(str(here[1]))
@@ -525,7 +525,7 @@ static func room_meets_foot(catalogue: MapCatalogue, overlay: MapOverlay, id: St
 static func room_foot_gap(catalogue: MapCatalogue, overlay: MapOverlay, id: String, space: StringName) -> float:
 	var layout: MapLayout = catalogue.layout
 	if id.is_empty() or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) \
-			or absf(layout.ground.raise_of(id)) > MapElevation.SAME or blend_kind(catalogue, overlay, id) < 0:
+			or absf(layout.ground.raise_of(id)) > ElevationRead.SAME or blend_kind(catalogue, overlay, id) < 0:
 		return INF
 	if foot_ground(catalogue, overlay, space).is_empty():
 		return INF

@@ -2,7 +2,6 @@ class_name RoomGroundFrame
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 static func ground_here(view: MapRoomView, point: Vector3) -> float:
 	return GroundHeight.in_room(view, view.segment * point)
@@ -129,7 +128,7 @@ static func foot_at(view: MapRoomView, q: Vector2, own: float) -> float:
 	var ctx: Dictionary = soil_context(view)
 	if not ctx.has(LAND_GRID):
 		ctx[LAND_GRID] = view._catalogue != null and not view.id.is_empty() and view._catalogue.layout.has_land() \
-			and MapElevation.on_grid(view._catalogue.layout, view.id)
+			and ElevationRead.on_grid(view._catalogue.layout, view.id)
 	if bool(ctx[LAND_GRID]):
 		var spot: Vector3 = (ctx["place"] as Transform3D) * Vector3(q.x, 0.0, q.y)
 		var grid_local: float = SoilSkirt.local_y(ctx, q, view._catalogue.layout.ground.at(spot.x, spot.z))

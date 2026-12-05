@@ -1,7 +1,6 @@
 class_name SoilSkirt
 extends RefCounted
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const NAME: String = "SoilSkirt"
 const EPSILON: float = 0.08
@@ -72,7 +71,7 @@ static func wanted(view: MapRoomView, catalogue: MapCatalogue) -> bool:
 	var kind: String = str(layout.elevation_record(view.id).get("kind", ""))
 	if kind == "tree":
 		return false
-	if layout.ground.raise_of(view.id) > MapElevation.SAME and not kind in ["terrain", "water"]:
+	if layout.ground.raise_of(view.id) > ElevationRead.SAME and not kind in ["terrain", "water"]:
 		return false
 	if not view.miniature:
 		return false

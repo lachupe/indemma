@@ -28,7 +28,6 @@ const STAIRWELL_ICONS: Array[String] = ["stair", "shaft"]
 const STAIRWELL_ROOM: float = 1.3
 const STAIRWELL_LEAST: float = 3.0
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 static func stairwell_model(record: Dictionary, way_kind: String) -> String:
 	var icon: String = str(record.get("icon", ""))
@@ -902,7 +901,7 @@ func build_ground() -> void:
 	var holes: Array[Rect2] = []
 	if display == "miniature":
 		for id: String in wanted:
-			if layout.ground.entrance_lift(id) > MapElevation.SAME:
+			if layout.ground.entrance_lift(id) > ElevationRead.SAME:
 				continue
 			var size: Vector2 = RectIndex.authored_rect(layout, id).size
 			var middle: Vector3 = room_placement(id).origin - Vector3.UP * layout.ground.entrance_lift(id)

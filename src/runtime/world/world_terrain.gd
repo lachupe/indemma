@@ -4,7 +4,6 @@ extends Node3D
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
 const Ring0TilesScript = preload("res://src/runtime/world/ring0_tiles.gd")

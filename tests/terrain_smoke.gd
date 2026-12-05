@@ -151,7 +151,7 @@ func check_wet_ground() -> void:
 	check(catalogue.layout.ground.cell_grounds("18129").is_empty(),
 		"A field with only the river beside it keeps its own ground: the river draws the bank")
 	var layout: MapLayout = app.layout
-	check(not MapElevation.water_level(layout, "2397") and MapElevation.water_level(layout, "2399"),
+	check(not ElevationRead.water_level(layout, "2397") and ElevationRead.water_level(layout, "2399"),
 		"A marsh slopes with the land; the river keeps its level")
 	app.navigator.confirm_room("2397", true)
 	await settle_scene()
@@ -318,7 +318,7 @@ func check_river_banks() -> void:
 	var meshes: Dictionary[String, Array] = {}
 	for id: String in catalogue.rooms:
 		if not catalogue.field(id, "terrain", "") in ["WATER", "RAPIDS"] or layout.frame_of(id) != MapLayout.WORLD \
-				or layout.dims_of(id) != Vector2.ONE or not MapElevation.whole_cells(layout, id):
+				or layout.dims_of(id) != Vector2.ONE or not ElevationRead.whole_cells(layout, id):
 			continue
 		var cells: PackedColorArray = catalogue.layout.ground.cell_grounds(id)
 		if cells.size() != 9:
@@ -333,7 +333,7 @@ func check_river_banks() -> void:
 			if across.a < 0.5 or kind in GroundKinds.WATER_TYPES:
 				continue
 			var other: String = LandRead.facing_in(layout, id, layout.beside(id, side))
-			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not MapElevation.whole_cells(layout, other):
+			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not ElevationRead.whole_cells(layout, other):
 				continue
 			sides += 1
 			var facing: int = (side + 2) % 4
@@ -550,10 +550,10 @@ func check_rivers_package() -> void:
 	var raised: int = 0
 	var worst_shade: float = 0.0
 	for id: String in catalogue.rooms:
-		if raised >= 200 or catalogue.layout.frame_of(id) != MapLayout.WORLD or not MapElevation.by_cell(catalogue.layout, id):
+		if raised >= 200 or catalogue.layout.frame_of(id) != MapLayout.WORLD or not ElevationRead.by_cell(catalogue.layout, id):
 			continue
 		var east: Array = catalogue.layout.beside(id, 2)
-		if east.is_empty() or not MapElevation.by_cell(catalogue.layout, str(east[0])):
+		if east.is_empty() or not ElevationRead.by_cell(catalogue.layout, str(east[0])):
 			continue
 		var mine: PackedFloat32Array = MapTerrain.raise_controls(catalogue, id)
 		var theirs: PackedFloat32Array = MapTerrain.raise_controls(catalogue, str(east[0]))
@@ -618,7 +618,7 @@ func check_review_terrain() -> void:
 func course_mirror(map: MapCatalogue, overlay: MapOverlay, ids: Array) -> Array[String]:
 	var found: Dictionary[String, Vector4] = {}
 	for id: Variant in ids:
-		if map.layout.ground.ground_type(str(id)) in GroundKinds.WATER_TYPES and MapElevation.by_cell(map.layout, str(id)):
+		if map.layout.ground.ground_type(str(id)) in GroundKinds.WATER_TYPES and ElevationRead.by_cell(map.layout, str(id)):
 			found[str(id)] = MapTerrain.course_sides(map, overlay, str(id))
 	var broken: Array[String] = []
 	for id: String in found:
@@ -1399,7 +1399,7 @@ func check_mask_cells() -> void:
 	var holds_whole: Dictionary = {}
 	var small_rooms: Dictionary = {}
 	for id: String in app.window.horizon.rooms_on(app.catalogue, terrain.level):
-		if layout.frame_of(id) == MapLayout.WORLD and not MapElevation.whole_cells(layout, id):
+		if layout.frame_of(id) == MapLayout.WORLD and not ElevationRead.whole_cells(layout, id):
 			var rect: Rect2 = layout.rect_of(id)
 			for cell: Vector3i in layout.cells_under(id):
 				var flat := Vector2i(cell.x, cell.y)

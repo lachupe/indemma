@@ -955,6 +955,17 @@ func marshiness(id: String) -> float:
 func lies_open(id: String) -> bool:
 	return bool(_record(id).get("lo", false))
 
+func across(id: String, side: int) -> Dictionary:
+	var steps: Array = _record(id).get("ac", [])
+	return steps[side] if side >= 0 and side < steps.size() and steps[side] is Dictionary else {}
+
+func controls(id: String) -> PackedFloat32Array:
+	return _floats(id, "ct")
+
+func abutting(id: String, side: int) -> Array:
+	var banks: Array = _record(id).get("ab", [])
+	return banks[side] if side >= 0 and side < banks.size() else []
+
 func ground_way_side(id: String, direction: String) -> int:
 	return int((_record(id).get("gw", {}) as Dictionary).get(direction, -1))
 

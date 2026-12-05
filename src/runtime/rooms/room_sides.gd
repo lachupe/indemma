@@ -1,7 +1,6 @@
 class_name RoomSides
 extends RefCounted
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const CeilingScript = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, index: BuildingIndex, side: int, pieces: Array[Dictionary]) -> void:
@@ -76,7 +75,7 @@ static func build_segments(view: MapRoomView, catalogue: MapCatalogue, overlay: 
 		view.door_faces[side] = int(BakedEdges.door_on(catalogue, view.id, side).get("faces", 3))
 		var joined: bool = false
 		for other: Variant in neighbours:
-			joined = joined or MapElevation.joined_across(catalogue, view.id, side, str(other))
+			joined = joined or ElevationRead.joined_across(catalogue, view.id, side, str(other))
 		view.doors_away[side] = bool(boundary["door"]) and not joined
 		var from: float = piece["from"]
 		var to: float = piece["to"]

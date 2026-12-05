@@ -43,7 +43,7 @@ func run() -> void:
 		var apart: bool = false
 		for side: int in range(4):
 			var step: Dictionary = MapElevation.across(world, id, side)
-			if step.is_empty() or absf(float(step["ground"])) <= MapElevation.SAME:
+			if step.is_empty() or absf(float(step["ground"])) <= ElevationRead.SAME:
 				continue
 			apart = true
 			if int(id) < int(str(step["room"])):
@@ -129,7 +129,7 @@ func survey(window: MapWindow, world: MapCatalogue) -> Dictionary:
 			continue
 		for side: int in range(4):
 			var step: Dictionary = MapElevation.across(world, id, side)
-			if step.is_empty() or not bool(step["joined"]) or absf(float(step["ground"])) <= MapElevation.SAME:
+			if step.is_empty() or not bool(step["joined"]) or absf(float(step["ground"])) <= ElevationRead.SAME:
 				continue
 			sloping[id] = true
 			var other: MapRoomView = window.views.get(str(step["room"]))

@@ -2,7 +2,6 @@ class_name RoomCliffs
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 const FACE_BREAK: float = 0.22
 
@@ -24,7 +23,7 @@ const CLIFF_ROW: float = 2.3
 
 const CLIFF_ROWS_MOST: int = 12
 
-const CLIFF_REACH: Vector3 = MapElevation.CLIFF_REACH
+const CLIFF_REACH: Vector3 = ElevationRead.CLIFF_REACH
 
 const CLIFF_BENCH_EVERY: float = 2.0 * Grid.LEVEL_HEIGHT
 
@@ -46,15 +45,15 @@ const CLIFF_BATTER: Vector2 = Vector2(0.6, 1.15)
 
 const FACE_SLIDE: float = 0.34
 
-const CLIFF_FORWARD: float = MapElevation.CLIFF_FORWARD
+const CLIFF_FORWARD: float = ElevationRead.CLIFF_FORWARD
 
-const CLIFF_SHOULDER: Vector2 = MapElevation.CLIFF_SHOULDER
+const CLIFF_SHOULDER: Vector2 = ElevationRead.CLIFF_SHOULDER
 
-const CLIFF_SHOULDER_PLAIN: float = MapElevation.CLIFF_SHOULDER_PLAIN
+const CLIFF_SHOULDER_PLAIN: float = ElevationRead.CLIFF_SHOULDER_PLAIN
 
 const CLIFF_LEDGE: float = 2.2
 
-const FALL_REACH: float = MapElevation.FALL_REACH
+const FALL_REACH: float = ElevationRead.FALL_REACH
 
 const FALL_FORWARD: float = 0.3
 
@@ -92,7 +91,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 	var cell: Vector3i = view.cell()
 	var origin := Vector2(cell.x * Grid.SIZE, -cell.y * Grid.SIZE)
 	var half: float = Grid.SIZE / 2.0
-	var least: float = CLIFF_LOOK_LEAST if MapElevation.water_level(layout, view.id) else LIP_LEAST
+	var least: float = CLIFF_LOOK_LEAST if ElevationRead.water_level(layout, view.id) else LIP_LEAST
 	for stretch: Vector2 in spans[side]:
 		if stretch.y - stretch.x > 0.001 or absf(absf(stretch.x) - half) > 0.001:
 			continue

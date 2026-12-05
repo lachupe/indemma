@@ -87,7 +87,7 @@ const BARE_GAP: float = CaveKit.SEGMENT
 ## The node a piece is built as, in its side's wall group.
 const NODE: String = "WayOpening"
 
-## The way that climbs through a side of `view`'s room to or from the room across it (`step`, MapElevation.across()),
+## The way that climbs through a side of `view`'s room to or from the room across it (`step`, ElevationRead.across()),
 ## as both rooms read it:
 ## - {} where the layout has no way on a side for the pair: the wall is opened as it was, at its middle;
 ## - {"hidden": true} where every way up or down joining the two is a secret door Discovery mode has not shown the
@@ -227,7 +227,7 @@ static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) 
 ## Stands the planned piece (plan()) in `surface`, the side's wall group, after the walls of a face were stretched
 ## (RoomSides.build_side()): on the higher of the two floors and wholly behind the side's line, on the higher room's
 ## ground, so that nothing of it hangs over the lower room and its lower-room face is flush with the face the way
-## climbs; the cleft from the lower floor, astride the line. `step` is MapElevation.across() of the side. Null where
+## climbs; the cleft from the lower floor, astride the line. `step` is ElevationRead.across() of the side. Null where
 ## there is no piece.
 static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3, planned: Dictionary, step: Dictionary) -> MeshInstance3D:
 	var piece: String = str(planned.get("piece", ""))
