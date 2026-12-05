@@ -13,7 +13,7 @@ Procedure with checks: skill `indemma-release`. Commands below exist on `main` o
 ```mermaid
 flowchart LR
   main[main: every landing] -->|promote.py: a tested commit| rel[release branch + tag vX.Y.Z]
-  rel -->|tag push| ci[GitHub Actions: native libraries, draft release]
+  rel -->|tag push| ci[GitHub Actions: native libraries into the store]
   rel -->|desktop, test machine| build[build.sh linux + windows, merge, sign, compress]
   build -->|vX.0.0: publish_base.py| gh[GitHub Releases: the BASE, every pack]
   build -->|vX.Y.Z: delta.py + publish.py| r2[R2 bucket indemma-releases: the ONE delta]
@@ -58,7 +58,7 @@ took (rollback protection); a delta made for another base is ignored; a file who
 | a fix or feature lands on `main` | the coordinator | test machine | `tools/land_package.sh` (as today) |
 | choose the commit and version | the release owner | any | map-tier result of the commit: `tools/gate_results.py` |
 | move `release`, tag `vX.Y.Z` | the integrator | test machine | `python3 tools/release/promote.py SHA vX.Y.Z [--allow-reds=..] --apply` |
-| native libraries + draft | GitHub Actions | GitHub | starts by itself on the tag (`.github/workflows/release.yml`) |
+| native libraries into the store | GitHub Actions | GitHub | starts by itself on the tag (`.github/workflows/release.yml`) |
 | build both platforms | the release owner | test machine | `tools/release/build.sh --platform=linux OUT/linux [--previous=BASE/linux]`, same for windows |
 | one manifest, signed | the release owner | test machine | `tools/release/merge.py`, `tools/release/sign.py sign` |
 | base: attach to the draft | the release owner | test machine | `python3 tools/release/publish_base.py --manifest .. --dir OUT/linux --dir OUT/windows --tag vX.0.0 [--apply]` |
@@ -92,8 +92,9 @@ the next build): `<storage>/releases/<version>/{linux,windows}`.
    loads each DLL), then the checks (`native_store.py check`: x86_64 ELF/PE, the entry symbols the `.gdextension` files
    load, a DLL's COFF stamp 0, no Qt/libstdc++/MinGW runtime imported).
 4. **Results**: the workflow artifact `native-<platform>` (30 days: the libraries, SHA256SUMS, key.json, the build
-   logs, the tarball); the `store` job adds a missing tarball to `ci-native` (the newest 20 per platform kept); on a tag,
-   the `draft` job attaches the libraries to the tag's draft release.
+   logs, the tarball); the `store` job adds a missing tarball to `ci-native` (the newest 20 per platform kept). Nothing
+   is attached to the tag's release (the libraries ship inside the engine's chunks; the user, 2026-12-05: "Why are
+   there .so files in release area?"); `publish_base.py` makes the draft (it uploads into one that is there).
 
 Why a draft release for the store: CI, the tag run and the test machine all read it with the tokens they already have
 (`GITHUB_TOKEN` with `contents: write` reads drafts; `gh` on the test machine), a draft has no tag and never shows as a
@@ -137,7 +138,8 @@ store holds the libraries and compares the bytes.
 
 ### 1. First release (v1.0.0, a base)
 1. Pick a `main` commit with a recorded map-tier result; name its reds or fix them.
-2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds the native libraries into a draft.
+2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds (or finds) the native libraries in
+   the store, which build.sh then fetches.
 3. `build.sh` for linux and windows (no `--previous`), `merge.py`, `sign.py sign`.
 4. `publish_base.py ... --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
    (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`: what a player fetches) on the draft.
