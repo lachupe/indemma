@@ -9,6 +9,8 @@ from bake import manifest
 ROOT = manifest.PROJECT
 
 SHARED = {
+    "src/shared/map/sea_read.gd": "reader: the baked sea level per frame storey (layout.json sea_levels) and the drop to water across a side",
+    "src/shared/map/water_read.gd": "reader and maths: the baked water flow per room (layout meta water_flow) and its corner vectors",
     "src/shared/map/doorway_openings.gd": "format: the measured doorway openings of data/doorway_openings.json and a look's gate model",
     "src/shared/map/settle_read.gd": "format and reader: the palisade ring gate models, settled vocab, a space's display as a ring, and the baked settlement facts per space (layout.json space_facts)",
     "src/shared/map/land_read.gd": "reader: the land sampler and its classes, bridges over rivers, border ways and ledges as the layout holds them, and the baked standing miniatures (space_grounds mg)",

@@ -61,41 +61,10 @@ static func forget(catalogue: MapCatalogue) -> void:
 	_lock.unlock()
 
 static func flow(catalogue: MapCatalogue, id: String) -> Vector2:
-	var flows: Dictionary = field(catalogue)
-	if flows.has(id):
-		var own: Vector3 = flows[id]
-		return Vector2(own.x, own.y) * own.z
-	var total := Vector2.ZERO
-	for side: int in range(4):
-		for other: String in catalogue.layout.beside(id, side):
-			if flows.has(other):
-				var there: Vector3 = flows[other]
-				total += Vector2(there.x, there.y) * there.z
-	return total / 2.0 if total.length() > 0.001 else Vector2.ZERO
+	return WaterRead.flow_in(field(catalogue), catalogue.layout, id)
 
 static func corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
-	var layout: MapLayout = catalogue.layout
-	var flows: Dictionary = field(catalogue)
-	var frame: StringName = layout.frame_of(id)
-	var cell: Vector3i = layout.cell_of(id)
-	var result: Array[Vector2] = []
-	for corner: Vector2i in [Vector2i(-1, 1), Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1)]:
-		var total := Vector2.ZERO
-		var count: int = 0
-		for offset: Vector2i in [Vector2i.ZERO, Vector2i(corner.x, 0), Vector2i(0, corner.y), corner]:
-			var room: String = id
-			if offset != Vector2i.ZERO:
-				room = ""
-				for other: String in layout.rooms_at(frame, cell + Vector3i(offset.x, offset.y, 0)):
-					if flows.has(other):
-						room = other
-						break
-			if room.is_empty():
-				continue
-			total += flow(catalogue, room)
-			count += 1
-		result.append(total / float(maxi(count, 1)))
-	return result
+	return WaterRead.corners_in(field(catalogue), catalogue.layout, id)
 
 static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictionary:
 	if layout == null:

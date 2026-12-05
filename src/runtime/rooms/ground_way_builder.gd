@@ -49,7 +49,7 @@ static func drawn_look(piece: String, look: String, natural: bool, by: String = 
 ## Whether room `id` is natural rock for its ways (MapRoomView.natural_rock(), from the catalogue alone): not a town's or a building's
 ## room, nor a room of a built space.
 static func natural_room(catalogue: MapCatalogue, id: String) -> bool:
-	if PlaceFloor.terrain_of(catalogue, id) in ["CITY", "INDOORS"]:
+	if BakedRooms.word(catalogue, id, "floor_terrain") in ["CITY", "INDOORS"]:
 		return false
 	return not catalogue.layout.family_of(catalogue.layout.space_of(id)) in WayShape.BUILT_SPACES
 
@@ -74,7 +74,7 @@ static func looks(catalogue: MapCatalogue, overlay: MapOverlay, cache: Dictionar
 			var hi: String = str(way.get("hi", id))
 			var mountain: bool = false
 			for end: String in [lo, hi]:
-				mountain = mountain or (catalogue.rooms.has(end) and PlaceFloor.terrain_of(catalogue, end) in ["MOUNTAINS", "HILLS"])
+				mountain = mountain or (catalogue.rooms.has(end) and BakedRooms.word(catalogue, end, "floor_terrain") in ["MOUNTAINS", "HILLS"])
 			rows.append({"pair": "%s|%s" % [lo, hi], "area": catalogue.field(id, "area", ""), "mountain": mountain, "piece": piece,
 				"look": drawn_look(piece, str(way.get("look", "")), natural_room(catalogue, id), str(way.get("look_by", ""))), "look_by": str(way.get("look_by", "")),
 				"planned": str(way.get("look", ""))})

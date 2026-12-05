@@ -180,7 +180,7 @@ static func ship_seat(map: MapCatalogue, visuals: MapOverlay, id: StringName) ->
 	var footing: float = RectIndex.footprint_transform(layout, id).origin.y
 	var sea: float = NAN
 	if parent != MapLayout.WORLD and not front_room.is_empty():
-		sea = SeaLevel.sea_level(map, parent, RectIndex.authored_cell(layout, front_room).z, visuals)
+		sea = SeaRead.sea_level(layout, parent, RectIndex.authored_cell(layout, front_room).z)
 	if is_nan(sea) and not front_room.is_empty():
 		sea = RectIndex.room_transform(layout, front_room, parent, Vector3i.ZERO).origin.y - GroundKinds.SEA_DROP
 	return sea - footing if not is_nan(sea) else 0.0

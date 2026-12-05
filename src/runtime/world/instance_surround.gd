@@ -410,7 +410,7 @@ static func gather_some(state: Dictionary, until: int) -> bool:
 						tilted = tilted or absf(relief[ReliefMaths.LIFT_AT + k]) > 0.02
 					if tilted:
 						hole["relief"] = relief
-			if not bool(state["land"]) and SeaLevel.open_water(catalogue, id, sky):
+			if not bool(state["land"]) and BakedRooms.flag(catalogue, id, "open_water"):
 				hole["sea"] = true
 				state["has_sea"] = true
 			holes.append(hole)
@@ -502,7 +502,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	if bool(state["land"]) and not FrameLandFile.shared().cap_of(space).is_empty(): look["land_cap"] = {"frame": str(space), "origin": origin}
 	if not FrameLandFile.shared().shell_plane(space).is_empty(): look["shell_plane"] = {"frame": str(space), "origin": origin}
 	if bool(state["has_sea"]) and not bool(state["land"]):
-		var level: float = SeaLevel.sea_level(catalogue, space, storey, overlay)
+		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
 			for seed: Dictionary in state["seeds"]:
 				var free: bool = true
@@ -517,7 +517,7 @@ static func gather_end(state: Dictionary) -> Dictionary:
 	var job: Dictionary = {"cache": "%d|%s|%s" % [seed, look, holes.hash()], "views": views_of(catalogue, window, space, state["wedges"]), "frame_land": state["land"], "grounds": land["grounds"], "storey": int(state["storey"]), "floors": FrameLand.floors_of(holes) if bool(state["land"]) else []}
 	if SpaceRead.is_wreck(layout, space):
 		look["green"] = 0.0
-		var level: float = SeaLevel.sea_level(catalogue, space, storey, overlay)
+		var level: float = SeaRead.sea_level(catalogue.layout, space, storey)
 		if not is_nan(level):
 			var bounds := Rect2()
 			for hole: Dictionary in holes:

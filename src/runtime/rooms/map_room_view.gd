@@ -105,7 +105,7 @@ func build_map_room(catalogue: MapCatalogue, overlay: MapOverlay, room_id: Strin
 	RoomGroundFrame.make_ground(self, catalogue.layout.ground.relief_scale(id))
 	shape_back = RectIndex.shape_back_of(catalogue.layout, id) if catalogue != null and catalogue.rooms.has(id) else Basis.IDENTITY
 	var patch: Dictionary = overlay.resolve(catalogue, id)
-	terrain = PlaceFloor.terrain_of(catalogue, id)
+	terrain = BakedRooms.word(catalogue, id, "floor_terrain")
 	indoor = BakedRooms.indoor(catalogue, id)
 	surfaced = catalogue.layout.ground.surfaced(id)
 	if surfaced:

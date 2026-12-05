@@ -51,6 +51,7 @@ var storeys: Dictionary = {}
 var buildings: Dictionary = {}
 var space_facts: Dictionary = {}
 var forest: Dictionary = {}
+var sea_levels: Dictionary = {}
 var edge_ways: RefCounted = null
 var surface_version: int = 0
 var elevation_groups: Array[Dictionary] = []

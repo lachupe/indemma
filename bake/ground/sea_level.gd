@@ -20,6 +20,24 @@ static func open_water(catalogue: MapCatalogue, id: String, sky: String = "", ov
 				return true
 	return false
 
+static func records(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
+	var layout: MapLayout = catalogue.layout
+	var found: Dictionary = {}
+	for space: StringName in SpaceRead.space_ids(layout):
+		var storeys: Dictionary = {}
+		for id: String in SpaceRead.members_of(layout, space):
+			var storey: int = RectIndex.authored_cell(layout, id).z
+			if storeys.has(str(storey)):
+				continue
+			var level: float = sea_level(catalogue, space, storey, overlay)
+			storeys[str(storey)] = level
+		for storey: Variant in storeys.keys():
+			if is_nan(float(storeys[storey])):
+				storeys.erase(storey)
+		if not storeys.is_empty():
+			found[str(space)] = storeys
+	return found
+
 static func sea_words(name: String, words: String) -> int:
 	if WordLists.rx("sea_level.INLAND_NAMES").search(name) != null:
 		return -1
@@ -83,11 +101,3 @@ static func of_room(catalogue: MapCatalogue, id: String, overlay: MapOverlay = n
 	if frame == MapLayout.WORLD:
 		return NAN
 	return sea_level(catalogue, frame, RectIndex.authored_cell(layout, id).z, overlay)
-
-static func water_drop_across(catalogue: MapCatalogue, id: String, side: int) -> float:
-	var layout: MapLayout = catalogue.layout
-	var lowest: float = INF
-	for other: String in layout.beside(id, side):
-		if catalogue.field(other, "terrain", "") in Vocab.terrain("water"):
-			lowest = minf(lowest, layout.ground.room_floor(other))
-	return NAN if lowest == INF else lowest - layout.ground.room_floor(id)

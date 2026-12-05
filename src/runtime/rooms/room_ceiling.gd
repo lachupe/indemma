@@ -539,7 +539,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 		var frame: String = str(catalogue.layout.frame_of(id))
 		var storey: int = catalogue.layout.storey_of(id)
 		var masonry: String = str(overlay.resolve(catalogue, id).get("masonry", ""))
-		var terrain: String = PlaceFloor.terrain_of(catalogue, id)
+		var terrain: String = BakedRooms.word(catalogue, id, "floor_terrain")
 		var kind: String = ceiling_kind(catalogue, overlay, id)
 		for side: int in range(4):
 			if str(BakedEdges.closure_on(catalogue, id, side)["kind"]) != "none":
@@ -552,7 +552,7 @@ static func join_open_rooms(catalogue: MapCatalogue, overlay: MapOverlay, halls:
 				continue
 			if str(catalogue.layout.frame_of(other)) != frame or catalogue.layout.storey_of(other) != storey:
 				continue
-			if str(overlay.resolve(catalogue, other).get("masonry", "")) != masonry or PlaceFloor.terrain_of(catalogue, other) != terrain:
+			if str(overlay.resolve(catalogue, other).get("masonry", "")) != masonry or BakedRooms.word(catalogue, other, "floor_terrain") != terrain:
 				continue
 			if ceiling_kind(catalogue, overlay, other) != kind or own_place(catalogue, other):
 				continue

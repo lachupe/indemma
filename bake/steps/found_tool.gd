@@ -1200,6 +1200,8 @@ func write_layout(map_path: String) -> String:
 	laid.catalogue.layout.buildings = MapBuildings.records(laid.catalogue, laid.overlay)
 	laid.catalogue.layout.space_facts = SpaceFacts.records(laid.catalogue, laid.overlay, laid.catalogue.layout)
 	laid.catalogue.layout.forest = ForestSeeds.records(laid.catalogue, laid.overlay)
+	WaterFlow.field(laid.catalogue)
+	laid.catalogue.layout.sea_levels = SeaLevel.records(laid.catalogue, laid.overlay)
 	var text: String = JSON.stringify(BakedLayout.state_of(laid.catalogue), "", true, true)
 	if AtomicFile.write_text(BakedLayout.path_in(land_dir), text) != OK:
 		return "Could not write " + BakedLayout.path_in(land_dir)

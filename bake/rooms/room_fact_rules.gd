@@ -96,6 +96,8 @@ static func room_of(catalogue: MapCatalogue, overlay: MapOverlay, id: String) ->
 		"people": PlacePeople.of(catalogue, id),
 		"people_by": PlacePeople.by(catalogue, id),
 		"house_model": DoorLook.building_model(catalogue, overlay, id),
+		"open_water": SeaLevel.open_water(catalogue, id, "", overlay),
+		"sea_words": SeaLevel.sea_words(str(catalogue.field(id, "name", "")), str(catalogue.field(id, "description", ""))),
 		"smial": Settlements.is_smial(catalogue, overlay, [id]),
 		"home": Settlements.is_home(catalogue, overlay, [id]),
 		"culture_tint": colour(MaterialRule.wall_tint({}, PlacePeople.read_culture(catalogue, id))),

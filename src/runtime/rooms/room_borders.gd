@@ -558,7 +558,7 @@ static func land_across(view: MapRoomView, side: int) -> bool:
 		return false
 	var water: Array[String] = Vocab.terrain("water_and_under")
 	for other: Variant in rooms_across(view, side, catalogue):
-		if not PlaceFloor.terrain_of(catalogue, str(other)) in water:
+		if not BakedRooms.word(catalogue, str(other, "floor_terrain")) in water:
 			return true
 	return false
 

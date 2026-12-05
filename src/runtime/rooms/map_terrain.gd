@@ -125,7 +125,7 @@ static func waterfront_drop(catalogue: MapCatalogue, id: String, overlay: MapOve
 		if not is_nan(beside):
 			return minf(beside - layout.ground.room_floor(id), -BRIDGE_SHEET)
 		return -WATERFRONT_DROP
-	var level: float = SeaLevel.of_room(catalogue, id, overlay)
+	var level: float = SeaRead.of_room(catalogue.layout, id)
 	if not is_nan(level):
 		return minf(level - SpaceRead.floor_in_frame(layout, id, frame), -BRIDGE_SHEET)
 	return -WATERFRONT_DROP
@@ -687,7 +687,7 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	return view
 
 static func set_water(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	material.set_shader_parameter("flow_direction", WaterFlow.flow(catalogue, room.id))
+	material.set_shader_parameter("flow_direction", WaterRead.flow(catalogue, room.id))
 	set_corner_flows(material, room, catalogue)
 	material.set_shader_parameter("edge_kinds", BakedRooms.vector(catalogue, room.id, "water_kinds"))
 	material.set_shader_parameter("marsh", catalogue.layout.ground.marshiness(room.id))
@@ -730,11 +730,11 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 		return false
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:
-		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(layout.frame_of(id)) else SeaLevel.open_water(catalogue, id, sky, overlay)
+		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(layout.frame_of(id)) else BakedRooms.flag(catalogue, id, "open_water")
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
 	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \
-			and SeaLevel.sea_words(str((catalogue.rooms[id] as Dictionary).get("name", "")), str(catalogue.field(id, "description", ""))) >= 0:
+			and int(BakedRooms.value(catalogue, id, "sea_words")) >= 0:
 		return true
 	if overlay == null:
 		return false
@@ -742,14 +742,14 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 	return GroundKinds.sea_sides(resolved).size() > GroundKinds.front_sides(resolved).size()
 
 static func set_corner_flows(material: ShaderMaterial, room: MapRoomView, catalogue: MapCatalogue) -> void:
-	var corners: Array[Vector2] = WaterFlow.corners(catalogue, room.id) if WaterFlow.field(catalogue).has(room.id) \
+	var corners: Array[Vector2] = WaterRead.corners(catalogue, room.id) if WaterRead.field(catalogue).has(room.id) \
 		else water_corners(catalogue, room.id)
 	material.set_shader_parameter("flow_north", Vector4(corners[0].x, corners[0].y, corners[1].x, corners[1].y))
 	material.set_shader_parameter("flow_south", Vector4(corners[2].x, corners[2].y, corners[3].x, corners[3].y))
 
 static func water_corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]:
 	var layout: MapLayout = catalogue.layout
-	var flows: Dictionary = WaterFlow.field(catalogue)
+	var flows: Dictionary = WaterRead.field(catalogue)
 	var frame: StringName = layout.frame_of(id)
 	var cell: Vector3i = layout.cell_of(id)
 	var result: Array[Vector2] = []
@@ -759,7 +759,7 @@ static func water_corners(catalogue: MapCatalogue, id: String) -> Array[Vector2]
 		for offset: Vector2i in [Vector2i.ZERO, Vector2i(corner.x, 0), Vector2i(0, corner.y), corner]:
 			for other: Variant in layout.rooms_at(frame, cell + Vector3i(offset.x, offset.y, 0)):
 				if flows.has(str(other)):
-					total += WaterFlow.flow(catalogue, str(other))
+					total += WaterRead.flow(catalogue, str(other))
 					count += 1
 					break
 		result.append(total / float(maxi(count, 1)))

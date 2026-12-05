@@ -58,11 +58,11 @@ static func sea_drop(view: MapRoomView, side: int) -> float:
 	var frame: StringName = layout.frame_of(view.id)
 	var drop: float = NAN
 	if frame != MapLayout.WORLD:
-		var level: float = SeaLevel.of_room(catalogue, view.id, view._overlay)
+		var level: float = SeaRead.of_room(catalogue.layout, view.id)
 		if not is_nan(level):
 			drop = level - SpaceRead.floor_in_frame(layout, view.id, frame)
 	else:
-		drop = SeaLevel.water_drop_across(catalogue, view.id, side)
+		drop = SeaRead.water_drop_across(catalogue, view.id, side)
 		if is_nan(drop):
 			var own: float = SpaceRead.world_floor(layout, view.id)
 			var lowest: float = MapTerrain.water_beside(catalogue, view.id)
