@@ -151,3 +151,14 @@ any designation in xml or gmcp") is settled for XML, open for GMCP.
   line starts with only for the speaker click, and accept misses (an NPC article, "Someone").
 - Before building, take the one raw capture named in point 1 (own emote, someone else's emote, a long wrapped emote, a
   social, a say) and put it in this ticket; until then the smoke's synthetic `<emote>` text is an assumption.
+
+## The user on the fallback (2026-12-05)
+
+The user, on "the tag is the only reliable sign": "I am afraid there is no other way then. Player name in the beginning
+and ascii colour is about the only sure way. Players may also speak out of sneak, so this may be their first line in the
+room. No way to march vs player names known in the room".
+
+So: the `<emote>` tag is the primary signal (mume.org/help/xml lists it), to be confirmed by the raw capture. If the
+capture shows emotes untagged, the fallback is the user's: the talker's name at the line's start plus the emote colour
+(the player's MUME colour setting for emotes), never a match against the names known in the room, because a sneaking
+player's first line in the room may be the emote itself.
