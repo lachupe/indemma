@@ -168,7 +168,7 @@ if __name__ == "__main__":
 
 
 class BakeCallUnderTheStore(unittest.TestCase):
-    """The bake's own call (world_bake --tile-pieces, release.sh under BAKE_STORE_WRAP) hands stage() a Memo over the checkout's store;
+    """The bake's own call (world_bake --tile-pieces, every release stage) hands stage() a Memo over the checkout's store;
     without the flag none. The store is closed after the call."""
 
     def test_after_planes_passes_a_memo_only_under_the_store(self):

@@ -371,19 +371,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # (the rooms of water held at today's water level, as the tiles hold them: RegionContext.wl_today)
     wdoc_today = pf.load_today(pc.keep)[1]
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
-    # FEAT.517/518: the planes solve starts clean; only the trial mode --solve-states (with the store) starts it from the last such run's
-    # state (bake/solve_pieces.py; stage 2 from stage 1's where it has none) and refines only round what moved
-    store_step = (keep or {}).get("store") if (keep or {}).get("states") else None
-    if store_step:
-        from bake import solve_pieces
-    stored = solve_pieces.load_planes(store_step, (keep or {}).get("base")) if store_step else None
     from bake import join_pieces
-    pc.global_planes.update(join_pieces.solved_planes(room_planes, None if stored is not None or store_step else keep, inputs, descs, pc.hold,
+    pc.global_planes.update(join_pieces.solved_planes(room_planes, keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
-                                                      hill_faces=hill_faces, canyon_walls=canyon_walls, stored=stored))
-    if store_step:
-        solve_pieces.put_planes(store_step, room_planes.solve.state)
+                                                      hill_faces=hill_faces, canyon_walls=canyon_walls))
     planes_rep = room_planes.solve.report
     surface_now = json.load(open(os.path.join(world, "surface.json")))      # a `level: "way"` pad takes its way's solved floor (socket_fit.pads_follow_ways())
     followed = socket_fit.pads_follow_ways(inputs.get("sockets") or [], (surface_now.get("sockets") or {}).get("list") or [],
@@ -840,7 +832,6 @@ def main(argv):
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
     ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
-    ap.add_argument("--solve-states", action="store_true", help="trial mode (world_bake --solve-states): the planes solve from the stored state")
     ap.add_argument("--bake", action="store_true", help="the stage of a bake (in_a_process()): its log, its snapshot "
                     "run (MUME_BAKE_SNAPSHOT_RUN), exit 0 with failed tiles (the report lists them)")
     a = ap.parse_args(argv)
@@ -857,7 +848,7 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"store": a.tiles_store, "base": a.tiles_store_base, "states": a.solve_states} if a.tiles_store else None, footprints=footprints)
+              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

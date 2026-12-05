@@ -27,8 +27,7 @@
 #
 # The piece store (FEAT.517): every release runs on the checkout's bake store (bake/store.py store_path(), MUME_BAKE_STORE): each step's
 # files put as pieces (bake/bake_store_driver.py), the tiled steps and the side keys computed again only where what they read changed
-# (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs"; never --solve-states).
-# BAKE_STORE_WRAP=0 bakes without the store (every tile solved).
+# (world_bake --tile-pieces). Every global solve starts clean (the user: "we always start clean, from clean inputs").
 #
 # The incremental start (FEAT.163 step 2). Where DIR (data/world) holds a bake whose manifest key a keep folder names, the run
 # continues in that folder: steps 2-3 run again (a minute) and their outputs are held by content; bake/stale.py plan compares
@@ -114,7 +113,6 @@ for argument in "$@"; do
     *) echo "release.sh: unknown argument $argument (--help)" >&2; exit 5 ;;
   esac
 done
-store_wrap=1; [[ "${BAKE_STORE_WRAP:-1}" == 0 ]] && store_wrap=0     # FEAT.517: the store is on unless BAKE_STORE_WRAP=0
 [[ "$from" =~ ^([1238]|9|10|11)$ ]] || { echo "release.sh: --from=N takes 1, 2, 3, 8, 9, 10 or 11 (--help)" >&2; exit 5; }
 (( probe && ! dry )) && run=1
 (( run == 0 )) || [[ -f "$map/map.txt" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
@@ -285,18 +283,15 @@ step() {
   (( run )) || return 0
   current="$number"
   local log="$work/step${log_tag:-$number}.log" start=$(date +%s) code
-  # FEAT.517: the store (on unless BAKE_STORE_WRAP=0) puts the step's output files into the piece store (bake/bake_store_driver.py: split, put, export)
-  if (( store_wrap )); then
-    python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
-    if (( code == 10 )); then   # the step's input kinds did not change and its code key is equal: not run, its files are back from the pieces
-      grep '^store: ' "$log" | sed 's/^/    /'
-      times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
-    fi
-    (( code == 0 )) || { cat "$log" >&2; exit 1; }
+  python3 -m bake.bake_store_driver before "--title=$title" "--work=$work" "--out=$world" > "$log" 2>&1; code=$?
+  if (( code == 10 )); then
+    grep '^store: ' "$log" | sed 's/^/    /'
+    times+=("[$number] $title: skipped (nothing it reads changed)"); echo "    skipped (nothing it reads changed)"; return 0
   fi
+  (( code == 0 )) || { cat "$log" >&2; exit 1; }
   nice -n "$NICE" "$@" > "$log" 2>&1
   code=$?
-  if (( code == 0 )) && (( store_wrap )); then
+  if (( code == 0 )); then
     python3 -m bake.bake_store_driver after "--title=$title" "--work=$work" "--out=$world" >> "$log" 2>&1 || code=$?
     grep '^store: ' "$log" | tail -n 3 | sed 's/^/    /'
   fi
@@ -324,7 +319,7 @@ plan() {
 # the run folder a bake's log names (`  snapshot NAME: RUN (Ns)`, any stage)
 run_of() { sed -n 's/^  snapshot [a-z_]*: \(.*\) ([0-9]*s)$/\1/p' "$1" | tail -n 1; }
 
-if (( run )) && (( store_wrap )); then
+if (( run )); then
   python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$world" || exit 1
 fi
 echo "release bake of $world from $map$( (( run )) || echo ' (a dry run: --run runs it)')$( [[ -n "$kept" ]] && echo ", continuing the kept release in $work")"
@@ -338,7 +333,7 @@ number=2
 while IFS=$'\t' read -r title line; do
   eval "words=($line)"
   # FEAT.517 F3: under the store's driver its `begin` was the bake's one ingest; the transformer steps read the inputs and put none
-  if (( store_wrap )) && [[ "$title" == "people"* || "$title" == "reading facts"* ]]; then words+=(--no-ingest); fi
+  if [[ "$title" == "people"* || "$title" == "reading facts"* ]]; then words+=(--no-ingest); fi
   if [[ "$title" == "people"* ]]; then log_tag=2p step 2 "$title" "${words[@]}"; continue; fi
   step "$number" "$title" "${words[@]}"
   number=$(( number + 1 ))
@@ -358,13 +353,11 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$edges_file" "--people=$people" "--arda=$arda" "--front-stairs=$work/no_land/front_stairs.json" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
-# FEAT.517 (the reshaping's final merge): under the store (on unless BAKE_STORE_WRAP=0) the tiled steps are pieces (bake/tile_keep.py --tile-pieces): the
-# surface's tiles and passes, both stages' planes and paint tiles and the side pieces' keys are computed again
-# only where what they read changed; without the store every tile is solved (the FEAT.163 keep folders, touched area and seal are gone)
+# FEAT.517: the tiled steps are pieces of the store (bake/tile_keep.py --tile-pieces, passed by bake/recipe.py on both release stages): the
+# surface's tiles and passes, both stages' planes and paint tiles and the side pieces' keys are computed again only where what they read changed
 # (bake-speed 12-03: stage 1 reads the desolation record of the folder stage 2 bakes into, --world: one record, the same ridges in both stages,
 # so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
-tiles_args=("--world=$(realpath -m "$world")") world_tiles=()
-(( store_wrap )) && tiles_args+=("--tile-pieces=land") && world_tiles+=("--tile-pieces=world")
+tiles_args=("--world=$(realpath -m "$world")")
 (( from <= 5 )) && read -r start1 run1 why1 < <(plan 1)
 (( from <= 5 )) || start1=full run1=- why1=""
 [[ -n "$kept" ]] && (( run && from <= 5 )) && echo "    stage 1 starts: $start1 ($why1)"
@@ -408,9 +401,9 @@ case "$start2" in
   skip) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun"
         step 7 "world bake (stage 2): nothing it reads changed, its manifest written again" "${command[@]}" --manifest-only
         worldrun="$run2" ;;
-  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun" "${world_snaps[@]}" "${world_tiles[@]}"
+  full) bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$landrun" "${world_snaps[@]}"
         step 7 "world bake (stage 2, the ledges notched)" env "${runs[@]}" "${command[@]}" ;;
-  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}" "${world_tiles[@]}"
+  *)    bake_command release-world "--out=${out_of[0]}" "--ledges=$ledges" "--ways=$ways" "--snapshot-run=$run2" "--from-stage=$start2" "${world_snaps[@]}"
         step 7 "world bake (stage 2, the ledges notched) from $start2" env "${runs[@]}" "${command[@]}" ;;
 esac
 (( run && keep && from <= 7 )) && [[ "$start2" != skip ]] && worldrun="$(run_of "$work/step7.log")"
@@ -424,8 +417,7 @@ step 9 "manifest again" "${command[@]}" --manifest-only
 # world-pending refuses a world without it). Step 9 wrote the manifest before verify: an older stamp is removed first.
 (( run && from <= 10 )) && rm -f "$world/verified.json"
 if (( verify )); then
-  verify_args=(); (( store_wrap )) && [[ "${BAKE_VERIFY_WHOLE:-0}" != 1 ]] && verify_args=(--verify-pieces)
-  step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}" "${verify_args[@]}"
+  step 10 "verify" python3 tools/world_bake.py --verify "$world" "${held[@]}"
   if (( run && from <= 10 )); then python3 tools/store_check.py verified "$world" || { echo "release: the verify stamp was not written" >&2; exit 1; }; fi
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 # the preflight's side probe keeps this verified release's bake-only files (sides.json, ...) by its key: the keep below is rewritten by the
@@ -452,6 +444,6 @@ if (( run )); then
   printf '  %s\n' "${times[@]}"
   (( trial )) || echo "release bake: nothing is committed; commit by name: $(python3 bake/manifest.py commits)"
 fi
-(( run )) && (( store_wrap )) && python3 -m bake.bake_store_driver end "--work=$work"
+(( run )) && python3 -m bake.bake_store_driver end "--work=$work"
 finished=1
 exit 0

@@ -1,4 +1,4 @@
-"""ADR 0260 (FEAT.518): the heights' grid, the per-part stop, the local re-solve and the tolerance compare (bake/solver.py), on made-up
+"""ADR 0260 (FEAT.518): the heights' grid, the per-part stop and the tolerance compare (bake/solver.py), on made-up
 rooms: rules any correct solve keeps, never a bake's numbers."""
 import os
 import random
@@ -32,12 +32,6 @@ def lattice(side=40, seed=3, prior_weight=0.12):
     return ids, around, anchors
 
 
-def cold(ids, around, anchors):
-    height = {i: anchors[i][1] for i in ids}
-    solver.gauss_seidel(ids, height, around, anchors, sweeps=400)
-    return solver.on_grid(height)
-
-
 class Grid(unittest.TestCase):
     def test_on_grid_is_idempotent_and_the_same_for_a_dict_and_an_array(self):
         rng = random.Random(1)
@@ -67,13 +61,6 @@ class Grid(unittest.TestCase):
         self.assertTrue(solver.near_tie(-solver.STEP_BAND / 2))
         self.assertFalse(solver.near_tie(solver.STEP_BAND * 1.01))
         self.assertFalse(solver.stands(4.55 - solver.STEP_BAND, 4.55))     # a release (cold): no band, as before ADR 0260
-        solver.TRIAL = True
-        try:                                                                # the stored-state trial: within the band under its need stands
-            self.assertTrue(solver.stands(4.55 - solver.STEP_BAND, 4.55))
-            self.assertFalse(solver.stands(4.55 - 2 * solver.STEP_BAND, 4.55))
-            self.assertEqual((solver.step_band(), solver.story_wake()), (solver.STEP_BAND, solver.STORY_WAKE))
-        finally:
-            solver.TRIAL = False
         self.assertEqual((solver.step_band(), solver.story_wake()), (solver.STEP_TIE, solver.STORY_TOLERANCE_COLD))
 
     def test_same_heights_is_a_compare_under_the_threshold(self):
@@ -100,57 +87,8 @@ class Parts(unittest.TestCase):
         self.assertEqual(len(solver.parts(order, both)), 2)
 
 
-class LocalSolve(unittest.TestCase):
-    def edit(self, anchors, room, by):
-        anchors = dict(anchors)
-        weight, target = anchors[room]
-        anchors[room] = (weight, target + by)
-        return anchors
-
-    def test_an_edit_is_solved_in_a_small_window_and_holds_as_the_cold_solve(self):
-        ids, around, anchors = lattice()
-        stored = cold(ids, around, anchors)
-        edited = self.edit(anchors, "820", 6.0)                 # the middle of the land
-        value = {}
-        report = solver.local_solve(ids, value, around, edited, stored)
-        solver.on_grid(value)
-        holds, drift = solver.same_holding(value, cold(ids, around, edited))
-        self.assertTrue(holds, drift)
-        self.assertLess(report["window"], len(ids) // 2)
-        self.assertGreater(report["window"], 0)
-
-    def test_no_change_no_window(self):
-        ids, around, anchors = lattice(side=20)
-        stored = cold(ids, around, anchors)
-        value = {}
-        report = solver.local_solve(ids, value, around, anchors, stored)
-        self.assertEqual((report["seeds"], report["window"]), (0, 0))
-        self.assertEqual(value, stored)
-
-    def test_ten_edits_in_a_row_hold_as_one_cold_solve(self):
-        ids, around, anchors = lattice()
-        stored = cold(ids, around, anchors)
-        rng = random.Random(9)
-        for _ in range(10):
-            anchors = self.edit(anchors, rng.choice(ids), rng.uniform(-4, 4))
-            value = {}
-            solver.local_solve(ids, value, around, anchors, stored)
-            stored = solver.on_grid(value)
-        holds, drift = solver.same_holding(stored, cold(ids, around, anchors))
-        self.assertTrue(holds, drift)
-
-    def test_a_new_room_is_a_seed(self):
-        ids, around, anchors = lattice(side=10)
-        stored = cold(ids, around, anchors)
-        del stored["55"]
-        value = {}
-        report = solver.local_solve(ids, value, around, anchors, stored)
-        self.assertGreaterEqual(report["seeds"], 1)
-        self.assertIn("55", value)
-
-
 class PlanesSolve(unittest.TestCase):
-    """tools/room_planes.py pcg(): a part's own stop and the local window, on made-up planes (h, gx, gy) of a strip of rooms."""
+    """tools/room_planes.py pcg(): a part's own stop, on made-up planes (h, gx, gy) of a strip of rooms."""
 
     def system(self, side=30, lift=0.0, room=None, parts=1):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
@@ -177,19 +115,6 @@ class PlanesSolve(unittest.TestCase):
         rp, parts, n = self.system(side=8, parts=2, lift=5.0, room=8 * 8 + 3)
         x2, _, _ = rp.pcg(parts, n, np.zeros(n))
         self.assertEqual(x1[:3 * 64].tolist(), x2[:3 * 64].tolist())
-
-    def test_the_local_window_holds_as_the_cold_solve(self):
-        rp, parts, n = self.system()
-        stored, _, _ = rp.pcg(parts, n, np.zeros(n))         # (solve.state keeps the solve's own numbers, not the grid's)
-        rp, parts, n = self.system(lift=0.5, room=465)
-        cold, _, _ = rp.pcg(parts, n, np.zeros(n))
-        report = {}
-        warm, _, _ = rp.pcg(parts, n, stored, local=report)
-        self.assertLess(report["window"], 900 // 2)
-        self.assertGreater(report["window"], 0)
-        holds, drift = solver.same_holding({k: float(v) for k, v in enumerate(solver.on_grid(warm[0::3].copy()))},
-                                           {k: float(v) for k, v in enumerate(solver.on_grid(cold[0::3].copy()))})
-        self.assertTrue(holds, drift)
 
 
 class OneOwner(unittest.TestCase):

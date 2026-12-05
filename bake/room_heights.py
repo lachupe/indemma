@@ -434,7 +434,7 @@ def exit_edges(rooms, ids, members, stand_in=None, way_in=None):
 
 
 def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None, readings=None, land=None, stand_in=None, way_in=None,
-                 stored_first=None, changed=(), clock=None):
+                 clock=None):
     """Every room's height on level 0. The main body's: the heightmap's shape, lifted where MUME
     has hills and mountains, stepped where its words and exits say the ground rises, and limited to
     steps a player walks without trouble. A patch drawn away from the body takes the land's height
@@ -451,9 +451,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     `settings["silent"]` (heights.silent, silent_rooms()): rooms no other room hears in any step here; each is placed
     last from the rooms round it (listen()). `stand_in` (bake/gem_nodes.py): a room's slope words toward a room of a gem's space face its bed's node.
     `way_in` (bake/spaces.py way_in_of()): a room every exit of which leads into a space is heard through the spaces' front rooms (cut_off_ways()).
-    `stored_first` ({room: height}, the solve's "first_solve" of an earlier bake) and `changed` (rooms whose inputs are known to have moved):
-    the incremental first solve (solver.local_solve()); None: the cold one. The returned solve holds "first_solve" (on the grid) and
-    "first_solve_local" (the window's report, or None). `clock` (bake/common.py Clock, or None): each part lapped on it (print only)."""
+    The returned solve holds "first_solve" (on the grid). `clock` (bake/common.py Clock, or None): each part lapped on it (print only)."""
     lap = clock.lap if clock is not None else (lambda name: None)
     ids = [i for i, r in rooms.items() if r["z"] == 0 and i in body and i not in absent]
     members = set(ids)
@@ -516,14 +514,8 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
     weight_of_prior = settings["prior_weight"]
     height = dict(prior)
     lap("wires")
-    # The first solve: cold, the whole map from the prior with fixed sweeps (one function of the inputs); or, with `stored_first` (the last
-    # bake's first solve, on the grid), only a window round what changed (solver.local_solve(), ADR 0260). Either leaves it on the grid.
     anchors = {i: (weight_of_prior, prior[i]) for i in ids}
-    if stored_first is None:
-        solver.gauss_seidel(ids, height, heard, anchors, sweeps=FIRST_SOLVE_SWEEPS)
-        local = None
-    else:
-        local = solver.local_solve(ids, height, heard, anchors, stored_first, changed=changed)
+    solver.gauss_seidel(ids, height, heard, anchors, sweeps=FIRST_SOLVE_SWEEPS)
     solver.on_grid(height)
     first_solve = dict(height)
     lap("first_solve")
@@ -728,7 +720,7 @@ def room_heights(rooms, settings, prior_of, body, absent=frozenset(), layer=None
                                "outside: the same without the rooms of the surface areas solved from the knowledge layer",
                        "rooms": len(ids), "md5": table.hexdigest(), "outside": {"rooms": count, "md5": outside.hexdigest()}}
     forms = {i: {"landform": form, "hill_lift": round(hill_lift.get(i, 0.0), 3)} for i, form in landform_field.side_forms(land).items() if i in height}
-    result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "first_solve_local": local, "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
+    result = (height, neighbours, report, {"landform": forms, "hills": {"bodies": len(land.hills), "rooms": len(forms), "lifted": len(hill_lift), "faces_short": len(short), "short": short, "faces_beyond": len(beyond), "beyond": beyond}, "canyons": landform_field.canyon_census(canyons, height, land, ids, channel), "first": first, "first_solve": first_solve, "hill_lifted": sorted(hill_lift, key=str), "areas": area_reports, "limits": limits, "flows": flows, "flagged": flagged,
                                         "owner": graph.owner if first is not None else {}, "silent": silent, "faces": landform_field.face_pairs(land, set(ids)), "canyon_faces": landform_field.canyon_pairs(land, set(ids)),
                                         "drops_across": drops_across(layer["surface"] if layer else (), rooms, set(ids)),
                                         "faces_across": side_hand.faces_across(side_hand.face_lines(hand_layers.OVERLAYS)[0], rooms, set(ids))})

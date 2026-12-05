@@ -271,8 +271,6 @@ def bake(argv, made):
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--verify", default=None, metavar="DIR", help="only check a bake's fine grid in DIR: the file's sha256 and round trip, height.bin derived from it, floors flat to 0, "
                         "the ledges shipped against those planned (with --ledges FILE: against that file too), and no side piece hanging off the support (pieces_on_support())")
-    parser.add_argument("--verify-pieces", action="store_true", help="with --verify: each check's verdict a piece of the store (bake/verify.py "
-                        "Verdicts), reused where every file the check read has the bytes it had; without it every check runs (the nightly run)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--pandora-match", default=os.path.join(PROJECT, "data", "world", "pandora_match.json"))
@@ -327,9 +325,6 @@ def bake(argv, made):
         print("bake %s: %s" % (args.status, result["reason"]))
         return 0 if result["fresh"] else 1
     if args.verify:
-        if not args.verify_pieces:
-            rows = verify_fine(args.verify, args.ledges) + [pieces_on_support(args.verify)]
-            return 0 if all(row["ok"] for row in rows) else 1
         from bake import verify
         pieces = verify.Verdicts()
         rows = verify_fine(args.verify, args.ledges, pieces=pieces)
@@ -601,7 +596,7 @@ def solve_stage(ctx, region=None):
             files = [args.statements, args.readings or os.path.join(PROJECT, "data", "world", "reading_facts.json"), args.pandora_areas,
                      args.pandora_match, args.facts, args.facts_hand, args.relief, args.settle, args.map,
                      os.path.join(hand_layers.OVERLAYS, "sides_hand.json"), os.path.join(PROJECT, "data", "props", "imported_pieces.json")]
-            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story", "solve_states")},
+            shared = {"code": manifest.code_key(*manifest.CODE["world"], stop=manifest.CODE_STOP["world"]), "recipe": recipe, "args": {name: getattr(args, name, None) for name in ("areas", "set", "readings_set", "no_story")},
                       "files": {str(f): (manifest._file_sha(f) if f and os.path.isfile(f) else None) for f in files},
                       "spaces": spaces, "spaces_source": spaces_source, "paths": paths, "arda": arda.get("key"),
                       "moved": moved, "shaped": shaped, "story_shifts": story_shifts}
@@ -697,27 +692,15 @@ def solve_stage(ctx, region=None):
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
-    # FEAT.517/518: the first solve starts clean (the user: "we always start clean, from clean inputs"); only the trial mode --solve-states
-    # (with --tile-pieces, never a release) starts the real pass's first solve from the last such run's (bake/solve_pieces.py) and relaxes
-    # only round what changed (solver.local_solve(), ADR 0260)
     clock.lap("readings_load")
-    from bake import solve_pieces
-    solver.TRIAL = bool(getattr(args, "solve_states", False))     # the bands and the story's fine wake only in the trial mode (ADR 0260)
-    pieces_first = bool(getattr(args, "tile_pieces", None)) and getattr(args, "solve_states", False) and not args.story_shifts_only and region is None
-    stored_first = solve_pieces.load_first() if pieces_first else None
     rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
     if regions is None:
         height, neighbours, height_report, solve = room_heights(rooms, heights, prior_of, solve_body - solve_out, layer["absent"], layer, readings, landform_field.load(args.out), stand_in, way_in,
-                                                                stored_first=stored_first, clock=rh_clock)
+                                                                clock=rh_clock)
         rh_height = dict(height) if region is not None else None
         hill_lifted = solve.pop("hill_lifted")
         clock.lap("room_heights")
         log(rh_clock.line("room_heights"))
-        if pieces_first:
-            solve_pieces.put_first(solve["first_solve"])
-        if solve["first_solve_local"] is not None:
-            r = solve["first_solve_local"]
-            log("  the first solve, incremental: %d rooms changed, a window of %d, %d rounds, %d sweeps (%.1fs)" % (r["seeds"], r["window"], r["rounds"], r["sweeps"], r["seconds"]))
         if "readings" in height_report:
             r = height_report["readings"]
             log("  readings: %d exits rewired, %d orders taken (%d made edges); orders after the solve %s, at the end %s; "
