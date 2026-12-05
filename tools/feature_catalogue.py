@@ -316,7 +316,7 @@ def load_sides(mm, sides_dir, map_path):
         return out
     from bake import room_reading as rr
     rmm = rr.load(map_path)
-    index = {k: i for i, k in pm.overlay_keys(mm, "reading").items()}
+    index = {k: i for i, k in pm.overlay_keys(mm).items()}
     for name in sorted(os.listdir(sides_dir)):
         if name.endswith(".jsonl.gz"):
             for line in gzip.open(os.path.join(sides_dir, name), "rt"):
@@ -444,7 +444,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
     mm = pm.load_mmapper(map_path)
     doors = load_door_flags(map_path)
     readings = tf.load_readings(mm, readings_dir)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
+    keys = pm.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     cat = Catalogue()
     c = cat.counts

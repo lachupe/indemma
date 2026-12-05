@@ -925,19 +925,14 @@ static func valid_space_value(kind: String, value: Variant) -> bool:
 	return false
 
 ## Whether a value names a room as the overlay keys rooms: `mume:<server id>`, `fp:<fingerprint>`, a map
-## id, or an old `local:<export's hash>:<map id>`, which is read to be written again as a fingerprint.
+## id, or `mm:<MMapper id>` (a room MUME gave no id, within the map's lineage). The old forms by content or by the map
+## file's hash are no room keys (FIX.915).
 static func valid_room_key(value: Variant) -> bool:
 	if not value is String:
 		return false
 	var key: String = value
-	if key.begins_with(MapCatalogue.FINGERPRINT_PREFIX):
-		return MapCatalogue.valid_fingerprint(key.trim_prefix(MapCatalogue.FINGERPRINT_PREFIX))
-	if key.begins_with(MapCatalogue.LOCAL_PREFIX):
-		var rest: String = key.trim_prefix(MapCatalogue.LOCAL_PREFIX)
-		var cut: int = rest.rfind(":")
-		if cut < 0 or not (rest.left(cut).is_empty() or rest.left(cut).is_valid_hex_number()):
-			return false
-		key = rest.substr(cut + 1)
+	if key.begins_with(MapCatalogue.LINEAGE_PREFIX):
+		key = key.trim_prefix(MapCatalogue.LINEAGE_PREFIX)
 	elif key.begins_with(OverlayKeys.SERVER_PREFIX):
 		key = key.trim_prefix(OverlayKeys.SERVER_PREFIX)
 	return key.is_valid_int() and int(key) >= 0 and str(int(key)) == key

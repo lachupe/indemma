@@ -406,11 +406,11 @@ func table_bytes(table: GroundModel.GroundTable) -> Array:
 		table.secret_sides, table.ranks, table.rank_count, table.level_rooms, table.rank_of, table.realised,
 		table.realised_storey, table.ground_overlay.data if table.ground_overlay != null else {}]
 
-## Every room's key where it has no MUME id (MapCatalogue.fingerprint_key()), in the map's order.
+## Every room's key (MapCatalogue.stable_key()), in the map's order.
 func keys_of(map: MapCatalogue) -> PackedStringArray:
 	var keys: PackedStringArray = []
 	for id: String in map.rooms:
-		keys.append(map.fingerprint_key(id))
+		keys.append(map.stable_key(id))
 	return keys
 
 ## A solve's result as bytes, without its lambda and its clocks.

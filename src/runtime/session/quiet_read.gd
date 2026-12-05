@@ -220,7 +220,13 @@ func now() -> float:
 	return float(clock.call()) if clock.is_valid() else Time.get_ticks_msec() / 1000.0
 
 ## A reply that never came: the request is given up, so that the next can go. Nothing is sent again.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.quiet_read")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.quiet_read")
+
+func process_frame_work(_delta: float) -> void:
 	tick()
 
 ## One frame's look: the gate's clock sampled, a held read sent once the gate opens, a lost reply given up.

@@ -940,20 +940,22 @@ func target_space(sel: Selection) -> StringName:
 
 ## Whether a word names a room without a prefix: a number or a map id as the explorer shows it.
 static func bare(word: String) -> bool:
-	return not RoomKey.kind_of(word) in [RoomKey.Kind.SERVER, RoomKey.Kind.MAP_WORD, RoomKey.Kind.FINGERPRINT]
+	return not RoomKey.kind_of(word) in [RoomKey.Kind.SERVER, RoomKey.Kind.MAP_WORD, RoomKey.Kind.LINEAGE]
 
 static func bare_text(words: Array) -> String:
-	return "a script names a room with its prefix, as mume:2474, map:2474 or fp:<fingerprint>; %s %s none." % [
+	return "a script names a room with its prefix, as mume:2474, map:2474 or mm:2474; %s %s none." % [
 		", ".join(PackedStringArray(words)), "has" if words.size() == 1 else "have"]
 
-## The map id a word names: mume:<server id>, map:<map id>, fp:<fingerprint> where the layout resolves one,
+## The map id a word names: mume:<server id>, map:<map id>, mm:<MMapper id> where the map resolves one,
 ## and, with `allow_bare`, a map id, else a server id; "" where the map has no such room.
 func resolve_room(word: String, allow_bare: bool = true) -> String:
 	var kind: RoomKey.Kind = RoomKey.kind_of(word)
 	if kind == RoomKey.Kind.MAP_WORD:
 		return RoomKey.resolve(catalogue, word)
-	if kind == RoomKey.Kind.SERVER or kind == RoomKey.Kind.FINGERPRINT:
+	if kind == RoomKey.Kind.SERVER:
 		return SpaceNesting.resolve_key(layout, word)
+	if kind == RoomKey.Kind.LINEAGE:
+		return RoomKey.resolve(catalogue, word)
 	if not allow_bare:
 		return ""
 	if catalogue.rooms.has(word):

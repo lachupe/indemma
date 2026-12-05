@@ -9,6 +9,7 @@ extends "res://tests/test_support.gd"
 #
 # - a hand `position` puts the room where it says (centre, storey, frame), a hand `size` gives it that size, unless
 #   the layout reports the line dead (MapLayout.places.stale: its frame was rejected or the map moved the room);
+# - every room key the layers name resolves: the map is of their lineage and no `mm:` key names nothing (FIX.915);
 # - a hand space (origin hand) is laid out as it says: a `rejected` one is no space, a `display` one is drawn so, a room it `add`s is a member, a portal's `anchor` is its anchor;
 # - no hand position or size leaves two rooms standing in the same place (a Clash, FEAT.78: rough moves leave them
 #   only while an Edit pack is open, and it closes with none; OpsClashes.find());
@@ -52,6 +53,7 @@ func run() -> void:
 	for line: Dictionary in layout.places.stale:
 		stale[str(line.get("room", ""))] = true
 	read_massifs()
+	keys_resolve()
 	placements()
 	spaces()
 	sides_and_props()
@@ -59,6 +61,48 @@ func run() -> void:
 	none_lost()
 	print("hand_edits_hold_smoke: %s, %d checks" % ["FAILED" if failed else "passed", checks_run])
 	end_test(1 if failed else 0)
+
+## Every room key the shipped layers name resolves to a room of the map (FIX.915, fact `room.key`'s drawn check), read here
+## from the files themselves, not from what the load happened to look up: the map is of the keys' lineage
+## (MapCatalogue.check_lineage()); every `mm:<MMapper id>` names a room, and one MUME gave no id; no old key form (by a
+## room's content or by the map file's hash) stands. A `mume:` key of a room this map lacks is said, not failed (a room the
+## game knows that this map has not). The user's own overlay is never read here.
+const KEY_DIRS: Array[String] = ["res://data/overlays", "res://data/overlays/drafts/place-readings", "res://data/world/readings/retired"]
+const KEY_FILES: Array[String] = ["res://data/props/murals.json", "res://data/special_places.json", "res://data/door_reads.json"]
+func keys_resolve() -> void:
+	check(catalogue.lineage_state == "same", "the map is of the hand layers' lineage: %s (%s)" % [catalogue.lineage_state, catalogue.lineage_why])
+	var paths: Array[String] = KEY_FILES.duplicate()
+	for folder: String in KEY_DIRS:
+		for name: String in DirAccess.get_files_at(folder):
+			if name.ends_with(".json"):
+				paths.append(folder.path_join(name))
+	var pattern := RegEx.create_from_string("(?<![0-9A-Za-z_])((mume|mm):[0-9]+|[a-z]+:[0-9a-f]{12}(?![0-9A-Za-z])|local:[0-9a-z]+:[0-9]+)")
+	var dead: PackedStringArray = []
+	var unserved: PackedStringArray = []
+	var missing: PackedStringArray = []
+	var keys: int = 0
+	for path: String in paths:
+		var seen: Dictionary = {}
+		for found: RegExMatch in pattern.search_all(FileAccess.get_file_as_string(path)):
+			var key: String = found.get_string(1)
+			if seen.has(key):
+				continue
+			seen[key] = true
+			keys += 1
+			var room: String = catalogue.room_of_key(key)
+			if key.begins_with(OverlayKeys.SERVER_PREFIX):
+				if room.is_empty():
+					missing.append("%s %s" % [path.get_file(), key])
+			elif room.is_empty():
+				dead.append("%s %s (%s)" % [path.get_file(), key, catalogue.unresolved_keys.get(key, "")])
+			elif not str(catalogue.rooms[room].get("server_id", "")).is_empty():
+				unserved.append("%s %s (now mume:%s)" % [path.get_file(), key, catalogue.rooms[room]["server_id"]])
+	check(dead.is_empty(), "every mm: key of the shipped layers names a room of the map, and no old key form stands: %d of %d dead, %s"
+		% [dead.size(), keys, ", ".join(dead.slice(0, 10))])
+	check(unserved.is_empty(), "every mm: key names a room MUME gave no id (one that has one is rekeyed: tools/map_rekey.py): %s"
+		% ", ".join(unserved.slice(0, 10)))
+	if not missing.is_empty():
+		print("  WARNING: %d mume: keys name a room this map lacks: %s" % [missing.size(), ", ".join(missing.slice(0, 10))])
 
 ## No clash on the shipped layers: every one is resolved before a pack closes (OpsClashes, tools/geo.gd clashes).
 func no_clashes() -> void:

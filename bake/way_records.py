@@ -211,6 +211,7 @@ def ring_gates(doc, sockets):
 WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
 DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
 HINGES = ("a", "b")
+OPENING_SHAPES = ("arch", "square", "open")     # WayOpening.ARCH, SQUARE, OPEN
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -255,6 +256,18 @@ def set_walls(doc, answers):
             face.setdefault("window", {})["depth"] = round(depth, 3)
         hinge = ans.get("hinge")
         leaf = row.get("leaf")
+        cut = ans.get("opening")
+        if cut:
+            # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
+            # the window and the leaf follow it (a way with a piece has the edge's, WaySides.row(), and no answer here)
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in OPENING_SHAPES):
+                raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
+            row["opening"] = dict(cut)
+            for face in faces.values():
+                face.setdefault("window", {}).update(width=float(cut["width"]), height=float(cut["height"]))
+            if isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
+                leaf["size"] = [float(cut["width"]), float(cut["height"])]
+                leaf["opening"] = dict(cut)
         if hinge is not None and isinstance(leaf, dict) and leaf.get("kind", "none") != "none":
             if hinge not in HINGES or hinge not in faces:
                 raise ValueError("%s: hinge %r is no face of the row" % (key, hinge))

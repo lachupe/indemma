@@ -98,9 +98,9 @@ def main(argv=None):
     ap.add_argument("--disagree", type=int, default=0, help="print N catalogue entries the reader does not back")
     a = ap.parse_args(argv)
     mm = pm.load_mmapper(a.map)
-    rk = pm.overlay_keys(mm, "reading")
+    rk = pm.overlay_keys(mm)
     by_rk = {k: i for i, k in rk.items()}
-    ck = pm.overlay_keys(mm, pm.file_hash(a.map, "sha256"))
+    ck = pm.overlay_keys(mm)
     sides = fc.load_sides(mm, os.path.join(ROOT, "data", "world", "readings", "sides"), a.map)
     ids = [by_rk[k.strip()] for k in open(a.keys) if k.strip() in by_rk]
     control = {by_rk[k.strip()] for k in open(a.control) if k.strip() in by_rk} if a.control else set()

@@ -295,7 +295,7 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     mm = pm.load_mmapper(map_path)
     readings = room_readings.load_readings(mm, readings_dir)
-    keys = pm.overlay_keys(mm, pm.file_hash(map_path, "sha256"))
+    keys = pm.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
     from bake import sky as room_sky

@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "narrow-crack-12163230",
  "space": "space:narrow-crack",
- "bundle_hash": "76962c6dadd8",
+ "bundle_hash": "145dc3fab3be",
  "reader": "claude-opus-5-5, one subagent per five tier-C places given the prepare files, one pass a place",
  "read_on": "2026-10-08",
  "summary": "A hidden way under the dark hills: from a winding cleft-valley one goes down through a narrow crack concealed by twisted tree trunks into a small natural cave that becomes a rough-hewn tunnel. It runs south through a collapsed, eroded stretch with black pools to a large cavern filled by a black underground pool, along whose shore a narrow path leads to a rusty gate and a long-forgotten prison cell walled with boulders.",
@@ -36,7 +36,7 @@
    "quote": "A huge underground pool of water fills"
   },
   {
-   "key": "fp:a67f0be534a6",
+   "key": "mm:115436",
    "name": "Long-forgotten Dungeon",
    "setting": "under_rock",
    "made": "built",

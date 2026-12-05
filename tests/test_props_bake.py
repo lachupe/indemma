@@ -407,11 +407,11 @@ class Ported(unittest.TestCase):
                            desc='A rack of spears stands here. A rack of saddles.')
         self.assertEqual(names(entry), ['weapon_rack'])
 
-    def test_local_keyed_rooms_are_not_baked(self):
+    def test_a_room_keyed_by_map_id_is_baked(self):
+        # FIX.915: a room MUME gave no id is keyed `mm:<map id>`, a key that outlives an edit of the map: it is baked like any.
         mm = {1: {'name': 'Room', 'desc': 'x', 'contents': '', 'terrain': 'FIELD'}}
-        rooms, report, _ = pb.plan(mm, {1: 'local:1'}, {}, {1: {'words': []}}, REG, RULES)
-        self.assertEqual(rooms, {})
-        self.assertEqual(report['rooms without a stable key (local:), not baked'], 1)
+        rooms, report, _ = pb.plan(mm, {1: 'mm:1'}, {}, {1: {'words': []}}, REG, RULES)
+        self.assertIn('mm:1', rooms)
 
 
 class RereadAnswerTests(unittest.TestCase):

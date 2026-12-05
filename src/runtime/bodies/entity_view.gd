@@ -870,7 +870,13 @@ var bond: Bond = Bond.NONE
 const PERIL_COLOUR := Color(0.96, 0.42, 0.36)
 var peril: bool = false
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"bodies.entity_view")
+	process_frame_work(_delta)
+	FrameBudget.end(&"bodies.entity_view")
+
+func process_frame_work(_delta: float) -> void:
 	sizing.hold()
 	actions.drive_speed(Time.get_ticks_msec() / 1000.0)
 	if saddle.mount != null:

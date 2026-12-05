@@ -228,7 +228,7 @@ func run() -> void:
 	# A way on out of a miniature from a room under the sky -- the west end's east into the oak -- is open across half
 	# its side, the kit's middle pieces left out; one under a roof keeps a doorway's width. "why are openings
 	# sometimes so small".
-	check(CaveKit.segments(true, false, false, CaveKit.DEFAULT_FAMILY, true).size() == 2 and CaveKit.segments(true).size() == 4,
+	check(CaveKit.segments(true, "", true).size() == 2 and CaveKit.segments(true).size() == 4,
 		"A wide way leaves the kit's two middle pieces out")
 	var west_end: MapRoomView = app.window.view_of("1")
 	check(west_end != null and bool(west_end.wide_sides[2]), "The west end's way east out of its miniature is wide: %s" % [

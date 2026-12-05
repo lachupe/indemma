@@ -94,7 +94,7 @@ class BakeFromFound(unittest.TestCase):
         self.assertNotIn("99", rects)
         self.assertEqual(source["from"], "found")
         self.assertEqual(source["found"]["layers"], {"rule_inputs": "bbbb", "layout_inputs": "aaaa", "bake": "aaaa"})
-        self.assertEqual(source["found"]["sha"], world_bake.sha256_of(self.map))
+        self.assertNotIn("sha", source["found"], "no map hash (ADR 0255)")
 
     def test_a_given_file_wins(self):
         # Not even readable found.json is asked: a list given as a file is the answer.
@@ -114,12 +114,6 @@ class BakeFromFound(unittest.TestCase):
         self.assertIn("bake-input", str(raised.exception))
         with self.assertRaises(SystemExit):
             world_bake.client_spaces(self.map, None, ROOMS, found_path=os.path.join(self.dir.name, "none.json"))
-
-    def test_another_map_is_refused(self):
-        path = found_file(self.dir.name, self.map, sha="0" * 64)
-        with self.assertRaises(SystemExit) as raised:
-            world_bake.client_spaces(self.map, None, ROOMS, found_path=path)
-        self.assertIn("another map", str(raised.exception))
 
     def test_a_stale_stamp_is_refused_unless_allowed(self):
         for stamp, layout in (("", "aaaa"), ("aaaa", "cccc")):

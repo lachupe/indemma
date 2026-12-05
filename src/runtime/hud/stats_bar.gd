@@ -434,7 +434,13 @@ func settle_pending() -> void:
 
 # -- Showing ---------------------------------------------------------------------------------
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.stats_bar")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.stats_bar")
+
+func process_frame_work(delta: float) -> void:
 	# In the game, or out of it too where the HUD says so (the user, 2026-10-10: "default is as in the game"; the
 	# figures then say "—"); never while View › HUD panels hides them (held_back).
 	var show: bool = not held_back and (always_shown or (gate != null and gate.playing()))

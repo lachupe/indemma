@@ -532,9 +532,10 @@ func check_lookup() -> void:
 		check(absf(half.size.x - 2.0) < 0.05 and absf(half.size.y - kit_box.size.y) < 0.05 and absf(half.end.z) < 0.02, "%s's half wall is 2 wide: %s" % [kit, half])
 		var gate: AABB = CaveKit.mesh("gate", family, kit).get_aabb()
 		check(absf(gate.size.x - 4.4) < 0.06 and absf(gate.size.y - 4.4) < 0.05 and absf(gate.get_center().z) < 0.02, "%s's doorway straddles the side: %s" % [kit, gate])
-		var clear: Vector3 = CaveKit.clear_of("gate", kit)
-		# No wider than the base's; as tall as the base's, or, under a pointed arch (the elven one), up to its point.
-		check(clear.x > 0.5 and clear.x <= CaveKit.GATE_CLEAR_HALF + 0.001 and clear.y > 2.0 and clear.y <= gate.size.y - 0.7, "%s's doorway has a clear opening: %s" % [kit, clear])
+		# Measured on the doorway (WayOpening, FIX.922): inside the piece, and a leaf's height in it (a kit with a doorway piece).
+		if WallKitRule.has_piece(kit, "gate"):
+			var clear: Vector3 = WayOpening.clear(WallKitRule.path_of(kit, "gate").trim_prefix("res://assets/").trim_suffix(".glb"))
+			check(clear.x > 0.5 and clear.x <= gate.size.x * 0.5 - 0.3 and clear.y > 2.0 and clear.y <= gate.size.y, "%s's doorway has a clear opening: %s" % [kit, clear])
 		# Every file a kit may draw a piece with (WallKitRule.variants_of()) is that piece's module too, and is told as
 		# that piece of that kit.
 		for piece: String in (WallKitRule.KITS[kit] as Dictionary).get("variants", {}):
@@ -560,8 +561,8 @@ func check_lookup() -> void:
 						check(varied_box.size.y <= plain.size.y + 0.05 and varied_box.has_point(plain.get_center()),
 							"%s stands round the kit's own post's place: %s" % [file, varied_box])
 				check(CaveKit.piece_of(varied) == piece and (CaveKit.kit_of(varied) == kit or CaveKit.kit_of(varied) in WallKitRule.KITS), "and is told as a %s of a kit" % piece)
-	check(CaveKit.clear_of("gate").is_equal_approx(Vector3(CaveKit.GATE_CLEAR_HALF, CaveKit.GATE_CLEAR_TOP, CaveKit.GATE_HALF_DEPTH))
-		and is_equal_approx(CaveKit.clear_of("gate_rock", "dwarven").x, CaveKit.ROCK_GATE_CLEAR_HALF), "The base's openings are as they were")
+	for file: String in ["dungeonkit/gate", "cavekit/gate", "cavekit/gate-rock"]:
+		check(str(WayOpening.of(file).get("shape", "")) == WayOpening.ARCH, "The pack's %s is measured, arched: %s" % [file, WayOpening.of(file)])
 
 ## A kit's several files for one piece (WallKitRule.variant(), 2026-10-08): the same file for the same key in every
 ## run; a wall's variants follow one another along a side, so no two walls side by side show the same one; only the

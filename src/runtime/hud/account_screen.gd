@@ -1085,7 +1085,13 @@ func tick_waits() -> void:
 		_waits_shown = shown
 		build_rows()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.account_screen")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.account_screen")
+
+func process_frame_work(_delta: float) -> void:
 	if visible:
 		tick_waits()
 		if play_wait_words() != _wait_shown:

@@ -60,7 +60,13 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 ## Each frame only where something the grounds follow moved (blocks, written lines, the Log's setting, the palette).
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.hud_corners")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.hud_corners")
+
+func process_frame_work(_delta: float) -> void:
 	if hud == null:
 		return
 	var console: ConsolePanel = hud.console

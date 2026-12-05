@@ -95,7 +95,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn(motion.relative)
 		get_viewport().set_input_as_handled()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"world.first_person_view")
+	process_frame_work(delta)
+	FrameBudget.end(&"world.first_person_view")
+
+func process_frame_work(delta: float) -> void:
 	if not enabled or not is_instance_valid(target):
 		return
 	var eye: Vector3 = eye_of(target)

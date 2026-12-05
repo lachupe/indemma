@@ -55,7 +55,13 @@ func probe(url: String) -> void:
 	_started_ms = Time.get_ticks_msec()
 	set_process(true)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"session.mmapper_probe")
+	process_frame_work(_delta)
+	FrameBudget.end(&"session.mmapper_probe")
+
+func process_frame_work(_delta: float) -> void:
 	if _peer == null:
 		set_process(false)
 		return

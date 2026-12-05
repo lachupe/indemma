@@ -119,7 +119,7 @@ SKY_HELD = {
     'mume:8138978': 'White Platform with a Pavilion (Rivendell): "Above is a roof made of darker wood"; ' + _ROOF,
     'mume:4790553': 'An Overgrown Archway (Rivendell): a "roofed archway"; ' + _ROOF,
     # A3 where a hand layout of the user's builds on the rules' space the open sky would dissolve.
-    'fp:64818435f690': 'Dreary Glade (Fornost): its words make it an open glade, but FIX.64\'s hand entry (the user, '
+    'mm:116183': 'Dreary Glade (Fornost): its words make it an open glade, but FIX.64\'s hand entry (the user, '
                        '2026-10-04, data/overlays/spaces.json house:mume:14610018#2) draws the Circular Temple as one '
                        'house with the glade and the tower\'s base; the open sky would dissolve that space: the hand '
                        'wins, reported to Map Editing',
@@ -136,7 +136,7 @@ SKY_HELD = {
     **{key: name + ' (Tharbad): under rock by its words, but its stated sky takes it out of the River Bottom '
        '(compact:mume:2890247), the instance the user chose by hand for the underwater caves under the Greyflood '
        '(TODO 1.18, 2026-09-29), into a cave of its own: the hand wins, reported to Map Editing'
-       for key, name in [('fp:ef1d3f84db63', 'A Flooded Shaft'), ('mume:1586603', 'Deep in an Underwater Cave'),
+       for key, name in [('mm:116556', 'A Flooded Shaft'), ('mume:1586603', 'Deep in an Underwater Cave'),
                          ('mume:892888', 'A Dark Underwater Cave')]},
     # Rooms a hand layout places in a frame their stated sky would pull them out of (the hand's position no longer
     # applies: "room_not_in_frame"): the hand wins, reported to Map Editing.
@@ -146,13 +146,13 @@ SKY_HELD = {
        for key, name, ship in [('mume:6007578', 'Upon the White Ship (the Grey Havens)', 'ship:hand:white-ship-havens'),
                                ('mume:12373955', 'The Foredeck (the Grey Havens)', 'ship:hand:white-ship-havens'),
                                ('mume:1331448', 'The Aftdeck (the Grey Havens)', 'ship:hand:white-ship-havens'),
-                               ('fp:8d33ffb91331', 'Upon the White Ship (Valinor)', 'ship:hand:white-ship-valinor'),
-                               ('fp:17edd1eb04d0', 'The Foredeck (Valinor)', 'ship:hand:white-ship-valinor'),
-                               ('fp:19334920d6ce', 'The Aftdeck (Valinor)', 'ship:hand:white-ship-valinor')]},
-    'fp:f62fa731d676': 'A Hidden Alcove (Moria): under rock by its words (it is already), but its stated sky makes a '
+                               ('mm:1814', 'Upon the White Ship (Valinor)', 'ship:hand:white-ship-valinor'),
+                               ('mm:1842', 'The Foredeck (Valinor)', 'ship:hand:white-ship-valinor'),
+                               ('mm:1843', 'The Aftdeck (Valinor)', 'ship:hand:white-ship-valinor')]},
+    'mm:38945': 'A Hidden Alcove (Moria): under rock by its words (it is already), but its stated sky makes a '
                        'found cave of it and four chambers Pandora\'s coordinates place in patch:mume:1399634 '
                        '(data/overlays/pandora.json): the hand wins',
-    'fp:55dbf8949e57': 'Sapo\'s Smial (Bree): under the hill by its words, but its stated sky makes a cave of it inside '
+    'mm:119462': 'Sapo\'s Smial (Bree): under the hill by its words, but its stated sky makes a cave of it inside '
                        'the hand-placed Bree frame (patch:mume:15286448, spaces.json): the hand wins',
     'mume:7986050': 'Arvegil\'s Stone Hall (Fornost): of solid rock by its words, but its stated sky makes a cave of '
                        'it outside the hand-placed Fornost instance (patch:mume:1685212, TODO 1.18): the hand wins',
@@ -165,8 +165,8 @@ SKY_HELD = {
                          ('mume:624863', 'In a Prison Cell'), ('mume:11736986', 'The Dungeons'),
                          ('mume:3005783', 'In the Damp Cellar'), ('mume:1957452', 'In the Damp Cellar'),
                          ('mume:14085757', 'By the Stinking Pool'), ('mume:15346018', 'In the Stinking Pool'),
-                         ('fp:0afedd48b7e0', 'In the Quick Stream of Water'), ('fp:96c66547e17b', 'Storage Room'),
-                         ('fp:28a3b2fc3141', 'Hidden Passage')]},
+                         ('mm:4017', 'In the Quick Stream of Water'), ('mm:17731', 'Storage Room'),
+                         ('mm:17732', 'Hidden Passage')]},
     **{key: name + ' (Angmar, Carn Dum): open by its words, but its open sky moves the Towering Keep\'s rooms of the '
        'user\'s hand stack (stack:mume:14857956, FIX.52) into a found keep: the hand wins, reported to Map Editing'
        for key, name in [('mume:9541723', 'Ornate Balcony'), ('mume:9055211', 'Fountain Court')]},
@@ -229,14 +229,14 @@ SKY_HELD = {
 # Each keeps the reason it was held as its origin note in both generated layers; to turn one back, take its key off
 # this list (it is held again) and drop its accept rows of batch P3-held.
 SKY_RELEASED_KEYS = (
-    'fp:64818435f690',  # Dreary Glade (Fornost)
+    'mm:116183',  # Dreary Glade (Fornost)
     'mume:1211593', 'mume:16771260', 'mume:14834', 'mume:11476303', 'mume:9878712', 'mume:12741270',
     'mume:15881740', 'mume:4075758', 'mume:11839563',  # Rivendell north
-    'fp:ef1d3f84db63', 'mume:1586603', 'mume:892888',  # the Greyflood's underwater caves
-    'mume:6007578', 'mume:12373955', 'mume:1331448', 'fp:8d33ffb91331', 'fp:17edd1eb04d0', 'fp:19334920d6ce',  # the White Ships
-    'fp:f62fa731d676', 'fp:55dbf8949e57', 'mume:7986050',  # Moria's alcove, Sapo's Smial, Arvegil's Stone Hall
+    'mm:116556', 'mume:1586603', 'mume:892888',  # the Greyflood's underwater caves
+    'mume:6007578', 'mume:12373955', 'mume:1331448', 'mm:1814', 'mm:1842', 'mm:1843',  # the White Ships
+    'mm:38945', 'mm:119462', 'mume:7986050',  # Moria's alcove, Sapo's Smial, Arvegil's Stone Hall
     'mume:12728835', 'mume:7993250', 'mume:13144447', 'mume:1675344', 'mume:624863', 'mume:11736986', 'mume:3005783',
-    'mume:1957452', 'mume:14085757', 'mume:15346018', 'fp:0afedd48b7e0', 'fp:96c66547e17b', 'fp:28a3b2fc3141',  # Fornost
+    'mume:1957452', 'mume:14085757', 'mume:15346018', 'mm:4017', 'mm:17731', 'mm:17732',  # Fornost
     'mume:9541723', 'mume:9055211',  # Carn Dum
     'mume:5438634', 'mume:12772890', 'mume:12919162', 'mume:13446205', 'mume:14160765', 'mume:16468046', 'mume:3157644',
     'mume:4189157', 'mume:4727809', 'mume:5094712', 'mume:5567152', 'mume:575840', 'mume:711796', 'mume:7422774',
@@ -255,23 +255,23 @@ SKY_RELEASED_KEYS = (
 # sky", TODO B.6 P3b) each is written as a `look_sky` instead (LOOK_ONLY_KEYS): the look reads it, the space rules do not,
 # so no room leaves its frame. Its `environment` is not written (the space rules read that too).
 SKY_STOPPED_KEYS = (
-    'fp:0afedd48b7e0',
+    'mm:4017',
     'mume:1211593',
-    'fp:17edd1eb04d0',
-    'fp:19334920d6ce',
+    'mm:1842',
+    'mm:1843',
     'mume:16771260',
-    'fp:28a3b2fc3141',
-    'fp:55dbf8949e57',
+    'mm:17732',
+    'mm:119462',
     'mume:14834',
-    'fp:8d33ffb91331',
-    'fp:96c66547e17b',
+    'mm:1814',
+    'mm:17731',
     'mume:11476303',
     'mume:9878712',
     'mume:12741270',
     'mume:5438634',
     'mume:7986050',
-    'fp:ef1d3f84db63',
-    'fp:f62fa731d676',
+    'mm:116556',
+    'mm:38945',
     'mume:15881740',
     'mume:4075758',
     'mume:10584932',

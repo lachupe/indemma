@@ -200,7 +200,13 @@ func _on_contents(_server_id: int, _objects: Array) -> void:
 func _on_event(_event: Dictionary) -> void:
 	pass
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"features.container_view")
+	process_frame_work(_delta)
+	FrameBudget.end(&"features.container_view")
+
+func process_frame_work(_delta: float) -> void:
 	if ctx == null:
 		return
 	var room: String = ctx.body.room()

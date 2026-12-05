@@ -169,7 +169,13 @@ func advance(delta: float) -> void:
 	if lines.is_empty():
 		set_process(false)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.effect_notices")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.effect_notices")
+
+func process_frame_work(delta: float) -> void:
 	advance(delta)
 
 func _notification(what: int) -> void:

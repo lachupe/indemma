@@ -2,14 +2,14 @@
  "prompt": "pr-1",
  "place": "grand-hall-of-eriador-7258631",
  "space": "space:grand-hall-of-eriador",
- "bundle_hash": "46b716efc62c",
+ "bundle_hash": "c87c6564644d",
  "reader": "bree-15286448's rows for both rooms (claude-opus-5-5, 2026-10-08), assembled by hand (FIX.198), no new reading",
  "read_on": "2026-10-15",
  "summary": "The Grand Hall of Eriador, a two-room house off Westhill in Bree: a pillared hall with a bedchamber behind it.",
  "kind": "house",
  "rooms": [
   {
-   "key": "fp:d3b929475673",
+   "key": "mm:119463",
    "name": "Grand Hall of Eriador",
    "setting": "indoors",
    "made": "built",
@@ -18,7 +18,7 @@
    "quote": "A majestic lush carpet covers the stone"
   },
   {
-   "key": "fp:88e955f89e76",
+   "key": "mm:119464",
    "name": "Palatial Bedchamber",
    "setting": "indoors",
    "made": "built",
@@ -35,7 +35,7 @@
  },
  "openings": [
   {
-   "room": "fp:d3b929475673",
+   "room": "mm:119463",
    "exit": "south",
    "to": "Entrance to the Westhill",
    "what": "the way out to Westhill"

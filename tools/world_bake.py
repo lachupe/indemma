@@ -255,7 +255,7 @@ def bake(argv, made):
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
     parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_bodies.py)")
     parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
-                        "(`python3 -m bake.folk write`, O1) wrote: who built each room, held against its inputs and shipped as OUT/people.json")
+                        "(`python3 -m bake.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
@@ -279,7 +279,7 @@ def bake(argv, made):
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")
     parser.add_argument("--readings", default=None, metavar="off|FILE",
                         help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'off', or the "
-                             "facts of tools/terrain_facts.py --readings-everywhere, which switches them on (mode soft "
+                             "facts of tools/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
                              "where bake.json's heights.readings.mode is off). Left out: bake.json's mode, with "
                              "data/world/reading_facts.json")
     parser.add_argument("--readings-set", action="append", default=[], metavar="KEY=VALUE",
@@ -365,10 +365,10 @@ def bake(argv, made):
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/folk.py write, from
     stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
-    stage reads "no people"), and shipped as OUT/people.json, which the land's fronts read."""
+    stage reads "no people"; whether it is current is bake/stale.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
     from bake import folk
     os.makedirs(args.out, exist_ok=True)
-    people = folk.load_record(args.people, args.map)
+    people = folk.load_record(args.people)
     if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
         shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))

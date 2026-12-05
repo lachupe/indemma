@@ -397,7 +397,13 @@ func full_width() -> float:
 
 # -- What it shows ------------------------------------------------------------------------------------------------
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.door_row")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.door_row")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 
 func refresh() -> void:

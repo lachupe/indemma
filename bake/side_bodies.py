@@ -407,7 +407,7 @@ def entrances_of(sides, pieces, models=frozenset(), courses=frozenset()):
     (a room wider than a cell met on part of its side, FIX.417). Every way has its row, a secret's too (FIX.793 S3); type "model" under a way-in model (the model is the frame and holds its
     own leaf: the client hangs none; `models`: a local frame's own, model_of()); `mesh` the kit's piece in a way through a kit wall
     (side_kits.door_mesh(), S3.3 C: the room hangs the leaf in it), "" for the land's frame; `look` the entrance's {frame, leaf, material,
-    leaf_size} (FEAT.217, side_frame.header_look(): the client hangs that leaf at that size; leaf_size [] for the leaf's own). `courses`: the keys
+    opening} (FEAT.217, side_frame.header_look(); the opening is the way's, side_pieces.face_walls(), FIX.922). `courses`: the keys
     of a gate of the land's course (side_miniature.course_gate(), FIX.569): its place's hut stands behind it, so the side hangs the gate, never "model"."""
     from bake import side_frame as fr, side_kits as sk
     out = {}

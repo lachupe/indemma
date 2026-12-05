@@ -124,7 +124,7 @@ func _initialize() -> void:
 	# The hand space entries that bind no room of this map (SpaceRulesLoad.unbound_entries(), FIX.660): the layout
 	# ignores them, so tools/place_by_hand.py check fails on any.
 	var unbound: Array[String] = []
-	if not str(FoundLayer.check(result.overlay.found, catalogue)["state"]) in ["missing", "other map"]:
+	if str(FoundLayer.check(result.overlay.found)["state"]) != "missing":
 		unbound = SpaceRulesLoad.unbound_entries(result.overlay, SpaceRulesLoad.from_found(result.overlay.found, catalogue), catalogue)
 	printraw(JSON.stringify({"rooms": rooms, "spaces": spaces, "warnings": warnings, "stale": stale_all, "unbound": unbound}))
 	quit(0)

@@ -70,7 +70,7 @@ def main(argv=None):
     if not a.area and not a.rooms:
         ap.error('give --area or --rooms (or --areas to list them)')
     wanted = set(a.rooms.split(',')) if a.rooms else None
-    room_keys = keys.overlay_keys(mm, keys.file_hash(path, 'sha256'))
+    room_keys = keys.overlay_keys(mm)
     baked = json.load(gzip.open(os.path.join(ROOT, 'data/overlays/props.json.gz')))['rooms']
     readings = json.load(open(os.path.join(ROOT, 'data/overlays/readings.json'), encoding='utf-8'))['rooms']
     rooms = []

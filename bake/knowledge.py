@@ -210,7 +210,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
     # The overlay's keys (mume:<server id>, fp:<fingerprint>), by the matcher's own rule, not a copy of it.
     from bake import pandora_match
     from bake import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path), room_keys.file_hash(map_path, "sha256"))
+    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}
     id_of = {key: i for i, key in key_of.items()}
     layer["key_of"] = key_of

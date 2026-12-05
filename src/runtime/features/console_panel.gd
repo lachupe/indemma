@@ -1401,7 +1401,13 @@ func on_left_bar(value: float) -> void:
 	bar.value = value
 	follow_if_at_end()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"features.console_panel")
+	process_frame_work(_delta)
+	FrameBudget.end(&"features.console_panel")
+
+func process_frame_work(_delta: float) -> void:
 	if is_instance_valid(transcript) and visible:
 		sync_left_bar()
 		update_reading_bar()

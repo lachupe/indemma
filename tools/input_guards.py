@@ -1,7 +1,7 @@
 """The bake's input guards, callable without baking (Fable's exits3 review R4 (a), 2026-12-04).
 
 A bake stage that cannot trust an input stops with a refusal (a SystemExit naming the file and what to run): found.json without its
-`bake` section or of another map (bake/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/masonry.py NoRecord), a
+`bake` section (bake/spaces.py found_bake()), without `facts.masonry` or `facts.chamber` (bake/masonry.py NoRecord), a
 broken hand layer (bake/hand_layers.py HandLayerError, bake/play_zones.py). Inside the bake such a refusal came minutes in (exits3 attempt
 2, 2026-12-03: found.json held no facts.masonry; bake/masonry.py said so after the edges and most of stage 1, 13 minutes in). Here every
 guard runs at once, in a second: tools/preflight.sh runs this right after the package's found refresh, so the same refusal stops the

@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — Walking past walls and hedges stutters less: their pieces are prepared off the main thread.
+
+## 2026-12-05 — A press on your hit-point bar that you let go off the bar, or end with a right click or Escape, now changes nothing.
+
+## 2026-12-05 — A click on your hit-point bar sets your wimpy to the hit points at that point, and a new button beside the bar (bindable to a key) sets wimpy 999 to flee at the first blow.
+
+## 2026-12-05 — Developer tools: every part of the game that works each frame is named in the frame log.
+
+## 2026-12-05 — The bake's people and reading facts steps run on a local piece store (ADR 0256): a map or hand edit recomputes only the rooms it reaches.
+
 ## 2026-12-05 — The game's frame log now records how long the graphics card took for each frame, for finding slow scenes.
 
 ## 2026-12-05 — The game's frame log now says how long the graphics card took each frame, so slow frames can be told apart: the card's or the game's own work
@@ -287,13 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — A found run may record masonry and chamber facts (FIX.816).
 
 ## 2026-12-04 — The cave drawer's word lists are named whole, so the word-list check sees them (FIX.816).
-
-## 2026-12-04 — Moria's passages and mines read as hewn rock are drawn as cut rock; its halls keep the dwarven kit (FIX.816).
-
-## 2026-12-04 — Who draws a cave room (the rock shell or its builder's walls) is decided once, by the masonry rule, and recorded; tunnels whose readings say hewn rock or dug are cut rock where no place states its walls
-
-## 2026-12-04 — Buildings drawn where they stand take their model from their words as every house does; in the Shire a hole only where the words say hole, burrow, bank or smial
-
-## 2026-12-03 — Landing merges fact registry rows by id (FIX.854)
-
-## 2026-12-03 — Landing tools: a resumed package verifies its world itself, the store keeps main's world through repeated package pushes, a checkout left behind is a red exit 7, job.sh keeps arguments whole (FIX.852, FIX.853, FIX.740, FIX.856)

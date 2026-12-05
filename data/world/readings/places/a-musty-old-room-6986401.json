@@ -2,7 +2,7 @@
  "prompt": "pr-1",
  "place": "a-musty-old-room-6986401",
  "space": "space:a-musty-old-room",
- "bundle_hash": "12d245b32c3f",
+ "bundle_hash": "1971ab667799",
  "reader": "claude-opus-5-5, one subagent a place given the prepare file, one pass",
  "read_on": "2026-10-08",
  "summary": "A forsaken-looking building in a clearing south of the Old East Road, entered by hidden doors from the clearing and from a concealed enclosure. Behind its dusty front room and hallway a hidden door opens on a warm dwarf-run caravanserai with an antechamber and a cosy bedroom, from which a hidden trapdoor drops to a small storage cellar.",
@@ -45,7 +45,7 @@
    "quote": "A smaller room adjoining the main chamber"
   },
   {
-   "key": "fp:e44b115d2bbf",
+   "key": "mm:6168",
    "name": "A Cozy Bedroom",
    "setting": "indoors",
    "made": "built",
@@ -54,7 +54,7 @@
    "quote": "a comfortable and cozy room of respite"
   },
   {
-   "key": "fp:6938d4614104",
+   "key": "mm:6169",
    "name": "A Storage Cellar",
    "setting": "under_rock",
    "made": "built",
@@ -65,9 +65,9 @@
  ],
  "ways": [
   {
-   "from": "fp:6938d4614104",
+   "from": "mm:6169",
    "exit": "up",
-   "to": "fp:e44b115d2bbf",
+   "to": "mm:6168",
    "run": "over",
    "bearing": "",
    "bearing_by": "",

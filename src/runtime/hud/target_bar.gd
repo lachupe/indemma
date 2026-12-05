@@ -724,7 +724,13 @@ func now() -> float:
 
 ## Read afresh every frame rather than on a signal: the target's word changes whenever anyone
 ## before it in the room comes or goes, since MUME renumbers them, not only when the target does.
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
+	FrameBudget.begin(&"hud.target_bar")
+	process_frame_work(_delta)
+	FrameBudget.end(&"hud.target_bar")
+
+func process_frame_work(_delta: float) -> void:
 	refresh()
 	fold_to_fit()
 
