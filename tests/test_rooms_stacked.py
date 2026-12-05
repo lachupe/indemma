@@ -65,13 +65,13 @@ class EveryPassAsksIt(unittest.TestCase):
                 continue
             rooms = {"1": dict(low, x=0, y=0), "2": dict(high, x=0, y=0)}
             cb.decks_of(rooms)
-            self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked), name)
+            self.assertEqual(rooms["2"]["deck"] - rooms["1"]["deck"], int(stacked or cb.storey_apart(low, high, full=True)), name)   # one cell
 
     def test_drawn_together(self):
         for name, (low, high, _stacked, apart) in CASES.items():
             together = st.drawn_together({"rooms": {"1": low, "2": high}})
-            self.assertEqual(together(lone("1", "north"), lone("2", "north")), not (apart or cb.storey_apart(low, high)), name)
-            self.assertEqual(together(lone("1", "north"), lone("2", "south")), not cb.storey_apart(low, high), name)   # back to back: a storey apart only
+            self.assertEqual(together(lone("1", "north"), lone("2", "north")), not apart, name)
+            self.assertTrue(together(lone("1", "north"), lone("2", "south")), name)    # back to back: one line on one ground, one owner
 
     def test_a_way_on_another_storey(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
@@ -106,10 +106,13 @@ class TwinsByTheRule(unittest.TestCase):
     def test_a_storey_apart_keeps_its_own_side(self):
         from bake import side_compose
         rooms, edges = self.world(STOREY)
-        self.assertEqual({r["deck"] for r in rooms.values()}, {0})              # one deck: the deck is no stand-in for the floor
+        self.assertEqual((rooms["L"]["deck"], rooms["H"]["deck"]), (0, 1))     # one cell a storey apart: two decks, touching or not
         segs = cb.segments({"rooms": rooms}, edges)
-        self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))     # the line's composition, laid as H's own
-        self.assertFalse(st.drawn_together({"rooms": rooms})(edges[0], edges[1]))           # and each keeps its own course on the line
+        self.assertEqual({s["key"] for s in segs}, {"N:west|", "H:east|"})          # H's side is a segment of its own deck, composed as its own
+        self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))    # and were it on N's segment, the rule frees it
+        rooms["H"]["deck"] = 0                                                       # one deck (as rooms of two cells would be): the same answer
+        segs = cb.segments({"rooms": rooms}, edges)
+        self.assertEqual(side_compose.twin_of(rooms, edges[1], segs), ("N:west|", True))
 
     def test_at_one_floor_it_is_a_twin(self):
         from bake import side_compose

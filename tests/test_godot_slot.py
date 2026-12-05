@@ -6,6 +6,7 @@
 """
 import fcntl
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -470,11 +471,72 @@ class GodotSlot(unittest.TestCase):
         self.assertEqual(never.returncode, 75)
         lines = (self.slots / "runs.log").read_text().splitlines()
         self.assertEqual(len(lines), 4)
-        self.assertRegex(lines[0], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d waited=[\d.]+ ran=[\d.]+ code=7 wt=\S+ sha=\S+ cmd=sh -c exit_7$")
+        self.assertRegex(lines[0], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d waited=[\d.]+ ran=[\d.]+ code=7 peak=\d+ wt=\S+ sha=\S+ cmd=sh -c exit_7$")
         self.assertIn("code=124", lines[1])
         self.assertRegex(lines[2], r"ran=- code=75 .* cmd=tests/some_smoke.gd$")
 
     @unittest.skipUnless(shutil.which("choom"), "no choom (util-linux) here")
+    def test_the_runs_log_holds_the_most_memory_the_command_took(self):
+        """PERF.51 slot rule B: peak= is the largest resident set of the command's processes, in MB."""
+        grow = "import time; b = bytearray(200 * 1024 * 1024); b[::4096] = b'x' * len(b[::4096]); time.sleep(0.2)"
+        job = self.start("sh", "-c", f'python3 -c "{grow}"; exit 3')
+        self.finish(job)
+        self.assertEqual(job.returncode, 3)
+        line = (self.slots / "runs.log").read_text().splitlines()[-1]
+        peak = int(re.search(r" peak=(\d+) ", line).group(1))
+        self.assertGreaterEqual(peak, 200, line)
+        self.assertLess(peak, 400, line)
+        self.assertEqual([p.name for p in (self.slots / "queue").iterdir() if p.name.startswith(".peak")], [])
+
+    def test_headless_godots_are_charged_headless_gb(self):
+        """PERF.51 slot rule B: with HEADLESS_GB in machine.conf a --headless command counts that much against the memory
+        ceiling; any other keeps GODOT_SLOT_GB."""
+        meminfo = self.root / "meminfo"
+        meminfo.write_text("MemTotal:       31457280 kB\nMemAvailable:   31457280 kB\n")   # 30 GB: 3 of 8 GB, 7 of 4 GB
+        self.limit(6)
+        self.setting("HEADLESS_GB", "4")
+        env = {"GODOT_SLOT_MEMINFO": str(meminfo), "GODOT_SLOT_GB": "8"}
+
+        def run_four(prefix, *flags):
+            jobs = []
+            for n in range(4):
+                script = (f'echo "{prefix}{n} start $(date +%s.%N)" >> "{self.log}"; sleep 1.5; '
+                          f'echo "{prefix}{n} end $(date +%s.%N)" >> "{self.log}"')
+                jobs.append(self.start("sh", "-c", script, *flags, **env))
+            self.finish(*jobs)
+            e = self.events()
+            starts = sorted(e[(f"{prefix}{n}", "start")] for n in range(4))
+            first_end = min(e[(f"{prefix}{n}", "end")] for n in range(4))
+            return starts[3] < first_end
+
+        self.assertTrue(run_four("headless", "--headless"), "four headless jobs of 4 GB fit in 30 GB less 8 kept")
+        self.assertFalse(run_four("window"), "a job that is not headless still counts 8 GB: the fourth waits")
+
+    def test_the_load_gate_is_a_machine_key_and_zero_turns_it_off(self):
+        """PERF.51 slot rule A: GODOT_SLOT_LOAD comes from machine.conf (the environment beats it); 0 is no gate."""
+        env = {k: v for k, v in self.env.items() if k != "GODOT_SLOT_LOAD"}
+        self.setting("GODOT_SLOT_LOAD", "0.0001")
+        held = subprocess.run([HELPER, "sh", "-c", "true"], env={**env, "GODOT_SLOT_WAIT": "1"}, capture_output=True, text=True)
+        self.assertEqual(held.returncode, 75, held.stderr)
+        self.assertIn("the load is over 0.0001", held.stderr)
+        self.setting("GODOT_SLOT_LOAD", "0")
+        free = subprocess.run([HELPER, "sh", "-c", "true"], env={**env, "GODOT_SLOT_WAIT": "5"}, capture_output=True, text=True)
+        self.assertEqual(free.returncode, 0, free.stderr)
+
+    def test_the_package_reserve_is_a_machine_key(self):
+        """PERF.51 slot rule C: GODOT_SLOT_PACKAGE_RESERVE=1 in machine.conf leaves three of four slots beside a package."""
+        self.limit(4)
+        self.setting("GODOT_SLOT_PACKAGE_RESERVE", "1")
+        package = self.package_up()
+        light = [self.marked(f"light{n}", 1.5) for n in range(4)]
+        self.finish(*light, within=20)
+        e = self.events()
+        starts = sorted(e[(f"light{n}", "start")] for n in range(4))
+        ends = sorted(e[(f"light{n}", "end")] for n in range(4))
+        self.assertLess(starts[2], ends[0], "three fit beside the package")
+        self.assertGreaterEqual(starts[3], ends[0] - 0.05, "the fourth waits: one slot stays for the package")
+        package.kill()
+
     def test_the_oom_killer_takes_a_slots_job_first(self):
         """2026-12-01 OOM: a slot's command and its children carry a raised oom_score_adj, so the kernel kills a Godot,
         not the desktop; GODOT_SLOT_OOM_ADJ sets it, 0 leaves the inherited one."""
@@ -725,7 +787,7 @@ SCREEN=bogus
 
 class MachineLib(unittest.TestCase):
     """tools/lib/machine.sh, the helpers the gate scripts share (AGT.7): a fixture machine.conf, made-up processes."""
-    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "PLAYER_RESERVE_GB", "PRESSURE_MAX", "WORK_SLICE", "WORK_CPU_WEIGHT", "WORK_IO_WEIGHT",
+    KEYS = ("GODOT_SLOTS", "GODOT_SLOT_GB", "HEADLESS_GB", "GODOT_SLOT_LOAD", "GODOT_SLOT_PACKAGE_RESERVE", "PLAYER_RESERVE_GB", "PRESSURE_MAX", "WORK_SLICE", "WORK_CPU_WEIGHT", "WORK_IO_WEIGHT",
             "PLAYER_NICE", "DISK_FLOOR_GB", "GATE_JOBS", "STAGGER", "PYTHON_JOBS", "NICE", "SCRATCH", "BAKE_WORKERS", "BAKE_JOBS", "DEV_MODE", "GODOT_BIN", "BLENDER_BIN", "SCREEN", "CAPTURES", "ROLE", "TEST_HOST")
 
     def setUp(self):

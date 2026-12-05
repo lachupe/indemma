@@ -76,9 +76,17 @@ fi
 # The import cache comes after the store pull: import_cache.py decides "live" from this checkout's own
 # .import files, which the packs bring (before them, a prune or fill would drop nearly every file).
 if [[ ! -d .godot ]]; then
-  cp -a "$main/.godot" .godot
-  echo "Copied $main/.godot"
-  python3 tools/import_cache.py prune || true      # the stale files of main's cache are not worth a copy
+  # PERF.51 step 9: everything but the import cache is copied (small: the class and uid caches, shader caches); the
+  # import cache's live files are HARD-LINKED (tools/import_cache.py fill), not copied: 3.5 GB and minutes per worktree
+  # before. Godot's safe save renames a new file over a name, which breaks a link and never writes through it, so a
+  # reimport here never changes main's file (tools/import_cache.py, safety rules 4 and 6). Stale files are not brought.
+  mkdir -p .godot/imported
+  for f in "$main/.godot"/* "$main/.godot"/.[!.]*; do
+    [[ -e "$f" && "${f##*/}" != imported ]] || continue
+    cp -a "$f" ".godot/${f##*/}"
+  done
+  python3 tools/import_cache.py fill --from "$main" || true
+  echo "Copied $main/.godot, its import cache as hard links"
 elif [[ -d "$main/.godot" ]]; then
   # A .godot made by a first Godot run is nearly empty: fill what it lacks, never overwrite its own (newer) files.
   mkdir -p .godot/imported
