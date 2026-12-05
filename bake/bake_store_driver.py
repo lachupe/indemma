@@ -27,11 +27,8 @@ import os
 import sys
 import time
 
-if __package__ in (None, ""):
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
-from bake import file_pieces  # noqa: E402
-from bake.store import Store, canon, store_path  # noqa: E402
+from bake import file_pieces
+from bake.store import Store, canon, store_path
 
 # release.sh step titles (prefix) -> the step's name, the owner of its kinds; None: not wrapped (a file tool, F11)
 STEPS = (
