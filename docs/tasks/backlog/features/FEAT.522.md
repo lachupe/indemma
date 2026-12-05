@@ -65,8 +65,9 @@ Dependencies: none to start (parallel with FEAT.521); blocks FEAT.523, FEAT.524,
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: indemma-libs feat/fx-events-522 @ 4975322c; MMapper feat/fx-events-522 @ f464c02e (submodule to that libs
-  commit); Indemma feat/fx-events-522 (this branch).
+Commit: Indemma feat/fx-events-522 (this branch); the libs and the mapper commits are on the lines below.
+Libs: https://github.com/lachupe/indemma-libs.git feat/fx-events-522 4975322c8ccbc0cb092709e8c1cf50e6a9017e48
+MMapper: https://github.com/lachupe/MMapper.git feat/fx-events-522 f464c02eca5c564195962a0a07a2fed7429a5188
 Implemented: watch-room prefix read once before every reader (WatchRoomLines, both hosts: MMapper and mumecore), the
   line to the terminal and the Log only (route `watch`, field `watch`); MMapper.Room.Event (travel, create, stealth,
   ward; mushroom tested first and added to Room.Contents); heal strength in `affect` `effect`; the player's own spell on
