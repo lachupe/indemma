@@ -35,7 +35,7 @@ from bake.common import env  # noqa: E402
 from bake.grid import FINE  # noqa: E402,F401
 # the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/noise.py)
 from bake.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
-from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CLASS_OF, COVER_OVER_COR,  # noqa: E402,F401
+from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, LAND_GRID, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
                                  FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, G, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS,
                                  G_CLIMB, G_WALK, HALF, MARSH_WORDS, MOB_RING, OVERLAP_CELLS, PLATE_CLEAR,
@@ -420,6 +420,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     done = 0
     C.kept_tiles = pieces.kept(surface_pieces.TILE) if pieces is not None and mode == "release" else None    # (read before the pool forks)
     solved = 0
+    capped = []
     with _pool(workers) as pool:
         for ty, tx, win, h, ch, cv, st in pool.imap(tile_job, jobs, chunksize=1):
             digest = st.pop("digest", None)
@@ -437,6 +438,8 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
             sub[:, :e.shape[1]] |= e.astype(np.uint8)
             e = cv[cy0 - y0:cy1 - y0, cx0 - x0:cx1 - x0]
             sub[:e.shape[0], :] |= e.astype(np.uint8) << 1
+            if st.get("cg", 0) >= CG_ITERATIONS:
+                capped.append((ty, tx, st.get("residual")))
             stats.append(st)
             done += 1
             if done % 200 == 0:
@@ -444,12 +447,69 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     # blend: where the weights make 1 the tiles' mean; where they fall short the old grid (bare land there) fills the rest
     touched = wsum > 0
     out = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * old.astype(np.float32))
-    out = np.where(touched, out, old.astype(np.float32))
+    out = on_grid(np.where(touched, out, old.astype(np.float32)))
+    for ty, tx, rel in capped:
+        say("  WARN surface: tile %d/%d met the solver's cap of %d iterations (residual %.2e, the stop is %.0e)" % (ty, tx, CG_ITERATIONS, rel or 0.0, CG_TOL))
+    if pieces is not None and mode == "release":
+        put_land_blocks(out, pieces, say)
     cut_fractions(C, cutbits)
     if C.kept_tiles is not None:
         say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
     C.kept_tiles = None                     # (the surface's resume state keeps no pieces)
     return out.astype(np.float32), cutbits, stats
+
+
+def on_grid(h):
+    """The land on the 1/1024 grid (float32): a height the next stages read and the land blocks carry, so that a change under half a step
+    of the grid is no change ("same holding given threshold and deviations margin"). TODO(feat/pc-grid): bake/solver.py on_grid() once it
+    lands, the one owner of the grid; this is its local stand-in."""
+    g = np.float32(LAND_GRID)
+    return np.rint(h.astype(np.float32) * g) / g          # (exact in float32: the grid's step is a power of two)
+
+
+def land_block_key(by, bx):
+    return "%d/%d" % (by, bx)
+
+
+def land_blocks(h):
+    """{key: bytes} of the land in blocks of LAND_BLOCK_CELLS x LAND_BLOCK_CELLS cells (the blocks at the box's far edges smaller): each the
+    block's shape then its heights as int32 steps of the grid, little-endian, zlib-packed. The same land is the same bytes."""
+    import zlib
+    n = LAND_BLOCK_CELLS * FINE
+    out = {}
+    steps = np.rint(h * np.float32(LAND_GRID)).astype("<i4")     # (exact: a power of two scales a float32 on the grid without rounding)
+    for j0 in range(0, h.shape[0], n):
+        for i0 in range(0, h.shape[1], n):
+            block = np.ascontiguousarray(steps[j0:j0 + n, i0:i0 + n])
+            head = np.array(block.shape, "<i4").tobytes()
+            out[land_block_key(j0 // n, i0 // n)] = zlib.compress(head + block.tobytes(), 1)
+    return out
+
+
+def land_from_blocks(blocks, rows, columns):
+    """The land (float32) of land_blocks()'s pieces: their inverse, for the readers after the tiles and the tests."""
+    import zlib
+    n = LAND_BLOCK_CELLS * FINE
+    h = np.zeros((rows, columns), np.float32)
+    for key, data in blocks.items():
+        by, bx = (int(v) for v in key.split("/"))
+        raw = zlib.decompress(data)
+        H, W = (int(v) for v in np.frombuffer(raw, "<i4", 2))
+        h[by * n:by * n + H, bx * n:bx * n + W] = np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / LAND_GRID
+    return h
+
+
+def put_land_blocks(h, pieces, say):
+    """The land as it leaves the tiles, put as `land_block` pieces (the one writer, ADR 0261): a block is put only when its bytes changed,
+    so the readers after the tiles wake on the blocks whose land moved by a step of the grid, and on no other."""
+    t = time.time()
+    blocks = land_blocks(h)
+    kept = pieces.kept(surface_pieces.LAND_BLOCK)
+    changed = sum(1 for k, v in blocks.items() if kept.get(k) != v)
+    for key in sorted(blocks):
+        pieces.put(surface_pieces.LAND_BLOCK, key, blocks[key])
+    say("  surface: land blocks %d of %d changed (%.1fs)" % (changed, len(blocks), time.time() - t))
+    return changed
 
 
 def keep_tiles(C, inputs, keep, say):

@@ -25,6 +25,7 @@ TILE = "surface_tile"           # key "ty/tx" (bake/surface_tile.py)
 BORDER = "surface_border"       # key the room id (bake/surface_borders.py)
 CRAG = "surface_crag_band"      # key the band's first row (bake/surface_blades.py crag_all())
 BLADE = "surface_blade_band"    # key the band's first row (bake/surface_blades.py unblade_all())
+LAND_BLOCK = "land_block"       # key "by/bx": the land as it leaves the tiles, 8 x 8 cells on the 1/1024 grid (surface_bake.put_land_blocks())
 _MAGIC = b"surface-piece-1\0"
 
 

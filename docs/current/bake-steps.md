@@ -123,8 +123,8 @@ One `tools/world_bake.py` run. It runs its first stages three times: two story t
 - **How:**
   - coarse bodies: hills behind closed edges (6 s);
   - stamp: each room flat on the fine grid (16 s, per room);
-  - surface: plates, corridors and cuts become constraints; 283 tiles of 16 cells are solved in parallel
-    (12 processes); then borders, rivers and water (per river), crags and blades over the whole grid (100 s);
+  - surface: plates, corridors and cuts become constraints; about 890 tiles of 8 cells (4 of overlap, a smooth wandering blend: ADR 0261) are solved in parallel
+    (12 processes) and leave as land blocks of 8 x 8 cells on the 1/1024 grid; then borders, rivers and water (per river), crags and blades over the whole grid (100 s);
   - side compose: the plan of what stands on each closed edge (14 s, per side).
 - **Reach:** a tile reads its margin; water reads its whole river.
 - **Time:** 142 s. **Why:** the land the player walks on: smooth between rooms, flat on plates, cut at cliffs.
