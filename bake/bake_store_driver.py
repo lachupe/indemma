@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Every bake step's output in the piece store (FEAT.517, Fable's concept review, Wave 0/1): the wrapper around the old writers.
+Runs as `python3 -m bake.bake_store_driver VERB` from the project (bake/release.sh), never as a script.
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." Each wrapped step of bake/release.sh runs as today; after it, every file it wrote (a stat listing taken before and
