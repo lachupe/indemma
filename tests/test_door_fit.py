@@ -256,5 +256,23 @@ class Table(unittest.TestCase):
         self.assertEqual(wrong, {}, "the leaf models differ from the table's leaves (table, model): run tools/doorway_openings.py")
 
 
+class WaitsOnlyShrink(unittest.TestCase):
+    """FIX.922 (the Coordinator, 2026-12-05): tools/door_fit.py WAITS_MODEL, the leaves left out of the misfit count while their model request
+    stands, may only shrink. No entry may be added; an entry goes when its model is installed and WayOpening.fitted_leaf() takes it. Each
+    entry's request stays a row of docs/model-requests.md that names its count and examples."""
+
+    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+
+    def test_no_entry_is_added(self):
+        for leaf, request in door_fit.WAITS_MODEL.items():
+            self.assertEqual(self.ALLOWED.get(leaf), request, "WAITS_MODEL may only shrink (%s -> %s is new)" % (leaf, request))
+
+    def test_each_request_is_a_row(self):
+        with open(os.path.join(ROOT, "docs", "model-requests.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        for request in set(door_fit.WAITS_MODEL.values()):
+            self.assertIn("| `%s` |" % request, text, request)
+
+
 if __name__ == "__main__":
     unittest.main()

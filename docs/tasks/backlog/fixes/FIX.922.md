@@ -267,3 +267,10 @@ Slice 6 (2026-12-05, branch wide11/door-form; the user: "About doors - but the d
 - Tests: Python test_door_fit (Form), test_way_sides_carried, test_side_kits, test_fact_owners, test_code_stages 135 passed; facts check
   ok; doorway_openings.py --check ok. Godot, one at a time: scripts_compile, way_sides (door_form()), doors, doorway_openings,
   door_leaf_kits, architecture smokes pass.
+
+Slice 6b (Cities, 2026-12-05, wide11/door-form; the Coordinator accepted WAITS_MODEL for the 325 under three conditions): WAITS_MODEL may only
+shrink (tests/test_door_fit.py WaitsOnlyShrink; an entry goes when its model is installed and fitted_leaf() takes it); each request row in
+docs/model-requests.md names its count and two example ways (narrow 300, of which the mannish ruin doorway 14; bars arched wide 25; bars
+square 9, a plank today). Follow-up line: leaf kind "pair" (DoorLook: a kit's own pair leaf) carries no model, so WayObject draws two
+square blocks; in an arch the form rule now gives the kit's arched pair or the plain leaf, in a square opening it is still two blocks:
+the pair must draw its kit's pair model (or a board pair) through the one chooser.
