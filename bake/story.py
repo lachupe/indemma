@@ -892,7 +892,7 @@ def story_listen(silent, story, height, neighbours, moved, before, limits, shift
         for j, _, _ in pulls[i]:
             if j not in change:
                 change[j] = moved[j] - before[j]
-    solver.gauss_seidel([i for i in order if pulls[i]], change, pulls, None, sweeps=passes, tolerance=1e-6, mean=True)
+    solver.gauss_seidel_parts([i for i in order if pulls[i]], change, pulls, None, sweeps=passes, tolerance=1e-6, mean=True)    # a part's own stop (ADR 0260)
     for i in order:
         moved[i] = before[i] + change[i]
     floor = lambda j: moved[j] + sh.get(j, 0.0)

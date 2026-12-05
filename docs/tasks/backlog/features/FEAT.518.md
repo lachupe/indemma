@@ -1,0 +1,52 @@
+---
+id: "FEAT.518"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.518 — Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a height edit stops under a threshold
+## Goal and scope
+
+The user: "We likely need a way to stop spread when changes drip below certain threshold"; "we expect the blast radius of changes
+to be rational and small"; on the four options: "I mean, literally all 4"; on the safety net: "I'd soften the rule to 'same holding
+given threshold and deviations margin'". ADR 0260.
+
+Owned paths: bake/solver.py (GRID, THRESHOLD, SLOPE_GRID, DEVIATION_MARGIN, STOP; on_grid, same_heights, drift, same_holding, parts,
+gauss_seidel_parts, local_solve), bake/room_heights.py (first solve cold or local, gridded; river_spread and listen per part),
+bake/story.py (silent rooms per part), tools/world_bake.py (stage-end grid, --heights-incremental), bake/snapshots.py
+(stored_first_solve), tools/room_planes.py (planes on their grids), bake/water_verdict.py (reach levels on the grid),
+tests/test_height_grid.py.
+
+Fact and owner: no row yet (the heights' grid is a number format, not a fact the player sees); the one-owner rule is held by
+tests/test_height_grid.py OneOwner.
+
+## Acceptance
+
+- Every room height, plane and reach level leaves its solve on its grid; nothing else rounds a height.
+- A cold bake is deterministic (twice, equal).
+- An incremental first solve holds as the cold one: no height differs by more than DEVIATION_MARGIN (same_holding()).
+- No connected part's stop depends on another part.
+
+## Validation
+
+tests/test_height_grid.py and tests/test_solver.py; the solve-only probe (P1-P5) in the bake-model storage notes (PC-GRID).
+The landing is a new baseline (floors move at most 0.5 mm once).
+
+## Decisions and evidence
+
+ADR 0260. Fable's review (FABLE-RIPPLE) argued for the grid alone; the user chose all four. Probe numbers: PC-GRID notes.
+
+## Handoff / resume
+
+Updated: 2026-12-05 (CET)
+Commit: feat/pc-grid
+Implemented: the four mechanisms and the safety net; probe P1-P5.
+Validation: see PC-GRID notes.
+Next action: final merge with the piece-store workers (B1/B2): same_heights() as the heights/planes/levels pieces' compare, then
+delete touched.py TOLERANCE/PLANE_TOLERANCE compares and the heights-sha seal; the stored first solve as a store piece.
+Blockers / unverified: the stages after the solve (land, fine field, planes, surface) on gridded heights are judged in the combined
+proof bake.

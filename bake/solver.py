@@ -14,12 +14,29 @@ Three entry points over the same node update (a node's value is the weighted mea
   end stands too far over its lower: the river's falls);
 - `settle()`: each node brought into a window its callback reads from the nodes round it, swept until none moves (the silent
   rooms' step limits, the story's dips).
+
+The heights' grid and the stop of their spread (ADR 0260, FEAT.518; the user: "We likely need a way to stop spread when changes drip
+below certain threshold"): a height leaves its solve on a grid of 1/GRID unit (`on_grid()`, the one owner); a part of the graph is
+solved by itself with its own stop (`parts()`, `gauss_seidel(per_part=True)`); an edit can be solved locally from the stored heights in a
+window grown until its rim moves less than the threshold (`local_solve()`); two heights pieces are the same when no value moved by the
+threshold (`same_heights()`); an incremental result is the cold one's when no value differs by more than the deviation margin
+(`same_holding()`, `drift()`; the user: "same holding given threshold and deviations margin").
 """
 from __future__ import annotations
 
 import collections
+import math
+import time
 
 import numpy as np
+
+GRID = 1024                     # a height leaves its solve on a grid of 1/GRID unit (0.98 mm): exact in binary floats, no decimal ties
+THRESHOLD = 1.0 / GRID          # the threshold: a change under it does not spread (local_solve()'s rim) and is no change (same_heights())
+SLOPE_GRID = 8192               # a room plane's two slopes (units a unit) on 1/SLOPE_GRID
+DEVIATION_MARGIN = 2.0 / GRID   # the largest |incremental - cold| of one height that still holds as the same (same_holding()): measured by
+                                # the ten-edit drift probe (storage/bake-model/PC-GRID.md, P5), a flip of one grid step each side
+STOP = THRESHOLD / 16           # a local window's or a part's sweeps stop when no node moved by this much: the rest of the error is about
+                                # the last move times rate/(1 - rate), 4 here, so the stop is under a quarter of the grid step
 
 
 def gauss_seidel(order, value, around, anchors, *, ties=None, sweeps=1, tolerance=None, mean=False, divide_by=None):
@@ -253,3 +270,138 @@ class SweepsKernel:
         for k in sorted(np.nonzero(self.flag)[0].tolist(), key=lambda k: int(self.seq[k])):
             self.wanted[self.order[k]] = float(self.value[k])
         return int(sweeps)
+
+
+def grid_value(value, grid=GRID):
+    """One number on the grid of 1/`grid`: round half up, the same in Python and numpy."""
+    return math.floor(value * grid + 0.5) / grid
+
+
+def on_grid(values, grid=GRID):
+    """Heights as they leave a solve, on the grid of 1/`grid` unit, in place: a dict's values or a float array; returns `values`.
+    The one owner of rounding a height (tests/test_height_grid.py forbids another): idempotent, and a float16 floor (the game's) of one
+    unit or more is on it already, float16's step being 1/1024 or coarser there."""
+    if isinstance(values, np.ndarray):
+        np.floor(values * grid + 0.5, out=values)
+        values /= grid
+        return values
+    for key, value in values.items():
+        values[key] = math.floor(value * grid + 0.5) / grid
+    return values
+
+
+def same_heights(old, new, threshold=THRESHOLD):
+    """Option 4, the tolerance compare of a heights piece (heights, planes, reach levels; never another kind): the same rooms, and no
+    value moved by `threshold` or more. Values are numbers or tuples of numbers (a plane's (h, gx, gy))."""
+    if old.keys() != new.keys():
+        return False
+    for key, a in old.items():
+        b = new[key]
+        if isinstance(a, (tuple, list)):
+            if any(abs(x - y) >= threshold for x, y in zip(a, b)):
+                return False
+        elif abs(a - b) >= threshold:
+            return False
+    return True
+
+
+def drift(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD):
+    """The drift report of an incremental result against the cold one, {room: height} each: the rooms of one only, the largest
+    difference, how many differ at all, by the threshold or more and by more than the margin, and the worst rooms."""
+    keys = incremental.keys() & cold.keys()
+    d = sorted(((abs(incremental[k] - cold[k]), k) for k in keys if incremental[k] != cold[k]), reverse=True)
+    return {"rooms": len(keys), "one_side_only": len(incremental.keys() ^ cold.keys()), "max": d[0][0] if d else 0.0,
+            "differ": len(d), "at_threshold": sum(1 for v, _ in d if v >= threshold), "over_margin": sum(1 for v, _ in d if v > margin),
+            "worst": [(k, v) for v, k in d[:8]], "threshold": threshold, "margin": margin}
+
+
+def same_holding(incremental, cold, margin=DEVIATION_MARGIN, threshold=THRESHOLD):
+    """The safety net (the user: "same holding given threshold and deviations margin"): an incremental result is the cold one when both
+    hold the same rooms and no height differs by more than `margin`. Returns (holds, drift())."""
+    report = drift(incremental, cold, margin, threshold)
+    return report["one_side_only"] == 0 and report["over_margin"] == 0, report
+
+
+def parts(order, around):
+    """The connected parts of `order` through the springs `around[i]` = [(j, ...)] between nodes of `order` (a spring to a node outside
+    it joins nothing): lists in `order`'s order, the parts by their first node."""
+    member = set(order)
+    seen, out = {}, []
+    for start in order:
+        if start in seen:
+            continue
+        part, stack = len(out), [start]
+        seen[start] = part
+        while stack:
+            i = stack.pop()
+            for spring in around.get(i, ()) if hasattr(around, "get") else around[i]:
+                j = spring[0]
+                if j in member and j not in seen:
+                    seen[j] = part
+                    stack.append(j)
+        out.append([])
+    for i in order:
+        out[seen[i]].append(i)
+    return out
+
+
+def gauss_seidel_parts(order, value, around, anchors, *, tolerance, sweeps, **options):
+    """Option 2: gauss_seidel() over each connected part of `order` by itself, each with its own stop under `tolerance`, so the
+    sweeps one part needs do not depend on another (a stop on the whole map's largest change would carry an edit to every part).
+    Returns (the most sweeps a part made, the largest last change)."""
+    made = most = 0.0
+    for part in parts(order, around):
+        m, w = gauss_seidel(part, value, around, anchors, sweeps=sweeps, tolerance=tolerance, **options)
+        made, most = max(made, m), max(most, w)
+    return int(made), most
+
+
+def _grow(window, around, frontier, rings):
+    for _ in range(rings):
+        further = []
+        for i in frontier:
+            for spring in around[i]:
+                j = spring[0]
+                if j not in window:
+                    window.add(j)
+                    further.append(j)
+        frontier = further
+    return window
+
+
+def local_solve(order, value, around, anchors, stored, *, changed=(), threshold=THRESHOLD, stop=STOP, rings=2, sweeps=5000, rounds=64):
+    """Option 1, the incremental solve: `value` (in place) starts from `stored` (the last bake's heights, on the grid) and only a window
+    round the changed nodes is relaxed (gauss_seidel(), the nodes outside it held at their stored values), grown by `rings` round each
+    node of its rim (a node with a spring out of the window) that moved by `threshold` or more, until none does. The changed nodes: `changed`,
+    the nodes with no stored value (they start at their anchor's target) and the nodes whose own update from the stored values is
+    `threshold` or more (an exit or a prior that moved; the grid's own residue is under it). Sweeps stop at `stop` (option 2, the window's
+    own). Returns the report: seeds, window, rounds, sweeps, seconds."""
+    began = time.monotonic()
+    rank = {i: k for k, i in enumerate(order)}
+    for i in order:
+        value[i] = stored[i] if i in stored else anchors[i][1]
+    seeds = {i for i in changed if i in rank} | {i for i in order if i not in stored}
+    for i in order:
+        if i in seeds:
+            continue
+        weight_sum, target = anchors[i]
+        total = weight_sum * target
+        for j, aim, weight in around[i]:
+            total += weight * (value[j] - aim)
+            weight_sum += weight
+        if abs(total / weight_sum - value[i]) >= threshold:
+            seeds.add(i)
+    window = _grow(set(seeds), around, list(seeds), rings)
+    made = rounds_made = 0
+    while seeds and rounds_made < rounds:
+        rounds_made += 1
+        inside = sorted(window, key=rank.__getitem__)
+        m, _ = gauss_seidel(inside, value, around, anchors, sweeps=sweeps, tolerance=stop)
+        made += m
+        loose = [i for i in inside if abs(value[i] - stored.get(i, math.inf)) >= threshold
+                 and any(spring[0] not in window for spring in around[i])]
+        if not loose:
+            break
+        _grow(window, around, loose, rings)
+    return {"seeds": len(seeds), "window": len(window) if seeds else 0, "rounds": rounds_made, "sweeps": made,
+            "seconds": round(time.monotonic() - began, 3)}

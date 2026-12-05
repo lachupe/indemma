@@ -38,6 +38,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 from bake import planes_faces as pf
 from bake import surface_bake as sb
 from bake import landform_field as lf
+from bake import solver
 import word_cliffs
 from bake.grid import TUNING
 
@@ -822,6 +823,12 @@ def solve(inputs, descs, hold, side_facts, say=print, water_levels=None, orders=
                                  rep["moved"]["p99"], rep["moved"]["max"], rep["seconds"]))
     clock.lap("verdicts")
     say(clock.line("room_planes.solve (setup = build_constraints + setup)"))
+    # the planes leave the solve on their grids (ADR 0260, bake/solver.py on_grid()): h on 1/GRID, the slopes on 1/SLOPE_GRID; a river's
+    # stepped floor (float16, step_rivers()) and a miniature's level are already the numbers the game reads and keep their own
+    keep_own = set(stepped) | set(floors)
+    for i, (h, gx, gy) in list(planes.items()):
+        if i not in keep_own:
+            planes[i] = (solver.grid_value(h), solver.grid_value(gx, solver.SLOPE_GRID), solver.grid_value(gy, solver.SLOPE_GRID))
     solve.report = rep
     return planes
 
