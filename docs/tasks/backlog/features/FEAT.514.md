@@ -1,11 +1,14 @@
 ---
 id: "FEAT.514"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "aab58339c797 2026-12-05"
+stage: "shots"
+stage_note: "landed 2026-12-05; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.514 — Piece store slice 1: SQLite results store, read-on-write ingest of the map and hand layers, people and reading facts as the first transformers (option A, the user 2026-12-05)
