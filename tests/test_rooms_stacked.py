@@ -46,6 +46,12 @@ class TheRule(unittest.TestCase):
         self.assertFalse(cb.storey_apart({"floor": 0.0}, {"floor": cb.DECK_APART - 0.1}))
         self.assertTrue(cb.storey_apart({"floor": 0.0, "scale": 0.5}, {"floor": cb.DECK_APART / 2}))   # the lower room's scale
 
+    def test_a_way_storey(self):
+        self.assertTrue(cb.way_apart({"floor": 0.0}, {"floor": cb.WAY_APART}))
+        self.assertTrue(cb.way_apart({"floor": cb.WAY_APART}, {"floor": 0.0}))
+        self.assertFalse(cb.way_apart({"floor": 0.0}, {"floor": cb.WAY_APART - 0.1}))
+        self.assertFalse(cb.way_apart({"floor": None}, {"floor": 9.0}))
+
     def test_a_cell_is_the_rectangle_of_a_room_without_one(self):
         self.assertEqual(cb.drawn_rect({"x": 3, "y": 4}), (3, 4, 4, 5))
         self.assertIsNone(cb.drawn_rect(None))
@@ -70,13 +76,13 @@ class EveryPassAsksIt(unittest.TestCase):
     def test_a_way_on_another_storey(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
             world = {"rooms": {"1": low, "2": high}}
-            self.assertEqual(sm.storey_apart(world, lone("1", "north"), lone("2", "south")), cb.storey_apart(low, high), name)
+            self.assertEqual(sm.storey_apart(world, lone("1", "north"), lone("2", "south")), cb.way_apart(low, high), name)
 
     def test_one_place(self):
         for name, (low, high, _stacked, _apart) in CASES.items():
             world = {"rooms": {"1": low, "2": high}, "stands": {}}
             share = cb.rects_share(sm.stand_of(world, "1"), sm.stand_of(world, "2"), sm.STAND_TOUCH)
-            self.assertEqual(sm.same_place(world, lone("1", "north"), lone("2", "south")), share and not cb.storey_apart(low, high), name)
+            self.assertEqual(sm.same_place(world, lone("1", "north"), lone("2", "south")), share and not cb.way_apart(low, high), name)
 
     def test_below(self):
         for name, (low, high, _stacked, _apart) in CASES.items():

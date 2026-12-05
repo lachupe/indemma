@@ -45,6 +45,7 @@ REACH_MOST = 5             # D14: a body reaches up to 5 cells into empty land
 REACH_NEAR_WAY = 2         # ... less (this many) where a road or water lies within WAY_NEAR cells of the chain's band
 WAY_NEAR = 2
 DECK_APART = 4.15          # a wall's height (WallPieces HEIGHT, side_kits.LOOK_SIZE) at full scale: rooms this far apart in floor stand a storey apart (storey_apart())
+WAY_APART = 2.0            # floors this far apart: a way of the one runs on another storey than the other's wall (way_apart())
 STAND_HALF = 5.0           # a room's plate, half width in units (its stand area and walkable middle), for the gap between two plates
 PLATE_HALF = {"CITY": 7.0, "BUILDING": 7.0, "TUNNEL": 6.0, "CAVERN": 6.0}
 GAP_LEAST = 6.0            # D15: a body between two mapped rooms only where the gap allows this many units
@@ -152,9 +153,9 @@ def decks_of(rooms):
 
 
 # --- "these two rooms are one over the other" (fact room.stacked): the one rule every pass asks (decks_of(), side_stretches.drawn_together(),
-# side_small.storey_apart(), same_place() and below()). Two levels, each defined once: at one floor (side_stand.FLOOR_AGREE, above()) and a
-# storey apart (a wall's height of the lower room, storey_apart()); a room's drawn rectangle and the one overlap test (bake/grid.rects_overlap())
-# are here only.
+# side_small.storey_apart(), same_place() and below()). Its levels, each defined once: at one floor (side_stand.FLOOR_AGREE, above()), a way's
+# storey (WAY_APART, way_apart()) and a storey apart (a wall's height of the lower room, storey_apart()); a room's drawn rectangle and the one
+# overlap test (bake/grid.rects_overlap()) are here only.
 def wall_of(room):
     """A room's wall height: DECK_APART at the room's drawn scale (a room drawn smaller than its cell lays its walls at its scale)."""
     return DECK_APART * min(float(room.get("scale") or 1.0), 1.0) - 1e-6
@@ -186,6 +187,15 @@ def storey_apart(r, q):
         return False
     low, high = (r, q) if float(fr) <= float(fq) else (q, r)
     return float(high["floor"]) - float(low["floor"]) >= wall_of(low)
+
+
+def way_apart(r, q):
+    """Whether a way of room `q` runs on another storey than a wall of room `r` (or the other way round): their floors stand WAY_APART or more
+    apart, a way's own height (side_small.storey_apart() and same_place(): a closed face counts against a way only on the way's own storey,
+    the coordinator's rule of 2026-12-03). Not storey_apart(): at a wall's height a thicket of Moria's storey -5 stands in the way of a room
+    2-4 units off (T3, FIX.793 r8c). False where a floor is unknown."""
+    fr, fq = (r or {}).get("floor"), (q or {}).get("floor")
+    return fr is not None and fq is not None and abs(float(fr) - float(fq)) >= WAY_APART
 
 
 def above(high, low):

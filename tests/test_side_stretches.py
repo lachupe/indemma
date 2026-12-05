@@ -234,7 +234,7 @@ class Assert(unittest.TestCase):
         self.assertEqual(st.twin_holds(None, sides, {}, (), {"v:north|": [1]}, ceded={"u:north|": [(0.0, 1.0)]}), {"u:north|": st.HELD})     # it ceded its own
 
     def test_a_bent_way_over_another_rooms_wall_is_its_marker(self):
-        rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0}, "3": {"rect": (1, 0, 2, 1), "floor": 4.6}}     # a storey up (grid.LEVEL_HEIGHT)
+        rs = {"1": {"rect": (0, 0, 1, 1), "floor": 0.0}, "2": {"rect": (1, 0, 2, 1), "floor": 0.0}, "3": {"rect": (1, 0, 2, 1), "floor": 4.0}}
         wall = lone("2", "west")
         bent = dict(lone("1", "east"), bent=True, far="9", exit_a=True)
         world = {"rooms": rs}

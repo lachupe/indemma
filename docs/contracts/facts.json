@@ -510,7 +510,7 @@
   },
   {
    "id": "room.stacked",
-   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (no gap for it there)",
+   "sees": "whether two rooms stand one over the other: drawn on one rectangle and not at one floor (side_stand.FLOOR_AGREE: each room's walls at its own floor, two storeys keep their own walls), a storey apart (a wall's height of the lower room at its drawn scale: a deck of its own, its walls in their own pass), and whether a way runs on another storey than a wall (WAY_APART: no gap for it there, nothing of the wall counted in it)",
    "stage": "3 bake Python",
    "owner": "bake/coarse_bodies.py:stacked",
    "record": "",
@@ -544,7 +544,7 @@
      "pattern": "STOREY_APART",
      "allow": [],
      "known": [],
-     "removed_by": "FIX.793 r8c: side_small's 2.0 storey is gone; a storey apart is coarse_bodies.storey_apart() (a wall's height of the lower room at its scale)"
+     "removed_by": "FIX.793 r8c: side_small's STOREY_APART is gone; a way's storey is coarse_bodies.WAY_APART / way_apart()"
     },
     {
      "pattern": "min\\(p\\[2\\], s\\[2\\]\\) - max\\(p\\[0\\], s\\[0\\]\\)|min\\(a\\[2\\], b\\[2\\]\\) - max\\(a\\[0\\], b\\[0\\]\\)",

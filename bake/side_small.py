@@ -729,16 +729,15 @@ def in_way(world, e, way, g=None):
 
 
 def storey_apart(world, e, way):
-    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands a storey from
-    every room of `e` (coarse_bodies.storey_apart(), the one rule: a wall's height of the lower room at its scale), so their height ranges do
-    not meet and the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
+    """Whether way `way` (a corridor or an edge) runs on another storey than side `e`: every room of the way (not `e`'s) stands a way's storey
+    from every room of `e` (coarse_bodies.way_apart(), the one rule), so the way never crosses the wall (the coordinator's rule, 2026-12-03, from FIX.834's batch 1: a closed face counts against a
     way only on the way's own storey; 101441 west, the Tower Workshop a storey up over the Dusty Hall's way, the user's own miniature; 102847
     east, Angmar's keep balcony over the Burning Stakes). False where a floor is unknown."""
     from bake import coarse_bodies as cb
     every = dict(world.get("plates") or {}, **(world.get("rooms") or {}))
     mine = [every.get(r) for r in rooms_of(e)]
     theirs = [every.get(r) for r in rooms_of(way) - rooms_of(e)]
-    return bool(mine) and bool(theirs) and all(cb.storey_apart(a, b) for a in mine for b in theirs)
+    return bool(mine) and bool(theirs) and all(cb.way_apart(a, b) for a in mine for b in theirs)
 
 
 def stand_of(world, rid):
@@ -754,13 +753,13 @@ def stand_of(world, rid):
 def same_place(world, e, way):
     """Whether exit `way` is a way of a room drawn on the rectangle of a room of side `e`, on its floor (two rooms the layout draws as one
     place: a twin, FIX.532): that way is a real exit of the place the wall stands in, so the wall opens for it (side_kits.lay()). A room
-    beside it, a storey apart (coarse_bodies.storey_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
+    beside it, a way's storey apart (coarse_bodies.way_apart(), the one rule), on another storey of its miniature (way_unseen()) or unknown to the
     world is another place."""
     from bake import coarse_bodies as cb
     if way_unseen(world, e, way):
         return False
     every = dict(world.get("plates") or {}, **world["rooms"])
-    return any(cb.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not cb.storey_apart(every.get(mine), every.get(other))
+    return any(cb.rects_share(stand_of(world, mine), stand_of(world, other), STAND_TOUCH) and not cb.way_apart(every.get(mine), every.get(other))
                for mine in rooms_of(e) for other in rooms_of(way) - rooms_of(e))
 
 
