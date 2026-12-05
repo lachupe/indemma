@@ -1,9 +1,13 @@
 """Installs a picture batch's sorted Tripo Studio bodies and pins them on mobs (after tools/images/tripo_sort.py).
 
-    python3 tools/images/tripo_install.py body BATCH SLUG NAME [--class big|player]
+    python3 tools/images/tripo_install.py body BATCH SLUG [NAME] --mob KEY [--mob KEY ...] [--notable KEY ...]
+            [--said WORDS] [--pack ID] [--request THING] [--class big|player]
         (arch: Blender) keep/tripo-studio/BATCH/SLUG/SLUG-rigged.zip -> assets/creatures/tripo/NAME_Tripo.glb: the FBX
         to a GLB, finished smooth at 4K (meshy_finish.py) and installed with its texture tiers
-        (tools/meshy/character_tiers.py); refused without a rig.
+        (tools/meshy/character_tiers.py); refused without a rig. The mobs (or notables) it was made for are bound to it
+        at once in data/mobs/made_for.json; NAME defaults to the first one's name (tools/made_for.py model_name:
+        "swarm of blow-flies" -> Swarm_Of_Blow_Flies), and without --mob or --notable SLUG must be a mob's key in
+        slug form (grey-wolf).
     python3 tools/images/tripo_install.py body BATCH SLUG NAME --recolour 70:170=215 [--recolour 15:40=0] [--sat X]
         the same body with its texture's hues moved (tools/blender/recolour_texture.py): a variant of a shared body
         under its own NAME, the mesh and rig unchanged (a guard in grey for the prison, the elf in Galadhrim grey).
@@ -24,8 +28,10 @@
         accessories (BodyProps.KINDS: staff, hat, light, crown, circlet, cloak).
 
 NAME must avoid every archetype's pool words (data/creature_catalogue.json `models`: orc, troll, man, soldier...), or
-the body joins that archetype's pool and turns up on unpinned mobs too (orcs-trolls-1: Ork_Sentry, Granite_Hulk);
-`body --pool` installs a body meant for that pool (a common uruk or troll) under its pool words.
+the body joins that archetype's pool and turns up on unbound mobs too (orcs-trolls-1: Ork_Sentry, Granite_Hulk); the
+default NAME fuses a pool word with the word before it (grey wolf -> Greywolf_Tripo) and a one-word pool name (goose)
+asks for --pool or a NAME. `body --pool` installs a body meant for that pool (a common uruk or troll) under its pool
+words.
 After a batch: ./run.sh --headless --import, data/asset-provenance.json, tools/store.sh push
 --only=creatures,texture_variants, and data/store.json on the branch.
 """
@@ -50,6 +56,7 @@ from texture_imports import compress_pictures  # noqa: E402
 import made_for  # noqa: E402
 
 MOBS = os.path.join(ROOT, "data", "mobs", "mobs.json")
+NOTABLES = os.path.join(ROOT, "data", "mobs", "notables.json")
 CATALOGUE = os.path.join(ROOT, "data", "creature_catalogue.json")
 TRIPO = "assets/creatures/tripo/%s_Tripo.glb"
 
@@ -76,7 +83,43 @@ def blender(script, tag, *args):
     return json.loads(line[len(tag) + 1:])
 
 
+def target(args):
+    """The mob keys and notable keys the body is made for: --mob and --notable, else SLUG as a mob key's slug form."""
+    mobs = json.load(open(MOBS, encoding="utf-8"))["mobs"]
+    notables = json.load(open(NOTABLES, encoding="utf-8"))["notables"]
+    keys, nkeys = list(args.mobs or []), list(args.notables or [])
+    if not keys and not nkeys:
+        keys = [k for k in mobs if slug_of(k) == args.slug][:1]
+    if not keys and not nkeys:
+        sys.exit("tripo_install.py: name the mob it was made for: --mob KEY (or --notable KEY); %r is no mob's key" %
+                 args.slug)
+    for k in keys:
+        if k not in mobs:
+            sys.exit("tripo_install.py: no mob %r in data/mobs/mobs.json" % k)
+    for k in nkeys:
+        if k not in notables:
+            sys.exit("tripo_install.py: no notable %r in data/mobs/notables.json" % k)
+    return keys, nkeys
+
+
+def slug_of(key):
+    """A mob key as a batch folder names it: "huge, black wolf" -> huge-black-wolf, a room line -> line-...."""
+    text = "line-" + key[len("line:"):] if key.startswith("line:") else key
+    return re.sub(r"[^a-z0-9]+", "-", ascii_of(text).lower()).strip("-")
+
+
+def ascii_of(text):
+    import unicodedata
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+
+
 def body(args):
+    keys, nkeys = target(args)
+    if not args.name:
+        args.name = made_for.model_name((nkeys or keys)[0], () if args.pool else pool_words())
+        if not args.name:
+            sys.exit("tripo_install.py: %r is one pool word: give NAME, or --pool for a body meant for that pool" %
+                     (nkeys or keys)[0])
     bad = clashes(args.name)
     if bad and not args.pool:
         sys.exit("tripo_install.py: %s holds the pool word(s) %s; choose another name" % (args.name, ", ".join(bad)))
@@ -103,8 +146,10 @@ def body(args):
     os.remove(full)
     if source != converted:
         os.remove(source)
+    made_for.bind(ROOT, "res://" + path, mobs=keys, notables=nkeys, said=args.said or "", pack=args.pack or "",
+                  request=args.request or "")
     print("BODY " + json.dumps({"slug": args.slug, "model": path, "bones": found["bones"], "tris": finished.get("tris"),
-                                **changes}))
+                                "made_for": keys + ["notable " + k for k in nkeys], **changes}))
 
 
 def reshaped(args, source):
@@ -189,7 +234,13 @@ def main():
     one = sub.add_parser("body")
     one.add_argument("batch")
     one.add_argument("slug")
-    one.add_argument("name", help="the file's stem before _Tripo.glb, free of pool words")
+    one.add_argument("name", nargs="?", help="the file's stem before _Tripo.glb, free of pool words; default: the first "
+                     "mob's name (tools/made_for.py name)")
+    one.add_argument("--mob", dest="mobs", action="append", help="a mob key it was made for (repeatable): bound at once")
+    one.add_argument("--notable", dest="notables", action="append", help="a notable key it was made for (repeatable)")
+    one.add_argument("--said", help="the user's words naming what the model is for (made_for.json `said`)")
+    one.add_argument("--pack", help="the provenance pack id (data/asset-provenance.json)")
+    one.add_argument("--request", help="the request row's thing id (docs/model-requests.md), e.g. mob:blow-fly")
     one.add_argument("--class", dest="cls", default="big", choices=["big", "player"])
     one.add_argument("--pool", action="store_true", help="the pool words in NAME are wanted: the body joins that pool")
     three = sub.add_parser("variant")

@@ -205,3 +205,17 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: feat/launcher-424-offline
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+### Slice 5 (2026-12-05, the first public release v0.0.1, branches release/test-1204 and fix/publish-base-draft)
+
+- v0.0.1 published on GitHub Releases (https://github.com/lachupe/indemma/releases/tag/v0.0.1), cut 976cdc6f7, base
+  kind, Linux + Windows, 91 assets, 2653 MB; a player downloads indemma-launcher-linux.tar.gz (28.4 MB) or
+  indemma-launcher-windows.zip (38.2 MB). Build: Linux 10 min (4023 MB raw, 2524 MB in 79 chunks), Windows 10 min
+  (4096 MB, 2540 MB), Windows with --previous=linux so every non-engine pack is the Linux build's bytes (merge.py).
+- Checked on the test machine: a launcher-only folder installs from the staged release folder (22 files, 2.50 GB) and
+  the game loads every pack headless; the private test 0.0.1-test.1 installed the same over http on Linux and under Wine.
+- Fixed on the way: build.sh failed at its last check on every build since slice 4 (chunks/ loose); the launcher
+  archives (publish_base.py); CREDITS.md + LICENSE.txt shipped (FEAT.418); INDEMMA_LAUNCHER_TEST_HTTP admits
+  private-network http (test releases); publish_base.py uploads into an existing draft; promote.py's ROLE lookup and
+  its release/* branch clash; the workflow no longer attaches loose native libraries; FEAT.511 (128 MiB parts, twins
+  share chunks).

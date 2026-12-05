@@ -101,7 +101,23 @@ class DeltaTest(FakeReleases, unittest.TestCase):
         self.assertEqual(hashlib.sha256(rebuilt).hexdigest(), world["sha256"])
         engine = manifest["packs"][0]
         self.assertTrue(all(part["chunks"] for part in engine["parts"]))
-        self.assertTrue(world["chunks"][0]["file"].startswith("world.pck." + world["sha256"][:12] + ".zst."))
+        self.assertTrue(world["chunks"][0]["file"].startswith("world.pck." + world["sha256"][:12] + ".1000b.zst."))
+        props = next(e for e in manifest["packs"] if e["name"] == "props")
+        self.assertEqual([c["file"].rsplit(".", 2)[1:] for c in props["chunks"]], [["zst", "0"]],
+                         "a file that fits in one chunk is one chunk, .zst.0")
+
+    def test_files_of_the_same_bytes_share_their_chunks_and_a_size_has_its_own_names(self):
+        folder = os.path.join(self.tmp, "twins")
+        engine = [("indemma.exe", b"X" * 2500), ("launcher.exe", b"X" * 2500)]
+        path = release(folder, "t", 300, {"engine-windows.x86_64": ("engine-1", engine)})
+        parts = load(path)["packs"][0]["parts"]
+        self.assertEqual(parts[0]["chunks"], parts[1]["chunks"], "the twin names the first file's chunks")
+        self.assertTrue(all(c["bytes"] > 0 and c["sha256"] for c in parts[1]["chunks"]))
+        made = sorted(os.listdir(os.path.join(folder, compress.FOLDER)))
+        self.assertEqual(len(made), len(parts[0]["chunks"]), "each chunk made once")
+        self.assertNotEqual(compress.chunk_name("a.pck", "f" * 64, 0, 1 << 27),
+                            compress.chunk_name("a.pck", "f" * 64, 0, 1 << 26), "another size, other names")
+        self.assertEqual(compress.CHUNK, 128 << 20)
 
     def test_the_delta_holds_only_what_changed_and_is_signed(self):
         folder, manifest = self.new({"world": ("world-2", b"W" * 3000)})

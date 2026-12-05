@@ -188,6 +188,21 @@ class PublishBaseTest(fake.FakeReleases, unittest.TestCase):
                               "indemma/launcher.exe", "indemma/launcher.pck"])
             self.assertEqual(archive.read("indemma/launcher.exe"), b"launcher.exe")
 
+    def test_the_workflows_draft_is_uploaded_into_and_a_published_release_never_written(self):
+        names = ["manifest.json"]
+        self.assertEqual(publish_base.command("o/r", "v1", "1", "s", names)[:4], ["gh", "release", "create", "v1"])
+        self.assertEqual(publish_base.command("o/r", "v1", "1", "s", names, True)[:4], ["gh", "release", "upload", "v1"])
+        self.assertIn("--clobber", publish_base.command("o/r", "v1", "1", "s", names, True))
+        with self.assertRaisesRegex(publish_base.Refused, "already published"):
+            publish_base.command("o/r", "v1", "1", "s", names, False)
+
+        class Done:
+            def __init__(self, code, out):
+                self.returncode, self.stdout = code, out
+        self.assertIsNone(publish_base.existing("o/r", "v1", lambda *a, **k: Done(1, "")))
+        self.assertTrue(publish_base.existing("o/r", "v1", lambda *a, **k: Done(0, '{"isDraft":true}')))
+        self.assertFalse(publish_base.existing("o/r", "v1", lambda *a, **k: Done(0, '{"isDraft":false}')))
+
     def test_an_unsigned_base_or_a_missing_chunk_is_refused(self):
         stage = os.path.join(self.tmp, "stage")
         with self.assertRaisesRegex(publish_base.Refused, "signature"):

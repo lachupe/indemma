@@ -13,7 +13,10 @@ extends "res://tests/test_support.gd"
 # loop goes to low-processor mode; while stopped the game's frames go on at the link's rate (a timing, it warns); the
 # first probe comes about a second after stopping, also when the engine still draws a frame meanwhile, and each held
 # probe doubles the wait up to its ceiling; the keyboard coming back, the pointer, and a probe whose frames go through
-# each draw again at once with what stopping set put back; leaving the tree draws again.
+# each draw again at once with what stopping set put back; leaving the tree draws again. Out of use (PERF.53 part a):
+# without the keyboard and the pointer the window is dimmed, about DIM_FPS of a second's frames drawn and the rest not,
+# in low-processor mode, the loop's frames going on at the cap (a timing, it warns); the keyboard or the pointer back
+# draws every frame again at once, as before; a probe gone through without them dims.
 
 var failed: bool = false
 
@@ -101,8 +104,8 @@ func run() -> void:
 	window.probe_wait_usec = 100_000
 	await await_until(func() -> bool: return window.drawing(), 3.0, "a third probe")
 	feed(window, QUICK, UnseenWindow.PROBE_FRAMES)
-	check(window.drawing() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
-		"a probe whose frames go through: drawing again, as before")
+	check(window.drawing() and window.dimmed() and OS.low_processor_usage_mode,
+		"a probe whose frames go through, still without the keyboard and the pointer: drawing again, dimmed")
 	check(window.probe_wait_usec == UnseenWindow.PROBE_FIRST_USEC, "seen again, the next stop's first probe comes soon again")
 
 	# The keyboard back, and the pointer: drawing again at once.
@@ -118,7 +121,45 @@ func run() -> void:
 	await process_frame
 	check(window.drawing() and RenderingServer.render_loop_enabled, "the pointer: drawing again")
 
+	# Out of use: dimmed, about DIM_FPS frames of a second drawn; the loop's frames go on at the cap.
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"with the keyboard: every frame drawn, low-processor mode as before")
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	window.pointer_inside = false
+	var start: int = Time.get_ticks_usec()
+	var drawn: int = 0
+	for index: int in range(60):
+		window.pace(start + index * 16_667)
+		if RenderingServer.render_loop_enabled:
+			drawn += 1
+	check(window.dimmed() and window.drawing() and OS.low_processor_usage_mode and absi(drawn - UnseenWindow.DIM_FPS) <= 1,
+		"without the keyboard and the pointer: dimmed, %d of a second's 60 frames drawn (about %d), low-processor mode"
+		% [drawn, UnseenWindow.DIM_FPS])
+	Engine.max_fps = 30
+	rate = await frames_a_second(1.5)
+	timing_check(rate >= 20.0 and rate <= 40.0, "dimmed, a cap of 30: %.0f frames a second (about 30)" % rate)
+	Engine.max_fps = cap_before
+	window.pointer_in(true)
+	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"the pointer in the window: every frame drawn again at once, as before")
+	window.pointer_in(false)
+	check(window.dimmed() and OS.low_processor_usage_mode, "the pointer out again: dimmed")
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	check(not window.dimmed() and RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"the keyboard back: every frame drawn again at once, as before")
+	window.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	window.pointer_inside = false
+	window.pace(Time.get_ticks_usec())
+	window.queue_free()
+	await process_frame
+	check(RenderingServer.render_loop_enabled and OS.low_processor_usage_mode == low_before,
+		"the owner gone while dimmed: every frame drawn, low-processor mode as before")
+
 	# Leaving the tree while stopped draws again.
+	window = UnseenWindow.new()
+	root.add_child(window)
+	await process_frame
 	stop(window)
 	window.queue_free()
 	await process_frame
