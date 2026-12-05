@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from bake import ctx
+from bake import ctx, land_mask
 from bake.noise import smoothstep
 from bake.surface_blades import unblade
 from bake.surface_recipe import BLADE_DROP
@@ -213,7 +213,7 @@ def tile_job(job):
     else:
         h = unblade(h, hard | cor | (ssw > 0) | araise)
     h = np.where(hard, pvalue, h)
-    h[cor] = np.clip(h[cor], ctarget[cor] - 0.05, ctarget[cor] + 0.05)       # the contract says 0.1 between the modes, and float16 takes a step more
+    land_mask.write(h, np.clip(h, ctarget - 0.05, ctarget + 0.05), cor, keep=cor)       # the contract says 0.1 between the modes, and float16 takes a step more
     stats["seconds"] = round(time.time() - t_start, 2)
     h = h.astype(np.float32)
     if cache_file:

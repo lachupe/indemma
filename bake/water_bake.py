@@ -43,7 +43,7 @@ import re
 
 import numpy as np
 
-from bake import land_codecs, marsh
+from bake import land_codecs, land_mask, marsh
 from bake import surface_bake as S
 from bake.mountain import value_noise as mountain_noise
 from bake import dock_water, fall_beds, sea_cliffs, valleys, water_verdict, water_ends
@@ -1373,7 +1373,14 @@ def water_reaches(C, h, say=print):
         a0, a1 = ty * WIN - y0, min((ty + 1) * WIN, rows) - y0
         b0, b1 = tx * WIN - x0, min((tx + 1) * WIN, columns) - x0
         stats["corridor_points_under_water"] += int((cor & (lab > 0))[a0:a1, b0:b1].sum())
-        h[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = land[a0:a1, b0:b1]
+        # through the one masked write (bake/land_mask.py): the reach's mask levelled its points and left a point of the old land standing
+        # at its jagged edge, or one levelled among the old (FEAT.517 needles). A water point settles no higher than just under its level,
+        # a point beside the water no lower than its level; the plates, corridors and walks hold.
+        core = (slice(a0, a1), slice(b0, b1))
+        ceiling = np.where(wet, np.maximum(land, f16_down(lev - SHORE_LEAST)), np.nan)[core]
+        floor = np.where(~wet & np.isfinite(need), np.minimum(land, f16_up(need + SHORE_LEAST)), np.nan)[core]
+        land_mask.write(h, land[core], win=(y0 + a0, y0 + a1, x0 + b0, x0 + b1), keep=(prot | cor | on_walk)[core], floor=floor,
+                        ceiling=ceiling)
         final[y0 + a0:y0 + a1, x0 + b0:x0 + b1] = lab[a0:a1, b0:b1]
         P["open_apron"][y0 + a0:y0 + a1, x0 + b0:x0 + b1] |= open_apron[a0:a1, b0:b1]
         if DEBUG is not None:

@@ -9,7 +9,7 @@ import time
 
 import numpy as np
 
-from bake import ctx, surface_pieces, words
+from bake import ctx, land_mask, surface_pieces, words
 from bake.common import log
 from bake.ctx import point_cell, pmap, pt_of
 from bake.noise import smoothstep, value_noise
@@ -428,7 +428,7 @@ def edge_records(C, rows):
 EDGE_FIELDS = ["code", "height", "material", "reach_in", "reach_across", "flags", "room", "across", "owner"]
 
 
-def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
+def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None, keep=None):
     """Adds the borders' relief to h (in place). Returns the report: per room the code of each side (BORDER_CODES), totals by kind.
     `pieces` (surface_pieces.Pieces): each room's four sides are a piece (kind BORDER, key the room) of border_digest(): a room whose inputs
     hash the same is read back, not computed (FEAT.517 B1)."""
@@ -473,11 +473,13 @@ def border_relief(C, h, cutbits, pairs, workers, say=log, pieces=None):
         code = codes[o]["nesw".index(opposite[letter])] if o in codes else "-"
         codes[i]["nesw".index(letter)] = code
         totals["shared"] += 1
-    h += delta
+    # the relief goes in through the one masked write (bake/land_mask.py): the sides' patches meet point by point (the stronger wins), and
+    # a patch's edge beside steep land left one point standing (FEAT.517 needles)
+    settled = land_mask.write(h, h + delta, delta != 0, keep=keep)
     moved = np.abs(delta) > 0.05
     report = {"codes": {i: "".join(v) for i, v in sorted(codes.items(), key=lambda kv: int(kv[0]))}, "sides": dict(totals),
               "edges": edge_records(C, rows),
-              "points": int(moved.sum()), "highest": round(float(delta.max()), 2), "deepest": round(float(delta.min()), 2), "seconds": round(time.time() - t, 1)}
+              "points": int(moved.sum()), "settled": settled, "highest": round(float(delta.max()), 2), "deepest": round(float(delta.min()), 2), "seconds": round(time.time() - t, 1)}
     C.cutbits = None
     say("  borders: %d sides by the land (%s), %d points moved, %.1fs%s" % (
         sum(totals[k] for k in ("ridge", "step", "bank", "gully", "bed")), ", ".join("%s %d" % kv for kv in sorted(totals.items())), report["points"], report["seconds"],

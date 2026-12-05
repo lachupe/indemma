@@ -717,7 +717,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     timing["solve"] = round(time.time() - t, 1)
     laps.lap("solve")
     trace(say, "solve", h)
-    borders = border_relief(C, h, cutbits, pairs, workers, say, pieces)
+    held = held_points(C, workers)          # (the plates and walks the masked writes keep: bake/land_mask.py)
+    borders = border_relief(C, h, cutbits, pairs, workers, say, pieces, keep=held > 0)
     trace(say, "borders", h)
     timing["borders"] = borders["seconds"]
     laps.lap("borders")
@@ -745,7 +746,6 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
         levels_arr = np.zeros(len(doc_w.get("reaches", [])) + 1, np.float32)
         for r_ in doc_w.get("reaches", []):
             levels_arr[r_["id"]] = r_["level"]
-    held = held_points(C, workers)
     crag_all(C, h, water.get("label"), cutbits, held, say, pieces)
     trace(say, "crags", h)
     unblade_all(C, h, water.get("label"), levels_arr, workers, say, keep=held, pieces=pieces)

@@ -8,7 +8,7 @@ import time
 
 import numpy as np
 
-from bake import ctx, native, surface_pieces
+from bake import ctx, land_mask, native, surface_pieces
 from bake.ctx import _pool
 from bake.grid import FINE
 from bake.mountain import value_noise
@@ -227,8 +227,10 @@ def _blade_band(h, surf, keep, wet, lev, drop, j0, j1, workers):
     out = unblade(surf[a:b], skirt | wet[a:b], drop, m, rounds=2, ways=BLADE_WAYS, least=least, threads=workers).astype(np.float32)
     lo, hi = j0 - a, j1 - a
     changed = out[lo:hi] < before[lo:hi] - 1e-6
-    h[j0:j1] = np.where(changed, out[lo:hi], h[j0:j1])
-    surf[j0:j1] = np.where(changed, out[lo:hi], surf[j0:j1])
+    old = h[j0:j1].copy()
+    land_mask.write(h, out[lo:hi], changed, win=(j0, j1, 0, columns), keep=(skirt | wet[a:b])[lo:hi])
+    moved = h[j0:j1] != old
+    surf[j0:j1] = np.where(moved, h[j0:j1], surf[j0:j1])
     return int(changed.sum()), _fins(h, keep, wet, lev, j0, j1)
 
 
@@ -321,11 +323,12 @@ def notch_ledges(C, h, ledges, held, label, say):
             inside = (into >= -NOTCH_OUT) & (into <= NOTCH_FLAT + NOTCH_BACK) & (side > 0.0)
             block = h[j0:j1, i0:i1]
             target = block + (want - block) * side
-            free = inside & (target < block - 1e-3) & (held[j0:j1, i0:i1] != 1)
+            fixed = held[j0:j1, i0:i1] == 1
             if label is not None:
-                free &= label[j0:j1, i0:i1] == 0
-            lowered += int(free.sum())
-            block[free] = target[free].astype(block.dtype)
+                fixed |= label[j0:j1, i0:i1] != 0
+            free = inside & (target < block - 1e-3) & ~fixed
+            # through the one masked write (bake/land_mask.py): the notch's edge left a point of the old land standing (FEAT.517 needles)
+            lowered += land_mask.write(h, np.minimum(target, block), free, win=(j0, j1, i0, i1), keep=fixed)["written"]
     say("  ledges: %d notched (%d points cut under their lanes) in %.1fs" % (len(ledges), lowered, time.time() - t))
     return lowered
 
@@ -435,7 +438,7 @@ def crag_all(C, h, label, cutbits, held, say, pieces=None):
         add = crag_relief(h[a:b].astype(np.float64), stony, high_band, fade, x, z)[j0 - a:j1 - a]
         live = np.abs(add) > 1e-3
         changed += int(live.sum())
-        h[j0:j1] = np.where(live, h[j0:j1] + add, h[j0:j1]).astype(h.dtype)
+        land_mask.write(h, h[j0:j1] + add, live, win=(j0, j1, 0, columns), keep=((held[j0:j1] > 0) | wet[j0:j1] | cut[j0:j1]))
         if kept is not None:
             made += 1
             pieces.put(surface_pieces.CRAG, key, surface_pieces.wrap(digest, np.array([int(live.sum())], "<i8").tobytes()

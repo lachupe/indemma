@@ -21,6 +21,7 @@ import math
 
 import numpy as np
 
+from bake import land_mask
 from bake.grid import FINE, UNIT, east_cells, north_cells
 
 ## The slope (rise over run) the land beside the water keeps at the most, how far out (units); the run (units) past it over which the slope
@@ -172,9 +173,8 @@ def cut(land, final, sheet, held, courses, boxes):
         new = gentle(h, w, d)
         take = ~wet & ~held[a0:a1, b0:b1] & np.isfinite(d) & (new < h - 1e-3)
         if take.any():
-            block = land[a0:a1, b0:b1]
-            block[take] = f16_down(new[take]).astype(land.dtype)
-            lowered += int(take.sum())
+            lowered += land_mask.write(land, f16_down(new).astype(land.dtype), take, win=(a0, a1, b0, b1),
+                                       keep=wet | held[a0:a1, b0:b1])["written"]
     return lowered
 
 
