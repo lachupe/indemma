@@ -64,12 +64,12 @@ class Hasher:
         return self.h.hexdigest()
 
 
-def objects_digest(C, idx):
+def objects_digest(C, idx, pieces):
     """One hash text of the plates and corridors `idx` names (objects_for_window()'s {"plates": [k], "corridors": [k]}): each by its index
-    and its value's hash, the values hashed once a run (C.plates / C.corridors' own lists: a new build is new lists)."""
-    cache = getattr(C, "object_digests", None)
+    and its value's hash, the values hashed once a run (kept on `pieces`, never on the context: a new build is new lists)."""
+    cache = pieces.object_digests
     if cache is None or cache["plates"] is not C.plates or cache["corridors"] is not C.corridors:
-        cache = C.object_digests = {"plates": C.plates, "corridors": C.corridors, "plate": {}, "corridor": {}}
+        cache = pieces.object_digests = {"plates": C.plates, "corridors": C.corridors, "plate": {}, "corridor": {}}
     out = []
     for kind, objects, seen in (("plates", C.plates, cache["plate"]), ("corridors", C.corridors, cache["corridor"])):
         for k in idx.get(kind, ()):
@@ -111,6 +111,7 @@ class Pieces:
         self.read = {}
         self.live = {}
         self.built = {}                 # {kind: objects built (not read back)} of the constraint pieces (surface_bake.by_piece())
+        self.object_digests = None          # objects_digest()'s cache for this run
 
     def kept(self, kind):
         """{key: bytes} of the kind's pieces; the kind's parts are those put or named live() this run (done() removes the others)."""

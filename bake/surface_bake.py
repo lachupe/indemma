@@ -481,7 +481,7 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     cut_fractions(C, cutbits)
     if C.kept_tiles is not None:
         say("  surface: %d of %d tiles solved, %d read back as pieces" % (solved, len(jobs), len(jobs) - solved))
-    C.kept_tiles = None                     # (the surface's resume state keeps no pieces)
+    vars(C).pop("kept_tiles", None)         # (the run's pieces stay off the context: its snapshot and the next build are the run's own)
     return out.astype(np.float32), cutbits, stats
 
 
@@ -883,5 +883,6 @@ def build_with_window(inputs, mode, workers, cache=None):
     wanted = set(tiles_in(cells, inputs))
     tiles = [t for t in C.active if t in wanted]
     h, cutbits, stats = solve_all(C, inputs, mode, workers, log, tiles)
+    vars(C).pop("tile_held", None)          # (no held_points() here)
     plates = {p["id"]: {"f": p["f"], "c": [p["cx"], p["cy"]], "class": p["cls"], "rim": rim_of(p), "kind": p["kind"]} for p in C.plates}
     return {"fine": h.astype(np.float16), "cuts": cutbits, "stats": stats, "document": {"plates": plates}, "timing": C.timing}

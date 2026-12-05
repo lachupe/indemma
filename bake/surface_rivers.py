@@ -51,7 +51,7 @@ def finish_rivers(C, h, pieces=None):
             if keep is None:
                 keep = valleys.near_rooms((C.rows, C.columns), C.box, valleys.room_cells_of(C))
             Y0, Y1, X0, X1 = win = _course_window(C, rv)
-            digest, key = _course_digest(C, h, rv, keep, win, code), str(rv["id"])
+            digest, key = _course_digest(C, h, rv, keep, win, code, pieces), str(rv["id"])
             got = surface_pieces.unwrap(kept.get(key), digest)
             if got is not None:
                 n = int(np.frombuffer(got, "<i8", 1, 0)[0])
@@ -77,7 +77,7 @@ def _course_window(C, rv):
             max(int(path[:, 0].min() - pad), 0), min(int(path[:, 0].max() + pad + 1), C.columns))
 
 
-def _course_digest(C, h, rv, keep, win, code):
+def _course_digest(C, h, rv, keep, win, code, pieces):
     """The hash of what _finish_course() reads for a course without a canyon: the course, the land and the rooms' keep over its window, and
     for the window the plates, corridors (their indexes and values), the land under them (window_B()) and the hand courses near it (the
     plates' river_distance())."""
@@ -86,7 +86,7 @@ def _course_digest(C, h, rv, keep, win, code):
     hx.value(rv)
     hx.array(h[Y0:Y1, X0:X1])
     hx.array(keep[Y0:Y1, X0:X1])
-    hx.text(surface_pieces.objects_digest(C, objects_for_window(C, win)))
+    hx.text(surface_pieces.objects_digest(C, objects_for_window(C, win), pieces))
     B, wet, _ = window_B(C, *win)
     hx.array(B)
     hx.array(wet)
@@ -255,7 +255,7 @@ def drain_flows(C, h, say=log, pieces=None):
     for net in networks:
         key = digest = None
         if kept is not None:
-            digest, key = _network_digest(C, h, net, cell_block, code), "%s>%s" % net[0]
+            digest, key = _network_digest(C, h, net, cell_block, code, pieces), "%s>%s" % net[0]
             got = surface_pieces.unwrap(kept.get(key), digest)
             if got is not None:
                 n = int(np.frombuffer(got, "<i8", 1, 0)[0])
@@ -319,7 +319,7 @@ def _networks(pairs, cell_block):
     return sorted(out.values(), key=lambda net: (int(net[0][0]), int(net[0][1])))
 
 
-def _network_digest(C, h, net, cell_block, code):
+def _network_digest(C, h, net, cell_block, code, pieces):
     """The hash of what a network's passes read: its exits, their rooms' cells and the downstream floors, the land of every cell it touches,
     and for each downstream cell what its held points are rastered from (_held_cell(): the plates and corridors of its window, the land
     under them)."""
@@ -335,7 +335,7 @@ def _network_digest(C, h, net, cell_block, code):
     for cx, cy in sorted({cell_block(d)[0] for _u, d in net}):
         j0, i0 = (C.box["north"] - cy) * FINE, (cx - C.box["west"]) * FINE
         win = (j0, j0 + FINE, i0, i0 + FINE)
-        hx.text(surface_pieces.objects_digest(C, objects_for_window(C, win)))
+        hx.text(surface_pieces.objects_digest(C, objects_for_window(C, win), pieces))
         B, wet, _ = window_B(C, *win)
         hx.array(B)
         hx.array(wet)
