@@ -4234,10 +4234,11 @@
       "tools/*.gd"
      ],
      "allow": [
-      "src/runtime/core/error_ring.gd"
+      "src/runtime/core/error_ring.gd",
+      "tools/lib/headless_world.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.505 slice 5b (one ring from the start)"
+     "removed_by": "FEAT.505 slice 5b (one ring from the start); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing"
     },
     {
      "pattern": "OS\\.add_logger",
@@ -4247,10 +4248,11 @@
      ],
      "allow": [
       "src/runtime/app/map_explorer.gd",
-      "src/runtime/core/error_ring.gd"
+      "src/runtime/core/error_ring.gd",
+      "tools/lib/headless_world.gd"
      ],
      "known": [],
-     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring)"
+     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring); tools/lib/headless_world.gd's ErrorFlood only counts script errors to stop a tool's run, keeps and reports nothing"
     }
    ],
    "guards": [
