@@ -513,6 +513,10 @@ func build_rings() -> void:
 	var vertices: int = 0
 	var mountain_maps: Dictionary[String, Texture] = mountain_surface_maps()
 	var ground_maps: Dictionary[String, Texture] = ground_surface_maps()
+	# Ring 0 cut as Graphics > Land mesh has it now (ring0_cut_frame() cuts it again only on a change): before, it was cut 4x4
+	# here and, the setting being "adaptive" by default (its one quad a cell, the tiles drawing over it), cut again at once in
+	# the first frame, the 4x4 cut's 76 ms thrown away in the view's frame (PERF.54).
+	_ring0_sub = ring0_sub_of(GraphicsSettings.live_land_mesh())
 	for index: int in range(LEVELS):
 		var spacing: float = ring_spacing(index)
 		var grid: int = ring_grid(index)
