@@ -245,3 +245,40 @@ Slice 5d (2026-12-05, same branch; the world-copy trial of 365e3167c stopped on 
   (a model's seat with no cut: FIX.934). Fits now: 117094, 1919, 15547, 13235, 11493, 14423, 18174, 3902, 794.
 - Seen, not changed: the stone ring gates' cuts (11493, 14423, 3902) are 3.12 x 6.0, the flank module's height: a leaf 6 tall (gate_cut(),
   slice 5's first commit); 18174's fence gap 5.9 wide.
+
+Slice 6 (2026-12-05, branch wide11/door-form; the user: "About doors - but the door form has to pass"):
+- Check (tools/door_fit.py): a misfit is also a FORM mismatch, both ways: a square leaf in an arch (a board, a pair, a slab, a field or
+  palisade gate, the timber gate, a kit's square model) and an arched leaf in a square or open opening (the plain leaf, the bars, the elven
+  or mannish arched model); and a model leaf drawn more than ASPECT_TOLERANCE (15%) off its own aspect, as WayLid.hang_own_leaf() pairs it.
+  A leaf with no outline (growth, rock, cloth, furniture, an inlay) has no form. The leaf models are measured on their meshes by
+  tools/doorway_openings.py into data/doorway_openings.json `leaves` (the plain leaf is the gate-door's node "door", 3.0 x 3.6). The measure
+  tells arch from square, not round from pointed.
+- Count on main's world (c04bc1109, before this fix): 555 (square-in-arch 431, arched-in-square/open 10, distorted 132, unowned 14);
+  examples by kind in the state note (<storage>/wide-1203/door-form-STATE.md).
+- Fix, the one chooser WayOpening.fitted_leaf() (fitted_kind() deleted; asked only by WaySides.fitted(); facts forbids on both): an arch
+  gets an arched leaf (the kit's own arched model where it keeps its shape on every face, else the plain arched leaf, `plain` on the leaf
+  so seat_details() writes no kit model); a square or open opening a square leaf in its shape, else a plank; the bars only in an arch; with
+  no piece (the side stage's cut, sized later) a model leaf is a plank. A cut is never an arch: way_records.set_walls() refuses one
+  (CUT_SHAPES). Seen: kind "pair" carried no model and was drawn as two blocks; in an arch it is now the kit's arched pair or the plain leaf.
+- Estimated on main's rows with the chooser applied (a Python mirror, not a bake): misfits 14 (the unowned only); 325 wait on a model,
+  shown by report() as "waits-model <request>" (door_fit.WAITS_MODEL): the plain arched leaf or the bars out of shape in the narrow arches
+  (dwarven, orcish, the rock's, the elven ruined gate; non-elven doors in the elven gate; the mannish ruin doorway; bars in the packs' arch).
+  Model requests: module:door-leaf-arched-narrow (P1), module:door-leaf-arched-ruin-mannish, module:iron-gate-leaf-arched-wide,
+  module:iron-gate-leaf-square (P2).
+  Waits on model: module:door-leaf-arched-narrow, module:iron-gate-leaf-arched-wide, module:door-leaf-arched-ruin-mannish, module:iron-gate-leaf-square
+- Look change: 28 secret slabs in pack arches become the plain arched leaf (stone); barred doors in square doorways become planks.
+- Ratchet: not raised (1904 here, 15 on main). The shipped rows read 555 until the next bake; after it, the estimate is 14.
+- Tests: Python test_door_fit (Form), test_way_sides_carried, test_side_kits, test_fact_owners, test_code_stages 135 passed; facts check
+  ok; doorway_openings.py --check ok. Godot, one at a time: scripts_compile, way_sides (door_form()), doors, doorway_openings,
+  door_leaf_kits, architecture smokes pass.
+
+Slice 6b (Cities, 2026-12-05, wide11/door-form; the Coordinator accepted WAITS_MODEL for the 325 under three conditions): WAITS_MODEL may only
+shrink (tests/test_door_fit.py WaitsOnlyShrink; an entry goes when its model is installed and fitted_leaf() takes it); each request row in
+docs/model-requests.md names its count and two example ways (narrow 300, of which the mannish ruin doorway 14; bars arched wide 25; bars
+square 9, a plank today). Follow-up line: leaf kind "pair" (DoorLook: a kit's own pair leaf) carries no model, so WayObject draws two
+square blocks; in an arch the form rule now gives the kit's arched pair or the plain leaf, in a square opening it is still two blocks:
+the pair must draw its kit's pair model (or a board pair) through the one chooser.
+
+Slice 6c (Cities, 2026-12-05): on the wide11bake world (dedc11603) door round 2 brought misfits 15 -> 6 (all unowned: FIX.933, FIX.934);
+the ratchet lowered to 6. With this branch's form rule the shipped rows read 468 until its bake (431 square-in-arch, 22 stretched models,
+9 arched-in-square, 6 unowned); the form chooser should take them back to 6 (the estimate), the 325 waiting on their models listed apart.

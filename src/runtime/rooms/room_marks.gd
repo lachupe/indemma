@@ -124,7 +124,7 @@ static func lay_mark(view: MapRoomView, side: int, plane: Vector3, kind: String,
 		batch.set_meta("steep_mark", kind)
 		# Low bedded pieces cast no shadow worth its draws: with the scrub's, the Ettenmoors' view drew 1.8 times the
 		# primitives it drew without the mark.
-		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(batch)
 		BatchPoses.keep(batch, placements)
 		holder.add_child(batch)
 

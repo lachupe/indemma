@@ -1,5 +1,61 @@
 {
- "by": "tools/doorway_openings.py: measured on each doorway piece's model (FIX.922)",
+ "by": "tools/doorway_openings.py: measured on each doorway piece's model and each leaf model (FIX.922)",
+ "leaves": {
+  "dungeonkit/gate-door": {
+   "depth": 0.8,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 3.0
+  },
+  "wallkits/dwarven/door-leaf": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
+  },
+  "wallkits/dwarven/door-leaf-iron": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
+  },
+  "wallkits/elven/door-leaf": {
+   "depth": 0.12,
+   "height": 3.6,
+   "shape": "arch",
+   "width": 0.82
+  },
+  "wallkits/mannish/door-leaf": {
+   "depth": 0.25,
+   "height": 3.36,
+   "shape": "arch",
+   "width": 2.62
+  },
+  "wallkits/mannish/gate-leaf-iron": {
+   "depth": 0.12,
+   "height": 2.8,
+   "shape": "arch",
+   "width": 1.32
+  },
+  "wallkits/numenorean/door-leaf": {
+   "depth": 0.31,
+   "height": 2.2,
+   "shape": "square",
+   "width": 1.1
+  },
+  "wallkits/orcish/door-leaf": {
+   "depth": 0.25,
+   "height": 2.69,
+   "shape": "square",
+   "width": 1.38
+  },
+  "wallkits/timber/gate-leaf": {
+   "depth": 0.2,
+   "height": 3.46,
+   "shape": "square",
+   "width": 1.43
+  }
+ },
  "openings": {
   "cavekit/gate": {
    "depth": 1.4,

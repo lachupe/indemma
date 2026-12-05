@@ -5,11 +5,109 @@ side_pieces.cut_of()), within TOLERANCE, and an arched leaf (WayOpening.ARCHED_L
 kit) hangs only in an arched opening. A leaf in a way whose record names no opening (no piece and no cut the side stage made: the folk's door) is counted as
 "unowned". tests/door_fit_ratchet.json holds the count; it
 only falls.
+
+The leaf's FORM fits too (the user, 2026-12-05: "About doors - but the door form has to pass"), both ways: an arched leaf hangs only in an
+arched opening, a square leaf never in an arch (form()); and a leaf drawn from a model is not stretched past ASPECT_TOLERANCE of the model's
+own aspect (distortion()), the model's bounds and outline as tools/doorway_openings.py measures them (the table's `leaves`). A board built to
+any size (a plank, a pair of boards, a slab, a field gate) has no aspect of its own. The opening's shape is the table's: "arch" | "square" |
+"open"; the measure cannot tell a round arch from a pointed one (both are "arch"), so neither can this check.
 """
+import json
+import os
 
 TOLERANCE = 0.02        # units: the leaf's size against the opening's, both rounded to the centimetre by their writers
 ARCHED_LEAF = "kit"     # WayOpening.ARCHED_LEAF: the dungeon kit's plain leaf, arched
 ARCH = "arch"
+SQUARE = "square"
+ASPECT_TOLERANCE = 0.15  # a model leaf drawn more than 15% wider or narrower for its height than it was modelled is distorted
+TABLE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "doorway_openings.json")
+# What WayLooks / WayObject draw for a leaf kind (the checker's own reading of the drawer, not the decider's): a model (file under assets/,
+# one leaf of a pair where `pair`), a board built to the opening (square, any size), or a leaf with no outline to fit (growth, rock, cloth,
+# furniture, an inlay: they stand in or before the opening whatever its shape: no form). "kit" draws its seat's model where the row names one.
+PLAIN_LEAF = "dungeonkit/gate-door"          # CaveKit.door_leaf(), drawn single (WayLid.hang_kit_leaf())
+KIND_MODELS = {"kit": (PLAIN_LEAF, False), "timber_gate": ("wallkits/timber/gate-leaf", True),
+               "iron_gate": ("wallkits/mannish/gate-leaf-iron", True), "portcullis": ("wallkits/mannish/gate-leaf-iron", True)}
+BOARDS = ("plank", "pair", "slab", "field_gate", "palisade_gate")
+_leaves = {}
+
+
+def leaf_models():
+    """The measured leaf models (data/doorway_openings.json `leaves`): file -> {width, height, depth, shape}."""
+    if not _leaves:
+        with open(TABLE) as handle:
+            _leaves.update(json.load(handle).get("leaves", {}))
+    return _leaves
+
+
+def drawn(row):
+    """What the leaf of side row `row` is drawn as: (form, model file, pair) -- form "arch" | "square" | "" (no outline), model "" for a
+    board. A kit leaf's seat model (leaf.per_face[hinge].model) where the row names one, else its kind's."""
+    leaf = row.get("leaf") or {}
+    kind = leaf.get("kind", "none")
+    seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
+    model = seat.get("model") if kind == "kit" else None
+    if model and model.get("file"):
+        name = str(model["file"]).replace("res://assets/", "")
+        name = name[:-4] if name.endswith(".glb") else name
+        pair = bool(model.get("pair"))
+    elif kind in KIND_MODELS:
+        name, pair = KIND_MODELS[kind]
+    elif kind in BOARDS:
+        return SQUARE, "", False
+    else:
+        return "", "", False
+    got = leaf_models().get(name)
+    return (got["shape"] if got else ""), name, pair
+
+
+def form(row, opening):
+    """Why the leaf's outline does not fit the opening's: "" where it does."""
+    shape, _, _ = drawn(row)
+    if shape == ARCH and opening.get("shape", ARCH) != ARCH:
+        return "arched leaf in a %s opening" % opening.get("shape")
+    if shape == SQUARE and opening.get("shape", ARCH) == ARCH:
+        return "square leaf in an arch"
+    return ""
+
+
+def aspect(model, width, height, pair, may_pair=True):
+    """How much wider for its height than modelled a model leaf `model` ({width, height}) is drawn filling `width` x `height`, as
+    WayLid.hang_own_leaf() hangs it (one leaf, or a pair where `pair` or, `may_pair`, where two halves are nearer the model's shape; the
+    plain leaf, WayLid.hang_kit_leaf(), always one), as a ratio."""
+    import math
+    tall = height / model["height"]
+    single = width / model["width"] / tall
+    leaves = 2 if pair or (may_pair and abs(math.log(single / 2.0)) < abs(math.log(single))) else 1
+    return single / leaves
+
+
+# An arched model leaf stretched out of its shape in an arch, where no arched leaf model of that shape exists yet: the form is right (an arch
+# gets an arched leaf, never a board) and the shape waits on the model request named here (a row of docs/model-requests.md; FIX.922 waits on it).
+# report() shows them as WAITS_MODEL, never silently; misfits() does not count them. An entry goes when its model lands and the chooser
+# (WayOpening.fitted_leaf()) takes it.
+WAITS_MODEL = {PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+WAITS = "waits-model"
+
+
+def waits_model(row, opening):
+    """The model request the leaf of `row` waits on (an arched leaf in an arch, out of its shape, WAITS_MODEL), else ""."""
+    shape, name, _ = drawn(row)
+    if shape != ARCH or opening.get("shape", ARCH) != ARCH or name not in WAITS_MODEL or not distortion(row):
+        return ""
+    return WAITS_MODEL[name]
+
+
+def distortion(row):
+    """Why the model leaf of `row` is stretched out of its own shape: "" where it is within ASPECT_TOLERANCE (or no model)."""
+    _, name, pair = drawn(row)
+    size = (row.get("leaf") or {}).get("size") or []
+    got = leaf_models().get(name)
+    if not name or not got or len(size) != 2:
+        return ""
+    ratio = aspect(got, float(size[0]), float(size[1]), pair, name != PLAIN_LEAF)
+    if abs(ratio - 1.0) > ASPECT_TOLERANCE:
+        return "model %s drawn %.2f of its aspect" % (name, ratio)
+    return ""
 
 
 def leaf_row(row):
@@ -20,7 +118,7 @@ def leaf_row(row):
 def misfit(row, edge):
     """Why the leaf of side row `row` does not fit the opening of its edge record `edge`: "" where it fits, "unowned" where no opening is on
     the record, else the words ("width 1.3 in 2.7", "height ...", "arched leaf in a square opening")."""
-    opening = row.get("opening") or (edge.get("doorway") or {}).get("opening") or {}      # the row's (either owner's), else the edge's
+    opening = opening_of(row, edge)
     if not opening.get("width") or not opening.get("height"):
         return "unowned"
     leaf = row.get("leaf") or {}
@@ -32,10 +130,13 @@ def misfit(row, edge):
         why.append("width %s in %s" % (size[0], opening["width"]))
     if abs(float(size[1]) - float(opening["height"])) > TOLERANCE:
         why.append("height %s in %s" % (size[1], opening["height"]))
-    seat = (leaf.get("per_face") or {}).get(leaf.get("hinge", "a")) or {}
-    if leaf.get("kind") == ARCHED_LEAF and not seat.get("model") and opening.get("shape", ARCH) != ARCH:
-        why.append("arched leaf in a %s opening" % opening.get("shape"))
+    why.extend(w for w in (form(row, opening), "" if waits_model(row, opening) else distortion(row)) if w)
     return ", ".join(why)
+
+
+def opening_of(row, edge):
+    """The opening the leaf of `row` hangs in: the row's (either owner's), else its edge's doorway's; {} for none."""
+    return row.get("opening") or (edge.get("doorway") or {}).get("opening") or {}
 
 
 MODEL_DRAWN = "model-drawn"
@@ -48,9 +149,15 @@ def model_drawn(row):
 
 
 def report(rows, edges):
-    """misfits() and, beside them, every leaf way a model draws as MODEL_DRAWN: they stay in view, never silently dropped."""
+    """misfits() and, beside them, every leaf way a model draws as MODEL_DRAWN and every leaf waiting on a model as "waits-model <request>"
+    (WAITS_MODEL): they stay in view, never silently dropped."""
     out = misfits(rows, edges)
     out.update({key: MODEL_DRAWN for key, row in rows.items() if model_drawn(row)})
+    for key, row in rows.items():
+        if key not in out and leaf_row(row):
+            wait = waits_model(row, opening_of(row, edges.get(key) or {}))
+            if wait:
+                out[key] = "%s %s" % (WAITS, wait)
     return out
 
 

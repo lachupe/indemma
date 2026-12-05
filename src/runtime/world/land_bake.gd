@@ -301,7 +301,7 @@ func warm_step() -> void:
 			piece.mesh = pair[0]
 			piece.material_override = material
 			piece.visible = false
-			piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(piece)
 			add_child(piece)
 			_warm_pieces.append(piece)
 		warm_stage = 1

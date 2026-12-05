@@ -79,7 +79,7 @@ func _init() -> void:
 	material.set_shader_parameter("base", BASE)
 	relief.name = "Relief"
 	relief.material_override = material
-	relief.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(relief)
 	relief.visible = false
 	add_child(relief)
 	visible = false
@@ -193,7 +193,7 @@ func apply(result: Dictionary) -> void:
 		node.name = key.replace("/", "_")
 		node.mesh = mesh_of(parts[key])
 		node.material_override = material
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.visible = false
 		add_child(node)
 		pieces[key] = node

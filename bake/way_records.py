@@ -211,7 +211,9 @@ def ring_gates(doc, sockets):
 WALLS = ("kit", "land", "none")       # face.wall's plain answers; with "course:<kind>" and "model:<space>" (wall_ok())
 DEPTHS = {"worked": 0.6, "natural": 1.2}        # a window's depth by the family of the wall it stands in (was WaySides.DEPTHS, the edge step's guess)
 HINGES = ("a", "b")
-OPENING_SHAPES = ("arch", "square", "open")     # WayOpening.ARCH, SQUARE, OPEN
+# A cut the side stage makes is never an arch: the edge step chose the leaf's form for a square cut before the cut was made
+# (WayOpening.fitted_leaf(), FIX.922 form: "the door form has to pass"); an arched cut would leave a square leaf in an arch.
+CUT_SHAPES = ("square", "open")
 WALLS_BY = "bake/side_pieces.py:face_walls"     # the "sides" section's mark that set_walls() stamped its rows (stamp_walls())
 
 
@@ -260,7 +262,7 @@ def set_walls(doc, answers):
         if cut:
             # FIX.922 slice 2: a way with no doorway piece: its opening is the cut the side stage made (side_pieces.cut_of()), written here once;
             # the window and the leaf follow it (a way with a piece has the edge's, WaySides.row(), and no answer here)
-            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in OPENING_SHAPES):
+            if not (float(cut["width"]) > 0.0 and float(cut["height"]) > 0.0 and cut.get("shape") in CUT_SHAPES):
                 raise ValueError("%s: opening %r is not way.side_opening's shape" % (key, cut))
             row["opening"] = dict(cut)
             for face in faces.values():

@@ -228,7 +228,7 @@ func _init() -> void:
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = TETHER_COLOUR
 	_tether.material_override = material
-	_tether.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(_tether)
 	_tether.visible = false
 	add_child(_tether)
 	_pair_strip.size = Vector3(1.0, 0.012, 1.0)

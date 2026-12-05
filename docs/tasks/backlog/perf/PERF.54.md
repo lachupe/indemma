@@ -1,0 +1,49 @@
+---
+id: "PERF.54"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: []
+owner: "m821"
+---
+
+# PERF.54 — The first room build at start freezes 5-7 s: the bake's edge table is read on the main thread
+## Goal and scope
+
+The user's start on Windows (v0.0.1, 2026-12-05): one frame of 7.5 s, "room.build 5.0 s", the screen standing still.
+Reproduced on the test machine (long_frames_probe, every start, any place): the first room the window builds, the
+character's own, takes 3.9-4.7 s, and every room after it under 0.4 s. Timed inside it: EdgeWays.of() 4973 ms (the
+bake's edge table, edges.json.gz, gunzipped and parsed whole on the main thread, +1.1 GB), SidePieces.of() 656 ms.
+Owned paths: src/shared/map/layout_pipeline.gd (the load's stages), src/shared/core/startup_monitor.gd (the step),
+src/runtime/app/startup_watch.gd (the game's load options).
+
+Fact and owner: none new (when the edge table is read, not what it says: EdgeWays stays its one reader).
+
+## Acceptance
+
+- The edge table is read on the loader's thread, as a start-up step ("edges"), and the first room built finds it held.
+- The start's worst frame falls by the table's time (same probe, same machine).
+
+## Validation
+
+long_frames_probe at the Dwarven Halls before/after (start frames); layout_pipeline, startup_monitor, edge_ways and
+scripts_compile smokes; quick gate.
+
+## Decisions and evidence
+
+- Measured 2026-12-05 on the test machine, main c04bc1109, headless probe (<storage>/fix821/NOTES.md):
+  start's worst frame 7372 / 5167 / 4942 ms before (room.build 4419 / 3335 / 3205 ms, memory +1126 MB in the frame);
+  after 2313 ms (room.build 699 ms, memory +400 MB).
+- SidePieces.of() (side_pieces.bin, 656 ms in the first build) read in the same stage: it now takes the layout its EdgeWays
+  is laid on (EdgeWays.layout_of(); place_of/off_land/framed_here take a layout). Start's worst frame 2270 ms, room.build 476 ms.
+- Left in the start frame: body_room ~370 ms, ~900 ms unnamed ("other").
+- Discovery mode reads the table early too: the baked table does not depend on it (EdgeWays keeps it across a stamp
+  change; only the records worked out from it are cleared).
+
+## Handoff / resume
+
+Updated: 2026-12-05
+Commit: perf/freeze-edges
+Implemented: LayoutPipeline.Options.edges_read and the "edges" stage; StartupWatch gives EdgeWays.of().
+Validation: probe before/after above; smokes and gate below.

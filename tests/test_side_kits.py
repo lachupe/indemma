@@ -847,3 +847,16 @@ class WayIn(unittest.TestCase):
         self.assertEqual(sk.decide(world, way_in_map(look="model")[1][0]), "field")
         self.assertEqual(sk.decide(world, way_in_map(secret=True)[1][0]), "field")
         self.assertEqual(sk.decide(world, dict(way_in_map()[1][0], kit_across=stone())), "field")       # an open space across: the field's gap
+
+
+class DrawnLookGate(unittest.TestCase):
+    """FIX.922 (the wide12bake side_draw_smoke red, 2026-12-05): a look whose gate is a model (KitFace.doorway()'s `drawn`, WayOpening.LOOK_MODELS)
+    names its piece by that model, so the header's kits table measures what SideKitDraw draws; a built look's gate keeps the look's name."""
+
+    def test_a_modelled_look_gate_is_its_model(self):
+        rec = {"doorway": {"file": "look/timber/gate", "drawn": "wallkits/timber/gate", "piece": "gate"}}
+        self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:wallkits/timber/gate")
+
+    def test_a_built_look_gate_keeps_its_name(self):
+        rec = {"doorway": {"file": "look/earth/gate", "drawn": "", "piece": "gate"}}
+        self.assertEqual(sk.door_mesh(rec, "1:north|2:south"), "kit:look/earth/gate")

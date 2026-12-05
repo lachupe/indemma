@@ -71,6 +71,9 @@ func run() -> void:
 	quit(0)
 
 ## Writes the preset into the tour's own user:// (never the user's) and sets what the start already read (the scale).
+## The sun's shadow cascades every tour runs with (GraphicsSettings.CASCADES_KEY), whatever the preset says.
+const TOUR_CASCADES: int = 2
+
 func apply_preset(name: String) -> bool:
 	if name.is_empty():
 		return true
@@ -81,8 +84,12 @@ func apply_preset(name: String) -> bool:
 	if not GraphicsSettings.store_preset(name):
 		push_error("perf_tour: no preset " + name)
 		return false
+	# Every tour runs the sun's shadow in TOUR_CASCADES, whatever the preset (PERF.40; the user, 2026-12-05, "For tests - sure").
+	if not GraphicsSettings.write_cascades(TOUR_CASCADES):
+		push_error("perf_tour: shadow cascades not written")
+		return false
 	get_root().scaling_3d_scale = float(GraphicsSettings.PRESETS[name]["scale"])
-	print("PRESET %s %s" % [name, JSON.stringify(GraphicsSettings.PRESETS[name])])
+	print("PRESET %s %s cascades=%d" % [name, JSON.stringify(GraphicsSettings.PRESETS[name]), GraphicsSettings.live_cascades()])
 	return true
 
 func new_stats() -> Dictionary:
