@@ -9,6 +9,8 @@ extends RefCounted
 # closes only the top-most; the one below is then the top, and Escape is its.
 
 const GROUP: StringName = &"input_dialogs"
+## The group of the layer the windows stand on (Hud.ensure_popup_layer()): raise() draws a window last on it.
+const WINDOW_LAYER: StringName = &"window_layer"
 const CLOSE: StringName = &"dialog_close"
 const OPENED: StringName = &"dialog_opened"
 const IS_OPEN: StringName = &"dialog_is_open"
@@ -35,18 +37,36 @@ static func join(node: Control, close: Callable, is_open: Callable = Callable())
 	node.set_meta(OPENED, next() if open_now(node) else 0)
 	node.visibility_changed.connect(func() -> void:
 		if node.visible:
-			node.set_meta(OPENED, next()))
+			raise(node))
 
 ## Whether `key` is a bare letter (A-Z, no Ctrl or Meta): an open window that takes the keyboard (the inventory, the sheet, the
 ## trade windows) swallows these so the play keys on the letters do not also run under it. The one guard they share.
 static func swallows_letters(key: InputEventKey) -> bool:
 	return key != null and key.keycode >= KEY_A and key.keycode <= KEY_Z and not key.ctrl_pressed and not key.meta_pressed
 
-## Puts `node` on top, as if just opened: for a dialog shown again while it was already up (a new examine in the
-## examine card, the thing card moved to another subject, a trade window brought forward).
+## Puts `node` on top, as if just opened: the newest for Close dialog, and drawn over every other window (FIX.920; the
+## user, 2026-12-03: "bug report is hidden behind other dialogs, same will happen with tell and others"). The one owner
+## of which window is in front: a dialog that opens (join()'s visibility_changed), every window Hud.add_popup() took in
+## as it shows (WindowPlace.take()), the prompt field (a tell, the bug report's question: PromptField.come_forward())
+## and a window shown again while already up (a new examine in the examine card, a trade window brought forward) all
+## come here; nothing else reorders the window layer. tests/window_front_smoke.gd holds the rule for every window kind.
 static func raise(node: Control) -> void:
-	if node != null:
-		node.set_meta(OPENED, next())
+	if node == null:
+		return
+	node.set_meta(OPENED, next())
+	var on_layer: Node = layer_child(node)
+	if on_layer != null:
+		on_layer.get_parent().move_child(on_layer, -1)
+
+## The node of `node`'s line that stands directly on a window layer (WINDOW_LAYER: the HUD's popup layer): the window
+## itself or its host. Null for a node on no window layer (a part of the HUD's bars), which raise() leaves where it is.
+static func layer_child(node: Node) -> Node:
+	var up: Node = node
+	while up != null and up.get_parent() != null:
+		if up.get_parent().is_in_group(WINDOW_LAYER):
+			return up
+		up = up.get_parent()
+	return null
 
 ## When `node` last opened, on the opening count (0 for never seen open).
 static func opened_at(node: Control) -> int:

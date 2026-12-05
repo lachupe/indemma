@@ -19,6 +19,8 @@ func run() -> void:
 	var share := FindsShare.new()
 	share.root = root
 	share.load_config()
+	# The picture with a request (FEAT.363, FIX.919) is request_picture_smoke's: here requests go without one, at once.
+	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var first: String = "1".repeat(32)
 	var second: String = "2".repeat(32)
 	check(share.should_offer() and not share.offer_on_start and FindsShare.scripted(), "a fresh install is offered the program, never in a headless run or under a --script main loop")
@@ -49,8 +51,6 @@ func run() -> void:
 	check(not share.enabled, "Leave turns sharing off")
 	share.set_joined(true)
 	DirAccess.remove_absolute(share.outbox()[0])
-	# The picture with a request (FEAT.363) is request_picture_smoke's: here requests go without one, at once.
-	share.set_picture_mode(FindsShare.PICTURE_NEVER)
 	var queued: Dictionary = share.queue_request(request(first))
 	share.queue_request(request(second))
 	check(bool(queued["ok"]) and str(queued["message"]).contains("queued"), "in the program a request is queued, and said so")

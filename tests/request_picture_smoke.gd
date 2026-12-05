@@ -137,6 +137,8 @@ func check_flow() -> void:
 	check_eq(later.picture_mode, FindsShare.PICTURE_ALWAYS, "the picture choice is kept over a restart (Settings › Data and logs)")
 	later.free()
 
+	check_held(folder)
+
 	share.batch = share.outbox()
 	share.took_records(200, {"accepted": [first, second, third, fourth], "duplicate": [],
 		"rejected": [{"id": fifth, "reason": "too many links"}]})
@@ -153,6 +155,43 @@ func check_flow() -> void:
 	check(share.pictures().is_empty() and not FileAccess.file_exists(outbox.path_join(first + FindsShare.PICTURE_SUFFIX)), "uploaded: the picture leaves the outbox")
 	share.free()
 
+	for sub: String in ["outbox", "rejected", ""]:
+		var path: String = folder.path_join(sub)
+		for name: String in DirAccess.get_files_at(path):
+			DirAccess.remove_absolute(path.path_join(name))
+		DirAccess.remove_absolute(path)
+
+## FIX.919: a request typed out of the program takes the view at once; on Join it goes the picture path every request
+## goes (ask: the question comes, Attach sends the view as it was when typed); in "never" no grab and no question.
+func check_held(base: String) -> void:
+	var folder: String = base + "-held"
+	var share := FindsShare.new()
+	share.root = folder
+	share.load_config()
+	var grabs: Array[int] = [0]
+	share.grab = func() -> Image:
+		grabs[0] += 1
+		return gradient(320, 180)
+	var id: String = "6".repeat(32)
+	var waiting: Dictionary = share.queue_request(request(id))
+	check(str(waiting["message"]).contains("join") and share.held.size() == 1 and grabs[0] == 1 and share.asking.is_empty(),
+		"held for the program: the view is taken when the request is typed, no picture question yet")
+	share.dialog.confirmed.emit()
+	check(share.enabled and share.held.is_empty() and share.asking.size() == 1 and share.outbox().is_empty() and grabs[0] == 1,
+		"Join: the held request asks the picture question, with the view already taken")
+	share.picture_dialog.confirmed.emit()
+	var outbox: String = folder.path_join("outbox")
+	check(share.outbox().size() == 1 and FileAccess.file_exists(outbox.path_join(id + FindsShare.PICTURE_SUFFIX)),
+		"Attach: the held request goes with the picture of the view as it was when typed")
+	share.set_joined(false)
+	share.set_picture_mode(FindsShare.PICTURE_NEVER)
+	var never: String = "7".repeat(32)
+	share.queue_request(request(never))
+	share.set_joined(true)
+	check(grabs[0] == 1 and share.asking.is_empty() and share.outbox().size() == 2
+		and not FileAccess.file_exists(outbox.path_join(never + FindsShare.PICTURE_SUFFIX)),
+		"never: a held request goes on Join with no grab and no question")
+	share.free()
 	for sub: String in ["outbox", "rejected", ""]:
 		var path: String = folder.path_join(sub)
 		for name: String in DirAccess.get_files_at(path):

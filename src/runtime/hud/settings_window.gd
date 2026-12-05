@@ -17,7 +17,8 @@ extends PanelContainer
 # UX review of 2026-12-03, ST2): its words left (SMALL), its control right-aligned in one column (a tick, a drop-down
 # for a submenu of choices with its other entries as buttons under it, a button for an item), its key at the far right
 # (TINY dim), its note under its words (TINY dim). A labelled separator starts a group: its heading in small capitals
-# with a rule under it (HudStyle.group_heading()). One column of groups, ROW_MOST wide at most. The Graphics and Log
+# with a rule under it (HudStyle.group_heading()). Columns of groups (WindowColumns), each ROW_MOST wide at most,
+# side by side where the page would scroll and the region has the width (FIX.918). The Graphics and Log
 # and Transcript pages draw their rows with the same row() and group_heading(), so a setting looks one way in every
 # tab. Every change applies at once unless its note says when it does.
 #
@@ -46,6 +47,8 @@ const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
 const ROW_MOST: float = 560.0
+## The least width of a column of groups where a page stands in more than one (FIX.918).
+const COLUMN_LEAST: float = 360.0
 const CONTROL_WIDTH: float = 240.0
 const KEY_WIDTH: float = 64.0
 ## The category rail's reserved width, and the least region width it stands in (else the selector) (FEAT.432): at
@@ -162,9 +165,10 @@ func _init() -> void:
 		scroll.name = tab
 		# One column; it never scrolls sideways (FEAT.367: the Interface tab scrolled sideways at 1280 x 800).
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		var box := VBoxContainer.new()
+		# Its groups in columns where the window is wide and short (FIX.918: WindowColumns, spread in place()).
+		var box := WindowColumns.new()
 		box.name = "Groups"
-		box.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+		box.gap_rows = float(HudStyle.GAP_COLUMN)
 		scroll.add_child(box)
 		tabs.add_child(scroll)
 		_boxes[tab] = box
@@ -348,6 +352,20 @@ func place() -> void:
 	var width: float = minf(WindowPlace.class_width(SIZE_CLASS, area.size), area.size.x)
 	fit_rows(width)
 	var most: float = area.size.y * float(WindowPlace.CLASSES[SIZE_CLASS]["tall"])
+	# Every page's groups in as many columns as keep the tallest page within the room, the region's width allowing
+	# (FIX.918, the one rule: WindowColumns.spread()); one count for all, so the window keeps one size (ST1).
+	var pages_now: Array[WindowColumns] = []
+	for tab: String in TABS:
+		if _boxes.get(tab) is WindowColumns:
+			pages_now.append(_boxes[tab] as WindowColumns)
+	var around: float = width - (_boxes[current()].get_combined_minimum_size().x if _boxes.has(current()) else 0.0)
+	WindowColumns.spread(pages_now, Vector2(area.size.x, most), func() -> Vector2:
+		var widest: float = 0.0
+		for page: WindowColumns in pages_now:
+			widest = maxf(widest, page.get_combined_minimum_size().x)
+		return Vector2(maxf(width, around + widest), wanted_height()))
+	for page: WindowColumns in pages_now:
+		width = maxf(width, minf(around + page.get_combined_minimum_size().x, area.size.x))
 	position = area.position.round()
 	var was: Vector2 = size
 	size = Vector2(width, minf(wanted_height(), most)).round()
@@ -366,8 +384,8 @@ func fit_rows(width: float) -> void:
 		if pages.has(tab) and pages[tab].is_in_group(ROWS_PAGE):
 			pages[tab].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			pages[tab].custom_minimum_size.x = column
-		elif not pages.has(tab) and _boxes.has(tab):
-			_boxes[tab].custom_minimum_size.x = column
+		elif _boxes.get(tab) is WindowColumns:
+			(_boxes[tab] as WindowColumns).column_least = minf(column, COLUMN_LEAST)
 
 ## The height the window wants: its head and navigation, and its tallest page.
 func wanted_height() -> float:

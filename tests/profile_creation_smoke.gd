@@ -92,25 +92,7 @@ func run() -> void:
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
-	# -- Drawn: the whole creation form stands at 1280x1040 without a scroll (the user, 2026-12-04, FIX.857 point 4:
-	# Discovery beside the stage, under Body) --
-	root.size = Vector2i(1280, 1040)
-	await process_frame
-	await process_frame
-	var fitted: FittedScroll = null
-	for found: Node in screen.find_children("*", "ScrollContainer", true, false):
-		if found is FittedScroll and (found as FittedScroll).is_visible_in_tree():
-			fitted = found as FittedScroll
-	check(fitted != null, "the creation view scrolls in a FittedScroll")
-	if fitted != null:
-		fitted.fit()
-		await process_frame
-		var wanted: float = fitted.body.get_combined_minimum_size().y
-		check(wanted <= fitted.custom_minimum_size.y + 0.5 and not fitted.get_v_scroll_bar().visible,
-			"the creation form needs no scroll at 1280x1040: %s tall, %s of room" % [wanted, fitted.custom_minimum_size.y])
-		check(section.get_global_rect().position.x > screen.preview.get_global_rect().end.x
-			and section.get_global_rect().position.y < screen.preview.get_global_rect().end.y,
-			"the Discovery section stands beside the stage")
+	# -- Drawn: the form's fit at every window size is tests/window_room_smoke.gd's (FIX.918: WindowColumns, WindowPlace) --
 
 	# -- Body and portrait, one choice (FEAT.110 review, 2026-10-25): choosing either one sets the other --
 	var linked_bodies: Array[int] = []

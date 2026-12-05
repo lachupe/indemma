@@ -71,6 +71,8 @@ func take(panel: Control, blocking: bool) -> void:
 	panel.visibility_changed.connect(func() -> void:
 		host.visible = panel.visible
 		if panel.visible:
+			# In front of every window up now (FIX.920; DialogStack.raise() is the one owner of the order).
+			DialogStack.raise(panel)
 			place(panel))
 	# Once per frame however often its minimum moves, with a lap cap (LayoutOnce, FIX.818).
 	var placing := LayoutOnce.new(func() -> void:
@@ -254,6 +256,7 @@ func fill(panel: Control) -> void:
 	# The whole window area, over the minimap (the user, 2026-12-03: "I think the inventory may take more horizontal
 	# space, much more really", "Dialogs may cover minimap").
 	var area: Rect2 = hud.window_area()
+	spread(panel, area.size)
 	fit_bodies(panel, area.size.y)
 	var wanted: Vector2 = panel.get_combined_minimum_size()
 	if not fits(wanted, area) and hud.roster_across():
@@ -281,24 +284,27 @@ static func low_in(area: Rect2, wanted: Vector2) -> Rect2:
 
 ## Gives `panel`'s scrolling bodies (HudStyle.scroll_body(), HudStyle.shrinkable()) their content's (or full) height,
 ## then shortens them, alike, by what the window is taller than `tall` (FEAT.431), never below SHORTEST_BODY.
-func fit_bodies(panel: Control, tall: float) -> void:
-	var bodies: Array[Control] = []
-	for found: Node in panel.find_children("*", "Control", true, false):
-		if not found.is_in_group(HudStyle.SCROLL_BODY_GROUP) or not shown_within(found as Control, panel):
-			continue
-		if found.has_meta(HudStyle.BODY_FULL) or (found is ScrollContainer and found.get_child_count() > 0):
-			bodies.append(found as Control)
+static func fit_bodies(panel: Control, tall: float) -> void:
+	var bodies: Array[Control] = bodies_of(panel)
 	if bodies.is_empty():
 		return
-	for body: Control in bodies:
-		body.custom_minimum_size.y = float(body.get_meta(HudStyle.BODY_FULL)) if body.has_meta(HudStyle.BODY_FULL) \
-			else (body.get_child(0) as Control).get_combined_minimum_size().y
+	full_bodies(panel)
 	var over: float = panel.get_combined_minimum_size().y - tall
 	if over <= 0.0:
 		return
 	var each: float = ceilf(over / float(bodies.size()))
 	for body: Control in bodies:
 		body.custom_minimum_size.y = maxf(body.custom_minimum_size.y - each, SHORTEST_BODY)
+
+## `panel`'s scrolling bodies shown now (HudStyle.scroll_body(), HudStyle.shrinkable()).
+static func bodies_of(panel: Control) -> Array[Control]:
+	var bodies: Array[Control] = []
+	for found: Node in panel.find_children("*", "Control", true, false):
+		if not found.is_in_group(HudStyle.SCROLL_BODY_GROUP) or not shown_within(found as Control, panel):
+			continue
+		if found.has_meta(HudStyle.BODY_FULL) or (found is ScrollContainer and found.get_child_count() > 0):
+			bodies.append(found as Control)
+	return bodies
 
 ## Whether `node` shows within `panel` (it and every parent up to the panel visible): a hidden page's body (a sheet's
 ## other page) takes no share of what fit_bodies() shortens.
@@ -315,7 +321,8 @@ static func shown_within(node: Control, panel: Control) -> bool:
 func room(over_roster: bool = false) -> Vector2:
 	return region(hud.screen, over_roster).size
 
-## Fits `panel` to `room_now` (its fit_room(), its class's width, its bodies' height) and gives the size it wants.
+## Fits `panel` to `room_now` (its fit_room(), its class's width, its sections' columns, its bodies' height) and gives
+## the size it wants.
 func fit_to(panel: Control, room_now: Vector2) -> Vector2:
 	if panel.has_method(&"fit_room"):
 		panel.call(&"fit_room", room_now)
@@ -323,8 +330,31 @@ func fit_to(panel: Control, room_now: Vector2) -> Vector2:
 	var tall: float = room_now.y
 	if panel.has_meta(SIZE_CLASS):
 		tall *= float(CLASSES[StringName(panel.get_meta(SIZE_CLASS))]["tall"])
+	spread(panel, Vector2(room_now.x, tall))
 	fit_bodies(panel, tall)
 	return panel.get_combined_minimum_size()
+
+## The width before the height (FIX.918; the user, 2026-12-05: "There is enough horizontal space, but somehow we scroll
+## down"): lays every WindowColumns shown in `panel` out in as few columns as keep the window within `room`'s height,
+## adding one while the window is taller than that and the window with one more still stands within `room`'s width.
+## Its bodies at their full height while it measures; fit_bodies() shortens them after, only where no column more fits.
+## The count itself is WindowColumns.spread()'s, the one rule for a window's columns.
+static func spread(panel: Control, room: Vector2) -> void:
+	var found: Array[WindowColumns] = []
+	for node: Node in panel.find_children("*", "Container", true, false):
+		if node is WindowColumns and shown_within(node as Control, panel):
+			found.append(node as WindowColumns)
+	if found.is_empty():
+		return
+	WindowColumns.spread(found, room, func() -> Vector2:
+		full_bodies(panel)
+		return panel.get_combined_minimum_size())
+
+## Gives `panel`'s scrolling bodies their content's (or full) height (fit_bodies() with no limit).
+static func full_bodies(panel: Control) -> void:
+	for body: Control in bodies_of(panel):
+		body.custom_minimum_size.y = float(body.get_meta(HudStyle.BODY_FULL)) if body.has_meta(HudStyle.BODY_FULL) \
+			else (body.get_child(0) as Control).get_combined_minimum_size().y
 
 ## Whether a window of `wanted` size stands whole in `area`.
 static func fits(wanted: Vector2, area: Rect2) -> bool:

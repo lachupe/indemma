@@ -728,6 +728,7 @@ func ensure_popup_layer() -> void:
 		popup_layer = CanvasLayer.new()
 		popup_layer.name = "PopupLayer"
 		popup_layer.layer = POPUP_LAYER
+		popup_layer.add_to_group(DialogStack.WINDOW_LAYER)
 		add_child(popup_layer)
 
 ## Takes in a panel to stand down the left-hand side while it is open, from under the menu to over the
@@ -1191,6 +1192,7 @@ func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 
 		popup_layer.add_child(sheet)
 		sheet.visibility_changed.connect(func() -> void:
 			if sheet.visible:
+				DialogStack.raise(sheet)
 				place_sheet())
 		sheet.minimum_size_changed.connect(func() -> void:
 			if sheet.visible:

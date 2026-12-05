@@ -35,6 +35,8 @@ const AvatarCatalogue = preload("res://src/runtime/profile/avatar_catalogue.gd")
 ## (fit_room()).
 const WIDTH: float = 540.0
 const CREATION_WIDTH: float = HudStyle.WORKSPACE_WIDTH.x
+## The least width of a column of the form's rows (a section of `sections`).
+const FORM_WIDTH: float = 340.0
 ## What an existing profile's edit view says under its fixed race, sex and side (the user, 2026-12-01: "There should be
 ## not much selection for an existing char btw - race, sex, side are chosen").
 const FIXED_WORDS: String = "Race, sex and side stay as the profile was made. For another, make a new profile."
@@ -110,6 +112,8 @@ var asked_slug: String = ""
 var _slugs: Array[String] = []
 
 var creation := VBoxContainer.new()
+## The creation form's sections, side by side where the window is wide enough (WindowPlace.spread()).
+var sections := WindowColumns.new()
 var name_field := LineEdit.new()
 ## The MUME character the profile plays, where it is not called by the profile's name. Left empty,
 ## the profile's name is taken to be the character's (see map_explorer.check_observed()).
@@ -254,16 +258,15 @@ func build_picker() -> void:
 	continue_button.focus_mode = Control.FOCUS_ALL
 
 func build_creation() -> void:
-	var body: VBoxContainer = FittedScroll.inside(creation, self)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	body.add_child(row)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 10)
-	grid.add_theme_constant_override("v_separation", 5)
-	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(grid)
+	# The form's sections (FIX.918; the user, 2026-12-05: "Profile editor still has some strange lower sections you have
+	# to scroll into"): the stage, who the character is, Discovery and the start, the portraits, in WindowColumns, which
+	# WindowPlace lays out side by side as the window's width allows before anything scrolls.
+	creation.add_theme_constant_override("separation", 8)
+	sections.name = "Sections"
+	sections.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Where no column more fits (the smallest windows) the sections scroll, the one body WindowPlace shortens.
+	creation.add_child(HudStyle.scroll_body(sections))
+	var grid: GridContainer = form_grid("Identity")
 	name_field.placeholder_text = "Your MUME name"
 	name_field.max_length = ProfileStoreScript.NAME_MAX
 	# A name Enter could not create a profile from is still being corrected: the field keeps taking
@@ -309,17 +312,15 @@ func build_creation() -> void:
 	add_field(grid, "Body", body_row)
 	build_preview()
 	var stage := VBoxContainer.new()
+	stage.name = "Stage"
 	stage.add_theme_constant_override("separation", 4)
 	stage.add_child(preview)
 	stage.add_child(pose_row)
-	row.add_child(stage)
-	row.move_child(stage, 0)
-	body.add_child(appearance_heading)
-	avatar_picker.selected.connect(follow_avatar_body)
-	body.add_child(avatar_picker)
-	# Discovery and the start under Body, beside the stage, in the room the stage leaves there, so that the whole form
-	# stands at 1280x1040 without a scroll (the user, 2026-12-04, FIX.857 point 4: "Move it beside"). The start's rows
-	# go with Discovery: with them under the portraits the form still ran a few pixels past its room.
+	sections.add_child(stage)
+	sections.move_child(stage, 0)
+	# Discovery and the start, a section of their own beside the identity where the width allows (FIX.857 point 4:
+	# "Move it beside").
+	grid = form_grid("Start")
 	add_field(grid, "Discovery", discovery, true)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
@@ -349,6 +350,13 @@ func build_creation() -> void:
 	grid.add_child(Control.new())
 	grid.add_child(start_note)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_note])
+	var appearance := VBoxContainer.new()
+	appearance.name = "Appearance"
+	appearance.add_theme_constant_override("separation", 8)
+	appearance.add_child(appearance_heading)
+	avatar_picker.selected.connect(follow_avatar_body)
+	appearance.add_child(avatar_picker)
+	sections.add_child(appearance)
 	side.item_selected.connect(func(_index: int) -> void: fill_races())
 	race.item_selected.connect(func(_index: int) -> void: fill_race_choices())
 	klass.item_selected.connect(func(_index: int) -> void: class_changed())
@@ -372,6 +380,18 @@ func build_creation() -> void:
 	if gap != null:
 		gap.size_flags_stretch_ratio = 0.01
 	creation.add_child(foot)
+
+## A two-column grid of the form's rows (words, control), a section of `sections`.
+func form_grid(called: String) -> GridContainer:
+	var grid := GridContainer.new()
+	grid.name = called
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 5)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.custom_minimum_size.x = FORM_WIDTH
+	sections.add_child(grid)
+	return grid
 
 ## A row of the form: `text` dim in the words' column, `control` beside it. `tall`: a control of several lines (the
 ## Discovery section) has its words at its first line, not floating at its middle (FIX.857 point 4).

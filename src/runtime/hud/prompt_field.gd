@@ -92,12 +92,11 @@ func ask(label: String, run_command: String, initial: String = "", taker: Callab
 		field.grab_focus()
 		field.edit()
 
-## Shows the field over every window open now (FIX.828): last on its layer, and the newest dialog for Close dialog.
+## Shows the field over every window open now (FIX.828, FIX.920: DialogStack.raise(), drawn last on the window layer and
+## the newest dialog for Close dialog).
 func come_forward() -> void:
 	visible = true
-	if is_inside_tree():
-		move_to_front()
-		DialogStack.raise(self)
+	DialogStack.raise(self)
 
 func submit(text: String) -> void:
 	if not visible:
