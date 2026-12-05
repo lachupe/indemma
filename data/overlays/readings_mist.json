@@ -6,7 +6,7 @@
  "areas": {},
  "regions": {},
  "rooms": {
-  "fp:161c10b76e8f": {
+  "mm:3247": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",
@@ -38,7 +38,7 @@
     "sides": "all"
    }
   },
-  "fp:4c40ca1de564": {
+  "mm:3244": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",
@@ -54,7 +54,7 @@
     "sides": "water"
    }
   },
-  "fp:b2823be55c25": {
+  "mm:3249": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",
@@ -78,7 +78,7 @@
     "sides": "all"
    }
   },
-  "local:reading:3239": {
+  "mm:3239": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",
@@ -86,7 +86,7 @@
     "sides": "all"
    }
   },
-  "local:reading:3240": {
+  "mm:3240": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",
@@ -94,7 +94,7 @@
     "sides": "all"
    }
   },
-  "local:reading:3248": {
+  "mm:3248": {
    "mist": {
     "density": 0.3,
     "evidence": "reading (tools/readings_mist.py, Y.11): a thick place of 6 rooms; this room: thick fog, stated \"thick fog in the valleys\"",

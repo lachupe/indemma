@@ -585,7 +585,7 @@ func check_doorway_pair(map: MapCatalogue, overlay: MapOverlay, lower: String, u
 	check(absf(at - float(way.get("along", 0.0))) < 0.1 and took.x >= -8.001 and took.y <= 8.001,
 		"%s: the doorway stands where the way crosses, %.2f against %.2f (%.2f to %.2f)" % [said, at, float(way.get("along", 0.0)), took.x, took.y])
 	# No wall stands in the doorway's clear opening (its box's edges may be overlapped by the wall's own overhang).
-	var clear: float = CaveKit.clear_of(str(mine.get_meta("way_piece", ""))).x
+	var clear: float = float(CaveKit.opening(mine.mesh).get("half", 0.0))       # the piece's own opening, measured on it
 	var blocked: Array[Vector2] = []
 	for wall: Vector2 in walls_of(low, side):
 		if wall.y > at - clear + 0.05 and wall.x < at + clear - 0.05:

@@ -406,7 +406,7 @@
    "today": "bridge:log@east",
    "note": "two medium logs tied together, still rounded"
   },
-  "fp:38190124d9ab": {
+  "mm:1764": {
    "map_id": 1764,
    "name": "A Small Bridged Stream",
    "kind": "plank",
@@ -2753,7 +2753,7 @@
    "today": "bridge:stone@north",
    "note": "Natural Bridge to Nowhere: a rock spur, not a crossing"
   },
-  "fp:aa8d1e5c4e0e": {
+  "mm:120132": {
    "map_id": 120132,
    "name": "Wet Cavern",
    "kind": "cavern_walkway",

@@ -621,7 +621,7 @@
    "quote": "The walls and the roof of the hall"
   },
   {
-   "key": "fp:22e655c77936",
+   "key": "mm:120210",
    "name": "",
    "setting": "under_rock",
    "made": "natural",
@@ -848,6 +848,6 @@
   "The escape tunnel from the Granite Chamber to the Tower Basement is drawn on one level although it runs under the river through a low point (Damp Tunnel), and the Rocky Plains above the Granite Chamber and the fortress courtyards are both taken as ground level (+2) above it.",
   "Above the Gatehouse is terrain INDOORS but SUNDEATH and is drawn as open wall-walk; the Bell-tower and the Top of the Ruined Tower are LIT and NO_SUNDEATH and drawn under their roofs, though both look out far.",
   "The Gatehouse's Armoury's one-way way down into the Ruined Gatehouse is read as a drop where the stairs were destroyed (fall); it may be a climb through the oil holes.",
-  "The unnamed room fp:22e655c77936 has only a TUNNEL terrain and two unmapped exits; its setting and level 0 are guesses from the map cell beside the Collapsed Passages."
+  "The unnamed room mm:120210 has only a TUNNEL terrain and two unmapped exits; its setting and level 0 are guesses from the map cell beside the Collapsed Passages."
  ]
 }

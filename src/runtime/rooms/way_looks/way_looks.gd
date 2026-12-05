@@ -48,10 +48,11 @@ static func build(view: MapRoomView, holder: Node3D, side: int, leaf: Dictionary
 	var carved: Dictionary = leaf.get("carved", {}) as Dictionary if leaf.get("carved") is Dictionary else {}
 	match kind:
 		"plank":
-			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y)
+			build_box_doorway(view, holder, turn, secret, family.is_empty() and material != "stone", size.x + BOX_REBATE, size.y,
+				float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
 		"pair", "kit", "timber_gate", "iron_gate", "portcullis":
 			return hang_model(view, leaf.get("model", {}) as Dictionary if leaf.get("model") is Dictionary else {}, holder, turn, secret, size,
-				kind, material)
+				kind, material, float((leaf.get("opening", {}) as Dictionary).get("depth", 0.0)) if leaf.get("opening") is Dictionary else 0.0)
 		"slab":
 			# The wall it is cut from: the row's leaf.slab (its face's kit and family), else the side's own.
 			var wall: Dictionary = leaf.get("slab", {}) as Dictionary if leaf.get("slab") is Dictionary else {}
@@ -112,12 +113,12 @@ static func cover(view: MapRoomView, holder: Node3D, side: int, word: String) ->
 const STONY: Array[String] = ["stone", "marble", "granite"]
 
 ## A model leaf (the old DoorLeafDispatch.hang_model()): the kit's own (the row's leaf.model: file, size, pair), the timber look's gate
-## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size). False where the model is not installed.
+## pair, the iron bars, else the shared dungeon leaf, filling the window (the row's leaf.size) at the opening's `depth` through the wall. False where the model is not installed.
 static func hang_model(view: MapRoomView, model: Dictionary, holder: Node3D, turn: Transform3D, secret: bool, size: Vector2, leaf: String,
-		material: String) -> bool:
+		material: String, depth: float) -> bool:
 	var kit: String = str(model.get("kit", ""))
-	var native: Vector3 = CaveKit.clear_of("gate", kit)
-	var clear := Vector3(size.x * 0.5, size.y, native.z)
+	# FIX.922: the opening the leaf shuts is the way's (the row's leaf.size and leaf.opening's depth, WayOpening), never a kit's named clear.
+	var clear := Vector3(size.x * 0.5, size.y, depth * 0.5)
 	var stony: bool = material in STONY
 	var own: WallKitRule.Leaf = null
 	var mesh: Mesh = null
@@ -506,21 +507,30 @@ static func hang_cloth_leaf(view: MapRoomView, holder: Node3D, frame: Node3D, tu
 ##
 ## `rustic`: the door stands in a bank of boulders or a thicket, not in a wall (build_side()), and its frame is
 ## dark timber, a shade darker than its leaf, rather than the dressed stone's pale trim.
-static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, secret: bool, rustic: bool, gap: float, tall: float) -> void:
+static func build_box_doorway(view: MapRoomView, frame: Node3D, turn: Transform3D, secret: bool, rustic: bool, gap: float, tall: float,
+		depth: float = 0.0) -> void:
 	# Rustic timber is drawn through the palette like the stones round it, so it darkens with them at night: in
 	# the plain material the door out of Emyn-nu-Fuin stood out bright against the dark rocks.
 	# The clear opening: inside the posts, under the lintel.
 	var half: float = gap * 0.5 - 0.03
 	var height: float = tall
 	var thickness: float = 0.12
-	var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(2.0 * half, height, thickness),
-		Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic and not secret
-		else view.make_material(Color("48545a") if secret else Color(0.32, 0.23, 0.14)))
-	leaf.name = PIECE
-	# A box is centred on itself, so it is carried out from the hinge by half its size. Hinged at
-	# the corner of its room face on the jamb, like the kit's leaf.
-	WayLid.hang_leaf(view, leaf, turn, Vector3.DOWN, Vector3(half, 0.0, -0.24 / 2.0), Vector3.ONE,
-		Transform3D(Basis(), Vector3(-half, height / 2.0, thickness / 2.0)), WayLid.DOOR_SWING)
+	var material: Material = Palette.shade(null, Color(0.32, 0.23, 0.14), 1.0, 0.0, Palette.DETAIL_NONE) if rustic and not secret \
+		else view.make_material(Color("48545a") if secret else Color(0.32, 0.23, 0.14))
+	# FIX.922 (Fable's call, 2026-12-05): the board fills the opening; one wider than WayOpening.PAIR_WIDTH is shut by a pair of boards, each
+	# hinged on its own jamb and meeting in the middle, not one stretched board (until a narrower house-door doorway piece per kit exists).
+	var leaves: int = WayOpening.leaves("plank", 2.0 * half)
+	var width: float = 2.0 * half / float(leaves)
+	# Hinged at the room face of the opening (its depth, the row's leaf.opening; a gap with no piece: the old 0.12 in from the side).
+	var face: float = depth * 0.5 if depth > 0.0 else 0.12
+	for index: int in range(leaves):
+		var left: bool = index == 1
+		var leaf: MeshInstance3D = view.box(frame, Vector3.ZERO, Vector3(width, height, thickness), material)
+		leaf.name = PIECE_B if left else PIECE
+		# A box is centred on itself, so it is carried out from the hinge by half its size. Hinged at the corner of its room face on its
+		# jamb, like the kit's leaf; the left of a pair on the -X jamb, turning the other way so that both swing into the room.
+		WayLid.hang_leaf(view, leaf, turn, Vector3.UP if left else Vector3.DOWN, Vector3(-half if left else half, 0.0, -face), Vector3.ONE,
+			Transform3D(Basis(), Vector3(width / 2.0 if left else -width / 2.0, height / 2.0, thickness / 2.0)), WayLid.DOOR_SWING)
 
 ## A door of the wall whose record has a model (`model`): the model over the slab (hang_slab_leaf()), fitted to it and
 ## turning with it, its carved face to the room the door is hidden from and its plain back to the room it is a door

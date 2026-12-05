@@ -227,8 +227,26 @@ class InstanceBorder(unittest.TestCase):
         self.assertEqual((unseated, unlaid), ([], []))
 
 
+class WhoLays(unittest.TestCase):
+    """side_kits.decide() answers who lays a leaf way's side (FIX.793 r8b): a kit nobody has modules for is no 'client' hold a pass must undo
+    later (the old kitless() strips): the way is the room's way through its course, composed as any way."""
+
+    def world(self, rooms=("a", "b"), leaf=True):
+        world = {"rooms": {r: room(i, 0) for i, r in enumerate(rooms)}, "way_sides": {KEY: leaf_row() if leaf else dict(leaf_row(), leaf={"kind": "none"})}}
+        return world
+
+    def test_a_leaf_way_whose_kit_nobody_lays_is_the_rooms_way(self):
+        e = dict(door_way(), kit_a={"cause": "building", "family": "no_such_pack"}, kit_b={"cause": "building", "family": "no_such_pack"})
+        self.assertIsNone(sk.decide(self.world(), e))
+        self.assertEqual(sk.decide(self.world(leaf=False), e), "client")       # no leaf, no seat: the old answer stands
+
+    def test_a_face_in_another_pass_stays_that_passs(self):
+        e = dict(door_way(), kit_a={"cause": "building", "family": "no_such_pack"}, kit_b={"cause": "building", "family": "no_such_pack"})
+        self.assertEqual(sk.decide(self.world(rooms=("a",)), e), "client")
+
+
 class CededLine(unittest.TestCase):
-    """A face that ceded its line to another key's course (one owner a stretch) stands in that owner's wall (side_pieces.ceded_owners())."""
+    """A face that ceded its line to another key's course (one owner a stretch) stands in that owner's wall (side_stretches.owner_of() of the plan)."""
 
     def test_a_ceded_face_reads_its_owners_course(self):
         res = passes(pieces={"c:east|": ["core", "core"]}, sides={"c:east|": {"enclosure": {"kind": "drystone_wall"}}, "a:east|": {"enclosure": {"kind": "drystone_wall"}, "entrance": {}}})
