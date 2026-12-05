@@ -9,7 +9,7 @@ import math
 import numpy as np
 
 from bake import ctx
-from bake.ctx import cell_of
+from bake.ctx import point_cell
 from bake.grid import FINE
 from bake.noise import smoothstep, value_noise
 from bake.surface_cuts import DOOR_LEAN, DOOR_WANDER, clearance, make_cut
@@ -102,7 +102,7 @@ def raster_plates(C, win, idx, B, wet):
                     rdist = river_distance(C, XX, YY, y0, x0)
                 inside &= rdist[ya:yb, xa:xb] > 5.0
             for w_, s_, ww_, hh_ in p.get("under") or ():
-                ex_, ny_ = cell_of(X + x0, Y + y0)
+                ex_, ny_ = point_cell(X + x0, Y + y0)
                 inside &= ~((ex_ >= w_) & (ex_ <= w_ + ww_) & (ny_ >= s_) & (ny_ <= s_ + hh_))
             g = p.get("gorge")
             if g:
@@ -197,7 +197,7 @@ def cut_joins(cuts, plate_by_id, index):
             continue
         done.add(pair)
         line = np.linspace(E[n], E[best], max(int(math.ceil(best_d / 0.25)) + 1, 2))
-        cx, cy = cell_of(float(line[:, 0].mean()), float(line[:, 1].mean()))
+        cx, cy = point_cell(float(line[:, 0].mean()), float(line[:, 1].mean()))
         near = [plate_by_id[q] for q in index.near(cx, cy, 1) if q in plate_by_id]
         if near and (clearance(near, line) < PLATE_CLEAR).any():
             continue

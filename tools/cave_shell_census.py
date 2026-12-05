@@ -105,6 +105,9 @@ LID_AZ = 10                 # degrees round between them
 LID_EVERY = 4               # every this many of the walked points (walked()) the lines start from, inside the hollow
 LID_PAST = 2.0              # units round the room's rectangle a line may run before it ends
 LID_OVER = 1.0              # units past the room's ceiling a line rises to
+ON_EDGE = 1e-6              # a line through a shared edge or point of two faces meets them (it passed between both in rounding: FIX.796)
+LID_ROOF = 4.0              # units past the highest room a lid over a line's end is looked for: the roof rises away from the walls
+                            # (mesh.roof_field()), over an unseen room's ceiling too, where the line ended under it (FIX.796)
 LID_LEAST = 3               # lines through the lid a room needs to count (one may graze a seam)
 LID_SEEN = (FLOOR, WALLS, RIM_CAP, HIGH, DARK)
 EXIT_PAST = 0.5             # units past the side it ends
@@ -415,7 +418,8 @@ def open_edges(place, storey, view, cuts=()):
     at a way's opening into a built room (field.openings(), the bake's own rule)."""
     # the low band, its top closed by the rim (its top row slopes down with the rock's top by a way out): walls_high shares its file
     # batch with the ceiling, whose edge meets no wall by design
-    v, t, owner = welded(view, (WALLS, RIM_CAP), owners=True)
+    # batch with the ceiling, whose edge meets no wall by design; the floor welded on too: the wall's foot is its edge (FIX.796 step 3)
+    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP), owners=True)
     ends = band_ends(v, t, owner == WALLS)
     if not len(ends):
         return []
@@ -551,7 +555,7 @@ def rays_first(p0, d, v, t, chunk=64):
         q = np.cross(s, e1[None])
         w = (q * dd).sum(-1) * inv
         k = (e2[None] * q).sum(-1) * inv
-        k = np.where(ok & (u >= 0) & (w >= 0) & (u + w <= 1) & (k >= 0) & (k <= 1), k, np.inf)
+        k = np.where(ok & (u >= -ON_EDGE) & (w >= -ON_EDGE) & (u + w <= 1 + ON_EDGE) & (k >= 0) & (k <= 1), k, np.inf)
         j = k.argmin(axis=1)
         far[i:i + chunk] = k[np.arange(len(j)), j]
         seen[i:i + chunk] = (front[j] * d[i:i + chunk]).sum(-1) < 0
@@ -617,7 +621,7 @@ def lid_holes(place, storey, view):
             e = p0[i] + d[i]
             if any(min(a, c) < e[0] < max(a, c) and min(b, f) < e[2] < max(b, f) for a, b, c, f in keep_out):
                 continue
-            up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER - e[1], 0.0)])
+            up = np.array([(0.0, r.floor + mesh.UNSEEN_HEIGHT + LID_OVER + LID_ROOF - e[1], 0.0)])
             k, f = first_of(e[None], up, view, LID_SEEN, (e[0], e[2], e[0], e[2]), 0.5)
             through += int(not (np.isfinite(k[0]) and f[0]))
         if back + through >= LID_LEAST:
@@ -846,14 +850,15 @@ def way_ends(place, storey):
 
 def rim_steps(place, storey, view, cuts=()):
     """[(x, z, height, how far it stands over what lies past it)] of the edges where the rock's top ends in a step (the class rim_step)."""
-    v, t = welded(view, (WALLS, RIM_CAP))
+    # the floor welded on too: the wall's foot is the floor's edge (FIX.796 step 3), no step; only the top's own edges count
+    v, t, owner = welded(view, (FLOOR, WALLS, RIM_CAP), owners=True)
     if not len(t):
         return []
     e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]])
     third = np.concatenate([t[:, 2], t[:, 0], t[:, 1]])
     key = np.sort(e, axis=1)
     _u, inverse, count = np.unique(key, axis=0, return_inverse=True, return_counts=True)
-    lone = count[inverse.reshape(-1)] == 1
+    lone = (count[inverse.reshape(-1)] == 1) & np.tile(owner != FLOOR, 3)
     e, third = e[lone], third[lone]
     a, b, c = v[e[:, 0]], v[e[:, 1]], v[third]
     rise = np.abs(a[:, 1] - b[:, 1])

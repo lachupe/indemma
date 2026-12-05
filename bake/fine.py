@@ -12,7 +12,7 @@ from bake.grid import (BAND_OF_KIND, CLIFF_WORDS_FROM, FINE, FLAT_UNDER, SIDE_DI
                        fine_dims, fine_points, north_cells)
 from bake import core_claims
 from bake.noise import value_noise
-from bake.spaces import rect_of
+from bake.rect_points import rect_of
 from bake import vocab
 from bake.miniature_levels import on_ground
 
