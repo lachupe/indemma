@@ -228,3 +228,16 @@ Slice 5c (2026-12-05, same branch; the Coordinator's decision above):
   Waits on: FIX.934, FIX.935, FIX.933
 - Python 230 passed (door_fit, way_sides_carried, side_city*, city_ring, side_pieces, leaf_seat, fact_owners, code_stages); facts check ok;
   Godot, one at a time: way_sides, way_object, doors, edge_kinds, scripts_compile, architecture smokes pass. No gate, no world copy (a package ran).
+
+Slice 5d (2026-12-05, same branch; the world-copy trial of 365e3167c stopped on T9, ('bridge:2434', 'piece:tuft')):
+- Cause: the ring's course 'ring:town/2434#0' laid tufts on bridge 2434's way: city_ring.clear() cleared every way at CLEAR_H (0.4), a bridge's
+  way is BRIDGE_CLEAR_H (side_pieces.bridges_of()), as clear_ways() and verify() read it. Rule fixed: clear() reads each way's own height. Test
+  tests/test_city_ring.py RingKeepsOffABridge.
+- bake/side_pieces.py main() --stamp: a trial stamps the world copy's rows as extras() does (never data/world); the first re-run measured
+  unstamped rows.
+- Trial (edge step re-run, main's coarse marks, side stage with --stamp; <storage>/tmp/doorfit-r2/df): T0, T1, T3, T7, T8, T9, T10 all 0. Census
+  against main's world (r8m/before3): corner 3852 -> 3853, own_corner 3966 -> 3968, pseudo 505 -> 506, positions 9048 -> 9052, the rest equal.
+  door_fit misfits 6 (all "unowned"), model-drawn 288 (the edge step's entrance models): 115146, 115198, 13228 (FIX.933), 101674, 15689, 9083
+  (a model's seat with no cut: FIX.934). Fits now: 117094, 1919, 15547, 13235, 11493, 14423, 18174, 3902, 794.
+- Seen, not changed: the stone ring gates' cuts (11493, 14423, 3902) are 3.12 x 6.0, the flank module's height: a leaf 6 tall (gate_cut(),
+  slice 5's first commit); 18174's fence gap 5.9 wide.

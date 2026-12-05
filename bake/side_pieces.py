@@ -1882,7 +1882,11 @@ def main(argv=None):
     parser.add_argument("--world", default=os.path.join(here, "data", "world"))
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
+    parser.add_argument("--stamp", action="store_true", help="and stamp the world folder's way rows as the bake does (way_records.stamp_walls(): "
+                        "face walls, seats, cuts), on a clean run; never data/world")
     args = parser.parse_args(argv)
+    if args.stamp and os.path.abspath(args.world) == os.path.join(here, "data", "world"):
+        parser.error("--stamp writes the world folder's ways.json.gz: a copy only, never data/world")
     t0 = time.time()
     from bake import side_frames as sf
     result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None)
@@ -1890,6 +1894,8 @@ def main(argv=None):
     if args.out:
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
+    if args.stamp and not (failed(result) or sf.failures(framed)):
+        way_records.stamp_walls(args.world, result["face_walls"])      # extras()'s step: the rows a trial measures are the rows the bake ships
     print("%.0f s" % (time.time() - t0))
     return 1 if failed(result) or sf.failures(framed) else 0
 
