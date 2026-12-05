@@ -116,9 +116,7 @@ GULLY_K = 0.75                   # depth = K * sqrt(area in points) * slope (ris
 GULLY_MOST = 9.0
 TALUS = 1.5                      # rise a unit: steeper than this the thermal pass lets the top down
 TALUS_ITERATIONS = 6
-FINEST_WAVE = 16.0               # units: the finest octave's wavelength (the user, 2026-12-05, "coarser": "lets try this. We can change back if
-                                 # needed"; was 6.5, 3.25 points: its one-point crests stood up as needles; 16 = 8 points, Fable's review)
-FINEST = (FINEST_WAVE, 1.6)      # the finest octave at the fine points: wavelength (units), amplitude (units)
+FINEST = (6.5, 1.6)              # the finest octave at the fine points: wavelength (units), amplitude (units)
 BLADE_EXTRA = 10.0               # the blade passes allow this much more drop where the share is whole (a crest is not a blade)
 KNIFE_EXTRA = 8.0                # ... and the planes stage's unknife() this much more
 FALL_DEPTH = (9.0, 20.0)         # the cliffs: units the land falls beside a mountain room (least, most; by noise)
@@ -631,12 +629,6 @@ def cached_build(box, coarse, water, rooms, texels, say=print, walks=(), kept=()
     return field, report
 
 
-def finest(x, z):
-    """The finest octave at world units (x east, z south): a ridged noise of FINEST's wavelength and amplitude (the one expression of it)."""
-    n = value_noise(x / FINEST[0] + 5.5, z / FINEST[0] + 9.25)
-    return ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42) * FINEST[1] * 2.0
-
-
 class MountainField:
     """The mountains' relief (units, added to the land) and share (0..1, the clearance round rooms in it) on the mid grid,
     bilinearly at the fine points by block(). state() / from_state() carry it in the surface's inputs (the pickle)."""
@@ -665,7 +657,8 @@ class MountainField:
         if not (m > 1e-3).any():
             return base.astype(np.float32)
         x, z = _units(self.box, j1 - j0, i1 - i0, FINE, j0, i0)
-        fine = finest(x, z)
+        n = value_noise(x / FINEST[0] + 5.5, z / FINEST[0] + 9.25)
+        fine = ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42) * FINEST[1] * 2.0
         return (base + fine * m).astype(np.float32)
 
     def at(self, js, is_):
@@ -674,7 +667,8 @@ class MountainField:
         m = self.up.at(js, is_, self.share)
         x = east_cells(self.box, np.asarray(is_)) * 16.0
         z = -north_cells(self.box, np.asarray(js)) * 16.0
-        return (base + finest(x, z) * m).astype(np.float32)
+        n = value_noise(x / FINEST[0] + 5.5, z / FINEST[0] + 9.25)
+        return (base + ((1.0 - np.abs(2.0 * n - 1.0)) ** 2 - 0.42) * FINEST[1] * 2.0 * m).astype(np.float32)
 
     @classmethod
     def build(cls, box, coarse, water, rooms, texels, say=print, walks=(), kept=(), rivers=(), forms=()):
