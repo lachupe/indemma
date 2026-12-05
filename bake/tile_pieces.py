@@ -163,6 +163,11 @@ class TileRecords:
                 why[t].append("ctx " + ",".join(moved_ctx[:4]))
         rects, unknown = [], []
         moved_rooms = sorted(k for k in set(p["room"]) | set(self.new["room"]) if p["room"].get(k) != self.new["room"].get(k))
+        import collections
+        self.moved_fields = collections.Counter()       # which field of the room records moved, over the moved rooms (the change log's why)
+        for k in moved_rooms:
+            a, b = p["room"].get(k) or {}, self.new["room"].get(k) or {}
+            self.moved_fields.update(q for q in set(a) | set(b) if a.get(q) != b.get(q))
         for room in moved_rooms:
             got = room_rect(room) if room_rect else None
             (rects.extend((r, "room " + room) for r in got) if got else unknown.append(room))
@@ -204,6 +209,14 @@ class TileRecords:
         if self.dirty is None or tile in self.dirty or self.source is None:
             return None
         return read_piece(self.path, self.kind("tile", self.source), tile)
+
+    def kept_bytes(self, tiles):
+        """{tile: kept outcome bytes} of the clean `tiles` that have one, read in one query (this process's own connection)."""
+        if self.source is None or not tiles:
+            return {}
+        want = set(t for t in tiles if t not in (self.dirty or ()))
+        return {k: bytes(v) for k, v in self.d.store.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL",
+                                                                 (self.kind("tile", self.source),)) if k in want}
 
     def finish(self, outcomes, live=None, order=None, failed=()):
         """Put the step's pieces: `outcomes` {tile: bytes} of every tile that has one (solved here or replayed; None: this step's kept
@@ -253,7 +266,9 @@ def summary(rec, solved, replayed):
     moved = getattr(rec, "moved", {"ctx": [], "rooms": [], "ledges": []})
     return ("%d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, %d ledges, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
-               rec.source or "-", len(moved["rooms"]), len(moved["ledges"]), ",".join(moved["ctx"]) or "same"))
+               rec.source or "-", len(moved["rooms"]), len(moved["ledges"]), ",".join(moved["ctx"]) or "same")
+            + ("; room fields moved: %s" % ", ".join("%s %d" % kv for kv in getattr(rec, "moved_fields", {}).most_common(8))
+               if getattr(rec, "moved_fields", None) else ""))
 
 
 __all__ = ["TileRecords", "digest_of", "window_digest", "grid_like", "read_piece", "record", "summary", "canon", "LIVE"]

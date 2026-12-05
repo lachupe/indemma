@@ -33,18 +33,31 @@ def _across(C, r):
     return out
 
 
-def job_record(C, job):
-    """{part: digest} of what paint_tile(job) reads (module doc)."""
-    (y0, y1, x0, x1), plate_ids, path_ids = job
-    plates = []
-    for k in plate_ids:
-        p = C.plates[k]
-        r = C.rooms.get(p["id"])
-        plates.append((p, r, _across(C, r)))
-    paths = [C.paint_paths[k] for k in path_ids]
-    a = C.paint_area
-    cls = C.paint_class_fine[y0 - a[0]:y1 - a[0], x0 - a[2]:x1 - a[2]]
-    return {"win": digest_of((y0, y1, x0, x1)), "plates": digest_of(plates), "paths": digest_of(paths), "classes": digest_of(cls)}
+class Reader:
+    """job_record() for every job of one run: each plate (with its room and the rooms across) and each path digested once, by index."""
+
+    def __init__(self, C):
+        self.C, self.plates, self.paths = C, {}, {}
+
+    def plate(self, k):
+        if k not in self.plates:
+            p = self.C.plates[k]
+            r = self.C.rooms.get(p["id"])
+            self.plates[k] = digest_of((p, r, _across(self.C, r)))
+        return self.plates[k]
+
+    def path(self, k):
+        if k not in self.paths:
+            self.paths[k] = digest_of(self.C.paint_paths[k])
+        return self.paths[k]
+
+    def record(self, job):
+        """{part: digest} of what paint_tile(job) reads (module doc)."""
+        (y0, y1, x0, x1), plate_ids, path_ids = job
+        a = self.C.paint_area
+        cls = self.C.paint_class_fine[y0 - a[0]:y1 - a[0], x0 - a[2]:x1 - a[2]]
+        return {"win": digest_of((y0, y1, x0, x1)), "plates": digest_of([self.plate(k) for k in plate_ids]),
+                "paths": digest_of([self.path(k) for k in path_ids]), "classes": digest_of(cls)}
 
 
 class PaintPieces:
@@ -58,10 +71,12 @@ class PaintPieces:
     def plan(self, C, jobs):
         keys = [_key(j[0]) for j in jobs]
         ctx = {"box": digest_of(C.box), "area": digest_of(list(C.paint_area)), "rivers": digest_of(getattr(C, "rivers", None))}
-        dirty = self.rec.plan(keys, ctx=ctx, tile_in={k: job_record(C, j) for k, j in zip(keys, jobs)})
+        reader = Reader(C)
+        dirty = self.rec.plan(keys, ctx=ctx, tile_in={k: reader.record(j) for k, j in zip(keys, jobs)})
+        kept = self.rec.kept_bytes([k for k in keys if k not in dirty])
         todo = []
         for k, job in zip(keys, jobs):
-            data = None if k in dirty else self.rec.replay_bytes(k)
+            data = kept.get(k)
             if data is None:
                 todo.append(job)
                 continue

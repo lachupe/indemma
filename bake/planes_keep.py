@@ -148,6 +148,16 @@ def _cell_pairs(v):
         isinstance(c, (list, tuple)) and len(c) == 2 and all(isinstance(x, (int,)) or hasattr(x, "__index__") for x in c) for c in v)
 
 
+def _rooms_of(x):
+    """The rooms a record names (its `rooms`: a list or a dict keyed by room; or its `room`), as strings; empty: none."""
+    rooms = x.get("rooms")
+    if isinstance(rooms, dict):
+        return {str(r) for r in rooms}
+    if isinstance(rooms, (list, tuple)) and rooms and all(isinstance(r, (str, int)) for r in rooms):
+        return {str(r) for r in rooms}
+    return {str(x["room"])} if isinstance(x.get("room"), (str, int)) else set()
+
+
 class Inputs:
     """What the planes tiles read, sorted into the records bake/tile_pieces.py compares: `rooms` {room: {field: digest}}, `ctx`
     {name: digest}, `windows` {name: grid} (windowed per tile), `cells` {name: set of (x, y)} (per tile, the cells in its window)."""
@@ -169,6 +179,12 @@ class Inputs:
             self.fields[name] = {x: True for x in value}
         elif isinstance(value, list) and value and all(isinstance(x, dict) and str(x.get("id")) in ids for x in value):
             self.fields[name] = {str(x["id"]): x for x in value}
+        elif isinstance(value, list) and value and all(isinstance(x, dict) and _rooms_of(x) and _rooms_of(x) <= ids for x in value):
+            by_room = {}                 # a list of records each naming its rooms (sockets, ridges, lakes...): each record is its rooms'
+            for n, x in enumerate(value):
+                for r in _rooms_of(x):
+                    by_room.setdefault(r, []).append(x)
+            self.fields[name] = by_room
         elif _cell_pairs(value):
             self.cells[name] = {(int(c[0]), int(c[1])) for c in value}
         else:
@@ -200,8 +216,10 @@ class PieceKeep:
     `scratch` a folder the tiles' processes hand their outcomes back through."""
 
     def __init__(self, step, base, scratch, cells, box, say, pc, inputs, descs, world, code, store=None):
+        import time
         import numpy as np
         from bake import tile_pieces, touched
+        began = time.time()
         from bake.tile_pieces import digest_of
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
         self.keys = [tile_key(c) for c in self.cells]
@@ -259,6 +277,7 @@ class PieceKeep:
         except (OSError, ValueError):
             pass
         self._rooms_new = rooms
+        self._planes = {str(k): [float(x) for x in v] for k, v in pc.global_planes.items()}     # the room planes, this step's output piece
         tile_in = {k: got.tile_in(c, box) for k, c in zip(self.keys, self.cells)}
         by_key = dict(zip(self.keys, range(len(self.keys))))
 
@@ -278,7 +297,7 @@ class PieceKeep:
         dirty = self.rec.plan(self.keys, rooms=rooms, ledges=ledges, ctx=got.ctx, tile_in=tile_in, room_rect=room_rect,
                               ledge_rect=ledge_rect, meets=meets)
         self.reuse = {by_key[t] for t in self.keys if t not in dirty}
-        say("planes and faces (pieces, %s): %s" % (step, tile_pieces.summary(self.rec, dirty, self.reuse)))
+        say("planes and faces (pieces, %s): %s (records %.1fs)" % (step, tile_pieces.summary(self.rec, dirty, self.reuse), time.time() - began))
 
     def replay(self, k, land=None):
         """Tile k's kept outcome (kind, rep, res, None) where it is clean and the land it reads (`land`, the live part) is the kept one."""
@@ -313,7 +332,7 @@ class PieceKeep:
 
     def finish(self, rows):
         """After the tiles (in the parent): every tile's outcome and live part put, the order piece, the cursor; `rows` {k: report row}."""
-        outcomes, live, failed = {}, {}, set()
+        outcomes, live, failed, replayed = {}, {}, set(), 0
         for k, t in enumerate(self.keys):
             path = os.path.join(self.keep, t)
             row = rows.get(k) or {}
@@ -325,15 +344,23 @@ class PieceKeep:
             if os.path.exists(path + ".pkz"):
                 with open(path + ".pkz", "rb") as handle:
                     outcomes[t] = handle.read()
-            elif self.rec.source == self.rec.step:
+                continue
+            replayed += 1                                # (replayed in a tile's process: self.replayed is that process's)
+            if self.rec.source == self.rec.step:
                 outcomes[t] = None                       # replayed from this step's own piece: it stands
             else:
                 outcomes[t] = self.rec.replay_bytes(t)   # replayed from the base step's: this step's piece now
         order = [[t, (rows.get(k) or {}).get("write", {}).get("reaches_added"), (rows.get(k) or {}).get("write", {}).get("steps_added")]
                  for k, t in enumerate(self.keys)]
+        d = self.rec.d
+        old_planes = {r[0] for r in d.store.db.execute("SELECT key FROM piece WHERE kind=? AND hash IS NOT NULL", (self.rec.kind("plane"),))}
+        for room, plane in self._planes.items():
+            d.put(self.rec.kind("plane"), room, plane)
+        for room in old_planes - set(self._planes):
+            d.remove(self.rec.kind("plane"), room)
         counts = self.rec.finish(outcomes, live=live, order=order, failed=failed)
         self.say("planes and faces (pieces, %s): put %s; %d tiles replayed, %d solved, %d failed"
-                 % (self.rec.step, json.dumps(counts, sort_keys=True), len(self.replayed), len(self.keys) - len(self.replayed) - len(failed), len(failed)))
+                 % (self.rec.step, json.dumps(counts, sort_keys=True), replayed, len(self.keys) - replayed - len(failed), len(failed)))
         self.rec.close()
         return counts
 
