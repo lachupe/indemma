@@ -154,8 +154,8 @@ static func building_models(catalogue: MapCatalogue, overlay: MapOverlay) -> Dic
 	var buildings := MapBuildings.new()
 	buildings.configure(catalogue, overlay)
 	for room: String in catalogue.rooms:
-		var path: String = DoorLook.building_model(catalogue, overlay, room)
-		if not path.is_empty() and buildings.stands(room):
+		var path: String = DoorLook.standing_model(catalogue, overlay, room, buildings)
+		if not path.is_empty():
 			out[room] = path
 	return out
 

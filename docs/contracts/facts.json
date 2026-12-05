@@ -4344,13 +4344,15 @@
    "sees": "whether a building model (DoorLook.building_model(): a hand's house_model, a building in place, a hut) stands over a room at all: only where the run time stands a lid over it (FIX.934 slice 1c; the bake gave the ways of a ruined cottage, 2227, and an open camp, 15690, to models the game never stood; the user: \"I esp. did not like the conclusion, that we do the same things at multiple plaes and only fix one when something breaks\")",
    "stage": "shared rule (the edge step and the window read it alike)",
    "owner": "src/shared/map/map_buildings.gd:stands",
-   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): DoorLook.building_model() where MapBuildings.stands(): key_of(), or a legend's home's house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
+   "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): DoorLook.standing_model(), DoorLook.building_model() where MapBuildings.stands(): key_of(), or a legend's home's house; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_small.py model_rooms(), bake/model_doors.py Faces) and bake/house_pads.py",
    "readers": [
     "src/shared/rooms/edge_table.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/world/local_space_root.gd",
     "src/runtime/rooms/map_roof.gd",
-    "src/runtime/rooms/legend_house.gd"
+    "src/runtime/rooms/legend_house.gd",
+    "src/shared/rooms/door_look.gd",
+    "src/shared/rooms/edge_ways.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -4361,6 +4363,12 @@
      ],
      "known": [],
      "removed_by": "FIX.934 slice 1c"
+    },
+    {
+     "pattern": "\\b(has_building_model|turf_house)\\(",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.934 slice 1d"
     }
    ],
    "guards": [
