@@ -338,6 +338,7 @@ def bake(argv, made):
         log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
         return 0 if all(row["ok"] for row in rows) else 1
     if args.manifest_only:
+        write_twins(args.out)
         return log("  manifest: written again, key %s (nothing baked)" % manifest.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/landform_field.py
     if not args.story_shifts_only:
@@ -403,6 +404,14 @@ def hold_front_stairs(args):
         log("  front stairs: none at %s; OUT holds none" % args.front_stairs)
 
 
+def write_twins(out):
+    """The binary twins of OUT's JSON files the game reads (bake/godot_variant.py TWINNED, FEAT.519), written before each manifest so
+    that the manifest names them: here every such file is final."""
+    from bake import godot_variant
+    written = godot_variant.twin_all(out)
+    log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
+
+
 def manifest_arguments(args):
     """The arguments naming an input (manifest.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
     named = {name: getattr(args, name, None) for name in manifest.ARGUMENT_INPUTS}
@@ -427,6 +436,7 @@ def run_stages(ctx, stages, run):
         if run is not None:
             snapshots.prune(snapshots.keep_count(), say=log)
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
+        write_twins(ctx.args.out)
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0

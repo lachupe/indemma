@@ -4819,6 +4819,35 @@
    "drawn_check": "tests/test_surface_blend.py (the land blocks read back give the blended land on the grid; a change under half a step moves no block, one step the one block holding it; the weights make 1 at every point and no half-weight line is straight)",
    "ticket": "FEAT.517 (ADR 0261: tiles 8 + 4, smooth wandering blend, land blocks)",
    "state": "open"
+  },
+  {
+   "id": "world.pack_twins",
+   "sees": "everything the game loads from the bake's JSON outputs (the world surface, heights, ledges, massifs, sea mask, plates, water, edge table, way records, people, play zones, room floors, cave-mouth seats): read from their Godot-binary twins",
+   "stage": "release world pack",
+   "owner": "bake/godot_variant.py:write_twin",
+   "record": "data/world/NAME.var beside NAME.json / NAME.json.gz (bake/godot_variant.py TWINNED), world-pack outputs of bake/manifest.py, carried by the store push",
+   "readers": [
+    "src/shared/map/world_pack.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*JsonFile\\.\\w+\\(\\s*BakeFolder\\.",
+     "paths": [
+      "src/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.519"
+    }
+   ],
+   "guards": [
+    "tests/test_world_pack_twins.py",
+    "tests/world_pack_twins_smoke.gd"
+   ],
+   "drawn_check": "tests/world_pack_twins_smoke.gd (every twinned file of the bake folder: the twin as the game reads it deep-equals JSON.parse of its JSON, type by type, floats exactly; the encoder's fixture is Godot's own var_to_bytes bytes)",
+   "ticket": "FEAT.519",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -1013,19 +1013,16 @@ func _pair(id: String, direction: String, other: String) -> EdgeWay:
 	edge.evidence = {"kind": "EdgeWay.kind_from(): " + edge.kind_by}
 	return edge
 
-## Reads the baked table (bake/steps/bake_edges.gd's file: data/world/edges.json.gz) for this layout: the records and doors it
+## Reads the baked table (bake/steps/bake_edges.gd's file: data/world/edges.json.gz, read from its twin edges.var) for this layout: the records and doors it
 ## holds answer in place of _compute(), until what they were baked under moves (the stamp: an edit, a relayout, Discovery).
 ## Used only where the file was baked for a map of as many rooms; false otherwise (a made-up map, no file).
 func use_baked(path: String = "") -> bool:
 	if path.is_empty():
 		path = BakeFolder.named("edges.json.gz")
 	var catalogue: MapCatalogue = _catalogue.get_ref() as MapCatalogue
-	if catalogue == null or not FileAccess.file_exists(path):
+	if catalogue == null or not WorldPack.exists(path):
 		return false
-	var bytes: PackedByteArray = FileAccess.get_file_as_bytes(path)
-	if path.ends_with(".gz"):
-		bytes = bytes.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
-	var parsed: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	var parsed: Variant = WorldPack.read(path)    # its binary twin, edges.var (FEAT.519)
 	if not parsed is Dictionary or int((parsed as Dictionary).get("rooms", -1)) != catalogue.rooms.size():
 		return false
 	var table: Dictionary[String, EdgeWay] = {}

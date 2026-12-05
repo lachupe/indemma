@@ -1302,6 +1302,11 @@ def pull(root=ROOT, fetch=True, link_from=None, kind=None):
                 continue
             put(e['file'], data=data)
         print(f'wrote    {e["file"]}  ({e["path"]})')
+    # FEAT.519: the binary twins the game reads, for a world pack pushed before them or a JSON newer than its twin (the same writer
+    # as the bake's, bake/godot_variant.py: the same bytes the next release pushes).
+    from bake import godot_variant
+    for written in godot_variant.write_missing(os.path.join(root, 'data', 'world')):
+        print(f'twin     {os.path.relpath(written, root)}')
     rep = report(root)
     print(show(rep))
     return 0 if rep['ok'] else 1

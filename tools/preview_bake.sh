@@ -337,6 +337,10 @@ else
   link_world
 fi
 
+# The binary twins the client reads (FEAT.519): a step that wrote a JSON file here without its twin (play_zones.json, the edge marks),
+# or a linked twin older than the JSON a step wrote, gets one from bake/godot_variant.py, the twins' one writer.
+python3 -m bake.godot_variant missing "$out" > /dev/null || fail "the binary twins of $out (python3 -m bake.godot_variant missing)"
+
 # --- one look --------------------------------------------------------------------------------------------------------------
 verdict="baked"
 [[ -n "$plan" ]] || verdict="no bake"
