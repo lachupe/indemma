@@ -37,11 +37,21 @@ The new rule test; tools/vertical_ways_census.py on the baked world; quick_gate.
 - Census 2026-12-05 (wide5 bake): opening_off_plate 389, arrow_buried 100, piece_into_neighbour 161, plate_nowhere 10;
   tests/way_plate_ratchet.json.
 
+- Census on the stored world of dab6a89ba (wide5bake): piece_into_neighbour 140 rooms, 144 ends; 141 of them with the piece inside its
+  own room's rectangle and a neighbour's rectangle over it, 3 past their own room (112172 down climb, 120017 down water, 17668 up water).
+- Probe over the 140 rooms (2026-12-05): 263 of 266 crossings were into a room that HOLDS the way's room's whole rectangle (a room drawn
+  inside a bigger one): no neighbour, every piece stands on it. The measure is fixed in both places (WayRules.crossed_rooms(), census
+  holds()); ceiling 7, and the count now FAILS above its ceiling (the ratchet's `fail`; the Coordinator's decision while the user slept).
+- Slice 2 (wide7/caves-piece, landed in wide11bake dedc11603): WayRules.clear_of_rooms() steps a crossing way to the first clear slot
+  (RoomLayout STEPS) that fits its room and keeps clear of its other way; with none clear the way keeps its place and records
+  `into_rooms`. Hand, linked, shell, plate, well, ground and arrow-only ways never move. Rule test tests/way_piece_rooms_smoke.gd.
+- After wide11bake (census over dedc11603): 6 left, 17668 21429 105221 105508 112172 120017 (no clear slot); ceiling 6.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (Europe)
-Commit: none
-Implemented: nothing yet (filed).
-Validation: none.
-Next action: first ticket of Caves' next round.
-Blockers / unverified: none.
+Commit: wide7/caves-piece and wide7/caves-arrow (landed with wide11bake, dedc11603); ceiling 6 on wide12/ways-ratchet.
+Implemented: the enclosing room is no neighbour; clear_of_rooms() steps crossing ways; the count fails above its ceiling.
+Validation: tests/way_piece_rooms_smoke.gd; tests/test_vertical_ways_census.py; census over dedc11603: 6 rooms.
+Next action: the 6 left have no clear slot in their room: a hand's move each, or a smaller kind (a ladder for stairs) when crossed.
+Blockers / unverified: no picture of the stepped ways yet (views: 105221, 105508).

@@ -135,7 +135,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		# shadow would lie on the very sides those keep from going black. Tried again in round 3 with the winding
 		# path: casting, the rock darkened its own side towards the room and the face behind it at three in the
 		# afternoon, which is the black side back. Its boulders cast theirs.
-		rock.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(rock)
 		parent.add_child(rock)
 	if meshes[0] != null:
 		var solid := MeshInstance3D.new()
@@ -188,7 +188,7 @@ static func build(view: MapRoomView, parent: Node3D, direction: String, anchor: 
 		arrow.mesh = _meshes[arrow_key]
 		arrow.transform = parent.transform
 		arrow.material_override = WayMaterial.plain(view.kit_tint, WayMaterial.STONE)
-		arrow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(arrow)
 		(parent.get_parent() as Node3D).add_child(arrow)
 	if not str(meshes[3]).is_empty():
 		var stair: MeshInstance3D = way_model(str(meshes[3]), direction == "up", RoomWays.reach_of(anchor, direction), size)

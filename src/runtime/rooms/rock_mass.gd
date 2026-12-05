@@ -198,7 +198,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 	var material: Material = made["material"]
 	node.material_override = material
 	node.set_meta("opaque_material", material)
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	if made["veil"] != null:
 		var veil := MeshInstance3D.new()
 		veil.name = "Mouth"
@@ -207,7 +207,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 		var dark: ShaderMaterial = OpeningDark.arch(OPENING_HALF, OPENING_TOP - OPENING_HALF, ROCK_TONE)
 		veil.material_override = dark
 		veil.set_meta("opaque_material", dark)
-		veil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(veil)
 		node.add_child(veil)
 	for entry: Array in made["pieces"]:
 		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
@@ -223,7 +223,7 @@ static func build(cells: Array[Vector2i], mouths: Array[Dictionary], crowded: Ar
 			float(look.get("saturation", Palette.SATURATION)), 0.0, Palette.DETAIL_ROCK if bool(entry[2]) else -1)
 		part.material_override = piece_material
 		part.set_meta("opaque_material", piece_material)
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(part)
 		node.add_child(part)
 	return node
 

@@ -255,7 +255,7 @@ static func build_corner_lips(view: MapRoomView, side: int) -> void:
 		node.name = "Rock"
 		SightLand.mark(node)
 		node.mesh = tool.commit()
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.material_override = view.face_material(false, apart > CLIFF_TONE.x)
 		holder.add_child(node)
 		RoomGroundFrame.ground_node(view).add_child(holder)
@@ -382,7 +382,7 @@ static func build_corner_masses(view: MapRoomView) -> void:
 		node.name = "Rock"
 		SightLand.mark(node)
 		node.mesh = tool.commit()
-		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(node)
 		node.material_override = view.face_material(false, toned)
 		holder.add_child(node)
 		RoomGroundFrame.ground_node(view).add_child(holder)
@@ -987,7 +987,7 @@ static func build_cliff(view: MapRoomView, surface: Node3D, side: int, plane: Ve
 	node.name = "Rock"
 	SightLand.mark(node)
 	node.mesh = tool.commit()
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	node.material_override = view.face_material(false, toned)
 	holder.add_child(node)
 

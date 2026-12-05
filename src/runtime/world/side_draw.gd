@@ -8,7 +8,8 @@ extends WindowHook
 ## Meshes (design section 9): StandIns' rock, log, wall, fence, mound, reed, snow and ice; the forest's own tree models for a tree
 ## (TREES: the kit trees the forest band and the band growth plant, in the band's palette, one MultiMesh a model, a piece's model
 ## picked by a hash of its place, scaled evenly to its height as the forest scales its trees) and a box for the small frame parts. A piece's colour is the instance colour (the stand-ins are white), its size the bake's
-## footprint diameter and height. Small pieces (SMALL) are drawn only within SMALL_RANGE, unless the bake keeps them far (FIX.505).
+## footprint diameter and height. Small pieces (SMALL) are drawn only as far as their size allows (DrawReach.decor()), unless the bake
+## keeps them far (FIX.505).
 ##
 ## What it covers: SidePieces.draws(), closed courses and, since FEAT.67 P2.2 S2, an opening's enclosure, frame, lintel, ford and mouth; since S3.3
 ## B1 a cave's kit walls on the land (mesh "kit:...", SideKitDraw: the kit's own files, faded between the camera and the player as room walls are).
@@ -63,7 +64,7 @@ const MODEL_TRIAL_ENV: String = "INDEMMA_SIDE_MODELS"
 ## the forest edge's thicket stood round the Animal Pen's ridge and hid the figure (MAPEDIT.877).
 const LEAFY: PackedStringArray = ["thicket"]
 ## The forest's tree models a "tree" piece is drawn as: the broadleaves (BandGrowth.BAND_BROADLEAVES' first four) three times in four, a
-## conifer of BAND_CONIFERS' first three the fourth. A tree has no hide distance of its own (range_of()): it is drawn as far as its tile is
+## conifer of BAND_CONIFERS' first three the fourth. A tree has no hide distance of its own (ranged()): it is drawn as far as its tile is
 ## built (REACH, from the figure's room). Until FIX.552 it ended 120 units from the CAMERA, which in third person stands up to 1.4 times the
 ## camera size behind the figure: zooming out from 60 to 100 took a side's whole wood away, tile by tile, among the rooms' own trees that the
 ## distance dial keeps (the user at 11836, 2026-11-17: "Suddenly big trees disappear and you see very small ones").
@@ -97,11 +98,10 @@ const DEEPER: Dictionary[String, float] = {"ruin_run": 1.6, "ruin_breach": 1.6, 
 ## user, 2026-11-24: icy mountain sides keep both looks, tall bright ice shards and low old glacier ice, greyer blue, by a piece's place.
 const LOW_LOOK: Dictionary[String, Dictionary] = {"ice": {1: Color(0.5, 0.56, 0.64)}}
 const LOW_SATURATION: float = 0.65
-## Small pieces: not drawn past SMALL_RANGE (design section 8), but those the bake keeps far (SidePieces.CLOSES_BIT: a piece that closes its
+## Small pieces: drawn only as far as their size allows (DrawReach.decor(); design section 8), but those the bake keeps far (SidePieces.CLOSES_BIT: a piece that closes its
 ## side, and every piece of a side with no exit) show at every distance a tile is built at, so a closed side looks the same at every zoom
 ## (FIX.505, the user at 116931, 117223 and 5806, 2026-11-14; decided by Fable, 2026-11-14). Trees, reeds and tufts close nothing (bake/side_sparse.py MESHES, FIX.496b): they keep their ranges.
 const SMALL: PackedStringArray = ["stone", "tuft", "rubble", "step", "cobble", "scree"]
-const SMALL_RANGE: float = 45.0
 ## A tile's pieces are drawn in PARTS x PARTS parts, PART units square (build_tile()): what Godot culls and takes a far level by.
 const PARTS: int = 4
 const PART: float = SidePieces.TILE / PARTS
@@ -794,10 +794,10 @@ static func _pose(into: Array, key: String, pose: Transform3D, colour: Color, cu
 	(into[1][key] as Array).append(colour)
 	(into[2][key] as Array).append(custom)
 
-## The visibility range end of a tile's layer `key` (a key of poses_of()): 0 (never hidden) for what closes its side (FIX.505) and for a
-## tree (FIX.552: no tree is cut by the camera's distance, which the zoom changes).
-static func range_of(key: String) -> float:
-	return SMALL_RANGE if base_of(key) in SMALL and not key.ends_with(CLOSING) else 0.0
+## Whether a tile's layer `key` (a key of poses_of()) is drawn only as far as its size allows (DrawReach.decor()): a small piece; never
+## what closes its side (FIX.505), nor a tree (FIX.552).
+static func ranged(key: String) -> bool:
+	return base_of(key) in SMALL and not key.ends_with(CLOSING)
 
 ## The file's mesh name of a layer's key (poses_of()): without its closing mark and its model's number (variant_of()).
 static func base_of(key: String) -> String:
@@ -879,10 +879,11 @@ func take_tile(tile: Vector4i, posed: Dictionary) -> void:
 			layer.lod_bias = float(row[2])
 			if layer_material != null:
 				layer.material_override = layer_material
-			layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			DrawReach.none(layer)
 			layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
-			layer.visibility_range_end = range_of(key)
-			layer.visibility_range_end_margin = 16.0 if layer.visibility_range_end > SMALL_RANGE else 8.0
+			if ranged(key) and mesh != null and piece_multi.instance_count > 0:
+				var scale: Vector3 = piece_multi.get_instance_transform(0).basis.get_scale()
+				DrawReach.decor(layer, mesh.get_aabb().get_longest_axis_size() * maxf(scale.x, maxf(scale.y, scale.z)))
 			layer.set_meta("decorative", true)
 			part_node(node, part).add_child(layer)
 			layers += 1
@@ -957,7 +958,7 @@ func add_bank(node: Node3D, bank: Array) -> int:
 		layer.name = "Side_bank"
 		layer.mesh = shape
 		layer.material_override = material()
-		layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(layer)
 		layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		layer.set_meta("decorative", true)
 		node.add_child(layer)

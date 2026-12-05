@@ -575,8 +575,14 @@ func make_layer(key: String, dial: bool = false) -> MultiMeshInstance3D:
 	var layer := MultiMeshInstance3D.new()
 	layer.name = "Filler_" + key.get_slice("|", 1)
 	layer.multimesh = multi
-	layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if _shadows == "all" \
-		else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Tree shadows "all": a tree's by the trees' rule (DrawReach.tree(): a coarse shadow-only twin), anything else its own;
+	# otherwise none here ("near": lay_shadows()).
+	if _shadows != "all":
+		DrawReach.none(layer)
+	elif NatureKit.is_tree(key.get_slice("|", 1)):
+		DrawReach.tree(layer, "all")
+	else:
+		DrawReach.cast(layer)
 	layer.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	layer.set_meta("key", key)
 	layer.set_meta("decorative", true)
@@ -635,7 +641,7 @@ func lay_shadows(cells: int) -> void:
 		if layer == null:
 			layer = make_layer(key, DistanceDial.on(_dial) and DialRanks.palette_drawn(mesh_for(key), null))
 			layer.name = "Shadows_" + key.get_slice("|", 1)
-			layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			DrawReach.shadow_only(layer)
 			add_child(layer)
 			shadow_layers[key] = layer
 		var poses: Array = by_key[key]

@@ -6,7 +6,7 @@ extends RefCounted
 ## RoomBands (R4 of docs/tasks/optimize/PLAN.md).
 
 ## The roles of a band's trees: while the kit-trees trial is on they are the kit's (band_kit_tree()), and their shadow
-## follows Game > Graphics… > Tree shadows (band_flush(), NatureKit.cast_tree_shadow()).
+## follows Game > Graphics… > Tree shadows (band_flush(), DrawReach.tree()).
 const BAND_TREE_ROLES: Array[String] = ["tree", "outlier_tree", "hedge_tree"]
 ## How much wider than the classic tree it stands for a kit tree may be drawn (band_kit_tree()): the band's body made
 ## room for the classic tree's crown (band_fit(), its reach), and the kit's oaks are nearly as wide as tall.
@@ -208,10 +208,12 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at: 
 		# edge's key, the same in both rooms.
 		batch.set_meta("band_side", ctx["side"])
 		batch.set_meta("band_key", ctx["key"])
-		batch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if bool(entry["shadow"]) \
-			else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if bool(entry["shadow"]):
+			DrawReach.cast(batch)
+		else:
+			DrawReach.none(batch)
 		if str(entry["role"]) in BAND_TREE_ROLES:
-			NatureKit.cast_tree_shadow(batch)
+			DrawReach.tree(batch)
 		surface.add_child(batch)
 		if at >= 0:
 			surface.move_child(batch, at + count - 1)
@@ -236,7 +238,7 @@ static func band_flush(view: MapRoomView, surface: Node3D, ctx: Dictionary, at: 
 		var material: Material = band_material(view, strip["material"])
 		shown.material_override = material
 		shown.set_meta("opaque_material", material)
-		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(shown)
 		shown.set_meta("band", ctx["kind"])
 		shown.set_meta("style", ctx.get("style", ""))
 		shown.set_meta("role", strip["role"])
