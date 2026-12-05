@@ -79,6 +79,17 @@ class Cut(unittest.TestCase):
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
+    def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
+        """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
+        flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
+        from bake import city_ring, side_pieces as sp
+        cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
+        self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
+        self.assertEqual(city_ring.gate_cut({"ruined": True}, city_ring.STONE, 3.4, 1.0)["height"], city_ring.MODULE["ruin"][2])
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {"1:east|": cut}), dict(cut, depth=0.6))
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {self.ROW["key"]: cut}), dict(cut, depth=0.6))
+        self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6, {}))
+
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
         from bake import way_records

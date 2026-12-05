@@ -102,3 +102,28 @@ Slice 3 (2026-12-05, the Fable review of 31ab41538, <storage>/coordinator/FABLE-
     copy of WayOpening.LOOK_MODELS by another name. Make the edge's doorway carry the drawn model's file (or the piece's bounds) and delete it.
   - F6 (Coordinator, at the bake): lower tests/door_fit_ratchet.json to the count on the new bake.
   - F7 done in the facts row: bake/side_pieces.py:cut_of() named as the owner for a way with no doorway piece (a disjoint domain).
+
+Slice 5 (2026-12-05, branch wide10/doorfit-r2; the 15 misfits on the landed bake, by cause):
+- 794:west|795:east (arched leaf in a square opening): WaySides.fitted() took a kit leaf model on EITHER face as the leaf's own; the seat
+  (leaf.hinge) is the side stage's later choice (face_walls()) and fell on face a (the earth look's square gate, no kit, no model). The rule
+  now: the plain arched leaf stays only where EVERY face it may hang on has its kit's model; else a plank.
+- F4 done: KitFace.doorway() chooses a ruin's doorway variant (WallKitRule.variant(kit, piece, edge key)) before it writes the opening;
+  bake/side_kits.py door_mesh() draws the record's file, and the room's builders draw it too (CaveKit.doorway_mesh(): MapRoomView's DoorArch,
+  WayOpenings' climbing doorway), no pick by `at` or seed. Forbids: a seed pick named "doorway" in bake/tools Python, WallKitRule.variant(..."gate")
+  outside kit_face.gd.
+- F5 done: WayLid.shut_clear() carries WayOpening's clear through the piece's place and measures nothing; the bars (RoomArches.hang_bars(),
+  by the arch's file) and PortalIcon's door read WayOpening. Forbid: CaveKit.opening( in src/ and bake/ (it stays the tests' check).
+- F1b done: the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file(); a built look ""), the side stage sizes the
+  piece's slot from it; side_kits' LOOK_GATE table of looks is one constant for the built gate. Forbid: a LOOK_GATE table.
+- Unowned (14), who holds each key (side_pieces.bin header on the landed bake): a town ring's gate 11493, 14423, 18174 (18799:east), 3902
+  (3902:west); a ring not laid 117094 (hedge), 1919 (fence); a city's key with nothing laid 115146, 115198, 13228; the interface (nothing
+  drawn) 15547, 13235 (walked through the hut model); a way-in model (held "model") 101674, 9083, 15689|15690.
+  Done: a laid ring gate with no gate model and no gatehouse cuts the opening (bake/city_ring.py gate_cut(): the gap between its flanks, the
+  flank module's height, open), handed to cut_of() as `gate_cuts` (4 ways expected). Open (a design call, not made here): (a) a way-in model's
+  face: the side stage says the model is the frame and holds its leaf (entrance type "model", held "model"), WaySides.drawer_of() still gives
+  the leaf to WayObject: two deciders of the drawer; either the model draws the leaf (drawer "model:<space>") or its doorway is measured
+  (tools/doorway_openings.py, which model file is the face's is not on the record); (b) a city's or the interface's key with nothing laid:
+  no wall, so no opening; a leaf there stands in nothing (should it be drawn?).
+- Model request filed: docs/model-requests.md `module:house-doorway-per-kit` (P1).
+  Waits on model: module:house-doorway-per-kit
+- Not run: the Godot smokes (a quiet window); the count on a world copy (not asked).

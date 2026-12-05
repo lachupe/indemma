@@ -522,6 +522,15 @@ def register():
     sk.PROPS[TOWER[0]] = 0.0
 
 
+def gate_cut(row, kind, wide, k):
+    """FIX.922 slice 5 (the user: "the door does not quite fit the opening"): the opening a ring's gate with no gate model and no gatehouse cuts
+    in the ring, as the way's opening (side_pieces.cut_of() reads it, way_records.set_walls() writes it once): {width, height, shape "open"}:
+    the gap `wide` between its flanks, as tall as the lower flank module (a ruined ring's broken run where it is ruined; MODULE), open to the
+    top (no lintel). A gate model or a gatehouse is a model's opening, not this one: None."""
+    tall = MODULE["ruin"][2] if row.get("ruined") else MODULE[PALISADE if kind == PALISADE else STONE][2]
+    return {"width": round(float(wide), 2), "height": round(float(tall) * float(k), 2), "shape": "open"}
+
+
 def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_rooms=1, chain=(), roofs=frozenset()):
     """The ring's pieces of one side of the outline (`row`: plan()'s) on side frame `g`. `ends`: ends_of()'s
     pair; `ways`: the corridors near (side_pieces.corridors_near()); `chain`: the gate's room and the rooms inward along its way, `roofs` the
@@ -566,6 +575,7 @@ def lay_side(P, world, e, row, g, ends, ground, ways, gate_model=None, gate_room
             wide = max(wide, min(hi - lo - eave[0] - eave[1], GATE_ROOM[0] * cb.CELL * k))      # neighbour's eaves where the line runs on (Fornost)
         at = min(max(at, lo + wide / 2.0), hi - wide / 2.0) if hi - lo > wide else (lo + hi) / 2.0
         tuck = TUCK * wide if room else 0.0                       # the flanks run into the gatehouse's sides, narrower at the foot than its battlements
+        row["cut"] = gate_cut(row, kind, wide, k) if not gate_model and not room else None      # FIX.922 slice 5: the gap this ring cuts is the way's opening
         spans = [(a, b) for a, b in ((lo, at - wide / 2.0 + tuck), (at + wide / 2.0 - tuck, hi)) if b - a > 0.05]      # (m1115bb's shots: paving past it)
         deep = GATE_ROOM[1]                                       # the depth the kits table draws it at (register()), as a module's thickness
         X, Y = g.xy(at, off)
