@@ -190,6 +190,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	link_session.occupants = explorer.occupants
 	link_session.collector = explorer.collector
 	link_session.combat_feed = explorer.combat_feed
+	link_session.room_event_feed = explorer.room_event_feed
 	link_session.combat = explorer.combat
 	link_session.combat_camera = explorer.combat_camera
 	link_session.travel_zoom = explorer.travel_zoom

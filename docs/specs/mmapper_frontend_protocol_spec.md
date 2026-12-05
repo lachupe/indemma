@@ -1284,6 +1284,7 @@ MMapper.Weather.Ground
 
 MMapper.Room.Contents
 MMapper.Room.Container
+MMapper.Room.Event
 
 MMapper.Char.Equipment
 MMapper.Char.Inventory
@@ -1525,7 +1526,7 @@ poisoned, bleeding, entangled), `death`, `cast` (a delayed action starting, goin
 broken or refused), `self` (the player's own state changing in a way the prompt may not show),
 `affect` (a lasting effect taking hold, wearing off or being renewed, or a heal landing),
 `rescue` (somebody taking a fight off somebody else) and `assist` (somebody joining a fight on
-somebody's side); `rescue` and `assist` since FIX.16 step 3. A client should
+somebody's side); `rescue` and `assist` since FIX.16 step 3; `skill` (a delayed skill that is no spell) since FEAT.522. A client should
 ignore a `kind`, `phase` or `detail` it does not know. `actor` and `target` name people
 as MUME wrote them, `you` for the player, with any group label such as `(K)` taken off. Only
 the fields a kind uses are sent, and a field the line said nothing for is omitted rather than
@@ -1691,6 +1692,39 @@ sent empty:
   counts them to advance a ring and stays indeterminate without them. A step is an event,
   sent after the twiddler's `MMapper.Terminal.Output`, and never replayed; the twiddler itself
   is still passed on and treated as before.
+
+  Since FEAT.522 (2026-12-05) the player's own `started` and `done` carry the spell in `detail`,
+  read from the player's own `cast` command as MMapper forwarded it (whoever sent it): each word
+  typed between the quotes is the start of the spell's word in that place (`cast 'cu cr' bob` is
+  `cure critic`, `c 'fireb'` `fireball`); a name that fits more than one spell (`'cure'`) names
+  none. The commands wait in order, each for MUME's answer (a start or a refusal), and one left
+  unanswered for 30 s is dropped. "You quickly recall your stored spell..." keeps `stored` and the
+  older "You start casting X." its own word where the command named none. The client never parses
+  the typed command. A cast from an item has no incantation, and is one cast: the player's own
+  "You start reciting a purple scroll." and "You attempt to use the power of a pale blue stone."
+  are `started` with the item in `effect` (without its article) and no `detail`; "You recite a
+  purple scroll which dissolves." is its `done` (no second `done` at the prompt; the spell's lines
+  that name no caster are the player's until the next prompt); somebody else's "X begins to recite
+  a purple scroll." is `started` with `actor` X and `effect`. Somebody the room display shows
+  already casting ("X is standing here trying to concentrate.", also "(glowing)" and ", riding
+  a warhorse"; "X is standing here reciting a scroll.", `effect` `scroll`) is `started` with
+  `quality` `midway`: a client starts the casting look, ended by the spell landing or its own
+  timeout.
+- `skill` (since FEAT.522) is a delayed skill that is no spell, `detail` the skill, with a
+  `phase` of `started`, `done` or `broken`. A client plays the skill's own animation, not a
+  cast's ring (the user, 2026-12-05). The player's own end is the first prompt after its start,
+  as for a cast (`done`, `actor` `you`, empty `text`).
+
+  | `detail` | `started` | `broken` |
+  |---|---|---|
+  | `bandage` | You try to bind your wounds. | |
+  | `pick` | Using your lockpicks, you try to pick the lock... ; the room display's "X is standing here picking a lock." (`actor` X, `quality` `midway`) | You stop trying to pick the lock. |
+  | `search` | You begin to search... (search and flush alike; also "You begin to search the camp to the north.") | |
+  | `track` | You carefully examine the ground around you, looking for tracks... ; X carefully examines the ground around him, looking for tracks... (`actor` X) | |
+  | `hide` | You attempt to hide yourself. | |
+  | `bash` | the player's own `bash` command (MUME prints no start), `text` the command | |
+
+  Its Log tag is `combat.skill` alone, not `combat`, so these lines rank as before.
 - `bash` has no `phase` for a bash that landed (`actor` bashed `target`, who is down; also
   "The cave-worm whips its tail around, sending X sprawling!"). `phase` `dodged` is a bash
   that missed, which MUME always tells as the one who tried it losing their balance, so
@@ -1802,6 +1836,12 @@ sent empty:
   | `entangled` | You fight the web to get free, but just become more entangled. / You try to break free, but stay entangled to foul spider webs. / Thick, sticky cobwebs stick to your limbs, preventing you from moving. / X struggles to free himself from the thick cobwebs. |
 
   Where MUME tells such a state ending, it is an `affect` `down` with the same `detail`.
+- `affect` with `detail` `heal` has since FEAT.522 the heal's strength in `effect` where the
+  line tells it: `cure light` ("Your scratches and bruises disappear."), `cure serious` ("You
+  begin to see scars fade away ..."), `cure critic` ("You can feel the broken bones within you
+  heal ..."), `heal` ("A warm feeling fills your body.", "You heal yourself.", "X heals Y."),
+  `stone` ("You feel a surge of healing power flow through you."); none for "X looks better."
+  and "X glows briefly as healing energy flows into him.".
 - `affect` is a lasting effect on somebody, `actor` the one it is on (`you` when the line names
   nobody; for "You heal X." and "X heals Y." the one healed), the effect in `detail`, and a
   `phase` of `up` (it took hold; a heal landing), `down` (it wore off) or `refresh` (renewed
@@ -2970,6 +3010,55 @@ own names (`mount-exhausted`, `mount-refuses`, `thrown`, `door-closed`, `no-exit
 An event: sent once, to the frontends subscribed to `MMapper.Char`, and never replayed. The table's sentences are from
 the powwow logs of 2005-2006 and matched whole; none was seen live. MMapper's test `charRefusedEveryRefusalTest` feeds
 every refusal line of Indemma's `data/ui/action_rules.json` and asserts its package.
+
+### MMapper.Room.Event: something happening in the room that is not a fight
+
+Since FEAT.522 (2026-12-05; module `MMapper.Room`, an event, not replayed). Read off one line of
+MUME's text, as `MMapper.Combat.Event` is (indemma-libs `mumetext/RoomEvents.*`); the lines and
+their evidence are in indemma-knowledge `readings/spell-effects-2026-12-05/catalogue.md`.
+
+```json
+{"kind": "travel", "phase": "portal", "detail": "up", "target": "tzadyeomoo",
+ "text": "There is a portal up, leading to 'tzadyeomoo'."}
+```
+
+`actor` and `target` name people as `MMapper.Combat.Event` does (`you` for the player, the group
+label off); `actor`, `target` and `detail` are left out where the line says nothing for them.
+
+| `kind` | `phase` | Lines | Fields |
+|---|---|---|---|
+| `travel` | `portal-open` | A shimmering portal appears, giving hints about the other side of it. (older: A shimmering wall of colours has appeared floating above the ground, ...) | none |
+| `travel` | `portal` | There is a portal up, leading to 'key'. / There is a portal here, leading to 'key'. / There is a portal here. | `detail` the exit (none for "here"), `target` the key |
+| `travel` | `portal-sense` | You sense a portal leading here [from 'key']. | `target` the key |
+| `travel` | `depart` / `arrive` | X slowly fades out of / into existence. (`detail` `fade`, a teleport) / X suddenly disappears. / X suddenly appears. (`detail` `sudden`, a summon or other magic) | `actor` X |
+| `travel` | `summoned` / `transferred` | X has summoned you! / X has transferred you! (or ".") | `actor` X, `target` `you` |
+| `travel` | `recalled` | Your vision is troubled and you feel disoriented. | none |
+| `create` | `mushroom` | A magic mushroom suddenly appears. / X magically creates a mushroom. | `detail` `magic mushroom`, `actor` X where named |
+| `stealth` | `sneak-move` / `sneak-arrive` | X leaves west sneaking. / X has arrived from the north sneaking. (from above, below: `up`, `down`) | `actor`, `detail` the direction |
+| `stealth` | `hide-leave` | X leaves his hiding place. / You leave your hiding place. | `actor` |
+| `ward` | `thinner` | Your icy ring feels thinner than before. (the wearer only) | `actor` `you`, `detail` `icy ring` |
+| `ward` | `shatter` | X's icy ring shatters. / Your icy ring shatters. (the room sees it) | `actor`, `detail` `icy ring` |
+
+The mushroom is tested before any "suddenly appears", so "A magic mushroom suddenly appears." is
+never an arrival. MUME shows no new room for it: MMapper adds "A magic mushroom lies here." to the
+room's objects and publishes `MMapper.Room.Contents` at the next prompt with `entered` false; the
+next room display says what is really there. "X suddenly falls twisting to the ground and, while
+falling, suddenly disappears." is a fall room, not magic, and is no event. No closing line of a
+portal is known. Only the wearer is told of an icy ring wearing thin; middle stages, if MUME has
+any, are not in the logs.
+
+### Watched rooms (watch room)
+
+Since FEAT.522: while watch room is up, MUME puts the watched room's lines among the player's own,
+each with `[name] ` before it (the name given to `cast 'watch room' <key> [name]`, else the key).
+MMapper tells them apart once, before any reader of the player's room: a name is known from the
+player's `cast 'watch room'` command, or any name between the spell's "You feel aware of this
+place." and its end. Such a line still goes to `MMapper.Terminal.Output` as it came, and to the Log
+(`MMapper.Log.Line`, route `watch`, field `watch` the name, `plain` without the prefix, tag
+`watch`, priority 2 whatever the rules say), and to nothing else: no door, heal, blow, move
+element or other package is made of it. "[name] Your awareness decreases." ends that name and is
+the player's own `affect` `down` `watch room`. A line MMapper did not learn the name of (MMapper
+started while the spell was already up) is read as before.
 
 ### MMapper.Room.HandRaised: a player in the room asks to be grouped
 
@@ -4652,6 +4741,8 @@ MMapper.Log.Explained {"text":"Kili pats you on the head.","template":"<N> pats 
                        "tags":["text"],"names":["Kili"],"priority":2,"rule":null}
 ```
 
+- A watched room's line (section 14, "Watched rooms") has `route` `watch` and `watch`, the room's
+  name; no rule ranks it.
 - `Line` is an event (not replayed), sent only for priority 1-10, one package per line as soon as the
   line is ranked (since FEAT.423 step 5d; before it they were batched per prompt window, flushed at the
   prompt, the pager, or after 250 ms). A frontend that wants batches makes them. Only lines from MUME are

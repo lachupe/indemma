@@ -65,8 +65,22 @@ Dependencies: none to start (parallel with FEAT.521); blocks FEAT.523, FEAT.524,
 ## Handoff / resume
 
 Updated: 2026-12-05 CET
-Commit: none yet (record only)
-Implemented: nothing; ticket written from the study.
-Validation: none yet
-Next action: pick up when its dependencies allow.
-Blockers / unverified: none
+Commit: Indemma feat/fx-events-522 (this branch); the libs and the mapper commits are on the lines below.
+Libs: https://github.com/lachupe/indemma-libs.git feat/fx-events-522 4975322c8ccbc0cb092709e8c1cf50e6a9017e48
+MMapper: https://github.com/lachupe/MMapper.git feat/fx-events-522 f464c02eca5c564195962a0a07a2fed7429a5188
+Implemented: watch-room prefix read once before every reader (WatchRoomLines, both hosts: MMapper and mumecore), the
+  line to the terminal and the Log only (route `watch`, field `watch`); MMapper.Room.Event (travel, create, stealth,
+  ward; mushroom tested first and added to Room.Contents); heal strength in `affect` `effect`; the player's own spell on
+  `cast` started/done from the forwarded command; scroll/wand/stone casts (no incantation, one cast); mid-cast room
+  line (`quality` midway); Combat.Event kind `skill` (bandage, pick, search, track, hide, own bash from the command),
+  Log tag `combat.skill` alone. Client: RoomEventFeed (labelled stub signals, unknown counted), CombatFeed `skill`
+  signal (stub) and own spell on done, ImportantLog `watch_line` (stub; the line stays in the Log until the panel),
+  decoder shape, vocabulary, golden frame; spec and game-messages updated.
+Validation: indemma-libs ctest 32/32; MMapper ctest 23/23 (TestClient with a clean XDG_CONFIG_HOME); Indemma
+  tests/effect_events_smoke.gd 8/8; quick_gate (see the hand-over).
+Next action: land the three branches together (libs first, then MMapper's submodule, then Indemma); rebuild
+  libmumecore_godot from the libs branch. Looks: FEAT.523-526.
+Blockers / unverified: no MUME line for others' icy rings wearing thin (only "X's icy ring shatters." for the room);
+  no portal closing line; others' bandage/pick finishes not read (they would change the Log's ranking); a watch room
+  already up before MMapper started is not recognised (no name known); MUME's spell abbreviation rule assumed
+  word-prefix (an ambiguous name gives no spell).

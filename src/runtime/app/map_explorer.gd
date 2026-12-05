@@ -166,6 +166,7 @@ var combat := CombatDirector.new()
 var combat_camera := CombatCamera.new()
 ## Socials -- "Bob bows before you." -- raised as an icon over whoever used one. See docs/current/session-and-protocol.md, "Socials".
 var social_feed := SocialFeed.new()
+var room_event_feed: RoomEventFeed = readers.room_event_feed
 var socials := SocialDirector.new()
 ## Examines what the stores have no description of yet -- exits, objects, carried items, mobs --
 ## while switched on, and holds the one reply capture every look goes through. F8, `collect`.
@@ -993,7 +994,7 @@ var _quitting: bool = false
 func _exit_tree() -> void:
 	QuitClock.mark("the playground leaves the tree (its children have)")
 	if worker != null: worker.wait_to_finish()
-	if document.overlay_worker != null: document.overlay_worker.wait_to_finish()
+	if document != null and document.overlay_worker != null: document.overlay_worker.wait_to_finish()
 	zones.finish()
 	if _error_ring_added:
 		OS.remove_logger(error_ring)
@@ -1122,15 +1123,16 @@ func _notification(what: int) -> void:
 		# Its nodes are freed after this, the window's among them (~0.4 s in the user's quit of 2026-10-15).
 		QuitClock.mark("the playground is freed (its nodes go next)")
 		# The command runner and its engine hold each other through lambdas: broken here, or both outlive the game.
-		commands.release()
-		discovery.release()
-		camera_controller.release()
-		document.release()
-		startup_watch.release()
-		profiles_controller.release()
-		navigator.release()
-		session_controller.release()
-		main_menu.release()
+		# Each where it was made: an explorer whose _ready() failed part way (a script that did not parse) is freed too.
+		if commands != null: commands.release()
+		if discovery != null: discovery.release()
+		if camera_controller != null: camera_controller.release()
+		if document != null: document.release()
+		if startup_watch != null: startup_watch.release()
+		if profiles_controller != null: profiles_controller.release()
+		if navigator != null: navigator.release()
+		if session_controller != null: session_controller.release()
+		if main_menu != null: main_menu.release()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		# No key can be let go of in a window that no longer has the keyboard: every hold ends now, cut off (FEAT.478:
 		# Alt's release brings a ghost home; a held Space flees nobody).
