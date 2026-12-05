@@ -1,0 +1,40 @@
+---
+id: "FIX.945"
+kind: "fix"
+status: "open"
+priority: "P3"
+area: "look/doors"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.945 — A forest door's leaf drawn as a flat untextured slab with no frame (111448 S)
+## Goal and scope
+
+Found judging the FIX.922 development pictures (storage verify new-1205b, 111448 S, main 5d85bc93e). A forest room's DELAYED door
+(111448:south|111647:north, kind door, square opening 1.2 x 2.2, no wall kit) is drawn as a flat brown slab with no texture and no frame,
+standing alone between rocks. Its form fits (square in square, door_fit passes); the look does not read as a door.
+
+Fact and owner: way.side_drawn (src/runtime/rooms/way_object.gd:filling, what fills the window; the leaf node and its material are WayObject.leaf_node()).
+
+## Acceptance
+
+- A leaf with no wall kit in a natural place reads as a door: a material with a texture and a frame or posts (the plank door between posts
+  WayObject draws elsewhere), one rule for every such leaf.
+
+## Validation
+
+A view of 111448 facing south after the bake; door_fit unchanged.
+
+## Decisions and evidence
+
+Picture: <storage>/verify/new-1205b/pics/FIX_922_door_form__111448S-eyes.png. P3 (the Coordinator, 2026-12-05).
+
+## Handoff / resume
+
+Updated: 2026-12-05
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: read why this leaf gets no texture or posts (WayObject's leaf for a door with no kit wall) and whether it is the same for every forest door.
+Blockers / unverified: none
