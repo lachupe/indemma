@@ -124,19 +124,19 @@ static func read_file(path: String, product: String, stamp: Dictionary, fields: 
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return null
-	var header: Variant = file.get_var()
-	if not header is Dictionary or int((header as Dictionary).get("format", -1)) != FORMAT \
-			or str((header as Dictionary).get("product", "")) != product or not (header as Dictionary).get("stamp") is Dictionary:
+	var header: Dictionary = TypedRead.dict_of(file.get_var())
+	if TypedRead.int_of(header, "format", -1) != FORMAT or TypedRead.text(header, "product") != product \
+			or not header.get("stamp") is Dictionary:
 		file.close()
 		return null
-	var kept: Dictionary = header["stamp"]
+	var kept: Dictionary = TypedRead.dict(header, "stamp")
 	var same: bool = var_to_str(kept) == var_to_str(stamp)
 	if not fields.is_empty():
 		same = true
 		for field: String in fields:
 			if var_to_str(kept.get(field)) != var_to_str(stamp.get(field)):
 				same = false
-	if not same or (accept.is_valid() and not bool(accept.call(header))):
+	if not same or (accept.is_valid() and not TypedRead.flag_of(accept.call(header))):
 		file.close()
 		return null
 	var payload: Variant = file.get_var()
@@ -149,9 +149,9 @@ static func header_of(path: String) -> Dictionary:
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
 		return {}
-	var header: Variant = file.get_var()
+	var header: Dictionary = TypedRead.dict_of(file.get_var())
 	file.close()
-	return header if header is Dictionary else {}
+	return header
 
 ## Keeps `payload` for `stamp` under `tag`, its header holding `held` beside the stamp (what the product holds for), then
 ## drops the least recently used files past KEEP_PER_STAMP of this stamp and KEEP_TOTAL.
