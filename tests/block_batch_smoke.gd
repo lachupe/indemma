@@ -14,8 +14,8 @@ extends "res://tests/test_support.gd"
 #     their own nodes;
 #   - the shared shapes (L1, MaterialLibrary.shapes()): equal props hold the very same meshes, a shape asked for twice
 #     is one mesh with the parameters asked for, a different one is another, and clear() lets go of the library;
-#   - which props cast a shadow and how far off they are drawn (L2, PropDetail): a pot casts none and fades out
-#     beyond PropDetail.THIN_END; a chest, a well, a cart, a statue, a bench and a shelf keep the shadows of their larger
+#   - which props cast a shadow and how far off they are drawn (L2, PropDetail, DrawReach): a pot casts none and fades out
+#     where its size says; a chest, a well, a cart, a statue, a bench and a shelf keep the shadows of their larger
 #     pieces and lose only their small ones'; a rug is no clutter; INDEMMA_PROP_DETAIL=off leaves every piece casting.
 #
 #   ./run.sh --headless --script tests/block_batch_smoke.gd
@@ -305,12 +305,14 @@ func check_detail() -> void:
 		pot.add_child(piece)
 	var found: int = PropDetail.apply(pot, MapProps.extent_of(pot))
 	var quiet: bool = found == 2
+	var pot_end: float = DrawReach.camera_range(DrawReach.reach_of(0.42))
 	for child: Node in pot.get_children():
 		var piece := child as MeshInstance3D
 		quiet = quiet and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
-			and piece.visibility_range_end == PropDetail.THIN_END and piece.visibility_range_end_margin == PropDetail.THIN_MARGIN \
+			and is_equal_approx(piece.visibility_range_end, pot_end) and piece.visibility_range_end_margin == DrawReach.FADE_MARGIN \
 			and piece.visibility_range_fade_mode == GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	check(quiet, "a pot (0.42 m tall) casts no shadow and fades out beyond %.0f m" % PropDetail.THIN_END)
+	check(quiet and pot_end > 0.0, "a pot (0.42 m tall) casts no shadow and fades out beyond %.0f m (DrawReach, by its size)" % pot_end)
+	var small_end: float = DrawReach.camera_range(DrawReach.reach_of(PropDetail.PIECE))
 	# Furniture and landmarks keep their shadows; only their small pieces (a lock plate, a ring) lose theirs.
 	for kind: String in ["chest", "well", "cart", "statue", "bench", "shelf"]:
 		var view := RoomObjectView.new()
@@ -326,11 +328,11 @@ func check_detail() -> void:
 				continue
 			if PropDetail.small_piece(piece, view):
 				small_quiet = small_quiet and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF \
-					and piece.visibility_range_end == PropDetail.THIN_END
+					and piece.visibility_range_end > 0.0 and piece.visibility_range_end <= small_end
 			else:
 				big += 1
 				big_cast = big_cast and piece.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON \
-					and piece.visibility_range_end == 0.0
+					and (piece.visibility_range_end == 0.0 or piece.visibility_range_end > small_end)
 		check(big > 0 and big_cast and small_quiet, "a %s keeps the shadows of its %d larger pieces; its small ones cast none" % [kind, big])
 	# A low but wide thing is no clutter: a rug keeps its shadow, a stool-high bench too.
 	check(not PropDetail.small_prop(AABB(Vector3.ZERO, Vector3(3.3, 0.04, 2.0))) and PropDetail.small_prop(AABB(Vector3.ZERO, Vector3(0.6, 0.5, 0.6)))

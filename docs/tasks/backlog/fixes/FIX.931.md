@@ -7,7 +7,7 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "wide7/caves-arrow"
+branch: "wide12/caves-wayfloor"
 ---
 
 # FIX.931 — A way's arrow stands under a cave shell's top (the closed shell raised it over 6 arrows)
@@ -42,12 +42,17 @@ Rule test; tools/vertical_ways_census.py on the baked world; quick_gate.
 - Dry run of the shell step, Dol Guldur alone (storage/caves/wide6/dry-dg): 0 holes, 2 folds as before; the census over it gives
   arrow_buried 0 for 115686, 115782 and 115842 (3 before).
 
+- After wide11bake (census over dedc11603): arrow_buried 93 (100 before); 105888, 115686, 115782, 115842 and 14554 clear; 60833 left.
+- 60833, slice 2 (2026-12-05): the arrow lies 0.05 inside the room's west side, where 60837 (floor 1.53 higher) and 60838 (3.07) meet
+  it. mesh.heights() blends the rooms' floors inside a room too, and stands_flat() only stopped the roll: the ground at the arrow was the
+  blend, -3.57 against the floor -4.6. Fix: mesh.way_floors(): over a way's footprint and WAY_APRON round it the ground's base is its own
+  room's floor, easing back over WAY_LEVEL. Probe on the landed world's space:dunland: -4.57 at the arrow now.
+
 ## Handoff / resume
 
 Updated: 2026-12-05 (Europe)
-Commit: wide7/caves-arrow
-Implemented: ways.arrow_boxes() and the cut in step.built_parts(); rule test in tests/test_cave_shell_ways.py.
-Validation: tests/test_cave_shell_ways.py 25 passed; the Dol Guldur dry run as above. 60833 (under the floor, not the rim) is not covered
-by this cut: see after the bake.
-Next action: gate, hand over; after the bake, the census's arrow_buried and 60833.
+Commit: wide7/caves-arrow (landed in wide11bake); slice 2 on wide12/caves-wayfloor.
+Implemented: the rim cut round a way down's arrow; a way's ground at its own room's floor (mesh.way_floors()).
+Validation: tests/test_cave_shell_ways.py (the new rule fails without the change); probe of 60833 as above.
+Next action: after the bake, the census's arrow_buried (how many of the other 92 were the blend) and a view of 60833.
 Blockers / unverified: none.

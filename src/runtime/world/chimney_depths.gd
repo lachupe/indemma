@@ -59,7 +59,7 @@ static func build(catalogue: MapCatalogue, level: Dictionary, origin: Vector3i) 
 		var face := MeshInstance3D.new()
 		face.name = "Face%s" % ("West" if side < 0 else "East")
 		face.mesh = face_mesh(axis, side, floor_y, origin, cuts_of(catalogue, level, axis, side))
-		face.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(face)
 		# One-sided, seen from the tower's side: a camera behind a face sees through it.
 		face.material_override = MaterialLibrary.standard(Color.WHITE, 1.0, matte)
 		node.add_child(face)
@@ -190,7 +190,7 @@ static func multi(title: String, mesh: Mesh, places: Array[Transform3D], shades:
 	var node := MultiMeshInstance3D.new()
 	node.name = title
 	node.multimesh = many
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(node)
 	node.material_override = material
 	return node
 

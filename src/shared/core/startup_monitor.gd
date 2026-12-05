@@ -74,6 +74,9 @@ const STAGES: Array[Dictionary] = [
 		"explain": "Where the two ways of each space entered from above or below meet, worked out here so that the"
 			+ " view's frame need not.",
 		"unrun": "in Discovery mode the ways are found as the view opens"},
+	{"id": "edges", "name": "Reading the sides of the rooms", "part": LOADING,
+		"explain": "The bake's table of every room's sides (walls, doors, openings), read here so that the first room"
+			+ " built does not stop the screen to read it."},
 	{"id": "view", "name": "Opening the view", "part": LOADING, "unit": "rooms",
 		"explain": "One frame on the main thread: the window of rooms, the minimap, the land. The screen stands still.",
 		"why": "One long frame; the screen and this clock stand still. On the first start after an update or a shader"
@@ -117,7 +120,7 @@ const SOURCES: Dictionary[String, String] = {
 ## What each step typically takes, in ms, before the log has runs to tell (typical_ms()): a warm start of adra.xml
 ## (27,000 rooms) on the NVIDIA machine, 2026-09-30.
 const DEFAULT_MS: Dictionary[String, int] = {"boot": 2000, "map": 1400, "overlay": 50, "land": 100, "place": 400,
-	"spaces": 1100, "elevation": 500, "water": 200, "edits": 50, "ground": 150, "seat": 850, "view": 1500, "rooms": 3000, "distant": 3000,
+	"spaces": 1100, "elevation": 500, "water": 200, "edits": 50, "ground": 150, "seat": 850, "edges": 3000, "view": 1500, "rooms": 3000, "distant": 3000,
 	"mask": 600, "graphics": 1000, "horizon": 1500, "renderer": 0}
 ## How many of the log's last runs typical_ms() takes its medians from.
 const TYPICAL_RUNS: int = 20

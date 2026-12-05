@@ -120,7 +120,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = _guide_meshes[side]
 	mesh.material_override = guide_material()
-	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(mesh)
 	mesh.visible = false
 	view.add_child(mesh)
 	return mesh
@@ -129,7 +129,7 @@ static func build_guide(view: MapRoomView, side: int) -> MeshInstance3D:
 ## drawn in world units they filled the first-person view a step from a climb.
 static func marker_label(view: MapRoomView, text: String, point: Vector3, color: Color, parent: Node3D) -> Label3D:
 	var label := SteadyLabel.make(text, point, color, 15.0)
-	label.visibility_range_end = 65.0
+	DrawReach.camera_end(label, 65.0)
 	parent.add_child(label)
 	return label
 
@@ -462,7 +462,7 @@ static func mark_piece(parent: Node3D, shape: Mesh, at: Vector3, paint: Material
 	piece.mesh = shape
 	piece.material_override = paint
 	piece.set_meta("opaque_material", paint)
-	piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(piece)
 	piece.position = at
 	piece.rotation.y = turn
 	parent.add_child(piece)

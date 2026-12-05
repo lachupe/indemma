@@ -256,6 +256,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0012 — Muted, earthy Tolkien art that keeps the map readable](0012-muted-tolkien-art.md) · accepted · art
 - [0016 — No window or dialog covers the room info panel](0016-room-info-panel-never-covered.md) · superseded by 0235 · ui, hud
 - [0031 — Mobile on integrated GPUs, Forward+ on discrete; Compatibility is a fallback, not a target](0031-renderer-by-gpu.md) · accepted · rendering, performance
+- [0258 — Shadow cascades are a graphics setting; the perf tours run 2](0258-shadow-cascades-are-a-graphics-setting.md) · accepted · perf, rendering
 - [0069 — A landscape camera and a distance dial, measured from the figure](0069-landscape-camera-and-distance-dial.md) · accepted · camera, scale, dial, rendering
 - [0075 — References come from Tolkien's text, the Jackson films, fan art and games; never Rings of Power](0075-tolkien-sources-not-rings-of-power.md) · accepted · art, references
 - [0089 — Great halls and caverns get bigger rooms first; a scaled play zone is the fallback](0089-bigger-rooms-before-play-scale.md) · accepted · scale, caves, blue-mountains, layout
@@ -360,7 +361,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251
+- **perf**: 0242, 0243, 0244, 0251, 0258
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -374,7 +375,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256
 - **render**: 0242, 0243
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174

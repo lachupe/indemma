@@ -331,7 +331,7 @@ static func land_mouth(parent: Node3D, centre: Vector3, radius: float, dark: boo
 		view.name = str(part[1])
 		view.mesh = builder.commit()
 		view.material_override = WayMaterial.plain(Color.WHITE, WayMaterial.STONE) if part[1] == "Stones" else OpeningDark.fan(WayPalette.STONE)
-		view.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(view)
 		node.add_child(view)
 	return node
 

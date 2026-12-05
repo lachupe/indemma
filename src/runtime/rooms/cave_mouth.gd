@@ -439,7 +439,7 @@ static func build_abutment_opening(icon: PortalIcon) -> void:
 	var fan: ArrayMesh = OpeningDark.arch_fan(Vector3(0.0, -ABUT_SILL_UNDER, ABUT_RECESS - ABUT_OFF), Vector3.FORWARD, ABUT_OPENING.x * 0.5,
 		ABUT_OPENING.y + ABUT_SILL_UNDER)
 	var dark: MeshInstance3D = icon.add_piece(fan, Transform3D(), OpeningDark.fan(stone), "Opening")
-	dark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(dark)
 	icon.set_meta(WATER, true)
 	icon.set_meta(KNOB, true)       # stood at the water by ModelFooting.knob_on_land(), as the rock at the water is
 	icon.set_meta(MIDDLE, 0.0)

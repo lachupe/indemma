@@ -108,6 +108,8 @@ static func of(ways: EdgeWays) -> SidePieces:
 	if not made.read():
 		return null
 	var catalogue: MapCatalogue = ways.catalogue_of()
+	# The layout the ways are laid on: on the loader's thread (PERF.54) not yet the catalogue's, which commit() makes it.
+	var laid: MapLayout = ways.layout_of() if ways.layout_of() != null else (catalogue.layout if catalogue != null else null)
 	for key: String in made.edges:
 		if pseudo(key):
 			continue   # a ridge's lip crags and a way's steps are no edge of the table: they show with their rooms (rooms_of)
@@ -121,20 +123,20 @@ static func of(ways: EdgeWays) -> SidePieces:
 		# is re-made with it, and a city's stay.
 		elif catalogue != null and not edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] and not made.city_edges.has(key) \
 				and made.closed[made.edge_index[key]] != 1 \
-				and (off_land(catalogue, made.room_a[made.edge_index[key]]) or off_land(catalogue, made.room_b[made.edge_index[key]])):
+				and (off_land(catalogue, made.room_a[made.edge_index[key]], laid) or off_land(catalogue, made.room_b[made.edge_index[key]], laid)):
 			made.exclude(key)
 		# An opening of a room off the land has its doorway on the room's own side, not on the cell's edge
 		# where the bake framed it. So is a closed side carrying an opening's pieces (a gate's join, its enclosure run on): drawn since S2
 		# only where the frame is. A way through a kit wall in a local frame is the bake's (S3.4 C1: its walls and doorway laid in the frame).
 		elif (edge.kind in [EdgeWay.OPENING, EdgeWay.DRAWN] or made.joined[made.edge_index[key]] == 1) and catalogue != null \
-				and not framed_here(catalogue, key) and made.kit_edges[made.edge_index[key]] != 1:
+				and not framed_here(catalogue, key, laid) and made.kit_edges[made.edge_index[key]] != 1:
 			made.exclude(key)
 	ways.bake_pieces = made
 	return made
 
 ## Whether room `id` is drawn in a local space or an instance (place_of() "local"): not on the world's land.
-static func off_land(catalogue: MapCatalogue, id: String) -> bool:
-	return not id.is_empty() and catalogue.rooms.has(id) and place_of(catalogue, id) == "local"
+static func off_land(catalogue: MapCatalogue, id: String, layout: MapLayout = null) -> bool:
+	return not id.is_empty() and catalogue.rooms.has(id) and place_of(catalogue, id, layout) == "local"
 
 ## The edge table's kinds whose pieces SideDraw draws: a closed course, and an opening's or a drawn way's enclosure and frame (S2).
 const DRAWN_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OPENING, EdgeWay.DRAWN]
@@ -143,7 +145,8 @@ const DRAWN_KINDS: PackedStringArray = [EdgeWay.CLOSED, EdgeWay.VOID, EdgeWay.OP
 ## in one frame, the world's land or a local frame (FEAT.67 S3.4 D1: a frame's ways are framed in its own coordinates; a room drawn smaller
 ## than its cell has its doorway framed on its own side, in its own units: bake/side_small.py); a way between two frames (a Portal's way in) has each face in another place, framed by neither (a face keyed
 ## alone is: bake/side_frames.py face_key()). A kit's wall is the bake's there too (S3.3 C: its doorway, gap or mouth, kit_way()).
-static func framed_here(catalogue: MapCatalogue, key: String) -> bool:
+static func framed_here(catalogue: MapCatalogue, key: String, layout: MapLayout = null) -> bool:
+	var laid: MapLayout = layout if layout != null else catalogue.layout
 	var frames: Dictionary[StringName, bool] = {}
 	for half: String in key.split("|"):
 		var id: String = half.get_slice(":", 0)
@@ -151,7 +154,7 @@ static func framed_here(catalogue: MapCatalogue, key: String) -> bool:
 			continue
 		if not catalogue.rooms.has(id):
 			return false
-		frames[catalogue.layout.frame_of(id)] = true
+		frames[laid.frame_of(id)] = true
 	return frames.size() <= 1
 
 ## Whether `key` is a ridge lip's pseudo edge, "lip:<ridge>/<room>#k" (crags on a cut face, not an edge of the table).
@@ -290,8 +293,8 @@ static func city_draws(catalogue: MapCatalogue, overlay: MapOverlay, id: String,
 
 ## Where room `id` is drawn: "land" (the world's frame at its cell's full size), "small" (the world's frame, smaller than its cell) or
 ## "local" (in a local space or an instance: not on the world's land).
-static func place_of(catalogue: MapCatalogue, id: String) -> String:
-	var layout: MapLayout = catalogue.layout
+static func place_of(catalogue: MapCatalogue, id: String, on_layout: MapLayout = null) -> String:
+	var layout: MapLayout = on_layout if on_layout != null else catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD:
 		return "local"
 	return "small" if layout.scale_of(id) < 1.0 - MapLayout.RECT_EPSILON else "land"
