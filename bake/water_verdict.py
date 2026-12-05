@@ -817,12 +817,13 @@ def sheet_points(runs, heights, shape):
     return reach, height
 
 
-def sheet_beds(h, final, doc, origin=(0, 0)):
+def sheet_beds(h, final, doc, origin=(0, 0), pieces=None):
     """Lowers the bed (h, in place) under the sheet where it ramps under the reach's level, and wherever it stands short of SHEET_BED under it; returns the points lowered. `origin`: the
     point (row, column) of the whole grid where h and final begin (a part of it, a multiple of TILE from its corner: the same blocks, and
     nothing changes outside the labels; planes_faces.write_world(), BAKE.10); the steps' points are the whole grid's."""
     model = SheetModel(doc)
     lowered = 0
+    tiles = SheetPieces(pieces, doc, model, origin) if pieces is not None else None
     for y0, x0, (a0, a1), (b0, b1), (ty, tx), (oy, ox) in _tiles(final.shape):
         lab = final[a0:a1, b0:b1].astype(np.int64)
         wet = lab > 0
@@ -830,6 +831,11 @@ def sheet_beds(h, final, doc, origin=(0, 0)):
             continue
         own = (slice(oy, oy + ty), slice(ox, ox + tx))
         land = h[y0:y0 + ty, x0:x0 + tx]
+        if tiles is not None:
+            got = tiles.read(y0, x0, land, lab)
+            if got is not None:
+                lowered += got
+                continue
         if model.big[lab[wet]].any():
             sheet, level, wet, _free = sheet_window(lab, model)
             ramp = wet[own] & (sheet[own] < level[own] - 1e-3)
@@ -844,11 +850,70 @@ def sheet_beds(h, final, doc, origin=(0, 0)):
         cut = (ramp & (land > want)) | short
         lowered += int(cut.sum())
         land[cut] = f16_down(want[cut])
+        if tiles is not None:
+            tiles.put(y0, x0, land, int(cut.sum()))
     count = model.count
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 
 
 from bake.fall_beds import LIP_REACH, LIP_UNDER, PLUNGE_LEAST, PLUNGE_MOST, PLUNGE_PER_DROP, PLUNGE_REACH, lip_beds, plunge_pools  # noqa: E402,F401  (split out)
+
+
+class SheetPieces:
+    """sheet_beds()'s tiles as pieces of the surface's store (FEAT.517 water; bake/surface_pieces.py, kind water_sheet, key "y0/x0"): a tile is
+    read back where the hash of what it reads equals its piece's: its own land, its padded labels as the reaches' keys (water.json `key`),
+    and for those reaches their level, shallow and big flags, which of them one sheet joins and which pairs a fall parts. The tiles read
+    no land but their own, so each is a part of its own."""
+    KIND = "water_sheet"
+
+    def __init__(self, pieces, doc, model, origin):
+        from bake.surface_pieces import code_of
+        self.pieces, self.model, self.origin = pieces, model, tuple(origin)
+        self.kept = pieces.kept(self.KIND)
+        self.code = code_of("bake.water_verdict")
+        self.key_of = {int(r["id"]): r.get("key", str(r["id"])) for r in doc["reaches"]}
+        self.digest = None
+
+    def _digest(self, y0, x0, land, lab):
+        from bake.surface_pieces import Hasher
+        m = self.model
+        ids = np.unique(lab[lab > 0])
+        keys = [self.key_of[int(i)] for i in ids]
+        order = sorted(range(len(ids)), key=lambda n: keys[n])
+        rank = np.zeros(m.count, np.int64)
+        for r, n in enumerate(order):
+            rank[ids[n]] = r + 1
+        sid = ids[order]
+        d = Hasher("water-sheet-1", self.code, self.origin, (y0, x0))
+        d.array(np.ascontiguousarray(land, np.float32))
+        d.array(rank[lab])
+        d.text(repr([keys[n] for n in order]))
+        d.array(m.level[sid])
+        d.array(m.shallow[sid])
+        d.array(m.big[sid])
+        first = {}
+        d.array(np.array([first.setdefault(int(g), len(first)) for g in m.group[sid]], np.int64))
+        parted = [(a, b) for a in range(len(sid)) for b in range(a + 1, len(sid))
+                  if min(sid[a], sid[b]) * m.count + max(sid[a], sid[b]) in m.parted_set]
+        d.text(repr(parted))
+        return d.hexdigest()
+
+    def read(self, y0, x0, land, lab):
+        """The tile's points lowered when its piece holds (its land put in place), else None (solve it, then put())."""
+        from bake.surface_pieces import unwrap
+        self.digest = self._digest(y0, x0, land, lab)
+        got = unwrap(self.kept.get("%d/%d" % (y0, x0)), self.digest)
+        if got is None:
+            return None
+        n = int(np.frombuffer(got, "<i8", 1, 0)[0])
+        land[...] = np.frombuffer(got, "<f4", land.size, 8).reshape(land.shape)
+        self.pieces.live_key(self.KIND, "%d/%d" % (y0, x0))
+        return n
+
+    def put(self, y0, x0, land, lowered):
+        from bake.surface_pieces import wrap
+        self.pieces.put(self.KIND, "%d/%d" % (y0, x0), wrap(self.digest, np.array([lowered], "<i8").tobytes()
+                                                             + np.ascontiguousarray(land, "<f4").tobytes()))
 
 
 def mark_falls(doc):

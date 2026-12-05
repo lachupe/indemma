@@ -1684,7 +1684,7 @@ def water_reaches(C, h, say=print, pieces=None):
     doc = documents(C, h, final, reaches, reach_of, levels, P["courses"], stats, say, sills, P, docks, cores)
     # per marsh room, its rect's points left water after each of the shape's steps (marsh.guard(); the 57 marsh reaches of 0 points, 2026-11-12)
     doc["marsh_steps"] = {rid: dict(sorted(c.items())) for rid, c in sorted(marsh_steps.items(), key=lambda kv: int(kv[0]))}
-    stats["sheet_bed_lowered"] = water_verdict.sheet_beds(h, final, doc)
+    stats["sheet_bed_lowered"] = water_verdict.sheet_beds(h, final, doc, pieces=pieces)
     # the open sides (D3) as the bake leaves them here: no land over the room's water along the side (verify reads the final grid again)
     level_of = {r["id"]: r["level"] for r in doc["reaches"]}
     doc["checks"]["open_sides"] = len(P["open_sides"])
