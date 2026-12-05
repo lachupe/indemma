@@ -43,6 +43,11 @@ STEP_BAND = DEVIATION_MARGIN    # the dead band round a step limit where a yes/n
                                 # with bands"). Never round a continuous move (the clamps, the rivers' profile): a band there would add a jump
 STORY_WAKE = 1e-6               # the story's sweeps wake a room that moved more than this (story_solve()); at 1e-4 the sweeps stalled where the
                                 # wake stopped, and an edit's one grid step moved a statement's rooms by 0.5 (FEAT.518 probe, the bank edit)
+STEP_TIE = 1e-6                 # a release's (cold) kept-steps test: within its limit to float noise (BAKE.21), as before ADR 0260's bands
+STORY_TOLERANCE_COLD = 1e-4     # a release's story sweeps wake a room that moved more than this, as before
+TRIAL = False                   # the stored-state trial mode (world_bake --heights-incremental): the bands and STORY_WAKE protect only it; a
+                                # release always starts clean (the user: "we always start clean, from clean inputs. Changes only manifest
+                                # themself from the first and further steps, when they arise"), so its cold result keeps the old tests
 STOP = THRESHOLD / 16           # a local window's or a part's sweeps stop when no node moved by this much: the rest of the error is about
                                 # the last move times rate/(1 - rate), 4 here, so the stop is under a quarter of the grid step
 
@@ -351,11 +356,21 @@ def near_tie(excess, band=STEP_BAND):
     return abs(excess) <= band
 
 
-def stands(gap, need, band=STEP_BAND):
+def step_band():
+    """The band of a step-limit or story-bound test: STEP_BAND in the trial mode, else none (STEP_TIE for the kept steps' float noise)."""
+    return STEP_BAND if TRIAL else STEP_TIE
+
+
+def story_wake():
+    """The story sweeps' wake tolerance: STORY_WAKE in the trial mode, else the release's STORY_TOLERANCE_COLD."""
+    return STORY_WAKE if TRIAL else STORY_TOLERANCE_COLD
+
+
+def stands(gap, need, band=None):
     """A yes/no test whether a story bound stands (a face, a canyon wall, a hand drop: `gap` at least `need`), with the dead band: a gap
     within `band` under `need` stands, the same in every run (ADR 0260; the bank-exit probe's face 6238-6283 at 4.5495 vs 4.5503
-    against 4.55 put one more row in the story's solve and moved its rooms 0.2)."""
-    return gap >= need - band
+    against 4.55 put one more row in the story's solve and moved its rooms 0.2). Outside the trial mode no band: gap >= need."""
+    return gap >= need - (band if band is not None else (STEP_BAND if TRIAL else 0.0))
 
 
 def parts(order, around):

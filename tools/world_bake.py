@@ -634,6 +634,7 @@ def solve_stage(ctx):
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
                 len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
+    solver.TRIAL = bool(args.heights_incremental)     # the bands and the story's fine wake only in the stored-state trial (ADR 0260)
     stored_first = snapshots.stored_first_solve(args.heights_incremental) if args.heights_incremental else None
     if args.heights_incremental and stored_first is None:
         sys.exit("--heights-incremental: %s has no solve snapshot with the first solve's heights" % args.heights_incremental)

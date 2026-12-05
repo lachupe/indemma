@@ -531,7 +531,7 @@ def story_reaches(pairs, start, goal):
     return False
 
 
-def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=solver.STORY_WAKE, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
+def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, passes=3000, tolerance=None, rounds=6, weight=STORY_WEIGHT, slack=STORY_SLACK, free=()):
     """The heights that keep every inequality (SPEC section 4), as small a change from `base` as there is. `base`: {room:
     height}; `springs`: [(a, b, w)] the exits' wires, which keep the rooms round a moved room moving with it (a spring holds
     the *difference* of the two changes: the first solve's own residual is not solved again); `anchor`: the weight of
@@ -545,6 +545,7 @@ def story_solve(base, springs, anchor, held, inequalities, unions, shifts=None, 
     they stand in); every other room moves at most STORY_CAP, and the report's `capped` lists each room that stopped at it
     ({room, wanted, got}: the move the solve wanted at its last sweep and the move it got). Returns (heights {room: height}, report)."""
     shifts = shifts or {}
+    tolerance = solver.story_wake() if tolerance is None else tolerance     # (ADR 0260: 1e-6 only in the stored-state trial mode)
     # FIX.661: the nodes in one fixed order, whatever order `base` came in (story_enforce() builds it from a set of str ids, whose
     # order moves with PYTHONHASHSEED): it is the sweeps' order (Gauss-Seidel), each union's first room and the sums' order, so
     # one input solves to the same bits on every run.
@@ -991,7 +992,7 @@ def story_enforce(story, rooms, height, neighbours, solve, spaces, body, left_ou
     # the first solve clamps many walked steps exactly to their limit: "within it" is tested with the dead band solver.STEP_BAND, a step within it
     # of its limit kept (on the limit), so the grid's step in the heights cannot flip which steps are kept (BAKE.21 noise chaos; ADR 0260)
     drift = STEP_DRIFT if WALK_FLOOR_RULES else 0.0
-    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + solver.STEP_BAND + drift]
+    kept_steps = [(a, b, limit) for a, b, limit in limits if a in base and b in base and abs(before[b] - before[a]) <= limit + solver.step_band() + drift]
     near_ties = sorted([a, b] for a, b, limit in limits if a in base and b in base and solver.near_tie(abs(before[b] - before[a]) - limit - drift))
     held_steps = set()
     for _ in range(STEP_ROUNDS):
