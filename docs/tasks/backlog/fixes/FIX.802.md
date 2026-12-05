@@ -65,3 +65,11 @@ Next action: run tools/release/same_build.py A B on the next release build pair 
 signing, compress and merge; the second with --previous= the first).
 Blockers / unverified: a full build.sh twice (both platforms, signing, compress) not run; the first build after this
 lands sees every pack's content sum change once (the definition changed), so packs get new versions one time.
+
+### Slice 2 (2026-12-05, evidence from the v0.0.1 builds; the ticket's own check still owed)
+
+- Two exports from one import cache (Linux --export-release, Windows --export-pack, same commit): every non-engine pack
+  came out with the same content; packer kept the Linux bytes for code and murals ("same content as the previous
+  build, its bytes kept") and the rest were byte-identical, so merge.py accepted them (0.0.1-test.1 and v0.0.1).
+- Not run yet: build.sh twice for one platform at one commit and tools/release/same_build.py A B (the Linux A2 build
+  was stopped for a package and then gave way to the public release). Next action unchanged.

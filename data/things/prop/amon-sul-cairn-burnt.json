@@ -44,20 +44,6 @@
  "models": [
   {
    "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
-   "bytes": 2733996,
-   "file": "model.glb",
-   "installed": {
-    "asset": "assets/props/meshy-next/Hedgerow_Run_Laid.glb",
-    "pack": "meshy-next-batch-2026-11-07"
-   },
-   "job": "next-hedgerow-run-laid",
-   "md5": "abae474acdd843578dfffebd56b6db85",
-   "verdict": "accepted",
-   "when": "2026-11-07",
-   "why": "looks right against its picture, no defects seen; finished smooth at 1024, never decimated"
-  },
-  {
-   "by": "the models session, on off-screen Blender stills on arch, 2026-11-07 (storage-notes/models-2026-11-07/amonsul/sheet.png)",
    "bytes": 2389704,
    "file": "model.glb",
    "installed": {

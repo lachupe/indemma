@@ -47,3 +47,11 @@ Implemented: nothing
 Validation: none
 Next action: a Windows build and run as above
 Blockers / unverified: a Windows machine
+
+### Slice 1 (2026-12-04/05, under Wine on the test machine; no real Windows yet)
+
+- A launcher-only folder from the Windows download installed the private test release over http (22 files, 2.53 GB,
+  about 40 s from the local server) and the installed indemma.exe loaded every pack headless; a second start from
+  another working folder (Z:\ path started from /tmp) found the install and fetched nothing.
+- Not checked yet: the rename of the running launcher.exe/launcher.pck during a self-update (needs an update that
+  changes the launcher), the aside window, Retry after a failed switch; the user's real Windows machine (v0.0.1).
