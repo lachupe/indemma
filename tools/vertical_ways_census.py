@@ -186,6 +186,12 @@ def ceilings(path=RATCHET):
     return {k: int(most.get(k, 0)) for k in GATED}
 
 
+def failing(path=RATCHET):
+    """The counts that fail above their ceiling without --gate (the ratchet's `fail`: FIX.930 piece_into_neighbour); the rest report only."""
+    with open(path, encoding="utf-8") as handle:
+        return set(json.load(handle).get("fail", []))
+
+
 def over(out, held):
     """[(key, count, ceiling)] the census's counts above their ceiling. Pure: `out` is census()'s result, `held` ceilings()'."""
     counts = dict(out["counts"])
@@ -214,7 +220,7 @@ def main(argv=None):
     out["seconds"] = round(time.time() - started, 1)
     if args.json:
         print(json.dumps(out, indent=1))
-        return 1 if args.gate and over(out, ceilings()) else 0
+        return 1 if any(args.gate or k in failing() for k, _n, _m in over(out, ceilings())) else 0
     print("vertical ways census: %d ends (%d in shell rooms, %d in plated rooms), %.1f s" % (out["ends"], out["shell_ends"], out["plated_ends"], out["seconds"]))
     for line in bands(out["counts"]):
         print("  " + line)
@@ -223,9 +229,10 @@ def main(argv=None):
         ids = sorted({r["room"] for r in out["rows"] if r["class"] == c}, key=lambda s: (len(s), s))
         print("%s: %s" % (c, " ".join(ids[:400]) + (" ..." if len(ids) > 400 else "")))
     rose = over(out, ceilings())
+    fail = failing()
     for k, n, most in rose:
-        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate else "WARNING", k, n, most))
-    return 1 if args.gate and rose else 0
+        print("%s: %s %d rooms, above the ceiling %d of tests/way_plate_ratchet.json (it only falls)" % ("FAIL" if args.gate or k in fail else "WARNING", k, n, most))
+    return 1 if any(args.gate or k in fail for k, _n, _m in rose) else 0
 
 
 if __name__ == "__main__":
