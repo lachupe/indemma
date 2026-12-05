@@ -68,8 +68,21 @@ The user, 2026-12-05 09:0x, on 2 cascades instead of 4: "where? In game make it 
   gains nothing; Tree shadows "near" already casts the forest band's trees only round the character, MapFiller.lay_shadows()).
   The mesh LOD threshold per preset is in PERF.41 (DrawReach.LOD_PIXELS).
 
+Tours 2026-12-05 10:43-10:55, the test machine, quiet window, Balanced, forward_plus, serial (runs in <storage>/perf/tour/runs/,
+labels PERF.40-*): before = 3a69655e2 (4 cascades), after = this branch (the tour writes 2). The first before run was a
+cold cache (kit_ms 2793) and is left out.
+
+| Balanced, whole tour | draws | prims | held over 100 ms | held p99 | gpu ms (Xvfb, noisy) |
+|---|---|---|---|---|---|
+| before (4 cascades) | 692 | 736k | 331 | 312 | 21.3 |
+| after (2), run 1 | 646 | 702k | 295 | 297 | 21.1 |
+| after (2), run 2 | 646 | 705k | 288 | 306 | 21.8 |
+
+- 2 cascades: 7 % fewer draw calls and 4.5 % fewer primitives on Balanced (its trees cast only near). The main thread's
+  held frames are unchanged within noise; the GPU time under Xvfb cannot judge it.
+
 ## Handoff / resume
 
 Updated: 2026-12-05
 Implemented: the shadow cascades setting (perf/40-shadows); LOD threshold per preset and the tree shadow rule (PERF.41)
-Next action: before/after tours (Balanced, forward_plus, a quiet slot), then PLEASE LAND
+Next action: land with perf/41-visibility
