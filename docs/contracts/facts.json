@@ -875,6 +875,63 @@
    "state": "open"
   },
   {
+   "id": "face.wall",
+   "sees": "what stands on each face of a way beside its window (a kit wall, a course of a kind, a model's doorway, the land, or nothing), the window's depth in it, and the one face a leaf hangs on (its seat: a model's face, the one face that closes, the door's word, face a)",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces.py:face_walls",
+   "record": "data/world/ways.json.gz#sides (faces.*.wall, faces.*.window.depth, leaf.hinge; written by bake/way_records.py:set_walls, after the side stage)",
+   "readers": [
+    "src/shared/map/way_records.gd:sides",
+    "src/runtime/rooms/way_object.gd",
+    "bake/way_records.py:set_walls"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\[\\s*\"(wall|hinge|depth)\"\\s*\\]\\s*=",
+     "paths": [
+      "bake/*.py"
+     ],
+     "allow": [
+      "bake/way_records.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (src/shared/rooms/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
+    },
+    {
+     "pattern": "\\bDEPTHS\\b|(^|[{,])\\s*\"(wall|hinge)\"\\s*:|\\[\\s*\"(wall|hinge|depth)\"\\s*\\]\\s*=[^=]",
+     "paths": [
+      "src/shared/rooms/way_sides.gd",
+      "src/shared/rooms/edge_ways.gd",
+      "src/shared/map/way_records.gd",
+      "src/runtime/rooms/way_object.gd",
+      "src/runtime/rooms/way_looks/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.907 slice 2 (Caves): the edge step (WaySides.face_of(), leaf_of()) no longer guesses a face's wall, its depth table (DEPTHS) or a leaf's hinge, and the drawer writes none of them: the side stage's alone"
+    },
+    {
+     "pattern": "\\bTHIN\\b|else \"a\"",
+     "paths": [
+      "src/runtime/rooms/way_object.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.907 slice 2 (Caves): WayObject reads the seat (leaf.hinge) and the depth; its hinge \"a\" fallback and its depth-0 board (THIN) are gone: a row without them is refused (refusal())"
+    }
+   ],
+   "guards": [
+    "tests/test_leaf_seat.py",
+    "tests/test_way_sides_carried.py",
+    "tests/way_object_smoke.gd",
+    "tests/way_sides_smoke.gd"
+   ],
+   "drawn_check": "bake/side_pieces.py stage(): face_walls() on the laid pieces counts the leaf ways whose seat stands no wall; extras() stops the bake over tests/leaf_seat_ratchet.json most.unseated (only falls), and a seat whose own record closes its side and laid nothing is T8; tests/test_leaf_seat.py Ratchet reads the stamped rows",
+   "ticket": "FIX.907 (slice 1 Cities: the owner, the seat, the writer; slice 2 Caves: way_sides.gd and WayObject readers, forbids (a) and (c))",
+   "state": "open"
+  },
+  {
    "id": "way.side_drawn",
    "sees": "what fills a side way's window in the game: its cover while a secret is unknown, its leaf while shut, nothing while open",
    "stage": "6 game",
@@ -3651,6 +3708,173 @@
    ],
    "drawn_check": "tests/portal_icons_smoke.gd entrances() (every hobbit's house on the map has no Meshy entrance, by Settlements.hobbit_house())",
    "ticket": "FIX.872",
+   "state": "settled"
+  },
+  {
+   "id": "report.engine_errors",
+   "sees": "the engine's errors and warnings of the run, with their script backtraces, that a player's bug ticket carries (never a change request; redacted: no quoted value, no home, user or project folder, no user name in a path, no web link)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/error_ring.gd",
+   "record": "the request's engine_errors {kept, older_dropped} (FindsShare's outbox record, the mapedit ticket's JSON)",
+   "readers": [
+    "src/runtime/features/edit/mapedit_request.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "extends Logger",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (one ring from the start)"
+    },
+    {
+     "pattern": "OS\\.add_logger",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/app/map_explorer.gd",
+      "src/runtime/core/error_ring.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (the composition root adds the one ring)"
+    }
+   ],
+   "guards": [
+    "tests/error_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/error_ring_smoke.gd (the ring drops its oldest past SIZE; push_error, a bad engine call and another thread's error land with a backtrace line; the request's report holds the ring and no absolute path of the machine)",
+   "ticket": "FEAT.505",
+   "state": "settled"
+  },
+  {
+   "id": "report.system_info",
+   "sees": "the game's and setup's versions, the system (OS, processor, cores, memory, display server), the graphics card, driver and renderer, and the screen that a player's bug ticket carries (never a change request; nothing naming the person or machine, redacted as the ring)",
+   "stage": "game runtime",
+   "owner": "src/runtime/core/system_report.gd:collect",
+   "record": "the request's system {versions, system, graphics, screen} (FindsShare's outbox record, the mapedit ticket's JSON)",
+   "readers": [
+    "src/runtime/features/edit/mapedit_request.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "OS\\.get_(unique_id|model_name|processor_name|video_adapter_driver_info)",
+     "paths": [
+      "src/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "src/runtime/core/system_report.gd"
+     ],
+     "known": [],
+     "removed_by": "FEAT.505 slice 5b (machine facts that name a person or a machine are read only by the system report)"
+    }
+   ],
+   "guards": [
+    "tests/error_ring_smoke.gd"
+   ],
+   "drawn_check": "tests/error_ring_smoke.gd (a bug ticket carries versions, system, graphics and screen, no folder of the machine and not its host name; a change request carries none)",
+   "ticket": "FEAT.505",
+   "state": "settled"
+  },
+  {
+   "id": "frame.water_body",
+   "sees": "which rooms of an instance's frame are one body of water and its kind and level: every room of water under the open sky and the underground ones the water runs through (a water gate's arch), never cut by a lid or dammed by the street over it; a room under the water is the body's bed, not its footing; a body the world's water enters at two ends runs (a river); a river or lake has banks over it and runs on past the rooms in a wandering course to the land's edge (the instance study's R1-R5, FIX.908)",
+   "stage": "3 bake Python",
+   "owner": "bake/frame_land.py:water_members",
+   "record": "data/world/frame_land.bin#frames.bodies",
+   "readers": [
+    "bake/frame_land.py:bodies_of",
+    "bake/frame_land.py:make",
+    "bake/side_frames.py:flat_ground",
+    "src/runtime/rooms/frame_land_file.gd:body_at",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "is_water\\([^)]*\\)\\s+and\\s+row_field\\([^)]*\"sky\"\\)",
+     "paths": [
+      "bake/*.py",
+      "bake/**/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/test_frame_water_baked.py (after the bake: every frame of frame_land.bin keeps the five rule checks, frame_land.water_faults())",
+   "ticket": "FIX.908",
+   "state": "settled"
+  },
+  {
+   "id": "frame.land_height",
+   "sees": "how high an instance's own land stands under and past its rooms: the lowest footing room's floor under it, each floor spread past its room, terraces down to the frame's base, a body's bed under its water and its banks over it",
+   "stage": "3 bake Python",
+   "owner": "bake/frame_land.py:make",
+   "record": "data/world/frame_land.bin#frames (height plane)",
+   "readers": [
+    "bake/side_frames.py:flat_ground",
+    "src/runtime/rooms/frame_land_file.gd",
+    "src/runtime/world/frame_land.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_frame_land.py"
+   ],
+   "drawn_check": "tests/test_frame_water_baked.py (the banks and beds of the baked land; the rooms' footing in tests/test_frame_land.py on made frames)",
+   "ticket": "FIX.908 (the copies of the instance study's section 1, side_frames.flat_ground() and the runtime surround's noise, stand until its option A/C)",
+   "state": "open"
+  },
+  {
+   "id": "window.storeys",
+   "sees": "which storeys of an instance the window draws with the body in a room, and which storey it is kept under: its own, down to its town's under a wall walk (FIX.71), and up to the banks' storey from a room of open water a storey under them (the river under Tharbad's bridges: the town over both banks drawn, the distant map and the lids the banks' level, the frame's land not cut under the banks; FIX.908 R6)",
+   "stage": "game runtime",
+   "owner": "src/shared/map/storeys.gd:bank_rooms",
+   "record": "",
+   "readers": [
+    "src/shared/map/storeys.gd:town_base",
+    "src/runtime/world/map_window.gd:shown_storey",
+    "src/runtime/world/map_window.gd:key_storey",
+    "src/runtime/world/map_window.gd:floor_storey",
+    "src/runtime/world/map_window.gd:window_rooms",
+    "src/runtime/world/map_window.gd:surround_storey",
+    "src/runtime/world/map_horizon.gd:build_level",
+    "src/runtime/world/window_roofs.gd:roof_level",
+    "src/runtime/world/frame_land.gd:cut_level"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "needs_rebuild_in\\([^)]*storey_of\\(|range\\(layout\\.storey_of\\(around\\)",
+     "paths": [
+      "src/runtime/world/*.gd"
+     ],
+     "allow": [],
+     "known": []
+    }
+   ],
+   "guards": [
+    "tests/bank_storey_smoke.gd",
+    "tests/upper_storey_town_smoke.gd",
+    "tests/storeys_below_smoke.gd"
+   ],
+   "drawn_check": "tests/bank_storey_smoke.gd (in the game: from every room of open water its banks are in window_rooms() and drawn, the distant map at the banks' level)",
+   "ticket": "FIX.908",
    "state": "settled"
   }
  ],

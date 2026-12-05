@@ -457,10 +457,6 @@ silhouettes/quadruped.tscn
 silhouettes/serpent.tscn
 silhouettes/swarm.tscn
 silhouettes/tree.tscn
-treant/Tree01_Albedo_Dark.png
-treant/Tree01_FBX.fbx
-treant/Tree02_Albedo_Dark.png
-treant/Tree02_FBX.fbx
 tripo/Aldereon_Noldo_Tripo.glb
 tripo/Aldereon_Noldo_Tripo_Image_0.jpg
 tripo/Amanrandil_Daedeltir_Tripo.glb
@@ -550,8 +546,6 @@ tripo/Duck_Mallard_Tripo_Color_72bcf3e0-261c-47e8-a672-15f47295f8b2.jpg
 tripo/Duck_Mallard_Tripo_Color_e02663ff-027f-47bf-90e4-387d2165ac0d.jpg
 tripo/Dunland_Chieftain_Tripo.glb
 tripo/Dunland_Chieftain_Tripo_Image_0.jpg
-tripo/Durins_Bane_Tripo.glb
-tripo/Durins_Bane_Tripo_Image_0.jpg
 tripo/Eagle_Great_Tripo.glb
 tripo/Eagle_Great_Tripo_Color_afac8b3a-917c-4e29-bf12-93dab4125def.jpg
 tripo/Earth_Delver_Hulk_Tripo.glb

@@ -1,14 +1,13 @@
 ---
 id: "FIX.836"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "e869397a2377 2026-12-03"
-stage: "shots"
-stage_note: "landed 2026-12-03; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "fa86f0f1d26a 2026-12-04 test_facts_merge.py"
 ---
 
 # FIX.836 — facts.py merge: two merge bases give a virtual base with conflict markers; fall back to a real merge base

@@ -426,8 +426,10 @@ func refresh(id: String) -> void:
 		budget.close()
 		switched = true
 	var relevelled: bool = false
-	if horizon.needs_rebuild_in(active_frame, layout.storey_of(around)):
-		relevelled = horizon.built and horizon.frame == active_frame and horizon.level != layout.storey_of(around)
+	# The distant map's level is the highest storey drawn (shown_storey()): the banks' over a river (FIX.908 R6).
+	var level: int = shown_storey(around)
+	if horizon.needs_rebuild_in(active_frame, level):
+		relevelled = horizon.built and horizon.frame == active_frame and horizon.level != level
 		budget.open(STEP_LEVEL)
 		# The level a load starts on is made over the next frames (make_distant()), drawn once made: the world's
 		# ground floor, 21,000 rooms, was 460-600 ms of the load's last frame. So is the one after the overlay
@@ -435,7 +437,7 @@ func refresh(id: String) -> void:
 		# Spread on every step too: a level never kept (a storey of the world relocated to, the ground floor come out
 		# onto before it was made ahead) was made whole in the step's frame, the ground floor 460-600 ms of it, and
 		# one being made on its worker was waited for there.
-		horizon.build_level(catalogue, overlay, around, origin, true)
+		horizon.build_level(catalogue, overlay, around, origin, true, level)
 		spread_distant = false
 		horizon.set_grid(grid_enabled, grid_mode == "soft")
 		budget.close()
@@ -1655,6 +1657,8 @@ var _spaces_at_once: bool = false
 ## On a storey that stands over its town (FIX.71, floor_storey()) the rooms of each storey under it down to the
 ## town's follow, the same way, its own first: the wall walk stands on its town, not alone on bare land. A storey of the
 ## world over the ground likewise draws the ground under it (FIX.211): the Treetop Enclave stands over its grove.
+## From a room of open water drawn with its banks' storey (shown_storey(), FIX.908 R6) that storey comes first, the
+## water's own after it: the town over the river is drawn from the river.
 func window_rooms(around: String, reach: float) -> Array[String]:
 	var layout: MapLayout = catalogue.layout
 	var result: Array[String] = [around]
@@ -1662,7 +1666,8 @@ func window_rooms(around: String, reach: float) -> Array[String]:
 	var most: int = maxi(limit, WHOLE_STOREY_MOST) if reach > EYES_REACH * Grid.SIZE and storey_reach(around) > 0 else limit
 	var storey: int = layout.storey_of(around)
 	var levels: Array[int] = []
-	levels.assign(range(storey, floor_storey(around) - 1, -1))
+	# From the highest storey drawn (shown_storey(): the banks' over a river, FIX.908 R6) down to the lowest.
+	levels.assign(range(shown_storey(around), floor_storey(around) - 1, -1))
 	# Through the character's own eyes in a space that shows what lies below (Storeys.below_shown()), the storeys OVER
 	# the body's too, after its own: from the floor of a shaft one looks up at the turns overhead (the user on the
 	# chasm of Unqalome, 2026-10-08: "from below the player sees UP the shaft, not a slab"). Never for the map's
@@ -1710,19 +1715,59 @@ func key_storey(id: String) -> int:
 	var frame: StringName = layout.frame_of(id)
 	if frame == MapLayout.WORLD:
 		return 0 if storey > 0 else storey
+	return storey_key(frame, storey)
+
+## key_storey() for a storey of an instance: its town's (town_base()), or, where a room of open water on it is drawn with
+## its banks' storey (bank_rooms(), FIX.908 R6), the key of that storey: the river under Tharbad's bridges is kept with
+## the town over it, so that a step from the street down to the water switches nothing, and a room is kept under one
+## key only (the river's storey's rooms are drawn from the water with the town's).
+func storey_key(frame: StringName, storey: int, depth: int = 0) -> int:
+	if depth < 16 and not bank_rooms(frame, storey).is_empty():
+		return storey_key(frame, storey + 1, depth + 1)
+	return town_base(frame, storey)
+
+## Storeys.town_base() of a storey of an instance, kept (_town_bases).
+func town_base(frame: StringName, storey: int) -> int:
+	var bases: Dictionary = storey_answers(_town_bases, frame)
+	if not bases.has(storey):
+		bases[storey] = Storeys.town_base(catalogue, overlay, catalogue.layout, frame, storey)
+	return bases[storey]
+
+## Storeys.bank_rooms() of a storey of an instance, kept (_bank_rooms): its rooms of open water drawn with their banks' storey.
+func bank_rooms(frame: StringName, storey: int) -> Dictionary:
+	var banked: Dictionary = storey_answers(_bank_rooms, frame)
+	if not banked.has(storey):
+		banked[storey] = Storeys.bank_rooms(catalogue, overlay, catalogue.layout, frame, storey)
+	return banked[storey]
+
+## The highest storey the window draws with the body in a room (window_rooms()): its own, or the next one up for a room
+## of open water drawn with its banks' storey (Storeys.bank_rooms(), FIX.908 R6): from the Greyflood the town over both
+## banks, its bridges and quays are drawn, the distant map and the lids are the banks' storey's, and the frame's land
+## is not cut under the banks (surround_storey()).
+func shown_storey(id: String) -> int:
+	var layout: MapLayout = catalogue.layout
+	var storey: int = layout.storey_of(id)
+	var frame: StringName = layout.frame_of(id)
+	if frame == MapLayout.WORLD or not bank_rooms(frame, storey).has(id):
+		return storey
+	return storey + 1
+
+## The answers by storey kept for one frame in `kept` (_town_bases, _bank_rooms), all of them dropped where the layout,
+## the map or the overlay they were worked out for changed.
+func storey_answers(kept: Dictionary, frame: StringName) -> Dictionary:
 	var overlay_id: int = overlay.get_instance_id() if overlay != null else 0
+	var layout: MapLayout = catalogue.layout
 	if layout.version != _town_version or catalogue.get_instance_id() != _town_catalogue or overlay_id != _town_overlay:
 		_town_bases.clear()
+		_bank_rooms.clear()
 		_town_version = layout.version
 		_town_catalogue = catalogue.get_instance_id()
 		_town_overlay = overlay_id
-	var bases: Dictionary = _town_bases.get(frame, {})
-	if not bases.has(storey):
-		bases[storey] = Storeys.town_base(catalogue, overlay, layout, frame, storey)
-		_town_bases[frame] = bases
-	return bases[storey]
+	if not kept.has(frame):
+		kept[frame] = {}
+	return kept[frame]
 
-## The lowest storey drawn with the body in a room: its key_storey(), but its own for a room under rock, which draws
+## The lowest storey drawn with the body in a room: its town's (town_base(); key_storey() in the world), but its own for a room under rock, which draws
 ## its storey alone as it always did (a cell, a cellar of the castle beside the battlements, a cave). Under rock as it
 ## is drawn (RoomSky.look_sky_of()): which storeys are drawn is the look's, not the layout's; the Old Castle's Dungeons
 ## (4008), under rock by their `look_sky` alone, took the gate's storey under them, whose rock and land stood over
@@ -1731,7 +1776,9 @@ func key_storey(id: String) -> int:
 ## cave's levels are drawn from the body's down.
 func floor_storey(id: String) -> int:
 	var storey: int = catalogue.layout.storey_of(id)
-	var base: int = key_storey(id)
+	var frame: StringName = catalogue.layout.frame_of(id)
+	# The town's storey under it, not its key: a river's storey is kept with its banks' (storey_key()), drawn from its own down.
+	var base: int = key_storey(id) if frame == MapLayout.WORLD else town_base(frame, storey)
 	if base == storey:
 		return storey
 	if Storeys.below_shown(catalogue.layout, catalogue.layout.frame_of(id)):
@@ -1747,11 +1794,15 @@ func floor_storey(id: String) -> int:
 ## A frame with a land of the bake's (FrameLand, FEAT.231) stands on it from its lowest storey: only the rock is the body's storey's.
 func surround_storey(id: String) -> int:
 	var frame: StringName = catalogue.layout.frame_of(id)
-	return catalogue.layout.storey_of(id) if Storeys.below_shown(catalogue.layout, frame) or FrameLandFile.has(frame) else floor_storey(id)
+	if Storeys.below_shown(catalogue.layout, frame):
+		return catalogue.layout.storey_of(id)
+	return shown_storey(id) if FrameLandFile.has(frame) else floor_storey(id)
 
 ## key_storey()'s answers by frame, each by storey, and the layout's version, the map and the overlay they were
 ## worked out for: asked for every room of the reach at every search, so no key is made per call.
 var _town_bases: Dictionary[StringName, Dictionary] = {}
+## bank_rooms()' answers by frame, each by storey, kept with _town_bases.
+var _bank_rooms: Dictionary[StringName, Dictionary] = {}
 var _town_version: int = -1
 var _town_catalogue: int = 0
 var _town_overlay: int = 0
@@ -1778,8 +1829,8 @@ func storey_reach(id: String) -> int:
 	var frame: StringName = layout.frame_of(id)
 	if frame == MapLayout.WORLD:
 		return 0
-	var storey: int = layout.storey_of(id)
-	# The storeys drawn with it: its own, and those under it down to its town's (FIX.71, window_rooms()), as one.
+	# The storeys drawn with it (window_rooms()): its own or its banks' (shown_storey()), and those under it down to its town's (FIX.71), as one.
+	var storey: int = shown_storey(id)
 	var low: int = floor_storey(id)
 	var key: String = "%s|%d|%d|%d|%d" % [frame, storey, low, layout.version, limit]
 	if not _storey_boxes.has(key):
@@ -1814,10 +1865,11 @@ func sync_masses(id: String) -> void:
 	# among the Dunlending huts of 12998 (the user, 2026-11-07).
 	var houses: bool = SpaceFloor.of_space(layout, active_frame) != SpaceFloor.CAVE \
 		and not (Settlements.ring_on_footprint(layout, active_frame) and Settlements.palisaded_space(catalogue, overlay, layout, active_frame))
-	# On every storey the window draws, from the town's under a wall walk up to the body's (FIX.71).
+	# On every storey the window draws, from the town's under a wall walk up to the body's (FIX.71), or its banks' (FIX.908 R6).
 	var low: int = mini(centre.z, floor_storey(id))
+	var top: int = shown_storey(id)
 	for cell: Vector3i in SpaceNesting.holes(layout, active_frame):
-		if houses and cell.z <= centre.z and cell.z >= low and maxi(absi(cell.x - centre.x), absi(cell.y - centre.y)) <= reach \
+		if houses and cell.z <= top and cell.z >= low and maxi(absi(cell.x - centre.x), absi(cell.y - centre.y)) <= reach \
 				and catalogue.discovery.hole_drawn(catalogue, active_frame, cell):
 			near_holes[cell] = true
 	for cell: Vector3i in masses.keys():
@@ -2096,8 +2148,10 @@ func reload_visuals(keep_distant: bool = false, gradual: bool = false, changed_f
 	masses.clear()
 	buildings.configure(catalogue, overlay)
 	surround.key = ""
-	# Which storeys stand over their towns follows the skies the overlay states (key_storey()).
+	# Which storeys stand over their towns, and which rooms of water are drawn with their banks, follow the skies the
+	# overlay states (key_storey(), shown_storey()).
 	_town_bases.clear()
+	_bank_rooms.clear()
 	note_built_from()
 	_spaces_at_once = true
 	# The rooms round the body are the new layout's to say (sync_exit_marks()).

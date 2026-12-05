@@ -7,6 +7,7 @@ extends "res://tests/test_support.gd"
 # the window across and up; found or not secret and shut, the leaf, drawn by the hinge face only; a model's row gets no WayObject. The user (2026-12-02): "The cover of
 # the secret should go away as soon as its discovered": finding from either room clears it at once, the same node, no room built again.
 # FIX.833: a bent exit's one-face row is drawn by its face; a way under another room's wall (SidePieces.over_wall) is its marker alone.
+# FIX.907: a row without the side stage's face walls, depths or seat is refused (check_unstamped()).
 # And on a built room (the looks need its view): a kit, slab, thicket and plug row each draws its look's pieces, not a plain board.
 #
 #   ./run.sh --headless --script tests/way_object_smoke.gd
@@ -109,6 +110,7 @@ func run() -> void:
 	var bent: Dictionary = (rows["3:north|4:south"] as Dictionary).duplicate(true)
 	bent["key"] = "3:north|"
 	(bent["faces"] as Dictionary).erase("b")
+	bent["leaf"]["hinge"] = "a"      # FIX.907: a one-face row's seat is its one face (set_walls() writes no hinge that is no face of the row)
 	(bent["faces"]["a"] as Dictionary)["far"] = "4"
 	catalogue.rooms["4"]["name"] = "A Far Room"
 	var one: WayObject = WayObject.make(bent, "a")
@@ -124,8 +126,41 @@ func run() -> void:
 	doors.changed.emit()
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	holder.free()
+	check_unstamped(rows)
 	check_looks()
 	end_test(0)
+
+## FIX.907 (Fable, 2026-12-04; fact face.wall): a face's wall, its window's depth and the leaf's seat are the side stage's, stamped by
+## bake/way_records.py set_walls(). A row without them is an unfinished bake: WayObject refuses it (no object, said loudly), never a
+## default; a doorless way needs no seat. A leaf in a face where nothing stands (depth 0) keeps its own thickness, a board.
+func check_unstamped(rows: Dictionary) -> void:
+	var plain: Dictionary = rows["1:east|2:west"]
+	check(WayObject.refusal(plain).is_empty() and WayObject.make(plain, "a") != null, "a stamped row is drawn")
+	var no_wall: Dictionary = plain.duplicate(true)
+	no_wall["key"] = "1:east|2:west (no wall)"
+	(no_wall["faces"]["b"] as Dictionary).erase("wall")
+	check(not WayObject.refusal(no_wall).is_empty() and WayObject.make(no_wall, "a") == null, "a row with a face without its wall: refused")
+	var no_depth: Dictionary = plain.duplicate(true)
+	no_depth["key"] = "1:east|2:west (no depth)"
+	(no_depth["faces"]["a"]["window"] as Dictionary).erase("depth")
+	check(WayObject.make(no_depth, "a") == null, "a row with a window without its depth: refused")
+	var no_seat: Dictionary = plain.duplicate(true)
+	no_seat["key"] = "1:east|2:west (no seat)"
+	(no_seat["leaf"] as Dictionary).erase("hinge")
+	check(WayObject.hinge_of(no_seat).is_empty() and WayObject.make(no_seat, "a") == null and WayObject.make(no_seat, "b") == null,
+			"a leaf with no seat: refused, never face a")
+	var doorless: Dictionary = rows["9:west|10:east"]
+	check(WayObject.make(doorless, "a") != null, "a doorless way needs no seat")
+	var open_land: Dictionary = plain.duplicate(true)
+	for f: String in ["a", "b"]:
+		open_land["faces"][f]["wall"] = "none"
+		open_land["faces"][f]["window"]["depth"] = 0.0
+	var way: WayObject = WayObject.make(open_land, "a")
+	root.add_child(way)
+	way.draw_state(false, true)
+	var box: AABB = bounds(way)
+	check(way.shown == WayObject.LEAF and box.size.z >= WayObject.LEAF_DEPTH - 0.01, "a leaf where nothing stands keeps its own thickness: %s" % box)
+	way.free()
 
 func build_map() -> MapCatalogue:
 	var map := MapCatalogue.new()

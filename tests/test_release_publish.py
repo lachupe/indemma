@@ -152,11 +152,41 @@ class PublishBaseTest(fake.FakeReleases, unittest.TestCase):
         manifest, names = publish_base.gather(self.base, [folder], stage, self.pem)
         chunks = {c["file"] for c in publish.delta_tool.chunks_of(manifest["packs"])}
         self.assertTrue(chunks <= set(names))
-        self.assertTrue({"manifest.json", "manifest.json.sig", "launcher.pck", publish_base.SUMS} <= set(names))
+        self.assertTrue({"manifest.json", "manifest.json.sig", publish_base.SUMS} <= set(names))
+        self.assertNotIn("launcher.pck", names)  # the launcher travels in its platform's archive, not loose
         with open(os.path.join(stage, publish_base.SUMS)) as handle:
             self.assertEqual(len(handle.read().splitlines()), len(names) - 1)
         run = publish_base.command("o/r", "vr1", "r1", stage, names)
         self.assertEqual(run[:5], ["gh", "release", "create", "vr1", "--draft"])
+
+    def test_each_platform_gets_one_launcher_archive_with_its_modes_and_the_same_bytes_each_time(self):
+        import tarfile
+        import zipfile
+        folder = os.path.join(self.tmp, "r1")
+        for name in ("launcher.x86_64", "launcher.sh", "launcher.pck", "launcher.cfg", "launcher.exe", "CREDITS.md",
+                     "LICENSE.txt"):
+            with open(os.path.join(folder, name), "wb") as handle:
+                handle.write(name.encode())
+        sign.sign(self.base, self.key, self.pem)
+        sums = []
+        for n in (1, 2):
+            stage = os.path.join(self.tmp, f"stage{n}")
+            _, names = publish_base.gather(self.base, [folder], stage, self.pem)
+            self.assertTrue({"indemma-launcher-linux.tar.gz", "indemma-launcher-windows.zip"} <= set(names))
+            self.assertFalse(os.path.exists(os.path.join(stage, ".archives")))
+            with open(os.path.join(stage, publish_base.SUMS)) as handle:
+                sums.append(handle.read())
+        self.assertEqual(sums[0], sums[1])
+        with tarfile.open(os.path.join(stage, "indemma-launcher-linux.tar.gz")) as archive:
+            modes = {m.name: m.mode for m in archive.getmembers()}
+        self.assertEqual(modes, {"indemma/launcher.x86_64": 0o755, "indemma/launcher.sh": 0o755,
+                                 "indemma/launcher.pck": 0o644, "indemma/launcher.cfg": 0o644,
+                                 "indemma/CREDITS.md": 0o644, "indemma/LICENSE.txt": 0o644})
+        with zipfile.ZipFile(os.path.join(stage, "indemma-launcher-windows.zip")) as archive:
+            self.assertEqual(sorted(archive.namelist()),
+                             ["indemma/CREDITS.md", "indemma/LICENSE.txt", "indemma/launcher.cfg",
+                              "indemma/launcher.exe", "indemma/launcher.pck"])
+            self.assertEqual(archive.read("indemma/launcher.exe"), b"launcher.exe")
 
     def test_an_unsigned_base_or_a_missing_chunk_is_refused(self):
         stage = os.path.join(self.tmp, "stage")

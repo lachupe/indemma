@@ -47,6 +47,16 @@ A dry run on a branch tag; the release started on Linux, Windows (Wine and the u
   separate releases repository. Only `v*` tags make releases. A base release holds the launchers, one engine per
   system, every pack as .pck.zst, manifest.json and SHA256SUMS; patch releases go to the one R2 delta (ADR 0193).
 
+- 2026-12-04, the user: "We probably need system specific shader packages then" (with PERF.39's shader-baker trial).
+  Noted, not built (the Release build session): today no release step bakes shaders; `.gdshader` sources travel in the
+  code pack and each machine compiles them, so the packs are the same on every platform. What assumes that: packs.json
+  has no platform field, build.sh exports every pack per platform but packer.py gives them one name each, and
+  merge.py refuses a non-engine pack whose version, size or sha256 differ between the platforms' builds. Baked shaders
+  (Vulkan SPIR-V on Linux, D3D12/Vulkan on Windows, Metal on macOS) differ per platform, so turning the shader baker
+  on in the export presets would make merge.py refuse the base. When built: a per-platform shader pack named like
+  the engine (`shaders-<platform>`, merged like `engine-<platform>`, the launcher fetching its own platform's only),
+  not the code pack.
+
 ## Handoff / resume
 
 Updated: 2026-11-30 CET

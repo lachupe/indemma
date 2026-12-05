@@ -43,6 +43,10 @@ So: publishing a new GitHub release (not a draft) moves every launcher to it as 
 moves every launcher to it. Changing an address means shipping a launcher with a new `launcher.cfg` (the launcher is an
 entry of the manifest and updates itself), and keeping the old address alive until players have it.
 
+A private test release (nothing public) can be served from the test machine with any web server: a launcher.cfg
+naming `http://<a private-network address>/...` (10/8, 172.16/12, 192.168/16, or 127.0.0.1) is accepted only when the
+launcher starts with `INDEMMA_LAUNCHER_TEST_HTTP=1`; the manifests are still signed and checked.
+
 What protects players: every manifest is signed (`manifest.json.sig`, the key in `keep/release-signing/`, never in a
 repository); each carries a `serial` that only grows, and a launcher never installs a serial below the highest it ever
 took (rollback protection); a delta made for another base is ignored; a file whose sum does not match is refused.
@@ -135,7 +139,8 @@ store holds the libraries and compares the bytes.
 1. Pick a `main` commit with a recorded map-tier result; name its reds or fix them.
 2. `promote.py SHA v1.0.0 --apply`: `release` and the tag go up together; CI builds the native libraries into a draft.
 3. `build.sh` for linux and windows (no `--previous`), `merge.py`, `sign.py sign`.
-4. `publish_base.py ... --tag v1.0.0 --apply`: packs, chunks, manifest, signature and SHA256SUMS on the draft.
+4. `publish_base.py ... --tag v1.0.0 --apply`: chunks, manifest, signature, SHA256SUMS and the two launcher downloads
+   (`indemma-launcher-linux.tar.gz`, `indemma-launcher-windows.zip`: what a player fetches) on the draft.
 5. Check: install from the draft's files into an empty folder (launcher, local folder source), start the game.
 6. The user publishes the draft. Players' launchers now install v1.0.0.
 
@@ -186,7 +191,9 @@ The fix lands on `main` like any change, then the same as 2 with a PATCH version
 - **macOS**: the native libraries are built and stored (FEAT.426); the Godot export for macOS (the .app with the
   libraries in Contents/Frameworks), the launcher, and signing beyond ad hoc (Gatekeeper: testers right-click Open, or
   an Apple developer account for notarization, the user's call) are not.
-- **Owed before anything public**: the CC-BY credits file and the GPL source offer (FEAT.418).
+- **Licences before a public release**: `python3 tools/assets.py release` must show no "no provenance row" and no
+  UNRECORDED licence (2026-12-04: the user's own models recorded, the treant and town/hi3d out). Every build ships
+  CREDITS.md (tools/release/credits.py: attributions, the source offer, Godot's notice) and LICENSE.txt.
 
 ## Handing this job to someone
 They need: commit access to `lachupe/indemma` and `indemma-libs`; the Cloudflare login on the test machine

@@ -64,3 +64,8 @@ reference image say a FEAT.271 generation of 11-23): "Keep, seat it lower (Recom
 gives it its own least share of the cell, `fill_least` 0.4 (SmialModel.fit()), so at a hobbit's door (8.7 x 6.7) it stands at the cell's
 front sunk into its hill, the turf behind it. portal_icons_smoke's "fits a smial's ground on a cell" holds it.
 
+## Capture (2026-12-04, verify backlog)
+
+Rooms from this record's own evidence, for tools/verify_tickets.py capture.
+
+Capture rooms: 3079 (Old Captain's Home, a Shire hobbit hole: no house entrance model)
