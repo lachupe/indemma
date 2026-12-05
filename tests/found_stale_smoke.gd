@@ -126,7 +126,7 @@ func run() -> void:
 	# A hand space entry that binds no room is named by unbound_entries() (FIX.660), which tools/place_by_hand.py check
 	# fails on: the one asking for a space found.json lacks, and an own space whose rooms the map lacks; an own space with
 	# a room of the map is not. `members` outside a rejection does not load (Farthing Lane's instance listed its rooms so).
-	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "fp:000000000000"]}
+	asked["spaces"]["space:gone-rooms"] = {"name": "Gone", "rooms": ["mume:999998", "mm:999996"]}
 	asked["spaces"]["space:turned-down"] = {"state": "rejected", "members": ["mume:999997"]}
 	var some_room: String = str(unheld.catalogue.rooms.keys()[0])
 	asked["spaces"]["space:own-rooms"] = {"name": "Own", "rooms": [OverlayKeys.stable_key(unheld.catalogue, some_room)]}
