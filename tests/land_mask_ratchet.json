@@ -6,12 +6,15 @@
   "doors.py": 1,
   "fall_cliff.py": 1,
   "hand.py": 1,
+  "mouth_grid.py": 1,
   "mouth_held.py": 1,
   "mouth_land.py": 1,
+  "outlines.py": 1,
   "pits.py": 1,
-  "planes_faces.py": 1,
+  "planes_faces.py": 2,
   "side_land.py": 2,
   "straight_faces.py": 1,
+  "wade.py": 1,
   "water_bake.py": 1
  }
 }

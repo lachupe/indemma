@@ -33,7 +33,7 @@ import numpy as np
 if __package__ in (None, ""):
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake import land_codecs, side_record, solver, vocab, water_model  # noqa: E402
+from bake import land_codecs, land_mask, side_record, solver, vocab, water_model  # noqa: E402
 from bake.common import UnionFind, f16_down, is_deck  # noqa: E402
 from bake.grid import FINE, STEP_MAX, UNIT, east_cells, north_cells  # noqa: E402
 
@@ -843,7 +843,9 @@ def sheet_beds(h, final, doc, origin=(0, 0)):
         short = wet[own] & ~model.shallow[lab[own]] & (gap > np.maximum(step_of(want), step_of(land))) & (gap <= BED_HAIR)
         cut = (ramp & (land > want)) | short
         lowered += int(cut.sum())
-        land[cut] = f16_down(want[cut])
+        # (the rule's points hold; the other water points may settle, never over the bed's want; the dry land holds: bake/land_mask.py)
+        land_mask.write(h, f16_down(want), cut, win=(y0, y0 + ty, x0, x0 + tx), keep=~wet[own] | cut,
+                        ceiling=np.where(wet[own], np.maximum(land, want), np.nan))
     count = model.count
     return lowered + plunge_pools(h, final, doc, model.parted_set, count, origin) + lip_beds(h, final, doc, model.parted_set, count, origin)
 

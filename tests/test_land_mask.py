@@ -24,8 +24,8 @@ from bake import land_mask as lm  # noqa: E402
 from bake.needles import NEEDLE, spikes  # noqa: E402
 
 RATCHET = os.path.join(ROOT, "tests", "land_mask_ratchet.json")
-# a raw write into the land: an indexed assignment to h / fine / land.fine, h += ..., np.copyto(h, ...), block[mask] = ...
-RAW = re.compile(r"\b(h|fine|land\.fine)\[[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
+# a raw write into the land: an indexed assignment to h / fine / land / land.fine (a string key is a dict's), h += ..., np.copyto(h, ...), block[mask] = ...
+RAW = re.compile(r"\b(h|fine|land\.fine|land)\[(?![\"\'])[^\]]*\]\s*(=|\+=|-=)(?!=)|\b(h|fine)\s*(\+=|-=)|np\.copyto\((h|fine)\b|\bblock\[[a-z_]+\]\s*=(?!=)")
 READ_BACK = re.compile(r"frombuffer|decode_block")         # (a pass's own rows read back from its piece: no new heights)
 
 

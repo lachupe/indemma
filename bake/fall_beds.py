@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from bake import land_mask
 from bake.common import f16_down
 
 ## The pool let down under a real fall (the waterfall rework, MAPEDIT.108, proposal item 5 the user accepted: "the pool let down under
@@ -42,7 +43,9 @@ def plunge_pools(h, final, doc, parted, count, origin=(0, 0)):
         land = h[y0:y1, x0:x1]
         cut = (final[y0:y1, x0:x1] == l) & (share > 0.0) & (land > want)
         lowered += int(cut.sum())
-        land[cut] = f16_down(want[cut])
+        # (the rule's points hold: only the reach's other points may settle, never over the pool: bake/land_mask.py)
+        mine = final[y0:y1, x0:x1] == l
+        land_mask.write(h, f16_down(want), cut, win=(y0, y1, x0, x1), keep=~mine | cut, ceiling=np.where(mine, np.maximum(land, want), np.nan))
     return lowered
 
 
@@ -78,7 +81,8 @@ def lip_beds(h, final, doc, parted, count, origin=(0, 0)):
         land = h[y0:y1, x0:x1]
         lift = (final[y0:y1, x0:x1] == u) & (d <= LIP_REACH) & (land < want)
         raised += int(lift.sum())
-        land[lift] = f16_down(np.full(int(lift.sum()), want, np.float32))
+        mine = final[y0:y1, x0:x1] == u
+        land_mask.write(h, np.full(land.shape, f16_down(want), np.float32), lift, win=(y0, y1, x0, x1), keep=~mine | lift)
     return raised
 
 

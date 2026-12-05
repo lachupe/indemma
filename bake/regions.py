@@ -43,10 +43,7 @@ def land_of_area(area, data=None):
     data = load() if data is None else data
     own = (data.get("areas") or {}).get(area or "") or {}
     region = (data.get("regions") or {}).get(str(own.get("region") or "")) or {}
-    land = dict(region.get("land") or {})
-    for key, value in (own.get("land") or {}).items():
-        land[key] = value
-    return land
+    return {**(region.get("land") or {}), **(own.get("land") or {})}
 
 
 def form_of_room(room, data=None):
