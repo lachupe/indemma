@@ -315,7 +315,6 @@ func start_level(catalogue: MapCatalogue, overlay: MapOverlay, origin: Vector3i,
 	var job: Dictionary = {"catalogue": catalogue, "overlay": overlay, "origin": origin, "frame": in_frame, "level": in_level,
 		"ids": ids, "next": 0}
 	start_rooms(job)
-	if in_frame == MapLayout.WORLD and in_level == 0:
 	return job
 
 func start_rooms(job: Dictionary) -> void:

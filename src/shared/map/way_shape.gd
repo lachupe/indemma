@@ -323,7 +323,7 @@ static func walked(way: Dictionary) -> PackedVector3Array:
 	out.append_array(section.slice(last + 1))
 	return out
 
-static func route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
+static func ground_route(layout: MapLayout, id: String, way: Dictionary) -> PackedVector3Array:
 	var points: PackedVector3Array = local_points(layout, id, walked(way))
 	if str(way["lo"]) == id:
 		points.reverse()
