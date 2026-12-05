@@ -35,8 +35,8 @@ STORY_OFF = {"INDEMMA_HEIGHTS": "off"}
 
 
 def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, readings=None, resume=None, ledges=None,
-            snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None, tiles=None, tiles_from=None, incremental_from=None,
-            planes=None, planes_from=None, planes_of=None, touched=None, reach=None, ways=None, world=None, people=None, tile_pieces=None):
+            snapshots=False, label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
+            ways=None, world=None, people=None, tile_pieces=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's, `resume` the release's). `world` (release-land): the folder stage 2 bakes
     into, whose desolation record stage 1 reads too (--desolation-of), so that both stages plan one land before the notch."""
@@ -61,17 +61,8 @@ def command(tier, map, out, *, arda=None, settle=None, census=None, edges=None, 
         argv += ["--readings", readings]
     if resume:
         argv += ["--surface-resume", resume]
-    # FEAT.163 step 3: the planes tiles' outcomes kept (and, after a hand height edit alone, replayed where the touched area is not)
-    argv += ["--planes-tiles", planes] if planes else []
-    argv += ["--planes-tiles-from", planes_from] if planes_from else []
-    argv += ["--planes-tiles-of", planes_of] if planes_of else []
-    argv += ["--touched", touched] if touched else []
-    argv += ["--tile-pieces", tile_pieces] if tile_pieces else []     # FEAT.517: the planes and paint tiles as pieces (bake/tile_pieces.py)
+    argv += ["--tile-pieces", tile_pieces] if tile_pieces else []     # FEAT.517: the tiled steps as pieces of the store (bake/tile_keep.py)
     if tier == "release-land":
-        # ... and the surface's tiles (read back where the edit touches nothing; the surface writes the touched area, --touched)
-        argv += ["--surface-tiles", tiles] if tiles else []
-        argv += ["--surface-tiles-from", tiles_from, "--incremental-from", incremental_from] if tiles_from and incremental_from else []
-        argv += ["--touched-reach", reach] if reach and tiles_from and incremental_from else []
         # FEAT.223 J3: no paint and no side pieces in stage 1; stage 2 (release-world) makes them on the world it ships
         argv += ["--desolation-of", world] if world else []
         argv += ["--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
@@ -132,7 +123,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "settle", "census", "edges", "readings", "resume", "ledges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "tiles", "tiles-from", "incremental-from", "planes", "planes-from", "planes-of", "touched", "reach", "ways", "world", "people", "tile-pieces"):
+                 "from-stage", "ways", "world", "people", "tile-pieces"):
         one.add_argument("--" + name)
     one.add_argument("--snapshots", action="store_true")
     two = sub.add_parser("inputs")
@@ -148,8 +139,7 @@ def main(argv=None):
     if a.what == "command":
         lines = command(a.tier, a.map, a.out, arda=a.arda, settle=a.settle, census=a.census, edges=a.edges, readings=a.readings, resume=a.resume,
                         ledges=a.ledges, snapshots=a.snapshots, label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
-                        from_stage=a.from_stage, tiles=a.tiles, tiles_from=a.tiles_from, incremental_from=a.incremental_from,
-                        planes=a.planes, planes_from=a.planes_from, planes_of=a.planes_of, touched=a.touched, reach=a.reach, ways=a.ways, world=a.world,
+                        from_stage=a.from_stage, ways=a.ways, world=a.world,
                         people=a.people, tile_pieces=a.tile_pieces)
         print("\n".join(lines))
     elif a.what == "inputs":

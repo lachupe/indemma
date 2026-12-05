@@ -434,10 +434,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
         kept = PieceKeep(keep["store"], keep.get("base"), scratch, [c for c, _n in tiles], json.load(open(os.path.join(world, "world.json")))["box"],
                          say, pc, inputs, descs, world, manifest.code_key("planes_faces_stage", stop=manifest.CODE_STOP["planes"]))
     else:
-        from bake.planes_keep import Keep
-        kept = Keep((keep or {}).get("dir"), (keep or {}).get("from"), (keep or {}).get("touched"), [c for c, _n in tiles],
-                    json.load(open(os.path.join(world, "world.json")))["box"], say, planes=pc.global_planes, cores=
-                    {r: e["core"] for r, e in json.load(open(os.path.join(world, "heights.json")))["rooms"].items() if e.get("core")})
+        from bake.planes_keep import NoKeep
+        kept = NoKeep()
 
     ahead = None                                    # WindowsAhead, when the tiles run side by side
     order = None                                    # bake/tile_order.CommitOrder, when the tiles commit as they come (BAKE.10b)
@@ -479,8 +477,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             replayed = kept.replay(k, land)
             if replayed is not None:
                 return replayed
-            if k in kept.land_moved:
-                say("planes and faces: tile %d is outside the touched area but its land moved since it was kept: solved again" % k)
             today = pf.load_today(pc.keep)
             C = ahead.take(k) if ahead is not None else False
             if not C:
@@ -831,9 +827,6 @@ def main(argv):
     ap.add_argument("--readings", default=None, help="the reading facts whose orders the planes hold (the bake's --readings FILE)")
     ap.add_argument("--statements", default=None, help="the hand's height statements (the bake's --statements FILE; default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
-    ap.add_argument("--tiles-keep", default=None, help="keep every solved tile's outcome in DIR (bake/planes_keep.py, FEAT.163 step 3)")
-    ap.add_argument("--tiles-from", default=None, help="the previous bake's kept outcomes, replayed for the tiles --touched does not meet")
-    ap.add_argument("--touched", default=None, help="the area a hand height edit touched (JSON {rects}, bake/touched.py)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
     ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
@@ -853,8 +846,7 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else
-              {"dir": a.tiles_keep, "from": a.tiles_from, "touched": a.touched} if a.tiles_keep else None, footprints=footprints)
+              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

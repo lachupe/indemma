@@ -399,7 +399,6 @@ def run_stages(ctx, stages, run):
             snapshots.prune(snapshots.keep_count(), say=log)
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         record = manifest.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
-        tile_keep.seal_tiles(ctx.args)
         log("  manifest: %d inputs, %d outputs, key %s (bake/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
 

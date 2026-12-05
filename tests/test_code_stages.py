@@ -180,7 +180,7 @@ class RealGraph(unittest.TestCase):
     }
     # bake modules in no step's graph: tools, not bake code
     NOT_BAKE = {
-        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte", "reach.py": "reads the freshness answer and the kept files, shapes no byte",
+        "code_stages.py": "describes the bake (manifest.write()), shapes no byte", "manifest.py": "NO_BYTES", "stale.py": "reads manifests, shapes no byte",
         "verify.py": "NO_BYTES", "influence.py": "a command-line tool", "recipe.py": "a command-line tool",
         "stage_bisect.py": "a command-line tool", "band_dry_run.py": "a command-line tool: land_package.sh judges changed bands on the shipped world, shapes no byte",
         "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",

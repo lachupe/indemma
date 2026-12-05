@@ -638,79 +638,16 @@ def blend_blocks(C, results, old, pieces, say):
     return out
 
 
-def keep_tiles(C, inputs, keep, say):
-    """FEAT.163 step 3: `keep` = {"dir": where this bake's rooms.json is kept, "from": the previous bake's (or None), "bake": the previous
-    bake folder (heights.json, water.json), "touched"}. Writes the area the hand's height edit touched (bake/touched.py) for the planes stage.
-    Which surface tiles are solved is no longer this area's: each tile is a piece read back when its inputs hash the same (surface_pieces)."""
-    import json
-    # the rooms as this surface reads them (floor, core: the room-heights solve's, before the planes stage moves them), kept for the next
-    # bake to tell the touched rooms by: like against like, never against the planes' final floors (heights.json)
-    now = {str(i): {"floor": e["floor"], "core": e["core"]} for i, e in inputs["info"].items()}
-    old = None
-    if keep.get("from") and keep.get("bake"):
-        try:
-            with open(os.path.join(keep["from"], "rooms.json")) as handle:
-                old = {"rooms": json.load(handle)}
-        except (OSError, ValueError):
-            say("  surface: the previous bake kept no rooms.json; every tile is solved")
-    os.makedirs(keep["dir"], exist_ok=True)
-    with open(os.path.join(keep["dir"], "rooms.json"), "w") as handle:
-        json.dump(now, handle)
-    if old is None:
-        return
-    from bake import touched
-    folder = keep["bake"]
-    try:
-        water = None
-        if os.path.exists(os.path.join(folder, "water.json")):
-            with open(os.path.join(folder, "water.json")) as handle:
-                water = json.load(handle)
-    except (OSError, ValueError):
-        say("  surface: no previous bake to read the touched area from; every tile is solved")
-        return
-    reach_rooms, reach_rects = touched.reach_extra(keep.get("reach"), C.box)      # bake-speed 4a: what a layout edit reaches (bake/reach.py)
-    rooms, rects = touched.touched_rects(old, {"rooms": now}, water, extra=reach_rooms)
-    rects = rects + reach_rects
-    only = touched.surface_tiles(rects, C.rows, C.columns)
-    if keep.get("touched"):
-        # the area, for the planes stage of this bake and of stage 2 (world_bake.py --touched, bake/planes_keep.py)
-        with open(keep["touched"], "w") as handle:
-            json.dump({"rooms": sorted(rooms), "rects": [list(r) for r in rects]}, handle)
-    say("  surface: %d rooms moved by 1 mm or more or reached by the edit (%d reached); the touched area meets %d of %d tiles" % (
-        len(rooms), len(reach_rooms), len(only & set(C.active)), len(C.active)))
-
-
-def reach_touched(C, inputs, keep, say):
-    """The touched area when the surface's state was read back (its inputs, the floors among them, the kept run's): only what the edit
-    reaches (bake/reach.py's rooms with their whole water reaches, its rectangles), written for the planes stage (bake-speed 4a)."""
-    import json
-    from bake import touched
-    reach_rooms, reach_rects = touched.reach_extra(keep.get("reach"), C.box)
-    water = None
-    path = os.path.join(keep.get("bake") or "", "water.json")
-    if os.path.exists(path):
-        with open(path) as handle:
-            water = json.load(handle)
-    now = {"rooms": {str(i): {"floor": e["floor"], "core": e["core"]} for i, e in inputs["info"].items()}}
-    rooms, rects = touched.touched_rects(now, now, water, extra=reach_rooms)
-    with open(keep["touched"], "w") as handle:
-        json.dump({"rooms": sorted(rooms), "rects": [list(r) for r in rects + reach_rects]}, handle)
-    say("  surface: %d rooms reached by the edit, %d rectangles: the touched area of the planes tiles" % (len(rooms), len(rects + reach_rects)))
-
-
 def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
     """build() up to the ledges' notch, which nothing before it reads: the state the rest of build() goes on from (FEAT.107)."""
-    pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None     # (a test names its store; a bake the checkout's)
+    # FEAT.517: `keep` {"store": path or None} (world_bake --tile-pieces, bake/tile_keep.py): each tile, border, band, course, network and
+    # land block a piece of the store, computed again where its inputs hash changed; without it every part is computed (a test names its store)
+    pieces = surface_pieces.Pieces(keep.get("store")) if keep and mode == "release" else None
     C = constraints(inputs, workers, say, "surface", pieces)
     pairs = C.pairs
     C.cache_dir = cache
     laps = CpuLaps(getattr(C, "cpu", None))
-    t_keep = time.time()
-    if keep:
-        keep_tiles(C, inputs, keep, say)
     timing = dict(C.timing)
-    timing["keep_tiles"] = round(time.time() - t_keep, 1)
-    laps.lap("keep_tiles")
     t = time.time()
     h, cutbits, stats = solve_all(C, inputs, mode, workers, say, tiles, pieces)
     timing["solve"] = round(time.time() - t, 1)
@@ -782,13 +719,11 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
         C.install(state.pop("C"))
         state["t"] = time.time()
         say("  surface: the state before the notch read back (%s, made by the same code from the same inputs but the ledges)" % key[:12])
-        if keep and keep.get("from") and keep.get("touched"):
-            reach_touched(C, inputs, keep, say)
     h, cutbits, stats, pairs, borders, rivers_report, timing, water, held, t = (state[k] for k in (
         "h", "cutbits", "stats", "pairs", "borders", "rivers_report", "timing", "water", "held", "t"))
     if read_back:           # the kept state's seconds are the run that made it: this run's line shows the read back and what follows only
         timing = dict(timing, read_back=round(time.time() - t0, 1))
-        for name in ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water", "crags, unblade"):
+        for name in ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water", "crags, unblade"):
             timing.pop(name, None)
     laps = CpuLaps({} if read_back else state.get("cpu"))
     t_notch = time.time()
@@ -850,7 +785,7 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     say("  surface: %s solved in %.1fs (%d tiles)" % (mode, timing["total"], len(stats)))
     # the parts as durations (seconds each took; FEAT.207 job 0), the tiles solved of the total beside them
     solved_tiles = len(stats) - timing["tiles_cached"]
-    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "keep_tiles", "solve", "borders", "rivers", "water",
+    shown = ("read_back",) if read_back else ("context", "plates", "features", "corridors", "cuts", "solve", "borders", "rivers", "water",
                                               "crags, unblade")
     say(durations_line("surface (%s; %s)" % (mode, "the state before the notch read back" if read_back else "%d of %d tiles solved" % (solved_tiles, len(C.active))), {
         k: timing.get(k) for k in shown + ("notch", "outputs", "paint")}, timing["total"], laps.cpu, None))

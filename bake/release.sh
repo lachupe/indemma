@@ -345,32 +345,13 @@ bake_command() {  # bake_command TIER [extra recipe.py options]: the bake's argv
   mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$settle" "--census=$census" "--edges=$work/edges.json.gz" "--people=$people" "--arda=$arda" \
     ${readings[0]:+"--readings=${readings[0]}"} "--resume=$work/surface" "$@")
 }
-# FEAT.163 step 3: the surface's tiles kept in the keep folder; after a hand height edit alone only the tiles it touches are solved again
-# (and both stages' planes tiles: replayed where the touched area, $work/touched.json, which stage 1's surface writes, is not)
-# (bake-speed step 3: stage 1's planes tiles are always kept in $work/planes1, stage 2 replays them outside the ledges' notches)
+# FEAT.517 (the reshaping's final merge): under the store (BAKE_STORE_WRAP) the tiled steps are pieces (bake/tile_keep.py --tile-pieces): the
+# surface's tiles and passes, both stages' planes and paint tiles, the side pieces' keys and the solves' stored states are computed again
+# only where what they read changed; without the store every tile is solved (the FEAT.163 keep folders, touched area and seal are gone)
 # (bake-speed 12-03: stage 1 reads the desolation record of the folder stage 2 bakes into, --world: one record, the same ridges in both stages,
 # so that --surface-resume hits; before, stage 1 read none and stage 2 the release's, and every release solved the surface twice)
-tiles_args=("--planes=$work/planes1" "--world=$(realpath -m "$world")") world_tiles=("--planes=$work/planes2") heights_only=0
-(( keep )) && tiles_args+=("--tiles=$work/tiles")
-# FEAT.517 (worker B2): under the store, both stages' planes tiles and paint tiles are pieces (bake/tile_pieces.py), solved again where an
-# input piece a tile reads changed; the planes keep folders, the touched area and the seal are then not read
+tiles_args=("--world=$(realpath -m "$world")") world_tiles=()
 [[ -n "${BAKE_STORE_WRAP:-}" ]] && tiles_args+=("--tile-pieces=land") && world_tiles+=("--tile-pieces=world")
-(( run )) && rm -f "$work/touched.json"
-if [[ -n "$kept" ]] && (( run && from <= 5 )) && [[ "$(python3 bake/stale.py heights-only "$world" --keep "$work" --state "$work/state.json.running" "map=$map" "arda=$arda" "settle=$settle" \
-     "census=$census" "readings=$readings_file")" == yes ]]; then
-  tiles_args+=("--tiles-from=$work/tiles" "--incremental-from=$land" "--planes-from=$work/planes1" "--touched=$work/touched.json")
-  heights_only=1
-  echo "    the hand's height statements alone changed: the surface and the planes solve only the tiles they touch"
-# bake-speed 4a: a change bake/reach.py bounds (hand layers, found.json's bake section, the Godot steps' per-room records) takes the same
-# path, its rooms and rectangles added to the touched area (--touched-reach); anything it cannot place (code, knobs, Arda...) bakes whole
-elif [[ -n "$kept" ]] && (( run && from <= 5 && keep )) && python3 bake/stale.py reach "$world" --keep "$work" --state "$work/state.json.running" "map=$map" \
-     "arda=$arda" "settle=$settle" "census=$census" "edges=$work/edges.json.gz" "readings=$readings_file" --json > "$work/reach.json.part" 2>/dev/null \
-     && python3 -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("rooms") is not None else 1)' "$work/reach.json.part"; then
-  mv "$work/reach.json.part" "$work/reach.json"
-  tiles_args+=("--tiles-from=$work/tiles" "--incremental-from=$land" "--planes-from=$work/planes1" "--touched=$work/touched.json" "--reach=$work/reach.json")
-  heights_only=1
-  echo "    $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["line"])' "$work/reach.json"): the surface and the planes solve only the tiles it touches"
-fi
 (( from <= 5 )) && read -r start1 run1 why1 < <(plan 1)
 (( from <= 5 )) || start1=full run1=- why1=""
 [[ -n "$kept" ]] && (( run && from <= 5 )) && echo "    stage 1 starts: $start1 ($why1)"
@@ -394,7 +375,6 @@ if (( run && from <= 6 )); then
   done
 fi
 mapfile -t ledge_command < <(python3 bake/recipe.py ledges "--map=$map" "--land=$land" "--out=$ledges")
-(( run )) && { cp "$ledges" "$ledges.before" 2>/dev/null || rm -f "$ledges.before"; }
 step 6 "ledge courses on that land" "${ledge_command[@]}"
 # FIX.795: every way up or down placed once, by the rules, on that land (bake/steps/bake_ways.gd); stage 2 fits them on its plates and the
 # cave shell seats them (bake/way_records.py), into the world's ways.json.gz
@@ -405,17 +385,6 @@ step 6 "way records on that land" "${ways_command[@]}"
 if (( run && from <= 7 )) && [[ "$start1" != skip ]]; then   # a rerun from 8 has no stage-1 run to name
   landrun="$(run_of "$work/step5.log")"
   [[ -d "$landrun" ]] || { echo "release.sh: no land snapshot named in $work/step5.log" >&2; exit 1; }
-fi
-# stage 2's planes tiles replayed except where stage 1's touched area, the room planes that moved (stage 1 added them to touched.json) and the
-# ledge courses that differ from the kept release's (bake/touched.py stage2) reach; without a kept ledges file nothing is replayed
-if (( heights_only )) && [[ -f "$work/touched.json" && -f "$ledges.before" ]]; then
-  python3 bake/touched.py stage2 "$work/touched.json" "$ledges" "$ledges.before" "$land/world.json" "$work/touched2.json" \
-    && world_tiles+=("--planes-from=$work/planes2" "--touched=$work/touched2.json")
-# bake-speed step 3: else stage 2 replays stage 1's own tiles (sealed by $land's heights.json) where no ledge's notch reaches, and the
-# room planes that moved since stage 1 (the planes keep adds them); the tiles the notches meet are solved again
-elif (( run )) && [[ -f "$ledges" && -f "$land/world.json" ]]; then
-  python3 bake/touched.py notches "$ledges" "$land/world.json" "$work/touched2.json" \
-    && world_tiles+=("--planes-from=$work/planes1" "--planes-of=$land" "--touched=$work/touched2.json")
 fi
 (( from <= 7 )) && read -r start2 run2 why2 < <(plan 2 "ledges=$ledges" "ways=$ways")
 (( from <= 7 )) || start2=full run2=- why2=""

@@ -19,7 +19,7 @@
 #                 output is the shipped data/world, linked). Only side rules changed: sides; the edge step's code: edges,sides;
 #                 a Godot-only change (the probe is a release.sh matter): edges,sides; any input (a hand layer, layout_hand): land.
 #   --rooms       refused (FEAT.516, ADR 0257): the edge step is the whole map, on the piece store; its rooms mode is gone. Every
-#                 step is map-wide (the land limits itself to the touched tiles for a height edit). Name a capture's rooms in --then.
+#                 step is map-wide (under the store, BAKE_STORE_WRAP, the tiled steps compute only the parts whose inputs changed). Name a capture's rooms in --then.
 #   --area=NAME   the rooms of an MMapper area (<area> of the map, case ignored, "the " optional): the capture's rooms.
 #   --then=SPEC   after the bake, ONE look: a smoke (NAME or NAME_smoke, tests/NAME.gd) on the output, or an off-screen capture
 #                 `capture[:ROOM,ROOM[:DIR]]` (tools/render_capture_set.sh; rooms default to the first four of --area, DIR

@@ -584,14 +584,6 @@ class Probe(PlanFixture):
         finally:
             stale.keep_root = real_root
 
-    def test_the_hand_heights_fast_path_ignores_the_godot_code(self):
-        import json
-        record = stale.load(self.world)
-        record["code"]["settle"] = "other"
-        write(os.path.join(self.world, "manifest.json"), json.dumps(record))
-        write(os.path.join(self.project, stale._heights_statements()), '{"edit": 1}\n')
-        self.assertTrue(stale.heights_only(self.world, self.keep, {"settle": self.settle, "ledges": self.ledges}, project=self.project))
-
 
 class KeptTrials(PlanFixture):
     """C2 (bake speed): a trial keeps in its own folder under trials/, a first one is seeded from the release's keep (read only), and the

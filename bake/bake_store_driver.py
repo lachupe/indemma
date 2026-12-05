@@ -55,7 +55,6 @@ BAKE_ORDER = [name for _, name in STEPS if name]
 # a step's private scratch, not pieces (hidden channels between steps, Fable F1/F4/F6): named so that the list is visible
 PRIVATE = {"runs": "world_bake snapshots (stage 2 starts from stage 1's: a hidden channel)",
            "surface": "--surface-resume state (stage 1 -> stage 2: a hidden channel)",
-           "planes1": "planes tile keep (a cache)", "planes2": "planes tile keep (a cache)", "tiles": "surface tile keep (a cache)",
            ".store": "this driver's listings"}
 # Step skip (FEAT.517, worker D; the user: "Transformers shall be allowed to read inputs they need and write outputs they deem as changed"):
 # a wrapped step that lists here is not run when none of its input KINDS changed since its cursor (bake/dirty.py) and its key (the code it

@@ -26,8 +26,6 @@ against another bake's manifest, says exactly which inputs, code files and knobs
     python3 bake/stale.py attempt KEEP DIR STEP RUN1|- RUN2|- ARG=PATH...   a release into DIR failed at STEP: its state, so the
                                                                next release continues from its stages (FIX.880; bake/release.sh)
 
-    python3 bake/stale.py reach DIR --keep K [ARG=PATH...] [--json]  what the change since the kept release reaches: `reach: N rooms, M rects
-                                                               (...)` or `reach: unbounded (...)` (bake/reach.py, FEAT.207)
 
 Every consumer asks here: world_bake.py --status and --from-stage's held inputs, quick_gate.sh's bake line, land.sh's advisory,
 compare.py's header, release.sh's incremental start. Nothing else compares a bake with its inputs.
@@ -363,12 +361,6 @@ def reason(found, stage):
 # =============================================================================================================================
 # The release's incremental start (FEAT.163 step 2)
 # =============================================================================================================================
-def _heights_statements():
-    """The hand's height statements as the manifest names them (hand_layers "heights", relative to the project)."""
-    from bake import hand_layers
-    return os.path.relpath(hand_layers.path_of("heights"), PROJECT)
-
-
 def keep_root():
     from bake import paths as store_paths
     return os.path.join(store_paths.storage(), "release-keep")
@@ -629,25 +621,6 @@ def plan(world, keep, arguments, stage=1, environ=None, project=None, state_path
     return (start, state[run], why)
 
 
-def heights_only(world, keep, arguments, state_path=None, environ=None, project=None):
-    """True when the only change since the kept release of `world` is the hand's height statements (FEAT.163 step 3): no other input, no
-    code, no knob. Then stage 1's surface solves only the tiles the edit touches (bake/touched.py, world_bake.py --surface-tiles)."""
-    record = load(world)
-    state_path = state_path or (os.path.join(keep, "state.json") if keep else None)
-    if record is None or not state_path or not os.path.exists(state_path):
-        return False
-    with open(state_path) as handle:
-        state = json.load(handle)
-    if state.get("key") != record.get("key"):
-        return False
-    now = current(arguments, project, environ)
-    held = {k: v for k, v in now["inputs"].items() if not k.startswith("arg:") or k in record["inputs"]}
-    found = diff(record, dict(now, inputs=held), os.path.join(world, "manifest.json"))
-    # the Godot steps' code is judged by what they write (arg:settle, arg:census stay): a client edit leaves the fast path on
-    names = [n for n in found["changed"] if n not in GODOT_CODE_NAMES and n != "arg:ledges"]
-    return names == [_heights_statements()]
-
-
 # Every output a Godot step of the bake writes (manifest.CODE's godot steps): a probe that leaves one out lets a change of that step's
 # code land with no bake (FIX.428: the edge step's door looks landed unbaked, 2026-11-09). tests/test_bake_stale.py holds the two lists equal.
 PROBED = (("settle", "settle_input.json"), ("census", "census_storyoff.json"), ("edges", "edges.json.gz"), ("ledges", "ledges.json"),
@@ -818,27 +791,6 @@ def main(argv=None):
         signature = remember_probe(argv[1] if len(argv) > 1 else None)
         print("probe remembered" if signature else "probe not remembered: no manifest.json")
         return 0 if signature else 2
-    if argv[:1] == ["heights-only"]:      # stale.py heights-only WORLD --keep K --state S NAME=PATH...: yes or no
-        parser = argparse.ArgumentParser(prog="stale.py heights-only")
-        parser.add_argument("world")
-        parser.add_argument("--keep", default=None)
-        parser.add_argument("--state", default=None)
-        parser.add_argument("arguments", nargs="*", metavar="NAME=PATH")
-        args = parser.parse_args(argv[1:])
-        print("yes" if heights_only(args.world, args.keep, _arguments(args.arguments), args.state) else "no")
-        return 0
-    if argv[:1] == ["reach"]:         # stale.py reach WORLD --keep K --state S NAME=PATH... [--json]: the rooms/rects the change reaches (bake/reach.py)
-        parser = argparse.ArgumentParser(prog="stale.py reach")
-        parser.add_argument("world")
-        parser.add_argument("--keep", default=None)
-        parser.add_argument("--state", default=None)
-        parser.add_argument("--json", action="store_true")
-        parser.add_argument("arguments", nargs="*", metavar="NAME=PATH")
-        args = parser.parse_args(argv[1:])
-        from bake import reach
-        found = reach.reach(args.world, args.keep, _arguments(args.arguments), args.state)
-        print(json.dumps(found, indent=1) if args.json else found["line"])
-        return 0
     if argv[:1] == ["trial-keep"]:     # stale.py trial-keep OUT: the trial keep (trials/<name>) holding OUT's bake, or empty
         record = load(argv[1])
         print(keep_for(record.get("key"), trials_root()) or "" if record else "")
