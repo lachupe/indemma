@@ -213,15 +213,16 @@ class ErrorFlood extends Logger:
 			tree.call_deferred("quit", FLOOD_EXIT)
 			(func() -> void: push_warning("headless run stopped: %d script errors (a flood; see the first above)" % FLOOD_MOST)).call_deferred()
 
-static var _flood: ErrorFlood = null
+## Adds the ErrorFlood logger to `tree`, once a run (the tree holds it, as its meta FLOOD_META).
+const FLOOD_META: StringName = &"headless_error_flood"
 
-## Adds the ErrorFlood logger to `tree`, once a run.
 static func guard_errors(tree: SceneTree) -> void:
-	if _flood != null:
+	if tree.has_meta(FLOOD_META):
 		return
-	_flood = ErrorFlood.new()
-	_flood.tree = tree
-	OS.add_logger(_flood)
+	var flood := ErrorFlood.new()
+	flood.tree = tree
+	tree.set_meta(FLOOD_META, flood)
+	OS.add_logger(flood)
 
 static func boot(tree: SceneTree, map_path: String, overlay: String = OVERLAY, link: MumeLink = null) -> Node3D:
 	guard_errors(tree)
