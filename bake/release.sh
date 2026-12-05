@@ -192,8 +192,8 @@ if (( probe )); then
   pledges=()
   if [[ -d "$pk/land" ]]; then
     pland="$probed/land"
-    mkdir -p "$pland" && for f in "$pk/land"/*; do [[ "$(basename "$f")" == front_stairs.json ]] || ln -s "$(realpath "$f")" "$pland/"; done
-    [[ ! -f "$probed/no_land/front_stairs.json" ]] || cp "$probed/no_land/front_stairs.json" "$pland/front_stairs.json"
+    mkdir -p "$pland" && for f in "$pk/land"/*; do [[ "$(basename "$f")" == front_stairs.* ]] || ln -s "$(realpath "$f")" "$pland/"; done
+    [[ ! -f "$probed/no_land/front_stairs.json" ]] || cp "$probed/no_land/front_stairs.json" "$probed/no_land/front_stairs.var" "$pland/"
     mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$pland" "--out=$probed/ways.json.gz" "--shell=$probed/shell_rooms.json" \
       "--edges=$probed/edges_land.json.gz" "--people=$probed/people.json" "--ledges=$probed/ledges.json")
     echo "[6] probe: ledge courses and way records on the kept stage-1 land and the probe front stairs"; printf '    nice -n %s' "$NICE"; printf ' %q' "${ways_command[@]}"; echo

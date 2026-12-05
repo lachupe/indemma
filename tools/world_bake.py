@@ -88,7 +88,7 @@ from bake.rect_points import rect_of  # noqa: E402
 from bake.spaces import (FOUND_PATH, land_cells, apply_positions, apply_rects, mmapper_cells, bake_paths, client_spaces, found_bake, placed_cell,  # noqa: E402,F401
                          spaces_of, drawn_floors, off_land, story_rows, vacated_cells, lay_vacated, land_spaces, way_in_of)
 from bake.verify import STATEMENT_SHORT, statement_faults, verify_fine  # noqa: E402,F401
-from bake import stage_clocks  # noqa: E402
+from bake import godot_variant, stage_clocks  # noqa: E402
 from bake.common import flow_order  # noqa: E402,F401
 from bake.ctx import configured_workers  # noqa: E402
 from bake.grid import chamfer, gauss_blur, smooth_step, window_extreme  # noqa: E402,F401
@@ -401,13 +401,14 @@ def hold_front_stairs(args):
         log("  front stairs: %s" % args.front_stairs)
     elif os.path.exists(shipped):
         os.remove(shipped)
+        if os.path.exists(godot_variant.twin_path(shipped)):
+            os.remove(godot_variant.twin_path(shipped))
         log("  front stairs: none at %s; OUT holds none" % args.front_stairs)
 
 
 def write_twins(out):
     """The binary twins of OUT's JSON files the game reads (bake/godot_variant.py TWINNED, FEAT.519), written before each manifest so
     that the manifest names them: here every such file is final."""
-    from bake import godot_variant
     written = godot_variant.twin_all(out)
     log("  twins: %d binary twins of the game's JSON files (bake/godot_variant.py)" % len(written))
 
