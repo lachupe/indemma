@@ -56,6 +56,7 @@ func run() -> void:
 	table["frames"] = FrameGeometry.of(laid.catalogue, laid.overlay)
 	# ... and its lone pools, which the floor draws: no body of the frame's land (MAPEDIT.799).
 	WaterRooms.mark_pools(laid.catalogue, laid.overlay, table["frames"])
+	mark_fronts(laid.catalogue.layout, table["frames"])
 	# The world's rooms drawn off their MMapper cell (FIX.411): where the land's side passes lay their sides.
 	table["world"] = FrameGeometry.world_moved(laid.catalogue)
 	# The rooms drawn as a building model (a hut, a hand's house): the model is their walls, the side bake lays none (side_small.model_rooms()).
@@ -110,6 +111,7 @@ func write_patch(owner: EdgeWays, catalogue: MapCatalogue, rooms_given: String, 
 		patch["kit_table"] = KitFace.table()
 		patch["frames"] = FrameGeometry.of(catalogue, owner.overlay_of())
 		WaterRooms.mark_pools(catalogue, owner.overlay_of(), patch["frames"])
+		mark_fronts(catalogue.layout, patch["frames"])
 		patch["world"] = FrameGeometry.world_moved(catalogue)
 		patch["models"] = EdgeTable.building_models(catalogue, owner.overlay_of())
 		patch["models_inside"] = EdgeTable.inside_models(catalogue, owner.overlay_of(), patch["models"])
@@ -122,3 +124,17 @@ func write_patch(owner: EdgeWays, catalogue: MapCatalogue, rooms_given: String, 
 		(patch["faces"] as Array).size(), (patch["doors"] as Dictionary).size(), (patch["edges"] as Dictionary).size(), out,
 		(Time.get_ticks_msec() - started) / 1000.0])
 	quit(0)
+
+## Each space's main way (MapLayout.front_way()) onto its frame's row as `front` {"room", "dir", "in"}: `in` false where the way does
+## not lead from its room into the space (a space with no way in, its front across its way out, SpaceEntries.resolve_entry(); or none at
+## all): bake/mouth_choice.py drawn_table() gives such a front the word `none` (the user, MAPEDIT.83: "Remove the instance 'entrance',
+## its a one way out. This may be a general rule btw"), so every front the game draws has its word (fact wayin.drawn).
+static func mark_fronts(layout: MapLayout, frames: Dictionary) -> void:
+	for space: StringName in layout.frames.spaces:
+		var way: Dictionary = layout.front_way(space)
+		var room: String = str(way.get("room", ""))
+		if room.is_empty() or not frames.has(str(space)) or not layout.rooms.has(room):
+			continue
+		var direction: String = str(way.get("dir", ""))
+		var leads: bool = str(way.get("to", "")) in layout.targets(room, direction)
+		(frames[str(space)] as Dictionary)["front"] = {"room": room, "dir": direction, "in": leads}
