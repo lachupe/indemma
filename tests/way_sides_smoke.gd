@@ -203,7 +203,10 @@ func door_form() -> void:
 		["kit", square, [null], "plank", false, "the plain arched leaf in a square opening: a board"],
 		["kit", square, [elf], "plank", false, "an arched kit model in a square opening: a board"],
 		["plank", arch, [null], "kit", false, "a board in an arch: the plain arched leaf"],
-		["pair", elven, [elf, elf], "kit", true, "two boards in the elven arch: its own arched pair"],
+		["pair", elven, [elf, elf], "kit", true, "a kit's pair leaf in the elven arch: its own arched pair model"],
+		["pair", square, [elf, elf], "plank", false, "a kit's arched pair in a square opening: a board (a pair of boards past PAIR_WIDTH)"],
+		["pair", arch, [null], "kit", false, "a pair leaf with no model of its kit in an arch: the plain arched leaf"],
+		["pair", {}, [null], "plank", false, "a pair leaf in a cut: a board"],
 		["timber_gate", arch, [null], "kit", false, "the square timber gate in an arch: an arched leaf"],
 		["timber_gate", square, [null], "timber_gate", false, "the timber gate in its own gate, in shape"],
 		["timber_gate", {}, [null], "plank", false, "a model leaf in a cut of no known size: a board"],
@@ -215,6 +218,11 @@ func door_form() -> void:
 	for c: Array in cases:
 		var got: Dictionary = WayOpening.fitted_leaf(str(c[0]), c[1], c[2])
 		check(got["kind"] == c[3] and bool(got["own"]) == c[4], "%s: %s (got %s)" % [c[0], c[5], got])
+	# FIX.922 slice 6b's "pair" line: no leaf leaves the one chooser as "pair" (WayObject drew it as two square blocks)
+	for opening: Dictionary in [arch, elven, square, WayOpening.of("wallkits/mannish/gate"), {}]:
+		for owns: Array in [[null], [elf, elf], [dwarf, dwarf], [WallKitRule.leaf_of("mannish"), null]]:
+			var chosen: Dictionary = WayOpening.fitted_leaf(WayOpening.PAIR_LEAF, opening, owns)
+			check(str(chosen["kind"]) != WayOpening.PAIR_LEAF, "A pair leaf is chosen as a kit leaf or a board in %s, never drawn as two blocks: %s" % [opening, chosen])
 	check(WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, arch), "The plain leaf keeps its shape in the packs' arch")
 	check(not WayOpening.model_fits(WayOpening.PLAIN_LEAF, false, false, WayOpening.of("cavekit/gate-rock")),
 		"The plain leaf is out of its shape in the rock's narrow arch (a model request, module:door-leaf-arched-narrow)")

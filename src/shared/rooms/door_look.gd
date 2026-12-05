@@ -1292,6 +1292,14 @@ static func building_model(catalogue: MapCatalogue, overlay: MapOverlay, room: S
 	var one: Array[String] = [room]
 	return Settlements.hut_model(catalogue, overlay, one)
 
+## The building model that stands over `room`, "" for none (fact house.model_stands, FIX.934): its model (building_model()) only where the
+## run time stands a lid over it (`buildings`.stands(): MapBuildings, the one stand test). The edge step's model rooms
+## (EdgeTable.building_models()) and a way's house (EdgeWays.house_stands(): a legend home's house, no read arch before a house) read it.
+static func standing_model(catalogue: MapCatalogue, overlay: MapOverlay, room: String, buildings: MapBuildings) -> String:
+	if buildings == null or not buildings.stands(room):
+		return ""
+	return building_model(catalogue, overlay, room)
+
 ## The model of the building drawn in place that `room` is part of (its `house_in_place` `said`, FIX.797 step 3b): the one chooser's
 ## (in_place_model()) for the words and region of all its rooms (Settlements.in_place_rooms()), seeded by the building's `with`, so every
 ## room of it, the game's MapRoof and the bake's pads (settle house_floors, EdgeTable.building_models()) take the same file.

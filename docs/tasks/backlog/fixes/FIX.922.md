@@ -282,3 +282,10 @@ the pair must draw its kit's pair model (or a board pair) through the one choose
 Slice 6c (Cities, 2026-12-05): on the wide11bake world (dedc11603) door round 2 brought misfits 15 -> 6 (all unowned: FIX.933, FIX.934);
 the ratchet lowered to 6. With this branch's form rule the shipped rows read 468 until its bake (431 square-in-arch, 22 stretched models,
 9 arched-in-square, 6 unowned); the form chooser should take them back to 6 (the estimate), the 325 waiting on their models listed apart.
+
+Slice 7 (Cities worker, 2026-12-05, wide12/model-leaf-934; slice 6b's "pair" line): WayOpening.fitted_leaf(), the one chooser, takes DoorLook's
+pair leaf (PAIR_LEAF, a kit's own leaf modelled as one of a pair) as a kit leaf: its own pair model where it keeps its shape on every face
+(seat_details() carries `pair`, WayLid.hang_own_leaf() hangs two), else the plain arched leaf in an arch and a plank (a board pair past
+PAIR_WIDTH) elsewhere. No row leaves the chooser as "pair"; WayObject's two-block pair drawer and WayLooks' "pair" case are deleted.
+tests/way_sides_smoke.gd door_form(): pair cases and a sweep that no choice is "pair". BOARDS no longer lists "pair".
+FIX.934 slice 1 on the same branch: trial door_fit misfits 6 -> 5 (15689|15690 drawn by its model's measured leaf).

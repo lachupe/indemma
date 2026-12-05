@@ -719,38 +719,6 @@ class EntranceLook(unittest.TestCase):
         self.assertEqual((rec["entrance"]["frame"], rec["entrance"]["leaf"]), ("arch", "none"))
 
 
-class Refit(unittest.TestCase):
-    """FEAT.207 3d: a door re-bake's patch re-fits the kept plan's entrances (bake/side_refit.py): the same look the full bake writes; records only."""
-    KEY = "a:east|b:west"
-
-    def kept(self, door):
-        rooms = {"a": room(0, 0, "FIELD", text="A thick hedge runs here."), "b": room(1, 0, "FIELD", text="A thick hedge runs here.")}
-        return run(rooms, [opening("a", "east", "b", "west", way="door", door=door)])[1]
-
-    def test_a_patched_door_gets_the_full_bakes_look_and_a_removed_one_hangs_nothing(self):
-        from bake import side_refit
-        kept = self.kept(door_look("plank"))
-        patch = {"schema": 1, "base": "x", "rooms": ["a"], "faces": ["a:east", "b:west"], "doors": {"a:east": door_look("iron_gate", "iron")},
-                 "edges": {self.KEY: {"key": self.KEY, "door": door_look("iron_gate", "iron")}}}
-        out = side_refit.refit(kept, patch, [self.KEY, "a:north|"])
-        rec = out["edges"][self.KEY]
-        self.assertEqual((rec["entrance"]["leaf"], rec["entrance"]["material"], rec["relay"]), ("iron_gate", "iron", False))
-        self.assertEqual(rec["header"], sc.fr.header_look(rec["entrance"]))
-        self.assertLessEqual(rec["entrance"]["opening"][1], sc.fr.FIELD_GATE_H + 1e-9)
-        self.assertIn("a:north|", out["skipped"])
-        gone = side_refit.refit(kept, dict(patch, doors={}, edges={}), [self.KEY])["edges"][self.KEY]
-        self.assertEqual((gone["entrance"]["leaf"], gone["entrance"].get("opening"), gone["entrance"]["frame"], gone["relay"]), ("none", None, "none", True))
-        self.assertIn("not in the patch", side_refit.refit(kept, dict(patch, faces=[], doors={}, edges={}), [self.KEY])["skipped"][self.KEY])
-
-    def test_a_door_made_secret_keeps_its_header_row(self):
-        from bake import side_refit
-        kept = self.kept(door_look("plank"))
-        secret = door_look("thicket", "growth", secret=True, found_leaf="branches", found_material="growth")
-        rec = side_refit.refit(kept, {"faces": ["a:east"], "doors": {"a:east": secret}, "edges": {}}, [self.KEY])["edges"][self.KEY]
-        self.assertIsNotNone(rec["header"], "FIX.793 S3: a secret keeps its way and its row; the game draws its cover")
-        self.assertEqual(rec["entrance"]["found_leaf"], "branches")
-
-
 class FieldRules(unittest.TestCase):
     """The user's remarks at P1.6 (2026-11-05): fields close with stone and ruined walls, rock is rare, a forest touching a field is a forest edge."""
 

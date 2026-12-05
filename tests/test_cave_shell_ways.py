@@ -29,14 +29,14 @@ def record(direction, kind, at=(0.0, 3.5), placed_by="shell", **flags):
                  "shell_rule": placed_by == "shell", "ground": False, "arrow": False}, **shape, **flags)
 
 
-def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0):
+def cave(direction="down", kind="hole", hidden=False, dims=(1.0, 1.0), at=(0.0, 3.5), scale=1.0, placed_by="shell"):
     """A shell room "1" (`dims` cells wide and deep, its middle at cell 10, 10) with one way going `direction` to room "2"."""
     r = R.Room("1", "Cavern", "CAVERN", 10.0 - dims[0] / 2.0, 10.0 - dims[1] / 2.0, dims[0], dims[1], 0, 0.0, "", "natural", True,
                scale=scale)
     far = R.Room("2", "Cavern", "CAVERN", 9.5, 10.5 + dims[1] / 2.0, 1.0, 1.0, -1 if direction == "down" else 1, 0.0, "", "natural", True)
     p = R.Place("test", {"1": r, "2": far})
     p.vertical.append(("1", direction, "2", kind))
-    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind, at=at)}}}, {("1", direction)} if hidden else set())
+    R.spot_ways(p, {"schema": 1, "ends": {"1": {direction: record(direction, kind, at=at, placed_by=placed_by)}}}, {("1", direction)} if hidden else set())
     return p
 
 
@@ -335,9 +335,10 @@ class WaysStandLevel(unittest.TestCase):
 
     def test_a_way_at_a_side_stands_at_its_own_rooms_floor(self):
         """FIX.931: the storey's floors blend between rooms (heights()), inside a room too: a way at the side of a sloping cave's room stood on
-        the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor."""
-        for direction, kind in (("down", "hole"), ("up", "climb")):
-            p = cave(direction, kind, at=(6.5, 0.0))
+        the blend, 1.03 over its floor at 60833, its arrow under the ground. Over its footprint the ground is its own room's floor; a way up
+        the shell only seats (`seat_only`, placed by another rule) too: 56 arrows stood 0.1 to 0.9 under its rolled ground."""
+        for direction, kind, placed_by in (("down", "hole", "shell"), ("up", "climb", "shell"), ("up", "ladder", "default")):
+            p = cave(direction, kind, at=(6.5, 0.0), placed_by=placed_by)
             high = R.Room("3", "Cavern", "CAVERN", 10.5, 9.5, 1.0, 1.0, 0, 1.5, "", "natural", True)    # east of 1, a storey's slope higher
             p.rooms["3"] = high
             r = p.rooms["1"]

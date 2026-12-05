@@ -58,3 +58,104 @@ Implemented: nothing yet (the record).
 Validation: none.
 Next action: write the measuring tool and its table (models a seat names: way-in models, house models, icons, gems).
 Blockers / unverified: which model file a "model:world" seat names is not on the row (face_walls() names the space, or "world").
+
+Slice 1 (Cities worker, 2026-12-05, branch wide12/model-leaf-934 from wide11/door-form):
+- The table, one measurer: tools/model_doors.py measures every model a seat can name (assets props/meshy-*, town/meshy-*,
+  nature/fantasytown: 1031 files) into data/model_doors.json: per model its bounds and, per face ("front" +Z, "back", "right", "left") that
+  carries `leaf_` nodes (HouseDoor's, GemLeaves'), the leaves and the doorway they stand in (their outline: width, height, sill, shape,
+  depth; model units). 36 models carry a leaf; every house's leaf is on its front. A face with no leaf node is not listed: the model has
+  no door of its own there. `--check` compares the table with the meshes; `--check --world=DIR` fails on a model a seat names that the
+  table lacks (ok on main's world). Facts row model.face_leaf (drawn_check tools/model_door_check.gd).
+- Readers: bake/model_doors.py Faces.of() answers per way face {file, face, leaf}: the building model over the face's room (or the far
+  room's), the face of it the way meets, the table's own leaf there; a way-in portal model's front. The house's turn stays MapRoof.entrance()'s
+  (lid's room order, then SIDES order, a door first); house_front() reads it only where the rooms force it (every way out through a door
+  leaves one room: first in SIDES order); else "unsure" (no model drawer); a way between two rooms of one house is "inside".
+  side_pieces.face_walls() puts it on each "model:" face; way_records.set_walls() writes face.model {file, face} (the open point: the seat
+  names its model file) and, where the answer's leaf is true, drawer "model:<space>" with by.drawer MODEL_LEAF_BY. Elsewhere WayObject keeps
+  the leaf in the way's opening (a doorway piece's or the side stage's cut).
+- Trial (edge step + side stage --stamp on a world copy, the storage scratch trial w12b/df): door_fit misfits 5 (all unowned), model-drawn 292.
+  Of the 17 model seats: model-drawn 15689|15690 (Village_Timber front), 2224|2227 (Ruined_Stone_Cottage front), 707:west (Small_Cabin),
+  7298|99911 (Small_Cabin); WayObject's leaf in a measured opening: 12 (706:south|707:north meets the cabin's right face: no leaf).
+  Still unowned: 101674|101675 (inside the tower: both rooms one model, no face of it; walled, FIX.935) and 9083|9211 (the hollow tree:
+  no leaf node, no doorway measured: no opening on the record).
+- Left: "unsure" houses (118096, 13235, 18534, 9083): the runtime's lid order picks the front; the bake cannot read it (make
+  MapRoof.entrance() read a bake answer, one decider). A doorway measure for a model with no leaf (the tree's hollow) or a model request.
+  The edge step's 125 SpaceNesting.house_model() rows (drawer model) are not yet checked against the table.
+
+## Handoff / resume (slice 1)
+
+Updated: 2026-12-05
+Commit: wide12/model-leaf-934
+Implemented: the table and its measurer, bake/model_doors.py, set_walls() drawer from the table, model_door_check picks the rows up.
+Validation: Python test_door_fit (ModelSeat, ModelFaces), test_way_sides_carried, test_fact_owners, test_code_stages pass (Ratchet red on the
+pre-bake shipped rows, 468 > 6, as on the base branch); facts check ok; Godot way_sides, way_object, doors, doorway_openings, door_leaf_kits,
+scripts_compile, architecture smokes pass; trial and model_door_check in <storage>/wide-1203/w12b-STATE.md.
+model_door_check --seat-only on the trial world (MUME_WORLD_FINE=the storage scratch trial w12b/df/world; its mdc.json): 17 ways, 3 pass.
+Model-drawn by the table: 707:west|709:east PASS, 7298:north|99911:south PASS (the cabin's leaves move); 15689|15690 and 2224|2227 FAIL:
+walled (FIX.935's list) and secret on both faces (HouseDoor hands no leaf until the way is found, by design), so the state check reads none.
+118096:north (unsure, WayObject's leaf) still has the model's leaves moving too: a double door until the front is one decider's.
+
+Slice 1b (Cities worker, 2026-12-05, same branch): why 15689 S and 2224 S have no leaf the door state moves.
+- Read from code and data, then probed (one Godot on the trial world: MapBuildings.key_of(), the drawn MapRoof's named model, front, leaves). The front is not the cause: 15690 (Hidden
+  Camp) and 2227 (A Ruined Cottage) each have one way out (north, a hidden door); house_front() and MapRoof.entrance() pick it alike.
+- The cause is one step earlier, whether the house model stands at all, decided twice: the bake's EdgeTable.building_models()
+  (DoorLook.building_model() minus a lidless room) gives the way to the model; at run time the model stands only as a MapRoof lid's
+  named_model, and a lid exists only where MapBuildings.key_of() registers a building (encloses(), not lidless, not aloft, not streets,
+  sunk, under rock or ruined()). 2227's name says ruined: no lid, no model, no adopt_door(). 15690 is not enclosed (encloses() false: a camp whose
+  portal is a cave's mouth): no lid. The world faces show the miniatures' portal icons (a hut, a cave), not the house models.
+- Option (a) taken: both rows move to tools/model_door_waits.json section "FIX.934 slice 2" (shrink-only, WalledOnlyShrink); model_door_check
+  excuses them only while no leaf moves. Their leaves are not handed to WayObject in this slice: any rule for it in the bake would be a
+  third copy of MapBuildings.key_of(); the one decider is slice 2's.
+- Slice 2 (one decider for whether and where a house model stands): the bake's edge step asks MapBuildings (key_of(), and the front as
+  MapRoof.entrance() picks it, moved to shared) once and writes {rooms, model, front} per house; MapRoof reads that record instead of
+  key_of()+entrance() for a named model; bake/model_doors.py reads the same record (house_front() and its UNSURE deleted). Bigger than half a
+  day: the lid grouping is per drawn level and footprint (MapBuildings.on_level(), main_footprint()), the 125+ house models' walls and
+  pads move with it, and it needs an edge re-bake to verify.
+- 118096:north|118097:south (Log Collection Area, Village_Timber over 118095+118096, door ways out of both rooms): the bake says "unsure"
+  (WayObject's leaf), the run time's lid (Roof_118095, rooms 118096 then 118095) fronts the model north of 118096 and its own leaves move too: a double door. Slice 2 removes it.
+- 9083:north|9211:south (the hollow tree, space inside-the-belly-of-an-old-tree, leaf "roots"): no leaf node and no doorway measured on the
+  model, so no opening on the record; needs a doorway measure for leafless models (tools/model_doors.py) or a model request.
+- Validation (slice 1b, merged with wide11/door-form e343c4616): model_door_check --seat-only on the trial world: 4 ways, 2 PASS (707:west,
+  7298:north), 2 WAITS on FIX.934 slice 2 (15689 S, 2224 S), 0 fail, exit 0. Python test_door_fit, test_way_sides_carried,
+  test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (468 > 6, shipped rows); facts check ok; Godot
+  scripts_compile, architecture, way_sides, way_object, doors, doorway_openings, door_leaf_kits smokes pass. The waits list moved to
+  tools/model_door_waits.json (architecture: a tool reads nothing under tests/).
+
+Slice 1c (Cities worker, 2026-12-05, same branch; the Coordinator: no leaf may be dropped, so 15689 S and 2224 S may not wait):
+- One fact, house.model_stands: MapBuildings.stands() (shared): a lid stands over the room (key_of(), the window's and a miniature's lids)
+  or it is the way in of a legend home standing as the town's house (LegendHouse). EdgeTable.building_models() keeps a room's model only
+  there; its own copy of the lidless rule is deleted, and the registry forbids it elsewhere (drawn check: tools/model_door_check.gd).
+- Measured on a world copy (edge step, coarse marks, side stage --stamp, census, door_fit): models 279 -> 239, none gained; the 40 lost are
+  the rooms the game never stood a model over (7 ruined by name, 5 in a ruined or sunk group, 28 not enclosed). 15689 S and 2224 S go
+  to WayObject's leaf (door_fit: fits). T0-T10 0; door_fit misfits 5 (all unowned, as before); model-drawn 292 -> 290.
+  Census: double 0 -> 4, all from squeezed miniature rooms now laid (18762 Under the Barn, 0.19 x 0.096 cell; 105510/105511, 0.073
+  cell wide): a question for the Coordinator.
+- The waits list is empty; its slice-2 section and the checker's path for it are deleted.
+- Left: Settlements.turf_house() (edge_ways: arch suppression and a legend home's face) still asks has_building_model() without the stand
+  test; FEAT.271's ruin models over rooms named ruined never stand (FIX.652: no lid over a ruin); 118096's front stays slice 2.
+- Validation (slice 1c): model_door_check --seat-only on the world copy: 2 ways, 2 PASS (707:west, 7298:north), 0 wait, 0 fail. Python
+  test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages, test_side_kits pass but the pre-bake Ratchet (shipped rows);
+  facts check ok; Godot scripts_compile, architecture, way_sides, way_object, doors, buildings, entrance_models, smial_roofs,
+  building_fronts, legend_home, house_door, lid_height_map smokes pass.
+
+Slice 1d (Cities worker, 2026-12-05, same branch; the Coordinator: slice 1c's census `double` 0 -> 4, and one owner of "a model stands"):
+- Thin rooms, one line (bake/side_stretches.py one_lines(), read by plan()): two keys on parallel lines of one storey stand on ONE line where
+  their rooms are drawn on one cell, they overlap along it, and they stand closer than the deeper course's own depth (depth(): how far its
+  candidate stones reach across). The join is the keys' (with the keys of their own line overlapping them), never whole lines: the first
+  trial joined whole lines and a cell-deep room's north and south became one line (46 keys). line_of(..., joined); plan(), owners() (T10),
+  others(), covered(), unclosed() (T0) and way_spans() read it; side_pieces keeps it in the pass result for the holds' proofs and side_frames.
+  No per-room list.
+- One stand test: Settlements.turf_house() and has_building_model() are deleted (has_building_model() copied DoorLook.building_model()'s
+  "whether" with no stand test). DoorLook.standing_model() is building_model() where MapBuildings.stands(); EdgeTable.building_models() and
+  EdgeWays.house_stands() (a legend home's house "model", no read arch before a house) read it; facts row house.model_stands forbids the old
+  names.
+- World copy (the slice 1c base; edge step, coarse marks, side stage --stamp, census, door_fit): census double 4 -> 0 (base 0), one_floor 9,
+  end_meet 169, apart 331, corner 3870, own_corner 3988, inside_apart 212 (both above the pre-1c base by 1c's newly laid model rooms, both
+  lower than 1c), pseudo 506; T0-T10 0; door_fit misfits 5 (all unowned), model-drawn 290. 13 keys lay nothing now (held stretch or open,
+  proven): 18762 S, its twin 18761 S, 105511 W, and half-cell rooms whose courses reach across each other's line (10167/22618, 17171/16600,
+  16739, 17175, 2734/2735, 5635, 110296|117601). Edges: models unchanged; 5 ways gain the arch their words read, before a model the game
+  never stands (103074|103075, 113745|113746 Ruined Farmhouse, 2729|2730, 2863|2864, 3028|3029 In a Farm); no legend home lost its house.
+- Validation (slice 1d): model_door_check --seat-only on the world copy: 2 ways, 2 PASS (707:west, 7298:north), 0 wait, 0 fail. Python
+  test_side_stretches (ThinRooms, 6 new) and every test_side_*, test_door_fit, test_way_sides_carried, test_fact_owners, test_code_stages,
+  test_side_kits pass but the pre-bake Ratchet (shipped rows); facts check ok; Godot scripts_compile, architecture, way_sides, buildings,
+  entrance_models, legend_home, house_door, building_fronts smokes pass.

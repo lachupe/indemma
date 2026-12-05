@@ -213,7 +213,7 @@ def table_over(table):
 
 def legend_house_face(e):
     """Whether side `e` is the street's face before a legend home's house that is a hobbit's hill or a model (the edge bake's `home.house`
-    "model": LayoutPlacement.legend_house() and Settlements.turf_house()): the house is its own front with its own door, so that face lays no
+    "model": LayoutPlacement.legend_house() and EdgeWays.house_stands()): the house is its own front with its own door, so that face lays no
     wall and no doorway (held "model"). Only the face of the room the home is entered from, a way split into its faces (side_portals.one_face():
     `edge` the pair's key); the home's own face inside its frame keeps its wall. MAPEDIT.907 (decided by Fable, 2026-11-26): the Courtyard of the
     Waterside Inn 17235's south, a kit wall and doorway before Rael's Alcove's hobbit hill, "south still has city wall blocking model entrance"."""

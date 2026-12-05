@@ -18,7 +18,6 @@ var navigator: Navigator
 var camera_controller: CameraController
 var startup_watch: StartupWatch
 ## The door re-bake of a hand door edit (FEAT.207 step 3).
-var door_rebake := DoorRebake.new()
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -102,7 +101,6 @@ func save_overlay(path: String) -> bool:
 		save_overlay_beside(path)
 	elif OverlayIO.save_file(ports.map.overlay(), path) == OK:
 		ports.map.set_overlay_path(path)
-		door_rebake.on_saved(ports.map.overlay(), ports.map.catalogue(), ports.map.map_path(), path, ports.ui.tell)
 		# The game's own save, which the file watch must not take for a change made elsewhere.
 		note_overlay_on_disk()
 		ports.ui.remember_settings()
@@ -170,7 +168,6 @@ static func file_stamp(path: String) -> Dictionary:
 ## watch compares with.
 func note_overlay_on_disk() -> void:
 	var stamp: Dictionary = file_stamp(ports.map.overlay_path())
-	door_rebake.rebase(ports.map.overlay())
 	stamp["path"] = ports.map.overlay_path()
 	stamp["md5"] = FileAccess.get_md5(ports.map.overlay_path()) if stamp.has("size") else ""
 	_overlay_on_disk = stamp
@@ -180,7 +177,6 @@ func note_overlay_on_disk() -> void:
 
 ## Looks at the open overlay file, every overlay_watch_seconds: see the section's head.
 func watch_overlay(delta: float) -> void:
-	door_rebake.poll(ports.map.overlay(), ports.map.window(), ports.ui.tell)
 	# The file taken up on a thread (take_overlay_laid_out()) is swapped in once laid out.
 	if overlay_worker != null and not overlay_worker.is_alive():
 		settle()
