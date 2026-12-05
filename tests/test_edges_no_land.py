@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake import manifest, transform_edges  # noqa: E402
 
-MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map.xml")
+MAP = os.path.join(ROOT, "tests", "fixtures", "ground_map")
 GIVEN = {"data/world/people.json"}
 ENGINE_CACHE = ".godot/"
 
