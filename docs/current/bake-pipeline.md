@@ -347,14 +347,12 @@ readings and every overlay's hand sides for the side kinds, barrier words, sides
 ledges (stage 2's fine_field). A module only the planes stage imports is the planes step's code (`manifest.CODE_STOP`); any other bake
 code counts from `read`.
 
-The tiles (FEAT.517, the reshaping's final merge; FEAT.163's keep folders, touched area and heights seal are deleted). Under the store
-(on in every release unless `BAKE_STORE_WRAP=0`; world_bake `--tile-pieces land|world`, `bake/tile_keep.py`) every tiled step is pieces of the bake store: the surface's
+The tiles (FEAT.517, the reshaping's final merge; FEAT.163's keep folders, touched area and heights seal are deleted). The store is
+always on (both release stages pass world_bake `--tile-pieces land|world`, `bake/recipe.py`, `bake/tile_keep.py`): every tiled step is pieces of the bake store: the surface's
 tiles, borders, bands, courses, networks and land blocks (`bake/surface_pieces.py`), the planes and paint tiles (`bake/tile_pieces.py`), the
 side pieces' keys (`bake/side_keys.py`). A part is read back where the hash of what it reads is unchanged and computed again where it
 changed: never by a tolerance, a touched area or a file's hash. Every global solve starts clean (the user, 2026-12-05: "we always start
-clean, from clean inputs"), so an incremental release is byte-equal to a cold one. The trial mode `--solve-states` (never a release)
-starts the first solve and the room planes from their stored states (`bake/solve_pieces.py`) and holds the clean result within
-`DEVIATION_MARGIN` (ADR 0260); `bake_store_driver compare` judges heights.json by that rule. Without the store (`BAKE_STORE_WRAP=0`) every tile is solved.
+clean, from clean inputs"), so an incremental release is byte-equal to a cold one; no solve state is stored.
 
 A trial: `--out DIR` (nothing in `data/world` changes). A draft area:
 `--areas=noc,misty-block --out DIR`; one setting: `--set misty-block.prior=relief`; the land without the layer: `--areas=none`.
