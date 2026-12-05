@@ -5,14 +5,16 @@ status: "open"
 priority: "P1"
 area: "fix"
 renamed_from: []
-owner: "unassigned"
+owner: "Blue Mountains (worker)"
+stage: "gate"
+branch: "fix/door-faces-928"
 ---
 
 # FIX.928 — A door needs both faces (or a one-way's one face): a door flagged on one face of a two-way passage is no door (6919 west; 56 sides)
 Area: edges (`src/shared/rooms/edge_ways.gd` door ~:974, `src/shared/map/map_presentation.gd` ~:1536: a door where either face flags one)
 Depends on: none
-Owner: unassigned
-Branch / worktree: records/exits-1205 (this record only)
+Owner: Blue Mountains (worker)
+Branch / worktree: fix/door-faces-928 (stacked on fix/exit-predicate-925)
 
 ## Goal and scope
 
@@ -48,3 +50,24 @@ Implemented: nothing
 Validation: none
 Next action: after FIX.925 (one exit predicate), the door rule beside it; starts after Cities' doorfit lands (same edge files)
 Blockers / unverified: none
+
+### Slice 1 (2026-12-05, Blue Mountains (worker), fix/door-faces-928)
+
+Implemented: the rule beside ExitRule.is_exit(): `ExitRule.side_door()` (two faces), `door_face(rooms, id, direction)` (the one
+answer: a two-way side's face is a door only where its way back flags DOOR too; a one-way's, or a door to no room of the map, from its
+own face) and `finish_doors(rooms)`, which MapCatalogue.load_xml() runs once over the read map: a DOOR that is no door is taken off its
+face (DOOR, door flags and name; kept under `map_door`). Mirror bake/exit_rule.py (side_door, door_face, door_faces, finish_doors);
+mapxml.read_map() returns the same rows, mapxml.hidden_ways(), closed_sides' exit rows and tools/doors_census.py ask it. Parity rows
+added to tests/fixtures/parity/exit_rule.{xml,json} (rooms 5, 6: 6919's case, a lid on both faces, one-way doors; `door` on every row).
+The either-face paths (edge_ways.gd _door()'s face-b fallback, map_presentation.gd door_entry()'s look across) now fire only for a
+one-way door, since the reading took the one-face DOOR off; ~70 single-face DOOR readers (secret_door(), Discovery, minimap, sync_map)
+read the rule the same way. Facts row `door.faces` (forbids a raw MapExit's `"DOOR" in x.flags`), drawn check
+tests/test_exit_rule.py MapDoors.
+Measured: 56 faces lose their door (21 HIDDEN), exactly the audit's F8 sides, nothing else; 32 of them the Thorny Brush belt (30 Thorny
+Brush + 2 Dark Clump of Trees 114476), listed for FIX.927 in storage houses-sides-1202/exits/FIX928.md.
+Validation: python tests.test_exit_rule (map contract: 0 one-face doors on two-way sides, 6919 west no door) and the related suites;
+Godot exit_rule_smoke, doors_smoke, offline_doors_smoke, edge_kinds_smoke, discovery_smoke. The drawn check skips (NEEDS BAKE: 50
+one-face door edges in today's edges.json.gz) until an edge bake.
+Unverified: the edge bake (not run); the look of the 56 sides. FIX.926 will change door_face()'s way back (today: any target whose
+opposite exit leads here). The door flags (DELAYED, HIDDEN) leave with the door; DAMAGE stays.
+

@@ -487,7 +487,7 @@
   },
   {
    "id": "exit.is_exit",
-   "sees": "whether a face of the map is an exit and which rooms it leads to: every <exit> MMapper does not flag NO_EXIT, NO_MATCH (MUME's exits line leaves the way out: a hint) one like any other (FIX.925; the user: \"in general the game supports \\\"no exits\\\" movement ... usually i just did not map the connection\"); its rooms the <to> rooms of the map in the file's order. The side letters of heights.json, the edges, the client's ways and every bake and tool reader ask it; the door of a side from its two faces (FIX.928) sits beside it",
+   "sees": "whether a face of the map is an exit and which rooms it leads to: every <exit> MMapper does not flag NO_EXIT, NO_MATCH (MUME's exits line leaves the way out: a hint) one like any other (FIX.925; the user: \"in general the game supports \\\"no exits\\\" movement ... usually i just did not map the connection\"); its rooms the <to> rooms of the map in the file's order. The side letters of heights.json, the edges, the client's ways and every bake and tool reader ask it; the door of a side from its two faces is the row door.faces beside it (FIX.928)",
    "stage": "shared rule",
    "owner": "src/shared/map/exit_rule.gd:is_exit",
    "record": "",
@@ -529,6 +529,44 @@
    ],
    "drawn_check": "tests/test_side_record.py test_letters_keep_the_exits_rule() (on the shipped heights.json and map: every side a walked exit crosses by the rule, NO_MATCH ways too, is no C and no L letter, a climb exit's side is L; side_record.exit_kind() asks exit_rule)",
    "ticket": "FIX.925",
+   "state": "settled"
+  },
+  {
+   "id": "door.faces",
+   "sees": "whether a face of the map is a door: a two-way side (each face's exit leads to the other room) only where both faces flag DOOR, a one-way's (no exit back, or to no room of the map) from its own face; a DOOR on one face of a two-way side is a map inconsistency and no door (FIX.928; the user 2026-12-05: \"This does not exits, unless a oneway, really. That place i reported - there is no door, for sure\"; 6919 west, the Thorny Brush belt: 56 sides). The map's readers take the door off such a face as they read it (MapCatalogue.load_xml(), bake/mapxml.py read_map()), so every DOOR reader after them reads the rule; the way back is today's pairing (a room the exit leads to whose opposite exit leads here; FIX.926 pairs on the target the step takes)",
+   "stage": "shared rule",
+   "owner": "src/shared/map/exit_rule.gd:door_face",
+   "record": "",
+   "readers": [
+    "src/shared/map/map_catalogue.gd",
+    "bake/mapxml.py",
+    "bake/closed_sides.py",
+    "tools/doors_census.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/exit_rule.py",
+     "of": "src/shared/map/exit_rule.gd",
+     "parity": "tests/test_exit_rule.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "[\"']DOOR[\"'] in [a-z_]+\\.flags",
+     "allow": [
+      "bake/exit_rule.py",
+      "tests/test_exit_rule.py"
+     ],
+     "known": [],
+     "removed_by": "FIX.928 (a raw MapExit's DOOR read as a door; ask exit_rule.door_faces() or read_map())"
+    }
+   ],
+   "guards": [
+    "tests/exit_rule_smoke.gd",
+    "tests/test_exit_rule.py"
+   ],
+   "drawn_check": "tests/test_exit_rule.py MapDoors.test_the_baked_edges_draw_no_one_face_door() (on the shipped data/world/edges.json.gz and map: no edge between two faces that lead to each other is a door where the map flags DOOR on one face only; skipped NEEDS BAKE while 6919:west|116313:east is still drawn a door)",
+   "ticket": "FIX.928",
    "state": "settled"
   },
   {
