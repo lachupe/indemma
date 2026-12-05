@@ -39,21 +39,19 @@ SHIFT = cb.CELL / 2.0      # side_pieces.PLAN_SHIFT: lattice t is (world + SHIFT
 
 def line_of(rooms, e, joined=None):
     """((axis, fixed, storey), lo, hi): edge `e`'s stretch on its line in lattice units (axis "x": a west-east line at y = fixed; "y": a
-    south-north line at x = fixed); None where it has none or it is not a straight lattice side. `joined` {line: line} (one_lines()): a line
-    one course stands on with another is that one line (FIX.934 slice 1d)."""
+    south-north line at x = fixed); None where it has none or it is not a straight lattice side. `joined` {key: line} (one_lines()): a key
+    whose course stands on one line with another's reads that one line (FIX.934 slice 1d)."""
     pq = cb.stretch_of(rooms, e)
     if pq is None:
         return None
     (x0, y0), (x1, y1) = pq
     room = rooms.get(e.get("a") or "") or rooms.get(e.get("b") or "") or {}
     storey = room.get("z", 0)
-    joined = joined or {}
+    joined = (joined or {}).get(e.get("key"))
     if abs(y1 - y0) <= EPS and abs(x1 - x0) > EPS:
-        line = ("x", round(y0, LINE_DIGITS), storey)
-        return joined.get(line, line), min(x0, x1), max(x0, x1)
+        return joined or ("x", round(y0, LINE_DIGITS), storey), min(x0, x1), max(x0, x1)
     if abs(x1 - x0) <= EPS and abs(y1 - y0) > EPS:
-        line = ("y", round(x0, LINE_DIGITS), storey)
-        return joined.get(line, line), min(y0, y1), max(y0, y1)
+        return joined or ("y", round(x0, LINE_DIGITS), storey), min(y0, y1), max(y0, y1)
     return None
 
 
@@ -80,13 +78,14 @@ def footprint(rooms, e):
 
 
 def one_lines(rooms, by_key, pieces):
-    """{line: line}: the lines one course stands on together (FIX.934 slice 1d, the thin rooms): two parallel lines of one storey are ONE line
-    where two keys on them stand on one footprint (their rooms drawn on one cell: two opposite sides of one room, or two rooms' parallel sides
-    in one cell), overlap along it by more than LEAST, and stand closer than the deeper course's own depth (depth(): its stones reach across
-    the other line). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid a course
-    on both sides one footprint apart: two courses on one place. Each line maps to the lowest line of its set (the others keep their own);
-    plan(), owners(), others(), covered(), unclosed() and way_spans() read the lines through it (line_of()'s `joined`): one owner, one course.
-    `pieces` {key: [Piece]}: the keys' candidate stones (side_pieces.owners_before())."""
+    """{key: line}: the keys whose courses stand on one line together (FIX.934 slice 1d, the thin rooms): two keys on parallel lines of one
+    storey stand on ONE line where they stand on one footprint (their rooms drawn on one cell: two opposite sides of one room, or two rooms'
+    parallel sides in one cell), overlap along it by more than LEAST, and stand closer than the deeper course's own depth (depth(): its stones
+    reach across the other line). A room drawn thinner than its course (18762 Under the Barn, 0.096 cell; 105510/105511, 0.073 cell wide) laid
+    a course on both sides one footprint apart: two courses on one place. The join is the keys', never their whole lines: with each such key
+    go the keys of its own line that overlap it along (a twin, a face back to back: they stay on its line), and all of them read the lowest
+    line of the set. plan(), owners(), others(), covered(), unclosed() and way_spans() read the lines through it (line_of()'s `joined`): one
+    owner, one course. `pieces` {key: [Piece]}: the keys' candidate stones (side_pieces.owners_before())."""
     keyed = {}
     for key, ps in sorted(pieces.items()):
         e = by_key.get(key)
@@ -99,23 +98,45 @@ def one_lines(rooms, by_key, pieces):
     for key, (ln, _, cs) in keyed.items():
         for cell in cs:
             cells.setdefault((ln[0][0], ln[0][2], cell), []).append(key)
-    parent = {}
+    parent, met = {}, set()
 
-    def find(line):
-        while parent.get(line, line) != line:
-            line = parent[line]
-        return line
+    def find(k):
+        while parent.get(k, k) != k:
+            k = parent[k]
+        return k
+
+    def union(a, b):
+        a, b = find(a), find(b)
+        if a != b:
+            parent[max(a, b)] = min(a, b)
     for keys in cells.values():
         for i, k1 in enumerate(keys):
             (l1, lo1, hi1), d1, _ = keyed[k1]
             for k2 in keys[i + 1:]:
                 (l2, lo2, hi2), d2, _ = keyed[k2]
-                if l1 == l2 or abs(l1[1] - l2[1]) >= max(d1, d2) or min(hi1, hi2) - max(lo1, lo2) <= LEAST:
-                    continue
-                a, b = find(l1), find(l2)
-                if a != b:
-                    parent[max(a, b)] = min(a, b)
-    return {line: find(line) for line in sorted(parent) if find(line) != line}
+                if l1 != l2 and abs(l1[1] - l2[1]) < max(d1, d2) and min(hi1, hi2) - max(lo1, lo2) > LEAST:
+                    union(k1, k2)
+                    met.update((k1, k2))
+    if not met:
+        return {}
+    lines = {}
+    for key, (ln, _, _) in keyed.items():
+        lines.setdefault(ln[0], []).append((ln[1], ln[2], key))
+    for line in {keyed[k][0][0] for k in met}:
+        for lo1, hi1, k1 in lines[line]:
+            if k1 in met:
+                for lo2, hi2, k2 in lines[line]:
+                    if k2 != k1 and min(hi1, hi2) - max(lo1, lo2) > LEAST:
+                        union(k1, k2)
+    sets = {}
+    for key in met | set(parent):
+        sets.setdefault(find(key), set()).add(key)
+    out = {}
+    for keys in sets.values():
+        at = {keyed[k][0][0] for k in keys}
+        if len(at) > 1:
+            out.update({k: min(at) for k in keys})
+    return dict(sorted(out.items()))
 
 
 def along(axis, p):

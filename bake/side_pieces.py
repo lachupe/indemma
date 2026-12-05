@@ -1042,7 +1042,7 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     materials = sb.wall_materials(sys.modules[__name__], world, [e for e in edges if e["key"] not in city])
     pieces, failures = {}, {t: [] for t in FAILURES}
     by_kind, by_role, bodies = Counter(), Counter(), {}
-    to_outside, handed, joined = {}, {}, {}       # FIX.793: {key: lattice spans of its line a drawer outside the pass owns}; {key held whole for such a drawer: the drawer's key}; {line: line} the lines one course stands on together (owners_before(), side_stretches.one_lines())
+    to_outside, handed, joined = {}, {}, {}       # FIX.793: {key: lattice spans of its line a drawer outside the pass owns}; {key held whole for such a drawer: the drawer's key}; {key: line} the keys whose courses stand on one line together (owners_before(), side_stretches.one_lines())
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()      # a gate tower's footprint (city_ring.plan_ring(), set by run()): spans the side lays round; the gate side's keys; the sides under a stone ring's gate
     return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b")})
 

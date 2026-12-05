@@ -298,7 +298,7 @@ class ThinRooms(unittest.TestCase):
 
     def test_opposite_sides_of_a_thin_room_are_one_line(self):
         joined = st.one_lines(self.rs, self.by, self.ps)
-        self.assertEqual(joined, {("x", 0.4, 0): ("x", 0.3, 0)})
+        self.assertEqual(joined, {self.n["key"]: ("x", 0.3, 0), self.s["key"]: ("x", 0.3, 0)})
         got = st.plan(self.rs, self.by, {k: COURSE for k in self.by}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
         self.assertEqual(got, {self.s["key"]: [(0.2, 0.8, self.n["key"])]})       # one owner, one course
         self.assertEqual(st.plan(self.rs, self.by, {k: COURSE for k in self.by}, built), {})       # read as two lines: two courses
@@ -318,13 +318,32 @@ class ThinRooms(unittest.TestCase):
         other = {e["key"]: e for e in (self.n, lone("20", "south"))}       # a thin room in the next cell: another footprint
         self.assertEqual(st.one_lines(self.rs, other, {self.n["key"]: heap(0.2, 0.8, 0.4, 0.08), "20:south|": heap(1.2, 1.8, 0.3, 0.08)}), {})
 
+    def test_the_join_is_the_keys_never_their_whole_lines(self):
+        """A key elsewhere on a joined line keeps its own: the sides of a room a cell deep further along stay two lines (the first trial
+        joined whole lines, and a room's north and south a cell apart ceded one to the other)."""
+        rs = dict(self.rs, **rooms(**{"21": (3.0, 0.0, 4.0, 1.0), "22": (3.0, 0.4, 4.0, 1.4)}))
+        far_n, far_s, twin = lone("21", "north"), lone("21", "south"), lone("22", "south")      # 22's south on 18's north line, past 21
+        by = dict(self.by, **{e["key"]: e for e in (far_n, far_s, twin)})
+        ps = dict(self.ps, **{far_n["key"]: heap(3, 4, 1.0, 0.08), far_s["key"]: heap(3, 4, 0.0, 0.08), twin["key"]: heap(3, 4, 0.4, 0.08)})
+        joined = st.one_lines(rs, by, ps)
+        self.assertEqual(sorted(joined), sorted([self.n["key"], self.s["key"]]))
+        got = st.plan(rs, by, {k: COURSE for k in by}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
+        self.assertEqual(sorted(got), [self.s["key"]])
+
+    def test_a_twin_on_a_joined_keys_line_goes_with_it(self):
+        rs = dict(self.rs, **rooms(**{"23": (0.2, 0.3, 0.8, 0.4)}))      # 23 drawn on 18's rectangle
+        twin = lone("23", "north")
+        by = dict(self.by, **{twin["key"]: twin})
+        joined = st.one_lines(rs, by, dict(self.ps, **{twin["key"]: heap(0.2, 0.8, 0.4, 0.08)}))
+        self.assertEqual(joined.get(twin["key"]), ("x", 0.3, 0))
+
     def test_two_rooms_parallel_sides_in_one_cell_are_one_line(self):
         rs = rooms(**{"10": (0.5, 0.0, 0.57, 0.3), "11": (0.0, 0.0, 1.0, 1.0)})      # 105510 drawn 0.07 wide in 105511's cell
         e1, e2 = lone("10", "east"), lone("11", "west")
         by = {e["key"]: e for e in (e1, e2)}
         thicket = heap(0.0, 1.0, 0.45, 0.12, axis="y")       # 105511's west course stands in its cell's band, over 105510's east side
         joined = st.one_lines(rs, by, {e1["key"]: row(0.0, 0.3, 0.57, axis="y"), e2["key"]: thicket})
-        self.assertEqual(joined, {("y", 0.57, 0): ("y", 0.0, 0)})
+        self.assertEqual(joined, {e1["key"]: ("y", 0.0, 0), e2["key"]: ("y", 0.0, 0)})
         got = st.plan(rs, by, {e1["key"]: WALL, e2["key"]: COURSE}, built, None, lambda a, b: True, lambda k: (), frozenset(), joined)
         self.assertEqual(got, {e2["key"]: [(0.0, 0.3, e1["key"])]})       # the built side owns the stretch they share, the course the rest
 

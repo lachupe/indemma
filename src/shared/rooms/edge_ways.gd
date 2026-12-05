@@ -1180,7 +1180,7 @@ func house_stands(rooms: Array) -> bool:
 	var stood: Array = rooms.filter(func(id: Variant) -> bool: return _buildings.stands(str(id)))
 	if stood.is_empty():
 		return false
-	if Settlements.is_smial(catalogue, overlay, stood):
+	if Settlements.is_smial(catalogue, overlay, rooms):  # the hill the way's rooms dig into, read off all of them (its words, its size)
 		return true
 	return stood.any(func(id: Variant) -> bool: return not DoorLook.standing_model(catalogue, overlay, str(id), _buildings).is_empty())
 
