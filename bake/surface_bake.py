@@ -35,7 +35,7 @@ from bake.common import env  # noqa: E402
 from bake.grid import FINE  # noqa: E402,F401
 # the bake's lattice noise, same arithmetic as world_bake's (one copy, bake/noise.py)
 from bake.noise import _lattice, smoothstep, value_noise  # noqa: E402,F401
-from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, LAND_GRID, COVER_OVER_COR,  # noqa: E402,F401
+from bake.surface_recipe import (BLADE_DROP, BLADE_WIDTH, BRIDGE_HALF, BRIDGE_REACH, CG_ITERATIONS, CG_TOL, CLASS_OF, LAND_BLOCK_CELLS, COVER_OVER_COR,  # noqa: E402,F401
                                  COVER_RISE, COVER_RISE_COR, CUT_GRADE, CUT_OFF_LINE, EPS,
                                  FACE_DEEP, FACE_ICONS, FACE_SAMPLE, FACE_TOP, G, GORGE_DEPTH, GORGE_HALF, GORGE_REACH_CELLS,
                                  G_CLIMB, G_WALK, HALF, MARSH_WORDS, MOB_RING, OVERLAP_CELLS, PLATE_CLEAR,
@@ -75,6 +75,7 @@ from bake.surface_blades import (BLADE_BANK, BLADE_PLATE_SKIRT, BLADE_WALK_SKIRT
 from bake.surface_tile import VERSION, encode_tile, tile_digest, tile_job, tile_key  # noqa: E402,F401
 from bake import surface_pieces  # noqa: E402
 from bake import constraint_pieces  # noqa: E402
+from bake.solver import GRID, on_grid  # noqa: E402  (the one owner of the height grid, ADR 0260)
 from bake.surface_rivers import _drain_bump, drain_flows, finish_rivers, held_skirt  # noqa: E402,F401
 from bake.surface_borders import (BORDER_BED, BORDER_CLEAR, BORDER_CODES, BORDER_HW_MAX, BORDER_HW_MIN, BORDER_KIND,  # noqa: E402,F401
                                   BORDER_OFF_LINE, BORDER_RAMP, BORDER_RANK, BORDER_WANDER, BORDER_WATER_BERTH, BORDER_WET,
@@ -487,14 +488,6 @@ def solve_all(C, inputs, mode, workers, say, tiles=None, pieces=None):
     return out.astype(np.float32), cutbits, stats
 
 
-def on_grid(h):
-    """The land on the 1/1024 grid (float32): a height the next stages read and the land blocks carry, so that a change under half a step
-    of the grid is no change ("same holding given threshold and deviations margin"). TODO(feat/pc-grid): bake/solver.py on_grid() once it
-    lands, the one owner of the grid; this is its local stand-in."""
-    g = np.float32(LAND_GRID)
-    return np.rint(h.astype(np.float32) * g) / g + np.float32(0.0)     # (exact in float32: the step is a power of two; + 0 makes -0 a 0)
-
-
 def land_block_key(by, bx):
     return "%d/%d" % (by, bx)
 
@@ -502,7 +495,7 @@ def land_block_key(by, bx):
 def encode_block(block):
     """A land block's bytes: its shape, then its heights as int32 steps of the grid, little-endian, zlib-packed (the same land, the same bytes)."""
     import zlib
-    steps = np.ascontiguousarray(np.rint(block * np.float32(LAND_GRID)).astype("<i4"))     # (exact: a power of two scales a float32 on the grid)
+    steps = np.ascontiguousarray((block * np.float32(GRID)).astype("<i4"))     # (exact: the block is on the grid, a power of two scales it)
     return zlib.compress(np.array(steps.shape, "<i4").tobytes() + steps.tobytes(), 1)
 
 
@@ -510,7 +503,7 @@ def decode_block(data):
     import zlib
     raw = zlib.decompress(data)
     H, W = (int(v) for v in np.frombuffer(raw, "<i4", 2))
-    return (np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / np.float32(LAND_GRID)).astype(np.float32)
+    return (np.frombuffer(raw, "<i4", H * W, 8).reshape(H, W) / np.float32(GRID)).astype(np.float32)
 
 
 def land_block_bounds(rows, columns):
@@ -554,7 +547,7 @@ def blend_blocks(C, results, old, pieces, say):
         ob = old[j0:j1, i0:i1].astype(np.float32)
         stamp = None
         if pieces is not None:
-            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, LAND_GRID, (j0, j1, i0, i1),
+            stamp = hashlib.sha256(repr((VERSION, "land_block", ctx.CORE, ctx.OVERLAP, GRID, (j0, j1, i0, i1),
                                          [(k, results[k][2]) for k in over])).encode() + ob.tobytes()).hexdigest()
             if key in kept and stamps.get(key) == stamp.encode() and all(results[k][2] for k in over):
                 out[j0:j1, i0:i1] = decode_block(kept[key])
@@ -574,7 +567,7 @@ def blend_blocks(C, results, old, pieces, say):
             acc[a - j0:b - j0, c - i0:d - i0] += w * h[a - y0:b - y0, c - x0:d - x0]
             wsum[a - j0:b - j0, c - i0:d - i0] += w
         blk = np.where(wsum >= 1.0 - 1e-6, acc / np.maximum(wsum, 1e-9), acc + (1.0 - wsum) * ob)
-        blk = on_grid(np.where(wsum > 0, blk, ob))
+        blk = on_grid(np.where(wsum > 0, blk, ob).astype(np.float32))
         out[j0:j1, i0:i1] = blk
         blended += 1
         if pieces is not None:

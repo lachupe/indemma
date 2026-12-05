@@ -19,6 +19,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
 from bake import ctx  # noqa: E402
 from bake import surface_bake as sb  # noqa: E402
+from bake.solver import GRID, on_grid  # noqa: E402
 from bake.surface_window import tile_weight, window_of  # noqa: E402
 
 
@@ -64,7 +65,7 @@ class LandBlocks(unittest.TestCase):
         rng = np.random.default_rng(7)
         n = sb.LAND_BLOCK_CELLS * sb.FINE
         self.n = n
-        self.h = sb.on_grid((rng.random((2 * n + 13, 3 * n + 5)) * 200.0 - 20.0).astype(np.float32))
+        self.h = on_grid((rng.random((2 * n + 13, 3 * n + 5)) * 200.0 - 20.0).astype(np.float32))
 
     def test_blocks_give_back_the_land(self):
         blocks = sb.land_blocks(self.h)
@@ -74,14 +75,14 @@ class LandBlocks(unittest.TestCase):
 
     def test_a_change_under_the_grid_changes_no_block(self):
         before = sb.land_blocks(self.h)
-        moved = sb.on_grid(self.h + np.float32(0.2 / sb.LAND_GRID))
+        moved = on_grid(self.h + np.float32(0.2 / GRID))
         self.assertEqual(sb.land_blocks(moved), before)
 
     def test_one_step_changes_one_block(self):
         before = sb.land_blocks(self.h)
         h = self.h.copy()
-        h[self.n + 5, 2 * self.n + 9] += np.float32(1.0 / sb.LAND_GRID)
-        after = sb.land_blocks(sb.on_grid(h))
+        h[self.n + 5, 2 * self.n + 9] += np.float32(1.0 / GRID)
+        after = sb.land_blocks(on_grid(h))
         self.assertEqual(sorted(k for k in after if after[k] != before[k]), [sb.land_block_key(1, 2)])
 
 

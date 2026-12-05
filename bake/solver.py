@@ -286,6 +286,7 @@ def on_grid(values, grid=GRID):
     if isinstance(values, np.ndarray):
         np.floor(values * grid + 0.5, out=values)
         values /= grid
+        values += 0.0                       # (a -0 becomes 0: the same height is the same bytes, a land block read back is the blended one)
         return values
     for key, value in values.items():
         values[key] = math.floor(value * grid + 0.5) / grid

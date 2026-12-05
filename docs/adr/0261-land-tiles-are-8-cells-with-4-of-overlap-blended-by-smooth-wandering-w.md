@@ -31,8 +31,7 @@ tile size (Fable's measurements, the knowledge base's bake-model study FABLE-TIL
   in a WARN line. A tile stays a pure function of its inputs' bytes: no warm start, no stored previous solution.
 - The blended land is put on the 1/1024 grid and leaves the tiles as `land_block` pieces of 8 x 8 cells (int32 steps), written only by
   `bake/surface_bake.py put_land_blocks()` and put only when their bytes change: the readers after the tiles wake on the blocks whose
-  land moved by a step of the grid. Until the height grid's own owner lands (`bake/solver.py on_grid`), `surface_bake.on_grid()` is its
-  stand-in.
+  land moved by a step of the grid. The grid is the heights' own (ADR 0260): `bake/solver.py on_grid()` rounds the land too.
 - Every object the surface is built from is a piece keyed by its identity, never by its place in a list: a room's plate and its side
   cuts by the room id, a corridor by its exit pair, a lip line by "ridge/room" (bake/constraint_pieces.py), each stamped with the hash of
   what its builder reads within a stated reach (a recorded-read test fails a read outside it). A plate's tie-break between two rooms is
@@ -50,7 +49,7 @@ blocks make "no change" exact ("same holding given threshold and deviations marg
 - Every tile piece's bytes change once (VERSION surface-6); the land between the rooms moves by up to a few tenths of a unit in a few
   places (pictures for the user's look before landing). Plates and corridors do not move.
 - About three times as many tiles; each smaller. Seconds and the proof: PC-TILES in the bake-model study.
-- Open: mountain blocks; the height grid's owner (bake/solver.py) replaces the local on_grid().
+- Open: mountain blocks; the context steps before the objects (the coarse fill under the covers first) per change.
 
 ## Alternatives considered
 Tiles of 4 cells (9 times their core in overlap, measured worse); a brick layout (keeps the straight row lines, gains nothing measured);
