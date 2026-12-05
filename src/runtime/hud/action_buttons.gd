@@ -520,7 +520,13 @@ func bind_actions(source: ActionModel) -> void:
 		model.noticed.connect(on_noticed)
 	_asked = ""
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.action_buttons")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.action_buttons")
+
+func process_frame_work(delta: float) -> void:
 	if known != null and character() != _shown_for:
 		rebuild()
 	# In cells mode the block of cells stands whole, in the game or not (the user, 2026-10-10: "default is as in the

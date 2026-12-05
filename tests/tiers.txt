@@ -778,3 +778,5 @@ error_ring_smoke fast
 plate_cut_smoke fast
 space_kind_smoke fast
 subviewport_jobs_smoke map
+wimpy_bar_smoke fast
+way_piece_rooms_smoke fast

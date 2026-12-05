@@ -293,7 +293,13 @@ func _notification(what: int) -> void:
 		arrange()
 		queue_redraw()
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.effects_strip")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.effects_strip")
+
+func process_frame_work(delta: float) -> void:
 	_since += delta
 	if _since >= REFRESH_SECONDS or (playing() and not held_back) != visible or settling():
 		refresh()

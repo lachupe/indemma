@@ -212,7 +212,11 @@ def interface_keys(world, edges):
     counts `d_soft_closed`; the user raised that ceiling 5442 -> 5471 (tests/doors_census_ratchet.json). Measured: T0-T9 0, walkable sides 0.
     LAND_HELD True would hold the land back again."""
     closed = {e["key"] for e in edges if e.get("kind") in NO_EXIT} if world.get("framed") or not LAND_HELD else set()
-    return near_keys(world, edges) - city_keys(world, edges) - closed
+    # FIX.922 slice 5 (B, Fable 2026-12-05: "no leaf in nothing"): a door's way is never the interface's: nothing drawn there left its leaf
+    # standing in nothing (15547 E). The side pass composes it as any land way (side_kits.decide() None: its course and its gap), whose
+    # entrance row is the opening (side_pieces.cut_of()).
+    doors = {e["key"] for e in edges if isinstance(e.get("door"), dict) and e["door"] and (e.get("exit_a") or e.get("exit_b"))}
+    return near_keys(world, edges) - city_keys(world, edges) - closed - doors
 
 
 def town_cells(world_json_path):

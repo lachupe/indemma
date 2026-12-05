@@ -237,20 +237,30 @@ func check_stairs(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayou
 			var view := MapRoomView.new()
 			view.build_map_room(catalogue, overlay, id)
 			root.add_child(view)
-			var model: String = GroundWayBuilder.stair_model(view, direction, anchor)
-			if model.is_empty():
-				# The records say a hand-picked model is drawn here (the user's "This one MUST be there"): the drawer must lay it.
-				if piece == "model":
-					bad.append("%s %s: the records draw a hand-picked model here, the drawer lays none" % [id, direction])
-				view.queue_free()
-				continue
+			# What the drawer laid, read from the room it built (GroundWayBuilder.laid_stair(): a "GroundWay" with meta "model"); never
+			# asked again after the build, when the room has let go of its map (MapRoomView drops _catalogue) and would answer none.
+			var model: String = ""
 			var found: MeshInstance3D = null
 			var holder: Node3D = null
-			for node: Node in view.find_children("GroundStair", "Node3D", true, false):
-				for stair: Node in node.find_children("StairModel", "MeshInstance3D", false, false):
-					if (stair as MeshInstance3D).mesh == NatureKit.mesh(model):
-						found = stair
-						holder = node
+			var frame: Node3D = view.stair_frames.get(direction, null) as Node3D
+			var well: Node = frame.get_parent() if frame != null else view   # this direction's way alone (MapRoomView: "Ascent"/"Descent")
+			for node: Node in well.find_children("GroundWay", "Node3D", true, false):
+				if str(node.get_meta("piece", "")) != "model":
+					continue
+				model = str(node.get_meta("model", ""))
+				for foot_node: Node in node.find_children("GroundStair", "Node3D", false, false):
+					for stair: Node in foot_node.find_children("StairModel", "MeshInstance3D", false, false):
+						if (stair as MeshInstance3D).mesh == NatureKit.mesh(model):
+							found = stair
+							holder = foot_node
+			if piece == "model" and model != str(way.get("model", "")):
+				# The records draw a hand-picked model here (the user's "This one MUST be there"): the drawer must lay that one.
+				bad.append("%s %s: the records draw %s here, the room has %s" % [id, direction, way.get("model", ""), "none" if model.is_empty() else model])
+				view.queue_free()
+				continue
+			if model.is_empty():
+				view.queue_free()   # a kit flight where none fits the way: the plain steps are drawn (GroundWayBuilder.stair_model())
+				continue
 			if found == null:
 				bad.append("%s %s: no %s laid" % [id, direction, model])
 				view.queue_free()

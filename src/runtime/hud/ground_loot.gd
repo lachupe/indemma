@@ -159,7 +159,13 @@ func item_card(row: Dictionary) -> Control:
 	var database: ItemDatabase = ctx.session.collector.items if ctx != null and ctx.session.collector != null else null
 	return ItemTooltip.for_item(LootRows.as_item(row), rows.classifier, rows.stats, database)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.ground_loot")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.ground_loot")
+
+func process_frame_work(delta: float) -> void:
 	if _look_in >= 0.0:
 		_look_in -= delta
 		if _look_in < 0.0:

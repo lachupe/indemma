@@ -77,7 +77,13 @@ func peek_shown(on: bool) -> void:
 	peeked = on
 	set_shown(wanted())
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.key_hints")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.key_hints")
+
+func process_frame_work(delta: float) -> void:
 	set_shown(wanted())
 	if shown:
 		_since_lookup += delta

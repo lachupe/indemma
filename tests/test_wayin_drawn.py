@@ -54,6 +54,23 @@ class Rules(unittest.TestCase):
         self.assertEqual(table["1:north"], {"drawn": "knob"}, "in a town's own frame the small rock, never the whole one")
         self.assertEqual(self.word(edge("1", "north", CAVE, cls="water"), frames=frames), {"drawn": "water_rock"})
 
+    def test_a_front_leading_into_no_room_of_its_space_draws_nothing(self):
+        """The user, MAPEDIT.83: "Remove the instance 'entrance', its a one way out. This may be a general rule btw": a space's front that
+        leads into none of its rooms (its way out only, or no way there; bake_edges.gd mark_fronts() `in` false) has the word `none`, so
+        every front the game draws has a word; a front that is a way in keeps the word of its way, and a front of none is no row."""
+        frames = {"space:hill": {"rooms": {"5": []}, "front": {"room": "7", "dir": "north", "in": False}},
+                  "space:cave": {"rooms": {"91": []}, "front": {"room": "1", "dir": "north", "in": True}},
+                  "space:none": {"rooms": {"6": []}}}
+        table = mc.drawn_table([edge("1", "north", CAVE)], {}, frames=frames)
+        self.assertEqual(table["7:north"], {"drawn": "none", "why": mc.WAY_OUT_WHY})
+        self.assertIn(mc.WAY_OUT_WHY, mc.WHY_NONE, "the reason is one of the closed list")
+        self.assertEqual(table["1:north"], {"drawn": "knob"}, "a front that is a way in: its own way's word")
+        self.assertEqual(mc.way_out_fronts(frames), ["7:north"])
+        for space, row in frames.items():
+            front = row.get("front")
+            if front:
+                self.assertIn("%s:%s" % (front["room"], front["dir"]), table, "every front has its word: %s" % space)
+
     def test_under_a_bridge_the_opening_in_the_abutment(self):
         """FIX.904, the user 2026-12-04: "Dark opening in the abutment" (over Fable's water_rock default): a cave way with no pocket from a
         room of water under a bridge's deck is the opening in the abutment; the rock at the waterline stays where no bridge stands."""

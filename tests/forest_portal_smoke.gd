@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 # A forest's way in (MapLayout.ICONS "thicket"; the user, 2026-10-18, MAPEDIT.63, of the Decomposed Cottage: "Needs some
 # forest-instance type of entrance"). Synthetic: no map.
 #
-#   - LayoutPlacement.forest_entrance(), through MapLayout.apply_spaces() on a made-up map: a portal entered from a FOREST
+#   - LayoutPlacement.forest_entrance() and SpaceKind's forest rung, through MapLayout.apply_spaces() on a made-up map: a portal entered from a FOREST
 #     room whose icon its rooms guess is a thicket with the variant its rooms' words pick -- the Decomposed Cottage's
 #     words a fallen trunk with the ruin behind, a spider's lair under the trees (CAVERN, webs) a web-hung opening, the
 #     Hidden Stream (beneath the forest floor, roots) a mouth among roots, the Avenue of Black Willows an opening in the
@@ -56,10 +56,9 @@ func word_checks() -> void:
 	# The rooms' names come first: an avenue of willows whose description tells of spiders' webs is the willows.
 	var avenue: String = LayoutPlacement.forest_variant("FOREST", false, (WILLOWS + " Spider webs hang between the willow trunks.").to_lower(),
 		"avenue of black, wild willows")
-	# Drawn other than as a portal, a space keeps the icon its rooms gave it.
-	var miniature: Dictionary = {"icon": "thicket", "icon_rooms": "house", "variant": "thicket", "ruin": false, "display": "miniature"}
-	LayoutPlacement.forest_portal_only(miniature)
-	check(str(miniature["icon"]) == "house" and not miniature.has("variant"), "a miniature keeps its rooms' icon: %s" % [miniature])
+	# Drawn other than as a portal, a space keeps the icon its rooms gave it (SpaceKind's forest rung; tests/space_kind_smoke.gd holds the rungs).
+	var miniature: Dictionary = SpaceKind.of({}, {}, "X", "house", {"forest": true, "display": "miniature"})
+	check(str(miniature["icon"]) == "house" and str(miniature["rung"]) == "rooms", "a miniature keeps its rooms' icon: %s" % [miniature])
 	check(avenue == "willows", "the Avenue of Black, Wild Willows, its webs notwithstanding, is the willows: %s" % avenue)
 
 func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, room_name: String, words: String = "") -> void:

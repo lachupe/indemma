@@ -153,6 +153,17 @@ class RingRules(unittest.TestCase):
         self.assertEqual((count["towns"], count["town_no_ring"], count["towns_no_outline"]), (3, 1, 1))
         self.assertEqual(keys["town_no_ring"], ["space:bare"])
 
+    def test_a_settlement_whose_every_side_is_a_gate_or_an_exception_is_not_wrong(self):
+        # "always a ring, except for exceptions": a village at a bridge (Grey Havens 110559, 2026-12-05) whose one plain side's stones all stand
+        # in the bridge's way (city_ring: "bridge") and whose other sides are gates, the bridge's and the waterfront: nothing of it may carry a ring
+        head = {"ring": {"c:north|": ["low_wall", "bridge", 0, 0, "land:bridge"], "c:south|": ["low_wall", "", 1, 0, "land:bridge"],
+                         "c:east|": ["low_wall", "waterfront", 0, 0, "land:bridge"], "d:north|": ["low_wall", "", 0, 0, "land:open"]},
+                "ring_towns": {"land:bridge": ["low_wall", "default", 3], "land:open": ["low_wall", "default", 1]},
+                "edges": [], "held": {}, "city": [], "interface": [], "entrances": {}}
+        count, keys = census.ring_census({"edges": []}, head, set(), [], {}, {}, {})
+        self.assertEqual((count["town_no_ring"], count["towns_all_excepted"]), (1, 1))
+        self.assertEqual(keys["town_no_ring"], ["land:open"])       # a plain side unlaid is still a town with no ring
+
 
 def corridor(cx=8.0, cy=16.0, s=1.0, frame=0, storey=0, lets=(), key="h:north|n:south"):
     """stage_ways() of one corridor as the side stage writes it (side_pieces.way_row(): exit_way()'s across a north side at (cx, cy), 2.6 wide

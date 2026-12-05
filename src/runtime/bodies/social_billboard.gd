@@ -224,7 +224,13 @@ func progress(time: float) -> float:
 	var linear: float = clampf((time - launch_time()) / flight_seconds(), 0.0, 1.0)
 	return 0.5 - 0.5 * cos(PI * linear)
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"bodies.social_billboard")
+	process_frame_work(delta)
+	FrameBudget.end(&"bodies.social_billboard")
+
+func process_frame_work(delta: float) -> void:
 	age += delta
 	if age >= lifetime():
 		queue_free()

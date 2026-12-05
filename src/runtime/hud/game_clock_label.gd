@@ -59,7 +59,13 @@ func refresh() -> void:
 
 var _since: float = 0.0
 
+## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
+	FrameBudget.begin(&"hud.game_clock_label")
+	process_frame_work(delta)
+	FrameBudget.end(&"hud.game_clock_label")
+
+func process_frame_work(delta: float) -> void:
 	_since += delta
 	if _since >= 1.0:
 		_since = 0.0

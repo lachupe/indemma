@@ -796,7 +796,9 @@ func kind_of(record: Dictionary) -> void:
 		icon = building_icon(kind, skies[SKY_ROOFED], rooms.size(), levels.size(), named_building)
 		if icon != "door":
 			record["look"] = "building"
-	record["icon"] = icon
+	# A house or a hut whose name says village or town is that (SpaceKind.named_over(), the one name rule: the stored icon is
+	# what the layout draws, FIX.797).
+	record["icon"] = SpaceKind.named_over(str(record["name"]), icon)
 	record["dark"] = evil * 3 >= rooms.size() or "dark" in str(record["name"]).to_lower() or "black" in str(record["name"]).to_lower()
 	record["skies"] = {"open": skies[SKY_OPEN], "roofed": skies[SKY_ROOFED], "underground": skies[SKY_ROCK]}
 

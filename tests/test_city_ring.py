@@ -341,6 +341,26 @@ class PlateDoorKeepsTheRingOff(unittest.TestCase):
         self.assertEqual([round(p.u, 1) for p in ring_clear(mods, [apart], ground)], [3.3, 12.7])
 
 
+class RingKeepsOffABridge(unittest.TestCase):
+    """T9 (FIX.922 slice 5 trial, bridge:2434): the ring's clear() reads each way at its own clear height: a bridge's way (BRIDGE_CLEAR_H) keeps
+    a course's low tuft off it, as every other pass's clear_ways() does; an exit's way (CLEAR_H) still lets a piece under that height stand."""
+
+    def test_a_low_course_piece_on_a_bridges_way_goes_and_on_an_exits_way_stays(self):
+        import numpy as np
+        from bake import side_checks as chk
+        from bake import side_pieces as sp
+        g = sp.Geo("1:north|", (0.0, 0.0), (16.0, 0.0), (0.0, 1.0), -3.0, 3.0, {"amp": 0.0, "wave": 10.0, "swell": 40.0, "phase": 0.0}, 0.0, 16.0, True)
+        ground = sp.Ground(np.full((64, 64), 10.0, np.float32), -2, 4, 8, 8, 8)
+        tuft = sp.Piece(g, "tuft", "course", 8.0, 0.3, 0.6, 0.6, 0.3, 0.0, 0x808080, 0.0, 0.0, "hedge")
+        tuft.z = 10.0
+        self.assertLess(tuft.h, chk.CLEAR_H)
+        x, y = tuft.x, tuft.y
+        way = {"key": "1:north|2:south", "cx": x, "cy": y, "ax": 0.0, "ay": 1.0, "hw": 1.5, "hl": 3.0}
+        bridge = dict(way, key="bridge:2", h=chk.BRIDGE_CLEAR_H, bridge=True)
+        self.assertEqual(ring.clear([tuft], [way], ground), [tuft])
+        self.assertEqual(ring.clear([tuft], [bridge], ground), [])
+
+
 class OwnSideBehindTheRing(unittest.TestCase):
     """MAPEDIT.1143: on a palisaded settlement's outline a building's wall or an enclosure's fence is the room's own side (its closure states a
     kind) and the ring stands behind it; open ground's side (closure "none", open by the palisade) is the ring's own."""
