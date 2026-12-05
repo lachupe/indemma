@@ -4,7 +4,8 @@ extends "res://tests/test_support.gd"
 # The world pack's binary twins (FEAT.519, ADR 0262) hold what the game used to parse: for every twinned file of the bake folder
 # (BakeFolder.folder(): data/world, or a trial's under MUME_WORLD_FINE), the twin read as the game reads it (WorldPack.read(), the
 # compressed file's get_var()) deep-equals JSON.parse() of the JSON beside it, key by key and type by type, floats exactly (every
-# number a float, as JSON gives it in Godot; where Godot's parse drops digits past the 17th, the twin holds the bake's exact value, said). Also: the encoder's fixture is the bytes Godot's own var_to_bytes() gives
+# number a float, as JSON gives it in Godot; where Godot's parse drops digits past the 17th, the twin holds the bake's exact
+# value, said). Also: the encoder's fixture is the bytes Godot's own var_to_bytes() gives
 # (tests/test_world_pack_twins.py holds bake/godot_variant.py to tests/fixtures/world_pack/variant_fixture.bin; `-- --fixture`
 # writes that file again from this Godot), a JSON without its twin is a loud error and null, and no file is no value, quietly.
 # The list of twinned files is bake/godot_variant.py TWINNED (TWINNED below; tests/test_world_pack_twins.py holds the two equal).
