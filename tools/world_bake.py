@@ -1278,7 +1278,7 @@ def write_stage(ctx):
 
 
 def planes_stage(ctx):
-    """The sites (bake/sites.py), the planes-and-faces stage on the world written (--planes-faces), and readings_sides.json again after a release bake."""
+    """The sites (bake/sites.py) and the planes-and-faces stage on the world written (--planes-faces)."""
     args, planes_dump, rooms, spaces, solve = ctx.args, ctx.planes_dump, ctx.rooms, ctx.spaces, ctx.solve
     from bake import sites as site_step, play_zones, room_floors; site_step.write(args.map, args.edges, args.out, log); play_zones.write(args.out, log); room_floors.write(args.map, args.edges, args.out, log)   # noqa: E702  the site per space (FEAT.224), before the land and sides read it; the play zones (FEAT.268); the floors the rooms' words state (B9, FIX.444)
     planes_clock = stage_clocks.Parts()
@@ -1313,8 +1313,6 @@ def planes_stage(ctx):
     if book is not None and "side_pieces.after_planes" in ran:
         hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
     log(planes_clock.line("after the planes stage"))
-    if os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
-        rebuild_readings_sides(args.map)
 
 
 def vertical_ways_after_planes(out, rooms, given=None):
@@ -1336,18 +1334,6 @@ def paint_after_planes(args, planes_dump):
 
 
 STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, write_stage, planes_stage)
-
-
-def rebuild_readings_sides(map_path):
-    """The release bake's last step: the generated layer data/overlays/readings_sides.json built again on the land just shipped
-    (tools/readings_sides.py build(): its rock and cliff sides follow the baked land's steps), so that no release bake lands with the
-    layer of the land before (tests/test_readings_sides.py OnTheShippedLand)."""
-    from bake import readings_sides
-    rooms_, report_ = readings_sides.build(map_path)
-    with open(readings_sides.LAYER, "w", encoding="utf-8") as handle:
-        json.dump(readings_sides.layer(rooms_, report_), handle, ensure_ascii=False, indent=1, sort_keys=True)
-        handle.write("\n")
-    log("  readings_sides.json built again on the shipped land: %d rooms" % len(rooms_))
 
 
 if __name__ == "__main__":

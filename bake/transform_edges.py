@@ -43,10 +43,6 @@ SIDES = ("west", "north", "east", "south")
 TRIES = 3
 OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 PRODUCER = "bake/steps/bake_edges.gd"
-# The files the producer reads (an open() trace of a whole run, FEAT.517 C) that neither an input piece nor the Godot reach's res://data
-# literals (manifest.gd_files()) hold: their bytes are in the code key, a change runs the whole map. It reads no bake output (no_land();
-# tests/test_edges_no_land.py traces it).
-DATA_READS = ("data/world/rule_settings.json", "data/world/map_lineage.json", "data/overlays/props.json.gz", "data/overlays/readings_sides.json")
 
 
 class ProducerFailed(Exception):
@@ -73,17 +69,11 @@ def ingested_files():
 
 
 def code(project=PROJECT):
-    """The step's code key: this module's Python (import graph), the producer's Godot reach with the res://data files it names, and
-    DATA_READS, by bytes; less the files the ingest puts as pieces (ingested_files())."""
+    """The step's code key: this module's Python (import graph) and the producer's Godot step (manifest.godot_sums()), less the files
+    the ingest puts as pieces (ingested_files())."""
     from bake import manifest
-    skip = ingested_files()
-    parts = {"python": manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])}
-    for rel in manifest._godot_step(manifest.GODOT_CODE["edges"]):
-        if rel not in skip:
-            parts[rel] = manifest._code_sha(os.path.join(project, rel))
-    for rel in DATA_READS:
-        path = os.path.join(project, rel)
-        parts[rel] = manifest._file_sha(path) if os.path.isfile(path) else "missing"
+    parts = manifest.godot_sums(manifest.GODOT_CODE["edges"], skip=ingested_files(), project=project)
+    parts["python"] = manifest.code_key("bake.transform_edges", stop=manifest.CODE_STOP["edges"])
     return manifest.key(parts)
 
 
