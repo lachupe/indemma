@@ -29,7 +29,7 @@ const SAMPLES: int = 4
 func _initialize() -> void: call_deferred("run")
 
 ## The holes of one cell: points cut and under no plate. `plates` is plate_rects().
-static func holes_in(layout: MapLayout, cell: Vector3i, plates: Dictionary[String, Rect2], cut: Array) -> int:
+static func holes_in(cell: Vector3i, plates: Dictionary[String, Rect2], cut: Array) -> int:
 	var holes: int = 0
 	for j: int in range(SAMPLES):
 		for i: int in range(SAMPLES):
@@ -70,7 +70,7 @@ func run() -> void:
 			layout.storey_of(id), layout.rect_of(id), layout.ground.land_draws(id), plates.get(id, Rect2())]
 		for cell: Vector3i in RectIndex.rect_cells(layout.rect_of(id), 0):
 			line += " %d,%d owned %s cut %s holes %d;" % [cell.x, cell.y, layout.ground.owns(Vector2i(cell.x, cell.y)),
-				WorldTerrainScript.cut_at(room_cut, Vector2(cell.x, cell.y)), holes_in(layout, cell, plates, room_cut)]
+				WorldTerrainScript.cut_at(room_cut, Vector2(cell.x, cell.y)), holes_in(cell, plates, room_cut)]
 		# The footprints of spaces standing in the room's frame that claim its cells (InstanceSurround cuts those cells whole).
 		var frame: StringName = layout.frame_of(id)
 		var claims: Dictionary = SpaceNesting.footprints(layout, frame)
@@ -110,7 +110,7 @@ static func world_holes(layout: MapLayout, plates: Dictionary[String, Rect2]) ->
 				continue
 			seen[cell] = true
 			cells += 1
-			var holes: int = holes_in(layout, cell, plates, cut)
+			var holes: int = holes_in(cell, plates, cut)
 			if holes > 0:
 				points += holes
 				holed.append("%s cell %d,%d: %d of %d points" % [id, cell.x, cell.y, holes, SAMPLES * SAMPLES])
