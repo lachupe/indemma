@@ -212,11 +212,8 @@ static func hand_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 
 ## The room the way leads to, or "" when it leads nowhere on the map.
 static func far_end(catalogue: MapCatalogue, id: String, direction: String) -> String:
-	var entry: Dictionary = catalogue.exits_of(id).get(direction, {})
-	for target: Variant in entry.get("outgoing", []):
-		if catalogue.rooms.has(str(target)):
-			return str(target)
-	return ""
+	var found: Array[String] = ExitRule.targets(catalogue.exits_of(id).get(direction, {}), catalogue.rooms)
+	return found[0] if not found.is_empty() else ""
 
 ## What the map says the way is, read once per map, room and way. Any thread: the loader's works the ways out ahead
 ## (MapLayout.prepare_vertical()) while the main thread may still be drawing the map before. Of two threads reading the

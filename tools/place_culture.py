@@ -39,6 +39,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import exit_rule  # noqa: E402
 from bake import overlay_layer  # noqa: E402
 from bake import paths as store_paths  # noqa: E402
 from bake import room_reading as rr  # noqa: E402
@@ -296,7 +297,7 @@ def main():
     built = {i for i, r in mm.items() if (r['terrain'] in BUILT_TERRAINS or i in roofed) and stonework.get(i, True)
              and r['terrain'] not in WILD_TERRAINS}
     wild = {i for i, r in mm.items() if r['terrain'] in WILD_TERRAINS}
-    ways = {i: sorted({j for d, ts in r['exs'].items() if 'NO_EXIT' not in r['xf'].get(d, ()) for j in ts if j in mm})
+    ways = {i: sorted({j for d, ts in r['exs'].items() if exit_rule.is_exit(r['xf'].get(d, ())) for j in ts if j in mm})
             for i, r in mm.items()}
     spaces = merged_spaces(store_paths.read_json(os.path.join(overlays, 'found.json'))['spaces'],
                            store_paths.read_json(os.path.join(overlays, 'layout_hand.json'))['spaces'], index)

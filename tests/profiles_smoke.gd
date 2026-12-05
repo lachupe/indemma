@@ -622,7 +622,7 @@ func app_checks(map_path: String) -> void:
 	# Visits: offline while no session is attached to MUME, live once MMapper says where the body is.
 	var offline_target: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		var targets: Array[String] = app.catalogue.targets(app.body_view.body_room, direction)
+		var targets: Array[String] = ExitRule.of_room(app.catalogue.rooms, app.body_view.body_room, direction)
 		if targets.size() == 1 and not MapPresentation.is_deathtrap(app.catalogue, targets[0]):
 			offline_target = targets[0]
 			break
@@ -651,7 +651,7 @@ func app_checks(map_path: String) -> void:
 	# Room.Info, then the position after it: a live arrival, counted once however often it is repeated.
 	var next_room: String = ""
 	for direction: String in ["north", "east", "south", "west", "up", "down"]:
-		for target: String in app.catalogue.targets(halls, direction):
+		for target: String in ExitRule.of_room(app.catalogue.rooms, halls, direction):
 			if not str(app.catalogue.rooms[target].get("server_id", "")).is_empty():
 				next_room = target
 				break

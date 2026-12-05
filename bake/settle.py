@@ -11,6 +11,7 @@ import os
 
 import numpy as np
 
+from bake import exit_rule
 from bake.common import WATER_TERRAINS
 from bake.fine import stamped_rooms
 from bake.grid import STEP_MAX
@@ -101,7 +102,7 @@ class Settling:
         return room_id in self.deathtraps
 
     def targets(self, room_id, direction):
-        """MapLayout.targets(): the rooms an exit leads to, where it has the EXIT flag."""
+        """ExitRule.of_room(): the rooms an exit leads to, where it has the EXIT flag."""
         key = (room_id, direction)
         if key not in self._targets:
             # The catalogue gives every exit the EXIT flag but those MMapper marks NO_EXIT (MapCatalogue.finish_exit()), and
@@ -109,7 +110,7 @@ class Settling:
             found = []
             for name, to, flags in self.rooms[room_id]["exits"]:
                 if name == direction:
-                    found = [] if "NO_EXIT" in flags else [t for t in to if t in self.rooms]
+                    found = [] if not exit_rule.is_exit(flags) else [t for t in to if t in self.rooms]
             self._targets[key] = found
         return self._targets[key]
 

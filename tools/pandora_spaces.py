@@ -50,6 +50,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 import pandora_place as pp  # noqa: E402
+from bake import exit_rule  # noqa: E402
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
@@ -63,7 +64,7 @@ LEVELS = (0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7, 8, -8)
 def an_exit(mm, room, d):
     """Whether the client reads the exit as an EXIT (MapCatalogue.finish_exit(): every exit of MMapper's file
     but one flagged NO_EXIT)."""
-    return 'NO_EXIT' not in (mm[room].get('xf', {}).get(d) or ())
+    return exit_rule.is_exit(mm[room].get('xf', {}).get(d) or ())
 
 
 def entrance_of(mm, anchor, members):
@@ -571,8 +572,8 @@ def selftest():
     expect(row['entrance'] == 'mume:1' and [w['exit'] for w in row['ways_in']] == ['e'], 'entered east from the trail: %s' % row['ways_in'])
     expect(row['open_air'] == 0 and row['mm_levels'] == 1, "under rock, and flat on MMapper's sheet")
     # The same cave with the way down flagged no exit for the client: MMapper's flat sheet stays, and Pandora gains.
-    mm[2]['xf'] = {'d': ['NO_EXIT']}
-    mm[3]['xf'] = {'u': ['NO_EXIT']}
+    mm[2]['xf'] = {'d': [exit_rule.NO_EXIT]}
+    mm[3]['xf'] = {'u': [exit_rule.NO_EXIT]}
     flat = inventory(mm, keys, match, 't', dump)[0]
     expect(flat['today']['storeys'] == 1 and flat['placed']['storeys'] == 2 and flat['gain']['storeys'] == 1,
            'a floor the client lays flat is a storey in Pandora: %s' % flat['gain'])

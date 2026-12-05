@@ -500,9 +500,9 @@ func storeys(gate: String) -> void:
 			if not pair.is_empty() or layout.frame_of(id) != space or not catalogue.drawn(id):
 				continue
 			for direction: String in ["up", "down"]:
-				for other: String in catalogue.targets(id, direction):
+				for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 					if pair.is_empty() and catalogue.rooms.has(other) and layout.frame_of(other) == space and catalogue.drawn(other) \
-							and window.key_storey(other) != window.key_storey(id) and id in catalogue.targets(other, "down" if direction == "up" else "up"):
+							and window.key_storey(other) != window.key_storey(id) and id in ExitRule.of_room(catalogue.rooms, other, "down" if direction == "up" else "up"):
 						pair = [id, other]
 	check(pair.size() == 2, "the map has a way between two storeys of one frame: %s" % [pair])
 	if pair.size() != 2:

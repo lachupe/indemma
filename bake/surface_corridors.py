@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from bake import exit_rule
 from bake.noise import value_noise
 from bake.surface_plates import plate_sd
 from bake.surface_recipe import G_CLIMB, G_STAIR, G_WALK, STEEP_CUT, UNIT, WIDTH
@@ -33,7 +34,7 @@ def walked_pairs(rooms, bridges):
         return ov_x > -1e-6 and ov_y > -1e-6
     for i, r in allr.items():
         for direction, targets, flags in r["exits"]:
-            if "NO_EXIT" in flags:
+            if not exit_rule.is_exit(flags):
                 continue
             for t in targets:
                 if t not in allr or t == i:

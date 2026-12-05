@@ -39,6 +39,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(HERE), HERE]  # the project (the package bake), then tools/
+from bake import exit_rule  # noqa: E402
 from bake import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bake import paths as store_paths  # noqa: E402  (the default map, S1)
@@ -87,7 +88,7 @@ def exits_of(room):
     """(letter, target) of every exit that leads somewhere definite: no RANDOM, no NO_EXIT, one target."""
     for letter, targets in room['exs'].items():
         flags = room['xf'].get(letter, ())
-        if letter not in OPPOSITE or 'RANDOM' in flags or 'NO_EXIT' in flags or len(targets) != 1:
+        if letter not in OPPOSITE or 'RANDOM' in flags or not exit_rule.is_exit(flags) or len(targets) != 1:
             continue
         if targets[0] != -1:
             yield letter, targets[0]

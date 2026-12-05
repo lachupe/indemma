@@ -718,7 +718,7 @@ static func vertical_ways(catalogue: MapCatalogue, overlay: MapOverlay, record: 
 	var asked: Array[String] = [way]
 	var result: Dictionary = {"outside": RoomLayout.resolve(catalogue, overlay, front_room, asked, cache, layout).get("exit:" + way, {})}
 	var back: String = "down" if way == "up" else "up"
-	if catalogue.rooms.has(entrance) and front_room in catalogue.targets(entrance, back):
+	if catalogue.rooms.has(entrance) and front_room in ExitRule.of_room(catalogue.rooms, entrance, back):
 		var returning: Array[String] = [back]
 		result["inside"] = RoomLayout.resolve(catalogue, overlay, entrance, returning, cache, layout).get("exit:" + back, {})
 	return result

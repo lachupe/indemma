@@ -170,7 +170,7 @@ func run() -> void:
 			var far: String = RoomWays.far_end(catalogue, id, direction)
 			var back_dir: String = "down" if direction == "up" else "up"
 			# A pair, counted once from its way up.
-			if direction == "up" and not far.is_empty() and id in catalogue.targets(far, back_dir):
+			if direction == "up" and not far.is_empty() and id in ExitRule.of_room(catalogue.rooms, far, back_dir):
 				var back: Dictionary = RoomLayout.placed_ways(catalogue, overlay, far, [], cache).get(back_dir, {})
 				pairs += 1
 				var count: int = int(drawn(anchor)) + int(drawn(back))

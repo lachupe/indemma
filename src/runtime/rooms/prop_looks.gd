@@ -113,7 +113,7 @@ static func banks_look(catalogue: MapCatalogue, id: String) -> String:
 		return ""
 	var pattern := WordLists.rx("prop_looks.BANKS_LOOK")
 	for direction: String in MapLayout.HORIZONTAL:
-		for bank: String in catalogue.targets(id, direction):
+		for bank: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if bank == id or not catalogue.rooms.has(bank):
 				continue
 			var found: RegExMatch = pattern.search(MapPresentation.room_text(catalogue, bank))
@@ -193,7 +193,7 @@ static func natural_bridge(catalogue: MapCatalogue, id: String) -> bool:
 	var not_rock: RegEx = WordLists.rx("prop_looks.NOT_ROCK_BRIDGE")
 	var texts: Array[String] = [MapPresentation.room_text(catalogue, id)]
 	for direction: String in ["west", "north", "east", "south", "up", "down"]:
-		for other: String in catalogue.targets(id, direction):
+		for other: String in ExitRule.of_room(catalogue.rooms, id, direction):
 			if other != id and catalogue.rooms.has(other):
 				texts.append(MapPresentation.room_text(catalogue, other))
 	for text: String in texts:

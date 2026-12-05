@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from bake import exit_rule
 from bake import land_codecs
 from bake.ctx import pt_of
 from bake.noise import value_noise
@@ -213,14 +214,14 @@ def room_cuts(C, r, rooms, plates, index, all_rect_index):
         if C.entrances is not None:
             portal = entrance is not None
         else:
-            portal = any(direction == d and "NO_EXIT" not in flags and targets and all(t not in rooms and t not in C.bridges and t not in C.traps for t in targets)
+            portal = any(direction == d and exit_rule.is_exit(flags) and targets and all(t not in rooms and t not in C.bridges and t not in C.traps for t in targets)
                          for direction, targets, flags in r["exits"])
         face = portal_face(C, r, letter, entrance) if portal and entrance is not None else None
         if r["sides"][idx] != "C" and not portal:
             continue
         walked = False
         for direction, targets, flags in r["exits"]:
-            if direction == d and "NO_EXIT" not in flags and "CLIMB" not in flags:
+            if direction == d and exit_rule.is_exit(flags) and "CLIMB" not in flags:
                 for t in targets:
                     tr = rooms.get(t) or C.bridges.get(t)
                     if tr is not None and rects_meet(r["rect"], tr["rect"]):
