@@ -42,7 +42,7 @@ func use_world(catalogue_: MapCatalogue, overlay_: MapOverlay, edited_: String) 
 	catalogue = catalogue_
 	overlay = overlay_
 	edited = edited_
-	ops = GeometryOps.new(catalogue, overlay, catalogue.layout, LayoutLand.land_sampler(catalogue.layout))
+	ops = GeometryOps.new(catalogue, overlay, catalogue.layout, LandRead.land_sampler(catalogue.layout))
 	ops.heights_path = heights_path
 
 static func user_overlay() -> String:
@@ -506,7 +506,7 @@ func jumps_among(layout: MapLayout, members: Array[String]) -> int:
 					if target in layout.beside(id, side) or (layout.space_of(id) != layout.space_of(target) and RectIndex.adjacent(layout, id, target, side)):
 						continue
 				elif layout.cell_of(target).z != layout.cell_of(id).z or not layout.ground.same_band(id, target) or MapMeasures.beside_any(layout, id, target) \
-						or LayoutLand.under_bridge(layout, id) == target or LayoutLand.under_bridge(layout, target) == id:
+						or LandRead.under_bridge(layout, id) == target or LandRead.under_bridge(layout, target) == id:
 					continue
 				pairs[(id + ">" + target) if int(id) < int(target) else (target + ">" + id)] = true
 	return pairs.size()

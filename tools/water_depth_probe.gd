@@ -81,7 +81,7 @@ static func measure(explorer: Node3D, id: String, bones: Dictionary = {}) -> Dic
 	row["elevation"] = layout.ground.raise_of(id)
 	row["land"] = layout.ground.at_cell(layout.cell_of(id))
 	row["water_level"] = MapElevation.water_level(layout, id)
-	row["under_bridge"] = LayoutLand.under_bridge(layout, id)
+	row["under_bridge"] = LandRead.under_bridge(layout, id)
 	row["bridge"] = view.bridge if view != null else false
 	row.merge(bones if not bones.is_empty() else bone_heights(body))
 	row["clip"] = "" if body.animator == null else str(body.animator.current_animation if not str(body.animator.current_animation).is_empty() else body.animator.assigned_animation)

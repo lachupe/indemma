@@ -40,6 +40,9 @@ func records(with_overlay: MapOverlay) -> Dictionary:
 		for flag: Array in [["h", land_holds(id)], ["x", off_land(id)], ["w", built(id)], ["q", on_grid(id)], ["H", house(id)], ["O", own_ground(id)], ["S", surfaced(id)]]:
 			if flag[1]:
 				record[flag[0]] = true
+		var deck: String = LayoutLand.deck_over(map, id)
+		if not deck.is_empty():
+			record["dk"] = deck
 		record.merge(ground_facts(id))
 		record.merge(GroundModel.tile_record(map.catalogue(), with_overlay.data, id))
 		record.merge(roads.get(id, {}))
@@ -62,6 +65,9 @@ func space_records(with_overlay: MapOverlay) -> Dictionary:
 		feet[owner].append(cell)
 	var memo: Dictionary = {}
 	var result: Dictionary = {}
+	var standing: Dictionary = {}
+	for miniature: Dictionary in LayoutLand.standing_miniatures(map):
+		standing[miniature["space"]] = miniature["terrain"]
 	for space: StringName in SpaceRead.space_ids(map):
 		var record: Dictionary = {}
 		if GroundEdges.stands_on_land(map, space):
@@ -78,6 +84,8 @@ func space_records(with_overlay: MapOverlay) -> Dictionary:
 					if not taken.has(Vector2i(cell.x, cell.y)):
 						taken.append(Vector2i(cell.x, cell.y))
 			record["taken"] = taken
+		if standing.has(space):
+			record["mg"] = standing[space]
 		if FootRead.blends_with_land(map, space):
 			var rims: Dictionary = {}
 			for cell: Vector3i in feet.get(space, []):

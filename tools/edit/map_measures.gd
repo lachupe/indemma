@@ -185,7 +185,7 @@ static func jumps(catalogue: MapCatalogue, layout: MapLayout, area_of: Dictionar
 							or (layout.space_of(id) != layout.space_of(target) and RectIndex.adjacent(layout, id, target, side)):
 						continue
 				elif layout.cell_of(target).z != cell.z or not layout.ground.same_band(id, target) or beside_any(layout, id, target) \
-						or LayoutLand.under_bridge(layout, id) == target or LayoutLand.under_bridge(layout, target) == id:
+						or LandRead.under_bridge(layout, id) == target or LandRead.under_bridge(layout, target) == id:
 					continue
 				var low: String = id if int(id) < int(target) else target
 				var high: String = target if low == id else id
@@ -539,7 +539,7 @@ static func claimants(layout: MapLayout, frame: StringName, cell: Vector3i) -> A
 		return there
 	var claiming: Array = []
 	for room: Variant in there:
-		var bridge: String = LayoutLand.under_bridge(layout, str(room))
+		var bridge: String = LandRead.under_bridge(layout, str(room))
 		if bridge.is_empty() or not bridge in there:
 			claiming.append(room)
 	return claiming

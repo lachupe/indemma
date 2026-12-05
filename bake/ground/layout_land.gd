@@ -1,8 +1,6 @@
 class_name LayoutLand
 extends RefCounted
 
-const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 
 static func place_under_bridges(layout: MapLayout) -> void:
@@ -177,49 +175,12 @@ static func stored_under_holds(layout: MapLayout, stored: Dictionary) -> bool:
 			return false
 	return true
 
-static func facing_in(layout: MapLayout, asker: String, there: Array) -> String:
-	for room: Variant in there:
-		var id: String = str(room)
-		if not layout.land.under.has(id) or not str(layout.land.under[id][0]) in there:
-			continue
-		var entry: Array = layout.land.under[id]
-		if asker.is_empty() or asker == str(entry[1]) or asker == str(entry[2]):
-			return id
-		return str(entry[0])
-	if layout.paths_drawn and not layout.land.under_paths.is_empty():
-		for room: Variant in there:
-			var waters: Array = layout.land.under_paths.get(str(room), [])
-			if waters.is_empty():
-				continue
-			if asker.is_empty() or asker == str(waters[1]):
-				return str(waters[0])
-			if asker == str(waters[0]):
-				return str(waters[1])
-			return str(room)
-	return str(there[0]) if not there.is_empty() else ""
-
-static func land_sampler(layout: MapLayout) -> Callable:
-	return layout.land.sampler
-
-static func settled_land(layout: MapLayout) -> SettledLandScript:
-	return layout.get_meta(&"settled_land", null) as SettledLandScript
-
 static func use_land(layout: MapLayout, sampler: Callable) -> void:
-	layout.land.sampler = settled_sampler(layout, sampler)
-	sync_ground(layout)
-
-static func sync_ground(layout: MapLayout) -> void:
-	var land: Object = layout.land.sampler.get_object() if layout.land.sampler.is_valid() else null
-	if land != null and land.get_script() == WorldSurfaceScript:
-		layout.ground.attach(land)
-	else:
-		layout.ground.attach_sampler(layout.land.sampler)
-
-static func under_bridge(layout: MapLayout, id: String) -> String:
-	return str(layout.land.under[id][0]) if layout.land.under.has(id) else ""
+	layout.land.sampler = sampler
+	LandRead.sync_ground(layout)
 
 static func deck_over(layout: MapLayout, id: String) -> String:
-	var river: String = under_bridge(layout, id)
+	var river: String = LandRead.under_bridge(layout, id)
 	if not river.is_empty():
 		return river
 	if not layout.rooms.has(id):
@@ -309,33 +270,13 @@ static func clear_elevation(layout: MapLayout) -> void:
 	layout.elevation_version += 1
 
 static func set_land(layout: MapLayout, sampler: Callable) -> void:
-	layout.land.sampler = settled_sampler(layout, sampler)
-	sync_ground(layout)
-	layout.surface_version += 1
-
-static func settled_sampler(layout: MapLayout, sampler: Callable) -> Callable:
-	var source: Object = sampler.get_object() if sampler.is_valid() else null
-	layout.remove_meta(&"settled_land")
-	if source == null or sampler.get_method() != &"height_at":
-		return sampler
-	if source.get_script() != WorldSurfaceScript:
-		return sampler
-	layout.set_meta(&"settled_land", SettledLandScript.new(source, layout))
-	return sampler
+	LandRead.take_land(layout, sampler)
 
 const UNDER_LAND: Array[String] = ["TUNNEL", "CAVERN", "UNDERWATER"]
-static func texels_in(rect: Rect2, per: int, west: int, north: int, w: int, h: int) -> Rect2i:
-	var first_i: int = maxi(0, ceili((rect.position.x - west + 0.5) * per - 0.5))
-	var end_i: int = mini(w, ceili((rect.end.x - west + 0.5) * per - 0.5))
-	var first_j: int = maxi(0, floori((north + 0.5 - rect.end.y) * per - 0.5) + 1)
-	var end_j: int = mini(h, floori((north + 0.5 - rect.position.y) * per - 0.5) + 1)
-	return Rect2i(first_i, first_j, maxi(end_i - first_i, 0), maxi(end_j - first_j, 0))
 
 
 const BRIDGE_SHEET: float = 0.6
 const BRIDGE_DROP: float = 4.5
-const MINIATURE_CLASS_RING: float = 0.5
-const MINIATURE_WANDER: float = 0.3
 
 static func miniature_on_land(layout: MapLayout, space: StringName) -> bool:
 	if not layout.miniature_space(space):
@@ -502,31 +443,6 @@ static func standing_miniatures(layout: MapLayout) -> Array[Dictionary]:
 			found.append({"space": space, "rect": FootRead.footprint_rect(layout, space), "terrain": miniature_ground(layout, record)})
 	return found
 
-static func miniature_share(rect: Rect2, point: Vector2, reach: float) -> float:
-	var outside: Vector2 = Vector2(maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0),
-		maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0))
-	var away: float = outside.length()
-	if away <= 0.0:
-		return 0.0
-	var t: float = clampf((away - MINIATURE_WANDER * wander(point)) / reach, 0.0, 1.0)
-	return t * t * (3.0 - 2.0 * t)
-
-static func wander(point: Vector2) -> float:
-	return 0.7 * ValueHash.noise(point * 1.6) + 0.3 * ValueHash.noise(point * 4.1 + Vector2(17.3, 5.9))
-
-
-static func land_kind(layout: MapLayout, cell: Vector3i) -> Color:
-	var surface: Object = layout.land.sampler.get_object() if layout.land.sampler.is_valid() else null
-	if surface == null or not surface.has_method("class_at"):
-		return Color(0, 0, 0, 0)
-	return surface.call("class_at", cell.x, cell.y)
-
-static func deck_banks(layout: MapLayout, id: String) -> Array[String]:
-	if not layout.is_deck(id):
-		return []
-	var banks: Array = layout.land.decks[id][0]
-	return [str(banks[0]), str(banks[1])]
-
 static func find_decks(layout: MapLayout, catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	return decks_among(catalogue, overlay, bank_pairs(layout))
 
@@ -614,11 +530,3 @@ static func land_across(layout: MapLayout, id: String, direction: String) -> Str
 		if other != id and not layout.water(other) and not layout.deathtrap(other):
 			return other
 	return ""
-
-static func has_ledge(layout: MapLayout, id: String) -> bool:
-	return layout.land.ledge_rooms.has(id)
-
-static func border_way(layout: MapLayout, id: String, direction: String) -> Dictionary:
-	if layout.land.border_ways.is_empty():
-		return {}
-	return layout.land.border_ways.get(id + ":" + direction, {})

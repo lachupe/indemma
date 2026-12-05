@@ -20,7 +20,7 @@ func room_water(id: String) -> String:
 	var ground: GroundHeight = ports.map.catalogue().layout.ground if ports.map.catalogue().layout != null else null
 	if BakedRooms.flag(ports.map.catalogue(), id, "waded") or (ground != null and ground.waded(id)):
 		return ""
-	if kind == "swim" and not LayoutLand.under_bridge(ports.map.catalogue().layout, id).is_empty():
+	if kind == "swim" and not LandRead.under_bridge(ports.map.catalogue().layout, id).is_empty():
 		return "float"
 	return kind
 

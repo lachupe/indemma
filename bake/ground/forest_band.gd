@@ -81,7 +81,7 @@ static func open_on(layout: MapLayout) -> Callable:
 			return true
 		if layout.ground.at_cell(cell) <= 0.5:
 			return false
-		var kind: Color = LayoutLand.land_kind(layout, cell)
+		var kind: Color = LandRead.land_kind(layout, cell)
 		return kind.b <= WATER_CLASS and kind.a <= ROAD_CLASS
 
 func reach_of(region: String) -> int:

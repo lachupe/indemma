@@ -5,7 +5,6 @@ extends "res://tests/test_support.gd"
 const MapFillerScript = preload("res://src/runtime/world/map_filler.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const LandSignatures = preload("res://tools/land_signatures.gd")
-const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 const DESIGN: Dictionary = {"mirkwood": 1610, "fangorn": 327, "lorien": 294, "trollshaws": 170, "old_forest": 86}
 const WOODS: Array[String] = ["mirkwood", "fangorn", "lorien", "trollshaws", "old_forest"]
@@ -292,7 +291,7 @@ func real_map(map_path: String) -> void:
 				pieces += ForestBand.cell_pieces(cell, band.cells[cell], band.specs[band.cells[cell][1]], MapFillerScript.DETAIL["normal"],
 					Callable(), Callable()).size()
 		check(beside > 0 and pieces >= 12, "At the dark wood's edge (%s) its trees go on past the last room: %d cells, %d trees" % [edge, beside, pieces])
-	var settled: SettledLandScript = LayoutLand.settled_land(catalogue.layout)
+	var settled: SettledLand = SettledLand.of(catalogue.layout)
 	check(settled != null, "The layout's land is a SettledLand")
 	if settled != null:
 		var baked: Image = settled.surface.classes

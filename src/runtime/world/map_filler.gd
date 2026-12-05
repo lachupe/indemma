@@ -1,7 +1,6 @@
 extends WindowHook
 
 
-const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 
 const DETAIL: Dictionary = {
 	"near": {"band": 3, "share": 0.6, "reach": 150.0, "cap": 1500},
@@ -227,7 +226,7 @@ func grown(touched: Dictionary[Vector2i, bool], ground: bool = true) -> void:
 static func ground_of(catalogue: MapCatalogue, made: ForestBand) -> void:
 	if catalogue == null or made == null or not catalogue.layout.has_land():
 		return
-	var settled := LayoutLand.settled_land(catalogue.layout)
+	var settled := SettledLand.of(catalogue.layout)
 	if settled != null:
 		settled.set_forest(made.cells, made.specs)
 
@@ -305,7 +304,7 @@ func clear_chunks() -> void:
 func pieces_of(chunk: Vector2i, wanted: Dictionary) -> Array:
 	var found: Array = []
 	var layout: MapLayout = _catalogue.layout
-	var settled := LayoutLand.settled_land(layout) if layout.has_land() else null
+	var settled := SettledLand.of(layout) if layout.has_land() else null
 	var land: Callable = Callable()
 	var classes: Callable = Callable()
 	if settled != null and settled.surface.loaded:

@@ -353,8 +353,8 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 		positions[door] = line
 		var layout := MapLayout.new(map)
 		layout.share_caches(beside)
-		if LayoutLand.land_sampler(beside).is_valid():
-			LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
+		if LandRead.land_sampler(beside).is_valid():
+			LayoutLand.use_land(layout, LandRead.land_sampler(beside))
 		LayoutSpaces.apply_spaces(layout, visuals.spaces(), rules, positions)
 		centres.append(layout.space(square).get("footprint_centre", Vector3.INF))
 		rooms.append(layout.centre_of(entrance))
@@ -371,8 +371,8 @@ func white_square(map: MapCatalogue, visuals: MapOverlay, beside: MapLayout) -> 
 func shipped_layout(map: MapCatalogue, shipped: MapOverlay, beside: MapLayout) -> MapLayout:
 	var layout := MapLayout.new(map)
 	layout.share_caches(beside)
-	if LayoutLand.land_sampler(beside).is_valid():
-		LayoutLand.use_land(layout, LayoutLand.land_sampler(beside))
+	if LandRead.land_sampler(beside).is_valid():
+		LayoutLand.use_land(layout, LandRead.land_sampler(beside))
 	LayoutSpaces.apply_spaces(layout, shipped.spaces(), SpaceRulesLoad.derive(map, shipped), OverlayPositions.room_positions(shipped))
 	LayoutLand.apply_elevation(layout, SpaceElevation.solve(map, shipped, layout))
 	return layout

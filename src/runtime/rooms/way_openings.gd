@@ -10,7 +10,7 @@ extends RefCounted
 # along a flank, anywhere along it for a path laid along the face.
 #
 # Now:
-#   - the gap stands where the way crosses the side (through(): the pair's way on the side, LayoutLand.border_way(),
+#   - the gap stands where the way crosses the side (through(): the pair's way on the side, LandRead.border_way(),
 #     the same for both rooms, so that the two copies of the wall are one);
 #   - a piece of the way kit stands in it (plan(), choose(): by what the wall is built of, by the rooms' words and by
 #     the rise), built once, on the higher floor behind the side's line, or, the cleft, from the lower floor;
@@ -118,7 +118,7 @@ static func way_between(catalogue: MapCatalogue, id: String, step: Dictionary) -
 	var upper: String = other if rise > 0.0 else id
 	# The lower room's way up first: it is the one built whole (RoomWaysBuilder), and both rooms ask in this order.
 	for candidate: Array in [[lower, "up", upper], [upper, "down", lower], [lower, "down", upper], [upper, "up", lower]]:
-		var border: Dictionary = LayoutLand.border_way(catalogue.layout, str(candidate[0]), str(candidate[1]))
+		var border: Dictionary = LandRead.border_way(catalogue.layout, str(candidate[0]), str(candidate[1]))
 		if border.is_empty() or str(border.get("to", "")) != str(candidate[2]) or bool(border.get("eased", false)):
 			continue
 		var ledge: bool = bool(border.get("ledge", false))

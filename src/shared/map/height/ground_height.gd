@@ -955,6 +955,9 @@ func marshiness(id: String) -> float:
 func lies_open(id: String) -> bool:
 	return bool(_record(id).get("lo", false))
 
+func deck_over(id: String) -> String:
+	return str(_record(id).get("dk", ""))
+
 func world_grid(id: String) -> bool:
 	return bool(_record(id).get("wg", false))
 

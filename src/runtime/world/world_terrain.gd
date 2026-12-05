@@ -4,7 +4,6 @@ extends Node3D
 const SHADER: Shader = preload("res://src/runtime/world/shaders/world_terrain.gdshader")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const LandPaintScript = preload("res://src/runtime/map/land_paint.gd")
-const SettledLandScript = preload("res://bake/layout/settled_land.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const WaterReachesScript = preload("res://src/runtime/world/water_reaches.gd")
 const LandBakeScript = preload("res://src/runtime/world/land_bake.gd")
@@ -894,7 +893,7 @@ func show_settled() -> void:
 	var layout: MapLayout = _land_catalogue.layout
 	if not layout.has_land():
 		return
-	var settled: SettledLandScript = LayoutLand.settled_land(layout)
+	var settled: SettledLand = SettledLand.of(layout)
 	if settled == null:
 		return
 	var policy: DiscoveryPolicy = _land_catalogue.discovery

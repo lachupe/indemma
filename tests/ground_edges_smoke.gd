@@ -207,7 +207,7 @@ func real_map() -> void:
 			# A room of dry land under a bridge is ground only to the water on its course (GroundEdges.cell_room()), while
 			# the rooms beside it take its ground for theirs: the one disagreement the rules always had, under the deck.
 			var under_deck: bool = [a, b].any(func(g: Dictionary) -> bool:
-				return int(g["owner"]) == GroundKinds.ROOM and not LayoutLand.under_bridge(layout, str(g["who"])).is_empty())
+				return int(g["owner"]) == GroundKinds.ROOM and not LandRead.under_bridge(layout, str(g["who"])).is_empty())
 			if here != there:
 				var key: String = "%s%s %s/%s" % [pair, " under a deck" if under_deck else "", JOINS[here], JOINS[there]]
 				disagree[key] = disagree.get(key, 0) + 1

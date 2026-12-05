@@ -1,3 +1,4 @@
+class_name SettledLand
 extends RefCounted
 
 
@@ -28,7 +29,7 @@ func lay() -> void:
 	var key: Array = [GroundHeight.surface_stamp(surface), layout.version]
 	if key != _key or _classes == null:
 		var started: int = Time.get_ticks_usec()
-		_footprints = LayoutLand.standing_miniatures(layout)
+		_footprints = LandRead.standing_miniatures(layout)
 		_class_feet = class_feet(surface.classes, _footprints)
 		_forested = forested(surface.classes)
 		_classes = classes_with(_forested, {})
@@ -163,12 +164,12 @@ func class_feet(baked: Image, miniatures: Array[Dictionary]) -> Dictionary[int, 
 	for k: int in range(miniatures.size()):
 		var rect: Rect2 = miniatures[k]["rect"]
 		var own: Color = ground_class(str(miniatures[k]["terrain"]))
-		var reach: Rect2i = LayoutLand.texels_in(rect.grow(LayoutLand.MINIATURE_CLASS_RING + LayoutLand.MINIATURE_WANDER), per,
+		var reach: Rect2i = texels_in(rect.grow(MINIATURE_CLASS_RING + MINIATURE_WANDER), per,
 			surface.west, surface.north, w, h)
 		for j: int in range(reach.position.y, reach.end.y):
 			for i: int in range(reach.position.x, reach.end.x):
 				var point := Vector2(surface.west - 0.5 + (i + 0.5) * side, surface.north + 0.5 - (j + 0.5) * side)
-				var share: float = LayoutLand.miniature_share(rect, point, LayoutLand.MINIATURE_CLASS_RING)
+				var share: float = miniature_share(rect, point, MINIATURE_CLASS_RING)
 				if share >= 1.0:
 					continue
 				var at: int = j * w + i
@@ -213,3 +214,32 @@ static func ground_class(terrain: String) -> Color:
 	if terrain in Vocab.terrain("water_and_under"):
 		return LandClasses.river_value()
 	return Color(0.0, 0.0, 0.0, 0.0)
+
+static func texels_in(rect: Rect2, per: int, west: int, north: int, w: int, h: int) -> Rect2i:
+	var first_i: int = maxi(0, ceili((rect.position.x - west + 0.5) * per - 0.5))
+	var end_i: int = mini(w, ceili((rect.end.x - west + 0.5) * per - 0.5))
+	var first_j: int = maxi(0, floori((north + 0.5 - rect.end.y) * per - 0.5) + 1)
+	var end_j: int = mini(h, floori((north + 0.5 - rect.position.y) * per - 0.5) + 1)
+	return Rect2i(first_i, first_j, maxi(end_i - first_i, 0), maxi(end_j - first_j, 0))
+
+const MINIATURE_CLASS_RING: float = 0.5
+
+const MINIATURE_WANDER: float = 0.3
+
+static func miniature_share(rect: Rect2, point: Vector2, reach: float) -> float:
+	var outside: Vector2 = Vector2(maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0),
+		maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0))
+	var away: float = outside.length()
+	if away <= 0.0:
+		return 0.0
+	var t: float = clampf((away - MINIATURE_WANDER * wander(point)) / reach, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+static func wander(point: Vector2) -> float:
+	return 0.7 * ValueHash.noise(point * 1.6) + 0.3 * ValueHash.noise(point * 4.1 + Vector2(17.3, 5.9))
+
+static func of(layout: MapLayout) -> SettledLand:
+	return layout.get_meta(&"settled_land", null) as SettledLand
+
+static func settle(layout: MapLayout, surface_: WorldSurfaceScript) -> void:
+	layout.set_meta(&"settled_land", SettledLand.new(surface_, layout))

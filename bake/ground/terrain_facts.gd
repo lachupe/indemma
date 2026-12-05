@@ -114,7 +114,7 @@ static func way_room(catalogue: MapCatalogue, id: String) -> bool:
 		return false
 	var cell: Vector3i = layout.cell_of(id)
 	return cell.z == 0 and layout.rooms_at(MapLayout.WORLD, cell).size() == 1 and not layout.is_bridge(id) and not layout.is_deck(id) \
-		and MapLayout.river_under(layout, id).is_empty() and LayoutLand.under_bridge(layout, id).is_empty()
+		and MapLayout.river_under(layout, id).is_empty() and LandRead.under_bridge(layout, id).is_empty()
 
 static func way_marked(entry: Dictionary) -> bool:
 	return "ROAD" in (entry.get("flags", []) as Array)
@@ -146,11 +146,11 @@ static func rooms_relief(catalogue: MapCatalogue, rooms: Array) -> float:
 	return best
 
 static func bank_sides(layout: MapLayout, id: String) -> int:
-	if layout == null or not LayoutLand.has_ledge(layout, id):
+	if layout == null or not LandRead.has_ledge(layout, id):
 		return 0
 	var bits: int = 0
 	for direction: String in ["up", "down"]:
-		var way: Dictionary = LayoutLand.border_way(layout, id, direction)
+		var way: Dictionary = LandRead.border_way(layout, id, direction)
 		if bool(way.get("eased", false)) and str(way.get("kind", "")) == "bank":
 			bits |= 1 << int(way["side"])
 	return bits
@@ -188,7 +188,7 @@ static func may_ease(catalogue: MapCatalogue, id: String) -> bool:
 			or layout.frame_of(id) != MapLayout.WORLD or layout.realised(id) or MapElevation.on_grid(layout, id):
 		return false
 	var cell: Vector3i = layout.cell_of(id)
-	return layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(cell)) and LayoutLand.under_bridge(layout, id).is_empty() \
+	return layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(cell)) and LandRead.under_bridge(layout, id).is_empty() \
 		and not layout.is_bridge(id) \
 		and absf(layout.ground.raise_of(id)) <= MapElevation.SAME and layout.rooms_at(MapLayout.WORLD, cell).size() == 1
 

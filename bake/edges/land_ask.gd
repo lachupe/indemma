@@ -88,7 +88,7 @@ static func land_land_at(laid: MapLayout, cell: Vector3i) -> bool:
 	return laid.has_land() and laid.ground.at_cell(cell) > 0.5
 
 static func land_sea_at(laid: MapLayout, cell: Vector3i) -> bool:
-	return laid.has_land() and LandClasses.is_sea(LayoutLand.land_kind(laid, cell))
+	return laid.has_land() and LandClasses.is_sea(LandRead.land_kind(laid, cell))
 
 static func answers_of(question: String) -> Array:
 	if question.begins_with(BANK + "|"):

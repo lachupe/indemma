@@ -394,7 +394,7 @@ static func cell_free(ctx: Context, at: Vector2i, storey: int) -> bool:
 static func land_class(ctx: Context, cell: Vector3i) -> Color:
 	if ctx.surface != null:
 		return ctx.surface.class_at(cell.x, cell.y)
-	return LayoutLand.land_kind(ctx.layout, cell)
+	return LandRead.land_kind(ctx.layout, cell)
 
 static func open_room(ctx: Context, at: Vector2i, storey: int, sides: Array[int], own: Dictionary[String, bool]) -> String:
 	var layout: MapLayout = ctx.layout

@@ -1,7 +1,7 @@
 class_name LandClasses
 extends RefCounted
 
-# What the water level of a classes.bin texel (the blue of WorldSurface.class_at() / LayoutLand.land_kind()) says, named once
+# What the water level of a classes.bin texel (the blue of WorldSurface.class_at() / LandRead.land_kind()) says, named once
 # (BAKE.20). The levels and the readers' cuts are bake/land_codecs.py's, through the generated LandCodecs; a reader asks here
 # instead of holding a number. Several readers want different cuts on purpose (a boat's water is not the sea), each a named one.
 

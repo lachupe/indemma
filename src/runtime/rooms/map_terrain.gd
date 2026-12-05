@@ -515,7 +515,7 @@ static func land_cells(catalogue: MapCatalogue, id: String) -> int:
 			var natural: bool = not other.is_empty() and catalogue.field(other, "terrain", "FIELD") in NATURAL_LAND \
 				and not layout.built_or_dug(other)
 			if other.is_empty():
-				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LayoutLand.land_kind(layout, layout.around_cell(id, east, -south)))
+				natural = layout.frame_of(id) != MapLayout.WORLD or LandClasses.is_land(LandRead.land_kind(layout, layout.around_cell(id, east, -south)))
 			if natural:
 				bits |= 1 << ((south + 1) * 3 + east + 1)
 	return bits
@@ -537,7 +537,7 @@ static func bank_profile(catalogue: MapCatalogue, id: String, cells: PackedColor
 		var across: Color = cells[[3, 1, 5, 7][side]]
 		if across.a < 0.5 or int(across.a + 0.5) - 1 in GroundKinds.WATER_TYPES:
 			continue
-		var other: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
+		var other: String = LandRead.facing_in(layout, id, layout.beside(id, side))
 		if other.is_empty():
 			continue
 		if not MapElevation.whole_cells(layout, other) or layout.dims_of(other) != Vector2.ONE:
@@ -733,7 +733,7 @@ static func sea_look(catalogue: MapCatalogue, id: String, overlay: MapOverlay, s
 		return FrameLandFile.sea_room(layout, id) if FrameLandFile.has(layout.frame_of(id)) else SeaLevel.open_water(catalogue, id, sky, overlay)
 	if (sky if not sky.is_empty() else BakedRooms.sky(catalogue, id)) != BakedRooms.OPEN:
 		return false
-	if LandClasses.is_sea(LayoutLand.land_kind(layout, layout.cell_of(id))) \
+	if LandClasses.is_sea(LandRead.land_kind(layout, layout.cell_of(id))) \
 			and SeaLevel.sea_words(str((catalogue.rooms[id] as Dictionary).get("name", "")), str(catalogue.field(id, "description", ""))) >= 0:
 		return true
 	if overlay == null:
@@ -865,7 +865,7 @@ static func inner_floors(catalogue: MapCatalogue, id: String) -> Array[Rect2]:
 	return result
 
 static func register_deck(room: MapRoomView, catalogue: MapCatalogue) -> void:
-	var bridge: String = LayoutLand.under_bridge(catalogue.layout, room.id)
+	var bridge: String = LandRead.under_bridge(catalogue.layout, room.id)
 	if bridge.is_empty():
 		if room.has_meta("deck"):
 			room.remove_meta("deck")

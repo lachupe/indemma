@@ -769,7 +769,7 @@ static func moorings(catalogue: MapCatalogue, id: String) -> Array[Dictionary]:
 			continue
 		var cell: Vector3i = own_cell + Grid.OFFSETS[side]
 		if not layout.has_land() or layout.frame_of(id) != MapLayout.WORLD or not layout.beside(id, side).is_empty() \
-				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LayoutLand.land_kind(layout, cell)):
+				or not layout.cell_free(MapLayout.WORLD, cell) or not LandClasses.is_boat_water(LandRead.land_kind(layout, cell)):
 			continue
 		result.append({"side": side, "rank": 2, "level": layout.ground.at_cell(cell) - own, "across": ""})
 	result.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["rank"]) < int(b["rank"]))

@@ -41,7 +41,7 @@ static func settle(view: MapRoomView, catalogue: MapCatalogue) -> void:
 			for other: MapRoomView in siblings(view, river):
 				link(view, other)
 		return
-	var bridge: String = LayoutLand.under_bridge(layout, view.id)
+	var bridge: String = LandRead.under_bridge(layout, view.id)
 	if bridge.is_empty() or layout.ground.deck_arch(bridge) <= 0.0:
 		return
 	for other: MapRoomView in siblings(view, bridge):

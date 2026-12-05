@@ -50,8 +50,8 @@ func check_made_up() -> void:
 		check(MapElevation.across(map, "1", side).is_empty() and MapElevation.across(map, "2", side).is_empty(),
 			"No face, plinth or held wall stands across side %d of the scarp's rooms" % side)
 	check(MapElevation.controls(map, "1").is_empty() and MapElevation.controls(map, "2").is_empty(), "and their ground is lifted by nothing")
-	var drawn: Dictionary = LayoutLand.border_way(layout, "1", "up")
-	check(LayoutLand.has_ledge(layout, "1") and str(drawn.get("kind", "")) == "stairs" and is_equal_approx(float(drawn.get("rise", 0.0)), 6.0),
+	var drawn: Dictionary = LandRead.border_way(layout, "1", "up")
+	check(LandRead.has_ledge(layout, "1") and str(drawn.get("kind", "")) == "stairs" and is_equal_approx(float(drawn.get("rise", 0.0)), 6.0),
 		"and the way up is drawn as steps cut into the slope by the grid's rise of 6: %s" % [drawn])
 
 func check_map(map_path: String) -> void:

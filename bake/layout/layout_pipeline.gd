@@ -175,7 +175,7 @@ static func relayout(catalogue: MapCatalogue, overlay: MapOverlay, opts: Options
 	result.layout.share_caches(old)
 	result.layout.story = old.story if old != null else null
 	var at: int = _begin("place")
-	var land: Callable = LayoutLand.land_sampler(old) if old != null else Callable()
+	var land: Callable = LandRead.land_sampler(old) if old != null else Callable()
 	_set_decks(result, opts)
 	if land.is_valid():
 		LayoutLand.use_land(result.layout, land)

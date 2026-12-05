@@ -75,7 +75,7 @@ static func entries_for(room: MapRoomView, catalogue: MapCatalogue, overlay: Map
 	return chosen
 
 static func bridge_is_the_arch(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
-	if catalogue.layout != null and not LayoutLand.deck_over(catalogue.layout, id).is_empty():
+	if catalogue.layout != null and not catalogue.layout.ground.deck_over(id).is_empty():
 		return true
 	for item: Dictionary in overlay.room_items(catalogue, id, false):
 		if PropNames.kind_of(str(item["prop"])) == "bridge":

@@ -480,7 +480,7 @@ func map_checks() -> void:
 		print("WARNING: %d way(s) down in the south half on a plate that holds the opening nowhere in its north half: %s" % [
 			plate_south.size(), plate_south])
 	if catalogue.rooms.has("8238") and catalogue.rooms.has("8258"):
-		var border: Dictionary = LayoutLand.border_way(layout, "8238", "down")
+		var border: Dictionary = LandRead.border_way(layout, "8238", "down")
 		var bend: Dictionary = RoomLayout.resolve(catalogue, overlay, "8238", ["down"])["exit:down"]
 		if border.is_empty():
 			var east: float = float(bend["at"][0])

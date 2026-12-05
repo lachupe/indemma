@@ -404,7 +404,7 @@ func check_rooms(expected: MapCatalogue, got: MapCatalogue) -> void:
 			and same_transform(RectIndex.room_transform(a, id), RectIndex.room_transform(b, id)) \
 			and is_equal_approx(a.ground.room_floor(id), b.ground.room_floor(id)) and is_equal_approx(a.ground.raise_of(id), b.ground.raise_of(id)) \
 			and is_equal_approx(a.ground.ground_under(id), b.ground.ground_under(id)) \
-			and a.is_deck(id) == b.is_deck(id) and LayoutLand.deck_banks(a, id) == LayoutLand.deck_banks(b, id) \
+			and a.is_deck(id) == b.is_deck(id) and LandRead.deck_banks(a, id) == LandRead.deck_banks(b, id) \
 			and (not a.is_deck(id) or is_equal_approx(a.deck_water(id), b.deck_water(id)))
 		if not same:
 			differ.append("%s (%s %s floor %.2f / %s %s floor %.2f)" % [id, a.frame_of(id), a.cell_of(id), a.ground.room_floor(id),

@@ -43,11 +43,11 @@ static func find(ops: GeometryOps) -> Array[Dictionary]:
 
 ## Whether two rooms stand in one place by design: a bridge's or a deck's room over the room under it (a river, a
 ## ledge, a ravine: the user's "below the bridge ... It must be below"; MapLayout.is_bridge(), is_deck()), and a river
-## under what stands in its cell over it, a ferry afloat included (LayoutLand.under_bridge(), FIX.113), which a hand
+## under what stands in its cell over it, a ferry afloat included (LandRead.under_bridge(), FIX.113), which a hand
 ## places there on purpose (FIX.63, MAPEDIT.49); and a deck over the water its own way down leads to (deck_over()).
 static func by_design(ops: GeometryOps, a: String, b: String) -> bool:
 	return ops.layout.is_bridge(a) or ops.layout.is_bridge(b) or ops.layout.is_deck(a) or ops.layout.is_deck(b) \
-		or LayoutLand.under_bridge(ops.layout, a) == b or LayoutLand.under_bridge(ops.layout, b) == a \
+		or LandRead.under_bridge(ops.layout, a) == b or LandRead.under_bridge(ops.layout, b) == a \
 		or deck_over(ops.layout, a, b) or deck_over(ops.layout, b, a)
 
 ## Whether `deck`, a dry room, stands over `water`, a room of water whose place it shares, by its own way down to it: a pier

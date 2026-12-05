@@ -140,7 +140,7 @@ func ground_at(catalogue: MapCatalogue, id: String, view: MapRoomView, local: Ve
 	var there := Vector3i(cell.x + floori((local.x + 8.0) / Grid.SIZE), cell.y - floori((local.y + 8.0) / Grid.SIZE), 0)
 	var rooms: Array = layout.rooms_at(MapLayout.WORLD, there)
 	if not rooms.is_empty():
-		var other: String = LayoutLand.facing_in(layout, id, rooms)
+		var other: String = LandRead.facing_in(layout, id, rooms)
 		if not reliefs.has(other):
 			var indoor: bool = MapPresentation.is_indoor(catalogue, app.overlay, other)
 			reliefs[other] = [TerrainFacts.relief_of(catalogue, other, not indoor),
@@ -817,7 +817,7 @@ static func lip_cause(catalogue: MapCatalogue, id: String) -> String:
 	var cell: Vector3i = layout.cell_of(id)
 	if layout.realised(id) or not layout.rect_of(id).is_equal_approx(RectIndex.cell_rect(cell)) or layout.rooms_at(MapLayout.WORLD, cell).size() != 1:
 		return "not one room of one whole cell"
-	if not LayoutLand.under_bridge(layout, id).is_empty():
+	if not LandRead.under_bridge(layout, id).is_empty():
 		return "under a bridge"
 	if absf(layout.ground.raise_of(id)) > MapElevation.SAME:
 		return "raised or sunk"

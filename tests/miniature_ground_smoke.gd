@@ -4,7 +4,6 @@ extends "res://tests/test_support.gd"
 
 const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const SettledLand = preload("res://bake/layout/settled_land.gd")
 
 const A015_ROOM: String = "13789"
 
@@ -28,7 +27,7 @@ func run() -> void:
 	var layout: MapLayout = catalogue.layout
 	a015_id = space_holding(layout, A015_ROOM)
 	check(layout.has_land(), "The world has its land")
-	var land: SettledLand = LayoutLand.settled_land(layout)
+	var land: SettledLand = SettledLand.of(layout)
 	check(land != null, "The layout's land is a SettledLand")
 	if land == null:
 		end_test(1)
@@ -50,7 +49,7 @@ func run() -> void:
 		for member: Variant in layout.space(space).get("members", []):
 			if layout.rooms.has(str(member)) and layout.frame_of(str(member)) == MapLayout.WORLD:
 				holes.append(layout.rect_of(str(member)))
-		var texels: Rect2i = LayoutLand.texels_in(rect, per, west, north, classes.get_width(), classes.get_height())
+		var texels: Rect2i = SettledLand.texels_in(rect, per, west, north, classes.get_width(), classes.get_height())
 		var terrain: String = str(miniature["terrain"])
 		var forest_ok: bool = terrain in ["FOREST", "BRUSH"]
 		var water_ok: bool = terrain in ["WATER", "SHALLOW", "RAPIDS", "UNDERWATER"]
@@ -118,7 +117,7 @@ func discovery(land: SettledLand, a015: Dictionary, classes: Image) -> void:
 	var surface: Object = land.get("surface")
 	var baked: Image = surface.get("classes")
 	var per: int = int(land.surface.texels)
-	var box: Rect2i = LayoutLand.texels_in((a015["rect"] as Rect2).grow(LayoutLand.MINIATURE_CLASS_RING + LayoutLand.MINIATURE_WANDER),
+	var box: Rect2i = SettledLand.texels_in((a015["rect"] as Rect2).grow(SettledLand.MINIATURE_CLASS_RING + SettledLand.MINIATURE_WANDER),
 		per, int(land.surface.west), int(land.surface.north), classes.get_width(), classes.get_height())
 	var hiding: Dictionary[StringName, bool] = {a015_id: true}
 	check(bool(land.call("hide", hiding)), "Hiding A015 changes the land shown")
@@ -158,10 +157,10 @@ func wanders() -> void:
 	var rect := Rect2(0.0, 0.0, 2.0, 1.0)
 	var shares: Array[float] = []
 	for k: int in range(16):
-		shares.append(LayoutLand.miniature_share(rect, Vector2(k * 0.125, -0.5), LayoutLand.MINIATURE_CLASS_RING))
+		shares.append(SettledLand.miniature_share(rect, Vector2(k * 0.125, -0.5), SettledLand.MINIATURE_CLASS_RING))
 	check(shares.max() - shares.min() > 0.05, "The ring's line wanders along a side: %s" % [shares])
-	check(LayoutLand.miniature_share(rect, Vector2(1.0, 0.5), LayoutLand.MINIATURE_CLASS_RING) == 0.0, "Inside the footprint the share is 0")
-	check(LayoutLand.miniature_share(rect, Vector2(1.0, -1.5 - LayoutLand.MINIATURE_WANDER), LayoutLand.MINIATURE_CLASS_RING) == 1.0,
+	check(SettledLand.miniature_share(rect, Vector2(1.0, 0.5), SettledLand.MINIATURE_CLASS_RING) == 0.0, "Inside the footprint the share is 0")
+	check(SettledLand.miniature_share(rect, Vector2(1.0, -1.5 - SettledLand.MINIATURE_WANDER), SettledLand.MINIATURE_CLASS_RING) == 1.0,
 		"Past the ring the share is 1")
 	check(SettledLand.ground_class("FOREST").r == 1.0 and SettledLand.ground_class("FIELD") == Color(0, 0, 0, 0),
 		"A forest's footprint is wood, a field's nothing")

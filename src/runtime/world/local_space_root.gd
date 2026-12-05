@@ -420,7 +420,7 @@ func build_cap() -> void:
 				var there: Vector3i = cap_parent_cell(placed, near)
 				var standing: String = "" if near in cells else cap_cell(parent, there)
 				if standing == "" and even and parent == MapLayout.WORLD and layout.has_land() and not near in inside:
-					var land: Color = LayoutLand.land_kind(layout, there)
+					var land: Color = LandRead.land_kind(layout, there)
 					if land.a > 0.15 or land.b > 0.3:
 						standing = "road"
 				if standing != "" and absi(dx) <= 1 and absi(dy) <= 1 and not near in inside:
@@ -492,7 +492,7 @@ func cap_massif(cells: Array[Vector2i], mouths: Array[Dictionary]) -> Array[Vect
 			if claim != null and StringName(str(claim)) != space and SpaceSchema.precedes(layout, str(claim), str(space)) \
 					and str(layout.space(StringName(str(claim))).get("icon", "")) == "cave":
 				return false
-		var kind: Color = LayoutLand.land_kind(layout, there)
+		var kind: Color = LandRead.land_kind(layout, there)
 		return kind.a < 0.05 and kind.b < 0.25 and absf(float(land.call(cell)) - floor_height) <= RockMass.MASSIF_GROUND
 	var behind: Array[Vector2i] = []
 	var beside: Array[Vector2i] = []

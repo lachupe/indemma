@@ -128,7 +128,7 @@ func bind(catalogue_: MapCatalogue, overlay_: MapOverlay, layout_: MapLayout = n
 	catalogue = catalogue_
 	overlay = overlay_
 	layout = layout_ if layout_ != null or catalogue_ == null else catalogue_.layout
-	land = land_ if land_.is_valid() or layout == null else LayoutLand.land_sampler(layout)
+	land = land_ if land_.is_valid() or layout == null else LandRead.land_sampler(layout)
 
 
 static func underscored(typed: String) -> bool:

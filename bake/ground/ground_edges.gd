@@ -206,11 +206,11 @@ static func on_ground(layout: MapLayout, there: Array) -> Array:
 
 static func cell_room(layout: MapLayout, id: String, east: int, south: int) -> String:
 	var there: Array = on_ground(layout, layout.rooms_at(layout.frame_of(id), layout.around_cell(id, east, -south)))
-	var other: String = LayoutLand.facing_in(layout, "", there)
+	var other: String = LandRead.facing_in(layout, "", there)
 	if other.is_empty() and layout.paths_drawn:
 		return MapLayout.river_cell(layout, layout.around_cell(id, east, -south))
-	if not other.is_empty() and not layout.water(other) and not LayoutLand.under_bridge(layout, other).is_empty() \
-			and LayoutLand.facing_in(layout, id, there) != other:
+	if not other.is_empty() and not layout.water(other) and not LandRead.under_bridge(layout, other).is_empty() \
+			and LandRead.facing_in(layout, id, there) != other:
 		return ""
 	return other
 
@@ -290,7 +290,7 @@ static func street_kind(catalogue: MapCatalogue, overlay: MapOverlay, id: String
 
 static func ground_type(catalogue: MapCatalogue, id: String) -> int:
 	var kind: int = int(GroundKinds.TYPES.get(PlaceFloor.terrain_of(catalogue, id), 0))
-	if kind in GroundKinds.LAND_TYPES and not LayoutLand.under_bridge(catalogue.layout, id).is_empty():
+	if kind in GroundKinds.LAND_TYPES and not LandRead.under_bridge(catalogue.layout, id).is_empty():
 		return GroundKinds.TYPES["SHALLOW"]
 	return kind
 
@@ -329,7 +329,7 @@ static func world_grid(layout: MapLayout, id: String) -> bool:
 	return not MapElevation.whole_cells(layout, id) and dims.x <= 2.0 + 0.001 and dims.y <= 2.0 + 0.001
 
 static func ground_room(layout: MapLayout, frame: StringName, cell: Vector3i) -> String:
-	var own: String = LayoutLand.facing_in(layout, "", on_ground(layout, layout.rooms_at(frame, cell)))
+	var own: String = LandRead.facing_in(layout, "", on_ground(layout, layout.rooms_at(frame, cell)))
 	var over: String = RectIndex.pick_room(layout, Vector2(cell.x, cell.y), frame, cell.z, own)
 	return over if not over.is_empty() else own
 
@@ -449,8 +449,8 @@ static func room_join(catalogue: MapCatalogue, overlay: MapOverlay, id: String, 
 			if other == id:
 				return GroundKinds.GROUND
 			var there: Array = layout.rooms_at(MapLayout.WORLD, cell + Grid.OFFSETS[side])
-			if not other.is_empty() and not layout.water(other) and not LayoutLand.under_bridge(layout, other).is_empty() \
-					and LayoutLand.facing_in(layout, id, there) != other:
+			if not other.is_empty() and not layout.water(other) and not LandRead.under_bridge(layout, other).is_empty() \
+					and LandRead.facing_in(layout, id, there) != other:
 				return GroundKinds.STRAIGHT
 			var mine: int = blend_kind(catalogue, overlay, id)
 			var theirs: int = blend_kind(catalogue, overlay, other)

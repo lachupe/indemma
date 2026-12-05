@@ -560,14 +560,14 @@ static func report(rows: Array[Dictionary], threshold: float) -> int:
 
 ## The kinds of room a figure stands, wades or swims in, as the audit asks them: a room of open water alone among the land
 ## drawn as a pool or a creek's run (WaterRooms.pool_shape()), a river's course with its banks painted (course_sides()),
-## other open water, the shallows, a river room under a bridge's deck (LayoutLand.under_bridge()), the deck itself
+## other open water, the shallows, a river room under a bridge's deck (LandRead.under_bridge()), the deck itself
 ## (river_under()), a waterfront's deck (MapPresentation.waterfront_deck(), FIX.73), and land. Rooms of the world's frame that can be stood in.
 static func figure_kind(explorer: Node3D, id: String) -> String:
 	var catalogue: MapCatalogue = explorer.catalogue
 	var layout: MapLayout = catalogue.layout
 	if layout.frame_of(id) != MapLayout.WORLD or not catalogue.drawn(id) or not catalogue.mapped(id) or MapPresentation.is_deathtrap(catalogue, id):
 		return ""
-	if not LayoutLand.under_bridge(layout, id).is_empty():
+	if not LandRead.under_bridge(layout, id).is_empty():
 		return "under a bridge"
 	if not MapLayout.river_under(layout, id).is_empty():
 		return "bridge deck"

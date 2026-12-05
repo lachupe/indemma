@@ -79,7 +79,7 @@ func ways_checks() -> void:
 		check(not drop.is_empty() and bool(drop.get("beside_deck", false)) and not bool(drop.get("beneath", true))
 			and str((drop.get("support", {}) as Dictionary).get("kind", "")) == "deck",
 			"A way down from a bridge whose words name no hatch is a ladder beside the deck: %s" % [drop])
-	if catalogue.rooms.has("5549") and LayoutLand.under_bridge(layout, "5774") == "5549":
+	if catalogue.rooms.has("5549") and LandRead.under_bridge(layout, "5774") == "5549":
 		check(LayoutLand.bank_side(layout, "5774") == 0, "Scenery words name no bank: The Last Bridge's way stands on side %d" % LayoutLand.bank_side(layout, "5774"))
 
 func covered_checks() -> void:
@@ -151,7 +151,7 @@ func made_up_under() -> void:
 	var bridge_cell: Array = layout.rooms_at(MapLayout.WORLD, layout.cell_of("11"))
 	layout.paths_drawn = false
 	check(MapLayout.waters_under(layout, "11").is_empty(), "Off, the bridge is registered for nobody")
-	check(LayoutLand.facing_in(layout, "", bridge_cell) == "11", "Off, the bridge's cell is the bridge's ground")
+	check(LandRead.facing_in(layout, "", bridge_cell) == "11", "Off, the bridge's cell is the bridge's ground")
 	var a_off: Vector4 = MapTerrain.course_sides(map, overlay, "10")
 	check(a_off[2] != 1.0, "Off, A's channel does not run on into the bridge's cell: %s" % a_off)
 	var off: Array = bridge_water(map, overlay, "11")
@@ -161,10 +161,10 @@ func made_up_under() -> void:
 		"Off, the bridge lays a flat square sheet at %.2f with no course: %s" % [expected, off])
 	layout.paths_drawn = true
 	check(MapLayout.waters_under(layout, "11") == ["10", "12"], "On, the bridge is registered over A and B: %s" % [MapLayout.waters_under(layout, "11")])
-	check(LayoutLand.facing_in(layout, "", bridge_cell) == "10", "On, the bridge's cell is the river's ground")
-	check(LayoutLand.facing_in(layout, "10", bridge_cell) == "12" and LayoutLand.facing_in(layout, "12", bridge_cell) == "10",
+	check(LandRead.facing_in(layout, "", bridge_cell) == "10", "On, the bridge's cell is the river's ground")
+	check(LandRead.facing_in(layout, "10", bridge_cell) == "12" and LandRead.facing_in(layout, "12", bridge_cell) == "10",
 		"On, A meets B in the bridge's cell and B meets A")
-	check(LayoutLand.facing_in(layout, "13", bridge_cell) == "11" and LayoutLand.facing_in(layout, "14", bridge_cell) == "11",
+	check(LandRead.facing_in(layout, "13", bridge_cell) == "11" and LandRead.facing_in(layout, "14", bridge_cell) == "11",
 		"On, the deck's road banks still meet the deck")
 	check(layout.ground.cell_room("10", 1, 0) == "10", "On, A's ground east is the river's: '%s'" % layout.ground.cell_room("10", 1, 0))
 	var a_on: Vector4 = MapTerrain.course_sides(map, overlay, "10")
@@ -201,12 +201,12 @@ func run() -> void:
 			print("under_bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			end_test(0)
 			return
-	check(LayoutLand.under_bridge(layout, RIVER) == BRIDGE and layout.cell_of(RIVER) == layout.cell_of(BRIDGE),
+	check(LandRead.under_bridge(layout, RIVER) == BRIDGE and layout.cell_of(RIVER) == layout.cell_of(BRIDGE),
 		"Under the Nen-i-Sul Bridge stands in the bridge's cell, under it")
 	var there: Array = layout.rooms_at(MapLayout.WORLD, layout.cell_of(BRIDGE))
-	check(LayoutLand.facing_in(layout, "5002", there) == RIVER and LayoutLand.facing_in(layout, "4989", there) == RIVER and LayoutLand.facing_in(layout, "", there) == RIVER,
+	check(LandRead.facing_in(layout, "5002", there) == RIVER and LandRead.facing_in(layout, "4989", there) == RIVER and LandRead.facing_in(layout, "", there) == RIVER,
 		"The water on the river's course either side, and the cell's own ground, are the river's")
-	check(LayoutLand.facing_in(layout, WEST, there) == BRIDGE and LayoutLand.facing_in(layout, EAST, there) == BRIDGE, "and the road either side meets the deck")
+	check(LandRead.facing_in(layout, WEST, there) == BRIDGE and LandRead.facing_in(layout, EAST, there) == BRIDGE, "and the road either side meets the deck")
 	var deck: float = layout.ground.room_floor(BRIDGE)
 	var water: float = layout.ground.room_floor(RIVER)
 	print("under_bridge: the deck stands %.2f over the river" % (deck - water))

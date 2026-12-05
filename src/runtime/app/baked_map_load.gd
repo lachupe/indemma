@@ -65,7 +65,8 @@ static func load(map_path: String, opts: Options = null) -> Loaded:
 	loaded.surface = surface
 	at = _begin(progress, "layout")
 	if surface.loaded and surface.fits(catalogue):
-		LayoutLand.set_land(loaded.layout, surface.height_at)
+		LandRead.take_land(loaded.layout, surface.height_at)
+		SettledLand.settle(loaded.layout, surface)
 	var why: String = BakedLayout.fill(catalogue, BakedLayout.read(opts.layout_folder))
 	BakedRooms.of(catalogue)
 	loaded.overlay.looks = BakedRooms.looks(catalogue)

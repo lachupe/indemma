@@ -478,9 +478,9 @@ static func pair_text(catalogue: MapCatalogue, id: String, far: String) -> Strin
 static func deck_pair(layout: MapLayout, id: String, far: String) -> String:
 	if far.is_empty():
 		return ""
-	if LayoutLand.under_bridge(layout, far) == id:
+	if LandRead.under_bridge(layout, far) == id:
 		return id
-	if LayoutLand.under_bridge(layout, id) == far:
+	if LandRead.under_bridge(layout, id) == far:
 		return far
 	return ""
 

@@ -170,7 +170,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 	var by_land: Dictionary[String, bool] = {}
 	if layout.has_land():
 		for id: String in water:
-			if direction.has(id) or not LayoutLand.under_bridge(layout, id).is_empty():
+			if direction.has(id) or not LandRead.under_bridge(layout, id).is_empty():
 				continue
 			var own: float = water_surface(layout, id)
 			var down := Vector2.ZERO
@@ -182,7 +182,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 				agreed[id] = 1.0
 				by_land[id] = true
 		for id: String in water:
-			if direction.has(id) or LayoutLand.under_bridge(layout, id).is_empty():
+			if direction.has(id) or LandRead.under_bridge(layout, id).is_empty():
 				continue
 			var way: Vector2 = under_bridge_way(layout, near, direction, id)
 			if way == Vector2.ZERO:
@@ -191,7 +191,7 @@ static func solve(catalogue: MapCatalogue, layout: MapLayout = null) -> Dictiona
 			weight[id] = 0.6
 			agreed[id] = 1.0
 			for other: String in course_of(layout, near, id):
-				if not LayoutLand.under_bridge(layout, other).is_empty() or (direction.has(other)
+				if not LandRead.under_bridge(layout, other).is_empty() or (direction.has(other)
 						and (not by_land.has(other) or direction[other].dot(way) > 0.0)):
 					continue
 				var given: Vector3 = passed_to(near[other], direction, weight)

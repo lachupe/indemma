@@ -235,7 +235,7 @@ func check_under_bridge() -> void:
 	var worst: float = 0.0
 	var worst_at: String = ""
 	for id: String in catalogue.rooms:
-		if LayoutLand.under_bridge(layout, id).is_empty():
+		if LandRead.under_bridge(layout, id).is_empty():
 			continue
 		rivers += 1
 		var bank: int = LayoutLand.bank_side(layout, id)
@@ -254,7 +254,7 @@ func check_under_bridge() -> void:
 		if not catalogue.rooms.has(id):
 			print("under a bridge: the Nen-i-Sul bridge is not on this map; not checked")
 			return
-	check(LayoutLand.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
+	check(LandRead.under_bridge(layout, "5375") == "5012", "Under the Nen-i-Sul Bridge runs under the bridge")
 	var water_kind: int = GroundKinds.TYPES["WATER"]
 	var bend: PackedColorArray = catalogue.layout.ground.cell_grounds("4989")
 	var shallows: PackedColorArray = catalogue.layout.ground.cell_grounds("5002")
@@ -332,7 +332,7 @@ func check_river_banks() -> void:
 			var kind: int = int(across.a + 0.5) - 1
 			if across.a < 0.5 or kind in GroundKinds.WATER_TYPES:
 				continue
-			var other: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
+			var other: String = LandRead.facing_in(layout, id, layout.beside(id, side))
 			if other.is_empty() or layout.dims_of(other) != Vector2.ONE or not MapElevation.whole_cells(layout, other):
 				continue
 			sides += 1
@@ -401,8 +401,8 @@ func check_river_banks() -> void:
 			if next.is_empty():
 				continue
 			for side: int in ([1, 3] if step == 2 else [0, 2]):
-				var mine: String = LayoutLand.facing_in(layout, id, layout.beside(id, side))
-				var theirs: String = LayoutLand.facing_in(layout, next, layout.beside(next, side))
+				var mine: String = LandRead.facing_in(layout, id, layout.beside(id, side))
+				var theirs: String = LandRead.facing_in(layout, next, layout.beside(next, side))
 				var land_here: Color = nines[id][[3, 1, 5, 7][side]]
 				var land_there: Color = nines[next][[3, 1, 5, 7][side]]
 				if land_here.a < 0.5 or land_there.a < 0.5 or int(land_here.a + 0.5) - 1 in GroundKinds.WATER_TYPES \
@@ -416,8 +416,8 @@ func check_river_banks() -> void:
 				var there: float = ((profiles[next]["slopes"] as Array)[1] as Vector4)[side]
 				if is_zero_approx(here) and is_zero_approx(there):
 					continue
-				if absf(layout.ground.room_floor(id) - layout.ground.room_floor(next)) > 1.0 or not LayoutLand.under_bridge(layout, mine).is_empty() \
-						or not LayoutLand.under_bridge(layout, theirs).is_empty():
+				if absf(layout.ground.room_floor(id) - layout.ground.room_floor(next)) > 1.0 or not LandRead.under_bridge(layout, mine).is_empty() \
+						or not LandRead.under_bridge(layout, theirs).is_empty():
 					continue
 				if deck_over_water(mine) or deck_over_water(theirs):
 					channel_corners += 1
@@ -440,7 +440,7 @@ func check_river_banks() -> void:
 	if catalogue.rooms.has("270") and catalogue.rooms.has("710"):
 		var profile: Dictionary = profiles.get("270", {})
 		pass
-	if catalogue.rooms.has("765") and LayoutLand.under_bridge(layout, "765") == "184":
+	if catalogue.rooms.has("765") and LandRead.under_bridge(layout, "765") == "184":
 		check(catalogue.layout.ground.ground_type("765") == GroundKinds.TYPES["SHALLOW"], "Beneath the Wooden Bridge is drawn as shallows")
 		for river: String in ["284", "285"]:
 			var nine: PackedColorArray = catalogue.layout.ground.cell_grounds(river)

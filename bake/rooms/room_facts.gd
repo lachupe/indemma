@@ -71,7 +71,7 @@ static func elsewhere_way(catalogue: MapCatalogue, neighbor: String, back: int, 
 	return across.size() > 1 and (way.get("outgoing", []) as Array).any(func(target: Variant) -> bool: return str(target) in across)
 
 static func climb_side(layout: MapLayout, id: String) -> int:
-	if layout == null or not LayoutLand.has_ledge(layout, id):
+	if layout == null or not LandRead.has_ledge(layout, id):
 		return -1
 	return int(climb_of(layout, id).get("side", -1))
 
@@ -81,10 +81,10 @@ static func climb_of(layout: MapLayout, id: String) -> Dictionary:
 
 static func climbs_of(layout: MapLayout, id: String) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
-	if layout == null or not LayoutLand.has_ledge(layout, id):
+	if layout == null or not LandRead.has_ledge(layout, id):
 		return found
 	for direction: String in ["up", "down"]:
-		var way: Dictionary = LayoutLand.border_way(layout, id, direction)
+		var way: Dictionary = LandRead.border_way(layout, id, direction)
 		if bool(way.get("ledge", false)):
 			found.append({"side": int(way["side"]), "to": str(way["to"]), "rise": float(way["rise"]),
 				"run": float(way.get("run", 0.0)), "along": float(way.get("along", 0.0)), "flank": int(way.get("flank", -1)),

@@ -308,7 +308,7 @@ func update_bridge() -> void:
 ## Greyflood (11530 over 11595, Under the Bridge), drawn from the water with the town over both banks, stood over the body.
 static func decks_over(layout: MapLayout, id: String, shown: int) -> Array[String]:
 	var found: Array[String] = []
-	var deck: String = LayoutLand.deck_over(layout, id)
+	var deck: String = layout.ground.deck_over(id)
 	if not deck.is_empty():
 		found.append(deck)
 	var frame: StringName = layout.frame_of(id)

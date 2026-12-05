@@ -48,7 +48,7 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var beyond: Array = layout.beside(id, side)
 	if beyond.is_empty():
 		return {}
-	var other: String = LayoutLand.facing_in(layout, id, beyond)
+	var other: String = LandRead.facing_in(layout, id, beyond)
 	var rise: float = layout.ground.raise_of(other) - layout.ground.raise_of(id)
 	var ground: float = layout.ground.room_floor(other) - layout.ground.room_floor(id)
 	var joined: bool = joined_across(catalogue, id, side, other) or eased_between(layout, id, other) \
@@ -61,7 +61,7 @@ static func _across_body(catalogue: MapCatalogue, id: String, side: int, on: Map
 	var open_air: bool = not joined and not MapLayout.river_under(layout, id).is_empty()
 	return {"room": other, "rise": rise, "ground": ground, "joined": joined, "face": not joined and not open_air and (absf(rise) > SAME or cliff),
 		"climb": climb, "held": "", "plinth": false, "ledge": ledge,
-		"rocky": ledge or LayoutLand.has_ledge(layout, id) or LayoutLand.has_ledge(layout, other)}
+		"rocky": ledge or LandRead.has_ledge(layout, id) or LandRead.has_ledge(layout, other)}
 
 const LAND_FACE: float = 16.0
 const LAND_FACE_TERRAIN: Array[String] = ["MOUNTAINS", "HILLS", "FIELD", "FOREST", "BRUSH", "ROAD"]
@@ -90,19 +90,19 @@ const FALL_REACH: float = 1.0
 const FACE_CLEAR: float = 0.3
 
 static func ledge_between(layout: MapLayout, id: String, other: String) -> bool:
-	if not LayoutLand.has_ledge(layout, id):
+	if not LandRead.has_ledge(layout, id):
 		return false
 	for pair: Array in [[id, other], [other, id]]:
-		var way: Dictionary = LayoutLand.border_way(layout, str(pair[0]), "up")
+		var way: Dictionary = LandRead.border_way(layout, str(pair[0]), "up")
 		if bool(way.get("ledge", false)) and str(way.get("to", "")) == str(pair[1]):
 			return true
 	return false
 
 static func eased_between(layout: MapLayout, id: String, other: String) -> bool:
-	if not LayoutLand.has_ledge(layout, id):
+	if not LandRead.has_ledge(layout, id):
 		return false
 	for pair: Array in [[id, other], [other, id]]:
-		var way: Dictionary = LayoutLand.border_way(layout, str(pair[0]), "up")
+		var way: Dictionary = LandRead.border_way(layout, str(pair[0]), "up")
 		if bool(way.get("eased", false)) and str(way.get("to", "")) == str(pair[1]):
 			return true
 	return false
@@ -204,7 +204,7 @@ static func kept_controls(result: PackedFloat32Array, raised: float) -> PackedFl
 	return PackedFloat32Array()
 
 static func standing_in(layout: MapLayout, there: Array, asker: String) -> String:
-	return LayoutLand.facing_in(layout, asker, there)
+	return LandRead.facing_in(layout, asker, there)
 
 static func side_height(catalogue: MapCatalogue, id: String, side: int, other: String, beyond: Vector3i, ground_of: Dictionary) -> float:
 	var layout: MapLayout = catalogue.layout
