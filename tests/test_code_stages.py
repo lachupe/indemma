@@ -183,6 +183,9 @@ class RealGraph(unittest.TestCase):
         "snapshot_retention.py": "NO_BYTES (FIX.680): lists and prunes the snapshot runs beside a bake",
         "seat_census.py": "the read-only seat census (tools/seat_census.py, verify_seats()), shapes no byte",
         "ground_census.py": "the verify's ground censuses (NO_BYTES with it) and tools/ground_spikes.py's, shapes no byte",
+        # FEAT.514 commit B: the piece store beside the old writers; commit C puts them in CODE["people"] and drops these four lines
+        "store.py": "FEAT.514 B, CODE in commit C", "ingest.py": "FEAT.514 B, CODE in commit C",
+        "transform.py": "FEAT.514 B, CODE in commit C", "transform_people.py": "FEAT.514 B, CODE in commit C",
     }
 
     @classmethod

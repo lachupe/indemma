@@ -222,34 +222,51 @@ def _site_words(hand_rows, reading_rows, space_rooms):
     return order(hand), order(read), unseated
 
 
-def build_people(mm, docs=None, space_rooms=None, source_hash=""):
+def _space_rooms(docs, keys):
+    """{space: [overlay key]} of the hand's spaces (hand_space_rooms()) with `keys` {MMapper id: overlay key} of the whole map."""
+    return hand_space_rooms((docs.get(INPUTS[3]) or {}).get("spaces"), {v: k for k, v in keys.items()})
+
+
+def unseated(docs, keys, space_rooms=None):
+    """[why] of the hand's lines no room takes: a hand site whose space lists no room, a layout_hand culture on a room not on the map
+    (`keys`: {MMapper id: overlay key} of the whole map) or naming no people. Reads only the layers and the set of keys."""
+    get = lambda rel: docs.get(rel) or {}       # noqa: E731
+    if space_rooms is None:
+        space_rooms = _space_rooms(docs, keys)
+    out = list(_site_words(get(INPUTS[3]).get("spaces"), get("data/overlays/readings_instances.json").get("rows"), space_rooms)[2])
+    hand_rooms = get(INPUTS[0]).get("rooms") or {}
+    known = set(keys.values())
+    for key in sorted(hand_rooms):
+        word = _culture(hand_rooms[key])
+        if word and key not in known:
+            out.append("layout_hand %s: culture %r on a room not on this map" % (key, word))
+        elif word and word.strip().lower() != NATURAL and not people_word(word):
+            out.append("layout_hand %s: culture %r names no people (data/folk_sizes.json)" % (key, word))
+    return out
+
+
+def build_people(mm, docs=None, space_rooms=None, keys=None):
     """{"people": {overlay key: people}, "ids": {MMapper id: people}, "by": {overlay key: the chain's level that named it}, "census":
-    {source: rooms}, "unseated": [why]} of every room some
-    source names a people for (the chain, decide()). `mm`: the map (room_reading.load()); `docs`: {input path: document} (layers());
-    `space_rooms`: {space: [overlay key]} of the hand's spaces (default hand_space_rooms())."""
+    {source: rooms}, "unseated": [why]} of every room of `mm` some source names a people for (the chain, decide()). `mm`: the map, or
+    some of its rooms (room_reading.load()); `docs`: {input path: document} (layers()); `space_rooms`: {space: [overlay key]} of the
+    hand's spaces (default hand_space_rooms()); `keys`: {MMapper id: overlay key} of the whole map (default: of `mm`), which the hand's
+    spaces and the unseated lines read."""
     from bake import keys as keys_mod, regions as regions_mod
     docs = layers() if docs is None else docs
     get = lambda rel: docs.get(rel) or {}       # noqa: E731
     rooms_of = lambda rel: get(rel).get("rooms") or {}      # noqa: E731
     regions_doc = get("data/overlays/regions.json")
-    keys = keys_mod.overlay_keys(mm)
-    hand_rows = get(INPUTS[3]).get("spaces")
+    keys = keys_mod.overlay_keys(mm) if keys is None else keys
     if space_rooms is None:
-        space_rooms = hand_space_rooms(hand_rows, {v: k for k, v in keys.items()})
-    hand_sites, read_sites, unseated = _site_words(hand_rows, get("data/overlays/readings_instances.json").get("rows"), space_rooms)
+        space_rooms = _space_rooms(docs, keys)
+    hand_sites, read_sites, _lines = _site_words(get(INPUTS[3]).get("spaces"), get("data/overlays/readings_instances.json").get("rows"),
+                                                 space_rooms)
     site_hand, site_read = {}, {}
     for into, rows in ((site_hand, hand_sites), (site_read, read_sites)):
         for rooms, word, _space in rows:
             for key in rooms:
                 into.setdefault(key, word)
     hand_rooms = rooms_of(INPUTS[0])
-    known = set(keys.values())
-    for key in sorted(hand_rooms):
-        word = _culture(hand_rooms[key])
-        if word and key not in known:
-            unseated.append("layout_hand %s: culture %r on a room not on this map" % (key, word))
-        elif word and word.strip().lower() != NATURAL and not people_word(word):
-            unseated.append("layout_hand %s: culture %r names no people (data/folk_sizes.json)" % (key, word))
     area_region = regions_mod.region_of_areas(regions_doc)
     areas, regs = regions_doc.get("areas") or {}, regions_doc.get("regions") or {}
     out, ids, census, by = {}, {}, {}, {}
@@ -271,7 +288,8 @@ def build_people(mm, docs=None, space_rooms=None, source_hash=""):
             ids[str(i)] = people
             by[key] = source
             census[source] = census.get(source, 0) + 1
-    return {"people": dict(sorted(out.items())), "ids": ids, "by": dict(sorted(by.items())), "census": census, "unseated": unseated}
+    return {"people": dict(sorted(out.items())), "ids": ids, "by": dict(sorted(by.items())), "census": census,
+            "unseated": unseated(docs, keys, space_rooms)}
 
 
 WHAT = ("which people built each room (facts.json place.people, ADR 0231), decided before the edge bake from stage 0-2 inputs; `ids`: "

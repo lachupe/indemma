@@ -42,12 +42,33 @@ tests/test_transform_rules.py), `python3 tools/pieces_proof.py` (output below). 
 ## Decisions and evidence
 
 - D1-D9: Fable's, overnight (SLICE1-PLAN.md; ADR 0256).
+- Worker decides, overnight: the facts transformer lives in `tools/transform_facts.py`, not bake/: bake/ imports no tools/ module
+  (tests/test_bake_layering.py, ratchet 0) and its rules are tools/terrain_facts.py's. The recipe runs it as `tools/transform_facts.py`;
+  `CODE["facts"] = ("transform_facts",)`.
+- Worker decides, overnight: the raw room/exit parse is `bake/mapxml.py raw_rooms()` (the map's one XML reader, tests/test_mapxml.py
+  ratchet 0); mapxml.rooms_of() drops attributes and unknown children, so the ingest does not read through it. The ingest test's
+  "independent dump" is the Python source the made-up XML is written from (no second XML parse in tests either).
+- Worker decides, overnight: the transformers compute from the ingest's in-memory loads of the same transaction (`Ingested`: the two
+  loaders' maps, the readings, the layer documents), which are byte-equal to the `room.rr` / `room.pm` / `reading` pieces by construction
+  (tests/test_ingest.py holds a set and a record round trip); reading them back from the store would only cost time (D6, D7).
+- Worker decides, overnight: reading_facts.json's `generated_by` is `tools/terrain_facts.py reading_facts(), every room the mask, area "*"`
+  from commit A on (true before and after commit C); people.json's `tool` stays `bake/folk.py` (the rules).
+- Worker decides, overnight: `folk.build_people(mm, docs, space_rooms, keys)` drops the unused `source_hash` argument (FIX.915 left it);
+  bake/folk.py and bake/readings.py leave tests/test_room_key_stable.py's KNOWN_MAP_HASH_CODE (it only shrinks).
+- Worker decides, overnight: commit B lists store/ingest/transform/transform_people in tests/test_code_stages.py NOT_BAKE (no step runs
+  them yet); commit C puts them in CODE and drops those lines.
+- Proof at commit B (tools/pieces_proof.py, real map, 2026-12-05 night), every line EQUAL:
+  cold == whole-map rules; cold == commit A's writers (both files byte for byte); moved room 11998 1N (facts 290 woken, 0 changed);
+  A Dusty Trail's area to the Shire (people 1 woken, 1 changed); Cliff Brink renamed Brink (facts 321 woken, 5 changed); a layout_hand
+  culture (people 1 woken, 1 changed); an instances_hand site culture (5 rooms changed); each incremental == cold == whole-map.
+  (The last case ran after an edit of bake/transform.py: a new code key woke every call of both steps and changed nothing else.)
+  Log: `<storage>/bake-model/s1-logs/proof-B1.log`.
 
 ## Handoff / resume
 
 Updated: 2026-12-05 (night)
 Commit: in progress
-Implemented: commit A
-Validation: pending
-Next action: commit B
+Implemented: commits A, B
+Validation: proof at B all EQUAL (above); Python suite at B
+Next action: commit C
 Blockers / unverified: none
