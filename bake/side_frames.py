@@ -554,7 +554,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None):
+def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's own or its interface (the city draws its outer walls, gates and entrances, S3.2 and S4b B6: no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -576,7 +576,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     lands = None
     if land is not None:
         from bake import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo)      # `memo`: side_keys.Memo (make_all())
     return lay_frames(base, table, city, edges, lands)
 
 
@@ -700,13 +700,13 @@ def renumber_looks(result, looks):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys()).
     `land` (the folder of the bake's world water, the folder frame_land.bin goes into or None): the frames' own land first (lay())."""
     city = set(result["city"]) | set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     land = (land[0], land[1], world["rooms"]) if land is not None else None
-    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land) + world_storeys(world, off_storey(heights_rows), edges, taken, result["city"])
+    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo) + world_storeys(world, off_storey(heights_rows), edges, taken, result["city"])
 
 
 def table_rooms(world, table, map_path, overlays_dir):

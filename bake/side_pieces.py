@@ -1802,7 +1802,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True      # FEAT.271 step 5: the world's land and storeys keep no kit wall but a model's inside (side_kits.model_inside())
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir))     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo)     # the frames' land (frame_land.bin, FEAT.231) and sides in their own coordinates (S3.4 B, C1), the world's storeys off 0 (S4 B2)
     result["way_through"] = through      # FIX.833: a yard's face onto a house drawn inside its cell is walked through the house's side: its corridor (ways_doc())
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through)      # FIX.907: face.wall and the seat, from what was laid
     result["seat_unlaid"] = unlaid

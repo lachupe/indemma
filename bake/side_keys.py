@@ -19,7 +19,8 @@ is one piece. Four in-process steps, each its own kinds (bake/store.py's guard: 
 
 Kit looks (side_kits.LOOKS) are a process-wide list numbered by first use: each key is computed against a list of its own and renumbered
 into the process's in key order (side_frames.renumber_looks(), as the frames' pool does), so a key read from the store numbers its looks
-as a computed one would. Stored values are pickles of candidates()' output as it returned (before commit() and the later passes touch
+as a computed one would. The prop depths a key registers while laying (side_kits.PROPS, side_houses.houses()) are stored with it and
+registered again when it is read. Stored values are pickles of candidates()' output as it returned (before commit() and the later passes touch
 its pieces); a key's stones are unpickled fresh for each use.
 """
 from __future__ import annotations
@@ -234,7 +235,8 @@ class Memo:
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
         from bake import side_bodies as sb, side_canopy as cn
         world, ground = c.world, c.ground
-        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides())}
+        from bake import side_kits as sk
+        extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}      # the kit table: global
         wtiles, glob, names = world_pieces(world, extra)
         glob = pack(canon({"tables": glob, "box": [ground.west, ground.north, ground.wide, ground.deep, ground.per],
                       "shape": list(ground.fine.shape), "cuts": ground.cuts is not None, "sheet": ground.sheet is not None}))
@@ -279,22 +281,25 @@ class Memo:
     # ...................................................................................................... compute one
     @staticmethod
     def _compute(sp, c, key, given=()):
-        """candidates(c, key, given) against a look list of its own: (its output, pickled as it returned, and that list)."""
+        """candidates(c, key, given) against a look list of its own: its output pickled as it returned, that list, and the prop depths it
+        registered (side_kits.PROPS: a house row's and a ring's models, side_houses.houses(), set while laying and read by the header)."""
         from bake import side_kits as sk
-        saved = list(sk.LOOKS)
+        saved, props = list(sk.LOOKS), dict(sk.PROPS)
         sk.LOOKS[:] = []
         try:
             out = sp.candidates(c, key, given)
             looks = list(sk.LOOKS)
         finally:
             sk.LOOKS[:] = saved
-        return pack(pickle.dumps((out, looks), protocol=PICKLE))
+        added = {f: d for f, d in sk.PROPS.items() if props.get(f, None) != d}
+        return pack(pickle.dumps((out, looks, added), protocol=PICKLE))
 
     @staticmethod
     def _use(data):
-        """A stored output, its kit looks renumbered into the process's list (side_frames.renumber_looks())."""
-        from bake import side_frames as sf
-        out, looks = pickle.loads(unpack(data))
+        """A stored output, its kit looks renumbered into the process's list (side_frames.renumber_looks()), its prop depths registered."""
+        from bake import side_frames as sf, side_kits as sk
+        out, looks, props = pickle.loads(unpack(data))
+        sk.PROPS.update(props)
         return sf.renumber_looks(out, looks)
 
     # .......................................................................................................... side_first
@@ -358,8 +363,45 @@ class Memo:
             d.close()
         return out
 
+    # ............................................................................................... any call by its view
+    def by_view(self, step, views, compute):
+        """{key: compute(key)} for every key of `views` ({key: the canon() of what compute(key) reads}): computed again where its view
+        changed (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values). The
+        frames' land (frame_land.make_all()) runs through this: each frame's make() on its own arguments."""
+        vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
+        v = Dirty(vstep, [], store=self.store, code=self.code)
+        try:
+            old = set(v.all_bytes(vkind))
+            for k in sorted(views):
+                v.put(vkind, k, pack(views[k]))
+            for k in sorted(old - set(views)):
+                v.remove(vkind, k)
+            v.done()
+        finally:
+            v.close()
+        d = Dirty(step, [vkind], store=self.store, code=self.code)
+        try:
+            moved = d.keys(vkind)
+            dirty = set(views) if moved is ALL else set(moved)
+            kept = d.all_bytes(okind)
+            out, n = {}, 0
+            for k in sorted(views):
+                data = kept.get(k) if k not in dirty else None
+                if data is None:
+                    data = pack(pickle.dumps(compute(k), protocol=PICKLE))
+                    d.put(okind, k, data)
+                    n += 1
+                out[k] = pickle.loads(unpack(data))
+            for k in sorted(set(kept) - set(views)):
+                d.remove(okind, k)
+            d.done()
+        finally:
+            d.close()
+        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (n, len(views) - n)
+        return out
+
     def report_line(self):
         r = self.report
         return ("side keys (the store): first %d computed, %d from the store; laid %d computed, %d from the store; dirty by %s; global tables %s"
                 % (r["computed_first"], r["kept_first"], r["computed_laid"], r["kept_laid"], json.dumps(r["dirty_by"], sort_keys=True),
-                   ",".join(r["global_tables"])))
+                   ",".join(r["global_tables"]))) + "".join("; %s: %s" % kv for kv in sorted((r.get("by_view") or {}).items()))

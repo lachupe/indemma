@@ -105,6 +105,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
         def candidates(c, key, given=()):
             calls.append(key)
             look = sk.look_of(["p", 1.0, c.sides[key]["look"], [1.0, 1.0, 1.0]])
+            sk.PROPS["test/" + key] = 0.5      # a prop depth registered while laying (side_houses.houses())
             p = types.SimpleNamespace(mesh="kit:wall", tint=(look << 8) | 3)
             return {"stones": [p], "rec": c.sides[key], "given": list(given)}
         return types.SimpleNamespace(candidates=candidates, box_of=sp.box_of, RUIN_MAKE={})
@@ -125,8 +126,11 @@ class MemoComputesWhatChanged(unittest.TestCase):
         self.assertEqual(calls, ["far", "near"])
         cold_tints = {k: v["stones"][0].tint for k, v in cold.items()}
         sk.LOOKS[:] = []
+        sk.PROPS.pop("test/near", None)
         again, calls = self.run_memo(recs, fine)
         self.assertEqual(calls, [])
+        self.assertEqual(sk.PROPS.pop("test/near"), 0.5)      # registered again by the key read from the store
+        sk.PROPS.pop("test/far", None)
         self.assertEqual({k: v["stones"][0].tint for k, v in again.items()}, cold_tints)      # looks numbered as when computed
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, fine)

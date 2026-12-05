@@ -1101,15 +1101,18 @@ def said_of(fact):
     return {"name": str(fact.get("name") or ""), "desc": str(fact.get("text") or ""), "loadflags": "DEATHTRAP" if fact.get("deathtrap") else ""}
 
 
-def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None):
+def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines=None, memo=None):
     """{frame id: Land} of every frame of the edge table that gets a land; `folder` the bake's world whose sea mask keeps a sea front (sea_fronts()).
     With `shells` (a dict), fills it with {frame id: ShellPlane} of the cave shell's frames (shell_plane()). `lines`: the hand face lines
-    (bake/side_hand.py face_lines())."""
+    (bake/side_hand.py face_lines()). `memo`: a bake.side_keys.Memo: each frame's make() from the piece store where its arguments (its rows,
+    its rooms' facts, the world kinds its rows open on, its sea fronts, shell, mouths and faces) are the same."""
     from bake.cave_shell import step as shell_step
     out = {}
     ends = sea_ends(table)
     waves = set(shell_step.wave_frames(table=table))
     mouths = mouths_of(table)
+    facts, world_kind = facts or {}, world_kind or {}
+    args = {}
     for fid in sorted(table.get("frames") or {}):
         if table["frames"][fid].get("vessel"):
             continue        # a ship's storeys stand on its hull, its sea is its mooring's (FIX.69/FIX.77; decided by Fable, 2026-11-21)
@@ -1117,12 +1120,25 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
         shell = shelled(fid, rows, table, facts, waves)
         mouths_here = mouths.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
-        land = make(rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell, mouths_here,
-                    faces)
+        args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell, mouths_here, faces)
+    if memo is not None:
+        from bake import side_keys
+
+        def view(fid):
+            rows, _, _, fronts, shell, mouths_here, faces = args[fid]
+            opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
+            return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
+                                    "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces})
+        lands = memo.by_view("frame_land", {fid: view(fid) for fid in args}, lambda fid: make(*args[fid]))
+    else:
+        lands = {fid: make(*a) for fid, a in args.items()}
+    for fid in sorted(args):
+        land = lands[fid]
         if land is not None:
             out[fid] = land
+        shell = args[fid][4]
         if shells is not None and shell:
-            plane = shell_plane(rows, shell)
+            plane = shell_plane(args[fid][0], shell)
             if plane is not None:
                 shells[fid] = plane
     return out
@@ -1195,14 +1211,14 @@ def decode(data, shells=None):
     return head, lands
 
 
-def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None):
+def run(table, facts, folder=None, world_rooms=None, out=None, overlays_dir=None, memo=None):
     """The side pass's call (side_frames.lay(), before the frames' sides): every frame's Land on the map's `facts`, the world water's kinds read
     from `folder` (world_kinds(), none when None); with `out` (a folder) writes frame_land.bin there. Returns {frame id: Land}."""
     facts = with_decks(facts, folder)
     kinds = world_kinds(folder, world_rooms or {}, wanted_rooms(table)) if folder else {}
     from bake import hand_layers, side_hand
     shells = {}
-    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layers.OVERLAYS)[0])
+    lands = make_all(table, facts, kinds, folder, shells, side_hand.face_lines(overlays_dir or hand_layers.OVERLAYS)[0], memo)
     if out:
         with open(os.path.join(out, "frame_land.bin"), "wb") as handle:
             handle.write(encode(lands, shells))
