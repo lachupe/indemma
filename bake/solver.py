@@ -25,6 +25,7 @@ threshold (`same_heights()`); an incremental result is the cold one's when no va
 from __future__ import annotations
 
 import collections
+import heapq
 import math
 import time
 
@@ -167,11 +168,25 @@ def clamp_steps(height, steps, *, slack=0.0, passes=400, rising=False):
     over or under a, the excess is taken off by moving the ends half each, or the free end the whole of it where the other is held
     (both held: left). `rising`: only where b stands over a, the excess (b - a - limit) taken off where it is over `slack` (a river's
     fall: b the room above, a the room below). Swept in order, in place in `height`, until a sweep moves nothing or `passes` sweeps
-    were made. Returns (the sweeps made, the largest excess the last sweep took off: 0.0 when it moved nothing)."""
+    were made. Returns (the sweeps made, the largest excess the last sweep took off: 0.0 when it moved nothing).
+
+    Each sweep visits only the steps an end of which moved since the step was last looked at (R2-C): a step whose two heights are
+    as they were when it was last looked at does nothing again, so the visited steps, in the same order, do exactly what the full
+    sweep does (the same bits, the same sweeps made)."""
+    at = collections.defaultdict(list)          # node -> the indices of its steps, rising
+    for k, step in enumerate(steps):
+        at[step[0]].append(k)
+        if step[1] != step[0]:
+            at[step[1]].append(k)
     made, worst = 0, 0.0
+    current = list(range(len(steps)))           # sorted: a valid heap
     for made in range(1, passes + 1):
         moved, worst = False, 0.0
-        for a, b, limit, held_a, held_b in steps:
+        queued, later = set(current), set()
+        heap = current
+        while heap:
+            k = heapq.heappop(heap)
+            a, b, limit, held_a, held_b = steps[k]
             d = height[b] - height[a]
             if rising:
                 excess = d - limit
@@ -185,15 +200,27 @@ def clamp_steps(height, steps, *, slack=0.0, passes=400, rising=False):
                 continue
             if held_a:
                 height[b] -= excess
+                ends = (b,)
             elif held_b:
                 height[a] += excess
+                ends = (a,)
             else:
                 height[a] += excess / 2
                 height[b] -= excess / 2
+                ends = (a, b)
             worst = max(worst, abs(excess))
             moved = True
+            for node in ends:
+                for j in at[node]:
+                    if j > k:
+                        if j not in queued:
+                            queued.add(j)
+                            heapq.heappush(heap, j)
+                    else:
+                        later.add(j)
         if not moved:
             break
+        current = sorted(later)
     return made, worst
 
 

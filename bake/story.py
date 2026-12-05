@@ -4,6 +4,7 @@ Moved verbatim from tools/world_bake.py (docs/tasks/optimize/PLAN.md B4), which 
 from __future__ import annotations
 
 import collections
+import heapq
 import json
 import math
 import os
@@ -682,21 +683,50 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 
     over = lambda: [(a, b, limit) for a, b, limit in steps if abs(floor(b) - floor(a)) > limit + STEP_HOLD_TOLERANCE]
     brought = len(over())
+    # The passes visit only the items (the steps, then the full bounds, in that order) a room of which moved since the item was last
+    # looked at (R2-C): an item whose rooms stand as they did does nothing again, so the same bits come out as from full passes.
+    items = [(0, a, b, limit) for a, b, limit in steps] + [(1, u, l, need) for u, l, need in full]
+    at = collections.defaultdict(list)
+    for k, (_, x, y, _) in enumerate(items):
+        for room in {x, y}:
+            for r in (members_of[group[room]] if room in group else (room,)):
+                at[r].append(k)
+    current = list(range(len(items)))
     for _ in range(passes):
         changed = False
-        for a, b, limit in steps:
-            d = floor(b) - floor(a)
-            aim = limit - floor_quantum(floor(a), floor(b))     # within its limit as written (float16), not only in floats
-            if d > aim + STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(b, a, d - aim)
-            elif d < -aim - STEP_HOLD_TOLERANCE / 2:
-                changed |= apart(a, b, -d - aim)
-        for u, l, need in full:
-            short = need - (floor(u) - floor(l))
-            if short > STORY_TOLERANCE / 2:
-                changed |= apart(l, u, short)
+        queued, later, heap = set(current), set(), current
+        while heap:
+            k = heapq.heappop(heap)
+            kind, x, y, limit = items[k]
+            mx, my = moved[x], moved[y]
+            was = (floor(x), floor(y))
+            if kind == 0:
+                d = was[1] - was[0]
+                aim = limit - floor_quantum(was[0], was[1])     # within its limit as written (float16), not only in floats
+                if d > aim + STEP_HOLD_TOLERANCE / 2:
+                    changed |= apart(y, x, d - aim)
+                elif d < -aim - STEP_HOLD_TOLERANCE / 2:
+                    changed |= apart(x, y, -d - aim)
+                else:
+                    continue
+            else:
+                short = limit - (was[0] - was[1])
+                if short > STORY_TOLERANCE / 2:
+                    changed |= apart(y, x, short)
+                else:
+                    continue
+            for room, before in ((x, mx), (y, my)):
+                if moved[room] != before:
+                    for j in at[room]:
+                        if j > k:
+                            if j not in queued:
+                                queued.add(j)
+                                heapq.heappush(heap, j)
+                        else:
+                            later.add(j)
         if not changed:
             break
+        current = sorted(later)
     left = over()
     moves = [abs(moved[r] - start[r]) for r in moved]
     return {"over_before": brought, "over_after": len(left), "left": [[a, b, round(abs(floor(b) - floor(a)), 2)] for a, b, _ in left[:12]],
