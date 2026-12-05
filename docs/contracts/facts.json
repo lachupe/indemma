@@ -1462,12 +1462,12 @@
   },
   {
    "id": "space.kind",
-   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave ...): a hand's icon, a hand's settlement family, its name's settlement noun over a house or a hut, the rules' icon, the rooms' guess",
+   "sees": "what a space's way in is drawn as (its icon: a village, a town, a house, a tower, a cave, a thicket, a path ...): a legend's home's door, a hand's path, a hand's icon, a hand's settlement family, the rules' icon (their name rule inside), the rooms' guess (the same name rule), a forest's way in over a house, a cave, a door, a gate or a hut drawn as a portal",
    "stage": "1 layout (GDScript)",
    "owner": "src/shared/map/space_kind.gd:of",
-   "record": "MapLayout space record icon, icon_by, icon_rung",
+   "record": "MapLayout space record icon, icon_by, icon_rung, kind, icon_rooms (written by LayoutPlacement.take_kind() alone); found.json spaces icon (the rules' rung, SpaceRules.kind_of() asking SpaceKind.named_over() and settlement_icon())",
    "readers": [
-    "src/shared/map/layout_placement.gd:describe",
+    "src/shared/map/layout_placement.gd:take_kind",
     "src/shared/map/space_rules.gd:kind_of",
     "tools/place_by_hand.py:kind_disagreements"
    ],
@@ -1482,14 +1482,39 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 4: one kind for a place, SpaceKind"
+    },
+    {
+     "pattern": "\\b(?:record|space|rec)\\[\"icon\"\\]\\s*=[^=]",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tools/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/map/layout_placement.gd",
+      "src/shared/map/space_rules.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 1): a space record's icon is written by LayoutPlacement.take_kind() (SpaceKind.of()'s one caller) and the rules' stored icon by SpaceRules.kind_of(); describe()'s path, legend-home and thicket overwrites and forest_portal_only() became of()'s rungs, LocalSpaceRoot.free_door_as_hut() and PlaceFronts.icon_record() draw from a `shown` copy (a portal's look)"
+    },
+    {
+     "pattern": "(?:village|town)_names",
+     "paths": [
+      "src/**/*.gd",
+      "data/world/rule_settings.json"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 follow-up (Fable review 2026-12-05, new paths 2): one name rule, SpaceKind.named_icon() over room_words.json space_kind.VILLAGE_NAMES / TOWN_NAMES; RuleSettings' village and town words are deleted"
     }
    ],
    "guards": [
     "tests/space_kind_smoke.gd",
     "tests/test_place_by_hand.py",
-    "tests/local_spaces_smoke.gd"
+    "tests/local_spaces_smoke.gd",
+    "tests/forest_portal_smoke.gd"
    ],
-   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut, save tests/space_kind_ratchet.json's unsettled hand lines)",
+   "drawn_check": "tests/portal_icons_smoke.gd entrances() (no space a hand family or its name calls a village or a town is drawn as a house or a hut; a hand icon wins over its family, SpaceKind.of()'s hand rung)",
    "ticket": "FIX.797 step 4",
    "state": "open"
   },
@@ -2302,6 +2327,71 @@
    "state": "open"
   },
   {
+   "id": "draw.reach",
+   "sees": "how far a drawn piece is drawn (its visibility range: by its size and the Graphics preset, from the body, following the zoom) and whether and how far it casts the sun's shadow (small pieces none, trees through a coarse shadow-only twin)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/draw_reach.gd",
+   "record": "",
+   "readers": [
+    "src/runtime/rooms/prop_detail.gd",
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/hud/graphics_dialog.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(visibility_range_[a-z_]+|cast_shadow)\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/draw_reach.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.41"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/block_batch_smoke.gd"
+   ],
+   "drawn_check": "tests/block_batch_smoke.gd check_detail() (the ranges and shadows on a built prop's own nodes) and tests/graphics_settings_smoke.gd check_tree_shadows() (a tree batch's shadow twin)",
+   "ticket": "PERF.41",
+   "state": "settled"
+  },
+  {
+   "id": "sun.cascades",
+   "sees": "how many cascades the sun's shadow map is split into (Graphics > Shadow cascades: 2 or 4, set by the presets; the perf tours always 2)",
+   "stage": "game runtime",
+   "owner": "src/runtime/render/map_lighting.gd:lay_cascades",
+   "record": "",
+   "readers": [
+    "src/runtime/render/graphics_settings.gd",
+    "src/runtime/hud/graphics_dialog.gd",
+    "tools/perf_tour.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdirectional_shadow_mode\\s*=[^=]",
+     "paths": [
+      "src/*"
+     ],
+     "allow": [
+      "src/runtime/render/map_lighting.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.40"
+    }
+   ],
+   "guards": [
+    "tests/graphics_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/graphics_settings_smoke.gd check_cascades() (a sun's shadow mode for each stored count)",
+   "ticket": "PERF.40",
+   "state": "settled"
+  },
+  {
    "id": "figure.spot",
    "sees": "where a mob or person stands on a room's floor, and a keeper at its counter (S6)",
    "stage": "game runtime",
@@ -2946,7 +3036,7 @@
   },
   {
    "id": "building.pool_pick",
-   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (DoorLook.fitting(), its mirror model_pool.fitting(): no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback; FIX.797 step 3)",
+   "sees": "which installed model of a look a place gets (one of the look's pool, the same at a place every bake: the user's \"variety stable per place\"); a way in's piece is picked once, in the edge bake (DoorLook.pick_piece(), the portal's entrance_piece), which the bake reads; of the pieces that fit the place's storeys (one rule for every pick of the pool: DoorLook.fitting() for the way in, model_pool.fitting() inside model_pool.pick() for the bake's towers, gates, ruined and burned houses by the place's storeys, entrance_fronts.levels(); no piece of more storeys than the place, else the look's lowest, named on the portal as entrance_fallback and in the bake's census as storeys_fallback; both held to tests/fixtures/pool_fitting.json; FIX.797 step 3). A piece's storeys (imported_pieces.json entrance.storeys) agree with its box where its door is measured (building_size.storeys_over_door(), tests/test_entrance_fronts.py). Not yet filtered: DoorLook.in_place_model() (a building drawn where it stands has no layout storeys at hand)",
    "stage": "3 bake Python",
    "owner": "bake/model_pool.py:pool_pick",
    "record": "data/world/mouth_seats.json#buildings.model",
@@ -2988,6 +3078,19 @@
      "allow": [],
      "known": [],
      "removed_by": "FIX.797 step 3d: the bake picks no way-in piece and reads no stored number; the edge bake's entrance_piece is the pick"
+    },
+    {
+     "pattern": "model_pool\\.pick\\((?!\\))(?!.*storeys)",
+     "paths": [
+      "bake/building_*.py",
+      "bake/entrance_fronts.py",
+      "bake/side_houses.py",
+      "bake/town_houses.py",
+      "tools/props_bake.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.797 step 3 follow-up (Fable review 2026-12-05): a bake pick of a look's pool passes the place's storeys, so it filters by the rule DoorLook.fitting() picks the way in by"
     }
    ],
    "guards": [
@@ -4279,19 +4382,54 @@
    "state": "settled"
   },
   {
+   "id": "overlay.merged",
+   "sees": "every look, place and reading the overlay layers state for a room, as a load has them: the shipped layers merged field by field, their room keys translated to the map's ids",
+   "stage": "1-2 hand and found layer",
+   "owner": "src/shared/map/overlay_io.gd:merge_layer",
+   "record": "user://cache/products/overlay/<stamp key>-<binding tag>.bin (OverlayCompiled, a LoadProduct: the stamp never names the map, the header holds the binding of every key to the map's ids; a release: data/world/overlay.bin)",
+   "readers": [
+    "src/shared/map/overlay_compiled.gd",
+    "src/shared/core/load_product.gd",
+    "tools/overlay_compile.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^[^#]*\\bMapOverlay\\.layer\\(",
+     "allow": [
+      "src/shared/map/overlay_io.gd"
+     ],
+     "known": [],
+     "removed_by": "PERF.51"
+    }
+   ],
+   "guards": [
+    "tests/overlay_compiled_smoke.gd"
+   ],
+   "drawn_check": "tests/overlay_compiled_smoke.gd (the compiled overlay a load reads equals the fresh merge field by field and type by type on the real map; a changed layer file changes the stamp; a key bound otherwise breaks the binding; a file found wrong is removed)",
+   "ticket": "PERF.51",
+   "state": "settled"
+  },
+  {
    "id": "way.side_opening",
-   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it: the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
+   "sees": "the opening a way's doorway piece cuts in a side (its width, its height, arched, square or open to the top), and the way's window, its leaf's size and its leaf's shape, which are fitted to it (the leaf's form the opening's both ways, a model leaf within WayOpening.ASPECT_TOLERANCE of its own shape: WayOpening.fitted_leaf(), the one chooser; the leaf models measured into data/doorway_openings.json leaves): the door fits the opening (a way with no doorway piece: the cut the side stage made, its gap's width and its frame's or its wall's height; FIX.922; MAPEDIT.1358, the player: \"the door does not quite fit the opening\")",
    "stage": "4 bake Godot steps",
    "owner": "src/shared/rooms/way_opening.gd:of",
-   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7)",
+   "record": "data/world/edges.json.gz (edges[].doorway.opening, written by KitFace.doorway() beside a doorway piece, measured in data/doorway_openings.json by tools/doorway_openings.py); data/world/ways.json.gz#sides rows' `opening`, window and leaf.size: WaySides.row() from the edge's, or for a way with no piece bake/side_pieces.py:cut_of() (the side stage's cut, its entrance row) written by bake/way_records.py:set_walls; the owner for a way with no doorway piece is bake/side_pieces.py:cut_of() (a disjoint domain: only where the edge has no opening; accepted in the 2026-12-05 Fable review, F7); a way the stage hands to a town's ring (no entrance row): the gap its gate cuts, bake/city_ring.py:gate_cut() (slice 5), read by cut_of()",
    "readers": [
+    "bake/city_ring.py",
+    "bake/side_city.py",
     "bake/side_kits.py",
     "bake/side_pieces.py",
     "bake/steps/bake_edges.gd",
     "bake/way_records.py",
+    "src/runtime/rooms/cave_kit.gd",
     "src/runtime/rooms/door_arch.gd",
+    "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/rooms/room_arches.gd",
     "src/runtime/rooms/wall_pieces.gd",
+    "src/runtime/rooms/way_lid.gd",
     "src/runtime/rooms/way_looks/way_looks.gd",
     "src/runtime/rooms/way_openings.gd",
     "src/shared/rooms/kit_face.gd",
@@ -4300,6 +4438,29 @@
    ],
    "mirrors": [],
    "forbid": [
+    {
+     "pattern": "^[^#]*\\bfitted_kind\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 form (the user, 2026-12-05: \"the door form has to pass\"): fitted_kind() fixed only an arched leaf in a square opening; WayOpening.fitted_leaf() is the one chooser of a leaf's form, both ways and the model's shape"
+    },
+    {
+     "pattern": "^[^#]*WayOpening\\.fitted_leaf\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 form: one chooser of a leaf's form, asked once, by WaySides.fitted() in the edge step; a second caller would choose a leaf's form again elsewhere (two deciders)"
+    },
     {
      "pattern": "^[^#]*\\b(GATE_CLEAR|ROCK_CLEAR)\\s*=",
      "paths": [
@@ -4331,7 +4492,7 @@
      ],
      "allow": [],
      "known": [],
-     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) or the piece's own measured opening (WayLid.shut_clear())"
+     "removed_by": "FIX.922 slice 2: the named clear numbers (CaveKit's, the kits' gate_clear) are gone; a leaf's clear is WayOpening's (the row's opening, DoorArch.attach() by the piece's file) carried through the piece's place by WayLid.shut_clear(), never measured again (slice 5, F5)"
     },
     {
      "pattern": "^[^#]*[\"']leaf_size[\"']",
@@ -4355,6 +4516,62 @@
      ],
      "known": [],
      "removed_by": "FIX.922 review F1: WallPieces.MODELS kept its own list of the looks whose doorway is a model and went out of step with WayOpening.LOOK_MODELS (the Cloak Room's rough gate sized as the built one); WayOpening.LOOK_MODELS is the one list, WallPieces.model() reads WayOpening.look_gate()"
+    },
+    {
+     "pattern": "^[^#]*seed_of\\([^)]*[\"']doorway[\"']",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F4): bake/side_kits.py door_mesh() picked a ruin's doorway variant by seed after KitFace.doorway() wrote the opening of the base file (a slit round the leaf); doorway() chooses the variant (WallKitRule.variant() by the edge) and the file it writes is the one drawn"
+    },
+    {
+     "pattern": "^[^#]*WallKitRule\\.variant\\([^)]*\"gate",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [
+      "src/shared/rooms/kit_face.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F4): a doorway's variant is KitFace.doorway()'s choice alone; the room's builders draw the record's file (CaveKit.doorway_mesh())"
+    },
+    {
+     "pattern": "^[^#]*CaveKit\\.opening\\(",
+     "paths": [
+      "src/**/*.gd",
+      "bake/**/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F5): WayLid.shut_clear() and PortalIcon measured a doorway's opening again at run time (rays), a second measurer beside WayOpening; both read WayOpening, CaveKit.opening() stays the tests' check of the table"
+    },
+    {
+     "pattern": "^[^#]*\\bLOOK_GATE\\s*=\\s*\\{",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.922 slice 5 (F1b): bake/side_kits.py kept its own table of the looks' doorway sizes keyed by the modelled look (a copy of WayOpening.LOOK_MODELS); the edge's doorway carries the model it is drawn as (`drawn`, WayOpening.drawn_file()) and the stage measures that"
+    },
+    {
+     "pattern": "^[^#]*\\[\\s*[\"']drawer[\"']\\s*\\]\\s*=",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py",
+      "src/**/*.gd"
+     ],
+     "allow": [
+      "bake/way_records.py",
+      "src/shared/rooms/way_sides.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.922 slice 5: who draws a way's leaf is written by the edge step (WaySides.drawer_of()) and, after the stages, by way_records alone (ring_gates(): a gem's gate); no third writer (the Coordinator, 2026-12-05: a seat a model holds gives no drawer until the model's own leaf per face is measured)"
     }
    ],
    "guards": [
@@ -4485,12 +4702,13 @@
   },
   {
    "id": "land.plate_cut",
-   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included",
+   "sees": "where the ground round a room (the world's land, a frame's land and surround) gives way to its own floor plate: the plate's drawn rectangle in its frame, never the cells it touches; a room in a shifted `local` frame (the Prancing Pony's 117079 in Bree's frame) included. The world's land reads it and cuts only through WorldTerrain.set_cuts() and the mask of WorldTerrain.plate_cut()",
    "stage": "shared rule",
    "owner": "src/shared/map/height/ground_height.gd:plate_rect",
    "record": "",
    "readers": [
-    "src/runtime/world/instance_surround.gd"
+    "src/runtime/world/instance_surround.gd",
+    "src/runtime/world/world_terrain.gd"
    ],
    "mirrors": [],
    "forbid": [],

@@ -114,23 +114,38 @@ static func opening_of(e: Dictionary) -> Dictionary:
 	var opening: Dictionary = doorway.get("opening", {}) if doorway.get("opening") is Dictionary else {}
 	return opening if float(opening.get("width", 0.0)) > 0.0 and float(opening.get("height", 0.0)) > 0.0 else {}
 
-## The leaf `leaf` fitted to the opening `opening` (FIX.922): its size the opening's (leaf_of() was given it) and its shape one the opening
-## takes (WayOpening.fitted_kind(): the plain arched leaf in a square opening is a plank); the opening kept on it for the drawer (its depth: where the leaf hangs in it). Unchanged with
-## no opening.
+## The leaf `leaf` fitted to the opening `opening` (FIX.922): its size the opening's (leaf_of() was given it) and its form one the opening
+## takes, as WayOpening.fitted_leaf() chooses it (the one chooser: an arch gets an arched leaf, a square or open opening a square one, a model
+## leaf within its tolerance of its own shape or a board); `plain` where a kit leaf must not draw its kit's own model (seat_details()). The
+## opening kept on it for the drawer (its depth: where the leaf hangs in it). With no piece ({}), the side stage's cut decides the size later
+## and is never an arch: the form is chosen for a square cut.
 static func fitted(leaf: Dictionary, opening: Dictionary, door: Dictionary, e: Dictionary, by: Dictionary) -> Dictionary:
-	if opening.is_empty() or str(leaf.get("kind", "none")) == "none":
+	if str(leaf.get("kind", "none")) == "none":
 		return leaf
-	var own: bool = false       # a kit leaf's own model on either face it may hang on (seat_details(): the door's kit, else the face's)
+	# A kit leaf's own model on EVERY face it may hang on (seat_details(): the door's kit, else the face's). The seat (leaf.hinge) is the
+	# side stage's later choice (face_walls(), set_walls()), so the form must fit on either: 794 W (FIX.922 slice 5) had the dwarven
+	# model on face b only, the seat fell on a, and the plain arched leaf hung in the earth look's square gate.
+	var owns: Array = []
+	var named: String = named_of(door)
 	for f: String in ["a", "b"]:
+		if str(e.get(f, "")).is_empty():
+			continue
 		var wear: Dictionary = e.get("kit_" + f, {}) if e.get("kit_" + f) is Dictionary else {}
 		var kit: String = str(door.get("kit", wear.get("kit", "")))
-		own = own or not kit.is_empty() and WallKitRule.leaf_of(kit, "") != null
-	var kind: String = WayOpening.fitted_kind(str(leaf["kind"]), opening, own)
-	if kind != str(leaf["kind"]):
-		by["leaf"] = str(by.get("leaf", "")) + "; an arched leaf in a %s opening: a %s (WayOpening.fitted_kind(), FIX.922)" % [opening["shape"], kind]
-		leaf["kind"] = kind
-	leaf["opening"] = opening.duplicate()
+		owns.append(WallKitRule.leaf_of(kit, named) if not kit.is_empty() else null)
+	var chosen: Dictionary = WayOpening.fitted_leaf(str(leaf["kind"]), opening, owns)
+	if str(chosen["kind"]) != str(leaf["kind"]) or not str(chosen["why"]).is_empty():
+		by["leaf"] = str(by.get("leaf", "")) + "; %s: a %s (WayOpening.fitted_leaf(), FIX.922)" % [chosen["why"], chosen["kind"]]
+	leaf["kind"] = str(chosen["kind"])
+	if leaf["kind"] == WayOpening.ARCHED_LEAF and not bool(chosen["own"]):
+		leaf["plain"] = true
+	if not opening.is_empty():
+		leaf["opening"] = opening.duplicate()
 	return leaf
+
+## The name a door is told by (its `called`, else its `named`): the kit's named leaves are chosen by it (WallKitRule.leaf_of()).
+static func named_of(door: Dictionary) -> String:
+	return str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
 
 ## A door's window, [width, height]: the least door of the folk who built the face it hangs on (data/folk_sizes.json door_wide, door_tall,
 ## folk.sizes: a man's 1.2 x 2.2, a hobbit's 1.0 x 1.6, a troll's 2.5 x 3.9). Sweep S1: no door size of its own here.
@@ -233,7 +248,7 @@ static func leaf_of(door: Dictionary, portal: Dictionary, size: Array, scale: fl
 ## fact face.wall): they are written per face, `per_face` {"a"|"b": {...}}, and the drawer reads its seat's (WayObject.seated_leaf()).
 static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, catalogue: MapCatalogue, by: Dictionary) -> Dictionary:
 	var kind: String = str(leaf.get("kind", "none"))
-	var named: String = str(door.get("called", "")) if not str(door.get("called", "")).is_empty() else str(door.get("named", ""))
+	var named: String = named_of(door)
 	match kind:
 		"furniture":
 			var piece: Dictionary = DoorLook.furniture_of(named)
@@ -249,7 +264,7 @@ static func leaf_details(leaf: Dictionary, door: Dictionary, e: Dictionary, cata
 		var per_face: Dictionary = {}
 		for f: String in ["a", "b"]:
 			if not str(e.get(f, "")).is_empty():
-				per_face[f] = seat_details(kind, named, door, e, f, catalogue, by)
+				per_face[f] = seat_details(kind, named, door, e, f, catalogue, by) if not bool(leaf.get("plain", false)) else {}
 		leaf["per_face"] = per_face
 	if kind in ["slab", "furniture"] and not str(door.get("model", "")).is_empty():
 		leaf["carved"] = {"file": str(door["model"]), "named": named}       # the Caves session's field (WayLooks.dress_model()), 2026-12-03

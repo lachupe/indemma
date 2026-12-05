@@ -6,6 +6,36 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-05 — The ways census's ceilings fall to the landed world's counts
+
+## 2026-12-05 — A way at the side of a sloping cave stands on its own room's floor, its arrow no longer under the ground
+
+## 2026-12-05 — The game no longer freezes for several seconds when the first rooms around your character appear: the walls and doors table is read while the game loads.
+
+## 2026-12-05 — Game > Graphics has a Shadow cascades row: 2 draws the sun's shadows faster, 4 keeps them sharpest near you; Laptop and Balanced use 2, Full 4.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Developer tests: a tour may not hold the game's main thread past 100 ms more often than today.
+
+## 2026-12-05 — Tree shadows "Near" now stays round your character at every zoom (it vanished once you zoomed out a little), and small props and clutter no longer thin out round you when you zoom out; how far small pieces are drawn now follows their size.
+
+## 2026-12-05 — The game starts faster: the world's shipped edits are read as one ready file instead of being merged every start.
+
+## 2026-12-05 — Way-out-only fronts carry an allowed reason for drawing nothing
+
+## 2026-12-05 — A way down's arrow in a cave no longer hides in the rock
+
+## 2026-12-05 — Stairs and ladders no longer stick into a room drawn over part of their own
+
+## 2026-12-05 — No more blue strips beside rooms placed off their cell on the world's land
+
+## 2026-12-05 — A place whose name says village or town is drawn as one by the same words everywhere; a ruined farm's gate stays a gate
+
+## 2026-12-05 — A place you can only leave (the Lonely Hill and 20 others) no longer shows an entrance outside
+
+## 2026-12-05 — Places you set by hand as a house or hut keep that look even where their group says village
+
 ## 2026-12-05 — Walking past walls and hedges stutters less: their pieces are prepared off the main thread.
 
 ## 2026-12-05 — A press on your hit-point bar that you let go off the bar, or end with a right click or Escape, now changes nothing.
@@ -267,33 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-04 — Normal-mapped models shade without tangents and without the renderer's warning; their bumps face the right way under every renderer.
 
 ## 2026-12-04 — Effects no longer float words over the character, except armour, shield or sanctuary wearing off; hunger and thirst say nothing.
-
-## 2026-12-04 — After being thrown by a mount (ZBLAM) the character gets up at once instead of after about 15 seconds.
-
-## 2026-12-04 — The Ride letter (R) can be clicked right after leading a horse.
-
-## 2026-12-04 — Before login the start windows stand in the middle again, and the start-up Details window no longer jumps as its lines change.
-
-## 2026-12-04 — The embedded core's binding catches in one place, and a test forbids a method that skips it (FIX.823)
-
-## 2026-12-04 — Tests: a stale quick bake, a compile error or an unready worktree each give one clear line instead of many reds; found_equivalence_smoke no longer crashes now and then
-
-## 2026-12-04 — The console no longer fills with "requires tangents" warnings, and normal-mapped models shade with a right surface frame on walls and pieces the game builds itself.
-
-## 2026-12-04 — A broken or unknown message from MUME no longer crashes the game: the embedded core ignores it, or closes the link with the reason (FIX.823)
-
-## 2026-12-04 — A long script or line no longer fails the gate; gdlint only warns about it.
-
-## 2026-12-04 — The cave shell's kept tasks are found again whatever number of processes baked them (a busy machine baked two storeys twice).
-
-## 2026-12-04 — Cave halls get their masonry facts from a plain found run
-
-## 2026-12-04 — Bake: stage 2 reads stage 1's surface back again and the cave shell keeps its unchanged caves (about 4 minutes less a release once warm).
-
-## 2026-12-04 — Walls: each stretch of a side is laid by one owner chosen before anything is laid, a miniature or instance behind it first; no double walls and no wall taken away after laying.
-
-## 2026-12-04 — The house models a rule chose now live in their own census layer under the user's hand layer; pictures unchanged.
-
-## 2026-12-04 — A found run may record masonry and chamber facts (FIX.816).
-
-## 2026-12-04 — The cave drawer's word lists are named whole, so the word-list check sees them (FIX.816).

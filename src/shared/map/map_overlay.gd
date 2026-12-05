@@ -125,6 +125,12 @@ var data: Dictionary = OverlaySchema.empty()
 var base: Dictionary = OverlaySchema.empty()
 var error: String = ""
 var warnings: Array[String] = []
+## The keys the layers name that the map they were read against cannot place, by layer file (OverlayCompiled.note_unplaced(),
+## PERF.51): kept in `data` as they are, for a map that has them, and counted here so that none is lost without a word.
+var unplaced: Dictionary = {}
+## How the last load had the shipped layers (OverlayCompiled.take()): "" merged as they are (not the shipped stack),
+## "read" from the compiled overlay, "made <n> ms" compiled now, "shipped" a release's file.
+var compiled: String = ""
 ## Files merged into `data`, oldest first. Shown by the debug inspector. A found layer read with them is listed too.
 var sources: Array[String] = []
 ## The found layer (FoundLayer; docs/current/map-knowledge.md, "The found layer"), as read and bound by OverlayIO.load_files(): what the rules

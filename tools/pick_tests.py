@@ -95,6 +95,11 @@ ALWAYS = ["architecture_smoke", "overlay_source_smoke"]
 # output is otherwise caught only by the nightly run.
 RULES_HASH = "src/shared/map/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
+# The overlay's merge code (PERF.51): a change to a script OverlayCompiled.MERGE_CODE names makes the compiled overlay's
+# contract REQUIRED, as rule code makes the found smokes: a compiled overlay that differs from a fresh merge is read by
+# every test that loads the map, and only this smoke compares the two.
+OVERLAY_COMPILED = "src/shared/map/overlay_compiled.gd"
+MERGE_TESTS = ["overlay_compiled_smoke"]
 DEPTH = 2
 NEAREST = 3
 TEXT = re.compile(r"(^docs/|\.md$|^\.claude/|^\.gitignore$|\.png$|\.jpg$|\.svg$|\.import$|\.uid$|^CHANGELOG|^TODO)")
@@ -114,6 +119,15 @@ def rule_code_files(root: Path = ROOT) -> set[str]:
         return set()
     match = re.search(r"const SOURCES[^=]*=\s*\[(.*?)\]", path.read_text(), re.S)
     return {RULES_HASH} | set(re.findall(r'"res://([^"]+)"', match.group(1) if match else ""))
+
+
+def merge_code_files(root: Path = ROOT) -> set[str]:
+    """The repository paths of OverlayCompiled.MERGE_CODE, read from the script, plus the script itself."""
+    path = root / OVERLAY_COMPILED
+    if not path.is_file():
+        return set()
+    match = re.search(r"const MERGE_CODE[^=]*=\s*\[(.*?)\]", path.read_text(), re.S)
+    return {OVERLAY_COMPILED} | set(re.findall(r'"res://([^"]+)"', match.group(1) if match else ""))
 
 
 def git(*args: str) -> str:
@@ -694,6 +708,10 @@ def main() -> int:
     for test in RULE_TESTS:
         if rule_code and test in mapped:
             picked.setdefault(test, set()).add("rule code: " + ", ".join(rule_code))
+    merge_code = sorted(merge_code_files() & set(changed))
+    for test in MERGE_TESTS:
+        if merge_code and test in mapped:
+            picked.setdefault(test, set()).add("overlay merge code: " + ", ".join(merge_code))
     rest = [f for f in changed if f not in CORE_FILES and not TEXT.search(f) and not f.endswith(".py")]
     if rest:
         edges, folders = build_graph()

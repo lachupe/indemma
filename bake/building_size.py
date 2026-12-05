@@ -27,7 +27,9 @@ TALLEST = NEAR_SHARE * CELL            # 12.8 units: "in every direction", upwar
 PLOT = (CELL, CELL)                    # a whole cell: the side line's length, the depth beyond it
 STOREY_RATIOS = (3.3, 5.5)             # a model this many times as tall as its door has 2, then 3 storeys (one storey with its roof
                                        # stands 2.0-3.1 doors tall: cabins, huts, barns, hobbit houses; two 3.35-4.7: Village_Timber,
-                                       # Timbered_House, Old_Mill, Tudor_Cottage, House_Ruined, Dark_Chapel, the elven houses)
+                                       # Timbered_House, Old_Mill, Tudor_Cottage, House_Ruined, Dark_Chapel, the tall elven house;
+                                       # the elven cottage, 4.08 doors under its tall roof, is the elven house's 1-storey piece by hand,
+                                       # FIX.797: test_entrance_fronts HAND_READ)
 PIECES = os.path.join(ROOT, "data", "props", "imported_pieces.json")
 
 

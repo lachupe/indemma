@@ -80,7 +80,7 @@ GAP_MOST = 0.5                  # the most of a side the gaps may take: past it 
 WALLKITS = "wallkits/"          # WallKitRule.ROOT: a wall kit's files
 LOOK = "look/"                  # a wall look's piece, built by WallPieces (no file of the bake's)
 LOOK_SIZE = (4.0, 4.15)         # WallPieces: HALF * 2 wide, HEIGHT high (its timber models are fitted to the same module)
-LOOK_GATE = {"": (4.4, 4.15), "timber": (4.4, 4.4)}      # WallPieces: its doorway, GATE_HALF * 2 wide, its walls' HEIGHT high (build_gate()); the timber model's
+LOOK_GATE = (4.4, 4.15)         # WallPieces.build_gate(): a look's BUILT doorway, GATE_HALF * 2 wide, its walls' HEIGHT high; a modelled look's doorway is its model's (the edge's doorway.drawn, WayOpening.drawn_file(): FIX.922 F1b, no table of the looks here)
 SEGMENT = 4.0                   # CaveKit.SEGMENT: four a side
 FACE_DEPTH = 0.5                # CaveKit.FACE_DEPTH: each face takes half the module's depth, the two meet back to back on the line
 DETAIL_SHARE = 0.35             # MapRoomView.vary_wall(): a share of the walls is the broken one (WallKitRule.VARIED_SHARE)
@@ -120,8 +120,7 @@ def bounds(file):
     if file in MODULES:
         out = MODULES[file] + (0.0, 0.0)
     elif file.startswith(LOOK):
-        gate = LOOK_GATE.get(file.split("/")[1], LOOK_GATE[""])
-        out = {"wall_half": (LOOK_SIZE[0] / 2.0, LOOK_SIZE[1]), "gate": gate}.get(file.rsplit("/", 1)[1], LOOK_SIZE) + (0.0, 0.0)
+        out = {"wall_half": (LOOK_SIZE[0] / 2.0, LOOK_SIZE[1]), "gate": LOOK_GATE}.get(file.rsplit("/", 1)[1], LOOK_SIZE) + (0.0, 0.0)
     else:
         lo, hi = box(file)
         out = (round(hi[0] - lo[0], 3), round(hi[1] - lo[1], 3), round((hi[0] + lo[0]) / 2.0, 3), round((hi[2] + lo[2]) / 2.0, 3))
@@ -793,10 +792,9 @@ def door_mesh(rec, key):
     way = rec.get("doorway") or {}
     if not way.get("file") or rec.get("model") or sb.model_of(key):
         return ""
-    varied = ((TABLE.get(way.get("kit") or "") or {}).get("variants") or {}).get(way["piece"]) or []
-    if way["file"].startswith(WALLKITS) and varied:           # a ruin's doorway is now and then its cracked one (WallKitRule.variant(), by the edge)
-        return mesh_name(WALLKITS + varied[sc.seed_of(key, "doorway") % len(varied)])
-    return mesh_name(way["file"])
+    return mesh_name(way.get("drawn") or way["file"])     # the model it is drawn as (a modelled look's gate: KitFace.doorway()'s `drawn`, so
+    # table() measures that model, as SideKitDraw draws it; FIX.922, the wide12bake side_draw_smoke red); a ruin's cracked doorway too: KitFace.doorway()
+    # chose the variant before it wrote the opening (FIX.922 F4)
 
 
 def clear_of(rec):
@@ -828,7 +826,7 @@ def way_piece(P, g, rec, ground, looks, face_yaw):
     built for where it stands over the line's ground (the leaf hangs there: build_cave_boundary() lowers no door's arch), else as a mouth or an open
     archway does, on the lowest ground under it."""
     name, way = door_mesh(rec, g.key), rec["doorway"]
-    width, height = bounds(name[4:])[:2]
+    width, height = bounds(name[4:])[:2]                           # the piece door_mesh() names: the model it is drawn as
     k = 0 if chosen_face(rec) == "a" else 1
     lows = ground_sides(g, ground, g.L / 2.0, width / 2.0)
     raised = way["piece"] == "gate" and rec.get("door") and lows[k] > lows[2] + TIER_SINK      # its room's floor over the line's ground (tiers())

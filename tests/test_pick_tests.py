@@ -144,6 +144,20 @@ class RealTree(unittest.TestCase):
                     self.assertIn(test, lines[0].split(","))
                     self.assertNotIn(test, "".join(l for l in lines[1:] if l.startswith("# suggested")))
 
+    def test_merge_code_requires_the_compiled_overlay_smoke(self):
+        """PERF.51: a change to a script the overlay's merge runs names overlay_compiled_smoke as picked, not as suggested."""
+        sources = pick_tests.merge_code_files(REAL)
+        for needed in ("src/shared/map/map_catalogue.gd", "src/shared/map/overlay_schema.gd", "src/shared/map/overlay_io.gd"):
+            self.assertIn(needed, sources)
+        for changed in ("src/shared/map/map_catalogue.gd", "src/shared/map/overlay_schema.gd"):
+            with self.subTest(changed=changed):
+                done = subprocess.run([sys.executable, str(REAL / "tools/pick_tests.py"), f"--files={changed}", "--format=land"],
+                                      capture_output=True, text=True, cwd=REAL)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                lines = done.stdout.splitlines()
+                for test in pick_tests.MERGE_TESTS:
+                    self.assertIn(test, lines[0].split(","))
+
     def test_other_code_leaves_the_found_smokes_suggested(self):
         done = subprocess.run([sys.executable, str(REAL / "tools/pick_tests.py"), "--files=docs/current/architecture.md",
                                "--format=land"], capture_output=True, text=True, cwd=REAL)

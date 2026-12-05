@@ -367,7 +367,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 				piece.set_surface_override_material(index, kept[index + 1])
 			piece.remove_meta("solid_materials")
 			if piece.has_meta("solid_shadow"):
-				piece.cast_shadow = int(piece.get_meta("solid_shadow")) as GeometryInstance3D.ShadowCastingSetting
+				DrawReach.put_back(piece, piece.get_meta("solid_shadow"))
 				piece.remove_meta("solid_shadow")
 			continue
 		var kept: Array = [piece.material_override]
@@ -375,7 +375,7 @@ static func fade_all(node: Node, on: bool, opacity: float = DECK_OPACITY) -> voi
 			kept.append(piece.get_surface_override_material(index))
 		piece.set_meta("solid_materials", kept)
 		piece.set_meta("solid_shadow", int(piece.cast_shadow))
-		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(piece)
 		if piece.material_override != null:
 			piece.material_override = see_through(piece.material_override, opacity)
 			continue

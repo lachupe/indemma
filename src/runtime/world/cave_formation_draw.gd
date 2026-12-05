@@ -183,7 +183,7 @@ func take_up(sets: Variant, key: String) -> void:
 		part.mesh = mesh
 		part.material_override = material()
 		part.set_instance_shader_parameter(&"shell_storey", float(key.get_slice("|", 1)))
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(part)
 		part.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 		node.add_child(part)
 	_built[key] = node

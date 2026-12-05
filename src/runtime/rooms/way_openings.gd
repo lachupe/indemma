@@ -206,7 +206,7 @@ static func plan(view: MapRoomView, side: int, family: String, way: Dictionary) 
 	# (the user, 2026-10-12: "the same rock wall, the same stairs, but just a door or a doorway").
 	var doorway: Dictionary = doorway_piece(view, side)
 	if not doorway.is_empty():
-		var doorway_mesh: Mesh = CaveKit.mesh(str(doorway["piece"]), str(doorway["family"]), str(doorway["kit"]))
+		var doorway_mesh: Mesh = CaveKit.doorway_mesh(doorway)
 		var doorway_width: float = doorway_mesh.get_aabb().size.x if doorway_mesh != null else BARE_GAP
 		var doorway_box: float = clampf(along_side(view, side, float(way.get("along", 0.0))),
 			-half + doorway_width * 0.5, half - doorway_width * 0.5)
@@ -234,7 +234,7 @@ static func stand(view: MapRoomView, surface: Node3D, side: int, plane: Vector3,
 	var doorway: bool = bool(planned.get("doorway", false))
 	var family: String = str(planned.get("family", ""))
 	var kit: String = str(planned.get("kit", ""))
-	var mesh: Mesh = CaveKit.mesh(piece, family, kit) if doorway else (CaveKit.way_mesh(piece) if not piece.is_empty() else null)
+	var mesh: Mesh = CaveKit.doorway_mesh(planned) if doorway else (CaveKit.way_mesh(piece) if not piece.is_empty() else null)
 	if mesh == null:
 		return null
 	var facts: Dictionary = FACTS.get(piece, {})

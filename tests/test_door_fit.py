@@ -15,19 +15,27 @@ from tools import doorway_openings  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def made(kind="kit", size=(2.7, 3.4), shape="arch", model=False, piece=True):
-    opening = {"width": 2.7, "height": 3.4, "shape": shape}
+def made(kind="kit", size=(2.7, 3.4), shape="arch", model=False, piece=True, opening_size=None):
+    """A made row and edge: leaf `kind` of `size` in a doorway piece's opening of `shape` (2.7 x 3.4, or `opening_size`); `model` the seat's
+    kit leaf model (a file under assets/, the table's `leaves`; True: the dwarven square leaf)."""
+    width, height = opening_size or (2.7, 3.4)
+    opening = {"width": width, "height": height, "shape": shape}
+    if model is True:
+        model = "wallkits/dwarven/door-leaf"
     row = {"drawer": "way_object", "leaf": {"kind": kind, "size": list(size), "hinge": "a",
-                                            "per_face": {"a": {"model": {"file": "x"}} if model else {}}}}
+                                            "per_face": {"a": {"model": {"file": "res://assets/%s.glb" % model,
+                                                                         "pair": model == "wallkits/elven/door-leaf"}} if model else {}}}}
     edge = {"doorway": {"piece": "gate", "file": "dungeonkit/gate", **({"opening": opening} if piece else {})}} if piece \
         else {"doorway": {"piece": "", "file": ""}}
     return row, edge
 
 
 class Rule(unittest.TestCase):
-    def test_a_leaf_as_large_as_its_opening_fits(self):
-        for kind in ("kit", "plank", "pair", "timber_gate", "boulder", "slab"):
-            self.assertEqual(door_fit.misfit(*made(kind)), "", kind)
+    def test_a_leaf_as_large_as_its_opening_and_of_its_form_fits(self):
+        for kind in ("kit", "boulder", "thicket", "iron_gate"):
+            self.assertEqual(door_fit.misfit(*made(kind, (2.7, 3.4), "arch")), "", kind)
+        for kind in ("plank", "pair", "timber_gate", "boulder", "slab", "field_gate"):
+            self.assertEqual(door_fit.misfit(*made(kind, (2.7, 3.4), "square")), "", kind)
 
     def test_a_folk_sized_leaf_in_a_wide_arch_does_not(self):
         why = door_fit.misfit(*made("kit", (1.3, 2.5)))
@@ -37,10 +45,72 @@ class Rule(unittest.TestCase):
     def test_within_the_tolerance_fits(self):
         self.assertEqual(door_fit.misfit(*made("kit", (2.7 + door_fit.TOLERANCE * 0.5, 3.4 - door_fit.TOLERANCE * 0.5))), "")
 
-    def test_the_plain_arched_leaf_does_not_fit_a_square_opening_its_kits_own_and_a_board_do(self):
+    def test_the_plain_arched_leaf_does_not_fit_a_square_opening_a_square_kit_model_and_a_board_do(self):
         self.assertIn("arched", door_fit.misfit(*made("kit", shape="square")))
-        self.assertEqual(door_fit.misfit(*made("kit", shape="square", model=True)), "")
+        self.assertIn("arched", door_fit.misfit(*made("kit", shape="open")))
+        self.assertEqual(door_fit.misfit(*made("kit", (1.4, 2.7), shape="square", model=True, opening_size=(1.4, 2.7))), "")
         self.assertEqual(door_fit.misfit(*made("plank", shape="square")), "")
+
+
+class Form(unittest.TestCase):
+    """The user, 2026-12-05: "About doors - but the door form has to pass." The leaf's outline is the opening's, both ways, and a model leaf
+    keeps its own shape (door_fit.ASPECT_TOLERANCE, 15%), its native bounds and outline measured on its mesh (the table's `leaves`)."""
+
+    def test_the_leaf_models_are_measured_with_their_form(self):
+        leaves = door_fit.leaf_models()
+        self.assertEqual(leaves[door_fit.PLAIN_LEAF]["shape"], "arch")
+        self.assertEqual((leaves[door_fit.PLAIN_LEAF]["width"], leaves[door_fit.PLAIN_LEAF]["height"]), (3.0, 3.6), "CaveKit.LEAF_WIDTH x LEAF_HEIGHT")
+        self.assertEqual(leaves["wallkits/timber/gate-leaf"]["shape"], "square")
+        self.assertEqual(leaves["wallkits/mannish/gate-leaf-iron"]["shape"], "arch")
+
+    def test_a_square_leaf_in_an_arch_does_not_fit(self):
+        for kind in ("plank", "pair", "slab", "field_gate", "palisade_gate", "timber_gate"):
+            self.assertIn("square leaf in an arch", door_fit.misfit(*made(kind)), kind)
+        self.assertIn("square leaf in an arch", door_fit.misfit(*made("kit", model=True)), "a kit's square model in an arch")
+
+    def test_an_arched_leaf_in_a_square_or_open_opening_does_not_fit(self):
+        for shape in ("square", "open"):
+            self.assertIn("arched leaf", door_fit.misfit(*made("kit", shape=shape)))
+            self.assertIn("arched leaf", door_fit.misfit(*made("iron_gate", shape=shape)), "the bars are arched")
+            self.assertIn("arched leaf", door_fit.misfit(*made("kit", shape=shape, model="wallkits/elven/door-leaf")), "the elven pair is arched")
+
+    def test_a_leaf_with_no_outline_fits_any_form(self):
+        for kind in ("thicket", "branches", "boulder", "heap", "cloth", "furniture"):
+            for shape in ("arch", "square", "open"):
+                self.assertEqual(door_fit.misfit(*made(kind, shape=shape)), "", (kind, shape))
+
+    def test_a_model_stretched_past_the_tolerance_is_distorted_a_board_never(self):
+        # the dwarven leaf (1.38 x 2.69, one leaf) in a 2.7 x 3.4 square: drawn as a pair 0.77 of its aspect
+        self.assertIn("drawn 0.77 of its aspect", door_fit.misfit(*made("kit", shape="square", model=True)))
+        # the timber gate's pair (1.43 x 3.46 a half) in a 2.95 x 3.5 square: within it
+        self.assertEqual(door_fit.misfit(*made("timber_gate", (2.95, 3.5), "square", opening_size=(2.95, 3.5))), "")
+        self.assertIn("aspect", door_fit.misfit(*made("timber_gate", (2.1, 3.15), "square", opening_size=(2.1, 3.15))))
+        for size in ((5.0, 1.0), (0.6, 4.0)):
+            self.assertEqual(door_fit.misfit(*made("plank", size, "square", opening_size=size)), "", "a board is built to any size")
+        within = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 0.9), 3.4)
+        self.assertEqual(door_fit.distortion(made("kit", within)[0]), "", "within the tolerance")
+        beyond = (3.0 * 3.4 / 3.6 * (1 + door_fit.ASPECT_TOLERANCE * 1.1), 3.4)
+        self.assertIn("aspect", door_fit.distortion(made("kit", beyond)[0]), "past the tolerance")
+
+    def test_an_arched_leaf_out_of_shape_in_an_arch_waits_on_its_model_in_view(self):
+        """The plain arched leaf in the rock's narrow arch (2.0 x 3.65): the form is right, the shape waits on module:door-leaf-arched-narrow;
+        report() names it, misfits() does not count it. A board there would be a square leaf in an arch."""
+        row, edge = made("kit", (2.0, 3.65), opening_size=(2.0, 3.65))
+        self.assertIn("aspect", door_fit.distortion(row))
+        self.assertEqual(door_fit.misfit(row, edge), "")
+        self.assertEqual(door_fit.report({"k": row}, {"k": edge}), {"k": "%s %s" % (door_fit.WAITS, door_fit.WAITS_MODEL[door_fit.PLAIN_LEAF])})
+        square, edge2 = made("kit", (2.0, 3.65), shape="square", opening_size=(2.0, 3.65))
+        self.assertIn("arched leaf", door_fit.misfit(square, edge2), "a wrong form never waits")
+
+    def test_a_cut_the_side_stage_makes_is_never_an_arch(self):
+        """The edge step chose the leaf's form for a square cut before the cut was made (WayOpening.fitted_leaf()): set_walls() refuses an
+        arched cut, which would hang a board in an arch."""
+        from bake import way_records
+        key = "1:east|2:west"
+        row = {"key": key, "faces": {"a": {"room": "1"}}, "leaf": {"kind": "plank", "size": [1.2, 2.2]}, "drawer": "way_object"}
+        with self.assertRaises(ValueError):
+            way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {}, "hinge": None,
+                                                                         "opening": {"width": 2.0, "height": 3.0, "shape": "arch"}}})
 
     def test_a_way_with_no_opening_on_its_record_is_unowned(self):
         self.assertEqual(door_fit.misfit(*made(piece=False)), "unowned")
@@ -49,6 +119,51 @@ class Rule(unittest.TestCase):
         row, edge = made("kit", (1.0, 1.0))
         rows = {"k": row, "none": dict(row, leaf={"kind": "none"}), "model": dict(row, drawer="model:space:x")}
         self.assertEqual(list(door_fit.misfits(rows, {k: edge for k in rows})), ["k"])
+
+
+class ModelSeat(unittest.TestCase):
+    """Slice 5 (the Coordinator, applying Fable's conditions to the measured 17, 2026-12-05): a seat a model holds does not make the model the
+    leaf's drawer: tools/model_door_check.gd found 14 of 17 such models with no leaf of their own ("not allowed: dropping the leaf"). set_walls()
+    writes no drawer; WayObject keeps the leaf until the model's own leaf per face is a measured fact (the follow-up ticket). A row the edge step
+    gave a model (an entrance model's own door, a gem's gate) stays in view as "model-drawn"."""
+
+    def test_a_way_whose_seat_a_model_holds_keeps_way_objects_leaf(self):
+        from bake import way_records
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "way_object", "by": {"drawer": "WayObject"}, "kind": "door",
+               "leaf": {"kind": "field_gate", "hinge": "a", "size": [1.2, 2.2]},
+               "faces": {"a": {"room": "1", "window": {"width": 1.2, "height": 2.2}}, "b": {"room": "2", "window": {"width": 1.2, "height": 2.2}}}}
+        way_records.set_walls({"sides": {"rows": {key: row}}}, {key: {"faces": {"a": {"wall": "model:space:hut", "depth": 0.6},
+                                                                                "b": {"wall": "none", "depth": 0.0}}, "hinge": "a"}})
+        self.assertEqual(row["drawer"], "way_object")
+        self.assertTrue(door_fit.leaf_row(row), "the leaf stays WayObject's (never dropped)")
+
+    def test_a_row_a_model_draws_is_reported_model_drawn(self):
+        key = "1:west|2:east"
+        row = {"key": key, "drawer": "model:space:hut", "kind": "door", "leaf": {"kind": "plank", "hinge": "a"}, "faces": {"a": {}, "b": {}}}
+        self.assertEqual(door_fit.misfits({key: row}, {}), {})
+        self.assertEqual(door_fit.report({key: row}, {}), {key: door_fit.MODEL_DRAWN})
+
+
+class NoLeafInNothing(unittest.TestCase):
+    """Slice 5, B (Fable, 2026-12-05: "no leaf in nothing; the line's owner lays the seat course")."""
+
+    class P:
+        def __init__(self, h):
+            self.h = h
+
+    def test_a_course_rings_gate_cuts_the_gap_as_tall_as_its_course(self):
+        from bake import city_ring
+        self.assertEqual(city_ring.course_cut([self.P(1.1), self.P(1.6)], 2.6), {"width": 2.6, "height": 1.6, "shape": "open"})
+        self.assertIsNone(city_ring.course_cut([], 2.6), "nothing stood: no seat, no opening (the way stays unowned, never a leaf in nothing)")
+
+    def test_a_doors_way_is_never_the_interfaces(self):
+        from unittest import mock
+        from bake import side_city
+        edges = [{"key": "1:east|2:west", "exit_a": True, "door": {"leaf": "thicket"}}, {"key": "3:east|4:west", "exit_a": True}]
+        with mock.patch.object(side_city, "near_keys", return_value={"1:east|2:west", "3:east|4:west"}), \
+                mock.patch.object(side_city, "city_keys", return_value=set()):
+            self.assertEqual(side_city.interface_keys({"rooms": {}}, edges), {"3:east|4:west"})
 
 
 class Cut(unittest.TestCase):
@@ -79,6 +194,17 @@ class Cut(unittest.TestCase):
         self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6))
         self.assertIsNone(sp.cut_of(self.ROW, {self.ROW["key"]: [0.0, 1.2, "model", "", {}]}, {}, 0.6))
 
+    def test_a_ring_gate_is_the_cut_of_a_way_the_stage_handed_to_the_ring(self):
+        """Slice 5: a town ring's gate (no entrance row of the side stage's) cuts the opening: the gap between its flanks, as tall as the
+        flank module, open to the top (city_ring.gate_cut()); the face's own key finds it too (a way split between two frames)."""
+        from bake import city_ring, side_pieces as sp
+        cut = city_ring.gate_cut({"ruined": False}, city_ring.STONE, 3.4, 1.0)
+        self.assertEqual(cut, {"width": 3.4, "height": city_ring.MODULE[city_ring.STONE][2], "shape": "open"})
+        self.assertEqual(city_ring.gate_cut({"ruined": True}, city_ring.STONE, 3.4, 1.0)["height"], city_ring.MODULE["ruin"][2])
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {"1:east|": cut}), dict(cut, depth=0.6))
+        self.assertEqual(sp.cut_of(self.ROW, {}, {}, 0.6, {self.ROW["key"]: cut}), dict(cut, depth=0.6))
+        self.assertIsNone(sp.cut_of(self.ROW, {}, {}, 0.6, {}))
+
     def test_set_walls_writes_the_cut_once_and_the_leaf_fits_it(self):
         import copy
         from bake import way_records
@@ -106,7 +232,8 @@ class Ratchet(unittest.TestCase):
         with open(os.path.join(ROOT, "tests", "door_fit_ratchet.json")) as handle:
             most = json.load(handle)["most"]["misfits"]
         found = door_fit.misfits(rows, by_key)
-        self.assertLessEqual(len(found), most, sorted(found.items())[:10])
+        drawn = [k for k, why in door_fit.report(rows, by_key).items() if why == door_fit.MODEL_DRAWN]
+        self.assertLessEqual(len(found), most, "%s; model-drawn (no leaf of WayObject's): %d" % (sorted(found.items())[:10], len(drawn)))
 
 
 
@@ -122,6 +249,29 @@ class Table(unittest.TestCase):
         made = doorway_openings.table(ROOT)
         wrong = {k: (kept.get(k), made.get(k)) for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)}
         self.assertEqual(wrong, {}, "the table differs from the models (table, model): run tools/doorway_openings.py")
+        with open(os.path.join(ROOT, doorway_openings.OUT)) as handle:
+            kept = json.load(handle)["leaves"]
+        made = doorway_openings.leaves(ROOT)
+        wrong = {k: (kept.get(k), made.get(k)) for k in sorted(set(kept) | set(made)) if kept.get(k) != made.get(k)}
+        self.assertEqual(wrong, {}, "the leaf models differ from the table's leaves (table, model): run tools/doorway_openings.py")
+
+
+class WaitsOnlyShrink(unittest.TestCase):
+    """FIX.922 (the Coordinator, 2026-12-05): tools/door_fit.py WAITS_MODEL, the leaves left out of the misfit count while their model request
+    stands, may only shrink. No entry may be added; an entry goes when its model is installed and WayOpening.fitted_leaf() takes it. Each
+    entry's request stays a row of docs/model-requests.md that names its count and examples."""
+
+    ALLOWED = {door_fit.PLAIN_LEAF: "module:door-leaf-arched-narrow", "wallkits/mannish/gate-leaf-iron": "module:iron-gate-leaf-arched-wide"}
+
+    def test_no_entry_is_added(self):
+        for leaf, request in door_fit.WAITS_MODEL.items():
+            self.assertEqual(self.ALLOWED.get(leaf), request, "WAITS_MODEL may only shrink (%s -> %s is new)" % (leaf, request))
+
+    def test_each_request_is_a_row(self):
+        with open(os.path.join(ROOT, "docs", "model-requests.md"), encoding="utf-8") as handle:
+            text = handle.read()
+        for request in set(door_fit.WAITS_MODEL.values()):
+            self.assertIn("| `%s` |" % request, text, request)
 
 
 if __name__ == "__main__":

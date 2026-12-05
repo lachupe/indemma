@@ -257,7 +257,7 @@ static func piece(parent: Node3D, mesh: Mesh, at: Vector3, tint: Material) -> Me
 	shape.mesh = mesh
 	shape.material_override = tint
 	shape.position = at
-	shape.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	DrawReach.none(shape)
 	parent.add_child(shape)
 	return shape
 

@@ -36,7 +36,7 @@ func _init() -> void:
 	material.render_priority = 10
 	for part: MeshInstance3D in [ring, tick, frame, cross]:
 		part.material_override = material
-		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(part)
 		part.visible = false
 		add_child(part)
 	tick.mesh = strip_mesh(Vector3.ZERO, Vector3(0.0, 0.0, 1.0), 0.08)
@@ -87,7 +87,7 @@ func show_handles(points: Array[Vector3]) -> void:
 		var handle := MeshInstance3D.new()
 		handle.mesh = _handle_mesh
 		handle.material_override = _handle_material
-		handle.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		DrawReach.none(handle)
 		handles.add_child(handle)
 	for index: int in range(handles.get_child_count()):
 		var handle: MeshInstance3D = handles.get_child(index)
